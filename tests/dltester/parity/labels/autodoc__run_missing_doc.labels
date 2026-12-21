@@ -1,0 +1,12 @@
+# autodoc__run_missing_doc	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_missing_doc.ps1.log
+BARE lint-all (no config/disable) yields ZERO missing-doc findings (OFF by default at runtime)	static+runtime	1	
+BARE lint-all emitted a JSON array (did not error)	static+runtime	1	
+exactly one missing-doc finding	static+runtime	1	
+exactly-one-finding equals the Undocumented line	static+runtime	1	
+flagged line is Undocumented's declaration line (14)	static+runtime	1	
+lint-all emitted a JSON array	static+runtime	1	
+no missing-doc finding on Documented's line (12)	static+runtime	1	
+no missing-doc finding on Helper's declaration line (28)	static+runtime	1	
+no missing-doc finding on Stubbed's declaration line (22)	static+runtime	1	
+no missing-doc finding on TThing's declaration line (26)	static+runtime	1	
+the finding is on miss.pas	static+runtime	1	

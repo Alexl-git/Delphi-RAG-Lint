@@ -1,0 +1,5 @@
+# autofix__run_fix_respects_config	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autofix__run_fix_respects_config.ps1.log
+disabled self-assignment NOT in fix output	static+runtime	1	
+enabled redundant-not-not IS in fix output	static+runtime	1	
+redundant-not-not line 14 FIXED (B := Flag;)	static+runtime	1	
+self-assignment line 12 UNCHANGED (X := X;)	static+runtime	1	

@@ -1,0 +1,13 @@
+# autodoc__run_doc_verb	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_verb.ps1.log
+apply #1: .bak written	static+runtime	1	
+apply #1: action = created	static+runtime	1	
+apply #1: applied = true	static+runtime	1	
+apply #1: exit 0	static+runtime	1	
+apply #2: action = unchanged	static+runtime	1	
+apply #2: applied = false	static+runtime	1	
+apply #2: exit 0	static+runtime	1	
+bad qname: exit 1	static+runtime	1	
+bad qname: reports "symbol not found:"	static+runtime	1	
+dry-run: file NOT modified	static+runtime	1	
+dry-run: NO .bak written	static+runtime	1	
+no qname: exit 2	static+runtime	1	

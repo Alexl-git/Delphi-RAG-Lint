@@ -1,0 +1,14 @@
+# autofix__run_missing_doc_fix	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autofix__run_missing_doc_fix.ps1.log
+A0 missing-doc finding present on the Undocumented line (25)	static+runtime	1	
+A1 inserted a /// DocInsight comment	static+runtime	1	
+A2 inserted a managed drag-lint:auto block	static+runtime	1	
+A3 block exists AND has NO <summary> but DOES carry the structural <param>	static+runtime	1	
+A4 comment carries <returns>	static+runtime	1	
+A5 comment carries a Called-from fact (CallsIt)	static+runtime	1	
+A6 the Undocumented decl still exists after the fix	static+runtime	1	
+A7 a /// comment precedes the Undocumented decl	static+runtime	1	
+B1 no missing-doc finding on the now-documented decl (idempotent)	static+runtime	1	
+B2 2nd single-fix is byte-identical (no-op)	static+runtime	1	
+C2 Undocumented decl unchanged by the blanket batch, INCLUDING no doc-comment marker inserted (single-fix-only excluded)	static+runtime	1	
+D1 missing-doc fixable=true	static+runtime	1	
+FIXTURE: the pristine fixture carries no drag-lint marker	static+runtime	1	

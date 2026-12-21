@@ -1,0 +1,33 @@
+# autodoc__run_doc_p3_drift_fixable	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_drift_fixable.ps1.log
+D2 after --fix: MinableReturn has NO ddValueButNoReturns left (the fix discharged it)	static+runtime	1	
+D2 after --fix: NoMinableReturn has ZERO fixable findings, so --fix will never revisit it	static+runtime	1	
+D2 after --fix: NoMinableReturn STILL reports ddValueButNoReturns, still report-only (honest, and no fix loop)	static+runtime	1	
+D2 BlankReturnsSlot: ddValueButNoReturns present but REPORT-ONLY (a human blank slot is preserved verbatim)	static+runtime	1	
+D2 kept promise: MinableReturn GAINED an engine-written <returns> with the provenance marker	static+runtime	1	
+D2 kept promise: the mined case is the one that was written	static+runtime	1	
+D2 MinableReturn: ddValueButNoReturns present and FIXABLE (a return case is minable)	static+runtime	1	
+D2 no false promise: BlankReturnsSlot's empty <returns></returns> survives byte-identical	static+runtime	1	
+D2 no false promise: NoMinableReturn's doc block is byte-identical after --fix	static+runtime	1	
+D2 NoMinableReturn: ddValueButNoReturns present but REPORT-ONLY (nothing minable -> no fix exists)	static+runtime	1	
+D3 MarkedReturns: emits at least one row (so the LacksKind check below is not vacuous on an empty result)	static+runtime	1	
+D3 MarkedReturns: NO ddValueButNoReturns at all -- the marked tag demonstrably exists	static+runtime	1	
+D3 MarkedReturns' doc block is byte-identical after --fix	static+runtime	1	
+D4 FIXTURE: the remarks-only doc block was located line=48	static+runtime	1	
+D4 lint-all --json (before --fix) exits 1 (findings present, no --fail-on override)	static+runtime	1	
+D4 lint-all reports the stale facts block on the REMARKS-ONLY decl (summary is NULL there) doc-engine-refresh findings=1	static+runtime	1	
+D4 the stale hand-written fact line is GONE after lint-all --fix --apply	static+runtime	1	
+D4 the stale-block finding is anchored on the REMARKS-ONLY decl's own line, in the fixture file expected doc line 48	static+runtime	1	
+doc-drift --qname driftfixable.BlankReturnsSlot exits 0	static+runtime	1	
+doc-drift --qname driftfixable.MarkedReturns exits 0	static+runtime	1	
+doc-drift --qname driftfixable.MinableReturn exits 0	static+runtime	2	
+doc-drift --qname driftfixable.NoMinableReturn exits 0	static+runtime	2	
+every byte written back is 7-bit ASCII nonascii=0	static+runtime	1	
+FIXTURE: BlankReturnsSlot's BODY DOES assign Result (so its False verdict is the blank-slot conjunct, not the mining one)	static+runtime	1	
+FIXTURE: both implementation bodies were located (the two checks below cannot pass vacuously)	static+runtime	1	
+FIXTURE: NoMinableReturn's BODY assigns neither Result nor Exit(value)	static+runtime	1	
+idempotency: 2nd lint-all --fix --apply exits 0	static+runtime	1	
+idempotent: a 2nd lint-all --fix --apply is byte-identical	static+runtime	1	
+index exits 0	static+runtime	1	
+lint-all --fix --apply (fixable subset) exits 0	static+runtime	1	
+pre-apply: all three protected doc blocks were located	static+runtime	1	
+re-index after --fix exits 0	static+runtime	1	

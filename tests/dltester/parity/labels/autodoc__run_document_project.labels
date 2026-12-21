@@ -1,0 +1,18 @@
+# autodoc__run_document_project	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_document_project.ps1.log
+document-all: exit 0	static+runtime	1	
+document-all: unitA documented	static+runtime	1	
+document-all: unitB documented	static+runtime	1	
+facts-only default: Noop NOT documented	static+runtime	1	
+idempotent: unitA byte-identical on 2nd run	static+runtime	1	
+idempotent: unitB byte-identical on 2nd run	static+runtime	1	
+json: declCount = 5	static+runtime	1	
+json: docCount = 3	static+runtime	1	
+json: exit 0	static+runtime	1	
+project apply: exit 0	static+runtime	1	
+stubs opt-in: no "TODO" text anywhere in unitA output	static+runtime	1	
+stubs project apply: exit 0	static+runtime	1	
+unitA got a managed facts block	static+runtime	1	
+unitA: Alpha documented (Calls fact)	static+runtime	1	
+unitB got a managed facts block	static+runtime	1	
+unitB: Compute documented (Calls fact)	static+runtime	1	
+v(ADP3 T3): stubs opt-in still does NOT document Noop (genuinely nothing to say)	static+runtime	1	

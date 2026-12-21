@@ -1,0 +1,6 @@
+# autofix__run_fix_overlap_deferred	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autofix__run_fix_overlap_deferred.ps1.log
+c1 pass 1: line 12 has both findings, 1 applied + 1 deferred	static+runtime	1	
+c2 pass 1 output compiles: '  R := ((SameText(S, 'ABC')));'	static+runtime	1	
+c3 pass 2 applies the deferred redundant-parentheses ('  R := (SameText(S, 'ABC'));')	static+runtime	1	
+c3 pass 2 output compiles	static+runtime	1	
+c4 control: line 13 (its own conflict) still applies its first fix in pass 1	static+runtime	1	

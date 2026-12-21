@@ -1,0 +1,3 @@
+# autofix__run_fix_sarif_note	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autofix__run_fix_sarif_note.ps1.log
+stderr mentions SARIF-not-supported note	static+runtime	1	
+stdout is NOT sarif json ($schema absent)	static+runtime	1	
