@@ -30,7 +30,7 @@ type
   EDLRpcError = class(Exception);
 
   /// <summary>One <c>drag-lint serve</c> process and the JSON-RPC session with it.</summary>
-  TDLRpcClient = class
+  TDLRpcClient = class  // dl:ok high-response@990e -- measured RFC 62 (max 50): TDLRpcClient is the one JSON-RPC facade of the console, one method per tool call; splitting it is a design change
   strict private
     FProcess: THandle;
     FStdIn: THandle;

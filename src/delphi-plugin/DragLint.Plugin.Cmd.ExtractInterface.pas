@@ -108,24 +108,24 @@ begin
     Form.Position:= poScreenCenter;
     Form.ClientWidth:= Sc(Form, PICKER_WIDTH);
     Form.ClientHeight:= Sc(Form, PICKER_HEIGHT);
-    var Hint: TLabel:= TLabel.Create(Form);  // dl:ok object-leak@fab0 -- owned: created with Owner = Form (the form frees it)
+    var Hint: TLabel:= TLabel.Create(Form);
     Hint.Parent:= Form;
     Hint.SetBounds(Sc(Form, PICKER_MARGIN), Sc(Form, PICKER_MARGIN), Sc(Form, PICKER_WIDTH - 2 * PICKER_MARGIN),
       Sc(Form, PICKER_BUTTON_H));
     Hint.Caption:= 'Classes of this unit (several: one interface for the common members):';
-    List:= TCheckListBox.Create(Form);  // dl:ok object-leak@c449 -- owned: created with Owner = Form (the form frees it)
+    List:= TCheckListBox.Create(Form);
     List.Parent:= Form;
     List.SetBounds(Sc(Form, PICKER_MARGIN), Sc(Form, PICKER_MARGIN + PICKER_BUTTON_H), Sc(Form, PICKER_WIDTH - 2 * PICKER_MARGIN),
       Sc(Form, PICKER_HEIGHT - 2 * PICKER_MARGIN - 2 * PICKER_BUTTON_H - PICKER_MARGIN));
     for var R: TEiClassRow in pRows do List.Checked[List.Items.Add(R.Name)]:= R.Checked;
-    var Ok: TButton:= TButton.Create(Form);  // dl:ok object-leak@0703 -- owned: created with Owner = Form (the form frees it)
+    var Ok: TButton:= TButton.Create(Form);
     Ok.Parent:= Form;
     Ok.Caption:= 'OK';
     Ok.Default:= True;
     Ok.ModalResult:= mrOk;
     Ok.SetBounds(Sc(Form, PICKER_WIDTH - 2 * PICKER_BUTTON_W - 2 * PICKER_MARGIN),
       Sc(Form, PICKER_HEIGHT - PICKER_MARGIN - PICKER_BUTTON_H), Sc(Form, PICKER_BUTTON_W), Sc(Form, PICKER_BUTTON_H));
-    var Cancel: TButton:= TButton.Create(Form);  // dl:ok object-leak@c0b6 -- owned: created with Owner = Form (the form frees it)
+    var Cancel: TButton:= TButton.Create(Form);
     Cancel.Parent:= Form;
     Cancel.Caption:= 'Cancel';
     Cancel.Cancel:= True;

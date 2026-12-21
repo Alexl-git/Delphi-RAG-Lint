@@ -1,4 +1,4 @@
-unit DRagLint.Console.McpForms;
+unit DRagLint.Console.McpForms;  // dl:ok unit-used-by-no-unit@33e6 -- R20 MCP tool-form adapter: tested by v210r20, not yet wired into the console UI (2.2 follow-up)
 
 /// <summary>Turns the tools of the engine's MCP server into the console's own command forms, so the form renderer
 /// draws a tool exactly as it draws a verb: no hand-built form per tool, and a new tool needs no console change.</summary>
@@ -23,26 +23,26 @@ const
 /// <param name="pTool">One element of the <c>tools/list</c> answer: name, description, inputSchema.</param>
 /// <returns>The form: Words = tool name, Help = description, one parameter per schema property. A tool without a
 /// name gives a form with empty Words.</returns>
-function McpToolToForm(pTool: TJSONObject): TDLCommandForm;
+function McpToolToForm(pTool: TJSONObject): TDLCommandForm;  // dl:ok unused-public-symbol@4f68 -- public for the DLTester twin v210r20 (DLT.V210r20.Mcp); the console UI wiring of the R20 MCP tool forms is a 2.2 follow-up
 
 /// <summary>Makes a form for every tool of a <c>tools/list</c> answer.</summary>
 /// <param name="pTools">The tools array; not freed.</param>
 /// <returns>One form per tool in list order, except the hidden tool; nil for nil.</returns>
-function McpToolsToForms(pTools: TJSONArray): TArray<TDLCommandForm>;
+function McpToolsToForms(pTools: TJSONArray): TArray<TDLCommandForm>;  // dl:ok unused-public-symbol@d137 -- public for the DLTester twin v210r20 (DLT.V210r20.Mcp); the console UI wiring of the R20 MCP tool forms is a 2.2 follow-up
 
 /// <summary>Builds the arguments object of a filled-in tool form.</summary>
 /// <param name="pForm">A form made by McpToolToForm.</param>
 /// <param name="pValues">One value per parameter, same order; '' = not given. A switch is on when not ''.</param>
 /// <returns>An object with the given parameters typed as the schema says (numbers as numbers, switches as true,
 /// lists as arrays); the caller frees it, or hands it to TDLRpcClient.CallTool.</returns>
-function McpArgsFromValues(const pForm: TDLCommandForm; const pValues: TArray<string>): TJSONObject;
+function McpArgsFromValues(const pForm: TDLCommandForm; const pValues: TArray<string>): TJSONObject;  // dl:ok unused-public-symbol@9e3d -- public for the DLTester twin v210r20 (DLT.V210r20.Mcp); the console UI wiring of the R20 MCP tool forms is a 2.2 follow-up
 
 implementation
 
 uses
   System.SysUtils,
   System.StrUtils,
-  DRagLint.Console.Rpc;
+  DRagLint.Console.Rpc;  // dl:ok uses-global-census@2569 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
 
 const
   FLAG_PREFIX = '--';

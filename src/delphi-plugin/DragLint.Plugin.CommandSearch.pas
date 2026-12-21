@@ -81,23 +81,23 @@ const
 /// implicit '*' at both ends, and no other rule is tried.</param>
 /// <param name="pText">The caption or path to test.</param>
 /// <returns>0 when nothing matches, else the best of SCORE_EXACT .. SCORE_WILDCARD.</returns>
-function MatchScore(const pPattern, pText: string): Integer;
+function MatchScore(const pPattern, pText: string): Integer;  // dl:ok unused-public-symbol@2d61 -- public for the DLTester twin DLT.V210n49.CommandSearch (tests\dltester\areas\v210n49)
 
 /// <summary>The initials of pText: the first letter of every word, lower case.</summary>
 /// <param name="pText">Any text. Words split on every non-letter/digit and on a lower-to-upper camel step.</param>
 /// <returns>'qfc' for 'query find-callers'; 'fc' for 'FindCallers'; '' for ''.</returns>
-function Initials(const pText: string): string;
+function Initials(const pText: string): string;  // dl:ok unused-public-symbol@5b4b -- public for the DLTester twin DLT.V210n49.CommandSearch (tests\dltester\areas\v210n49)
 
 /// <summary>The caption a menu leaf is shown with: '&amp;' removed and a trailing '...' dropped.</summary>
 /// <param name="pLeaf">The last level of a menu path.</param>
 /// <returns>The cleaned leaf, trimmed.</returns>
-function CleanCaption(const pLeaf: string): string;
+function CleanCaption(const pLeaf: string): string;  // dl:ok unused-public-symbol@b69a -- public for the DLTester twin DLT.V210n49.CommandSearch (tests\dltester\areas\v210n49)
 
 /// <summary>Reads the catalogue from the text of console-commands.json: verbs[] and the optional menus[].</summary>
 /// <param name="pJson">The file's text.</param>
 /// <returns>Verbs first, then menu items, each in file order; a row without verb / path is skipped; text that is
 /// not a JSON object gives an empty array. Never raises.</returns>
-function ParseCatalogJson(const pJson: string): TArray<TDLCatalogCommand>;
+function ParseCatalogJson(const pJson: string): TArray<TDLCatalogCommand>;  // dl:ok unused-public-symbol@adc4 -- public for the DLTester twin DLT.V210n49.CommandSearch (tests\dltester\areas\v210n49)
 
 /// <summary>Reads the catalogue from a console-commands.json file.</summary>
 /// <param name="pFile">The file; a missing or unreadable file gives an empty array.</param>
@@ -137,64 +137,64 @@ end;
 { True when position pI (0-based) of pText starts a word: text start, after a non-word char, or a lower-to-upper step. }
 function IsWordStart(const pText: string; const pI: Integer): Boolean;
 var
-  lPrev, lCur: Char;
+  LPrev, LCur: Char;
 begin
   if pI = 0 then
     Exit(True);
-  lPrev := pText.Chars[pI - 1];
-  lCur := pText.Chars[pI];
-  Result := (not IsWordChar(lPrev)) or (lPrev.IsLower and lCur.IsUpper);
+  LPrev := pText.Chars[pI - 1];
+  LCur := pText.Chars[pI];
+  Result := (not IsWordChar(LPrev)) or (LPrev.IsLower and LCur.IsUpper);
 end;
 
 function Initials(const pText: string): string;
 var
-  lSb: TStringBuilder;
+  LSb: TStringBuilder;
 begin
-  lSb := TStringBuilder.Create;
+  LSb := TStringBuilder.Create;
   try
     for var lI := 0 to pText.Length - 1 do
       if IsWordChar(pText.Chars[lI]) and IsWordStart(pText, lI) then
-        lSb.Append(pText.Chars[lI].ToLower);
-    Result := lSb.ToString;
+        LSb.Append(pText.Chars[lI].ToLower);
+    Result := LSb.ToString;
   finally
-    lSb.Free;
+    LSb.Free;
   end;
 end;
 
 { Glob over lower-case text: '*' any run (also empty), '?' exactly one char. Iterative with one backtrack point. }
 function GlobMatch(const pGlob, pText: string): Boolean;
 var
-  lG, lT, lStarG, lStarT: Integer;
+  LG, LT, LStarG, LStarT: Integer;
 begin
-  lG := 0;
-  lT := 0;
-  lStarG := -1;
-  lStarT := 0;
-  while lT < pText.Length do
+  LG := 0;
+  LT := 0;
+  LStarG := -1;
+  LStarT := 0;
+  while LT < pText.Length do
   begin
-    if (lG < pGlob.Length) and ((pGlob.Chars[lG] = '?') or (pGlob.Chars[lG] = pText.Chars[lT])) then
+    if (LG < pGlob.Length) and ((pGlob.Chars[LG] = '?') or (pGlob.Chars[LG] = pText.Chars[LT])) then
     begin
-      Inc(lG);
-      Inc(lT);
+      Inc(LG);
+      Inc(LT);
     end
-    else if (lG < pGlob.Length) and (pGlob.Chars[lG] = '*') then
+    else if (LG < pGlob.Length) and (pGlob.Chars[LG] = '*') then
     begin
-      lStarG := lG;
-      lStarT := lT;
-      Inc(lG);
+      LStarG := LG;
+      LStarT := LT;
+      Inc(LG);
     end
-    else if lStarG >= 0 then
+    else if LStarG >= 0 then
     begin
-      lG := lStarG + 1;
-      Inc(lStarT);
-      lT := lStarT;
+      LG := LStarG + 1;
+      Inc(LStarT);
+      LT := LStarT;
     end
     else
       Exit(False);
   end;
-  while (lG < pGlob.Length) and (pGlob.Chars[lG] = '*') do
-    Inc(lG);
-  Result := lG = pGlob.Length;
+  while (LG < pGlob.Length) and (pGlob.Chars[LG] = '*') do
+    Inc(LG);
+  Result := LG = pGlob.Length;
 end;
 
 function IsInitialsPattern(const pPattern: string): Boolean;
@@ -205,35 +205,35 @@ begin
   Result := pPattern <> '';
 end;
 
-function MatchScore(const pPattern, pText: string): Integer;
+function MatchScore(const pPattern, pText: string): Integer;  // dl:ok too-many-exit-points@d700 -- measured 7 Exits (max 5); guard clauses, each refusal exits with its own result in one scoring routine
 var
-  lPat, lText, lLow: string;
-  lAt: Integer;
-  lFound: Boolean;
+  LPat, LText, LLow: string;
+  LAt: Integer;
+  LFound: Boolean;
 begin
-  lPat := pPattern.Trim.ToLower;
-  if lPat = '' then
+  LPat := pPattern.Trim.ToLower;
+  if LPat = '' then
     Exit(0);
-  lText := pText.Replace('&', '').Trim;
-  lLow := lText.ToLower;
-  if lPat.IndexOfAny(['*', '?']) >= 0 then
-    Exit(if GlobMatch('*' + lPat + '*', lLow) then SCORE_WILDCARD else 0);
-  if lLow = lPat then
+  LText := pText.Replace('&', '').Trim;
+  LLow := LText.ToLower;
+  if LPat.IndexOfAny(['*', '?']) >= 0 then
+    Exit(if GlobMatch('*' + LPat + '*', LLow) then SCORE_WILDCARD else 0);
+  if LLow = LPat then
     Exit(SCORE_EXACT);
-  if lLow.StartsWith(lPat) then
+  if LLow.StartsWith(LPat) then
     Exit(SCORE_PREFIX);
-  lFound := False;
-  lAt := lLow.IndexOf(lPat);
-  while lAt >= 0 do
+  LFound := False;
+  LAt := LLow.IndexOf(LPat);
+  while LAt >= 0 do
   begin
-    lFound := True;
-    if IsWordStart(lText, lAt) then
+    LFound := True;
+    if IsWordStart(LText, LAt) then
       Exit(SCORE_WORD);
-    lAt := lLow.IndexOf(lPat, lAt + 1);
+    LAt := LLow.IndexOf(LPat, LAt + 1);
   end;
-  if lFound then
+  if LFound then
     Exit(SCORE_SUBSTRING);
-  if IsInitialsPattern(lPat) and Initials(lText).Contains(lPat) then
+  if IsInitialsPattern(LPat) and Initials(LText).Contains(LPat) then
     Exit(SCORE_INITIALS);
   Result := 0;
 end;
@@ -247,10 +247,10 @@ end;
 
 function StrOf(const pObj: TJSONObject; const pKey: string): string;
 var
-  lValue: TJSONValue;
+  LValue: TJSONValue;
 begin
-  lValue := pObj.GetValue(pKey);
-  Result := (if lValue is TJSONString then TJSONString(lValue).Value else '');
+  LValue := pObj.GetValue(pKey);
+  Result := (if LValue is TJSONString then TJSONString(LValue).Value else '');
 end;
 
 procedure FillCommon(const pObj: TJSONObject; var pCmd: TDLCatalogCommand);
@@ -263,199 +263,199 @@ end;
 
 procedure AddVerbs(const pRoot: TJSONObject; const pList: TList<TDLCatalogCommand>);
 var
-  lArr: TJSONValue;
-  lCmd: TDLCatalogCommand;
+  LArr: TJSONValue;
+  LCmd: TDLCatalogCommand;
 begin
-  lArr := pRoot.GetValue(KEY_VERBS);
-  if lArr is not TJSONArray then
+  LArr := pRoot.GetValue(KEY_VERBS);
+  if LArr is not TJSONArray then
     Exit;
-  for var lItem in TJSONArray(lArr) do
+  for var lItem in TJSONArray(LArr) do
   begin
     if lItem is not TJSONObject then
       Continue;
-    lCmd := Default(TDLCatalogCommand);
-    lCmd.Kind := ckVerb;
-    lCmd.Path := StrOf(TJSONObject(lItem), 'verb').Trim;
-    if lCmd.Path = '' then
+    LCmd := Default(TDLCatalogCommand);
+    LCmd.Kind := ckVerb;
+    LCmd.Path := StrOf(TJSONObject(lItem), 'verb').Trim;
+    if LCmd.Path = '' then
       Continue;
-    lCmd.Caption := lCmd.Path;
-    FillCommon(TJSONObject(lItem), lCmd);
-    pList.Add(lCmd);
+    LCmd.Caption := LCmd.Path;
+    FillCommon(TJSONObject(lItem), LCmd);
+    pList.Add(LCmd);
   end;
 end;
 
 procedure AddMenus(const pRoot: TJSONObject; const pList: TList<TDLCatalogCommand>);
 var
-  lArr: TJSONValue;
-  lCmd: TDLCatalogCommand;
-  lParts: TArray<string>;
+  LArr: TJSONValue;
+  LCmd: TDLCatalogCommand;
+  LParts: TArray<string>;
 begin
-  lArr := pRoot.GetValue(KEY_MENUS);
-  if lArr is not TJSONArray then
+  LArr := pRoot.GetValue(KEY_MENUS);
+  if LArr is not TJSONArray then
     Exit;
-  for var lItem in TJSONArray(lArr) do
+  for var lItem in TJSONArray(LArr) do
   begin
     if lItem is not TJSONObject then
       Continue;
-    lCmd := Default(TDLCatalogCommand);
-    lCmd.Kind := ckMenu;
-    lCmd.Path := StrOf(TJSONObject(lItem), 'path').Trim;
-    if lCmd.Path = '' then
+    LCmd := Default(TDLCatalogCommand);
+    LCmd.Kind := ckMenu;
+    LCmd.Path := StrOf(TJSONObject(lItem), 'path').Trim;
+    if LCmd.Path = '' then
       Continue;
-    lParts := lCmd.Path.Split([MENU_SEP]);
-    for var lI := 0 to High(lParts) do
-      lParts[lI] := lParts[lI].Trim;
-    lCmd.Caption := CleanCaption(lParts[High(lParts)]);
-    lCmd.Menu := string.Join(MENU_JOIN, lParts, 0, High(lParts));
-    FillCommon(TJSONObject(lItem), lCmd);
-    pList.Add(lCmd);
+    LParts := LCmd.Path.Split([MENU_SEP]);
+    for var lI := 0 to High(LParts) do
+      LParts[lI] := LParts[lI].Trim;
+    LCmd.Caption := CleanCaption(LParts[High(LParts)]);
+    LCmd.Menu := string.Join(MENU_JOIN, LParts, 0, High(LParts));
+    FillCommon(TJSONObject(lItem), LCmd);
+    pList.Add(LCmd);
   end;
 end;
 
 function ParseCatalogJson(const pJson: string): TArray<TDLCatalogCommand>;
 var
-  lRoot: TJSONValue;
-  lList: TList<TDLCatalogCommand>;
+  LRoot: TJSONValue;
+  LList: TList<TDLCatalogCommand>;
 begin
   Result := nil;
-  lRoot := TJSONObject.ParseJSONValue(pJson);
-  if lRoot = nil then
+  LRoot := TJSONObject.ParseJSONValue(pJson);
+  if LRoot = nil then
     Exit;
-  lList := TList<TDLCatalogCommand>.Create;
+  LList := TList<TDLCatalogCommand>.Create;
   try
-    if lRoot is TJSONObject then
+    if LRoot is TJSONObject then
     begin
-      AddVerbs(TJSONObject(lRoot), lList);
-      AddMenus(TJSONObject(lRoot), lList);
+      AddVerbs(TJSONObject(LRoot), LList);
+      AddMenus(TJSONObject(LRoot), LList);
     end;
-    Result := lList.ToArray;
+    Result := LList.ToArray;
   finally
-    lList.Free;
-    lRoot.Free;
+    LList.Free;
+    LRoot.Free;
   end;
 end;
 
 function LoadCatalog(const pFile: string): TArray<TDLCatalogCommand>;
 var
-  lText: string;
+  LText: string;
 begin
   if not TFile.Exists(pFile) then
     Exit(nil);
   try
-    lText := TFile.ReadAllText(pFile, TEncoding.UTF8);
+    LText := TFile.ReadAllText(pFile, TEncoding.UTF8);
   except
     on EInOutError do
       Exit(nil);
     on EEncodingError do
       Exit(nil);
   end;
-  Result := ParseCatalogJson(lText);
+  Result := ParseCatalogJson(LText);
 end;
 
 { The last level of a menu path, cleaned: what a menu group is matched on. }
 function MenuLeaf(const pMenu: string): string;
 var
-  lAt: Integer;
+  LAt: Integer;
 begin
-  lAt := pMenu.LastIndexOf(MENU_SEP);
-  Result := CleanCaption(pMenu.Substring(lAt + 1));
+  LAt := pMenu.LastIndexOf(MENU_SEP);
+  Result := CleanCaption(pMenu.Substring(LAt + 1));
 end;
 
 procedure AddGroupItem(const pIndex: TDictionary<string, Integer>; const pGroups: TList<TDLGroupHit>;
   const pName: string; const pIsMenu: Boolean; const pItem: Integer);
 var
-  lAt: Integer;
-  lHit: TDLGroupHit;
+  LAt: Integer;
+  LHit: TDLGroupHit;
 begin
   if pName = '' then
     Exit;
-  if not pIndex.TryGetValue((if pIsMenu then 'M:' else 'G:') + pName, lAt) then
+  if not pIndex.TryGetValue((if pIsMenu then 'M:' else 'G:') + pName, LAt) then
   begin
-    lHit := Default(TDLGroupHit);
-    lHit.Name := pName;
-    lHit.IsMenu := pIsMenu;
-    lAt := pGroups.Add(lHit);
-    pIndex.Add((if pIsMenu then 'M:' else 'G:') + pName, lAt);
+    LHit := Default(TDLGroupHit);
+    LHit.Name := pName;
+    LHit.IsMenu := pIsMenu;
+    LAt := pGroups.Add(LHit);
+    pIndex.Add((if pIsMenu then 'M:' else 'G:') + pName, LAt);
   end;
-  lHit := pGroups[lAt];
-  lHit.Items := lHit.Items + [pItem];
-  pGroups[lAt] := lHit;
+  LHit := pGroups[LAt];
+  LHit.Items := LHit.Items + [pItem];
+  pGroups[LAt] := LHit;
 end;
 
 function CollectGroups(const pCommands: TArray<TDLCatalogCommand>; const pPattern: string): TArray<TDLGroupHit>;
 var
-  lIndex: TDictionary<string, Integer>;
-  lAll, lHits: TList<TDLGroupHit>;
-  lHit: TDLGroupHit;
+  LIndex: TDictionary<string, Integer>;
+  LAll, LHits: TList<TDLGroupHit>;
+  LHit: TDLGroupHit;
 begin
-  lIndex := TDictionary<string, Integer>.Create;
-  lAll := TList<TDLGroupHit>.Create;
-  lHits := TList<TDLGroupHit>.Create;
+  LIndex := TDictionary<string, Integer>.Create;
+  LAll := TList<TDLGroupHit>.Create;
+  LHits := TList<TDLGroupHit>.Create;
   try
     for var lI := 0 to High(pCommands) do
     begin
-      AddGroupItem(lIndex, lAll, pCommands[lI].Group, False, lI);
-      AddGroupItem(lIndex, lAll, pCommands[lI].Menu, True, lI);
+      AddGroupItem(LIndex, LAll, pCommands[lI].Group, False, lI);
+      AddGroupItem(LIndex, LAll, pCommands[lI].Menu, True, lI);
     end;
-    for lHit in lAll do
+    for LHit in LAll do
     begin
-      var lScored := lHit;
-      lScored.Score := MatchScore(pPattern, (if lHit.IsMenu then MenuLeaf(lHit.Name) else lHit.Name));
+      var lScored := LHit;
+      lScored.Score := MatchScore(pPattern, (if LHit.IsMenu then MenuLeaf(LHit.Name) else LHit.Name));
       if lScored.Score > 0 then
-        lHits.Add(lScored);
+        LHits.Add(lScored);
     end;
-    lHits.Sort(TComparer<TDLGroupHit>.Construct(
+    LHits.Sort(TComparer<TDLGroupHit>.Construct(
       function(const pLeft, pRight: TDLGroupHit): Integer
       begin
         Result := CompareValue(pRight.Score, pLeft.Score);
         if Result = 0 then
           Result := CompareText(pLeft.Name, pRight.Name);
       end));
-    Result := lHits.ToArray;
+    Result := LHits.ToArray;
   finally
-    lHits.Free;
-    lAll.Free;
-    lIndex.Free;
+    LHits.Free;
+    LAll.Free;
+    LIndex.Free;
   end;
 end;
 
 function SearchCommands(const pCommands: TArray<TDLCatalogCommand>; const pPattern: string): TDLSearchResult;
 var
-  lPat: string;
-  lHits: TList<TDLCommandHit>;
-  lHit: TDLCommandHit;
-  lCommands: TArray<TDLCatalogCommand>;
+  LPat: string;
+  LHits: TList<TDLCommandHit>;
+  LHit: TDLCommandHit;
+  LCommands: TArray<TDLCatalogCommand>;
 begin
   Result := Default(TDLSearchResult);
-  lPat := pPattern.Trim;
-  if lPat = '' then
+  LPat := pPattern.Trim;
+  if LPat = '' then
     Exit;
-  lHits := TList<TDLCommandHit>.Create;
+  LHits := TList<TDLCommandHit>.Create;
   try
     for var lI := 0 to High(pCommands) do
     begin
-      lHit.Index := lI;
-      lHit.Score := MatchScore(lPat, pCommands[lI].Caption);
-      if (lHit.Score = 0) and (pCommands[lI].Path <> pCommands[lI].Caption) then
-        lHit.Score := Max(0, MatchScore(lPat, pCommands[lI].Path) - PATH_PENALTY);
-      if lHit.Score > 0 then
-        lHits.Add(lHit);
+      LHit.Index := lI;
+      LHit.Score := MatchScore(LPat, pCommands[lI].Caption);
+      if (LHit.Score = 0) and (pCommands[lI].Path <> pCommands[lI].Caption) then
+        LHit.Score := Max(0, MatchScore(LPat, pCommands[lI].Path) - PATH_PENALTY);
+      if LHit.Score > 0 then
+        LHits.Add(LHit);
     end;
-    lCommands := pCommands;
-    lHits.Sort(TComparer<TDLCommandHit>.Construct(
+    LCommands := pCommands;
+    LHits.Sort(TComparer<TDLCommandHit>.Construct(
       function(const pLeft, pRight: TDLCommandHit): Integer
       begin
         Result := CompareValue(pRight.Score, pLeft.Score);
         if Result = 0 then
-          Result := CompareText(lCommands[pLeft.Index].Caption, lCommands[pRight.Index].Caption);
+          Result := CompareText(LCommands[pLeft.Index].Caption, LCommands[pRight.Index].Caption);
         if Result = 0 then
           Result := CompareValue(pLeft.Index, pRight.Index);
       end));
-    Result.Hits := lHits.ToArray;
+    Result.Hits := LHits.ToArray;
   finally
-    lHits.Free;
+    LHits.Free;
   end;
-  Result.Groups := CollectGroups(pCommands, lPat);
+  Result.Groups := CollectGroups(pCommands, LPat);
 end;
 
 end.

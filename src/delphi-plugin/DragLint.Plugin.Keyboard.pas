@@ -83,7 +83,7 @@ type
       procedure InlineInfoKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure FindUsagesKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure SymbolSearchKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
-      procedure FindCommandKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
+      procedure FindCommandKey(const pContext: IOTAKeyContext; pKeyCode: TShortCut; var pBindingResult: TKeyBindingResult);
       procedure QuickFixUsesKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure ReverseCallTreeKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure ButterflyKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
@@ -206,10 +206,10 @@ begin
   BindingResult:= krHandled;
 end;
 
-procedure TDragLintKeyboardBinding.FindCommandKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
+procedure TDragLintKeyboardBinding.FindCommandKey(const pContext: IOTAKeyContext; pKeyCode: TShortCut; var pBindingResult: TKeyBindingResult);
 begin
   InvokeFindCommand(nil);
-  BindingResult:= krHandled;
+  pBindingResult:= krHandled;
 end;
 
 procedure TDragLintKeyboardBinding.QuickFixUsesKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);

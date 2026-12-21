@@ -17,7 +17,7 @@ uses
 /// <param name="pText">One line of source text.</param>
 /// <returns>True when the line has a `with` statement keyword.</returns>
 /// <remarks>A line that starts inside a multi-line block comment is read as code; the engine then reports "nothing to apply".</remarks>
-function LineHoldsWith(const pText: string): Boolean;
+function LineHoldsWith(const pText: string): Boolean;  // dl:ok unused-public-symbol@5d38 -- public for the DLTester twin DLT.V210f11.Unwith (tests\dltester\areas\v210f11)
 
 /// <summary>The fixed arguments of the unwith preview: --db, --project.</summary>
 /// <param name="pDb">The project index.</param>

@@ -88,20 +88,20 @@ end;
 
 procedure TDLSearchBox.SetCatalog(const pCatalog: TArray<TDLCatalogCommand>; const pForms: TArray<TDLCommandForm>);
 var
-  lRow: TDLCatalogCommand;
-  lForm: TDLCommandForm;
+  LRow: TDLCatalogCommand;
+  LForm: TDLCommandForm;
 begin
   FCatalog := pCatalog;
   if FCatalog = nil then
-    for lForm in pForms do
+    for LForm in pForms do
     begin
-      lRow := Default(TDLCatalogCommand);
-      lRow.Kind := ckVerb;
-      lRow.Caption := lForm.Words;
-      lRow.Path := lForm.Words;
-      lRow.Group := lForm.Group;
-      lRow.About := lForm.About;
-      FCatalog := FCatalog + [lRow];
+      LRow := Default(TDLCatalogCommand);
+      LRow.Kind := ckVerb;
+      LRow.Caption := LForm.Words;
+      LRow.Path := LForm.Words;
+      LRow.Group := LForm.Group;
+      LRow.About := LForm.About;
+      FCatalog := FCatalog + [LRow];
     end;
   Fill;
 end;
@@ -127,28 +127,28 @@ end;
 
 procedure TDLSearchBox.Fill;
 var
-  lResult: TDLSearchResult;
-  lGroup: TDLGroupHit;
-  lHit: TDLCommandHit;
-  lNode: TTreeNode;
-  lIndex: Integer;
+  LResult: TDLSearchResult;
+  LGroup: TDLGroupHit;
+  LHit: TDLCommandHit;
+  LNode: TTreeNode;
+  LIndex: Integer;
 begin
   trvSearchResults.Items.BeginUpdate;
   try
     trvSearchResults.Items.Clear;
     if Trim(edtSearch.Text) <> '' then
     begin
-      lResult := SearchCommands(FCatalog, edtSearch.Text);
-      for lGroup in lResult.Groups do
+      LResult := SearchCommands(FCatalog, edtSearch.Text);
+      for LGroup in LResult.Groups do
       begin
-        lNode := trvSearchResults.Items.Add(nil, Format('%s (%d)', [lGroup.Name, Length(lGroup.Items)]));
-        for lIndex in lGroup.Items do
-          trvSearchResults.Items.AddChildObject(lNode, LeafText(RowAt(lIndex)), Pointer(lIndex + 1));
-        if Length(lGroup.Items) <= GROUP_OPEN_LIMIT then
-          lNode.Expand(False);
+        LNode := trvSearchResults.Items.Add(nil, Format('%s (%d)', [LGroup.Name, Length(LGroup.Items)]));
+        for LIndex in LGroup.Items do
+          trvSearchResults.Items.AddChildObject(LNode, LeafText(RowAt(LIndex)), Pointer(LIndex + 1));
+        if Length(LGroup.Items) <= GROUP_OPEN_LIMIT then
+          LNode.Expand(False);
       end;
-      for lHit in lResult.Hits do
-        trvSearchResults.Items.AddObject(nil, LeafText(RowAt(lHit.Index)), Pointer(lHit.Index + 1));
+      for LHit in LResult.Hits do
+        trvSearchResults.Items.AddObject(nil, LeafText(RowAt(LHit.Index)), Pointer(LHit.Index + 1));
     end;
   finally
     trvSearchResults.Items.EndUpdate;
@@ -167,22 +167,22 @@ end;
 { The row Enter runs when none is selected: the best direct hit, else the first row of the first group. }
 function TDLSearchBox.FirstHit: TTreeNode;
 var
-  lNode: TTreeNode;
+  LNode: TTreeNode;
 begin
-  lNode := trvSearchResults.Items.GetFirstNode;
-  while lNode <> nil do
+  LNode := trvSearchResults.Items.GetFirstNode;
+  while LNode <> nil do
   begin
-    if lNode.Data <> nil then
-      Exit(lNode);
-    lNode := lNode.GetNextSibling;
+    if LNode.Data <> nil then
+      Exit(LNode);
+    LNode := LNode.GetNextSibling;
   end;
-  lNode := trvSearchResults.Items.GetFirstNode;
-  Result := if lNode <> nil then lNode.GetFirstChild else nil;
+  LNode := trvSearchResults.Items.GetFirstNode;
+  Result := if LNode <> nil then LNode.GetFirstChild else nil;
 end;
 
 procedure TDLSearchBox.RunNode(pNode: TTreeNode);
 var
-  lCommand: TDLCatalogCommand;
+  LCommand: TDLCatalogCommand;
 begin
   if pNode = nil then
     Exit;
@@ -191,10 +191,10 @@ begin
     pNode.Expanded := not pNode.Expanded;  // a group: open or close it
     Exit;
   end;
-  lCommand := RowAt(NativeInt(pNode.Data) - 1);
+  LCommand := RowAt(NativeInt(pNode.Data) - 1);
   ClearBox;
   if Assigned(FOnRun) then
-    FOnRun(Self, lCommand);
+    FOnRun(Self, LCommand);
 end;
 
 procedure TDLSearchBox.edtSearchChange(Sender: TObject);
@@ -204,23 +204,23 @@ end;
 
 procedure TDLSearchBox.edtSearchKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
 var
-  lNode: TTreeNode;
+  LNode: TTreeNode;
 begin
   case Key of
     VK_RETURN:
       begin
-        lNode := trvSearchResults.Selected;
-        if lNode = nil then
-          lNode := FirstHit;
-        RunNode(lNode);
+        LNode := trvSearchResults.Selected;
+        if LNode = nil then
+          LNode := FirstHit;
+        RunNode(LNode);
         Key := 0;
       end;
     VK_DOWN:
       if trvSearchResults.Visible then
       begin
-        lNode := FirstHit;
-        if lNode <> nil then
-          trvSearchResults.Selected := lNode;
+        LNode := FirstHit;
+        if LNode <> nil then
+          trvSearchResults.Selected := LNode;
         trvSearchResults.SetFocus;
         Key := 0;
       end;

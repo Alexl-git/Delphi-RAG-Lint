@@ -57,7 +57,7 @@ type
     function IndexOf(const pRealPath: string): Integer;
     function GetEntries(pIndex: Integer): TGhostOverlayEntry;
   public
-    /// <summary>Creates an empty manifest.</summary>
+    /// <summary>Constructor: creates an empty manifest.</summary>
     constructor Create;
     /// <summary>Frees the entries.</summary>
     destructor Destroy; override;

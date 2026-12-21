@@ -160,7 +160,7 @@ implementation
 uses
   System.Math,
   Vcl.Graphics,
-  DragLint.Plugin.RefactorRun;
+  DragLint.Plugin.RefactorRun;  // dl:ok uses-global-census@b06d -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
 
 const
   FORM_WIDTH = 920;
@@ -204,13 +204,13 @@ begin
   FOnChanged:= pOnChanged;
   BevelOuter:= bvNone;
   ShowCaption:= False;
-  FCheck:= TCheckBox.Create(Self);  // dl:ok object-leak@7a31 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the panel frees it)
+  FCheck:= TCheckBox.Create(Self);
   FCheck.Parent:= Self;
   FCheck.Align:= alLeft;
   FCheck.Width:= ScaleValue(TOGGLE_CHECK_WIDTH);
   FCheck.Caption:= pCaption;
   FCheck.OnClick:= CheckClicked;
-  FEdit:= TEdit.Create(Self);  // dl:ok object-leak@7a32 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the panel frees it)
+  FEdit:= TEdit.Create(Self);
   FEdit.Parent:= Self;
   FEdit.Align:= alClient;
   FEdit.Enabled:= False;
@@ -315,7 +315,7 @@ begin
   BorderIcons:= [biSystemMenu, biMaximize];
   OnCloseQuery:= CloseQueryHandler;
 
-  Fields:= TPanel.Create(Self);  // dl:ok object-leak@f404 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
+  Fields:= TPanel.Create(Self);
   Fields.Parent:= Self;
   Fields.Align:= alTop;
   Fields.BevelOuter:= bvNone;
@@ -364,7 +364,7 @@ begin
   FFileList.Columns[0].AutoSize:= True;
   FFileList.OnSelectItem:= FileSelected;
 
-  Split:= TSplitter.Create(Self);  // dl:ok object-leak@2621 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
+  Split:= TSplitter.Create(Self);
   Split.Parent:= Self;
   Split.Align:= alLeft;
   Split.Left:= FFileList.Left + FFileList.Width;
@@ -397,7 +397,7 @@ var
   H  : Integer;
   Ctl: TControl;
 begin
-  Lbl:= TLabel.Create(Self);  // dl:ok object-leak@edae -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
+  Lbl:= TLabel.Create(Self);
   Lbl.Parent:= pParent;
   Lbl.Caption:= pField.Caption + (if pField.Required then ' *' else '');
   Lbl.Left:= ScaleValue(MARGIN);
@@ -435,7 +435,7 @@ begin
     rfkCheck:
       begin
         Lbl.Caption:= '';
-        var K: TCheckBox:= TCheckBox.Create(Self);  // dl:ok object-leak@edae -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
+        var K: TCheckBox:= TCheckBox.Create(Self);
         K.Parent:= pParent;
         K.Caption:= pField.Caption;
         K.Checked:= pField.Value <> '';
@@ -569,7 +569,7 @@ end;
 
 function TRefactorDialog.ToggleChecked(pIndex: Integer): Boolean;
 begin
-  Result:= (pIndex >= 0) and (pIndex <= High(FFieldControls)) and (FFieldControls[pIndex] is TToggleEdit)
+  Result:= InRange(pIndex, 0, High(FFieldControls)) and (FFieldControls[pIndex] is TToggleEdit)
     and TToggleEdit(FFieldControls[pIndex]).Checked;
 end;
 

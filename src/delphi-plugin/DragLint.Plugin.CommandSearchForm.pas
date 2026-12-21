@@ -85,6 +85,7 @@ const
   FORM_HEIGHT = 420;
   EDIT_MARGIN = 6;
   EDIT_HEIGHT = 24;
+  TREE_MARGIN_COUNT = 3;
   ELLIPSIS = '...';
 
 type
@@ -109,63 +110,69 @@ end;
 
 function CaptionMatches(const pItemCaption, pSegment: string): Boolean;
 var
-  lItem, lSeg: string;
+  LItem, LSeg: string;
 begin
-  lItem:= PlainCaption(pItemCaption);
-  lSeg:= PlainCaption(pSegment);
-  Result:= SameText(lItem, lSeg)
-    or SameText(ReplaceStr(lItem, ELLIPSIS, ''), ReplaceStr(lSeg, ELLIPSIS, ''));
+  LItem:= PlainCaption(pItemCaption);
+  LSeg:= PlainCaption(pSegment);
+  Result:= SameText(LItem, LSeg)
+    or SameText(ReplaceStr(LItem, ELLIPSIS, ''), ReplaceStr(LSeg, ELLIPSIS, ''));
 end;
 
 function RunMenuPath(pRoot: TMenuItem; const pPath: string): Boolean;
 var
-  lParts: TArray<string>;
-  lCur: TMenuItem;
-  lNext: TMenuItem;
-  lI, lJ: Integer;
+  LParts: TArray<string>;
+  LPart: string;
+  LCur: TMenuItem;
+  LNext: TMenuItem;
+  LChild: TMenuItem;
 begin
   Result:= False;
   if (pRoot = nil) or (pPath = '') then Exit;
-  lParts:= SplitString(StringReplace(pPath, PATH_SEP, #1, [rfReplaceAll]), #1);
-  lCur:= pRoot;
-  for lI:= 0 to High(lParts) do
+  LParts:= SplitString(StringReplace(pPath, PATH_SEP, #1, [rfReplaceAll]), #1);
+  LCur:= pRoot;
+  for LPart in LParts do
   begin
-    lNext:= nil;
-    for lJ:= 0 to lCur.Count - 1 do
-      if CaptionMatches(lCur.Items[lJ].Caption, lParts[lI]) then
+    LNext:= nil;
+    for LChild in LCur do
+      if CaptionMatches(LChild.Caption, LPart) then
       begin
-        lNext:= lCur.Items[lJ];
+        LNext:= LChild;
         Break;
       end;
-    if lNext = nil then Exit;
-    lCur:= lNext;
+    if LNext = nil then Exit;
+    LCur:= LNext;
   end;
-  if (lCur = pRoot) or (not lCur.Enabled) or (lCur.Count > 0) then Exit;
-  lCur.Click;
+  if (LCur = pRoot) or (not LCur.Enabled) or (LCur.Count > 0) then Exit;
+  LCur.Click;
   Result:= True;
 end;
 
 constructor TDLCommandSearchForm.CreateSearch(pOwner: TComponent; const pCommands: TArray<TDLCatalogCommand>);
+var
+  LMargin: Integer;
+  LEditHeight: Integer;
 begin
   inherited CreateNew(pOwner);
+  LMargin:= ScaleValue(EDIT_MARGIN);
+  LEditHeight:= ScaleValue(EDIT_HEIGHT);
   FCommands:= Copy(pCommands);
   Caption:= 'Find Command';
   BorderStyle:= bsSizeable;
   Position:= poScreenCenter;
-  ClientWidth:= FORM_WIDTH;
-  ClientHeight:= FORM_HEIGHT;
+  ClientWidth:= ScaleValue(FORM_WIDTH);
+  ClientHeight:= ScaleValue(FORM_HEIGHT);
   KeyPreview:= True;
   OnKeyDown:= FormKey;
   FEdit:= TEdit.Create(Self);
   FEdit.Parent:= Self;
-  FEdit.SetBounds(EDIT_MARGIN, EDIT_MARGIN, ClientWidth - 2 * EDIT_MARGIN, EDIT_HEIGHT);
+  FEdit.SetBounds(LMargin, LMargin, ClientWidth - 2 * LMargin, LEditHeight);
   FEdit.Anchors:= [akLeft, akTop, akRight];
   FEdit.TextHint:= 'Type a command: name, initials (rs), or *re*sy*';
   FEdit.OnChange:= EditChange;
   FTree:= TTreeView.Create(Self);
   FTree.Parent:= Self;
-  FTree.SetBounds(EDIT_MARGIN, EDIT_HEIGHT + 2 * EDIT_MARGIN, ClientWidth - 2 * EDIT_MARGIN,
-    ClientHeight - EDIT_HEIGHT - 3 * EDIT_MARGIN);
+  FTree.SetBounds(LMargin, LEditHeight + 2 * LMargin, ClientWidth - 2 * LMargin,
+    ClientHeight - LEditHeight - TREE_MARGIN_COUNT * LMargin);
   FTree.Anchors:= [akLeft, akTop, akRight, akBottom];
   FTree.ReadOnly:= True;
   FTree.HideSelection:= False;
@@ -175,41 +182,42 @@ end;
 
 procedure TDLCommandSearchForm.AddCommandNode(pParent: TTreeNode; pIndex: Integer);
 var
-  lNode: TTreeNode;
-  lText: string;
+  LNode: TTreeNode;
+  LText: string;
 begin
-  lText:= FCommands[pIndex].Caption;
+  if (pIndex < 0) or (pIndex >= Length(FCommands)) then Exit;
+  LText:= FCommands[pIndex].Caption;
   if FCommands[pIndex].Kind = ckMenu then
-    lText:= lText + '   [menu: ' + FCommands[pIndex].Path + ']'
+    LText:= LText + '   [menu: ' + FCommands[pIndex].Path + ']'
   else if FCommands[pIndex].About <> '' then
-    lText:= lText + '   ' + FCommands[pIndex].About;
-  lNode:= FTree.Items.AddChild(pParent, lText);
-  lNode.Data:= Pointer(pIndex + 1);
+    LText:= LText + '   ' + FCommands[pIndex].About;
+  LNode:= FTree.Items.AddChild(pParent, LText);
+  LNode.Data:= Pointer(pIndex + 1);
 end;
 
 procedure TDLCommandSearchForm.ApplyFilter(const pText: string);
 var
-  lRes: TDLSearchResult;
-  lGroup: TDLGroupHit;
-  lHit: TDLCommandHit;
-  lNode: TTreeNode;
-  lIdx: Integer;
+  LRes: TDLSearchResult;
+  LGroup: TDLGroupHit;
+  LHit: TDLCommandHit;
+  LNode: TTreeNode;
+  LIdx: Integer;
 begin
   FTree.Items.BeginUpdate;
   try
     FTree.Items.Clear;
     if Trim(pText) = '' then Exit;
-    lRes:= SearchCommands(FCommands, pText);
-    for lGroup in lRes.Groups do
+    LRes:= SearchCommands(FCommands, pText);
+    for LGroup in LRes.Groups do
     begin
-      lNode:= FTree.Items.Add(nil, lGroup.Name + ' (' + IntToStr(Length(lGroup.Items)) + ')');
-      lNode.Data:= nil;
-      for lIdx in lGroup.Items do
-        AddCommandNode(lNode, lIdx);
-      lNode.Expanded:= Length(lGroup.Items) <= GROUP_OPEN_MAX;
+      LNode:= FTree.Items.Add(nil, LGroup.Name + ' (' + IntToStr(Length(LGroup.Items)) + ')');
+      LNode.Data:= nil;
+      for LIdx in LGroup.Items do
+        AddCommandNode(LNode, LIdx);
+      LNode.Expanded:= Length(LGroup.Items) <= GROUP_OPEN_MAX;
     end;
-    for lHit in lRes.Hits do
-      AddCommandNode(nil, lHit.Index);
+    for LHit in LRes.Hits do
+      AddCommandNode(nil, LHit.Index);
     if FTree.Items.Count > 0 then
       FTree.Items[0].Selected:= True;
   finally
@@ -224,19 +232,19 @@ end;
 
 function TDLCommandSearchForm.RunSelected: Boolean;
 var
-  lNode: TTreeNode;
+  LNode: TTreeNode;
 begin
   Result:= False;
-  lNode:= FTree.Selected;
-  if lNode = nil then Exit;
-  if lNode.Data = nil then
+  LNode:= FTree.Selected;
+  if LNode = nil then Exit;
+  if LNode.Data = nil then
   begin
-    lNode.Expanded:= not lNode.Expanded;
+    LNode.Expanded:= not LNode.Expanded;
     Exit;
   end;
   if Assigned(FOnRun) then
   begin
-    FOnRun(FCommands[Integer(lNode.Data) - 1]);
+    FOnRun(FCommands[Integer(LNode.Data) - 1]);
     Result:= True;
   end;
   ModalResult:= mrOk;
@@ -249,37 +257,36 @@ end;
 
 procedure TDLCommandSearchForm.ProcessKey(var pKey: Word);
 var
-  lNode: TTreeNode;
+  LNode: TTreeNode;
 begin
-  lNode:= FTree.Selected;
+  LNode:= FTree.Selected;
   case pKey of
     VK_DOWN:
       begin
-        if lNode = nil then lNode:= FTree.Items.GetFirstNode
-        else lNode:= lNode.GetNextVisible;
-        if lNode <> nil then lNode.Selected:= True;
+        LNode:= if LNode = nil then FTree.Items.GetFirstNode else LNode.GetNextVisible;
+        if LNode <> nil then LNode.Selected:= True;
         pKey:= 0;
       end;
     VK_UP:
       begin
-        if lNode <> nil then lNode:= lNode.GetPrevVisible;
-        if lNode <> nil then lNode.Selected:= True;
+        if LNode <> nil then LNode:= LNode.GetPrevVisible;
+        if LNode <> nil then LNode.Selected:= True;
         pKey:= 0;
       end;
     VK_RIGHT:
-      if (lNode <> nil) and (lNode.Data = nil) and (FEdit.SelStart >= Length(FEdit.Text)) then
+      if (LNode <> nil) and (LNode.Data = nil) and (FEdit.SelStart >= Length(FEdit.Text)) then
       begin
-        lNode.Expanded:= True;
+        LNode.Expanded:= True;
         pKey:= 0;
       end;
     VK_LEFT:
-      if (lNode <> nil) and (FEdit.SelStart = 0) then
+      if (LNode <> nil) and (FEdit.SelStart = 0) then
       begin
-        if lNode.Data <> nil then lNode:= lNode.Parent;
-        if lNode <> nil then
+        if LNode.Data <> nil then LNode:= LNode.Parent;
+        if LNode <> nil then
         begin
-          lNode.Expanded:= False;
-          lNode.Selected:= True;
+          LNode.Expanded:= False;
+          LNode.Selected:= True;
           pKey:= 0;
         end;
       end;
@@ -304,22 +311,22 @@ end;
 
 procedure ShowCommandSearch(const pCommands: TArray<TDLCatalogCommand>; const pOnRun: TDLCommandRunEvent);
 var
-  lForm: TDLCommandSearchForm;
-  lHolder: TPickHolder;
+  LForm: TDLCommandSearchForm;
+  LHolder: TPickHolder;
 begin
-  lHolder:= TPickHolder.Create;
+  LHolder:= TPickHolder.Create;
   try
-    lForm:= TDLCommandSearchForm.CreateSearch(nil, pCommands);
+    LForm:= TDLCommandSearchForm.CreateSearch(nil, pCommands);
     try
-      lForm.OnRun:= lHolder.Take;
-      lForm.ShowModal;
+      LForm.OnRun:= LHolder.Take;
+      LForm.ShowModal;
     finally
-      lForm.Free;
+      LForm.Free;
     end;
-    if lHolder.Picked and Assigned(pOnRun) then
-      pOnRun(lHolder.Command);
+    if LHolder.Picked and Assigned(pOnRun) then
+      pOnRun(LHolder.Command);
   finally
-    lHolder.Free;
+    LHolder.Free;
   end;
 end;
 

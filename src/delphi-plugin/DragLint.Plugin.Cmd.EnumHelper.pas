@@ -22,7 +22,7 @@ uses
   DragLint.Plugin.SymbolRow,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
-  DragLint.Plugin.EnumHelperSpec,
+  DragLint.Plugin.EnumHelperSpec,  // dl:ok uses-global-census@9a5b -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   DRagLint.Core.ThreadJoin;
 
 const

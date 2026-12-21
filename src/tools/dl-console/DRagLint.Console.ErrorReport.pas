@@ -143,7 +143,7 @@ begin
   if SwitchAt(SWITCH_TEST_RAISE) > 0 then
   begin
     Raiser := TDLTestRaiser.Create(Application);
-    Timer := TTimer.Create(Raiser);  // dl:ok object-leak@cf12 -- REVIEWED 2026-12-21 CELOG: the timer is owned by Raiser, which Application owns; both are freed with Application
+    Timer := TTimer.Create(Raiser);
     Timer.Interval := TEST_RAISE_DELAY_MS;
     Timer.OnTimer := Raiser.TimerFired;
     Timer.Enabled := True;

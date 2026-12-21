@@ -89,9 +89,9 @@ type
     /// <param name="Sender">The timer.</param>
     procedure tmrPollTimer(Sender: TObject);
     /// <summary>Ctrl+K and Ctrl+F put the cursor in the command search box.</summary>
-    /// <param name="Msg">The key message.</param>
-    /// <param name="Handled">Set when the key was taken.</param>
-    procedure FormShortCut(var Msg: TWMKey; var Handled: Boolean);
+    /// <param name="pMsg">The key message.</param>
+    /// <param name="pHandled">Set when the key was taken.</param>
+    procedure FormShortCut(var pMsg: TWMKey; var pHandled: Boolean);
   strict private
     FEngineHint: string;
     FEngine: string;
@@ -497,12 +497,12 @@ begin
   lblStatus.Caption := 'not in this engine: ' + pCommand.Path;
 end;
 
-procedure TDLConsoleForm.FormShortCut(var Msg: TWMKey; var Handled: Boolean);
+procedure TDLConsoleForm.FormShortCut(var pMsg: TWMKey; var pHandled: Boolean);
 begin
-  if ((Msg.CharCode = Ord('K')) or (Msg.CharCode = Ord('F'))) and (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) >= 0) then
+  if ((pMsg.CharCode = Ord('K')) or (pMsg.CharCode = Ord('F'))) and (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) >= 0) then
   begin
     SearchBox.FocusBox;
-    Handled := True;
+    pHandled := True;
   end;
 end;
 

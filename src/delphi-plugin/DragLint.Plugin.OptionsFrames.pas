@@ -385,11 +385,12 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.BuildControls (DragLint.Plugin.OptionsFrames.pas)</para>
+    /// <para>Calls: DragLint.Plugin.HostContext.DLHostContext, DragLint.Plugin.HostContext.IDLHostContext.ShowRuleCatalog</para>
+    /// <seealso cref="DragLint.Plugin.HostContext.DLHostContext"/>
     /// <seealso cref="DragLint.Plugin.HostContext.IDLHostContext.ShowRuleCatalog"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.BuildControls"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.Load"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.LoadControls"/>
-    /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.ManifestPathForWrite"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure BtnEditRulesClick(Sender: TObject);

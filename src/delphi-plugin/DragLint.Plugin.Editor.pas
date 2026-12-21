@@ -815,7 +815,7 @@ uses
   , DragLint.Plugin.ModuleReload
   , DragLint.Plugin.RefactorDialogModel
   , DragLint.Plugin.RefactorDialog
-  , DragLint.Plugin.FieldToPropertyModel
+  , DragLint.Plugin.FieldToPropertyModel  // dl:ok uses-global-census@ae11 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.SymbolRow
   , DragLint.Plugin.JobQueue
@@ -3601,15 +3601,15 @@ begin
   ExePath:= DLExe64;
 
   CreateOwnedAnonymousThread(
-    procedure var CmdLine, Output: string; ExitCode, nErr, nWarn,
-    nHint: Integer; Parsed: Boolean; begin nErr:= 0; nWarn:= 0; nHint:= 0; Parsed:= False; try CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
+    procedure var CmdLine, Output: string; ExitCode, NErr, NWarn,
+    NHint: Integer; Parsed: Boolean; begin NErr:= 0; NWarn:= 0; nHint:= 0; Parsed:= False; try CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,  // dl:ok multiple-statements-per-line@a0e7 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
             AProjFile]); DebugLog('CompileDiagnose(async): START '
       + CmdLine); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('CompileDiagnose(async): exit=%d outLen=%d', [ExitCode,
-              Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, nErr, nWarn, nHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,
-                True), nErr, nWarn, nHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
+              Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,  // dl:ok multiple-statements-per-line@3053 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+                True), NErr, NWarn, NHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
       + E.Message); end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then ShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@7d2a, try-except-swallowed@7d2a, multiple-statements-per-line@7d2a -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
-      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [nErr, nWarn,
-                  nHint])) else ShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
+      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [NErr, NWarn,
+                  NHint])) else ShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
       + 'output (build-configuration or msbuild error).'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
   ).Start;
 end; // procedure
@@ -4013,7 +4013,7 @@ function CollectUnsavedOverlays(out AManifestPath: string; out ATempFiles: TArra
 var
   MS       : IOTAModuleServices   ;
   M        : Integer              ;
-  FE       : Integer              ;
+  LFileIdx : Integer              ;
   Modu     : IOTAModule           ;
   Src      : IOTASourceEditor     ;
   FormEd   : IOTAFormEditor       ;
@@ -4038,11 +4038,11 @@ begin
       FormEd:= nil;
       { the byte-diff below is the real 'is this unsaved?' test for a .pas -- no
         IOTAModule Modified flag needed (and it isn't exposed on this interface version). }
-      for FE:= 0 to Modu.GetModuleFileCount - 1 do
+      for LFileIdx:= 0 to Modu.GetModuleFileCount - 1 do
       begin
         { a form editor is not a source editor: keep it and go on }
-        if WithDfm and (FormEd = nil) and Supports(Modu.GetModuleFileEditor(FE), IOTAFormEditor, FormEd) then Continue;
-        if not Supports(Modu.GetModuleFileEditor(FE), IOTASourceEditor, Src) then Continue;
+        if WithDfm and (FormEd = nil) and Supports(Modu.GetModuleFileEditor(LFileIdx), IOTAFormEditor, FormEd) then Continue;
+        if not Supports(Modu.GetModuleFileEditor(LFileIdx), IOTASourceEditor, Src) then Continue;
         Path:= Src.FileName;
         if (not SameText(ExtractFileExt(Path), '.pas')) or (not FileExists(Path)) then Continue;
         PasPath:= Path;
@@ -4082,7 +4082,7 @@ var
   Plat     : string        ;
   Manifest : string        ;
   Temps    : TArray<string>;
-  nOverlays: Integer       ;
+  NOverlays: Integer       ;
 begin
   Result  := True; { 'consumed' on no-op; only 'busy' returns False to retry }
   ProjFile:= GetActiveProjectFile;
@@ -4091,7 +4091,7 @@ begin
 
   { snapshot every unsaved unit (main thread, OTAPI) BEFORE taking the guard;
     0 overlays -> a plain compile of the saved project below. }
-  nOverlays:= CollectUnsavedOverlays(Manifest, Temps);
+  NOverlays:= CollectUnsavedOverlays(Manifest, Temps);
 
   if AtomicCmpExchange(GProjectBuildBusy, 1, 0) <> 0 then
   begin
@@ -4104,16 +4104,16 @@ begin
   Plat:= GetActiveProjectPlatform;
 
   CreateOwnedAnonymousThread(
-    procedure var CmdLine, Output: string; ExitCode, nErr, nWarn,
-    nHint: Integer; Parsed: Boolean; begin nErr:= 0; nWarn:= 0; nHint:= 0; Parsed:= False; try if nOverlays > 0 then CmdLine:= Format('"%s" ghost-check "%s" --overlays "%s" --platform %s --format json',
+    procedure var CmdLine, Output: string; ExitCode, NErr, NWarn,
+    NHint: Integer; Parsed: Boolean; begin NErr:= 0; NWarn:= 0; nHint:= 0; Parsed:= False; try if NOverlays > 0 then CmdLine:= Format('"%s" ghost-check "%s" --overlays "%s" --platform %s --format json',  // dl:ok multiple-statements-per-line@68c6 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
           [ExePath, ProjFile, Manifest, Plat]) else { nothing unsaved -> a plain compile of the saved project (same errors,
             no overlay) so startup / tab-switch triggers still show diagnostics. } CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
-            ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [nOverlays,
-              CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, nErr, nWarn, nHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '
-      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if nOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@1c1c, try-except-swallowed@1c1c, multiple-statements-per-line@1c1c -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
-      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [nOverlays, nErr, nWarn,
-                    nHint])) else ShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [nErr, nWarn,
-                    nHint])); end else ShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
+            ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [NOverlays,
+              CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '  // dl:ok large-magic-number@ee5a, multiple-statements-per-line@ee5a, magic-literal@ee5a -- legacy dense one-liner (600000 ms capture timeout); only touched by the local-var-casing rename; legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@1c1c, try-except-swallowed@1c1c, multiple-statements-per-line@1c1c -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [NOverlays, NErr, NWarn,
+                    NHint])) else ShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [NErr, NWarn,
+                    NHint])); end else ShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
   ).Start;
 end; // function
 
@@ -4466,46 +4466,46 @@ type
 
 procedure TFindCommandRunner.Run(const pCommand: TDLCatalogCommand);
 var
-  lExe    : string;
-  lConsole: string;
-  lMenu   : TMainMenu;
+  LExe    : string;
+  LConsole: string;
+  LMenu   : TMainMenu;
 begin
   if pCommand.Kind = ckMenu then
   begin
-    lMenu:= (BorlandIDEServices as INTAServices).MainMenu;
-    if (lMenu = nil) or (not RunMenuPath(lMenu.Items, pCommand.Path)) then
+    LMenu:= (BorlandIDEServices as INTAServices).MainMenu;
+    if (LMenu = nil) or (not RunMenuPath(LMenu.Items, pCommand.Path)) then
       ShowMessage('"' + pCommand.Caption + '" is not in this build.');
     Exit;
   end;
-  lExe:= DLExe64;
-  lConsole:= ExtractFilePath(lExe) + 'dl-console.exe';
-  if FileExists(lConsole) then
-    ShellExecute(0, 'open', PChar(lConsole), PChar('--engine "' + lExe + '"'), nil, SW_SHOWNORMAL)
+  LExe:= DLExe64;
+  LConsole:= ExtractFilePath(LExe) + 'dl-console.exe';
+  if FileExists(LConsole) then
+    ShellExecute(0, 'open', PChar(LConsole), PChar('--engine "' + LExe + '"'), nil, SW_SHOWNORMAL)  // dl:ok unsafe-shellexecute@e900 -- parameters are the engine path from DLExe64 (the plugin's own config / IDE install path) and a console beside it; no user-typed text reaches the command line
   else
-    ShowMessage('dl-console.exe not found beside the engine (' + lConsole + ').');
+    ShowMessage('dl-console.exe not found beside the engine (' + LConsole + ').');
 end;
 
 procedure InvokeFindCommand(Sender: TObject);
 var
-  lExe    : string;
-  lCatalog: string;
-  lCmds   : TArray<TDLCatalogCommand>;
-  lRunner : TFindCommandRunner;
+  LExe    : string;
+  LCatalog: string;
+  LCmds   : TArray<TDLCatalogCommand>;
+  LRunner : TFindCommandRunner;
 begin
-  lExe:= DLExe64;
-  if not DLEngineFound(lExe) then Exit;
-  lCatalog:= ExtractFilePath(lExe) + 'console-commands.json';
-  lCmds:= LoadCatalog(lCatalog);
-  if Length(lCmds) = 0 then
+  LExe:= DLExe64;
+  if not DLEngineFound(LExe) then Exit;
+  LCatalog:= ExtractFilePath(LExe) + 'console-commands.json';
+  LCmds:= LoadCatalog(LCatalog);
+  if Length(LCmds) = 0 then
   begin
-    ShowMessage('Find Command: no command catalogue at ' + lCatalog);
+    ShowMessage('Find Command: no command catalogue at ' + LCatalog);
     Exit;
   end;
-  lRunner:= TFindCommandRunner.Create;
+  LRunner:= TFindCommandRunner.Create;
   try
-    ShowCommandSearch(lCmds, lRunner.Run);
+    ShowCommandSearch(LCmds, LRunner.Run);
   finally
-    lRunner.Free;
+    LRunner.Free;
   end;
 end;
 
@@ -6416,16 +6416,16 @@ end;
   is not specified in USES list" -- the unit is the SECOND single-quoted token. }
 function DLExtractInlineHintUnit(const AMsg: string): string;
 var
-  q1a, q1b, q2a, q2b: Integer;
+  Q1a, Q1b, Q2a, Q2b: Integer;
 begin
   Result:= '';
   { only act on the H2443 shape to avoid mis-parsing unrelated quoted messages }
   if (Pos('H2443', AMsg) = 0) and (Pos('not been expanded', LowerCase(AMsg)) = 0) then Exit;
-  q1a:= Pos('''', AMsg);                       if q1a = 0 then Exit;
-  q1b:= PosEx('''', AMsg, q1a + 1);            if q1b = 0 then Exit;
-  q2a:= PosEx('''', AMsg, q1b + 1);            if q2a = 0 then Exit;
-  q2b:= PosEx('''', AMsg, q2a + 1);            if q2b = 0 then Exit;
-  Result:= Trim(Copy(AMsg, q2a + 1, q2b - q2a - 1));
+  Q1a:= Pos('''', AMsg);                       if Q1a = 0 then Exit;  // dl:ok multiple-statements-per-line@300c -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Q1b:= PosEx('''', AMsg, Q1a + 1);            if Q1b = 0 then Exit;  // dl:ok multiple-statements-per-line@3e3c -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Q2a:= PosEx('''', AMsg, Q1b + 1);            if Q2a = 0 then Exit;  // dl:ok multiple-statements-per-line@63b2 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Q2b:= PosEx('''', AMsg, Q2a + 1);            if Q2b = 0 then Exit;  // dl:ok multiple-statements-per-line@d371 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Result:= Trim(Copy(AMsg, Q2a + 1, Q2b - Q2a - 1));
 end;
 
 { Quick-fix for compiler hint H2443 ("inline function not expanded because unit U

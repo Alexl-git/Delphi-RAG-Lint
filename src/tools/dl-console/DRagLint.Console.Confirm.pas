@@ -91,7 +91,7 @@ begin
     RunButton.Caption := 'Run';
     RunButton.ModalResult := mrOk;
     RunButton.SetBounds(CancelButton.Left - MARGIN - BUTTON_WIDTH, CancelButton.Top, BUTTON_WIDTH, BUTTON_HEIGHT);  // dl:ok control-fixed-bounds@3c9a -- REVIEWED 2026-12-18 CONSOLELINT: same code-built dialog layout from named constants
-    Always := TCheckBox.Create(Dialog);  // dl:ok object-leak@6088 -- REVIEWED 2026-12-20 R22: owned by Dialog (component owner and parent); freed with the form
+    Always := TCheckBox.Create(Dialog);
     Always.Parent := Dialog;
     Always.Name := 'chkConfirmAlways';
     Always.Caption := 'Always run without asking';

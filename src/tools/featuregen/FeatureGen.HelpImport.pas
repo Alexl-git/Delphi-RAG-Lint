@@ -407,7 +407,6 @@ var
   lNames: TList<string>;
   lClaims: TList<TBlockClaim>;
   lPass: TList<Integer>;
-  lK: Integer;
   lOrder: TArray<string>;
   lLines: TArray<string>;
   lUsageAt, lTail, lE, lS, lI, lJ, lEnd, lStart: Integer;
@@ -485,9 +484,8 @@ begin
     // phase 0: a surface that owned a block before keeps it (a later entry naming the same verb must not take it over);
     // phase 1: every other surface, in claim order
     for lPhase := 0 to 1 do
-    for lK := 0 to lPass.Count - 1 do
+    for lE in lPass do
     begin
-      lE := lPass[lK];
       if not (IsPublicEntry(lObjs[lE]) and (lObjs[lE].GetValue('surfaces') is TJSONArray)) then
         Continue;
       lSurfs := TJSONArray(lObjs[lE].GetValue('surfaces'));

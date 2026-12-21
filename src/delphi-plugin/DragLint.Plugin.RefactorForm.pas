@@ -135,7 +135,7 @@ function ShowExtractMethodDialog(const AFilePath: string; AFromLine, AToLine: In
 /// <param name="pLibraryDb">Platform library index ('' = no --library-db); without it the engine refuses every symbol that is not local to a routine.</param>
 /// <returns>Fields: Symbol qname and New name (both required), and a Write .bak backup check box (checked; unchecked adds --no-backup).</returns>
 /// <remarks>Pure. The caption stays 'drag-lint Rename Symbol'. DLTester area v210f05.</remarks>
-function BuildRenameSpec(const pExePath, pQName, pNewName, pDb, pFromFile, pLibraryDb: string): TRefactorDialogSpec;
+function BuildRenameSpec(const pExePath, pQName, pNewName, pDb, pFromFile, pLibraryDb: string): TRefactorDialogSpec;  // dl:ok unused-public-symbol@066a -- public for the DLTester twin DLT.V210f05.Dialogs (tests\dltester\areas\v210f05)
 
 /// <summary>The shared-dialog spec of Extract Method for one fixed source range.</summary>
 /// <param name="pExePath">drag-lint.exe.</param>
@@ -144,7 +144,7 @@ function BuildRenameSpec(const pExePath, pQName, pNewName, pDb, pFromFile, pLibr
 /// <param name="pToLine">1-based last line of the selection.</param>
 /// <returns>The `extract-method` verb with --in / --from-line / --to-line fixed; fields: Method name (required) and the backup check box. No --db.</returns>
 /// <remarks>Pure. The caption stays 'drag-lint Extract Method'. DLTester area v210f05.</remarks>
-function BuildExtractMethodSpec(const pExePath, pFilePath: string; pFromLine, pToLine: Integer): TRefactorDialogSpec;
+function BuildExtractMethodSpec(const pExePath, pFilePath: string; pFromLine, pToLine: Integer): TRefactorDialogSpec;  // dl:ok unused-public-symbol@9f1d -- public for the DLTester twin DLT.V210f05.Dialogs (tests\dltester\areas\v210f05)
 
 implementation
 
@@ -256,7 +256,7 @@ begin
     TRefactorField.Check('Write .bak backup before applying', '--no-backup', True, True)];
 end;
 
-procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string; const AFromFile: string;
+procedure ShowRefactorDialog(const ASuggestedQName: string; const AProjectDb: string; const AExePath: string; const ASuggestedNewName: string; const AFromFile: string;  // dl:ok too-many-parameters@8054 -- measured 8 parameters (max 7): the dialog entry point takes the catalogue pieces the caller already holds; grouping into a record is outside this cleanup
   const ALibraryDb: string; const ANotice: string; const AIsModified: TIsModified);
 begin
   var Spec: TRefactorDialogSpec:= BuildRenameSpec(AExePath, ASuggestedQName, ASuggestedNewName, AProjectDb, AFromFile, ALibraryDb);

@@ -57,7 +57,7 @@ begin
   Result:= 'SELECT DISTINCT name FROM symbols WHERE kind = ''unit'' ORDER BY name';
 end;
 
-function ParseMoveMemberUnits(const pJson: string; out pUnits: TArray<string>): Boolean;
+function ParseMoveMemberUnits(const pJson: string; out pUnits: TArray<string>): Boolean;  // dl:ok duplicate-code@0379 -- measured 189 tokens; sibling spec builder of ExtractSuperclassSpec with the same field walk, a shared helper is outside this cleanup
 var
   LDoc : TJSONValue;
   LRows: TJSONArray;

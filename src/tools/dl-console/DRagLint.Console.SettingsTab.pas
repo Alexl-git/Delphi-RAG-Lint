@@ -29,11 +29,8 @@ type
     FGeneral: TDLGeneralOptionsFrame;
     FIndexer: TDLIndexerOptionsFrame;
     FLinter: TDLLinterOptionsFrame;
-    FEditor: TDLEditorOptionsFrame;
-    FGroupConsole: TGroupBox;
+    FEditorPage: TDLEditorOptionsFrame;
     FAsk: TCheckBox;
-    FSave: TButton;
-    FRevert: TButton;
     function AddPage(const pName: string; pClass: TDLPageFrameClass): TDLPageFrame;
     function GetAskBeforeWrites: Boolean;
     procedure SetAskBeforeWrites(pValue: Boolean);
@@ -56,7 +53,7 @@ type
     /// <remarks>Call once the tab sits in the window: the pages have no owner, so MarkTree of the window does not reach them.</remarks>
     procedure MarkPages;
     /// <summary>The Editor page, for tests that must reach one of its boxes.</summary>
-    property EditorPage: TDLEditorOptionsFrame read FEditor;
+    property EditorPage: TDLEditorOptionsFrame read FEditorPage;
     /// <summary>True when the console asks before a command that changes files.</summary>
     /// <remarks>Setting it does not raise OnAskChanged; a click of the user does.</remarks>
     property AskBeforeWrites: Boolean read GetAskBeforeWrites write SetAskBeforeWrites;
@@ -75,48 +72,54 @@ const
   BAR_H = 40;
   BTN_W = 150;
   BTN_H = 26;
+  ASK_TOP = 20;
+  ASK_W = 420;
+  ASK_H = 20;
 
 constructor TDLSettingsTab.CreateIn(pParent: TWinControl);
 var
   Bar: TPanel;
+  LGroupConsole: TGroupBox;
+  LSave: TButton;
+  LRevert: TButton;
 begin
   inherited Create(pParent);
   Parent := pParent;
   Name := 'pnlSettings';
   BevelOuter := bvNone;
   Caption := '';
-  FGroupConsole := TGroupBox.Create(Self);
-  FGroupConsole.Name := 'grpConsoleSettings';
-  FGroupConsole.Caption := 'Console';
-  FGroupConsole.Parent := Self;
-  FGroupConsole.Align := alTop;
-  FGroupConsole.Height := GROUP_H;
+  LGroupConsole := TGroupBox.Create(Self);
+  LGroupConsole.Name := 'grpConsoleSettings';
+  LGroupConsole.Caption := 'Console';
+  LGroupConsole.Parent := Self;
+  LGroupConsole.Align := alTop;
+  LGroupConsole.Height := ScaleValue(GROUP_H);
   FAsk := TCheckBox.Create(Self);
   FAsk.Name := 'chkAskBeforeWrites';
   FAsk.Caption := 'Ask before a command that changes files';
-  FAsk.Parent := FGroupConsole;
-  FAsk.SetBounds(GAP, 20, 420, 20);
+  FAsk.Parent := LGroupConsole;
+  FAsk.SetBounds(ScaleValue(GAP), ScaleValue(ASK_TOP), ScaleValue(ASK_W), ScaleValue(ASK_H));
   FAsk.Checked := True;
   FAsk.OnClick := AskClick;
   Bar := TPanel.Create(Self);
   Bar.Name := 'pnlSettingsBar';
   Bar.Parent := Self;
   Bar.Align := alBottom;
-  Bar.Height := BAR_H;
+  Bar.Height := ScaleValue(BAR_H);
   Bar.BevelOuter := bvNone;
   Bar.Caption := '';
-  FSave := TButton.Create(Self);
-  FSave.Name := 'btnSettingsSave';
-  FSave.Caption := 'Save plugin settings';
-  FSave.Parent := Bar;
-  FSave.SetBounds(GAP, GAP, BTN_W, BTN_H);
-  FSave.OnClick := SaveClick;
-  FRevert := TButton.Create(Self);
-  FRevert.Name := 'btnSettingsRevert';
-  FRevert.Caption := 'Reload';
-  FRevert.Parent := Bar;
-  FRevert.SetBounds(GAP * 2 + BTN_W, GAP, BTN_W, BTN_H);
-  FRevert.OnClick := RevertClick;
+  LSave := TButton.Create(Self);
+  LSave.Name := 'btnSettingsSave';
+  LSave.Caption := 'Save plugin settings';
+  LSave.Parent := Bar;
+  LSave.SetBounds(ScaleValue(GAP), ScaleValue(GAP), ScaleValue(BTN_W), ScaleValue(BTN_H));
+  LSave.OnClick := SaveClick;
+  LRevert := TButton.Create(Self);
+  LRevert.Name := 'btnSettingsRevert';
+  LRevert.Caption := 'Reload';
+  LRevert.Parent := Bar;
+  LRevert.SetBounds(ScaleValue(GAP * 2 + BTN_W), ScaleValue(GAP), ScaleValue(BTN_W), ScaleValue(BTN_H));
+  LRevert.OnClick := RevertClick;
   FPages := TPageControl.Create(Self);
   FPages.Name := 'pcPluginSettings';
   FPages.Parent := Self;
@@ -124,7 +127,7 @@ begin
   FGeneral := TDLGeneralOptionsFrame(AddPage('General', TDLGeneralOptionsFrame));
   FIndexer := TDLIndexerOptionsFrame(AddPage('Indexer', TDLIndexerOptionsFrame));
   FLinter := TDLLinterOptionsFrame(AddPage('Linter', TDLLinterOptionsFrame));
-  FEditor := TDLEditorOptionsFrame(AddPage('Editor', TDLEditorOptionsFrame));
+  FEditorPage := TDLEditorOptionsFrame(AddPage('Editor', TDLEditorOptionsFrame));
 end;
 
 { A frame streams its own name (DLPageFrame) in Create, so two frames under one owner collide: each page gets a holder panel
@@ -155,7 +158,7 @@ begin
   MarkForTest(FGeneral, FGeneral.Name);
   MarkForTest(FIndexer, FIndexer.Name);
   MarkForTest(FLinter, FLinter.Name);
-  MarkForTest(FEditor, FEditor.Name);
+  MarkForTest(FEditorPage, FEditorPage.Name);
 end;
 
 procedure TDLSettingsTab.LoadFromStore;
@@ -163,7 +166,7 @@ begin
   FGeneral.Load;
   FIndexer.Load;
   FLinter.Load;
-  FEditor.Load;
+  FEditorPage.Load;
 end;
 
 procedure TDLSettingsTab.SaveToStore;
@@ -171,7 +174,7 @@ begin
   FGeneral.Save;
   FIndexer.Save;
   FLinter.Save;
-  FEditor.Save;
+  FEditorPage.Save;
 end;
 
 function TDLSettingsTab.GetAskBeforeWrites: Boolean;
