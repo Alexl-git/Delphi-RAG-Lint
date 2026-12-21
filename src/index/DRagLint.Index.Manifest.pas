@@ -642,25 +642,35 @@ type
       /// <c>.drag-lint.json</c> found by walking up from the working folder is read, neither as
       /// CLI defaults nor as a manifest override) and TInstalledLayout.ManifestLocation keeps the
       /// exe-dir drag-lint.json even when layout v2 has a %APPDATA% manifest. False when the key
-      /// is absent, false, not a JSON boolean, or the file is missing or unreadable.</returns>
+      /// is absent or false, or the file is missing or unreadable. FAIL CLOSED (2.2 ISOGUARD): a key that is not a JSON boolean (<c>"true"</c>) or that sits under <c>settings</c> reads as true, and one stderr warning names the file and the fix.</returns>
       /// <remarks>
       /// Precedence under isolation: explicit manifest (DRAGLINT_MANIFEST / --manifest,
       /// a per-run choice) &gt; exe-dir drag-lint.json; nothing else is read. Opt-in: an engine
       /// without the key behaves exactly as before. Touches: file system, environment.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.IgnoresLocalConfig (DRagLint.Index.Manifest.pas), DRagLint.LSP.Server.LibrariesVisibleToThisEngine (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Index.Manifest.ExeDirIsolated, DRagLint.Index.Manifest.ManifestFileFlag, System.SysUtils.GetEnvironmentVariable, System.SysUtils.Trim</para>
+      /// <para>Calls: DRagLint.Index.Manifest.ExeDirIsolated, DRagLint.Index.Manifest.ManifestIsolated, System.SysUtils.GetEnvironmentVariable, System.SysUtils.Trim</para>
       /// <para>Returns: ExeDirIsolated(AEngineDir)</para>
       /// <para>Touches: file system</para>
       /// <para>Directives: static</para>
       /// <seealso cref="DRagLint.Index.Manifest.ExeDirIsolated"/>
-      /// <seealso cref="DRagLint.Index.Manifest.ManifestFileFlag"/>
+      /// <seealso cref="DRagLint.Index.Manifest.ManifestIsolated"/>
       /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
       /// <seealso cref="System.SysUtils.Trim"/>
       /// <seealso cref="DRagLint.Index.Manifest.TManifestIO.ConfiguredStudio"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function IsIsolated(const AEngineDir: string): Boolean; static;
+
+      /// <summary>2.2 ISOGUARD: is the engine the DEPLOYED build of a repo -- its exe folder is
+      /// <c>third_party\dll-win32</c> or <c>third_party\dll-win64</c>?</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
+      /// <returns>True when the last two folder names are third_party and dll-win32|dll-win64
+      /// (case-insensitive). A private copy staged anywhere else (C:\TEMP, a lane folder) is False.</returns>
+      /// <remarks>Used with IsIsolated to decide whether a "db" taken from a machine-wide
+      /// .drag-lint.json may be WRITTEN: only a deployed or an isolated engine may. Pure string
+      /// test, touches no file.</remarks>
+      class function EngineIsDeployed(const AEngineDir: string): Boolean; static;
 
       /// <summary>The library Studio the engine's own manifest names: the string key
       /// <c>"settings": {"studio": "37.0"}</c> (a BDS key) of the manifest
@@ -1290,6 +1300,30 @@ begin
   end;
 end;
 
+{ FAIL CLOSED (2.2 ISOGUARD): does this manifest root ask for isolation? True when the top-level
+  "isolated" is the JSON boolean true -- and ALSO when the key is present but not a boolean
+  ("true", 1) or sits under "settings", where the engine never looked: a misspelt isolation must
+  not read as "not isolated". Each such case warns ONCE per process on stderr, naming APath
+  (skipped when AWarn is False or APath is empty). }
+function IsolatedKeyIsTrue(ARoot: TJSONObject; const APath: string; AWarn: Boolean): Boolean;
+var
+  VTop     : TJSONValue;
+  VSettings: TJSONValue;
+  Problem  : string;
+begin
+  Result:= False;
+  if ARoot = nil then Exit;
+  VTop:= ARoot.GetValue('isolated');
+  VSettings:= ARoot.GetValue('settings');
+  if VSettings is TJSONObject then VSettings:= TJSONObject(VSettings).GetValue('isolated') else VSettings:= nil;
+  Problem:= if (VTop <> nil) and (VTop is not TJSONBool) then 'the "isolated" key must be a JSON boolean (true), not ' + VTop.ToJSON
+    else if VSettings <> nil then '"isolated" sits under "settings", where the engine does not read it'
+    else '';
+  Result:= ((VTop is TJSONBool) and TJSONBool(VTop).AsBoolean) or (Problem <> '');
+  if (Problem <> '') and AWarn and (APath <> '') and FirstLoadWarning(APath + ': ' + Problem) then
+    Writeln(ErrOutput, 'WARNING: ', APath, ': ', Problem, '. Treating this engine as "isolated": true (fail closed). ' +
+      'Fix: write  "isolated": true  as a top-level key of that file, outside "settings" -- or delete the key.');
+end;
 function JsonStrArr(const AArr: TJSONArray): TArray<string>;
 var
   I: Integer;
@@ -1622,7 +1656,7 @@ begin
     end; // if
 
     V:= Root.GetValue(ISOLATED_KEY);
-    Result.Isolated:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
+    Result.Isolated:= IsolatedKeyIsTrue(Root, '', False);
 
     { -- docs block -- }
     var JDocs: TJSONObject:= GetManifestObject(Root, 'docs', '');
@@ -1739,18 +1773,16 @@ begin
   end;
 end;
 
-{ True when APath's top-level AKey is the JSON boolean true. }
-function ManifestFileFlag(const APath, AKey: string): Boolean;
+{ True when APath's manifest asks for isolation (IsolatedKeyIsTrue: fail closed, warns). }
+function ManifestIsolated(const APath: string): Boolean;
 begin
   var Root:= ParseManifestFile(APath);
   try
-    var V:= if Root = nil then nil else Root.GetValue(AKey);
-    Result:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
+    Result:= IsolatedKeyIsTrue(Root, APath, True);
   finally
     Root.Free;
   end;
 end;
-
 { The trimmed string value of APath's settings.AKey; '' when absent or not a string. }
 function ManifestFileSetting(const APath, AKey: string): string;
 begin
@@ -1769,7 +1801,7 @@ end;
 function ExeDirIsolated(const pEngineDir: string): Boolean;
 begin
   Result:= (pEngineDir <> '') and
-    ManifestFileFlag(TPath.Combine(pEngineDir, 'drag-lint.json'), TManifestIO.ISOLATED_KEY);
+    ManifestIsolated(TPath.Combine(pEngineDir, 'drag-lint.json'));
 end;
 
 { ---------------------------------------------------------------------- }
@@ -1942,10 +1974,17 @@ end;
 class function TManifestIO.IsIsolated(const AEngineDir: string): Boolean;
 begin
   var Explicit:= Trim(GetEnvironmentVariable(TInstalledLayout.MANIFEST_ENV));
-  if (Explicit <> '') and ManifestFileFlag(TPath.GetFullPath(Explicit), ISOLATED_KEY) then Exit(True);
+  if (Explicit <> '') and ManifestIsolated(TPath.GetFullPath(Explicit)) then Exit(True);
   Result:= ExeDirIsolated(AEngineDir);
 end;
 
+class function TManifestIO.EngineIsDeployed(const AEngineDir: string): Boolean;
+begin
+  var Dir:= ExcludeTrailingPathDelimiter(AEngineDir);
+  Result:= (Dir <> '') and
+    (SameText(ExtractFileName(Dir), 'dll-win32') or SameText(ExtractFileName(Dir), 'dll-win64')) and
+    SameText(ExtractFileName(ExcludeTrailingPathDelimiter(ExtractFilePath(Dir))), 'third_party');
+end;
 class function TManifestIO.ConfiguredStudio(const AEngineDir: string): string;
 begin
   var Located:= TInstalledLayout.ManifestLocation(AEngineDir);

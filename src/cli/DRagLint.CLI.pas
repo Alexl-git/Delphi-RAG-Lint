@@ -805,6 +805,7 @@ begin
     Dir:= ExtractFilePath(Dir.TrimRight(['\','/']));
   end;
   if Candidate = '' then Exit;
+  AArgs.DefaultsFile:= Candidate;
   try
     Content:= TFile.ReadAllText(Candidate);
     J:= TJSONObject.ParseJSONValue(Content) as TJSONObject;
@@ -7051,6 +7052,8 @@ begin
       IdxArgs.DbFromConfig:= False;
     end;
   end;
+  { 2.2 ISOGUARD: a db the defaults file chose is never WRITTEN by a stray engine copy (owner: fail closed). }
+  if IdxArgs.DbFromConfig and StrayEngineConfigWriteRefused('index', 'db', IdxArgs.DbConfigFile) then Exit(2);
   { STRAY (OQ14): a project may not live under a library root -- the library index already walks
     that folder, so a second project index of it would double-count it. Refused before any write. }
   var IsProjectTarget: Boolean:= (AArgs.ProjectPath <> '') or MatchText(ExtractFileExt(IndexTarget), ['.dpr', '.dproj', '.dpk']);
@@ -33402,6 +33405,19 @@ begin
   end;
 end;
 
+{ 2.2 ISOGUARD: "repo migrate --apply" rewrites the repository file; when that file came from the "project"
+  key of a defaults file (no --repo, no --project typed) only a deployed or isolated engine may do it. Reads and
+  the dry run (no --apply) stay allowed. True = refused, the message is on stderr, the caller exits 2. }
+function RepoMigrateFromDefaultsRefused(const AArgs: TArgs): Boolean;
+begin
+  Result:= False;
+  if not (SameText(AArgs.Command, 'repo') and SameText(AArgs.SubCommand, 'migrate')) then Exit;
+  if (AArgs.RepoPath <> '') or not AArgs.ProjectFromConfig then Exit;
+  var Applies: Boolean:= False;
+  for var I: Integer:= 1 to ParamCount do
+    if SameText(ParamStr(I), '--apply') then Applies:= True;
+  Result:= Applies and StrayEngineConfigWriteRefused('repo migrate --apply', 'project', AArgs.DefaultsFile);
+end;
 { The whole command line run; Run below adds the closed-stdout verdict.
   pCommand receives the parsed verb (empty when ParseArgs never returned). }
 function RunCommand(var pCommand: string): Integer;
@@ -33613,6 +33629,7 @@ begin
     else if Args.Command = 'verify-index'      then Result:= if NoDbResolved(Args.DbPath, 'verify-index') then 2 else RunVerifyIndexVerb(Args) { 1.53.0 LSP1-VERB: DRagLint.CLI.VerifyIndex }
     else if Args.Command = 'verify-edit'       then Result:= RunVerifyEditVerb(Args) { 1.70 LSPV-4: DRagLint.CLI.VerifyEdit }
     else if Args.Command = 'check-init'        then Result:= RunCheckInit(if Args.SubCommand <> '' then Args.SubCommand else Args.QName, Args.At, Args.DbPath, Args.ProjectPath, Args.AsJson or SameText(Args.Format, 'json'), Args.HbExplain, Args.MaxRoutines, Args.MaxSeconds) { 1.52 FRAME: DRagLint.CLI.CheckInit; v152 HBFIX --max-seconds }
+    else if RepoMigrateFromDefaultsRefused(Args) then Result:= 2 { 2.2 ISOGUARD }
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
     else if Args.Command = 'explain'           then Result:= RunExplain(if Args.SubCommand <> '' then Args.SubCommand else Args.Rule, Args.RulesDir, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Explain }
