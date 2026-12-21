@@ -1,6 +1,6 @@
 # data modules
 
-**Experimental in 1.67, opt-in.** drag-lint reads and writes table data through small **data modules**:
+**Experimental (since 1.67), opt-in.** drag-lint reads and writes table data through small **data modules**:
 one exe per kind of data (`dl-data-<kind>.exe`), started by drag-lint, spoken to over its stdin / stdout
 with protocol `dl-data 1`. A module knows its data and nothing else; drag-lint decides what moves, checks
 both ends and keeps the journal. The `data` verb is the direct way to use them; `repo regen-build
@@ -13,6 +13,19 @@ both ends and keeps the journal. The `data` verb is the direct way to use them; 
 | paradox | `modules\x86\dl-data-paradox.exe` | 32 | read only (needs an installed BDE; refuses by name without it) |
 | fake | test-only, never shipped | 64 / 32 | the deterministic fixture of the conformance suite |
 
+### Defaults (SPEC Q1-Q4, pinned in 2.2)
+
+* **Q1 -- never an existing database.** No `data` verb names an existing database (a file) or a non-empty folder as a
+  write target: `data export --output <existing file or non-empty folder>` is refused before any module starts
+  (`E_TARGET_NOT_NEW`, exit 2) and the file is left byte for byte as it was. `data import` does not exist yet; when
+  it comes it writes only into a NEW or job-owned target.
+* **Q2 -- `--via-modules` stays opt-in.** `repo regen-build --via-modules` is not the default: the in-engine pump is.
+  The flip SPEC planned for 1.68 never happened and the parity run on a rehearsal set was never made. Flipping it is an
+  owner decision, not a default that changed by itself.
+* **Q3 -- Paradox stays experimental.** Only a generated fixture backs it. `data modules` prints a status per module
+  and `--json` lists `known_kinds` (csv, firebird, paradox: experimental; fake: test-only), from one table.
+* **Q4 -- BDE missing is a named refusal.** `dl-data-paradox.exe` answers `E_DRIVER_MISSING` naming the registry key
+  and the `idapi32.dll` path it probed; it never installs or configures BDE.
 ## Running it from the CLI
 
 ```

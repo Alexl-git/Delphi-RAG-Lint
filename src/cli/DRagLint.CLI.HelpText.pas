@@ -769,6 +769,8 @@ begin
   Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is');
   Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
   Writeln('                               engine is refused; one named by the manifest is a warning.');
+  Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, firebird and paradox are');
+  Writeln('                               experimental (paradox: generated fixture only, needs an installed BDE), fake is test-only.');
   Writeln('  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).');
   Writeln('  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]');
   Writeln('                               The tables of a source (read-only), or the columns, wire types and key of one table.');
@@ -785,6 +787,8 @@ begin
   Writeln('                               is refused. One runner per job: a second one is refused with the pid of the first.');
   Writeln('  drag-lint data discard        --job-dir <export folder> [--json]   deletes the folder only when its journal says this job');
   Writeln('                               created it and it holds nothing an export does not write.');
+  Writeln('                               No verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);');
+  Writeln('                               import (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.');
   Writeln('                               No credential on the command line: --conn / --password are refused; the connection is a JSON object');
   Writeln('                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job');
   Writeln('                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,');
@@ -2215,6 +2219,8 @@ begin
     Writeln('                               <engine>\modules\x86\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is');
     Writeln('                               unusable; the first one of a kind is the one used. An installed module of another version than the');
     Writeln('                               engine is refused; one named by the manifest is a warning.');
+  Writeln('                               Each module and the JSON known_kinds carry a status from a table: csv, firebird and paradox are');
+  Writeln('                               experimental (paradox: generated fixture only, needs an installed BDE), fake is test-only.');
     Writeln('  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).');
     Writeln('  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]');
     Writeln('                               The tables of a source (read-only), or the columns, wire types and key of one table.');
@@ -2231,6 +2237,8 @@ begin
     Writeln('                               is refused. One runner per job: a second one is refused with the pid of the first.');
     Writeln('  drag-lint data discard        --job-dir <export folder> [--json]   deletes the folder only when its journal says this job');
     Writeln('                               created it and it holds nothing an export does not write.');
+  Writeln('                               No verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);');
+  Writeln('                               import (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.');
     Writeln('                               No credential on the command line: --conn / --password are refused; the connection is a JSON object');
     Writeln('                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job');
     Writeln('                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,');
