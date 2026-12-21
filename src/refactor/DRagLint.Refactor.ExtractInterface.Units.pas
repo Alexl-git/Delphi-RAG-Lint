@@ -82,7 +82,7 @@ function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string
 /// <param name="pNew">Receives the edited text (pText when pVar is created already).</param>
 /// <returns>False when the .dpr has no Application.CreateForm line (nothing to follow; the caller refuses).</returns>
 /// <remarks>Pure. The new line takes the indent of the line it follows. Comments and strings are masked.</remarks>
-function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;  // dl:ok unused-public-symbol@50a0 -- 2.2 D07 contract API for datamodule split --apply (D08); DLTester v220d07 pins it
 
 /// <summary>Adds pUnit to the uses clause of the section that holds line pLine (CompileGate.AddToUses: first entry; a
 /// unit section without a clause gets one).</summary>

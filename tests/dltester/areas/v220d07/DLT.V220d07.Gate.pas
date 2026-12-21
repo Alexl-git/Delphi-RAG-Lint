@@ -177,7 +177,7 @@ begin
       Olds.Add(F.Path, if F.Created then '' else TFile.ReadAllText(F.Path, TEncoding.ANSI));
     Assert.IsFalse(TDirectory.Exists(TPath.Combine(Dir, 'dm')), 'the preview made no folder');
     var O: TGateOutcome;
-    var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local -- the reference IS the held compiler slot
+    var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- the reference IS the held compiler slot
     try
       O:= ApplyGated(Req);
     finally
@@ -214,7 +214,7 @@ begin
   try
     var Req:= Request(Dir, DM_PAS.Replace('{$R *.dfm}' + CRLF + CRLF, '{$R *.dfm}' + CRLF + CRLF + DM_BROKEN));
     var O: TGateOutcome;
-    var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local -- the reference IS the held compiler slot
+    var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- the reference IS the held compiler slot
     try
       O:= ApplyGated(Req);
     finally
