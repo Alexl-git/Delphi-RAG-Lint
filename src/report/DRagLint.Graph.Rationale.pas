@@ -64,8 +64,29 @@ function MaskSecrets(const pText: string): string;
 /// <summary>Reads every note of an index.</summary>
 /// <param name="pConn">An open read-only connection.</param>
 /// <param name="pMask">True masks secret-looking tokens (the default of the verb); a comment holding DL:UNMASK is kept as written.</param>
-/// <returns>The notes; empty when the index has no comment rows.</returns>
-function LoadRationaleNotes(pConn: TFDConnection; pMask: Boolean): TRationaleNotes;
+/// <returns>The notes; empty when the index has no comment rows. A marker comment continued on the next `//` lines (same column, no
+/// marker of their own, no blank line between) is one note; a marker line that only wraps a prose sentence is no note.</returns>
+function LoadRationaleNotes(pConn: TFDConnection; pMask: Boolean): TRationaleNotes; overload;
+
+/// <summary>Reads every note of an index and caps their number.</summary>
+/// <param name="pConn">An open read-only connection.</param>
+/// <param name="pMask">As above.</param>
+/// <param name="pMax">The most notes to keep; 0 or less keeps all.</param>
+/// <param name="pCapNote">'' when nothing was dropped, else one line saying how many notes were kept and which were dropped.</param>
+/// <returns>The kept notes in file and line order. The rationale class (NOTE WHY RATIONALE IMPORTANT HACK WARNING) is kept before
+/// the work class (TODO FIXME BUG); inside a class the first notes in file order are kept.</returns>
+function LoadRationaleNotes(pConn: TFDConnection; pMask: Boolean; pMax: Integer; out pCapNote: string): TRationaleNotes; overload;
+
+/// <summary>Keeps at most pMax notes.</summary>
+/// <param name="pNotes">All notes, in file and line order.</param>
+/// <param name="pMax">The cap; 0 or less keeps all.</param>
+/// <param name="pCapNote">'' when nothing was dropped, else: "rationale notes capped at N (--rationale-max): kept K of M, dropped D (TODO 5, ...)".</param>
+/// <returns>The kept notes, order unchanged.</returns>
+function CapRationaleNotes(const pNotes: TRationaleNotes; pMax: Integer; out pCapNote: string): TRationaleNotes;
+
+const
+  /// <summary>The default of --rationale-max: the most notes a graph carries (0 = no cap).</summary>
+  RATIONALE_MAX_DEFAULT = 300;
 
 /// <summary>The JSON members of the drag-lint.graph/1 document: rationale_nodes and rationale_edges.</summary>
 /// <param name="pNotes">The notes.</param>
@@ -110,10 +131,11 @@ const
   LAST_ASCII = #126;
   CLASS_RATIONALE = 'rationale';
   CLASS_WORK = 'work';
-  { a marker word in any case, so a row is read only when it can hold one }
+  KIND_EOL = 'end-of-line';
+  { a row is read when it is a `//` line (it may continue a note) or can hold a marker word in any case }
   NOTES_SQL = 'SELECT c.file_id, f.path, c.line, c.end_line, c.text, c.anchor_kind, COALESCE(c.anchor_symbol_id, 0), ' +
-    'COALESCE(s.qualified_name, '''') FROM comment_facts c JOIN files f ON f.id = c.file_id ' +
-    'LEFT JOIN symbols s ON s.id = c.anchor_symbol_id WHERE c.text LIKE ''%note%'' OR c.text LIKE ''%why%'' ' +
+    'COALESCE(s.qualified_name, ''''), c.col FROM comment_facts c JOIN files f ON f.id = c.file_id ' +
+    'LEFT JOIN symbols s ON s.id = c.anchor_symbol_id WHERE c.text LIKE ''//%'' OR c.text LIKE ''%note%'' OR c.text LIKE ''%why%'' ' +
     'OR c.text LIKE ''%rationale%'' OR c.text LIKE ''%important%'' OR c.text LIKE ''%hack%'' OR c.text LIKE ''%warning%'' ' +
     'OR c.text LIKE ''%todo%'' OR c.text LIKE ''%fixme%'' OR c.text LIKE ''%bug%'' ' +
     'ORDER BY f.path COLLATE NOCASE, f.path, c.line, c.ordinal';
@@ -209,9 +231,102 @@ begin
   Result:= True;
 end;
 
+{ The comment without its delimiter, DocInsight slashes and blanks, white space collapsed. }
+function CommentBody(const pComment: string): string;
+begin
+  var I: Integer:= Length('//') + 1;
+  while (I <= Length(pComment)) and CharInSet(pComment[I], ['/', '*', '!']) do Inc(I);
+  Result:= Collapsed(Copy(pComment, I, MaxInt));
+end;
+
+{ A `//` line whose marker word only wraps a prose sentence ("... the list of work" / "TODO list continues it"): the line
+  above is a `//` comment that stops mid-sentence and the marker word is followed by a blank and a lower-case letter or '('.
+  The rule of the todo-comment lint, so the two agree. }
+function ContinuesProse(const pPrev, pText: string): Boolean;
+begin
+  Result:= False;
+  var Prev: string:= Trim(pPrev);
+  if (Length(Prev) <= Length('//')) or not Prev.StartsWith('//') then Exit;
+  if not (Prev[Length(Prev)].IsLetterOrDigit or CharInSet(Prev[Length(Prev)], [',', '-'])) then Exit;
+  var N: Integer:= Length(pText);
+  var I: Integer:= Length('//') + 1;
+  while (I <= N) and CharInSet(pText[I], ['/', '*', '!']) do Inc(I);
+  while (I <= N) and CharInSet(pText[I], [' ', #9]) do Inc(I);
+  while (I <= N) and pText[I].IsLetter do Inc(I);
+  if (I > N) or (pText[I] <> ' ') then Exit;
+  while (I <= N) and (pText[I] = ' ') do Inc(I);
+  Result:= (I <= N) and ((pText[I] = '(') or pText[I].IsLower);
+end;
+
+type
+  { the note being read, with what its continuation lines must match }
+  TOpenNote = record
+    Note: TRationaleNote;
+    Col: Integer;
+    DocLine: Boolean;
+    Full: Boolean;
+  end;
+
+{ Text of a finished note: unmask token, then masking. }
+function FinishedNote(var pOpen: TOpenNote; pMask: Boolean): TRationaleNote;
+begin
+  Result:= pOpen.Note;
+  if ContainsText(Result.Text, UNMASK_TOKEN) then Result.Text:= Collapsed(ReplaceText(Result.Text, UNMASK_TOKEN, ''))
+  else if pMask then Result.Text:= MaskSecrets(Result.Text);
+end;
+
+{ True when pText holds a review marker or another text a note never swallows. }
+function HasSkipText(const pText: string): Boolean;
+begin
+  Result:= False;
+  for var Skip: string in SKIP_TEXT do
+    if ContainsText(pText, Skip) then Result:= True;
+end;
+
+{ True when the comment row is the next line of the open note: same column, same slash kind, text of its own, no marker. }
+function IsContinuation(const pOpen: TOpenNote; const pText: string; pLine, pCol: Integer; const pKind: string; out pBody: string): Boolean;
+begin
+  Result:= False;
+  pBody:= '';
+  var Placed: Boolean:= (pOpen.Note.AnchorKind <> KIND_EOL) and (pKind <> KIND_EOL) and (pLine = pOpen.Note.EndLine + 1) and (pCol = pOpen.Col);
+  if Placed and pText.StartsWith('//') and (pText.StartsWith('///') = pOpen.DocLine) then
+  begin
+    pBody:= CommentBody(pText);
+    Result:= (pBody <> '') and not pBody.StartsWith('<') and not GStub.IsMatch(pBody) and not HasSkipText(pText);
+  end;
+end;
+
+{ Adds one continuation line to an open note; False when the line is no continuation. }
+function Continued(var pOpen: TOpenNote; const pText: string; pLine, pCol: Integer; const pKind: string): Boolean;
+begin
+  var Body: string;
+  Result:= IsContinuation(pOpen, pText, pLine, pCol, pKind, Body);
+  if Result then
+  begin
+    pOpen.Note.EndLine:= pLine;
+    if not pOpen.Full then
+    begin
+      var Joined: string:= pOpen.Note.Text + ' ' + Body;
+      if Length(Joined) > TEXT_MAX then
+      begin
+        Joined:= Copy(Joined, 1, TEXT_MAX - Length(ELLIPSIS)) + ELLIPSIS;
+        pOpen.Full:= True;
+      end;
+      pOpen.Note.Text:= Joined;
+    end;
+  end;
+end;
+
 function LoadRationaleNotes(pConn: TFDConnection; pMask: Boolean): TRationaleNotes;
 begin
+  var Unused: string;
+  Result:= LoadRationaleNotes(pConn, pMask, 0, Unused);
+end;
+
+function LoadRationaleNotes(pConn: TFDConnection; pMask: Boolean; pMax: Integer; out pCapNote: string): TRationaleNotes;
+begin
   Result:= nil;
+  pCapNote:= '';
   var Query: TFDQuery:= TFDQuery.Create(nil);
   var List: TList<TRationaleNote>:= TList<TRationaleNote>.Create;
   try
@@ -222,35 +337,88 @@ begin
     if not Has then Exit;
     Query.FetchOptions.Unidirectional:= True;
     Query.Open(NOTES_SQL);
+    var Open: TOpenNote:= Default(TOpenNote);
+    var HaveOpen: Boolean:= False;
+    var PrevFile: Int64:= -1;
+    var PrevEnd: Integer:= -1;
+    var PrevText, PrevKind: string;
     while not Query.Eof do
     begin
-      var Marker, Text: string;
-      if RationaleMarker(Query.Fields[4].AsString, Marker, Text) then
+      var FileId: Int64:= Query.Fields[0].AsLargeInt;
+      var Line: Integer:= Query.Fields[2].AsInteger;
+      var Text: string:= Query.Fields[4].AsString;
+      var Kind: string:= Query.Fields[5].AsString;
+      var Col: Integer:= Query.Fields[8].AsInteger;
+      var Marker, Body: string;
+      var IsNote: Boolean:= RationaleMarker(Text, Marker, Body);
+      var Below: Boolean:= (PrevFile = FileId) and (PrevEnd = Line - 1) and (PrevKind <> KIND_EOL) and (Kind <> KIND_EOL);
+      if IsNote and Below and Text.StartsWith('//') and ContinuesProse(PrevText, Text) then IsNote:= False;
+      if HaveOpen and ((FileId <> Open.Note.FileId) or IsNote or not Continued(Open, Text, Line, Col, Kind)) then
       begin
-        var Note: TRationaleNote:= Default(TRationaleNote);
-        Note.FileId:= Query.Fields[0].AsLargeInt;
-        Note.Path:= Query.Fields[1].AsString;
-        Note.UnitName:= ChangeFileExt(ExtractFileName(Note.Path), '');
-        Note.Line:= Query.Fields[2].AsInteger;
-        Note.EndLine:= Query.Fields[3].AsInteger;
-        Note.Marker:= Marker;
-        Note.MarkerClass:= if MatchStr(Marker, WORK_MARKERS) then CLASS_WORK else CLASS_RATIONALE;
-        var Unmasked: Boolean:= ContainsText(Text, UNMASK_TOKEN);
-        if Unmasked then Text:= Collapsed(ReplaceText(Text, UNMASK_TOKEN, ''))
-        else if pMask then Text:= MaskSecrets(Text);
-        Note.Text:= Text;
-        Note.AnchorKind:= Query.Fields[5].AsString;
-        Note.AnchorSymbol:= Query.Fields[6].AsLargeInt;
-        Note.AnchorQName:= Query.Fields[7].AsString;
-        List.Add(Note);
+        List.Add(FinishedNote(Open, pMask));
+        HaveOpen:= False;
       end;
+      if IsNote then
+      begin
+        Open:= Default(TOpenNote);
+        Open.Note.FileId:= FileId;
+        Open.Note.Path:= Query.Fields[1].AsString;
+        Open.Note.UnitName:= ChangeFileExt(ExtractFileName(Open.Note.Path), '');
+        Open.Note.Line:= Line;
+        Open.Note.EndLine:= Query.Fields[3].AsInteger;
+        Open.Note.Marker:= Marker;
+        Open.Note.MarkerClass:= if MatchStr(Marker, WORK_MARKERS) then CLASS_WORK else CLASS_RATIONALE;
+        Open.Note.Text:= Body;
+        Open.Note.AnchorKind:= Kind;
+        Open.Note.AnchorSymbol:= Query.Fields[6].AsLargeInt;
+        Open.Note.AnchorQName:= Query.Fields[7].AsString;
+        Open.Col:= Col;
+        Open.DocLine:= Text.StartsWith('///');
+        Open.Full:= Body.EndsWith(ELLIPSIS) and (Length(Body) >= TEXT_MAX);
+        HaveOpen:= Text.StartsWith('//');
+        if not HaveOpen then List.Add(FinishedNote(Open, pMask));
+      end;
+      PrevFile:= FileId;
+      PrevEnd:= Query.Fields[3].AsInteger;
+      PrevText:= Text;
+      PrevKind:= Kind;
       Query.Next;
     end;
-    Result:= List.ToArray;
+    if HaveOpen then List.Add(FinishedNote(Open, pMask));
+    Result:= CapRationaleNotes(List.ToArray, pMax, pCapNote);
   finally
     List.Free;
     Query.Free;
   end;
+end;
+
+function CapRationaleNotes(const pNotes: TRationaleNotes; pMax: Integer; out pCapNote: string): TRationaleNotes;
+begin
+  pCapNote:= '';
+  if (pMax <= 0) or (Length(pNotes) <= pMax) then Exit(pNotes);
+  var Keep: TArray<Boolean>;
+  SetLength(Keep, Length(pNotes));
+  var Left: Integer:= pMax;
+  for var Pass: string in [CLASS_RATIONALE, CLASS_WORK] do
+    for var i: Integer:= 0 to High(pNotes) do
+      if (pNotes[i].MarkerClass = Pass) and (Left > 0) then
+      begin
+        Keep[i]:= True;
+        Dec(Left);
+      end;
+  Result:= nil;
+  var Dropped: string:= '';
+  for var Marker: string in RATIONALE_MARKERS do
+  begin
+    var Count: Integer:= 0;
+    for var i: Integer:= 0 to High(pNotes) do
+      if not Keep[i] and (pNotes[i].Marker = Marker) then Inc(Count);
+    if Count > 0 then Dropped:= Dropped + (if Dropped = '' then '' else ', ') + Format('%s %d', [Marker, Count]);
+  end;
+  for var i: Integer:= 0 to High(pNotes) do
+    if Keep[i] then Result:= Result + [pNotes[i]];
+  pCapNote:= Format('rationale notes capped at %d (--rationale-max): kept %d of %d, dropped %d (%s)',
+    [pMax, Length(Result), Length(pNotes), Length(pNotes) - Length(Result), Dropped]);
 end;
 
 { pText as an ASCII JSON string. }

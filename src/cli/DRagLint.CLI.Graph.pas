@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.Rationale;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;
 
 // --- graph ------------------------------------------------------------------
 
@@ -227,6 +227,38 @@ begin
   if Result <> nil then Writeln(ErrOutput, Result.Summary);
 end;
 
+{ graph --rationale-max: the cap as a number (0 = none); an empty flag is the default cap. }
+function RationaleMaxOf(const AArgs: TArgs; out AFault: string): Integer;
+begin
+  AFault:= '';
+  Result:= RATIONALE_MAX_DEFAULT;
+  if AArgs.GraphRationaleMax = '' then Exit;
+  Result:= StrToIntDef(AArgs.GraphRationaleMax, -1);
+  if Result < 0 then
+  begin
+    AFault:= '--rationale-max takes a number of notes, 0 or more (got "' + AArgs.GraphRationaleMax + '")';
+    Result:= RATIONALE_MAX_DEFAULT;
+  end;
+end;
+
+{ The text of the refusal of --rationale-max, '' when it is fine. }
+function RationaleMaxFault(const AArgs: TArgs): string;
+begin
+  RationaleMaxOf(AArgs, Result);
+end;
+
+{ Notes are masked unless --no-rationale-mask or the setting settings.rationaleMask = false (manifest or .drag-lint.json). }
+function RationaleMaskOn(const AArgs: TArgs): Boolean;
+begin
+  Result:= not AArgs.GraphNoMask;
+  if not Result then Exit;
+  try
+    Result:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir).Settings.RationaleMask;
+  except
+    on Exception do Result:= True; { an unreadable manifest keeps the safe default }
+  end;
+end;
+
 { graph --format graphify. The report file is written beside the graph, so the two travel together. }
 function WriteGraphify(const AArgs: TArgs): Integer;
 const
@@ -236,6 +268,7 @@ const
 begin
   var Fault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
       '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else if RationaleMaxFault(AArgs) <> '' then RationaleMaxFault(AArgs)
     else if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
       '--level takes unit or symbol (got "' + AArgs.GraphLevel + '")'
     else if AArgs.GraphReport and (AArgs.Output = '') then '--with-report writes ' + REPORT_FILE + ' beside the graph; it needs --output <file>'
@@ -258,6 +291,7 @@ begin
     Docs:= LoadDocLinks(AArgs);
     if Docs = nil then Exit(2);
   end;
+  var Unused: string;
   var Options: TGraphifyOptions;
   Options.Level:= if SameText(AArgs.GraphLevel, 'unit') then glUnit else glSymbol;
   Options.Root:= AArgs.RootForm;
@@ -265,7 +299,8 @@ begin
   Options.WithMembers:= AArgs.GraphMembers;
   Options.Docs:= Docs;
   Options.Rationale:= not SameText(AArgs.GraphRationale, 'none');
-  Options.RationaleMask:= not AArgs.GraphNoMask;
+  Options.RationaleMask:= RationaleMaskOn(AArgs);
+  Options.RationaleMax:= RationaleMaxOf(AArgs, Unused);
   var Graph: TGraphifyExport;
   try
     Graph:= TGraphifyExport.Create(AArgs.DbPath, Options);
@@ -358,9 +393,12 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
-  if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+  var RationaleFault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+      '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else RationaleMaxFault(AArgs);
+  if RationaleFault <> '' then
   begin
-    Writeln(ErrOutput, 'ERROR: graph --rationale takes on or none (got "', AArgs.GraphRationale, '")');
+    Writeln(ErrOutput, 'ERROR: graph ', RationaleFault);
     Exit(2);
   end;
   if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify']) then
@@ -422,7 +460,21 @@ begin
     end;
 
     { 2.2 (G15): rationale notes ride along in every format, on unless --rationale none }
-    if not SameText(AArgs.GraphRationale, 'none') then Notes:= LoadRationaleNotes(Conn, not AArgs.GraphNoMask);
+    if not SameText(AArgs.GraphRationale, 'none') then
+    begin
+      var CapNote: string;
+      var MaxFault: string;
+      var CapMax: Integer:= RationaleMaxOf(AArgs, MaxFault);
+      var Drawn: TList<TRationaleNote>:= TList<TRationaleNote>.Create;
+      try
+        for var Note: TRationaleNote in LoadRationaleNotes(Conn, RationaleMaskOn(AArgs)) do
+          if Units.ContainsKey(Note.UnitName) then Drawn.Add(Note);
+        Notes:= CapRationaleNotes(Drawn.ToArray, CapMax, CapNote);
+      finally
+        Drawn.Free;
+      end;
+      if CapNote <> '' then Writeln(ErrOutput, CapNote);
+    end;
     if Format = 'dot' then
     begin
       for var Note: TRationaleNote in Notes do

@@ -40,6 +40,8 @@ type
     Rationale: Boolean;
     /// <summary>True masks secret-looking tokens in the note text; a comment holding DL:UNMASK is kept as written.</summary>
     RationaleMask: Boolean;
+    /// <summary>The most notes to draw (rationale class first); 0 = all. A cap that drops notes is said on the error output.</summary>
+    RationaleMax: Integer;
   end;
 
   /// <summary>One loaded graphify export: read the index once, then write the document as often as needed.</summary>
@@ -851,7 +853,10 @@ end;
   anchor is a stored fact of the index. }
 procedure TGraphifyExport.LoadRationale(pConn: TFDConnection);
 begin
-  for var Note: TRationaleNote in LoadRationaleNotes(pConn, FOptions.RationaleMask) do
+  var CapNote: string;
+  var Notes: TRationaleNotes:= LoadRationaleNotes(pConn, FOptions.RationaleMask, FOptions.RationaleMax, CapNote);
+  if CapNote <> '' then Writeln(ErrOutput, CapNote);
+  for var Note: TRationaleNote in Notes do
   begin
     var Target: Integer:= if Note.AnchorSymbol <> 0 then NodeOfSymbol(Note.AnchorSymbol) else -1;
     if Target < 0 then Target:= NodeOfFile(Note.FileId);

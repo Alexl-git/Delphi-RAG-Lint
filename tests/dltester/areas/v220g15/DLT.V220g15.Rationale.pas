@@ -22,6 +22,8 @@ type
     FFx: TT4e7Fx;
     function Export(const pFormat, pFile: string; const pExtra: array of string): string;
     function Notes(const pJson: string): string;
+    class function Lines(const pJson, pUnit: string; const pMarkers: array of string): string; static;
+    function LintLines(const pUnit: string): string;
   public
     /// <summary>Writes the small project and indexes it.</summary>
     [Setup] procedure Setup;
@@ -41,6 +43,14 @@ type
     [Test] procedure OtherFormatsCarryTheNotes;
     /// <summary>A wrong --rationale value ends with exit code 2.</summary>
     [Test] procedure WrongValueIsRefused;
+    /// <summary>A marker comment continued on the next `//` lines stays one note; a marker, a blank line or a wrapped TODO sentence ends or leaves it.</summary>
+    [Test] procedure ContinuationLinesStayOneNote;
+    /// <summary>TODO and FIXME notes are the todo-comment lint findings of the same unit, line for line.</summary>
+    [Test] procedure TodoNotesEqualTodoLint;
+    /// <summary>--rationale-max keeps the rationale class first, says what it dropped, 0 lifts the cap, a bad value exits 2.</summary>
+    [Test] procedure CapKeepsAndSaysWhatDropped;
+    /// <summary>settings.rationaleMask false in .drag-lint.json writes the text as it is; the default and a true value mask.</summary>
+    [Test] procedure MaskIsASetting;
   end;
 
 implementation
@@ -53,7 +63,9 @@ uses
   DLT.T2c4.Common;
 
 const
-  APP = 'program App;'#10'uses'#10'  RatA in ''RatA.pas'','#10'  RatB in ''RatB.pas'';'#10'begin'#10'end.'#10;
+  CAP = 4; { --rationale-max of the cap test: fewer than the notes of the fixture, more than none }
+  APP = 'program App;'#10'uses'#10'  RatA in ''RatA.pas'','#10'  RatB in ''RatB.pas'','#10 +
+    '  RatC in ''RatC.pas'';'#10'begin'#10'end.'#10;
   RAT_A = 'unit RatA;'#10 +
     'interface'#10 +
     'type'#10 +
@@ -105,14 +117,44 @@ const
     '  Tail;'#10 +
     'end;'#10 +
     'end.'#10;
+  RAT_C = 'unit RatC;'#10 +
+    'interface'#10 +
+    'procedure Cont;'#10 +
+    'procedure Todos;'#10 +
+    'implementation'#10 +
+    '// WHY: the retry waits'#10 +
+    '// because the driver drops'#10 +
+    '// the first call'#10 +
+    'procedure Cont;'#10 +
+    'begin'#10 +
+    'end;'#10 +
+    #10 +
+    '// NOTE: stops at the blank line'#10 +
+    #10 +
+    '// not part of the note'#10 +
+    #10 +
+    '// TODO: first item'#10 +
+    '// FIXME(bob): second item'#10 +
+    '{ TODO 2 -oAlex -cParser : wire it }'#10 +
+    '// TODO -oYADF : stub'#10 +
+    '// todo items live elsewhere'#10 +
+    '// the list of open work has a long sentence that wraps'#10 +
+    '// TODO list continues the sentence'#10 +
+    '// BUG: positive control, no todo-comment finding'#10 +
+    'procedure Todos;'#10 +
+    'begin'#10 +
+    'end;'#10 +
+    'end.'#10;
   RAT_B = 'unit RatB;'#10 +
     'interface'#10 +
-    'uses RatA;'#10 +
+    'uses RatA, RatC;'#10 +
     'procedure Go;'#10 +
     'implementation'#10 +
     'procedure Go;'#10 +
     'begin'#10 +
     '  Pub;'#10 +
+    '  Cont;'#10 +
+    '  Todos;'#10 +
     '  // NOTE: log in with password=hunter2 on the demo box'#10 +
     '  // NOTE: kept as written, password=hunter3 DL:UNMASK'#10 +
     '  // NOTE: key 0123456789abcdef0123456789abcdef in the sample'#10 +
@@ -133,6 +175,7 @@ begin
   FFx.Put('src\App.dpr', APP);
   FFx.Put('src\RatA.pas', RAT_A);
   FFx.Put('src\RatB.pas', RAT_B);
+  FFx.Put('src\RatC.pas', RAT_C);
   var R: TC4Res:= FFx.IndexProj(FFx.P('src\App.dpr'), FFx.Db, ['--library-db', 'none']);
   Assert.AreEqual(0, R.Code, 'index: ' + R.Out);
 end;
@@ -249,6 +292,99 @@ begin
   for var Format: string in ['graphify', 'json'] do
     Assert.AreEqual(2, FFx.Run(['graph', '--db', FFx.Db, '--format', Format, '--rationale', 'maybe']).Code, Format);
 end;
+
+{ Sorted line numbers (comma separated) of the rationale notes of one unit whose marker is in pMarkers, from a `graph --format json` file. }
+class function TDLV220RationaleTest.Lines(const pJson, pUnit: string; const pMarkers: array of string): string;
+begin
+  var Got: TList<Integer>:= TList<Integer>.Create;
+  var Graph: TJSONValue:= TJSONObject.ParseJSONValue(pJson);
+  try
+    for var Node: TJSONValue in Graph.GetValue<TJSONArray>('rationale_nodes') do
+      if EndsText('\' + pUnit + '.pas', Node.GetValue<string>('file')) and MatchText(Node.GetValue<string>('marker'), pMarkers) then
+        Got.Add(Node.GetValue<Integer>('line'));
+    Got.Sort;
+    Result:= '';
+    for var L: Integer in Got do Result:= Result + (if Result = '' then '' else ',') + IntToStr(L);
+  finally
+    Graph.Free;
+    Got.Free;
+  end;
+end;
+
+{ Sorted line numbers (comma separated) of the todo-comment findings of one unit. }
+function TDLV220RationaleTest.LintLines(const pUnit: string): string;
+begin
+  var R: TC4Res:= FFx.Run(['lint-all', '--db', FFx.Db, '--rule', 'todo-comment', '--json']);
+  var B: Integer:= R.Out.IndexOf('[');
+  Assert.IsTrue(B >= 0, 'lint-all printed no JSON array: ' + R.Out);
+  var Got: TList<Integer>:= TList<Integer>.Create;
+  var Arr: TJSONValue:= TJSONObject.ParseJSONValue(R.Out.Substring(B, R.Out.LastIndexOf(']') - B + 1));
+  Assert.IsNotNull(Arr, 'lint-all JSON did not parse: ' + R.Out);
+  try
+    for var F: TJSONValue in Arr as TJSONArray do
+      if (F.GetValue<string>('rule') = 'todo-comment') and EndsText('\' + pUnit + '.pas', F.GetValue<string>('file_path')) then
+        Got.Add(F.GetValue<Integer>('start_line'));
+    Got.Sort;
+    Result:= '';
+    for var L: Integer in Got do Result:= Result + (if Result = '' then '' else ',') + IntToStr(L);
+  finally
+    Arr.Free;
+    Got.Free;
+  end;
+end;
+
+procedure TDLV220RationaleTest.ContinuationLinesStayOneNote;
+begin
+  var Json: string:= Export('json', 'c.json', []);
+  Assert.IsTrue(ContainsText(Json, 'WHY: the retry waits because the driver drops the first call'), 'three // lines are one note');
+  Assert.IsTrue(ContainsText(Json, 'NOTE: stops at the blank line'), 'positive control: the note itself');
+  Assert.IsFalse(ContainsText(Json, 'not part of the note'), 'a blank line ends the note');
+  Assert.IsFalse(ContainsText(Json, 'first item FIXME'), 'a marker line is its own note');
+  Assert.IsFalse(ContainsText(Json, 'wraps TODO'), 'a wrapped TODO sentence is no note and joins none');
+  Assert.AreEqual('6,13,17,18,19,24', Lines(Json, 'RatC', ['WHY', 'NOTE', 'TODO', 'FIXME', 'BUG']));
+end;
+
+procedure TDLV220RationaleTest.TodoNotesEqualTodoLint;
+begin
+  var Notes: string:= Lines(Export('json', 'p.json', []), 'RatC', ['TODO', 'FIXME']);
+  var Lint: string:= LintLines('RatC');
+  Assert.AreNotEqual('', Lint, 'positive control: the todo-comment rule found the fixture markers');
+  Assert.AreEqual(Lint, Notes, 'TODO / FIXME notes = todo-comment findings (RatC lines)');
+end;
+
+procedure TDLV220RationaleTest.CapKeepsAndSaysWhatDropped;
+begin
+  var Full: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'json', '--output', FFx.P('all.json')]);
+  Assert.AreEqual(0, Full.Code, Full.Out);
+  Assert.IsFalse(ContainsText(Full.Out, 'dropped'), 'no cap, no dropped line (positive control)');
+  var Total: Integer:= (TJSONObject.ParseJSONValue(FFx.Text('all.json')).GetValue<TJSONArray>('rationale_nodes')).Count;
+  var Cut: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'json', '--output', FFx.P('cut.json'), '--rationale-max', IntToStr(CAP)]);
+  Assert.AreEqual(0, Cut.Code, Cut.Out);
+  var Kept: TJSONArray:= TJSONObject.ParseJSONValue(FFx.Text('cut.json')).GetValue<TJSONArray>('rationale_nodes');
+  Assert.AreEqual(CAP, Kept.Count, 'kept the cap');
+  for var Node: TJSONValue in Kept do
+    Assert.AreEqual('rationale', Node.GetValue<string>('class'), 'the rationale class is kept before the work class');
+  Assert.IsTrue(ContainsText(Cut.Out, Format('kept %d of %d, dropped %d', [CAP, Total, Total - CAP])), 'says what was kept and dropped: ' + Cut.Out);
+  Assert.IsTrue(ContainsText(Cut.Out, 'TODO'), 'names the dropped markers: ' + Cut.Out);
+  var Lifted: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'graphify', '--root', FFx.P('src'), '--output', FFx.P('lift.json'), '--rationale-max', '0']);
+  Assert.AreEqual(0, Lifted.Code, Lifted.Out);
+  Assert.IsFalse(ContainsText(Lifted.Out, 'dropped'), '0 lifts the cap');
+  var Capped: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'graphify', '--root', FFx.P('src'), '--output', FFx.P('gcut.json'), '--rationale-max', IntToStr(CAP)]);
+  Assert.IsTrue(ContainsText(Capped.Out, 'dropped'), 'graphify says it too: ' + Capped.Out);
+  Assert.AreEqual(2, FFx.Run(['graph', '--db', FFx.Db, '--format', 'json', '--rationale-max', 'many']).Code, 'not a number');
+  Assert.AreEqual(2, FFx.Run(['graph', '--db', FFx.Db, '--format', 'json', '--rationale-max', '-1']).Code, 'negative');
+end;
+
+procedure TDLV220RationaleTest.MaskIsASetting;
+begin
+  Assert.IsFalse(ContainsText(Export('json', 'd.json', []), 'hunter2'), 'default masks (positive control)');
+  FFx.Put('.drag-lint.json', '{"settings":{"rationaleMask":false}}');
+  FFx.Cwd:= FFx.Work;
+  Assert.IsTrue(ContainsText(Export('json', 's.json', []), 'hunter2'), 'the setting switches masking off');
+  FFx.Put('.drag-lint.json', '{"settings":{"rationaleMask":true}}');
+  Assert.IsFalse(ContainsText(Export('json', 't.json', []), 'hunter2'), 'true masks');
+end;
+
 
 initialization
   TDUnitX.RegisterTestFixture(TDLV220RationaleTest);

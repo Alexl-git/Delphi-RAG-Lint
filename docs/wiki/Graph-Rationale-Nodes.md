@@ -53,6 +53,14 @@ Examples:
 The text of a note is the comment from the marker on, white space collapsed to single blanks, at most 600 characters. A long
 `{ }` comment is one note.
 
+**Continuation lines.** A note written with `//` goes on while the next lines are `//` lines (or `///` lines after a `///` note) that
+start in the same column, carry text, and open with no marker of their own; each is appended to the text. A blank line, a code
+line, a line that is a note of its own, an XML tag line (`</summary>`) or a trailing comment after code ends it. Three lines
+`// WHY: the retry waits` / `// because the driver drops` / `// the first call` are one note whose `end_line` is the third.
+
+TODO and FIXME notes are the same comments the lint rule `todo-comment` reports, with one known difference: a bare marker without text
+(`// TODO`) is only a lint finding (a note needs 3 characters of text). DLTester `v220g15` pins the two lists equal, line for line, on a fixture.
+
 ## Which symbol a note explains
 
 The index decided, when it read the file, what each comment belongs to:
@@ -78,7 +86,7 @@ Notes are read by people and by AI clients, so drag-lint replaces secret-looking
 * well known token shapes (AWS access key ids, GitHub tokens, Slack tokens, `sk-` keys, JWTs);
 * hexadecimal strings of 32 or more characters.
 
-`--no-rationale-mask` switches masking off for the whole run. To keep one comment as written, put `DL:UNMASK` anywhere in it;
+Masking can be switched off for the whole run with `--no-rationale-mask`, or for good with the setting below. To keep one comment as written, put `DL:UNMASK` anywhere in it;
 the token itself is dropped from the note. Masking is a safety net, not a guarantee: do not write secrets in comments.
 
 ## Turning it on and off
@@ -87,7 +95,37 @@ the token itself is dropped from the note. Masking is a safety net, not a guaran
 |---|---|
 | `--rationale on` (default) | notes in every format |
 | `--rationale none` | no notes; the output is the same as before notes existed |
+| `--rationale-max <n>` | at most n notes (default 300; 0 = no cap); see "How many notes" |
 | `--no-rationale-mask` | note text is written as it is in the source |
+
+## The setting: masking on or off for good
+
+`--no-rationale-mask` is a flag for one run. To keep note text as written in every run, set it in `drag-lint.json` (next to the engine) or in a project
+`.drag-lint.json`:
+
+```json
+{ "settings": { "rationaleMask": false } }
+```
+
+`true` (the default) masks. A project file overrides the engine file key by key, like every other `settings` key. The flag `--no-rationale-mask`
+turns masking off whatever the setting says. An unreadable file keeps masking on.
+
+## How many notes: `--rationale-max`
+
+A graph carries at most `--rationale-max <n>` notes, default **300**; `0` lifts the cap, a value that is not a whole number of 0 or more
+ends with exit code 2. When notes are dropped, drag-lint says so on the error output, once:
+
+```
+rationale notes capped at 300 (--rationale-max): kept 300 of 1412, dropped 1112 (TODO 902, FIXME 140, NOTE 70)
+```
+
+The notes of the `rationale` class (NOTE, WHY, RATIONALE, IMPORTANT, HACK, WARNING) are kept first, then the `work` class (TODO, FIXME,
+BUG); inside a class the first notes in file order. The kept notes stay in file and line order. For `dot`, `mermaid`, `json` and `html` only
+notes of units the graph draws count toward the cap.
+
+Why 300: drag-lint's own index has 76 notes (61 WHY, 14 NOTE, 1 WARNING), two application test projects 6 and 9 (all TODO or IMPORTANT), and the
+`todo-comment` rule finds 83 TODO or FIXME comments in the largest legacy client we measured. 300 is about four times the largest count
+measured, so a normal project loses nothing, while a legacy project with thousands of TODO comments still draws a readable graph.
 
 ## What it looks like
 
@@ -117,7 +155,6 @@ Every note link is EXTRACTED: the anchor is a fact of the index. The header coun
 * A note is one comment: a `//` comment of several lines gives one note per line that opens with a marker.
 * Only files the index read have notes: a project index, not a library index.
 * `dl:ok` reasons, DocInsight `<remarks>` text and Delphi `{ DONE }` items are not notes.
-* Nothing limits the number of notes: a very large legacy project can add thousands of nodes; use `--name` or
-  `--rationale none` to cut them.
+* The default cap is 300 notes (`--rationale-max`); a project with more has the rest dropped as described below.
 
 See also: [Export Graph (DOT)](Export-Graph-DOT.md).
