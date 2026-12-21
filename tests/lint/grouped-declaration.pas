@@ -9,12 +9,12 @@ type
     FC: Integer;  // MISS
   end;
 
-procedure P(A, B: Integer);  // HIT
+procedure P(A, B: Integer);  // MISS
 procedure Q(A: Integer; B: Integer);  // MISS
 
 implementation
 
-procedure P(A, B: Integer);  // HIT
+procedure P(A, B: Integer);  // MISS
 var
   i, j: Integer;  // HIT
   k: Integer;  // MISS

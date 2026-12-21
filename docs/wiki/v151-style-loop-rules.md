@@ -25,7 +25,9 @@ are off and are chosen with `--rule <id>` or the `enabled` list of the lint conf
 ## Off by default
 * **missing-begin-end** -- the body of if / else / for / while / for-in / with is a single
   statement without begin..end. An `else if` link, and a body that is itself begin, try,
-  case or asm, are accepted.
+  case or asm, are accepted. A jump body on the same line as its then / else / do (if C then Exit;,
+  Exit(x), Continue, Break, raise) is accepted too (2.3): a statement added below it is visibly outside the
+  branch. A jump on the line after the then still fires.
 * **redundant-begin-end** -- begin..end around one statement in those positions. A then-branch
   of an if..else whose lone statement is itself an if / loop is left alone (dangling else).
 * **prefer-case** -- three or more links of an if / else-if chain compare the same plain name
