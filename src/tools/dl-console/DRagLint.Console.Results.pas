@@ -28,7 +28,7 @@ type
 
 /// <summary>Whether a command line is one whose --json answer the console shows as a list.</summary>
 /// <param name="pArgs">The arguments after 'drag-lint', as the command box holds them.</param>
-/// <returns>True for query (also find-callers), lint, lint-all, usages and impact with a --json token.</returns>
+/// <returns>True for query (also find-callers), lint, lint-all, usages, impact and communities with a --json token.</returns>
 function IsListVerb(const pArgs: string): Boolean;
 
 /// <summary>Reads the JSON array of objects out of an engine answer.</summary>
@@ -36,6 +36,12 @@ function IsListVerb(const pArgs: string): Boolean;
 /// <param name="pSet">The columns and rows; empty when False is returned.</param>
 /// <returns>True when an array of objects was found (it may hold no rows).</returns>
 function ParseResultRows(const pText: string; out pSet: TDLResultSet): Boolean;
+
+/// <summary>The page a graph --interactive run writes, so the console can open it.</summary>
+/// <param name="pArgs">The arguments after 'drag-lint', as the command box holds them.</param>
+/// <returns>The --output file of a graph command that has --interactive; '' for any other command or when no file is named.</returns>
+/// <remarks>A path with spaces must be in double quotes, as the command box needs it anyway.</remarks>
+function GraphPageOf(const pArgs: string): string;
 
 implementation
 
@@ -45,8 +51,12 @@ uses
   System.SysUtils;
 
 const
-  LIST_VERBS: array[0..4] of string = ('query', 'lint', 'lint-all', 'usages', 'impact');
-  CELL_KEYS: array[0..8] of string = ('rule', 'severity', 'kind', 'qualified_name', 'name', 'name_text', 'message', 'resolution', 'place');
+  LIST_VERBS: array[0..5] of string = ('query', 'lint', 'lint-all', 'usages', 'impact', 'communities');
+  CELL_KEYS: array[0..12] of string = ('rule', 'severity', 'kind', 'id', 'size', 'cohesion', 'qualified_name', 'name', 'name_text', 'label', 'message', 'resolution', 'place');
+  KEY_COMMUNITIES = 'communities';
+  VERB_GRAPH = 'graph';
+  SWITCH_INTERACTIVE = '--interactive';
+  SWITCH_OUTPUT = '--output';
   FILE_KEYS: array[0..2] of string = ('file', 'file_path', 'path');
   LINE_KEYS: array[0..1] of string = ('start_line', 'line');
   SWITCH_JSON = '--json';
@@ -76,11 +86,37 @@ begin
   end;
 end;
 
+{ The communities answer is one object (schema communities/1); its rows are the array under 'communities'. }
+function CommunitiesArray(const pText: string): string;
+var
+  First: Integer;
+  Doc: TJSONValue;
+  Items: TJSONValue;
+begin
+  Result := '';
+  First := if pText.StartsWith('{') then 0 else pText.IndexOf(#10 + '{') + 1;
+  if (First < 0) or ((First = 0) and not pText.StartsWith('{')) then
+    Exit;
+  Doc := TJSONObject.ParseJSONValue(pText.Substring(First));
+  try
+    if Doc is TJSONObject then
+    begin
+      Items := TJSONObject(Doc).GetValue(KEY_COMMUNITIES);
+      if Items is TJSONArray then
+        Result := Items.ToJSON;
+    end;
+  finally
+    Doc.Free;
+  end;
+end;
+
 function FindArray(const pText: string): string;
 var
   First, Last: Integer;
 begin
-  Result := '';
+  Result := CommunitiesArray(pText);
+  if Result <> '' then
+    Exit;
   First := 0;
   if not pText.StartsWith('[') then
   begin
@@ -110,6 +146,60 @@ begin
     if pObj.GetValue(Key) <> nil then
       Exit(Key);
   Result := '';
+end;
+
+{ Splits like a command line: a double quote groups, and the quotes themselves are dropped. }
+function SplitArgs(const pArgs: string): TArray<string>;
+var
+  Words: TList<string>;
+  Word: TStringBuilder;
+  C: Char;
+  Quoted: Boolean;
+begin
+  Words := TList<string>.Create;
+  Word := TStringBuilder.Create;
+  try
+    Quoted := False;
+    for C in pArgs do
+      if C = '"' then
+        Quoted := not Quoted
+      else if (C = ' ') and not Quoted then
+      begin
+        if Word.Length > 0 then
+          Words.Add(Word.ToString);
+        Word.Clear;
+      end
+      else
+        Word.Append(C);
+    if Word.Length > 0 then
+      Words.Add(Word.ToString);
+    Result := Words.ToArray;
+  finally
+    Word.Free;
+    Words.Free;
+  end;
+end;
+
+function GraphPageOf(const pArgs: string): string;
+var
+  Tokens: TArray<string>;
+  I: Integer;
+  Interactive: Boolean;
+begin
+  Result := '';
+  Tokens := SplitArgs(pArgs);
+  if (Length(Tokens) = 0) or not SameText(Tokens[0], VERB_GRAPH) then
+    Exit;
+  Interactive := False;
+  for I := 1 to High(Tokens) do
+  begin
+    if SameText(Tokens[I], SWITCH_INTERACTIVE) then
+      Interactive := True
+    else if SameText(Tokens[I], SWITCH_OUTPUT) and (I < High(Tokens)) then
+      Result := Tokens[I + 1];
+  end;
+  if not Interactive then
+    Result := '';
 end;
 
 function ParseResultRows(const pText: string; out pSet: TDLResultSet): Boolean;

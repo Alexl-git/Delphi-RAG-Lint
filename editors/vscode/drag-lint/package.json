@@ -71,6 +71,16 @@
         "category": "drag-lint"
       },
       {
+        "command": "dragLint.openInteractiveGraph",
+        "title": "Open Interactive Graph",
+        "category": "drag-lint"
+      },
+      {
+        "command": "dragLint.showCommunities",
+        "title": "Show Communities",
+        "category": "drag-lint"
+      },
+      {
         "command": "dragLint.fixFinding",
         "title": "Fix with drag-lint",
         "category": "drag-lint"

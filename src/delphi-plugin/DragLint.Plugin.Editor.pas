@@ -828,6 +828,7 @@ uses
   , DragLint.Plugin.ReportText  // dl:unit DragLint.Plugin.ReportText accepted -- the command builders of Find Unit, Ancestors and Type at Cursor live there beside their parsers, with no ToolsAPI, so a console test pins them
   , DragLint.Plugin.Cmd152
   , DragLint.Plugin.ExplorerPage
+  , DragLint.Plugin.GraphPages
   , DragLint.Plugin.IndexJob
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
@@ -5962,6 +5963,113 @@ begin
     end);
 end;
 
+{ ---- 2.2 Interactive Graph and Communities ---- }
+
+const
+  INTERACTIVE_GRAPH_TITLE = 'Interactive Graph';
+  COMMUNITIES_TITLE = 'Communities';
+
+/// <summary>Shows a written graph page in the drag-lint Chart window (a WebView2 tab); without the Chart window it opens in the default browser.</summary>
+/// <param name="APage">Full path of the HTML page.</param>
+/// <param name="ATitle">The tab title.</param>
+/// <remarks>Main thread only. The Chart window is the embedded host the Project Explorer uses; its absence (no host exe, no WebView2) is not an error.</remarks>
+procedure ShowGraphPage(const APage, ATitle: string);
+const
+  SHELL_ERROR_MAX = 32; { ShellExecute: a result up to 32 is an error }
+begin
+  if ChartPanelAvailable then ShowChartBundle(APage, ATitle, ctmNew, '')
+  else if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
+    ShowMessage('drag-lint: the browser did not open. The page is ' + APage);
+end;
+
+/// <summary>Checks project, index and engine for the 2.2 graph items.</summary>
+/// <returns>True when all three exist; else a message was shown (or the build of the index was offered) and False is returned.</returns>
+function ResolveGraphTarget(const AItem: string; out AProj, ADb: string): Boolean;
+begin
+  Result:= False;
+  AProj:= GetActiveProjectFile;
+  if AProj = '' then
+  begin
+    ShowMessage('drag-lint: ' + AItem + ' shows the active project. Open a project first.');
+    Exit;
+  end;
+  ADb:= ResolvePrimaryIndexDb;
+  if ADb = '' then
+  begin
+    ShowMessage('drag-lint: no index location was found for ' + AProj + '.');
+    Exit;
+  end;
+  if not FileExists(DLExe64) then
+  begin
+    ShowMessage('drag-lint: drag-lint.exe was not found.');
+    Exit;
+  end;
+  if not FileExists(ADb) then
+  begin
+    OfferExplorerIndex(ExtractFileName(AProj) + ' has no index yet, so there is nothing to show.' + sLineBreak + sLineBreak +
+      'Build it now, in the background? This can take some minutes. Choose ' + AItem + ' again when it has finished.', AProj, ADb, [mbYes, mbNo]);
+    Exit;
+  end;
+  Result:= True;
+end;
+
+/// <summary>Generate &amp; Export &gt; Interactive Graph...: the project's units as one clickable page in the Chart window (the default browser without it).</summary>
+/// <remarks>Main thread only; the engine runs in the background. The page stands beside the index and is written again when the
+/// index or the engine is newer. Written under a temporary name so a cancelled run leaves no half page.</remarks>
+procedure InvokeInteractiveGraph(Sender: TObject);
+var
+  Proj, Db: string;
+begin
+  if not ResolveGraphTarget(INTERACTIVE_GRAPH_TITLE, Proj, Db) then Exit;
+  var Page: string:= InteractiveGraphPagePath(Db);
+  if IsExplorerPageCurrent(Page, Db, DLExe64) then
+  begin
+    ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE);
+    Exit;
+  end;
+  var Part: string:= Page + '.tmp';
+  var Cmd: string:= InteractiveGraphCmdLine(DLExe64, Db, Part);
+  DLT('menu', 'interactive graph: ' + Cmd);
+  RunGraphStage(INTERACTIVE_GRAPH_TITLE + ' -- writing the page', Cmd, Db,
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      if AExit <> 0 then ShowMessage('drag-lint: no Interactive Graph page was written.' + sLineBreak + GraphFailureMessage('graph', AExit, AOut))
+      else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE)
+      else ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
+    end, 'drag-lint ' + INTERACTIVE_GRAPH_TITLE);
+end;
+
+/// <summary>Uses &amp; Dependencies &gt; Communities...: the groups of units that use each other, as a page in the Chart window (the default browser without it).</summary>
+/// <remarks>Main thread only; runs the communities verb on the active project's index and wraps its text in a page beside the index.</remarks>
+procedure InvokeCommunities(Sender: TObject);
+var
+  Proj, Db: string;
+begin
+  if not ResolveGraphTarget(COMMUNITIES_TITLE, Proj, Db) then Exit;
+  var Cmd: string:= CommunitiesCmdLine(DLExe64, Db);
+  DLT('menu', 'communities: ' + Cmd);
+  RunGraphStage(COMMUNITIES_TITLE + ' -- finding the groups', Cmd, Db,
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      if AExit <> 0 then
+      begin
+        ShowMessage('drag-lint: no Communities page was written.' + sLineBreak + GraphFailureMessage('communities', AExit, AOut));
+        Exit;
+      end;
+      var Page: string:= CommunitiesPagePath(Db);
+      try
+        TFile.WriteAllText(Page, CommunitiesPageHtml(AOut, ChangeFileExt(ExtractFileName(Proj), '')), TEncoding.ASCII);
+      except
+        on E: Exception do
+        begin
+          ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + E.Message);
+          Exit;
+        end;
+      end;
+      ShowGraphPage(Page, COMMUNITIES_TITLE);
+    end, 'drag-lint ' + COMMUNITIES_TITLE);
+end;
+
 /// <summary>Builds the butterfly call graph for AQName against ADb: reverse-calltree
 /// --format json twice (callers, then --direction callees), each under the progress
 /// window with Cancel (1.52 B39), then shows both slices in the dock's Call Graph tab via
@@ -8052,6 +8160,7 @@ begin
     second Reverse Call Tree entry merged into the first; see
     InvokeReverseCallTreeChoose. }
   AddWrappedItem(SubUses, 'Uses && Deps Tab -- review && apply fixes...'               , InvokeUsesDepsTab     );
+  AddWrappedItem(SubUses, 'Communities...'                                              , InvokeCommunities     );
   AddSeparator(SubUses);
   AddSectionHeader(SubUses, 'This unit / at the cursor');
   AddWrappedItem(SubUses, 'Uses Audit -- interface->impl moves + unused...'            , InvokeUsesAudit       );
@@ -8148,6 +8257,7 @@ begin
   AddWrappedItem(SubGen, 'Export Graph (DOT)...'         , InvokeExportGraphDot);
   AddWrappedItem(SubGen, 'Show Graph (unit dependencies)...', InvokeExportGraphAsGraph); { 1.69 SHOW-GRAPH }
   AddWrappedItem(SubGen, 'Project Explorer...'           , InvokeProjectExplorer);
+  AddWrappedItem(SubGen, 'Interactive Graph...'          , InvokeInteractiveGraph);
   AddWrappedItem(SubGen, 'Export to Obsidian...'         , InvokeExportObsidian);
 
   { C12 plugin half: hands the designer's selection to ConvRulesEditor. No existing item

@@ -6,13 +6,18 @@
   "status": "shipped",
   "since": "0.6.0-alpha",
   "summary": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
-  "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
+  "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu, where Interactive Graph... shows the clickable page in the drag-lint Chart window (the default browser without it).",
   "wikiPage": "Export-Graph-DOT",
   "surfaces": [
     {
       "type": "ide-menu",
       "path": "drag-lint > Generate & Export > Export Graph (DOT)...",
       "steps": ["Choose drag-lint > Generate & Export > Export Graph (DOT)...", "Optionally give a root name substring", "The call/reference graph is exported in DOT format"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Generate & Export > Interactive Graph...",
+      "steps": ["Open the project", "Choose drag-lint > Generate & Export > Interactive Graph...", "When the index is missing, choose whether to build it first", "The clickable page (graph --format html --interactive) opens in the default browser; it is written beside the index as Project.graph.html (Project = the index name) and again when the index or the engine is newer"]
     },
     {
       "type": "cli",
@@ -123,6 +128,6 @@
     "date": "2026-12-21",
     "by": "ENGINE",
     "build": "2.0.1",
-    "surfaceHash": "2b78bd4a3b238694d9fab563056aeaebbe5e5e48439ab70011c45ab210cd5bbd"
+    "surfaceHash": "3e23e24440dce97083ef0aa4f2c046360a599cefac6542d8e4d1a3c41018ae42"
   }
 }

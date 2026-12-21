@@ -137,8 +137,13 @@ The same index and flags give the same bytes: the layout is computed by drag-lin
 drag-lint graph --db app.sqlite --format html --interactive --output graph.html
 drag-lint graph --db app.sqlite --format html --interactive --community 3 --output community-3.html
 drag-lint graph --db app.sqlite --format html --interactive --symbol-budget 0 --output small.html
-```## Reaching it in the IDE
+```r
+
+## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...
+drag-lint > Generate & Export > Interactive Graph...
+
+**Interactive Graph...** writes the clickable page (`graph --format html --interactive`) beside the project's index as `<project>.graph.html` and shows it in the drag-lint Chart window (the default browser when that window is not available). It is written again when the index or the engine is newer. In VS Code the command **drag-lint: Open Interactive Graph** does the same; in the DL Console a graph run with `--interactive --output <file>` opens the file it wrote.
 
 ## What it needs
 An index IS required. The project's DB lives at

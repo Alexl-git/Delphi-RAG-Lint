@@ -100,6 +100,8 @@ Choose a measure at **Colour by** above the map. A stronger colour stands for mo
 
 Only measures with data can be chosen. The choice is part of the address, for example `#colour=size`.
 
+**Communities** (the box above the map, next to Colour by) gives each box the colour of its group instead: the groups that the explorer cut out of a large folder by uses and calls (see [communities](communities)). Up to 8 colours are used; a dashed box is a folder that was not split. It replaces the measure colour while it is on, and it is part of the address too (`#communities`).
+
 ## What the page shows
 
 * **The day of the index.** The panel beside the map says when the index last took in a file, in UTC.
