@@ -49,6 +49,8 @@ without asking**. Tick the box and press Run, and the console never asks again; 
 (`%LOCALAPPDATA%\DragLint\console-history.json`). Take it back any time with **Options > Ask before a command that
 changes files** (ticked = the console asks). A command that only reads never asks.
 
+The **Settings** tab (also **Options > Settings...**) holds the same switch, ticked = asks, and the IDE plugin's four option pages (General, Indexer, Linter, Editor). The pages read and write the plugin's own settings, so a value saved in the console is the value the IDE plugin uses, and the other way round; **Save plugin settings** writes them, **Reload** reads them again. Unticking the switch there is the permanent yes; ticking it takes it back.
+
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
 ## Where the commands come from

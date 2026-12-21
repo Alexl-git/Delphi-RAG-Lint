@@ -70,6 +70,7 @@
     <DCCReference Include="DRagLint.Console.History.pas"/>
     <DCCReference Include="DRagLint.Console.Help.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.HostContext.pas"/>
+        <DCCReference Include="DRagLint.Console.SettingsTab.pas"/>
         <DCCReference Include="DRagLint.Console.HostContext.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.OptionsFrames.pas">
             <Form>DLPageFrame</Form>

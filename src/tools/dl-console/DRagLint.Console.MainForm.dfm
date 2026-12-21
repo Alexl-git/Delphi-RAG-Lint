@@ -19,12 +19,6 @@ object DLConsoleForm: TDLConsoleForm
   OnShortCut = FormShortCut
   OnDestroy = FormDestroy
   TextHeight = 15
-  object splCommands: TSplitter
-    Left = 340
-    Top = 150
-    Width = 5
-    Height = 508
-  end
   inline ProjectBar: TDLProjectBar
     Left = 0
     Top = 0
@@ -41,45 +35,68 @@ object DLConsoleForm: TDLConsoleForm
     Align = alTop
     TabOrder = 1
   end
-  inline CommandList: TDLCommandList
+  object pcMain: TPageControl
     Left = 0
     Top = 150
-    Width = 340
+    Width = 1064
     Height = 508
-    Align = alLeft
-    TabOrder = 2
-  end
-  object pnlWork: TPanel
-    Left = 345
-    Top = 150
-    Width = 719
-    Height = 508
+    ActivePage = tsCommands
     Align = alClient
-    BevelOuter = bvNone
-    TabOrder = 3
-    object splParams: TSplitter
-      Left = 0
-      Top = 270
-      Width = 719
-      Height = 5
-      Cursor = crVSplit
-      Align = alTop
+    TabOrder = 2
+    OnChange = pcMainChange
+    object tsCommands: TTabSheet
+      Caption = 'Commands'
+      object splCommands: TSplitter
+        Left = 340
+        Top = 0
+        Width = 5
+        Height = 506
+      end
+      inline CommandList: TDLCommandList
+        Left = 0
+        Top = 0
+        Width = 340
+        Height = 506
+        Align = alLeft
+        TabOrder = 0
+      end
+      object pnlWork: TPanel
+        Left = 345
+        Top = 0
+        Width = 711
+        Height = 506
+        Align = alClient
+        BevelOuter = bvNone
+        TabOrder = 1
+        object splParams: TSplitter
+          Left = 0
+          Top = 270
+          Width = 711
+          Height = 5
+          Cursor = crVSplit
+          Align = alTop
+        end
+        inline ParamForm: TDLParamForm
+          Left = 0
+          Top = 0
+          Width = 711
+          Height = 270
+          Align = alTop
+          TabOrder = 0
+        end
+        inline RunPanel: TDLRunPanel
+          Left = 0
+          Top = 275
+          Width = 711
+          Height = 231
+          Align = alClient
+          TabOrder = 1
+        end
+      end
     end
-    inline ParamForm: TDLParamForm
-      Left = 0
-      Top = 0
-      Width = 719
-      Height = 270
-      Align = alTop
-      TabOrder = 0
-    end
-    inline RunPanel: TDLRunPanel
-      Left = 0
-      Top = 275
-      Width = 719
-      Height = 291
-      Align = alClient
-      TabOrder = 1
+    object tsSettings: TTabSheet
+      Caption = 'Settings'
+      ImageIndex = 1
     end
   end
   object lblStatus: TStaticText
@@ -91,7 +108,7 @@ object DLConsoleForm: TDLConsoleForm
     AutoSize = False
     BorderStyle = sbsSunken
     ShowAccelChar = False
-    TabOrder = 4
+    TabOrder = 3
   end
   object mnuMain: TMainMenu
     Left = 520
@@ -103,6 +120,10 @@ object DLConsoleForm: TDLConsoleForm
         Caption = '&Ask before a command that changes files'
         Checked = True
         OnClick = mniAskBeforeWritesClick
+      end
+      object mniSettings: TMenuItem
+        Caption = '&Settings...'
+        OnClick = mniSettingsClick
       end
     end
   end
