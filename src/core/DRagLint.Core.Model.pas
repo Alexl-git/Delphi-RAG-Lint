@@ -4584,6 +4584,22 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 
+/// <summary>2.2 EXTRNREAD: whether a refs.external_kind marks an external_target that is NOT a library routine
+/// or member the library DB declares: EXTERNAL_KIND_INTRINSIC (a synthetic `System.@intrinsic.Name`, no declaration
+/// anywhere) or EXTERNAL_KIND_NAMESPACE (a unit / namespace prefix, no member of anything).</summary>
+/// <param name="AKind">refs.external_kind as stored ('' / NULL for a routine target).</param>
+/// <returns>True for 'intrinsic' and 'namespace', compared case-insensitively; False for '' and every other kind.</returns>
+/// <remarks>Pure. A reader that treats external_target as a library routine (a callers list, a library-symbol
+/// count, a library lookup) asks this first. Keep ExternalRoutineOnlySql in step.</remarks>
+function ExternalKindIsNoRoutine(const AKind: string): Boolean;
+
+/// <summary>2.2 EXTRNREAD: the SQL predicate a reader that means "a library routine or member" adds over the refs
+/// alias ARefAlias -- `(<alias>.external_kind IS NULL OR <alias>.external_kind NOT IN ('intrinsic', 'namespace'))`.</summary>
+/// <param name="ARefAlias">The refs table alias, no dot.</param>
+/// <returns>The parenthesised predicate; its two kinds are the ones ExternalKindIsNoRoutine answers True for.</returns>
+/// <remarks>Pure. Needs a DB with refs.external_kind (every index since wave 147).</remarks>
+function ExternalRoutineOnlySql(const ARefAlias: string): string;
+
 const
   /// <summary>2.1 N29: names a doc or hover line shows of a routine's SQL table list before ' (+N more)'.</summary>
   SQL_TABLE_DISPLAY_CAP = 8;
@@ -5471,6 +5487,17 @@ end;
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+end;
+
+function ExternalKindIsNoRoutine(const AKind: string): Boolean;
+begin
+  Result:= SameText(AKind, EXTERNAL_KIND_INTRINSIC) or SameText(AKind, EXTERNAL_KIND_NAMESPACE);
+end;
+
+function ExternalRoutineOnlySql(const ARefAlias: string): string;
+begin
+  Result:= Format('(%s.external_kind IS NULL OR %s.external_kind NOT IN (%s, %s))',
+    [ARefAlias, ARefAlias, QuotedStr(EXTERNAL_KIND_INTRINSIC), QuotedStr(EXTERNAL_KIND_NAMESPACE)]);
 end;
 
 function SqlTablesDisplay(const ACsv: string): string;

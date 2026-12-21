@@ -1361,6 +1361,15 @@ begin
     Exit;
   end;
   if Ref.ExternalTarget = '' then Exit;
+  if SameText(Ref.ExternalKind, EXTERNAL_KIND_INTRINSIC) then
+  begin
+    { 2.2 EXTRNREAD: a compiler intrinsic has no declaration in any index; the synthetic target is no symbol name. }
+    AResult.Resolved.QualifiedName:= AResult.Token;
+    AResult.Resolved.Name         := AResult.Token;
+    AResult.HasResolved           := True;
+    AResult.Note                  := 'compiler intrinsic (no declaration)';
+    Exit;
+  end;
   for StoreIdx:= 0 to High(AStores) do
   begin
     var Hits: TArray<TSymbol>:= AStores[StoreIdx].FindSymbolsByQualifiedName(Ref.ExternalTarget);
@@ -1375,7 +1384,8 @@ begin
   AResult.Resolved.QualifiedName:= Ref.ExternalTarget;
   AResult.Resolved.Name         := AResult.Token;
   AResult.HasResolved           := True;
-  AResult.Note                  := 'library symbol (no library index attached)';
+  AResult.Note                  := if SameText(Ref.ExternalKind, EXTERNAL_KIND_NAMESPACE) then 'namespace of a unit name (no library index attached)'
+                                   else 'library symbol (no library index attached)';
 end;
 
 { The 1-based column of the first whole-word AWord in ALine at or after AFrom; 0 when there is none. }
@@ -1552,7 +1562,9 @@ begin
   end;
 
   if Length(Hits) = 0 then
-    Result.Reason:= if Ref.ExternalTarget <> '' then Format('%s is a library symbol', [Ref.ExternalTarget])
+    Result.Reason:= if SameText(Ref.ExternalKind, EXTERNAL_KIND_INTRINSIC) then Format('%s is a compiler intrinsic', [Result.Token])
+                    else if SameText(Ref.ExternalKind, EXTERNAL_KIND_NAMESPACE) then Format('%s is a namespace segment of %s', [Result.Token, Ref.ExternalTarget])
+                    else if Ref.ExternalTarget <> '' then Format('%s is a library symbol', [Ref.ExternalTarget])
                     else Format('the index does not say which "%s" this is; put the caret on its declaration, or reindex', [Result.Token])
   else if Length(Hits) > 1 then
     Result.Reason:= Format('"%s" is ambiguous here: %s or %s', [Result.Token, Hits[0].QualifiedName, Hits[1].QualifiedName])
