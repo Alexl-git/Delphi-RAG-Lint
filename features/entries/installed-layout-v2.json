@@ -5,15 +5,15 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.50.0-alpha",
-  "summary": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default",
-  "intro": "Read this when you need to know which manifest an engine would read. manifest where is read-only. The new layout is off unless DRAGLINT_LAYOUT=v2; an explicit manifest (DRAGLINT_MANIFEST or --manifest) wins in both layouts, and a missing explicit file never falls through to another manifest. A local .drag-lint.json that declares \"indexes\" replaces the resolved manifest's indexes block whole (1.67): sections never merge, one stderr note names both files; without \"indexes\" it only overrides settings / docs keys.",
+  "summary": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Layout v2 is the default since 2.1",
+  "intro": "Read this when you need to know which manifest an engine would read. manifest where is read-only. Layout v2 (manifest in %APPDATA%\\drag-lint) is the default since 2.1; DRAGLINT_LAYOUT=v1 is the way back. Until manifest migrate --apply runs, a v2 engine reading the exe-side file prints one note per run and moves nothing. An explicit manifest (DRAGLINT_MANIFEST or --manifest) wins in both layouts. A local .drag-lint.json that declares \"indexes\" replaces the indexes block whole (1.67).",
   "wikiPage": "installed-layout-v2",
   "surfaces": [
     {
       "type": "cli",
       "verb": "manifest",
       "sub": "where",
-      "usage": "drag-lint manifest where [--manifest <path>] [--json] (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. Creates, moves and renames nothing)",
+      "usage": "drag-lint manifest where [--manifest <path>] [--json] (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then (layout v2, the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off) the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. JSON key migrationPending (text: a migrate: line) is true while a v2 engine still reads the exe-side file. Creates, moves and renames nothing)",
       "flags": [
         {
           "name": "--manifest",
@@ -24,13 +24,13 @@
         }
       ],
       "helpOrder": 114,
-      "help": ["  drag-lint manifest where [--manifest <path>] [--json]   (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. Creates, moves and renames nothing)"]
+      "help": ["  drag-lint manifest where [--manifest <path>] [--json]   (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then (layout v2, the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off) the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. JSON key migrationPending (text: a migrate: line) is true while a v2 engine still reads the exe-side file. Creates, moves and renames nothing)"]
     },
     {
       "type": "cli",
       "verb": "manifest",
       "sub": "migrate",
-      "usage": "drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply and DRAGLINT_LAYOUT=v2 writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites. Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
+      "usage": "drag-lint manifest migrate [--apply] [--dry-run] [--json] (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note per run until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
       "flags": [
         {
           "name": "--apply"
@@ -40,7 +40,7 @@
         }
       ],
       "helpOrder": 115,
-      "help": ["  drag-lint manifest migrate [--apply] [--dry-run] [--json]   (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply and DRAGLINT_LAYOUT=v2 writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites. Exit 0 done / would / nothing to do, 2 refused, 1 failed)"]
+      "help": ["  drag-lint manifest migrate [--apply] [--dry-run] [--json]   (one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note per run until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)"]
     }
   ],
   "audience": "both",
@@ -68,9 +68,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-06",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.66.0-alpha",
-    "surfaceHash": "d713de8e560583ff0fe0596a87bfe2db2479c21714d182fa7a5aef0ab8e263cb"
+    "build": "2.0.0",
+    "surfaceHash": "b6337c537df580c8e6eef77c492e12d8a17a4dc136df8f18b26592d09af3ebe4"
   }
 }

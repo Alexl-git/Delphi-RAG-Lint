@@ -513,7 +513,7 @@ begin
   if not TInstalledLayout.Enabled then
   begin
     Result.Outcome:= mgLayoutOff;
-    Result.Message:= 'refused: DRAGLINT_LAYOUT is not v2, so the engine would lose its manifest after the rename';
+    Result.Message:= 'refused: DRAGLINT_LAYOUT selects the v1 layout (unset it or set v2), so the engine would lose its manifest after the rename';
     Exit;
   end;
   try

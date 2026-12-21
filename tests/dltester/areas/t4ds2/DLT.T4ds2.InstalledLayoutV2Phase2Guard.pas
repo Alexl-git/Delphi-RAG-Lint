@@ -64,6 +64,8 @@ const
     'V1 DRAGLINT_LAYOUT=v1 is OFF: the roaming manifest is not read',
     'R1 the real manifest locations did not change');
   V2 = 'DRAGLINT_LAYOUT=v2';
+  /// <summary>2.1 N40: layout v2 is the default, so "layout OFF" is the explicit way back.</summary>
+  V1 = 'DRAGLINT_LAYOUT=v1';
   EXE_TEXT = '{"_comment":"guard-keep-me","settings":{},"indexes":{"sections":[{"name":"SecArr","include":["src"]},{"name":"SecStr","include":"src"}]}}';
   N_TEXT = '{"settings":{},"indexes":{"outDir":"%%NAME%%\\dbs","sections":[{"name":"SecN","include":["src"]}]}}';
 
@@ -110,7 +112,7 @@ begin
     TFile.WriteAllText(ExeManifest, EXE_TEXT, TEncoding.ASCII);
     var RoamManifest: string:= TPath.Combine(RoamA, 'drag-lint\drag-lint.json');
     var Renamed: string:= ExeManifest + '.migrated-' + FormatDateTime('yyyy-mm-dd', Now);
-    var Base: TPlan:= Lay.Plan(CopyA, RoamA, []);
+    var Base: TPlan:= Lay.Plan(CopyA, RoamA, [V1]);
     FRec.Add(IDS[2], (Length(Base.Dbs) = 2) and Base.Key.Contains('SecArr=') and Base.Key.Contains('SecStr='), Base.Raw);
 
     // D: refusals and the dry run
@@ -118,7 +120,7 @@ begin
     var R: TDLProcResult:= Lay.Run(CopyA, RoamA, ['manifest', 'migrate', '--json'], []);
     FRec.Add(IDS[3], (R.ExitCode = 0) and (JField(R, 'outcome') = 'migrated') and (JField(R, 'applied') <> 'true') and
       SameText(JField(R, 'target'), RoamManifest) and (TLay.Tree(EngA) + '#' + TLay.Tree(RoamA) = TreeBefore), R.StdOut + R.StdErr);
-    R:= Lay.Run(CopyA, RoamA, ['manifest', 'migrate', '--apply', '--json'], []);
+    R:= Lay.Run(CopyA, RoamA, ['manifest', 'migrate', '--apply', '--json'], [V1]);
     FRec.Add(IDS[4], (R.ExitCode = 2) and (JField(R, 'outcome') = 'layout-off') and (TLay.Tree(EngA) + '#' + TLay.Tree(RoamA) = TreeBefore), R.StdOut + R.StdErr);
     R:= Lay.Run(CopyA, RoamA, ['manifest', 'migrate', '--apply', '--json'], [V2, 'DRAGLINT_MANIFEST=' + ExeManifest]);
     FRec.Add(IDS[5], (R.ExitCode = 2) and (JField(R, 'outcome') = 'explicit') and (TLay.Tree(EngA) + '#' + TLay.Tree(RoamA) = TreeBefore), R.StdOut + R.StdErr);
@@ -148,7 +150,7 @@ begin
     var OutRoot: string:= Fx.P('expanded');
     var P1: TPlan:= Lay.Plan(CopyA, RoamA, [V2, 'DRAGLINT_MANIFEST=' + NManifest, 'DLGUARD_OUT=' + OutRoot]);
     FRec.Add(IDS[12], (Length(P1.Dbs) > 0) and TLay.Under(P1.Dbs[0], TPath.Combine(OutRoot, 'dbs')), string.Join(',', P1.Dbs));
-    P1:= Lay.Plan(CopyA, RoamA, ['DRAGLINT_MANIFEST=' + NManifest, 'DLGUARD_OUT=' + OutRoot]);
+    P1:= Lay.Plan(CopyA, RoamA, [V1, 'DRAGLINT_MANIFEST=' + NManifest, 'DLGUARD_OUT=' + OutRoot]);
     FRec.Add(IDS[13], (Length(P1.Dbs) = 1) and P1.Dbs[0].Contains('%DLGUARD_OUT%'), string.Join(',', P1.Dbs));
     TFile.WriteAllText(NManifest, N_TEXT.Replace('%%NAME%%', '%DLGUARD_UNSET%'), TEncoding.ASCII);
     P1:= Lay.Plan(CopyA, RoamA, [V2, 'DRAGLINT_MANIFEST=' + NManifest]);
@@ -175,7 +177,7 @@ begin
     var Proj: string:= TPath.Combine(Lay.Cwd, 'Reg.dproj');
     TFile.WriteAllText(Proj, '<Project><PropertyGroup><MainSource>Reg.dpr</MainSource></PropertyGroup></Project>', TEncoding.ASCII);
     var RoamCManifest: string:= TPath.Combine(RoamC, 'drag-lint\drag-lint.json');
-    R:= Lay.Run(CopyC, RoamC, ['register-project', Proj, '--name', 'RegC', '--apply'], []);
+    R:= Lay.Run(CopyC, RoamC, ['register-project', Proj, '--name', 'RegC', '--apply'], [V1]);
     FRec.Add(IDS[17], not TFile.Exists(RoamCManifest) and not TFile.Exists(TPath.Combine(EngC, 'drag-lint.json')), R.StdOut + R.StdErr);
     R:= Lay.Run(CopyC, RoamC, ['register-project', Proj, '--name', 'RegC'], [V2]);
     FRec.Add(IDS[18], not TFile.Exists(RoamCManifest), R.StdOut + R.StdErr);
