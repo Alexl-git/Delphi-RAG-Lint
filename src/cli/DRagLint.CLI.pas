@@ -16738,6 +16738,23 @@ var
   GLintTraceMark: Int64 = 0;
   GLintTracePrev: string = '';
 
+/// <summary>`lint <dir>` progress line: at most one line per interval (10 s; env DRAGLINT_LINT_HEARTBEAT_SECS
+/// overrides, for tests) to STDERR, so a long directory run is visibly alive and --format json|sarif stdout stays clean.</summary>
+/// <param name="ADone">Files finished so far.</param>
+/// <param name="ATotal">Files the run will lint.</param>
+/// <param name="ACurrent">File about to be linted.</param>
+/// <param name="ALastBeat">Timestamp of the previous line (TStopwatch ticks); updated when a line is written.</param>
+/// <remarks>Text: `lint: <done>/<total> files (<pct>%), current: <file>`. Pinned by DLTester v220lintdirhb.</remarks>
+procedure LintDirHeartbeat(ADone, ATotal: Integer; const ACurrent: string; var ALastBeat: Int64);
+begin
+  var Secs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_LINT_HEARTBEAT_SECS'), 10);
+  var Now64: Int64:= TStopwatch.GetTimeStamp;
+  if (Now64 - ALastBeat) < Secs * TStopwatch.Frequency then Exit;
+  ALastBeat:= Now64;
+  Writeln(ErrOutput, Format('lint: %d/%d files (%d%%), current: %s',
+    [ADone, ATotal, (if ATotal > 0 then (ADone * 100) div ATotal else 0), ACurrent]));
+  Flush(ErrOutput);
+end; // procedure
 procedure TraceLintChecker(const AName: string);
 begin
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then
@@ -18132,9 +18149,24 @@ begin
       PerFileTargets:= [EffPath];
     var DirPending: TObjectDictionary<string, TList<TLintFinding>> := nil;
     var DirOut    : TList<TLintFinding>                            := nil;
+    { LINTDIRHB: what is the same for every file of a directory run is resolved once, not
+      per file (a store open + a config read cost ~10 ms a file; N01 measured ~0.5 s/file on a
+      5319-file directory). Single-file runs keep the one-shot path. }
+    var DirStores   : TDictionary<string, ISymbolStore> := nil;
+    var DirConsumers: TArray<string>                    := nil;
+    var DirConsumersDone: Boolean                       := False;
+    var DirCfg      : TLintConfig;
+    var DirCfgDone  : Boolean                           := False;
+    var DirLibStore : ISymbolStore                      := nil;
+    var DirLibDb    : string                            := '';
+    var DirLibDone  : Boolean                           := False;
+    var DirTotal    : Integer                           := Length(PerFileTargets);
+    var DirDone     : Integer                           := 0;
+    var DirBeat     : Int64                             := TStopwatch.GetTimestamp;
     try
     if LintDirMode then
     begin
+      DirStores := TDictionary<string, ISymbolStore>.Create;
       DirPending:= TObjectDictionary<string, TList<TLintFinding>>.Create([doOwnsValues]);
       DirOut    := TList<TLintFinding>.Create;
       for var PT: string in PerFileTargets do DirPending.AddOrSetValue(LowerCase(PT), TList<TLintFinding>.Create);
@@ -18159,7 +18191,12 @@ begin
     begin
       EffPath:= PerFile;
       if LintDirMode then Findings:= DirPending[LowerCase(PerFile)].ToArray;
-      var Cfg: TLintConfig:= LoadLintConfig(AArgs);
+      TraceLintChecker('config');
+      if LintDirMode then LintDirHeartbeat(DirDone, DirTotal, PerFile, DirBeat);
+      var Cfg: TLintConfig;
+      if LintDirMode and DirCfgDone then Cfg:= DirCfg
+      else begin Cfg:= LoadLintConfig(AArgs); DirCfg:= Cfg; DirCfgDone:= LintDirMode; end;
+      TraceLintChecker('store-resolve');
       { THE STORE IS RESOLVED ONCE, HERE, FOR EVERY PER-FILE CHECKER BELOW.
 
         It used to be resolved further down and handed to TFlowChecker alone,
@@ -18214,14 +18251,23 @@ begin
       if TFile.Exists(AArgs.DbPath) and DbContainsFile(AArgs.DbPath, FlowAbs) then
         FlowDb:= AArgs.DbPath;
       if FlowDb = '' then
-        for var FlowC: string in ResolveConsumerDbs(AArgs) do
+      begin
+        if not (LintDirMode and DirConsumersDone) then
+        begin DirConsumers:= ResolveConsumerDbs(AArgs); DirConsumersDone:= LintDirMode; end;
+        for var FlowC: string in DirConsumers do
           if TFile.Exists(FlowC) and DbContainsFile(FlowC, FlowAbs) then
           begin FlowDb:= FlowC; Break; end;
+      end;
       if (FlowDb <> '') and TFile.Exists(FlowDb) then
       begin
         var FlowOk: Boolean;
-        FlowStore:= OpenReadOnlyStore(FlowDb, FlowOk, {AQuiet=}True);
-        if not FlowOk then FlowStore:= nil;
+        if LintDirMode and DirStores.TryGetValue(FlowDb, FlowStore) then FlowOk:= FlowStore <> nil
+        else
+        begin
+          FlowStore:= OpenReadOnlyStore(FlowDb, FlowOk, {AQuiet=}True);
+          if not FlowOk then FlowStore:= nil;
+          if LintDirMode then DirStores.AddOrSetValue(FlowDb, FlowStore);
+        end;
         if FlowStore <> nil then
         begin
           { EXPAND FIRST. The index stores absolute, backslash-separated paths,
@@ -18298,9 +18344,14 @@ begin
           here was an access violation waiting for the next schema bump. }
         var FlowLibWhy: string;
         TraceLintChecker('library-store');
-        FlowLibStore:= OpenLibraryStoreIfCurrent(FlowLibDb, FlowLibWhy);
+        if LintDirMode and DirLibDone and SameText(DirLibDb, FlowLibDb) then FlowLibStore:= DirLibStore
+        else
+        begin
+          FlowLibStore:= OpenLibraryStoreIfCurrent(FlowLibDb, FlowLibWhy);
+          if FlowLibWhy <> '' then EmitStatusLine(AArgs, 'WARNING: ' + FlowLibWhy);
+          if LintDirMode then begin DirLibStore:= FlowLibStore; DirLibDb:= FlowLibDb; DirLibDone:= True; end;
+        end;
         if FlowLibStore <> nil then FlowLibUsed:= FlowLibDb;
-        if FlowLibWhy <> '' then EmitStatusLine(AArgs, 'WARNING: ' + FlowLibWhy);
       end;
       { Mirror of lint-all's drop (see the note above ScanAdd(0) there): when a
         store is present, the PRECISE type-aware string-equality built-in runs
@@ -18722,6 +18773,7 @@ begin
       { Free cached tree after single-file lint }
       TraceLintChecker('after-checkers');
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
+      Inc(DirDone);
       if LintDirMode then
       begin
         DirOut.AddRange(Findings);
@@ -18731,6 +18783,7 @@ begin
     if LintDirMode then Findings:= DirOut.ToArray;
     finally
       EffPath:= LintRoot;
+      DirStores.Free;
       DirPending.Free;
       DirOut.Free;
     end;
