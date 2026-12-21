@@ -95,7 +95,7 @@ length follows the verb count.
 
 Seeding: `featuregen import-help --blocks` reads the live `--help`, claims each usage line for one entry (an entry
 whose id is the verb, or `verb-sub`, wins over a feature entry that merely runs the verb; a usage line already
-claimed gives the second entry NO block) and writes `help` / `helpOrder`. It forgets earlier blocks first, so it
+claimed gives the second entry NO block; a surface that held a block before the run is served before all of those, so a re-run keeps each block with its owner) and writes `help` / `helpOrder`. It forgets earlier blocks first, so it
 is repeatable. Only public entries (not `internal` / `planned` / removed) take blocks. Guard:
 `FeatureGenTests` pins the claim order, and the frozen fixture
 `src\tools\featuregen\tests\fixtures\help-verb-reference-1.33.0.txt` is checked by Help.FrozenBannerPreserved: every line of it must still appear, in order, in featuregen's own verb-reference render (insertions are allowed; no exe is read).

@@ -43,7 +43,7 @@ procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean
 /// <param name="pDryRun">True: write nothing.</param>
 /// <param name="pLog">Receives one line per surface and a summary; may be nil.</param>
 /// <returns>Number of surfaces that got a block.</returns>
-/// <remarks>The reference runs from the line after "Usage:" to the first unindented line after it. A block ends where the next claimed block starts, so a usage line no surface claims stays inside the preceding block and nothing is lost. A surface whose usage line is already claimed by another gets no block. Re-running replaces earlier blocks. Lines between "Usage:" and the first block are reported, not stored.</remarks>
+/// <remarks>The reference runs from the line after "Usage:" to the first unindented line after it. A block ends where the next claimed block starts, so a usage line no surface claims stays inside the preceding block and nothing is lost. A surface whose usage line is already claimed by another gets no block. A surface that held a block before the run is served first, so a re-run never moves a block to a later entry that names the same verb. Re-running replaces earlier blocks. Lines between "Usage:" and the first block are reported, not stored.</remarks>
 /// <exception cref="EFeatureJson">An entry or the schema is unreadable.</exception>
 function SeedHelpBlocks(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): Integer;
 function ImportHelp(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): TImportTotals;
@@ -418,6 +418,8 @@ var
   lVal: TJSONValue;
   lArr: TJSONArray;
   lNew: string;
+  lHadBlock: TList<string>;
+  lPhase: Integer;
 begin
   Result := 0;
   lLines := pHelp.Lines;
@@ -443,6 +445,7 @@ begin
   lObjs := TList<TJSONObject>.Create;
   lNames := TList<string>.Create;
   lClaims := TList<TBlockClaim>.Create;
+  lHadBlock := TList<string>.Create;
   try
     for lI := 0 to High(lFiles) do
     begin
@@ -465,6 +468,8 @@ begin
         if lSurfs.Items[lS] is TJSONObject then
         begin
           lSurf := TJSONObject(lSurfs.Items[lS]);
+          if lSurf.GetValue('help') <> nil then
+            lHadBlock.Add(Format('%d:%d', [lE, lS]));
           lSurf.RemovePair('help').Free;
           lSurf.RemovePair('helpOrder').Free;
         end;
@@ -477,6 +482,9 @@ begin
     for lE := 0 to lObjs.Count - 1 do
       if not lPass.Contains(lE) then
         lPass.Add(lE);
+    // phase 0: a surface that owned a block before keeps it (a later entry naming the same verb must not take it over);
+    // phase 1: every other surface, in claim order
+    for lPhase := 0 to 1 do
     for lK := 0 to lPass.Count - 1 do
     begin
       lE := lPass[lK];
@@ -489,6 +497,8 @@ begin
           Continue;
         lSurf := TJSONObject(lSurfs.Items[lS]);
         if lSurf.GetValue<string>('type', '') <> 'cli' then
+          Continue;
+        if lHadBlock.Contains(Format('%d:%d', [lE, lS])) <> (lPhase = 0) then
           Continue;
         lVerb := lSurf.GetValue<string>('verb', '');
         lSub := lSurf.GetValue<string>('sub', '');
@@ -551,6 +561,7 @@ begin
           TFile.WriteAllText(lNames[lE], lNew, TEncoding.ASCII);
       end;
   finally
+    lHadBlock.Free;
     lPass.Free;
     lClaims.Free;
     lNames.Free;
