@@ -26,13 +26,14 @@ type
     function RunCode(const pArgs: array of string; out pText: string): Integer;
     function Stats(const pExtra: array of string): string;
     procedure PutHelper(const pResultType: string);
+    procedure MarkExternal(const pLineText, pName: string; pOccurrence: Integer; const pKind, pTarget: string);
   public
     /// <summary>The project and its index.</summary>
     [Setup] procedure Setup;
     /// <summary>Deletes the folder.</summary>
     [TearDown] procedure TearDown;
-    /// <summary>Six unbound sites, one per kind (other, generic, with, inline-var, chain, intrinsic): counts, kind lines
-    /// and file:line examples; the DL-bound agreeing site is counted as agree, not as a gap.</summary>
+    /// <summary>Five unbound sites (other, generic, with, inline-var, chain): counts, kind lines
+    /// and file:line examples; the DL-bound agreeing site and the intrinsic site (DL stores Inc as a built-in) are agree, not gaps.</summary>
     [Test] procedure T1_GapsGroupedByKind;
     /// <summary>A site DL bound to TFoo.Bar where DelphiLSP names TQux.Bar: listed with both answers.</summary>
     [Test] procedure T2_ConflictListsBothAnswers;
@@ -54,6 +55,15 @@ type
     /// <summary>DelphiLSP names the IMPLEMENTATION line of the routine DL bound by its declaration line (DelphiLSP's hover goes to the body):
     /// the same routine, so agree, never a conflict. Positive control: the Qux declaration still conflicts.</summary>
     [Test] procedure T9_ImplementationLineIsTheSameRoutine;
+    /// <summary>2.3 LSPSTATS2: a site DL bound to a compiler intrinsic or a namespace segment (refs.external_kind
+    /// intrinsic / namespace, external_target set, no symbol) agrees with DelphiLSP; a real unbound member stays a gap.</summary>
+    [Test] procedure T10_IntrinsicAndNamespaceTargetsAgree;
+    /// <summary>A value-kind external_target names a library member, not a compiler built-in: without --library-db it is
+    /// still a gap (positive control for T10).</summary>
+    [Test] procedure T11_ValueKindExternalTargetStaysGap;
+    /// <summary>--library-db: a routine site bound to a library name (external_target, no external_kind) agrees when the
+    /// library declares that name where DelphiLSP says; a name the library lacks stays a gap; without the flag it is a gap.</summary>
+    [Test] procedure T12_LibraryDbAnswersExternalTarget;
   end;
 
 implementation
@@ -62,6 +72,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  FireDAC.Comp.Client,
   DRagLint.LSP.TypeFacts,
   DRagLint.LSP.TypeFactsStore,
   DRagLint.Index.LspStats;
@@ -73,7 +84,7 @@ const
   BAR_LINE = 6;
   BAZ_LINE = 7;
   BAR_IMPL_LINE = 19;
-  GAPS_ALL = 6;
+  GAPS_ALL = 5;
   QUX_BAR_LINE = 12;
   SRC_DECL = 'unit FooDecl;' + LF + 'interface' + LF + 'type' + LF + '  TFoo = class' + LF + '  public' + LF + '    procedure Bar;' + LF +
     '    procedure Baz;' + LF + '    function Next: TObject;' + LF + '  end;' + LF + '  TQux = class' + LF + '  public' + LF + '    procedure Bar;' + LF +
@@ -188,13 +199,13 @@ procedure TDLV220LspStatsReportTest.T1_GapsGroupedByKind;
 begin
   PutAllFacts;
   var T: string:= Stats([]);
-  Assert.Contains(T, 'facts=8 used=8 stale=0 no-site=0 agree=1 gaps=6 conflicts=1', 'counts line: ' + T);
-  for var K: string in ['generic     1', 'with        1', 'inline-var  1', 'chain       1', 'intrinsic   1', 'other       1'] do
+  Assert.Contains(T, 'facts=8 used=8 stale=0 no-site=0 agree=2 gaps=5 conflicts=1', 'counts line: ' + T);
+  for var K: string in ['generic     1', 'with        1', 'inline-var  1', 'chain       1', 'other       1'] do
     Assert.Contains(T, K, 'kind line ' + K + ': ' + T);
   Assert.DoesNotContain(T, 'cast', 'a kind without a gap prints no line: ' + T);
   Assert.Contains(T, 'FxUnit.pas:14:', 'example of the plain site: ' + T);
   Assert.Contains(T, 'FxUnit.pas:15:', 'example of the generic site: ' + T);
-  Assert.Contains(T, 'FxUnit.pas:20:', 'example of the intrinsic site: ' + T);
+  Assert.DoesNotContain(T, 'FxUnit.pas:20:', 'the intrinsic site DL stored as a built-in agrees (2.3), it is no gap: ' + T);
   Assert.DoesNotContain(T, 'FxUnit.pas:13:', 'the agreeing site is no gap: ' + T);
 end;
 
@@ -220,9 +231,9 @@ begin
   try
     Assert.IsTrue(V is TJSONObject, 'a JSON object: ' + J);
     var O: TJSONObject:= TJSONObject(V);
-    Assert.AreEqual(6, O.GetValue<Integer>('gaps'), 'gaps');
+    Assert.AreEqual(5, O.GetValue<Integer>('gaps'), 'gaps');
     Assert.AreEqual(1, O.GetValue<Integer>('conflicts'), 'conflicts');
-    Assert.AreEqual(1, O.GetValue<Integer>('agree'), 'agree');
+    Assert.AreEqual(2, O.GetValue<Integer>('agree'), 'agree');
     var Kinds: TJSONArray:= O.GetValue<TJSONArray>('gap_kinds');
     Assert.AreEqual(7, Kinds.Count, 'seven kinds');
     var WithKind: TJSONObject:= nil;
@@ -345,6 +356,70 @@ begin
   PutFact('  F.Bar;', 'Bar', 2, QUX_BAR_LINE, 'TQux', 'Bar');
   var T: string:= Stats([]);
   Assert.Contains(T, 'agree=1 gaps=0 conflicts=1', 'impl line agrees, the other declaration conflicts: ' + T);
+end;
+
+{ Writes what the resolver stores for a library-bound site onto the ref at the pOccurrence-th line whose text is pLineText.
+  pKind '' stores NULL (a routine target). }
+procedure TDLV220LspStatsReportTest.MarkExternal(const pLineText, pName: string; pOccurrence: Integer; const pKind, pTarget: string);
+begin
+  var LineNo: Integer:= 0;
+  var Seen: Integer:= 0;
+  for var I: Integer:= 0 to High(SRC_LINES) do
+    if SRC_LINES[I] = pLineText then
+    begin
+      Inc(Seen);
+      if Seen = pOccurrence then LineNo:= I + 1;
+    end;
+  Assert.IsTrue(LineNo > 0, 'fixture line exists: ' + pLineText);
+  var Conn: TFDConnection:= TFDConnection.Create(nil);
+  try
+    Conn.Params.Values['DriverID']:= 'SQLite';
+    Conn.Params.Values['Database']:= FFx.P(DB);
+    Conn.Params.Values['LockingMode']:= 'Normal';
+    Conn.Connected:= True;
+    var N: Integer:= Conn.ExecSQL('UPDATE refs SET symbol_id = NULL, external_kind = NULLIF(:k, ''''), external_target = :t WHERE start_line = :l AND start_col = :c ' +
+      'AND kind IN (''call'', ''member-access'') AND file_id = (SELECT id FROM files WHERE path LIKE ''%FxUnit.pas'')',
+      [pKind, pTarget, LineNo, SRC_LINES[LineNo - 1].LastIndexOf(pName) + 1]);
+    Assert.IsTrue(N >= 1, 'refs marked at ' + pLineText);
+  finally
+    Conn.Free;
+  end;
+end;
+
+procedure TDLV220LspStatsReportTest.T10_IntrinsicAndNamespaceTargetsAgree;
+begin
+  PutFact('  Inc(N);', 'Inc', 1, 1, 'System', 'Inc');
+  PutFact('  F.Next.Bar;', 'Bar', 1, BAR_LINE, 'TFoo', 'Bar');
+  PutFact('  GetIt.Bar;', 'Bar', 1, BAR_LINE, 'TFoo', 'Bar');
+  MarkExternal('  Inc(N);', 'Inc', 1, 'intrinsic', 'System.@intrinsic.Inc');
+  MarkExternal('  F.Next.Bar;', 'Bar', 1, 'namespace', 'FooDecl');
+  var T: string:= Stats(['--no-record']);
+  Assert.Contains(T, 'agree=2 gaps=1 conflicts=0', 'intrinsic + namespace agree, the real unbound member is the only gap: ' + T);
+  Assert.Contains(T, 'FxUnit.pas:14:', 'the unbound GetIt.Bar is the gap: ' + T);
+  Assert.DoesNotContain(T, 'intrinsic   1', 'the intrinsic site is no gap: ' + T);
+end;
+
+procedure TDLV220LspStatsReportTest.T11_ValueKindExternalTargetStaysGap;
+begin
+  PutFact('  GetIt.Bar;', 'Bar', 1, BAR_LINE, 'TFoo', 'Bar');
+  MarkExternal('  GetIt.Bar;', 'Bar', 1, 'value', 'Lib.Thing.Bar');
+  var T: string:= Stats(['--no-record']);
+  Assert.Contains(T, 'agree=0 gaps=1 conflicts=0', 'value-kind target is no built-in: ' + T);
+end;
+
+procedure TDLV220LspStatsReportTest.T12_LibraryDbAnswersExternalTarget;
+begin
+  PutFact('  GetIt.Bar;', 'Bar', 1, BAR_LINE, 'TFoo', 'Bar');
+  PutFact('  V.Bar;', 'Bar', 1, BAR_LINE, 'TFoo', 'Bar');
+  MarkExternal('  GetIt.Bar;', 'Bar', 1, '', 'FooDecl.TFoo.Bar');
+  MarkExternal('  V.Bar;', 'Bar', 1, '', 'Nope.TMissing.Bar');
+  Assert.Contains(Stats(['--no-record']), 'agree=0 gaps=2', 'without a library both are gaps');
+  var Lib: string:= FFx.P('_D-RAG\Lib.sqlite');
+  TFile.Copy(FFx.P(DB), Lib, True);
+  var T: string:= Stats(['--no-record', '--library-db', Lib]);
+  Assert.Contains(T, 'agree=1 gaps=1 conflicts=0', 'the library declares FooDecl.TFoo.Bar at the line DelphiLSP names; Nope.TMissing.Bar is unknown: ' + T);
+  Assert.DoesNotContain(T, 'FxUnit.pas:14:', 'the library-bound site is no gap: ' + T);
+  Assert.Contains(T, 'FxUnit.pas:18:', 'the unknown name stays a gap: ' + T);
 end;
 
 initialization

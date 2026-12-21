@@ -101,7 +101,7 @@ begin
   Conn:= OpenIndex(pArgs.DbPath);
   try
     try
-      BuildLspStats(Conn, Facts, Examples, if pArgs.LimitGiven then pArgs.Limit else 0, Report);
+      BuildLspStats(Conn, Facts, Examples, if pArgs.LimitGiven then pArgs.Limit else 0, pArgs.LibraryDbs, Report);
     except
       on E: ETypeFactsStore do Exit(Fail(E.Message));
     end;
