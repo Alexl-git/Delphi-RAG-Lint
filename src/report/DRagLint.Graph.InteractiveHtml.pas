@@ -75,11 +75,6 @@ const
   /// <summary>Default of --node-limit.</summary>
   INTERACTIVE_DEFAULT_NODE_LIMIT = 400;
 
-/// <summary>The fill of a community: the twelve light colours dot uses (ColorBrewer Set3), in turn.</summary>
-/// <param name="pId">Community id; below 0 = in none.</param>
-/// <returns>'#rrggbb'; a light grey for no community.</returns>
-function InteractiveCommunityColour(pId: Integer): string;
-
 /// <summary>Sets X, Y and Radius of every node: one disc per community (unit level) or per node (community level), the
 /// discs packed in rows, largest first.</summary>
 /// <param name="pGraph">The graph; only the positions change.</param>
@@ -118,6 +113,10 @@ const
     '#b3de69', '#fccde5', '#d9d9d9', '#bc80bd', '#ccebc5', '#ffed6f');
   FIRST_NON_ASCII = 127;
   FIRST_PRINTABLE = 32;
+  { digits of a \u escape }
+  HEX_DIGITS = 4;
+  { the sunflower pattern starts half a step out, so the first unit is not exactly in the middle }
+  SUNFLOWER_OFFSET = 0.5;
 
   PAGE_STYLE =
     'html,body{margin:0;height:100%;font:13px sans-serif;color:#222}' + LF +
@@ -200,6 +199,7 @@ const
     'document.body.setAttribute("data-drawn-ms",String(Math.round(performance.now())));' + LF +
     '})();' + LF;
 
+{ the fill of a community: the twelve light colours dot uses (ColorBrewer Set3), in turn; light grey for none }
 function InteractiveCommunityColour(pId: Integer): string;
 begin
   Result:= if pId < 0 then NO_COMMUNITY_FILL else PALETTE[pId mod Length(PALETTE)];
@@ -215,9 +215,9 @@ begin
       case Ch of
         '"': B.Append('\"');
         '\': B.Append('\\');
-        '<', '>', '&': B.Append('\u').Append(IntToHex(Ord(Ch), 4).ToLower);
+        '<', '>', '&': B.Append('\u').Append(IntToHex(Ord(Ch), HEX_DIGITS).ToLower);
       else
-        if (Ord(Ch) < FIRST_PRINTABLE) or (Ord(Ch) >= FIRST_NON_ASCII) then B.Append('\u').Append(IntToHex(Ord(Ch), 4).ToLower)
+        if (Ord(Ch) < FIRST_PRINTABLE) or (Ord(Ch) >= FIRST_NON_ASCII) then B.Append('\u').Append(IntToHex(Ord(Ch), HEX_DIGITS).ToLower)
         else B.Append(Ch);
       end;
     B.Append('"');
@@ -304,7 +304,7 @@ begin
   for var D:= 0 to High(Discs) do
   begin
     TArray.Sort<Integer>(Discs[D].Nodes, Inner);
-    Discs[D].Radius:= if ByCommunity then SPACING * Sqrt(Length(Discs[D].Nodes) + 0.5) + DISC_PAD
+    Discs[D].Radius:= if ByCommunity then SPACING * Sqrt(Length(Discs[D].Nodes) + SUNFLOWER_OFFSET) + DISC_PAD
       else pGraph.Nodes[Discs[D].Nodes[0]].Radius + DISC_PAD;
     TotalArea:= TotalArea + Sqr(2 * Discs[D].Radius);
     Widest:= Max(Widest, 2 * Discs[D].Radius);
@@ -334,7 +334,7 @@ begin
     var CentreY: Double:= Y + Disc.Radius;
     for var K:= 0 to High(Disc.Nodes) do
     begin
-      var Distance: Double:= if Length(Disc.Nodes) = 1 then 0 else SPACING * Sqrt(K + 0.5);
+      var Distance: Double:= if Length(Disc.Nodes) = 1 then 0 else SPACING * Sqrt(K + SUNFLOWER_OFFSET);
       var Angle: Double:= K * GOLDEN_ANGLE;
       pGraph.Nodes[Disc.Nodes[K]].X:= Round(CentreX + Distance * Cos(Angle));
       pGraph.Nodes[Disc.Nodes[K]].Y:= Round(CentreY + Distance * Sin(Angle));

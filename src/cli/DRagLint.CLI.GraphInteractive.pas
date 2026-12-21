@@ -63,8 +63,10 @@ begin
   begin
     var Community: Integer;
     if not ACommunityOf.TryGetValue(AModel.Units[U].Name.ToLowerInvariant, Community) then Community:= -1;
-    AMatched[U]:= (U <> AModel.Facts.ProgramUnit) and ((ACommunity = ALL_COMMUNITIES) or (Community = ACommunity)) and
-      ((Needle = '') or AModel.Units[U].RelPath.ToLowerInvariant.Contains(Needle) or AModel.Units[U].Name.ToLowerInvariant.Contains(Needle));
+    var InCommunity: Boolean:= (ACommunity = ALL_COMMUNITIES) or (Community = ACommunity);
+    var NameMatches: Boolean:= (Needle = '') or AModel.Units[U].RelPath.ToLowerInvariant.Contains(Needle) or
+      AModel.Units[U].Name.ToLowerInvariant.Contains(Needle);
+    AMatched[U]:= (U <> AModel.Facts.ProgramUnit) and InCommunity and NameMatches;
     Result[U]:= AMatched[U];
   end;
   if (Needle = '') or (ACommunity <> ALL_COMMUNITIES) then Exit;

@@ -90,7 +90,39 @@ cypher-shell -f graph.cypher
 ```
 drag-lint graph --db app.sqlite --format dot --communities --output graph.dot
 ```
-## Reaching it in the IDE
+## One interactive page: `--format html --interactive`
+`drag-lint graph --db app.sqlite --format html --interactive --output graph.html` writes ONE self-contained HTML file of the project's own units (the library is left out, as in `report`, `explorer` and `communities`). Open it in any browser; it needs no server, no Graphviz and no network (a Content-Security-Policy of `default-src 'none'` keeps the browser from fetching anything).
+
+* Every unit is a dot, coloured by its Louvain community (the numbers of `drag-lint communities`); each community sits in its own disc, the most linked unit in the middle.
+* Type in the search box (or press `/`): the units whose name or path matches are listed; Enter jumps to the first.
+* Click a unit: the side panel shows its file, its community, fan-in and fan-out, the units it **uses** and the units that **use** it (each a link), and the `drag-lint` commands to ask next.
+* Hover a unit to light up its links (red = it uses, blue = used by). Drag to pan, wheel to zoom, **Fit** to see everything again.
+* The legend is a list of check boxes: untick a community to hide it.
+
+Scope and size:
+
+| Flag | What it does |
+|---|---|
+| `--node-limit N` | default 400. Above it the page shows one node per community instead of one per unit, with a notice that says so; the panel of a community gives the command that opens its units. When even the communities are above the limit the run stops (exit code 2) and says to scope it. |
+| `--community <id>` | only the units of one community (their links to other communities are left out). |
+| `--name <part of a path>` | the units whose path below the project folder, or name, contains the text, plus the units they link to. With `--community` it only filters that community. |
+
+Measured on two real project indexes (page size, and the time from opening the file to the first drawing in headless Edge):
+
+| Index | Units | Links | Page | First drawing |
+|---|---|---|---|---|
+| drag-lint itself, default (community level, above 400) | 827 | 3862 | 11 KB | 37 ms |
+| drag-lint itself, `--node-limit 100000` (unit level) | 827 | 3862 | 200 KB | 34 ms |
+| a 234-unit VCL application | 234 | 2010 | 58 KB | 37 ms |
+
+The page grows by about 200 bytes per unit (most of it the path) and 12 per link, on top of 10 KB of script and style. The limit of 400 is for reading, not for speed: above a few hundred dots the labels overlap and a community view says more.
+
+The same index and flags give the same bytes: the layout is computed by drag-lint (no random start), not by the browser.
+
+```
+drag-lint graph --db app.sqlite --format html --interactive --output graph.html
+drag-lint graph --db app.sqlite --format html --interactive --community 3 --output community-3.html
+```## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...
 
 ## What it needs
