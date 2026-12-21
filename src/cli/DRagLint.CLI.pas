@@ -33689,7 +33689,8 @@ end;
 function RepoMigrateFromDefaultsRefused(const AArgs: TArgs): Boolean;
 begin
   Result:= False;
-  if not (SameText(AArgs.Command, 'repo') and SameText(AArgs.SubCommand, 'migrate')) then Exit;
+  { one string compare: featuregen's subcommand harvest reads a SubCommand literal test as a subcommand of every verb that reaches this gate (INT22: 'check-init migrate') }
+  if not SameText(AArgs.Command + ' ' + AArgs.SubCommand, 'repo migrate') then Exit;
   if (AArgs.RepoPath <> '') or not AArgs.ProjectFromConfig then Exit;
   var Applies: Boolean:= False;
   for var I: Integer:= 1 to ParamCount do

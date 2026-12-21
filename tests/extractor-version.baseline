@@ -1426,4 +1426,6 @@
 #   2026-12-21 2.1.0 -> 2.2.0 (INT22, ONE extractor bump for 2.2): COPYSEL22 cond-select copies library units by content (files.sha256 of unit + includes, stamp cs2 hashes bytes + search path); the 2.2 resolver group (R22B/C/D/E, LSPS7P lsp-edges + resolved_by column, PERF22B fast-row loads) rides the same re-parse.
 # superseded (same version, re-pinned without a bump): 2.2.0|603b77ddd31f73bdab92f347d6df6b12ba9644f046635c36c573ac91886bfc9c
 #   2026-12-21 INT22: ISOGUARD ed39e8738 changed DRagLint.Index.Manifest.pas (an isolated engine refuses to index a defaults-file DB unless it is an installed layout) -- manifest/isolation gate only, no parse/emit change; hash-only within the one 2.2.0 bump
-2.2.0|67bced4bf6417d97f0bb8498a0780c53a3e2d6d9130b3a150de9f141712f9c75
+# superseded (same version, re-pinned without a bump): 2.2.0|67bced4bf6417d97f0bb8498a0780c53a3e2d6d9130b3a150de9f141712f9c75
+#   2026-12-21 INT22: LSPSTATS 617680135 adds src\index\DRagLint.Index.LspStats.pas (the lsp-stats report; its lsp_stats_trend table is created lazily by the report, never by index) and DOCREFUSE faf49529a changes Doc.SharedFacts (CalleeVouchable, doc engine) -- no parse/emit change; hash-only within the one 2.2.0 bump
+2.2.0|edd5306edfcc75c42fbafc889ec8f9b31e743e834269c61eed9a2277281aaecf

@@ -127,8 +127,8 @@ replace it. Three ways to get the banner anyway, all setup mistakes rather than 
 * **A stray engine never writes a db a defaults file chose.** An engine whose exe is NOT in a repo's deployed
   `third_party\dll-win32` / `dll-win64` folder and that is not isolated refuses to WRITE (`index`, and
   `repo migrate --apply` on a repository the `"project"` key chose) a target that came from a machine-wide
-  `.drag-lint.json` such as `C:\Projects\.drag-lint.json`: exit code **2**, stderr `ERROR: index: refusing to write -- the
-  "db" key of <file> chose the target ...`, nothing written. Pass `--db <file.sqlite>` (or `--repo`) explicitly, or make
+  `.drag-lint.json` such as `C:\Projects\.drag-lint.json`: exit code **2**, stderr
+  `ERROR: index: refusing to write -- the "db" key of <file> chose the target ...`, nothing written. Pass `--db <file.sqlite>` (or `--repo`) explicitly, or make
   the copy isolated. Reads, an explicit `--db`, a deployed-layout engine and an isolated engine are unaffected.
   Guards: DLTester area `v220isoguard` (each refusal has a writing positive control).
 
