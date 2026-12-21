@@ -67,7 +67,7 @@ rule-skipped-budget	tests\dltester\areas\t3s6\DLT.T3s6.V152Budget.pas
 member-could-be-private	tests\dltester\areas\t4cs6\DLT.T4cs6.Atlb.pas
 debug-display-placeholder	tests\dltester\areas\t4bs4\DLT.T4bs4.AttrRules.pas
 unit-used-by-no-unit	tests\dltester\areas\t4ds6\DLT.T4ds6.V152Proj2.pas
-extract-constant	tests\autotest\run_v152_XCONST_fix.ps1
+extract-constant	tests\dltester\areas\t3s7\DLT.T3s7.V152XconstFix.pas
 review-marker-remeasured	tests\dltester\areas\t4ds6\DLT.T4ds6.V152MarkRemeasured.pas
 abstract-method-not-overridden	tests\dltester\areas\t2m1\DLT.T2m1.Ooa2.pas
 ambiguous-unit-reference	tests\dltester\areas\t2m1\DLT.T2m1.Ooa1.pas

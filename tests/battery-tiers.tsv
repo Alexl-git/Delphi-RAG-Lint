@@ -164,7 +164,6 @@ tests/autotest/run_fieldrepo_regen_plan.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_fieldrepo_seed.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_fieldrepo_textbackup.ps1	release	default: fast (15.6 s)	15.6
 tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_ghost_no_inplace_write.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_ghost_text_endpoint_guard.ps1	release	default: fast (14.3 s)	14.3
 tests/autotest/run_guard_cwd_hygiene.ps1	weekly	rule slow: 165.1 s >= 20 s	165.1
 tests/autotest/run_help_env_table.ps1	release	default: fast (11.7 s)	11.7
@@ -172,13 +171,9 @@ tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
 tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_index_db_diff_coverage_guard.ps1	release	default: fast (1.5 s)	1.5
-tests/autotest/run_library_platform_tokens.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
-tests/autotest/run_members.ps1	release	default: fast (1.1 s)	1.1
-tests/autotest/run_migrate_ddl_raises.ps1	release	default: fast (7.2 s)	7.2
 tests/autotest/run_multi_project_rename.ps1	weekly	rule realdb: needs a real project or library DB	184.9
-tests/autotest/run_naming_synth.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_nodb_error_on_stderr.ps1	release	default: fast (2.6 s)	2.6
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
@@ -203,7 +198,6 @@ tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
 tests/autotest/run_v1511_CLI_b16_rule_list_narrows.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_CYC_loader_gate.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_lint_phase_budget.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_v1511_RENAME_t09_gate.ps1	weekly	rule slow: 38.3 s >= 20 s	38.3
 tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_GATE2_fixers.ps1	weekly	rule slow: 34.2 s >= 20 s	34.2
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
@@ -214,7 +208,6 @@ tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
 tests/autotest/run_v152_PTW.ps1	weekly	rule slow: 30.9 s >= 20 s	30.9
 tests/autotest/run_v152_RENRES.ps1	weekly	rule slow: 41.6 s >= 20 s	41.6
 tests/autotest/run_v152_REPPROG.ps1	release	default: fast (13.3 s)	13.3
-tests/autotest/run_v152_XCONST_fix.ps1	weekly	rule slow: 35.8 s >= 20 s	35.8
 tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v1523_FIXCOMPILE.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_v1523_FIXER2.ps1	release	default: fast (5.4 s)	5.4

@@ -1,0 +1,10 @@
+# autotest__run_v1511_RENAME_t09_gate	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV19 AGREE run
+t1 B breaks after, A alone would pass: refused [compile-error] naming B.dproj, exit 1	static+runtime	1	
+t1 rolled back: sources byte-identical	static+runtime	1	
+t2 apply: exit 0	static+runtime	1	
+t2 uShared, uA AND uB read MyConst	static+runtime	1	
+t2 the gate built B too (B.dproj named)	static+runtime	1	
+t2 B's binary, rebuilt after the rename, prints 42	static+runtime	1	
+t3 no --project: the DB's project gates it -- refused naming B.dproj, exit 1	static+runtime	1	
+t3 nothing written	static+runtime	1	
+t4 POSITIVE CONTROL: a unit only A compiles: renamed, exit 0, B not built	static+runtime	1	

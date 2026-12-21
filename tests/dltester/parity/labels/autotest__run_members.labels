@@ -1,0 +1,9 @@
+# autotest__run_members	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV19 AGREE run
+MembersHarness.dpr builds (Win64 Debug)	static+runtime	1	
+harness returns 2 lines	static+runtime	1	
+member 1 UnitPath correct	static+runtime	1	
+member 1 DfmPath correct	static+runtime	1	
+member 1 HasDfm true	static+runtime	1	
+member 2 UnitPath correct	static+runtime	1	
+member 2 DfmPath empty	static+runtime	1	
+member 2 HasDfm false	static+runtime	1	

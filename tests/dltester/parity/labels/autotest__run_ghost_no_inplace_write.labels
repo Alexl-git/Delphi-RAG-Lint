@@ -1,0 +1,9 @@
+# autotest__run_ghost_no_inplace_write	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV19 AGREE run
+the buffer differs from the file on disk	static+runtime	1	
+the real .pas saw ZERO file-system change events during the run	static+runtime	1	
+its bytes are unchanged	static+runtime	1	
+its FILETIME is unchanged to the exact 100ns tick	static+runtime	1	
+no _D-RAG ghost journal or backup was written beside the project	static+runtime	1	
+the watcher DOES observe writes under --in-place	static+runtime	1	
+--in-place still restores the bytes afterwards (6036261 is not regressed)	static+runtime	1	
+default is quieter on disk than --in-place	static+runtime	1	

@@ -1,0 +1,7 @@
+TDLT4e7MembersTest.TT4e7MembersCheck	src\core\DRagLint.Project.Members.pas with a stray identifier before the final end. (compile broken; restored after)	failed 8 of 8 (runner exit 1, the build check fails)
+TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	src\refactor\DRagLint.Refactor.NamingFix.pas with a stray identifier before the final end. (compile broken; restored after)	failed 6 of 6 (runner exit 1, the build check fails)
+TDLT3s7V152XconstFixTest.T1XconstCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3)	failed 36 of 36 (runner exit 1: dies at its first index)
+TDLT210c19LibraryPlatformTokensTest.T210c19LibraryPlatformTokensCheck	src\cli\DRagLint.CLI.LibraryReady.pas with a stray identifier before the final end. (compile broken; restored after)	failed 2 of 2 (runner exit 2)
+TDLT210c19MigrateDdlRaisesTest.T210c19MigrateDdlRaisesCheck	src\storage\DRagLint.Storage.SQLite.pas with a stray identifier before the final end. (compile broken; restored after)	failed 2 of 2 (runner exit 2)
+TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3)	failed 2 of 8: the --in-place watcher check and the default-quieter check (runner exit 1, same two checks)
+TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	engine replaced by stub-engine.exe (prints FATAL, exits 3)	failed 7 of 9 (runner exit 1, same 7 checks)

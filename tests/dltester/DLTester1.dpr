@@ -401,7 +401,8 @@ uses
   DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas',
   DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas',
   DLT.Area.T210c14 in 'areas\t210c14\DLT.Area.T210c14.pas',
-  DLT.Area.T210c17 in 'areas\t210c17\DLT.Area.T210c17.pas';
+  DLT.Area.T210c17 in 'areas\t210c17\DLT.Area.T210c17.pas',
+  DLT.Area.T210c19 in 'areas\t210c19\DLT.Area.T210c19.pas';
 
 const
   EXIT_FAILED = 1;
