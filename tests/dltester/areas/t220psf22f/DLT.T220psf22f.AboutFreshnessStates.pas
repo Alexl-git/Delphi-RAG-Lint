@@ -1,7 +1,7 @@
 unit DLT.T220psf22f.AboutFreshnessStates;
 
 /// <summary>Twin of run_about_freshness_states.ps1: the About window's index freshness tells current / resolve-owed / reparse-owed / index-newer apart (half A, the engine's `info --json` on an index aged by a scratch-DB write), and the plugin's VerdictLine keeps the verdicts on different severities with honest text (half B, a source-text scan with its own positive control).</summary>
-/// <remarks>The fingerprint values hold semicolons, which TH2.Exec splits statements on, so the SQL builds them with char(59). One test per Check of the runner (same ids); the scenario runs once in SetupFixture. The ageing writes go through the FireDAC scratch-DB writer TH2.Exec (the runner used tests\DlSqlite.ps1). The engine is run through TT3.Go. Category t220psf22f.</remarks>
+/// <remarks>The fingerprint values hold semicolons inside string literals (TH2.Exec keeps them, see H2ExecSplit). One test per Check of the runner (same ids); the scenario runs once in SetupFixture. The ageing writes go through the FireDAC scratch-DB writer TH2.Exec (the runner used tests\DlSqlite.ps1). The engine is run through TT3.Go. Category t220psf22f.</remarks>
 
 interface
 
@@ -147,12 +147,12 @@ begin
     FRec.Add('and it is flagged on the RESOLVER, not the indexer', Res.Found and Res.ResolverStale and not Res.IndexerStale);
 
     Reindex(Fx, Prj, Db);
-    TH2.Exec(Db, 'UPDATE schema_meta SET value=''v=0.0.1-ancient''||char(59)||''schema=21''||char(59)||''pp=1''||char(59)||''plat=win64'' WHERE key=''indexer_fingerprint''');
+    TH2.Exec(Db, 'UPDATE schema_meta SET value=''v=0.0.1-ancient;schema=21;pp=1;plat=win64'' WHERE key=''indexer_fingerprint''');
     var Rep: TFreshRow:= IndexRow(Fx, Db);
     FRec.Add('an index a whole extractor version behind is reparse-owed', Rep.Found and (Rep.Verdict = 'reparse-owed'), 'got ''' + Rep.Verdict + '''');
     FRec.Add('and it is flagged on the INDEXER', Rep.Found and Rep.IndexerStale);
 
-    TH2.Exec(Db, 'UPDATE schema_meta SET value=''r=99.0.0-future''||char(59)||''schema=1'' WHERE key=''resolver_fingerprint''');
+    TH2.Exec(Db, 'UPDATE schema_meta SET value=''r=99.0.0-future;schema=1'' WHERE key=''resolver_fingerprint''');
     var NewR: TFreshRow:= IndexRow(Fx, Db);
     FRec.Add('an index resolved by a NEWER engine is index-newer', NewR.Found and (NewR.Verdict = 'index-newer'), 'got ''' + NewR.Verdict + '''');
 
