@@ -100,19 +100,20 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.CLI.Communities;
 
 // --- graph ------------------------------------------------------------------
 
 { The graph documents are TTextSources (row by row): the unit graph of a platform-library index has millions of edges,
   past the 2^30 characters one string concatenation can make. ARows must outlive the source. }
 
-{ The drag-lint.graph/1 object; ARows = one JSON object per edge, ATextNodes = the members of GraphTextNodesJson. }
-function GraphJsonSource(ARows: TStringList; const ATextNodes: string): TTextSource;
+{ The drag-lint.graph/1 object; ARows = one JSON object per edge, ATextNodes = the members of GraphTextNodesJson, AUnitNodes = the
+  "nodes" member of graph --communities ('' = none). }
+function GraphJsonSource(ARows: TStringList; const ATextNodes: string; const AUnitNodes: string = ''): TTextSource;
 var
   TextNodes: string;
 begin
-  TextNodes:= ATextNodes;
+  TextNodes:= AUnitNodes + ATextNodes;
   Result:= procedure(const pEmit: TTextEmit)
     begin
       pEmit('{"schema":"drag-lint.graph/1","edges":[');
@@ -227,6 +228,35 @@ begin
   if Result <> nil then Writeln(ErrOutput, Result.Summary);
 end;
 
+{ graph --communities: the map unit -> community, nil without the flag. AFailed = True (and the reason on stderr) when the index gives none;
+  the caller owns the map. }
+function CommunityMapFor(const AArgs: TArgs; out AFailed: Boolean): TDictionary<string, Integer>;
+begin
+  Result:= nil;
+  AFailed:= False;
+  if not AArgs.GraphCommunities then Exit;
+  var Error: string;
+  Result:= UnitCommunityMap(AArgs.DbPath, Error);
+  if Result = nil then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --communities: ', Error);
+    AFailed:= True;
+  end;
+end;
+
+{ The "nodes" member of the json document: every unit of the edges with its community (-1 = none), in name order; ends with a comma. }
+function CommunityNodesJson(AUnits: TStringList; AMap: TDictionary<string, Integer>): string;
+begin
+  Result:= '"nodes":[';
+  for var i: Integer:= 0 to AUnits.Count - 1 do
+  begin
+    var Community: Integer;
+    if not AMap.TryGetValue(AUnits[i].ToLowerInvariant, Community) then Community:= -1;
+    Result:= Result + (if i = 0 then '' else ',') + '{"id":"' + JsonEscape(AUnits[i]) + '","community":' + IntToStr(Community) + '}';
+  end;
+  Result:= Result + '],';
+end;
+
 { The whole document of one export: graphify JSON, or its Cypher form. }
 function RenderedDocument(const AGraph: TGraphifyExport; const AFormat: string): string;
 begin
@@ -276,6 +306,9 @@ begin
   Options.NameFilter:= AArgs.Name;
   Options.WithMembers:= AArgs.GraphMembers;
   Options.Docs:= Docs;
+  var Failed: Boolean;
+  Options.Communities:= CommunityMapFor(AArgs, Failed);
+  if Failed then Exit(2);
   var Graph: TGraphifyExport;
   try
     Graph:= TGraphifyExport.Create(AArgs.DbPath, Options);
@@ -296,6 +329,7 @@ begin
       Writeln(ErrOutput, 'WARNING: the file is above 512 MiB, the default limit of graphify; use --name or --level unit');
   finally
     Graph.Free;
+    Options.Communities.Free;
   end;
   Result:= 0;
   if not AArgs.GraphReport then Exit;
@@ -332,6 +366,8 @@ var
   Rows       : TStringList   ; { the edges of json / html / mermaid, one per row }
   Dot        : TDotGraph     ;
   GraphMl    : TGraphMlWriter; { graphml: units and links, written at the end }
+  Communities: TDictionary<string, Integer>; { --communities: unit -> community; nil without the flag }
+  UnitNames  : TStringList   ; { --communities, json / html: the units of the edges, for the nodes member }
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
   TextNodes  : TArray<TGraphTextNode>;
   TextEdges  : TArray<TGraphTextEdge>;
@@ -355,6 +391,8 @@ begin
   Rows:= nil;
   Dot:= nil;
   GraphMl:= nil;
+  Communities:= nil;
+  UnitNames:= nil;
   Backed:= nil;
   if AArgs.DbPath = '' then
   begin
@@ -384,6 +422,14 @@ begin
     Writeln(ErrOutput, 'ERROR: graph --level, --root, --members and --with-report need --format graphify or cypher');
     Exit(2);
   end;
+  if AArgs.GraphCommunities and (Format = 'mermaid') then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --communities needs --format dot, json, html, graphml, graphify or cypher');
+    Exit(2);
+  end;
+  var Failed: Boolean;
+  Communities:= CommunityMapFor(AArgs, Failed);
+  if Failed then Exit(2);
   RootSubstr:= AArgs.Name;
 
   Conn:= TFDConnection.Create(nil);
@@ -400,6 +446,15 @@ begin
     if Format = 'graphml' then GraphMl:= TGraphMlWriter.Create
     else if Format <> 'dot' then Rows:= TStringList.Create
     else Dot:= TDotGraph.Create('DragLintDeps'); { 1.69 SHOW-GRAPH: shared writer, one node per unit, "xN" = reference count }
+    if GraphMl <> nil then GraphMl.Communities:= Communities;
+    if Dot <> nil then Dot.LegendTitle:= if Communities <> nil then 'Communities' else 'Units';
+    if (Communities <> nil) and (Rows <> nil) then
+    begin
+      UnitNames:= TStringList.Create;
+      UnitNames.Sorted:= True;
+      UnitNames.Duplicates:= dupIgnore;
+      UnitNames.CaseSensitive:= True;
+    end;
 
     while not Q.Eof do
     begin
@@ -410,6 +465,19 @@ begin
       ToUnit  := UnitName(ToPath  );
 
       var Word: string:= if Backed.ContainsKey(Q.FieldByName('from_id').AsString + '>' + Q.FieldByName('to_id').AsString) then 'certain' else 'name-only';
+      if UnitNames <> nil then
+      begin
+        UnitNames.Add(FromUnit);
+        UnitNames.Add(ToUnit);
+      end;
+      if Dot <> nil then
+        for var Unit_ in [FromUnit, ToUnit] do
+          if Communities <> nil then
+          begin
+            var Community: Integer;
+            if Communities.TryGetValue(Unit_.ToLowerInvariant, Community) then Dot.AddNode(Unit_, 'community ' + IntToStr(Community), Unit_)
+            else Dot.AddNode(Unit_);
+          end;
       if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
       else if Format = 'graphml' then
       begin
@@ -448,7 +516,8 @@ begin
           Docs.Free;
         end;
       end;
-      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson);
+      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson,
+        if UnitNames <> nil then CommunityNodesJson(UnitNames, Communities) else '');
       if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges), Source);
     end;
 
@@ -464,6 +533,8 @@ begin
     Backed.Free;
     Dot.Free;
     GraphMl.Free;
+    UnitNames.Free;
+    Communities.Free;
     Rows.Free;
     Q.Free;
     Conn.Free;

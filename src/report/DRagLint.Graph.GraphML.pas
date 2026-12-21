@@ -28,6 +28,7 @@ type
     var
       FNodes: TDictionary<string, string>; { unit name -> file }
       FEdges: TList<TEdge>;
+      FCommunities: TDictionary<string, Integer>;
     procedure EmitNodes(const pEmit: TTextEmit);
     procedure EmitEdges(const pEmit: TTextEmit);
   public
@@ -44,6 +45,9 @@ type
     /// <param name="pProvenance">EXTRACTED or INFERRED.</param>
     /// <param name="pConfidence">Score text, e.g. 1.00.</param>
     procedure AddLink(const pFrom, pFromFile, pTo, pToFile: string; pWeight: Integer; const pProvenance, pConfidence: string);
+    /// <summary>graph --communities: lower-case unit name -> community id, written as the community of each node (-1 for a unit
+    /// that is not in it). nil = the key is declared and left empty. The caller owns it and keeps it alive while the source runs.</summary>
+    property Communities: TDictionary<string, Integer> read FCommunities write FCommunities;
     /// <summary>The document, piece by piece, in a fixed order.</summary>
     /// <returns>A source that may run twice with the same text.</returns>
     function Source: TTextSource;
@@ -134,8 +138,17 @@ begin
   Names:= FNodes.Keys.ToArray;
   TArray.Sort<string>(Names, TStringComparer.Ordinal);
   for Name in Names do
+  begin
+    var Community: Integer:= -1;
+    var CommunityData: string:= '';
+    if FCommunities <> nil then
+    begin
+      if not FCommunities.TryGetValue(Name.ToLowerInvariant, Community) then Community:= -1;
+      CommunityData:= '<data key="community">' + IntToStr(Community) + '</data>';
+    end;
     pEmit('    <node id="' + GraphMlEscape(Name) + '"><data key="' + KEY_NODE_KIND + '">unit</data><data key="file">' +
-      GraphMlEscape(FNodes[Name]) + '</data></node>'#10);
+      GraphMlEscape(FNodes[Name]) + '</data>' + CommunityData + '</node>'#10);
+  end;
 end;
 
 procedure TGraphMlWriter.EmitEdges(const pEmit: TTextEmit);

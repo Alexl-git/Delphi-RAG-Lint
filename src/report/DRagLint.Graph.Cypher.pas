@@ -119,7 +119,10 @@ begin
         .Append(CypherQuote(StringOf(Node, 'label'))).Append(', n.kind = ').Append(CypherQuote(Kind)).Append(', n.qname = ')
         .Append(CypherQuote(StringOf(Node, 'dl_qname'))).Append(', n.file = ').Append(CypherQuote(StringOf(Node, 'source_file')))
         .Append(', n.line = ').Append(LineOf(StringOf(Node, 'source_location'))).Append(', n.external = ')
-        .Append(if Node.GetValue('external') <> nil then 'true' else 'false').Append(';').Append(EOL);
+        .Append(if Node.GetValue('external') <> nil then 'true' else 'false');
+      var Community: Integer;
+      if Node.TryGetValue<Integer>('community', Community) then Text.Append(', n.community = ').Append(Community);
+      Text.Append(';').Append(EOL);
     end;
     for var Item: TJSONValue in Links do
     begin
