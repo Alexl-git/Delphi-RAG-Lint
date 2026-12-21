@@ -16749,7 +16749,7 @@ begin
   if Name = '' then Exit;
   var Lc: string:= LowerCase(Name);
   { an ancestor the index does not hold, or a member of the chain, may own the name }
-  if (ATypeId > 0) and not (SymbolById(ATypeId).Kind in [skUnit, skProgram, skPackage])
+  if (ATypeId > 0) and (SymbolById(ATypeId).Kind not in [skUnit, skProgram, skPackage])
      and ((FirstUnresolvedAncestorName(ATypeId) <> '') or ChainDeclaresName(ATypeId, Name)) then Exit;
   var Host: Int64:= RefUnitFile(ACallRef.FileId);
   if UnitDeclares(Host, Lc, True) then Exit;

@@ -83,6 +83,12 @@ const
   LINE_ODD  = 53;
   LINE_INS1 = 36;
   LINE_INS2 = 41;
+  LINE_FREE2 = 14;
+  LINE_FREE3 = 18;
+  LINE_FREE4 = 17;
+  LINE_LOGRCV  = 24;
+  LINE_HIDERCV = 25;
+  LINE_OWNLOG  = 26;
   INTRINSIC = 'intrinsic|System.@intrinsic.';
   VAR_WINS  = '-|-|X6Low.X6Free|-|-';
 
@@ -121,19 +127,19 @@ end;
 
 procedure TDLV220x6ScopeTiesTest.B2LaterVariableWinsOverOneRoutine;
 begin
-  var E: string:= Site('uX6Use4.pas', 17, 'X6Free', 'call');
+  var E: string:= Site('uX6Use4.pas', LINE_FREE4, 'X6Free', 'call');
   Assert.IsTrue(E = VAR_WINS, 'X6Free=' + E);
 end;
 
 procedure TDLV220x6ScopeTiesTest.BC1LaterRoutineWins;
 begin
-  var E: string:= Site('uX6Use2.pas', 14, 'X6Free', 'call');
+  var E: string:= Site('uX6Use2.pas', LINE_FREE2, 'X6Free', 'call');
   Assert.IsTrue(E = '-|-|X6Rtl.X6Free|certain|X6Rtl.X6Free', 'X6Free=' + E);
 end;
 
 procedure TDLV220x6ScopeTiesTest.BN1UnresolvedLaterUnitStaysUndecided;
 begin
-  var E: string:= Site('uX6Use3.pas', 18, 'X6Free', 'call');
+  var E: string:= Site('uX6Use3.pas', LINE_FREE3, 'X6Free', 'call');
   Assert.IsTrue(E = '-|-|X6Leaks.X6Free|certain|X6Leaks.X6Free', 'X6Free=' + E);
 end;
 
@@ -177,25 +183,25 @@ end;
 
 procedure TDLV220x6ScopeTiesTest.D1CrossUnitOverloadTypesReceiver;
 begin
-  var E: string:= Site('X6Base.pas', 24, 'Info', 'call');
+  var E: string:= Site('X6Base.pas', LINE_LOGRCV, 'Info', 'call');
   Assert.IsTrue(E.EndsWith('|certain|X6Logging.IX6Logger.Info'), 'Info=' + E);
 end;
 
 procedure TDLV220x6ScopeTiesTest.D2ReceiverReadBindsUsedUnitFunction;
 begin
-  var E: string:= Site('X6Base.pas', 24, 'X6Log', 'read');
+  var E: string:= Site('X6Base.pas', LINE_LOGRCV, 'X6Log', 'read');
   Assert.IsTrue(E = '-|-|X6Logging.X6Log|certain|X6Logging.X6Log', 'X6Log=' + E);
 end;
 
 procedure TDLV220x6ScopeTiesTest.DC1OwnOverloadStillBinds;
 begin
-  var E: string:= Site('X6Base.pas', 26, 'X6Log', 'call');
+  var E: string:= Site('X6Base.pas', LINE_OWNLOG, 'X6Log', 'call');
   Assert.IsTrue(E = '-|-|X6Base.X6Log|certain|X6Base.X6Log', 'X6Log=' + E);
 end;
 
 procedure TDLV220x6ScopeTiesTest.DN1NonOverloadOwnRoutineHides;
 begin
-  var E: string:= Site('X6Base.pas', 25, 'Info', 'call');
+  var E: string:= Site('X6Base.pas', LINE_HIDERCV, 'Info', 'call');
   Assert.IsTrue(E = '-|-|-|-|-', 'Info=' + E);
 end;
 
