@@ -54,7 +54,8 @@ type
     [TestCase('Circular uses tab', 'UsesDepsFrame,TCircularUsesSection.RunFix')]
     [TestCase('strip bookmarks', 'Bookmarks,InvokeBookmarksStrip')]
     [TestCase('restore bookmarks', 'Bookmarks,InvokeBookmarksRestore')]
-    [TestCase('extract constant', 'Cmd.ExtractConst,InvokeExtractConst')]
+    { 2.1 F06: Extract Constant applies through the shared refactor dialog, which holds the stamps and the reload }
+    [TestCase('extract constant', 'RefactorDialogIde,ShowIdeRefactorDialog')]
     [TestCase('fix at cursor', 'Cmd.FixMarker,InvokeFixMarker')]
     [TestCase('disable rule', 'Cmd.DisableRule,InvokeDisableRule')]
     [TestCase('extract method', 'Keyboard,InvokeExtractMethod')]

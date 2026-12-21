@@ -546,7 +546,7 @@ network or model call (the only programs they start are your own `msbuild`, to p
 re-indexing). In short: `index --project X.dproj --db d.sqlite`, then `cycles --db d.sqlite --causes`, then
 `cycles --fix --project X.dproj --db d.sqlite` (dry run), then the same with `--apply`; the steps are spelled out on the
 wiki page [Circular Uses Report (cycles + fix plan)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Circular-Uses-Report-cycles-fix-plan).
-Find circular unit dependencies and the exact `uses` lines that form them (a group that exists only through conditional library copies stays listed, after the project cycles, under `library-copy cycles (not fixable here)`, counted apart and tagged `copy_only: true` in `--format json`):
+Find circular unit dependencies and the exact `uses` lines that form them (a group that exists only through conditional library copies stays listed, after the project cycles, under `library-copy cycles (not fixable here)`, counted apart and tagged `copy_only: true` in `--format json`; `--plan` tags its heading and plans no procedure for it):
 
 ```
 drag-lint cycles --db myapp.sqlite --edges
