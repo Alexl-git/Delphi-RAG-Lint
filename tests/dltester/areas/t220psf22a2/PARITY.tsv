@@ -147,3 +147,13 @@ plugin__run_vscode_node_tests	plannedstop.test.js	TDLT220psf22a2VscodeNodeTest.T
 plugin__run_vscode_node_tests	projectsettings.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
 plugin__run_vscode_node_tests	restartguard.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
 plugin__run_vscode_node_tests	serverargs.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(a) unheld: moved	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(a) unheld: no hold was written	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(b) positive control: the holder blocks a plain move	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(b) held, honoured: moved	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(b) a hold was written	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(b) and cleared after the move	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(c) held, ignored: refused	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(c) nothing half-moved	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(c) the hold was cleared	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check
+autotest__run_v158_RC_fresh_hold	(d) reparse-libraries -Fresh calls Move-LibraryAside	TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	exe	check-for-check

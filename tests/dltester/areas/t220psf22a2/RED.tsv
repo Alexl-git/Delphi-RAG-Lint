@@ -1,3 +1,4 @@
 TDLT2i1FlowTest.I1FlowCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / lint output)	21 of 53 cases failed (runner: 71 FAIL lines, exit 1)
 TDLT2i1SqlTest.I1SqlCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / lint output)	8 of 17 cases failed (runner: 25 FAIL lines, exit 1)
 TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	editors\vscode\drag-lint\test\context.test.js replaced by 'throw new Error(...)'	twin failed 1 of 18 (context.test.js); runner failed 1 of 14 (node exit 1, summary FAIL)
+TDLT220psf22a2FreshHoldTest.T1FreshHoldCheck	engine replaced by a stub (stub-engine.exe: no hold written, so the honouring holder never lets go)	twin failed 1 of 10 ((b) held, honoured: moved); runner failed the same check (exit 1)

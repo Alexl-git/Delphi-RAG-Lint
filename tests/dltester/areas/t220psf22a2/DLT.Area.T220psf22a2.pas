@@ -8,6 +8,7 @@ interface
 implementation
 
 uses
+  DLT.T220psf22a2.V158RcFreshHold,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 PSF22A2: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.T220psf22a2.VscodeNodeTests;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 PSF22A2: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
