@@ -423,7 +423,9 @@ uses
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
-  DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas';
+  DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
+  DLT.Area.V210chgsig in 'areas\v210chgsig\DLT.Area.V210chgsig.pas',
+  DLT.Area.V210chgsigfam in 'areas\v210chgsigfam\DLT.Area.V210chgsigfam.pas';
 
 const
   EXIT_FAILED = 1;
