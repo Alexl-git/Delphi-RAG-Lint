@@ -410,7 +410,8 @@ uses
   DLT.Area.T210c18 in 'areas\t210c18\DLT.Area.T210c18.pas',
   DLT.Area.V210stamphash in 'areas\v210stamphash\DLT.Area.V210stamphash.pas',
   DLT.Area.T210c19 in 'areas\t210c19\DLT.Area.T210c19.pas',
-  DLT.Area.V210lintspeed2 in 'areas\v210lintspeed2\DLT.Area.V210lintspeed2.pas';
+  DLT.Area.V210lintspeed2 in 'areas\v210lintspeed2\DLT.Area.V210lintspeed2.pas',
+  DLT.Area.T210c212 in 'areas\t210c212\DLT.Area.T210c212.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1,0 +1,16 @@
+# lint-project__ui-thread-typed__run_ui_thread_typed	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R12 AGREE run
+<*> fires on exactly the TRIGGER-UIT lines	static+runtime	1	
+the fixture has triggers and controls	static+runtime	1	
+a call hop prints the whole path and the witness	static+runtime	1	
+a hop into another unit names the witness file	static+runtime	1	
+a direct finding names the type and the root	static+runtime	1	
+no ancestry in the library: only the Application and Screen globals answer	static+runtime	1	
+a project TControl and TTask are not the VCL ones	static+runtime	1	
+a never-constructed thread class: labelled and a hint	static+runtime	1	
+a constructed thread class: a warning, no label	static+runtime	1	
+a plain lint-all: the rule ships ON	static+runtime	1	
+--disable switches it off	static+runtime	1	
+--enable switches it on	static+runtime	1	
+lint <file> --rule answers that file only	static+runtime	1	
+the control DB really has no ref_types	static+runtime	1	
+no ref_types table (an index older than 1.44): the rule answers nothing	static+runtime	1	

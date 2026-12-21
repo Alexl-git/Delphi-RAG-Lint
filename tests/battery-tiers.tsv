@@ -320,14 +320,11 @@ tests/heritage/run_typeaware_test.ps1	release	default: fast (2.8 s)	2.8
 tests/heritage/run_typecat_test.ps1	release	default: fast (4.2 s)	4.2
 tests/heritage/run_virtctor_test.ps1	release	default: fast (3.0 s)	3.0
 tests/lint-project/assert-side-effect/run_assert_side_effect.ps1	release	default: fast (10.7 s)	10.7
-tests/lint-project/ast-f1-operands/run_ast_f1_operands.ps1	weekly	rule slow: 28.1 s >= 20 s	28.1
 tests/lint-project/cycle-edge-in-include/run_cycle_edge_in_include.ps1	weekly	rule slow: 23.4 s >= 20 s	23.4
-tests/lint-project/cycle-edge-in-include/run_include_false_positives.ps1	weekly	rule slow: 33.1 s >= 20 s	33.1
 tests/lint-project/datamodule-form-global/run_datamodule_form_global.ps1	release	default: fast (15.3 s)	15.3
 tests/lint-project/dead-code-types/run_dead_code_types.ps1	release	default: fast (12.7 s)	12.7
 tests/lint-project/disallowed-f1/run_disallowed_f1.ps1	release	default: fast (15.2 s)	15.2
 tests/lint-project/effect-rules/run_effect_rules.ps1	weekly	rule lintall: lint-all with extra rules, 22.9 s >= 15 s	22.9
-tests/lint-project/enum-helper-separate-units/run_enum_helper_separate_units.ps1	weekly	rule slow: 28.3 s >= 20 s	28.3
 tests/lint-project/enum-ordinal-persisted/run_enum_ordinal_persisted.ps1	release	default: fast (10.6 s)	10.6
 tests/lint-project/enum-type-marker/run_enum_type_marker.ps1	release	default: fast (14.9 s)	14.9
 tests/lint-project/finalization-after-dependency/run_finalization_after_dependency.ps1	release	default: fast (10.3 s)	10.3
@@ -341,14 +338,11 @@ tests/lint-project/managed-class/run_managed_class.ps1	release	default: fast (7.
 tests/lint-project/objleak-interproc/run_objleak_interproc.ps1	release	default: fast (2.9 s)	2.9
 tests/lint-project/parameter-type-too-wide/run_parameter_type_too_wide.ps1	release	default: fast (13.6 s)	13.6
 tests/lint-project/purity-rules/run_purity_rules.ps1	release	default: fast (14.8 s)	14.8
-tests/lint-project/quit-from-thread/run_quit_from_thread.ps1	weekly	rule lintall: lint-all with extra rules, 25.0 s >= 15 s	25.0
 tests/lint-project/read-never-assigned-typed/run_read_never_assigned_typed.ps1	release	default: fast (10.1 s)	10.1
 tests/lint-project/read-never-assigned/run_read_never_assigned.ps1	release	default: fast (15.4 s)	15.4
 tests/lint-project/ref-type-helpers/run_ref_type_helpers.ps1	release	default: fast (16.4 s)	16.4
-tests/lint-project/ref-type-rules/run_ref_type_rules.ps1	weekly	rule slow: 44.8 s >= 20 s	44.8
 tests/lint-project/rtti-unavailable/run_rtti_unavailable.ps1	release	default: fast (9.1 s)	9.1
 tests/lint-project/t2-types/run_t2_types.ps1	release	default: fast (6.3 s)	6.3
-tests/lint-project/ui-thread-typed/run_ui_thread_typed.ps1	weekly	rule slow: 25.8 s >= 20 s	25.8
 tests/lint-project/unused-enum-value/run_unused_enum_value.ps1	release	default: fast (12.4 s)	12.4
 tests/lint-project/unused-global/run_unused_global.ps1	release	default: fast (13.1 s)	13.1
 tests/lint-project/unused-private/run_unused_private.ps1	release	default: fast (8.6 s)	8.6
