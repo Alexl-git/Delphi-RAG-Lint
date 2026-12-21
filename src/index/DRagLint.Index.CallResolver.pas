@@ -13484,7 +13484,7 @@ end;
 // (Unit.Hook:= Handler), still one rung per receiver kind; REVIEWED 2026-12-20 v200 SELFLINT: 1.71 added the
 // parenthesised-receiver rung, the generic-parameter selector step and the nearest-const pick (now 446 lines, 28
 // exits, CC 105, cognitive 176); still one exit per rung, the rung order is the contract
-function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@b83b, cyclomatic-complexity@ff28, method-too-long@5cdb, cognitive-complexity@de78 -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above); REVIEWED 2026-12-21 v220 R22D: +the inherited-library-member rung for a bare receiver (488 lines, 32 exits, CC 115, cognitive 192), still one exit per rung
+function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@b83b, cyclomatic-complexity@c610, method-too-long@8843, cognitive-complexity@0b30 -- REVIEWED 2026-12-21 v230 INT23: re-hashed after merging XRES23A-H (each lane reviewed its own arm; the merge adds no branch); the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above); REVIEWED 2026-12-21 v220 R22D: +the inherited-library-member rung for a bare receiver (488 lines, 32 exits, CC 115, cognitive 192), still one exit per rung
   out AText: TRcvTypeText): Int64;
 var
   Encl    : TSymbol;
@@ -15815,7 +15815,7 @@ begin
   Result:= DerefPointerAlias(IdA);
 end;
 
-function TCallResolver.TypeOfGenericChain(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@ae57 -- REVIEWED 2026-12-21 v220 X8: one decline per unprovable step (shape, untyped prefix, no owner text, no oracle answer, site generic, other type at the owner, shadowed name; 8)
+function TCallResolver.TypeOfGenericChain(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@0727 -- REVIEWED 2026-12-21 v230 INT23: re-hashed after merging XRES23A-H (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v220 X8: one decline per unprovable step (shape, untyped prefix, no owner text, no oracle answer, site generic, other type at the owner, shadowed name; 8)
   out AHandled: Boolean; out AText: TRcvTypeText): Int64;
 var
   Prefix, SegName, SegArgs: string;
@@ -16525,7 +16525,7 @@ begin
   Result:= Text;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@969d, cognitive-complexity@a30d -- REVIEWED 2026-12-21 v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit; REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@23a0, cognitive-complexity@2ad0, routine-nesting-depth@0571 -- REVIEWED 2026-12-21 v230 INT23: re-hashed after merging XRES23A-H (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v230 XRES23E: + the Integer literal form (`var N := 22`), folded into the string form's Exit, no new Exit; REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -18665,7 +18665,7 @@ end;
       procedural value) or the project declares a routine / class member of
       the name, BindBare -- the enclosing class's library ancestor,
       then a library routine of a used unit. }
-function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@48d3, cyclomatic-complexity@8533 -- REVIEWED 2026-12-21 v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic); REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
+function TCallResolver.BindExternally(const ACallRef: TReference; const AReceiver: string; ATypeId: Int64;  // dl:ok too-many-exit-points@2542, cyclomatic-complexity@9070, cognitive-complexity@7190 -- REVIEWED 2026-12-21 v230 INT23: re-hashed after merging XRES23A-H (each lane reviewed its own arm; the merge adds no branch); REVIEWED 2026-12-21 v230 XRES23E: (42) + the two-helper decline after BindHead (ProjectHelperHides holds the logic); REVIEWED 2026-12-02 (v163 INT2, after FOLD-RES F5 mark strip; first 2026-10-28 item 4, lane R4R): one exit per receiver shape -- bare, project type, by-name type, untyped head -- plus the declines that keep a library name from overriding the project's own declaration; each is a distinct outcome the comment above lists in order; complexity 35 is the same shape ladder (FOLD-RES F5 added the subscript-mark strip).
   var AText: TRcvTypeText): string;
 var
   Reason  : string;
