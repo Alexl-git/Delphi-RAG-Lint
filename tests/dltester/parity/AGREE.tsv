@@ -1629,3 +1629,9 @@ autodoc__run_v1541_REGTAG	43231357f	PASS	PASS	exe
 autodoc__run_doc_p3_residual_lines	43231357f	PASS	PASS	exe
 autodoc__run_doc_project_tags	43231357f	PASS	PASS	exe
 autodoc__run_doc_p3_indent	43231357f	PASS	PASS	exe
+plugin__run_rename_preview_refusals	43231357f	PASS	PASS	exe
+plugin__run_index_job	43231357f	PASS	PASS	exe
+plugin__run_plugin_reference_db	43231357f	PASS	PASS	exe
+plugin__run_procrun_cancel	43231357f	PASS	PASS	exe
+plugin__run_draglintexe_guarded	43231357f	PASS	PASS	exe
+plugin__run_plugin_bounded_waits	43231357f	PASS	PASS	exe

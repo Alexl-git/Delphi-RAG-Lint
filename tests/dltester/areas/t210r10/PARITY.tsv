@@ -1,0 +1,112 @@
+plugin__run_rename_preview_refusals	1a empty output has no refusals	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	1b a clean dry run has no refusals	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	1c a reach note is not a refusal	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	2a positive control: two refusal notes count two	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	2b LF-only output counts too	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3a typeat: the bare object resolves	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3b typeat: a banner BEFORE the object is ignored	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3c typeat: a note AFTER the object is ignored	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3d typeat: the token comes back with it	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3e typeat: no JSON answers empty	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_index_job	1a it is an incremental project index	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	1b and it is NOT a rebuild	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	1c the project file is the target, not the saved file	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	1d the db is passed explicitly	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	1e the platform is passed when known	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	2a an unknown platform is left out entirely	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	2b POSITIVE CONTROL: the rest of the command survives	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	3 every path with a space is quoted	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	4a the key names the database	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	4b two saves in the same project collapse to ONE job	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	4c POSITIVE CONTROL: a different project does NOT collapse	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	5a the job carries the incremental command line	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	5b it coalesces on the database	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	5c it has a bounded timeout	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	5d the key is non-empty	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	5e it is titled for the status bar	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	5f it is not streaming -- no progress marquee on every save	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6a POSITIVE CONTROL: a unique owner is the target	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6b ... with no refusal reason	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6c no owner -> nothing is written, whatever DB is to hand	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6d ... and the reason names the project	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6e two claimants -> refuse, never choose	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6f ... and the reason says so	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6g no active project -> nothing is written	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6h ... and the reason says so	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	6i a unique match with a blank DB is still a refusal	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7a POSITIVE CONTROL: a save with no project DB still yields a job	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7b it is a reindex job (GReindexDoneHook re-lints after it)	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7c it indexes the SAVED FILE into the given DB, deep	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7d it is NOT a project or rebuild run	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7e it coalesces (non-empty key)	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7f it has the bounded index timeout	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7g it names the file for the status bar	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7h a re-save of the same file collapses (case-insensitive)	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7i POSITIVE CONTROL: a different file does NOT collapse	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7j it never collides with the project key for the same DB	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	7k a >1024-char command line is carried whole	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9a POSITIVE CONTROL: a queued project job -> project action	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9b a queued job wins over a fallback DB	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9c no job, a covering DB -> per-file fallback	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9d no job and no covering DB -> nothing started	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9e only sraNone suppresses the message	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	8a the save job is a jkReindex, so GReindexDoneHook re-lints it	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	8b ... and carries no OnDone of its own (the hook is the one re-lint path)	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	8c POSITIVE CONTROL: Assigned(OnDone) can be true on a job	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9a exit 2 + lock refusal text -> "index busy ... the next save retries", not "failed" (148 XP3: nothing retries by itself)	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9b the finishing-lock variant is busy too	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9c POSITIVE CONTROL: exit 2 without the lock text is a failure	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9d exit 0 is done	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_index_job	9e exit 3 keeps its code	TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	exe	check-for-check
+plugin__run_plugin_reference_db	1a path under APPDATA	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	1b no APPDATA: no path	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	2a both keys, database on disk	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	2b key and path case ignored	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3a no INI file	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3b no INI path	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3c no ReferenceDb key	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3d empty ReferenceDb	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3e no ReferenceDbFor key	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3f empty ReferenceDbFor	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3g database not on disk	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3h a folder is not a database	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3i another project	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3j no project database	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	3k empty INI file	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	4a locked INI file	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	4b undecodable INI file	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	ReferenceDbTests exit 0	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	ResolveActiveIndexDbs asks ReferenceDbFor	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	the package contains the unit	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	the project lists the unit	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_plugin_reference_db	no private path or project name in a plugin string literal	TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	exe	check-for-check
+plugin__run_procrun_cancel	1a a cancellable run completes normally when nobody kills it	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	1b it published a handle and a pid	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	1c the handle is still the CALLER's after the run returned	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	1d CloseProcessHandle zeroes the variable	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	2a the handle appears while the child is still running	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	2b the spawn call had NOT returned when the handle appeared	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	2c the published pid is a live process	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	3a KillProcess reports success	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	3b the process is gone the instant KillProcess returns	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	4a the spawn call returns promptly after the kill	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	4b the exit code carries the kill marker	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	3c a kill that cannot terminate reports FAILURE	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	3d and it waited its full budget before saying so	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	5a a child spawned with BELOW_NORMAL runs at BELOW_NORMAL	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	5b negative control: priority 0 leaves the parent's class	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	6 RunCaptureStdout still captures output and the exit code	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	7a KillProcess(0) is False, not a crash	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_procrun_cancel	7b killing an already-exited child reports success	TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	no raw DragLintExe call site outside ExeResolver.pas	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	ExeResolver declares RequireEngine	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	ExeResolver declares EngineExeOrEmpty	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	ExeResolver carries ENGINE_NOT_FOUND_MSG	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	DRAGLINT_VERSION located	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	Editor.pas PLUGIN_VERSION = v + DRAGLINT_VERSION	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	UsagesForm.pas version literals = v + DRAGLINT_VERSION	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_draglintexe_guarded	positive control: counter sees 2 raw calls, ignores comment/string mentions	TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	exe	check-for-check
+plugin__run_plugin_bounded_waits	positive control	TDLT5cs1PluginBoundedWaitsTest.T1PluginBoundedWaitsCheck	exe	check-for-check
+plugin__run_plugin_bounded_waits	negative control	TDLT5cs1PluginBoundedWaitsTest.T1PluginBoundedWaitsCheck	exe	check-for-check
+plugin__run_plugin_bounded_waits	DragLint.Plugin.ProcRun.pas	TDLT5cs1PluginBoundedWaitsTest.T1PluginBoundedWaitsCheck	exe	check-for-check
+plugin__run_plugin_bounded_waits	DragLint.Plugin.Editor.pas	TDLT5cs1PluginBoundedWaitsTest.T1PluginBoundedWaitsCheck	exe	check-for-check

@@ -1,0 +1,5 @@
+# plugin__run_plugin_bounded_waits	static+runtime labels; the retired runner's check labels; seed: the 2.1 R10 AGREE run
+positive control	static+runtime	1	
+negative control	static+runtime	1	
+DragLint.Plugin.ProcRun.pas	static+runtime	1	
+DragLint.Plugin.Editor.pas	static+runtime	1	
