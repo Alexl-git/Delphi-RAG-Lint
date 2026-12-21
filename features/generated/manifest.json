@@ -27112,6 +27112,26 @@
         "wikiAnchor": "empty-argument-list"
       },
       {
+        "id": "rule.empty-block-comment",
+        "title": "empty-block-comment",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Empty block comment ({ } or (* *)) -- delete it or write the comment (Sonar S4663) (structure, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule empty-block-comment"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "empty-block-comment"
+      },
+      {
         "id": "rule.empty-case-branch",
         "title": "empty-case-branch",
         "group": "linting",
@@ -31412,6 +31432,26 @@
         "wikiAnchor": "monitor-wait-not-in-loop"
       },
       {
+        "id": "rule.multiple-loop-jumps",
+        "title": "multiple-loop-jumps",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A loop with more than one Break or Continue (Sonar S135) (bug-patterns, hint)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule multiple-loop-jumps"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "multiple-loop-jumps"
+      },
+      {
         "id": "rule.multiple-statements-per-line",
         "title": "multiple-statements-per-line",
         "group": "linting",
@@ -31610,6 +31650,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "nested-try-depth"
+      },
+      {
+        "id": "rule.nested-try-except",
+        "title": "nested-try-except",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "try..except nested directly in the try body or the except handler of another try..except (Sonar S1141) -- move the inner one into its own... (complexity, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nested-try-except"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nested-try-except"
       },
       {
         "id": "rule.nested-with",

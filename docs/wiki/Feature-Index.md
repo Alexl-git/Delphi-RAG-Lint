@@ -778,6 +778,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [effect-free-in-loop-invariant](rules#effect-free-in-loop-invariant) -- project-wide, info
 * [else-after-exit](rules#else-after-exit) -- refactoring, hint, fixable
 * [empty-argument-list](rules#empty-argument-list) -- structure, hint, fixable
+* [empty-block-comment](rules#empty-block-comment) -- structure, hint
 * [empty-case-branch](rules#empty-case-branch) -- bug-patterns, info
 * [empty-conditional](rules#empty-conditional) -- bug-patterns, warning, fixable
 * [empty-db-password](rules#empty-db-password) -- security, warning
@@ -993,6 +994,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [mixed-case-hex](rules#mixed-case-hex) -- structure, hint, fixable
 * [money-as-float](rules#money-as-float) -- bug-patterns, warning
 * [monitor-wait-not-in-loop](rules#monitor-wait-not-in-loop) -- concurrency, warning
+* [multiple-loop-jumps](rules#multiple-loop-jumps) -- bug-patterns, hint
 * [multiple-statements-per-line](rules#multiple-statements-per-line) -- structure, hint, fixable
 * [mutable-dictionary-key](rules#mutable-dictionary-key) -- bug-patterns, warning
 * [mutable-global-variable](rules#mutable-global-variable) -- refactoring, info
@@ -1003,6 +1005,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [negated-condition-with-else](rules#negated-condition-with-else) -- refactoring, hint
 * [nested-comment-marker](rules#nested-comment-marker) -- bug-patterns, warning
 * [nested-try-depth](rules#nested-try-depth) -- complexity, hint
+* [nested-try-except](rules#nested-try-except) -- complexity, info
 * [nested-with](rules#nested-with) -- structure, warning, fixable
 * [network-client-without-timeout](rules#network-client-without-timeout) -- security, warning
 * [new-object-read-and-dropped](rules#new-object-read-and-dropped) -- resource-lifetime, warning

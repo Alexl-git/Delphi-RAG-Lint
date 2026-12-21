@@ -364,8 +364,8 @@
     "version": "1.70.0-alpha"
   },
   "features/drag-lint-options.md": {
-    "hash": "fe8bcf9e3c2b2dea931364e7781b3a18dbbc8513d677e7d92ccaa45b8b687471",
-    "version": "1.70.0-alpha"
+    "hash": "f9d11c109b24c5a29112a99c4110f4681c69a40727be0f873a4ae59daaefe9e8",
+    "version": "2.0.0"
   },
   "features/drag-lint-panel-dockable.md": {
     "hash": "694bad42f2f81346ac8e5922151acac6bc86ca63d6a49c5e6562e60eb131d1c9",
@@ -516,16 +516,16 @@
     "version": "1.70.0-alpha"
   },
   "features/fix-all-in-unit.md": {
-    "hash": "9592c32b943a3f86a59be2943b95f43535b3e9b0b8c75c5371571eb0f94192c1",
-    "version": "1.70.0-alpha"
+    "hash": "f36faa8cbd66badf88e209d96b797881e29aaadcbf3d014a11f6b29ef9f19d4f",
+    "version": "2.0.0"
   },
   "features/fix-all-reliability.md": {
     "hash": "6b3740fc963f0153b262548f0f90212a2821ef0a7ff9b4e36f210b6df183dffa",
     "version": "1.70.0-alpha"
   },
   "features/fix-it.md": {
-    "hash": "e95e4ba89a7c118440a365ce946b1470ca2eef1ee8319a611655ba6104adf125",
-    "version": "1.70.0-alpha"
+    "hash": "d7e1c608402e3bdcd66b0c7ce2740bb0d6e9d8ce6053c110550758f8e920503c",
+    "version": "2.0.0"
   },
   "features/flow-out-arg-rules.md": {
     "hash": "f2c898d0356e38468b2aef461c25f60c9fa888097cb6248893edc7ed079a10ce",
@@ -728,8 +728,8 @@
     "version": "1.70.0-alpha"
   },
   "features/lint-rules.md": {
-    "hash": "34d5600086670e7623a95fecd5f7b498da195041f21f89c95d4cf6e0dcec6964",
-    "version": "1.70.0-alpha"
+    "hash": "6b27d9c0c82301a0a21b9c6c2c8a70a3994fdadafc8214cc5b1dc5082eed3843",
+    "version": "2.0.0"
   },
   "features/lint-tree.md": {
     "hash": "a705a69f3a3084f0f599860e98f9ebf5f73a2dd92fc9dc489db7f67e5f48178b",
@@ -1088,7 +1088,7 @@
     "version": "1.70.0-alpha"
   },
   "features/run-lint-all-full-report.md": {
-    "hash": "5bfb4621a924d97a525601bd08f6c9d429daaa00cc0e89ff284706e941387396",
+    "hash": "f04b8722336ab2259b79289486b8b63d64de7bfa644f0a1423be9c7802995eb5",
     "version": "2.0.0"
   },
   "features/safe-delete.md": {
