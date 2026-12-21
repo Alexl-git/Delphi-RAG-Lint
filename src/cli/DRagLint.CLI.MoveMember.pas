@@ -27,6 +27,9 @@ type
     ToClass: string;
     /// <summary>--via: the field of the member's class that holds the target class (delegate mode); '' = the only one.</summary>
     Via: string;
+    /// <summary>--widen-visibility (2.2 F23C): a moved member that would lose a user declares itself public in the
+    /// target instead of refusing with visibility.</summary>
+    Widen: Boolean;
     /// <summary>The folders the plan may edit (the project's own roots); nil = no bound.</summary>
     Roots: TArray<string>;
     /// <summary>--apply: write the plan; False = --plan.</summary>
@@ -81,6 +84,7 @@ begin
     begin
       J.AddPair('target_class', pPlan.TargetClass);
       J.AddPair('mode', pPlan.Mode);
+      if pPlan.Visibility <> '' then J.AddPair('visibility', pPlan.Visibility);
     end;
     J.AddPair('kind', pPlan.Kind);
     if pPlan.Refused then
@@ -128,6 +132,7 @@ begin
     CReq.Symbol     := pOpts.Name;
     CReq.TargetClass:= pOpts.ToClass;
     CReq.Via        := pOpts.Via;
+    CReq.Widen      := pOpts.Widen;
     CReq.Roots      := pOpts.Roots;
     Plan:= PlanMoveClassMember(pStore, CReq);
   end

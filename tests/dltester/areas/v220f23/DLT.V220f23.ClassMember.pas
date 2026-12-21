@@ -53,7 +53,7 @@ type
     [Test] procedure RefusePublishedAndDfm;
     /// <summary>A member of a generic class refuses; the same shape on a plain class plans.</summary>
     [Test] procedure RefuseGenericClass;
-    /// <summary>Name clash in the target; target neither ancestor nor field type; target in another unit; a field sent
+    /// <summary>Name clash in the target; target neither ancestor nor field type (in this unit or another); a field sent
     /// to a non-ancestor; a constructor; two fields of the target type (and the --via control).</summary>
     [Test] procedure RefuseShapeAndRelation;
     /// <summary>An edit outside the request's roots refuses (caller-outside-index); a missing member / class refuses.</summary>
@@ -271,7 +271,7 @@ procedure TDLV220f23ClassMemberTest.RefuseShapeAndRelation;
 begin
   Assert.AreEqual('name-clash', CodeOnly(Code('uCm.TCmFoo.Existing', 'TCmBase')));
   Assert.AreEqual('not-related', CodeOnly(Code(ADDUP, 'TCmLone')));
-  Assert.AreEqual('cross-unit', CodeOnly(Code(ADDUP, 'TCmFar')));
+  Assert.AreEqual('not-related', CodeOnly(Code(ADDUP, 'TCmFar')), 'another unit, neither ancestor nor field type (F23C)');
   Assert.AreEqual('unsupported-member', CodeOnly(Code('uCm.TCmFoo.FTagged', 'TCmHelper')), 'a field cannot delegate');
   Assert.AreEqual('unsupported-member', CodeOnly(Code('uCm.TCmFoo.Create', 'TCmBase')));
   Assert.AreEqual('ambiguous-via', CodeOnly(Code('uCm.TCmTwoHelpers.Plain', 'TCmHelper')), 'FA and FB');

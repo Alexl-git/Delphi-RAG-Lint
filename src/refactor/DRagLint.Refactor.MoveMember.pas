@@ -35,12 +35,15 @@ type
   /// Class members (slice 2, DRagLint.Refactor.MoveClassMember): mmrNotClassMember: the symbol is not a field, method
   /// or property of a class. mmrNoTargetClass: no class of the target name, or several. mmrNotRelated: the target is
   /// neither an ancestor of the member's class nor the type of one of its fields. mmrCrossUnit: the target class lives
-  /// in another unit (a later slice). mmrVirtualChain: the member is virtual, dynamic, abstract, an override, a
+  /// in another file the member's unit cannot reach (the implementation section of its unit, or a file that is not a
+  /// unit). mmrVirtualChain: the member is virtual, dynamic, abstract, an override, a
   /// message handler or reintroduced, or its body calls inherited. mmrPublished: the member is published, or has
   /// default visibility in a form unit (the form reader binds it by name). mmrGenericClass: the member's class or the
   /// target has type parameters. mmrSelfUse: the moved text uses a member that would not be visible in the target
   /// (a member that stays, or Self in a delegated body). mmrVisibility: the member's visibility cannot be kept (default
-  /// visibility, or strict private and used by a member that stays). mmrUnsupportedMember: a constructor, destructor,
+  /// visibility, strict private and used by a member that stays, or -- moved to another unit -- private or protected
+  /// and used where the target unit's member would not be visible; --widen-visibility declares it public instead).
+  /// mmrUnsupportedMember: a constructor, destructor,
   /// class method, or a field or property sent to a class that is not an ancestor. mmrAmbiguousVia: several fields of
   /// the class have the target type (name one with --via), or the --via field is not one of them.
   /// </remarks>
@@ -71,6 +74,19 @@ type
     UnitName: string;
   end;
 
+  /// <summary>One uses entry a move needs (input of PlanMoveMemberUses): the unit file FileId must see UnitName from
+  /// Section.</summary>
+  TMoveMemberNeed = record
+    /// <summary>The files.id of the unit that needs the entry.</summary>
+    FileId: Int64;
+    /// <summary>The unit it needs, by name.</summary>
+    UnitName: string;
+    /// <summary>The needed unit's files.id; 0 = not a project unit (no cycle check).</summary>
+    UnitFileId: Int64;
+    /// <summary>'interface' or 'implementation'.</summary>
+    Section: string;
+  end;
+
   /// <summary>The result of PlanMoveMember: the edits, or the refusal.</summary>
   /// <remarks>When Refusal is not mmrNone, Edits and UsesAdded are empty and Reason names the blocker. Every edit
   /// carries the same AtomGroup ('move-member:' + Symbol), so an applier writes all of them or none; every delete and
@@ -85,6 +101,9 @@ type
     /// <summary>A class-member move: 'pull-up' (the target is an ancestor) or 'delegate' (the target is the type of a
     /// field, which the member's class keeps calling through); '' when refused before it was known.</summary>
     Mode: string;
+    /// <summary>A class-member move whose visibility was widened (--widen-visibility), e.g. 'private -> public'; ''
+    /// when the member keeps its visibility.</summary>
+    Visibility: string;
     /// <summary>The symbol's kind as indexed ('function', 'const', 'enum', ...); '' when refused early.</summary>
     Kind: string;
     /// <summary>mmrNone = planned.</summary>
@@ -110,6 +129,19 @@ type
 /// names the symbol. No uses entry is removed, even one that becomes unused. Not thread-safe per store connection.
 /// </remarks>
 function PlanMoveMember(const pStore: ISymbolStore; const pRequest: TMoveMemberRequest): TMoveMemberPlan;
+
+/// <summary>Turns the uses entries another move planner needs into anchored edits of pPlan, with the same rules as
+/// PlanMoveMember (2.2 F23C: a class member moved to a class of another unit).</summary>
+/// <param name="pStore">The project index; must be a SQLite store.</param>
+/// <param name="pNeeds">What each unit must see; a need a uses clause already meets is dropped, an interface need
+/// upgrades an implementation need of the same unit and name.</param>
+/// <param name="pPlan">Gains UsesAdded and the uses edits (AtomGroup 'move-member:' + pPlan.Symbol); on a refusal its
+/// Refusal and Reason are set and nothing is added.</param>
+/// <remarks>Refuses mmrUsesCycle when a planned interface entry closes a cycle of interface uses (the chain is named),
+/// and mmrUnparsedSite when a unit holds the needed unit in its implementation uses but the need is the interface, or
+/// its uses clause comes from an include. Not thread-safe per store connection.</remarks>
+procedure PlanMoveMemberUses(const pStore: ISymbolStore; const pNeeds: TArray<TMoveMemberNeed>;
+  var pPlan: TMoveMemberPlan);
 
 /// <summary>The stable code of a refusal, e.g. 'uses-cycle'.</summary>
 /// <param name="pRefusal">The refusal.</param>
@@ -246,6 +278,7 @@ type
     constructor Create(const pStore: ISymbolStore; const pReq: TMoveMemberRequest);
     destructor Destroy; override;
     procedure Run(var pPlan: TMoveMemberPlan);
+    procedure PlanNeeds(const pNeeds: TArray<TMoveMemberNeed>; var pPlan: TMoveMemberPlan);
   end;
 
 constructor EMmRefused.Create(pWhy: TMoveMemberRefusal; const pReason: string);
@@ -964,6 +997,40 @@ begin
   pPlan.Edits:= FEdits.ToArray;
 end;
 
+{ Another planner's needs through PlanUses and CheckCycles; the edits are appended to the plan's. }
+procedure TMovePlanner.PlanNeeds(const pNeeds: TArray<TMoveMemberNeed>; var pPlan: TMoveMemberPlan);
+begin
+  for var N in pNeeds do
+    AddNeed(N.FileId, N.UnitName, N.UnitFileId, N.Section);
+  var Added: TMoveMemberPlan:= Default(TMoveMemberPlan);
+  PlanUses(Added);
+  CheckCycles;
+  pPlan.UsesAdded:= pPlan.UsesAdded + Added.UsesAdded;
+  pPlan.Edits:= pPlan.Edits + FEdits.ToArray;
+end;
+
+procedure PlanMoveMemberUses(const pStore: ISymbolStore; const pNeeds: TArray<TMoveMemberNeed>;
+  var pPlan: TMoveMemberPlan);
+begin
+  if Length(pNeeds) = 0 then Exit;
+  var Req:= Default(TMoveMemberRequest);
+  Req.Symbol:= pPlan.Symbol;
+  var Planner:= TMovePlanner.Create(pStore, Req);
+  try
+    try
+      Planner.PlanNeeds(pNeeds, pPlan);
+    except
+      on E: EMmRefused do
+      begin
+        pPlan.Refusal:= E.Why;
+        pPlan.Reason:= E.Message;
+      end;
+    end;
+  finally
+    Planner.Free;
+  end;
+end;
+
 function PlanMoveMember(const pStore: ISymbolStore; const pRequest: TMoveMemberRequest): TMoveMemberPlan;
 begin
   Result:= Default(TMoveMemberPlan);
@@ -1003,6 +1070,7 @@ begin
   begin
     Lines:= Lines + ['kind: ' + pPlan.Kind];
     if pPlan.Mode <> '' then Lines:= Lines + ['mode: ' + pPlan.Mode];
+    if pPlan.Visibility <> '' then Lines:= Lines + ['visibility: ' + pPlan.Visibility];
     for var A in pPlan.UsesAdded do
       Lines:= Lines + [Format('uses: %s %s +%s', [ExtractFileName(A.FilePath), A.Section, A.UnitName])];
     for var E in pPlan.Edits do

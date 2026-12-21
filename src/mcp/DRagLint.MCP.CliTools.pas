@@ -212,7 +212,7 @@ const
        + '(uses-cycle, name-clash, not-visible, self-use, virtual-chain, ...). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..51] of TArgSpec = (
+  ARGS: array[0..52] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -277,7 +277,8 @@ const
     (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type (e.g. uShapes.Area), or of the class member (e.g. uShapes.TCircle.Area), to move'),
     (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: False; Help: 'A unit-level symbol: the unit it moves to, by name (no path, no extension); a unit of the same project. Give to_unit or to_class'),
     (Tool: T_MOVE_MEMBER; Name: 'to_class'; Switch: '--to-class'; Kind: akText; Required: False; Help: 'A class member: the class it moves to -- an ancestor (pull-up) or the type of a field (the member stays as a delegate)'),
-    (Tool: T_MOVE_MEMBER; Name: 'via'; Switch: '--via'; Kind: akText; Required: False; Help: 'With to_class, delegate mode: the field that holds the target class, when several fields have its type')
+    (Tool: T_MOVE_MEMBER; Name: 'via'; Switch: '--via'; Kind: akText; Required: False; Help: 'With to_class, delegate mode: the field that holds the target class, when several fields have its type'),
+    (Tool: T_MOVE_MEMBER; Name: 'widen_visibility'; Switch: '--widen-visibility'; Kind: akFlag; Help: 'With to_class: a private or protected member that a user in another unit could no longer see is declared public in the target instead of refusing with visibility (optional)')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }

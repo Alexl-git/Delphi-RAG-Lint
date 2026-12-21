@@ -30,6 +30,10 @@ type
     TargetClass: string;
     /// <summary>Delegate mode only: the field of TFoo that holds the TBar; '' = the only field of that type.</summary>
     Via: string;
+    /// <summary>--widen-visibility: a member whose visibility cannot be kept (strict private used by a member that
+    /// stays; moved to another unit, private or protected with a user that could no longer see it) is declared public
+    /// in the target, and the plan's Visibility names the change; False = such a move refuses with visibility.</summary>
+    Widen: Boolean;
     /// <summary>Folders the plan may edit; empty = no bound. An edit outside them refuses the plan.</summary>
     Roots: TArray<string>;
   end;
