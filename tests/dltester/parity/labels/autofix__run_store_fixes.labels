@@ -1,0 +1,35 @@
+# autofix__run_store_fixes	static+runtime labels; the retired runner's check labels; seed: the 2.1 R13 AGREE run
+overload: the rule fires (positive control)	static+runtime	1	
+overload: file unchanged	static+runtime	1	
+stale: first run deleted FDead (positive control)	static+runtime	1	
+stale: second run on the stale index kept FLive	static+runtime	1	
+then: the rule fires (positive control)	static+runtime	1	
+then: file unchanged	static+runtime	1	
+pure: the rule fires (positive control)	static+runtime	1	
+pure: lint-all --fix --apply matches upure.fixed.pas	static+runtime	1	
+pure: the rule no longer fires after a reindex	static+runtime	1	
+pub: the own-unit tier fires for Twice (positive control)	static+runtime	1	
+pub: lint-all --fix --apply matches upub.fixed.pas	static+runtime	1	
+pub: Twice is no longer reported after a reindex	static+runtime	1	
+pub: a second run changes nothing	static+runtime	1	
+pubearly: the own-unit tier fires (positive control)	static+runtime	1	
+pubearly: file unchanged (the call precedes the body)	static+runtime	1	
+uses: ubhelp is reported (positive control)	static+runtime	1	
+uses: leading-comma entries reported (positive control: 2 + 2)	static+runtime	1	
+uses: uihelp is reported with its initialization caveat (positive control)	static+runtime	1	
+uses: lint-all --fix --apply matches uuses.fixed.pas	static+runtime	1	
+uses: leading-comma uusesl1 matches uusesl1.fixed.pas (first + last-with-;)	static+runtime	1	
+uses: leading-comma uusesl2 matches uusesl2.fixed.pas (middle + last-before-;)	static+runtime	1	
+uses: only uihelp is still reported after a reindex	static+runtime	1	
+usesstale: second run on the stale index changed nothing	static+runtime	1	
+clsnodb: the rule fires (positive control)	static+runtime	1	
+clsnodb: file unchanged without --db	static+runtime	1	
+clsmeta: the rule fires twice (positive control)	static+runtime	1	
+clsmeta: file unchanged	static+runtime	1	
+emptylive: the rule fires twice (positive control)	static+runtime	1	
+emptylive: file unchanged	static+runtime	1	
+emptystale: first run deleted Lonely only (positive control)	static+runtime	1	
+emptystale: second run on the stale index kept Other	static+runtime	1	
+accstale: the rule fires (positive control)	static+runtime	1	
+accstale: file unchanged on the shifted index	static+runtime	1	
+emptynodb: file unchanged without --db	static+runtime	1	

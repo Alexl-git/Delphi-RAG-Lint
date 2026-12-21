@@ -82,9 +82,7 @@ tests/autodoc/run_document_project.ps1	release	default: fast (7.3 s)	7.3
 tests/autodoc/run_document_unit.ps1	release	default: fast (3.4 s)	3.4
 tests/autodoc/run_missing_doc.ps1	release	default: fast (5.5 s)	5.5
 tests/autofix/run_fix_applied_accounting.ps1	weekly	rule slow: 34.6 s >= 20 s	34.6
-tests/autofix/run_fix_declines.ps1	weekly	rule slow: 55.0 s >= 20 s	55.0
 tests/autofix/run_fix_fixtures.ps1	weekly	rule slow: 347.9 s >= 20 s	347.9
-tests/autofix/run_fix_newrules.ps1	weekly	rule slow: 42.4 s >= 20 s	42.4
 tests/autofix/run_fix_overlap_deferred.ps1	release	default: fast (7.3 s)	7.3
 tests/autofix/run_fix_project.ps1	release	default: fast (8.6 s)	8.6
 tests/autofix/run_fix_respects_config.ps1	release	default: fast (4.2 s)	4.2
@@ -96,7 +94,6 @@ tests/autofix/run_fix_unit.ps1	release	default: fast (8.9 s)	8.9
 tests/autofix/run_fix_unused_local.ps1	release	default: fast (4.9 s)	4.9
 tests/autofix/run_fixable_catalog.ps1	release	default: fast (1.8 s)	1.8
 tests/autofix/run_missing_doc_fix.ps1	release	default: fast (12.1 s)	12.1
-tests/autofix/run_store_fixes.ps1	weekly	rule slow: 49.8 s >= 20 s	49.8
 tests/autofix/run_v151_wid_scm_fixers.ps1	release	default: fast (4.5 s)	4.5
 tests/autofix/v151-FIX-OLD/run_v151_FIX-OLD_fixers.ps1	weekly	rule realdb: needs a real project or library DB	98.9
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
@@ -386,8 +383,6 @@ tests/plugin/run_vscode_node_tests.ps1	weekly	rule node: runs node	2.0
 tests/preprocess/run_asm_quotes.ps1	weekly	rule node: runs node	1.2
 tests/preprocess/run_bom.ps1	release	default: fast (4.1 s)	4.1
 tests/preprocess/run_closure_preprocess.ps1	release	default: fast (1.2 s)	1.2
-tests/preprocess/run_expr_ext.ps1	release	default: fast (13.7 s)	13.7
-tests/preprocess/run_expr.ps1	release	default: fast (9.0 s)	9.0
 tests/preprocess/run_full_grammar_gate.ps1	release	default: fast (3.7 s)	3.7
 tests/preprocess/run_include_modes.ps1	weekly	rule node: runs node	1.4
 tests/preprocess/run_include_resolve.ps1	weekly	rule node: runs node	1.3
@@ -395,7 +390,6 @@ tests/preprocess/run_include_sites.ps1	release	default: fast (1.3 s)	1.3
 tests/preprocess/run_index_include_defines.ps1	release	default: fast (3.3 s)	3.3
 tests/preprocess/run_index_preprocess.ps1	release	default: fast (4.1 s)	4.1
 tests/preprocess/run_lexer.ps1	release	default: fast (2.6 s)	2.6
-tests/preprocess/run_multiline_string.ps1	release	default: fast (8.0 s)	8.0
 tests/preprocess/run_oracle_corpus.ps1	weekly	rule node: runs node	1.6
 tests/preprocess/run_preprocess_core.ps1	weekly	rule node: runs node	1.3
 tests/preprocess/run_profile.ps1	release	default: fast (3.1 s)	3.1

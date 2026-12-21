@@ -1647,3 +1647,9 @@ lint-project__quit-from-thread__run_quit_from_thread	43231357f	PASS	PASS	exe
 lint-project__ast-f1-operands__run_ast_f1_operands	43231357f	PASS	PASS	exe
 lint-project__enum-helper-separate-units__run_enum_helper_separate_units	43231357f	PASS	PASS	exe
 lint-project__cycle-edge-in-include__run_include_false_positives	43231357f	PASS	PASS	exe
+preprocess__run_expr	67c7607ec	PASS	PASS	exe
+preprocess__run_expr_ext	67c7607ec	PASS	PASS	exe
+preprocess__run_multiline_string	67c7607ec	PASS	PASS	exe
+autofix__run_fix_declines	67c7607ec	PASS	PASS	exe
+autofix__run_store_fixes	67c7607ec	PASS	PASS	exe
+autofix__run_fix_newrules	67c7607ec	PASS	PASS	exe
