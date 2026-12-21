@@ -464,6 +464,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I query the custom attributes stored in the index?",
+          "command": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -548,6 +554,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How does the indexer treat include files and IF directives?",
+          "command": "drag-lint index <path>"
+        },
+        {
+          "ask": "What does it report when it cannot decide an IF branch?",
+          "command": "drag-lint index <path>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -680,6 +696,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which tables and columns does the index database have, so I can write a sql query?",
+          "command": "drag-lint schema --db <file.sqlite>"
+        }
+      ],
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-11-22",
@@ -880,6 +902,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why do bare reads, calls without parentheses and function results now resolve to a library symbol?",
+          "command": "drag-lint usages --name <X> | --in <file> --line <L>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1001,6 +1029,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How does drag-lint find the library path of the Delphi a project targets?",
+          "command": "drag-lint index <path>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1168,6 +1202,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How does a symbol used in a shared include get a binding per host unit?",
+          "command": "drag-lint query --name <symbol-name>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1584,6 +1624,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why does a reference now resolve to a declaration position?",
+          "command": "drag-lint index <path>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1723,6 +1769,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which resolver fixes shipped in 1.52?",
+          "command": "drag-lint index <path>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1923,6 +1975,12 @@
       ],
       "audience": "both",
       "related": ["maintenance"],
+      "questions": [
+        {
+          "ask": "Do symbol ids stay stable when I index incrementally?",
+          "command": "drag-lint index <path>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -3806,6 +3864,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I list the regions of a unit and find one by name?",
+          "command": "drag-lint query regions"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -4643,6 +4707,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why does lint-all say a form's ancestor class is declared in no unit of the project?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -4889,6 +4963,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which application-level rules does drag-lint have?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -4930,6 +5014,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is an array index reported as possibly out of range, and what is the fix?",
+          "command": "drag-lint lint <file.pas>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5012,6 +5106,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which lint rules can drag-lint fix automatically, and how do I apply the fix?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5176,6 +5280,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which comparisons and calculations does drag-lint report because they cannot mean what they say?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5409,6 +5523,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which command line fixes shipped in 1.51.1?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5510,6 +5634,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Does the if-expression (ternary) count toward cyclomatic complexity?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5646,6 +5780,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which CWE, CERT or MISRA label does a rule carry, and how do I list the rules of one standard?",
+          "command": "drag-lint rules"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5810,6 +5950,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check component-authoring code?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5974,6 +6124,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover connection and input security?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6055,6 +6215,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a const string parameter changed in place reported?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6404,6 +6574,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find credentials in URLs, logs and errors?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6568,6 +6748,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which crypto and web rules cover weak hashes, seeded RNG, short keys and IVs?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6730,6 +6920,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a circular unit reference reported on a line inside an include file?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6832,6 +7032,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which groups of parameters or fields that always travel together does drag-lint report?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6934,6 +7144,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a data module that reaches a global form reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7035,6 +7255,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which data-flow findings depend on whether a parameter is var, out or const?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7383,6 +7613,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which data-module rules does drag-lint have?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7547,6 +7787,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check records, dictionary keys, guards and exceptions?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7711,6 +7961,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover data-sized allocations, open kernel objects and unchecked privileged actions?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7793,6 +8053,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check datasets and transactions?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7825,6 +8095,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do the debug-display-placeholder and attribute-aware member-could-be-private rules work?",
+          "command": "drag-lint lint <file> --rule debug-display-placeholder --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8155,6 +8435,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which declaration-section tidy-ups can --fix apply?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8266,6 +8556,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which form, dataset and data-module rules are on by default?",
+          "command": "drag-lint lint  <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8288,13 +8588,83 @@
           "type": "cli",
           "verb": "rules",
           "sub": "disable",
-          "usage": "drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)"
+          "usage": "drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)",
+          "flags": [
+            {
+              "name": "--rule",
+              "arg": "<id>"
+            },
+            {
+              "name": "--scope",
+              "arg": "line|unit|project"
+            },
+            {
+              "name": "--in",
+              "arg": "<F>"
+            },
+            {
+              "name": "--line",
+              "arg": "<N>"
+            },
+            {
+              "name": "--reason"
+            },
+            {
+              "name": "--project",
+              "arg": "<.dproj>"
+            },
+            {
+              "name": "--config",
+              "arg": "<drag-lint-lint.json>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "rules",
           "sub": "enable",
-          "usage": "drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)"
+          "usage": "drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)",
+          "flags": [
+            {
+              "name": "--rule",
+              "arg": "<id>"
+            },
+            {
+              "name": "--scope",
+              "arg": "line|unit|project"
+            },
+            {
+              "name": "--in",
+              "arg": "<F>"
+            },
+            {
+              "name": "--line",
+              "arg": "<N>"
+            },
+            {
+              "name": "--reason"
+            },
+            {
+              "name": "--project",
+              "arg": "<.dproj>"
+            },
+            {
+              "name": "--config",
+              "arg": "<drag-lint-lint.json>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -8449,6 +8819,16 @@
       ],
       "audience": "both",
       "related": ["autofix-wave", "target-compiler"],
+      "questions": [
+        {
+          "ask": "How do I make a unit compile on an older Delphi with the downgrade fixes?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8623,6 +9003,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which calls inside a loop could move out of it, and why is one reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8953,6 +9343,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover encoding, parameter names and inherited calls?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9055,6 +9455,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "What does the estimated repair time on the lint-all summary line mean?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9217,6 +9627,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check exception handling and inherited calls?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9410,6 +9830,16 @@
       ],
       "audience": "both",
       "related": ["lint-project", "v152-per-rule-budget"],
+      "questions": [
+        {
+          "ask": "Why was a one-file lint slow on a big index, and what changed?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9513,6 +9943,16 @@
       ],
       "audience": "both",
       "related": ["v1523-one-file-lint-perf"],
+      "questions": [
+        {
+          "ask": "Why is the project phase of lint-all faster now?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9697,6 +10137,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which lint rules compare a form with the field repository, such as repo-size-drift?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9881,6 +10331,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why are a lookup keyfields drift or a missing lookup dataset reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9983,6 +10443,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a finalization section that reaches a unit already finalized reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -10507,6 +10977,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check that a form file and its unit agree?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -10588,6 +11068,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check data binding in form files?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11007,6 +11497,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover suffixes, inline types, bitwise not and a cast before Free?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11061,6 +11561,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules were added in the gap wave, and how do I list them?",
+          "command": "drag-lint rules"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11163,6 +11669,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is an object created in initialization and never freed reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11265,6 +11781,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which initialization sections do heavy work, and how do I make them lazy?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11367,6 +11893,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is an identifier written in a different case than its declaration reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11511,6 +12047,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find implicit ANSI conversion and inconsistent locking?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11799,6 +12345,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which form and call rules need the index?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11901,6 +12457,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is an initialization section that reaches a later-initializing unit reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11983,6 +12549,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is mixing an interface and its object across routines reported?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12085,6 +12661,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is setting an object that implements an interface to nil reported as a leak?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12194,6 +12780,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I lint only the lines that changed since a revision?",
+          "command": "drag-lint lint-all --db <db> --changed-since <rev>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12276,6 +12872,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I mark a routine that never returns so lint knows?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12460,6 +13066,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a form reported as reachable by no menu or click?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12542,6 +13158,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is SQL built with Format reported as an injection risk?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12624,6 +13250,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which TLS and SSL constants does weak-tls-version report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13078,6 +13714,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover ignored error codes, call order and lost objects?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13160,6 +13806,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check tab order, accelerators, shortcuts, actions and hints in forms?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13242,6 +13898,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which repeated, impossible or misleading expressions does lint report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13324,6 +13990,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check results, parameters and nested addresses?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13530,6 +14206,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find unfreed container items and unowned instances?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -15928,6 +16614,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which lint rules were new in 1.65?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -16899,6 +17595,16 @@
       ],
       "audience": "both",
       "related": ["autofix-wave", "di-container-rules", "lint-rules"],
+      "questions": [
+        {
+          "ask": "Which lint rules were new in 1.66?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -17973,6 +18679,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which lint rules were new in 1.67?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18137,6 +18853,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which lint rules check SQL joins, keys and Firebird procedures?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18219,6 +18945,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I lint a .sql script for NULL tests, INSERT mistakes and LIKE wildcards?",
+          "command": "drag-lint lint <file.sql>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18321,6 +19057,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules use the static type of a reference, such as is-always-true?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18423,6 +19169,16 @@
       ],
       "audience": "both",
       "related": ["schema-lint", "v154-sql-rules"],
+      "questions": [
+        {
+          "ask": "Which rules report an unknown column, a type mismatch or a required column not set?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18505,6 +19261,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do sql-param-mismatch and query-in-loop work?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18587,6 +19353,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which controls have no handler, and which handlers hang on nothing?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18915,6 +19691,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover ambiguous uses, narrowing assignments, open abstracts and dead handlers?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19203,6 +19989,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which class and literal hygiene rules exist, and which are off by default?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19409,6 +20205,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which Single-precision Math calls and form smells does lint report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19785,6 +20591,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which locking mistakes does drag-lint report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19887,6 +20703,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a lock taken in two different orders reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20093,6 +20919,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find a lost object and misuse of local time?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20124,6 +20960,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "When is a public member reported as could-be-private, and what stays silent?",
+          "command": "drag-lint lint-all --rule member-could-be-private --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20225,6 +21071,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find PChar, raw memory and leak mistakes?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20365,6 +21221,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I get the duplication percentage, and what does taint-ssrf report?",
+          "command": "drag-lint metrics --db <db>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20529,6 +21391,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which code that does not do what it seems to do does lint report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20661,6 +21533,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check Equals and hash pairs, events, GUIDs and exports?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20763,6 +21645,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a unit reported as opaque to analysis?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20845,6 +21737,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules cover overflow tests, floating-point counters, NaN and random ranges?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20947,6 +21849,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a parameter reported as typed wider than the routine needs?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21194,6 +22106,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why was a rule skipped for exceeding its time budget, and how do I raise or disable the budget?",
+          "command": "drag-lint lint <file.pas>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21297,6 +22219,16 @@
       ],
       "audience": "both",
       "related": ["lint-changed-since", "structure-new-only"],
+      "questions": [
+        {
+          "ask": "How do I compare findings between two runs or machines with a stable fingerprint?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21399,6 +22331,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a variable that is read but never assigned reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21712,6 +22654,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules report reserved words used as names and implicit package imports?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21736,10 +22688,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "What does the review-marker-remeasured hint tell me about a dl:ok marker?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-17",
-        "by": "alexanderl",
-        "build": "1.51.1-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
       }
     },
     {
@@ -21899,6 +22857,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check misuse of RTL collections and the environment?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21981,6 +22949,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check misuse of RTL string and path routines?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22083,6 +23061,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a use of RTTI that is unavailable for a type reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22155,6 +23143,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rule defaults changed in 1.68?",
+          "command": "drag-lint rules"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22449,6 +23443,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do lint rules use the database schema to check my SQL?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22593,6 +23597,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find a SetLength result read before it is set, and thread global writes?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22757,6 +23771,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which code does lint offer to simplify, and which platform calls does it flag?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23211,6 +24235,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which six small rewrites can --fix apply safely?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23457,6 +24491,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which smells do the temp-with-query, primitive obsession and derived variable rules report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23559,6 +24603,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is an interface with one implementor reported, and how do I review it?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23765,6 +24819,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which Spring4D mistakes (resolve in a loop, service locator, swallowed errors) does lint find?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24585,6 +25649,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How does drag-lint check Spring4D registrations, captive dependencies and build order?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24687,6 +25761,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a stream buffer used after the stream is freed reported?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24768,6 +25852,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which style, loop and ordering rules does lint have?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24870,6 +25964,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which paths from user input to SQL, command, path, HTML or log sinks does drag-lint report?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25136,6 +26240,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which taint sinks (format string, open redirect, regex injection) are checked?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25408,6 +26522,16 @@
       ],
       "audience": "both",
       "related": ["autofix-wave", "compat-downgrade-fixes"],
+      "questions": [
+        {
+          "ask": "How do I lint for an older compiler version with --target-compiler?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25676,6 +26800,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which text hygiene rules have a gated fix?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25777,6 +26911,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules find bidi, invisible and control characters, TODOs and header problems?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25941,6 +27085,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which calls and nil tests that do nothing does lint find?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26213,6 +27367,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which thread lifetime mistakes (FreeOnTerminate, Synchronize in a destructor) are reported?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26294,6 +27458,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which thread race and blocking mistakes are reported?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26458,6 +27632,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which thread-safety mistakes does drag-lint report?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26834,6 +28018,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules check casts, Self as an interface and destructors?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26869,6 +28063,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why is a unit reported as used by no unit or missing from the dpr?",
+          "command": "drag-lint lint-all --db <file.sqlite>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27014,6 +28218,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which web and crypto rules and secrets-in-config checks exist?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27095,6 +28309,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which built-in rules were widened in 1.51?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27176,6 +28400,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which scheme rules were widened in 1.51, and which new fixers came with them?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27309,6 +28543,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I list the bookmark comments of a unit or folder?",
+          "command": "drag-lint bookmarks --in <file.pas|dir>"
+        },
+        {
+          "ask": "How do I get the bookmarks as JSON?",
+          "command": "drag-lint bookmarks --in <file.pas|dir>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27897,6 +29141,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I find missing or malformed doc comments?",
+          "command": "drag-lint lint-all --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28539,10 +29793,20 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I extract an interface from the members of a class that its callers use?",
+          "command": "drag-lint extract-interface --class <name>"
+        },
+        {
+          "ask": "How do I see the plan before anything is written?",
+          "command": "drag-lint extract-interface --class <name>"
+        }
+      ],
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "4ad9edae89b45df697219294293408755b5619b9531ad80e44179a9e14bcfe28"
       }
     },
@@ -28601,6 +29865,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I replace a magic literal with a named constant from the editor?",
+          "command": "drag-lint lint --in <F>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28800,11 +30074,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I fix the finding at the cursor with drag-lint in VS Code or RAD Studio?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-17",
-        "by": "LSP",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "385756770e990c98bb4e3956a564952029cb8600537cbc43385b4c769ba12fba"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "f299143a04fb34178dc755191f8d048acc5ec4e208ee74ff83924778c405aad2"
       }
     },
     {
@@ -28982,10 +30261,20 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I narrow a parameter type to what the routine needs?",
+          "command": "drag-lint narrow-param"
+        },
+        {
+          "ask": "How do I see the plan before applying it?",
+          "command": "drag-lint narrow-param"
+        }
+      ],
       "verified": {
-        "date": "2026-11-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
+        "build": "2.0.0",
         "surfaceHash": "784b27b33ecdaddb5f47a51ff08ffe78033e768a302cc2829a6add2553f145c8"
       }
     },
@@ -29065,10 +30354,20 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I prepare a heavy initialization section for lazy loading?",
+          "command": "drag-lint lazy-init"
+        },
+        {
+          "ask": "How do I see the plan before applying it?",
+          "command": "drag-lint lazy-init"
+        }
+      ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "6aa57b8d947b01bf7871f6b3bbc8c7f9f9029f29b76e86d178c3e89f4a9aaac2"
       }
     },
@@ -29331,6 +30630,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I remove redundant casts, with a compile check before the change stays?",
+          "command": "drag-lint lint --fix --fix-rule redundant-cast --db <db>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -29876,10 +31185,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why are there separate rule books for BDE and Data.DB, and which one does a conversion use?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-06",
-        "by": "alexanderl",
-        "build": "1.45.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "8a20776f8049c6474e340452ff9aca504985e3399e33a64371aec4dc4a16865e"
       }
     },
     {
@@ -29900,10 +31215,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I author a conditional #mapping without hand-editing #when lines?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-04",
-        "by": "alexanderl",
-        "build": "1.42.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "17c968ec555bdaf4ece5379f2c3dcbf8041b123d511d67f957650e9473eec41a"
       }
     },
     {
@@ -30505,10 +31826,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I mark the properties a form uses so the rule editor shows only those?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-04",
-        "by": "alexanderl",
-        "build": "1.42.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "8bc56a2c85197288214744e1b19416695e1f7400f5f6c08604390dc71a1f57c6"
       }
     },
     {
@@ -30529,10 +31856,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I write a glyph expression such as G[I/N] in a conversion rule?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-04",
-        "by": "alexanderl",
-        "build": "1.42.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "419f5ca3b22b77a42ddb5f7961dc93bad6357a79221902ef45ad424b13f37354"
       }
     },
     {
@@ -30654,10 +31987,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "In what order are the rules of inherited units applied?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-06",
-        "by": "alexanderl",
-        "build": "1.45.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "63a38130d07194ae26e96be6ba1011813979da3ec2d898ab0c937524b3ec903a"
       }
     },
     {
@@ -31033,10 +32372,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Can I validate only the part of a rule book I changed when I save?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-04",
-        "by": "alexanderl",
-        "build": "1.42.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "2367a797becd84062816470534a9cdc8489cb62a91cc5c7436e384cd62990b29"
       }
     },
     {
@@ -31087,10 +32432,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I swap or drop a unit during a conversion with #use, #unuse and #useswap?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-04",
-        "by": "alexanderl",
-        "build": "1.42.0-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "67b22c2d34afa6875d6c568b136996354c8af27e4435c1c9765e2fec87fd0684"
       }
     },
     {
@@ -32026,6 +33377,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I break a unit cycle with the hub surface fix, checked by a build?",
+          "command": "drag-lint cycles --db <file.sqlite>"
+        },
+        {
+          "ask": "How do I see the plan before applying it?",
+          "command": "drag-lint cycles --db <file.sqlite>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -32632,6 +33993,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I get Halstead counts and the maintainability index per routine, class or unit?",
+          "command": "drag-lint metrics --db <db>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -33034,10 +34401,17 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I migrate a saved report to the current format?",
+          "command": "drag-lint migrate-reports <file-or-folder>..."
+        }
+      ],
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha"
+        "build": "2.0.0",
+        "surfaceHash": "c2a0d39b02e187b711b1a8dc9b4b0af4eb7316ca00ecfb51928a3448cd19ee18"
       }
     },
     {
@@ -33719,6 +35093,16 @@
       "audience": "both",
       "requires": ["index", "graphviz"],
       "related": ["butterfly", "call-graph-butterfly", "circular-uses-report-cycles-fix-plan", "export-graph-dot", "interface-implementors"],
+      "questions": [
+        {
+          "ask": "How do I draw the callers and callees of a routine as a graph?",
+          "command": "drag-lint butterfly --qname <X>"
+        },
+        {
+          "ask": "How do I get the graph as dot or mermaid text?",
+          "command": "drag-lint butterfly --qname <X>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -35754,6 +37138,11 @@
         }
       ],
       "audience": "human",
+      "questions": [
+        {
+          "ask": "How do I use drag-lint without an IDE in the stand-alone console window?"
+        }
+      ],
       "notes": "Built by build\\build_dl_console.bat; shipped in the win64 release zip and the installer (component console, Start menu entry) as of 1.70 (the entry's since stays at the last CHANGELOG heading until 1.70 has one), together with features\\generated\\console-commands.json.",
       "access": "standalone-app",
       "accessReviewed": {
@@ -35761,9 +37150,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.69.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
       }
     },
@@ -35945,10 +37334,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which drag-lint commands are in the editor right-click menu?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-17",
-        "by": "alexanderl",
-        "build": "1.51.1-alpha"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "6cc454a8ebb4eb9135db27a0e385ea2270588b9bb41269e272c49cfe51a0cf3b"
       }
     },
     {
@@ -36058,6 +37453,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I run the engine without my user defaults, for a reproducible result?",
+          "command": "drag-lint rules"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -37472,10 +38873,15 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Why do the Problems in VS Code stay current as I edit?"
+        }
+      ],
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.59.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "6f0eec223c5fc9d7faf03d2bd474b15f5a1a8f5dd24889064b2a180b0d624cef"
       }
     },
@@ -38296,21 +39702,93 @@
           "verb": "repo",
           "sub": "read-dfm",
           "example": "drag-lint repo read-dfm --project-dfms --db <index> --direction dfm-to-repo --project <App.dproj>",
-          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed."
+          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.",
+          "flags": [
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--project-dfms"
+            },
+            {
+              "name": "--db",
+              "arg": "<project index>"
+            },
+            {
+              "name": "--dataset",
+              "arg": "<Name>"
+            },
+            {
+              "name": "--direction",
+              "arg": "dfm-to-repo"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "migrate",
           "example": "drag-lint repo migrate --project <App.dproj> --apply",
-          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)"
+          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "check",
           "example": "drag-lint repo check --project <App.dproj>",
-          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)"
+          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -38364,6 +39842,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How are fields of a memory table with no database table stored in the repository?",
+          "command": "drag-lint repo read-dfm"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -38386,7 +39870,49 @@
           "type": "cli",
           "verb": "repo",
           "sub": "read-dfm",
-          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed."
+          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.",
+          "flags": [
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--project-dfms"
+            },
+            {
+              "name": "--db",
+              "arg": "<project index>"
+            },
+            {
+              "name": "--dataset",
+              "arg": "<Name>"
+            },
+            {
+              "name": "--direction",
+              "arg": "dfm-to-repo"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         }
       ],
       "audience": "both",
@@ -39210,10 +40736,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I generate wiki pages from the field repository?",
+          "command": "drag-lint repo gen-wiki"
+        }
+      ],
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "311e1f82b2b4f0a6e860fc239d5e686e7b0539a2e3f408ac4029b05009741104"
       }
     },
@@ -39284,6 +40816,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I adopt the existing ORM regions of a unit into the repository?",
+          "command": "drag-lint repo adopt-regions"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -39343,10 +40881,16 @@
       ],
       "audience": "both",
       "related": ["field-repository", "field-repository-forms"],
+      "questions": [
+        {
+          "ask": "How do I list the fields of one table with their properties from the repository?",
+          "command": "drag-lint repo describe --table <T>"
+        }
+      ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "5d66b88f7fd11208ee24128fe3088d3fd5a1bc0e9bec747dc36802f8e6b5e6a1"
       }
     },
@@ -39548,11 +41092,34 @@
           "verb": "repo",
           "sub": "check",
           "example": "drag-lint repo check --repo <file> --dfm <form.dfm>",
-          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)"
+          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         }
       ],
       "audience": "both",
       "related": ["field-repository", "field-repository-handlers"],
+      "questions": [
+        {
+          "ask": "How do I generate OnCalcFields code from the calc fields stored in the repository?",
+          "command": "drag-lint repo gen-calc --dfm <file.dfm>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -39687,6 +41254,12 @@
       ],
       "audience": "both",
       "related": ["field-repository"],
+      "questions": [
+        {
+          "ask": "How do I generate field handlers or MaxLength code from the repository?",
+          "command": "drag-lint repo <gen-handlers|gen-maxlen|renumber-regions>"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -39778,6 +41351,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I prove that a regeneration kept the hand-written ORM code?",
+          "command": "drag-lint repo verify-preserve"
+        },
+        {
+          "ask": "How do I roll back a generation run?",
+          "command": "drag-lint repo verify-preserve"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -39808,13 +41391,39 @@
           "type": "cli",
           "verb": "repo",
           "sub": "init",
-          "usage": "drag-lint repo init (--repo <file> | --project <project file>) (create an empty field repository; exit 1 when the file exists)"
+          "usage": "drag-lint repo init (--repo <file> | --project <project file>) (create an empty field repository; exit 1 when the file exists)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "info",
-          "usage": "drag-lint repo info (--repo <file> | --project <project file>) [--json|--format json] (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)"
+          "usage": "drag-lint repo info (--repo <file> | --project <project file>) [--json|--format json] (path, schema version, rows per table, DL_META keys; exit 1 when not a repository)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -39842,7 +41451,34 @@
           "type": "cli",
           "verb": "repo",
           "sub": "seed-fb",
-          "usage": "drag-lint repo seed-fb (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)"
+          "usage": "drag-lint repo seed-fb (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)",
+          "flags": [
+            {
+              "name": "--connection"
+            },
+            {
+              "name": "--ddl",
+              "arg": "<file.sql>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -39881,7 +41517,25 @@
           "type": "cli",
           "verb": "repo",
           "sub": "backup",
-          "usage": "drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>] (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)"
+          "usage": "drag-lint repo backup (--repo <file> | --project <project file>) [--format text|sql|zip] [--output <file>] (write a backup of the field repository: text = the diffable text file (the default, <repo>.txt), sql = an SQL script of the DDL and one INSERT per row (<repo>.sql), zip = a zip of a consistent copy of the repository file (<repo>.zip); a backup of the DATABASE is repo backup --connection)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--format",
+              "arg": "text|sql|zip"
+            },
+            {
+              "name": "--output",
+              "arg": "<file>"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -40003,13 +41657,113 @@
           "type": "cli",
           "verb": "repo",
           "sub": "gen-orm",
-          "usage": "drag-lint repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated."
+          "usage": "drag-lint repo gen-orm (--repo <file> | --project <project file>) --code-dir <folder> [--table <T,...>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (new i<T>.PAS + u<T>.PAS ORM units per repository table; 2.0: the u units are runtime units and declare no Register -- gen-orm writes one design-time pair with them, uMicOrmRegister.PAS (the only Register: RegisterComponents('Micronite', ...) over every Tmc<T> of the folder, a unit that still registers itself left to do so) and the design-only package dclMicOrm.dpk (requires rtl, vcl, dbrtl, FireDAC*; contains uMicOrmRegister and every i / u unit; no runtime ORM package exists); --db / --library-db: each uses clause lists the unit the index says declares a symbol, the generator's table where it does not know; dry run prints the diff, --apply writes 7-bit ASCII, an existing file is first copied to <file>.BCKn; prints add to project: per new file; 1.65: an enumeration column (ISENUM) starts at Low(T), streams as its byte via DefineProperties (DB-RAD regions 16 / 17) and is stored as a byte (AsByte) or an integer (any other FIELD_AS_TYPE); 1.66: every u<T> also gets BinWrite / BinRead for the binary object format (DB-RAD regions 18 / 19: one TMicBinaryWriter call per column in name order, BinRead its mirror; an enumeration is one byte, ToByte / FromByte; 1.67: region 19 reads an enumeration with AReader.ReadEnumByte<TEnum>('X'), never TEnum.FromByte); 1.67: the DefineProperties handlers of an enumeration column are Read<X>Byte / Write<X>Byte with X = the column name without '_' (the stream property stays '<column>Byte'); TDate / TTime columns go through TDateTime(fX) in regions 10 / 11 (1.66); --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--code-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>"
+            },
+            {
+              "name": "--db",
+              "arg": "<index>"
+            },
+            {
+              "name": "--library-db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--run-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--no-manifest"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "update-orm",
-          "usage": "drag-lint repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)"
+          "usage": "drag-lint repo update-orm (--repo <file> | --project <project file>) --code-dir <folder> [--server-dir <folder>] [--client-dir <folder>] [--table <T,...>] [--save-form legacy|current] [--overwrite-edited <id,...|all>] [--db <index>] [--library-db <db>] [--json] [--apply [--no-backup] [--run-dir <folder> | --no-manifest]] (rewrites ONLY the DB-RAD regions of the existing i/u/_SERVER/_CLIENT units, every other byte kept -- except, with --db / --library-db, the uses clauses: a needed unit is added (uses +X), a TableTools unit is removed (uses -X) only when every name the unit uses resolves and none needs it, and a clause holding {$IFDEF} or a comment is edited entry by entry (2.0): comments and conditional blocks stay where they are, and a unit whose comment may belong to another unit, or that sits in a conditional block, is kept and listed as uses ?-X (kept: why); a region of an id it does not generate (DB-RAD 99) is hand code and kept; a unit whose markers cannot be trusted is REFUSED and left unchanged, the others are written, exit 1 with --apply (a dry run lists them, exit 0); each regenerated start marker carries the hash of its body (a legacy marker gets one on its first write), and a region whose body no longer matches its hash is hand-edited: kept and listed as REFUSED region (exit 1 with --apply) unless --overwrite-edited names it or all, or you answer YES at the console question (asked only when stdin is a console); --save-form legacy (default) = the FIELD_AS_TYPE parameter binding that existing generated units carry, current = TableTools 2026-05-19 .Value / .AsWideMemo / Set1Byte / NULL-timestamp Clear; 1.65: a u<T> unit of a table with an enumeration column that lacks region 16 / 17 (DefineProperties + Read/Write<X>Byte) gets them -- region 16 after the AssignTo declaration, region 17 behind the AssignTo body (else after the end of Initialize) -- so stored False on the enumeration is never written without the byte stream; when a place is missing the unit keeps its identifier stream (no stored False) and the run lists 'skipped <file>: regions 16 / 17 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a u<T> unit of any table that lacks region 18 / 19 (BinWrite / BinRead) gets them -- region 18 behind region 16 or else the AssignTo declaration, region 19 behind region 17 or else the end of Initialize -- and ', uMicBinaryStream' behind the last unit of its interface uses clause; a class that declares BinWrite / BinRead itself (a hand-written prototype), a missing place or a uses clause holding a compiler directive or a path gets nothing (comments there do not count) and the run lists 'skipped <file>: regions 18 / 19 not inserted: <why>' (not a REFUSED, exit unchanged); 1.66: a region WITHOUT a hash whose body holds a line no generator form writes (hand code; legacy generator output under the OrmLegacyForm equivalences and the named TableTools line forms is not) is kept and listed 'REFUSED region <id>, hand code in a region without a hash (...)'; --overwrite-edited <id> overwrites it; --json (1.65): one JSON plan document on stdout whatever the exit code -- verb, apply, units[] (file, kind, regions[{id, differing_lines}], uses[], diff on a dry run), skipped[{text, refused}], summary {new, changed, unchanged, skipped, refused, written}.)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--code-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--server-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--client-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>"
+            },
+            {
+              "name": "--save-form",
+              "arg": "legacy|current"
+            },
+            {
+              "name": "--overwrite-edited",
+              "arg": "<id,...|all>"
+            },
+            {
+              "name": "--db",
+              "arg": "<index>"
+            },
+            {
+              "name": "--library-db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--run-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--no-manifest"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -40121,37 +41875,162 @@
           "type": "cli",
           "verb": "repo",
           "sub": "migrate",
-          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)"
+          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "check",
-          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)"
+          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "paths",
-          "usage": "drag-lint repo paths (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json] (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)"
+          "usage": "drag-lint repo paths (--from <table> --to <table> | --stats) [--depth <n>] (--repo <file> | --project <project file>) [--json] (read-only, 1.55: the relation paths from a home table UP to a parent table within --depth steps (default 3): FKs onto a PK / UNIQUE of the schema facts plus confirmed FORM / HAND relations; a parent with no key is never an edge; each path with its default input alias (TABLE, TABLE_2, ...) and the rule that chooses it: stored IS_DEFAULT, exactly one path, or ambiguous (asked once, never chosen by data); --stats instead counts the reachable and ambiguous table pairs at depth 1..n; exit 0 listed, 1 no path, 2 usage)",
+          "flags": [
+            {
+              "name": "--from",
+              "arg": "<table>"
+            },
+            {
+              "name": "--to",
+              "arg": "<table>"
+            },
+            {
+              "name": "--stats"
+            },
+            {
+              "name": "--depth",
+              "arg": "<n>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "gen-const",
-          "usage": "drag-lint repo gen-const (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run] (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated."
+          "usage": "drag-lint repo gen-const (--repo <file> | --project <project file>) [--unit <UnitName>] --output <file.pas> [--table <T,...>] [--datamodule <Name>] [--dry-run] (the repository as ONE read-only Pascal unit shared by SERVER and CLIENT: constant record arrays per table; with --datamodule <Name> instead a data module unit plus its .dfm whose TFDMemTables open PRE-FILLED and read only, no fill code; default tables DL_FIELDS_INFO, DL_DATASETS_INFO, DL_ENUMVALUES, DL_ERROR_MESSAGES; writes only --output and the .dfm beside it; exit 2 on a bad --table / --unit / --datamodule / --output) A dataset home (@<Form>.<Dataset>, schema 9, 1.67) is never generated.",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--unit",
+              "arg": "<UnitName>"
+            },
+            {
+              "name": "--output",
+              "arg": "<file.pas>"
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>"
+            },
+            {
+              "name": "--datamodule",
+              "arg": "<Name>"
+            },
+            {
+              "name": "--dry-run"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "check-const",
-          "usage": "drag-lint repo check-const (--repo <file> | --project <project file>) --unit-file <file.pas> (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)"
+          "usage": "drag-lint repo check-const (--repo <file> | --project <project file>) --unit-file <file.pas> (does a unit written by gen-const still match the repository? exit 0 current, 1 stale naming the changed tables or the edited form, 2 the check could not be made; a pre-build step)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--unit-file",
+              "arg": "<file.pas>"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "gen-orm-tests",
-          "usage": "drag-lint repo gen-orm-tests (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--apply [--no-backup]] (1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)"
+          "usage": "drag-lint repo gen-orm-tests (--repo <file> | --project <project file>) --tests-dir <folder> [--table <T,...>] [--apply [--no-backup]] (1.66, 1.67: per table one DUnitX unit Test.BinRoundTrip.<T>.pas -- fixture class TOrmFixture<T> (Fill: every stored column a named value of its own; FirstDiff: the first column that differs, doubles / timestamps bit for bit); TBinRoundTrip<T>Tests: FilledRoundTrip, DefaultsOverwriteFilled, TruncatedStreamRaises, FirstDiffNamesEachColumn (BinWrite -> BinRead, regions 18 / 19); TOrmObject<T>Tests: MStreamsRoundTrip (Writer / Reader, regions 10 / 11), ComponentRoundTrip (WriteComponent / ReadComponent), AssignCopiesEveryColumn, AssignSharesNoObject (region 4), AssignInterfaceIsDeepCopy (region 5), InitializeResetsEveryColumn (region 3); NoStoredColumnStreamsNothing for a table without a stored column. Per keyed table also Test.ServerLoad.<T>.pas: TDataService_<T>_SERVER on the test project's uOrmTestDb (OrmTestThreadStorage / OrmTestLog on a TEST database -- the tests write): LoadMissLeavesObjectUnchanged and, with a nullable non-key column, NullSurvivesLoadSave in DUnitX category OrmNull (owner decision H6 open). Dry run unless --apply; prints 'add to project: <file>' per new unit; 'skipped <file>: column <C> has no Binary form (VAR_TYPE <V>); ...' and 'skipped <file>: no SERVER Load test: <why>' (no key, or a key that is not an integer / string). Exit 1 without --tests-dir <existing folder> or for an unknown table.)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--tests-dir",
+              "arg": "<folder>"
+            },
+            {
+              "name": "--table",
+              "arg": "<T,...>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            }
+          ]
         },
         {
           "type": "ide-menu",
@@ -40764,21 +42643,93 @@
           "verb": "repo",
           "sub": "read-dfm",
           "example": "drag-lint repo read-dfm --dfm <form.dfm> --db <project index> --direction dfm-to-repo --project <App.dproj>",
-          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed."
+          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.",
+          "flags": [
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--project-dfms"
+            },
+            {
+              "name": "--db",
+              "arg": "<project index>"
+            },
+            {
+              "name": "--dataset",
+              "arg": "<Name>"
+            },
+            {
+              "name": "--direction",
+              "arg": "dfm-to-repo"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "migrate",
           "example": "drag-lint repo migrate --project <App.dproj> --apply",
-          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)"
+          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "repo",
           "sub": "check",
           "example": "drag-lint repo check --project <App.dproj>",
-          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)"
+          "usage": "drag-lint repo check (--repo <file> | --project <project file>) [--dfm <file.dfm>[;...]] [--json] (read-only: FIELD_KIND vs ISCALCULATED/ISLOOKUP, lookup wiring, calc and event macros, dependency cycles, ALIGNMENT, layout-event and grid-column rows; schema 4: {{ALIAS.FIELD}} inputs, their paths and bindings, relations and their parent keys; schema 8: indices and their segments, identity and computed columns, table kinds, CHECK text; schema 9: dataset-home-missing (WARN: the DFM of a dataset home is gone or no longer has the dataset; rows never deleted); schema 10: provenance-orphan; schema 11: view-event-unknown / view-event-empty (ERROR), view-event-orphan (WARN: no stored column of the view); 1.70: calc-order (WARN: a hand-written OnCalcFields handler of a --dfm form or of a dataset home last assigns a calc field before it first assigns a field its CALC_BODY reads; 2.0: or reads a calc field before it assigns it, also with no stored CALC_BODY; code in DLFR regions does not count); schema 12 (2.0): lookup-origin-unknown (NOTE: a lookup field uses a memory table and nothing is known about what fills it); exit 0 clean or notes only, 1 findings)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         }
       ],
       "audience": "both",
@@ -40817,10 +42768,15 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I run the lookup layer conformance suite against my implementation?"
+        }
+      ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
       }
     },
@@ -41104,25 +43060,117 @@
           "type": "cli",
           "verb": "settings",
           "sub": "list",
-          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+          "flags": [
+            {
+              "name": "--local"
+            },
+            {
+              "name": "--project",
+              "arg": "<.dproj>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--in",
+              "arg": "<file>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "settings",
           "sub": "get",
-          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+          "flags": [
+            {
+              "name": "--local"
+            },
+            {
+              "name": "--project",
+              "arg": "<.dproj>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--in",
+              "arg": "<file>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "settings",
           "sub": "set",
-          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+          "flags": [
+            {
+              "name": "--local"
+            },
+            {
+              "name": "--project",
+              "arg": "<.dproj>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--in",
+              "arg": "<file>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
           "verb": "settings",
           "sub": "unset",
-          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+          "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+          "flags": [
+            {
+              "name": "--local"
+            },
+            {
+              "name": "--project",
+              "arg": "<.dproj>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--in",
+              "arg": "<file>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format"
+            }
+          ]
         },
         {
           "type": "cli",
@@ -41156,6 +43204,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I read or change a setting stored with the project?",
+          "command": "drag-lint settings list|get|set|unset"
+        },
+        {
+          "ask": "How do I keep a setting for this machine only?",
+          "command": "drag-lint settings list|get|set|unset"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -41178,7 +43236,49 @@
           "type": "cli",
           "verb": "repo",
           "sub": "read-dfm",
-          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed."
+          "usage": "drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.",
+          "flags": [
+            {
+              "name": "--dfm",
+              "arg": "<file.dfm>"
+            },
+            {
+              "name": "--project-dfms"
+            },
+            {
+              "name": "--db",
+              "arg": "<project index>"
+            },
+            {
+              "name": "--dataset",
+              "arg": "<Name>"
+            },
+            {
+              "name": "--direction",
+              "arg": "dfm-to-repo"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--select",
+              "arg": "<id file>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--json"
+            }
+          ]
         }
       ],
       "audience": "both",
@@ -41378,10 +43478,29 @@
           "verb": "repo",
           "sub": "migrate",
           "example": "drag-lint repo migrate --project <App.dproj> --apply",
-          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)"
+          "usage": "drag-lint repo migrate (--repo <file> | --project <project file>) [--apply] (schema 1 .. 11 -> 12: 12 adds DL_DATASET_ORIGINS (what fills a lookup cache, 2.0) and widens DL_FIELDS_INFO.DESTTABLE from 35 to 68 characters; 11 adds DL_GRID_VIEW_EVENTS (the code of grid view events, 1.69); 10 adds DL_FIELD_PROVENANCE (repo reconcile, 1.69); 9 adds DL_DATASET_HOMES (dataset homes, 1.67); 8 adds DL_TABLES_INFO, DL_INDICES, DL_INDEX_SEGMENTS, DL_ENUM_TYPES and the schema-8 fact columns of DL_FIELDS_INFO, DL_DOMAINS, DL_CONSTRAINTS, DL_GENERATORS, DL_ENUMVALUES, DL_DATASETS_INFO and DL_ERROR_MESSAGES, from schema 6 also DL_GRID_CONTAINERS (bands / layout groups), DL_FIELDS_INFO.LOOKUP_DATASET / LOOKUP_CACHE / FIELD_PROPS and DL_GRID_COLUMNS.CONTAINER_NAME / ROW_INDEX / COL_INDEX / LAYOUT, from schema 5 also DL_FIELDS_INFO.UNBOUND_KIND and DL_GRID_COLUMNS.VIEW_CLASS / CAPTION / WIDTH / EVENT_NAMES, from schema 4 also DL_FIELDS_INFO.NOTES / DERIVED_KIND and DL_GRID_COLUMNS.PROPERTIES_CLASS_NAME / PROPERTIES, from schema 3 also DL_RELATIONS, DL_RELATION_COLUMNS and DL_FIELD_INPUTS (cross-table fields), from schema 2 also the event columns of DL_FIELDS_INFO and DL_GRID_COLUMNS, from schema 1 also CALC_BODY, DL_LAYOUT_EVENTS, DL_EXCEPTIONS, the schema-fact tables and FIELD_KIND 2 for ISCALCULATED rows; ALIGNMENT -2 becomes NULL; no --apply = dry run that changes no byte; --apply writes <repo>.before-migrate-<yyyymmdd-hhnnss>.txt first; a schema-12 file prints already at schema 12)",
+          "flags": [
+            {
+              "name": "--repo",
+              "arg": "<file>"
+            },
+            {
+              "name": "--project",
+              "arg": "<project file>"
+            },
+            {
+              "name": "--apply"
+            }
+          ]
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I make the same field have the same properties on every form?",
+          "command": "drag-lint repo reconcile"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -41851,6 +43970,12 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Which dataset does a lookup field take its values from?",
+          "command": "drag-lint repo lookup-source"
+        }
+      ],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -42053,10 +44178,18 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "Can VS Code add a missing unit to uses every time I save?"
+        },
+        {
+          "ask": "Which unit does it add, and to the interface or implementation clause?"
+        }
+      ],
       "verified": {
-        "date": "2026-10-29",
-        "by": "LSP",
-        "build": "1.38.0-alpha",
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
         "surfaceHash": "f6ba6e793ccedae904f39a48f76bdc1da993bee69007c26430c790afd6706c3e"
       }
     },
@@ -42139,6 +44272,16 @@
         }
       ],
       "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I fix Undeclared identifier by adding the right unit to uses?",
+          "command": "drag-lint lint <path>"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
       "notes": "VS Code on save: the LSP also offers the single-resolution fix as source.addMissingImports (see auto-uses-on-save); an ambiguous name stays quickfix-only",
       "verified": {
         "date": "2026-12-21",

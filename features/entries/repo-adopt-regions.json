@@ -65,6 +65,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I adopt the existing ORM regions of a unit into the repository?",
+      "command": "drag-lint repo adopt-regions"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

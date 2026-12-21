@@ -21,9 +21,15 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Can I validate only the part of a rule book I changed when I save?"
+    }
+  ],
   "verified": {
-    "date": "2026-11-04",
-    "by": "alexanderl",
-    "build": "1.42.0-alpha"
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "2367a797becd84062816470534a9cdc8489cb62a91cc5c7436e384cd62990b29"
   }
 }

@@ -15,10 +15,15 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I run the lookup layer conformance suite against my implementation?"
+    }
+  ],
   "verified": {
-    "date": "2026-12-01",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.63.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "cc707ee890aba7362f103344b39af6533e6dd2cdfef9985be76ceaf67adae38e"
   }
 }

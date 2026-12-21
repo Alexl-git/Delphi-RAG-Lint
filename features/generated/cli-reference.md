@@ -2284,11 +2284,11 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--output` | `<file>` |  |  |
 | `--in` | `<enum-candidates.json>` |  |  |
 | `--legacy` | `<file.pas\|dir>` |  |  |
+| `--format` |  |  |  |
 | `--replace` |  |  |  |
 | `--ddl` | `<file.sql>` |  |  |
 | `--apply` |  |  |  |
 | `--select` | `<id file>` |  |  |
-| `--format` |  |  |  |
 | `--name` | `<Name>` |  |  |
 | `--dfm` | `<file>` |  |  |
 | `--all` |  |  |  |
@@ -2304,26 +2304,26 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--rsvars` | `<bat>` |  |  |
 | `--build-timeout` | `<s>` |  |  |
 | `--code-dir` | `<folder>` |  |  |
-| `--fix-callers` |  |  |  |
+| `--library-db` | `<db>` |  |  |
 | `--run-dir` | `<folder>` |  |  |
 | `--no-manifest` |  |  |  |
 | `--server-dir` | `<folder>` |  |  |
 | `--client-dir` | `<folder>` |  |  |
-| `--save-form` |  |  |  |
-| `--library-db` | `<db>` |  |  |
-| `--project-dfms` |  |  |  |
-| `--unit` | `<UnitName>` |  |  |
-| `--datamodule` | `<Name>` |  |  |
-| `--dataset` | `<Name>` |  |  |
-| `--direction` | `dfm-to-repo` |  |  |
-| `--unit-file` | `<file.pas>` |  |  |
-| `--dry-run` |  |  |  |
+| `--save-form` | `legacy\|current` |  |  |
 | `--overwrite-edited` | `<id,...\|all>` |  |  |
-| `--tests-dir` | `<folder>` |  |  |
+| `--fix-callers` |  |  |  |
 | `--from` | `<table>` |  |  |
 | `--to` | `<table>` |  |  |
-| `--depth` | `<n>` |  |  |
 | `--stats` |  |  |  |
+| `--depth` | `<n>` |  |  |
+| `--unit` | `<UnitName>` |  |  |
+| `--datamodule` | `<Name>` |  |  |
+| `--dry-run` |  |  |  |
+| `--unit-file` | `<file.pas>` |  |  |
+| `--tests-dir` | `<folder>` |  |  |
+| `--project-dfms` |  |  |  |
+| `--dataset` | `<Name>` |  |  |
+| `--direction` | `dfm-to-repo` |  |  |
 | `--form` | `<F>` |  |  |
 | `--view` | `<V>` |  |  |
 | `--kinds` | `<list>` |  |  |
@@ -2486,8 +2486,9 @@ drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> -
 | `--scope` | `line\|unit\|project` |  |  |
 | `--in` | `<F>` |  |  |
 | `--line` | `<N>` |  |  |
-| `--reason` | `<text>` |  |  |
+| `--reason` |  |  |  |
 | `--config` | `<drag-lint-lint.json>` |  |  |
+| `--format` |  |  |  |
 
 Described in:
 
@@ -2598,6 +2599,7 @@ drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.d
 | `--db` | `<db>` |  |  |
 | `--in` | `<file>` |  |  |
 | `--json` |  |  |  |
+| `--format` |  |  |  |
 
 Described in [Project settings](../../docs/wiki/project-settings.md).
 

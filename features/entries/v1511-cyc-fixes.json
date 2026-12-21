@@ -115,6 +115,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I break a unit cycle with the hub surface fix, checked by a build?",
+      "command": "drag-lint cycles --db <file.sqlite>"
+    },
+    {
+      "ask": "How do I see the plan before applying it?",
+      "command": "drag-lint cycles --db <file.sqlite>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

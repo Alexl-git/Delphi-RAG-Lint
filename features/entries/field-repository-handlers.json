@@ -125,6 +125,12 @@
   ],
   "audience": "both",
   "related": ["field-repository"],
+  "questions": [
+    {
+      "ask": "How do I generate field handlers or MaxLength code from the repository?",
+      "command": "drag-lint repo <gen-handlers|gen-maxlen|renumber-regions>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

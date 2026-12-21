@@ -41,10 +41,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I generate wiki pages from the field repository?",
+      "command": "drag-lint repo gen-wiki"
+    }
+  ],
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "311e1f82b2b4f0a6e860fc239d5e686e7b0539a2e3f408ac4029b05009741104"
   }
 }

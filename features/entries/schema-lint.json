@@ -93,6 +93,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do lint rules use the database schema to check my SQL?",
+      "command": "drag-lint lint-all --db <db>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

@@ -76,6 +76,12 @@
   ],
   "audience": "both",
   "related": ["maintenance"],
+  "questions": [
+    {
+      "ask": "Do symbol ids stay stable when I index incrementally?",
+      "command": "drag-lint index <path>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

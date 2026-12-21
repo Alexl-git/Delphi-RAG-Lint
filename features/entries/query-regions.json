@@ -37,6 +37,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I list the regions of a unit and find one by name?",
+      "command": "drag-lint query regions"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

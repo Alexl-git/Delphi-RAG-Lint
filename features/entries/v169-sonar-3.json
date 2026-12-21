@@ -131,6 +131,12 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I get the duplication percentage, and what does taint-ssrf report?",
+      "command": "drag-lint metrics --db <db>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

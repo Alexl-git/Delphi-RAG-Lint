@@ -74,6 +74,16 @@
   ],
   "audience": "both",
   "related": ["lint-project", "v152-per-rule-budget"],
+  "questions": [
+    {
+      "ask": "Why was a one-file lint slow on a big index, and what changed?",
+      "command": "drag-lint lint <path>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

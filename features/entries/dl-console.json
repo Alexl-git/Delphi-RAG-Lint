@@ -15,6 +15,11 @@
     }
   ],
   "audience": "human",
+  "questions": [
+    {
+      "ask": "How do I use drag-lint without an IDE in the stand-alone console window?"
+    }
+  ],
   "notes": "Built by build\\build_dl_console.bat; shipped in the win64 release zip and the installer (component console, Start menu entry) as of 1.70 (the entry's since stays at the last CHANGELOG heading until 1.70 has one), together with features\\generated\\console-commands.json.",
   "access": "standalone-app",
   "accessReviewed": {
@@ -22,9 +27,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-16",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.69.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
   }
 }

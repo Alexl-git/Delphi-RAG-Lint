@@ -75,6 +75,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How does the indexer treat include files and IF directives?",
+      "command": "drag-lint index <path>"
+    },
+    {
+      "ask": "What does it report when it cannot decide an IF branch?",
+      "command": "drag-lint index <path>"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

@@ -74,10 +74,20 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I narrow a parameter type to what the routine needs?",
+      "command": "drag-lint narrow-param"
+    },
+    {
+      "ask": "How do I see the plan before applying it?",
+      "command": "drag-lint narrow-param"
+    }
+  ],
   "verified": {
-    "date": "2026-11-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
+    "build": "2.0.0",
     "surfaceHash": "784b27b33ecdaddb5f47a51ff08ffe78033e768a302cc2829a6add2553f145c8"
   }
 }

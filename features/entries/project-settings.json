@@ -13,25 +13,117 @@
       "type": "cli",
       "verb": "settings",
       "sub": "list",
-      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+      "flags": [
+        {
+          "name": "--local"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--in",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "settings",
       "sub": "get",
-      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+      "flags": [
+        {
+          "name": "--local"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--in",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "settings",
       "sub": "set",
-      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+      "flags": [
+        {
+          "name": "--local"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--in",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "settings",
       "sub": "unset",
-      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)",
+      "flags": [
+        {
+          "name": "--local"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--in",
+          "arg": "<file>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
@@ -65,6 +157,16 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I read or change a setting stored with the project?",
+      "command": "drag-lint settings list|get|set|unset"
+    },
+    {
+      "ask": "How do I keep a setting for this machine only?",
+      "command": "drag-lint settings list|get|set|unset"
+    }
+  ],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
