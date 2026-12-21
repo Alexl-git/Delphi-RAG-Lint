@@ -38,6 +38,7 @@ uses
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore
   , DRagLint.V220.TypedFacts
+  , DRagLint.V220.TypedRules2
   ;
 
 type
@@ -565,14 +566,30 @@ begin
   Result:= nil;
   for var M in ProjectMemberFiles(pOpts.ProjectPath) do
     if SameText(ExtractFileExt(M), '.pas') and TFile.Exists(M) then
-      for var T in CollectTypedSites(M) do
-      begin
-        S.Path:= M;
-        S.Line:= T.Line;
-        S.Col:= T.Col;
-        S.Name:= T.Name;
-        Result:= Result + [S];
+    begin
+      var Seen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+      try
+        for var T in CollectTypedSites(M) do
+        begin
+          S.Path:= M;
+          S.Line:= T.Line;
+          S.Col:= T.Col;
+          S.Name:= T.Name;
+          if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
+        end;
+        { 2.2 LSPS5: the operands, Format arguments, Ord / ParamByName values and Free receivers of R5, R6, R11, R12, R13 }
+        for var T2 in CollectTypedSites2(M) do
+        begin
+          S.Path:= M;
+          S.Line:= T2.Line;
+          S.Col:= T2.Col;
+          S.Name:= T2.Name;
+          if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
+        end;
+      finally
+        Seen.Free;
       end;
+    end;
 end;
 
 function LoadSites(const pOpts: TTypeFactsOptions): TArray<TSite>;

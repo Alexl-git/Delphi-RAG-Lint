@@ -17926,7 +17926,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, ['loop-executes-at-most-once']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce(EffPath);
       { v0.63: Format() specifier/argument count + literal type mismatch (one walk, two ids) }
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_FORMAT_CALL) then
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath) do
+        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath, FlowStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.63: try..except that swallows the exception (no raise/log/HandleException) }
       if LintGateOpen(NarrowRule, GateKept, ['try-except-swallowed']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(EffPath);
@@ -23528,7 +23528,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FORMAT_CALL) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath, Store) do ScanList.Add(F);
         ScanMark(21);
         if LintGateOpen(Nr, FlowKeep, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));

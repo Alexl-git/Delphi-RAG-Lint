@@ -239,6 +239,7 @@ uses
   , DRagLint.V154.EXPR
   , DRagLint.V154.FLOW
   , DRagLint.V154.SCHEMA
+  , DRagLint.V220.TypedRules2
   , DRagLint.V154.SQL
   , DRagLint.V156.FACTA
   , DRagLint.V156.G32
@@ -416,6 +417,7 @@ begin
     Lane('EXPR',     TV154EXPRRules.Catalog, TV154EXPRRules.CheckFile, TV154EXPRRules.CheckDfm, TV154EXPRRules.CheckRawBytes, TV154EXPRRules.CheckProject),
     Lane('FLOW',     TV154FLOWRules.Catalog, TV154FLOWRules.CheckFile, TV154FLOWRules.CheckDfm, TV154FLOWRules.CheckRawBytes, TV154FLOWRules.CheckProject),
     Lane('SCHEMA',   TV154SCHEMARules.Catalog, TV154SCHEMARules.CheckFile, TV154SCHEMARules.CheckDfm, TV154SCHEMARules.CheckRawBytes, TV154SCHEMARules.CheckProject),
+    Lane('TYPED2',   TV220TypedRules2.Catalog, TV220TypedRules2.CheckFile, TV220TypedRules2.CheckDfm, TV220TypedRules2.CheckRawBytes, TV220TypedRules2.CheckProject),
     Lane('SQL',      TV154SQLRules.Catalog, TV154SQLRules.CheckFile, TV154SQLRules.CheckDfm, TV154SQLRules.CheckRawBytes, TV154SQLRules.CheckProject),
     // v156 lanes (1.56.0-alpha): same provider mechanism, alphabetical after the v154 block. Scaffolds: no rule declared yet.
     Lane('DFMR',   TV156DFMRRules.Catalog, TV156DFMRRules.CheckFile, TV156DFMRRules.CheckDfm, TV156DFMRRules.CheckRawBytes, TV156DFMRRules.CheckProject),
