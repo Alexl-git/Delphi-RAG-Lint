@@ -257,7 +257,9 @@ begin
   var Plugin: string:= TDLPaths.Repo('src\delphi-plugin');
   var FormSrc: string:= TFile.ReadAllText(TPath.Combine(Plugin, 'DragLint.Plugin.RefactorForm.pas'));
   var EditorSrc: string:= TFile.ReadAllText(TPath.Combine(Plugin, 'DragLint.Plugin.Editor.pas'));
-  Assert.Contains(FormSrc, 'ADryRun, FCbBackup.Checked, FLibraryDb)');
+  { 2.1 F05: the dialog is the shared one; the library reaches the preview (and the apply_cmd built from it) as --library-db }
+  Assert.Contains(FormSrc, 'BuildRenameSpec(AExePath, ASuggestedQName, ASuggestedNewName, AProjectDb, AFromFile, ALibraryDb)');
+  Assert.Contains(FormSrc, '[''--library-db'', pLibraryDb]');
   Assert.IsTrue(TRegEx.IsMatch(EditorSrc, '(?s)procedure InvokeRename\(Sender: TObject\);.{0,900}LibraryDb:= DLLibraryDb;.{0,2200}RenameDialog\(QName, ProjDb, ExePath, Bare, FileName, LibraryDb, Notice\)')
     and EditorSrc.Contains('ShowRefactorDialog(pQName, pDb, pExe, pBare, pFile, pLibraryDb, pNotice, BufferIsModified)'),
     'InvokeRename resolves the library as the other commands do and passes it on');

@@ -314,7 +314,7 @@ begin
   FBanner.AlignWithMargins:= True;
   FBanner.WordWrap:= True;
   FBanner.Font.Style:= [fsBold];
-  FBanner.Caption:= 'Fill in the fields, then Preview.';
+  FBanner.Caption:= if FSpec.Notice <> '' then FSpec.Notice else 'Fill in the fields, then Preview.';
 
   Buttons:= TPanel.Create(Self);
   Buttons.Parent:= Self;
@@ -412,6 +412,17 @@ begin
         Ctl:= T;
         H:= T.Height;
       end;
+    rfkCheck:
+      begin
+        Lbl.Caption:= '';
+        var K: TCheckBox:= TCheckBox.Create(Self);  // dl:ok object-leak@edae -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
+        K.Parent:= pParent;
+        K.Caption:= pField.Caption;
+        K.Checked:= pField.Value <> '';
+        K.OnClick:= FieldChanged;
+        Ctl:= K;
+        H:= K.Height;
+      end;
     rfkGrid:
       begin
         var G: TStringGrid:= TStringGrid.Create(Self);
@@ -475,6 +486,7 @@ begin
   begin
     var Ctl: TControl:= FFieldControls[I];
     if Ctl is TComboBox then Result[I]:= TComboBox(Ctl).Text
+    else if Ctl is TCheckBox then Result[I]:= if TCheckBox(Ctl).Checked then '1' else ''
     else if Ctl is TCheckListBox then
     begin
       var L: TCheckListBox:= TCheckListBox(Ctl);
@@ -505,6 +517,7 @@ begin
     raise EArgumentOutOfRangeException.CreateFmt('TRefactorDialog: no field %d', [pIndex]);
   var Ctl: TControl:= FFieldControls[pIndex];
   if Ctl is TComboBox then TComboBox(Ctl).ItemIndex:= TComboBox(Ctl).Items.IndexOf(pValue)
+  else if Ctl is TCheckBox then TCheckBox(Ctl).Checked:= pValue <> ''
   else if Ctl is TCheckListBox then SetChecked(TCheckListBox(Ctl), pValue)
   else if Ctl is TStringGrid then SetGridRows(TStringGrid(Ctl), pValue)
   else if Ctl is TToggleEdit then TToggleEdit(Ctl).SetValue(pValue)
