@@ -66,6 +66,14 @@ The text layer above covers only what the index read: the `.md`, config, SQL and
 drag-lint graph --db app.sqlite --format graphify --with-docs ..\docs --output graph.json
 ```
 
+## A graph database: `--format cypher`
+Writes the graphify graph as Cypher text instead of JSON, for Neo4j or FalkorDB. It takes the options of `--format graphify` (`--level`, `--root`, `--members`, `--name`, `--with-docs`) except `--with-report`. One statement per line: a `MERGE` for every node (label Unit for a file, Class for a type, Routine, Text for a document or one of its sections, Symbol for anything else) and a `MATCH ... MERGE` for every link (USES, INHERITS, CALLS, MENTIONS, CONTAINS, HAS_METHOD, CASE_OF) with `provenance` (the index's own confidence word), `confidence` (EXTRACTED, INFERRED or AMBIGUOUS) and `weight`. Strings are single-quoted; a quote, a backslash, a line end and every non-ASCII character is escaped. The same index gives the same bytes. There is no driver and no network call: you load the file yourself.
+
+```
+drag-lint graph --db app.sqlite --format cypher --level unit --output graph.cypher
+cypher-shell -f graph.cypher
+```
+
 ## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...
 
