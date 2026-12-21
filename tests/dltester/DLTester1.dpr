@@ -464,7 +464,9 @@ uses
   DragLint.Plugin.EnumHelperSpec in '..\..\src\delphi-plugin\DragLint.Plugin.EnumHelperSpec.pas',
   DLT.Area.V210f04 in 'areas\v210f04\DLT.Area.V210f04.pas',
   DragLint.Plugin.NarrowParamModel in '..\..\src\delphi-plugin\DragLint.Plugin.NarrowParamModel.pas',
-  DLT.Area.V210f10 in 'areas\v210f10\DLT.Area.V210f10.pas';
+  DLT.Area.V210f10 in 'areas\v210f10\DLT.Area.V210f10.pas',
+  DragLint.Plugin.ExtractConstSpec in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractConstSpec.pas',
+  DLT.Area.V210refxc in 'areas\v210refxc\DLT.Area.V210refxc.pas';
 
 const
   EXIT_FAILED = 1;
