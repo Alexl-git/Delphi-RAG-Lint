@@ -1,0 +1,3 @@
+run_doc_p3_returns.ps1 -> DLT.T5as5.Returns (153 runner checks; check-for-check) DELETED 2.2 PSF22B (exe-mode AGREE PASS/PASS on one engine; RED rows in RED.tsv: stub engine and source/fixture mutants, twin and runner failing the same checks)
+run_doc_p3_strip_collision.ps1 -> DLT.T5as3.StripCollision (36 runner checks; check-for-check) DELETED 2.2 PSF22B (exe-mode AGREE PASS/PASS on one engine; RED rows in RED.tsv: stub engine and source/fixture mutants, twin and runner failing the same checks)
+run_doc_p3_harvest_scan.ps1 -> DLT.T5as2.HarvestScan (33 runner checks; check-for-check) DELETED 2.2 PSF22B (exe-mode AGREE PASS/PASS on one engine; RED rows in RED.tsv: stub engine and source/fixture mutants, twin and runner failing the same checks)

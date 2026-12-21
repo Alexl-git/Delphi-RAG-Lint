@@ -1935,3 +1935,6 @@ plugin__run_about_freshness_states	9f368dd9c	PASS	PASS	exe
 lint-project__ref-type-helpers__run_ref_type_helpers	9f368dd9c	PASS	PASS	exe
 lint__run_hover_parameter_facts	9f368dd9c	PASS	PASS	exe
 autotest__run_v152_ATLB	9f368dd9c	PASS	PASS	exe
+autodoc__run_doc_p3_returns	9f368dd9c	PASS	PASS	exe
+autodoc__run_doc_p3_strip_collision	9f368dd9c	PASS	PASS	exe
+autodoc__run_doc_p3_harvest_scan	9f368dd9c	PASS	PASS	exe
