@@ -1,7 +1,7 @@
 unit DLT.T3s10.V165OrmtA3;
 
 /// <summary>Twin of run_v165_ORMT_A3.ps1 (1.65 lane ORMT-A3, ORM-redo; v166 ORMSF166): `repo update-orm` keeps enumerations streamed on a unit without regions 16 / 17. The legacy fixture is the gen-orm unit without regions 16 / 17, hashes and `stored False`: L0 / U1-U6 update-orm inserts regions 16 / 17 (the gen-orm bodies) after the AssignTo declaration and the end of the AssignTo body (1.67) and writes `stored False` only together with them, S1 / S2 the missing uMicStreamFields.pas is written like gen-orm does and an existing one is left alone, C1 control table PLAIN, D1 DLFR markers, F1 fallback without an AssignTo anchor, T1 Initialize closed by `end; // procedure`, H1 an own DefineProperties.</summary>
-/// <remarks>15 of the runner's 17 checks -> 15 tests, 1:1 (ids = the runner's Check names). PARTIAL: R1 / R2 compile the updated legacy unit and the fallback unit with the stubs of tests\fieldrepo\ormgen with dcc64 and run OrmEnumRun; they need RAD Studio and stay in the runner (its -SkipCompile switch prints them as SKIPPED). Repository made through the product's own text format (DLT.T3s10.Common TT10.MakeRepo), every engine call a SPAWNED engine, unit text Windows-1252 as in the runner. Category t3s10.</remarks>
+/// <remarks>All 17 of the runner's checks (2.2 PSF22D2; ids = the runner's Check names). R1 / R2 compile the updated legacy unit and the fallback unit with OrmEnumRun.dpr and the stubs of tests\fieldrepo\ormgen with dcc64 through the DLT.T4e.Dcc gate (TT10.StubRun: one slot per compile) and run it; a missing toolchain fails R1 (never a skip). Category t3s10.</remarks>
 
 interface
 
@@ -60,6 +60,8 @@ const
   ID_S2 = 'S2 a folder WITH a uMicStreamFields.pas: update-orm leaves it untouched (hash unchanged, no duplicate)';
   ID_C1 = 'C1 control: PLAIN gets no region 16 / 17, no DefineProperties, no stored False';
   ID_D1 = 'D1 DLFR markers: the inserted regions are spelled DLFR 16 / DLFR 17';
+  ID_R1 = 'R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips';
+  ID_R2 = 'R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)';
   ID_F1 = 'F1 fallback: no AssignTo anchor -> no region inserted, no stored False, a note names the reason';
   ID_T1 = 'T1 Initialize closed by end; // procedure: regions 16 / 17 inserted, stored False written';
   ID_H1 = 'H1 own DefineProperties: no region inserted, no stored False, a note names it';
@@ -191,6 +193,16 @@ begin
     var OwnText: string:= Update(FFx.P('own'), Own, Ro);
     FRec.Add(ID_H1, (Ro.Code = 0) and (Own <> Leg) and not C4Rx(OwnText, 'DB-RAD 1[67]') and not C4Rx(OwnText, 'stored False') and
       C4Rx(Ro.Out, 'declares its own DefineProperties'), Ro.Out);
+    var Sr: TStubRun:= TT10.StubRun(FFx, 'upd', 'OrmEnumRun.dpr', Ud + ';' + S);
+    FRec.Add(ID_R1, C4Rx(Sr.Out, '(?m)^SUMMARY pass=4 fail=0\r?$'), Sr.Out);
+    // the fallback unit has no AssignTo: give it back (hand code) so it compiles, without regions 16 / 17
+    var Fixed: string:= FbText;
+    var Pm: TMatch:= TRegEx.Match(FbText, '(?m)^  protected[ \t]*\r\n');
+    if Pm.Success then
+      Insert(AtLine, Fixed, Pm.Index + Pm.Length);
+    TT10.WriteText(TPath.Combine(FFx.P('fallback'), 'uORDERS.PAS'), Fixed);
+    Sr:= TT10.StubRun(FFx, 'fallback', 'OrmEnumRun.dpr', FFx.P('fallback') + ';' + S);
+    FRec.Add(ID_R2, C4Rx(Sr.Out, '(?m)^PASS E4 '), Sr.Out);
   finally
     FFx.Free;
     FFx:= nil;
@@ -208,7 +220,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1OrmtA3Check', [ID_L0, ID_U1, ID_U2, ID_U3A, ID_U3B, ID_U4, ID_U5, ID_U6, ID_S1, ID_S2, ID_C1, ID_D1, ID_F1, ID_T1, ID_H1]);
+  TC4Registry.Add('T1OrmtA3Check', [ID_L0, ID_U1, ID_U2, ID_U3A, ID_U3B, ID_U4, ID_U5, ID_U6, ID_S1, ID_S2, ID_C1, ID_D1, ID_F1, ID_T1, ID_H1, ID_R1, ID_R2]);
   TDUnitX.RegisterTestFixture(TDLT3s10V165OrmtA3Test);
 
 end.

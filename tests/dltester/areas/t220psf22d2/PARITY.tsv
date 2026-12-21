@@ -158,3 +158,37 @@ autotest__run_v167_RCF3	uses-not-alphabetical G gate refuses: exit 1, REFUSED (c
 autotest__run_v167_RCF3	uses-not-alphabetical G unit byte-identical after the refusal	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	uses-not-alphabetical G positive control: --no-compile-gate writes the sort	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
 autotest__run_v167_RCF3	uses-not-alphabetical H manual-only: a batch --fix without --fix-rule changes no byte	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v163_LKMENU	M0 model tests build	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	M1 model cases pass, TestLookupSource ran	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S1 dialog has the Lookup source column	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S2 dialog hint carries the tier row	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S3 the cells carry Source in the column order	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S4 lookup-source run before the dialog	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S5 the run is a report: no --apply, no --select	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S6 settings page names fieldrepo.lookup.tier	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S7 repo-lookup-source.md has Tiers	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S8 field-repository-forms.md has Tiers	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S9 dpk still lists FieldSelectDialog and Model	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v164_enumgen	H-0 the generator harness compiles	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	H-1 the harness passed (no FAIL line, PASS summary)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-0 the harness wrote GenEnums.pas and GenEnumsTests.pas	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-1 the generated unit and tests compile (dcc64, no error)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-1b the generated unit compiles with 0 W1023 (signed/unsigned compare, FIX165b)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-2 the generated DUnitX tests ran and all passed (4 fixtures x 5 tests = 20)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	T-0 the harness wrote GenEnumsA.pas and GenEnumsB.pas	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	T-1 both units compile in one program (dcc64, no error)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	T-2 each unit raises its OWN range exception class (two distinct classes)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-1 exit 0, the unit and its Tests unit are written	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-2 the report names TTktVerd as skipped and the out-of-set Z=1	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-3 the verb writes the same code as the library	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-4 an input that is not enum-candidates/1 is exit 1	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v165_ORMTC_enum_bytetag	H-0 the planner harness compiles	TDLT3s10V165OrmtcEnumBytetagTest.T1OrmtcCheck	exe	check-for-check
+autotest__run_v165_ORMTC_enum_bytetag	H-1 the harness passed (no FAIL line, PASS summary)	TDLT3s10V165OrmtcEnumBytetagTest.T1OrmtcCheck	exe	check-for-check
+autotest__run_v165_ORMT_A1	R1a the generated units compile with the stubs	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A1	R1b no compiler hint or warning in uORDERS / uORDERS_SERVER	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A1	R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A2	R1a the generated units compile with the stubs (object units and the _SERVER units)	TDLT3s10V165OrmtA2Test.T1OrmtA2Check	exe	check-for-check
+autotest__run_v165_ORMT_A2	R1b no compiler hint or warning in the generated units	TDLT3s10V165OrmtA2Test.T1OrmtA2Check	exe	check-for-check
+autotest__run_v165_ORMT_A2	R1c OrmTemplateRun: setters, stream round trip, Initialize	TDLT3s10V165OrmtA2Test.T1OrmtA2Check	exe	check-for-check
+autotest__run_v165_ORMT_A3	R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips	TDLT3s10V165OrmtA3Test.T1OrmtA3Check	exe	check-for-check
+autotest__run_v165_ORMT_A3	R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)	TDLT3s10V165OrmtA3Test.T1OrmtA3Check	exe	check-for-check

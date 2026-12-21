@@ -1910,3 +1910,9 @@ autotest__run_v167_RCF2	9f368dd9c	PASS	PASS	exe
 autodoc__run_doc_p2_index	9f368dd9c	PASS	PASS	exe
 baseline__run_baseline_tests	9f368dd9c	PASS	PASS	exe
 autotest__run_v167_RCF3	2ccf8eb38	PASS	PASS	exe
+autotest__run_v163_LKMENU	acb152d7d	PASS	PASS	exe
+autotest__run_v164_enumgen	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMTC_enum_bytetag	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMT_A1	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMT_A2	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMT_A3	acb152d7d	PASS	PASS	exe

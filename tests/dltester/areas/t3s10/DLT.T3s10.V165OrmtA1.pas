@@ -1,7 +1,7 @@
 unit DLT.T3s10.V165OrmtA1;
 
 /// <summary>Twin of run_v165_ORMT_A1.ps1 (1.65 lane ORMT-A1, ORM-redo E2b + T6): `repo gen-orm`, `repo gen-dataservice` and `repo update-orm` honour a column the repository marks as an enumeration (ISENUM + ENUMTYPE). Fixture table ORDERS (ID key, STATUS enum TOrderStatus stored as a byte, KIND enum TOrderKind stored as a SMALLINT, NOTE) and the control table PLAIN: G1 region 3 sets each enumeration to Low(T), G2 region 2 stores it False, G3 regions 16 / 17 declare / implement the DefineProperties byte pair, G4 control, D1-D3 the _SERVER save / load forms, U1 / U2 update-orm regenerates stale regions 3 / 16 / 17 and a second run writes nothing.</summary>
-/// <remarks>12 of the runner's 15 checks -> 12 tests, 1:1 (ids = the runner's Check names). PARTIAL: R1a-R1c compile the generated units with the stub units of tests\fieldrepo\ormgen with dcc64 and run OrmEnumRun; they need RAD Studio and stay in the runner (its -SkipCompile switch prints them as SKIPPED). The repository is made through the product's own text format (DLT.T3s10.Common TT10.MakeRepo), every engine call is a SPAWNED engine, unit text is Windows-1252 as in the runner. Category t3s10.</remarks>
+/// <remarks>All 15 of the runner's checks (2.2 PSF22D2; ids = the runner's Check names). R1a-R1c compile the generated units with the stub units of tests\fieldrepo\ormgen and OrmEnumRun.dpr with dcc64 through the DLT.T4e.Dcc gate (TT10.StubRun: one slot per compile, scratch copy of the program) and run it; a missing toolchain fails R1a (never a skip). The repository is made through the product's own text format (DLT.T3s10.Common TT10.MakeRepo), every engine call is a SPAWNED engine, unit text is Windows-1252 as in the runner. Category t3s10.</remarks>
 
 interface
 
@@ -48,6 +48,9 @@ const
   ID_D2 = 'D2 _SERVER: KIND (SMALLINT) loaded with FromInteger, saved as AsSmallInt + ToInteger';
   ID_D3 = 'D3 --save-form current: STATUS Set1Byte + ToByte, KIND AsSmallInt + ToInteger';
   ID_U1 = 'U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0';
+  ID_R1A = 'R1a the generated units compile with the stubs';
+  ID_R1B = 'R1b no compiler hint or warning in uORDERS / uORDERS_SERVER';
+  ID_R1C = 'R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip';
   ID_U2 = 'U2 a second update-orm writes nothing';
 
 function Rows: string;
@@ -117,6 +120,10 @@ begin
     FRec.Add(ID_U1, (R.Code = 0) and C4Rx(Stl, '// stale') and not C4Rx(Un, '// stale') and (TT10.Region(Un, '3') = R3) and  // dl:ok boolean-expression-complexity@1bed -- REVIEWED 2026-12-06 DTEST3: the runner single Check condition ported 1:1; splitting it would hide which clause of the runner check failed
       (TT10.Region(Un, '16') = R16) and (TT10.Region(Un, '17') = R17), R.Out);
     TT10.SecondUpdateCheck(Fx, FRec, ID_U2, Rp, Uo, 'ORDERS');
+    var Sr: TStubRun:= TT10.StubRun(Fx, 'enum', 'OrmEnumRun.dpr', O + ';' + S);
+    FRec.Add(ID_R1A, Sr.Built, Sr.Log);
+    FRec.Add(ID_R1B, not C4Rx(Sr.Log, '(?i)uORDERS(_SERVER)?\.pas\(\d+\).*(Hint|Warning)'), Sr.Log);
+    FRec.Add(ID_R1C, C4Rx(Sr.Out, '(?m)^SUMMARY pass=4 fail=0\r?$'), Sr.Out);
   finally
     Fx.Free;
   end;
@@ -133,7 +140,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1OrmtA1Check', [ID_WROTE, ID_G1, ID_G2, ID_G3A, ID_G3B, ID_G3C, ID_G4, ID_D1, ID_D2, ID_D3, ID_U1, ID_U2]);
+  TC4Registry.Add('T1OrmtA1Check', [ID_WROTE, ID_G1, ID_G2, ID_G3A, ID_G3B, ID_G3C, ID_G4, ID_D1, ID_D2, ID_D3, ID_U1, ID_U2, ID_R1A, ID_R1B, ID_R1C]);
   TDUnitX.RegisterTestFixture(TDLT3s10V165OrmtA1Test);
 
 end.

@@ -1,7 +1,7 @@
 unit DLT.T3s10.V165OrmtcEnumBytetag;
 
 /// <summary>Twin of run_v165_ORMTC_enum_bytetag.ps1 (1.65 lane ORMT-C, ORM3 enum tool E3): `repo alter-table --to-bytetag` plans the move of CHAR(1) / SMALLINT enum columns to D_BYTETAG (BINARY(1)) as reviewable isql scripts and never runs DDL. The verb runs on the fixture tests\fixtures\v165\ormtc\candidates.json: exit codes 0 / 1 / 2, the three files, --select ids and file, --apply / --connection refused, an unmapped database value refused. No database is opened anywhere.</summary>
-/// <remarks>12 of the runner's 14 checks -> 12 tests, 1:1 (ids = the runner's Check names; the V-12 check keeps its place after V-9). PARTIAL: H-0 / H-1 compile tests\fixtures\v165\ormtc\EnumAlterTests.dpr (the planner unit and the enum-gen unit) with dcc64 and run it; they need RAD Studio and stay in the runner. Every engine call is a SPAWNED engine (DLT.T3s10.Common TT10, stdout and stderr merged as the runner's 2&gt;&amp;1); output folders and the --select file are scratch (TC4Fx). Category t3s10.</remarks>
+/// <remarks>All 14 of the runner's checks (2.2 PSF22D2; ids = the runner's Check names; the V-12 check keeps its place after V-9). H-0 / H-1 compile tests\fixtures\v165\ormtc\EnumAlterTests.dpr (the planner unit and the enum-gen unit) with dcc64 through the DLT.T4e.Dcc gate (TT4eDcc.Dcc64: one slot per compile; a scratch copy of the fixture whose relative src\sql paths are made absolute) and run it; a missing toolchain fails H-0 (never a skip). Every engine call is a SPAWNED engine (DLT.T3s10.Common TT10, stdout and stderr merged as the runner's 2&gt;&amp;1); output folders and the --select file are scratch (TC4Fx). Category t3s10.</remarks>
 
 interface
 
@@ -34,11 +34,15 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
+  DLT.Process,
+  DLT.T4e.Dcc,
   DLT.T3s10.Common;
 
 const
   FIXTURE_REL = 'tests\fixtures\v165\ormtc\';
   MAP2 = 'ORDERS.STATUS;TESTS.LEVEL';
+  ID_H0 = 'H-0 the planner harness compiles';
+  ID_H1 = 'H-1 the harness passed (no FAIL line, PASS summary)';
   ID_V1 = 'V-1 default selection: exit 1 (drop-old-column BLOCKED), no --repo needed';
   ID_V2 = 'V-2 alter.sql, rollback.sql, report.txt written';
   ID_V3 = 'V-3 the script carries the CASE map and no DROP of the old column';
@@ -63,6 +67,19 @@ begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t3s10ormtc');
   try
+    var Src: string:= TDLPaths.Repo('src\sql');
+    Fx.CopyFixture('tests\fixtures\v165\ormtc', 'fix');
+    var Fix: string:= Fx.P('fix');
+    // the harness names the planner units by paths relative to the fixture folder: make them absolute in the scratch copy
+    TFile.WriteAllText(Fix + '\EnumAlterTests.dpr', TFile.ReadAllText(Fix + '\EnumAlterTests.dpr').Replace('''..\..\..\..\src\sql\', '''' + Src + '\'), TEncoding.ASCII);
+    var Rh: TDLProcResult:= TT4eDcc.Dcc64(Fix, 'EnumAlterTests.dpr', '-NSSystem;Winapi;System.Win;Data -U"' + Src + '" -I"' + Src + '"');
+    var OkH: Boolean:= TT4eDcc.BuildOk(Rh.Both, ['BUILD_EXITCODE=0'], '');
+    FRec.Add(ID_H0, OkH, Rh.Both);
+    if OkH then
+    begin
+      var Rn: TDLProcResult:= TDLProcess.Run(Fix + '\bin\EnumAlterTests.exe', [Fix], Fix, T4E_BUILD_TIMEOUT_MS);
+      FRec.Add(ID_H1, not C4Rx(Rn.Both, '\[FAIL\]') and C4Rx(Rn.Both, '(?m)^PASS \('), Rn.Both);
+    end;
     var Json: string:= TDLPaths.Repo(FIXTURE_REL + 'candidates.json');
     var O1: string:= Fx.P('cli1');
     var R: TOrmRun:= TT10.Run(Fx, ['repo', 'alter-table', '--to-bytetag', '--in', Json, '--map', MAP2, '--output', O1]);
@@ -109,7 +126,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1OrmtcCheck', [ID_V1, ID_V2, ID_V3, ID_V4, ID_V5, ID_V6, ID_V7, ID_V8, ID_V9, ID_V12, ID_V10, ID_V11]);
+  TC4Registry.Add('T1OrmtcCheck', [ID_H0, ID_H1, ID_V1, ID_V2, ID_V3, ID_V4, ID_V5, ID_V6, ID_V7, ID_V8, ID_V9, ID_V12, ID_V10, ID_V11]);
   TDUnitX.RegisterTestFixture(TDLT3s10V165OrmtcEnumBytetagTest);
 
 end.

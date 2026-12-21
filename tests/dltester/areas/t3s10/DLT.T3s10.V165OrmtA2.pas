@@ -1,7 +1,7 @@
 unit DLT.T3s10.V165OrmtA2;
 
 /// <summary>Twin of run_v165_ORMT_A2.ps1 (1.65 lane ORMT-A2, ORM-redo T1): `repo gen-orm` / `repo gen-dataservice` / `repo update-orm` emit the Template spec 1.3 items held since 1.55 (TRANSFER-AUDIT rows A5, A7, A9, A10, A11, A13, A14, A15, A16). Fixture table SHAPES (ID key, NAME, QTY, FLAG, AMOUNT, WHENAT TDateTime default '0:0:0', STAMP, NOTES TStringList, RAW TBytes size 144, PIC TPicture, STATUS enumeration) and table EK whose key KIND is an enumeration; U1 / U2 update-orm regenerates stale regions 3 / 7 / 10 / 11 / 14 / 15 and a second run writes nothing.</summary>
-/// <remarks>16 of the runner's 19 checks -> 16 tests, 1:1 (ids = the runner's Check names). PARTIAL: R1a-R1c compile the generated units with the stubs of tests\fieldrepo\ormgen with dcc64 and run OrmTemplateRun; they need RAD Studio and stay in the runner (its -SkipCompile switch prints them as SKIPPED). Repository made through the product's own text format (DLT.T3s10.Common TT10.MakeRepo), every engine call a SPAWNED engine, unit text Windows-1252 as in the runner. Category t3s10.</remarks>
+/// <remarks>All 19 of the runner's checks (2.2 PSF22D2; ids = the runner's Check names). R1a-R1c compile the generated units with the stubs of tests\fieldrepo\ormgen and OrmTemplateRun.dpr with dcc64 through the DLT.T4e.Dcc gate (TT10.StubRun: one slot per compile, scratch copy of the program) and run it; a missing toolchain fails R1a (never a skip). Category t3s10.</remarks>
 
 interface
 
@@ -53,6 +53,9 @@ const
   ID_A15 = 'A15 base Load: Result:= not IsEmpty; the row is read only when there is one';
   ID_A16 = 'A16 EK region 8K: no Ord(..) > 0 test on the enumeration key';
   ID_U1 = 'U1 update-orm regenerates the stale regions as gen-orm writes them, exit 0';
+  ID_R1A = 'R1a the generated units compile with the stubs (object units and the _SERVER units)';
+  ID_R1B = 'R1b no compiler hint or warning in the generated units';
+  ID_R1C = 'R1c OrmTemplateRun: setters, stream round trip, Initialize';
   ID_U2 = 'U2 a second update-orm writes nothing';
   WANT3: array[0..10] of string = ('fID\s*:= 0;', 'fNAME\s*:= '''';', 'fQTY\s*:= 0;', 'fFLAG\s*:= False;', 'fAMOUNT\s*:= 0;', 'fSTAMP\s*:= NullSQLTimeStamp;',
     'fNOTES\.Clear;', 'fRAW\s*:= nil;', 'fPIC\.Graphic:= nil;', 'fSTATUS\s*:= Low\(TOrderStatus\);', 'fWHENAT\s*:= 0;');
@@ -137,6 +140,10 @@ begin
         Same:= Same + (if Same = '' then '' else ',') + Id;
     FRec.Add(ID_U1, (R.Code = 0) and C4Rx(Stl, '// stale') and not C4Rx(Un, '// stale') and (Same = ''), 'differ: ' + Same + ' | ' + R.Out);
     TT10.SecondUpdateCheck(Fx, FRec, ID_U2, Rp, Uo, 'SHAPES');
+    var Sr: TStubRun:= TT10.StubRun(Fx, 'tmpl', 'OrmTemplateRun.dpr', O + ';' + S);
+    FRec.Add(ID_R1A, Sr.Built, Sr.Log);
+    FRec.Add(ID_R1B, not C4Rx(Sr.Log, '(?i)u(SHAPES|EK)(_SERVER)?\.pas\(\d+\).*(Hint|Warning)'), Sr.Log);
+    FRec.Add(ID_R1C, C4Rx(Sr.Out, '(?m)^SUMMARY pass=20 fail=0\r?$'), Sr.Out);
   finally
     Fx.Free;
   end;
@@ -153,7 +160,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1OrmtA2Check', [ID_WROTE, ID_A5, ID_A7A, ID_A7B, ID_A7C, ID_A9A, ID_A9B, ID_A9C, ID_A10, ID_A11, ID_A13, ID_A14, ID_A15, ID_A16, ID_U1, ID_U2]);
+  TC4Registry.Add('T1OrmtA2Check', [ID_WROTE, ID_A5, ID_A7A, ID_A7B, ID_A7C, ID_A9A, ID_A9B, ID_A9C, ID_A10, ID_A11, ID_A13, ID_A14, ID_A15, ID_A16, ID_U1, ID_U2, ID_R1A, ID_R1B, ID_R1C]);
   TDUnitX.RegisterTestFixture(TDLT3s10V165OrmtA2Test);
 
 end.
