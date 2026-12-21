@@ -50,7 +50,7 @@ begin
     '  if X = Hi then X:= Lo;',
     '  if X > Hi then begin X:= Hi; Inc(R); end;',
     'end;',
-    'end.'], False, False);
+    'end.'], False, True);
 end;
 procedure TDLV210ManualMinMaxTest.FixRewritesProvenHits;
 begin

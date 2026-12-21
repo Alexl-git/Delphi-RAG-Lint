@@ -149,7 +149,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**731 rules. 166 have an auto-fix. 543 are on by default.** 576 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**731 rules. 166 have an auto-fix. 545 are on by default.** 576 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|

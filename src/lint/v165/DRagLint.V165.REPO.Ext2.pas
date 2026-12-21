@@ -190,7 +190,7 @@ begin
   ADecls.Add(V151Rule(RULE_DISPLAYFORMAT_DRIFT, CATEGORY, SEVERITY,
     'DisplayFormat / EditFormat of a field or grid column differs from the field repository', False));
   ADecls.Add(V151Rule(RULE_VISIBLE_DRIFT, CATEGORY, SEVERITY,
-    'Visible of a field or grid column disagrees with the VISIBLE flag of the field repository', False));
+    'Visible of a field or grid column disagrees with the VISIBLE flag of the field repository', True));  // ON since 2.3: RULEON23 sample 20/20 TP on ORM3
   ADecls.Add(V151Rule(RULE_FIELD_UNUSED, CATEGORY, SEVERITY,
     'Field repository field that no control, grid column, lookup, persistent field or code of the project uses', False));
   ADecls.Add(V151Rule(RULE_CONSTRAINT_NO_MESSAGE, CATEGORY, SEVERITY,
