@@ -842,7 +842,9 @@
 # 2026-12-18 v170 INT-2: hash-only re-pin under the same unreleased 1.70.0 bump -- merged FP170 (rtti Published, implementation-section type fallback, library copies see their own uses) and INITDEPS (RebuildInitDeps names the library unit instead of ?) -- folds into the 1.70 resolve
 # superseded: 1.70.0-alpha|88b6dc3af0d0439db3c09a74e9b43658d043e6180515d45d5a1dc1f0269dac09
 # 2026-12-18 v170 FIXR1: 1.70.0 -> 1.70.1 -- R1: SystemDeclOf collapses a System class's forward + full declaration (TObject casts / TObject.Free edges bind again); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit: TComponent under 'uses Classes').
-1.70.1-alpha|e35e6754a1b07072243ceee0d8f2bffe24b1c49b0f4421b0d0b3395afd4a4ea2
+# superseded (hash-only): 1.70.1-alpha|e35e6754a1b07072243ceee0d8f2bffe24b1c49b0f4421b0d0b3395afd4a4ea2
+# 2026-12-20 v210 FACTSPEED2/3: hash-only re-pin under the same unreleased 1.70.1 bump -- PurityStage brackets its run in BeginAncestorBulk (477af21d8); FACTSPEED3: DispatchResolver.ClassByName reads the classes once into a by-name map, whole-index loads forward-only; ResolveCallTargets runs in an ancestor bulk; ResolveHelpers loads candidates only for helper target names; purity contexts from FindParamAndLocalBriefs. Proven row-identical: Win64 library 1-file and 10-file updates 81/81 tables equal to the old engine and update = fresh build.
+1.70.1-alpha|2725e798a3b8a3b6fbbef7eb215ba864a47d25c16663da78df1fd08739938191
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.
