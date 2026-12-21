@@ -4,6 +4,21 @@ Every drag-lint command, with its usage and the features that describe it.
 
 ## Commands
 
+### ai-credential
+
+An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint.
+
+```text
+drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--integration` | `describe` |  |  |
+| `--endpoint` | `url` |  |  |
+
+Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
+
 ### allow
 
 Records a dl:ok review of one finding, so it stops being reported without being fixed.
@@ -68,7 +83,7 @@ Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 Ask one report question and print the answer as text.
 
 ```text
-drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only]
+drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -97,6 +112,8 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--plain` |  |  |  |
 | `--open` |  |  |  |
 | `--resolve-only` |  |  |  |
+| `--describe` |  |  |  |
+| `--describe-dry-run` |  |  |  |
 
 Described in:
 
@@ -666,6 +683,21 @@ drag-lint deps-report --db <file.sqlite> [--db ...] [--depth N] [--edges] [--all
 
 Described in [deps-report](../../docs/wiki/deps-report.md).
 
+### describe
+
+An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint.
+
+```text
+drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--bundle` | `folder` |  |  |
+| `--dry-run` |  |  |  |
+
+Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
+
 ### diff
 
 Compares two index databases and reports what changed between them -- for example an index snapshot taken before and after a refactor.
@@ -1184,7 +1216,7 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1202,6 +1234,7 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graph
 | `--interactive` |  |  |  |
 | `--node-limit` | `N` |  |  |
 | `--community` | `<id>` |  |  |
+| `--symbol-budget` | `<KB>` |  |  |
 
 Described in [Export Graph (DOT)](../../docs/wiki/Export-Graph-DOT.md).
 

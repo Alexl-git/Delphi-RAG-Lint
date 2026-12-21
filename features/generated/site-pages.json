@@ -7,6 +7,10 @@
     "hash": "0bcb8dac2b8cd630b58ad2b44501a3420fffb540c024723cd3388eb451bced3a",
     "version": "1.35.1-alpha"
   },
+  "features/ai-chart-description.md": {
+    "hash": "dc237f0e9238819d0efd0d94002868efbf044235e436b24df0458eeb1c5652d2",
+    "version": "2.0.1"
+  },
   "features/allow-this-message.md": {
     "hash": "b4f5a4e591acbe4d5652155061fc7b5aeb3f901ce5b81dd460e956d1a13fb55f",
     "version": "1.35.1-alpha"
@@ -28,8 +32,8 @@
     "version": "1.50.0-alpha"
   },
   "features/ask.md": {
-    "hash": "90641fb94b7358fc20a1e2054b059cb30b4d84ee1b7992a0b43c5077e51dd4c8",
-    "version": "2.0.0"
+    "hash": "09d1680cc34b83cf35c49672a7d21a1315301be4a389b9aeb49b264bc610808a",
+    "version": "2.0.1"
   },
   "features/auto-document-whole-project.md": {
     "hash": "02365ba15ecc39834dc621dfe632bba3540b72c3b3b3dd03c26c9088e9923daa",
@@ -84,16 +88,16 @@
     "version": "2.0.1"
   },
   "features/chart-engine-dot-lookup.md": {
-    "hash": "9068ec47ced54aef7af39bd8a6d8fd82ada6dfe10b851145d8ad7a091aa0a105",
-    "version": "1.66.0-alpha"
+    "hash": "01d907dbb95b595b7f980c882a5eb71f8857620bfe95774e52a64bec1bcf1d09",
+    "version": "2.0.1"
   },
   "features/chart-questions.md": {
-    "hash": "19c64c18c5d9c053b12b9e0bb37772adf854c3b4a330bd6971ef28039d758e09",
-    "version": "1.43.0-alpha"
+    "hash": "f17bf7dbf27d619a59e6c44093c05756a455c0b73a0e3c0609e51df377087d3a",
+    "version": "2.0.1"
   },
   "features/charts-and-the-ide.md": {
-    "hash": "808bc66ab707f01c730aa3ace6a7f500b1115d1e4b4842b8701f527ee65bb017",
-    "version": "1.69.1-alpha"
+    "hash": "5ee7d6eb5be756e2078181dc72b12a00fbcb9fbb39ce245895ea56f56e7886c8",
+    "version": "2.0.1"
   },
   "features/check-init.md": {
     "hash": "a16bd0a9844884889fba842172bfb92483c2ecabcd1eda6ea157b4117194cbcd",
@@ -124,8 +128,8 @@
     "version": "2.0.1"
   },
   "features/compare.md": {
-    "hash": "0ee7f06ea92f82711e48e71090184c0ba3ef917ee87287f86a9d238b334e0dc6",
-    "version": "1.66.0-alpha"
+    "hash": "c97eb47d7a6fecb2573cc324988738c52c7f93c3640bd75dcf14296d294fc922",
+    "version": "2.0.1"
   },
   "features/compile-buffer-unsaved.md": {
     "hash": "d113c39313d0aaa3cf35a7b4fc218946ae761f20311445c285c6b696464a4685",
@@ -320,7 +324,7 @@
     "version": "2.0.1"
   },
   "features/datamodule-split.md": {
-    "hash": "c029096ddd1037a65d26b02aef6fee87e8e142b243a34fc4640e1cb233eb0657",
+    "hash": "60f7f44390e3e1d254388da7a35138b225392f70948b4e37b1c1d0b6cae554f8",
     "version": "2.0.1"
   },
   "features/deps-report.md": {
@@ -376,8 +380,8 @@
     "version": "1.61.0-alpha"
   },
   "features/drag-lint-chart-panel.md": {
-    "hash": "9b7f0e003d3caf2ab9b07e16c5972560f0f1227fe6971892a71450d56794fb75",
-    "version": "1.62.0-alpha"
+    "hash": "7d51cb3dff68b270f0565717eca60e162144ab3a77de4420ad6a1bd784908640",
+    "version": "2.0.1"
   },
   "features/drag-lint-graph-dockable.md": {
     "hash": "346b755c7b2acb82ad536427a62d8d22790b2124202ee99ac3a8d834d85fc98d",
@@ -460,7 +464,7 @@
     "version": "2.0.1"
   },
   "features/export-graph-dot.md": {
-    "hash": "69e9cf33c213db14c14c00fa9446cb0ab17fea14b91281c11437a665e7896671",
+    "hash": "34ad6d05ffd6baa5e1770fb481776663741663e4c157d8c52749b05ce6925d6c",
     "version": "2.0.1"
   },
   "features/export-to-obsidian.md": {
@@ -588,8 +592,8 @@
     "version": "2.0.1"
   },
   "features/ghost-check.md": {
-    "hash": "6b413bfce9dfb104d858551f1e7b68583a9c932bb71c1aae6db0c7f3664bd849",
-    "version": "1.51.0-alpha"
+    "hash": "c38353dfcfbc6909c94d0f94a446e5818753b6d2d563b15237bd30d7133a8d7f",
+    "version": "2.0.1"
   },
   "features/ghost-recover.md": {
     "hash": "53eff42efc96409a0a78fc08d1795fc9d6ec85c2473c937f8b89bb6289404a83",
@@ -928,8 +932,8 @@
     "version": "1.55.0-alpha"
   },
   "features/protocol-handler.md": {
-    "hash": "7dc8fb0c8afa7de4a82782c6bdf826a6ec65d5d1b4be01b3c4c39df2e6ec234e",
-    "version": "1.60.0-alpha"
+    "hash": "b0161fc8f0f6c5035aacc205c754041ec87c63d041aa0cbbc67b7720faadaee7",
+    "version": "2.0.1"
   },
   "features/purge-locals.md": {
     "hash": "a7a92f934f58f6238c79c7bac6f09b58ddd2d5670dc77f16d0bc6f443075f86e",
@@ -1132,7 +1136,7 @@
     "version": "1.70.0-alpha"
   },
   "features/round-trip-data-flow.md": {
-    "hash": "fa3ac5c21e5cb14d0b3cf6355abb27b7458c89110d19f26f4355051dac7d2d21",
+    "hash": "43e6a8ed7fb6494c3b06c9de16388aa56e366debddf10b79a611403a591553b4",
     "version": "2.0.1"
   },
   "features/rtti-unavailable.md": {
