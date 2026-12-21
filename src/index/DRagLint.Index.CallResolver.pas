@@ -4149,6 +4149,15 @@ type
     /// oracle cannot name exactly one result, or that result is generic or shares its leaf with a project type.</returns>
     function WithLibraryStep(const ASite: TReference; const AText: string; ATextFile: Int64;
       const AName: string): string;
+    /// <summary>2.3 XRES23G: the library member a BARE name stands for when the with layer that decides it is
+    /// typed only by LIBRARY type text (`with pForm.Canvas.Font do Size:= 2`, `with FList do Add('x')`).</summary>
+    /// <param name="ARef">The bare site: a read, a write or a call, no receiver.</param>
+    /// <param name="AIsValue">Out: True when the member is a property or field (a value), False for a routine.</param>
+    /// <returns>The member's qualified name; '' when no library is open, the with scope is not undecided at a
+    /// library-typed layer, a project helper of that type may own the name, or the oracle finds no such member.</returns>
+    /// <remarks>The layer is the innermost one that may own the name (WithScopeAt): a layer the library proves
+    /// lacks it was already passed over, so a member found here is the one the compiler binds.</remarks>
+    function WithLayerLibraryMember(const ARef: TReference; out AIsValue: Boolean): string;
     /// <summary>2.2 X7: True when AText may name a LIBRARY type for the with scope: a library is open, AText is
     /// a plain (dotted) name and no project type has its leaf name.</summary>
     /// <param name="AText">A declared type text.</param>
@@ -10887,6 +10896,17 @@ begin
             begin
               T:= TypeOfOrdinaryName(ARef, E.Head, Txt);
               if (T > 0) or not WithLibraryTypeText(Txt) then Txt:= '';
+              { 2.3 XRES23G: `with Printer do` -- a LIBRARY function head is typed by its result, asked at the
+                entity's own position (this statement's layers are not in scope there). }
+              if (T = 0) and (Txt = '') then
+              begin
+                var Probe: TReference:= ARef;
+                Probe.StartLine:= E.Line;
+                Probe.StartCol := E.Col;
+                Probe.NameText := E.Head;
+                Txt:= LibraryFunctionResultText(Probe, E.Head);
+                if not WithLibraryTypeText(Txt) then Txt:= '';
+              end;
             end;
         end;
       end;
@@ -10941,6 +10961,25 @@ begin
   if LookupLibraryTypeHelper(Member, AText, 0, False, Conf) > 0 then Exit; { a project helper may own the name }
   Result:= FOracle.MemberResultText(AText, AName, FileUsesUnits(ATextFile), FileUsesUnits(ASite.FileId), False);
   if not WithLibraryTypeText(Result) then Result:= '';
+end;
+
+function TCallResolver.WithLayerLibraryMember(const ARef: TReference; out AIsValue: Boolean): string;
+var
+  LT    : Int64          ;
+  MK    : TWithMemberKind;
+  Layer : TRcvTypeText   ;
+  Conf  : string         ;
+  Reason: string         ;
+begin
+  Result  := '';
+  AIsValue:= False;
+  if (Length(FExtraStores) = 0) or not IsValidIdent(ARef.NameText) then Exit;
+  if (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, LT, MK, Layer) <> wvUndecided)
+     or not WithLibraryTypeText(Layer.Text) then Exit;
+  if LookupLibraryTypeHelper(ARef, Layer.Text, 0, False, Conf) > 0 then Exit; { a project helper may own the name }
+  { ekCall: a routine answers plainly, a property / field answers late-bound (MemberOf's D10 rule). }
+  Result  := FOracle.Bind(Layer.Text, '', ARef.NameText, ekCall, FileUsesUnits(ARef.FileId), Reason);
+  AIsValue:= (Result <> '') and (FOracle.LastKind = EXTERNAL_KIND_INDIRECT);
 end;
 
 procedure TCallResolver.WithChainStep(const ASite: TReference; const AName: string; var AType: Int64;
@@ -14119,7 +14158,18 @@ begin
           Inc(FWith.Stats.CallDeclined);
       end;
   else
-    Inc(FWith.Stats.CallDeclined); { undecided: the target may own the name }
+    begin
+      { undecided: the target may own the name -- 2.3 XRES23G: a library-typed layer answers it. }
+      var IsValue: Boolean;
+      AEdge.ExternalTarget:= WithLayerLibraryMember(ACallRef, IsValue);
+      if AEdge.ExternalTarget <> '' then
+      begin
+        AEdge.ExternalKind:= FOracle.LastKind;
+        Inc(FWith.Stats.CallBound);
+      end
+      else
+        Inc(FWith.Stats.CallDeclined);
+    end;
   end;
   if Result then Exit;
   { Then Delphi's lexical chain. ReceiverTypeSymbolId stays 0: a lexical hit has
@@ -18696,6 +18746,19 @@ begin
   Open:= Open and (BareReadSite(ARef, Lines, Rcv) = '');
   var SelfRcv: Boolean:= SameText(Rcv, 'Self');
   Open:= Open and ((Rcv = '') or SelfRcv);
+  { 2.3 XRES23G: a bare name a library-typed with layer decides is that type's member -- a VALUE only here. }
+  if Open and (Rcv = '') then
+  begin
+    var IsValue: Boolean;
+    Result:= WithLayerLibraryMember(ARef, IsValue);
+    if (Result <> '') and IsValue then
+    begin
+      AExternalKind:= EXTERNAL_KIND_VALUE;
+      Inc(FLibReadStats.Values);
+      Exit;
+    end;
+    Result:= '';
+  end;
   Open:= Open and (WithScopeAt(ARef, ARef.StartLine, ARef.StartCol, ARef.NameText, WType, WKind) = wvNone);
   if Open and not ProjectDeclaresBare(ARef, ARef.NameText) then
   begin
