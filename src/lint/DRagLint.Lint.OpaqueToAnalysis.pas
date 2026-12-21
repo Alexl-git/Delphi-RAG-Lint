@@ -214,16 +214,26 @@ function AnyCaseNamed(const AStore: ISymbolStore; const AName: string): TArray<T
 begin
   Result:= AStore.FindSymbolsByExactName(AName);
   if Length(Result) = 0 then Exit;  { the store already retried NOCASE }
-  for var S in AStore.FindSymbolsByExactName(AltCase(AName)) do
-  begin
-    var Seen: Boolean:= False;
-    for var R in Result do
-      if R.Id = S.Id then
+  { 2.1 LINTSPEED2: the seen test was a for-in over Result -- one TSymbol record COPY per row per
+    candidate, quadratic on a common library name (Create, Add: thousands of rows each way), 38 s of
+    the ORM3 client's lint-all. Ids in a set; rows appended in the same order. }
+  var Alt: TArray<TSymbol>:= AStore.FindSymbolsByExactName(AltCase(AName));
+  if Length(Alt) = 0 then Exit;
+  var Seen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create(Length(Result) + Length(Alt));
+  try
+    for var I: Integer:= 0 to High(Result) do Seen.AddOrSetValue(Result[I].Id, True);
+    var N: Integer:= Length(Result);
+    SetLength(Result, N + Length(Alt));
+    for var I: Integer:= 0 to High(Alt) do
+      if not Seen.ContainsKey(Alt[I].Id) then
       begin
-        Seen:= True;
-        Break;
+        Seen.Add(Alt[I].Id, True);
+        Result[N]:= Alt[I];
+        Inc(N);
       end;
-    if not Seen then Result:= Result + [S];
+    SetLength(Result, N);
+  finally
+    Seen.Free;
   end;
 end;
 
