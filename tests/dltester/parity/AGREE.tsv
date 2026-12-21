@@ -1927,3 +1927,4 @@ autotest__run_battery_tier_guard	9f368dd9c	PASS	PASS	exe
 autotest__run_v167_RCF2	9f368dd9c	PASS	PASS	exe
 autodoc__run_doc_p2_index	9f368dd9c	PASS	PASS	exe
 baseline__run_baseline_tests	9f368dd9c	PASS	PASS	exe
+plugin__run_procrun_jobs	9f368dd9c	PASS	PASS	exe
