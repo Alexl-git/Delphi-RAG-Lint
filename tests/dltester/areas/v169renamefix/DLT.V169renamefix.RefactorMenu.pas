@@ -48,15 +48,19 @@ const
   PLUGIN = 'src\delphi-plugin\';
   ROOT = 'drag-lint > ';
   REFACTOR = ROOT + 'Refactor > ';
-  HANDLER_UNIT = 'DragLint.Plugin.Editor.';
+  { The handler's unit is part of Handler: 2.1 F03 moved Safe Delete into DragLint.Plugin.Cmd.SafeDelete, the 2.1 Enum Helper command is DragLint.Plugin.Cmd.EnumHelper. }
+  { 2.1 F0x: eight more Refactor items (Change Signature, Create Overload, Extract Interface, Extract Superclass, Lazy
+    Initialization, Move Member, Narrow Parameter Type, Remove with Statement); their order is pinned by area v210f07. }
+  ADDED_21 = 8;
+  HANDLER_UNIT = 'DragLint.Plugin.';
   MOVED: array[0..6] of record Caption, Handler, OldPath: string end = (
-    (Caption: 'Rename Symbol...'; Handler: 'InvokeRename'; OldPath: ROOT),
-    (Caption: 'Convert Public Field to Property at Cursor'; Handler: 'InvokeConvertFieldToProperty'; OldPath: ROOT),
-    (Caption: 'Extract Method (selection)... (Ctrl+Alt+M)'; Handler: 'InvokeExtractMethodMenu'; OldPath: ROOT),
-    (Caption: 'Safe Delete Symbol...'; Handler: 'InvokeSafeDelete'; OldPath: ROOT),
-    (Caption: 'Enum Record Helper (symbol)...'; Handler: 'InvokeCreateEnumHelper'; OldPath: ROOT + 'Generate & Export > '),
-    (Caption: 'Helpers of Type...'; Handler: 'InvokeHelpersOf'; OldPath: ROOT + 'Inspect Symbol > '),
-    (Caption: 'Allow a Finding on This Line...'; Handler: 'InvokeAllowFinding'; OldPath: ROOT + 'Code Quality > '));
+    (Caption: 'Rename Symbol...'; Handler: 'Editor.InvokeRename'; OldPath: ROOT),
+    (Caption: 'Convert Public Field to Property at Cursor'; Handler: 'Editor.InvokeConvertFieldToProperty'; OldPath: ROOT),
+    (Caption: 'Extract Method (selection)... (Ctrl+Alt+M)'; Handler: 'Editor.InvokeExtractMethodMenu'; OldPath: ROOT),
+    (Caption: 'Safe Delete Symbol...'; Handler: 'Cmd.SafeDelete.InvokeSafeDelete'; OldPath: ROOT),
+    (Caption: 'Enum Record Helper (symbol)...'; Handler: 'Cmd.EnumHelper.InvokeEnumHelper'; OldPath: ROOT + 'Generate & Export > '),
+    (Caption: 'Helpers of Type...'; Handler: 'Editor.InvokeHelpersOf'; OldPath: ROOT + 'Inspect Symbol > '),
+    (Caption: 'Allow a Finding on This Line...'; Handler: 'Editor.InvokeAllowFinding'; OldPath: ROOT + 'Code Quality > '));
 
 { TDLV169RefactorMenuTest }
 
@@ -101,7 +105,7 @@ begin
   var Under: Integer:= 0;
   for var Path in FRows.Keys do
     if Path.StartsWith(REFACTOR) then Inc(Under);
-  Assert.AreEqual<Integer>(Length(MOVED) + 1, Under, 'items under Refactor (the moved seven and Extract Constant)');
+  Assert.AreEqual<Integer>(Length(MOVED) + 1 + ADDED_21, Under, 'items under Refactor (the moved seven, Extract Constant and the eight 2.1 items)');
 end;
 
 procedure TDLV169RefactorMenuTest.M2_NoneLeftAtTheOldPlace;
