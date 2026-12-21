@@ -222,8 +222,9 @@ type
     /// </remarks>
     class procedure SetLibraryLocator(const ALocator: TFunc<ISymbolStore>);
     /// <summary>Starts keeping what the raise walks behind ddExceptionNotRaised learn, for one sweep over many
-    /// declarations (2.0 LINTSPEED), and opens a use-directions run so the facts' 'Used in:' classifier is one per
-    /// store (2.1 N27). The findings are the same with and without it.</summary>
+    /// declarations (2.0 LINTSPEED), opens a use-directions run so the facts' 'Used in:' classifier is one per
+    /// store, and a TSharedUnit run memo so each unit's dl:shared marker is read once (2.1 N27). The findings are
+    /// the same with and without it.</summary>
     /// <remarks>Per thread; pair with EndRunMemo in a finally. Only while neither index nor sources change: a
     /// kept answer is not checked again. Analyze works without it, answering every question afresh.</remarks>
     class procedure BeginRunMemo; static;
@@ -245,6 +246,7 @@ uses
   DRagLint.Doc.SharedFacts,
   DRagLint.Doc.SharedWiring,
   DRagLint.Query.Callers, { 2.1 N27: Begin/EndUseDirectionsRun -- BeginRunMemo }
+  DRagLint.Lint.SharedUnit, { 2.1 N27: TSharedUnit.Begin/EndRunMemo -- BeginRunMemo }
   DRagLint.Lint.ProjectChecks.Parse; { StripPasCommentsKeepLayout -- ReadDeclLine, as Facts.ReadDeclLine }
 
 // ---------------------------------------------------------------------------
@@ -880,12 +882,14 @@ begin
   EndRunMemo;
   GRaiseMemo:= TRaiseMemo.Create;
   BeginUseDirectionsRun; { 2.1 N27: one 'Used in:' classifier per store for the run }
+  TSharedUnit.BeginRunMemo; { 2.1 N27: the dl:shared marker test reads each unit once }
 end;
 
 class procedure TDocDrift.EndRunMemo;
 begin
   FreeAndNil(GRaiseMemo);
   EndUseDirectionsRun;
+  TSharedUnit.EndRunMemo;
 end;
 
 { ACompute's answer to AKey, from the run memo when there is one. }
@@ -1193,7 +1197,12 @@ begin
   Result:= nil;
   var Owner: TSymbol:= ALib.GetSymbolById(AAbstract.ParentId);
   if Owner.Id > 0 then
-    for var Name in ALib.FindDescendantNames(Owner.Name) do
+    for var Name in Kept(KeptKey('descendants', ALib, 0, Owner.Name),
+                      function: TKeptAnswer
+                      begin
+                        Result:= Default(TKeptAnswer);
+                        Result.Names:= ALib.FindDescendantNames(Owner.Name);
+                      end).Names do
     begin
       for var Ty in ALib.FindSymbolsByExactName(Name) do
       begin

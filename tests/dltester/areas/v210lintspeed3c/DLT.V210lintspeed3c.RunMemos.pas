@@ -8,7 +8,8 @@ unit DLT.V210lintspeed3c.RunMemos;
 /// <remarks>Fixture tests\fixtures\v210\lintspeed3c: lib (TThread / TLabel stand-ins) indexed as the library,
 /// proj (uLs3Worker calls five routines of uLs3Helpers) as the project. The finding lines are the markers
 /// UI-1, QUIT-1 and QUIT-2 of uLs3Worker.pas, which the base engine reported before the cache (positive
-/// control: the rules fire). Category v210lintspeed3c.</remarks>
+/// control: the rules fire). (3) Inside the same run memo TSharedUnit.IsShared reads each unit's dl:shared marker
+/// once instead of once per declaration. Category v210lintspeed3c.</remarks>
 
 interface
 
@@ -35,6 +36,9 @@ type
     /// <summary>Inside a run memo two NewUseDirections over one store are the same object and another store
     /// gets its own; after EndRunMemo, and with no run open, every call is a new object.</summary>
     [Test] procedure UseDirectionsSharedInsideARunOnly;
+    /// <summary>Inside a run memo TSharedUnit.IsShared reads a unit once: a marker written after the first ask
+    /// is not seen until EndRunMemo; with no run open the same write is seen at once (positive control).</summary>
+    [Test] procedure SharedMarkerReadOncePerRun;
   end;
 
 implementation
@@ -49,6 +53,7 @@ uses
   DRagLint.Lint.RefTypeRules,
   DRagLint.Query.Callers,
   DRagLint.Doc.Drift,
+  DRagLint.Lint.SharedUnit,
   DLT.Engine,
   DLT.Paths,
   DLT.WorkDir;
@@ -148,6 +153,30 @@ begin
   Assert.IsTrue(LIn1 <> LInOther, 'inside a run another store gets its own classifier');
   var LAfter: IUseDirections:= NewUseDirections(LStore);
   Assert.IsTrue(LAfter <> LIn1, 'after EndRunMemo a call gives a new classifier');
+end;
+
+procedure TDLV210Lintspeed3cRunMemoTest.SharedMarkerReadOncePerRun;
+var
+  LMarked: string;
+begin
+  var LUnit : string:= TPath.Combine(FDir, 'uLs3Marker.pas');
+  var LPlain: string:= 'unit uLs3Marker;' + sLineBreak + sLineBreak + 'interface' + sLineBreak + sLineBreak +
+    'implementation' + sLineBreak + sLineBreak + 'end.' + sLineBreak;
+  Assert.IsTrue(TSharedUnit.AddProjectToText(LPlain, 'Ls3Peer', LMarked), 'the marker could not be added');
+  TFile.WriteAllText(LUnit, LPlain);
+  Assert.IsFalse(TSharedUnit.IsShared(LUnit), 'control: the plain unit is not shared');
+  TFile.WriteAllText(LUnit, LMarked);
+  Assert.IsTrue(TSharedUnit.IsShared(LUnit), 'control: no run open, the marker is seen at once');
+  TFile.WriteAllText(LUnit, LPlain);
+  TDocDrift.BeginRunMemo;
+  try
+    Assert.IsFalse(TSharedUnit.IsShared(LUnit), 'inside a run: first ask reads the plain unit');
+    TFile.WriteAllText(LUnit, LMarked);
+    Assert.IsFalse(TSharedUnit.IsShared(LUnit), 'inside a run: the unit is not read again');
+  finally
+    TDocDrift.EndRunMemo;
+  end;
+  Assert.IsTrue(TSharedUnit.IsShared(LUnit), 'after EndRunMemo the unit is read again');
 end;
 
 initialization

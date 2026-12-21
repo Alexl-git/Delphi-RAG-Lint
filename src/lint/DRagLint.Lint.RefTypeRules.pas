@@ -834,6 +834,8 @@ begin
   FEmitted := TDictionary<Int64, Boolean>.Create;
   FQuery   := TFDQuery.Create(nil);
   FQuery.Connection:= (AStore as TSQLiteSymbolStore).GetConnection;
+  { 2.1 N27: every read here is Open, a forward walk and Close -- no row is kept in the dataset }
+  FQuery.FetchOptions.Unidirectional:= True;
   AttachQueryReuse(FQuery); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
 end;
 
