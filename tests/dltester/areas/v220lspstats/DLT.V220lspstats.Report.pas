@@ -64,6 +64,10 @@ type
     /// <summary>--library-db: a routine site bound to a library name (external_target, no external_kind) agrees when the
     /// library declares that name where DelphiLSP says; a name the library lacks stays a gap; without the flag it is a gap.</summary>
     [Test] procedure T12_LibraryDbAnswersExternalTarget;
+    /// <summary>Two --library-db: the first lacks the name, the second declares it; the site agrees. The first alone leaves it a gap.</summary>
+    [Test] procedure T13_SecondLibraryDbIsConsulted;
+    /// <summary>--trend lists runs in recorded order, not by label text: 2.2.0, 2.2.0+lib, 2.2.0+A, 2.2.0+B; 2.10.0 then 2.9.0 stays as recorded.</summary>
+    [Test] procedure T14_TrendInRecordedOrder;
   end;
 
 implementation
@@ -420,6 +424,45 @@ begin
   Assert.Contains(T, 'agree=1 gaps=1 conflicts=0', 'the library declares FooDecl.TFoo.Bar at the line DelphiLSP names; Nope.TMissing.Bar is unknown: ' + T);
   Assert.DoesNotContain(T, 'FxUnit.pas:14:', 'the library-bound site is no gap: ' + T);
   Assert.Contains(T, 'FxUnit.pas:18:', 'the unknown name stays a gap: ' + T);
+end;
+
+procedure TDLV220LspStatsReportTest.T13_SecondLibraryDbIsConsulted;
+begin
+  PutFact('  GetIt.Bar;', 'Bar', 1, BAR_LINE, 'TFoo', 'Bar');
+  MarkExternal('  GetIt.Bar;', 'Bar', 1, '', 'FooDecl.TFoo.Bar');
+  var LibA: string:= FFx.P('_D-RAG\LibA.sqlite');
+  var LibB: string:= FFx.P('_D-RAG\LibB.sqlite');
+  TFile.Copy(FFx.P(DB), LibA, True);
+  TFile.Copy(FFx.P(DB), LibB, True);
+  var Conn: TFDConnection:= TFDConnection.Create(nil);
+  try
+    Conn.Params.Values['DriverID']:= 'SQLite';
+    Conn.Params.Values['Database']:= LibA;
+    Conn.Params.Values['LockingMode']:= 'Normal';
+    Conn.Connected:= True;
+    Conn.ExecSQL('UPDATE symbols SET qualified_name = ''Other.Renamed'' WHERE qualified_name = ''FooDecl.TFoo.Bar'' COLLATE NOCASE');
+  finally
+    Conn.Free;
+  end;
+  Assert.Contains(Stats(['--no-record', '--library-db', LibA]), 'agree=0 gaps=1', 'the first library lacks the name: a gap');
+  var T: string:= Stats(['--no-record', '--library-db', LibA, '--library-db', LibB]);
+  Assert.Contains(T, 'agree=1 gaps=0 conflicts=0', 'the second library declares it: ' + T);
+end;
+
+procedure TDLV220LspStatsReportTest.T14_TrendInRecordedOrder;
+begin
+  PutAllFacts;
+  for var L: string in ['2.2.0', '2.2.0+lib', '2.2.0+A', '2.2.0+B'] do Stats(['--dl-version', L]);
+  var T: string:= Run(['lsp-stats', '--db', FFx.P(DB), '--trend']);
+  var P0: Integer:= T.IndexOf('2.2.0+lib');
+  var P1: Integer:= T.IndexOf('2.2.0+A');
+  var P2: Integer:= T.IndexOf('2.2.0+B');
+  Assert.IsTrue((P0 >= 0) and (P0 < P1) and (P1 < P2), 'recorded order +lib, +A, +B: ' + T);
+  Assert.IsTrue(T.IndexOf('2.2.0') < P0, 'plain 2.2.0 first: ' + T);
+  Stats(['--dl-version', '2.10.0']);
+  Stats(['--dl-version', '2.9.0']);
+  T:= Run(['lsp-stats', '--db', FFx.P(DB), '--trend']);
+  Assert.IsTrue(T.IndexOf('2.10.0') < T.IndexOf('2.9.0'), 'recorded order, not numeric order: ' + T);
 end;
 
 initialization
