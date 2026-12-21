@@ -609,6 +609,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string); static;
+    /// <summary>Region 4 / 5 copy line of a column that is not an owned object (2.3 ORMN15): one emitter for both Assign
+    /// overloads, so they copy alike.</summary>
+    /// <param name="pCode">Receives the line.</param>
+    /// <param name="pField">The column; a TBytes column is copied with Copy(), any other type assigned.</param>
+    /// <param name="pDest">Indent and prefix of the field written ('      Self.f' in region 4, '    f' in region 5).</param>
+    /// <param name="pSource">Prefix of the property read ('LSource.' in region 4, 'Value.' in region 5).</param>
+    class procedure EmitAssignColumn(pCode: TStringList; const pField: TOrmField; const pDest, pSource: string); static;
     /// <summary>The Initialize (DB-RAD 3) statement that resets a column without a default (1.65 ORMT-A2, A13).</summary>
     /// <param name="pField">The column; must not be nil.</param>
     /// <returns>One statement without indent ('fX:= 0;', 'fX.Clear;', ...), or '' for a type it has no reset for.</returns>
@@ -4595,7 +4602,18 @@ begin
     if IsVarTypeCreatable(CurField.VAR_TYPE) then
       EmitOwnedCopy(SectionCode, CurField, '      ', 'Self.f' + CurField.GetCurrentFieldName, 'LSource.' + CurField.GetCurrentFieldName, 'LSource <> Self')
     else
-      SectionCode.Add(Format('      Self.f%s:= LSource.%s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
+      EmitAssignColumn(SectionCode, CurField, '      Self.f', 'LSource.');
+end;
+
+{ 2.3 ORMN15 (v155 ORMASSIGN): the one copy line of a column that is not an owned object, shared by regions 4 and 5:
+  pDest + column := pSource + column; a TBytes column is copied (Copy), never shared -- the array is reference counted,
+  so a plain assignment lets an index write through one object change the other }
+class procedure TOrmGenerator.EmitAssignColumn(pCode: TStringList; const pField: TOrmField; const pDest, pSource: string);
+begin
+  if SameText(pField.VAR_TYPE, 'TBytes') then
+    pCode.Add(Format('%s%s:= Copy(%s%s);', [pDest, pField.GetCurrentFieldName.PadRight(PAD_NAME), pSource, pField.GetCurrentFieldName]))
+  else
+    pCode.Add(Format('%s%s:= %s%s;', [pDest, pField.GetCurrentFieldName.PadRight(PAD_NAME), pSource, pField.GetCurrentFieldName.PadRight(PAD_NAME)]));
 end;
 
 class procedure TOrmGenerator.EmitOwnedCopy(pCode: TStringList; const pField: TOrmField; const pIndent, pDest, pSource, pGuard: string);
@@ -4631,6 +4649,13 @@ procedure TOrmGenerator.GenerateSection5(SectionCode: TStringList);
 var
   CurField: TOrmField;
 begin
+  { 2.3 ORMN15 (v155 ORMASSIGN): a nil interface is refused with EConvertError (TPersistent.Assign's answer to a source it
+    cannot take), not an access violation on the first column }
+  if FFieldList.Count > 0 then
+  begin
+    SectionCode.Add('    if Value = nil then');
+    SectionCode.Add(Format('      raise EConvertError.Create(''Tmc%s.Assign: the source row is nil'');', [GetFieldName(FLoadedTable)]));
+  end;
   { an owned column: the content, not the other object's list; Value is an interface, so the alias test is by instance }
   for CurField in FFieldList do
     if IsVarTypeCreatable(CurField.VAR_TYPE) then
@@ -4639,7 +4664,7 @@ begin
       EmitOwnedCopy(SectionCode, CurField, '    ', 'Self.f' + CurField.GetCurrentFieldName, 'L' + CurField.GetCurrentFieldName, Format('Self.f%s <> L%s', [CurField.GetCurrentFieldName, CurField.GetCurrentFieldName]));
     end
     else
-      SectionCode.Add(Format('    f%s:= Value.%s;', [CurField.GetCurrentFieldName.PadRight(PAD_NAME), CurField.GetCurrentFieldName.PadRight(PAD_NAME)]));
+      EmitAssignColumn(SectionCode, CurField, '    f', 'Value.');
 end;
 
 procedure TOrmGenerator.GenerateSection6(SectionCode: TStringList);

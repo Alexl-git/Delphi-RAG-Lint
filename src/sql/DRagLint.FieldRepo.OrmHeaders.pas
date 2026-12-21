@@ -12,6 +12,9 @@ unit DRagLint.FieldRepo.OrmHeaders;
     unit are converted as a PAIR or not at all (half of it does not compile). Calls of AssignI in hand code are only listed (FindAssignICalls),
     unless the verb runs with --fix-callers (1.66 ORMT2-D, T5): then the calls the project index resolves onto a converted
     table's class or interface (TOrmCallerSite, find-callers --receiver-type) are rewritten by FixAssignICallSites.
+  * 2.3 ORMN15: the i unit's Assign takes 'const pValue: Imc<T>' (param-name-prefix), also in a pair an earlier run
+    converted with IValue; the generated 'RegisterComponents('Micronite', [Tmc<T>]);' of a pre-1.70 u unit gets the
+    generator's component-palette-icon review (the icon is the registering package's asset).
   Only the exact generated token sequence is recognised, in any layout and letter case; a comment or
   any other token in it marks the header as hand-edited and it stays as it is. }
 
@@ -21,7 +24,8 @@ uses
   System.Classes;
 
 /// <summary>Returns a u&lt;T&gt;.PAS text with the generated Assign / AssignTo / Reader headers in
-/// their 1.54 form. Everything else is kept byte for byte.</summary>
+/// their 1.54 form, and the generated self-registering RegisterComponents line with the generator's
+/// component-palette-icon review (2.3). Everything else is kept byte for byte.</summary>
 /// <param name="pText">Text of the unit.</param>
 /// <param name="pIdent">Table identifier ('$' replaced by '_'); the class is Tmc&lt;pIdent&gt;.</param>
 /// <param name="pNotes">Receives one line per header that is neither the generated old form nor the
@@ -49,7 +53,8 @@ function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): st
 /// <param name="pNewUnit">The u text after the conversion (pUnitText when nothing changed).</param>
 /// <remarks>
 /// Both sides change or neither does. A pair already converted, or one with no AssignI at all, is
-/// not an error and adds no note. A second call on the result changes nothing.
+/// not an error and adds no note. A second call on the result changes nothing. The i unit's declaration takes
+/// 'const pValue' (2.3); a converted pair whose i unit still reads 'const IValue' gets pValue, the u unit unchanged.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.ConvertedAssignTables (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpgradeOrmHeaders (DRagLint.FieldRepo.OrmGen.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.OrmHeaders.IntfState, DRagLint.FieldRepo.OrmHeaders.Rx, DRagLint.FieldRepo.OrmHeaders.Splice, DRagLint.FieldRepo.OrmHeaders.UnitState, System.Classes.TStrings.Add, System.SysUtils.Format/2, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Replace/3</para>
@@ -189,7 +194,8 @@ uses
   System.Generics.Collections,
   System.Generics.Defaults,
   System.Math,
-  System.RegularExpressions;
+  System.RegularExpressions,
+  DRagLint.Lint.ReviewMarker;
 
 const
   { %0 = class name, %1 = method, %2 = parameter, %3 = region id; a start marker may carry the hash of its body (1.55 UPDORM) }
@@ -211,7 +217,15 @@ const
   ASSIGN_NAME = 'Assign';
   { %0 = table identifier, %1 = class name }
   PAT_I_OLD = '\bprocedure\s+AssignI\s*\(\s*const\s+IValue\s*:\s*Imc%0:s\s*\)\s*;';
-  PAT_I_NEW = '\bprocedure\s+Assign\s*\(\s*const\s+IValue\s*:\s*Imc%0:s\s*\)\s*;';
+  PAT_I_NEW = '\bprocedure\s+Assign\s*\(\s*const\s+(?:IValue|pValue)\s*:\s*Imc%0:s\s*\)\s*;';
+  { 2.3 ORMN15: the i unit's parameter is pValue (param-name-prefix); the 1.54 .. 2.2 upgrader wrote IValue }
+  PAT_I_IVALUE = '(\bprocedure\s+Assign\s*\(\s*const\s+)IValue(\s*:\s*Imc%0:s\s*\)\s*;)';
+  I_PARAM_NAME = 'pValue';
+  { 2.3 ORMN15: the self-registration a pre-1.70 u unit carries, exactly as generated (nothing else on the line) }
+  PAT_REGISTER_LINE = '^([ \t]*RegisterComponents\s*\(\s*''Micronite''\s*,\s*\[\s*%0:s\s*\]\s*\)\s*;)[ \t]*(?=\r?$)';
+  PALETTE_RULE = 'component-palette-icon';
+  PALETTE_WHY = 'the palette icon (.dcr) belongs to the package that registers the unit, not to a generated unit ' +
+    '(repo gen-orm moves Register into uMicOrmRegister / dclMicOrm)';
   PAT_U_DECL_OLD = '^[ \t]*procedure\s+AssignI\s*\(\s*const\s+Value\s*:\s*Imc%0:s\s*\)\s*;';
   PAT_U_DECL_NEW = '^[ \t]*public\s+procedure\s+Assign\s*\(\s*const\s+Value\s*:\s*Imc%0:s\s*\)\s*;\s*reintroduce\s*;\s*overload\s*;\s*published\b';
   PAT_U_IMPL_REGION = '\s*\(\s*const\s+Value\s*:\s*Imc%0:s\s*\)\s*;\s*begin\s*\{\$REGION\s+''(?:DB-RAD|DLFR) 5(?: hash=[0-9a-f]{16})?''\s*\}';
@@ -343,6 +357,19 @@ begin
     pNotes.Add('Reader uses StreamSize / ByteTemp, or its var block is hand-edited: left unchanged (run repo update-orm first)');
 end;
 
+{ 2.3 ORMN15: the generated RegisterComponents line of a pre-1.70 u unit with the generator's component-palette-icon
+  review (the hash is the lint checker's own, so the marker goes stale when the line is edited); any other line is kept }
+function ReviewRegisterLine(const pText, pClass: string): string;
+var
+  M: TMatch;
+begin
+  M:= Rx(Format(PAT_REGISTER_LINE, [pClass])).Match(pText);
+  if not M.Success then
+    Exit(pText);
+  Result:= Splice(pText, M, M.Groups[1].Value + '  // dl:ok ' + PALETTE_RULE + '@' + TReviewMarkers.HashLine(M.Groups[1].Value) +
+    ' -- REVIEWED by the drag-lint ORM generator (a machine rule, v170 ORMGENLINT; regenerate to re-check): ' + PALETTE_WHY);
+end;
+
 function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): string;
 var
   Cls: string;
@@ -351,6 +378,22 @@ begin
   Result:= UpgradeAssign(pText, Cls, 'Assign', 'Source', '4', pNotes);
   Result:= UpgradeAssign(Result, Cls, 'AssignTo', 'Dest', '6', pNotes);
   Result:= UpgradeReader(Result, Cls, pNotes);
+  Result:= ReviewRegisterLine(Result, Cls);
+end;
+
+{ 2.3 ORMN15: 'Assign(const IValue: Imc<T>)' of a converted i unit becomes 'Assign(const pValue: Imc<T>)'; only when the
+  generated declaration is the one match, in the code and in the text (a commented-out copy keeps the unit as it is) }
+function RenameIntfParam(const pText, pIdent: string): string;
+var
+  Pattern: string;
+  M: TMatch;
+begin
+  Result:= pText;
+  Pattern:= Format(PAT_I_IVALUE, [pIdent]);
+  if (CountOf(CodeOf(pText), Pattern) <> 1) or (CountOf(pText, Pattern) <> 1) then
+    Exit;
+  M:= Rx(Pattern).Match(pText);
+  Result:= Splice(pText, M, M.Groups[1].Value + I_PARAM_NAME + M.Groups[2].Value);
 end;
 
 procedure UpgradeOrmAssignPair(const pIntfText, pUnitText, pIdent: string; pHasIntf: Boolean; pNotes: TStrings;
@@ -368,7 +411,10 @@ begin
   if (UnitS = aiNone) and (IntfS = aiNone) then
     Exit;
   if (UnitS = aiNew) and (IntfS = aiNew) then
+  begin
+    pNewIntf:= RenameIntfParam(pIntfText, pIdent);
     Exit;
+  end;
   if (UnitS not in [aiOld, aiNew]) or (IntfS not in [aiOld, aiNew]) then
   begin
     pNotes.Add('AssignI is not in the generated form on both sides (i and u unit; hand-edited, missing or half converted?): ' +
@@ -380,6 +426,7 @@ begin
     M:= Rx(Format(PAT_I_OLD, [pIdent])).Match(pIntfText);
     pNewIntf:= Splice(pIntfText, M, M.Value.Replace('AssignI', 'Assign', [rfIgnoreCase]));
   end;
+  pNewIntf:= RenameIntfParam(pNewIntf, pIdent);
   if UnitS = aiOld then
   begin
     M:= Rx(Format(PAT_U_DECL_OLD, [pIdent])).Match(pUnitText);
