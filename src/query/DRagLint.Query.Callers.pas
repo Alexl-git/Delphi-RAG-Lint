@@ -617,10 +617,10 @@ type
 /// does not change while a lint run holds it open.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build.AddArgWriteEchoes (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build.AddUseRows (DRagLint.Doc.Facts.pas)</para>
-/// <para>Calls: DRagLint.Query.Callers.TUseDirections.Create</para>
+/// <para>Calls: DRagLint.Query.Callers.TUseDirections.Create, System.Classes.TThread.GetCurrentThread</para>
 /// <para>Returns: TUseDirections.Create(AStore)</para>
-/// <para>Owns returned: new (caller owns)</para>
 /// <seealso cref="DRagLint.Query.Callers.TUseDirections.Create"/>
+/// <seealso cref="System.Classes.TThread.GetCurrentThread"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NewUseDirections(const AStore: ISymbolStore): IUseDirections;

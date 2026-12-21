@@ -328,10 +328,10 @@ function CollectRefTypeRules(const AStore, ALibStore: ISymbolStore; const ARules
 /// <remarks>Diagnostic only: DLTester area v210lintspeed3c pins the per-scan ref-map cache with it
 /// (one store read per distinct file, however often a thread reach switches files). Counted with
 /// AtomicIncrement, so parallel scans add up without a lock.</remarks>
-function RefTypeRefLoads: Integer;
+function RefTypeRefLoads: Integer;  // dl:ok unused-public-symbol@174e -- REVIEWED 2026-12-20 N27: diagnostic seam read by DLTester v210lintspeed3c, outside the project index
 
 /// <summary>Sets RefTypeRefLoads back to 0.</summary>
-procedure ResetRefTypeRefLoads;
+procedure ResetRefTypeRefLoads;  // dl:ok unused-public-symbol@e23c -- REVIEWED 2026-12-20 N27: diagnostic seam called by DLTester v210lintspeed3c, outside the project index
 
 implementation
 
