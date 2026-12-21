@@ -1,0 +1,8 @@
+{
+  "id": "empty-block-comment",
+  "category": "structure",
+  "severity": "hint",
+  "enabled": false,
+  "message": "Empty block comment ({ } or (* *)) -- delete it or write the comment (Sonar S4663).",
+  "warn_capture": "warn"
+}
