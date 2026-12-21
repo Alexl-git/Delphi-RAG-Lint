@@ -88,9 +88,9 @@
   "audience": "both",
   "related": ["autofix-wave", "di-container-rules", "lint-rules"],
   "verified": {
-    "date": "2026-12-04",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "94a555279fa627f92ca0ec6c3fc4bf94806722f56bb3fdefbe593d8d88637707"
+    "build": "2.0.0",
+    "surfaceHash": "1770bdc9d829892652ca720181efe2a1252966d9c5841d600cf3c8f2c55bd684"
   }
 }

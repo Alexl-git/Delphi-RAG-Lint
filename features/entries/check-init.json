@@ -70,9 +70,9 @@
   ],
   "notes": "Shipped 1.52 (lanes HBSKEL, HBSOLVER, HBFIELDS, HBEVORD, HBDOCS). HBFIX: receiver-unproven is produced (a read through another object), --max-seconds S wall-clock cap (default 60, 0 = off; MCP max_seconds, hover 5 s). Plan docs\\superpowers\\plans\\2026-11-17-happens-before-phase1.md; guard tests\\autotest\\run_check_init_surface.ps1",
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "8ada1d337da6472ba00b52f94039bbc2a14733a4b5f80c179445488ad7976a67"
+    "build": "2.0.0",
+    "surfaceHash": "b7d43cd93bafbfd7a40d7f2bdbcd157e946d80eb13b8ccfcbc0526e6138e40a2"
   }
 }
