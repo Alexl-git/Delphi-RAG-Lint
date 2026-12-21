@@ -12943,6 +12943,117 @@
       ]
     },
     {
+      "verb": "move-member",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "move-member",
+      "title": "Move a routine, constant or type to another unit",
+      "about": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason",
+      "wikiPage": "move-member",
+      "usage": "move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
+      "summary": "- move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code\nsee wiki page: move-member",
+      "params": [
+        {
+          "name": "--name",
+          "arg": "<unit.Symbol>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--to-unit",
+          "arg": "<Unit>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<L>|none",
+          "kind": "db"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--apply", "--project"],
+            ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "narrow-param",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",

@@ -1844,6 +1844,34 @@ drag-lint migrate-reports <file-or-folder>... [--project <P.dproj>] [--dry-run] 
 
 Described in [Migrate saved reports](../../docs/wiki/migrate-reports.md).
 
+### move-member
+
+Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason.
+
+```text
+drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--name` | `<unit.Symbol>` |  |  |
+| `--to-unit` | `<Unit>` |  |  |
+| `--plan` |  |  |  |
+| `--apply` |  |  |  |
+| `--preview-json` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--json` |  |  |  |
+| `--format` | `json` |  |  |
+| `--no-backup` |  |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--platform` | `<p>` |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
+| `--library-db` | `<L>\|none` |  |  |
+
+Described in [Move a routine, constant or type to another unit](../../docs/wiki/move-member.md).
+
 ### narrow-param
 
 Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate.

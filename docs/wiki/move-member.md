@@ -1,0 +1,73 @@
+# move-member
+
+Moves one unit-level routine, constant or type from its unit to another unit of the same project, and adds the `uses`
+entries every user of it needs. Reach for it when a declaration sits in the wrong unit and you cannot afford a broken
+`uses` clause, a hidden uses cycle or a name that quietly binds to a different declaration after the move.
+
+This verb moves **unit-level** symbols only: a routine, a `const` or a `type` declared in a unit's interface section.
+A class member does not move with it.
+
+## Running it from the CLI
+
+```
+drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json)
+                      --db <db> [--json|--format json] [--no-backup] [--no-compile-gate]
+                      [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]
+```
+
+`--plan` writes nothing and prints the plan: the uses entries added and the edits (a delete or an insert, per file and
+line). `--preview-json` prints the same plan as `refactor-preview/1`: the files with unified hunks and the `apply_cmd`
+that applies them (the bytes shown are the bytes `--apply` writes). `--apply` writes the edits of all files, or none.
+
+`--apply` goes through the compile gate: baseline build, write under backups, build again; any compile error restores
+every file byte for byte. The project is `--project`, else the database's own project, else the one that names the source
+file. `--no-compile-gate` writes without a build. Reindex after a good apply.
+
+Exit codes: 0 plan printed or applied; 1 the compile gate refused the write (nothing changed); 2 the plan was refused (the
+code is printed), a usage error, or `--apply` with no project to build and no `--no-compile-gate`.
+
+## What moves
+
+* The declaration with the `///` lines directly above it goes to the end of the target's interface; a routine's body goes
+  to the end of the target's implementation (before `initialization`, `finalization` or the final `end.`).
+* A `const` or `type` takes its section keyword along; the keyword is deleted from the source when the symbol was the only
+  declaration of its section.
+* Every unit that names the symbol gains the target in its `uses` clause, in the section its reference needs. The target
+  gains the project units the moved text names. **No `uses` entry is removed**, even one that becomes unused.
+
+## What refuses
+
+A refusal prints a stable code and one sentence naming the blocker.
+
+| code | why |
+|---|---|
+| `bad-request` | no symbol or no target unit given, or the target is the source unit |
+| `no-target` / `ambiguous-target` | no unit-level symbol of that name, or several (overloads) |
+| `no-target-unit` | the target is not a unit of the index |
+| `not-unit-level` | a class member, field, parameter or local |
+| `implementation-only` | declared in the implementation section only |
+| `type-with-methods` | a type whose methods have bodies |
+| `name-clash` | the target unit already declares that name |
+| `not-visible` | the moved text names something private to the source's implementation section |
+| `uses-cycle` | a `uses` entry the plan adds would close a cycle of interface uses (the chain is named) |
+| `dfm-reference` | a form names the symbol (an event handler keeps its unit) |
+| `ambiguous-reference` | a reference of that name is unresolved, or resolved with less than certainty |
+| `caller-outside-index` | an edit would land outside the project's folders or in a file that is not on disk |
+| `stale-file` | a file the plan edits changed since it was indexed: reindex |
+| `unparsed-site` | a unit layout the planner cannot read with certainty (no implementation line, no final `end.`, a `uses` in an include, a reference written `Source.Name`) |
+
+A call of **another** routine that has the same name and is written unit-qualified (`uOther.Clash(1)`) does not make the
+move ambiguous: the index binds it, and the move proceeds.
+
+## Limits
+
+* RTTI string references to the symbol are not detected; a `.dpk` that lists the units refuses.
+* Comments other than the `///` lines directly above the declaration are not carried along.
+* An overloaded routine refuses (`ambiguous-target`); there is no overload selector yet.
+* Names the index cannot resolve (library units without a library index) make the target gain every non-project unit the
+  source uses in that section: always compilable, sometimes with a `uses` entry left over.
+
+## From an assistant
+
+The MCP tool `move_member` (arguments `name`, `to_unit`) runs `move-member --preview-json` and never applies: it returns
+the `refactor-preview/1` document, and the `apply_cmd` in it is run on the command line.

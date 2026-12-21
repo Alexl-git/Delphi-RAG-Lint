@@ -11229,6 +11229,103 @@
       }
     },
     {
+      "id": "move-member",
+      "title": "Move a routine, constant or type to another unit",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason",
+      "intro": "Read this when a declaration sits in the wrong unit and you want it moved without breaking a uses clause. The verb plans the whole move from the index: the declaration goes to the target's interface, a routine body to its implementation, every unit that names the symbol gains the target in uses, no entry is removed. It refuses with a stable code when it cannot prove the move (uses cycle, name clash, hidden symbol, form reference). --apply goes through the compile gate.",
+      "wikiPage": "move-member",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "move-member",
+          "example": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>",
+          "usage": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code",
+          "flags": [
+            {
+              "name": "--name",
+              "arg": "<unit.Symbol>"
+            },
+            {
+              "name": "--to-unit",
+              "arg": "<Unit>"
+            },
+            {
+              "name": "--plan"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--preview-json"
+            },
+            {
+              "name": "--project",
+              "arg": "<X.dproj>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--format",
+              "arg": "json"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--no-compile-gate"
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>"
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<bat>"
+            },
+            {
+              "name": "--build-timeout",
+              "arg": "<s>"
+            },
+            {
+              "name": "--library-db",
+              "arg": "<L>|none"
+            }
+          ]
+        },
+        {
+          "type": "mcp",
+          "tool": "move_member"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "What would moving this routine to another unit change, and can it be done safely?",
+          "command": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>"
+        },
+        {
+          "ask": "How do I move a routine to another unit and keep the project building?",
+          "command": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --apply --project <X.dproj> --db <db>"
+        }
+      ],
+      "notes": "2.1 F20 engine + F21 verb; guard areas v210f20 / v210f21",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "3d5547a8a154d4fdd0a9b43eee24a3d9efd4beabe01223981b91f8fc5e033987"
+      }
+    },
+    {
       "id": "narrow-param",
       "title": "Narrow parameter types (compile-gated)",
       "group": "refactoring",
@@ -18816,8 +18913,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status and reindex",
-      "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
+      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status, reindex and plan-only refactoring previews",
+      "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "wikiPage": "MCP-CLI-Tools",
       "surfaces": [
         {
@@ -18847,6 +18944,34 @@
         {
           "type": "mcp",
           "tool": "reindex"
+        },
+        {
+          "type": "mcp",
+          "tool": "safe_delete"
+        },
+        {
+          "type": "mcp",
+          "tool": "extract_method"
+        },
+        {
+          "type": "mcp",
+          "tool": "extract_interface"
+        },
+        {
+          "type": "mcp",
+          "tool": "lazy_init"
+        },
+        {
+          "type": "mcp",
+          "tool": "narrow_param"
+        },
+        {
+          "type": "mcp",
+          "tool": "unwith"
+        },
+        {
+          "type": "mcp",
+          "tool": "create_enum_helper"
         }
       ],
       "audience": "both",
@@ -18864,8 +18989,8 @@
       "verified": {
         "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "82088510d1923d2b9e3ef374470a169679bfa6320cb8233b7bd0676ce1b0bd9b"
+        "build": "2.0.0",
+        "surfaceHash": "428c24c04bc22c1f510d940925a8cf28dec866ad56ceca9f06370db38cd01d66"
       }
     },
     {
