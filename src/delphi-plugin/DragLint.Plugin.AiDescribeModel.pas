@@ -44,30 +44,35 @@ type
   end;
 
 /// <summary>The settings of a fresh install: off, local, relative paths.</summary>
-function DefaultAiPageSettings: TAiPageSettings;  // dl:ok unused-public-symbol -- REVIEWED 2026-12-21 AIDESC4: public as the seam the DLTester v220aidesc4 area calls
+/// <returns>The default settings record.</returns>
+function DefaultAiPageSettings: TAiPageSettings;  // dl:ok unused-public-symbol@6571 -- REVIEWED 2026-12-21 AIDESC4: public as the seam the DLTester v220aidesc4 area calls
 
 /// <summary>The full path of settings.json under the user's roaming profile.</summary>
 /// <param name="pAppData">The roaming profile folder (the caller passes %APPDATA%).</param>
+/// <returns>The settings.json path.</returns>
 function AiSettingsFilePath(const pAppData: string): string;
 
 /// <summary>Reads the `aiDescribe` section; a missing file, section or key keeps the default.</summary>
 /// <param name="pPath">settings.json.</param>
+/// <returns>The settings read from the file, with defaults for anything missing or invalid.</returns>
 function LoadAiPageSettings(const pPath: string): TAiPageSettings;
 
 /// <summary>Writes the page fields into the `aiDescribe` section by read-modify-write: every other key of the
 /// file and every unknown key of the section (apiKeyEnv, provider) is kept.</summary>
 /// <param name="pPath">settings.json; created with its folder when missing.</param>
 /// <param name="pSettings">The page values.</param>
-/// <exception cref="EInOutError">Raised when the file cannot be written.</exception>
+/// <remarks>The RTL raises EInOutError when the file cannot be written.</remarks>
 procedure SaveAiPageSettings(const pPath: string; const pSettings: TAiPageSettings);
 
 /// <summary>True when settings JSON text carries a field that looks like a secret (apiKey, secret, token, password,
 /// bearer) at any depth; apiKeyEnv (an env var NAME) is allowed.</summary>
 /// <param name="pJson">The text of settings.json.</param>
+/// <returns>True when a secret-looking field name exists.</returns>
 function SettingsJsonHasSecret(const pJson: string): Boolean;
 
 /// <summary>True when the organisation kill switch is set.</summary>
 /// <param name="pKillSwitchValue">The value of DRAGLINT_AI_DESCRIBE ('' when unset).</param>
+/// <returns>True when the kill switch value is 0.</returns>
 function AiDescribePolicyOff(const pKillSwitchValue: string): Boolean;
 
 /// <summary>Whether the Reports window shows the Describe (AI)... button: only with the feature on, not disabled
@@ -75,26 +80,31 @@ function AiDescribePolicyOff(const pKillSwitchValue: string): Boolean;
 /// <param name="pSettings">The page values.</param>
 /// <param name="pPolicyOff">Result of AiDescribePolicyOff.</param>
 /// <param name="pBundleDir">The bundle folder of the answer ('' for a text-only answer).</param>
+/// <returns>True when the button is shown.</returns>
 function AiDescribeButtonVisible(const pSettings: TAiPageSettings; pPolicyOff: Boolean; const pBundleDir: string): Boolean;
 
 /// <summary>The command line of `describe` for one bundle.</summary>
 /// <param name="pExe">drag-lint.exe.</param>
 /// <param name="pBundleDir">The chart bundle folder.</param>
 /// <param name="pDryRun">True = `--dry-run`: print the exact request, send nothing.</param>
+/// <returns>The quoted command line; it holds no secret.</returns>
 function BuildDescribeCmdLine(const pExe, pBundleDir: string; pDryRun: Boolean): string;
 
 /// <summary>The command line of `ai-credential`. The secret is never part of it (the engine reads it from stdin).</summary>
 /// <param name="pExe">drag-lint.exe.</param>
 /// <param name="pAction">set, clear or status.</param>
 /// <param name="pEndpoint">The endpoint the credential belongs to.</param>
+/// <returns>The quoted command line; it holds no secret.</returns>
 function BuildCredentialCmdLine(const pExe, pAction, pEndpoint: string): string;
 
 /// <summary>True when an endpoint text is safe to put on a command line: an http(s) URL without quotes, spaces or control characters.</summary>
 /// <param name="pEndpoint">The endpoint typed on the page.</param>
+/// <returns>True when the text may be placed on a command line.</returns>
 function IsSafeEndpoint(const pEndpoint: string): Boolean;
 
 /// <summary>The status line of the key row for an `ai-credential status` exit code.</summary>
 /// <param name="pExit">0 = a credential exists, 1 = none, anything else = unknown.</param>
+/// <returns>The text the key row shows.</returns>
 function CredentialStatusText(pExit: Integer): string;
 
 implementation
@@ -112,6 +122,7 @@ const
   SEND_BASENAME = 'basename';
   SEND_NONE = 'none';
   SECRET_WORDS: array[0..4] of string = ('apikey', 'secret', 'token', 'password', 'bearer');
+  UNSAFE_ARG_CHARS = '"^&|%';
   SETTINGS_FOLDER = 'drag-lint';
   SETTINGS_FILE = 'settings.json';
 
@@ -270,7 +281,7 @@ function IsSafeEndpoint(const pEndpoint: string): Boolean;
 begin
   Result:= (StartsText('http://', pEndpoint) or StartsText('https://', pEndpoint));
   for var C in pEndpoint do
-    if (C <= ' ') or (C = '"') or (C = '^') or (C = '&') or (C = '|') or (C = '%') or (C > '~') then
+    if (C <= ' ') or (C > '~') or UNSAFE_ARG_CHARS.Contains(C) then
       Exit(False);
 end;
 

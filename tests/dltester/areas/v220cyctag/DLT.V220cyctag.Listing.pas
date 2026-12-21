@@ -40,6 +40,10 @@ type
     [Test] procedure U1_Helpers;
     /// <summary>The verify side drops the new heading and count line with the copy groups.</summary>
     [Test] procedure V1_VerifyBesideTaggedListing;
+    /// <summary>Positive: --plan tags the copy-only group's heading and counts the two kinds apart.</summary>
+    [Test] procedure PL1_PlanTagsCopyGroup;
+    /// <summary>Negative: --plan leaves the project group's heading untagged; no copy rows = no tag and no count line.</summary>
+    [Test] procedure PL2_PlanProjectAndNoCopiesUnchanged;
   end;
 
 implementation
@@ -175,6 +179,31 @@ begin
   var Predicted: string:= Format(CCycleCountFmt, [1]) + #10 + Format(CCycleGroupFmt, [2, 'pa <-> pb', CCycleTagImplOnly]) +
     #10 + CCycleEdgesHint;
   Assert.IsTrue(SameCyclesOutputBesideCopies(Predicted, Actual, ['IdA', 'IdB']), Actual);
+end;
+
+function Plan(pFx: TC4Fx): string;
+begin
+  Result:= Cycles(pFx, ['--plan', '--library-db', 'none']);
+end;
+
+procedure TDLV220CycTagListingTest.PL1_PlanTagsCopyGroup;
+begin
+  var T: string:= Plan(FFx);
+  Assert.Contains(T, PlanCountLine(1, 1), 'the plan counts the kinds apart');
+  var Heads: TArray<string>:= [];
+  for var L: string in T.Split([#10]) do
+    if L.StartsWith('## Cycle ') then Heads:= Heads + [L.TrimRight([#13])];
+  Assert.IsTrue(Length(Heads) = 2, T);
+  for var H: string in Heads do
+    Assert.IsTrue(H.ToLower.Contains('ida') = H.EndsWith(CCyclePlanCopyTag), 'only the copy group is tagged: ' + H);
+end;
+
+procedure TDLV220CycTagListingTest.PL2_PlanProjectAndNoCopiesUnchanged;
+begin
+  var T: string:= Plan(FPlain);
+  Assert.DoesNotContain(T, CCyclePlanCopyTag);
+  Assert.DoesNotContain(T, 'library-copy');
+  Assert.AreEqual('', PlanCountLine(2, 0), 'no copies = no extra line');
 end;
 
 initialization

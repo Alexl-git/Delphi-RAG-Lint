@@ -15,6 +15,7 @@ uses
   DLT.SelfTest.JsonRequire,  // dl:ok unused-unit-in-uses@33bd -- REVIEWED 2026-12-18 STUBAV: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.SelfTest.RegistryDuplicate,
   DLT.SelfTest.RuleQueryCache,
-  DLT.SelfTest.RunNameFilter;  // dl:ok unused-unit-in-uses@044a -- REVIEWED 2026-12-02 DTEST0: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.SelfTest.RunNameFilter,
+  DLT.SelfTest.ZeroArea;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 ZEROAREA: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

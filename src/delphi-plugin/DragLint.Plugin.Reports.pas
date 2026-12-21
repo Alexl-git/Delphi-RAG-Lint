@@ -244,7 +244,7 @@ begin
   FAiPanel:= TPanel.Create(Self);
   FAiPanel.Parent:= Self;
   FAiPanel.Align:= alBottom;
-  FAiPanel.Height:= AI_PANEL_HEIGHT;
+  FAiPanel.Height:= AI_PANEL_HEIGHT;  // dl:ok control-fixed-bounds@7970 -- REVIEWED 2026-12-21 AIDESC4: fixed-height memo panel of the Reports result window, which has a fixed size
   FAiPanel.BevelOuter:= bvNone;
   FAiPanel.Visible:= False;
   FAiLabel:= TLabel.Create(Self);
