@@ -47,7 +47,6 @@ tests/autofix/run_fix_unused_local.ps1	release	default: fast (4.9 s)	4.9
 tests/autofix/run_missing_doc_fix.ps1	release	default: fast (12.1 s)	12.1
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_battery_jobs_guard.ps1	weekly	rule slow: 30.4 s >= 20 s	30.4
-tests/autotest/run_battery_skipverified_guard.ps1	release	default: fast (15.3 s)	15.3
 tests/autotest/run_battery_tier_guard.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_busy_beat_guard.ps1	weekly	rule slow: 71.7 s >= 20 s	71.7
 tests/autotest/run_charts_cycles_fixit.ps1	weekly	rule slow: 29.5 s >= 20 s	29.5
@@ -57,7 +56,6 @@ tests/autotest/run_compare_real.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_completion_text_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_cond_select_guard.ps1	weekly	rule slow: 39.7 s >= 20 s	39.7
 tests/autotest/run_cond_select.ps1	weekly	rule lintall: lint-all with extra rules, 44.3 s >= 15 s	44.3
-tests/autotest/run_cwd_stray_file_guard.ps1	weekly	rule slow: 59.4 s >= 20 s	59.4
 tests/autotest/run_cycle_examples_fresh.ps1	weekly	rule realdb: needs a real project or library DB	23.2
 tests/autotest/run_cycle_plan_split_identity.ps1	weekly	rule realdb: needs a real project or library DB	11.3
 tests/autotest/run_cyclefix_a1_reindex.ps1	weekly	rule slow: 41.9 s >= 20 s	41.9
@@ -361,7 +359,6 @@ tests/autotest/run_v156_B14.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
 tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0
-tests/autotest/run_battery_pwsh7_guard.ps1	release	default: fast (9.1 s)	9.1
 tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8

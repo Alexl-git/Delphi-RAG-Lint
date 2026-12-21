@@ -1713,3 +1713,5 @@ autofix__run_fix_unit	3899eb40a	PASS	PASS	exe
 autofix__run_fixable_catalog	3899eb40a	PASS	PASS	exe
 autofix__run_v151_wid_scm_fixers	3899eb40a	PASS	PASS	exe
 autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	3899eb40a	PASS	PASS	exe
+autotest__run_cwd_stray_file_guard	3899eb40a	PASS	PASS	exe
+autotest__run_battery_skipverified_guard	3899eb40a	PASS	PASS	exe
