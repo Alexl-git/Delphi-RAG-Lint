@@ -193,8 +193,8 @@ uses
   ;
 
 const
-  COLLECTED: array[0..18] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
-    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc', 'statement', 'comment', 'declEnumValue', 'try');
+  COLLECTED: array[0..21] of string = ('exprBinary', 'exprCall', 'assignment', 'range', 'declClass', 'defProc', 'declConst',
+    'literalString', 'if', 'ifElse', 'exprIf', 'for', 'raise', 'declType', 'declProc', 'statement', 'comment', 'declEnumValue', 'try', 'foreach', 'while', 'repeat');
   STRING_TYPES: array[0..5] of string = ('string', 'ansistring', 'unicodestring', 'rawbytestring', 'widestring', 'utf8string');
   NUMBER_TYPES: array[0..23] of string = ('integer', 'int64', 'cardinal', 'word', 'byte', 'smallint', 'shortint', 'longint',
     'longword', 'nativeint', 'nativeuint', 'uint64', 'fixedint', 'fixeduint', 'dword', 'single', 'double', 'extended', 'real',

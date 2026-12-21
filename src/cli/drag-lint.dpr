@@ -275,6 +275,7 @@ uses
   DRagLint.V210.OnlyReraises in '..\lint\v210\DRagLint.V210.OnlyReraises.pas',
   DRagLint.V210.DocDeprecated in '..\lint\v210\DRagLint.V210.DocDeprecated.pas',
   DRagLint.V210.RepeatedWord in '..\lint\v210\DRagLint.V210.RepeatedWord.pas',
+  DRagLint.V210.LoopJumps in '..\lint\v210\DRagLint.V210.LoopJumps.pas',
   DRagLint.V210.BugShapes in '..\lint\v210\DRagLint.V210.BugShapes.pas',
   DRagLint.V210.Modern.Support in '..\lint\v210\DRagLint.V210.Modern.Support.pas',
   DRagLint.V210.PlusOneCompare in '..\lint\v210\DRagLint.V210.PlusOneCompare.pas',

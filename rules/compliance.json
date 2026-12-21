@@ -405,6 +405,7 @@
   "mixed-case-hex": {},
   "money-as-float": {"cwe": ["CWE-1339"]},
   "monitor-wait-not-in-loop": {},
+  "multiple-loop-jumps": {},
   "multiple-statements-per-line": {},
   "mutable-dictionary-key": {},
   "mutable-global-variable": {"cwe": ["CWE-1108"]},

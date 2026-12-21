@@ -405,6 +405,7 @@
   "mixed-case-hex": {"type": "maintainability"},
   "money-as-float": {"type": "reliability"},
   "monitor-wait-not-in-loop": {"type": "reliability"},
+  "multiple-loop-jumps": {"type": "maintainability"},
   "multiple-statements-per-line": {"type": "maintainability"},
   "mutable-dictionary-key": {"type": "reliability"},
   "mutable-global-variable": {"type": "reliability"},
