@@ -907,7 +907,8 @@ uses
   DRagLint.CLI in 'DRagLint.CLI.pas',
   DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
   DRagLint.Refactor.ExtractInterface.Units in '..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas',
-  DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas';
+  DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas',
+  DRagLint.Refactor.DmSplitApply in '..\refactor\DRagLint.Refactor.DmSplitApply.pas';
 
 begin
   { ONE number format, whatever the machine's locale. Every figure the engine

@@ -961,6 +961,7 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.RoundTrip.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
+    <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplitApply.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

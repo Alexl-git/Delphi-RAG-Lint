@@ -1,0 +1,7 @@
+object FrmBin: TFrmBin
+  Caption = 'Binary form'
+  OnShow = FormShow
+  object dsBin: TDataSource
+    DataSet = DmFat.qryCust
+  end
+end
