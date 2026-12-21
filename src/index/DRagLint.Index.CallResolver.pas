@@ -2357,6 +2357,19 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ForInIntrinsicTarget(const ARef: TReference; const ARcv: string; const ARcvType: TRcvTypeText): string;
+    /// <summary>2.2 X3 / X4: binds a call or member-access that names no routine, field or type, but a
+    /// compiler name: a NAMESPACE SEGMENT of a dotted unit name (member-access `Lib` on receiver `X2` in
+    /// `X2.Lib.Strs.F`) or a compiler INTRINSIC under the `System.` qualifier (`System.Length`).</summary>
+    /// <param name="ACallRef">The call / member-access ref; nothing else is bound.</param>
+    /// <param name="ARcv">Its receiver text (refs.receiver_text).</param>
+    /// <param name="AEdge">Out-side of ResolveOne: ExternalTarget / ExternalKind are set when True.</param>
+    /// <returns>True when bound: EXTERNAL_KIND_NAMESPACE with the dotted name as target, or
+    /// EXTERNAL_KIND_INTRINSIC with INTRINSIC_SYSTEM_PREFIX + the intrinsic's name.</returns>
+    /// <remarks>Called only after every project rung and the library declined, so a declaration of the name
+    /// always wins. A namespace segment needs the dotted name to be, or to prefix, a unit the file's own uses
+    /// clause (or the file itself) names -- the compiler's rule for a unit-qualified identifier. The
+    /// intrinsic catalogue holds only routines System.pas declares nowhere (no `Move`).</remarks>
+    function BindCompilerName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
     /// <summary>1.61 EXT item 11: is ATypeText (a declared type as written) one the compiler
     /// enumerates itself -- `array ...`, `set of ...`, `TArray&lt;T&gt;`, a string type -- following
     /// project type aliases up to four hops, then library ones through the oracle?</summary>
@@ -7537,6 +7550,51 @@ begin
   Result:= True;
 end;
 
+{ 2.2 X2: True when AArg is a string CONCATENATION -- two or more operands joined by a top-level `+`, at least one
+  of them a string literal (`'A=' + N + '|'`), every other a designator (IsDesignatorArg). Any other operator,
+  a blank-separated keyword (`div`, `and`) or an empty operand outside the brackets makes it some other
+  expression (doubt). Its type is a string; a Variant operand would make it a Variant, which is why
+  PreferStringOverloads declines wherever a Variant overload is present. }
+function IsStringConcatArg(const AArg: string): Boolean;
+var
+  i, Depth, Start, Operands: Integer;
+  HasLiteral              : Boolean;
+
+  function TakeOperand(AEnd: Integer): Boolean;
+  begin
+    var Op: string:= Trim(Copy(AArg, Start, AEnd - Start));
+    Inc(Operands);
+    if StringLiteralLength(Op) >= 0 then HasLiteral:= True
+    else if not IsDesignatorArg(Op) then Exit(False);
+    Result:= True;
+  end;
+
+begin
+  Depth     := 0;
+  Start     := 1;
+  Operands  := 0;
+  HasLiteral:= False;
+  i         := 1;
+  while i <= Length(AArg) do
+  begin
+    case AArg[i] of
+      '''': begin
+              Inc(i);
+              while (i <= Length(AArg)) and (AArg[i] <> '''') do Inc(i);
+            end;
+      '(', '[': Inc(Depth);
+      ')', ']': Dec(Depth);
+      '+': if Depth = 0 then
+           begin
+             if not TakeOperand(i) then Exit(False);
+             Start:= i + 1;
+           end;
+    end;
+    Inc(i);
+  end;
+  Result:= (Depth = 0) and (Operands > 0) and TakeOperand(Length(AArg) + 1) and HasLiteral;
+end;
+
 { rb5-ovl: may an argument of shape AShape be passed to the parameter whose
   ParamTypeKey group is AParamKey (`modifier:type`)? A literal or constructor
   can never be passed to a var / out parameter; a VARIABLE to one needs its
@@ -7631,12 +7689,65 @@ begin
       FSiteArgTypes[i]  := '';
       FSiteArgTypeIds[i]:= 0;
       if (FSiteShapes[i] = asUnknown) and IsDesignatorArg(Args[i]) then
-        FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i], FSiteArgTypeIds[i]);
+        FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i], FSiteArgTypeIds[i])
+      else if (FSiteShapes[i] = asUnknown) and IsStringConcatArg(Args[i]) then
+        FSiteShapes[i]:= asStrVar; { 2.2 X2: a string value; its exact type (string / AnsiString) stays unknown }
     end;
     FSiteShapesState:= 1;
   end;
   Result:= (FSiteShapesState = 1) and (Length(FSiteShapes) = AArgCount);
   if Result then AShapes:= FSiteShapes;
+end;
+
+{ 2.2 X2: at every argument whose shape is a string (a literal, a string variable, a concatenation), keeps the
+  candidates whose parameter there is a STRING-family value / const parameter, when some are and some are not --
+  an `array of Char`, a dynamic array, a class, an untyped parameter. Delphi passes a string to a string
+  parameter as it is and to none of those (or only by a conversion it ranks lower), so the string overload is
+  the one compiled (TEncoding.GetBytes(string) beside (array of Char) / (TCharArray) / (Char)). Declines -- AFit
+  unchanged -- when any candidate has a Variant, PChar, var / out or string-alias-named parameter at such a
+  position (a ranking this does not model), or a signature misaligned with its arity. Narrowing only. }
+procedure PreferStringOverloads(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer);
+var
+  Keep     : TList<TSymbol>;
+  Params   : TArray<string>;
+  Lo, Hi   : Integer;
+  AllString: Boolean;
+begin
+  if AFit.Count < 2 then Exit;
+  Keep:= TList<TSymbol>.Create;
+  try
+    for var S: TSymbol in AFit do
+    begin
+      Params:= ParamTypeKey(S.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      if not SignatureArityRange(S.Signature, Lo, Hi) or (Length(Params) <> Hi) or (AArgCount > Hi) then Exit;
+      AllString:= True;
+      for var i: Integer:= 0 to AArgCount - 1 do
+        if AShapes[i] in [asStrLit, asStrVar] then
+        begin
+          var Colon: Integer:= Pos(':', Params[i]);
+          if Colon = 0 then Exit;
+          var Modifier: string:= Copy(Params[i], 1, Colon - 1);
+          var TypeKey: string:= Copy(Params[i], Colon + 1, MaxInt);
+          if (Modifier = 'var') or (Modifier = 'out') then Exit;
+          case ParamFamily(TypeKey) of
+            pfString: ;
+            pfVariant, pfPChar: Exit;
+            pfOther: if TypeKey.Contains('string') or TypeKey.EndsWith('caption') or TypeKey.EndsWith('filename') then
+                       Exit
+                     else AllString:= False;
+          else AllString:= False;
+          end;
+        end;
+      if AllString then Keep.Add(S);
+    end;
+    if (Keep.Count > 0) and (Keep.Count < AFit.Count) then
+    begin
+      AFit.Clear;
+      AFit.AddRange(Keep);
+    end;
+  finally
+    Keep.Free;
+  end;
 end;
 
 procedure TCallResolver.NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
@@ -7679,6 +7790,7 @@ begin
   finally
     Keep.Free;
   end;
+  PreferStringOverloads(AFit, Shapes, AArgCount); { 2.2 X2 }
   NarrowByExactArgTypes(AFit, AArgCount);
 end;
 
@@ -15957,7 +16069,8 @@ begin
       FOracle.OwnUses:= nil;
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
-    else KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
+    else if not BindCompilerName(ACallRef, Rcv, Result) then { 2.2 X3 / X4: a namespace segment, a System intrinsic }
+      KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     { BindHead typed a head the project could not: that text is the fact now. }
     if (Result.ReceiverTypeText = '') and (RcvType.Text <> '') then
@@ -16425,6 +16538,59 @@ begin
     Exit((Sym.Kind = skTypeAlias) and ForInIntrinsicText(Sym.Signature, Sym.FileId, ADepth + 1));
   end;
   Result:= FOracle.IsForInIntrinsicType(Trim(ATypeText), FileUsesUnits(AFileId));
+end;
+
+{ 2.2 X3: True when AText is identifiers joined by single dots and nothing else (`X2.Lib`). }
+function IsDottedIdent(const AText: string): Boolean;
+begin
+  Result:= (AText <> '') and IsIdentStart(AText[1]);
+  for var i: Integer:= 2 to Length(AText) do
+    if AText[i] = '.' then
+    begin
+      if (i = Length(AText)) or not IsIdentStart(AText[i + 1]) then Exit(False);
+    end
+    else if not IsIdentPart(AText[i]) then Exit(False);
+end;
+
+const
+  { 2.2 X4: compiler intrinsics written as `System.Name` that System.pas declares nowhere (compiler magic).
+    A routine System.pas DOES declare (`Move`, `UniqueString`) is not here: a library index binds it. }
+  SYSTEM_INTRINSICS: array[0..53] of string = (
+    'Abs', 'Addr', 'Assert', 'Assigned', 'AtomicCmpExchange', 'AtomicDecrement', 'AtomicExchange',
+    'AtomicIncrement', 'Break', 'Chr', 'Concat', 'Continue', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose',
+    'Exclude', 'Exit', 'FillChar', 'Finalize', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi', 'High', 'Inc',
+    'Include', 'Initialize', 'Insert', 'IsConstValue', 'IsManagedType', 'Length', 'Lo', 'Low', 'New', 'Odd',
+    'Ord', 'Pi', 'Pred', 'ReturnAddress', 'Round', 'SetLength', 'SetString', 'SizeOf', 'Slice', 'Sqr', 'Str',
+    'Succ', 'Swap', 'Trunc', 'TypeHandle', 'TypeInfo', 'Val');
+
+function TCallResolver.BindCompilerName(const ACallRef: TReference; const ARcv: string;
+  var AEdge: TCallEdge): Boolean;
+begin
+  Result:= False;
+  if (AEdge.TargetSymbolId <> 0) or not IsDottedIdent(ARcv) then Exit;
+  if not (SameText(ACallRef.Kind, REF_KIND_CALL) or SameText(ACallRef.Kind, 'member-access')) then Exit;
+  { X4: `System.Length(S)` -- the call and its member-access twin. }
+  if SameText(ARcv, 'System') then
+    for var Name: string in SYSTEM_INTRINSICS do
+      if SameText(Name, ACallRef.NameText) then
+      begin
+        AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
+        AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
+        Exit(True);
+      end;
+  { X3: a segment of a dotted unit name is a member-access with no call twin; the dotted name so far must be a
+    unit the file names -- in its uses clause, or itself -- or a namespace prefix of one. }
+  if not SameText(ACallRef.Kind, 'member-access') then Exit;
+  var Dotted: string:= ARcv + '.' + ACallRef.NameText;
+  var Lc: string:= LowerCase(Dotted);
+  var Own: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(ACallRef.FileId)), ''));
+  for var U: string in FileOwnUses(ACallRef.FileId) + [Own] do
+    if (U = Lc) or U.StartsWith(Lc + '.') then
+    begin
+      AEdge.ExternalTarget:= Dotted;
+      AEdge.ExternalKind  := EXTERNAL_KIND_NAMESPACE;
+      Exit(True);
+    end;
 end;
 
 function TCallResolver.ForInIntrinsicTarget(const ARef: TReference; const ARcv: string;

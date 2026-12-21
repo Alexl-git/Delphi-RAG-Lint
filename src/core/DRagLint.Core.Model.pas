@@ -4348,6 +4348,15 @@ const
   /// <summary>refs.external_kind of a compiler intrinsic call (`TBytes.Create(1, 2)`):
   /// external_target is a synthetic built-in name that no index declares (D08).</summary>
   EXTERNAL_KIND_INTRINSIC = 'intrinsic';
+  /// <summary>refs.external_kind of a member-access that is a NAMESPACE SEGMENT of a dotted unit name
+  /// (`Lib` in `X2.Lib.Strs.F`, `AnsiStrings` in `System.AnsiStrings.StrComp`): no member of anything.
+  /// external_target is the dotted name up to and including the segment -- a unit or a namespace prefix
+  /// of one the file's uses clause names (2.2 X3).</summary>
+  EXTERNAL_KIND_NAMESPACE = 'namespace';
+  /// <summary>The synthetic built-in target prefix of a compiler intrinsic written with the `System.`
+  /// qualifier (`System.Length`, `System.FillChar`): followed by the intrinsic's name. A NAME, never a
+  /// symbol row -- the compiler declares these routines nowhere (2.2 X4).</summary>
+  INTRINSIC_SYSTEM_PREFIX = 'System.@intrinsic.';
   /// <summary>The synthetic built-in target of a dynamic-array constructor call. A NAME, never
   /// a symbol row: dead-code / unused-symbol rules see no declaration to judge, and the `@`
   /// keeps it from matching any real qualified name.</summary>
