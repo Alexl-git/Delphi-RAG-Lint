@@ -1,0 +1,5 @@
+# autofix__run_fix_declines	static+runtime labels; the retired runner's check labels; seed: the 2.1 R13 AGREE run
+<*>: '<*>' fires (positive control, got <*>)	static+runtime	29	
+<*>: --fix --apply left the file unchanged (declined)	static+runtime	29	
+<*>: '<*>' still fires after the declined fix (got <*>)	static+runtime	29	
+filter '<*>' matched at least one case	static	1	SKIP-ARM not printed in the seed run

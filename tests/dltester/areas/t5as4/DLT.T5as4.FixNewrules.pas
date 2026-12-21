@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('[not-not]: targeted finding present', 'f01a')]
     [TestCase('[not-not]: applied=true', 'f01b')]
     [TestCase('[not-not]: line 12 is the fixed text', 'f01c')]

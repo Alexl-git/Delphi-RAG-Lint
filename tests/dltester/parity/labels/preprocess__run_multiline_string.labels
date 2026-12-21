@@ -1,0 +1,9 @@
+# preprocess__run_multiline_string	static+runtime labels; the retired runner's check labels; seed: the 2.1 R13 AGREE run
+uPlain preprocess-file output is byte-identical to the input	static+runtime	1	
+uPlain lints with no syntax/parser error	static+runtime	1	
+offset identity: preprocess-file output length = input length	static+runtime	1	
+every LF preserved	static+runtime	1	
+uMl lints with no syntax/parser error	static+runtime	1	
+index exits 0	static+runtime	1	
+After (the routine behind the {$IFDEF}-bearing literal) has its body at line 36	static+runtime	1	
+the Page literal text is harvested (content kept)	static+runtime	1	
