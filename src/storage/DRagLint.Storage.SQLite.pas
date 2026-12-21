@@ -20724,6 +20724,9 @@ begin
         R.ExternalTarget:= ExtF.AsString; { 1.52 EXTGAPS: usages --name <library qname> }
         var XkF: TField:= Q.FindField('external_kind'); // D08 / D10: what the external name is
         if (XkF <> nil) and not XkF.IsNull then R.ExternalKind:= XkF.AsString;
+        { 2.2 EXTRNREAD: a 'namespace' row is a segment of a dotted unit name, not a call into a library: the site
+          stays a name match (it still carries its target for `usages --name <unit>`). }
+        if SameText(R.ExternalKind, EXTERNAL_KIND_NAMESPACE) then R.Resolution:= RESOLUTION_NAME_ONLY;
       end
       else if R.SymbolId <> 0 then R.Resolution:= RESOLUTION_EXACT
       else
