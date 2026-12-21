@@ -1,0 +1,3 @@
+# PSF22E (2.2) -- runners already twinned, never retired; proof rows (PARITY / RED / TWINNED) here, AGREE in parity\AGREE.tsv
+run_regen_verify_exit_codes.ps1 -> TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck (7 runner labels; check-for-check) DELETED 2.2 PSF22E (exe-mode AGREE PASS/PASS, same engine; RED: see RED.tsv)
+run_procrun_jobs.ps1 -> TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck (21 runner labels; check-for-check) DELETED 2.2 PSF22E (exe-mode AGREE PASS/PASS; RED: see RED.tsv)

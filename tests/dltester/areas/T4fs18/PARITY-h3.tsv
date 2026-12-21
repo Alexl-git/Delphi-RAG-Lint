@@ -26,7 +26,7 @@ autotest__run_v156_G24R	default OFF: no * finding without --rule	TDLT4fs18V156G2
 autotest__run_v156_G24R	control: ForKids silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
 autotest__run_v156_G24R	control: ForKidsPublic silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
 autotest__run_v156_G24R	control: FOnlyOwn still reported (no dependence on UKid)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: run_v152_ATLB.ps1 (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: ATLB fixture v152-ATLB (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
 autotest__run_v156_EXTB2_exc	fixture markers found (fixture input)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
 autotest__run_v156_EXTB2_exc	index exits 0	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check
 autotest__run_v156_EXTB2_exc	data_flows has rows at all (POSITIVE CONTROL for every negative below)	TDLT4fs18V156ExtB2ExcTest.T1S18ExtB2ExcCheck	exe	check-for-check

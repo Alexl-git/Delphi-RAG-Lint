@@ -1,0 +1,81 @@
+autotest__run_v167_RCF2	superfluous-semicolon R1 rules --json: listed, default_enabled=true, fixable, structure/hint	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon R2 exact findings (16)	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon R3 no config (ON by default since 1.67): exactly the R2 findings	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	tab-character R1 rules --json: listed, default_enabled=false, fixable, structure/hint	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	tab-character R2 exact findings (4)	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	tab-character R3 positive control: rule OFF -> 0 findings	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace R1 rules --json: listed, default_enabled=true, fixable, structure/hint	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace R2 exact findings (4)	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace R3 no config (ON by default since 1.67): exactly the R2 findings	TDLFixV167Rcf2Test.RuleFindings	exe	check-for-check
+autotest__run_v167_RCF2	tab-character R4 tab width 4 named in the message	TDLFixV167Rcf2Test.TabWidthFour	exe	check-for-check
+autotest__run_v167_RCF2	R5 the .pas line with a TAB reports both rules (the run is live)	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	R5 no tab-character / trailing-whitespace finding on the sibling .dfm	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon B fires on before.pas	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon C exit 0	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon C proof line	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon C unit byte-identical to after.pas	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon C no proof line left	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon D rule silent on the fixed unit	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon D second --fix: exit 0, no byte changed	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon E decline.pas: the rule's own exclusion keeps it silent	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon E decline.pas: no byte changed, no gate run	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon F gate refuses: exit 1, REFUSED (not-compiled)	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	superfluous-semicolon F unit byte-identical after the refusal	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character B fires on before.pas	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character C exit 0	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character C proof line	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character C unit byte-identical to after.pas	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character C no proof line left	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character D rule silent on the fixed unit	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character D second --fix: exit 0, no byte changed	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character E decline.pas fires (the FIXER declines it)	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character E decline.pas: no byte changed, no gate run	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character F gate refuses: exit 1, REFUSED (not-compiled)	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character F unit byte-identical after the refusal	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace B fires on before.pas	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace C exit 0	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace C proof line	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace C unit byte-identical to after.pas	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace C no proof line left	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace D rule silent on the fixed unit	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace D second --fix: exit 0, no byte changed	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace E decline.pas: the rule's own exclusion keeps it silent	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace E decline.pas: no byte changed, no gate run	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace F gate refuses: exit 1, REFUSED (not-compiled)	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	trailing-whitespace F unit byte-identical after the refusal	TDLFixV167Rcf2Test.FixThroughTheGate	exe	check-for-check
+autotest__run_v167_RCF2	tab-character W tab width 4: the fix writes after-w4.pas	TDLFixV167Rcf2Test.TabWidthFour	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] index p2index.pas exits 0	TDLD2P2IndexReuseTest.IndexP2Exits0	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] index anchor.pas exits 0	TDLD2P2IndexReuseTest.IndexAnchorExits0	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DoWork: symbol found pre-edit	TDLD2P2IndexReuseTest.PreFound	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DoWork: symbol_facts row PRESENT	TDLD2P2IndexReuseTest.PrePresent	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: exactly 2 routine-with-body symbols	TDLD2P2IndexReuseTest.PreRoutines	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: exactly 2 symbol_facts rows	TDLD2P2IndexReuseTest.PreFacts	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: no orphan symbol_facts rows	TDLD2P2IndexReuseTest.PreNoOrphans	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] reindex p2index.pas exits 0	TDLD2P2IndexReuseTest.ReindexExits0	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DoWork: symbol found post-edit	TDLD2P2IndexReuseTest.PostFound	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DoWork: id is REUSED (declaration unchanged, GH18-SYMID)	TDLD2P2IndexReuseTest.IdReused	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DoWork: symbol_facts row PRESENT for the current id	TDLD2P2IndexReuseTest.PostPresent	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: still exactly 2 routine-with-body symbols	TDLD2P2IndexReuseTest.PostRoutines	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: still exactly 2 symbol_facts rows (no orphan/dup)	TDLD2P2IndexReuseTest.PostFacts	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: no orphan symbol_facts rows post-reindex	TDLD2P2IndexReuseTest.PostNoOrphans	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] reindex after the rename exits 0	TDLD2P2IndexReuseTest.RenameReindexExits0	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] renamed symbol found with a symbol_facts row	TDLD2P2IndexReuseTest.RenamedHasRow	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] removed symbol's symbol_facts row is GONE (cascade)	TDLD2P2IndexReuseTest.RemovedRowGone	exe	check-for-check
+autodoc__run_doc_p2_index	[reuse] DB: 2 symbol_facts rows, no orphans after the rename	TDLD2P2IndexReuseTest.RenameTwoFactsNoOrphans	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] index p2index.pas exits 0	TDLD2P2IndexHatchTest.IndexP2Exits0	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] index anchor.pas exits 0	TDLD2P2IndexHatchTest.IndexAnchorExits0	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DoWork: symbol found pre-edit	TDLD2P2IndexHatchTest.PreFound	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DoWork: symbol_facts row PRESENT	TDLD2P2IndexHatchTest.PrePresent	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DB: exactly 2 routine-with-body symbols	TDLD2P2IndexHatchTest.PreRoutines	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DB: exactly 2 symbol_facts rows	TDLD2P2IndexHatchTest.PreFacts	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DB: no orphan symbol_facts rows	TDLD2P2IndexHatchTest.PreNoOrphans	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] reindex p2index.pas exits 0	TDLD2P2IndexHatchTest.ReindexExits0	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DoWork: symbol found post-edit	TDLD2P2IndexHatchTest.PostFound	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DoWork: NEW id differs from OLD id (the 1.52 delete + insert)	TDLD2P2IndexHatchTest.IdDiffers	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DoWork: symbol_facts row PRESENT for the current id	TDLD2P2IndexHatchTest.PostPresent	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DB: still exactly 2 routine-with-body symbols	TDLD2P2IndexHatchTest.PostRoutines	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DB: still exactly 2 symbol_facts rows (no orphan/dup)	TDLD2P2IndexHatchTest.PostFacts	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] DB: no orphan symbol_facts rows post-reindex	TDLD2P2IndexHatchTest.PostNoOrphans	exe	check-for-check
+autodoc__run_doc_p2_index	[hatch] OLD id's symbol_facts row is GONE (ON DELETE CASCADE fired)	TDLD2P2IndexHatchTest.OldIdRowGone	exe	check-for-check
+baseline__run_baseline_tests	BaselineTests.dpr builds: the dcc64 log holds no Error / E2nnn / F2nnn / Fatal line	TDLT5as5BaselineTestsTest.BaselineBuilds	exe	check-for-check
+baseline__run_baseline_tests	BaselineTests.exe exits 0	TDLT5as5BaselineTestsTest.BaselineExeExitsZero	exe	check-for-check

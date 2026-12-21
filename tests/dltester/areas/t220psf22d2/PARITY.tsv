@@ -1,0 +1,194 @@
+autotest__run_v167_RCF3	R Sections.pas consecutive-declaration-section: lines [11,34,60,68]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R Sections.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R Sections.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R Sections.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R Sections.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnit.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnit.pas empty-declaration-section: lines [1]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnit.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnit.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnit.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInit.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInit.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInit.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInit.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInit.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInclude.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInclude.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInclude.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInclude.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitInclude.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitAggregator.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitAggregator.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitAggregator.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitAggregator.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R EmptyUnitAggregator.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesOrder.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesOrder.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesOrder.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesOrder.pas uses-not-alphabetical: lines [9,17]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesOrder.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSorted.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSorted.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSorted.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSorted.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSorted.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesGroups.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesGroups.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesGroups.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesGroups.pas uses-not-alphabetical: lines [20,25]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesGroups.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas uses-not-alphabetical: lines [10,10,11]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSlip.pas (default threshold) consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSlip.pas (default threshold) empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSlip.pas (default threshold) legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSlip.pas (default threshold) uses-not-alphabetical: lines [16]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesSlip.pas (default threshold) plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas (default threshold) consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas (default threshold) empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas (default threshold) legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas (default threshold) uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesUnsorted.pas (default threshold) plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesProgram.dpr consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesProgram.dpr empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesProgram.dpr legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesProgram.dpr uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R UsesProgram.dpr plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R empty-declaration-section.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R empty-declaration-section.pas empty-declaration-section: lines [9,16,28,53,57]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R empty-declaration-section.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R empty-declaration-section.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R empty-declaration-section.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section.pas legacy-initialization-section: lines [15]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-empty.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-empty.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-empty.pas legacy-initialization-section: lines [7]	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-empty.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-empty.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-good.pas consecutive-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-good.pas empty-declaration-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-good.pas legacy-initialization-section: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-good.pas uses-not-alphabetical: lines []	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	R legacy-initialization-section-good.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section A fix_manual_only=False	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section B before.pas fires 6	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section B before.pas fires 6 without --enable (ON by default since 1.67)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section C before.pas exit 0	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section C before.pas proof line	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section C before.pas unit byte-identical to after.pas	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section C before.pas no proof line left	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section D before.pas rule silent on the fixed unit	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section D before.pas second --fix: exit 0, no byte changed	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section E decline.pas still fires 3	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	consecutive-declaration-section F unit byte-identical after the refusal	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section A fix_manual_only=False	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section B before.pas fires 2	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section B before.pas fires 2 without --enable (ON by default since 1.67)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section C before.pas exit 0	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section C before.pas proof line	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section C before.pas unit byte-identical to after.pas	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section C before.pas no proof line left	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section D before.pas rule silent on the fixed unit	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section D before.pas second --fix: exit 0, no byte changed	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section E decline.pas still fires 3	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	empty-declaration-section F unit byte-identical after the refusal	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section A rules --json fixable=true, default_enabled=true	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section A fix_manual_only=False	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section B before.pas fires 1	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section B before.pas fires 1 without --enable (ON by default since 1.67)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before.pas exit 0	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before.pas proof line	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before.pas unit byte-identical to after.pas	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before.pas no proof line left	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section D before.pas rule silent on the fixed unit	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section D before.pas second --fix: exit 0, no byte changed	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section B before-empty.pas fires 1	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section B before-empty.pas fires 1 without --enable (ON by default since 1.67)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before-empty.pas exit 0	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before-empty.pas proof line	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before-empty.pas unit byte-identical to after-empty.pas	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section C before-empty.pas no proof line left	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section D before-empty.pas rule silent on the fixed unit	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section D before-empty.pas second --fix: exit 0, no byte changed	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section E decline-oneline.pas still fires 1	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section E decline-oneline.pas: no byte changed, no gate run	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section E decline.pas still fires 1	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	legacy-initialization-section F unit byte-identical after the refusal	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical A rules --json fixable=true, default_enabled=false	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical A fix_manual_only=True	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical B before-oneline.pas fires 1	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical B before-oneline.pas positive control: silent without --enable	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before-oneline.pas exit 0	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before-oneline.pas proof line	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before-oneline.pas unit byte-identical to after-oneline.pas	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before-oneline.pas no proof line left	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical D before-oneline.pas rule silent on the fixed unit	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical D before-oneline.pas second --fix: exit 0, no byte changed	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical B before.pas fires 2	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical B before.pas positive control: silent without --enable	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before.pas exit 0	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before.pas proof line	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before.pas unit byte-identical to after.pas	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical C before.pas no proof line left	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical D before.pas rule silent on the fixed unit	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical D before.pas second --fix: exit 0, no byte changed	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical E decline.pas still fires 2	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical E decline.pas: no byte changed, no gate run	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical F gate refuses: exit 1, REFUSED (not-compiled)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical F unit byte-identical after the refusal	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical G refuse.pas silent with the index (RcfAlpha and RcfZeta both declare TThing: the order matters)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical G positive control: refuse.pas linted without an index fires 1	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical G gate refuses: exit 1, REFUSED (compile-error)	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical G unit byte-identical after the refusal	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical G positive control: --no-compile-gate writes the sort	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v167_RCF3	uses-not-alphabetical H manual-only: a batch --fix without --fix-rule changes no byte	TDLT4e10V167Rcf3Test.TT4e10Rcf3Check	exe	check-for-check
+autotest__run_v163_LKMENU	M0 model tests build	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	M1 model cases pass, TestLookupSource ran	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S1 dialog has the Lookup source column	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S2 dialog hint carries the tier row	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S3 the cells carry Source in the column order	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S4 lookup-source run before the dialog	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S5 the run is a report: no --apply, no --select	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S6 settings page names fieldrepo.lookup.tier	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S7 repo-lookup-source.md has Tiers	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S8 field-repository-forms.md has Tiers	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v163_LKMENU	S9 dpk still lists FieldSelectDialog and Model	TDLT3s2LkmenuTest.T1LkmenuCheck	exe	check-for-check
+autotest__run_v164_enumgen	H-0 the generator harness compiles	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	H-1 the harness passed (no FAIL line, PASS summary)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-0 the harness wrote GenEnums.pas and GenEnumsTests.pas	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-1 the generated unit and tests compile (dcc64, no error)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-1b the generated unit compiles with 0 W1023 (signed/unsigned compare, FIX165b)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	R-2 the generated DUnitX tests ran and all passed (4 fixtures x 5 tests = 20)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	T-0 the harness wrote GenEnumsA.pas and GenEnumsB.pas	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	T-1 both units compile in one program (dcc64, no error)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	T-2 each unit raises its OWN range exception class (two distinct classes)	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-1 exit 0, the unit and its Tests unit are written	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-2 the report names TTktVerd as skipped and the out-of-set Z=1	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-3 the verb writes the same code as the library	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v164_enumgen	V-4 an input that is not enum-candidates/1 is exit 1	TDLT3s3EnumgenTest.T1EnumgenCheck	exe	check-for-check
+autotest__run_v165_ORMTC_enum_bytetag	H-0 the planner harness compiles	TDLT3s10V165OrmtcEnumBytetagTest.T1OrmtcCheck	exe	check-for-check
+autotest__run_v165_ORMTC_enum_bytetag	H-1 the harness passed (no FAIL line, PASS summary)	TDLT3s10V165OrmtcEnumBytetagTest.T1OrmtcCheck	exe	check-for-check
+autotest__run_v165_ORMT_A1	R1a the generated units compile with the stubs	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A1	R1b no compiler hint or warning in uORDERS / uORDERS_SERVER	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A1	R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip	TDLT3s10V165OrmtA1Test.T1OrmtA1Check	exe	check-for-check
+autotest__run_v165_ORMT_A2	R1a the generated units compile with the stubs (object units and the _SERVER units)	TDLT3s10V165OrmtA2Test.T1OrmtA2Check	exe	check-for-check
+autotest__run_v165_ORMT_A2	R1b no compiler hint or warning in the generated units	TDLT3s10V165OrmtA2Test.T1OrmtA2Check	exe	check-for-check
+autotest__run_v165_ORMT_A2	R1c OrmTemplateRun: setters, stream round trip, Initialize	TDLT3s10V165OrmtA2Test.T1OrmtA2Check	exe	check-for-check
+autotest__run_v165_ORMT_A3	R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips	TDLT3s10V165OrmtA3Test.T1OrmtA3Check	exe	check-for-check
+autotest__run_v165_ORMT_A3	R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)	TDLT3s10V165OrmtA3Test.T1OrmtA3Check	exe	check-for-check

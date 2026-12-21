@@ -1,3 +1,2 @@
 run_docs_surface_harvest_lib.ps1	skipped: tests a PowerShell library (tools\docs-surface-harvest) plus featuregen; there is no engine behaviour to twin, the runner stays until the parity-gate plan decides
 run_repo_cli_seed_live.ps1	skipped: needs an embedded or live Firebird 4 scratch database made by lib\FirebirdScratch.ps1 plus fbclient.dll on PATH (a machine state the twin cannot make without the shared scratch-Firebird helper)
-run_v1511_lint_phase_budget.ps1	skipped: needs a large real PROJECT index (-DbPath or DL_V1511_DB) and SKIPs without it; no such DB in the tree, so the budget cannot be measured here

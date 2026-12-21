@@ -31,18 +31,16 @@ $Reported = @(
   # 152 INT: the two layout-v2 guards copy exe + dlls + rules into their own WorkDir engine and write their
   # own manifests (already hermetic); converting them moved their "real drag-lint.json beside the exe
   # untouched" watch onto the hermetic copy, so HG3's conversion of these two was reverted.
-  'run_heavy_initialization.ps1'  # v151 INT: names drag-lint.json only to explain why its control passes --library-db none -- it no longer depends on the manifest
+  # (2.2 PSF22C: run_heavy_initialization.ps1 retired into DLT.T5bs1.HeavyInitialization; its entry is gone.)
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
   'run_docs_sync_guard.ps1'                    # '--no-manifest' in the gen-orm-tests flag table (run manifest flag)
-  'DLTester DLT.T4cs6.V166Ormt2B'               # (runner retired 1.70) M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
   'DLTester DLT.T4gs3.RunFlagVerbMap'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
+  # (2.3 STALENAMES: run_v166_ORMT2_B, run_v152_FIXLIB and run_v167_TAILS167_LINT were retired into DLTester twins; their entries are gone.)
   'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
   'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
-  'DLTester DLT.T3s9.V152FixLib'     # (runner retired 1.70) check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
-  'DLTester DLT.T4fS10.Tails167Lint' # (runner retired 1.70) 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
   'DLTester DLT.T170a.LintDisablePrunes'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
 )
 
@@ -77,6 +75,38 @@ try {
   Check 'P2 CONTROL fixture with the call / without the phrase is not flagged' (($fxFlag -notcontains 'run_good.ps1') -and ($fxFlag -notcontains 'run_unrelated.ps1'))
 } finally { [IO.Directory]::Delete($fx, $true) }
 
+# ---- 2.3 STALENAMES: every runner NAME a list or guard cites must exist ------------------
+# A retired runner's name left in a list reads as live and hides that the check moved. Scope: the quoted
+# 'run_*.ps1' entries of $Reported above, and the first column of every tests\dltester\areas\*\skipped.lst
+# (a skipped.lst row means "this runner still exists and was left PowerShell"; check-catalog-sync.ps1 -Fix drops stale rows).
+function Get-MissingRunnerNames([string[]]$Names, [string]$Root) {
+  $have = @{}
+  foreach ($f in Get-ChildItem -LiteralPath $Root -Recurse -File -Filter '*.ps1') { $have[$f.Name] = $true }
+  foreach ($n in $Names) {
+    $leaf = $n.Trim()
+    if ($leaf -notmatch '^run_[A-Za-z0-9_\-]+(\.ps1)?$') { continue }   # 'DLTester DLT.x' entries and prose rows name no .ps1
+    if ($leaf -notmatch '\.ps1$') { $leaf += '.ps1' }
+    if (-not $have.ContainsKey($leaf)) { $leaf }
+  }
+}
+$missReported = @(Get-MissingRunnerNames $Reported $TestsRoot)
+Check 'N1 every runner named in the Reported list exists' ($missReported.Count -eq 0) ("missing=[{0}]" -f ($missReported -join ','))
+$skipNames = New-Object System.Collections.Generic.List[string]
+foreach ($sf in Get-ChildItem -LiteralPath (Join-Path $TestsRoot 'dltester\areas') -Recurse -File -Filter 'skipped.lst') {
+  foreach ($ln in [IO.File]::ReadAllLines($sf.FullName)) {
+    if ($ln -match '^\s*(#|$|\()') { continue }
+    $skipNames.Add((($ln -split "`t")[0]))
+  }
+}
+$missSkipped = @(Get-MissingRunnerNames $skipNames.ToArray() $TestsRoot)
+Check 'N2 every runner named in a skipped.lst exists' ($missSkipped.Count -eq 0) ("missing=[{0}]" -f ($missSkipped -join ','))
+$fxN = Join-Path ([IO.Path]::GetTempPath()) ("hermetic_names_fx_$PID")
+[void][IO.Directory]::CreateDirectory($fxN)
+try {
+  [IO.File]::WriteAllText("$fxN\run_present.ps1", "# x`r`n")
+  $planted = @(Get-MissingRunnerNames @('run_present', 'run_planted_missing.ps1', 'DLTester DLT.X.Y') $fxN)
+  Check 'N3 POSITIVE CONTROL a planted missing runner name is reported, a present one and a DLTester entry are not' (($planted.Count -eq 1) -and ($planted[0] -eq 'run_planted_missing.ps1'))
+} finally { [IO.Directory]::Delete($fxN, $true) }
 # the HG1 guards that are still PowerShell must call it (1.69 TEST-CONV3 retired DLTester DLT.T4e4.ReconcileBackupName:
 # its DLTester twin DLT.T4e4.ReconcileBackupName runs on the hermetic DLTester engine)
 foreach ($n in 'run_explicit_db_strict','run_index_project_nodb_sibling_guard','run_target_compiler_d5') {

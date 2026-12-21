@@ -1,0 +1,100 @@
+autotest__run_v1511_lint_phase_budget	the profile run printed [lint-phase] lines	TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck	exe	check-for-check
+autotest__run_v1511_lint_phase_budget	budget: every phase <= <*> s, total <*> s <= <*> s	TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck	exe	check-for-check
+autotest__run_v1511_lint_phase_budget	control: a 0.0001 s threshold fails the same table	TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck	exe	check-for-check
+autotest__run_v1511_CLI_b16_rule_list_narrows	list findings == union of the two single-id runs	TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check	exe	check-for-check
+autotest__run_v1511_CLI_b16_rule_list_narrows	control: the union is not empty (the check can fail)	TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check	exe	check-for-check
+autotest__run_v1511_CLI_b16_rule_list_narrows	list run < 2 x the slower single-id run (<*>s < <*>s)	TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check	exe	check-for-check
+autotest__run_v1511_CLI_b16_rule_list_narrows	list run derived no --shared-db peer (no whole lint-all of a sibling -- possibly REAL -- DB)	TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check	exe	check-for-check
+autotest__run_v1511_CLI_b16_rule_list_narrows	text report: circular-uses is NOT REPORTED, not "none detected"	TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check	exe	check-for-check
+plugin__run_ancestry_name_collision	TTimer IS a TComponent, despite a record of the same name sorting first	TDLT220psf22fAncestryNameCollisionTest.T1AncestryNameCollisionCheck	exe	check-for-check
+plugin__run_ancestry_name_collision	TTimer is NOT a descendant of an absent ancestor	TDLT220psf22fAncestryNameCollisionTest.T1AncestryNameCollisionCheck	exe	check-for-check
+plugin__run_ancestry_name_collision	a name that is ONLY a record is still not a TComponent	TDLT220psf22fAncestryNameCollisionTest.T1AncestryNameCollisionCheck	exe	check-for-check
+plugin__run_ancestry_name_collision	an entirely unknown name is not a TComponent	TDLT220psf22fAncestryNameCollisionTest.T1AncestryNameCollisionCheck	exe	check-for-check
+plugin__run_about_freshness_states	CONTROL: an untouched index reports verdict=current	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	a MISSING resolver stamp is resolve-owed, not current	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	and it is flagged on the RESOLVER, not the indexer	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	an index a whole extractor version behind is reparse-owed	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	and it is flagged on the INDEXER	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	an index resolved by a NEWER engine is index-newer	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	CONTROL: the four states are four DISTINCT verdicts	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	FIXTURE INTEGRITY: the ageing write actually took	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	VerdictLine keeps the three verdicts on three severities, with honest text	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	the two owed states are NOT collapsed to one severity	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+plugin__run_about_freshness_states	POSITIVE CONTROL: mapping reparse-owed to dsOk makes half B FAIL	TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	dotted: H.FLeaf is TRhLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	call: H.Make(1) is TRhMid	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	chain call: H.Names().Make(2) is TRhMid	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: Zip.Zap has no type	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	call-rooted: H.Names().FLeaf is TRhLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	call-rooted: RhFree().FLeaf (no args)	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	call-rooted: RhFree2(1, 2).FLeaf (two args)	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	call-rooted: a dotted hop after the calls	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	call-rooted: bare call on the implicit Self	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: H.Names().NoSuch has no type	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: Zip.Make().Zap has no type	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	hard-cast shape: RhOne(1).FLeaf still typed	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	bare local: Q at RhUse(Q) is TRhLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: Q at its declaration has no type	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: a subject member wins the local	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: complete subject without it, the local	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: bare member of the subject	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: chain on a proved local	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: a call on the subject	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: Self is never a with member	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: T(x) that is a subject method, not a cast	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: a call head on a complete subject, then a field	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W03(Q)>Q	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W04(Q)>Q	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W06(H.FLeaf)>H.FLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W08(TRhLeaf(Q))>TRhLeaf(Q)	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W09(Q as TRhLeaf)>Q as TRhLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W11(TRhHolder(Q).FLeaf)>TRhHolder(Q).FLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W12(RhFree().FLeaf)>RhFree().FLeaf	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W14(TRhLeaf.Create)>TRhLeaf.Create	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W15(RhFree())>RhFree()	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for W18(TRhLeaf(Q))>TRhLeaf(Q)	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	with: unknown for TRhHolder(Q)	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: after the with Q is the local	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: a with first subject is not in its scope	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: a with first subject cast answers	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	descent: TRhLeaf from TRhBase is yes	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	descent: case-insensitive	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	descent: a type descends from itself	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: unrelated ancestor is no	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: TRhOther from TRhBase is no	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	unfollowable: named ancestor is yes	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	unfollowable: other ancestor is unknown, never no	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	control: unknown type is unknown	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	no table: every LEAF is -	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	every expression reached a node	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	no double row: G5 shape has ONE member-access	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	G6: H.Names().FLeaf has ONE member-access	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	G6: the write form binds the field too	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint-project__ref-type-helpers__run_ref_type_helpers	no table: descent answers as with the table	TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	exe	check-for-check
+lint__run_hover_parameter_facts	parameter hover returns a model	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	kind is parameter	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	signature carries the const modifier	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	summary is the <param> text	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine hover returns a model	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	the routine has a summary of its own	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	the parameter summary is NOT the routine summary	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine kind is a method	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine signature is the full one	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+lint__run_hover_parameter_facts	routine still lists its params	TDLT220psf22fHoverParameterFactsTest.T1HoverParameterFactsCheck	exe	check-for-check
+autotest__run_v152_ATLB	component ctor: hides-ancestor-virtual fires at line 22	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	component ctor: positive control -- rule disabled, no finding	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	component-create-without-override is NOT a catalog id (refused duplicate)	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	debug-display-placeholder is a catalog id	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	fixture folder indexed	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private fires at line 16	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private fires at line 17	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private silent at line 18	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private silent at line 19	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private silent at line 20	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private silent at line 21	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private silent at line 23	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UOwn.pas: member-could-be-private silent at line 26	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	UShared.pas: member-could-be-private silent at line 13	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	default OFF: no member-could-be-private finding without --rule	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	control: UShared without dl:shared is reported	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check
+autotest__run_v152_ATLB	control: UsedElsewhere reported once no other file references it	TDLT4cs6AtlbTest.T4cs6Atlb_Check	exe	check-for-check

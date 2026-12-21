@@ -133,3 +133,11 @@ initialization
   TDUnitX.RegisterTestFixture(TDLT2i1FlowTest);
 
 end.
+// positive-control: managed-result-read-first
+// positive-control: same-variable-two-var-params
+// positive-control: address-of-nested-routine
+// positive-control: var-param-never-written
+// positive-control: value-param-assigned
+// positive-control: constant-return
+// positive-control: redundant-field-init
+// positive-control: absolute-overlay

@@ -1,0 +1,12 @@
+# autotest__run_v163_LKMENU	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22D2 AGREE run
+M0 model tests build	static+runtime	1	
+M1 model cases pass, TestLookupSource ran	static+runtime	1	
+S1 dialog has the Lookup source column	static+runtime	1	
+S2 dialog hint carries the tier row	static+runtime	1	
+S3 the cells carry Source in the column order	static+runtime	1	
+S4 lookup-source run before the dialog	static+runtime	1	
+S5 the run is a report: no --apply, no --select	static+runtime	1	
+S6 settings page names fieldrepo.lookup.tier	static+runtime	1	
+S7 repo-lookup-source.md has Tiers	static+runtime	1	
+S8 field-repository-forms.md has Tiers	static+runtime	1	
+S9 dpk still lists FieldSelectDialog and Model	static+runtime	1	

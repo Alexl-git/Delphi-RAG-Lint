@@ -50,7 +50,7 @@ $ErrorActionPreference = 'Stop'; $fail = $false
 # v165 EXT-PIN X16: every hashed span is reduced to its CODE first (comments dropped, directives and
 # strings kept, whitespace collapsed) -- a comment-only edit no longer forces a re-pin. See the PascalCodeOnly block below.
 # >>> PascalCodeOnly (v165 EXT-PIN X16) -- kept IDENTICAL in run_extractor_version_guard.ps1 and
-# run_resolver_version_guard.ps1 (DLTester DLT.T3s5.X16CommentEditGuard asserts it). Inline, not a lib: runners copy
+# the resolver guard twin DLT.T4cs5.ResolverVersionGuard (DLTester DLT.T3s5.X16CommentEditGuard asserts it). Inline, not a lib: runners copy
 # a guard alone into a scratch tree (P1_guard_drift, v156_FIXRA, BK-TOOLING). Comments dropped ( // { } (* *) ),
 # {$..} / (*$..*) directives and '...' strings kept verbatim, whitespace + comment runs collapse to one space.
 $script:PascalCodeOnlyRx = [regex]::new(
@@ -136,7 +136,7 @@ Check 'no hashed unit uses a unit excluded as not-extraction' ($exclUsers.Count 
 # CONTAINS (receiver_text, member_accesses.mode, ...), so it is part of the
 # extraction surface -- but hashing all of Storage.SQLite.pas would trip this
 # guard (and demand a ~5 h re-parse) on every READER change. So it is sliced by
-# routine, as run_resolver_version_guard.ps1 does: only the emit routines below.
+# routine, as the resolver guard twin does: only the emit routines below.
 # Resolve writers (Resolve*, UpsertCallEdge) are the RESOLVER guard's surface
 # (tests\resolver-surface.txt) and are deliberately not repeated here.
 # DRIFT: a new top-level Upsert*/Put*/Insert*/Write* routine in the file that is

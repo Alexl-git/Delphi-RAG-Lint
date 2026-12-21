@@ -1,0 +1,14 @@
+# autotest__run_v164_enumgen	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22D2 AGREE run
+H-0 the generator harness compiles	static+runtime	1	
+H-1 the harness passed (no FAIL line, PASS summary)	static+runtime	1	
+R-0 the harness wrote GenEnums.pas and GenEnumsTests.pas	static+runtime	1	
+R-1 the generated unit and tests compile (dcc64, no error)	static+runtime	1	
+R-1b the generated unit compiles with 0 W1023 (signed/unsigned compare, FIX165b)	static+runtime	1	
+R-2 the generated DUnitX tests ran and all passed (4 fixtures x 5 tests = 20)	static+runtime	1	
+T-0 the harness wrote GenEnumsA.pas and GenEnumsB.pas	static+runtime	1	
+T-1 both units compile in one program (dcc64, no error)	static+runtime	1	
+T-2 each unit raises its OWN range exception class (two distinct classes)	static+runtime	1	
+V-1 exit 0, the unit and its Tests unit are written	static+runtime	1	
+V-2 the report names TTktVerd as skipped and the out-of-set Z=1	static+runtime	1	
+V-3 the verb writes the same code as the library	static+runtime	1	
+V-4 an input that is not enum-candidates/1 is exit 1	static+runtime	1	

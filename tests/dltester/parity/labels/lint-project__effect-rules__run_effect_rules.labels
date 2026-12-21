@@ -1,0 +1,2 @@
+# lint-project__effect-rules__run_effect_rules	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22C AGREE run
+four effect rules: SC OFF, PG/UT/LI ON by default; every trigger fires, every control silent	static+runtime	1	
