@@ -52,6 +52,20 @@ the context of an AI model. Let it read `GRAPH_REPORT.md` first, cut a part with
 
 The same sources give the same bytes: nothing in the file depends on the time of the run.
 
+## Documents outside the index: `--with-docs`
+
+The text layer above covers only what the index read: the `.md`, config, SQL and PDF files beside the project file. `--with-docs <dir|file|glob>` (with `--format json` or `graphify`) reads more documents at export time -- a `docs` tree elsewhere, a wiki checkout -- and links them to the units **and symbols** they name. Nothing is stored in the index.
+
+* Read: `.md`, `.markdown`, `.txt`, in path order; a folder is searched with its subfolders, a glob (`docs\*.md`) in its folder and the subfolders. Other files, files over 4 MiB and files with a NUL byte are not read and are counted (`skipped_files`). Fenced code blocks are not read.
+* Nodes: one `document` per file, one `section` per Markdown heading (graphify: sections only at `--level symbol`).
+* A name links only when the index declares exactly one entity of that name (the overloads of one routine count as one): an exact qualified name (`MyUnit.TWidget.Run`, also in plain prose) links `certain` (graphify EXTRACTED); the only match of a backticked bare or partly qualified name (`TWidget`, `TWidget.Run()`) links `inferred` (graphify INFERRED). A backticked name with several candidates makes no link and is counted (`dropped_ambiguous`, names in `doc_dropped`); one nothing declares is counted as `unknown`. A dotted word in prose that is not a qualified name (`README.md`, `e.g.`) is ignored.
+* json: `doc_nodes`, `doc_links` (from, to = the declaring file, unit, qname, kind, name, confidence, line, weight), `doc_counts`, `doc_dropped`. graphify: `document` nodes, `contains` document -> section, `references` (context `mentions`) node -> symbol, and `drag_lint.doc_links` counts in the header. stderr gets one summary line.
+* Other formats, and a path that does not exist, end with exit code 2 and write no file.
+
+```text
+drag-lint graph --db app.sqlite --format graphify --with-docs ..\docs --output graph.json
+```
+
 ## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...
 
