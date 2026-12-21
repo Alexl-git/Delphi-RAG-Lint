@@ -33,7 +33,7 @@ Off by default. In `%APPDATA%\drag-lint\settings.json`:
 }
 ```
 
-$maxFactsBytes is the byte cap of the facts packet (default 131072 = 128 KiB since 2.2; was 64 KiB). Over it, or over 300 nodes, the nearest rows are kept and the packet's notes line says how many went. A model only describes a `dl-chart-facts/2` packet; any other schema id is rejected.
+$maxFactsBytes is the byte cap of the facts packet (default 131072 = 128 KiB since 2.2; was 64 KiB). Over it, or over 300 nodes, the nearest rows are kept and the packet's notes line says how many went. A model only describes a `dl-chart-facts/2` packet; any other schema id is rejected. A malformed settings.json is never silent: sk prints one warning line (warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): <why>) and uses the defaults; describe and --describe stop with exit 2. The file is parsed once per process.
 
 One transport: an OpenAI-compatible endpoint (Ollama by default; also LM Studio,
 llama.cpp, vLLM, OpenAI, OpenRouter). A non-local endpoint is refused unless

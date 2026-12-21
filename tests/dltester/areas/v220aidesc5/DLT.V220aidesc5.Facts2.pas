@@ -27,6 +27,12 @@ type
     [Test] procedure FactsByteCapReachesTheAskCommand;
     /// <summary>The validator accepts a /2 packet and rejects a /1 or schema-less one naming the schema.</summary>
     [Test] procedure ValidatorChecksTheSchemaId;
+    /// <summary>The settings file is parsed once per process per path, however many times the verbs ask for it (counter).</summary>
+    [Test] procedure SettingsAreParsedOncePerProcess;
+    /// <summary>A malformed settings.json gives exactly one warning line (exact text) and the default cap; a good file gives none.</summary>
+    [Test] procedure MalformedSettingsGiveOneWarningAndTheDefaultCap;
+    /// <summary>AskFactsCap reads aiDescribe.maxFactsBytes from the file; an explicit argument wins.</summary>
+    [Test] procedure AskFactsCapReadsTheSetting;
   end;
 
 implementation
@@ -41,6 +47,9 @@ uses
 const
   CAP_DEFAULT = 131072;
   CAP_CUSTOM = 262144;
+  ASKS = 3;
+  CAP_SMALL = 4096;
+  CAP_EXPLICIT = 8192;
   SITE_LINE = 42;
   ANY_LINE = 7;
 
@@ -159,6 +168,81 @@ begin
   Assert.IsFalse(Old.Ok, 'a /1 packet is rejected');
   Assert.Contains(Old.Reason, 'dl-chart-facts/1');
   Assert.IsFalse(ValidateDescription(ANSWER, '{"nodes": [{"id": "n0", "qname": "A.Leaf"}]}').Ok, 'no schema is rejected');
+end;
+
+procedure TDLV220Facts2Test.SettingsAreParsedOncePerProcess;
+begin
+  var Err: string;
+  var Dir:= TPath.Combine(TPath.GetTempPath, 'dl-v230aicfg-' + TGuid.NewGuid.ToString);
+  TDirectory.CreateDirectory(Dir);
+  try
+    var P1:= TPath.Combine(Dir, 'a.json');
+    var P2:= TPath.Combine(Dir, 'b.json');
+    TFile.WriteAllText(P1, '{"aiDescribe": {"maxFactsBytes": 262144}}');
+    TFile.WriteAllText(P2, '{"aiDescribe": {"maxFactsBytes": ' + IntToStr(CAP_SMALL) + '}}');
+    AiSettingsCacheReset;
+    Assert.AreEqual(0, AiSettingsParseCount, 'reset zeroes the counter');
+    for var I:= 1 to ASKS do
+      Assert.AreEqual(CAP_CUSTOM, LoadAiDescribeSettingsCached(P1, Err).MaxFactsBytes, 'same value every time');
+    Assert.AreEqual(1, AiSettingsParseCount, 'three asks, one parse');
+    // control: a second path is a second parse with its own value (the cache is keyed, not global)
+    Assert.AreEqual(CAP_SMALL, LoadAiDescribeSettingsCached(P2, Err).MaxFactsBytes, 'second path value');
+    Assert.AreEqual(2, AiSettingsParseCount, 'second path parses once');
+    AiSettingsCacheReset;
+    LoadAiDescribeSettingsCached(P1, Err);
+    Assert.AreEqual(1, AiSettingsParseCount, 'after a reset the file is read again');
+  finally
+    AiSettingsCacheReset;
+    TDirectory.Delete(Dir, True);
+  end;
+end;
+
+procedure TDLV220Facts2Test.MalformedSettingsGiveOneWarningAndTheDefaultCap;
+begin
+  var Err: string;
+  var Path:= TPath.Combine(TPath.GetTempPath, 'dl-v230aicfg-' + TGuid.NewGuid.ToString + '.json');
+  try
+    TFile.WriteAllText(Path, '{ "aiDescribe": {"maxFactsBytes": 262144');
+    AiSettingsCacheReset;
+    var S:= LoadAiDescribeSettingsCached(Path, Err);
+    Assert.AreNotEqual('', Err, 'the malformed file is reported');
+    Assert.AreEqual(CAP_DEFAULT, S.MaxFactsBytes, 'defaults are used');
+    Assert.AreEqual('warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): ' + Err,
+      AiSettingsWarning(Err), 'exact warning text');
+    var A:= Default(TAskVerbArgs);
+    A.SettingsPath:= Path;
+    var Warning: string;
+    Assert.AreEqual(CAP_DEFAULT, AskFactsCap(A, Warning), 'ask: default cap');
+    Assert.AreEqual(AiSettingsWarning(Err), Warning, 'ask: the same one-line warning');
+    Assert.IsFalse(Warning.Contains(#10), 'one line');
+    // control: a good file warns about nothing
+    TFile.WriteAllText(Path, '{"aiDescribe": {"maxFactsBytes": 262144}}');
+    AiSettingsCacheReset;
+    LoadAiDescribeSettingsCached(Path, Err);
+    Assert.AreEqual('', AiSettingsWarning(Err), 'a good file: no warning');
+  finally
+    AiSettingsCacheReset;
+    TFile.Delete(Path);
+  end;
+end;
+
+procedure TDLV220Facts2Test.AskFactsCapReadsTheSetting;
+begin
+  var Path:= TPath.Combine(TPath.GetTempPath, 'dl-v230aicfg-' + TGuid.NewGuid.ToString + '.json');
+  try
+    TFile.WriteAllText(Path, '{"aiDescribe": {"maxFactsBytes": 262144}}');
+    AiSettingsCacheReset;
+    var A:= Default(TAskVerbArgs);
+    A.SettingsPath:= Path;
+    var Warning: string;
+    Assert.AreEqual(CAP_CUSTOM, AskFactsCap(A, Warning), 'the setting reaches the ask cap');
+    Assert.AreEqual('', Warning, 'no warning');
+    A.FactsMaxBytes:= CAP_EXPLICIT;
+    Assert.AreEqual(CAP_EXPLICIT, AskFactsCap(A, Warning), 'an explicit argument wins');
+  finally
+    AiSettingsCacheReset;
+    TFile.Delete(Path);
+  end;
 end;
 
 initialization

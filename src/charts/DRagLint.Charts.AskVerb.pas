@@ -194,6 +194,13 @@ function NormaliseAskQuestion(const pTyped: string; out pId: string): Boolean;
 /// </remarks>
 function AskCommandOf(const pArgs: TAskVerbArgs): TReportCommand;
 
+/// <summary>The byte cap of the facts packet for one ask: the explicit argument, else aiDescribe.maxFactsBytes from settings.json, else the default.</summary>
+/// <param name="pArgs">The parsed arguments (FactsMaxBytes, SettingsPath).</param>
+/// <param name="pWarning">'' or the one-line warning when settings.json is malformed (the default cap is used then).</param>
+/// <returns>The cap in bytes; never 0.</returns>
+/// <remarks>Reads the settings through the per-process cache (LoadAiDescribeSettingsCached): a verb that also needs the describe settings parses the file once.</remarks>
+function AskFactsCap(const pArgs: TAskVerbArgs; out pWarning: string): Integer;
+
 /// <summary>Runs `drag-lint ask`.</summary>
 /// <param name="pArgs">The parsed arguments.</param>
 /// <param name="pProducer">The producer to answer with; nil = TDelphiProducer (live indexes
@@ -404,6 +411,17 @@ begin
   A.Name:= pName;
   A.Value:= pValue;
   pCmd.Args:= pCmd.Args + [A];
+end;
+
+function AskFactsCap(const pArgs: TAskVerbArgs; out pWarning: string): Integer;
+begin
+  Result:= pArgs.FactsMaxBytes;
+  pWarning:= '';
+  if Result > 0 then
+    Exit;
+  var Err: string;
+  Result:= LoadAiDescribeSettingsCached(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, Err).MaxFactsBytes;
+  pWarning:= AiSettingsWarning(Err);
 end;
 
 function AskCommandOf(const pArgs: TAskVerbArgs): TReportCommand;
@@ -664,7 +682,7 @@ begin
   begin
     { the settings are read BEFORE any work: off (the default) writes nothing and exits 2 naming the setting }
     var SettingsError: string;
-    DescribeCtx.Settings:= LoadAiDescribeSettings(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, SettingsError);
+    DescribeCtx.Settings:= LoadAiDescribeSettingsCached(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, SettingsError);
     DescribeCtx.Transport:= pArgs.DescribeTransport;
     DescribeCtx.Store:= pArgs.DescribeStore;
     if SettingsError <> '' then
@@ -679,8 +697,11 @@ begin
   if R.Args.FactsMaxBytes = 0 then
   begin
     { the packet is built on every ask, so its byte cap is read whether or not --describe was given; a bad file keeps the default }
-    var CapError: string;
-    R.Args.FactsMaxBytes:= LoadAiDescribeSettings(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, CapError).MaxFactsBytes;
+    var CapWarning: string;
+    R.Args.FactsMaxBytes:= AskFactsCap(pArgs, CapWarning);
+    { --describe already stops on a malformed file (exit 2, above); every other ask says so once and carries on }
+    if (CapWarning <> '') and not (pArgs.Describe or pArgs.DescribeDryRun) then
+      Writeln(ErrOutput, CapWarning);
   end;
   R.Args.Question:= Id;
   R.Engine:= if pArgs.Engine <> '' then pArgs.Engine else ParamStr(0);
