@@ -1,0 +1,24 @@
+{
+  "id": "quick-start",
+  "title": "Quick Start (10 minutes)",
+  "group": "docs",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.0.0",
+  "summary": "A ten-minute path from download to the first index, lint, search, chart and AI-agent answer",
+  "intro": "Read this first. It walks through installing drag-lint, indexing your project, linting, finding symbols and callers, drawing a chart, wiring an AI agent and using the DL Console, with a link to the full page for each step.",
+  "wikiPage": "Quick-Start",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "docs/wiki/Quick-Start.md"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+  }
+}
