@@ -74,7 +74,7 @@ type
   /// <summary>The documents of one --with-docs argument, their mentions and, after Resolve, their links.</summary>
   /// <remarks>Not thread-safe. Call AddText or Scan, then Resolve once, then read. Same files and same index give the
   /// same nodes, links and JSON text.</remarks>
-  TDocLinks = class  // dl:ok high-response -- one job: scan, match, write; the response set is the RTL / FireDAC calls of that one pipeline
+  TDocLinks = class  // dl:ok high-response@2a51 -- one job: scan, match, write; the response set is the RTL / FireDAC calls of that one pipeline
   strict private
     type
       TMention = record
@@ -99,7 +99,7 @@ type
     class function Lookup(pQuery: TFDQuery; const pName: TDocName): TOutcome; static;
     procedure AddLink(const pMention: TMention; const pOutcome: TOutcome; pAt: TDictionary<string, Integer>);
   public
-    /// <summary>An empty set.</summary>
+    /// <summary>Creates an empty set.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
     destructor Destroy; override;
@@ -149,7 +149,7 @@ const
 /// <returns>Backticked identifiers and dotted chains (Backticked = True), then dotted chains outside the backticks
 /// (Backticked = False), each in order of appearance. A backticked span that is not an identifier or a dotted chain
 /// (code, an expression) gives nothing.</returns>
-function DocNames(const pLine: string): TArray<TDocName>;  // dl:ok unused-public-symbol -- public for the white-box test area v210doclinks (NamesOfALine)
+function DocNames(const pLine: string): TArray<TDocName>;  // dl:ok unused-public-symbol@56fd -- public for the white-box test area v210doclinks (NamesOfALine)
 
 implementation
 
