@@ -1293,7 +1293,7 @@ function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const A
 /// <param name="AKey">The defaults key that chose the target (db, project).</param>
 /// <param name="AConfigFile">The .drag-lint.json that held the key.</param>
 /// <returns>True = refused (message on stderr; the caller exits ISOGUARD_EXIT, 2, and writes nothing).
-/// False when the engine is deployed (exe under third_party\dll-win32|dll-win64) or isolated.</returns>
+/// False when the engine is deployed (exe under third_party\dll-win32|dll-win64), installed (EngineIsInstalled) or isolated.</returns>
 /// <remarks>A machine-wide C:\Projects\.drag-lint.json names real databases; an engine copy staged in
 /// C:\TEMP or a lane folder used to write them (incident 2026-12-05, 5 DBs). Reads stay allowed.
 /// An explicit --db never reaches this check (it clears the config flag). Touches: stderr.</remarks>
@@ -2423,10 +2423,10 @@ end; // procedure
 function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
 begin
   var EngineDir: string:= ExtractFilePath(ParamStr(0));
-  Result:= not (TManifestIO.EngineIsDeployed(EngineDir) or TManifestIO.IsIsolated(EngineDir));
+  Result:= not (TManifestIO.EngineIsDeployed(EngineDir) or TManifestIO.EngineIsInstalled(EngineDir) or TManifestIO.IsIsolated(EngineDir));
   if not Result then Exit;
   Writeln(ErrOutput, Format('ERROR: %s: refusing to write -- the "%s" key of %s chose the target, and this engine (%s) is neither ' +
-    'the deployed build (third_party\dll-win32 or dll-win64) nor isolated ("isolated": true in its own drag-lint.json). ' +
+    'the deployed build (third_party\dll-win32 or dll-win64), an installed engine (layout v2 / Program Files) nor isolated ("isolated": true in its own drag-lint.json). ' +
     'Pass --db <file.sqlite> (or --repo <file>) explicitly, or add "isolated": true to this engine''s drag-lint.json. ' +
     'Nothing was written; exit 2.', [AVerb, AKey, AConfigFile, EngineDir]));
 end;

@@ -34,6 +34,7 @@ type
     FIsolatedOut: string;
     FIsolatedDbExists: Boolean;
     FReadOut: string;
+    FInstalledDbExists: Boolean;
   public
     /// <summary>Builds the scratch engines and runs every child once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -53,6 +54,8 @@ type
     [Test] procedure ControlDeployedLayoutStillWrites;
     /// <summary>Positive control: an isolated engine reads no defaults file, so it never takes a config db.</summary>
     [Test] procedure ControlIsolatedEngineIgnoresConfigDb;
+    /// <summary>Positive control: an installed-layout copy (layout v2, manifest in %APPDATA%) honours the config db.</summary>
+    [Test] procedure ControlInstalledLayoutStillWrites;
     /// <summary>Reads stay allowed: a stray engine answers a read verb with the config db.</summary>
     [Test] procedure StrayEngineStillReads;
   end;
@@ -90,6 +93,18 @@ begin
   finally
     for var I: Integer:= 0 to High(Names) do
       if Saved[I] <> '' then SetEnvironmentVariable(PChar(Names[I]), PChar(Saved[I]));
+  end;
+end;
+
+{ RunNeutral with APPDATA pointing at pRoaming (layout v2 is the default once DRAGLINT_LAYOUT is cleared). }
+function RunWithAppData(const pExe, pCwd, pRoaming: string; const pArgs: array of string): string;
+begin
+  var SavedAppData: string:= GetEnvironmentVariable('APPDATA');
+  SetEnvironmentVariable('APPDATA', PChar(pRoaming));
+  try
+    Result:= RunNeutral(pExe, pCwd, pArgs);
+  finally
+    SetEnvironmentVariable('APPDATA', PChar(SavedAppData));
   end;
 end;
 
@@ -154,6 +169,15 @@ begin
     FIsolatedOut:= RunNeutral(Iso, Fx.P('s3'), ['index', Fx.P('s3\src')]);
     FIsolatedDbExists:= TFile.Exists(IsoDb);
 
+    { 4b. installed layout v2: the copy is stray by path, but its manifest is the %APPDATA% one }
+    var Inst: string:= EngineWith(Fx, 'inst', '');
+    Fx.Put('roaming\drag-lint\drag-lint.json', '{ "settings": { "maxJobs": 1 }, ' + EMPTY_INDEXES + ' }');
+    PutSrc(Fx, 's4\src');
+    var InstDb: string:= Fx.P('s4\inst.sqlite');
+    Fx.Put('s4\.drag-lint.json', '{"db": "' + InstDb.Replace('\', '/') + '"}');
+    RunWithAppData(Inst, Fx.P('s4'), Fx.P('roaming'), ['index', Fx.P('s4\src')]);
+    FInstalledDbExists:= TFile.Exists(InstDb);
+
     { 5. reads: the stray engine may still read the config db (built by the deployed engine in step 3) }
     FReadOut:= RunNeutral(Stray, Fx.P('s2'), ['query', '--name', 'Twice']);
   finally
@@ -207,6 +231,11 @@ procedure TDLV220IsoGuardTest.ControlIsolatedEngineIgnoresConfigDb;
 begin
   Assert.IsFalse(FIsolatedDbExists, 'isolated engine took the config db: ' + FIsolatedOut);
   Assert.IsFalse(FIsolatedOut.Contains('refusing to write'), FIsolatedOut);
+end;
+
+procedure TDLV220IsoGuardTest.ControlInstalledLayoutStillWrites;
+begin
+  Assert.IsTrue(FInstalledDbExists, 'an installed-layout engine did not honour the config db');
 end;
 
 procedure TDLV220IsoGuardTest.StrayEngineStillReads;

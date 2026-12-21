@@ -130,3 +130,5 @@ replace it. Three ways to get the banner anyway, all setup mistakes rather than 
   "db" key of <file> chose the target ...`, nothing written. Pass `--db <file.sqlite>` (or `--repo`) explicitly, or make
   the copy isolated. Reads, an explicit `--db`, a deployed-layout engine and an isolated engine are unaffected.
   Guards: DLTester area `v220isoguard` (each refusal has a writing positive control).
+
+  An engine that setup installed is never stray: layout v2 on and its manifest resolving to `%APPDATA%\drag-lint\drag-lint.json`, or an exe folder under Program Files / Program Files (x86) / `%LOCALAPPDATA%`, writes a defaults-file db as before.

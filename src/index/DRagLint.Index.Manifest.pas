@@ -672,6 +672,15 @@ type
       /// test, touches no file.</remarks>
       class function EngineIsDeployed(const AEngineDir: string): Boolean; static;
 
+      /// <summary>2.2 ISOGUARD: is the engine one that setup installed (installed layout v2)?</summary>
+      /// <param name="AEngineDir">Directory containing the drag-lint EXE.</param>
+      /// <returns>True when layout v2 is on and the engine's manifest resolves to the
+      /// <c>%APPDATA%\drag-lint\drag-lint.json</c> (the marker setup leaves), or the exe folder is under
+      /// Program Files, Program Files (x86) or %LOCALAPPDATA%. A copy in C:\TEMP or a lane folder is False.</returns>
+      /// <remarks>Such an engine may write a db a defaults file chose, like the deployed build. Touches:
+      /// environment, file system (manifest lookup).</remarks>
+      class function EngineIsInstalled(const AEngineDir: string): Boolean; static;
+
       /// <summary>The library Studio the engine's own manifest names: the string key
       /// <c>"settings": {"studio": "37.0"}</c> (a BDS key) of the manifest
       /// TInstalledLayout.ManifestLocation finds for AEngineDir (1.70 CFGISOLATE).</summary>
@@ -1985,6 +1994,25 @@ begin
     (SameText(ExtractFileName(Dir), 'dll-win32') or SameText(ExtractFileName(Dir), 'dll-win64')) and
     SameText(ExtractFileName(ExcludeTrailingPathDelimiter(ExtractFilePath(Dir))), 'third_party');
 end;
+class function TManifestIO.EngineIsInstalled(const AEngineDir: string): Boolean;
+
+  function Under(const ARoot: string): Boolean;
+  begin
+    var Root:= IncludeTrailingPathDelimiter(Trim(ARoot));
+    Result:= (Length(Root) > 3) and
+      IncludeTrailingPathDelimiter(TPath.GetFullPath(AEngineDir)).StartsWith(Root, True);
+  end;
+
+begin
+  Result:= False;
+  if AEngineDir = '' then Exit;
+  { the layout-v2 marker: the manifest this engine answers with is the %APPDATA% one }
+  if TInstalledLayout.Enabled and (TInstalledLayout.ManifestLocation(AEngineDir).Origin = moAppData) then Exit(True);
+  { setup's install roots }
+  Result:= Under(GetEnvironmentVariable('ProgramFiles')) or Under(GetEnvironmentVariable('ProgramFiles(x86)')) or
+    Under(GetEnvironmentVariable('LOCALAPPDATA'));
+end;
+
 class function TManifestIO.ConfiguredStudio(const AEngineDir: string): string;
 begin
   var Located:= TInstalledLayout.ManifestLocation(AEngineDir);
