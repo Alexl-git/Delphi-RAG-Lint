@@ -27998,7 +27998,7 @@ begin
       { 2.1 TAILS21D: name them, so a run that withheld a file says which one. }
       StaleNames:= '';
       for var I:= 0 to Min(StaleIds.Count, STALE_NAMES_SHOWN) - 1 do
-        StaleNames:= StaleNames + (if I = 0 then ': ' else ', ') + GetFilePath(StaleIds[I]);
+        StaleNames:= StaleNames + (if I = 0 then ': ' else ', ') + GetFilePath(StaleIds[I]);  // dl:ok query-in-loop@e871 -- REVIEWED 2026-12-21 TAILS21D: at most STALE_NAMES_SHOWN (5) lookups, only when files are withheld
       if StaleIds.Count > STALE_NAMES_SHOWN then
         StaleNames:= StaleNames + Format(' (+%d more)', [StaleIds.Count - STALE_NAMES_SHOWN]);
     finally

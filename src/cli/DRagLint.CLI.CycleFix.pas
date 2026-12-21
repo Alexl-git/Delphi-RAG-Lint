@@ -169,7 +169,7 @@ function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok
 /// neither make nor break one, and a re-index that resolves against the library may add copies the predicted
 /// index did not hold (2.1 TAILS21D, N39 run 1: 9 Indy/DevExpress/Spring groups made a correct fix "not
 /// verified"). A group with one project unit still counts.</remarks>
-function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const pCopyUnits: TArray<string>): Boolean;
+function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const pCopyUnits: TArray<string>): Boolean;  // dl:ok unused-public-symbol@25af -- REVIEWED 2026-12-21 TAILS21D: public for DLTester DLT.V210tailsd.CycleVerifyCopies, which calls it directly (as SameCyclesOutput)
 
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>
 /// <param name="pOpts">The flags.</param>
@@ -1147,20 +1147,23 @@ function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const p
   // pText without its copy-only group lines; the count / no-cycle / hint lines rebuilt for what is left.
   function WithoutCopyGroups(const pText: string): string;
   begin
+    var CountRe: TRegEx:= TRegEx.Create('^\d+ circular unit group\(s\) found:$');
+    var GroupRe: TRegEx:= TRegEx.Create('^\s*\[\d+ units\]\s+(?<units>.+?)\s{2,}\(.*$');
+    var SepRe  : TRegEx:= TRegEx.Create('\s*<->\s*');
     var Others: TArray<string>:= nil;
     var Groups: TArray<string>:= nil;
     for var L in CyclesLines(pText) do
     begin
       if SameText(Trim(L), CCycleNone) or SameText(TrimRight(L), TrimRight(CCycleEdgesHint)) or
-         TRegEx.IsMatch(L, '^\d+ circular unit group\(s\) found:$') then Continue;
-      var M:= TRegEx.Match(L, '^\s*\[\d+ units\]\s+(?<units>.+?)\s{2,}\(.*$');
+         CountRe.IsMatch(L) then Continue;
+      var M:= GroupRe.Match(L);
       if not M.Success then
       begin
         Others:= Others + [L];
         Continue;
       end;
       var AllCopies:= True;
-      for var U in TRegEx.Split(M.Groups['units'].Value, '\s*<->\s*') do
+      for var U in SepRe.Split(M.Groups['units'].Value) do
         if IndexText(Trim(U), pCopyUnits) < 0 then AllCopies:= False;
       if not AllCopies then Groups:= Groups + [L];
     end;
