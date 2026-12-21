@@ -33038,7 +33038,7 @@ begin
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
     else if Args.Command = 'lint-all'          then Result:= RunLintAll(Args)
     else if Args.Command = 'team-export'       then Result:= DoTeamExport      (Args)
-    else if Args.Command = PR_REPORT_VERB      then Result:= DoPrReport        (Args)
+    else if Args.Command = 'pr-report'         then Result:= DoPrReport        (Args)
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
     else if Args.Command = 'exceptions-sync'   then Result:= DoExceptionsSync  (Args)
     else if Args.Command = 'lint-project'      then Result:= DoLintProject     (Args)

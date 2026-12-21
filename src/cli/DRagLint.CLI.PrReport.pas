@@ -41,7 +41,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Types,
-  DRagLint.Core.Model, DRagLint.Report.TeamBundle, DRagLint.Site.PrReport, DRagLint.Query.Vcs;
+  DRagLint.Report.TeamBundle, DRagLint.Site.PrReport, DRagLint.Query.Vcs;
 
 const
   VERB_NAME = 'pr-report';
@@ -59,6 +59,7 @@ end;
   tool does not track yet counts as changed (the tool says WholeFile). }
 function ChangedFlags(const pRun: TTeamExportRun; const pBase: string; out pFlags: TArray<Boolean>; out pWhy: string): Boolean;
 begin
+  pFlags:= nil;
   var Copy: TVcsWorkingCopy;
   var Changed: IVcsChangedLines;
   Result:= FindWorkingCopy(pRun.Root, Copy, pWhy) and ChangedLinesSince(Copy, pBase, Changed, pWhy);
@@ -75,6 +76,24 @@ begin
   Result:= pRun.Name;
   if Result = '' then
     Result:= TPath.GetFileNameWithoutExtension(if pRun.ProjectFile <> '' then pRun.ProjectFile else pRun.DbPath);
+end;
+
+{ The comment file, UTF-8 without a BOM, its folder made when it is missing. False: pWhy says why not. }
+function WriteComment(const pFile, pText: string; out pWhy: string): Boolean;
+begin
+  pWhy:= '';
+  try
+    var Folder:= ExtractFilePath(ExpandFileName(pFile));
+    if Folder <> '' then
+      TDirectory.CreateDirectory(Folder);
+    TFile.WriteAllText(pFile, pText, TUTF8Encoding.Create(False));
+  except
+    on E: EInOutError do
+      pWhy:= E.Message;
+    on E: EStreamError do
+      pWhy:= E.Message;
+  end;
+  Result:= pWhy = '';
 end;
 
 function WritePrReport(const pRun: TTeamExportRun; const pOptions: TPrReportOptions): Integer;
@@ -100,19 +119,8 @@ begin
   Report.Base:= pOptions.Base;
   Report.FailOn:= pOptions.FailOn;
   Report.Selection:= SelectPrFindings(BundleFindings(pRun), Flags, Report.HasPrevious, Previous);
-  try
-    var Folder:= ExtractFilePath(ExpandFileName(pOptions.Output));
-    if Folder <> '' then
-      TDirectory.CreateDirectory(Folder);
-    TFile.WriteAllText(pOptions.Output, BuildPrComment(Report), TUTF8Encoding.Create(False));
-  except
-    on E: EInOutError do
-      Exit(Fail('cannot write ' + pOptions.Output + ': ' + E.Message));
-    on E: EDirectoryNotFoundException do
-      Exit(Fail('cannot write ' + pOptions.Output + ': ' + E.Message));
-    on E: EStreamError do
-      Exit(Fail('cannot write ' + pOptions.Output + ': ' + E.Message));
-  end;
+  if not WriteComment(pOptions.Output, BuildPrComment(Report), Reason) then
+    Exit(Fail('cannot write ' + pOptions.Output + ': ' + Reason));
   Result:= if PrFails(Report.Selection.New, Report.FailOn) then EXIT_FAIL else EXIT_OK;
   Writeln(Format('%s: %d new and %d fixed finding(s), status %s -> %s', [VERB_NAME, Length(Report.Selection.New),
     Length(Report.Selection.Fixed), if Result = EXIT_OK then 'pass' else 'fail', ExpandFileName(pOptions.Output)]));

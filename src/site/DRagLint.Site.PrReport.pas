@@ -163,16 +163,21 @@ end;
 
 function Listed(const pItems: TArray<TTeamFinding>; const pMoreWord: string): string;
 begin
-  Result:= '';
-  for var I:= 0 to Min(High(pItems), PR_MAX_LISTED - 1) do
-    Result:= Result + Line(pItems[I]);
-  if Length(pItems) > PR_MAX_LISTED then
-    Result:= Result + Format('- and %d more %s'#10, [Length(pItems) - PR_MAX_LISTED, pMoreWord]);
+  var Text:= TStringBuilder.Create;
+  try
+    for var I:= 0 to Min(High(pItems), PR_MAX_LISTED - 1) do
+      Text.Append(Line(pItems[I]));
+    if Length(pItems) > PR_MAX_LISTED then
+      Text.AppendFormat('- and %d more %s'#10, [Length(pItems) - PR_MAX_LISTED, pMoreWord]);
+    Result:= Text.ToString;
+  finally
+    Text.Free;
+  end;
 end;
 
 function Count(pCount: Integer; const pWhat: string): string;
 begin
-  Result:= Format('%d %s%s', [pCount, pWhat, IfThen(pCount = 1, '', 's')]);
+  Result:= Format('%d %s%s', [pCount, pWhat, if pCount = 1 then '' else 's']);
 end;
 
 function BuildPrComment(const pReport: TPrReport): string;
@@ -188,17 +193,14 @@ begin
     Result:= Result + (if Fails then '> [!CAUTION]' else '> [!NOTE]') + LF + '> ' + Headline + LF + '>' + LF + '> ' + Status + LF
   else
     Result:= Result + '## ' + Headline + LF + LF + Status + LF;
-  Result:= Result + LF + Format('Project %s, changes since `%s`.', [Plain(pReport.Project), Plain(pReport.Base)]) + LF;
+  Result:= Result + LF + Format('Project %s, changes since `%s`.', [Plain(pReport.Project), pReport.Base.Replace('`', '').Replace(#13, ' ').Replace(#10, ' ')]) + LF;
   if Length(New_) > 0 then
     Result:= Result + LF + '### New findings on changed lines' + LF + LF + Listed(New_, 'new findings');
   if pReport.HasPrevious and (Length(Fixed) > 0) then
   begin
-    Result:= Result + LF;
-    if pReport.Format = pfGitHub then
-      Result:= Result + '<details><summary>' + Count(Length(Fixed), 'fixed finding') + '</summary>' + LF + LF + Listed(Fixed, 'fixed') +
-        LF + '</details>' + LF
-    else
-      Result:= Result + '### ' + Count(Length(Fixed), 'fixed finding') + LF + LF + Listed(Fixed, 'fixed');
+    var Title:= Count(Length(Fixed), 'fixed finding');
+    Result:= Result + LF + (if pReport.Format = pfGitHub then '<details><summary>' + Title + '</summary>' + LF + LF + Listed(Fixed, 'fixed') +
+      LF + '</details>' + LF else '### ' + Title + LF + LF + Listed(Fixed, 'fixed'));
   end;
 end;
 
