@@ -1153,6 +1153,7 @@ procedure RefreshProjectIndex(var ARx: TUsesReindex);
 /// <param name="AProjectFile">The .dproj to index.</param>
 /// <param name="ADbPath">Its project index.</param>
 /// <param name="AVerb">The caller named in the failure line.</param>
+/// <param name="ALibraryDbs">v210 TAILS21F: every --library-db the calling verb received; each is forwarded to the child index (nil: none, the child resolves its own).</param>
 /// <returns>True when the child exited 0; on failure the reason goes to stderr.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto -->The multi-project rename's reindex callback (RefreshOwner's AReindex): an
@@ -1167,7 +1168,7 @@ procedure RefreshProjectIndex(var ARx: TUsesReindex);
 /// <seealso cref="DRagLint.CLI.Common.RefreshProjectIndex"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string = 'rename'): Boolean;
+function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string = 'rename'; const ALibraryDbs: TArray<string> = nil): Boolean;
 
 const
   { Milliseconds per second: proptree / convert progress, the shutdown and ide-release waits, the child re-index. }
@@ -2316,13 +2317,14 @@ end;
   DoIndex writes its progress to STDOUT, which is the lint run's output (and,
   under --json, a JSON document). True when the child exited 0; on failure its
   reason goes to stderr and RefreshOwner reports the owner unverified. }
-function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string): Boolean;
+function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string; const ALibraryDbs: TArray<string>): Boolean;
 var
   Rx: TUsesReindex;
 begin
   Rx        := Default(TUsesReindex);
   Rx.Project:= AProjectFile;
   Rx.Db     := ADbPath;
+  Rx.LibraryDbs:= ALibraryDbs;
   RefreshProjectIndex(Rx);
   Result:= Rx.Status = 'done';
   { 149 IC: AVerb names the caller -- the auto-create path printed 'rename:' too (148 IX). }

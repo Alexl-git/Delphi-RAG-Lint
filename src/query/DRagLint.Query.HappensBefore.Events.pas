@@ -905,7 +905,7 @@ begin
   end;
   var R:= Rows('SELECT r.file_id AS fid, f.path, r.start_line AS ln, r.start_col AS col, ' +
     'COALESCE(r.enclosing_symbol_id, 0) AS enc, COALESCE(e.qualified_name, '''') AS encq, ' +
-    'COALESCE(e.impl_start_line, e.start_line, 0) AS ist FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'COALESCE(NULLIF(e.impl_start_line, 0), e.start_line, 0) AS ist FROM refs r JOIN files f ON f.id = r.file_id ' +
     'LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id WHERE r.kind = ''write'' AND r.symbol_id IS NULL ' +
     'AND r.name_text = ' + Sq(FTargetName) + ' COLLATE NOCASE AND (r.file_id = ' + IntToStr(FTargetFileId) +
     ' OR r.file_id IN (SELECT file_id FROM unit_uses WHERE target_file_id = ' + IntToStr(FTargetFileId) +
@@ -948,7 +948,7 @@ begin
   for var N in WriteNames do Names:= Names + (if Names = '' then '' else ', ') + Sq(N);
   var R:= Rows('SELECT r.file_id AS fid, f.path, r.start_line AS ln, r.start_col AS col, r.end_line AS eln, ' +
     'r.end_col AS ecol, COALESCE(r.enclosing_symbol_id, 0) AS enc, COALESCE(e.qualified_name, '''') AS encq, ' +
-    'COALESCE(e.impl_start_line, e.start_line, 0) AS ist FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'COALESCE(NULLIF(e.impl_start_line, 0), e.start_line, 0) AS ist FROM refs r JOIN files f ON f.id = r.file_id ' +
     'LEFT JOIN symbols e ON e.id = r.enclosing_symbol_id WHERE r.kind = ''member-access'' AND ' +
     'r.symbol_id IS NULL AND r.name_text COLLATE NOCASE IN (' + Names + ') AND (r.file_id = ' +
     IntToStr(FTargetFileId) + ' OR r.file_id IN (SELECT file_id FROM unit_uses WHERE target_file_id = ' +
