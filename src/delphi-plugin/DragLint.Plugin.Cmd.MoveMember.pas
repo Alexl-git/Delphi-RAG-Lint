@@ -97,8 +97,8 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F22';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Rename Symbol...';
-  Command.Caption:= MOVE_MEMBER_CAPTION;
+  Command.AfterCaption:= 'Create Overload...';  { owner order: Rename -> Change Signature -> Create Overload -> Move Member -> Safe Delete }
+  Command.Caption:= 'Move Member...';  { = MOVE_MEMBER_CAPTION, written out: the menu-caption harvest of the guards reads literals }
   Command.Visible:= True;
   Command.Click:= InvokeMoveMember;
   Command.Surfaces:= [csMainMenu];

@@ -99,7 +99,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F16';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Rename Symbol...';  { target predecessor 'Change Signature...' (F12) is not merged yet: nearest present one }
+  Command.AfterCaption:= 'Change Signature...';  { owner order: Rename -> Change Signature -> Create Overload -> Move Member -> Safe Delete }
   Command.Caption:= 'Create Overload...';
   Command.Visible:= True;
   Command.Click:= InvokeCreateOverload;

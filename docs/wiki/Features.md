@@ -354,15 +354,16 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
 | [change-signature](change-signature) | `change-signature`; `mcp change_signature`; drag-lint > Refactor > Change Signature...; Editor: drag-lint > Change Signature... |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
-| [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload` |  |
+| [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload`; drag-lint > Refactor > Create Overload...; Editor: drag-lint > Create Overload... |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | drag-lint > Refactor > Extract Interface...; Editor: drag-lint > Extract Interface...; `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |
 | [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |
+| [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
-| [Move a routine, constant or type to another unit](move-member) | `move-member`; `mcp move_member` |  |
+| [Move a routine, constant or type to another unit](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
 | [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |
 | [Prepare heavy initialization for lazy loading (first phase)](lazy-init) | `lazy-init`; drag-lint > Refactor > Lazy Initialization... |  |
 | [Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor](Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor |  |
@@ -441,6 +442,9 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [import-coverage](import-coverage) | `import-coverage` | internal |
 | [Interface Implementors Report](interface-implementors) | `implementors`; `query implementors`; `mcp get_implementors`; `lsp textDocument/implementation`; `lsp textDocument/codeLens` |  |
 | [map-report](map-report) | `map-report` |  |
+| [MCP get_community](MCP-Get-Community) | `mcp get_community` |  |
+| [MCP god_nodes](MCP-God-Nodes) | `mcp god_nodes` |  |
+| [MCP graph_stats](MCP-Graph-Stats) | `mcp graph_stats` |  |
 | [metrics](metrics) | `metrics` |  |
 | [Migrate saved reports](migrate-reports) | `migrate-reports` |  |
 | [Overview (first-turn summary)](Overview-first-turn) | `overview` |  |

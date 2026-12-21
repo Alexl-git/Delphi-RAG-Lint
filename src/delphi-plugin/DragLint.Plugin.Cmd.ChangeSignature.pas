@@ -95,7 +95,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F12';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Extract Constant (literal at cursor)...';
+  Command.AfterCaption:= 'Rename Symbol...';  { owner order: Rename -> Change Signature -> Create Overload -> Move Member -> Safe Delete }
   Command.Caption:= 'Change Signature...';
   Command.Visible:= True;
   Command.Click:= InvokeChangeSignature;

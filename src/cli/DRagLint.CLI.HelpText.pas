@@ -331,9 +331,11 @@ begin
   Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
   Writeln('  drag-lint export obsidian    --db <file.sqlite>    --output-dir <dir>  [--open]');
   Writeln('  drag-lint top                --db <file.sqlite>    [--by fanin] [--limit N] [--json]');
-  Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]');
+  Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]');
   Writeln('                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line');
   Writeln('                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)');
+  Writeln('                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force');
+  Writeln('                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend');
   Writeln('  drag-lint todos              [<path>] [--json]       (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)');
   Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
   Writeln('  drag-lint diff               --db <old.sqlite> --db <new.sqlite>  [--json]');
@@ -815,7 +817,8 @@ begin
   Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
   Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
   Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
-  Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+  Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members), a graph header line (nodes, edges, communities, library excluded), cross-community links (the only link between two communities, weight <= 2) as a third kind of surprise, and the isolated units (no own unit uses them, they use none); --format ' +
+    'dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
   Writeln('  drag-lint communities        --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]');
   Writeln('                               groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;');
   Writeln('                               library excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);');
@@ -912,6 +915,8 @@ begin
   Writeln('       see wiki page: create-overload');
   Writeln('  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: extract-interface');
+  Writeln('  drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]');
+  Writeln('       see wiki page: extract-superclass');
   Writeln('  drag-lint gain [--since yyyy-mm-dd] [--json]');
   Writeln('       ^ tokens_returned is measured only for context and query --text; the other readers are estimated at 15 tokens per row');
   Writeln('       ^ The log is per user and best effort: an unwritable LOCALAPPDATA loses lines silently by design');
@@ -1451,9 +1456,11 @@ begin
   end;
   if pVerb = 'graph' then
   begin
-    Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]');
+    Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]');
     Writeln('                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line');
     Writeln('                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)');
+    Writeln('                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force');
+    Writeln('                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend');
     Exit;
   end;
   if pVerb = 'todos' then
@@ -2292,7 +2299,8 @@ begin
   end;
   if pVerb = 'report' then
   begin
-    Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+    Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members), a graph header line (nodes, edges, communities, library excluded), cross-community links (the only link between two communities, weight <= 2) as a third kind of surprise, and the isolated units (no own unit uses them, they use none); --format ' +
+    'dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
     Exit;
   end;
   if pVerb = 'communities' then

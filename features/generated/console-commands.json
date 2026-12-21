@@ -2437,10 +2437,10 @@
       "groupId": "graphs-reports",
       "entry": "export-graph-dot",
       "title": "Export Graph (DOT)",
-      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB",
+      "about": "Exports the call/reference graph as DOT, Mermaid, JSON, HTML, graphify graph.json for AI clients, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
       "wikiPage": "Export-Graph-DOT",
-      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]",
-      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
+      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]",
+      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)\n--format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force\n--communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend",
       "params": [
         {
           "name": "--db",
@@ -2450,9 +2450,9 @@
         },
         {
           "name": "--format",
-          "arg": "dot|mermaid|json|html|graphml|graphify|cypher",
+          "arg": "dot|mermaid|json|html|graphml|graphify|cypher|obsidian",
           "kind": "enum",
-          "values": ["dot", "mermaid", "json", "html", "graphml", "graphify", "cypher"]
+          "values": ["dot", "mermaid", "json", "html", "graphml", "graphify", "cypher", "obsidian"]
         },
         {
           "name": "--name",
@@ -10767,7 +10767,7 @@
       "about": "Summarises the health of a project's own code: god nodes, god units and surprising cross-folder connections, library stubs excluded",
       "wikiPage": "report",
       "usage": "report --db <file.sqlite> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]",
-      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
+      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members), a graph header line (nodes, edges, communities, library excluded), cross-community links (the only link between two communities, weight <= 2) as a third kind of surprise, and the isolated units (no own unit uses them, they use none); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
       "params": [
         {
           "name": "--db",
@@ -11757,6 +11757,119 @@
             ["--plan"],
             ["--apply", "--project"],
             ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "extract-superclass",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-superclass",
+      "title": "extract-superclass",
+      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate",
+      "wikiPage": "extract-superclass",
+      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "summary": "see wiki page: extract-superclass",
+      "params": [
+        {
+          "name": "--class",
+          "arg": "<unit.TFoo>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--name",
+          "arg": "<TBase>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--members",
+          "arg": "<a,b,c>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--preview-json"],
+            ["--apply", "--project"]
           ]
         },
         {
@@ -14673,6 +14786,14 @@
       "about": "Generates a Byte-family record helper (ToByte/FromByte/ToInteger/ FromInteger/ToString/FromString) for an enum type"
     },
     {
+      "path": "drag-lint > Refactor > Create Overload...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "create-overload",
+      "title": "Create Overload: a second routine of the same name whose body calls the original",
+      "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate"
+    },
+    {
       "path": "drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
@@ -14782,7 +14903,7 @@
       "groupId": "graphs-reports",
       "entry": "export-graph-dot",
       "title": "Export Graph (DOT)",
-      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB"
+      "about": "Exports the call/reference graph as DOT, Mermaid, JSON, HTML, graphify graph.json for AI clients, Cypher for Neo4j / FalkorDB, or an Obsidian vault"
     },
     {
       "path": "drag-lint > Generate & Export > Export to Obsidian...",
@@ -14807,6 +14928,14 @@
       "entry": "extract-method",
       "title": "extract-method",
       "about": "Pulls a run of statements out of a routine into a new method"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Superclass...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-superclass",
+      "title": "extract-superclass",
+      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate"
     },
     {
       "path": "drag-lint > Field Repository > Open Field Repository Editor...",
@@ -15135,6 +15264,14 @@
       "entry": "migrate-dbs",
       "title": "migrate-dbs",
       "about": "Moves project index databases into each project's own D-RAG folder, matching the current index layout"
+    },
+    {
+      "path": "drag-lint > Refactor > Move Member...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "move-member",
+      "title": "Move a routine, constant or type to another unit",
+      "about": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason"
     },
     {
       "path": "drag-lint > Refactor > Narrow Parameter Type...",

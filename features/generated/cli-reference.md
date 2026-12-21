@@ -934,6 +934,34 @@ Described in:
 * [extract-method](../../docs/wiki/extract-method.md)
 * [extract-method and create-enum-helper through the compile gate by default](../../docs/wiki/fixer-compile-gate.md)
 
+### extract-superclass
+
+Pulls members of a class up into a new base class of the same unit, proved by the compile gate.
+
+```text
+drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--class` | `<unit.TFoo>` |  |  |
+| `--name` | `<TBase>` |  |  |
+| `--members` | `<a,b,c>` |  |  |
+| `--plan` |  |  |  |
+| `--preview-json` |  |  |  |
+| `--apply` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--no-backup` |  |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--platform` | `<p>` |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
+| `--json` |  |  |  |
+| `--format` | `json` |  |  |
+
+Described in [extract-superclass](../../docs/wiki/extract-superclass.md).
+
 ### fb-snapshot
 
 Connects to a Firebird database and captures a snapshot into a sqlite index.
@@ -1142,10 +1170,10 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
 ### graph
 
-Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB.
+Exports the call/reference graph as DOT, Mermaid, JSON, HTML, graphify graph.json for AI clients, Cypher for Neo4j / FalkorDB, or an Obsidian vault.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1159,6 +1187,7 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graph
 | `--members` |  |  |  |
 | `--with-report` |  |  |  |
 | `--with-docs` | `<dir\|file\|glob>` |  |  |
+| `--communities` |  |  |  |
 
 Described in [Export Graph (DOT)](../../docs/wiki/Export-Graph-DOT.md).
 

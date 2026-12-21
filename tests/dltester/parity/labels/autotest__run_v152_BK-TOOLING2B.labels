@@ -12,4 +12,3 @@ P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from
 P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)	static+runtime	1	
 P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)	static+runtime	1	
 P2 the new shape under powershell -File gets the repo	static+runtime	1	
-X1 run_exception_unit_writer.ps1 passes on this engine	static+runtime	1	

@@ -101,7 +101,7 @@ begin
   Command.OwnerLane:= 'F19';
   Command.ParentPath:= 'Refactor';
   Command.AfterCaption:= 'Extract Interface...';
-  Command.Caption:= EXTRACT_SUPERCLASS_CAPTION;
+  Command.Caption:= 'Extract Superclass...';  { = EXTRACT_SUPERCLASS_CAPTION, written out: the menu-caption harvest of the guards reads literals }
   Command.Visible:= True;
   Command.Click:= InvokeExtractSuperclass;
   Command.Surfaces:= [csMainMenu, csEditorContext];
