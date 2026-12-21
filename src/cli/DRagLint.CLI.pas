@@ -1866,6 +1866,12 @@ begin
     else if (Result.Command = 'dump-refs') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'format'   ) and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'allow'    ) and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
+    { ALLOWREASON (2.2): a second bare word after allow's file is never an argument of the verb. It used to be taken as the
+      scan path and dropped without a word, so a caller whose shell split `--reason "a, b"` into `a,` and `b` (PowerShell
+      array splatting) got a shortened reason and no hint. Say so on stderr; the run itself carries on unchanged. }
+    else if (Result.Command = 'allow') and (not A.StartsWith('--')) then
+      Writeln(ErrOutput, Format('drag-lint: warning: allow ignored the extra argument "%s". A value with spaces or commas ' +
+        'must reach the engine as ONE argument: quote it (--reason "a, b, c"); in PowerShell pass it as a single array element.', [A]))
     else if (Result.Command = 'workspace') and (Result.SubCommand = 'add') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= ParamStr(i); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@a652 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
     else if (A = '--parent-pid') and (i < ParamCount) then begin Inc(i); Result.ParentPid:= Cardinal(StrToInt64Def(ParamStr(i), 0)); end
