@@ -66,6 +66,8 @@ type
     FKnownReason: string;
     FSaveTarget: string;
     FOnCommandRun: TGetStrProc;
+    FAlwaysRunWrites: Boolean;
+    FOnAlwaysRunChanged: TNotifyEvent;
     procedure SetEngine(const pValue: string);
     procedure SetHistory(const pValue: TArray<string>);
     function GetCommandText: string;
@@ -87,6 +89,11 @@ type
     property History: TArray<string> write SetHistory;  // dl:ok write-only-property@c87b -- REVIEWED 2026-12-18 CONSOLELINT: deliberate: the caller only pushes the history in; the panel owns what it shows
     /// <summary>Raised with the command line when a run starts (after the question of a writing command was answered yes).</summary>
     property OnCommandRun: TGetStrProc read FOnCommandRun write FOnCommandRun;
+    /// <summary>True = the user said "Always run without asking": a writing command runs without the question.
+    /// False (the default) = it asks. The owner of the setting (the main window) stores it and can revoke it here.</summary>
+    property AlwaysRunWrites: Boolean read FAlwaysRunWrites write FAlwaysRunWrites;
+    /// <summary>Raised when the user ticked "Always run without asking" and pressed Run; AlwaysRunWrites is already True.</summary>
+    property OnAlwaysRunChanged: TNotifyEvent read FOnAlwaysRunChanged write FOnAlwaysRunChanged;
     /// <summary>The file Save output writes; '' (the default) asks the user with a save dialog.</summary>
     property SaveTarget: string read FSaveTarget write FSaveTarget;
     /// <summary>Tells the panel why the command line the form built writes, by the registry's marks.</summary>
@@ -171,6 +178,7 @@ end;
 procedure TDLRunPanel.btnRunClick(Sender: TObject);
 var
   Notice, Reason: string;
+  Always: Boolean;
 begin
   if FRun <> nil then
     Exit;
@@ -181,10 +189,19 @@ begin
     Exit;
   end;
   Reason := if (FKnownText <> '') and (edtCommand.Text = FKnownText) then FKnownReason else WriteReason(ArgsFromCommandText(edtCommand.Text));
-  if (Reason <> '') and not ConfirmWrite(Self, edtCommand.Text, Reason) then
+  if (Reason <> '') and not FAlwaysRunWrites then
   begin
-    Status('not run: you cancelled the command that writes');
-    Exit;
+    if not ConfirmWrite(Self, edtCommand.Text, Reason, Always) then
+    begin
+      Status('not run: you cancelled the command that writes');
+      Exit;
+    end;
+    if Always then
+    begin
+      FAlwaysRunWrites := True;
+      if Assigned(FOnAlwaysRunChanged) then
+        FOnAlwaysRunChanged(Self);
+    end;
   end;
   memOutput.Clear;
   FShownChars := 0;

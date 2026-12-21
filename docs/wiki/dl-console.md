@@ -41,8 +41,13 @@ When none is found, the window lists the paths it tried and **Run** stays off.
 5. **Run**. The answer appears while the engine works; the status line shows the time and, at the end,
    the exit code. **Cancel** ends the engine and every process it started, and so does closing the window.
 
-A command that changes files (`--apply`, `--fix --apply`, ...) changes them from here too: the
-console runs the line as it is shown and asks nothing.
+A command that changes files (`--apply`, `--fix --apply`, ...) asks first: **This command changes files. Run?**, with the exact
+line, the buttons **Run** and **Cancel** (Cancel is the default; Cancel starts nothing and writes nothing) and a box **Always run
+without asking**. Tick the box and press Run, and the console never asks again; the yes is kept in the console's state file
+(`%LOCALAPPDATA%\DragLint\console-history.json`). Take it back any time with **Options > Ask before a command that
+changes files** (ticked = the console asks). A command that only reads never asks.
+
+The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
 ## Where the commands come from
 
