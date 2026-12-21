@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "2.1.0",
   "summary": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
-  "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager. In the IDE, set it all up on Tools > Options > drag-lint > AI description and press Describe (AI)... in the Reports window.",
+  "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager. In the IDE, set it all up on the AI description page of the drag-lint options (Tools > Options, Third Party) and press Describe (AI)... in the Reports window.",
   "wikiPage": "ai-chart-description",
   "surfaces": [
     {

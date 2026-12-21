@@ -149,7 +149,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**727 rules. 166 have an auto-fix. 543 are on by default.** 572 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**731 rules. 166 have an auto-fix. 543 are on by default.** 576 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -168,14 +168,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 7 | - |
-| project-wide | 75 | 9 |
+| project-wide | 78 | 9 |
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
 | security | 75 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **727** | **166** |
+| **Total** | **731** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -241,6 +241,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
 | [Lint rule for calls that never return (noreturn)](v156-noreturn-contract) | `lint` |  |
+| [Lint rule nullable-read-as-value](nullable-read-as-value) | procedure: `docs\wiki\nullable-read-as-value.md` |  |
 | [Lint rule schema-precision-loss and lint --repo](schema-precision-loss) | `lint-all`; `lint` |  |
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
 | [Lint rule: SQL built with Format (sql-injection-format)](sonar-security-rules) | `lint` |  |
@@ -262,7 +263,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 727 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 731 rules, 166 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -358,7 +359,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
 | [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload`; drag-lint > Refactor > Create Overload...; Editor: drag-lint > Create Overload... |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
-| [datamodule split --plan](datamodule-split) | `datamodule`; `mcp datamodule_split_plan` | experimental |
+| [datamodule split](datamodule-split) | `datamodule`; drag-lint > Refactor > Split Data Module...; `mcp datamodule_split_plan`; `mcp datamodule_split_preview` | experimental |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | drag-lint > Refactor > Extract Interface...; Editor: drag-lint > Extract Interface...; `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |
@@ -475,7 +476,7 @@ Ask a question about a symbol and get a clickable chart.
 
 | Feature | Surfaces | Status |
 |---|---|---|
-| [AI chart description](ai-chart-description) | `describe`; `ai-credential`; `document` |  |
+| [AI chart description](ai-chart-description) | `describe`; `ai-credential`; `document`; drag-lint > Reports |  |
 | [ask](ask) | `ask`; drag-lint > Reports |  |
 | [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |

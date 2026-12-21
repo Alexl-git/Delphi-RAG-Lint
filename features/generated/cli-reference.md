@@ -1819,6 +1819,7 @@ Described in:
 * [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
+* [Weak crypto and certificate-check taint rule](../../docs/wiki/v220-taint-weak-crypto.md)
 
 ### lint-project
 
@@ -1887,6 +1888,8 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 | `--full-rules` |  |  |  |
 | `--delphi-lsp-bits` | `32\|64` |  |  |
 | `--no-preprocess` |  |  |  |
+| `--typefacts-on-save` |  |  |  |
+| `--typefacts-budget-ms` | `<n>` |  |  |
 
 Described in:
 
