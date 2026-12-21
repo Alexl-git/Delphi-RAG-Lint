@@ -848,7 +848,9 @@
 # superseded: 1.70.1-alpha|e35e6754a1b07072243ceee0d8f2bffe24b1c49b0f4421b0d0b3395afd4a4ea2
 #   2026-12-20 v210 FACTSPEED3: hash moved WITHOUT a bump: DispatchResolver.ClassByName by-name map, ResolveCallTargets in an ancestor bulk, ResolveHelpers loads candidates by helper target name, purity contexts from FindParamAndLocalBriefs. Rows proven identical: 81/81 tables equal to the old engine, update = fresh build.
 # superseded (same version, re-pinned without a bump): 2.0.0|d51b2fcecff34a983d4eae9adb51a52219f4de064aad91e22028c985dc80e933
-2.0.0|2725e798a3b8a3b6fbbef7eb215ba864a47d25c16663da78df1fd08739938191
+#   2026-12-21 v210 INT21c EXTRACT3: hash moved WITHOUT a resolver bump: N29 PurityStage witness now renders SqlTablesDisplay(stored list) -- the stored list is uncapped, the witness keeps the same cap of 8, so the purity text is unchanged; the extractor bump to 2.1.0 re-parses every index anyway.
+# superseded (same version, re-pinned without a bump): 2.0.0|2725e798a3b8a3b6fbbef7eb215ba864a47d25c16663da78df1fd08739938191
+2.0.0|c585c646c7d7517c24ceff53536b02ab5a3acaa0eed533ffb2d309b8fdbd8633
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

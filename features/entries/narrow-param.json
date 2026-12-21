@@ -18,7 +18,7 @@
       "type": "ide-context",
       "host": "Editor",
       "caption": "drag-lint > Narrow Parameter Type...",
-      "steps": ["Right-click an identifier in the code editor", "Choose drag-lint > Narrow Parameter Type...", "Preview, then Apply in the dialog"]
+      "steps": ["Right-click an identifier in the code editor", "Open the drag-lint submenu and choose Narrow Parameter Type...", "Preview, then Apply in the dialog"]
     },
     {
       "type": "cli",

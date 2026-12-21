@@ -364,7 +364,7 @@ const
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, before the 1.70 release; resolver only, no schema change): R1 -- SystemDeclOf
     collapses a System class's forward + full declaration (TObject casts bind again) and a cast binds a type whose unit
     an UNRESOLVED uses entry names ('uses Classes' -> System.Classes.TComponent). }
-  DRAGLINT_EXTRACTOR_VERSION = '2.0.0';
+  DRAGLINT_EXTRACTOR_VERSION = '2.1.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>

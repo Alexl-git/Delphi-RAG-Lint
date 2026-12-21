@@ -1,6 +1,6 @@
 {
   "product": "2.0.1",
-  "extractor": "2.0.0",
+  "extractor": "2.1.0",
   "resolver": "2.0.0",
   "schema": 30,
   "groups": [
@@ -10884,6 +10884,95 @@
       }
     },
     {
+      "id": "create-overload",
+      "title": "Create Overload: a second routine of the same name whose body calls the original",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
+      "intro": "Read this when a routine needs a shorter form with the common values filled in, or a form that takes another type, and every existing call must keep its meaning. The plan names each edit; a call that would turn ambiguous or silently move to the new overload refuses the whole change, and --apply builds the project before and after.",
+      "wikiPage": "create-overload",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "create-overload",
+          "example": "drag-lint create-overload --name Calc.TCalc.Grow --signature \"A: Integer\" --body-args \"A,1\" --plan --db <db>",
+          "usage": "drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]",
+          "flags": [
+            {
+              "name": "--name",
+              "arg": "<QName[/N]>"
+            },
+            {
+              "name": "--signature",
+              "arg": "<parameter list>"
+            },
+            {
+              "name": "--body-args",
+              "arg": "<a,b>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--plan"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--preview-json"
+            },
+            {
+              "name": "--project",
+              "arg": "<X.dproj>"
+            },
+            {
+              "name": "--platform",
+              "arg": "<p>"
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<bat>"
+            },
+            {
+              "name": "--build-timeout",
+              "arg": "<s>"
+            },
+            {
+              "name": "--library-db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--no-compile-gate"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "help": ["  drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]   - add an overload of a routine whose body calls the original: plan by default, every refusal a named code (exit 2), --preview-json prints refactor-preview/1, --apply through the compile gate (baseline build, write under backups, build again, rollback on failure)"]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
+          "command": "drag-lint create-overload --name <Unit.TClass.Method> --signature \"<new parameter list>\" --body-args \"<values>\" --plan --db <db>"
+        }
+      ],
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "4410907e5a4884fc2ba0000347128285b60e8d610a1eb141f0b3e8b67839c8f4"
+      }
+    },
+    {
       "id": "create-enum-helper",
       "title": "create-enum-helper",
       "group": "refactoring",
@@ -10982,7 +11071,7 @@
       "status": "shipped",
       "since": "1.50.0-alpha",
       "summary": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate",
-      "intro": "Read this when a class needs an interface and you want it to hold what its callers actually use, not every public method. The default prints the plan, the very text it would write; --apply builds a scratch copy with the change first, then builds the project before and after and rolls back on any error. No consumer is retyped, so no lifetime changes.",
+      "intro": "Read this when a class needs an interface holding what its callers actually use, or several classes need one interface for what they have in common. The default prints the plan, the very text it would write; `--own-unit <UnitName>` puts the interface in a new unit the project registers. --apply builds a scratch copy with the change first, then builds the project before and after and rolls back on any error. No consumer is retyped, so no lifetime changes.",
       "wikiPage": "extract-interface",
       "surfaces": [
         {
@@ -11000,14 +11089,14 @@
           "type": "cli",
           "verb": "extract-interface",
           "example": "drag-lint extract-interface --class <name> --plan --db <db>",
-          "usage": "drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+          "usage": "drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
           "flags": [
             {
               "name": "--preview-json"
             },
             {
               "name": "--class",
-              "arg": "<name>"
+              "arg": "<name>[,<name>...]"
             },
             {
               "name": "--members",
@@ -11016,6 +11105,10 @@
             {
               "name": "--name",
               "arg": "<IFoo>"
+            },
+            {
+              "name": "--own-unit",
+              "arg": "<UnitName>"
             },
             {
               "name": "--reparent-interfaced[=norefcount]"
@@ -11065,7 +11158,7 @@
               "arg": "json"
             }
           ],
-          "help": ["  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class: plan by default, every refusal named, --apply through a scratch build and the compile gate"]
+          "help": ["  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class (several classes: the members they have in common, added to each; --own-unit: the interface in a new unit the project registers): plan by default, every refusal named, --apply through a scratch build and the compile gate"]
         }
       ],
       "audience": "both",
@@ -11554,13 +11647,13 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Refactor > Narrow Parameter Type...",
-          "steps": ["Put the caret on a routine name and choose drag-lint > Refactor > Narrow Parameter Type... (also in the code editor right-click menu, drag-lint submenu)", "Answer Yes for this routine or No for every routine of the project", "Pick the parameter (or all parameters) and press Preview: the files and hunks the change would write are listed, nothing is written", "Press Apply: the engine builds the project before and after and rolls back on any error; the open files reload"]
+          "steps": ["Put the caret on a routine name and choose drag-lint > Refactor > Narrow Parameter Type...; the item is also on the drag-lint submenu of the code editor right-click menu", "Answer Yes for this routine or No for every routine of the project", "Pick the parameter (or all parameters) and press Preview: the files and hunks the change would write are listed, nothing is written", "Press Apply: the engine builds the project before and after and rolls back on any error; the open files reload"]
         },
         {
           "type": "ide-context",
-          "host": "Code editor",
-          "caption": "drag-lint > Refactor > Narrow Parameter Type...",
-          "steps": ["Right-click an identifier in the code editor", "Choose drag-lint > Refactor > Narrow Parameter Type...", "Preview, then Apply in the dialog"]
+          "host": "Editor",
+          "caption": "drag-lint > Narrow Parameter Type...",
+          "steps": ["Right-click an identifier in the code editor", "Open the drag-lint submenu and choose Narrow Parameter Type...", "Preview, then Apply in the dialog"]
         },
         {
           "type": "cli",
@@ -12356,8 +12449,8 @@
         {
           "type": "ide-context",
           "host": "Editor",
-          "caption": "drag-lint > Refactor > Remove with Statement...",
-          "steps": ["Right-click a with statement in the code editor", "Open the drag-lint > Refactor submenu and choose Remove with Statement...", "Preview, then Apply"]
+          "caption": "drag-lint > Remove with Statement...",
+          "steps": ["Right-click a with statement in the code editor", "Open the drag-lint submenu and choose Remove with Statement...", "Preview, then Apply"]
         }
       ],
       "audience": "both",
@@ -19378,6 +19471,10 @@
         {
           "type": "mcp",
           "tool": "create_enum_helper"
+        },
+        {
+          "type": "mcp",
+          "tool": "create_overload"
         }
       ],
       "audience": "both",
@@ -19396,7 +19493,7 @@
         "date": "2026-12-20",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "428c24c04bc22c1f510d940925a8cf28dec866ad56ceca9f06370db38cd01d66"
+        "surfaceHash": "642e9a4d4f05d8b35caaaa38e323ead8f1d9c304729352c006aaf972cd3ee884"
       }
     },
     {
