@@ -16,3 +16,4 @@ run_implicit_self_inherited_cross_unit.ps1	DLT.T4as1.ImplicitSelfInheritedCrossU
 run_closed_pipe_keeps_exit3.ps1	DLT.T4as1.ClosedPipeKeepsExit3	t4as1	4 tests	twin green+RED-proven
 run_dpr_messagebox_gate_guard.ps1	DLT.T4as1.DprMessageboxGateGuard	t4as1	3 tests	twin green+RED-proven
 run_impact_all_projects.ps1	DLT.T4as1.ImpactAllProjects	t4as1	41 tests	twin green+RED-proven
+run_q2rules.ps1	DLT.T4as1.Q2rules	t4as1	22 tests	twin green+RED-proven

@@ -1,0 +1,15 @@
+# autotest__run_q2rules	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\N08\scratch\logs\tests__autotest__run_q2rules.ps1.log
+index <*> exits 0	static+runtime	4	
+CONTROL [<*>] the positive fixture names its expectations	static+runtime	2	
+RUN 1 [<*>] exactly the EXPECT lines fire (positive control)	static+runtime	2	
+RUN 1 [<*>] severity is hint	static+runtime	2	
+RUN 2 [<*>] plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the EXPECT lines	static	1	SKIP-ARM not printed in the seed run
+RUN 2 [<*>] plain lint-all: the rule ships OFF	static+runtime	2	
+RUN 3 [<*>] --enable turns it on (same lines as --rule)	static+runtime	2	
+RUN 4 [<*>] the negative fixture stays silent	static+runtime	2	
+MSG data-clump names the three parameters and the routines	static+runtime	1	
+MSG speculative-generality names the single heir of both kinds	static+runtime	1	
+RUN 5 data-clump: one estimated-repair-time line, ~15 min over 1 finding(s)	static+runtime	1	
+RUN 5 the line is worded as an estimate, not a measurement	static+runtime	1	
+RUN 6 no finding, no repair-time line	static+runtime	1	
+RUN 7 speculative-generality: 2 findings x 10 min = ~20 min	static+runtime	1	
