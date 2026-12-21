@@ -384,8 +384,8 @@ begin
   SourceRead:= True;
   try
     if FileExists(Path) and SameText(THashSHA2.GetHashStringFromFile(Path), Sha) then
-      Source:= TFile.ReadAllLines(Path);
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-20 v210 N02: the source is optional; without it the index alone decides, as when the file is missing
+      Source:= TFile.ReadAllLines(Path);  // dl:ok taint-path-traversal@0164 -- REVIEWED 2026-12-20 v210 N02: the path is files.path of the index the user opened, read only when its SHA-256 matches; the 15-hop weak chain runs through the store, not user input
+  except  // dl:ok try-except-swallowed@f5ce -- REVIEWED 2026-12-20 v210 N02: the source is optional; without it the index alone decides, as when the file is missing
     on EStreamError do
       Source:= nil; { locked or unreadable: the index alone decides }
     on EInOutError do
