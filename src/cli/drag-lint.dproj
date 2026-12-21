@@ -692,6 +692,7 @@
         <DCCReference Include="..\explorer\DRagLint.Explorer.Page.pas"/>
         <DCCReference Include="DRagLint.CLI.Coverage.pas"/>
         <DCCReference Include="DRagLint.CLI.Tests.pas"/>
+        <DCCReference Include="DRagLint.CLI.CoverageVerb.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Risk.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.TestShow.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>

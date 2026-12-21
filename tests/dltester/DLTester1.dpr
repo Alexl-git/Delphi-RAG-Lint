@@ -427,7 +427,8 @@ uses
   DLT.Area.V210chgsig in 'areas\v210chgsig\DLT.Area.V210chgsig.pas',
   DLT.Area.V210chgsigfam in 'areas\v210chgsigfam\DLT.Area.V210chgsigfam.pas',
   DLT.Area.V210chgsigverb in 'areas\v210chgsigverb\DLT.Area.V210chgsigverb.pas',
-  DLT.Area.V210testshow in 'areas\v210testshow\DLT.Area.V210testshow.pas';
+  DLT.Area.V210testshow in 'areas\v210testshow\DLT.Area.V210testshow.pas',
+  DLT.Area.V210covgate in 'areas\v210covgate\DLT.Area.V210covgate.pas';
 
 const
   EXIT_FAILED = 1;
