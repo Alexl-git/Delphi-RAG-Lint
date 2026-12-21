@@ -76,6 +76,7 @@
       "command": "drag-lint repo write-dfm --dfm <form.dfm> --dataset <name> --names all --direction repo-to-dfm --repo <file>"
     }
   ],
+  "notes": "Writer capabilities (2.2): TDfmDocument.ExtractObject / InsertObjectText move an object block with every byte kept (collections, binary data, continued strings, [n] order index), within a form or into another one, reindenting only at another depth; refusals inherited-object, root-object, move-into-self, name-taken, encoding-mismatch, subtree-indent. CreateAny opens a binary DFM (bare or behind a resource header) as RTL text and FileBytes writes it back binary; binary-header and binary-roundtrip refuse a stream that would not come back byte-equal. Real-form round trip: 840 forms, 5852 blocks out and back byte-equal. The repo write-dfm verb itself still refuses a binary DFM.",
   "access": "cli-only",
   "accessReviewed": {
     "date": "2026-12-21",
