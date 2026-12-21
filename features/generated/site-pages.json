@@ -36,8 +36,8 @@
     "version": "2.0.1"
   },
   "features/auto-document-whole-project.md": {
-    "hash": "02365ba15ecc39834dc621dfe632bba3540b72c3b3b3dd03c26c9088e9923daa",
-    "version": "1.42.0-alpha"
+    "hash": "2820619cc7e513a0158bd9686c661cad012641ca3503cebea0617971847b8482",
+    "version": "2.0.1"
   },
   "features/auto-uses-on-save.md": {
     "hash": "13ae02742cac9b03b2eea821bfc443f2a409ee9958ce11ebc226f17d6e7c52e1",
@@ -364,8 +364,8 @@
     "version": "1.61.0-alpha"
   },
   "features/document-all.md": {
-    "hash": "10bef075adbdd0624176f27e40149a6ae5dc128074e8966898335cac22ee7cdc",
-    "version": "1.61.0-alpha"
+    "hash": "1cba3868072ecd681b25d932957782d4c67e34de90990574c974820971eda032",
+    "version": "2.0.1"
   },
   "features/document-it.md": {
     "hash": "6c652a7a8c8ca4f6a73fc05b3b765f93d1577319226436dbb81500460c612d3d",

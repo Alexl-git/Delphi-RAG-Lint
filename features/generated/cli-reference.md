@@ -768,6 +768,7 @@ drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--appl
 | `--db` | `PATH` |  |  |
 | `--json` |  |  |  |
 | `--migrate-pure` |  |  |  |
+| `--only-stale` |  |  |  |
 
 Described in:
 
@@ -782,7 +783,7 @@ Described in:
 Documents every public declaration in every indexed unit, with no project scope.
 
 ```text
-drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)
+drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -792,6 +793,7 @@ drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|
 | `--json` |  |  |  |
 | `--no-backup` |  |  |  |
 | `--include-accessors` |  |  |  |
+| `--only-stale` |  |  |  |
 | `--migrate-pure` |  |  |  |
 | `--db` | `PATH` |  |  |
 

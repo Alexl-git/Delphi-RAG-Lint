@@ -1960,6 +1960,8 @@ begin
     // ADP1 T2: --include-accessors disables the batch modes' trivial-
     // property-accessor skip filter for this run (see TDocBatchOptions.IncludeAccessors).
     else if A = '--include-accessors' then Result.DocIncludeAccessors:= True
+    // 2.2 DOCREFRESH: --only-stale (see TArgs.DocOnlyStale).
+    else if A = '--only-stale' then Result.DocOnlyStale:= True
     // ADP1: --reindex (CLI self-freshening for document --project --apply).
     else if A = '--reindex' then Result.DocReindex:= True
     // AutoDocument (ADF T4): --seealso opts in the <seealso> doc-source.
@@ -20168,6 +20170,11 @@ begin
   begin
     Writeln('ERROR: --strip and --stubs are mutually exclusive (--strip removes drag-lint-generated doc output; --stubs adds more of it).');
     Result:= 2;
+  end
+  else if AArgs.DocOnlyStale and (AArgs.DocStrip or AArgs.DocStubs) then
+  begin
+    Writeln('ERROR: --only-stale refreshes existing managed blocks only; it cannot be combined with --strip or --stubs.');
+    Result:= 2;
   end;
 end;
 
@@ -20460,6 +20467,16 @@ begin
   Result:= 0;
 end;
 
+{ 2.2 DOCREFRESH: names the declarations --only-stale did not (fully) write, so a
+  withheld change is visible, never silent. Text output only (--json carries
+  onlyStaleWithheld). }
+procedure ReportOnlyStaleWithheld(const AArgs: TArgs; AWithheld: Integer);
+begin
+  if AArgs.DocOnlyStale and (AWithheld > 0) then
+    Writeln(Format('doc: %d decl(s) withheld by --only-stale -- their full merge also changes text outside a managed ' +
+      'block (or adds / removes one); run without --only-stale to preview it', [AWithheld]));
+end;
+
 function DoDocumentUnit(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore     ;
@@ -20515,6 +20532,7 @@ begin
   Opts.ComplexityMin:= LoadDocComplexityMin; // ADP2 T3: manifest docs.complexity_min threshold for the 'Complexity:' line (default 10 on any load failure).
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
   ResetSourceFilesRead; // 152b DOCU: record what the facts read, then refuse on stale text
   Res:= TDocBatch.DocumentUnit(Store, AArgs.DocUnit, Opts);
   var Refused: Boolean;
@@ -20568,6 +20586,7 @@ begin
       O.AddPair('applied'  , TJSONBool.Create(Applied));
       O.AddPair('accessorsSkipped', TJSONNumber.Create(Res.AccessorsSkipped)); // ADP1 T2
       O.AddPair('refused', TJSONNumber.Create(Res.Refused)); // E-DOC-REFUSE
+      if AArgs.DocOnlyStale then O.AddPair('onlyStaleWithheld', TJSONNumber.Create(Res.OnlyStaleWithheld)); // 2.2 DOCREFRESH
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -20582,6 +20601,7 @@ begin
   // skip, or --include-accessors disabled it -- either way, nothing to print).
   if Res.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [Res.AccessorsSkipped]));
   if Res.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [Res.Refused]));
+  ReportOnlyStaleWithheld(AArgs, Res.OnlyStaleWithheld);
   Result:= 0;
 end; // function
 
@@ -20659,6 +20679,7 @@ begin
       // and the machine path silently claims success. 0 on every healthy run.
       O.AddPair('staleAnchorsRefused', TJSONNumber.Create(BatchSkipped));
       O.AddPair('staleFactSources', TJSONNumber.Create(Length(AStaleSrc))); // 1.52 FINDOC2: ADDITIVE, 0 on a fresh index
+      if AArgs.DocOnlyStale then O.AddPair('onlyStaleWithheld', TJSONNumber.Create(ARes.OnlyStaleWithheld)); // 2.2 DOCREFRESH
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -20673,6 +20694,7 @@ begin
   // ADP1 T2: report the trivial-accessor skip count (shared by document --project / document-all).
   if ARes.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [ARes.AccessorsSkipped]));
   if ARes.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [ARes.Refused]));
+  ReportOnlyStaleWithheld(AArgs, ARes.OnlyStaleWithheld);
   Result:= 0;
   // v(PHASE A2): reported LAST so the counts above still print -- a refusal is
   // partial, not total: the sites whose anchors verified were written.
@@ -20763,6 +20785,7 @@ begin
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
   Opts.DocumentThirdParty:= AArgs.DocumentThirdParty; // restore the pre-fix whole-closure behaviour, including vendored source.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
 
   // Step 2: document --apply (shifts lines, which makes index stale)
   ResetSourceFilesRead; // v151 DOCU5 (OQ5)
@@ -20836,6 +20859,7 @@ begin
   Opts.ComplexityMin:= LoadDocComplexityMin; // ADP2 T3: manifest docs.complexity_min threshold for the 'Complexity:' line (default 10 on any load failure).
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
   TSharedFacts.MigrateLegacyPure:= AArgs.DocMigratePure; // 2026-09-23: --migrate-pure regenerates a stored legacy `Pure` line.
   ResetSourceFilesRead; // v151 DOCU5 (OQ5)
   Res:= TDocBatch.DocumentAll(Store, Opts);
@@ -21381,7 +21405,12 @@ begin
   if AArgs.DocUnit <> '' then Exit(DoDocumentUnit(AArgs));
   if AArgs.QName = '' then
   begin
-    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]');
+    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--only-stale|--apply|--json|--no-backup] [--db PATH]');
+    Exit(2);
+  end;
+  if AArgs.DocOnlyStale then
+  begin
+    Writeln('ERROR: --only-stale is a batch refresh: use it with --unit, --project or document-all, not --qname.');
     Exit(2);
   end;
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;

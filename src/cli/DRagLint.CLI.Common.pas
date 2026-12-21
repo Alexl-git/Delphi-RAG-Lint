@@ -482,6 +482,9 @@ type
     // document --qname is never filtered). Off by default (filter ON).
     // Consumed via TDocBatchOptions.IncludeAccessors.
     DocIncludeAccessors: Boolean; // document [...] --include-accessors
+    // 2.2 DOCREFRESH: --only-stale refreshes existing managed facts blocks in place and writes nothing
+    // else (TDocBatchOptions.OnlyStale). Batch forms only (--unit / --project / document-all).
+    DocOnlyStale: Boolean; // document [...] --only-stale
     // ADP1: --reindex (CLI equivalent of IDE menu self-freshening) self-brackets
     // document --project --apply with index: index -> document --apply -> index.
     // INCREMENTAL index auto-detects stale/absent, reindex after document fixes
