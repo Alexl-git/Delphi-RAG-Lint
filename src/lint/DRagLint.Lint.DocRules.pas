@@ -786,6 +786,7 @@ begin
   StaleFiles  := nil;
   StaleDecls  := 0;
   Findings:= TList<TLintFinding>.Create;
+  TDocDrift.BeginRunMemo; { 2.0 LINTSPEED }
   try
     T0:= Tick;
     var Decls: TArray<TSymbol>:= DocumentedPublicDecls(AStore, AFileId);
@@ -917,6 +918,7 @@ begin
     end;
     Result:= Findings.ToArray;
   finally
+    TDocDrift.EndRunMemo;
     Findings.Free;
   end;
 end;

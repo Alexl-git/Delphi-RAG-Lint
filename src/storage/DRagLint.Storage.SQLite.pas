@@ -24,6 +24,7 @@ uses
     DRagLint.Index.CallResolver's own interface uses only Core.Model and
     Core.Interfaces and never reaches back here. }
   , DRagLint.Index.CallResolver
+  , DRagLint.Storage.IndexAge
   { 1.69 CLASSREF-LIB: PROMOTED from the implementation uses -- WriteClassRefArgs takes TClassRefArg.
     Cycle-free: DispatchResolver's interface uses only Core.Interfaces. }
   , DRagLint.Index.DispatchResolver
@@ -83,7 +84,7 @@ type
   /// <para>Used in units: DRagLint.Storage.SQLite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  ESchemaUnreadable = class(Exception);
+  ESchemaUnreadable = class(EIndexTooOld);
 
 var
   /// <summary>Process-wide switch: when False (the DEFAULT) the two exact name
@@ -12602,7 +12603,7 @@ begin
   if (LFound > 0) and not IsSchemaReadable(LFound) then
   begin
     Result.Free;
-    raise ESchemaUnreadable.Create(SchemaUnreadableReason(LFound) + ': ' + ADbPath);
+    raise ESchemaUnreadable.Create(SchemaUnreadableReason(LFound) + ': ' + ADbPath, '');
   end;
 end;
 
@@ -13014,7 +13015,8 @@ begin
     Q.Connection:= FConn;
     { One scan, every stamp column. The freshness sweep runs on ordinary commands, so
       its cost has to be independent of how many files the index holds. }
-    Q.SQL.Text:= 'SELECT path, mtime_unix, size FROM files';
+    { an index built before the size column (schema 23) is read too: every size unknown }
+    Q.SQL.Text:= Format('SELECT path, mtime_unix, %s FROM files', [if ColumnExists('files', 'size') then 'size' else 'NULL']);
     Q.Open;
     while not Q.Eof do
     begin

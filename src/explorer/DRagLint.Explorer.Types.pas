@@ -34,7 +34,7 @@ const
   /// <summary>Most boxes one map draws.</summary>
   EXPLORER_MAP_BOXES = 40;
   /// <summary>Most steps of the tour.</summary>
-  EXPLORER_TOUR_STEPS = 15;
+  EXPLORER_TOUR_STEPS = 15;  // dl:ok unused-global@87b4 -- REVIEWED 2026-12-20 v200 SELFLINT: read by the DLTester test DLT.Expltour.Plan and named in the Explorer.Tour doc; the index covers drag-lint.dproj only, not the test project
 
 type
   /// <summary>The explorer could not read the index.</summary>

@@ -28,6 +28,6 @@ drag-lint repo check --project <App.dproj>                                 datas
   or the linked table, so `read-grid` and `read-dfm` agree.
 
 * A lookup field on a dataset with no table stores the home as its lookup table, and what fills that dataset (schema 12,
-  1.71): see [lookup caches](repo-lookup-caches.md).
+  2.0): see [lookup caches](repo-lookup-caches.md).
 
 Covered by the regression tests.

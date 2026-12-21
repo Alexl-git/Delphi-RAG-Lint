@@ -20,6 +20,7 @@ uses
   , DRagLint.Preprocess         { PP-Task-9: in-process directive preprocessor }
   , DRagLint.Preprocess.Types   { TDefineProfile }
   , TreeSitter                  { 1.56 EXT-S: TTSNode in TRoutineFactsCtx }
+  , DRagLint.Doc.SymbolFacts    { v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used; 1.71: TUiTouch in THeldUiFacts }
   ;
 
 type
@@ -40,6 +41,14 @@ type
     HeldReads : TArray<string>;
     HeldWrites: TArray<string>;
     FilePath  : string; { 1.52.3 INCR-BASEFIELD: the file the routine was parsed from }
+  end;
+
+  /// <summary>1.71: one analysed routine whose UI affinity waits for the end of the walk: whether a
+  /// declared type is a UI class depends on classes of other files. Strings are interned per run.</summary>
+  /// <remarks>Held by TIndexer.FHeldUi; decided by TIndexer.ApplyUiAffinity. A value type.</remarks>
+  THeldUiFacts = record
+    SymbolId: Int64           ;
+    Touches : TArray<TUiTouch>;
   end;
 
   /// <summary>152c RINC2: the progress / DIAG report of an include file whose parse has a tree
@@ -152,6 +161,7 @@ type
         identifiers, consumed and cleared by ApplyInheritedFieldFacts. FIntern
         is the per-run string pool behind Intern. }
       FHeld           : TList<THeldFieldFacts>             ;
+      FHeldUi         : TList<THeldUiFacts>                ; { 1.71: consumed and cleared by ApplyUiAffinity }
       FIntern         : TDictionary<string, string>        ;
       { 1.52.3 INCR-BASEFIELD: every file this run parsed (lowercase full path -> path);
         ApplyInheritedFieldFacts rewrites their recorded ancestor-file lists, then clears it. }
@@ -853,6 +863,9 @@ type
       /// newer than its parse, so an ancestor gaining or losing a field re-facts
       /// descendants in unchanged files on an incremental run. The lists are
       /// rewritten even when nothing was held (a stale list is cleared).
+      /// 1.71: it first writes ui_affinity of the routines this run analysed, which needs every class of
+      /// the run stored. A routine in a file the run did not parse keeps its value, also when a class it
+      /// touches became UI-typed in another file; the next full parse corrects it.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.BuildEphemeralStore (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: AddAncestorFile, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.FieldsOfAncestors, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.Merge, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.NoteAncestorFiles, DRagLint.Core.Indexer.TIndexer.ApplyInheritedFieldFacts.StoreAncestorFiles, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.PutSymbolFacts, IndexText, JoinCappedDisplay, LowerCase (+9 more)</para>
@@ -912,6 +925,11 @@ type
       /// </remarks>
       procedure VerifyStoreSelfCheck(AFileId: Int64; const AFilePath: string; const AFacts: TExtFileFacts;
         const ASymbolIds: TDictionary<Integer, Int64>);
+      { 1.71: keeps one routine's UI candidates until ApplyUiAffinity. }
+      procedure HoldUiTouches(ASymbolId: Int64; const ATouches: TArray<TUiTouch>);
+      { 1.71: writes ui_affinity of every routine this run held, against the finished store, so the
+        answer does not depend on the order the files were walked in. Returns the rows written. }
+      function ApplyUiAffinity: Integer;
     public
       /// <summary>1.56 (lane EXT-S): installs a per-routine extraction hook for every indexer of the
       /// process. Called from the `initialization` of the unit that owns the extraction
@@ -988,8 +1006,7 @@ const
 implementation
 
 uses
-  DRagLint.Core.FileTime,
-  DRagLint.Doc.SymbolFacts        // dl:unit DRagLint.Doc.SymbolFacts accepted -- v(ADP2 T2): TSymbolFactsAnalyzer, the index-time symbol_facts pass; v23: FIELD_RW_CAP + JoinCappedDisplay travel with it so the facts-inherited post-pass re-joins by the SAME cap rule the parse-time string used
+  DRagLint.Core.FileTime
   , DRagLint.Diagnostics.ParseCache { v(ADP2 T3): TAstParseCache.Clear -- bound the per-file tree cache }
   , DRagLint.Index.IncludeUses     { N-06: uses clauses written inside a depth-0 include }
   , DRagLint.Index.DataFlowFacts   { taint T1: the per-routine data_flows rows, written beside symbol_facts }
@@ -1564,6 +1581,7 @@ begin
   FVisited     := TList<string>.Create;
   FVisitedKeys := TDictionary<string, Boolean>.Create;
   FHeld        := TList<THeldFieldFacts>.Create;
+  FHeldUi:= TList<THeldUiFacts>.Create;
   FIntern      := TDictionary<string, string>.Create;
   FParsedPaths := TDictionary<string, string>.Create;
   FIgnoreStack:= nil;
@@ -1602,6 +1620,7 @@ begin
   FIntern.Free;
   FParsedPaths.Free;
   FHeld.Free;
+  FHeldUi.Free;
   FIgnoreStack.Free;
   FIncContexts.Free;
   FStore:= nil;
@@ -1662,6 +1681,52 @@ destructor TFieldMap.Destroy;
 begin
   Fields.Free;
   inherited Destroy;
+end;
+
+procedure TIndexer.HoldUiTouches(ASymbolId: Int64; const ATouches: TArray<TUiTouch>);
+var
+  H    : THeldUiFacts  ;
+  Names: TArray<string>;
+begin
+  H.SymbolId:= ASymbolId;
+  SetLength(H.Touches, Length(ATouches));
+  for var I: Integer:= 0 to High(ATouches) do
+  begin
+    Names:= Intern([ATouches[I].Display, ATouches[I].TypeName]);
+    H.Touches[I].Display := Names[0];
+    H.Touches[I].TypeName:= Names[1];
+    H.Touches[I].IsGlobal:= ATouches[I].IsGlobal;
+  end;
+  FHeldUi.Add(H);
+end;
+
+function TIndexer.ApplyUiAffinity: Integer;
+var
+  UiTypes: TDictionary<string, Boolean>; { one memo for the run: the walk is over, no class can still appear }
+  Pending: TSymbolFactsPending         ;
+  Facts  : TSymbolFacts                ;
+  Found  : TSymbolFacts                ;
+begin
+  Result := 0;
+  Pending:= Default(TSymbolFactsPending);
+  UiTypes:= TDictionary<string, Boolean>.Create;
+  try
+    for var H: THeldUiFacts in FHeldUi do
+    begin
+      Pending.UiTouches:= H.Touches;
+      Found:= Default(TSymbolFacts);
+      CompleteSymbolFacts(FStore, 0, Pending, UiTypes, Found); { no ReturnTypeGate, so no file id needed }
+      if Found.UiAffinity = '' then Continue; { what the walk stored }
+      Facts:= FStore.GetSymbolFacts(H.SymbolId);
+      if not Facts.Present then Continue;
+      Facts.UiAffinity:= Found.UiAffinity;
+      FStore.PutSymbolFacts(Facts);
+      Inc(Result);
+    end;
+  finally
+    UiTypes.Free;
+    FHeldUi.Clear;
+  end;
 end;
 
 function TIndexer.ApplyInheritedFieldFacts: Integer;
@@ -1781,7 +1846,7 @@ var
   Facts : TSymbolFacts;
   NewR, NewW: string;
 begin
-  Result:= 0;
+  Result:= ApplyUiAffinity;
   if (FHeld.Count = 0) and (FParsedPaths.Count = 0) then Exit; // F7: nothing parsed, nothing to do, print nothing
   AncFields:= TObjectDictionary<Int64, TFieldMap>.Create([doOwnsValues]);
   FilePaths:= TDictionary<Int64, string>.Create;
@@ -3550,6 +3615,9 @@ begin
           Sym.ParentId:= if (Sym.ParentId >= 0) and IdxToId.TryGetValue(Integer(Sym.ParentId), ResolvedParent) then ResolvedParent else -1;
           FactsBody:= SliceBodyLines(SourceLines, Sym.ImplStartLine, Sym.ImplEndLine);
           Facts:= TSymbolFactsAnalyzer.Analyze(Sym, AFilePath, FactsBody, FactsScope, Pending, FactsAst, ParseRes.Symbols); { EXT-DFMEV: class context for DfmEvent }
+          { 1.71: the UI question waits for the whole walk; only the own-file one (ReturnTypeGate) is asked here. }
+          if Length(Pending.UiTouches) > 0 then HoldUiTouches(NewSymId, Pending.UiTouches);
+          Pending.UiTouches:= nil;
           CompleteSymbolFacts(FStore, Token.FileId, Pending, UiTypes, Facts);
           Facts.SymbolId:= NewSymId;
           RaiseIfBatchStandDownTaken; { after the analysis of one routine, which can run seconds on a huge one }

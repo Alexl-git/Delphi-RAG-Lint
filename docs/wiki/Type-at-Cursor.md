@@ -36,7 +36,7 @@ finds the name: a parameter or local, `Result`, a member of the enclosing type o
 of its ancestors, a unit-level name of the unit itself or of a unit it uses, a
 name the compiler supplies (`Length` answers `System.Length`).
 
-When only the spelling is left (1.71):
+When only the spelling is left (2.0):
 
 * one candidate is answered and marked: a `Guess:` line in text,
   `"by_name_only":true` in JSON;

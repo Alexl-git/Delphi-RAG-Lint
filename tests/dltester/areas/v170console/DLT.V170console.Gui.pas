@@ -157,7 +157,7 @@ begin
   try
     Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('edtDb') + ' / ' + App.Text('lblStatus'));
     Assert.Contains(App.Text('edtDb'), '\a b\');
-    Assert.IsTrue(App.WaitText('lblEngine', 'drag-lint 1.'), App.Text('lblEngine'));
+    Assert.IsTrue(App.WaitText('lblEngine', 'drag-lint 2.'), App.Text('lblEngine'));
     Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), App.TreeCount('trvCommands').ToString);
     App.SetText('edtFilter', 'find-callers');
     Assert.IsTrue(App.TreeCount('trvCommands') in [1..MAX_FILTERED], App.TreeCount('trvCommands').ToString);
@@ -322,7 +322,7 @@ begin
     { positive control for "never asks": a reading command runs without a question }
     App.SetText('edtCommand', 'drag-lint --version');
     App.Click('btnRun');
-    Assert.IsTrue(App.WaitText('memOutput', 'drag-lint 1.'), App.Text('memOutput'));
+    Assert.IsTrue(App.WaitText('memOutput', 'drag-lint 2.'), App.Text('memOutput'));
   finally
     App.Free;
   end;
@@ -388,11 +388,11 @@ begin
     Assert.IsFalse(App.Enabled('btnSave'), 'Save output is off while there is no output');
     App.SetText('edtCommand', 'drag-lint --version');
     App.Click('btnRun');
-    Assert.IsTrue(App.WaitText('memOutput', 'drag-lint 1.'), App.Text('memOutput'));
+    Assert.IsTrue(App.WaitText('memOutput', 'drag-lint 2.'), App.Text('memOutput'));
     Assert.IsTrue(App.WaitText('lblStatus', 'exit 0'), App.Text('lblStatus'));
     Assert.IsTrue(App.Enabled('btnSave'), 'Save output is on');
     App.Click('btnSave');
-    Assert.IsTrue(WaitFileText(Target, 'drag-lint 1.'), 'the file holds the output');
+    Assert.IsTrue(WaitFileText(Target, 'drag-lint 2.'), 'the file holds the output');
     Assert.IsTrue(App.WaitText('lblStatus', 'saved'), App.Text('lblStatus'));
   finally
     App.Free;

@@ -221,6 +221,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure SetLibraryLocator(const ALocator: TFunc<ISymbolStore>);
+    /// <summary>Starts keeping what the raise walks behind ddExceptionNotRaised learn, for one sweep over many
+    /// declarations (2.0 LINTSPEED). The findings are the same with and without it.</summary>
+    /// <remarks>Per thread; pair with EndRunMemo in a finally. Only while neither index nor sources change: a
+    /// kept answer is not checked again. Analyze works without it, answering every question afresh.</remarks>
+    class procedure BeginRunMemo; static;
+    /// <summary>Drops what BeginRunMemo kept on this thread; does nothing without one.</summary>
+    class procedure EndRunMemo; static;
   end;
 
 implementation
@@ -806,6 +813,166 @@ const
   {$MESSAGE ERROR 'EXCEPTION_VIA_DEPTH (writer) exceeds CREF_RAISE_MAX_HOPS (doc-drift checker).'}
 {$IFEND}
 
+{ 2.0 LINTSPEED: what the raise walks below learned, kept for one doc-drift run (TDocDrift.BeginRunMemo ..
+  EndRunMemo). What a routine raises, or which classes its contract names, does not depend on the declaration
+  being graded, yet every <exception cref> its own body does not satisfy walked up to three hops of callees --
+  and, into the library, their bodies and overrides -- from scratch: half of doc-drift on this project.
+  The index and the sources do not change during a run, so a kept answer is the answer a new walk gives.
+  An answer also carries the source files it was read from and replays them, because the caller drops a
+  finding whose facts came from a changed file (SourceFilesRead). Without a run memo every question is
+  answered afresh, as before. }
+type
+  TKeptAnswer = record
+    Yes  : Boolean       ;
+    Names: TArray<string>;
+    Reads: TArray<string>; { set by Kept }
+  end;
+
+  TRaiseMemo = class
+  public
+    Stores : TList<ISymbolStore>                     ; { keeps them alive; the position is their key part }
+    Answers: TDictionary<string, TKeptAnswer>        ;
+    Symbols: TDictionary<string, TSymbol>            ;
+    Edges  : TDictionary<string, TArray<TCallEdge>>  ;
+    Calls  : TDictionary<string, TArray<TReference>> ;
+    constructor Create;
+    destructor Destroy; override;
+    function Key(const AStore: ISymbolStore; AId: Int64): string;
+  end;
+
+threadvar
+  GRaiseMemo: TRaiseMemo;
+
+constructor TRaiseMemo.Create;
+begin
+  inherited Create;
+  Stores := TList<ISymbolStore>.Create;
+  Answers:= TDictionary<string, TKeptAnswer>.Create;
+  Symbols:= TDictionary<string, TSymbol>.Create;
+  Edges  := TDictionary<string, TArray<TCallEdge>>.Create;
+  Calls  := TDictionary<string, TArray<TReference>>.Create;
+end;
+
+destructor TRaiseMemo.Destroy;
+begin
+  Calls.Free;
+  Edges.Free;
+  Symbols.Free;
+  Answers.Free;
+  Stores.Free;
+  inherited Destroy;
+end;
+
+function TRaiseMemo.Key(const AStore: ISymbolStore; AId: Int64): string;
+begin
+  var N: Integer:= Stores.IndexOf(AStore);
+  if N < 0 then N:= Stores.Add(AStore);
+  Result:= IntToStr(N) + '|' + IntToStr(AId);
+end;
+
+class procedure TDocDrift.BeginRunMemo;
+begin
+  EndRunMemo;
+  GRaiseMemo:= TRaiseMemo.Create;
+end;
+
+class procedure TDocDrift.EndRunMemo;
+begin
+  FreeAndNil(GRaiseMemo);
+end;
+
+{ ACompute's answer to AKey, from the run memo when there is one. }
+function Kept(const AKey: string; const ACompute: TFunc<TKeptAnswer>): TKeptAnswer;
+begin
+  if GRaiseMemo = nil then Exit(ACompute());
+  if GRaiseMemo.Answers.TryGetValue(AKey, Result) then
+  begin
+    NoteSourceFilesRead(Result.Reads);
+    Exit;
+  end;
+  var Before: TArray<string>:= SourceFilesRead;
+  ResetSourceFilesRead;
+  try
+    Result:= ACompute();
+    Result.Reads:= SourceFilesRead;
+  finally
+    NoteSourceFilesRead(Before);
+  end;
+  GRaiseMemo.Answers.Add(AKey, Result);
+end;
+
+{ The key of question AWhat about symbol AId of AStore; '' without a run memo (Kept then ignores it). }
+function KeptKey(const AWhat: string; const AStore: ISymbolStore; AId: Int64; const ATypeName: string = ''): string;
+begin
+  Result:= if GRaiseMemo = nil then '' else AWhat + '|' + GRaiseMemo.Key(AStore, AId) + '|' + LowerCase(ATypeName);
+end;
+
+function SymbolOf(const AStore: ISymbolStore; AId: Int64): TSymbol;
+begin
+  if GRaiseMemo = nil then Exit(AStore.GetSymbolById(AId));
+  var K: string:= GRaiseMemo.Key(AStore, AId);
+  if GRaiseMemo.Symbols.TryGetValue(K, Result) then Exit;
+  Result:= AStore.GetSymbolById(AId);
+  GRaiseMemo.Symbols.Add(K, Result);
+end;
+
+{ The resolved and external CALL edges of a routine (1.68: an address edge raises nothing). }
+function CallEdgesOf(const AStore: ISymbolStore; AId: Int64): TArray<TCallEdge>;
+begin
+  if GRaiseMemo = nil then Exit(CallEdgesOnly(AStore.GetCallEdgesFromSymbol(AId)));
+  var K: string:= GRaiseMemo.Key(AStore, AId);
+  if GRaiseMemo.Edges.TryGetValue(K, Result) then Exit;
+  Result:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(AId));
+  GRaiseMemo.Edges.Add(K, Result);
+end;
+
+function UnresolvedCallsOf(const AStore: ISymbolStore; AId: Int64): TArray<TReference>;
+begin
+  if GRaiseMemo = nil then Exit(AStore.GetUnresolvedCallsFromSymbol(AId));
+  var K: string:= GRaiseMemo.Key(AStore, AId);
+  if GRaiseMemo.Calls.TryGetValue(K, Result) then Exit;
+  Result:= AStore.GetUnresolvedCallsFromSymbol(AId);
+  GRaiseMemo.Calls.Add(K, Result);
+end;
+
+function NamesClass(const ANames: TArray<string>; const AClass: string): Boolean;
+begin
+  for var N: string in ANames do
+    if SameText(N, AClass) then Exit(True);
+  Result:= False;
+end;
+
+{ True when a direct callee of ASym raises ATypeName (exact class, case-insensitive). }
+function DirectCalleeRaises(const AStore: ISymbolStore; const ASym: TSymbol; const AEdges: TArray<TCallEdge>;
+  const ATypeName: string): Boolean;
+begin
+  var Raised: TKeptAnswer:= Kept(KeptKey('raises', AStore, ASym.Id),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      for var CR in TDocFactsBuilder.MineCalleeRaises(AStore, ASym, AEdges) do Result.Names:= Result.Names + [CR.ExcClass];
+    end);
+  Result:= NamesClass(Raised.Names, ATypeName);
+end;
+{ The classes ASymbolId's own doc block declares with <exception cref>. }
+function ContractClasses(const AStore: ISymbolStore; ASymbolId: Int64): TArray<string>;
+begin
+  Result:= nil;
+  if SymbolOf(AStore, ASymbolId).Id <= 0 then Exit;
+  { GetSymbolDoc carries the crefs only as the stored symbol_docs.exceptions_json
+    text, an array of objects with "type" and "desc"; it never fills .Exceptions. }
+  var Raw: string:= AStore.GetSymbolDoc(ASymbolId).ExceptionsJsonRaw;
+  if Raw = '' then Exit;
+  var V: TJSONValue:= TJSONObject.ParseJSONValue(Raw);
+  try
+    if V is TJSONArray then
+      for var Item in TJSONArray(V) do
+        if Item is TJSONObject then
+          Result:= Result + [Trim(TJSONObject(Item).GetValue<string>('type', ''))];
+  finally
+    V.Free;
+  end;
+end;
 { E17 (2026-10-26): a BODYLESS callee -- an interface method above all, or an
   abstract one -- has nothing to mine, so the walk used to stop there and a
   cref "propagated from <interface method>" was reported as never raised
@@ -821,23 +988,13 @@ const
 function CalleeContractDeclares(const AStore: ISymbolStore; ASymbolId: Int64;
   const ATypeName: string): Boolean;
 begin
-  Result:= False;
-  var Callee: TSymbol:= AStore.GetSymbolById(ASymbolId);
-  if Callee.Id <= 0 then Exit;
-  { GetSymbolDoc carries the crefs only as the stored symbol_docs.exceptions_json
-    text, an array of objects with "type" and "desc"; it never fills .Exceptions. }
-  var Raw: string:= AStore.GetSymbolDoc(ASymbolId).ExceptionsJsonRaw;
-  if Raw = '' then Exit;
-  var V: TJSONValue:= TJSONObject.ParseJSONValue(Raw);
-  try
-    if V is TJSONArray then
-      for var Item in TJSONArray(V) do
-        if (Item is TJSONObject)
-          and SameText(Trim(TJSONObject(Item).GetValue<string>('type', '')), ATypeName) then
-          Exit(True);
-  finally
-    V.Free;
-  end;
+  var Named: TKeptAnswer:= Kept(KeptKey('contract', AStore, ASymbolId),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      Result.Names:= ContractClasses(AStore, ASymbolId);
+    end);
+  Result:= NamesClass(Named.Names, ATypeName);
 end;
 
 function CalleeRaisesType(const AStore: ISymbolStore; const ASym: TSymbol;
@@ -850,7 +1007,7 @@ begin
   // own body, i.e. exactly where the rule was about to fire anyway.
   if not ALoaded then
   begin
-    ACallEdges:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(ASym.Id)); { 1.68: an address edge raises nothing }
+    ACallEdges:= CallEdgesOf(AStore, ASym.Id);
     ALoaded:= True;
   end;
 
@@ -869,8 +1026,7 @@ begin
   //
   // Exact name, case-insensitive: a descendant does NOT satisfy an ancestor
   // cref, matching what the own-body test does (CONTROL-2 pins this).
-  for var CR in TDocFactsBuilder.MineCalleeRaises(AStore, ASym, ACallEdges) do
-    if SameText(CR.ExcClass, ATypeName) then Exit(True);
+  if DirectCalleeRaises(AStore, ASym, ACallEdges, ATypeName) then Exit(True);
 
   { Hops 2..CREF_RAISE_MAX_HOPS: breadth-first over RESOLVED edges only (the same
     fail-safe as hop 1). Frontier holds the callees at hop (Hop - 1); mining one
@@ -891,11 +1047,10 @@ begin
       var Next: TArray<Int64>:= nil;
       for var Id in Frontier do
       begin
-        var Callee: TSymbol:= AStore.GetSymbolById(Id);
+        var Callee: TSymbol:= SymbolOf(AStore, Id);
         if (Callee.Id <= 0) or (Callee.ImplStartLine <= 0) then Continue; { fail safe }
-        var Edges: TArray<TCallEdge>:= CallEdgesOnly(AStore.GetCallEdgesFromSymbol(Callee.Id));
-        for var CR in TDocFactsBuilder.MineCalleeRaises(AStore, Callee, Edges) do
-          if SameText(CR.ExcClass, ATypeName) then Exit(True);
+        var Edges: TArray<TCallEdge>:= CallEdgesOf(AStore, Callee.Id);
+        if DirectCalleeRaises(AStore, Callee, Edges, ATypeName) then Exit(True);
         for var E in Edges do
           if (E.TargetSymbolId > 0) and not Visited.ContainsKey(E.TargetSymbolId) then
           begin
@@ -969,7 +1124,7 @@ end;
 
 { One library routine: its own raises and its callees within the library, or the
   contract when it has no body. }
-function LibraryRoutineRaises(const ALib: ISymbolStore; const ACand: TSymbol;
+function MineLibraryRoutine(const ALib: ISymbolStore; const ACand: TSymbol;
   const ATypeName: string): Boolean;
 begin
   if ACand.ImplStartLine <= 0 then Exit(CalleeContractDeclares(ALib, ACand.Id, ATypeName));
@@ -978,6 +1133,18 @@ begin
   var Edges: TArray<TCallEdge>:= nil;
   var Loaded: Boolean:= False;
   Result:= CalleeRaisesType(ALib, ACand, ATypeName, Edges, Loaded);
+end;
+
+{ MineLibraryRoutine's answer, mined once per routine and class of a run. }
+function LibraryRoutineRaises(const ALib: ISymbolStore; const ACand: TSymbol;
+  const ATypeName: string): Boolean;
+begin
+  Result:= Kept(KeptKey('library', ALib, ACand.Id, ATypeName),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      Result.Yes:= MineLibraryRoutine(ALib, ACand, ATypeName);
+    end).Yes;
 end;
 
 { An abstract method raises what its overrides raise. }
@@ -1089,6 +1256,32 @@ begin
   Result:= (not TypeLeaf.Contains('.')) and LibraryMemberRaises(ALib, TypeLeaf, ARef.NameText, ATypeName);
 end;
 
+{ DeclaresType, asked once per store and class of a run. }
+function StoreDeclares(const AStore: ISymbolStore; const ATypeName: string): Boolean;
+begin
+  Result:= Kept(KeptKey('declares', AStore, 0, ATypeName),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      Result.Yes:= DeclaresType(AStore, ATypeName);
+    end).Yes;
+end;
+
+{ LibraryCallRaises, asked once per call shape and class of a run. Only a bare call is looked up through the
+  caller's uses clause (LibraryFreeRoutineRaises), so only then is the calling file part of the question. }
+function LibraryShapeRaises(const ALib: ISymbolStore; const ARef: TReference; const ATypeName: string;
+  const AUses: TArray<string>): Boolean;
+begin
+  var Shape: string:= LowerCase(ARef.ExternalTarget + '|' + ARef.ReceiverTypeText + '|' + ARef.ReceiverText + '|' + ARef.NameText);
+  var Scope: Int64:= if (ARef.ReceiverTypeText = '') and (ARef.ReceiverText = '') then ARef.FileId else 0;
+  Result:= Kept(KeptKey('call|' + Shape, ALib, Scope, ATypeName),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      Result.Yes:= LibraryCallRaises(ALib, ARef, ATypeName, AUses);
+    end).Yes;
+end;
+
 { The routine and the project callees CalleeRaisesType walks: any of their
   unresolved calls may land in the library. Asked last, only for a cref nothing
   else satisfied, and a class the project declares is never the library's to raise. }
@@ -1096,9 +1289,9 @@ function LibraryCalleeRaisesType(const AStore: ISymbolStore; const ASym: TSymbol
   const ATypeName: string): Boolean;
 begin
   Result:= False;
-  if (not Assigned(GLibraryLocator)) or DeclaresType(AStore, ATypeName) then Exit;
+  if (not Assigned(GLibraryLocator)) or StoreDeclares(AStore, ATypeName) then Exit;
   var Lib: ISymbolStore:= GLibraryLocator();
-  if (Lib = nil) or (not DeclaresType(Lib, ATypeName)) then Exit;
+  if (Lib = nil) or (not StoreDeclares(Lib, ATypeName)) then Exit;
   var Visited: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
   var Asked: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   var UsesOf: TDictionary<Int64, TArray<string>>:= TDictionary<Int64, TArray<string>>.Create;
@@ -1110,7 +1303,7 @@ begin
       var Next: TArray<Int64>:= nil;
       for var Id in Frontier do
       begin
-        for var R in AStore.GetUnresolvedCallsFromSymbol(Id) do
+        for var R in UnresolvedCallsOf(AStore, Id) do
         begin
           var Key: string:= LowerCase(IntToStr(R.FileId) + '|' + R.ExternalTarget + '|' + R.ReceiverTypeText + '|' + R.ReceiverText + '|' + R.NameText);
           if Asked.ContainsKey(Key) then Continue;
@@ -1123,9 +1316,9 @@ begin
             for var UU in AStore.GetUnitUsesForFile(R.FileId) do FileUses:= FileUses + [UU.UnitName];
             UsesOf.Add(R.FileId, FileUses);
           end;
-          if LibraryCallRaises(Lib, R, ATypeName, FileUses) then Exit(True);
+          if LibraryShapeRaises(Lib, R, ATypeName, FileUses) then Exit(True);
         end;
-        for var E in CallEdgesOnly(AStore.GetCallEdgesFromSymbol(Id)) do
+        for var E in CallEdgesOf(AStore, Id) do
           if (E.TargetSymbolId > 0) and not Visited.ContainsKey(E.TargetSymbolId) then
           begin
             if Visited.Count >= CREF_RAISE_MAX_VISITS then Exit(False); { bounded: report }

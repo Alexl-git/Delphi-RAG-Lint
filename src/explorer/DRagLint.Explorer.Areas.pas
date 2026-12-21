@@ -179,7 +179,7 @@ begin
       Number.TryAdd(Group[V], Number.Count);
       Group[V]:= Number[Group[V]];
     end;
-    pGroups:= Number.Count;
+    pGroups:= Number.Count;  // dl:ok assignment-narrows@1c43 -- REVIEWED 2026-12-20 v200 SELFLINT: the number of area groups of one project, far below High(Integer)
   finally
     Number.Free;
   end;
@@ -712,7 +712,7 @@ begin
   FFolderUnits:= Length(pUnits);
   var Before:= FAreas.Count;
   ReadNames(pUnits);
-  SearchTopics(0, FNames.Count, 0);
+  SearchTopics(0, FNames.Count, 0);  // dl:ok argument-narrows@2978 -- REVIEWED 2026-12-20 v200 SELFLINT: a name count of one project folder, far below High(Integer)
   var Linked: TArray<Integer>;
   for var U in Rest(pUnits) do
     if not FHub[U] then

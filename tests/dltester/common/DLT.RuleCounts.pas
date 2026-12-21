@@ -11,12 +11,12 @@ unit DLT.RuleCounts;
 interface
 
 const
-  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607; 1.69 CONSTSTR-RULE: 608; 1.69 +RC-H-1 (2 rules): 610; INT-ROLL2 +SONAR-3 taint-ssrf, +SONAR-2 (3 scm rules): 614; RC-H-2 (2 rules, OFF): 616; READ169-ALIAS (1 rule, OFF): 617; SONAR-4 (6 scm + 2 built-in, ON): 625; 1.70 SONARCRYPTO +5 scm (weak-hash, seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method): 630.</summary>
-  RULES_EXPECT_TOTAL = 631;
-  /// <summary>Rules with fixable = true. 1.68.1: 161.</summary>
+  /// <summary>Rules in the catalog (`rules --json` summary.total). 1.68.1: 607; 1.69 CONSTSTR-RULE: 608; 1.69 +RC-H-1 (2 rules): 610; INT-ROLL2 +SONAR-3 taint-ssrf, +SONAR-2 (3 scm rules): 614; RC-H-2 (2 rules, OFF): 616; READ169-ALIAS (1 rule, OFF): 617; SONAR-4 (6 scm + 2 built-in, ON): 625; 1.70 SONARCRYPTO +5 scm (weak-hash, seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method): 630; 2.0.0 freeze: 645.</summary>
+  RULES_EXPECT_TOTAL = 645;
+  /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161.</summary>
   RULES_EXPECT_FIXABLE = 161;
-  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491.</summary>
-  RULES_EXPECT_ON = 491;
+  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500.</summary>
+  RULES_EXPECT_ON = 500;
 
 implementation
 

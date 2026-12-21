@@ -1400,4 +1400,6 @@
 # 2026-12-18 v170 FIXR1: R1 resolver fix (SystemDeclOf forward + full declaration; VisibleCastType unresolved uses entry) -- bump 1.70.0 -> 1.70.1, every index re-resolves.
 # superseded (hash-only): 1.70.1-alpha|03bbf67f48ce1f488f1a2f4d0b1e7f9241e89afc23da828737cb509c620f95be
 # 2026-12-18 v170 FIXR1-2: hash-only re-pin under the same unreleased 1.70.1 bump -- Storage.SQLite's long-lived statements re-prepare every QUERY_REPREPARE_USES uses (AttachQueryReuse: FireDAC FExecuteCount overflow). No row written differently.
-1.70.1-alpha|4e7cd9c140546598ab9a23662f6ef677c6b7bea140ad80d338b548956888fb05
+# 2026-12-20 freeze 2.0.0 : extractor version -> 2.0.0 for the 2.0.0 release (one bump, every index re-parses / re-resolves once; freeze-2.0.ps1).
+# superseded: 1.70.1-alpha|4e7cd9c140546598ab9a23662f6ef677c6b7bea140ad80d338b548956888fb05
+2.0.0|76e695f235ceaa5b1d1d718d2342e395309f788d9a983d47ec64b207589204e5

@@ -1200,6 +1200,9 @@ type
 
 implementation
 
+uses
+  System.Generics.Collections;
+
 { 1.69 PERF-INDEX3: node-type names by address. ts_node_type returns a pointer into the grammar's static
   name table, so one address always means one name; converting it on every NodeType call cost two heap
   allocations and a codepage conversion. Open addressing; a slot is written once (name first, key last)
@@ -1215,6 +1218,8 @@ var
   GTypeNames: array[0..TYPE_SLOT_MASK] of string;
   GTypeCount: Integer;
   GTypeLock : TObject;
+
+function GetCurrentThreadId: Cardinal; stdcall; external 'kernel32.dll'; { declared here: this wrapper does not use the Windows unit }
 
 { The slot holding AName, or the free slot where its probe ends. }
 function TypeSlot(AName: PAnsiChar): Integer;
@@ -1243,6 +1248,152 @@ begin
   end;
 end;
 
+{ 2.0 LINTSPEED: what one tree keeps about its own nodes.
+  * Child lists of wide nodes. ts_node_child / ts_node_named_child walk the sibling list from its first entry
+    on EVERY call, so `for I:= 0 to N.NamedChildCount - 1 do N.NamedChild(I)` costs O(n^2) on a node with n
+    children -- the implementation section of a unit with thousands of routines, a long block. From index
+    DIRECT_CHILDREN on, the node's whole list is read with one cursor walk and kept.
+  * Parents. ts_node_parent descends from the ROOT on every call, scanning the children of each level.
+
+  PER TREE: every TTSTree owns one TNodeLists and frees it with itself, so a list can never outlive its tree or
+  answer for another one. Only the thread that asks a tree first may use its lists (Owner); any other thread
+  takes the native call, so no list is ever read and filled at once. A node knows its PTSTree, not its
+  TTSTree: GLists maps one to the other under GListsLock, and each thread remembers the tree it asked last.
+  That memory holds until any tree is freed (GTreeEpoch), because a freed address may be handed out again. }
+const
+  DIRECT_CHILDREN = 8;    { below this index the native walk is as cheap as a lookup }
+  CHILD_SLOTS     = 256;  { direct-mapped tables, a power of two each, made on first use }
+  PARENT_SLOTS    = 1024;
+  ID_ALIGN_SHIFT  = 3;    { node ids are pointer-aligned }
+
+type
+  PChildSlot = ^TChildSlot;
+  TChildSlot = record
+    Id  : Pointer        ; { nil = empty }
+    Kids: TArray<TTSNode>;
+  end;
+
+  PParentSlot = ^TParentSlot;
+  TParentSlot = record
+    Id    : Pointer ;
+    Parent: TTSNode ;
+  end;
+
+  TNodeLists = class
+  strict private
+    FChildren: array[Boolean] of TArray<TChildSlot>; { [named only?] }
+    FParents : TArray<TParentSlot>;
+  public
+    Owner: Cardinal; { the thread that may use this object; 0 = nobody asked yet }
+    function Child(const ANode: TTSNode; AIndex: Integer; ANamed: Boolean): TTSNode;
+    function Parent(const ANode: TTSNode): TTSNode;
+  end;
+
+var
+  GLists    : TDictionary<PTSTree, TNodeLists>;
+  GListsLock: TObject;
+  GTreeEpoch: Integer = 1; { never 0: an unset thread memory is not valid }
+
+threadvar
+  { plain values only: nothing to release when a thread ends }
+  TLastTree : PTSTree   ;
+  TLastLists: Pointer   ; { TNodeLists of TLastTree, nil = this thread uses the native calls on it }
+  TLastEpoch: Integer   ;
+
+{ ANode's children (named ones only with ANamed) in order, from one cursor walk. }
+function ReadChildren(const ANode: TTSNode; ANamed: Boolean): TArray<TTSNode>;
+var
+  Cursor: TTSTreeCursor;
+  Count : Integer      ;
+begin
+  SetLength(Result, if ANamed then ANode.NamedChildCount else ANode.ChildCount);
+  Count:= 0;
+  Cursor:= TTSTreeCursor.Create(ANode);
+  try
+    if Cursor.GotoFirstChild then
+      repeat
+        var Kid: TTSNode:= Cursor.CurrentNode;
+        if ANamed and not Kid.IsNamed then Continue;
+        if Count < Length(Result) then Result[Count]:= Kid;
+        Inc(Count);
+      until not Cursor.GotoNextSibling;
+  finally
+    Cursor.Free;
+  end;
+  if Count < Length(Result) then SetLength(Result, Count);
+end;
+
+{ Child AIndex of ANode through the kept list; a null node past the end. }
+function TNodeLists.Child(const ANode: TTSNode; AIndex: Integer; ANamed: Boolean): TTSNode;
+begin
+  if FChildren[ANamed] = nil then SetLength(FChildren[ANamed], CHILD_SLOTS);
+  var S: PChildSlot:= @FChildren[ANamed][(NativeUInt(ANode.id) shr ID_ALIGN_SHIFT) and (CHILD_SLOTS - 1)];
+  if S.Id <> ANode.id then
+  begin
+    S.Id:= nil; { not valid while it is being refilled }
+    S.Kids:= ReadChildren(ANode, ANamed);
+    S.Id:= ANode.id;
+  end;
+  Result:= if AIndex < Length(S.Kids) then S.Kids[AIndex] else Default(TTSNode);
+end;
+
+function TNodeLists.Parent(const ANode: TTSNode): TTSNode;
+begin
+  if FParents = nil then SetLength(FParents, PARENT_SLOTS);
+  var S: PParentSlot:= @FParents[(NativeUInt(ANode.id) shr ID_ALIGN_SHIFT) and (PARENT_SLOTS - 1)];
+  if S.Id <> ANode.id then
+  begin
+    S.Parent:= ts_node_parent(ANode);
+    S.Id:= ANode.id;
+  end;
+  Result:= S.Parent;
+end;
+
+{ The lists of ATree when this thread may use them, else nil. }
+function ListsOf(ATree: PTSTree): TNodeLists;
+begin
+  if (TLastTree = ATree) and (TLastEpoch = GTreeEpoch) then Exit(TNodeLists(TLastLists));
+  if ATree = nil then Exit(nil);
+  var Epoch: Integer:= GTreeEpoch; { read first: a tree freed meanwhile makes this memory invalid again }
+  var Me: Cardinal:= GetCurrentThreadId;
+  TMonitor.Enter(GListsLock);
+  try
+    if not GLists.TryGetValue(ATree, Result) then Result:= nil
+    else if Result.Owner = 0 then Result.Owner:= Me
+    else if Result.Owner <> Me then Result:= nil;
+  finally
+    TMonitor.Exit(GListsLock);
+  end;
+  TLastTree := ATree;
+  TLastLists:= Result;
+  TLastEpoch:= Epoch;
+end;
+
+{ Called by TTSTree for the tree it was given and, before that tree is deleted, for the tree it frees. }
+procedure AddLists(ATree: PTSTree);
+begin
+  if (ATree = nil) or (GLists = nil) then Exit;
+  TMonitor.Enter(GListsLock);
+  try
+    GLists.AddOrSetValue(ATree, TNodeLists.Create);
+  finally
+    TMonitor.Exit(GListsLock);
+  end;
+end;
+
+procedure DropLists(ATree: PTSTree);
+begin
+  if GLists = nil then Exit;
+  var Lists: TNodeLists:= nil;
+  TMonitor.Enter(GListsLock);
+  try
+    if GLists.TryGetValue(ATree, Lists) then GLists.Remove(ATree);
+    AtomicIncrement(GTreeEpoch);
+  finally
+    TMonitor.Exit(GListsLock);
+  end;
+  Lists.Free;
+end;
 { TTSParser }
 
 constructor TTSParser.Create;
@@ -1320,11 +1471,16 @@ end;
 constructor TTSTree.Create(ATree: PTSTree);
 begin
   FTree:= ATree;
+  AddLists(FTree);
 end;
 
 destructor TTSTree.Destroy;
 begin
-  if FTree <> nil then ts_tree_delete(FTree);
+  if FTree <> nil then
+  begin
+    DropLists(FTree); { before the memory can be reused }
+    ts_tree_delete(FTree);
+  end;
   inherited;
 end;
 
@@ -1347,6 +1503,11 @@ end;
 
 function TTSNodeHelper.Child(AIndex: Integer): TTSNode;
 begin
+  if AIndex >= DIRECT_CHILDREN then
+  begin
+    var Lists: TNodeLists:= ListsOf(Self.tree);
+    if Lists <> nil then Exit(Lists.Child(Self, AIndex, {ANamed=}False));
+  end;
   Result:= ts_node_child(Self, AIndex);
 end;
 
@@ -1459,6 +1620,11 @@ end;
 
 function TTSNodeHelper.NamedChild(AIndex: Integer): TTSNode;
 begin
+  if AIndex >= DIRECT_CHILDREN then
+  begin
+    var Lists: TNodeLists:= ListsOf(Self.tree);
+    if Lists <> nil then Exit(Lists.Child(Self, AIndex, {ANamed=}True));
+  end;
   Result:= ts_node_named_child(Self, AIndex);
 end;
 
@@ -1484,6 +1650,8 @@ end;
 
 function TTSNodeHelper.Parent: TTSNode;
 begin
+  var Lists: TNodeLists:= ListsOf(Self.tree);
+  if Lists <> nil then Exit(Lists.Parent(Self));
   Result:= ts_node_parent(Self);
 end;
 
@@ -1712,6 +1880,10 @@ initialization
 //provide our own MM functions so we can free data allocated by TS with our FreeMem
 ts_set_allocator(@ts_malloc_func, @ts_calloc_func, @ts_realloc_func, @ts_free_func);
 GTypeLock:= TObject.Create;
+GListsLock:= TObject.Create;
+GLists:= TDictionary<PTSTree, TNodeLists>.Create;
 finalization
+FreeAndNil(GLists); { a tree freed after this unit finds no table and only deletes itself }
+GListsLock.Free;
 GTypeLock.Free;
 end.

@@ -21,11 +21,13 @@ $fx = Join-Path $Repo 'tests\fieldrepo\fixtures\lookupsrc\tier3-orm3'
 $work = Join-Path $env:TEMP "drag-lint-v162-orm3cache-$PID"
 function Fail([string]$why) { Write-Host "FIELDREPO LOOKUP ORM3 CACHE: FAIL -- $why" -ForegroundColor Red; exit 1 }
 function Wait-DccSlot {
-  for ($i = 0; $i -lt 3; $i++) {
+  # Poll every 10 s for at most 5 min. The old 3 x 600 s sleep outlasted the battery's runner budget
+  # (600 s, 1200 s under -Jobs): on a busy box the runner was killed as a TIMEOUT before it said why.
+  for ($i = 0; $i -lt 30; $i++) {
     if (@(Get-Process dcc32, dcc64 -ErrorAction SilentlyContinue).Count -lt 3) { return }
-    Start-Sleep -Seconds 600
+    Start-Sleep -Seconds 10
   }
-  Fail 'three dcc processes ran for 30 minutes (machine-wide limit); not started'
+  Fail 'three dcc processes ran for 5 minutes (machine-wide limit); not started'
 }
 function Invoke-Bat([string]$name, [string[]]$lines) {
   $bat = Join-Path $work "$name.bat"
