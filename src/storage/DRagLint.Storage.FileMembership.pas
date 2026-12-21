@@ -963,7 +963,7 @@ begin
       FConn:= TFDConnection.Create(nil);
       TInterlocked.Increment(GMembershipOpens);
       ConnectReadOnly(FConn, FDbPath, MEMBERSHIP_BUSY_TIMEOUT_MS);
-    except
+    except  // dl:ok try-except-swallowed@d593 -- REVIEWED 2026-12-21 LZ23-3: E.Message is stored in FOpenError, so the failure is reported to the caller; not swallowed
       on E: Exception do
       begin
         FOpenError:= E.Message;
