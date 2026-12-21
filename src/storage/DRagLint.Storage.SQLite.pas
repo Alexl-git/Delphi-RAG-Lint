@@ -6327,6 +6327,10 @@ type
       /// <summary>2.1 FACTSPEED3: FindSymbolsByKind calls for kind param or local_var, process-wide. A diagnostic
       /// counter only: a test reads its delta over a run.</summary>
       class var ParamLocalByKindReads: Int64;  // dl:ok mutable-global-variable@ff63 -- REVIEWED 2026-12-20 INT21: a diagnostic counter (FACTSPEED3) that only DLTester reads
+      /// <summary>2.2 PERF22B: FindSymbolsWithFacts / GetAllSymbolFacts calls answered through a TFDQuery (the
+      /// connection had no raw statement), process-wide. A diagnostic counter only: a test reads its delta over a
+      /// run.</summary>
+      class var BulkDataSetReads: Int64;  // dl:ok mutable-global-variable@76d1 -- REVIEWED 2026-12-21 PERF22B: a diagnostic counter that only DLTester reads
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -19578,6 +19582,7 @@ type
     function SymbolRows(ARows: TList<TSymbol>): Boolean;
     function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
     function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
+    function FactRows(ARows: TList<TSymbolFacts>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
 
@@ -19782,6 +19787,66 @@ begin
   end;
   Result:= Code = SQLITE_DONE;
   SetLength(ARows, if Result then Count else 0);
+end;
+
+{ 2.2 PERF22B: ReadSymbolFactsFromQuery over a statement, field for field: a NULL text reads '', a NULL number 0, and
+  an ABSENT or NULL effect_free -1 ("not computed"); Present is True on every row. Columns are found by name. }
+function TRawStatement.FactRows(ARows: TList<TSymbolFacts>): Boolean;
+type
+  TFactCol = (fcSymbol, fcReads, fcWrites, fcOwner, fcCyclomatic, fcBodyLoc, fcDfm, fcSqlReads, fcSqlWrites, fcCovered,
+    fcMutates, fcUi, fcTouches, fcWiring, fcMust, fcFree, fcSummary, fcWitness);
+const
+  FACT_COLS: array[TFactCol] of string = ('symbol_id', 'reads_fields', 'writes_fields', 'returns_owner', 'cyclomatic',
+    'body_loc', 'dfm_event', 'sql_reads', 'sql_writes', 'covered_by', 'mutates_params', 'ui_affinity', 'touches', 'wiring',
+    'must_writes', 'effect_free', 'effect_summary', 'effect_witness');
+var
+  Col: array[TFactCol] of Integer;
+  F  : TSymbolFacts;
+begin
+  if FStmt = nil then Exit(False);
+  for var C:= Low(TFactCol) to High(TFactCol) do Col[C]:= -1;
+  for var I:= 0 to FLib.Fsqlite3_column_count(FStmt) - 1 do
+  begin
+    var Nm: string:= PChar(FLib.Fsqlite3_column_name(FStmt, I));
+    for var C:= Low(TFactCol) to High(TFactCol) do
+      if SameText(FACT_COLS[C], Nm) then Col[C]:= I;
+  end;
+  var Before: Integer:= ARows.Count;
+  var Code  : Integer;
+  var FpExc : NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      F:= Default(TSymbolFacts);
+      F.SymbolId     := Int(Col[fcSymbol]);  // dl:ok used-before-assignment@c96b -- REVIEWED 2026-12-21 PERF22B: Col is filled for every TFactCol by the loop above the step (-1, then the column found by name)
+      F.ReadsFields  := Text(Col[fcReads]);
+      F.WritesFields := Text(Col[fcWrites]);
+      F.ReturnsOwner := Text(Col[fcOwner]);
+      F.Cyclomatic   := Int32Of(Col[fcCyclomatic]);
+      F.BodyLoc      := Int32Of(Col[fcBodyLoc]);
+      F.DfmEvent     := Text(Col[fcDfm]);
+      F.SqlReads     := Text(Col[fcSqlReads]);
+      F.SqlWrites    := Text(Col[fcSqlWrites]);
+      F.CoveredBy    := Text(Col[fcCovered]);
+      F.MutatesParams:= Text(Col[fcMutates]);
+      F.UiAffinity   := Text(Col[fcUi]);
+      F.Touches      := Text(Col[fcTouches]);
+      F.Wiring       := Text(Col[fcWiring]);
+      F.MustWrites   := Text(Col[fcMust]);
+      F.EffectFree   := if (Col[fcFree] < 0) or (FLib.Fsqlite3_column_type(FStmt, Col[fcFree]) = SQLITE_NULL) then -1
+                        else Int32Of(Col[fcFree]);
+      F.EffectSummary:= Text(Col[fcSummary]);
+      F.EffectWitness:= Text(Col[fcWitness]);
+      F.Present      := True;
+      ARows.Add(F);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  if not Result then ARows.Count:= Before;
 end;
 
 function TRawStatement.FirstText(out AText: string): Boolean;
@@ -21656,10 +21721,18 @@ var
   List: TList<TSymbolFacts>;
 begin
   List:= TList<TSymbolFacts>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
   try
+    { 2.2 PERF22B: the whole table (half a million rows on a library) through a raw statement; a TFDQuery
+      only where the connection has none. }
+    var Sql: string:= 'SELECT ' + SymbolFactsSelectCols + ' FROM symbol_facts';
+    var St: TRawStatement:= RawStatement(FConn, FRawStmts, Sql);
+    if (St <> nil) and St.FactRows(List) then Exit(List.ToArray);
+    List.Clear;
+    Q:= TFDQuery.Create(nil);
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT ' + SymbolFactsSelectCols + ' FROM symbol_facts';
+    Q.SQL.Text:= Sql;
+    AtomicIncrement(BulkDataSetReads);
     Q.Open;
     while not Q.Eof do
     begin
@@ -21679,13 +21752,20 @@ var
   List: TList<TSymbol>;
 begin
   List:= TList<TSymbol>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
   try
-    Q.Connection:= FConn;
     { s.* is FindSymbolsByFile's own column list (SELECT * FROM symbols), so
-      ReadSymbolFromQuery maps it; the join is the only difference. }
-    Q.SQL.Text:= 'SELECT s.* FROM symbols s ' +
+      ReadSymbolFromQuery maps it; the join is the only difference. 2.2 PERF22B: stepped raw (TRawStatement.ReadRow
+      is ReadSymbolFromQuery's twin); a TFDQuery only where the connection has no raw statement. }
+    var Sql: string:= 'SELECT s.* FROM symbols s ' +
                  'JOIN symbol_facts f ON f.symbol_id = s.id WHERE ifnull(f.body_loc, 0) > 0 ORDER BY s.file_id, s.id';
+    var St: TRawStatement:= RawStatement(FConn, FRawStmts, Sql);
+    if (St <> nil) and St.SymbolRows(List) then Exit(List.ToArray);
+    List.Clear;
+    Q:= TFDQuery.Create(nil);
+    Q.Connection:= FConn;
+    Q.SQL.Text:= Sql;
+    AtomicIncrement(BulkDataSetReads);
     Q.Open;
     while not Q.Eof do
     begin
