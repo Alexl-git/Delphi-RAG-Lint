@@ -1,0 +1,14 @@
+{0} {1}: write {2} binds to {3}	static	1	SKIP-ARM not printed in the seed run
+check 1	static+runtime	15	
+check 2 {0}: write {1} stays unbound	static	1	SKIP-ARM not printed in the seed run
+check 3a no non-member write owns a row; member rows are mode write on the bound symbol	static+runtime	1	
+check 3b every write bound to a property/field owns its member_accesses row	static+runtime	1	
+check 4 the writes: log line pins every counter	static+runtime	1	
+check 5 the re-index ran a SCOPED pass	static+runtime	1	
+check 5 W-USED-UNIT is now ambiguous and unbound	static+runtime	1	
+check 5	static+runtime	14	
+check 2 NEG-AMBIGUOUS: write GClash stays unbound (sid= tq=)	runtime	1	
+check 2 NEG-NOT-FOUND: write GUnknown stays unbound (sid= tq=)	runtime	1	
+check 2 NEG-WITH-UNDECIDED: write GOwn stays unbound (sid= tq=)	runtime	1	
+check 2 NEG-RESULT: write Result stays unbound (sid= tq=)	runtime	1	
+check 2 NEG-OWN-NAME: write Compute stays unbound (sid= tq=)	runtime	1	

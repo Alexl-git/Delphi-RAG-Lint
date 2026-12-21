@@ -1,0 +1,30 @@
+CTRL-OUTSIDE bare Execute outside a with binds TWsHost.Execute	static+runtime	1	
+CTRL-ENUM bare Kind outside a with binds the enum value TWsMode.Kind	static+runtime	1	
+{0} bare {1} binds the with member {2} (receiver type {3})	static	1	SKIP-ARM not printed in the seed run
+W-RCV Inner.Ping: the receiver Inner is typed THROUGH the with target	static+runtime	1	
+W-PARENLESS N := Total inside with ARec is a parenless call to TWsRec.Total	static+runtime	1	
+W-READ-FIELD N := Count inside with ARec binds the FIELD TWsRec.Count, mode read	static+runtime	1	
+W-PROP N := Size inside with AObj binds the PROPERTY TWsObj.Size, its getter recorded	static+runtime	1	
+W-ORDER with AObj, ARec: Count is ARec's field, not AObj's function	static+runtime	1	
+W-ORDER2 with ARec, AObj: Count is AObj's function (a parenless call)	static+runtime	1	
+W-ENUM M := Kind inside with ARec binds TWsRec.Kind, NOT the enum value TWsMode.Kind	static+runtime	1	
+W-ENUM-UNDECIDED under an unresolvable target the enum value keeps its binding (documented residual)	static+runtime	1	
+{0} bare {1} stays unbound (no edge, no symbol_id)	static	1	SKIP-ARM not printed in the seed run
+OWN-PROP N := TotalP binds TWsHost.TotalP, mode read, getter GetTotalP with a call edge	static+runtime	1	
+OWN-FIELD a bare own-class FIELD read binds TWsHost.FCountH, mode read, no accessor (DEC-19)	static+runtime	1	
+OWN-SHADOW a local named TotalP shadows the property: never bound to it	static+runtime	1	
+{0} Self.{1} binds {2}, mode read (a same-named LOCAL cannot be what Self.X names)	static	1	SKIP-ARM not printed in the seed run
+the `with-scope:` counters line is printed	static+runtime	1	
+the `member-reads:` counters line is printed	static+runtime	1	
+W-CALL-OBJ bare Execute binds the with member uWsLib.TWsObj.Execute (receiver type uWsLib.TWsObj) (call:sid=uWsLib.TWsObj.Execute/edge=uWsLib.TWsObj.Execute/certain/rt=uWsLib.TWsObj/ma=)	runtime	1	
+W-CALL-REC bare Reset binds the with member uWsLib.TWsRec.Reset (receiver type uWsLib.TWsRec) (call:sid=uWsLib.TWsRec.Reset/edge=uWsLib.TWsRec.Reset/certain/rt=uWsLib.TWsRec/ma=)	runtime	1	
+W-NESTED bare Execute binds the with member uWsLib.TWsOther.Execute (receiver type uWsLib.TWsOther) (call:sid=uWsLib.TWsOther.Execute/edge=uWsLib.TWsOther.Execute/certain/rt=uWsLib.TWsOther/ma=)	runtime	1	
+W-CREATE bare Execute binds the with member uWsLib.TWsObj.Execute (receiver type uWsLib.TWsObj) (call:sid=uWsLib.TWsObj.Execute/edge=uWsLib.TWsObj.Execute/certain/rt=uWsLib.TWsObj/ma=)	runtime	1	
+W-INCOMPLETE-OWN bare Own binds the with member uWsLib.TWsDerived.Own (receiver type uWsLib.TWsDerived) (call:sid=uWsLib.TWsDerived.Own/edge=uWsLib.TWsDerived.Own/certain/rt=uWsLib.TWsDerived/ma=)	runtime	1	
+W-UNKNOWN bare Execute stays unbound (no edge, no symbol_id) (call:sid=/edge=//rt=/ma=)	runtime	1	
+W-INCOMPLETE bare Execute stays unbound (no edge, no symbol_id) (call:sid=/edge=//rt=/ma=)	runtime	1	
+W-FREE bare Free stays unbound (no edge, no symbol_id) (call:sid=/edge=//rt=/ma=)	runtime	1	
+SELF-FIELD Self.FCountH binds uWsUse.TWsHost.FCountH, mode read (a same-named LOCAL cannot be what Self.X names) (write:sid=uWsUse.TWsHost.FCountH/edge=//rt=/ma=write; read:sid=uWsUse.TWsHost.FCountH/edge=//rt=/ma=read)	runtime	1	
+SELF-FIELD-LOCAL Self.FCountH binds uWsUse.TWsHost.FCountH, mode read (a same-named LOCAL cannot be what Self.X names) (read:sid=uWsUse.TWsHost.FCountH/edge=//rt=/ma=read)	runtime	1	
+SELF-PROP Self.TotalP binds uWsUse.TWsHost.TotalP, mode read (a same-named LOCAL cannot be what Self.X names) (read:sid=uWsUse.TWsHost.TotalP/edge=uWsUse.TWsHost.GetTotalP/certain/rt=uWsUse.TWsHost/ma=read)	runtime	1	
+run_with_scope_bind	runtime	1	

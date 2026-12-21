@@ -1,0 +1,9 @@
+V index built	static+runtime	1	
+V the TPair mentions were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+A1 uOne (uses UA, UB) local P: TPair -> UB.TPair (got '<*>')	static+runtime	1	
+A2 uOne2 (uses UB, UA) local P: TPair -> UA.TPair (got '<*>')	static+runtime	1	
+A3 uSplit interface mention (impl uses UB not visible yet) -> UA.TPair (got '<*>')	static+runtime	1	
+A3 uSplit implementation mention (impl uses UB shadows UA) -> UB.TPair (got '<*>')	static+runtime	1	
+A4 CONTROL uSolo (uses UA) -> UA.TPair (got '<*>')	static+runtime	1	
+A5 CONTROL uOwn own TPair shadows UA / UB -> uOwn.TPair (got '<*>')	static+runtime	1	
+V the TPair mentions were read (13)	runtime	1	

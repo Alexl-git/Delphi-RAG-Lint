@@ -34,6 +34,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name at that line.</param>
     /// <param name="pTarget">Expected edge target.</param>
+    [Test]
     [TestCase('C1', 'C1,Bar,uUse.TFoo.Bar')]
     [TestCase('R1', 'R1,Bar,uUse.TFoo.Bar')]
     [TestCase('R2', 'R2,Bar,uUse.TFoo.Bar')]
@@ -45,6 +46,7 @@ type
     /// <summary>The call stays unbound (exactly one ref, no edge).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name at that line.</param>
+    [Test]
     [TestCase('N1 an outer inline var is declared after the nested routine', 'N1,Bar')]
     [TestCase('N2 a sibling routine local is not in scope', 'N2,Bar')]
     [TestCase('N3 an outer var section after the nested routine is not in scope', 'N3,Bar')]

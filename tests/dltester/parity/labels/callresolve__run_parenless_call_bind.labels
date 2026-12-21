@@ -1,0 +1,45 @@
+check 1 fixture control: statement-position NextId; is a bound call ref	static+runtime	1	
+check 2 {0}: read ref {1} owns one certain edge to ...{2}	static	1	SKIP-ARM not printed in the seed run
+check 3 POS-STMT still owns exactly ONE edge (no twin from the new stream)	static+runtime	1	
+check 4 {0}: {1} is not bound as a call of {1}	static	1	SKIP-ARM not printed in the seed run
+check 4c {0}: the value read {1} binds uParenlessLib.{1} with no CALL edge (an 'address' edge)	static	1	SKIP-ARM not printed in the seed run
+check 4c {0}: {1} stays unbound (not decidable)	static	1	SKIP-ARM not printed in the seed run
+check 4b {0}: {1} binds the member {2}	static	1	SKIP-ARM not printed in the seed run
+check 5 parenless log line: bound 7 of 20, 7 address edge(s); not-found 0, shadowed 5, not-callable 1, proc-value 7, with-scope 0, qualified 0, unreadable 0	static+runtime	1	
+check 5 parenless log line present	static	1	SKIP-ARM not printed in the seed run
+check 7 find-callers --resolved NextId: 4 certain Driver rows, no parenless site double-listed as callback, real callbacks kept	static+runtime	1	
+check 6 SCOPED re-index: a new shadowing local unbinds the three Driver reads; POS-METHOD keeps its edge	static+runtime	1	
+check 2 POS-ASSERT: read ref NextId owns one certain edge to ...uParenlessLib.NextId (tq=uParenlessLib.NextId conf=certain sid=8)	runtime	1	
+check 2 POS-ASSIGN: read ref NextId owns one certain edge to ...uParenlessLib.NextId (tq=uParenlessLib.NextId conf=certain sid=8)	runtime	1	
+check 2 POS-ARG: read ref NextId owns one certain edge to ...uParenlessLib.NextId (tq=uParenlessLib.NextId conf=certain sid=8)	runtime	1	
+check 2 POS-ARG-SPLIT: read ref NextId owns one certain edge to ...uParenlessLib.NextId (tq=uParenlessLib.NextId conf=certain sid=8)	runtime	1	
+check 2 POS-NESTED: read ref Local owns one certain edge to ...Local (tq=uParenlessUse.Nested.Local conf=certain sid=54)	runtime	1	
+check 2 POS-METHOD: read ref Tick owns one certain edge to ...TCounter.Tick (tq=uParenlessUse.TCounter.Tick conf=certain sid=25)	runtime	1	
+check 2 POS-SELF: read ref Tick owns one certain edge to ...TCounter.Tick (tq=uParenlessUse.TCounter.Tick conf=certain sid=25)	runtime	1	
+check 4 NEG-LOCAL: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROCTYPED-VAR: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROCVAR: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-ADDR: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROCARG: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROCARG-SPLIT: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROCARG-QUAL: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROCARG-FUNC: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PARAMS: NextKey is not bound as a call of NextKey (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-OVERLOAD: Pick is not bound as a call of Pick (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-WITH: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-FIELD: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROPGETTER: NextId is not bound as a call of NextId (refs=1 boundAsCall=0)	runtime	1	
+check 4 NEG-PROPERTY: Total is not bound as a call of Total (refs=1 boundAsCall=0)	runtime	1	
+check 4c NEG-PROCVAR: the value read NextId binds uParenlessLib.NextId with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextId tid=8 tq=uParenlessLib.NextId ek=address)	runtime	1	
+check 4c NEG-ADDR: the value read NextId binds uParenlessLib.NextId with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextId tid=8 tq=uParenlessLib.NextId ek=address)	runtime	1	
+check 4c NEG-PROCARG: the value read NextId binds uParenlessLib.NextId with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextId tid=8 tq=uParenlessLib.NextId ek=address)	runtime	1	
+check 4c NEG-PROCARG-SPLIT: the value read NextId binds uParenlessLib.NextId with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextId tid=8 tq=uParenlessLib.NextId ek=address)	runtime	1	
+check 4c NEG-PROCARG-QUAL: the value read NextId binds uParenlessLib.NextId with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextId tid=8 tq=uParenlessLib.NextId ek=address)	runtime	1	
+check 4c NEG-PROCARG-FUNC: the value read NextId binds uParenlessLib.NextId with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextId tid=8 tq=uParenlessLib.NextId ek=address)	runtime	1	
+check 4c NEG-PARAMS: the value read NextKey binds uParenlessLib.NextKey with no CALL edge (an 'address' edge) (sq=uParenlessLib.NextKey tid=9 tq=uParenlessLib.NextKey ek=address)	runtime	1	
+check 4c NEG-OVERLOAD: Pick stays unbound (not decidable) (sq=)	runtime	1	
+check 4b NEG-WITH: NextId binds the member uParenlessUse.THolder.NextId (sq=uParenlessUse.THolder.NextId)	runtime	1	
+check 4b NEG-FIELD: NextId binds the member uParenlessUse.THolder.NextId (sq=uParenlessUse.THolder.NextId)	runtime	1	
+check 4b NEG-PROPERTY: Total binds the member uParenlessUse.TCounter.Total (sq=uParenlessUse.TCounter.Total)	runtime	1	
+check 4b NEG-PROPGETTER: NextId binds the member uParenlessUse.TPropHolder.NextId (sq=uParenlessUse.TPropHolder.NextId)	runtime	1	
+run_parenless_call_bind	runtime	1	

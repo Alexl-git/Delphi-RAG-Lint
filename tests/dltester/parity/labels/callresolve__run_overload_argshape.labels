@@ -1,0 +1,4 @@
+<*> binds <*>, CERTAIN	static+runtime	11	
+<*> stays ambiguous (<*>)	static+runtime	5	
+DriveInt still targets a numeric overload	static+runtime	1	
+no Put/Tag/Log call site lost its edge	static+runtime	1	

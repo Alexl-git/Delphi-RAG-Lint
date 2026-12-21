@@ -37,6 +37,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Ref name.</param>
     /// <param name="pQName">Expected qualified name.</param>
+    [Test]
     [TestCase('MARK-READ', 'MARK-READ,GLimit,Qual.Lib.GLimit')]
     [TestCase('MARK-CONST', 'MARK-CONST,CMax,Qual.Lib.CMax')]
     [TestCase('MARK-WRITE', 'MARK-WRITE,GLimit,Qual.Lib.GLimit')]
@@ -44,6 +45,7 @@ type
     procedure MemberAccessBinds(const pMarker, pName, pQName: string);
     /// <summary>check 2: the ref exists and binds to no unit-level GLimit.</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
+    [Test]
     [TestCase('NEG-VALUE-TYPED', 'NEG-VALUE-TYPED')]
     [TestCase('NEG-VALUE-UNTYPED', 'NEG-VALUE-UNTYPED')]
     [TestCase('NEG-VALUE-WITH', 'NEG-VALUE-WITH')]
@@ -64,6 +66,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pQName">Qualified name of the expected member.</param>
     /// <param name="pMode">Expected access mode.</param>
+    [Test]
     [TestCase('MARK-READ', 'MARK-READ,Qual.Lib.GLimit,read')]
     [TestCase('MARK-CONST', 'MARK-CONST,Qual.Lib.CMax,read')]
     [TestCase('MARK-WRITE', 'MARK-WRITE,Qual.Lib.GLimit,write')]
@@ -73,6 +76,7 @@ type
     /// <param name="pName">Name searched.</param>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pMode">Expected mode.</param>
+    [Test]
     [TestCase('GLimit MARK-READ', 'GLimit,MARK-READ,read')]
     [TestCase('GLimit MARK-WRITE', 'GLimit,MARK-WRITE,write')]
     [TestCase('GLimit MARK-SIMPLE-UNIT', 'GLimit,MARK-SIMPLE-UNIT,write')]

@@ -1,0 +1,13 @@
+V the fixture index was built	static+runtime	1	
+{0} {1} binds {2}	static	1	SKIP-ARM not printed in the seed run
+{0} {1} stays unbound: {2}	static	1	SKIP-ARM not printed in the seed run
+C1 Bar binds uUse.TFoo.Bar rows=1 tq=uUse.TFoo.Bar	runtime	1	
+R1 Bar binds uUse.TFoo.Bar rows=1 tq=uUse.TFoo.Bar	runtime	1	
+R2 Bar binds uUse.TFoo.Bar rows=1 tq=uUse.TFoo.Bar	runtime	1	
+R3 Bar binds uUse.TFoo.Bar rows=1 tq=uUse.TFoo.Bar	runtime	1	
+R4 Ping binds uUse.TOther.Ping rows=1 tq=uUse.TOther.Ping	runtime	1	
+R5 Bar binds uUse.TFoo.Bar rows=1 tq=uUse.TFoo.Bar	runtime	1	
+R6 Ping binds uUse.TOther.Ping rows=1 tq=uUse.TOther.Ping	runtime	1	
+N1 Bar stays unbound: an outer inline var is declared after the nested routine rows=1 tq=	runtime	1	
+N2 Bar stays unbound: a sibling routine's local is not in scope rows=1 tq=	runtime	1	
+N3 Bar stays unbound: an outer var section after the nested routine is not in scope rows=1 tq=	runtime	1	
