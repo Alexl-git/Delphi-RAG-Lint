@@ -244,6 +244,24 @@ type
     /// </remarks>
     function PickTypeOrHelper(const ATypeText: string; const ATypeUses, AHelperUses: TArray<string>;
       out ACand: TLibCand; out AReason: string): Boolean;
+    /// <summary>2.2 X11: a member of a built-in simple type NAMED as a receiver head, bound through the type's
+    /// library helper -- `Integer.MaxValue` (TIntegerHelper), `string.Join` (TStringHelper),
+    /// `Char.ConvertFromUtf32` (TCharHelper).</summary>
+    /// <param name="AChain">The receiver as written (`Integer`, `string`); no library type of the name answered
+    /// it. A dotted chain (`Integer.MaxValue` as the receiver of `.ToString`) declines.</param>
+    /// <param name="AMember">The member named.</param>
+    /// <param name="AKind">Call or member access.</param>
+    /// <param name="AVisible">The calling file's uses plus System and SysInit: the helper's scope.</param>
+    /// <param name="ASeenValues">The visible library values named the head; any one of them makes it a value, not
+    /// a type, and this declines.</param>
+    /// <param name="ATypeText">Set to the helper name when a member binds; untouched otherwise.</param>
+    /// <param name="AReason">Set to the bind's reason when a member binds; untouched otherwise.</param>
+    /// <returns>The member's qualified name; '' when no single helper or no member of the name answers.</returns>
+    /// <remarks>Delphi has one active helper per type, so two visible helpers decline (which one is active rests
+    /// on uses order). A head the project declares never gets here: the resolver keeps it. A helper CONST binds
+    /// on a member access (`Integer.MaxValue`, `Double.NaN`); the general member kinds stay as they are.</remarks>
+    function SimpleTypeHelper(const AChain, AMember: string; AKind: TExternalKind;
+      const AVisible: TArray<string>; const ASeenValues: TArray<TLibCand>; var ATypeText, AReason: string): string;
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <param name="AStoreTag"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ATypeName"><!-- drag-lint:auto type -->const string</param>
@@ -2257,6 +2275,22 @@ begin
   if Length(Seen) > 1 then AReason:= R_AMBIGUOUS;
 end;
 
+function TLibraryOracle.SimpleTypeHelper(const AChain, AMember: string; AKind: TExternalKind;
+  const AVisible: TArray<string>; const ASeenValues: TArray<TLibCand>; var ATypeText, AReason: string): string;
+begin
+  if (Length(ASeenValues) > 0) or AChain.Contains('.') then Exit('');
+  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(NormalizeTypeLeaf(AChain)), AVisible);
+  if Length(Seen) <> 1 then Exit('');
+  var Hit: TSymbol;
+  var HitStore: Integer;
+  var Why: string:= '';
+  Result:= if (AKind = ekMemberAccess) and DeclaringMember(Seen[0], AMember, Hit, HitStore) and (Hit.Kind = skConstDecl)
+           then Hit.QualifiedName else MemberOf(Seen[0], AMember, AKind, Why);
+  if Result = '' then Exit;
+  AReason  := Why;
+  ATypeText:= Seen[0].Name;
+end;
+
 function TLibraryOracle.Kids(AStore: Integer; AId: Int64): TArray<TSymbol>;
 begin
   var K: string:= Key(AStore, AId);
@@ -2767,7 +2801,7 @@ begin
   Result:= Count(Result, AReason);
 end;
 
-function TLibraryOracle.BindHead(const AChain, AMember: string; AKind: TExternalKind;  // dl:ok too-many-exit-points@ceaf -- REVIEWED 2026-12-12 EXT169-RES-B: (item 4, lane R4R; 1.69 149-RB2 b) the exits are Delphi's name-lookup ORDER for an untyped head -- inherited member, unit routine / unit value, library type, library enum value, library global, unit-qualified type -- each answering and leaving, plus the declines that must stop the walk
+function TLibraryOracle.BindHead(const AChain, AMember: string; AKind: TExternalKind;  // dl:ok too-many-exit-points@1983 -- REVIEWED 2026-12-21 R22E (was 2026-12-12 EXT169-RES-B: item 4, lane R4R; 1.69 149-RB2 b) the exits are Delphi's name-lookup ORDER for an untyped head -- inherited member, unit routine / unit value, library type, simple-type helper (2.2 X11), library enum value, library global, unit-qualified type -- each answering and leaving, plus the declines that must stop the walk
   const AUsesUnits: TArray<string>; const AScopeType: string; out AReason: string;
   out ATypeText: string): string;
 var
@@ -2827,6 +2861,8 @@ begin
     { 2. The head IS a library type: `TEncoding.UTF8`, `TStringList.Create`. }
     if PickType(Head, Visible, C, Why) then Exit(Count(Finish(C.Name), AReason));
     if Why = R_AMBIGUOUS then Exit(Count('', R_AMBIGUOUS));
+    Result:= SimpleTypeHelper(AChain, AMember, AKind, Visible, SeenValues, ATypeText, AReason); { 2a. 2.2 X11 }
+    if Result <> '' then Exit(Count(Result, AReason));
   end
   else
     Values:= SeenValues; // a type in an unused unit does not hide what the file can see
