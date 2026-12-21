@@ -27643,6 +27643,7 @@ procedure TSQLiteSymbolStore.ResolveCallTargets(const AExtraStores: TArray<ISymb
   of refs at per-row autocommit would be pathologically slow. }
 const
   RESOLVE_BEAT_EVERY = 1024; { refs per heartbeat report: cheap, and well under a second apart }
+  STALE_NAMES_SHOWN  = 5;    { withheld files named on the WITHHELD line; the rest are counted }
 var
   Resolver  : TCallResolver ;
   Q         : TFDQuery      ;
@@ -27658,6 +27659,7 @@ var
   StaleIds  : TList<Int64>  ; { of those, the ones no longer matching the index  }
   StaleWhere: string        ; { 'refs.file_id NOT IN (...)', '' when none stale  }
   StaleFileCount: Integer   ;
+  StaleNames: string        ; { ': <path>, ... (+N more)' for the WITHHELD line    }
   DummyTok  : TFileTxToken  ;
   Written   : Int64         ;
   { 2026-09-23 (enum-value-ref-binding). Counted APART from Written, which is
@@ -27993,6 +27995,12 @@ begin
         Q.SQL.Text:= Q.SQL.Text + ' AND (' + StaleWhere + ')';  // dl:ok taint-sql-injection@6163 -- REVIEWED 2026-11-22 INT-FINAL: StaleWhere is built here from Int64 file ids only (SB.Append(StaleIds[I])); no text reaches it
       end;
       StaleFileCount:= StaleIds.Count;
+      { 2.1 TAILS21D: name them, so a run that withheld a file says which one. }
+      StaleNames:= '';
+      for var I:= 0 to Min(StaleIds.Count, STALE_NAMES_SHOWN) - 1 do
+        StaleNames:= StaleNames + (if I = 0 then ': ' else ', ') + GetFilePath(StaleIds[I]);
+      if StaleIds.Count > STALE_NAMES_SHOWN then
+        StaleNames:= StaleNames + Format(' (+%d more)', [StaleIds.Count - STALE_NAMES_SHOWN]);
     finally
       StaleIds.Free;
     end;
@@ -28594,11 +28602,11 @@ begin
       unnoticed: counts only went down and nothing errored. If this line ever
       appears, the fix is to REINDEX the named tree, not to re-run the resolve. }
     if (StaleFileCount > 0) and AClearFirst then
-      ResolveLog(Format('calls      %d file(s) WITHHELD -- their source no longer matches the index, and this pass cleared all call edges first, so these files now have NO call edges or receivers until you reindex',
-        [StaleFileCount]))
+      ResolveLog(Format('calls      %d file(s) WITHHELD -- their source no longer matches the index, and this pass cleared all call edges first, so these files now have NO call edges or receivers until you reindex%s',
+        [StaleFileCount, StaleNames]))
     else if StaleFileCount > 0 then
-      ResolveLog(Format('calls      %d file(s) WITHHELD -- their source no longer matches the index, so their call edges and receivers were left alone (reindex to refresh)',
-        [StaleFileCount]));
+      ResolveLog(Format('calls      %d file(s) WITHHELD -- their source no longer matches the index, so their call edges and receivers were left alone (reindex to refresh)%s',
+        [StaleFileCount, StaleNames]));
     if SkippedStaleRcv > 0 then
       ResolveLog(Format('calls      %d receiver write(s) additionally withheld (source became unreadable mid-pass)',
         [SkippedStaleRcv]));
