@@ -447,8 +447,7 @@ end;
 
 function PPUnitSource: IPPUnitSource;
 begin
-  if GThreadUnitSource <> nil then Result:= IPPUnitSource(GThreadUnitSource)
-  else Result:= GUnitSource;
+  Result:= if GThreadUnitSource <> nil then IPPUnitSource(GThreadUnitSource) else GUnitSource;
 end;
 
 procedure PPSetThreadUnitSource(const ASource: IPPUnitSource);
