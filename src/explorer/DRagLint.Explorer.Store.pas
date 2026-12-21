@@ -385,7 +385,7 @@ begin
   try
     if FileExists(Path) and SameText(THashSHA2.GetHashStringFromFile(Path), Sha) then
       Source:= TFile.ReadAllLines(Path);
-  except
+  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-20 v210 N02: the source is optional; without it the index alone decides, as when the file is missing
     on EStreamError do
       Source:= nil; { locked or unreadable: the index alone decides }
     on EInOutError do
