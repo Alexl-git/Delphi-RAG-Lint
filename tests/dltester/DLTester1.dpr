@@ -467,7 +467,8 @@ uses
   DLT.Area.V210f10 in 'areas\v210f10\DLT.Area.V210f10.pas',
   DragLint.Plugin.ExtractConstSpec in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractConstSpec.pas',
   DLT.Area.V210refxc in 'areas\v210refxc\DLT.Area.V210refxc.pas',
-  DLT.Area.V210n42b in 'areas\v210n42b\DLT.Area.V210n42b.pas';
+  DLT.Area.V210n42b in 'areas\v210n42b\DLT.Area.V210n42b.pas',
+  DLT.Area.V210n41 in 'areas\v210n41\DLT.Area.V210n41.pas';
 
 const
   EXIT_FAILED = 1;
