@@ -15898,6 +15898,90 @@
       }
     },
     {
+      "id": "test-results",
+      "title": "test-results",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Reads a DUnitX / NUnit / JUnit result file, matches the tests to the index, and lists failed, slowest and never-run tests",
+      "intro": "Read this when your tests already write an XML result file and you want to see which tests failed, which are slowest, and which [Test] methods nobody registered. import-tests matches each result to a [Test] method of the test project's index and stores it beside the index; tests answers from that file. Nothing is written into the index.",
+      "wikiPage": "test-results",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "import-tests",
+          "usage": "drag-lint import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--json]",
+          "flags": [
+            {
+              "name": "--in",
+              "arg": "<results.xml>"
+            },
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 123,
+          "help": ["  drag-lint import-tests       --in <results.xml> [--in <results.xml> ...] --db <db> [--json]", "                               reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, or JUnit; the root element decides, any other root is refused by name)", "                               and matches every test to a [Test] method of the index (unit + class + method; a data-driven case matches its method and stays its own row).", "                               Keeps the last import in <db>.tests.json and adds one summary line (date, counts, failed names) to <db>.tests.jsonl; the index is not written.", "                               Machine name, user name and working folder of the file are never kept. Tests that match no method are listed.", "                               Exit 0 = imported; 1 = a file could not be written; 2 = usage, a missing file, an unknown root element or an unreadable index; 3 = unknown flag."]
+        },
+        {
+          "type": "cli",
+          "verb": "tests",
+          "usage": "drag-lint tests --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--failed"
+            },
+            {
+              "name": "--slowest",
+              "arg": "<N>"
+            },
+            {
+              "name": "--not-run"
+            },
+            {
+              "name": "--fail-on-failed"
+            },
+            {
+              "name": "--json"
+            }
+          ],
+          "helpOrder": 123,
+          "help": ["  drag-lint tests              --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]", "                               the last import-tests of this index: counts, then every test with outcome, seconds and the file:line of its method.", "                               --failed lists the failed and errored tests with their messages; --slowest lists the N slowest; --not-run lists the [Test] methods", "                               of the index that no imported result covers (a test unit nobody registered). --fail-on-failed exits 1 when a test failed or errored.", "                               Reads only <db>.tests.json (and the index for --not-run). Exit 0 = answered; 1 = --fail-on-failed and a failure; 2 = usage or no import yet; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Import the result file of my last test run",
+          "command": "drag-lint import-tests --in <results.xml> --db <test project db>"
+        },
+        {
+          "ask": "Which tests failed?",
+          "command": "drag-lint tests --db <test project db> --failed"
+        },
+        {
+          "ask": "Which [Test] methods does no test run cover?",
+          "command": "drag-lint tests --db <test project db> --not-run"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "c09ea8b9490a30f6491beb26190f3db599e679486d736685d2a2ef212757e262"
+      }
+    },
+    {
       "id": "top-symbols-fan-in",
       "title": "Top Symbols (fan-in)",
       "group": "graphs-reports",

@@ -1188,6 +1188,22 @@ drag-lint import-log <logfile> --db <file.sqlite> (parse dcc/msbuild log)
 
 Described in [Import Build Log](../../docs/wiki/Import-Build-Log.md).
 
+### import-tests
+
+Reads a DUnitX / NUnit / JUnit result file, matches the tests to the index, and lists failed, slowest and never-run tests.
+
+```text
+drag-lint import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--in` | `<results.xml>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--json` |  |  |  |
+
+Described in [test-results](../../docs/wiki/test-results.md).
+
 ### index
 
 Writes DocInsight documentation into every public declaration a project owns.
@@ -2713,6 +2729,25 @@ drag-lint team-site --store <store folder> --output <html folder>
 | `--output` | `<html folder>` |  |  |
 
 Described in [team-site](../../docs/wiki/team-results.md).
+
+### tests
+
+Reads a DUnitX / NUnit / JUnit result file, matches the tests to the index, and lists failed, slowest and never-run tests.
+
+```text
+drag-lint tests --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<db>` |  |  |
+| `--failed` |  |  |  |
+| `--slowest` | `<N>` |  |  |
+| `--not-run` |  |  |  |
+| `--fail-on-failed` |  |  |  |
+| `--json` |  |  |  |
+
+Described in [test-results](../../docs/wiki/test-results.md).
 
 ### todos
 

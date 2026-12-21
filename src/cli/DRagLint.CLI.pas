@@ -104,6 +104,7 @@ uses
   , DRagLint.CLI.UsesRecover { uses-recover verb (148 HP): own flags, read-only }
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
+  , DRagLint.CLI.Tests { v210 N20: import-tests and tests verbs: own flags }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
@@ -1089,7 +1090,7 @@ begin
     Exit;
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage' { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests' { v210 N20: DRagLint.CLI.Tests } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
@@ -32941,6 +32942,8 @@ begin
     else if Args.Command = 'team-site'         then Result:= RunTeamSiteVerb { own flags, DRagLint.CLI.TeamSite }
     else if Args.Command = 'data'              then Result:= RunDataVerb { v167 PIPEMOD-HOST: own flags, DRagLint.CLI.Data }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
+    else if Args.Command = 'import-tests'      then Result:= RunImportTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
+    else if Args.Command = 'tests'             then Result:= RunTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }

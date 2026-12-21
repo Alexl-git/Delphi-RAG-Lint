@@ -1227,6 +1227,10 @@
     "hash": "e14be36e805dbb02cc25d195631b9ee4f6f328306a8b31668fa8878c07a0f49d",
     "version": "1.70.0-alpha"
   },
+  "features/test-results.md": {
+    "hash": "8aeb13bcd6e71db760337d7bf9a015f68a9b74f18275ebbc1c7c8316e3ae5b95",
+    "version": "2.0.0"
+  },
   "features/text-and-nil-rules.md": {
     "hash": "d6d5b3db8d055d1332afc7ba90e68a2f850fbd95ced768cb07f483e595f1a143",
     "version": "1.70.0-alpha"
@@ -1236,8 +1240,8 @@
     "version": "1.70.0-alpha"
   },
   "features/top-symbols-fan-in.md": {
-    "hash": "79eb16bb8af6b478b052b54fdecde449955732d569803d9e7f2d7b8e24a64945",
-    "version": "1.70.0-alpha"
+    "hash": "e25ec3b9ea5b405c41453435d675447ebd454f7b4af6bd142b66f10b32c6ac8b",
+    "version": "2.0.0"
   },
   "features/tt-recon-reconcile.md": {
     "hash": "32fae5b63e4c67a6a1ceef959a56e5a275da10b376f16953fbc2b76b4a4810d1",
@@ -1292,8 +1296,8 @@
     "version": "1.66.0-alpha"
   },
   "features/uses-report-csv.md": {
-    "hash": "3c917e6789c3a599dc84f8822a4a5aa20f3e42e54db910ecf9563e14a826d139",
-    "version": "1.70.0-alpha"
+    "hash": "52bfd572a0719f6e82e4540c0ee9c72e2a45b2ff7ecf8ab4e8917a42fb189d7a",
+    "version": "2.0.0"
   },
   "features/v151-app-rules.md": {
     "hash": "96a89da94b981f65a6e1815945502aab811b548f8a2346cecf2a46c80390e6b7",
@@ -1368,8 +1372,8 @@
     "version": "1.70.0-alpha"
   },
   "features/v1511-cyc-fixes.md": {
-    "hash": "762154b048f48e70ae339b355a98c78bb7eff6a94ed9f86162cee6b3cdc94926",
-    "version": "1.70.0-alpha"
+    "hash": "edae41b47e145b517b3a0924a20e853a938715f3170a9bba5264493564de7627",
+    "version": "2.0.0"
   },
   "features/v1511-ext-fixes.md": {
     "hash": "2d9ac28dcdb6e41860b54439dcb994c005385a494be3a09ac43031e9f5213440",

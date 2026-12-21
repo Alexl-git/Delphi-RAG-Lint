@@ -9204,6 +9204,77 @@
       ]
     },
     {
+      "verb": "import-tests",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "test-results",
+      "title": "test-results",
+      "about": "Reads a DUnitX / NUnit / JUnit result file, matches the tests to the index, and lists failed, slowest and never-run tests",
+      "wikiPage": "test-results",
+      "usage": "import-tests --in <results.xml> [--in <results.xml> ...] --db <db> [--json]",
+      "summary": "reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, or JUnit; the root element decides, any other root is refused by name)\nand matches every test to a [Test] method of the index (unit + class + method; a data-driven case matches its method and stays its own row).\nKeeps the last import in <db>.tests.json and adds one summary line (date, counts, failed names) to <db>.tests.jsonl; the index is not written.\nMachine name, user name and working folder of the file are never kept. Tests that match no method are listed.\nExit 0 = imported; 1 = a file could not be written; 2 = usage, a missing file, an unknown root element or an unreadable index; 3 = unknown flag.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--in",
+          "arg": "<results.xml>",
+          "kind": "path-file",
+          "required": true,
+          "repeatable": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "tests",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "test-results",
+      "title": "test-results",
+      "about": "Reads a DUnitX / NUnit / JUnit result file, matches the tests to the index, and lists failed, slowest and never-run tests",
+      "wikiPage": "test-results",
+      "usage": "tests --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]",
+      "summary": "the last import-tests of this index: counts, then every test with outcome, seconds and the file:line of its method.\n--failed lists the failed and errored tests with their messages; --slowest lists the N slowest; --not-run lists the [Test] methods\nof the index that no imported result covers (a test unit nobody registered). --fail-on-failed exits 1 when a test failed or errored.\nReads only <db>.tests.json (and the index for --not-run). Exit 0 = answered; 1 = --fail-on-failed and a failure; 2 = usage or no import yet; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--failed",
+          "kind": "switch"
+        },
+        {
+          "name": "--slowest",
+          "arg": "<N>",
+          "kind": "int"
+        },
+        {
+          "name": "--not-run",
+          "kind": "switch"
+        },
+        {
+          "name": "--fail-on-failed",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "repo copy-grid",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",

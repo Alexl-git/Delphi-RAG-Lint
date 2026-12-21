@@ -101,7 +101,6 @@ type
   strict private
     FText: string;
     FPos: Integer;
-    FRoot: TTrNode;
     procedure ParseAttrs(pNode: TTrNode; out pSelfClosing: Boolean);
     function ReadName: string;
     procedure SkipTo(const pMark: string);
@@ -113,6 +112,10 @@ type
 const
   ENTITY_HEX_PREFIX = '#x';
   ENTITY_DEC_PREFIX = '#';
+  ENTITY_NAMES: array[0..4] of string = ('lt', 'gt', 'amp', 'quot', 'apos');
+  ENTITY_CHARS = '<>&"''';
+  XML_COMMENT_OPEN = '<!--';
+  CDATA_CLOSE = ']]>';
   ROOT_NUNIT2 = 'test-results';
   ROOT_NUNIT3 = 'test-run';
   ROOT_JUNIT_SUITES = 'testsuites';
@@ -162,16 +165,9 @@ begin
       if Semi > 0 then
       begin
         var Ent:= Copy(pText, I + 1, Semi - I - 1);
-                if Ent = 'lt' then
-          B.Append('<')
-        else if Ent = 'gt' then
-          B.Append('>')
-        else if Ent = 'amp' then
-          B.Append('&')
-        else if Ent = 'quot' then
-          B.Append('"')
-        else if Ent = 'apos' then
-          B.Append('''')
+        var Named:= IndexStr(Ent, ENTITY_NAMES);
+        if Named >= 0 then
+          B.Append(ENTITY_CHARS[Named + 1])
         else if StartsText(ENTITY_HEX_PREFIX, Ent) then
         begin
           var Code:= StrToIntDef('$' + Copy(Ent, Length(ENTITY_HEX_PREFIX) + 1, MaxInt), -1);
@@ -270,7 +266,7 @@ const
 begin
   FText:= pText;
   FPos:= 1;
-  FRoot:= nil;
+  var Root: TTrNode:= nil;
   var Stack:= TList<TTrNode>.Create;
   try
     try
@@ -284,17 +280,17 @@ begin
         FPos:= Lt;
         if Copy(FText, FPos, 2) = '<?' then
           SkipTo('?>')
-        else if Copy(FText, FPos, 4) = '<!--' then
+        else if Copy(FText, FPos, Length(XML_COMMENT_OPEN)) = XML_COMMENT_OPEN then
           SkipTo('-->')
         else if Copy(FText, FPos, Length(CDATA_OPEN)) = CDATA_OPEN then
         begin
           var Start:= FPos + Length(CDATA_OPEN);
-          var Close:= PosEx(']]>', FText, Start);
+          var Close:= PosEx(CDATA_CLOSE, FText, Start);
           if Close = 0 then
             raise EMalformed.Create('unterminated CDATA section');
           if Stack.Count > 0 then
             Stack.Last.Text:= Stack.Last.Text + Copy(FText, Start, Close - Start);
-          FPos:= Close + 3;
+          FPos:= Close + Length(CDATA_CLOSE);
         end
         else if Copy(FText, FPos, 2) = '<!' then
           SkipTo('>')
@@ -319,8 +315,8 @@ begin
             ParseAttrs(Node, SelfClosing);
             if Stack.Count > 0 then
               Stack.Last.Children.Add(Node)
-            else if FRoot = nil then
-              FRoot:= Node
+            else if Root = nil then
+              Root:= Node
             else
               raise EMalformed.Create('more than one root element');
             Own:= False;
@@ -332,15 +328,15 @@ begin
           end;
         end;
       end;
-      if FRoot = nil then
+      if Root = nil then
         raise EMalformed.Create('no element found');
       if Stack.Count > 0 then
         raise EMalformed.Create('<' + Stack.Last.Name + '> is not closed');
     except
-      FreeAndNil(FRoot);
+      FreeAndNil(Root);
       raise;
     end;
-    Result:= FRoot;
+    Result:= Root;
   finally
     Stack.Free;
   end;
