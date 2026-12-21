@@ -23515,8 +23515,12 @@ begin
     if Length(V151Runs) > V151_PER_ID_MAX then V151Runs:= [''];
   end;
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
-  { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop. }
-  var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, MarkedRuleIds(FilePaths));
+  { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop.
+    2.1 N26: the marker scan reads and lower-cases EVERY file of the run (about 14 s on a 600-unit
+    client); FilePaths is fixed from here on and nothing below edits a source before
+    FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan. }
+  var RunMarked: TArray<string>:= MarkedRuleIds(FilePaths);
+  var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, RunMarked);
   V151Wanted:= V151Wanted and LintGateOpen(Nr, FlowKeep, V151Ids); { TAILS168: every v151 id dropped -> no dispatch }
   { DEC-13: lint-all listens for a maintenance stand-down; the scan stops between files.
     1.52 B17: --no-stand-down keeps a measurement run whole -- no channel, so BatchStandDownTaken stays False. }
@@ -24042,9 +24046,9 @@ begin
   LintPhase('class-metrics');
   if LintRuleWants(Nr, LINT_GATE_CLASS_METRICS) then
     Findings:= Findings + DRagLint.Lint.ClassMetrics.TClassMetrics.Run(Store, Cfg, LintSubRule(Nr, LINT_GATE_CLASS_METRICS),
-      {AOnlyFileId=}0, RuleKeptByRun(AArgs, Cfg, MarkedRuleIds(FilePaths)));  { taint wave T2: store-backed interprocedural taint over every file of the index }
+      {AOnlyFileId=}0, RuleKeptByRun(AArgs, Cfg, RunMarked));  { taint wave T2: store-backed interprocedural taint over every file of the index }
   LintPhase('taint');
-  if LintRuleWants(Nr, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, MarkedRuleIds(FilePaths))) then
+  if LintRuleWants(Nr, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, RunMarked)) then
     Findings:= Findings + RunTaintRules(Store, LibStore, Store.GetAllFileIds, Cfg, LintSubRule(Nr, LINT_GATE_TAINT), '');
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join), so it can only
     run where a store is open; ON by default (see RuleCatalog). }

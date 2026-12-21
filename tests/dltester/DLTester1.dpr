@@ -440,7 +440,8 @@ uses
   DLT.Area.V210f20 in 'areas\v210f20\DLT.Area.V210f20.pas',
   DLT.Area.V210crovl in 'areas\v210crovl\DLT.Area.V210crovl.pas',
   DLT.Area.V210n45 in 'areas\v210n45\DLT.Area.V210n45.pas',
-  DLT.Area.V210autofixb in 'areas\v210autofixb\DLT.Area.V210autofixb.pas';
+  DLT.Area.V210autofixb in 'areas\v210autofixb\DLT.Area.V210autofixb.pas',
+  DLT.Area.V210lintspeed3b in 'areas\v210lintspeed3b\DLT.Area.V210lintspeed3b.pas';
 
 const
   EXIT_FAILED = 1;
