@@ -1327,7 +1327,7 @@ begin
       if not MustDef[Outputs[0]] then
       begin
         Result.Refuse:= Format('conditionally assigned variable "%s" escapes the selection (assigned on only some paths)',
-          [AVars.Get(Outputs[0]).Name]);
+          [AVars.Get(Outputs[0]).Display]);
         Exit;
       end;
       Result.OutputIdx:= Outputs[0];
@@ -1343,7 +1343,7 @@ begin
       if Inputs.IndexOf(Idx) >= 0 then Continue;
       if VarUsedOutsideRun(ASel.Proc, ASel, ASrc, AVars, Idx) then
       begin
-        Result.Refuse:= Format('local "%s" is used outside the selection', [AVars.Get(Idx).Name]);
+        Result.Refuse:= Format('local "%s" is used outside the selection', [AVars.Get(Idx).Display]);
         Exit;
       end;
       Internals.Add(Idx);
@@ -1355,7 +1355,7 @@ begin
       V:= AVars.Get(LItem);
       if Trim(V.TypeText) = '' then
       begin
-        Result.Refuse:= Format('unknown type for "%s" (cannot synthesize a parameter)', [V.Name]);
+        Result.Refuse:= Format('unknown type for "%s" (cannot synthesize a parameter)', [V.Display]);
         Exit;
       end;
     end;
@@ -1364,7 +1364,7 @@ begin
       V:= AVars.Get(Result.OutputIdx);
       if Trim(V.TypeText) = '' then
       begin
-        Result.Refuse:= Format('unknown type for "%s" (cannot synthesize a return type)', [V.Name]);
+        Result.Refuse:= Format('unknown type for "%s" (cannot synthesize a return type)', [V.Display]);
         Exit;
       end;
     end;
@@ -1697,7 +1697,7 @@ begin
             var VV: TRoutineVar:= AVars.Get(ToMove[M]);
             if (VV.DeclLine >= NLine(Member)) and (VV.DeclLine <= NEndLine(Member)) then  // dl:ok manual-inrange@144c -- fixer d8ebefa10 declines this site; a hand InRange rewrite (plus System.Math in uses) is deferred -- SLZ-S10 2026-11-22
             begin
-              ARefuse:= Format('local "%s" shares a multi-variable declaration line that cannot be split', [VV.Name]);
+              ARefuse:= Format('local "%s" shares a multi-variable declaration line that cannot be split', [VV.Display]);
               Exit(False);
             end;
           end;

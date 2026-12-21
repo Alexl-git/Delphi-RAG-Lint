@@ -14,44 +14,6 @@ uses
   , DragLint.Plugin.RefactorDialogModel { TRefactorDialogSpec }
   ;
 
-type
-  /// <summary>Receives one refactor CLI run's result on the MAIN thread.</summary>
-  /// <param name="AExitCode">The child's exit code; ProcRun's PROCRUN_TIMED_OUT_EXIT_CODE
-  /// when it was killed for making no progress; -1 when it could not start.</param>
-  /// <param name="AOutput">stdout and stderr, interleaved (a CLI refusal included).</param>
-  /// <remarks>
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DragLint.Plugin.RefactorForm.pas), DragLint.Plugin.RefactorForm.RunRefactorCliAsync (DragLint.Plugin.RefactorForm.pas), DragLint.Plugin.RefactorForm.TCliDialogHandler.RunAsync (DragLint.Plugin.RefactorForm.pas)</para>
-  /// <!-- drag-lint:auto END -->
-  /// </remarks>
-  TRefactorRunDone = reference to procedure(AExitCode: Integer; const AOutput: string);
-
-const
-  /// <summary>STALL budget of a refactor CLI run (ProcRun semantics): the child is
-  /// killed only after this long with neither output nor CPU. A run that keeps
-  /// working is never cut short -- its answer is always delivered.</summary>
-  REFACTOR_STALL_MS = 60000;
-
-  /// <summary>STALL budget of an APPLY run (Rename, Extract Method): the write goes through the compile gate, which
-  /// builds the project before and after; a large project can sit idle for minutes on a link or a lock.</summary>
-  REFACTOR_APPLY_STALL_MS = 300000;
-
-/// <summary>Runs one drag-lint refactor command line on a worker thread and hands
-/// the result to ADone on the main thread (IDE-HANG, 1.40; CliAsync since 1.42).</summary>
-/// <param name="ACmdLine">Full command line, as CreateProcessW takes it.</param>
-/// <param name="ADone">Called exactly once, on the main thread, however late.</param>
-/// <param name="AStallMs">Stall budget; defaults to REFACTOR_STALL_MS.</param>
-/// <remarks>
-/// Never waits: returns before the child is spawned. The dialogs keep
-/// pumping messages meanwhile and refuse to close until ADone has run.
-/// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DragLint.Plugin.RefactorForm.TCliDialogHandler.RunAsync (DragLint.Plugin.RefactorForm.pas)</para>
-/// <para>Calls: ADone, DragLint.Plugin.CliAsync.RunCliAsync, DragLint.Plugin.Telemetry.DLT</para>
-/// <seealso cref="DragLint.Plugin.CliAsync.RunCliAsync"/>
-/// <seealso cref="DragLint.Plugin.Telemetry.DLT"/>
-/// <!-- drag-lint:auto END -->
-/// </remarks>
-procedure RunRefactorCliAsync(const ACmdLine: string; const ADone: TRefactorRunDone; AStallMs: Integer = REFACTOR_STALL_MS);  // dl:ok unused-public-symbol@f8e3 -- public as the test seam: LspNonBlockingTests R1-R3 drive it (not in the plugin index)
 
 /// <summary>Shows the drag-lint Rename Symbol preview dialog (modal).</summary>
 /// <param name="ASuggestedQName">Initial symbol qname (the Symbol field). The
@@ -188,20 +150,8 @@ implementation
 
 uses
   System.JSON
-  , DragLint.Plugin.Telemetry { DLT }
-  , DragLint.Plugin.CliAsync { RunCliAsync }
   , DragLint.Plugin.RefactorDialog { the shared dialog }
   ;
-
-procedure RunRefactorCliAsync(const ACmdLine: string; const ADone: TRefactorRunDone; AStallMs: Integer);
-begin
-  RunCliAsync(ACmdLine,
-    procedure(AExitCode: Integer; const AOutput: string)
-    begin
-      if AExitCode = -1 then DLT('refactor', 'refactor run failed: ' + AOutput);
-      ADone(AExitCode, AOutput);
-    end, AStallMs);
-end;
 
 function DLRenameCmdLine(const AExePath, AQName, ANewName, ADb, AFromFile: string; ADryRun, ABackup: Boolean; const ALibraryDb: string): string;  // dl:ok too-many-parameters@b5d7 -- REVIEWED 2026-12-15 RENAME-FIX: one parameter per optional part of one command line; pure builder, the call reads as the line it makes
 begin

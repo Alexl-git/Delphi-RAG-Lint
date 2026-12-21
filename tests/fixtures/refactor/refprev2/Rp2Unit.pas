@@ -37,4 +37,13 @@ begin
   {$I Rp2Inc.inc}
 end;
 
+procedure Rp2Cond(pFlag: Boolean);
+var
+  Counter: Integer;
+begin
+  Counter:= 0;
+  if pFlag then Counter:= 5;
+  Writeln(Counter);
+end;
+
 end.

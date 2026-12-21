@@ -19,49 +19,14 @@ uses
   System.Classes,
   Vcl.Dialogs,
   DragLint.Plugin.Cmd152,
-  DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
-  DragLint.Plugin.SymbolRow,
+  DragLint.Plugin.PrefillQName,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.RefactorDialogIde,
-  DragLint.Plugin.SafeDeleteSpec,  // dl:unit DragLint.Plugin.SafeDeleteSpec accepted -- the verb, caption and what of ONE command travel together
-  DRagLint.Core.ThreadJoin;
+  DragLint.Plugin.SafeDeleteSpec; // dl:unit DragLint.Plugin.SafeDeleteSpec accepted -- the verb, caption and what of ONE command travel together
 
 const
   COMMAND_ID = 'safe-delete';
-  { One exact-name query: longer than this is hung. }
-  PREFILL_TIMEOUT_MS = 15000;
-
-{ Runs an exact-name `query ... --json` off the main thread and hands the qualified name (the bare identifier when it
-  is ambiguous or unknown) to pDone back on the main thread (Synchronize, not Queue: nothing stays queued if the
-  package unloads). }
-procedure PrefillThen(const pExe, pDb, pIdent: string; const pDone: TProc<string>);
-begin
-  if (pIdent = '') or not FileExists(pDb) then
-  begin
-    pDone(pIdent);
-    Exit;
-  end;
-  CreateOwnedAnonymousThread(
-    procedure
-    var
-      Output: string;
-    begin
-      Output:= '';
-      try
-        RunCaptureStdout(Format('"%s" query --name "%s" --exact --json --db "%s"', [pExe, pIdent, pDb]), Output,
-          PREFILL_TIMEOUT_MS);
-      except
-        on E: Exception do Output:= '';
-      end;
-      var Q: string:= ParseUniqueQName(Output);
-      TThread.Synchronize(TThread.CurrentThread,
-        procedure
-        begin
-          pDone(if Q <> '' then Q else pIdent);
-        end);
-    end).Start;
-end;
 
 procedure InvokeSafeDelete(Sender: TObject);
 var
@@ -73,7 +38,7 @@ begin
     ShowMessage('drag-lint: ' + WhyNot);
     Exit;
   end;
-  PrefillThen(Spec.ExePath, Spec.FixedArgs[1], IdentifierAtCursor,
+  PrefillQNameThen(Spec.ExePath, Spec.FixedArgs[1], IdentifierAtCursor,
     procedure(pQName: string)
     begin
       Spec.Fields:= SafeDeleteFields(pQName);

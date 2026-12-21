@@ -56,6 +56,8 @@ type
     [Test] procedure NothingWrittenIsNotSuccess;
     /// <summary>extract-method keeps the case of the variable in the new parameter, the result and the call.</summary>
     [Test] procedure ExtractMethodKeepsVariableCase;
+    /// <summary>An extract-method refusal that names a variable spells it as declared (Counter, not counter).</summary>
+    [Test] procedure ExtractMethodRefusalKeepsVariableCase;
     /// <summary>lazy-init, extract-interface, narrow-param and unwith refuse a preview that names no --project (code no-project);
     /// the same command with --project is not refused and its apply_cmd carries --project.</summary>
     [Test] procedure PreviewWithoutProjectRefuses;
@@ -396,6 +398,17 @@ begin
   finally
     Doc.Free;
   end;
+end;
+
+procedure TDLV210RefPrev2VerbsTest.ExtractMethodRefusalKeepsVariableCase;
+begin
+  var Dir: string:= Copy('em-refuse-case');
+  var U: string:= TPath.Combine(Dir, UNIT_FILE);
+  var Line: string:= IntToStr(LineOf(Dir, 'if pFlag then Counter:= 5;'));
+  var R: TDLProcResult:= Run(Dir, ['extract-method', '--file', U, '--from-line', Line, '--to-line', Line, '--name', 'Rp2Pick', '--db', DB,
+    '--preview-json']);
+  Assert.IsTrue(R.Both.Contains('conditionally assigned variable \"Counter\" escapes'), 'the refusal names the variable as declared: ' + R.Both);
+  Assert.IsFalse(R.Both.Contains('\"counter\"'), 'no lower-case variable name: ' + R.Both);
 end;
 
 procedure TDLV210RefPrev2VerbsTest.PreviewWithoutProjectRefuses;

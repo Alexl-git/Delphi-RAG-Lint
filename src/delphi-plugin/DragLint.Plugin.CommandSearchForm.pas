@@ -44,8 +44,7 @@ type
     procedure ApplyFilter(const pText: string);
     /// <summary>The key rules of the popup; the form's own KeyDown calls it.</summary>
     /// <param name="pKey">Virtual key; set to 0 when handled.</param>
-    /// <param name="pShift">Modifier state.</param>
-    procedure ProcessKey(var pKey: Word; pShift: TShiftState);
+    procedure ProcessKey(var pKey: Word);
     /// <summary>Fires OnRun for the selected command row; a group row toggles open or closed.</summary>
     /// <returns>True when OnRun fired.</returns>
     function RunSelected: Boolean;
@@ -248,7 +247,7 @@ begin
   RunSelected;
 end;
 
-procedure TDLCommandSearchForm.ProcessKey(var pKey: Word; pShift: TShiftState);
+procedure TDLCommandSearchForm.ProcessKey(var pKey: Word);
 var
   lNode: TTreeNode;
 begin
@@ -300,7 +299,7 @@ end;
 
 procedure TDLCommandSearchForm.FormKey(pSender: TObject; var pKey: Word; pShift: TShiftState);
 begin
-  ProcessKey(pKey, pShift);
+  ProcessKey(pKey);
 end;
 
 procedure ShowCommandSearch(const pCommands: TArray<TDLCatalogCommand>; const pOnRun: TDLCommandRunEvent);
