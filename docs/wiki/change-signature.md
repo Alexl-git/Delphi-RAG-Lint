@@ -29,7 +29,7 @@ explicitly). `--json` prints one document (`change-signature/1`): `refused`,
 `--project <X.dproj>`, else the project that names the unit; a rewrite that does
 not build is rolled back (exit 1). `--no-compile-gate` writes without building.
 
-Exit codes: 0 planned or applied; 1 the compile gate rolled the write back;
+Exit codes: 0 a plan was printed or the change was applied; 1 the compile gate rolled the write back;
 2 incomplete request, missing index, no project to build, or a refusal.
 
 ## What it refuses
