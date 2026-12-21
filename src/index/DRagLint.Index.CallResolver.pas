@@ -7723,9 +7723,10 @@ begin
   var Family  : TParamFamily:= ParamFamily(TypeKey);
   var KnownArray: Boolean:= StartsStr('tarray<', TypeKey) or StartsStr('array', TypeKey)
     or MatchStr(Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt), ['tbytes', 'tchararray']);
+  var ByRef: Boolean:= (Modifier = 'var') or (Modifier = 'out');
+  var Unranked: Boolean:= (Family in [pfVariant, pfPChar, pfPointer]) or ((Family = pfOther) and not KnownArray);
   Result:=
-    if (Colon = 0) or (Modifier = 'var') or (Modifier = 'out') or (Family in [pfVariant, pfPChar, pfPointer])
-       or ((Family = pfOther) and not KnownArray) then spDoubt
+    if (Colon = 0) or ByRef or Unranked then spDoubt
     else if Family = pfString then spString
     else spOther;
 end;
@@ -7738,7 +7739,7 @@ var
   AllString: Boolean;
   Doubt    : Boolean;
 begin
-  if AFit.Count < 2 then Exit;
+  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) then Exit;
   Doubt:= False;
   Keep := TList<TSymbol>.Create;
   try
@@ -7748,7 +7749,7 @@ begin
       Doubt    := not SignatureArityRange(S.Signature, Lo, Hi) or (Length(Params) <> Hi) or (AArgCount > Hi);
       AllString:= True;
       var i: Integer:= 0;
-      while not Doubt and (i < AArgCount) do
+      while not Doubt and (i < AArgCount) and (i < Length(Params)) do
       begin
         if AShapes[i] in [asStrLit, asStrVar] then
         begin
