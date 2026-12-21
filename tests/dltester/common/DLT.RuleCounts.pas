@@ -15,8 +15,8 @@ const
   RULES_EXPECT_TOTAL = 731;
   /// <summary>Rules with fixable = true. 1.68.1: 161; 2.0.0 freeze: 161; 2.1 simplification rules: 166.</summary>
   RULES_EXPECT_FIXABLE = 166;
-  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543.</summary>
-  RULES_EXPECT_ON = 543;
+  /// <summary>Rules with default_enabled = true. 1.68.1: 474; 1.69 CONSTSTR-RULE: 475; INT-ROLL2 (SONAR-3 + SONAR-2): 478; SONAR-4: 486; 1.70 SONARCRYPTO +4 (weak-hash ships OFF): 490; 1.71 RULESON legacy-initialization-section ON: 491; 2.0.0 freeze: 500; 2.1: 543; 2.3 RULEON23 manual-min-max + repo-visible-drift ON: 545.</summary>
+  RULES_EXPECT_ON = 545;
 
 implementation
 

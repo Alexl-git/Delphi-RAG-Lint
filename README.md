@@ -1180,7 +1180,7 @@ Win64 build.
 
 #### Lint
 
-**731 rules across 22 categories -- 576 built-in + 155 external `.scm`, 543
+**731 rules across 22 categories -- 576 built-in + 155 external `.scm`, 545
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1507,7 +1507,7 @@ CLI-only verbs).
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
 external `.scm`). Today: **731 rules across 22 categories -- 576
-built-in and 155 external `.scm`, 543 enabled by default, and 161 with an
+built-in and 155 external `.scm`, 545 enabled by default, and 161 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |
