@@ -27,6 +27,8 @@ type
     [Test] procedure P4NoSpawnFails;
     /// <summary>P4: a provider test's cases share the fixture-setup spawn (booked to the first case); the spawns are summed over the test's lines, all-zero still fails once.</summary>
     [Test] procedure P4ProviderCasesSumSpawns;
+    /// <summary>P4: a test whose every line is SKIP is no violation (it ran no checks); a SKIP case beside an executed case with no spawn still fails.</summary>
+    [Test] procedure P4SkippedTestIsNoEvidence;
     /// <summary>Harness booking: every test of a fixture carries the engine work of its [SetupFixture], not only the first (TDLRunLogger.BookedCount).</summary>
     [Test] procedure SetupSpawnBookedToEveryTest;
     /// <summary>P4 RED: an exe row with no exe-mode line fails; an in-process run's lines are no evidence.</summary>
@@ -76,6 +78,11 @@ function ResultsLine(const pRunId, pName, pSpawns, pInProc: string): string;
 begin
   Result:= '2026-12-08T00:00:00' + TAB + pRunId + TAB + 'DLTester1.exe' + TAB + 'x' + TAB + pName + TAB + 'PASS'
     + TAB + '1' + TAB + '' + TAB + pSpawns + TAB + pInProc;
+end;
+
+function SkipLine(const pRunId, pName: string): string;
+begin
+  Result:= ResultsLine(pRunId, pName, '0', '0').Replace(TAB + 'PASS' + TAB, TAB + 'SKIP' + TAB);
 end;
 
 function StartLine(const pRunId, pMode: string): string;
@@ -130,6 +137,16 @@ begin
   // RED: every case 0 is still a violation, reported once for the test
   var V: TArray<string>:= P4([ROW_A], [StartLine(RUN_EXE, 'exe'), ResultsLine(RUN_EXE, TEST_A + '.CaseOne', '0', '0'),
     ResultsLine(RUN_EXE, TEST_A + '.CaseTwo', '0', '0')]);
+  Assert.AreEqual(1, Integer(Length(V)), Joined(V));
+  Assert.Contains(V[0], 'engine_spawns=0');
+end;
+
+procedure TParityP4P5Tests.P4SkippedTestIsNoEvidence;
+begin
+  var Ok: TArray<string>:= P4([ROW_A], [StartLine(RUN_EXE, 'exe'), SkipLine(RUN_EXE, TEST_A + '.CaseOne'), SkipLine(RUN_EXE, TEST_A + '.CaseTwo')]);
+  Assert.AreEqual(0, Integer(Length(Ok)), Joined(Ok));
+  // RED: one executed case with no spawn is still a violation, whatever its skipped siblings did
+  var V: TArray<string>:= P4([ROW_A], [StartLine(RUN_EXE, 'exe'), SkipLine(RUN_EXE, TEST_A + '.CaseOne'), ResultsLine(RUN_EXE, TEST_A + '.CaseTwo', '0', '0')]);
   Assert.AreEqual(1, Integer(Length(V)), Joined(V));
   Assert.Contains(V[0], 'engine_spawns=0');
 end;

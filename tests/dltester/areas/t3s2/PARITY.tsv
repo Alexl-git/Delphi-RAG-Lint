@@ -69,7 +69,7 @@ autotest__run_v163_fp_tail_facts	G5 CONTROL: line 54 IS a var-mode FormatSetting
 autotest__run_v163_fp_tail_facts	C1: find-callers tags the Inc site [readwrite]	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
 autotest__run_v163_fp_tail_facts	C2: find-callers tags the var-argument site [var]	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
 autotest__run_v163_fp_tail_facts	C3 CONTROL: the read site keeps [read]	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
-autotest__run_v163_fp_tail_facts	P0: pre-1.63 DB (built by -OldExe): the fact arm is silent, the .scm arm still fires	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
+autotest__run_v163_fp_tail_facts	P0: pre-1.63 DB (built by -OldExe): lint-all stops with the older-index sentence, exit 2 (2.0 UPGRADE20)	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
 autotest__run_v163_fp_tail_facts	P0: no -OldExe given	TDLT3s2FpTailFactsTest.T1FpTailFactsCheck	exe	check-for-check
 autotest__run_v163_fp_tail	H: hardcoded-string v163 fixtures (excl negatives + pos controls)	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
 autotest__run_v163_fp_tail	D SANITY: lint-all JSON parsed	TDLT3s2FpTailTest.T1FpTailCheck	exe	check-for-check
