@@ -393,6 +393,7 @@ begin
   Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms; ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)');
+  Writeln('  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
   Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
   Writeln('  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)');
   Writeln('                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict');
@@ -1633,6 +1634,16 @@ begin
     Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)');
     Exit;
   end;
+  if pVerb = 'document' then
+  begin
+    Writeln('  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
+    Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
+    Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
+    Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
+    Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
+    Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
+    Exit;
+  end;
   if pVerb = 'explain' then
   begin
     Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
@@ -1675,15 +1686,6 @@ begin
   if pVerb = 'generate-docs' then
   begin
     Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
-    Exit;
-  end;
-  if pVerb = 'document' then
-  begin
-    Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
-    Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
-    Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
-    Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
-    Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
     Exit;
   end;
   if pVerb = 'document-all' then

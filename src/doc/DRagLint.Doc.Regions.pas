@@ -57,6 +57,18 @@ const
   /// on read. Human-facing surfaces call StripForDisplay, never this constant
   /// directly, to hide it (see that function's own comment).
   AUTO_MARK  = '<!-- drag-lint:auto -->';
+  /// <summary>The label that starts every AI-written line in a doc block (2.2 AI description layer).</summary>
+  /// <remarks>Written only by `document --describe-in-remarks` (DRagLint.Ai.Remarks), one per line:
+  /// `/// AI-written (&lt;model&gt;, &lt;date&gt;, facts &lt;sha12&gt;): ...`, inside an AI_DESC_OPEN..AI_DESC_CLOSE element.
+  /// It is NOT an ownership marker: the lines carry no AUTO_MARK and sit outside the AUTO_BEGIN..AUTO_END fence, so
+  /// under THE PROVENANCE CONTRACT they are hand text -- MergeComment carries the unmodeled element byte-for-byte and
+  /// `document --strip` leaves it. Deliberately not a superstring of AUTO_MARK, so no consumer of the marker adopts
+  /// them. Pinned by DLTester area v220aidesc3 (spec test 5a).</remarks>
+  AI_LABEL   = 'AI-written (';
+  /// <summary>The opening tag of the element holding AI-written lines; not a DocInsight tag, so tooltips skip it.</summary>
+  AI_DESC_OPEN  = '<ai-description>';
+  /// <summary>The closing tag of the element holding AI-written lines.</summary>
+  AI_DESC_CLOSE = '</ai-description>';
   // v(PHASE C, B8): the column budget for ENGINE-OWNED /// prose, prefix
   // included. 100 is what YADF's hand-written comments already use and what the
   // review asked generated text to match; the point of the fix is that a

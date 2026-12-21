@@ -927,6 +927,7 @@
     <DCCReference Include="..\ai\DRagLint.Ai.Credentials.pas"/>
     <DCCReference Include="..\ai\DRagLint.Ai.Describe.pas"/>
     <DCCReference Include="..\ai\DRagLint.Ai.Verbs.pas"/>
+    <DCCReference Include="..\ai\DRagLint.Ai.Remarks.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Viewer.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.TouchesTables.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ShownWhere.pas"/>

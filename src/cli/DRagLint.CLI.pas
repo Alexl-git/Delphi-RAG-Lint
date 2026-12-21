@@ -323,6 +323,7 @@ uses
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts    .AskVerb      { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai        .Verbs        { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
+  , DRagLint.Ai        .Remarks      { v220 AIDESC3: document --qname X --describe-in-remarks <bundle> } // dl:unit DRagLint.Ai.Remarks accepted -- AI_REMARKS_FLAG names the flag its writer serves
   , DRagLint.Core      .ProtocolReg  { RunProtocolVerbFromCommandLine: the `protocol` verb }
   , DRagLint.MCP       .ClientConfig { RunMcpConfigVerbFromCommandLine: the `mcp-config` verb }
   , DRagLint.CLI.Common { TArgs + the shared store / lock / database-resolution helpers (v1511 SPLIT) }
@@ -1950,6 +1951,12 @@ begin
     // AutoDocument Phase 3 T2: --strip removes engine output instead of
     // generating it (see TArgs.DocStrip's own comment).
     else if A = '--strip' then Result.DocStrip:= True
+    // v220 AIDESC3: --describe-in-remarks <bundle> copies a bundle's AI description into --qname's doc block.
+    else if (A = '--describe-in-remarks') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DocDescribeBundle:= ParamStr(i);
+    end
     // ADP1 T2: --include-accessors disables the batch modes' trivial-
     // property-accessor skip filter for this run (see TDocBatchOptions.IncludeAccessors).
     else if A = '--include-accessors' then Result.DocIncludeAccessors:= True
@@ -21278,6 +21285,73 @@ begin
   Result:= 0;
 end; // function
 
+// v220 AIDESC3: `document --qname X --describe-in-remarks <bundle> [--apply] [--no-backup] [--db PATH]` -- writes or
+// replaces the labelled <ai-description> element in X's doc block (DRagLint.Ai.Remarks). No model call; exit 0 written /
+// dry run / unchanged, 1 nothing can be placed, 2 refused (layer off, unusable bundle, other symbol, not --qname).
+function DoDocumentDescribeInRemarks(const AArgs: TArgs): Integer;
+var
+  Desc  : TAiBundleDescription;
+  Err   : string;
+  Edit  : TTextEdit;
+  Path  : string;
+  Source: string;
+  Ok    : Boolean;
+begin
+  Result:= 2;
+  Ok:= False;
+  Edit:= Default(TTextEdit);
+  if (AArgs.QName = '') or (AArgs.DocUnit <> '') or (AArgs.ProjectPath <> '') or AArgs.DocStrip then
+    Err:= AI_REMARKS_FLAG + ' works on one symbol: drag-lint document --qname <Foo.TBar.Baz> ' + AI_REMARKS_FLAG +
+      ' <bundle> [--apply] [--no-backup] [--db PATH] (not with --unit, --project or --strip)'
+  else
+    Err:= AiRemarksRefusal;
+  if (Err = '') and ReadAiBundleDescription(ExpandFileName(AArgs.DocDescribeBundle), Desc, Err) and
+    not AiRemarksTargetMatches(Desc.TargetQName, AArgs.QName) then
+    Err:= Format('the bundle describes %s, not %s: describe a chart about %s', [Desc.TargetQName, AArgs.QName, AArgs.QName]);
+  if (Err = '') and not FileExists(AArgs.DbPath) then
+    Err:= 'database not found: ' + AArgs.DbPath;
+  var Store: ISymbolStore:= nil;
+  if Err = '' then
+    Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if (Err <> '') or not Ok then
+  begin
+    if Err <> '' then Writeln(ErrOutput, 'document: ' + Err);
+    Exit;
+  end;
+  Result:= 1;
+  var Syms:= Store.FindSymbolsByQualifiedName(AArgs.QName);
+  Path:= if Length(Syms) > 0 then Store.GetFilePath(Syms[0].FileId) else '';
+  if (Path = '') or not TFile.Exists(Path) then
+    Err:= 'symbol not found: ' + AArgs.QName
+  else
+  begin
+    TTextFileFormat.Decode(TFile.ReadAllBytes(Path), Source);
+    if not PlanAiRemarksEdit(Path, Source, Syms[0].StartLine, Desc, Edit, Err) and (Err = '') then
+      Err:= 'nothing to place';
+  end;
+  if Err <> '' then
+  begin
+    Writeln(ErrOutput, 'document: ' + Err);
+    Exit;
+  end;
+  Result:= 0;
+  var Current:= string.Join(#13#10, Copy(Source.Replace(#13#10, #10).Split([#10]), Edit.Line - 1, Edit.EndLine - Edit.Line + 1));
+  if Current = Edit.Text then
+    Writeln(Format('describe-in-remarks: %s already holds this AI description (%s) -- unchanged', [AArgs.QName, Path]))
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun([Edit]));
+    Writeln(Format('describe-in-remarks: AI lines for %s in %s -- pass --apply to write', [AArgs.QName, Path]));
+  end
+  else if TTextEditApplier.Apply([Edit], not AArgs.NoBackup) = 0 then
+  begin
+    Writeln(ErrOutput, 'document: ' + Path + ' changed while planning; reindex and run again');
+    Result:= 1;
+  end
+  else
+    Writeln(Format('describe-in-remarks: wrote the AI lines for %s in %s%s', [AArgs.QName, Path, IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
+end;
+
 function DoDocument(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore                         ;
@@ -33682,6 +33756,7 @@ begin
     else if Args.Command = 'link-orm'          then Result:= DoLinkOrm         (Args)
     else if Args.Command = 'rename'            then Result:= DoRename          (Args)
     else if Args.Command = 'generate-docs'     then Result:= DoGenerateDocs    (Args)
+    else if (Args.Command = 'document') and (Args.DocDescribeBundle <> '') then Result:= DoDocumentDescribeInRemarks(Args) // v220 AIDESC3
     else if Args.Command = 'document'          then Result:= DoDocument        (Args)
     else if Args.Command = 'document-all'      then Result:= DoDocumentAll     (Args)
     else if Args.Command = 'doc-forget'        then Result:= DoDocForget       (Args)

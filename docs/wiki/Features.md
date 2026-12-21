@@ -473,7 +473,7 @@ Ask a question about a symbol and get a clickable chart.
 
 | Feature | Surfaces | Status |
 |---|---|---|
-| [AI chart description](ai-chart-description) | `describe`; `ai-credential` |  |
+| [AI chart description](ai-chart-description) | `describe`; `ai-credential`; `document` |  |
 | [ask](ask) | `ask`; drag-lint > Reports |  |
 | [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |

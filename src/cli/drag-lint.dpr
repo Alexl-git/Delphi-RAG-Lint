@@ -824,6 +824,7 @@ uses
   DRagLint.Ai.Credentials in '..\ai\DRagLint.Ai.Credentials.pas',
   DRagLint.Ai.Describe in '..\ai\DRagLint.Ai.Describe.pas',
   DRagLint.Ai.Verbs in '..\ai\DRagLint.Ai.Verbs.pas',
+  DRagLint.Ai.Remarks in '..\ai\DRagLint.Ai.Remarks.pas',
   DRagLint.Charts.Viewer in '..\charts\DRagLint.Charts.Viewer.pas',
   DRagLint.Charts.Q.TouchesTables in '..\charts\DRagLint.Charts.Q.TouchesTables.pas',
   DRagLint.Charts.Q.ShownWhere in '..\charts\DRagLint.Charts.Q.ShownWhere.pas',
