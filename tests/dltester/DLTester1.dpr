@@ -597,7 +597,11 @@ uses
   DLT.Area.V220lintdirhb in 'areas\v220lintdirhb\DLT.Area.V220lintdirhb.pas',
   DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas',
   DLT.Area.V220chsig in 'areas\v220chsig\DLT.Area.V220chsig.pas',
-  DLT.Area.V220reflim in 'areas\v220reflim\DLT.Area.V220reflim.pas';
+  DLT.Area.V220reflim in 'areas\v220reflim\DLT.Area.V220reflim.pas',
+  DLT.Area.V220perf22a in 'areas\v220perf22a\DLT.Area.V220perf22a.pas',
+  DLT.V220perf22a.RaiseNameMemo in 'areas\v220perf22a\DLT.V220perf22a.RaiseNameMemo.pas',
+  DLT.V220perf22a.RefQuery in 'areas\v220perf22a\DLT.V220perf22a.RefQuery.pas',
+  DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas';
 
 const
   EXIT_FAILED = 1;

@@ -337,6 +337,12 @@ function RefTypeRefLoads: Integer;  // dl:ok unused-public-symbol@174e -- REVIEW
 /// <summary>Sets RefTypeRefLoads back to 0.</summary>
 procedure ResetRefTypeRefLoads;  // dl:ok unused-public-symbol@e23c -- REVIEWED 2026-12-20 N27: diagnostic seam called by DLTester v210lintspeed3c, outside the project index
 
+/// <summary>How many times a ref-type scan's ref query was prepared since the last ResetRefTypeRefLoads
+/// (2.2 lane PERF22A): one per scan, however many files it reads, because the query's text is set once.</summary>
+/// <returns>The count over every scan of the process.</returns>
+/// <remarks>Diagnostic only, as RefTypeRefLoads (DLTester area v220perf22a); AtomicIncrement.</remarks>
+function RefTypeRefPrepares: Integer;  // dl:ok unused-public-symbol@0520 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+
 implementation
 
 uses
@@ -571,6 +577,9 @@ type
       FTyped    : Boolean; { 2.2 LSPS4: inside unsafe-typecast-without-is, StaticType may fall back to a DelphiLSP fact }
       { 1.63 F6: 0 not probed yet, 1 the index has ref_subscript_types, 2 it has not }
       FSubProbe: Integer;
+      { 2.2 PERF22A: LoadRefs' own query, its SQL set once per scan so the statement stays prepared
+        (FQuery's SQL changes between the probes and ClassNeverConstructed) }
+      FRefQuery: TFDQuery;
       FOwnRefCount: TArray<string>;
       FOwnRefCountRead: Boolean;
       { ui-access-in-thread-typed }
@@ -783,6 +792,7 @@ type
 var
   GRefRun: TRefRun;
   GRefLoads: Integer; { RefTypeRefLoads }
+  GRefPrepares: Integer; { RefTypeRefPrepares }
 
 function RefTypeRefLoads: Integer;
 begin
@@ -792,6 +802,12 @@ end;
 procedure ResetRefTypeRefLoads;
 begin
   GRefLoads:= 0;
+  GRefPrepares:= 0;
+end;
+
+function RefTypeRefPrepares: Integer;
+begin
+  Result:= GRefPrepares;
 end;
 
 { True while a run is open on this thread; what it kept about another store is dropped. }
@@ -844,10 +860,15 @@ begin
   { 2.1 N27: every read here is Open, a forward walk and Close -- no row is kept in the dataset }
   FQuery.FetchOptions.Unidirectional:= True;
   AttachQueryReuse(FQuery); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
+  FRefQuery:= TFDQuery.Create(nil);
+  FRefQuery.Connection:= FQuery.Connection;
+  FRefQuery.FetchOptions.Unidirectional:= True;
+  AttachQueryReuse(FRefQuery);
 end;
 
 destructor TRefTypeScan.Destroy;
 begin
+  FRefQuery.Free;
   FQuery.Free;
   FEmitted.Free;
   FOwnRoots.Free;
@@ -948,34 +969,37 @@ begin
     end;
   end;
   { 1.63 F6: an index older than 1.63 has no ref_subscript_types: two NULL columns keep one reader }
-  FQuery.SQL.Text:= 'SELECT r.start_line, r.start_col, r.name_text, r.symbol_id, r.enclosing_symbol_id, ' +
-                    '  t.type_symbol_id, t.type_qname, t.via, e.target_symbol_id, e.confidence, ' +
-                    (if FSubProbe = PROBE_YES then '  s.type_symbol_id, s.type_qname ' else '  NULL, NULL ') +
-                    'FROM refs r LEFT JOIN ref_types t ON t.ref_id = r.id ' +
-                    { 1.68 READ168: CallTarget is read as "a CALL at this position" (AddTouch AIsCall) -- an ADDRESS
-                      edge (FOnDone := HandleUI) runs nothing there, so only call rows join }
-                    'LEFT JOIN call_edges e ON e.ref_id = r.id AND ' + CallsOnlyEdgeSql('e', CallEdgeKindExists(FQuery.Connection)) + ' ' +
-                    (if FSubProbe = PROBE_YES then 'LEFT JOIN ref_subscript_types s ON s.ref_id = r.id ' else '') +
-                    'WHERE r.file_id = :f';
-  FQuery.ParamByName('f').AsLargeInt:= AFileId;
-  FQuery.Open;
+  { 2.2 PERF22A: built once per scan, so the statement stays prepared across files (the text never changes) }
+  if FRefQuery.SQL.Count = 0 then
+    FRefQuery.SQL.Text:= 'SELECT r.start_line, r.start_col, r.name_text, r.symbol_id, r.enclosing_symbol_id, ' +
+                      '  t.type_symbol_id, t.type_qname, t.via, e.target_symbol_id, e.confidence, ' +
+                      (if FSubProbe = PROBE_YES then '  s.type_symbol_id, s.type_qname ' else '  NULL, NULL ') +
+                      'FROM refs r LEFT JOIN ref_types t ON t.ref_id = r.id ' +
+                      { 1.68 READ168: CallTarget is read as "a CALL at this position" (AddTouch AIsCall) -- an ADDRESS
+                        edge (FOnDone := HandleUI) runs nothing there, so only call rows join }
+                      'LEFT JOIN call_edges e ON e.ref_id = r.id AND ' + CallsOnlyEdgeSql('e', CallEdgeKindExists(FRefQuery.Connection)) + ' ' +
+                      (if FSubProbe = PROBE_YES then 'LEFT JOIN ref_subscript_types s ON s.ref_id = r.id ' else '') +
+                      'WHERE r.file_id = :f';
+  if not FRefQuery.Prepared then AtomicIncrement(GRefPrepares);
+  FRefQuery.ParamByName('f').AsLargeInt:= AFileId;
+  FRefQuery.Open;
   try
-    while not FQuery.Eof do
+    while not FRefQuery.Eof do
     begin
-      var Key: Int64:= PosKey(FQuery.Fields[COL_LINE].AsInteger, FQuery.Fields[COL_COL].AsInteger);
+      var Key: Int64:= PosKey(FRefQuery.Fields[COL_LINE].AsInteger, FRefQuery.Fields[COL_COL].AsInteger);
       var F: TRefFact:= Default(TRefFact);
-      F.Name        := FQuery.Fields[COL_NAME].AsString;
-      F.SymbolId    := FQuery.Fields[COL_SYM].AsLargeInt;
-      F.Enclosing   := FQuery.Fields[COL_ENCL].AsLargeInt;
-      F.TypeSymbolId:= FQuery.Fields[COL_TID].AsLargeInt;
-      F.TypeQName   := FQuery.Fields[COL_QNAME].AsString;
-      F.Via         := FQuery.Fields[COL_VIA].AsString;
+      F.Name        := FRefQuery.Fields[COL_NAME].AsString;
+      F.SymbolId    := FRefQuery.Fields[COL_SYM].AsLargeInt;
+      F.Enclosing   := FRefQuery.Fields[COL_ENCL].AsLargeInt;
+      F.TypeSymbolId:= FRefQuery.Fields[COL_TID].AsLargeInt;
+      F.TypeQName   := FRefQuery.Fields[COL_QNAME].AsString;
+      F.Via         := FRefQuery.Fields[COL_VIA].AsString;
       F.MemberSym   := F.SymbolId;
-      if FQuery.Fields[COL_CONF].AsString = CONFIDENCE_CERTAIN then F.CallTarget:= FQuery.Fields[COL_CALL].AsLargeInt;
+      if FRefQuery.Fields[COL_CONF].AsString = CONFIDENCE_CERTAIN then F.CallTarget:= FRefQuery.Fields[COL_CALL].AsLargeInt;
       { a pre-1.63 index selects bare NULLs here: FireDAC types them as strings, so AsLargeInt
         would raise EConvertError on '' -- read them only when the row carries a value }
-      if not FQuery.Fields[COL_SUB_TID].IsNull then F.SubTypeId:= FQuery.Fields[COL_SUB_TID].AsLargeInt;
-      F.SubQName    := FQuery.Fields[COL_SUB_QNAME].AsString;
+      if not FRefQuery.Fields[COL_SUB_TID].IsNull then F.SubTypeId:= FRefQuery.Fields[COL_SUB_TID].AsLargeInt;
+      F.SubQName    := FRefQuery.Fields[COL_SUB_QNAME].AsString;
       var Old: TRefFact;
       if FRefs.TryGetValue(Key, Old) then
       begin
@@ -995,10 +1019,10 @@ begin
         F.SubTypeId:= if F.SubQName = '' then 0 else NewSub.SubTypeId;
       end;
       FRefs.AddOrSetValue(Key, F);
-      FQuery.Next;
+      FRefQuery.Next;
     end;
   finally
-    FQuery.Close;
+    FRefQuery.Close;
   end;
   if FRefCache.Count >= REF_CACHE_FILES then FRefCache.Clear; { bounded: memory stays flat on a big project }
   FRefCache.Add(AFileId, FRefMap);
