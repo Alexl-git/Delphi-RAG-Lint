@@ -21,6 +21,16 @@ argument (`R.Attach(HandlePage)`) or `@Proc` -- is an address edge in the index 
 walks it by default, so "does A reach B" includes a handler A wires up. `--calls-only` walks real calls
 only: then the same question exits 1 when the only route is a wiring.
 
+## Unit-level: why does A depend on B (--uses, 2.1)
+```
+drag-lint call-path --from <UnitA> --to <UnitB> --uses [--max-depth N] --db PATH [--json]
+```
+With `--uses`, `--from` and `--to` name two UNITS (a unit name or file name, case-insensitive) and the answer is the
+shortest chain of `uses` entries from A to B, one line per hop:
+`ChainA -> ChainB  (interface, <file>:6)`. At equal length an interface entry is tried before an implementation one, so
+the chain shown is the one that also shapes the compile order. `--json` gives `{found, hops: [{from, to, section, file, line}]}`.
+Exit 1 = no chain within `--max-depth` (default 20); exit 2 = a unit that is not in the index (a library unit is not an
+endpoint of a project DB).
 ## Reaching it in the IDE
 In the IDE choose drag-lint > Uses & Dependencies > Call Path Between Two Routines... with the caret on the first routine.
 
