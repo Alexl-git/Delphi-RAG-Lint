@@ -58,7 +58,10 @@ uses
   System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, DRagLint.Core.Interfaces,
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText,
-  DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.Query.DfmRefs, DRagLint.Refactor.DmSplit,
+  DRagLint.Charts.Index,
+  DRagLint.Charts.DataModule, // dl:unit DRagLint.Charts.DataModule accepted
+  DRagLint.Query.DfmRefs,
+  DRagLint.Refactor.DmSplit, // dl:unit DRagLint.Refactor.DmSplit accepted
   DRagLint.Refactor.DmSplitApply, DRagLint.CLI.DataModuleSplit;
 
 const
