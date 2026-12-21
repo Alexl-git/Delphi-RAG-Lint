@@ -474,7 +474,9 @@ uses
   DLT.V210refprev.Model in 'areas\v210refprev\DLT.V210refprev.Model.pas',
   DLT.V210refprev.Verbs in 'areas\v210refprev\DLT.V210refprev.Verbs.pas',
   DragLint.Plugin.FieldToPropertyModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldToPropertyModel.pas',
-  DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas';
+  DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas',
+  DragLint.Plugin.ExtractInterfaceModel in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractInterfaceModel.pas',
+  DLT.Area.V210f08 in 'areas\v210f08\DLT.Area.V210f08.pas';
 
 const
   EXIT_FAILED = 1;

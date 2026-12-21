@@ -183,6 +183,8 @@ contains
   DragLint.Plugin.Cmd.EnumHelper in 'DragLint.Plugin.Cmd.EnumHelper.pas',
   DragLint.Plugin.NarrowParamModel in 'DragLint.Plugin.NarrowParamModel.pas',
   DragLint.Plugin.Cmd.NarrowParam in 'DragLint.Plugin.Cmd.NarrowParam.pas',
+  DragLint.Plugin.ExtractInterfaceModel in 'DragLint.Plugin.ExtractInterfaceModel.pas',
+  DragLint.Plugin.Cmd.ExtractInterface in 'DragLint.Plugin.Cmd.ExtractInterface.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.
