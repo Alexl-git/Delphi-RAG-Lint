@@ -1795,3 +1795,5 @@ typefacts [typefacts]|--delphi-lsp-bits
 typefacts [typefacts]|--trace
 typefacts [typefacts]|--dry-run
 typefacts [typefacts]|--json
+lint [copy-all-diagnostics]|--dl-only
+lint-all [fix-all-in-project]|--dl-only
