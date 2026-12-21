@@ -212,7 +212,7 @@ type
     class function Check(const AFile: string; AMinCaseBranches: Integer = 2;
       AMaxBoolOps: Integer = 4; AMaxUnitLines: Integer = 2000;  // dl:ok large-magic-number@0555 -- REVIEWED 2026-11-21 SLZ-S04: literal 4,2000; threshold or capacity used once at its site; named constant would only rename the number
       AMaxChainHops: Integer = 4; const AStore: ISymbolStore = nil; AFileId: Int64 = 0;
-      const ALibStore: ISymbolStore = nil): TArray<TLintFinding>;
+      const ALibStore: ISymbolStore = nil; ASkipEmptyBodyParams: Boolean = True): TArray<TLintFinding>;
   end;
 
 implementation
@@ -231,6 +231,49 @@ const
   { commented-out-code: a prose comment line has at least this many blank-separated words }
   PROSE_MIN_WORDS = 4;
 
+{ N45/Q10: True when ABody (a routine body as written, `begin ... end;` possibly after declarations) holds
+  no statement: only comments (brace, paren-star or double-slash) and white space between begin and end. A compiler
+  directive (brace-dollar) is NOT a comment here -- a body holding one is not empty (it may switch code in).
+  Examples: IsEmptyRoutineBody('begin end;')=True; IsEmptyRoutineBody('begin // TODO' + CRLF + 'end')=True;
+  IsEmptyRoutineBody('begin Exit; end')=False; IsEmptyRoutineBody('var X: Integer; begin end')=False. }
+function IsEmptyRoutineBody(const ABody: string): Boolean;
+var
+  I, N: Integer;
+  Rest: TStringBuilder;
+begin
+  N:= Length(ABody);
+  I:= 1;
+  Rest:= TStringBuilder.Create;
+  try
+    while I <= N do
+    begin
+      var Ch: Char:= ABody[I];
+      if (Ch = '{') and ((I = N) or (ABody[I + 1] <> '$')) then
+      begin
+        while (I <= N) and (ABody[I] <> '}') do Inc(I);
+        Inc(I);
+      end
+      else if (Ch = '(') and (I < N) and (ABody[I + 1] = '*') then
+      begin
+        Inc(I, 2);
+        while (I < N) and not ((ABody[I] = '*') and (ABody[I + 1] = ')')) do Inc(I);
+        Inc(I, 2);
+      end
+      else if (Ch = '/') and (I < N) and (ABody[I + 1] = '/') then
+      begin
+        while (I <= N) and (ABody[I] <> #10) and (ABody[I] <> #13) do Inc(I);
+      end
+      else
+      begin
+        if Ch > ' ' then Rest.Append(LowerCase(Ch));
+        Inc(I);
+      end;
+    end;
+    Result:= (Rest.ToString = 'beginend') or (Rest.ToString = 'beginend;');
+  finally
+    Rest.Free;
+  end;
+end;
 { v161 FP-SCOPE (FP-NOISE request 7): True when ALit spells the value 0 or 1 in a form the
   integer rule does not already exempt -- a hex literal ($0, $00, $01), a zero-padded
   integer (00, 01) or a float (0.0, 1.0, 0.00, 1e0). The plain spellings 0 and 1 are
@@ -418,7 +461,7 @@ end;
 
 class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@5ecc -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   AMaxBoolOps: Integer; AMaxUnitLines: Integer; AMaxChainHops: Integer; const AStore: ISymbolStore; AFileId: Int64;
-  const ALibStore: ISymbolStore): TArray<TLintFinding>;
+  const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean): TArray<TLintFinding>;
 var
   { index fact F1/type_ancestors reader for this unit; nil = no facts, today's logic }
   Reader         : TExprTypeReader             ;
@@ -1346,6 +1389,8 @@ var
     { Skip asm bodies -- identifier nodes are not emitted inside asm blocks. }
     BodyNode:= ADefProc.ChildByField('body');
     if (not BodyNode.IsNull) and (BodyNode.NodeType = 'asm') then Exit;
+    { N45/Q10: a stub (empty or comment-only body) is not actionable -- skipped unless the option is 0. }
+    if ASkipEmptyBodyParams and (not BodyNode.IsNull) and IsEmptyRoutineBody(NodeStr(BodyNode)) then Exit;
 
     { Collect args from the header (defProc has args under header, not directly). }
     ArgsNode:= HdrNode.ChildByField('args');
