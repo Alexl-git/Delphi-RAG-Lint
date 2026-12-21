@@ -15362,6 +15362,14 @@
       "about": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way"
     },
     {
+      "path": "drag-lint > Refactor",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "refactoring-overview",
+      "title": "Refactoring overview",
+      "about": "One page for every refactoring: its Refactor menu item, command-line verb, MCP tool, preview and apply behaviour, and common refusals"
+    },
+    {
       "path": "drag-lint > Refactor > Rename Symbol...",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
