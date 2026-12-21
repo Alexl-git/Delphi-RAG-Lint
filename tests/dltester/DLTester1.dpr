@@ -520,7 +520,9 @@ uses
   DLT.Area.V220d06 in 'areas\v220d06\DLT.Area.V220d06.pas',
   DLT.Area.V220d08 in 'areas\v220d08\DLT.Area.V220d08.pas',
   DLT.V220d08.SplitApply in 'areas\v220d08\DLT.V220d08.SplitApply.pas',
-  DLT.Area.V220d05 in 'areas\v220d05\DLT.Area.V220d05.pas';
+  DLT.Area.V220d05 in 'areas\v220d05\DLT.Area.V220d05.pas',
+  DLT.Area.V220d09 in 'areas\v220d09\DLT.Area.V220d09.pas',
+  DLT.V220d09.SplitVerb in 'areas\v220d09\DLT.V220d09.SplitVerb.pas';
 
 const
   EXIT_FAILED = 1;

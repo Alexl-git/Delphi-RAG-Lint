@@ -640,11 +640,18 @@ drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj
 | `--name` | `<module>` |  |  |
 | `--plan` |  |  |  |
 | `--threshold` | `<N>` |  |  |
+| `--part` | `<N>` |  |  |
+| `--preview-json` |  |  |  |
+| `--apply` |  |  |  |
+| `--plan-hash` | `<H>` |  |  |
+| `--no-backup` |  |  |  |
+| `--rsvars` | `<rsvars.bat>` |  |  |
+| `--platform` | `win32\|win64` |  |  |
 
 Described in:
 
 * [datamodule report](../../docs/wiki/datamodule-report.md)
-* [datamodule split --plan](../../docs/wiki/datamodule-split.md)
+* [datamodule split](../../docs/wiki/datamodule-split.md)
 
 ### deps-report
 

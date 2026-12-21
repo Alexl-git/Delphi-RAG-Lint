@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ### Data modules
 - New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
+- New (experimental), `datamodule split <module> --part N --preview-json --project <x.dproj>` and `--part N --apply --project <x.dproj> [--plan-hash H] [--no-backup] [--rsvars <bat>] [--platform P]`: the preview is a refactor-preview/1 document of every edit of moving part N into a new module (new unit and .dfm, the module, consumers, .dpr, .dproj; nothing written; its apply_cmd is the apply); the apply builds the project, writes every file or none, builds again and restores the tree when that fails. `--plan --json` gained `plan_hash`. New plan-only MCP tool `datamodule_split_preview`. The .dpr gets the new module after EVERY CreateForm of the original, inline ones too.
 
 ## v2.1.0 -- unreleased
 

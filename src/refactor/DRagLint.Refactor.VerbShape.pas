@@ -90,6 +90,12 @@ function ApplyOneFileThroughScratch(pConn: TFDConnection; const pArgs: TOneFileA
 /// <remarks>2.1 (extract-interface --own-unit). Same globals and scratch handling as ApplyOneFileThroughScratch.</remarks>
 function ApplyFilesThroughScratch(pConn: TFDConnection; const pArgs: TOneFileApplyArgs; const pFiles, pNewFiles: TArray<TGateFile>): TGateOutcome;
 
+/// <summary>Deletes the scratch build folder of a gated run, unless a message of the run names a file in it.</summary>
+/// <param name="pLogDir">The run's TGateRequest.LogDir (FreshScratchName).</param>
+/// <remarks>2.2 D09 (datamodule split --apply): the one place that reads the gate's GScratchCited, shared by every verb that
+/// builds through CompileGate. A locked log is reported to stderr, never fatal.</remarks>
+procedure CleanGateScratch(const pLogDir: string);
+
 implementation
 
 uses
@@ -126,6 +132,16 @@ begin
   Result:= ApplyFilesThroughScratch(pConn, pArgs, [F], nil);
 end;
 
+procedure CleanGateScratch(const pLogDir: string);
+begin
+  if not GScratchCited and TDirectory.Exists(pLogDir) then
+  try
+    TDirectory.Delete(pLogDir, True);
+  except
+    on EInOutError do Writeln(ErrOutput, 'drag-lint: note: scratch not deleted: ', pLogDir); // best effort: a locked log must not change the result
+  end;
+end;
+
 function ApplyFilesThroughScratch(pConn: TFDConnection; const pArgs: TOneFileApplyArgs; const pFiles, pNewFiles: TArray<TGateFile>): TGateOutcome;
 begin
   var Secs:= StrToIntDef(pArgs.BuildTimeout, 0);
@@ -141,12 +157,7 @@ begin
   Req.Files   := pFiles;
   Req.NewFiles:= pNewFiles;
   Result:= ApplyThroughScratch(pConn, Req);
-  if not GScratchCited and TDirectory.Exists(Req.LogDir) then
-  try
-    TDirectory.Delete(Req.LogDir, True);
-  except
-    on EInOutError do Writeln(ErrOutput, 'drag-lint: note: scratch not deleted: ', Req.LogDir); // best effort: a locked log must not change the result
-  end;
+  CleanGateScratch(Req.LogDir);
 end;
 
 end.

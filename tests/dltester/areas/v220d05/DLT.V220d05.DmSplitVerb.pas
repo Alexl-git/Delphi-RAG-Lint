@@ -255,8 +255,8 @@ begin
   var R: TDLProcResult:= Split(['DmNoSuch', '--plan']);
   Assert.AreEqual(EXIT_REFUSED, R.ExitCode, 'exit: ' + R.StdErr);
   Assert.IsTrue(R.StdErr.Contains('DmNoSuch'), 'names the module: ' + R.StdErr);
-  var F: TDLProcResult:= Split(['DmFat', '--plan', '--apply']);
-  Assert.AreEqual(EXIT_UNKNOWN_FLAG, F.ExitCode, '--apply is not a flag of the plan verb in 2.2: ' + F.StdErr);
+  var F: TDLProcResult:= Split(['DmFat', '--plan', '--rebuild-everything']);
+  Assert.AreEqual(EXIT_UNKNOWN_FLAG, F.ExitCode, 'an unknown flag exits 3 (--apply is a flag since D09): ' + F.StdErr);
   Assert.AreEqual(EXIT_OK, Split(['DmFat', '--plan']).ExitCode, 'control: without it the plan is written');
 end;
 

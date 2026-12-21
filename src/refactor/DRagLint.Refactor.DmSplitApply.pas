@@ -1,4 +1,4 @@
-unit DRagLint.Refactor.DmSplitApply;  // dl:ok unit-used-by-no-unit@9ed3 -- 2.2 D08 engine; the datamodule split --apply verb (D09) uses it, DLTester v220d08 tests it
+unit DRagLint.Refactor.DmSplitApply;
 
 { drag-lint 2.2 -- lane D08 (data modules track B): the APPLY engine of `datamodule split`, slice 1 = ONE part of the
   plan per run (PLAN-220-DATAMODULES section 2 "Apply", A2 / A6, owner defaults Q4-Q6).
@@ -119,7 +119,7 @@ type
 /// apply, so a plan that changed since it was reviewed refuses stale-plan.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>16 lower-case hex digits of the SHA-256 of the plan's text.</returns>
-function DmSplitPlanHash(const pPlan: TDmSplitPlan): string;  // dl:ok unused-public-symbol@5cc2 -- public on purpose: the D09 verb shows it with --plan and checks it on --apply; DLTester v220d08 pins it
+function DmSplitPlanHash(const pPlan: TDmSplitPlan): string;
 
 /// <summary>The edit set of one part of a module's split plan (reads the index and the files, writes nothing).</summary>
 /// <param name="pRequest">Module, part, index, project; see TDmSplitApplyRequest.</param>
@@ -127,13 +127,13 @@ function DmSplitPlanHash(const pPlan: TDmSplitPlan): string;  // dl:ok unused-pu
 /// <remarks>An index that cannot be opened or queried raises from TChartsIndex (not caught here). Deterministic for the
 /// same index and files. Text files keep their bytes outside the edits (one character
 /// per byte); a binary .dfm goes through the RTL text form and back (D06 CreateAny / FileBytes).</remarks>
-function DmSplitApplyEdits(const pRequest: TDmSplitApplyRequest): TDmSplitEditSet;  // dl:ok unused-public-symbol@bead -- 2.2 D08 contract API for the datamodule split --apply verb (D09); DLTester v220d08 pins it
+function DmSplitApplyEdits(const pRequest: TDmSplitApplyRequest): TDmSplitEditSet;
 
 /// <summary>The edit set as a refactor-preview/1 document (writes nothing).</summary>
 /// <param name="pEdits">From DmSplitApplyEdits.</param>
 /// <param name="pApplyCmd">The command line that applies it (PreviewApplyCmd); shown to the user.</param>
 /// <returns>The preview: created files first, then the changed ones; refused (files [], exit 2) when pEdits is not Ok.</returns>
-function DmSplitApplyPreview(const pEdits: TDmSplitEditSet; const pApplyCmd: string): TRefactorPreview;  // dl:ok unused-public-symbol@5b9d -- 2.2 D08 contract API for the datamodule split --apply verb (D09); DLTester v220d08 pins it
+function DmSplitApplyPreview(const pEdits: TDmSplitEditSet; const pApplyCmd: string): TRefactorPreview;
 
 /// <summary>Writes the edit set through the compile gate.</summary>
 /// <param name="pEdits">From DmSplitApplyEdits.</param>
@@ -143,7 +143,7 @@ function DmSplitApplyPreview(const pEdits: TDmSplitEditSet; const pApplyCmd: str
 /// RefusalText, nothing built or written.</returns>
 /// <remarks>All or nothing: a build that fails after the write rolls every changed file back byte- and mtime-exact
 /// and deletes the created files.</remarks>
-function DmSplitApplyGated(const pEdits: TDmSplitEditSet; const pGate: TGateRequest): TGateOutcome;  // dl:ok unused-public-symbol@40b3 -- 2.2 D08 contract API for the datamodule split --apply verb (D09); DLTester v220d08 pins it
+function DmSplitApplyGated(const pEdits: TDmSplitEditSet; const pGate: TGateRequest): TGateOutcome;
 
 implementation
 
@@ -1067,48 +1067,6 @@ begin
 end;
 
 { .dpr uses + auto-create, .dproj reference }
-{ `Application.CreateForm(pClass, pVar);` right after EVERY statement that creates pAfterVar (a start-up branch may
-  create the module a second time, inline): on a line of its own, same indent, after one that holds its line alone;
-  inline after one that shares its line. False with pWhy when none is found or one has no `;` after it (no place for
-  a statement there). }
-function CreateAfterEach(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew, pWhy: string): Boolean;
-begin
-  pNew:= pText;
-  pWhy:= 'no Application.CreateForm of ' + pAfterVar + ' to follow';
-  var Stmt: string:= 'Application.CreateForm(' + pClass + ', ' + pVar + ');';
-  var Src: TMaskedSource:= TMaskedSource.CreateFromText(pText);
-  var Edits: TList<TOffsetEdit>:= TList<TOffsetEdit>.Create;
-  try
-    var M: string:= Src.Masked;
-    var RxTerm: TRegEx:= TRegEx.Create('^[ \t]*;');
-    for var C: TMatch in TRegEx.Matches(M, '\bApplication\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*' + pAfterVar + '\s*\)',
-      [roIgnoreCase]) do
-    begin
-      var LineNo: Integer:= Src.LineOf(C.Index);
-      var Term: TMatch:= RxTerm.Match(Copy(M, C.Index + C.Length, MaxInt));
-      if not Term.Success then
-      begin
-        pWhy:= Format('line %d creates %s with no ; after it: add %s by hand', [LineNo, pAfterVar, pVar]);
-        Exit(False);
-      end;
-      var At: Integer:= C.Index + C.Length + Term.Length;
-      var Indent: string:= Copy(M, Src.Starts[LineNo], C.Index - Src.Starts[LineNo]);
-      if (Trim(Indent) = '') and (Trim(Copy(M, At, Src.LineEnd(LineNo) - At)) = '') then
-        Edits.Add(OffsetEdit(Src.LineEnd(LineNo), 0, pEol + Indent + Stmt))
-      else Edits.Add(OffsetEdit(At, 0, ' ' + Stmt));
-    end;
-    Result:= Edits.Count > 0;
-    if Result then
-    begin
-      pWhy:= '';
-      pNew:= ApplyEdits(pText, Edits);
-    end;
-  finally
-    Edits.Free;
-    Src.Free;
-  end;
-end;
-
 procedure TSplitBuilder.RegisterInProject;begin
   var Dpr: string:= ChangeFileExt(FReq.Project, '.dpr');
   if not TFile.Exists(FReq.Project) or not TFile.Exists(Dpr) then
@@ -1135,7 +1093,7 @@ procedure TSplitBuilder.RegisterInProject;begin
     Refuse(DMSPLIT_REFUSE_PROJECT_FILE, Dpr, NO_LINE, 'no uses clause to extend');
     Exit;
   end;
-  if not CreateAfterEach(WithUses, FOut.NewClass, FOut.NewModule, FOrigVar, Eol, WithCreate, Why) then
+  if not AddDprCreateForm(WithUses, FOut.NewClass, FOut.NewModule, FOrigVar, Eol, WithCreate, Why) then
   begin
     Refuse(DMSPLIT_REFUSE_PROJECT_FILE, Dpr, NO_LINE, Why);
     Exit;

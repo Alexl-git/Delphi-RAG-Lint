@@ -1,4 +1,4 @@
-unit DRagLint.Refactor.DmSplit;  // dl:ok unit-used-by-no-unit@3855 -- REVIEWED 2026-12-21 D04: the split plan engine; the D05 verb (DRagLint.CLI.DataModule) and the D08 apply engine are its users, in later lanes
+unit DRagLint.Refactor.DmSplit;
 
 { drag-lint 2.2 -- lane D04 (data modules track B): the PLAN engine of `datamodule split`. Never writes.
 
@@ -41,7 +41,7 @@ uses
 
 const
   /// <summary>Default Jaccard threshold of the clustering.</summary>
-  DMSPLIT_DEFAULT_THRESHOLD = 0.5;  // dl:ok unused-global@7baf -- REVIEWED 2026-12-21 D04: the default the D05 verb passes for --threshold; part of the split contract
+  DMSPLIT_DEFAULT_THRESHOLD = 0.5;
   /// <summary>Refusal: the target is a form, a frame or a code holder, not a data module.</summary>
   DMSPLIT_REFUSE_NOT_DATAMODULE = 'not-a-datamodule';
   /// <summary>Refusal: the module's .dfm root is an inherited (or inline) object -- slice 1 splits base modules only.</summary>
@@ -169,7 +169,7 @@ type
 /// <param name="pThreshold">Jaccard threshold, 0..1 (DMSPLIT_DEFAULT_THRESHOLD); above 1 merges nothing.</param>
 /// <returns>The plan; Ok is False when a refusal applies (see the unit header).</returns>
 /// <remarks>Deterministic: the order of pInput.Components and pInput.Routines does not change the result.</remarks>
-function DmSplitPlan(const pInput: TDmSplitInput; pThreshold: Double): TDmSplitPlan;  // dl:ok unused-public-symbol@8702 -- REVIEWED 2026-12-21 D04: the 2.2 split contract; callers are the D05 verb and the D08 apply engine (later lanes) and DLTester area v220d04
+function DmSplitPlan(const pInput: TDmSplitInput; pThreshold: Double): TDmSplitPlan;
 
 /// <summary>Jaccard similarity of two sets of strings (case-insensitive).</summary>
 /// <param name="pA">First set; duplicates are ignored.</param>
@@ -183,7 +183,7 @@ function DmSplitJaccard(const pA, pB: TArray<string>): Double;  // dl:ok unused-
 /// <param name="pReport">A report of TDataModuleModel; not owned, must not be nil.</param>
 /// <returns>The input record (Components in .dfm order, Routines by line).</returns>
 /// <remarks>Runs three queries on pIndex; a failing query raises what TChartsIndex.Query raises.</remarks>
-function DmSplitInputOf(pIndex: TChartsIndex; pReport: TDataModuleReport): TDmSplitInput;  // dl:ok unused-public-symbol@f9a3 -- REVIEWED 2026-12-21 D04: the 2.2 split contract; callers are the D05 verb and the D08 apply engine (later lanes) and DLTester area v220d04
+function DmSplitInputOf(pIndex: TChartsIndex; pReport: TDataModuleReport): TDmSplitInput;
 
 implementation
 

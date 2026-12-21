@@ -10851,6 +10851,146 @@
       ]
     },
     {
+      "verb": "datamodule split",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "datamodule-split",
+      "title": "datamodule split",
+      "about": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback",
+      "wikiPage": "datamodule-split",
+      "usage": "datamodule split (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]",
+      "summary": "2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.\n--plan (nothing is written): components that belong together (master / detail, lookups, a data source and its\ndataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions\nand update objects that several atoms name stay in the original module (core). Output: per part its components,\nevent handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,\ncross-part-code (with its line), inherited-module, not-a-datamodule. A refused plan is still printed. JSON: module,\nclass, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,\nroutines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.\n--part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a\nrefactor-preview/1 document (new unit and .dfm, the module, consumers, .dpr, .dproj); nothing is written; its apply_cmd\nis the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).\n--part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure\nrestores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.\n--no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.\nRefusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),\ngrouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =\napplied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.\nExit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<module>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--name",
+          "arg": "<module>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--plan",
+          "help": "--plan (nothing is written): components that belong together (master / detail, lookups, a data source and its dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions and update objects that several atoms name stay in the original module (core). Output: per part its components,",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--part",
+          "arg": "N",
+          "help": "--part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure restores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.",
+          "kind": "int",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--threshold",
+          "arg": "N",
+          "kind": "int"
+        },
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--plan-hash",
+          "arg": "H",
+          "kind": "value"
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<rsvars.bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["<module>"],
+            ["--name"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--preview-json"],
+            ["--apply"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--part", "--preview-json", "--apply"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "map-report",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
