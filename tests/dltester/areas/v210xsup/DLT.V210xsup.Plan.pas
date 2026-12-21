@@ -51,9 +51,10 @@ type
     /// <summary>Pulling one of the two methods that implement IShape refuses; pulling both, or a method no interface
     /// names, is planned.</summary>
     [Test] procedure RefuseInterfaceSplit;
-    /// <summary>A generic class refuses; a plain class's member is planned.</summary>
+    /// <summary>2.2 REFLIM: a generic class is planned in its own unit (TBase&lt;T&gt;) and refuses only with a base
+    /// unit; a plain class's member is planned.</summary>
     [Test] procedure RefuseGenericClass;
-    /// <summary>A class nested in another class refuses.</summary>
+    /// <summary>2.2 REFLIM: a class nested in another class is planned in its own unit and refuses only with a base unit.</summary>
     [Test] procedure RefuseNestedClass;
     /// <summary>A pulled method whose header names the class itself refuses; its sibling is planned.</summary>
     [Test] procedure RefuseNamesOwnScope;
@@ -219,13 +220,19 @@ end;
 
 procedure TDLV210xsupPlanTest.RefuseGenericClass;
 begin
-  ExpectRefused('uXs.TGen', ['Run'], xsrGenericClass, []);
+  ExpectPlanned('uXs.TGen', ['Run']);
+  var R:= Req('uXs.TGen', 'TXsBase', ['Run']);
+  R.BaseUnit:= 'uXsGenBase';
+  Assert.AreEqual('generic-class', ExtractSuperclassRefusalCode(PlanExtractSuperclass(FStore, R).Refusal), 'with a base unit');
   ExpectPlanned('uXs.TTwin', ['Same']);
 end;
 
 procedure TDLV210xsupPlanTest.RefuseNestedClass;
 begin
-  ExpectRefused('uXs.TOuter.TInner', ['Deep'], xsrNestedClass, []);
+  ExpectPlanned('uXs.TOuter.TInner', ['Deep']);
+  var R:= Req('uXs.TOuter.TInner', 'TXsBase', ['Deep']);
+  R.BaseUnit:= 'uXsInnerBase';
+  Assert.AreEqual('nested-class', ExtractSuperclassRefusalCode(PlanExtractSuperclass(FStore, R).Refusal), 'with a base unit');
 end;
 
 procedure TDLV210xsupPlanTest.RefuseNamesOwnScope;
