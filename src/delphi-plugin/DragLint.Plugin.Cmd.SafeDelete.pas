@@ -88,7 +88,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F03';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Rename Symbol...';
+  Command.AfterCaption:= 'Create Overload...';  { owner order: Safe Delete follows Move Member, which follows Create Overload }
   Command.Caption:= 'Safe Delete Symbol...';  { = SAFE_DELETE_CAPTION, written out: the menu-caption harvest of the guards reads literals }
   Command.Visible:= True;
   Command.Click:= InvokeSafeDelete;

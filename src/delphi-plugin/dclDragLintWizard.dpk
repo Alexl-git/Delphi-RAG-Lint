@@ -189,6 +189,8 @@ contains
   DragLint.Plugin.Cmd.LazyInit in 'DragLint.Plugin.Cmd.LazyInit.pas',
   DragLint.Plugin.ChangeSignatureModel in 'DragLint.Plugin.ChangeSignatureModel.pas',
   DragLint.Plugin.Cmd.ChangeSignature in 'DragLint.Plugin.Cmd.ChangeSignature.pas',
+  DragLint.Plugin.CreateOverloadSpec in 'DragLint.Plugin.CreateOverloadSpec.pas',
+  DragLint.Plugin.Cmd.CreateOverload in 'DragLint.Plugin.Cmd.CreateOverload.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.

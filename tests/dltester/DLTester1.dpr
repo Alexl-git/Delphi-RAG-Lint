@@ -502,7 +502,9 @@ uses
   DLT.V210refprev2.Verbs in 'areas\v210refprev2\DLT.V210refprev2.Verbs.pas',
   DLT.Area.V210g02 in 'areas\v210g02\DLT.Area.V210g02.pas',
   DLT.Area.V210g05 in 'areas\v210g05\DLT.Area.V210g05.pas',
-  DLT.Area.V210g08 in 'areas\v210g08\DLT.Area.V210g08.pas';
+  DLT.Area.V210g08 in 'areas\v210g08\DLT.Area.V210g08.pas',
+  DragLint.Plugin.CreateOverloadSpec in '..\..\src\delphi-plugin\DragLint.Plugin.CreateOverloadSpec.pas',
+  DLT.Area.V210f16 in 'areas\v210f16\DLT.Area.V210f16.pas';
 
 const
   EXIT_FAILED = 1;
