@@ -1461,8 +1461,8 @@ begin
     else if (A = '--jobs') and (i < ParamCount) then begin Inc(i); Result.Jobs:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--force32' then Result.Force32:= True
     else if (A = '--size-guard-mb') and (i < ParamCount) then begin Inc(i); Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0); Result.SizeGuardMBSet:= True; end
-    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }
-      else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
+    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }  // dl:ok multiple-statements-per-line@0fca -- REVIEWED 2026-12-20 INT21: one line per flag, as every neighbour of this argument table
+    else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
     else if (A = '--connection') and (i < ParamCount) then begin Inc(i); Result.FbConnection:= ParamStr(i); end
     else if (A = '--limit') and (i < ParamCount) then
     begin
@@ -32965,7 +32965,7 @@ begin
     BeatChannelOpen(if (Args.Command = 'cycles') and Args.Fix then 'cycles --fix' else Args.Command, // 142-cyc D4: only the fix run reports
       DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION);
     GStageStallExitMin:= Args.StallExitMin;
-    if Args.Command = 'index' then
+    if Args.Command = 'index' then  // dl:ok string-if-chain@ea66 -- REVIEWED 2026-12-20 INT21: the verb dispatch of DoIndex-era main; a table is a separate refactor, the batch only touched one arm
     begin
       { The MODE flags name opposite intents, so passing both is a usage error
         rather than a precedence rule nobody can remember. Checked HERE so both
