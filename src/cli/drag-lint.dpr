@@ -615,6 +615,7 @@ uses
   DRagLint.Core.LiveDocs in '..\core\DRagLint.Core.LiveDocs.pas',
   DRagLint.LSP.Completion in '..\lsp\DRagLint.LSP.Completion.pas',
   DRagLint.LSP.Proxy.Settings in '..\lsp\DRagLint.LSP.Proxy.Settings.pas',
+  DRagLint.LSP.Proxy.Facts in '..\lsp\DRagLint.LSP.Proxy.Facts.pas',
   DRagLint.LSP.Proxy in '..\lsp\DRagLint.LSP.Proxy.pas',
   DRagLint.LSP.Proxy.Merge in '..\lsp\DRagLint.LSP.Proxy.Merge.pas',
   DRagLint.LSP.Context in '..\lsp\DRagLint.LSP.Context.pas',

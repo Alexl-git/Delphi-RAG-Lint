@@ -409,6 +409,8 @@ type
     LspNoExceptionFacts: Boolean; // --no-exception-facts (D1, wave 148: the Raises: hover line + exception lens are ON by default)
     LspMergeBudgetMs   : Integer; // --merge-budget-ms <n>
     LspMergeBudgetSet  : Boolean; // False = LSP_MERGE_BUDGET_DEFAULT_MS
+    LspTypeFactsOnSave : Boolean; // --typefacts-on-save (2.2 LSPS8; OFF by default)
+    LspTypeFactsBudgetMs: Integer; // --typefacts-budget-ms <n>: the budget of one save, 0 = 2000
     ResolveOnly : Boolean; // index --resolve-only: re-derive edges, skip the walk
     StallExitMin: Integer; // index --stall-exit-min: minutes without progress before the run gives up; 0 = warn only
     WaitLibraryMin : Integer; // index --wait-library <minutes>: poll a not-ready platform library, then continue
