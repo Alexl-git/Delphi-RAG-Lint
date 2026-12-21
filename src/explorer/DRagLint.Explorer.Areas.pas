@@ -37,7 +37,8 @@ procedure GroupUnits(var pModel: TExplorerModel);
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.Math, System.Character, System.Generics.Collections, System.Generics.Defaults;
+  System.SysUtils, System.Classes, System.Math, System.Character, System.Generics.Collections, System.Generics.Defaults,
+  DRagLint.Graph.Community;
 
 const
   ROOT_FOLDER = '.';
@@ -52,23 +53,14 @@ const
   CHILD_PERCENT = 80;      { a longer word that keeps so many of the units is the better topic }
   SHARED_PERCENT = 80;     { a name part that more units of the folder have is skipped; no topic is larger }
   ENDING_PERCENT = 20;     { an ending _Word that more units have does not make a name different }
-  HUB_PERCENT = 20;        { a unit linked to more of the units is a hub }
   HUB_PROJECT = 40;        { ... in a project of at least so many units }
-  USES_WEIGHT = 2;
-  CALLS_MOST = 8;          { most that the calls of one direction add to a weight }
-  MAX_ROUNDS = 50;
   MAX_DEPTH = 3;
   PREFIX_MOST = 3;
   PERCENT = 100;
 
 type
-  TNeighbour = TPair<Integer, Int64>;  { number and weight }
-
   { the links between some units, numbered from 0; each link stands at both ends }
-  TGraph = record
-    Next: TArray<TArray<TNeighbour>>;
-    Loops: TArray<Int64>;              { twice the weight inside a merged node }
-  end;
+  TGraph = TCommunityGraph;
 
   { a unit name taken apart }
   TNameParts = record
@@ -126,148 +118,7 @@ begin
   Result:= ParentFolder(pRelPath);
 end;
 
-{ ---- groups of linked units: the Louvain method }
-
-{ each node moves to the neighbour group with the largest gain until nothing moves; groups are numbered by their first node }
-function OneLevel(const pGraph: TGraph; out pGroups: Integer): TArray<Integer>;
-begin
-  var Count:= Length(pGraph.Next);
-  var Group: TArray<Integer>;
-  var Degree, Total, Links: TArray<Int64>;
-  SetLength(Group, Count);
-  SetLength(Degree, Count);
-  SetLength(Total, Count);
-  SetLength(Links, Count);
-  var TwiceAll: Int64:= 0;
-  for var V:= 0 to Count - 1 do
-  begin
-    Group[V]:= V;
-    Degree[V]:= pGraph.Loops[V];
-    for var N in pGraph.Next[V] do
-      Inc(Degree[V], N.Value);
-    Total[V]:= Degree[V];
-    Inc(TwiceAll, Degree[V]);
-  end;
-  var Moved:= True;
-  var Round:= 0;
-  while Moved and (Round < MAX_ROUNDS) do
-  begin
-    Moved:= False;
-    Inc(Round);
-    for var V:= 0 to Count - 1 do
-    begin
-      var Home:= Group[V];
-      Dec(Total[Home], Degree[V]);
-      for var N in pGraph.Next[V] do
-        Inc(Links[Group[N.Key]], N.Value);
-      var Best:= Home;
-      var Stay:= TwiceAll * Links[Home] - Total[Home] * Degree[V];
-      var BestGain:= Stay;
-      for var N in pGraph.Next[V] do
-      begin
-        var G:= Group[N.Key];
-        var Gain:= TwiceAll * Links[G] - Total[G] * Degree[V];
-        if (Gain > Stay) and ((Gain > BestGain) or ((Gain = BestGain) and (G < Best))) then
-        begin
-          Best:= G;
-          BestGain:= Gain;
-        end;
-      end;
-      for var N in pGraph.Next[V] do
-        Links[Group[N.Key]]:= 0;
-      Group[V]:= Best;
-      Inc(Total[Best], Degree[V]);
-      Moved:= Moved or (Best <> Home);
-    end;
-  end;
-  var Number:= TDictionary<Integer, Integer>.Create;
-  try
-    for var V:= 0 to Count - 1 do
-    begin
-      Number.TryAdd(Group[V], Number.Count);
-      Group[V]:= Number[Group[V]];
-    end;
-    pGroups:= Number.Count;  // dl:ok assignment-narrows@1c43 -- REVIEWED 2026-12-20 v200 SELFLINT: the number of area groups of one project, far below High(Integer)
-  finally
-    Number.Free;
-  end;
-  Result:= Group;
-end;
-
-{ a sum of weights by neighbour, as a list ordered by number }
-function SortedNeighbours(const pSums: TDictionary<Integer, Int64>): TArray<TNeighbour>;
-begin
-  Result:= pSums.ToArray;
-  TArray.Sort<TNeighbour>(Result, TComparer<TNeighbour>.Construct(
-    function(const pLeft, pRight: TNeighbour): Integer
-    begin
-      Result:= pLeft.Key - pRight.Key;
-    end));
-end;
-
-{ each group becomes one node }
-function Merged(const pGraph: TGraph; const pGroup: TArray<Integer>; pGroups: Integer): TGraph;
-begin
-  Result:= Default(TGraph);
-  SetLength(Result.Next, pGroups);
-  SetLength(Result.Loops, pGroups);
-  var Sums:= TObjectList<TDictionary<Integer, Int64>>.Create;
-  try
-    for var G:= 0 to pGroups - 1 do
-      Sums.Add(TDictionary<Integer, Int64>.Create);
-    for var V:= 0 to High(pGraph.Next) do
-    begin
-      var G:= pGroup[V];
-      Inc(Result.Loops[G], pGraph.Loops[V]);
-      for var N in pGraph.Next[V] do
-        if pGroup[N.Key] = G then
-          Inc(Result.Loops[G], N.Value)
-        else
-        begin
-          var Sum: Int64:= 0;
-          Sums[G].TryGetValue(pGroup[N.Key], Sum);
-          Sums[G].AddOrSetValue(pGroup[N.Key], Sum + N.Value);
-        end;
-    end;
-    for var G:= 0 to pGroups - 1 do
-      Result.Next[G]:= SortedNeighbours(Sums[G]);
-  finally
-    Sums.Free;
-  end;
-end;
-
-{ the group number of every node }
-function Communities(const pGraph: TGraph; out pGroups: Integer): TArray<Integer>;
-begin
-  SetLength(Result, Length(pGraph.Next));
-  for var V:= 0 to High(Result) do
-    Result[V]:= V;
-  var Graph:= pGraph;
-  repeat
-    var Before:= Length(Graph.Next);
-    var Group:= OneLevel(Graph, pGroups);
-    for var V:= 0 to High(Result) do
-      Result[V]:= Group[Result[V]];
-    if pGroups = Before then
-      Break;
-    Graph:= Merged(Graph, Group, pGroups);
-  until False;
-end;
-
-function LinkWeight(const pLink: TExplorerLink): Integer;
-begin
-  Result:= if pLink.UsesCount > 0 then USES_WEIGHT else 0;
-  if pLink.Calls = 0 then
-    Exit;
-  var Bits:= 0; { floor(log2(calls)) + 1 }
-  var Calls:= pLink.Calls;
-  while (Calls > 0) and (Bits < CALLS_MOST) do
-  begin
-    Inc(Bits);
-    Calls:= Calls shr 1;
-  end;
-  Inc(Result, Bits);
-end;
+{ ---- groups of linked units: the Louvain method, DRagLint.Graph.Community }
 
 { ---- TNameParts }
 
@@ -328,7 +179,7 @@ begin
       Linked[Link.ToUnit].TryAdd(Link.FromUnit, True);
     end;
     for var U:= 0 to High(FHub) do
-      FHub[U]:= Linked[U].Count * PERCENT > Length(FModel.Units) * HUB_PERCENT;
+      FHub[U]:= IsCommunityHub(Linked[U].Count, Length(FModel.Units));
   finally
     Linked.Free;
   end;
@@ -602,12 +453,12 @@ begin
         Continue;
       var Sum: Int64:= 0;
       Sums[F].TryGetValue(T, Sum);
-      Inc(Sum, LinkWeight(Link));
+      Inc(Sum, CommunityLinkWeight(Link.UsesCount, Link.Calls));
       Sums[F].AddOrSetValue(T, Sum);
       Sums[T].AddOrSetValue(F, Sum);
     end;
     for var V:= 0 to High(pUnits) do
-      Result.Next[V]:= SortedNeighbours(Sums[V]);
+      Result.Next[V]:= SortedCommunityNeighbours(Sums[V]);
   finally
     Sums.Free;
     Node.Free;
@@ -654,7 +505,7 @@ procedure TGrouper.AddClusters(const pUnits: TArray<Integer>; pDepth: Integer);
 begin
   var Graph:= GraphOf(pUnits);
   var Count: Integer;
-  var Group:= Communities(Graph, Count);
+  var Group:= LouvainCommunities(Graph, Count);
   for var G:= 0 to Count - 1 do
   begin
     var Nodes, Units: TArray<Integer>;

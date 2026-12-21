@@ -682,6 +682,7 @@
         <DCCReference Include="..\site\DRagLint.Site.Chart.pas"/>
         <DCCReference Include="..\site\DRagLint.Site.Wiki.pas"/>
         <DCCReference Include="DRagLint.CLI.Explorer.pas"/>
+        <DCCReference Include="DRagLint.CLI.Communities.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Types.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Html.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Readme.pas"/>
@@ -810,6 +811,7 @@
         <DCCReference Include="..\report\DRagLint.Report.CycleEdge.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Health.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.HealthStore.pas"/>
+        <DCCReference Include="..\report\DRagLint.Graph.Community.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Graphify.pas"/>
         <DCCReference Include="..\report\DRagLint.Graph.DocLinks.pas"/>
         <DCCReference Include="..\report\DRagLint.Graph.GraphML.pas"/>

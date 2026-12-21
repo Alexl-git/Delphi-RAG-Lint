@@ -113,6 +113,7 @@ uses
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
+  , DRagLint.CLI.Communities, DRagLint.Graph.Community { v210 G01: communities verb + report section }
   , DRagLint.CLI.TeamExport { team-export verb: the bundle of a lint-all run }
   , DRagLint.CLI.PrReport { pr-report verb: the pull-request comment of a lint-all run }
   , DRagLint.CLI.TeamSite { team-site verb: own flags }
@@ -1107,7 +1108,7 @@ begin
   end;
   var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-      'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
+      'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -32943,7 +32944,7 @@ var
   Text, Err, Fmt: string;
 begin
   Fmt:= if AArgs.RenderDir <> '' then 'dot' else if AArgs.AsJson then 'json' else AArgs.Format;
-  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err);
+  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err, if (Fmt = 'dot') or not FileExists(AArgs.DbPath) then Default(TCommunityResult) else ReportCommunities(AArgs.DbPath)); { v210 G01: communities section }
   if Result <> 0 then
   begin
     Writeln(Err);
@@ -33291,6 +33292,7 @@ begin
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'explorer'          then Result:= RunExplorerVerb { v200 EXPLFRAME: own flags, DRagLint.CLI.Explorer }
+    else if Args.Command = 'communities'       then Result:= RunCommunitiesVerb { v210 G01: own flags, DRagLint.CLI.Communities }
     else if Args.Command = 'team-site'         then Result:= RunTeamSiteVerb { own flags, DRagLint.CLI.TeamSite }
     else if Args.Command = 'data'              then Result:= RunDataVerb { v167 PIPEMOD-HOST: own flags, DRagLint.CLI.Data }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }

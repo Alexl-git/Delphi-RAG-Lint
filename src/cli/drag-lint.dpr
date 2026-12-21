@@ -502,6 +502,7 @@ uses
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
+  DRagLint.CLI.Communities in 'DRagLint.CLI.Communities.pas', { v210 G01 }
   DRagLint.Explorer.Types in '..\explorer\DRagLint.Explorer.Types.pas',
   DRagLint.Explorer.Html in '..\explorer\DRagLint.Explorer.Html.pas',
   DRagLint.Explorer.Readme in '..\explorer\DRagLint.Explorer.Readme.pas',
@@ -705,6 +706,7 @@ uses
   DRagLint.Report.CycleEdge in '..\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.Health in '..\report\DRagLint.Report.Health.pas',
   DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
+  DRagLint.Graph.Community in '..\report\DRagLint.Graph.Community.pas',
   DRagLint.Report.Graphify in '..\report\DRagLint.Report.Graphify.pas',
   DRagLint.Graph.DocLinks in '..\report\DRagLint.Graph.DocLinks.pas',
   DRagLint.Graph.GraphML in '..\report\DRagLint.Graph.GraphML.pas',

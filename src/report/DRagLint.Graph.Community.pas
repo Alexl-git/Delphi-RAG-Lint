@@ -1,0 +1,644 @@
+unit DRagLint.Graph.Community;
+
+{ drag-lint 2.1 -- communities of a weighted graph by the Louvain method. Shared by Project Explorer (the areas of a large
+  folder, DRagLint.Explorer.Areas), the `communities` verb (DRagLint.CLI.Communities) and the communities section of
+  `report` (DRagLint.Report.Health).
+
+  Pure: no database, no files. Weights are integers, the resolution is an integer in thousandths, nodes are visited in a
+  fixed order and every tie goes to the lower number, so the same graph gives the same groups on every run.
+  FindCommunities also puts the nodes in the order of their keys before it numbers them, so the order in which a caller
+  (or the index under it) lists them does not change the result. }
+
+interface
+
+uses
+  System.SysUtils, System.JSON, System.Generics.Collections;
+
+const
+  /// <summary>Resolution 1.0 (classic modularity), in thousandths: the unit of every resolution in this unit.</summary>
+  COMMUNITY_RESOLUTION_ONE = 1000;
+  /// <summary>Members a community shows when no cap is given.</summary>
+  COMMUNITY_DEFAULT_MEMBERS = 20;
+  /// <summary>Schema id of the JSON document of the communities verb.</summary>
+  COMMUNITY_SCHEMA = 'communities/1';
+  /// <summary>Level name: one node per own unit.</summary>
+  COMMUNITY_LEVEL_UNIT = 'unit';
+  /// <summary>Level name: one node per own routine.</summary>
+  COMMUNITY_LEVEL_ROUTINE = 'routine';
+
+type
+  /// <summary>A neighbour of a node: its number and the weight of the link.</summary>
+  TCommunityNeighbour = TPair<Integer, Int64>;
+
+  /// <summary>An undirected weighted graph, nodes numbered from 0; each link stands at both ends.</summary>
+  TCommunityGraph = record
+    /// <summary>The neighbours of each node, ordered by number.</summary>
+    Next: TArray<TArray<TCommunityNeighbour>>;
+    /// <summary>Twice the weight inside a merged node; 0 for a node of the input.</summary>
+    Loops: TArray<Int64>;
+  end;
+
+  /// <summary>One node a caller hands to FindCommunities.</summary>
+  TCommunityNode = record
+    /// <summary>Unique sort key: the path below the root for a unit, path + routine + line for a routine.</summary>
+    Key: string;
+    /// <summary>The name a member is shown by: the unit name, or Unit.Routine.</summary>
+    Name: string;
+    /// <summary>The unit of the node (the node itself at unit level): names a community.</summary>
+    UnitName: string;
+    /// <summary>Its folder below the root, '/' separated; '.' = the root.</summary>
+    Folder: string;
+  end;
+
+  /// <summary>One directed link a caller hands to FindCommunities; both directions of a pair add up.</summary>
+  TCommunityEdge = record
+    /// <summary>Position of the using or calling node in the node list.</summary>
+    FromNode: Integer;
+    /// <summary>Position of the used or called node in the node list.</summary>
+    ToNode: Integer;
+    /// <summary>Weight; above 0.</summary>
+    Weight: Int64;
+  end;
+
+  /// <summary>One community of a result.</summary>
+  TCommunity = record
+    /// <summary>Its number: 0 for the largest; equal sizes by their first node in key order.</summary>
+    Id: Integer;
+    /// <summary>Members.</summary>
+    Size: Integer;
+    /// <summary>The weight of the links between two members.</summary>
+    Inside: Int64;
+    /// <summary>The weight of the links from a member to a node of another community.</summary>
+    Outside: Int64;
+    /// <summary>The unit of the most used member and the folder all members share: 'Unit (folder)'.</summary>
+    Caption: string;
+    /// <summary>The folder all members share; '.' = none below the root.</summary>
+    Folder: string;
+    /// <summary>All member names: most used first (distinct members of the graph, hubs left out, with a link to it), then
+    /// in key order.</summary>
+    Members: TArray<string>;
+  end;
+
+  /// <summary>The communities of one graph.</summary>
+  TCommunityResult = record
+    /// <summary>False = not computed (Note says why); the report then leaves its section out.</summary>
+    Computed: Boolean;
+    /// <summary>Why the result was not computed; '' when it was.</summary>
+    Note: string;
+    /// <summary>COMMUNITY_LEVEL_UNIT or COMMUNITY_LEVEL_ROUTINE.</summary>
+    Level: string;
+    /// <summary>Resolution in thousandths.</summary>
+    Resolution: Integer;
+    /// <summary>Nodes handed in, hubs included.</summary>
+    Nodes: Integer;
+    /// <summary>Linked node pairs in the graph (without hubs).</summary>
+    Links: Integer;
+    /// <summary>Nodes with no link (hubs not counted): in no community.</summary>
+    Isolated: Integer;
+    /// <summary>Names of the hubs left out, in key order; empty without --exclude-hubs.</summary>
+    Hubs: TArray<string>;
+    /// <summary>The communities by Id.</summary>
+    Communities: TArray<TCommunity>;
+  end;
+
+/// <summary>The weight of the links between two units, as Project Explorer counts them.</summary>
+/// <param name="pUsesCount">Uses entries in this direction.</param>
+/// <param name="pCalls">Certain calls in this direction.</param>
+/// <returns>2 when there is a uses entry, plus floor(log2(calls)) + 1 for the calls, at most 8 for them.</returns>
+function CommunityLinkWeight(pUsesCount, pCalls: Integer): Integer;
+
+/// <summary>Whether a node is a hub: linked to more than a fifth of the nodes (Project Explorer's rule).</summary>
+/// <param name="pLinked">Distinct nodes it is linked to, in either direction.</param>
+/// <param name="pNodes">All nodes.</param>
+/// <returns>True when pLinked * 100 &gt; pNodes * 20.</returns>
+function IsCommunityHub(pLinked, pNodes: Integer): Boolean;
+
+/// <summary>A sum of weights by neighbour, as a list ordered by number.</summary>
+/// <param name="pSums">Weight by neighbour number; read only.</param>
+/// <returns>The pairs, lowest number first.</returns>
+function SortedCommunityNeighbours(const pSums: TDictionary<Integer, Int64>): TArray<TCommunityNeighbour>;
+
+/// <summary>The Louvain method: the group of every node.</summary>
+/// <param name="pGraph">The graph; links stand at both ends, neighbours ordered by number.</param>
+/// <param name="pGroups">Out: the number of groups.</param>
+/// <param name="pResolution">Resolution in thousandths; COMMUNITY_RESOLUTION_ONE = classic modularity. Higher = smaller
+/// groups.</param>
+/// <returns>The group of each node, numbered by the first node of each group.</returns>
+/// <remarks>Each pass moves every node, lowest number first, to the neighbour group of the largest gain (2m k_in - r
+/// Sigma_tot k, all in integers) until nothing moves or 50 rounds ran; then each group becomes one node and the pass runs
+/// again until the number of groups stays. Ties go to the lower group number.</remarks>
+function LouvainCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
+  pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
+
+/// <summary>The communities of the nodes and links a caller loaded.</summary>
+/// <param name="pNodes">The nodes; keys unique.</param>
+/// <param name="pEdges">The links between them; a self-link is ignored.</param>
+/// <param name="pLevel">The level name the result carries.</param>
+/// <param name="pResolution">Resolution in thousandths, at least 1.</param>
+/// <param name="pExcludeHubs">True leaves out the hubs (IsCommunityHub over all nodes) before the groups are found.</param>
+/// <returns>A computed result. A node without a link is in no community; it is counted in Isolated.</returns>
+/// <remarks>Independent of the order of pNodes and pEdges: the nodes are numbered in key order first.</remarks>
+function FindCommunities(const pNodes: TArray<TCommunityNode>; const pEdges: TArray<TCommunityEdge>;
+  const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean): TCommunityResult;
+
+/// <summary>Reads a resolution: a positive decimal number with a dot, at most three decimals used.</summary>
+/// <param name="pText">The text, e.g. '1', '0.5', '1.25'.</param>
+/// <param name="pResolution">Out: the resolution in thousandths.</param>
+/// <returns>False when the text is no number or rounds to 0 thousandths or less.</returns>
+function TryCommunityResolution(const pText: string; out pResolution: Integer): Boolean;
+
+/// <summary>Appends the communities as text: a header line, one line per community, its members below it.</summary>
+/// <param name="pSb">Receives the lines (CRLF).</param>
+/// <param name="pResult">A computed result.</param>
+/// <param name="pCommunityCap">Communities shown; below 1 = all. A cut list says how many it omitted.</param>
+/// <param name="pMemberCap">Members shown per community; below 1 = COMMUNITY_DEFAULT_MEMBERS.</param>
+procedure AppendCommunitiesText(const pSb: TStringBuilder; const pResult: TCommunityResult;
+  pCommunityCap, pMemberCap: Integer);
+
+/// <summary>The communities as a JSON array.</summary>
+/// <param name="pResult">A computed result.</param>
+/// <param name="pCommunityCap">Communities in the array; below 1 = all.</param>
+/// <param name="pMemberCap">Members per community; below 1 = COMMUNITY_DEFAULT_MEMBERS.</param>
+/// <returns>A new array the caller owns: [{id, size, cohesion, inside, outside, label, folder, omitted, members[]}].</returns>
+function CommunitiesToJsonArray(const pResult: TCommunityResult; pCommunityCap, pMemberCap: Integer): TJSONArray;
+
+/// <summary>The JSON document of the communities verb (schema communities/1).</summary>
+/// <param name="pResult">A computed result.</param>
+/// <param name="pMemberCap">Members per community; below 1 = COMMUNITY_DEFAULT_MEMBERS.</param>
+/// <returns>{schema, level, resolution, nodes, links, isolated, hubs_excluded[], communities[]} on one line.</returns>
+function CommunitiesToJson(const pResult: TCommunityResult; pMemberCap: Integer): string;
+
+implementation
+
+uses
+  System.Math, System.Generics.Defaults;
+
+const
+  USES_WEIGHT = 2;
+  CALLS_MOST = 8;          { most that the calls of one direction add to a weight }
+  MAX_ROUNDS = 50;
+  HUB_PERCENT = 20;        { a node linked to more of the nodes is a hub }
+  PERCENT = 100;
+  ROOT_FOLDER = '.';
+  COHESION_DECIMALS = -2;
+  THOUSANDTHS_DIGITS = 3;
+
+function CommunityLinkWeight(pUsesCount, pCalls: Integer): Integer;
+begin
+  Result:= if pUsesCount > 0 then USES_WEIGHT else 0;
+  if pCalls = 0 then
+    Exit;
+  var Bits:= 0; { floor(log2(calls)) + 1 }
+  var Calls:= pCalls;
+  while (Calls > 0) and (Bits < CALLS_MOST) do
+  begin
+    Inc(Bits);
+    Calls:= Calls shr 1;
+  end;
+  Inc(Result, Bits);
+end;
+
+function IsCommunityHub(pLinked, pNodes: Integer): Boolean;
+begin
+  Result:= Int64(pLinked) * PERCENT > Int64(pNodes) * HUB_PERCENT;
+end;
+
+function SortedCommunityNeighbours(const pSums: TDictionary<Integer, Int64>): TArray<TCommunityNeighbour>;
+begin
+  Result:= pSums.ToArray;
+  TArray.Sort<TCommunityNeighbour>(Result, TComparer<TCommunityNeighbour>.Construct(
+    function(const pLeft, pRight: TCommunityNeighbour): Integer
+    begin
+      Result:= pLeft.Key - pRight.Key;
+    end));
+end;
+
+{ each node moves to the neighbour group with the largest gain until nothing moves; groups are numbered by their first node }
+function OneLevel(const pGraph: TCommunityGraph; pResolution: Integer; out pGroups: Integer): TArray<Integer>;
+begin
+  var Count:= Length(pGraph.Next);
+  var Group: TArray<Integer>;
+  var Degree, Total, Links: TArray<Int64>;
+  SetLength(Group, Count);
+  SetLength(Degree, Count);
+  SetLength(Total, Count);
+  SetLength(Links, Count);
+  var TwiceAll: Int64:= 0;
+  for var V:= 0 to Count - 1 do
+  begin
+    Group[V]:= V;
+    Degree[V]:= pGraph.Loops[V];
+    for var N in pGraph.Next[V] do
+      Inc(Degree[V], N.Value);
+    Total[V]:= Degree[V];
+    Inc(TwiceAll, Degree[V]);
+  end;
+  { the gain of every group scaled by COMMUNITY_RESOLUTION_ONE: at resolution 1.0 the same order as 2m k_in - Sigma k }
+  var Scaled:= TwiceAll * COMMUNITY_RESOLUTION_ONE;
+  var Moved:= True;
+  var Round:= 0;
+  while Moved and (Round < MAX_ROUNDS) do
+  begin
+    Moved:= False;
+    Inc(Round);
+    for var V:= 0 to Count - 1 do
+    begin
+      var Home:= Group[V];
+      Dec(Total[Home], Degree[V]);
+      for var N in pGraph.Next[V] do
+        Inc(Links[Group[N.Key]], N.Value);
+      var Best:= Home;
+      var Stay:= Scaled * Links[Home] - pResolution * Total[Home] * Degree[V];
+      var BestGain:= Stay;
+      for var N in pGraph.Next[V] do
+      begin
+        var G:= Group[N.Key];
+        var Gain:= Scaled * Links[G] - pResolution * Total[G] * Degree[V];
+        if (Gain > Stay) and ((Gain > BestGain) or ((Gain = BestGain) and (G < Best))) then
+        begin
+          Best:= G;
+          BestGain:= Gain;
+        end;
+      end;
+      for var N in pGraph.Next[V] do
+        Links[Group[N.Key]]:= 0;
+      Group[V]:= Best;
+      Inc(Total[Best], Degree[V]);
+      Moved:= Moved or (Best <> Home);
+    end;
+  end;
+  var Number:= TDictionary<Integer, Integer>.Create;
+  try
+    for var V:= 0 to Count - 1 do
+    begin
+      Number.TryAdd(Group[V], Number.Count);
+      Group[V]:= Number[Group[V]];
+    end;
+    pGroups:= Number.Count;
+  finally
+    Number.Free;
+  end;
+  Result:= Group;
+end;
+
+{ each group becomes one node }
+function Merged(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>; pGroups: Integer): TCommunityGraph;
+begin
+  Result:= Default(TCommunityGraph);
+  SetLength(Result.Next, pGroups);
+  SetLength(Result.Loops, pGroups);
+  var Sums:= TObjectList<TDictionary<Integer, Int64>>.Create;
+  try
+    for var G:= 0 to pGroups - 1 do
+      Sums.Add(TDictionary<Integer, Int64>.Create);
+    for var V:= 0 to High(pGraph.Next) do
+    begin
+      var G:= pGroup[V];
+      Inc(Result.Loops[G], pGraph.Loops[V]);
+      for var N in pGraph.Next[V] do
+        if pGroup[N.Key] = G then
+          Inc(Result.Loops[G], N.Value)
+        else
+        begin
+          var Sum: Int64:= 0;
+          Sums[G].TryGetValue(pGroup[N.Key], Sum);
+          Sums[G].AddOrSetValue(pGroup[N.Key], Sum + N.Value);
+        end;
+    end;
+    for var G:= 0 to pGroups - 1 do
+      Result.Next[G]:= SortedCommunityNeighbours(Sums[G]);
+  finally
+    Sums.Free;
+  end;
+end;
+
+function LouvainCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
+  pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
+begin
+  SetLength(Result, Length(pGraph.Next));
+  for var V:= 0 to High(Result) do
+    Result[V]:= V;
+  pGroups:= Length(Result);
+  var Graph:= pGraph;
+  repeat
+    var Before:= Length(Graph.Next);
+    var Group:= OneLevel(Graph, pResolution, pGroups);
+    for var V:= 0 to High(Result) do
+      Result[V]:= Group[Result[V]];
+    if pGroups = Before then
+      Break;
+    Graph:= Merged(Graph, Group, pGroups);
+  until False;
+end;
+
+{ ---- FindCommunities }
+
+function FolderPrefix(const pLeft, pRight: string): string;
+begin
+  if pLeft = pRight then
+    Exit(pLeft);
+  var A:= pLeft.Split(['/']);
+  var B:= pRight.Split(['/']);
+  var Same: TArray<string>;
+  for var I:= 0 to Min(High(A), High(B)) do
+    if SameText(A[I], B[I]) then
+      Same:= Same + [A[I]]
+    else
+      Break;
+  Result:= if Same = nil then ROOT_FOLDER else string.Join('/', Same);
+end;
+
+{ the positions of pNodes in key order: case-insensitive first, then exact }
+function KeyOrder(const pNodes: TArray<TCommunityNode>): TArray<Integer>;
+begin
+  SetLength(Result, Length(pNodes));
+  for var I:= 0 to High(Result) do
+    Result[I]:= I;
+  TArray.Sort<Integer>(Result, TComparer<Integer>.Construct(
+    function(const pLeft, pRight: Integer): Integer
+    begin
+      Result:= CompareText(pNodes[pLeft].Key, pNodes[pRight].Key);
+      if Result = 0 then
+        Result:= CompareStr(pNodes[pLeft].Key, pNodes[pRight].Key);
+      if Result = 0 then
+        Result:= pLeft - pRight;
+    end));
+end;
+
+type
+  { a group while it is measured: its nodes in key order }
+  TGroupWork = record
+    Nodes: TArray<Integer>;   { canonical positions }
+    Inside, Outside: Int64;
+  end;
+
+function FindCommunities(const pNodes: TArray<TCommunityNode>; const pEdges: TArray<TCommunityEdge>;
+  const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean): TCommunityResult;
+begin
+  Result:= Default(TCommunityResult);
+  Result.Computed:= True;
+  Result.Level:= pLevel;
+  Result.Resolution:= pResolution;
+  Result.Nodes:= Length(pNodes);
+  var Order:= KeyOrder(pNodes);         { canonical position -> input position }
+  var Canon: TArray<Integer>;            { input position -> canonical position }
+  SetLength(Canon, Length(pNodes));
+  for var C:= 0 to High(Order) do
+    Canon[Order[C]]:= C;
+  var Hub: TArray<Boolean>;
+  SetLength(Hub, Length(pNodes));
+  var Pairs:= TObjectList<TDictionary<Integer, Int64>>.Create;
+  var Users:= TObjectList<TDictionary<Integer, Boolean>>.Create;   { canonical position -> who links to it }
+  try
+    for var C:= 0 to High(Order) do
+    begin
+      Pairs.Add(TDictionary<Integer, Int64>.Create);
+      Users.Add(TDictionary<Integer, Boolean>.Create);
+    end;
+    { the pair weights in canonical numbers; both directions add up }
+    for var E in pEdges do
+    begin
+      var F:= Canon[E.FromNode];
+      var T:= Canon[E.ToNode];
+      if F = T then
+        Continue;
+      Users[T].AddOrSetValue(F, True);
+      var Sum: Int64:= 0;
+      Pairs[F].TryGetValue(T, Sum);
+      Inc(Sum, E.Weight);
+      Pairs[F].AddOrSetValue(T, Sum);
+      Pairs[T].AddOrSetValue(F, Sum);
+    end;
+    if pExcludeHubs then
+      for var C:= 0 to High(Order) do
+        if IsCommunityHub(Pairs[C].Count, Length(pNodes)) then
+        begin
+          Hub[C]:= True;
+          Result.Hubs:= Result.Hubs + [pNodes[Order[C]].Name];
+        end;
+    { the graph without hubs, numbered in key order }
+    var Kept: TArray<Integer>;             { graph node -> canonical position }
+    var Used: TArray<Integer>;             { canonical position -> distinct kept nodes that link to it }
+    var Node: TArray<Integer>;             { canonical position -> graph node, -1 for a hub }
+    SetLength(Node, Length(pNodes));
+    SetLength(Used, Length(pNodes));
+    for var C:= 0 to High(Order) do
+      if Hub[C] then
+        Node[C]:= -1
+      else
+      begin
+        Node[C]:= Length(Kept);
+        Kept:= Kept + [C];
+        for var U in Users[C].Keys do
+          if not Hub[U] then
+            Inc(Used[C]);
+      end;
+    var Graph:= Default(TCommunityGraph);
+    SetLength(Graph.Next, Length(Kept));
+    SetLength(Graph.Loops, Length(Kept));
+    var Sums:= TObjectList<TDictionary<Integer, Int64>>.Create;
+    try
+      for var V:= 0 to High(Kept) do
+      begin
+        Sums.Add(TDictionary<Integer, Int64>.Create);
+        for var P in Pairs[Kept[V]] do
+          if Node[P.Key] >= 0 then
+            Sums[V].Add(Node[P.Key], P.Value);
+      end;
+      for var V:= 0 to High(Kept) do
+      begin
+        Graph.Next[V]:= SortedCommunityNeighbours(Sums[V]);
+        Inc(Result.Links, Length(Graph.Next[V]));
+      end;
+    finally
+      Sums.Free;
+    end;
+    Result.Links:= Result.Links div 2;
+    var Count: Integer;
+    var Group:= LouvainCommunities(Graph, Count, pResolution);
+    var Work: TArray<TGroupWork>;
+    SetLength(Work, Count);
+    for var V:= 0 to High(Kept) do
+    begin
+      Work[Group[V]].Nodes:= Work[Group[V]].Nodes + [V];
+      for var N in Graph.Next[V] do
+        if Group[N.Key] = Group[V] then
+          Inc(Work[Group[V]].Inside, N.Value)   { counted from both ends: halved below }
+        else
+          Inc(Work[Group[V]].Outside, N.Value);
+    end;
+    var Found: TList<TGroupWork>:= TList<TGroupWork>.Create;
+    try
+      for var W in Work do
+        if (W.Inside = 0) and (W.Outside = 0) then
+          Inc(Result.Isolated, Length(W.Nodes))
+        else
+          Found.Add(W);
+      Found.Sort(TComparer<TGroupWork>.Construct(
+        function(const pLeft, pRight: TGroupWork): Integer
+        begin
+          Result:= Length(pRight.Nodes) - Length(pLeft.Nodes);
+          if Result = 0 then
+            Result:= pLeft.Nodes[0] - pRight.Nodes[0];
+        end));
+      SetLength(Result.Communities, Found.Count);
+      for var I:= 0 to Found.Count - 1 do
+      begin
+        var W:= Found[I];
+        var Members:= Copy(W.Nodes);
+        TArray.Sort<Integer>(Members, TComparer<Integer>.Construct(
+          function(const pLeft, pRight: Integer): Integer
+          begin
+            Result:= Used[Kept[pRight]] - Used[Kept[pLeft]];
+            if Result = 0 then
+              Result:= pLeft - pRight;
+          end));
+        var C:= Default(TCommunity);
+        C.Id:= I;
+        C.Size:= Length(Members);
+        C.Inside:= W.Inside div 2;
+        C.Outside:= W.Outside;
+        C.Folder:= pNodes[Order[Kept[Members[0]]]].Folder;
+        for var M in Members do
+        begin
+          var N:= pNodes[Order[Kept[M]]];
+          C.Members:= C.Members + [N.Name];
+          C.Folder:= FolderPrefix(C.Folder, N.Folder);
+        end;
+        C.Caption:= Format('%s (%s)', [pNodes[Order[Kept[Members[0]]]].UnitName, C.Folder]);
+        Result.Communities[I]:= C;
+      end;
+    finally
+      Found.Free;
+    end;
+  finally
+    Users.Free;
+    Pairs.Free;
+  end;
+end;
+
+function CommunityCohesion(const pCommunity: TCommunity): Double;
+begin
+  var All:= pCommunity.Inside + pCommunity.Outside;
+  Result:= if All = 0 then 0 else pCommunity.Inside / All;
+end;
+
+function CommunityResolutionText(pResolution: Integer): string;
+begin
+  Result:= Format('%d.%.3d', [pResolution div COMMUNITY_RESOLUTION_ONE, pResolution mod COMMUNITY_RESOLUTION_ONE]);
+  while Result.EndsWith('0') and not Result.EndsWith('.0') do
+    Result:= Result.Substring(0, Length(Result) - 1);
+end;
+
+function TryCommunityResolution(const pText: string; out pResolution: Integer): Boolean;
+begin
+  pResolution:= 0;
+  var Parts:= pText.Split(['.']);
+  if (Length(Parts) < 1) or (Length(Parts) > 2) or (Parts[0] = '') then
+    Exit(False);
+  for var Part in Parts do
+    for var Ch in Part do
+      if not CharInSet(Ch, ['0'..'9']) then
+        Exit(False);
+  var Whole: Integer;
+  if (Length(Parts[0]) > THOUSANDTHS_DIGITS + THOUSANDTHS_DIGITS) or not TryStrToInt(Parts[0], Whole) then
+    Exit(False);
+  var Fraction:= 0;
+  if Length(Parts) = 2 then
+  begin
+    if Parts[1] = '' then
+      Exit(False);
+    var Digits:= (Parts[1] + '000').Substring(0, THOUSANDTHS_DIGITS);
+    Fraction:= StrToInt(Digits);
+  end;
+  pResolution:= Whole * COMMUNITY_RESOLUTION_ONE + Fraction;
+  Result:= pResolution > 0;
+end;
+
+function MemberCapOf(pMemberCap: Integer): Integer;
+begin
+  Result:= if pMemberCap < 1 then COMMUNITY_DEFAULT_MEMBERS else pMemberCap;
+end;
+
+function CommunityCapOf(const pResult: TCommunityResult; pCommunityCap: Integer): Integer;
+begin
+  Result:= Length(pResult.Communities);
+  if (pCommunityCap >= 1) and (pCommunityCap < Result) then
+    Result:= pCommunityCap;
+end;
+
+procedure AppendCommunitiesText(const pSb: TStringBuilder; const pResult: TCommunityResult;
+  pCommunityCap, pMemberCap: Integer);
+begin
+  var MemberCap:= MemberCapOf(pMemberCap);
+  var Shown:= CommunityCapOf(pResult, pCommunityCap);
+  var Hubs:= if pResult.Hubs = nil then 'none' else string.Join(', ', pResult.Hubs);
+  pSb.AppendFormat('communities: %d (level %s, resolution %s; %d %ss, %d links, %d isolated; hubs left out: %s)',
+    [Length(pResult.Communities), pResult.Level, CommunityResolutionText(pResult.Resolution), pResult.Nodes,
+    pResult.Level, pResult.Links, pResult.Isolated, Hubs]).AppendLine;
+  if pResult.Communities = nil then
+  begin
+    pSb.AppendLine('  (none)');
+    Exit;
+  end;
+  for var I:= 0 to Shown - 1 do
+  begin
+    var C:= pResult.Communities[I];
+    pSb.Append(Format('  #%d  %d members  cohesion %.2f  %s', [C.Id, C.Size, CommunityCohesion(C), C.Caption],
+      TFormatSettings.Invariant)).AppendLine;
+    var Names:= Copy(C.Members, 0, MemberCap);
+    pSb.Append('      ').Append(string.Join(', ', Names)).AppendLine;
+    if C.Size > MemberCap then
+      pSb.AppendFormat('      -- %d omitted by cap %d; rerun with --limit %d', [C.Size - MemberCap, MemberCap, C.Size]).AppendLine;
+  end;
+  if Shown < Length(pResult.Communities) then
+    pSb.AppendFormat('  -- %d omitted by cap %d; rerun with --limit %d', [Length(pResult.Communities) - Shown, Shown,
+      Length(pResult.Communities)]).AppendLine;
+end;
+
+function CommunitiesToJsonArray(const pResult: TCommunityResult; pCommunityCap, pMemberCap: Integer): TJSONArray;
+begin
+  var MemberCap:= MemberCapOf(pMemberCap);
+  Result:= TJSONArray.Create;
+  for var I:= 0 to CommunityCapOf(pResult, pCommunityCap) - 1 do
+  begin
+    var C:= pResult.Communities[I];
+    var Row:= TJSONObject.Create;
+    Result.AddElement(Row);
+    Row.AddPair('id', TJSONNumber.Create(C.Id));
+    Row.AddPair('size', TJSONNumber.Create(C.Size));
+    Row.AddPair('cohesion', TJSONNumber.Create(RoundTo(CommunityCohesion(C), COHESION_DECIMALS)));
+    Row.AddPair('inside', TJSONNumber.Create(C.Inside));
+    Row.AddPair('outside', TJSONNumber.Create(C.Outside));
+    Row.AddPair('label', C.Caption);
+    Row.AddPair('folder', C.Folder);
+    Row.AddPair('omitted', TJSONNumber.Create(Max(0, C.Size - MemberCap)));
+    var Names:= TJSONArray.Create;
+    Row.AddPair('members', Names);
+    for var M:= 0 to Min(C.Size, MemberCap) - 1 do
+      Names.Add(C.Members[M]);
+  end;
+end;
+
+function CommunitiesToJson(const pResult: TCommunityResult; pMemberCap: Integer): string;
+begin
+  var Root:= TJSONObject.Create;
+  try
+    Root.AddPair('schema', COMMUNITY_SCHEMA);
+    Root.AddPair('level', pResult.Level);
+    Root.AddPair('resolution', CommunityResolutionText(pResult.Resolution));
+    Root.AddPair('nodes', TJSONNumber.Create(pResult.Nodes));
+    Root.AddPair('links', TJSONNumber.Create(pResult.Links));
+    Root.AddPair('isolated', TJSONNumber.Create(pResult.Isolated));
+    var Hubs:= TJSONArray.Create;
+    Root.AddPair('hubs_excluded', Hubs);
+    for var H in pResult.Hubs do
+      Hubs.Add(H);
+    Root.AddPair('communities', CommunitiesToJsonArray(pResult, 0, pMemberCap));
+    Result:= Root.ToJSON + sLineBreak;
+  finally
+    Root.Free;
+  end;
+end;
+
+end.
