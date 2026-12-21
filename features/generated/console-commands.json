@@ -4340,7 +4340,7 @@
       "title": "change-signature",
       "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
       "wikiPage": "change-signature",
-      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.",
       "params": [
         {
@@ -4397,6 +4397,10 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--json",
           "kind": "switch"
         },
@@ -4442,7 +4446,8 @@
         {
           "alternatives": [
             ["--plan"],
-            ["--apply"]
+            ["--apply"],
+            ["--preview-json"]
           ]
         }
       ]

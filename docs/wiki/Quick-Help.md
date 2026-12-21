@@ -587,6 +587,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * VS Code extension: Problems stay current: lsp workspace/didChangeWatchedFiles
 * Where the charts find Graphviz: procedure docs\wiki\Chart-Graphviz-Lookup.md
 * Work list: menu 'View > Work list' inside ConvRulesEditor.exe
+* change-signature: host 'Editor' (the caption is verified, the host is declared)
 * check-init: host 'Editor' (the caption is verified, the host is declared)
 * dl:wiki concept blocks: procedure docs\wiki\Wiki-Blocks-Authoring.md
 * drag-lint: Project Rules: host 'Project Manager' (the caption is verified, the host is declared)

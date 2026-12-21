@@ -1000,8 +1000,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..7] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param');
+  PREVIEW_JSON_VERBS: array[0..8] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'change-signature');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -21700,6 +21700,10 @@ begin
   end;
   var Plan:= PlanChangeSignature(Store, Request);
   var Touched: Integer;
+  { 2.1 F12: --preview-json prints the plan --apply would write (or the planner's refusal) as refactor-preview/1 and writes nothing. }
+  if AArgs.PreviewJson then
+    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason)
+      else EmitEditsPreview('change-signature', Plan.Target, Plan.Edits));
   if Plan.Refused then
   begin
     Writeln(ErrOutput, Format('REFUSED (%s): %s', [ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason]));

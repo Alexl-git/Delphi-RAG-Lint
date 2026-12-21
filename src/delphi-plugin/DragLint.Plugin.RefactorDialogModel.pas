@@ -48,6 +48,11 @@ type
     ValueSep: string;
     /// <summary>Preview refuses to run while this field is empty (MissingRequiredField).</summary>
     Required: Boolean;
+    /// <summary>Grid only: Add / Remove / Up / Down / Reset buttons beside the grid (2.1 F12); the grid then has no
+    /// spare empty rows, Add appends one.</summary>
+    RowButtons: Boolean;
+    /// <summary>Grid only: the rows present in Value cannot be edited (only the rows added later can).</summary>
+    LockInitialRows: Boolean;
     /// <summary>An edit field (no Items) with a caption, flag, value and required flag.</summary>
     /// <param name="pCaption">The label.</param>
     /// <param name="pFlag">The verb flag; '' = positional.</param>
@@ -56,6 +61,25 @@ type
     /// <returns>The field.</returns>
     class function Edit(const pCaption, pFlag, pValue: string; pRequired: Boolean): TRefactorField; static;
   end;
+
+  /// <summary>A row button of a grid field with RowButtons.</summary>
+  TRowAction = (raAdd, raRemove, raUp, raDown, raReset);
+
+  /// <summary>The row buttons that are enabled.</summary>
+  TRowActions = set of TRowAction;
+
+  /// <summary>Turns the field values into the command's arguments when the generic field rule is not enough
+  /// (change-signature: the grid rows become ONE of --add / --remove / --order).</summary>
+  /// <param name="pValues">The current values, one per field.</param>
+  /// <param name="pArgs">The arguments (unquoted) after FixedArgs; empty when the result is an error.</param>
+  /// <returns>'' when pArgs is a complete command; else one sentence for the banner (Preview runs nothing).</returns>
+  TRefactorCompose = reference to function(const pValues: TArray<string>; out pArgs: TArray<string>): string;
+
+  /// <summary>Which row buttons may be used now.</summary>
+  /// <param name="pValues">The current values, one per field.</param>
+  /// <param name="pRow">The selected data row (0-based among the non-empty rows); -1 when none or an empty row.</param>
+  /// <returns>The enabled buttons.</returns>
+  TRefactorRowActions = reference to function(const pValues: TArray<string>; pRow: Integer): TRowActions;
 
   /// <summary>Everything a refactor dialog needs to build its preview command line.</summary>
   /// <remarks>Value type. The preview line is `"ExePath" Verb FixedArgs... field args... --preview-json`.</remarks>
@@ -76,6 +100,10 @@ type
     PreviewStallMs: Integer;
     /// <summary>Stall budget of the apply run in ms (0 = the dialog's default).</summary>
     ApplyStallMs: Integer;
+    /// <summary>Builds the field arguments itself (nil = the generic RefactorArgs rule).</summary>
+    Compose: TRefactorCompose;
+    /// <summary>Enables the row buttons of the RowButtons grid (nil = all but Reset).</summary>
+    RowActions: TRefactorRowActions;
   end;
 
   /// <summary>One hunk of a parsed preview (refactor-preview/1 hunk object).</summary>
@@ -161,11 +189,17 @@ function RefactorArgs(const pFields: TArray<TRefactorField>; const pValues: TArr
 /// <returns>`"exe" verb fixed... fields... --preview-json`, each argument through QuoteCmdArg (the exe always quoted).</returns>
 function BuildPreviewCmdLine(const pSpec: TRefactorDialogSpec; const pValues: TArray<string>): string;
 
+/// <summary>Why the current values cannot be previewed.</summary>
+/// <param name="pSpec">The dialog spec.</param>
+/// <param name="pValues">The current values.</param>
+/// <returns>'Fill in X first.' for an empty required field, else the Compose error, else ''.</returns>
+function ValuesError(const pSpec: TRefactorDialogSpec; const pValues: TArray<string>): string;
+
 /// <summary>The first required field without a value.</summary>
 /// <param name="pFields">The field specs.</param>
 /// <param name="pValues">The current values.</param>
 /// <returns>Its caption; '' when every required field has a value.</returns>
-function MissingRequiredField(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): string;
+function MissingRequiredField(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): string;  // dl:ok unused-public-symbol@4d57 -- public as the test seam: DLTester area v210refdlg calls it (the dialog now asks ValuesError, which calls it)
 
 /// <summary>Parses an engine's --preview-json output.</summary>
 /// <param name="pOutput">stdout and stderr interleaved: the JSON object is found from the first line that starts with
@@ -299,8 +333,20 @@ function BuildPreviewCmdLine(const pSpec: TRefactorDialogSpec; const pValues: TA
 begin
   Result:= '"' + pSpec.ExePath + '" ' + QuoteCmdArg(pSpec.Verb);
   for var A: string in pSpec.FixedArgs do Result:= Result + ' ' + QuoteCmdArg(A);
-  for var A: string in RefactorArgs(pSpec.Fields, pValues) do Result:= Result + ' ' + QuoteCmdArg(A);
+  var Args: TArray<string>:= nil;
+  if not Assigned(pSpec.Compose) then Args:= RefactorArgs(pSpec.Fields, pValues)
+  else if pSpec.Compose(pValues, Args) <> '' then Args:= nil;
+  for var A: string in Args do Result:= Result + ' ' + QuoteCmdArg(A);
   Result:= Result + ' ' + PREVIEW_FLAG;
+end;
+
+function ValuesError(const pSpec: TRefactorDialogSpec; const pValues: TArray<string>): string;
+begin
+  Result:= MissingRequiredField(pSpec.Fields, pValues);
+  if Result <> '' then Exit('Fill in ' + Result + ' first.');
+  if not Assigned(pSpec.Compose) then Exit('');
+  var Args: TArray<string>:= nil;
+  Result:= pSpec.Compose(pValues, Args);
 end;
 
 function MissingRequiredField(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): string;

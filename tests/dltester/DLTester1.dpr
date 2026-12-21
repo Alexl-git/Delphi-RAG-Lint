@@ -172,6 +172,7 @@ uses
   DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
+  DragLint.Plugin.ChangeSignatureModel in '..\..\src\delphi-plugin\DragLint.Plugin.ChangeSignatureModel.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',
@@ -429,7 +430,8 @@ uses
   DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas',
   DLT.Area.V210chgsig in 'areas\v210chgsig\DLT.Area.V210chgsig.pas',
   DLT.Area.V210chgsigfam in 'areas\v210chgsigfam\DLT.Area.V210chgsigfam.pas',
-  DLT.Area.V210chgsigverb in 'areas\v210chgsigverb\DLT.Area.V210chgsigverb.pas';
+  DLT.Area.V210chgsigverb in 'areas\v210chgsigverb\DLT.Area.V210chgsigverb.pas',
+  DLT.Area.V210f12 in 'areas\v210f12\DLT.Area.V210f12.pas';
 
 const
   EXIT_FAILED = 1;
