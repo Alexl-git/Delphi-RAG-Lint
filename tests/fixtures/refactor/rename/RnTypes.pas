@@ -1,6 +1,6 @@
 unit RnTypes;
 
-// Fixture of tests\autotest\run_rename_precise.ps1: same-named members on unrelated classes, a library ancestor, an override
+// Fixture of DLTester twin DLT.T3s4.RenamePrecise: same-named members on unrelated classes, a library ancestor, an override
 // chain, an interface, and names that capture. Compiles; RunAll's output is the proof that a rewrite kept every binding.
 
 interface

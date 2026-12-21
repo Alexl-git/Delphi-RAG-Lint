@@ -1,6 +1,6 @@
 unit uMetUtil;
 
-{ Fixture of tests\autotest\run_v156_MET1.ps1 (1.56 lane MET-1). The runner pins counts
+{ Fixture of retired runner run_v156_MET1 (1.56 lane MET-1). The runner pins counts
   from this file: edit both together. }
 
 interface

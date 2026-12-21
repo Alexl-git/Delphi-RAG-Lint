@@ -1,6 +1,6 @@
 unit SiteCore;
 
-{ Fixture of tests\autotest\run_v161_SITE2_depth.ps1: the store every other unit calls. }
+{ Fixture of DLTester twin DLT.T3s2.Site2Depth: the store every other unit calls. }
 
 interface
 

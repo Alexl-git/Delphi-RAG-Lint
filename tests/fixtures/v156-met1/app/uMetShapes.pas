@@ -1,6 +1,6 @@
 unit uMetShapes;
 
-{ Fixture of tests\autotest\run_v156_MET1.ps1 (1.56 lane MET-1), G-59:
+{ Fixture of DLTester twin DLT.T2m1.Met1 (1.56 lane MET-1), G-59:
   IShape has two implementors (not listed), IOnly has one (listed);
   TBase has one descendant (listed), TMulti has two (not listed). }
 

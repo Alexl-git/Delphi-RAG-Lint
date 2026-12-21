@@ -1,4 +1,4 @@
-run_v152_BK-TOOLING.ps1	DLT.T4bs5.BkTooling	t4bs5	10 tests	twin
+run_v152_BK-TOOLING.ps1	DLT.T4bs5.BkTooling	t4bs5	11 tests	twin
 run_v152_BK-TOOLING2.ps1	DLT.T4bs5.BkTooling2	t4bs5	15 tests	twin
 run_v152_BK-TTFINISH.ps1	DLT.T4bs5.BkTtfinish	t4bs5	15 tests	twin
 run_v152_BK-USEEDGES_used_in_args.ps1	DLT.T4bs5.BkUseedgesUsedInArgs	t4bs5	9 tests	twin

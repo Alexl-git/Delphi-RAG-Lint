@@ -1,6 +1,6 @@
 unit uLin2b;
 
-{ Fixture of tests\autotest\run_v156_LIN2.ps1 (1.56 lane LIN-2). Never compiled.
+{ Fixture of retired runner run_v156_LIN2 (1.56 lane LIN-2). Never compiled.
   REBATE is derived from ORDERS.QTY and CUSTOMERS.DISCOUNT, and nothing in this form makes the read plan the FK
   relation ORDERS -> CUSTOMERS: the field is proposed, the input is unplaced until the relation is stored. }
 

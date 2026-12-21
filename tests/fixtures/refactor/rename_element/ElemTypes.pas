@@ -1,6 +1,6 @@
 unit ElemTypes;
 
-{ Fixture of tests\autotest\run_rename_element_type.ps1: the types whose fields are read through a subscript. }
+{ Fixture of DLTester twin DLT.T3s4.RenameElementType: the types whose fields are read through a subscript. }
 
 interface
 

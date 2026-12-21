@@ -1,6 +1,6 @@
 unit uFa1;
 
-{ Fixture of tests\autotest\run_v156_FA1.ps1 (1.56 lane FA-1, noreturn-contract).
+{ Fixture of DLTester twin DLT.T2j1.Fa (1.56 lane FA-1, noreturn-contract).
   A line that must report carries the FIRE marker; every other line must stay silent. }
 
 interface

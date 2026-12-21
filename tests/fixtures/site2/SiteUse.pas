@@ -1,6 +1,6 @@
 unit SiteUse;
 
-{ Fixture of tests\autotest\run_v161_SITE2_depth.ps1: a caller of the store; the runner edits this unit. }
+{ Fixture of retired runner run_v161_SITE2_depth: a caller of the store; the runner edits this unit. }
 
 interface
 

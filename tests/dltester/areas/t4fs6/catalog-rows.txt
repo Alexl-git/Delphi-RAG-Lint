@@ -2,7 +2,7 @@ run_v152_HOVERCAP.ps1	DLT.T4fs6.V152Hovercap	t4fs6	35 tests
 run_v152_N3WIDE.ps1	DLT.T4fs6.V152N3wide	t4fs6	14 tests	
 run_v152_VSFIX_codeaction.ps1	DLT.T4fs6.V152VsfixCodeaction	t4fs6	25 tests	
 run_v152_VSRESTART_plannedstop.ps1	DLT.T4fs6.V152VsrestartPlannedstop	t4fs6	6 tests	PARTIAL
-run_v165_LSPB_vscode_hold.ps1	DLT.T4fs6.V165LspbVscodeHold	t4fs6	12 test	PARTIAL
+run_v165_LSPB_vscode_hold.ps1	DLT.T4fs6.V165LspbVscodeHold	t4fs6	15 test	PARTIAL
 run_v165_LSPB_vsix_pack.ps1	DLT.T4fs6.V165LspbVsixPack	t4fs6	7 tests	PARTIAL
 run_vscode_extension_contract.ps1	DLT.T4fs6.VscodeExtensionContract	t4fs6	24 tests	
 run_control_channel_guard.ps1	DLT.T4fs6.ControlChannelGuard	t4fs6	103 tests	PARTIAL

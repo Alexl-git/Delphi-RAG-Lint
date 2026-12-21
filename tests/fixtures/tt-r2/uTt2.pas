@@ -1,6 +1,6 @@
 unit uTt2;
 
-{ Fixture of tests\autotest\run_v167_TT2.ps1 (drag-lint 1.67 lane TT-2: grid columns for the fields of a dataset
+{ Fixture of retired runner run_v167_TT2 (drag-lint 1.67 lane TT-2: grid columns for the fields of a dataset
   HOME). memX is a TFDMemTable with no table (home @frmTt2.memX) and one field of every R1 kind: data (NAME, QTY,
   UNITID), calculated (TOTAL), internal calculated (DOUBLED), lookup (UNITNAME, from qryUnits) and aggregate (SUMQ).
   tvX shows three of them (read-grid); tvNew and DBGrid1 have no column (write-grid); tvQry shows QTY of qryItems,

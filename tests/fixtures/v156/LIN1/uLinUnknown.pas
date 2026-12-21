@@ -1,6 +1,6 @@
 unit uLinUnknown;
 
-{ Fixture of tests\autotest\run_v156_LIN1.ps1 (1.56 lane LIN-1, lineage model; SPEC-LIN 5.2 "uLinUnknown").
+{ Fixture of retired runner run_v156_LIN1 (1.56 lane LIN-1, lineage model; SPEC-LIN 5.2 "uLinUnknown").
   Never compiled: it is indexed. The tests find their lines by the M-... markers, so lines may move. }
 
 interface
