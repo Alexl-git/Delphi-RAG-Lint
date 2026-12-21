@@ -25,6 +25,7 @@ uses
   DLT.T4as1.ImplicitSelfInheritedCrossUnit,
   DLT.T4as1.ImpactAllProjects,
   DLT.T4as1.ClosedPipeKeepsExit3,
-  DLT.T4as1.DprMessageboxGateGuard;
+  DLT.T4as1.DprMessageboxGateGuard,
+  DLT.T4as1.Q2rules;
 
 end.

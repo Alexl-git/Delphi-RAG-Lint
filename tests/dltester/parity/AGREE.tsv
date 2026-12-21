@@ -1618,3 +1618,4 @@ autotest__run_v1523_FIXER2B	c331cf352	PASS	PASS	exe
 autotest__run_v152_GATE2_fixers	c331cf352	PASS	PASS	exe
 autotest__run_v152_PTW	c331cf352	PASS	PASS	exe
 autotest__run_v152_RENRES	c331cf352	PASS	PASS	exe
+autotest__run_q2rules	82a8246b4	PASS	PASS	exe

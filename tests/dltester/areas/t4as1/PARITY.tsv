@@ -160,3 +160,17 @@ autotest__run_lintall_nolibrary_warning	unknown receiver type: dataset-open-with
 autotest__run_dpr_messagebox_gate_guard	dpr.has.messagebox (1)	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	none	check-for-check
 autotest__run_dpr_messagebox_gate_guard	dpr.messagebox.gated	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	none	check-for-check
 autotest__run_dpr_messagebox_gate_guard	control.old.code.fails	TDLT4as1DprMessageboxGateGuardTest.T1DprGateCheck	none	check-for-check
+autotest__run_q2rules	index <*> exits 0	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	CONTROL [<*>] the positive fixture names its expectations	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 1 [<*>] exactly the EXPECT lines fire (positive control)	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 1 [<*>] severity is hint	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 2 [<*>] plain lint-all: the rule ships OFF	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 3 [<*>] --enable turns it on (same lines as --rule)	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 4 [<*>] the negative fixture stays silent	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	MSG data-clump names the three parameters and the routines	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	MSG speculative-generality names the single heir of both kinds	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 5 data-clump: one estimated-repair-time line, ~15 min over 1 finding(s)	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 5 the line is worded as an estimate, not a measurement	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 6 no finding, no repair-time line	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 7 speculative-generality: 2 findings x 10 min = ~20 min	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
+autotest__run_q2rules	RUN 2 [<*>] plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the EXPECT lines	TDLT4as1Q2rulesTest.T1Q2rulesCheck	exe	check-for-check
