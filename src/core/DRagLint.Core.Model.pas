@@ -228,7 +228,7 @@ const
     * parser: ref-gap G6, a member read off a call-rooted receiver (H.Names().FLeaf)
       now emits a refs row (Parser.Delphi13.IsCallRootedReceiver, complement of G5),
       so ref_types, member_accesses and call_edges grow for those shapes. Guards
-      DLTester twin of run_ref_type_helpers (retired 2.2), run_facts_ref_types. The resolver code is unchanged. }
+      DLTester twins TDLT220psf22fRefTypeHelpersTest (run_ref_type_helpers, retired 2.2) and DLT.T2e2.FactsRefTypes (run_facts_ref_types, retired 1.70). The resolver code is unchanged. }
   { 1.32.0 -> 1.33.0 (2026-11-07, 1.46, lane/146-int -- ONE bump for the wave, over 1.45 which never deployed):
     * grammar b12b539: a final `external L name '...'` with no `;` parses (E-SHLOBJ-PARSE, lane b2).
     * parser: refs for `inherited X`, property specifiers (property-spec), `for .. in` iterators, record-constant

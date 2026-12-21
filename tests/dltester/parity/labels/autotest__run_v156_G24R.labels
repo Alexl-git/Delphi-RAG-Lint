@@ -29,4 +29,4 @@ default OFF: no member-could-be-private finding without --rule	runtime	1
 control: ForKids silent once UKid.pas is gone	runtime	1	
 control: ForKidsPublic silent once UKid.pas is gone	runtime	1	
 control: FOnlyOwn still reported (no dependence on UKid)	runtime	1	
-control: run_v152_ATLB.ps1 (existing findings) passes	runtime	1	
+control: ATLB fixture v152-ATLB (existing findings) passes	runtime	1	

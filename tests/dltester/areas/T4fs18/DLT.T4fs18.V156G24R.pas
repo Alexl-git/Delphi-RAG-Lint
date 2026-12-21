@@ -252,7 +252,7 @@ begin
           AtlbDetail:= AtlbDetail + U + ' reports silent line ' + IntToStr(N + 1) + '; ';
         end;
     end;
-    FRec.Add('control: run_v152_ATLB.ps1 (existing findings) passes', AtlbOk and (Length(FB) > 0), AtlbDetail + 'findings=' + IntToStr(Length(FB)));  finally
+    FRec.Add('control: ATLB fixture v152-ATLB (existing findings) passes', AtlbOk and (Length(FB) > 0), AtlbDetail + 'findings=' + IntToStr(Length(FB)));  finally
     Fx.Free;
   end;
 end;
@@ -277,7 +277,7 @@ initialization
     'control: OwnFilePublic keeps the old ''could be private'' finding (line *)', 'control: no member gets two findings',
     'default OFF: no member-could-be-private finding without --rule', 'control: ForKids silent once UKid.pas is gone',
     'control: ForKidsPublic silent once UKid.pas is gone', 'control: FOnlyOwn still reported (no dependence on UKid)',
-    'control: run_v152_ATLB.ps1 (existing findings) passes']);
+    'control: ATLB fixture v152-ATLB (existing findings) passes']);
   TDUnitX.RegisterTestFixture(TDLT4fs18V156G24RTest);
 
 end.
