@@ -28,8 +28,8 @@
     "version": "1.50.0-alpha"
   },
   "features/ask.md": {
-    "hash": "484a6c5086fb73896a8a27c03b38476247a13755c60a9dcd8ba472dc8ebe6e48",
-    "version": "1.69.1-alpha"
+    "hash": "90641fb94b7358fc20a1e2054b059cb30b4d84ee1b7992a0b43c5077e51dd4c8",
+    "version": "2.0.0"
   },
   "features/auto-document-whole-project.md": {
     "hash": "02365ba15ecc39834dc621dfe632bba3540b72c3b3b3dd03c26c9088e9923daa",

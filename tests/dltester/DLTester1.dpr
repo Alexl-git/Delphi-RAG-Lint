@@ -409,7 +409,8 @@ uses
   DLT.Area.V200uiaffinity in 'areas\v200uiaffinity\DLT.Area.V200uiaffinity.pas',
   DLT.Area.V171lintspeed in 'areas\v171lintspeed\DLT.Area.V171lintspeed.pas',
   DLT.Area.T210c18 in 'areas\t210c18\DLT.Area.T210c18.pas',
-  DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas';
+  DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
+  DLT.Area.V210testshow in 'areas\v210testshow\DLT.Area.V210testshow.pas';
 
 const
   EXIT_FAILED = 1;

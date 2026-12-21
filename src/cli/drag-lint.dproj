@@ -687,6 +687,7 @@
         <DCCReference Include="DRagLint.CLI.Coverage.pas"/>
         <DCCReference Include="DRagLint.CLI.Tests.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Risk.pas"/>
+        <DCCReference Include="..\charts\DRagLint.Charts.TestShow.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
         <DCCReference Include="DRagLint.CLI.MapReport.pas"/>

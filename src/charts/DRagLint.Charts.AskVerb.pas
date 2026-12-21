@@ -91,6 +91,8 @@ type
     Since        : string;
     /// <summary>--min-support, as typed: change-coupling's minimum shared commits.</summary>
     MinSupport   : string;
+    /// <summary>--coverage-db: risk's index that holds the imported coverage and test results (the test project's); '' = --db.</summary>
+    CoverageDb   : string;
     /// <summary>--out-root: where the bundle folder is made; '' = %TEMP%\drag-lint-reports.</summary>
     OutRoot      : string;
     /// <summary>--pairs-file: the report-pairs.json; '' = ResolveReportPairsFile.</summary>
@@ -264,6 +266,7 @@ begin
     '         [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--max-rows N]',
     '         [--mode write|read|both|density|severity|full|data-flow]   (who-writes / who-reads; findings-map; round-trip: which picture)',
     '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
+    '         [--coverage-db <idx>]   (risk: the index that holds import-coverage / import-tests, the test project''s)',
     '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]',
     '  <question>: ' + string.Join(', ', QuestionIds),
     '  --question <id>: the same as the positional <question>.',
@@ -276,12 +279,12 @@ end;
 type
   { Every flag `ask` takes; FLAG_NAMES spells them. }
   TAskFlag = (afQuestion, afTarget, afTo, afProject, afIn, afDb, afServerDb, afSqlDb, afCounterpartDb, afControl,
-    afMode, afDepth, afCap, afSurfaceCap, afMaxRows, afSince, afMinSupport, afOutRoot, afPairsFile, afAllowStale, afPlain, afOpen,
+    afMode, afDepth, afCap, afSurfaceCap, afMaxRows, afSince, afMinSupport, afCoverageDb, afOutRoot, afPairsFile, afAllowStale, afPlain, afOpen,
     afResolveOnly, afHelp, afHelpShort);
 
 const
   FLAG_NAMES: array[TAskFlag] of string = ('--question', '--target', '--to', '--project', '--in', '--db', '--server-db',
-    '--sql-db', '--counterpart-db', '--control', '--mode', '--depth', '--cap', '--surface-cap', '--max-rows', '--since', '--min-support', '--out-root',
+    '--sql-db', '--counterpart-db', '--control', '--mode', '--depth', '--cap', '--surface-cap', '--max-rows', '--since', '--min-support', '--coverage-db', '--out-root',
     '--pairs-file', '--allow-stale', '--plain', '--open', '--resolve-only', '--help', '-h');
   INT_FLAGS = [afDepth, afCap, afSurfaceCap, afMaxRows, afMinSupport];
   SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afResolveOnly, afHelp, afHelpShort];
@@ -330,6 +333,7 @@ begin
     afMaxRows      : pArgs.MaxRows:= pValue;
     afSince        : pArgs.Since:= pValue;
     afMinSupport   : pArgs.MinSupport:= pValue;
+    afCoverageDb   : pArgs.CoverageDb:= pValue;
     afOutRoot      : pArgs.OutRoot:= pValue;
   else
     pArgs.PairsFile:= pValue;
@@ -403,6 +407,7 @@ begin
   AddArg(Result, 'MaxRows', pArgs.MaxRows);
   AddArg(Result, 'Since', pArgs.Since);
   AddArg(Result, 'MinSupport', pArgs.MinSupport);
+  AddArg(Result, 'CoverageDb', if pArgs.CoverageDb <> '' then ExpandFileName(pArgs.CoverageDb) else '');
 end;
 
 function AnswerLines(const pText: string): TArray<string>;

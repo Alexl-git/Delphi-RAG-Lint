@@ -410,7 +410,7 @@ begin
   for var N in ['Depth', 'Cap', 'SurfaceCap', 'MaxRows'] do
     if pCmd.Has(N) then
       Keep(N, pCmd.Get(N));
-  for var N in ['Control', 'Mode', 'Since', 'MinSupport'] do
+  for var N in ['Control', 'Mode', 'Since', 'MinSupport', 'CoverageDb'] do
     if pCmd.Get(N) <> '' then
       Keep(N, pCmd.Get(N));
   Result:= 'COMMAND ' + BuildCommandLine(Shown);
@@ -625,6 +625,8 @@ begin
     Result:= Result + ' --since ' + pArgs.Command.Get('Since');
   if pArgs.Command.Get('MinSupport') <> '' then
     Result:= Result + ' --min-support ' + pArgs.Command.Get('MinSupport');
+  if pArgs.Command.Get('CoverageDb') <> '' then { v210 N21 }
+    Result:= Result + ' --coverage-db "' + pArgs.Command.Get('CoverageDb') + '"';
 end;
 
 { which index(es) answered (Ask-Report fix round 1, M-1): the project index, then any other the question read }
