@@ -3603,6 +3603,10 @@ var
     Result:= (ASym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and (ASym.ImplStartLine = 0)
       and SameText(ASym.Name, LastSeg);
     if Result then Result:= SameText(ASym.QualifiedName, AName) or ASym.QualifiedName.EndsWith('.' + AName, True);
+    { METHBODY23 (2.3): an undotted body (`procedure Unhook;`) is a free routine's. The suffix match also
+      took a same-name METHOD ('U.THooks.Unhook' ends in '.Unhook'), so the method got the free body's range
+      and its own `THooks.Unhook` body none (EurekaLog EHook). Guard: DLTester area v230methbody. }
+    if Result and not AName.Contains('.') then Result:= ASym.Kind in [skProcedure, skFunction];
   end;
 
 begin
@@ -3681,11 +3685,14 @@ begin
   if LastSeg.Contains('.') then LastSeg:= Copy(LastSeg, LastDelimiter('.', LastSeg) + 1, MaxInt);
   Cands:= AState.RoutineCandidates(LastSeg); { 1.63 F3: same-leaf routines only, highest index first }
   if Cands = nil then Exit;
+  { METHBODY23 (2.3): an undotted body names a free routine, never a same-name method (see SetRoutineImplRange). }
+  var Kinds: TSymbolKindFilter:= if AName.Contains('.') then [skProcedure, skFunction, skMethod, skConstructor, skDestructor]
+    else [skProcedure, skFunction];
   for c:= Cands.Count - 1 downto 0 do
   begin
     i  := Cands[c];
     Sym:= AState.Symbols[i];
-    if (Sym.Kind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor]) and SameText(Sym.Name, LastSeg)
+    if (Sym.Kind in Kinds) and SameText(Sym.Name, LastSeg)
        and (SameText(Sym.QualifiedName, AName) or Sym.QualifiedName.EndsWith('.' + AName, True)) then
     begin
       // Exact-overload match: this defProc's start line was stamped onto its
