@@ -296,7 +296,7 @@ begin
   Assert.AreEqual('', TT4e8Refact.Str(C.J, 'refusal.kind'), TT4e8Refact.Str(C.J, 'refusal.reason'));
   Assert.AreEqual('Area,Name', MemberNames(C.J), 'common members');
   Assert.IsTrue(Rx(FileAfter(C.J, '\Ei2Shapes.pas'), 'TCircle = class\(TInterfacedObject, IFigure\)') and
-    Rx(FileAfter(C.J, '\Ei2Shapes.pas'), '^\s*Ei2FigIntf,'), FileAfter(C.J, '\Ei2Shapes.pas'));
+    Rx(FileAfter(C.J, '\Ei2Shapes.pas'), '(?m)^\s*Ei2FigIntf,'), FileAfter(C.J, '\Ei2Shapes.pas'));
   Assert.IsTrue(Rx(FileAfter(C.J, '\Ei2Other.pas'), 'TTriangle = class\(TInterfacedObject, IFigure\)') and
     Rx(FileAfter(C.J, '\Ei2Other.pas'), '\bEi2FigIntf;'), FileAfter(C.J, '\Ei2Other.pas'));
   Assert.AreEqual('[new]', FileAfter(C.J, '\Ei2FigIntf.pas'), 'the new unit');
@@ -321,8 +321,9 @@ begin
   Assert.AreEqual('names-source-type', LeftKind(R.J, 'Kind'), 'Kind');
   Assert.AreEqual(GOLDEN_UNIT, NoGuid(TT4e8Refact.Str(R.J, 'own_unit.text')), 'the new unit');
   Assert.IsTrue(TT4e8Refact.Str(R.J, 'own_unit.path').EndsWith('\Ei2ShapeIntf.pas', True), TT4e8Refact.Str(R.J, 'own_unit.path'));
-  Assert.AreEqual('[edit]' + CRLF + '  TCircle = class(TInterfacedObject, IShape)' + CRLF + '  TSquare = class(TInterfacedObject, IShape)' +
-    CRLF + 'uses' + CRLF + '  Ei2ShapeIntf,', FileAfter(R.J, '\Ei2Shapes.pas'), 'the source unit');
+  { edits in ascending line order: the uses entry (a line inserted after `uses`), then each heritage }
+  Assert.AreEqual('[edit]' + CRLF + '  Ei2ShapeIntf,' + CRLF + '  TCircle = class(TInterfacedObject, IShape)' + CRLF +
+    '  TSquare = class(TInterfacedObject, IShape)', FileAfter(R.J, '\Ei2Shapes.pas'), 'the source unit');
   Assert.AreEqual('[edit]' + CRLF + '  Ei2ShapeIntf in ''Ei2ShapeIntf.pas'',', FileAfter(R.J, '\Ei2.dpr'), 'the .dpr');
   Assert.IsTrue(Rx(FileAfter(R.J, '\Ei2.dproj'), '<DCCReference Include="Ei2ShapeIntf.pas"/>'), FileAfter(R.J, '\Ei2.dproj'));
   Assert.AreEqual('[new]', FileAfter(R.J, '\Ei2ShapeIntf.pas'), 'the new unit entry');

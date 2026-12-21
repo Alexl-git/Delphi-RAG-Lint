@@ -6,6 +6,7 @@
 drag-lint extract-interface --class <name> --plan --db <db>
 drag-lint extract-interface --class <name> --members Open,Close --name IChannel --plan --db <db>
 drag-lint extract-interface --class <name> --apply --project <X.dproj> --db <db>
+drag-lint extract-interface --class TA,TB --name IFoo [--own-unit <UnitName>] --plan --db <db>
 ```
 
 Exit: 0 plan (a refusal included, named in it), or applied and built. 1 `--apply` on a refusal, or a gate refused; the project is unchanged. 2 bad flags, no such class, an ambiguous name, or a rollback that failed. `--format json` prints `extract-interface/1`: `applied`, `class`, `file`, `line`, `interface`, `guid`, `text`, `heritage_before`, `heritage_after`, `adds_forward`, `members[]`, `left_out[]`, `refusal{kind,reason}`, `gate{refusal,detail,rolled_back,rollback_failed}`.
@@ -27,6 +28,26 @@ The interface stands in the same type block, directly before the class and its d
 `include-file`, `stale-file`, `outside-roots`, `class-helper`, `generic-class`, `nested-class`, `ifdef-in-class`, `type-on-same-line`, `name-taken`, `unresolved-ancestor`, `no-iinterface`, `no-used-members`.
 
 `no-iinterface`: nothing in the chain implements `IInterface`. `--reparent-interfaced` makes a class whose direct parent is `TObject` a `TInterfacedObject`; `--reparent-interfaced=norefcount` makes it a `TSingletonImplementation` instead (no reference counting; the unit needs `System.Generics.Defaults`, else `base-unit-missing`). `Create` and `Free` behave as before until someone holds an interface reference, and from then on the reference count owns the object: decide that before you retype a consumer. With `--reparent-interfaced=norefcount` the parent becomes `TSingletonImplementation` (System.Generics.Defaults) instead: an `IInterface` base that never counts references, so `Free` stays your call and no consumer needs a lifetime decision; the unit must already use System.Generics.Defaults (else `base-unit-missing`). `extract-interface` still retypes no consumer. A deeper chain is refused; give its base class `IInterface` first.
+
+## Several classes
+
+```
+drag-lint extract-interface --class TCircle,TSquare --name IShape --plan --db <db>
+```
+
+A comma list in `--class` extracts the members every class declares publicly with the same declaration (whitespace and case aside; an overloaded name compares its whole overload set, a property its declaration and its accessors'). The interface text is the first class's, it goes in front of whichever class comes first in the unit, and every class gains it in its heritage (`--reparent-interfaced` applies to each). The set is the common members, not the used ones, so `uses` is 0; `--members` narrows it.
+
+Left out besides the kinds above, the reason naming the class: `not-common` (some class lacks the name), `signature-mismatch` (all have it, declared differently). Refused whole: each class's own refusals (the reason names the class), `classes-in-different-units` (without `--own-unit`: one unit would have to use the other), `no-common-members`. Exit 2: a class named twice, several classes without `--name`, several classes with `--retype-consumer`. JSON adds `classes[]` and `heritage[{class,file,before,after}]`.
+
+## The interface in its own unit
+
+```
+drag-lint extract-interface --class TCircle,TSquare --name IShape --own-unit ShapeIntf --plan --project <X.dproj> --db <db>
+```
+
+`--own-unit <UnitName>` writes the interface into a NEW unit `<UnitName>.pas` in the folder of the first class's unit, with that unit's line ending and encoding. Its uses are the units its signatures need, found through the indexes (project and `--library-db`); when a name resolves in no index, the source units' interface uses are copied whole and the plan says which name caused it (`uses_copied_for`). Each source unit gains the new unit in the uses of the section its class is in; with `--project` the `.dpr` gains `UnitName in '<path>'` in front of its last entry and the `.dproj` a `DCCReference`. Without `--project` the project files are left alone and `project_note` says so. Classes in different units are allowed with `--own-unit`.
+
+Left out: `names-source-type`, a member whose declaration names a type or constant of a source unit (the class included): the new unit cannot use the source unit back. Refused: `own-unit-exists` (the file, or a unit of that name in the index), `own-unit-package` (a `.dpk` lists `contains`, not `uses`), `own-unit-project-shape` (no main source, a class in the `.dpr` itself, a `.dpr` without a uses clause, a `.dproj` without `</Project>`), `own-unit-no-uses-place`. Exit 2: a name that is not a (dotted) identifier, `--own-unit` with `--retype-consumer`. JSON adds `own_unit{name,path,text,uses[],uses_copied_for,project_note}` and `files[{path,change: new|edit,edits[{line,before,after}]}]`. `--apply` writes the new file and the edits through the same two gates; a rollback deletes the new file.
 
 ## Second step: retype one consumer
 

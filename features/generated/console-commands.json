@@ -11254,12 +11254,12 @@
       "title": "Extract an interface from the members used (scratch + compile gate)",
       "about": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate",
       "wikiPage": "extract-interface",
-      "usage": "extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "summary": "see wiki page: extract-interface",
       "params": [
         {
           "name": "--class",
-          "arg": "<name>",
+          "arg": "<name>[,<name>...]",
           "kind": "value",
           "required": true
         },
@@ -11297,6 +11297,11 @@
         {
           "name": "--name",
           "arg": "<IFoo>",
+          "kind": "value"
+        },
+        {
+          "name": "--own-unit",
+          "arg": "<UnitName>",
           "kind": "value"
         },
         {

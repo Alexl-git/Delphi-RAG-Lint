@@ -779,14 +779,15 @@ Described in:
 Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate.
 
 ```text
-drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]
+drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
-| `--class` | `<name>` |  |  |
+| `--class` | `<name>[,<name>...]` |  |  |
 | `--members` | `<a,b>` |  |  |
 | `--name` | `<IFoo>` |  |  |
+| `--own-unit` | `<UnitName>` |  |  |
 | `--reparent-interfaced[=norefcount]` |  |  |  |
 | `--retype-consumer` | `<Routine>.<param>` |  |  |
 | `--plan` |  |  |  |
