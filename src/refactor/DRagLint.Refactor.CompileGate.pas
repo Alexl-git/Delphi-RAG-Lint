@@ -226,6 +226,10 @@ type
     LogDir: string;
     /// <summary>The rewrite.</summary>
     Files: TArray<TGateFile>;
+    /// <summary>2.1 (extract-interface --own-unit): files the rewrite CREATES. None may exist (else the write is refused,
+    /// nothing written); they are written before Files, carry the build proof like a changed source, and are deleted
+    /// again by a rollback. nil = none.</summary>
+    NewFiles: TArray<TGateFile>;
     /// <summary>Optional repair pass; nil = none.</summary>
     Repair: TGateRepairFunc;
     /// <summary>The other .dproj files that compile the rewritten units (E-RENAME-MULTIPROJECT): each is built before the
@@ -1626,6 +1630,7 @@ begin
   var Dir:= IncludeTrailingPathDelimiter(pReq.LogDir);
   var AfterFailed:= 'the project';
   var Touched: TArray<string>:= nil;
+  var Created: TArray<string>:= nil;
   var Wanted:= TDictionary<string, TBytes>.Create;
   Marks:= TDictionary<string, Integer>.Create;
   Tag:= LowerCase(Copy(TGUID.NewGuid.ToString, CTagFrom, CTagLen));
@@ -1633,6 +1638,11 @@ begin
     for var F in pReq.Files do
     begin
       Touched:= Touched + [F.Path];
+      Wanted.AddOrSetValue(LowerCase(ExpandFileName(F.Path)), F.Bytes);
+    end;
+    for var F in pReq.NewFiles do
+    begin
+      Created:= Created + [F.Path];
       Wanted.AddOrSetValue(LowerCase(ExpandFileName(F.Path)), F.Bytes);
     end;
     try
@@ -1678,13 +1688,13 @@ begin
         Exit(Outcome);
       end;
     end;
-    if not WriteStaged(Touched, nil, ExtractFilePath(ExpandFileName(pReq.Project)), pReq.NoBackup,
+    if not WriteStaged(Touched, Created, ExtractFilePath(ExpandFileName(pReq.Project)), pReq.NoBackup,
       function(pPath: string): TBytes
       begin
-        if not Wanted.TryGetValue(LowerCase(pPath), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
-        { the build proof: a source file the rewrite changes carries a hint directive through build 2; a read failure
-          raises into WriteStaged, which rolls back and names it }
-        if IsProvable(pPath, Result) and not SameBytes(Result, TFile.ReadAllBytes(pPath)) then
+        if not Wanted.TryGetValue(LowerCase(ExpandFileName(pPath)), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
+        { the build proof: a source file the rewrite changes or creates carries a hint directive through build 2; a read
+          failure raises into WriteStaged, which rolls back and names it }
+        if IsProvable(pPath, Result) and (not TFile.Exists(pPath) or not SameBytes(Result, TFile.ReadAllBytes(pPath))) then
         begin
           var Index:= Marks.Count + 1;
           Marks.AddOrSetValue(LowerCase(pPath), Index);

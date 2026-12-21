@@ -294,6 +294,7 @@ type
     EiReparent   : Boolean; // extract-interface --reparent-interfaced
     EiNoRefCount : Boolean; // extract-interface --reparent-interfaced=norefcount
     EiRetype     : string ; // extract-interface --retype-consumer <Routine>.<param> (v151 REPARENT, P22)
+    EiOwnUnit    : string ; // extract-interface --own-unit <UnitName> (2.1 F26)
     LiDefer      : Boolean; // lazy-init --defer (lane 147 G3P)
     FixNaming    : Boolean; // --fix-naming (batch --fix: explicit consent to the opt-in naming fixes)
     { --stand-in-for <realpath>: analyse THIS file's text, but answer as though

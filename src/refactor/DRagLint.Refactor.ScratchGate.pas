@@ -220,11 +220,20 @@ begin
         Originals.Add(Into, TFile.ReadAllBytes(Into));
         TFile.WriteAllBytes(Into, F.Bytes);
       end;
+      var Created: TArray<string>:= nil;
+      for var F in pReq.NewFiles do
+      begin
+        var Into:= TPath.Combine(Mirror, Copy(ExpandFileName(F.Path), Length(Root) + 1, MaxInt));
+        TDirectory.CreateDirectory(ExtractFilePath(Into));
+        TFile.WriteAllBytes(Into, F.Bytes);
+        Created:= Created + [Into];
+      end;
       var MirrorProj:= TPath.Combine(Mirror, Copy(ExpandFileName(pReq.Project), Length(Root) + 1, MaxInt));
       var Errors:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-after');
       if Length(Errors) > 0 then
       begin
         for var Pair in Originals do TFile.WriteAllBytes(Pair.Key, Pair.Value);
+        for var P in Created do TFile.Delete(P);
         var Plain:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-baseline');
         Result.Refusal:= if Length(Plain) = 0 then CScratchCompileError else CScratchUnusable;
         Result.Detail := Format('the scratch build refused (%d line(s), first: %s); nothing written', [Length(Errors), Errors[0]]);
@@ -277,6 +286,7 @@ begin
     try
       var Paths:= Copy(pIndexedFiles);
       for var F in pReq.Files do Paths:= Paths + [F.Path];
+      for var F in pReq.NewFiles do Paths:= Paths + [F.Path];
       Root:= MirrorProject(FoldersOf(pReq.Project, Paths), Mirror);
       var MReq:= pReq;
       MReq.Project := if Root <> '' then IntoMirror(Root, Mirror, pReq.Project) else '';
@@ -284,8 +294,11 @@ begin
       MReq.AlsoProjects:= nil;
       MReq.LogDir  := TPath.Combine(Scratch, CProofGateFolder);
       MReq.Files   := Copy(pReq.Files);
+      MReq.NewFiles:= Copy(pReq.NewFiles);
       for var I:= 0 to High(MReq.Files) do
         if MReq.Project <> '' then MReq.Files[I].Path:= IntoMirror(Root, Mirror, pReq.Files[I].Path);
+      for var I:= 0 to High(MReq.NewFiles) do
+        if MReq.Project <> '' then MReq.NewFiles[I].Path:= IntoMirror(Root, Mirror, pReq.NewFiles[I].Path);
       if (MReq.Project = '') or not TFile.Exists(MReq.Project) then
       begin
         Result.Refusal:= CScratchUnavailable;

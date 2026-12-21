@@ -20,8 +20,13 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TExtractInterfaceOptions = record
-    /// <summary>--class: the class's name or qualified name.</summary>
+    /// <summary>--class: the class's name or qualified name; 2.1: a comma list of several classes extracts the members
+    /// they have in common (same name, same declaration) and adds the interface to every one of them (--name required).</summary>
     ClassRef: string;
+    /// <summary>--own-unit (2.1): the interface goes into a NEW unit of this name, in the folder of the (first) class's
+    /// unit; every class's unit gains it in its uses and, with Project, the .dpr / .dproj register it. '' = the interface
+    /// goes into the class's own unit, in front of the class.</summary>
+    OwnUnit: string;
     /// <summary>--members: comma list that replaces the computed set; '' = the members used from outside the class.</summary>
     Members: string;
     /// <summary>--name: the interface's name; '' = I + the class's name without its T.</summary>
@@ -78,6 +83,17 @@ type
 /// overloaded, no-body, no-iinterface / unresolved-ancestor / lifetime-refcounted / lifetime-unknown, not-implemented,
 /// interface-ambiguous, method-resolution, reimplemented, use-not-interface, header-shape. --retype-consumer with
 /// --members or --reparent-interfaced is exit 2: one step per run.
+/// 2.1, several classes (ClassRef `TA,TB`): each class passes the refusals above, the refusal naming the class; the set
+/// is every member all of them declare publicly with the same declaration (whitespace and case aside; an overloaded
+/// name compares its whole overload set, a property its declaration and its accessors'), the text the first class's.
+/// Left out besides the kinds above: not-common, signature-mismatch. Refused whole: classes-in-different-units (without
+/// OwnUnit), no-common-members. Exit 2: a class named twice, several classes without --name, several classes with
+/// --retype-consumer. `uses` is 0 for several classes: the set is the common members, not the used ones.
+/// 2.1, OwnUnit: the interface is the whole of a new unit whose uses are the source units' uses its signatures need
+/// (found through the indexes; one name resolved in none copies the source's interface uses whole, the plan says
+/// which). Left out: names-source-type (a declaration names a type or constant of a source unit, the class included).
+/// Refused: own-unit-exists, own-unit-package, own-unit-project-shape, own-unit-no-uses-place. Exit 2: a name that is
+/// not a (dotted) identifier, OwnUnit with --retype-consumer. Classes in different units are allowed with OwnUnit.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoExtractInterface (DRagLint.CLI.pas)</para>
 /// <para>Calls: Default, DRagLint.Refactor.CompileGate.GateMessageReport, DRagLint.Refactor.ExtractInterface.PrintJson, DRagLint.Refactor.ExtractInterface.PrintText, DRagLint.Refactor.ExtractInterface.RunExtractInterface.Fail, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Create, DRagLint.Refactor.ExtractInterface.TIfacePlanner.Run, DRagLint.Refactor.VerbShape.ApplyOneFileThroughScratch, DRagLint.Report.CyclePlan.EncodeSource, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, ReportVerbError, System.SysUtils.Format/2, Writeln</para>
@@ -100,7 +116,7 @@ uses
   System.Generics.Collections, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate, DRagLint.Refactor.VerbShape,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ExtractInterface.Units, DRagLint.Storage.SQLite;
 
 const
   CExitOk      = 0;
@@ -119,6 +135,12 @@ const
   { ... and the ones that count, themselves or through a controller / owner interface }
   CRefCounted: array[0..3] of string = ('TInterfacedObject', 'TAggregatedObject', 'TContainedObject', 'TInterfacedPersistent');
   CRoutineKinds = '''procedure'', ''function'', ''method'', ''constructor'', ''destructor''';
+  { --own-unit: the unit-level kinds a declaration can name, and System's names, which need no uses entry }
+  CNamedKinds = '''class'', ''record'', ''enum'', ''type'', ''interface'', ''classref'', ''const''';
+  CSystemNames: array[0..37] of string = ('Integer', 'Cardinal', 'ShortInt', 'SmallInt', 'LongInt', 'Int64', 'UInt64', 'Byte',
+    'Word', 'LongWord', 'NativeInt', 'NativeUInt', 'Boolean', 'ByteBool', 'WordBool', 'LongBool', 'Char', 'AnsiChar', 'WideChar',
+    'string', 'AnsiString', 'WideString', 'UnicodeString', 'ShortString', 'RawByteString', 'UTF8String', 'Single', 'Double',
+    'Extended', 'Real', 'Currency', 'Pointer', 'Variant', 'TObject', 'TClass', 'IInterface', 'TGUID', 'TDateTime');
 
 type
   TClassRow = record
@@ -159,6 +181,19 @@ type
     Before, After: string;
   end;
 
+  { one class's heritage, before and after (2.1: several classes, --own-unit) }
+  THeritageChange = record
+    ClassQName, Path, Before, After: string;
+  end;
+
+  { one file of a several-file plan (2.1): its whole new text, and its edits in whole lines (an --own-unit edit) }
+  TPlanFile = record
+    Path, Text, What: string;
+    Enc: TEncoding;
+    IsNew: Boolean;
+    Edits: TArray<TRetypeEdit>;
+  end;
+
   TIfacePlan = record
     ClassQName, FilePath, IfaceName, Guid, RefusalKind, RefusalReason: string;
     Line: Integer;
@@ -172,6 +207,14 @@ type
     Retype: Boolean;
     Consumer, Param, Lifetime: string;
     Edits: TArray<TRetypeEdit>;
+    { 2.1: several classes and --own-unit }
+    Classes: TArray<string>;            // the classes' qualified names, in --class order
+    Heritages: TArray<THeritageChange>;
+    OwnUnit, OwnUnitPath, OwnUnitText: string;
+    OwnUnitUses: TArray<string>;
+    UsesCopiedFor: string;              // '' = uses computed; else the name no index resolved (uses copied whole)
+    ProjectNote: string;                // '' = the project files are planned; else why not
+    Files: TArray<TPlanFile>;           // every file an --apply writes; empty = NewText into FilePath
   end;
 
   TIfacePlanner = class  // dl:ok high-response@e0ef -- one planner class holds one proof and its connections; the split would hide the order of the refusals
@@ -185,6 +228,24 @@ type
     FClass   : TClassRow;
     FMembers : TArray<TMemberRow>;
     FPlan    : TIfacePlan;
+    { 2.1: several classes / --own-unit }
+    FOwned     : TObjectList<TMaskedSource>;  // every source read; FSource is one of them
+    FClasses   : TArray<TClassRow>;
+    FSrcOf     : TArray<TMaskedSource>;
+    FMembersOf : TArray<TArray<TMemberRow>>;
+    FSourceNames: TDictionary<string, string>; // --own-unit: lower name of a source unit's type / const -> its unit
+    procedure UseClass(pIndex: Integer);
+    function Multi: Boolean;
+    function Shape(const pM: TMemberRow; out pReason, pDecl: string; out pAccessors: TArray<TMemberRow>): string;
+    procedure ChooseCommon;
+    function RefuseOwnUnit: Boolean;
+    procedure LoadSourceNames;
+    function NamesSourceType(const pText: string; out pName: string): Boolean;
+    function UnitsDeclaring(const pName: string): TArray<string>;
+    function OwnUnitUses(const pBody: string; out pCopiedFor: string): TArray<string>;
+    function MainSourceOf(const pProject: string): string;
+    procedure PlaceSameUnit(const pInsertLine: Integer);
+    procedure PlaceOwnUnit(const pEol: string);
     procedure Refuse(const pKind, pReason: string);
     procedure LeaveOut(const pName, pKind, pReason: string; const pUse: TUseCount);
     class function Rows(pConn: TFDConnection; const pSql: string; const pName: string): TArray<TClassRow>; static;
@@ -198,8 +259,8 @@ type
     function NamesClassScope(const pM: TMemberRow): Boolean;
     function RefuseClass: Boolean;
     function ReparentBase: string;
-    function HeritageEdit(out pOffset, pRemove: Integer; out pInsert: string): Boolean;
-    function PropertyFits(const pM: TMemberRow; const pUse: TUseCount; out pAccessors: TArray<TMemberRow>; out pDecl: string): Boolean;
+    function HeritageEdit(out pOffset, pRemove: Integer; out pInsert, pBefore, pAfter: string): Boolean;
+    function PropertyFits(const pM: TMemberRow; out pKind, pReason: string; out pAccessors: TArray<TMemberRow>; out pDecl: string): Boolean;
     procedure Build(const pInGoes: TArray<TMemberRow>; const pProps: TArray<string>);
     procedure Choose(const pUsed: TDictionary<string, TUseCount>);
     function ResolveClass(const pName: string; out pRow: TClassRow; out pConn: TFDConnection): Boolean;
@@ -295,12 +356,27 @@ begin
   for var L in pLibraries do
     if L is TSQLiteSymbolStore then FLibs:= FLibs + [(L as TSQLiteSymbolStore).GetConnection];
   if pOpts.Project <> '' then FOwn:= TOwnRoots.Load(ExtractFilePath(ExpandFileName(pOpts.Project)));
+  FOwned:= TObjectList<TMaskedSource>.Create(True);
+  FSourceNames:= TDictionary<string, string>.Create;
 end;
 
 destructor TIfacePlanner.Destroy;
 begin
-  FSource.Free;
+  FSourceNames.Free;
+  FOwned.Free;  // FSource is one of them
   inherited Destroy;
+end;
+
+procedure TIfacePlanner.UseClass(pIndex: Integer);
+begin
+  FClass  := FClasses[pIndex];
+  FSource := FSrcOf[pIndex];
+  FMembers:= FMembersOf[pIndex];
+end;
+
+function TIfacePlanner.Multi: Boolean;
+begin
+  Result:= Length(FClasses) > 1;
 end;
 
 procedure TIfacePlanner.Refuse(const pKind, pReason: string);
@@ -675,6 +751,7 @@ begin
     Exit;
   end;
   FSource:= TMaskedSource.Create(FClass.Path);
+  FOwned.Add(FSource);
   for var L:= FClass.StartLine to FClass.EndLine do
     if FSource.CondAt[L] or FSource.DirAt[L] then
     begin
@@ -737,11 +814,13 @@ begin
 end;
 
 // The edit of `TFoo = class(...)`; False when the shape is not understood.
-function TIfacePlanner.HeritageEdit(out pOffset, pRemove: Integer; out pInsert: string): Boolean;
+function TIfacePlanner.HeritageEdit(out pOffset, pRemove: Integer; out pInsert, pBefore, pAfter: string): Boolean;
 begin
   pOffset:= 0;
   pRemove:= 0;
   pInsert:= '';
+  pBefore:= '';
+  pAfter := '';
   var A:= FSource.OffsetOf(FClass.StartLine, FClass.StartCol);
   var B:= FSource.OffsetOf(FClass.EndLine, FClass.EndCol);
   var M:= TRegEx.Match(Copy(FSource.Masked, A, B - A), '^\w+\s*=\s*(packed\s+)?class(\s+(abstract|sealed))?(\s*\()?', [roIgnoreCase]);
@@ -753,15 +832,15 @@ begin
   begin
     pOffset:= After;
     pInsert:= '(' + (if FOpts.Reparent then ReparentBase else 'TObject') + ', ' + FPlan.IfaceName + ')';
-    FPlan.HeritageBefore:= Copy(FSource.Text, A, After - A);
-    FPlan.HeritageAfter := FPlan.HeritageBefore + pInsert;
+    pBefore:= Copy(FSource.Text, A, After - A);
+    pAfter := pBefore + pInsert;
     Exit;
   end;
   var Close_:= PosEx(')', FSource.Masked, After);
   Result:= Close_ > 0;
   if not Result then Exit;
   var Inner:= Copy(FSource.Text, After, Close_ - After);
-  FPlan.HeritageBefore:= Copy(FSource.Text, A, Close_ - A + 1);
+  pBefore:= Copy(FSource.Text, A, Close_ - A + 1);
   if FOpts.Reparent and SameText(Trim(Inner), 'TObject') then
   begin
     pOffset:= After;
@@ -773,7 +852,7 @@ begin
     pOffset:= Close_;
     pInsert:= ', ' + FPlan.IfaceName;
   end;
-  FPlan.HeritageAfter:= Copy(FSource.Text, A, pOffset - A) + pInsert + Copy(FSource.Text, pOffset + pRemove, Close_ - pOffset - pRemove + 1);
+  pAfter:= Copy(FSource.Text, A, pOffset - A) + pInsert + Copy(FSource.Text, pOffset + pRemove, Close_ - pOffset - pRemove + 1);
 end;
 
 procedure TIfacePlanner.Build(const pInGoes: TArray<TMemberRow>; const pProps: TArray<string>);
@@ -828,10 +907,12 @@ begin
   FPlan.Enc:= FSource.Enc;
 end;
 
-// False, with the member left out, when the property cannot join an interface.
-function TIfacePlanner.PropertyFits(const pM: TMemberRow; const pUse: TUseCount; out pAccessors: TArray<TMemberRow>; out pDecl: string): Boolean;
+// False, pKind / pReason the left-out kind and its words, when the property cannot join an interface.
+function TIfacePlanner.PropertyFits(const pM: TMemberRow; out pKind, pReason: string; out pAccessors: TArray<TMemberRow>; out pDecl: string): Boolean;
 begin
   Result:= False;
+  pKind:= '';
+  pReason:= '';
   pAccessors:= nil;
   pDecl:= '';
   var A:= FSource.OffsetOf(pM.StartLine, pM.StartCol);
@@ -841,7 +922,8 @@ begin
   if TRegEx.IsMatch(Masked, '\b(index|stored|nodefault|implements|dispid|readonly|writeonly)\b', [roIgnoreCase]) or
      TRegEx.IsMatch(Copy(FSource.Masked, A, H - A), '\bdefault\b', [roIgnoreCase]) then
   begin
-    LeaveOut(pM.Name, 'property-specifier', 'an interface property takes only read and write', pUse);
+    pKind:= 'property-specifier';
+    pReason:= 'an interface property takes only read and write';
     Exit;
   end;
   var Bad:= not TRegEx.IsMatch(Masked, '\b(read|write)\b', [roIgnoreCase]);
@@ -859,7 +941,8 @@ begin
   end;
   if Bad then
   begin
-    LeaveOut(pM.Name, 'field-backed-property', 'an interface property needs method accessors declared by this class', pUse);
+    pKind:= 'field-backed-property';
+    pReason:= 'an interface property needs method accessors declared by this class';
     Exit;
   end;
   pDecl:= Copy(FSource.Text, A, H - A + 1);
