@@ -707,6 +707,8 @@ function DoUnwith(const AArgs: TArgs): Integer; forward;
 function DoMoveMember(const AArgs: TArgs): Integer; forward;
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil; ABaselineMayFail: Boolean = False): Boolean; forward;
 function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>; forward;
+function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out ALeftOut: TArray<string>; const AAlsoProjects: TArray<string>): Boolean; forward;
+function RunEditsGate(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean; out ATouched: Integer; out AGate: TGateOutcome): Boolean; forward;
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string); forward;
 procedure WarmRuleCacheAfterIndex(const AProjectDb, ALibraryDb: string); forward;
 function RuleCacheLibraryDb(const AArgs: TArgs): string; forward;
@@ -15260,6 +15262,7 @@ begin
       deferred; the next --fix pass re-lints and applies it.
       tests\autofix\run_fix_overlap_deferred.ps1. }
     var GateRefused: Boolean:= False;
+    var GateLeftOut: TArray<string>:= nil; { 2.1 N32: files the gate's retry left out (their edits are not written) }
     var DeferredOwners: TArray<string>;
     Edits:= DeferConflictingFixes(Edits, DeferredOwners);
     if Length(DeferredOwners) > 0 then
@@ -15345,7 +15348,7 @@ begin
             { 1.61 GATE: listens on the stand-down channel, as the text path below. }
             if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
             try
-              if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, GateTouched, GateAlso) then GateRefused:= True;
+              GateRefused:= not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, GateTouched, GateLeftOut, GateAlso);
             finally
               CloseGateStandDown;
             end;
@@ -15362,7 +15365,8 @@ begin
             JObj.AddPair('line' , TJSONNumber.Create(F.StartLine));
             JObj.AddPair('rule' , F.RuleId);
             JObj.AddPair('fixable', TJSONBool.Create(IsFixableRule(F.RuleId)));
-            JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit and not GateRefused));
+            JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit and not GateRefused and
+              not MatchText(ExpandFileName(F.FilePath), GateLeftOut)));
             JObj.AddPair('preview', TJSONBool.Create((not AArgs.Apply) and HasEdit));
             JObj.AddPair('risky' , TJSONBool.Create(IsRiskyFixRule(F.RuleId)));
             if MatchText(FixOwnerKey(F), DeferredOwners) then JObj.AddPair('deferred', TJSONBool.Create(True));
@@ -15440,16 +15444,20 @@ begin
         suffix rather than reporting them separately. }
       var ApplySkipped: Integer;
       var Touched: Integer;
+      var LeftOutEdits: Integer:= 0;
       if GateWrite then
       begin
         ApplySkipped:= 0;
         { 1.61 GATE: `drag-lint shutdown --db` reaches the build this write waits on (rolled back, exit 1), as B21. }
         if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
         try
-          if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, Touched, GateAlso) then Exit(1);
+          if not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, Touched, GateLeftOut, GateAlso) then Exit(1);
         finally
           CloseGateStandDown;
         end;
+        { 2.1 N32: the left-out files' edits were not written; they count as neither written nor skipped }
+        for var Ed: TTextEdit in Edits do
+          if MatchText(ExpandFileName(Ed.FilePath), GateLeftOut) then Inc(LeftOutEdits);
       end
       else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
       { Report EDITS WRITTEN, not fixable FINDINGS. FixCount counts findings and
@@ -15457,7 +15465,9 @@ begin
         overstated the work whenever anything was refused -- it printed
         "autofix: applied 11 fix(es) across 0 file(s), 22 skipped", which is
         self-contradictory on its face: eleven fixes applied to no files. }
-      var Written: Integer:= Length(Edits) - ApplySkipped;
+      var Written: Integer:= Length(Edits) - ApplySkipped - LeftOutEdits;
+      if LeftOutEdits > 0 then
+        DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(GateLeftOut)]);
       if ApplySkipped > 0 then
         SkipSuffix:= Format(', %d %sskipped (stale index)', [NFSkippedTotal + ApplySkipped, IfThen(NFStaleTotal > 0, 'edit(s) ', '')]);
       Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (.BCK backup written)' else ' (.bak written)')]));
@@ -17104,7 +17114,81 @@ end;
 /// and hint counts of build 1 and build 2, every error line, and the warnings and hints build 2 added.</remarks>
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean): Boolean;
 begin
+  var Gate: TGateOutcome;
+  Result:= RunEditsGate(AEdits, AVerb, AArgs, AAlsoProjects, ABaselineMayFail, ATouched, Gate);
+  if not Result and (Gate.Refusal <> '') then Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
+end;
+
+{ 2.1 N32: the edited files the after-build's error lines name (dcc names a unit by its file name, sometimes with a path);
+  the files of AEdits, expanded, in edit order, each once. }
+function GateErrorFiles(const AEdits: TArray<TTextEdit>; const AGate: TGateOutcome; out AFirstError: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  AFirstError:= nil;
+  for var Ed: TTextEdit in AEdits do
+  begin
+    var Full: string:= ExpandFileName(Ed.FilePath);
+    if MatchText(Full, Result) then Continue;
+    for var F: TCompilerFinding in AGate.AfterMessages do
+      if SameText(F.Severity, 'Error') and SameText(ExtractFileName(F.RawPath), ExtractFileName(Full)) then
+      begin
+        Result:= Result + [Full];
+        AFirstError:= AFirstError + [Format('%s(%d): %s %s', [ExtractFileName(F.RawPath), F.LineNo, F.Code, F.Message])];
+        Break;
+      end;
+  end;
+end;
+
+/// <summary>ApplyEditsGated for a multi-file fix pass (2.1 N32): when the after-build fails with a compile error on SOME
+/// of the rewritten files, the gate retries ONCE without those files' edits and keeps the rest when that build is clean.</summary>
+/// <param name="AEdits">The pass's edits, any number of files.</param>
+/// <param name="AVerb">The verb the progress lines, the backup header and the refusal name.</param>
+/// <param name="AArgs">Parsed CLI args, as ApplyEditsGated.</param>
+/// <param name="ATouched">Files written; 0 when refused.</param>
+/// <param name="ALeftOut">The files (expanded paths) whose edits were left out by the retry; nil when the first attempt
+/// was applied or the pass was refused.</param>
+/// <param name="AAlsoProjects">As ApplyEditsGated.</param>
+/// <returns>True when the edits, or all but the left-out files' edits, are on disk and the project builds; False when
+/// refused (the REFUSED line is on stderr and nothing is changed).</returns>
+/// <remarks>The retry runs only on the refusal compile-error, when the error lines name at least one rewritten file and
+/// not all of them; a file that breaks only through another file's edit is not named, so the pass is refused as before.
+/// Each left-out file gets one stderr line `LEFT OUT (compile-error): &lt;verb&gt;: &lt;path&gt;: &lt;first error&gt;`.
+/// A retry that fails too is refused with its own reason; the first attempt was already rolled back.</remarks>
+function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out ALeftOut: TArray<string>; const AAlsoProjects: TArray<string>): Boolean;
+begin
+  ALeftOut:= nil;
+  var Gate: TGateOutcome;
+  Result:= RunEditsGate(AEdits, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
+  if Result then Exit;
+  var FirstError: TArray<string>:= nil;
+  var Bad: TArray<string>:= nil;
+  if (Gate.Refusal = CGateCompileError) and not Gate.RollbackFailed then Bad:= GateErrorFiles(AEdits, Gate, FirstError);
+  var AllFiles: TArray<string>:= nil;
+  for var Ed: TTextEdit in AEdits do
+    if not MatchText(ExpandFileName(Ed.FilePath), AllFiles) then AllFiles:= AllFiles + [ExpandFileName(Ed.FilePath)];
+  if (Length(Bad) = 0) or (Length(Bad) >= Length(AllFiles)) then
+  begin
+    if Gate.Refusal <> '' then Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
+    Exit;
+  end;
+  var Kept: TArray<TTextEdit>:= nil;
+  for var Ed: TTextEdit in AEdits do
+    if not MatchText(ExpandFileName(Ed.FilePath), Bad) then Kept:= Kept + [Ed];
+  for var I: Integer:= 0 to High(Bad) do
+    Writeln(ErrOutput, 'LEFT OUT (', CGateCompileError, '): ', AVerb, ': ', Bad[I], ': ', FirstError[I]);
+  Writeln(ErrOutput, Format('compile gate: retry without %d file(s): %d edit(s) left', [Length(Bad), Length(Kept)]));
+  Result:= RunEditsGate(Kept, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
+  if Result then ALeftOut:= Bad
+  else if Gate.Refusal <> '' then
+    Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail, ' (retry without the left-out file(s))');
+end;
+
+{ The body of ApplyEditsGated without the REFUSED line: AGate is the gate's outcome (Refusal '' when the rewrite itself
+  could not be computed -- that refusal is written here). }
+function RunEditsGate(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean; out ATouched: Integer; out AGate: TGateOutcome): Boolean;
+begin
   ATouched:= 0;
+  AGate:= Default(TGateOutcome);
   var Req:= Default(TGateRequest);
   try
     Req.Files:= EditedFiles(AEdits);
@@ -17134,9 +17218,9 @@ begin
   except
     on EInOutError do Writeln(ErrOutput, 'drag-lint: note: scratch not deleted: ', Req.LogDir);  // best effort: a locked log must not change the result
   end;
+  AGate:= Gate;
   Result:= Gate.Applied;
-  if Result then ATouched:= Length(Gate.Tx.Written)
-  else Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
+  if Result then ATouched:= Length(Gate.Tx.Written);
 end;
 { E-UNWITH-LINTFIX: `lint --fix --fix-rule with-statement` does not lint: it is `unwith`, which proves each
   `with` binding from the index and writes through the compile gate. No --apply = `unwith --plan`;

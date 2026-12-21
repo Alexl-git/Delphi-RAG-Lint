@@ -44,6 +44,11 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 
 ### Coverage
 - `import-coverage` matches the reports that real Delphi coverage runs write: free routines, dotted unit names, class constructors and destructors.
+
+### Autofix
+- `lint --fix --apply` through the compile gate: when a pass rewrites several files and only some of them fail to compile, the gate retries once without those files and writes the rest. Each left-out file is named on a `LEFT OUT (compile-error)` line with its compiler error; the summary counts it, and `--json` marks its findings `"applied": false`. Before, the whole pass was refused.
+- `locale-sensitive-conversion` fix: a `Format` with a float specifier written into a persistence sink (`.AsString :=`, `WriteString`, `AddPair`, `SetValue`, `.Values[..]`) gains `TFormatSettings.Invariant`, as `StrToFloat` / `FloatToStr` there already did. Conversions that parse input or build display text are still left to you: the intended locale cannot be read from the code.
+
 ## v2.0.1 -- 2026-12-21
 
 Fix release for 2.0.0. No extraction change: no index is parsed again.

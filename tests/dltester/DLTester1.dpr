@@ -488,7 +488,8 @@ uses
   DLT.Area.T210psf15 in 'areas\t210psf15\DLT.Area.T210psf15.pas',
   DLT.Area.V210autofixc in 'areas\v210autofixc\DLT.Area.V210autofixc.pas',
   DLT.Area.V210celog in 'areas\v210celog\DLT.Area.V210celog.pas',
-  DLT.Area.V210community in 'areas\v210community\DLT.Area.V210community.pas';
+  DLT.Area.V210community in 'areas\v210community\DLT.Area.V210community.pas',
+  DLT.Area.V210fixgate2 in 'areas\v210fixgate2\DLT.Area.V210fixgate2.pas';
 
 const
   EXIT_FAILED = 1;
