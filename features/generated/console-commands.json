@@ -1250,7 +1250,7 @@
       "about": "Ask one report question and print the answer as text",
       "wikiPage": "ask",
       "usage": "ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]",
-      "summary": "[--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]\n[--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]\n[--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:\nthe DocInsight remarks block, or with --plain the plain answer. Every question answers in-process\n(no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.\n--question <id> is the same as the positional <question>.\n--since / --min-support: change-coupling only (the history read; the least shared commits of a pair).\n--counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).\n--mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;\nfor findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).",
+      "summary": "[--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]\n[--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]\n[--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:\nthe DocInsight remarks block, or with --plain the plain answer. Every question answers in-process\n(no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.\n--question <id> is the same as the positional <question>.\n--since / --min-support: change-coupling only (the history read; the least shared commits of a pair).\n--counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).\n--mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;\nfor findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).\n--describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).\nOpt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).\nOne OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.\n--describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing.",
       "params": [
         {
           "name": "",
@@ -3239,6 +3239,30 @@
       ]
     },
     {
+      "verb": "describe",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "describe --bundle <folder> [--dry-run]",
+      "summary": "add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--bundle",
+          "arg": "<folder>",
+          "kind": "path-dir",
+          "required": true
+        },
+        {
+          "name": "--dry-run",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "sql",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -3302,6 +3326,83 @@
             ["--query"],
             ["--in"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "ai-credential set",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "ai-credential set --integration describe [--endpoint <url>]",
+      "summary": "the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--integration",
+          "arg": "describe",
+          "kind": "enum",
+          "values": ["describe"],
+          "required": true
+        },
+        {
+          "name": "--endpoint",
+          "arg": "<url>",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "ai-credential clear",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "ai-credential clear --integration describe [--endpoint <url>]",
+      "summary": "the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--integration",
+          "arg": "describe",
+          "kind": "enum",
+          "values": ["describe"],
+          "required": true
+        },
+        {
+          "name": "--endpoint",
+          "arg": "<url>",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "ai-credential status",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "ai-credential status --integration describe [--endpoint <url>]",
+      "summary": "the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+      "params": [
+        {
+          "name": "--integration",
+          "arg": "describe",
+          "kind": "enum",
+          "values": ["describe"],
+          "required": true
+        },
+        {
+          "name": "--endpoint",
+          "arg": "<url>",
+          "kind": "value"
         }
       ]
     },

@@ -16226,6 +16226,61 @@
       }
     },
     {
+      "id": "ai-chart-description",
+      "title": "AI chart description",
+      "group": "diagrams-charts",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.2.0",
+      "summary": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager.",
+      "wikiPage": "ai-chart-description",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "describe",
+          "example": "drag-lint describe --bundle <folder> --dry-run",
+          "usage": "drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.",
+          "flags": [
+            {
+              "name": "--bundle",
+              "arg": "folder"
+            },
+            {
+              "name": "--dry-run"
+            }
+          ],
+          "helpOrder": 53,
+          "help": ["  drag-lint describe           --bundle <folder> [--dry-run]   add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage."]
+        },
+        {
+          "type": "cli",
+          "verb": "ai-credential",
+          "example": "drag-lint ai-credential status --integration describe",
+          "usage": "drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+          "flags": [
+            {
+              "name": "--integration",
+              "arg": "describe"
+            },
+            {
+              "name": "--endpoint",
+              "arg": "url"
+            }
+          ],
+          "helpOrder": 54,
+          "help": ["  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage."]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "797367a41ded9696f661fecff639c8dd3b2f6f1c438f555a34365322925d3e39"
+      }
+    },
+    {
       "id": "ask",
       "title": "ask",
       "group": "diagrams-charts",
@@ -16240,7 +16295,7 @@
           "type": "cli",
           "verb": "ask",
           "example": "drag-lint ask who-writes --target U.TForm.FField --project P.dproj",
-          "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only]",
+          "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]",
           "flags": [
             {
               "name": "--question",
@@ -16329,10 +16384,16 @@
             },
             {
               "name": "--resolve-only"
+            },
+            {
+              "name": "--describe"
+            },
+            {
+              "name": "--describe-dry-run"
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66)."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).", "                               --describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).", "                               Opt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).", "                               One OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.", "                               --describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing."]
         },
         {
           "type": "ide-menu",

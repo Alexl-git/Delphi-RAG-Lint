@@ -646,7 +646,7 @@ begin
 end;
 
 function MetaJson(const pArgs: TQuestionArgs; const pChart: TChartResult; const pLeftLabel, pRightLabel,
-  pGenerated, pRegenerate, pNodesJson: string): string;
+  pGenerated, pRegenerate, pNodesJson, pFactsText: string): string;
 const
   IND = '  ';
   IND2 = '    ';
@@ -673,6 +673,7 @@ begin
     SB.Append(JsonPair(IND, 'clickTargets', IntToStr(pChart.ClickTargets), False));
     SB.Append(JsonPair(IND, 'allClickable', if pChart.AllClickable then 'true' else 'false', False));
     SB.Append(JsonPair(IND, 'regenerate', PsJsonString(pRegenerate), False));
+    SB.Append(JsonPair(IND, 'facts', '{ "file": "' + FACTS_JSON + '", "schema": "' + FACTS_SCHEMA + '", "sha256": "' + FactsSha256(pFactsText) + '" }', False));
     if Length(pChart.Fields) = 0 then
       SB.Append(IND).Append('"emitter": {}').Append(CRLF)
     else
@@ -861,7 +862,7 @@ end;
 
 { facts.json: the dl-chart-facts/1 packet of the chart this bundle holds (owner Q8: in EVERY bundle). Built from the
   graph.dot just written, so the picture and the packet cannot drift; deterministic, ASCII, no absolute path. }
-procedure WriteFacts(const pArgs: TQuestionArgs; const pDir: string; const pNodes: TArray<TViewerNode>);
+function WriteFacts(const pArgs: TQuestionArgs; const pDir: string; const pNodes: TArray<TViewerNode>): string;
 begin
   var FactsIn:= Default(TFactsInput);
   FactsIn.Question:= pArgs.Question;
@@ -880,7 +881,8 @@ begin
   var DotPath:= TPath.Combine(pDir, GRAPH_DOT);
   if TFile.Exists(DotPath) then
     FactsIn.DotText:= TFile.ReadAllText(DotPath, TEncoding.UTF8);
-  TFile.WriteAllBytes(TPath.Combine(pDir, FACTS_JSON), TEncoding.ASCII.GetBytes(BuildFactsJson(FactsIn)));
+  Result:= BuildFactsJson(FactsIn);
+  TFile.WriteAllBytes(TPath.Combine(pDir, FACTS_JSON), TEncoding.ASCII.GetBytes(Result));
 end;
 
 function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
@@ -924,8 +926,9 @@ begin
   var Nodes:= if TFile.Exists(SvgPath) then SvgLinkNodes(TFile.ReadAllText(SvgPath, TEncoding.UTF8)) else nil;
   { the index the emitter read: GuardedDb returns this same path once the emitter accepted it }
   ResolveViewerNodes(Nodes, pArgs.DbPath, pArgs.Question, pArgs.Target);
+  var FactsText:= WriteFacts(pArgs, Dir, Nodes);
   TFile.WriteAllText(TPath.Combine(Dir, META_JSON), MetaJson(pArgs, Chart, LeftLabel, RightLabel, Generated, Regenerate,
-    ViewerNodesJson(Nodes, '    ', CRLF)),
+    ViewerNodesJson(Nodes, '    ', CRLF), FactsText),
     TEncoding.ASCII);
   if not IsText and not TFile.Exists(SvgPath) then
     raise EChartsQuestion.CreateFmt('%s drew no chart: %s is missing', [pArgs.Question, SvgPath]);
@@ -933,7 +936,6 @@ begin
   TFile.WriteAllBytes(ShellPath, TEncoding.UTF8.GetBytes(ShellHtml(pArgs, Chart, LeftLabel, RightLabel, Generated, SvgPath,
     ViewerNodesJson(Nodes, '', LF))));
   TFile.WriteAllBytes(TPath.Combine(Dir, XREF_TXT), TEncoding.ASCII.GetBytes(XrefText(pArgs, ShellPath, Generated, Regenerate)));
-  WriteFacts(pArgs, Dir, Nodes);
 
   var ToRoutine:= pArgs.Command.Get('To');
   var SentTarget:= if ToRoutine <> '' then pArgs.Target + ' -> ' + ToRoutine else pArgs.Target;

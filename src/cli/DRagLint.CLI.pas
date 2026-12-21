@@ -312,6 +312,7 @@ uses
   , DRagLint.Convert   .UnitRules
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts    .AskVerb      { RunAskVerbFromCommandLine: the `ask` verb }
+  , DRagLint.Ai        .Verbs        { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
   , DRagLint.Core      .ProtocolReg  { RunProtocolVerbFromCommandLine: the `protocol` verb }
   , DRagLint.MCP       .ClientConfig { RunMcpConfigVerbFromCommandLine: the `mcp-config` verb }
   , DRagLint.CLI.Common { TArgs + the shared store / lock / database-resolution helpers (v1511 SPLIT) }
@@ -1092,7 +1093,7 @@ begin
     TManifestIO.QuietNoManifest:= True;
     Exit;
   end;
-  var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
+  var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
     'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests' { v210 N20: DRagLint.CLI.Tests } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
       'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
@@ -33027,6 +33028,8 @@ begin
     else if Args.Command = 'outline'           then Result:= DoOutline         (Args)
     else if Args.Command = 'compare'           then Result:= DoCompare         (Args)
     else if Args.Command = 'ask'               then Result:= RunAskVerbFromCommandLine
+    else if Args.Command = 'describe'          then Result:= RunDescribeVerbFromCommandLine
+    else if Args.Command = 'ai-credential'     then Result:= RunAiCredentialVerbFromCommandLine
     else if Args.Command = 'protocol'          then Result:= RunProtocolVerbFromCommandLine
     else if Args.Command = 'mcp-config'        then Result:= RunMcpConfigVerbFromCommandLine
     else if Args.Command = 'init'              then Result:= RunInitVerbFromCommandLine
