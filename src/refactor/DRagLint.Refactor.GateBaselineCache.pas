@@ -10,8 +10,10 @@ unit DRagLint.Refactor.GateBaselineCache;
 /// the same bytes is a hit (mtimes are not part of the key). Only a clean (Ok, not timed out) build is stored; the
 /// after-build of a run is still ALWAYS run, so nothing is written unchecked. The entry file lives in the temp folder
 /// (DRAGLINT_GATE_CACHE_DIR names another) and is ignored after CGateCacheMaxAgeHours. DRAGLINT_GATE_NO_BASELINE_CACHE=1
-/// switches the cache off. Limit: a file the build reads from OUTSIDE the root (a library on the search path) is not in
-/// the fingerprint; the ignored-after window and the switch are the answer to that.</remarks>
+/// switches the cache off. Inputs from OUTSIDE the root (GateBaselineKey): the folders on the project's own search paths
+/// and on the library path, as a listing of name + size + mtime of their unit/object files (not their content), and the
+/// compiler configuration (rsvars.bat, EnvOptions.proj, the registry search path); a change there is a miss. What stays
+/// outside the key: the content of a library file that keeps its name, size and mtime.</remarks>
 
 interface
 
@@ -32,6 +34,24 @@ const
 /// .dpr .dpk .dfm .fmx .dproj .rc .groupproj .dcr); build outputs, .res files and version-control folders are not in it.</returns>
 /// <remarks>Content, not mtime: a rollback that restores the same bytes gives the same fingerprint.</remarks>
 function GateTreeFingerprint(const pProject: string): string;
+
+/// <summary>The key a baseline cache entry is stored under: the source tree PLUS the build inputs outside it.</summary>
+/// <param name="pProject">The .dproj being built.</param>
+/// <param name="pPlatform">win32 / win64 (any case); '' = win64.</param>
+/// <returns>40 hex digits: SHA-1 over GateTreeFingerprint and GateInputsFingerprint.</returns>
+function GateBaselineKey(const pProject, pPlatform: string): string;
+
+/// <summary>A fingerprint of what the build reads from OUTSIDE the source tree.</summary>
+/// <param name="pProject">The .dproj being built; its DCC_UnitSearchPath / DCC_IncludePath / DCC_ResourcePath / DCC_ObjPath
+/// folders are listed.</param>
+/// <param name="pPlatform">win32 / win64 (any case); '' = win64.</param>
+/// <returns>40 hex digits: SHA-1 over (a) a listing (name, size, mtime; not content, not recursive) of the unit, object and
+/// resource files of every search-path folder outside the repository root, from the project and from the library path
+/// (EnvOptions.proj DelphiLibraryPath, the registry Search Path of the platform), and (b) the compiler configuration:
+/// size and mtime of rsvars.bat and EnvOptions.proj, and the registry search path text.</returns>
+/// <remarks>Macros $(BDS), $(Platform), $(Config) and environment variables are expanded; an unexpandable folder is hashed
+/// as its text. A folder that does not exist hashes as absent, so creating it is a change.</remarks>
+function GateInputsFingerprint(const pProject, pPlatform: string): string;
 
 /// <summary>The entry file for a project and platform.</summary>
 /// <param name="pProject">The .dproj being built.</param>
@@ -56,14 +76,16 @@ implementation
 
 uses
   Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
-  System.Generics.Collections, System.Generics.Defaults, System.StrUtils,
-  DRagLint.Core.Model;
+  System.Generics.Collections, System.Generics.Defaults, System.StrUtils, System.RegularExpressions, System.Win.Registry,
+  DRagLint.Core.StudioEnv, DRagLint.Core.Model;
 
 const
   CCacheFolder   = 'drag-lint-gate-cache';
   CDefaultPlatform = 'win64';
   CSourceExts: array[0..9] of string = ('.pas', '.inc', '.dpr', '.dpk', '.dfm', '.fmx', '.dproj', '.rc', '.groupproj', '.dcr');
   CSkipFolders: array[0..6] of string = ('.git', '.hg', '_d-rag', '__history', '__recovery', 'win32', 'win64');
+  CLibraryExts: array[0..9] of string = ('.pas', '.inc', '.dcu', '.dcp', '.obj', '.o', '.res', '.dfm', '.fmx', '.lib');
+  CProjectPathTags: array[0..3] of string = ('DCC_UnitSearchPath', 'DCC_IncludePath', 'DCC_ResourcePath', 'DCC_ObjPath');
   CKeyFingerprint = 'fingerprint';
   CKeyStored      = 'stored';
   CKeyMessages    = 'messages';
@@ -113,6 +135,122 @@ begin
   end;
 end;
 
+function GateBaselineKey(const pProject, pPlatform: string): string;
+begin
+  Result:= THashSHA1.GetHashString(GateTreeFingerprint(pProject) + '|' + GateInputsFingerprint(pProject, pPlatform));
+end;
+
+function StatOf(const pFile: string): string;
+begin
+  var SR: TSearchRec;
+  Result:= 'absent';
+  if FindFirst(pFile, faAnyFile, SR) = 0 then
+  begin
+    Result:= IntToStr(SR.Size) + '|' + IntToStr(Int64(SR.FindData.ftLastWriteTime.dwHighDateTime) shl 32 or SR.FindData.ftLastWriteTime.dwLowDateTime);
+    System.SysUtils.FindClose(SR);
+  end;
+end;
+
+function ExpandMacros(const pText, pPlatform, pProjectDir: string): string;
+begin
+  Result:= pText;
+  var Studio:= ExcludeTrailingPathDelimiter(TStudioEnv.RootOrEmpty);
+  for var M: TMatch in TRegEx.Matches(pText, '\$\(([A-Za-z0-9_]+)\)') do
+  begin
+    var Name:= M.Groups[1].Value;
+    var Value:= '';
+    if SameText(Name, 'BDS') then Value:= Studio
+    else if SameText(Name, 'Platform') then Value:= if SameText(pPlatform, 'win32') then 'Win32' else 'Win64'
+    else if SameText(Name, 'Config') then Value:= 'Debug'
+    else if SameText(Name, 'ProjectDir') then Value:= ExcludeTrailingPathDelimiter(pProjectDir)
+    else Value:= GetEnvironmentVariable(Name);
+    if Value <> '' then Result:= StringReplace(Result, M.Value, Value, [rfReplaceAll, rfIgnoreCase]);
+  end;
+end;
+
+{ Adds the folders of a ';' list: macros expanded, relative paths read from the project folder; folders under the
+  repository root are skipped (the tree fingerprint owns them). }
+procedure AddFolders(const pList, pPlatform, pProjectDir, pRoot: string; pDirs: TStrings);
+begin
+  for var Item: string in pList.Split([';']) do
+  begin
+    var P:= Trim(ExpandMacros(Item, pPlatform, pProjectDir));
+    if P = '' then Continue;
+    if not P.Contains('$(') and not TPath.IsPathRooted(P) then P:= TPath.Combine(pProjectDir, P);
+    if not P.Contains('$(') then P:= IncludeTrailingPathDelimiter(TPath.GetFullPath(P));
+    if StartsText(pRoot, P) then Continue;
+    if pDirs.IndexOf(LowerCase(P)) < 0 then pDirs.Add(LowerCase(P));
+  end;
+end;
+
+function TagValues(const pText, pTag: string): TArray<string>;
+begin
+  Result:= nil;
+  for var M: TMatch in TRegEx.Matches(pText, '<' + pTag + '>([^<]*)</' + pTag + '>', [roIgnoreCase]) do
+    Result:= Result + [M.Groups[1].Value];
+end;
+
+function FolderListing(const pDir: string): string;
+begin
+  if not TDirectory.Exists(pDir) then Exit(pDir + '|absent');
+  var Lines:= TStringList.Create;
+  try
+    var SR: TSearchRec;
+    if FindFirst(pDir + '*', faAnyFile and not faDirectory, SR) = 0 then
+    try
+      repeat
+        if MatchText(LowerCase(ExtractFileExt(SR.Name)), CLibraryExts) then
+          Lines.Add(LowerCase(SR.Name) + '|' + StatOf(pDir + SR.Name));
+      until FindNext(SR) <> 0;
+    finally
+      System.SysUtils.FindClose(SR);
+    end;
+    Lines.Sort;
+    Result:= pDir + '|' + IntToStr(Lines.Count) + '|' + THashSHA1.GetHashString(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+end;
+
+function GateInputsFingerprint(const pProject, pPlatform: string): string;
+begin
+  var Project:= ExpandFileName(pProject);
+  var ProjectDir:= ExtractFilePath(Project);
+  var Root:= LowerCase(RootOf(pProject));
+  var Dirs:= TStringList.Create;
+  var Sha:= THashSHA1.Create;
+  try
+    var Platform:= if pPlatform = '' then CDefaultPlatform else LowerCase(pPlatform);
+    var Proj:= if SameText(ExtractFileExt(Project), '.dproj') and TFile.Exists(Project) then TFile.ReadAllText(Project) else '';
+    for var Tag: string in CProjectPathTags do
+      for var V: string in TagValues(Proj, Tag) do AddFolders(V, Platform, ProjectDir, Root, Dirs);
+    { the compiler configuration: rsvars.bat, EnvOptions.proj, the registry search path }
+    var Studio:= ExcludeTrailingPathDelimiter(TStudioEnv.RootOrEmpty);
+    Sha.Update('rsvars|' + BuildEnvBat + '|' + StatOf(BuildEnvBat) + #10);
+    var Env:= TPath.Combine(GetEnvironmentVariable('APPDATA'), 'Embarcadero\BDS\' + ExtractFileName(Studio) + '\EnvOptions.proj');
+    Sha.Update('envoptions|' + StatOf(Env) + #10);
+    if TFile.Exists(Env) then
+      for var V: string in TagValues(TFile.ReadAllText(Env), 'DelphiLibraryPath') do AddFolders(V, Platform, ProjectDir, Root, Dirs);
+    var Reg:= TRegistry.Create(KEY_READ);
+    try
+      Reg.RootKey:= HKEY_CURRENT_USER;
+      var Key:= 'Software\Embarcadero\BDS\' + ExtractFileName(Studio) + '\Library\' + (if Platform = 'win32' then 'Win32' else 'Win64');
+      if Reg.OpenKeyReadOnly(Key) and Reg.ValueExists('Search Path') then
+      begin
+        var Path:= Reg.ReadString('Search Path');
+        Sha.Update('regpath|' + Path + #10);
+        AddFolders(Path, Platform, ProjectDir, Root, Dirs);
+      end;
+    finally
+      Reg.Free;
+    end;
+    Dirs.Sort;
+    for var D: string in Dirs do Sha.Update('dir|' + FolderListing(D) + #10);
+    Result:= Sha.HashAsString;
+  finally
+    Dirs.Free;
+  end;
+end;
 function GateCacheFile(const pProject, pPlatform: string): string;
 begin
   if GetEnvironmentVariable(CGateCacheOffVar) = '1' then Exit('');

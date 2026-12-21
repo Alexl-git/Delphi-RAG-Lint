@@ -1679,7 +1679,7 @@ begin
       end;
       { 2.2 FIXERGATE: build 1 is the last gated run's build 2 when no source file changed since (GateBaselineCache) }
       CacheFile:= if Length(pReq.AlsoProjects) = 0 then GateCacheFile(pReq.Project, pReq.Platform) else '';
-      if CacheFile <> '' then Print:= GateTreeFingerprint(pReq.Project);
+      if CacheFile <> '' then Print:= GateBaselineKey(pReq.Project, pReq.Platform);
       Outcome.BaselineCached:= (CacheFile <> '') and TryLoadGateBaseline(CacheFile, Print, Outcome.Baseline);
       if not Outcome.BaselineCached then
       begin
@@ -1799,7 +1799,7 @@ begin
       var Built:= Default(TBuildOutcome);
       Built.Ok:= True;
       Built.Messages:= Outcome.AfterMessages;
-      StoreGateBaseline(CacheFile, GateTreeFingerprint(pReq.Project), Built);
+      StoreGateBaseline(CacheFile, GateBaselineKey(pReq.Project, pReq.Platform), Built);
     end;
     Outcome.NewMessages:= NewCompilerMessages(Outcome.BeforeMessages, Outcome.AfterMessages, Outcome.GoneMessages);
   finally

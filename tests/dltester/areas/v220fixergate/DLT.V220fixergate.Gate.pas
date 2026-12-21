@@ -22,6 +22,7 @@ type
     FOldCacheDir: string;
     FOldOff: string;
     function CopyFixture(const pName: string): string;
+    function CopyWithLibrary(const pName: string; out pLib: string): string;
   public
     /// <summary>Makes the scratch owner and points the cache at a scratch folder.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -43,6 +44,13 @@ type
     /// <summary>Store then load: the messages come back field for field; a different fingerprint, a damaged file and a
     /// build that was not Ok are misses.</summary>
     [Test] procedure EntryRoundTripAndMisses;
+    /// <summary>The inputs fingerprint (2.2 FIXERGATE2): a unit in a search-path folder OUTSIDE the tree changes the
+    /// baseline key when its content, its mtime or its folder listing changes, and does not when nothing changed; a change
+    /// of the tree alone still changes the key.</summary>
+    [Test] procedure SearchPathFolderChangeChangesTheKey;
+    /// <summary>A gated run, then a library file on the project's search path edited, then a second run: the second run
+    /// builds its own baseline (a stale baseline is not reused). Control: an unchanged library is a hit.</summary>
+    [Test] procedure LibraryChangeBetweenRunsIsAMiss;
   end;
 
 implementation
@@ -246,6 +254,75 @@ begin
   Assert.AreNotEqual<string>(B, C, 'a new unit changes it');
   TFile.Delete(TPath.Combine(Dir, 'New.pas'));
   Assert.AreEqual<string>(B, GateTreeFingerprint(Proj), 'removing it again restores it');
+end;
+
+{ A copy of the fixture whose project reads a library folder BESIDE it (outside the project folder, so outside the tree
+  fingerprint): returns the project folder; pLib is the library folder. }
+function TDLV220fixergateGateTest.CopyWithLibrary(const pName: string; out pLib: string): string;
+begin
+  Result:= CopyFixture(pName);
+  pLib:= FFx.P(pName + '_lib');
+  TDirectory.CreateDirectory(pLib);
+  TFile.WriteAllText(TPath.Combine(pLib, 'GnLib.pas'), 'unit GnLib;' + CRLF + 'interface' + CRLF + 'implementation' + CRLF + 'end.' + CRLF, TEncoding.ANSI);
+  var Proj:= TPath.Combine(Result, 'Gn.dproj');
+  var Text:= TFile.ReadAllText(Proj, TEncoding.ANSI);
+  Assert.IsTrue(Text.Contains('<DCC_E>false</DCC_E>'), 'the fixture project carries the anchor line');
+  TFile.WriteAllText(Proj, Text.Replace('<DCC_E>false</DCC_E>', '<DCC_E>false</DCC_E><DCC_UnitSearchPath>..\' + ExtractFileName(pLib) + ';$(DCC_UnitSearchPath)</DCC_UnitSearchPath>'), TEncoding.ANSI);
+end;
+
+procedure TDLV220fixergateGateTest.SearchPathFolderChangeChangesTheKey;
+begin
+  var Lib: string;
+  var Dir:= CopyWithLibrary('inputs', Lib);
+  var Proj:= TPath.Combine(Dir, 'Gn.dproj');
+  var Unit_:= TPath.Combine(Lib, 'GnLib.pas');
+  var A:= GateBaselineKey(Proj, 'win64');
+  Assert.AreEqual<Integer>(40, Length(A), 'SHA-1 hex');
+  Assert.AreEqual<string>(A, GateBaselineKey(Proj, 'win64'), 'nothing changed: the same key (a hit)');
+  Assert.AreEqual<string>(GateInputsFingerprint(Proj, 'win64'), GateInputsFingerprint(Proj, 'Win64'), 'the platform is case-blind');
+  { content change of the same length: caught through the mtime of the listing }
+  TFile.SetLastWriteTime(Unit_, IncMinute(TFile.GetLastWriteTime(Unit_), 5));
+  var B:= GateBaselineKey(Proj, 'win64');
+  Assert.AreNotEqual<string>(A, B, 'a library file with a new mtime changes the key');
+  TFile.AppendAllText(Unit_, '{ x }', TEncoding.ANSI);
+  var C:= GateBaselineKey(Proj, 'win64');
+  Assert.AreNotEqual<string>(B, C, 'a library file with a new size changes the key');
+  TFile.WriteAllText(TPath.Combine(Lib, 'GnLib2.pas'), 'x', TEncoding.ANSI);
+  Assert.AreNotEqual<string>(C, GateBaselineKey(Proj, 'win64'), 'a new unit in the folder changes the key');
+  { control: the tree alone still moves the key, the library listing alone does not touch the tree fingerprint }
+  var Tree:= GateTreeFingerprint(Proj);
+  TFile.WriteAllText(TPath.Combine(Lib, 'GnLib3.pas'), 'x', TEncoding.ANSI);
+  Assert.AreEqual<string>(Tree, GateTreeFingerprint(Proj), 'the library is outside the tree fingerprint');
+  var D:= GateBaselineKey(Proj, 'win64');
+  TFile.AppendAllText(TPath.Combine(Dir, 'GnMain.pas'), ' ', TEncoding.ANSI);
+  Assert.AreNotEqual<string>(D, GateBaselineKey(Proj, 'win64'), 'a tree change changes the key');
+  Assert.AreNotEqual<string>(GateInputsFingerprint(Proj, 'win64'), GateInputsFingerprint(TPath.Combine(CopyFixture('inputs0'), 'Gn.dproj'), 'win64'), 'a project without the library path has other inputs');
+end;
+
+procedure TDLV220fixergateGateTest.LibraryChangeBetweenRunsIsAMiss;
+var
+  L1, L2, L3: string;
+begin
+  if not TT4eDcc.Available then
+  begin
+    Assert.Pass(SKIP_TEXT);
+    Exit;
+  end;
+  var Lib: string;
+  var Dir:= CopyWithLibrary('libmiss', Lib);
+  var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- the reference IS the held compiler slot
+  try
+    var O1:= RunOne(Dir, 'r1', '{ one }' + CRLF, L1);
+    var O2:= RunOne(Dir, 'r2', '{ two }' + CRLF, L2);
+    TFile.AppendAllText(TPath.Combine(Lib, 'GnLib.pas'), CRLF + '{ a library change }' + CRLF, TEncoding.ANSI);
+    var O3:= RunOne(Dir, 'r3', '{ three }' + CRLF, L3);
+    Assert.IsTrue(O1.Applied and O2.Applied and O3.Applied, O1.Detail + ' / ' + O2.Detail + ' / ' + O3.Detail);
+    Assert.IsTrue(O2.BaselineCached, 'control: an unchanged library is a hit');
+    Assert.IsFalse(O3.BaselineCached, 'a library file changed between the runs: its own baseline');
+    Assert.AreEqual<Int64>(2, BaselineLogs([L1, L2, L3]), 'baseline builds: run 1 and run 3');
+  finally
+    Held:= nil;
+  end;
 end;
 
 procedure TDLV220fixergateGateTest.EntryRoundTripAndMisses;
