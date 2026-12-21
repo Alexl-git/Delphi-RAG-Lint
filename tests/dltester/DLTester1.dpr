@@ -443,7 +443,8 @@ uses
   DLT.Area.V210autofixb in 'areas\v210autofixb\DLT.Area.V210autofixb.pas',
   DLT.Area.V210lintspeed3b in 'areas\v210lintspeed3b\DLT.Area.V210lintspeed3b.pas',
   DLT.Area.V210graphml in 'areas\v210graphml\DLT.Area.V210graphml.pas',
-  DLT.Area.V210g07 in 'areas\v210g07\DLT.Area.V210g07.pas';
+  DLT.Area.V210g07 in 'areas\v210g07\DLT.Area.V210g07.pas',
+  DLT.Area.V210r22 in 'areas\v210r22\DLT.Area.V210r22.pas';
 
 const
   EXIT_FAILED = 1;

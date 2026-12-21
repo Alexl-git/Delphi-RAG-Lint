@@ -94,6 +94,20 @@ type
     /// <param name="pName">Control name.</param>
     /// <returns>True for BS_DEFPUSHBUTTON.</returns>
     function IsDefaultButton(const pName: string): Boolean;
+    /// <summary>Whether a check box is ticked.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>BM_GETCHECK = BST_CHECKED.</returns>
+    function IsChecked(const pName: string): Boolean;
+    /// <summary>Chooses an item of the main window menu, as a click on it does.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pItem">Zero-based position of the item in its drop-down.</param>
+    /// <exception cref="EDLGuiDriver">The window has no such menu item.</exception>
+    procedure MenuClick(pTop, pItem: Integer);
+    /// <summary>Whether a main menu item shows a check mark.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pItem">Zero-based position of the item in its drop-down.</param>
+    /// <returns>MF_CHECKED is set.</returns>
+    function MenuChecked(pTop, pItem: Integer): Boolean;
     /// <summary>Number of nodes of a tree view, collapsed ones included.</summary>
     /// <param name="pName">Control name.</param>
     /// <returns>TVM_GETCOUNT.</returns>
@@ -393,6 +407,35 @@ begin
   Result := (GetWindowLong(Control(pName), GWL_STYLE) and BS_TYPE_BITS) = BS_DEFPUSHBUTTON;
 end;
 
+function TDLGuiApp.IsChecked(const pName: string): Boolean;
+begin
+  Result := SendMessage(Control(pName), BM_GETCHECK, 0, 0) = BST_CHECKED;
+end;
+
+function MenuItemId(pForm: HWND; pTop, pItem: Integer; out pSub: HMENU): UINT;
+begin
+  pSub := GetSubMenu(GetMenu(pForm), pTop);
+  if pSub = 0 then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no menu %d', [pTop]);
+  Result := GetMenuItemID(pSub, pItem);
+  if Result = UINT(-1) then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no menu item %d/%d', [pTop, pItem]);
+end;
+
+procedure TDLGuiApp.MenuClick(pTop, pItem: Integer);
+var
+  Sub: HMENU;
+begin
+  SendMessage(FForm, WM_COMMAND, MenuItemId(FForm, pTop, pItem, Sub), 0);
+end;
+
+function TDLGuiApp.MenuChecked(pTop, pItem: Integer): Boolean;
+var
+  Sub: HMENU;
+begin
+  MenuItemId(FForm, pTop, pItem, Sub);
+  Result := (GetMenuState(Sub, pItem, MF_BYPOSITION) and MF_CHECKED) <> 0;
+end;
 function TDLGuiApp.TreeCount(const pName: string): Integer;
 begin
   Result := SendMessage(Control(pName), TVM_GETCOUNT, 0, 0);

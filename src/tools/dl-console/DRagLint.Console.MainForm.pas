@@ -14,6 +14,7 @@ uses
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.Forms,
+  Vcl.Menus,
   Vcl.StdCtrls,
   DRagLint.Console.Model,
   DRagLint.Console.Runner,
@@ -56,7 +57,12 @@ type
     RunPanel: TDLRunPanel;
     lblStatus: TStaticText;
     tmrPoll: TTimer;
-    /// <summary>Reads the command line switches and looks for the engine.</summary>
+    mnuMain: TMainMenu;
+    mniOptions: TMenuItem;
+    mniAskBeforeWrites: TMenuItem;
+    /// <summary>Options > Ask before a command that changes files: unticking it is the permanent yes, ticking it revokes that yes.</summary>
+    /// <param name="Sender">The menu item (it has already changed its tick).</param>
+    procedure mniAskBeforeWritesClick(Sender: TObject);    /// <summary>Reads the command line switches and looks for the engine.</summary>
     /// <param name="Sender">The form.</param>
     procedure FormCreate(Sender: TObject);
     /// <summary>Ends every engine question this window started.</summary>
@@ -90,6 +96,8 @@ type
     procedure FieldsChanged(pSender: TObject);
     procedure ShowCommand;
     procedure RunStatus(const pText: string);
+    procedure ShowAlwaysRunWrites(pOn: Boolean);
+    procedure RememberAlwaysRunWrites(pSender: TObject);
   end;
 
 var
@@ -154,8 +162,10 @@ begin
   ParamForm.OnChange := FieldsChanged;
   RunPanel.OnStatus := RunStatus;
   RunPanel.OnCommandRun := CommandRun;
+  RunPanel.OnAlwaysRunChanged := RememberAlwaysRunWrites;
   ReadSwitches;
   LoadState;
+  ShowAlwaysRunWrites(AlwaysRunWrites(FState));
   RunPanel.SaveTarget := FSaveTo;
   SetTestNames(FTestNames);
   if FTestNames then
@@ -218,6 +228,30 @@ begin
     on E: Exception do  { a locked or full disk must not stop the window }
       lblStatus.Caption := 'history not saved: ' + E.Message;
   end;
+end;
+
+{ The permanent yes to a command that changes files lives in the state file, beside the history. It is shown by the
+  Options item (ticked = the console asks) and obeyed by the run panel. A console without a state file (a test run)
+  keeps it for the session only. }
+procedure TDLConsoleForm.ShowAlwaysRunWrites(pOn: Boolean);
+begin
+  RunPanel.AlwaysRunWrites := pOn;
+  mniAskBeforeWrites.Checked := not pOn;
+  if FStateFile <> '' then
+  begin
+    FState := SetAlwaysRunWrites(FState, pOn);
+    SaveState;
+  end;
+end;
+
+procedure TDLConsoleForm.RememberAlwaysRunWrites(pSender: TObject);
+begin
+  ShowAlwaysRunWrites(RunPanel.AlwaysRunWrites);
+end;
+
+procedure TDLConsoleForm.mniAskBeforeWritesClick(Sender: TObject);
+begin
+  ShowAlwaysRunWrites(not mniAskBeforeWrites.Checked);
 end;
 
 procedure TDLConsoleForm.RememberProject(const pProject: string);

@@ -13,6 +13,7 @@ object DLConsoleForm: TDLConsoleForm
   Font.Name = 'Segoe UI'
   Font.Style = []
   Position = poScreenCenter
+  Menu = mnuMain
   OnCreate = FormCreate
   OnDestroy = FormDestroy
   TextHeight = 15
@@ -81,6 +82,19 @@ object DLConsoleForm: TDLConsoleForm
     BorderStyle = sbsSunken
     ShowAccelChar = False
     TabOrder = 3
+  end
+  object mnuMain: TMainMenu
+    Left = 520
+    Top = 480
+    object mniOptions: TMenuItem
+      Caption = '&Options'
+      object mniAskBeforeWrites: TMenuItem
+        AutoCheck = True
+        Caption = '&Ask before a command that changes files'
+        Checked = True
+        OnClick = mniAskBeforeWritesClick
+      end
+    end
   end
   object tmrPoll: TTimer
     Interval = 100
