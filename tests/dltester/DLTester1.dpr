@@ -387,6 +387,7 @@ uses
   DLT.Area.V210graphout in 'areas\v210graphout\DLT.Area.V210graphout.pas',
   DLT.Area.V210rulemod in 'areas\v210rulemod\DLT.Area.V210rulemod.pas',
   DLT.Area.V210autofixb in 'areas\v210autofixb\DLT.Area.V210autofixb.pas',
+  DLT.Area.V210autofixc in 'areas\v210autofixc\DLT.Area.V210autofixc.pas',
   DLT.Area.V210ruletext in 'areas\v210ruletext\DLT.Area.V210ruletext.pas',
   DLT.Area.V210medbug2 in 'areas\v210medbug2\DLT.Area.V210medbug2.pas',
   DLT.Area.V210ruledata in 'areas\v210ruledata\DLT.Area.V210ruledata.pas',

@@ -1778,12 +1778,36 @@ begin
   Result:= MatchStr(Last, COLLECTION_MEMBERS);
 end;
 
+{ index-loop-to-for-in (v210 N30B, D2): is the loop variable name LItem unusable for the loop ALoop of ADefProc? Any
+  mention of LItem is a clash EXCEPT one inside an earlier `for var LItem in` loop that does not enclose ALoop: sibling
+  loops each scope their own inline variable, so a routine whose first loop was already rewritten (the fix pass that
+  follows a deferred edit) still gets its second loop rewritten }
+function ItemNameTaken(const AFx: TFx; const ADefProc, ALoop: TTSNode): Boolean;
+var
+  Occ: TArray<TTSNode>;
+  O  : TTSNode        ;
+  F  : TTSNode        ;
+  Re : TRegEx         ;
+begin
+  Result:= False;
+  Occ:= nil;
+  Re:= TRegEx.Create('^for\s+var\s+LItem\b', [roIgnoreCase]);
+  CollectIdents(AFx, ADefProc, 'LItem', Occ);
+  for O in Occ do
+  begin
+    F:= Ancestor(O, 'foreach');
+    if F.IsNull or (not Re.IsMatch(AFx.Txt(F)))
+       or ((F.StartByte <= ALoop.StartByte) and (ALoop.EndByte <= F.EndByte)) then Exit(True);
+  end;
+end;
+
 { index-loop-to-for-in: `for I := 0 to High(A) | Length(A) - 1 | L.Count - 1 do`
   whose body reads I ONLY as `A[I]` / `L.Items[I]` -> `for var LItem in A do`
   with every such read replaced by LItem. A read that may be a write declines
   (see ElementRead; a call argument is allowed for a class collection and a
   const array parameter only), as do a string (1-based) or unknown-typed
-  array, nested loops and a routine that already has an LItem. A
+  array, nested loops and a routine that already uses LItem other than as the variable of an earlier sibling
+  for-in loop (v210 N30B, D2). A
   routine-local I used nowhere else is removed through the unused-local fixer. }
 function FixIndexLoopToForIn(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6ebc -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
 var
@@ -1803,7 +1827,7 @@ begin
   if N.IsNull or (not IndexLoopHeader(Fx, N, V, IsInl, Coll, ArrForm)) then Exit;
   Body   := N.ChildByField('body');
   DefProc:= Ancestor(N, 'defProc');
-  if Body.IsNull or DefProc.IsNull or WordIn(Fx.Txt(DefProc), 'LItem') then Exit;
+  if Body.IsNull or DefProc.IsNull or ItemNameTaken(Fx, DefProc, N) then Exit;
   if HasDescendant(Body, 'for') or HasDescendant(Body, 'foreach') then Exit;
   AllowArg:= not ArrForm;
   if (not ArrForm) and IsCollectionTyped(Fx, N, Coll) then Exit;
