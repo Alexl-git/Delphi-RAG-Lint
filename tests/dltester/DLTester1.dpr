@@ -434,7 +434,8 @@ uses
   DLT.V210lintspeed3c.RunMemos in 'areas\v210lintspeed3c\DLT.V210lintspeed3c.RunMemos.pas',
   DLT.Area.V210n10 in 'areas\v210n10\DLT.Area.V210n10.pas',
   DLT.Area.V210n46 in 'areas\v210n46\DLT.Area.V210n46.pas',
-  DLT.Area.V210n48 in 'areas\v210n48\DLT.Area.V210n48.pas';
+  DLT.Area.V210n48 in 'areas\v210n48\DLT.Area.V210n48.pas',
+  DLT.Area.V210n36 in 'areas\v210n36\DLT.Area.V210n36.pas';
 
 const
   EXIT_FAILED = 1;
