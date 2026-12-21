@@ -1,0 +1,7 @@
+# plugin__run_diag_asked_reset_wiring	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_diag_asked_reset_wiring.ps1.log
+the reset procedure is declared in the notifier unit	static+runtime	1	
+the reset has an implementation	static+runtime	1	
+the reset actually clears GDiagAskedFor	static+runtime	1	
+the client-construction block was located in Editor.pas	static+runtime	1	
+the reset is called BEFORE a new LSP client is constructed	static+runtime	1	
+POSITIVE CONTROL: removing the call makes this guard fail	static+runtime	1	

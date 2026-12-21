@@ -1,0 +1,8 @@
+TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	src\delphi-plugin\DragLint.Plugin.EditViewNotifier.pas with GDiagAskedFor.Clear removed from the reset	twin failed 1 of 6; runner failed the same 1 (exit 1)
+TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	src\delphi-plugin\DragLint.Plugin.Editor.pas with the LSP handler publishing as dlpLive	twin failed 2 of 15; runner failed the same 2 (exit 1)
+TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	src\delphi-plugin\DragLint.Plugin.LiveDiagnostics.pas with threadvar GLintRunFailedX	twin failed 1 of 6 (F1); runner failed the same 1 (exit 1)
+TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck	src\delphi-plugin\DragLint.Plugin.Editor.pas with GLspClient.StartX(	twin failed 3 of 5; runner failed the same 3 (exit 1)
+TDLT5cs1UsagesFormBucketsTest.T1UsagesFormBucketsCheck	src\delphi-plugin\DragLint.Plugin.UsagesForm.pas with AddRefGroup('dfm_bindingsX'	twin failed 1 of 4; runner failed the same 1 (exit 1)
+TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	src\delphi-plugin\DragLint.Plugin.Cmd.FindUsagesScope.pas with Caption 'EverywhereX'	twin failed 1 of 13 (C2); runner failed the same 1 (exit 1)
+TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	src\delphi-plugin\DragLint.Plugin.ProcRun.pas with the timeout text "timed outX after"	twin failed 1 of 24 (3c); runner failed the same 1 (exit 1)
+TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	src\delphi-plugin\DragLint.Plugin.HoverNote.pas with NOTE_PREFIX = 'drag-lintX: '	twin failed 12 of 85; runner failed N1-N12 and its H1 aggregate (exit 1)

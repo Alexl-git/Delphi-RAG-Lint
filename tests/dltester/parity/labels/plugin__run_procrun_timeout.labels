@@ -1,0 +1,25 @@
+# plugin__run_procrun_timeout	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_procrun_timeout.ps1.log
+1a quick child exits 0	runtime	1	
+1b quick child output intact	runtime	1	
+2a big-output child exits 0	runtime	1	
+2b every line arrives	runtime	1	
+2c last line intact	runtime	1	
+3a silent child returns within timeout + 2 s	runtime	1	
+3b timeout reported distinctly	runtime	1	
+3c output names the timeout	runtime	1	
+3d direct child is gone	runtime	1	
+3e grandchild was observed	runtime	1	
+3f grandchild (tree) is gone	runtime	1	
+4a chatty child runs past the stall budget to its own exit 0	runtime	1	
+4b every reply is kept	runtime	1	
+4c no timeout notice	runtime	1	
+5a silent sleeper past a short stall budget returns within it + 2 s	runtime	1	
+5b sleeper reports the timeout	runtime	1	
+5c the notice names the stall	runtime	1	
+5d control: same sleeper under a long deadline exits 0	runtime	1	
+5e control: no timeout notice	runtime	1	
+6a big write exits 0	runtime	1	
+6b every byte arrives	runtime	1	
+6c not throttled by the poll slice	runtime	1	
+7a CPU-busy silent child runs past the stall budget to its own exit code	runtime	1	
+7b no timeout notice	runtime	1	

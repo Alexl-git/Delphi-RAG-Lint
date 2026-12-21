@@ -1,0 +1,88 @@
+# plugin__run_v1541_HOVERNOTE	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_v1541_HOVERNOTE.ps1.log
+harness finished within 30 s	static	1	SKIP-ARM not printed in the seed run
+H1 every console check passed	static+runtime	1	
+W1 the package builds HoverNote (dpk + dproj)	static+runtime	1	
+W2 the old text is gone from both hover paths; both take the empty-answer text from HoverNote	static+runtime	1	
+W3 the dwell never reads the caret: no EditView.Position in OnTick (control: the caret-panel link still does)	static+runtime	1	
+W4 the cell comes from the editor UNDER THE POINTER (its own state and view), not from the painter globals	static+runtime	1	
+W5 no cell = no question: the tick exits on a cell that is not text before any request	static+runtime	1	
+W6 an empty answer is remembered, held per tick, and dropped by a re-dwell	static+runtime	1	
+W7 an empty answer is never cached under FLastLspKey	static+runtime	1	
+W8 the queue counts finished index jobs and names the running kind	static+runtime	1	
+W9 the strip composes both texts and lays them out by HoverNote	static+runtime	1	
+W10 the dwell telemetry names source, pointer, grid and token	static+runtime	1	
+W11 the announce names the asked token (no caret announce left in the dwell)	static+runtime	1	
+W12 an engine error is not reported as not indexed	static+runtime	1	
+T1 keyword at column 0	runtime	1	
+T2 identifier	runtime	1	
+T3 blank row	runtime	1	
+T4 word in a block comment	runtime	1	
+T5 second row of a block comment	runtime	1	
+T6 the SAME name in code is an identifier	runtime	1	
+T7 reserved type word	runtime	1	
+T8 directive word	runtime	1	
+T9 two-character operator	runtime	1	
+T10 word in a string with a doubled quote	runtime	1	
+T11 operator after the string	runtime	1	
+T12 character constant	runtime	1	
+T13 hex number	runtime	1	
+T14 real number	runtime	1	
+T15 line comment	runtime	1	
+T16 blank inside a comment	runtime	1	
+T17 compiler directive	runtime	1	
+T18 range start is one digit	runtime	1	
+T19 range operator	runtime	1	
+T20 escaped keyword is an identifier	runtime	1	
+T21 word in a multi-line string	runtime	1	
+T22 code after a multi-line string	runtime	1	
+T23 past the end of the line	runtime	1	
+T24 past the end of the file	runtime	1	
+T25 last character of the file	runtime	1	
+T26 the span is the identifier	runtime	1	
+T27 the blank past a line starts at its end and has no end	runtime	1	
+T28 a caret just after a name is on that name	runtime	1	
+T29 control: the POINTER just after it is on the parenthesis	runtime	1	
+T30 empty source	runtime	1	
+N1 identifier	runtime	1	
+N2 keyword	runtime	1	
+N3 comment	runtime	1	
+N4 string	runtime	1	
+N5 number	runtime	1	
+N6 operator	runtime	1	
+N7 blank row	runtime	1	
+N8 past end of line	runtime	1	
+N9 past end of file	runtime	1	
+N10 directive	runtime	1	
+N11 announce names the asked token	runtime	1	
+N12 announce of a blank	runtime	1	
+N13 a very long token is cut	runtime	1	
+C1 gutter: left of the code	runtime	1	
+C2 first pixel of the code is column 0	runtime	1	
+C3 last pixel of a cell	runtime	1	
+C4 column 9	runtime	1	
+C5 scrolled 20 columns to the right	runtime	1	
+C6 no char width: no cell	runtime	1	
+C7 no left column: no cell	runtime	1	
+M1 nothing remembered	runtime	1	
+M2 the same token is not asked again	runtime	1	
+M3 control: the next token IS asked	runtime	1	
+M4 control: another row IS asked	runtime	1	
+M5 control: another file IS asked	runtime	1	
+M6 an index job finished: asked again	runtime	1	
+M7 re-dwell: asked again	runtime	1	
+M8 past the end of the file is one place	runtime	1	
+S1 idle, no note	runtime	1	
+S2 idle, note	runtime	1	
+S3 index job + note: both	runtime	1	
+S4 index job, no note: as before	runtime	1	
+S5 other job + note: both	runtime	1	
+S6 index job, unknown percent + note	runtime	1	
+S7 unknown percent, no note	runtime	1	
+S8 heartbeat + note	runtime	1	
+S9 heartbeat, no note	runtime	1	
+L1 wide: note, progress, depth and bar all at full width	runtime	1	
+L2 the progress is NEXT TO the note	runtime	1	
+L3 narrower: the note is cut first, the progress and the bar are whole	runtime	1	
+L4 narrow: no note, no bar, the progress text is whole	runtime	1	
+L5 100..1200 px: progress always shown, never covered, whole while a cut note is shown	runtime	1	
+L6 idle: no progress, no bar, the note whole	runtime	1	

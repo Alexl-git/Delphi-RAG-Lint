@@ -1653,3 +1653,11 @@ preprocess__run_multiline_string	67c7607ec	PASS	PASS	exe
 autofix__run_fix_declines	67c7607ec	PASS	PASS	exe
 autofix__run_store_fixes	67c7607ec	PASS	PASS	exe
 autofix__run_fix_newrules	67c7607ec	PASS	PASS	exe
+plugin__run_diag_asked_reset_wiring	67c7607ec	PASS	PASS	exe
+plugin__run_diag_producer_overlays	67c7607ec	PASS	PASS	exe
+plugin__run_live_lint_failure_keeps_findings	67c7607ec	PASS	PASS	exe
+plugin__run_lsp_exe_resolver_wiring	67c7607ec	PASS	PASS	exe
+plugin__run_usages_form_buckets	67c7607ec	PASS	PASS	exe
+plugin__run_v152_FUSCOPE_menu	67c7607ec	PASS	PASS	exe
+plugin__run_procrun_timeout	67c7607ec	PASS	PASS	exe
+plugin__run_v1541_HOVERNOTE	67c7607ec	PASS	PASS	exe
