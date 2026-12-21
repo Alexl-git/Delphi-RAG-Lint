@@ -811,6 +811,9 @@ uses
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.ApplyReload
   , DragLint.Plugin.ModuleReload
+  , DragLint.Plugin.RefactorDialogModel
+  , DragLint.Plugin.RefactorDialog
+  , DragLint.Plugin.FieldToPropertyModel
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.SymbolRow
   , DragLint.Plugin.JobQueue
@@ -6504,7 +6507,8 @@ end;
 /// field. "Name: TType;" becomes "FName: TType;" + "property Name: TType read
 /// FName write FName;". Same-named property means NO call sites need editing --
 /// existing reads/writes transparently route through it. Undoable (single editor
-/// write). Conservative: only a lone "Name: TType;" is converted; multi-name
+/// write, shown first as a one-hunk preview in the shared refactor dialog; Cancel leaves the buffer untouched).
+/// Conservative: only a lone "Name: TType;" is converted; multi-name
 /// lists, inline array/record types, or already-property lines are refused with a
 /// message. The backing FName stays in the current section -- move it to a
 /// 'private'/'strict private' block if you want the field hidden too.</summary>
@@ -6540,24 +6544,41 @@ begin
       'array/record types are not auto-converted.)');
     Exit;
   end;
-  NewText:=
-    Format('%sF%s: %s;', [Indent, Name, Typ]) + sLineBreak +
-    Format('%sproperty %s: %s read F%s write F%s;', [Indent, Name, Typ, Name, Name]);
+  NewText:= FieldToPropertyText(Indent, Name, Typ);
 
-  EPos:= EV.Position;
-  { replace the whole caret line: go to col 1, select to end of line, overwrite }
-  EPos.Move(Row0 + 1, 1);
-  EPos.MoveEOL;
-  { column count of the original line (may include trailing spaces) }
-  var EndCol: Integer:= EPos.Column;
-  EPos.Move(Row0 + 1, 1);
-  EPos.Delete(EndCol - 1);          { remove the old field text, keep the line }
-  EPos.InsertText(NewText);
-  DLT('field2prop', Format('%s: %s -> property (F%s)', [Name, Typ, Name]));
-  ShowMessage(Format('drag-lint: converted "%s" to a property backed by F%s.'#13#10 +
-    '(Move F%s into a private/strict-private section to fully hide it.)', [Name, Name, Name]));
+  { Preview first (owner Q4: IDE-only, preview only in the shared dialog). The runner answers the preview from the
+    model and, for the apply sentinel, writes the buffer: Cancel/Close never touches it. The dialog's Apply is what
+    makes the single undoable editor write below. }
+  var PreviewJson: string:= FieldToPropertyPreviewJson(FileName, Row0 + 1, RawLn, NewText);
+  var Spec: TRefactorDialogSpec:= Default(TRefactorDialogSpec);
+  Spec.Title:= 'drag-lint: Convert Field to Property';
+  Spec.What:= 'Convert Field to Property';
+  Spec.Verb:= 'field-to-property';
+  var Row: Integer:= Row0;
+  var View: IOTAEditView:= EV;
+  ShowSharedRefactorDialog(Spec,
+    procedure(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone)
+    begin
+      if pCmdLine <> FIELD_TO_PROPERTY_APPLY_CMD then
+      begin
+        pDone(0, PreviewJson);
+        Exit;
+      end;
+      var EPos: IOTAEditPosition:= View.Position;
+      { replace the whole caret line: go to col 1, select to end of line, overwrite }
+      EPos.Move(Row + 1, 1);
+      EPos.MoveEOL;
+      { column count of the original line (may include trailing spaces) }
+      var EndCol: Integer:= EPos.Column;
+      EPos.Move(Row + 1, 1);
+      EPos.Delete(EndCol - 1);          { remove the old field text, keep the line }
+      EPos.InsertText(NewText);
+      DLT('field2prop', Format('%s: %s -> property (F%s)', [Name, Typ, Name]));
+      pDone(0, 'converted "' + Name + '" to a property backed by F' + Name +
+        '. Move F' + Name + ' into a private/strict-private section to fully hide it.');
+    end,
+    nil, nil, nil);
 end;
-
 { Modal single-choice picker built at runtime (no .dfm -- avoids the design-time
   EResNotFound trap). Shows AItems in a listbox; returns the chosen 0-based index
   or -1 if cancelled. Double-click or OK confirms. Used by Go-to-Definition when a
@@ -7431,28 +7452,6 @@ begin
   else ShowMessage('drag-lint: Extract Method is not available (keystroke module not loaded).');
 end;
 
-/// <summary>Generates a Byte-family record helper for an enum type
-/// (create-enum-helper); preview by default.</summary>
-procedure InvokeCreateEnumHelper(Sender: TObject);
-var
-  Db: string;
-begin
-  if not DLNeedDb(Db) then Exit;
-  DLQNamePrefillThen(Db,
-    procedure(ADefault: string)
-    var
-      Q: string;
-      Apply: Boolean;
-    begin
-      if not DLAskQNameFrom(ADefault, Q) then Exit;
-      if not DLAskApply('Generate a record helper for enum "' + Q + '"?', Apply) then Exit;
-      DLSaveAllIfApply(Apply);
-      DLRunReport(Format('create-enum-helper --qname "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
-        'drag-lint-enum-helper.txt');
-    end);
-end;
-
-
 /// <summary>Lists the record/class helpers that target a type (helpers-of).</summary>
 procedure InvokeHelpersOf(Sender: TObject);
 var
@@ -8017,9 +8016,8 @@ begin
   SubRefactor.Caption:= 'Refactor';
   RootMenu.Add(SubRefactor);
   AddWrappedItem(SubRefactor, 'Rename Symbol...'        , InvokeRename          );
-  AddWrappedItem(SubRefactor, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
   AddWrappedItem(SubRefactor, 'Extract Method (selection)... (Ctrl+Alt+M)', InvokeExtractMethodMenu);
-  AddWrappedItem(SubRefactor, 'Enum Record Helper (symbol)...', InvokeCreateEnumHelper);
+  AddWrappedItem(SubRefactor, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
   AddWrappedItem(SubRefactor, 'Helpers of Type...'      , InvokeHelpersOf       );
   AddWrappedItem(SubRefactor, 'Allow a Finding on This Line...', InvokeAllowFinding);
   AddWrappedItem(RootMenu, 'Format with YADF'           , InvokeFormatYadf      );

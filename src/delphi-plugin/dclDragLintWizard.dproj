@@ -231,6 +231,7 @@
         <DCCReference Include="DragLint.Plugin.UnwithSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.Unwith.pas"/>
         <DCCReference Include="DragLint.Plugin.EnumHelperSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.FieldToPropertyModel.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.EnumHelper.pas"/>
         <DCCReference Include="DragLint.Plugin.NarrowParamModel.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.NarrowParam.pas"/>

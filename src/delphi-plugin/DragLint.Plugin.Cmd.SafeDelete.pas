@@ -88,7 +88,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F03';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Extract Method (selection)... (Ctrl+Alt+M)';
+  Command.AfterCaption:= 'Rename Symbol...';
   Command.Caption:= SAFE_DELETE_CAPTION;
   Command.Visible:= True;
   Command.Click:= InvokeSafeDelete;

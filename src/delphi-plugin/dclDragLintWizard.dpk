@@ -179,6 +179,7 @@ contains
   DragLint.Plugin.UnwithSpec in 'DragLint.Plugin.UnwithSpec.pas',
   DragLint.Plugin.Cmd.Unwith in 'DragLint.Plugin.Cmd.Unwith.pas',
   DragLint.Plugin.EnumHelperSpec in 'DragLint.Plugin.EnumHelperSpec.pas',
+  DragLint.Plugin.FieldToPropertyModel in 'DragLint.Plugin.FieldToPropertyModel.pas',
   DragLint.Plugin.Cmd.EnumHelper in 'DragLint.Plugin.Cmd.EnumHelper.pas',
   DragLint.Plugin.NarrowParamModel in 'DragLint.Plugin.NarrowParamModel.pas',
   DragLint.Plugin.Cmd.NarrowParam in 'DragLint.Plugin.Cmd.NarrowParam.pas',
