@@ -1914,3 +1914,8 @@ preprocess__run_oracle_corpus	9f368dd9c	PASS	PASS	exe
 refactor__run_extract_method	9f368dd9c	PASS	PASS	exe
 reviewmarker__run_allow_command	9f368dd9c	PASS	PASS	exe
 reviewmarker__run_allow_refuses_codeless_line	9f368dd9c	PASS	PASS	exe
+autotest__run_v156_CONI	c08cd3738	PASS	PASS	exe
+autotest__run_v154_FLOW	c08cd3738	PASS	PASS	exe
+autotest__run_v154_SQL	c08cd3738	PASS	PASS	exe
+autotest__run_v161_SITE2_depth	c08cd3738	PASS	PASS	exe
+plugin__run_vscode_node_tests	c08cd3738	PASS	PASS	exe

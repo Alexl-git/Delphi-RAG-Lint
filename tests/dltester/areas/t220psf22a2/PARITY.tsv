@@ -1,0 +1,149 @@
+autotest__run_v154_FLOW	managed-result-read-first has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:87 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:95 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:101 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:110 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:117 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:123 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:129 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:135 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:251 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:263 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:286 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:302 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:316 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:331 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowResult.pas:452 managed-result-read-first	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	managed-result-read-first is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	managed-result-read-first reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	same-variable-two-var-params has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:92 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:93 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:96 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:97 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:114 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:115 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:116 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:117 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowArgs.pas:118 same-variable-two-var-params	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	same-variable-two-var-params is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	same-variable-two-var-params reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	address-of-nested-routine has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:47 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:48 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:53 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:54 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:55 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:56 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowNested.pas:95 address-of-nested-routine	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	address-of-nested-routine is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	address-of-nested-routine reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	var-param-never-written has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:68 var-param-never-written	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:73 var-param-never-written	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:78 var-param-never-written	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:84 var-param-never-written	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:254 var-param-never-written	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	var-param-never-written is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	var-param-never-written reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	value-param-assigned has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:87 value-param-assigned	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:157 value-param-assigned	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:164 value-param-assigned	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:170 value-param-assigned	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowParams.pas:179 value-param-assigned	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	value-param-assigned is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	value-param-assigned reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	constant-return has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowConst.pas:41 constant-return	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowConst.pas:52 constant-return	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowConst.pas:59 constant-return	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowConst.pas:65 constant-return	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowConst.pas:138 constant-return	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	constant-return is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	constant-return reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	redundant-field-init has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:67 redundant-field-init	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:68 redundant-field-init	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:69 redundant-field-init	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:70 redundant-field-init	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:98 redundant-field-init	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowInit.pas:105 redundant-field-init	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	redundant-field-init is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	redundant-field-init reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	absolute-overlay has at least three firing controls	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowOverlay.pas:15 absolute-overlay	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowOverlay.pas:36 absolute-overlay	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowOverlay.pas:38 absolute-overlay	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowOverlay.pas:48 absolute-overlay	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	fires FlowOverlay.pas:49 absolute-overlay	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	absolute-overlay is silent elsewhere	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	absolute-overlay reports a line once	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	managed-result-read-first reports the same lines of FlowResult.pas without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	same-variable-two-var-params is silent without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	address-of-nested-routine reports the same lines of FlowNested.pas without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	var-param-never-written is silent without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	value-param-assigned reports the same lines of FlowInit.pas without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	constant-return is silent without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	redundant-field-init reports the same lines of FlowInit.pas without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	absolute-overlay reports the same lines of FlowOverlay.pas without the index	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	managed-result-read-first is ON by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	same-variable-two-var-params is ON by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	address-of-nested-routine is ON by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	var-param-never-written is OFF by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	value-param-assigned is OFF by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	constant-return is OFF by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	redundant-field-init is OFF by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	absolute-overlay is OFF by default	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	--enable turns var-param-never-written on	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	--enable turns value-param-assigned on	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	--enable turns constant-return on	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	--enable turns redundant-field-init on	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_FLOW	--enable turns absolute-overlay on	TDLT2i1FlowTest.I1FlowCheck	exe	check-for-check
+autotest__run_v154_SQL	sql-param-mismatch has firing controls	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires DataMod.pas:22 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires DataMod.pas:26 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires Other.pas:9 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ParamCases.pas:16 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ParamCases.pas:31 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ParamCases.pas:39 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ParamCases.pas:40 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ParamCases.pas:44 sql-param-mismatch	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	sql-param-mismatch is silent elsewhere	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	query-in-loop has firing controls	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:73 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:79 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:80 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:81 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:82 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:84 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:88 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:92 query-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	query-in-loop is silent elsewhere	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	field-by-name-in-loop has firing controls	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ArrayDml.pas:20 field-by-name-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires ArrayDml.pas:30 field-by-name-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	fires LoopCases.pas:78 field-by-name-in-loop	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	field-by-name-in-loop is silent elsewhere	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	query-in-loop fires with no --rule and no --enable (default ON)	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	ParamByName part is off with threshold 0, FieldByName is not	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	a loop with FieldByName is reported once (its fix must not be offered twice)	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	the fixture has five local cases	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	locals are judged without the index, the constant of another unit is not	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	and nothing else is	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	form datasets need the index	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+autotest__run_v154_SQL	positive control: lint with the index reports them	TDLT2i1SqlTest.I1SqlCheck	exe	check-for-check
+plugin__run_vscode_node_tests	communities.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	context.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	deferredhover.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	disablerule.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	engineautoupdate.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	enginehold.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	enginestale.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	exceptionfacts.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	explorer.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	graphpage.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	plannedstop.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	projectsettings.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	restartguard.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check
+plugin__run_vscode_node_tests	serverargs.test.js	TDLT220psf22a2VscodeNodeTest.T1VscodeNodeCheck	exe	check-for-check

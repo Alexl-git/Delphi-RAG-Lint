@@ -1,0 +1,103 @@
+# autotest__run_v154_FLOW  runtime labels (every [PASS] line of the runner on the private engine; fires FILE:LINE checks are folded per rule in the twin, see its remarks)
+managed-result-read-first has at least three firing controls	static+runtime	1	
+fires FlowResult.pas:87 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:95 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:101 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:110 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:117 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:123 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:129 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:135 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:251 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:263 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:286 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:302 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:316 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:331 managed-result-read-first	static+runtime	1	
+fires FlowResult.pas:452 managed-result-read-first	static+runtime	1	
+managed-result-read-first is silent elsewhere	static+runtime	1	
+managed-result-read-first reports a line once	static+runtime	1	
+same-variable-two-var-params has at least three firing controls	static+runtime	1	
+fires FlowArgs.pas:92 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:93 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:96 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:97 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:114 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:115 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:116 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:117 same-variable-two-var-params	static+runtime	1	
+fires FlowArgs.pas:118 same-variable-two-var-params	static+runtime	1	
+same-variable-two-var-params is silent elsewhere	static+runtime	1	
+same-variable-two-var-params reports a line once	static+runtime	1	
+address-of-nested-routine has at least three firing controls	static+runtime	1	
+fires FlowNested.pas:47 address-of-nested-routine	static+runtime	1	
+fires FlowNested.pas:48 address-of-nested-routine	static+runtime	1	
+fires FlowNested.pas:53 address-of-nested-routine	static+runtime	1	
+fires FlowNested.pas:54 address-of-nested-routine	static+runtime	1	
+fires FlowNested.pas:55 address-of-nested-routine	static+runtime	1	
+fires FlowNested.pas:56 address-of-nested-routine	static+runtime	1	
+fires FlowNested.pas:95 address-of-nested-routine	static+runtime	1	
+address-of-nested-routine is silent elsewhere	static+runtime	1	
+address-of-nested-routine reports a line once	static+runtime	1	
+var-param-never-written has at least three firing controls	static+runtime	1	
+fires FlowParams.pas:68 var-param-never-written	static+runtime	1	
+fires FlowParams.pas:73 var-param-never-written	static+runtime	1	
+fires FlowParams.pas:78 var-param-never-written	static+runtime	1	
+fires FlowParams.pas:84 var-param-never-written	static+runtime	1	
+fires FlowParams.pas:254 var-param-never-written	static+runtime	1	
+var-param-never-written is silent elsewhere	static+runtime	1	
+var-param-never-written reports a line once	static+runtime	1	
+value-param-assigned has at least three firing controls	static+runtime	1	
+fires FlowInit.pas:87 value-param-assigned	static+runtime	1	
+fires FlowParams.pas:157 value-param-assigned	static+runtime	1	
+fires FlowParams.pas:164 value-param-assigned	static+runtime	1	
+fires FlowParams.pas:170 value-param-assigned	static+runtime	1	
+fires FlowParams.pas:179 value-param-assigned	static+runtime	1	
+value-param-assigned is silent elsewhere	static+runtime	1	
+value-param-assigned reports a line once	static+runtime	1	
+constant-return has at least three firing controls	static+runtime	1	
+fires FlowConst.pas:41 constant-return	static+runtime	1	
+fires FlowConst.pas:52 constant-return	static+runtime	1	
+fires FlowConst.pas:59 constant-return	static+runtime	1	
+fires FlowConst.pas:65 constant-return	static+runtime	1	
+fires FlowConst.pas:138 constant-return	static+runtime	1	
+constant-return is silent elsewhere	static+runtime	1	
+constant-return reports a line once	static+runtime	1	
+redundant-field-init has at least three firing controls	static+runtime	1	
+fires FlowInit.pas:67 redundant-field-init	static+runtime	1	
+fires FlowInit.pas:68 redundant-field-init	static+runtime	1	
+fires FlowInit.pas:69 redundant-field-init	static+runtime	1	
+fires FlowInit.pas:70 redundant-field-init	static+runtime	1	
+fires FlowInit.pas:98 redundant-field-init	static+runtime	1	
+fires FlowInit.pas:105 redundant-field-init	static+runtime	1	
+redundant-field-init is silent elsewhere	static+runtime	1	
+redundant-field-init reports a line once	static+runtime	1	
+absolute-overlay has at least three firing controls	static+runtime	1	
+fires FlowOverlay.pas:15 absolute-overlay	static+runtime	1	
+fires FlowOverlay.pas:36 absolute-overlay	static+runtime	1	
+fires FlowOverlay.pas:38 absolute-overlay	static+runtime	1	
+fires FlowOverlay.pas:48 absolute-overlay	static+runtime	1	
+fires FlowOverlay.pas:49 absolute-overlay	static+runtime	1	
+absolute-overlay is silent elsewhere	static+runtime	1	
+absolute-overlay reports a line once	static+runtime	1	
+managed-result-read-first reports the same lines of FlowResult.pas without the index	static+runtime	1	
+same-variable-two-var-params is silent without the index	static+runtime	1	
+address-of-nested-routine reports the same lines of FlowNested.pas without the index	static+runtime	1	
+var-param-never-written is silent without the index	static+runtime	1	
+value-param-assigned reports the same lines of FlowInit.pas without the index	static+runtime	1	
+constant-return is silent without the index	static+runtime	1	
+redundant-field-init reports the same lines of FlowInit.pas without the index	static+runtime	1	
+absolute-overlay reports the same lines of FlowOverlay.pas without the index	static+runtime	1	
+managed-result-read-first is ON by default	static+runtime	1	
+same-variable-two-var-params is ON by default	static+runtime	1	
+address-of-nested-routine is ON by default	static+runtime	1	
+var-param-never-written is OFF by default	static+runtime	1	
+value-param-assigned is OFF by default	static+runtime	1	
+constant-return is OFF by default	static+runtime	1	
+redundant-field-init is OFF by default	static+runtime	1	
+absolute-overlay is OFF by default	static+runtime	1	
+--enable turns var-param-never-written on	static+runtime	1	
+--enable turns value-param-assigned on	static+runtime	1	
+--enable turns constant-return on	static+runtime	1	
+--enable turns redundant-field-init on	static+runtime	1	
+--enable turns absolute-overlay on	static+runtime	1	

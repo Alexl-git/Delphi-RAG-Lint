@@ -1,0 +1,34 @@
+# autotest__run_v154_SQL  runtime labels (every [PASS] line of the runner on the private engine; fires FILE:LINE checks are folded per rule in the twin, see its remarks)
+sql-param-mismatch has firing controls	static+runtime	1	
+fires DataMod.pas:22 sql-param-mismatch	static+runtime	1	
+fires DataMod.pas:26 sql-param-mismatch	static+runtime	1	
+fires Other.pas:9 sql-param-mismatch	static+runtime	1	
+fires ParamCases.pas:16 sql-param-mismatch	static+runtime	1	
+fires ParamCases.pas:31 sql-param-mismatch	static+runtime	1	
+fires ParamCases.pas:39 sql-param-mismatch	static+runtime	1	
+fires ParamCases.pas:40 sql-param-mismatch	static+runtime	1	
+fires ParamCases.pas:44 sql-param-mismatch	static+runtime	1	
+sql-param-mismatch is silent elsewhere	static+runtime	1	
+query-in-loop has firing controls	static+runtime	1	
+fires LoopCases.pas:73 query-in-loop	static+runtime	1	
+fires LoopCases.pas:79 query-in-loop	static+runtime	1	
+fires LoopCases.pas:80 query-in-loop	static+runtime	1	
+fires LoopCases.pas:81 query-in-loop	static+runtime	1	
+fires LoopCases.pas:82 query-in-loop	static+runtime	1	
+fires LoopCases.pas:84 query-in-loop	static+runtime	1	
+fires LoopCases.pas:88 query-in-loop	static+runtime	1	
+fires LoopCases.pas:92 query-in-loop	static+runtime	1	
+query-in-loop is silent elsewhere	static+runtime	1	
+field-by-name-in-loop has firing controls	static+runtime	1	
+fires ArrayDml.pas:20 field-by-name-in-loop	static+runtime	1	
+fires ArrayDml.pas:30 field-by-name-in-loop	static+runtime	1	
+fires LoopCases.pas:78 field-by-name-in-loop	static+runtime	1	
+field-by-name-in-loop is silent elsewhere	static+runtime	1	
+query-in-loop fires with no --rule and no --enable (default ON)	static+runtime	1	
+ParamByName part is off with threshold 0, FieldByName is not	static+runtime	1	
+a loop with FieldByName is reported once (its fix must not be offered twice)	static+runtime	1	
+the fixture has five local cases	static+runtime	1	
+locals are judged without the index, the constant of another unit is not	static+runtime	1	
+and nothing else is	static+runtime	1	
+form datasets need the index	static+runtime	1	
+positive control: lint with the index reports them	static+runtime	1	

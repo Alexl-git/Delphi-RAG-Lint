@@ -1,0 +1,15 @@
+# plugin__run_vscode_node_tests  runtime labels (every [PASS] line of the runner)
+communities.test.js	static+runtime	1	
+context.test.js	static+runtime	1	
+deferredhover.test.js	static+runtime	1	
+disablerule.test.js	static+runtime	1	
+engineautoupdate.test.js	static+runtime	1	
+enginehold.test.js	static+runtime	1	
+enginestale.test.js	static+runtime	1	
+exceptionfacts.test.js	static+runtime	1	
+explorer.test.js	static+runtime	1	
+graphpage.test.js	static+runtime	1	
+plannedstop.test.js	static+runtime	1	
+projectsettings.test.js	static+runtime	1	
+restartguard.test.js	static+runtime	1	
+serverargs.test.js	static+runtime	1	
