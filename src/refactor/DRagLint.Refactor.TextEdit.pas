@@ -189,6 +189,29 @@ type
     function Encode(const AText: string): TBytes;
   end;
 
+  /// <summary>One file of an edit set applied in memory (TTextEditApplier.ApplyInMemory, 2.1 F01).</summary>
+  /// <remarks>
+  /// Exists = False: the file is missing (Apply skips it; the edits for it are not counted as skipped).
+  /// Applied = 0: no edit changed the file; Apply leaves it alone, NewText = OldText. Otherwise Fmt.Encode(NewText)
+  /// are the exact bytes Apply writes. Value type; Fmt.Encoding is an RTL singleton, never freed.
+  /// </remarks>
+  TTextEditFileResult = record
+    /// <summary>The path under its first spelling in the plan (Apply groups case-insensitively).</summary>
+    Path: string;
+    /// <summary>False when the file does not exist.</summary>
+    Exists: Boolean;
+    /// <summary>How the file is stored; the write keeps it.</summary>
+    Fmt: TTextFileFormat;
+    /// <summary>The file's bytes as read (the .bak content).</summary>
+    OldBytes: TBytes;
+    /// <summary>The decoded current text.</summary>
+    OldText: string;
+    /// <summary>The text Apply writes (OldText when Applied = 0).</summary>
+    NewText: string;
+    /// <summary>The number of edits that changed the file.</summary>
+    Applied: Integer;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.ConvertApply.RefuseUnapplicablePlan (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSafeDelete (DRagLint.CLI.pas),
@@ -339,6 +362,19 @@ type
     /// </remarks>
     class function Apply(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean;
       out ASkippedEdits: Integer): Integer; overload;
+    /// <summary>The whole of Apply except the writes: every file of the edit set read, decoded and edited in memory
+    /// (2.1 F01, the refactor-preview/1 source).</summary>
+    /// <param name="AEdits">The edit set.</param>
+    /// <param name="AQuiet">True suppresses the overlapping-delete note on stderr (a preview is not a refusal).</param>
+    /// <param name="ASkippedEdits">Out: the edits the pre-write validation dropped, counted as Apply counts them.</param>
+    /// <returns>One entry per distinct file (case-insensitive), in Apply's write order.</returns>
+    /// <exception cref="EEncodingError">A file's bytes do not decode.</exception>
+    /// <remarks>
+    /// Apply writes Fmt.Encode(NewText) of every entry with Applied &gt; 0 and nothing else, so a preview built from
+    /// this result is the apply byte for byte, by construction. Reads files; writes nothing.
+    /// </remarks>
+    class function ApplyInMemory(const AEdits: TArray<TTextEdit>; AQuiet: Boolean;
+      out ASkippedEdits: Integer): TArray<TTextEditFileResult>;
     /// <summary>Human-readable preview of the edit set.</summary>
     /// <param name="AEdits"><!-- drag-lint:auto type -->const TArray&lt;TTextEdit&gt;</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: SB.ToString.</returns>
@@ -1590,18 +1626,37 @@ end;
 class function TTextEditApplier.Apply(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean;
   out ASkippedEdits: Integer): Integer;
 var
+  Touched: Integer;
+begin
+  Touched:= 0;
+  { 2.1 F01: the edits are applied in memory by ApplyInMemory -- the very routine
+    --preview-json reports from -- and only written here. }
+  for var R: TTextEditFileResult in ApplyInMemory(AEdits, False, ASkippedEdits) do
+  begin
+    { Nothing survived validation for this file: leave it exactly as found --
+      no backup, no rewrite, not counted. The re-serialization is NOT
+      byte-preserving (TStringList + one line-break style), so writing here
+      would edit a file on behalf of zero applied edits. }
+    if (not R.Exists) or (R.Applied = 0) then Continue;
+    { The .bak waits until something changed; OldBytes holds the original. }
+    if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);
+    FailWriteForTests(Touched + 1, R.Path);
+    TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText));
+    Inc(Touched);
+  end;
+  Result:= Touched;
+end;
+
+class function TTextEditApplier.ApplyInMemory(const AEdits: TArray<TTextEdit>; AQuiet: Boolean;
+  out ASkippedEdits: Integer): TArray<TTextEditFileResult>;
+var
   FileMap : TDictionary<string, TList<TTextEdit>>;
   E       : TTextEdit;
   Group   : TList<TTextEdit>;
   Pair    : TPair<string, TList<TTextEdit>>;
-  RawBytes: TBytes;
-  Fmt     : TTextFileFormat;
-  OldText : string;
-  NewText : string;
-  Touched : Integer;
-  AppliedInFile: Integer;
+  R       : TTextEditFileResult;
 begin
-  Touched:= 0;
+  Result:= nil;
   ASkippedEdits:= 0;
   { Ruling 13: group by path CASE-INSENSITIVELY. Two owners of a shared unit
     store it as BASICS.PAS and Basics.pas; as two groups the second re-read the
@@ -1619,31 +1674,23 @@ begin
 
     for Pair in FileMap do
     begin
-      if not TFile.Exists(Pair.Key) then Continue;
-      RawBytes:= TFile.ReadAllBytes(Pair.Key);
-      { The .bak used to be written before a single edit had been evaluated --
-        so a file whose every edit the guard rejected still got a backup, was
-        still rewritten, and still counted as touched. RawBytes holds the
-        original, so the backup waits until something changed. }
-      { F8: decode by the file's BOM (none = ANSI, as before) and write back in
-        the same encoding, BOM included. }
-      Fmt:= TTextFileFormat.Decode(RawBytes, OldText);
-      NewText:= ApplyGroup(Pair.Key, OldText, Pair.Value, False, ASkippedEdits, AppliedInFile);
-      { Nothing survived validation for this file: leave it exactly as found --
-        no backup, no rewrite, not counted. The re-serialization is NOT
-        byte-preserving (TStringList + one line-break style), so writing here
-        would edit a file on behalf of zero applied edits. }
-      if AppliedInFile = 0 then Continue;
-      if AWriteBackups then TFile.WriteAllBytes(Pair.Key + '.bak', RawBytes);
-      FailWriteForTests(Touched + 1, Pair.Key);
-      TFile.WriteAllBytes(Pair.Key, Fmt.Encode(NewText));
-      Inc(Touched);
+      R:= Default(TTextEditFileResult);
+      R.Path  := Pair.Key;
+      R.Exists:= TFile.Exists(Pair.Key);
+      if R.Exists then
+      begin
+        R.OldBytes:= TFile.ReadAllBytes(Pair.Key);
+        { F8: decode by the file's BOM (none = ANSI, as before); the writer
+          encodes back in the same encoding, BOM included. }
+        R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText);
+        R.NewText:= ApplyGroup(Pair.Key, R.OldText, Pair.Value, AQuiet, ASkippedEdits, R.Applied);
+      end;
+      Result:= Result + [R];
     end;
   finally
     for Pair in FileMap do Pair.Value.Free;
     FileMap.Free;
   end;
-  Result:= Touched;
 end;
 
 class function TTextEditApplier.RenderDryRun(const AEdits: TArray<TTextEdit>): string;
