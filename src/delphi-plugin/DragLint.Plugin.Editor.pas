@@ -800,6 +800,8 @@ uses
   , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
+  , DragLint.Plugin.GhostDfm       { GHOST-1: the overlay manifest (pure) }
+  , DragLint.Plugin.GhostDfmOta    { GHOST-1: an open form editor as IGhostFormSource }
   , { PLAN-lint-tree P3/P5: the interface-change fan-out. FanOut does NOT use
       Editor, so this arrow only goes one way. }
     DragLint.Plugin.FanOut
@@ -4002,61 +4004,65 @@ end; // function
   edit several units and switch between them, the compile sees ALL the unsaved
   content at once -- not just the active tab. Returns the overlay count;
   AManifestPath = '' when none. ATempFiles lists every temp (incl. the manifest)
-  to delete afterwards. MUST be called on the main thread (OTAPI access). }
+  to delete afterwards. MUST be called on the main thread (OTAPI access).
+  GHOST-1 (2.2): with DRAGLINT_GHOST_DFM=1 a module whose form designer is
+  MODIFIED (IOTAEditor.Modified on its IOTAFormEditor) also adds its .dfm text
+  plus its owning .pas; the rules live in DragLint.Plugin.GhostDfm. Any failure
+  on a form degrades to the .pas-only overlay. }
 function CollectUnsavedOverlays(out AManifestPath: string; out ATempFiles: TArray<string>): Integer;
 var
-  MS          : IOTAModuleServices;
-  M           : Integer           ;
-  FE          : Integer           ;
-  Modu        : IOTAModule        ;
-  Src         : IOTASourceEditor  ;
-  Path        : string            ;
-  BufText     : string            ;
-  Tmp         : string            ;
-  ManifestText: string            ;
-  BufBytes    : TBytes            ;
-  DiskBytes   : TBytes            ;
-  Temps       : TList<string>     ;
+  MS       : IOTAModuleServices   ;
+  M        : Integer              ;
+  FE       : Integer              ;
+  Modu     : IOTAModule           ;
+  Src      : IOTASourceEditor     ;
+  FormEd   : IOTAFormEditor       ;
+  Path     : string               ;
+  PasPath  : string               ;
+  BufText  : string               ;
+  BufBytes : TBytes               ;
+  DiskBytes: TBytes               ;
+  Overlays : TGhostOverlayManifest;
+  WithDfm  : Boolean              ;
 begin
   Result:= 0; AManifestPath:= ''; SetLength(ATempFiles, 0);
   if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
-  ManifestText:= '';
-  Temps:= TList<string>.Create;
+  WithDfm:= GhostDfmEnabled;
+  Overlays:= TGhostOverlayManifest.Create;
   try
     for M:= 0 to MS.ModuleCount - 1 do
     begin
       Modu:= MS.Modules[M];
       if Modu = nil then Continue;
-      { the byte-diff below is the real 'is this unsaved?' test -- no IOTAModule
-        Modified flag needed (and it isn't exposed on this interface version). }
+      PasPath:= '';
+      FormEd:= nil;
+      { the byte-diff below is the real 'is this unsaved?' test for a .pas -- no
+        IOTAModule Modified flag needed (and it isn't exposed on this interface version). }
       for FE:= 0 to Modu.GetModuleFileCount - 1 do
       begin
+        { a form editor is not a source editor: keep it and go on }
+        if WithDfm and (FormEd = nil) and Supports(Modu.GetModuleFileEditor(FE), IOTAFormEditor, FormEd) then Continue;
         if not Supports(Modu.GetModuleFileEditor(FE), IOTASourceEditor, Src) then Continue;
         Path:= Src.FileName;
         if (not SameText(ExtractFileExt(Path), '.pas')) or (not FileExists(Path)) then Continue;
+        PasPath:= Path;
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;
         BufBytes:= TEncoding.ANSI.GetBytes(BufText);
         { skip if this .pas buffer equals disk (e.g. only the form/.dfm changed) }
         try DiskBytes:= TFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;
         if (Length(BufBytes) = Length(DiskBytes)) and ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
-        Tmp:= TPath.Combine(TPath.GetTempPath, Format('draglint-ov-%d-%d.pas', [GetTickCount, Temps.Count]));
-        try TFile.WriteAllBytes(Tmp, BufBytes); except Continue; end;
-        Temps.Add(Tmp);
-        ManifestText:= ManifestText + Path + #9 + Tmp + sLineBreak;
-        Inc(Result);
+        Overlays.AddPas(Path, BufBytes);
       end; // for
+      if WithDfm and (FormEd <> nil) and (PasPath <> '') then
+        Overlays.AddForm(TOtaGhostFormSource.Create(FormEd, PasPath));
     end; // for
-    if Result > 0 then
-    begin
-      AManifestPath:= TPath.Combine(TPath.GetTempPath, Format('draglint-ov-manifest-%d.txt', [GetTickCount]));
-      try TFile.WriteAllText(AManifestPath, ManifestText, TEncoding.ASCII);
-      except AManifestPath:= ''; end;
-      if AManifestPath <> '' then Temps.Add(AManifestPath);
-    end;
-    ATempFiles:= Temps.ToArray;
+    Result:= Overlays.Stage(TPath.GetTempPath, IntToStr(GetTickCount), AManifestPath, ATempFiles);
+    if WithDfm then
+      DebugLog(Format('GhostDfm: %d overlay(s), %d form(s) modified, %d form read failure(s)',
+        [Result, Overlays.DfmCount, Overlays.FormFailures]));
   finally
-    Temps.Free;
+    Overlays.Free;
   end; // try
 end; // function
 
