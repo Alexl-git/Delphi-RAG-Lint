@@ -1345,6 +1345,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ProjectDeclaresTypeName(const ALc: string): Boolean;
+    /// <summary>2.3 XRES23H: a head type name the project ALSO declares (`TArray`: Spring.TArray in ORM3 CLIENT) names
+    /// a LIBRARY type at the site -- Delphi's rule: the site's own unit first, then its uses, the unit used LAST
+    /// winning; a COND-SEL project copy's type is the library's.</summary>
+    /// <param name="ACallRef">The site (its file and line pick the uses in scope).</param>
+    /// <param name="AHeadLc">The lower-cased bare head name.</param>
+    /// <returns>True when the unit that wins is a library unit or a project copy; False when it is a project unit, the
+    /// site's own unit declares a type of the name, or no unit in scope declares it.</returns>
+    function LibraryTypeInScope(const ACallRef: TReference; const AHeadLc: string): Boolean;
     /// <summary>1.67 COPYBIND-167: drops from AMatches[AFrom..] every routine declared in a COND-SEL
     /// project copy, when at least one candidate there is declared OUTSIDE the copies.</summary>
     /// <param name="AMatches">The routine candidates of one bare name; edited in place.</param>
@@ -15592,6 +15600,26 @@ begin
     if not FCopyFiles.ContainsKey(S.FileId) then Exit(True);
 end;
 
+function TCallResolver.LibraryTypeInScope(const ACallRef: TReference; const AHeadLc: string): Boolean;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= False;
+  if not IsValidIdent(AHeadLc) or not FNameToCands.TryGetValue(AHeadLc, Cands) then Exit;
+  for var S: TSymbol in Cands do
+    if S.FileId = ACallRef.FileId then Exit; { the site's own unit declares it (nested included): the project's }
+  var InScope: TArray<string>:= SiteUsesInOrder(ACallRef);
+  for var I: Integer:= High(InScope) downto 0 do
+  begin
+    for var S: TSymbol in Cands do
+    begin
+      var Stem: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(S.FileId)), '');
+      if SameText(Stem, InScope[I]) and SameText(SymbolById(S.Id).QualifiedName, Stem + '.' + S.Name) then { a name-index row carries no qualified name }
+        Exit(FCopyFiles.ContainsKey(S.FileId));
+    end;
+    if FOracle.UnitDeclaresType(InScope[I], AHeadLc) then Exit(True);
+  end;
+end;
 procedure TCallResolver.DropCopiesBesideOwn(AMatches: TList<TSymbol>; AFrom: Integer);
 begin
   if FCopyFiles.Count = 0 then Exit;
@@ -18275,6 +18303,21 @@ var
     if (Result = '') and (ClassId > 0) and (SymbolById(ClassId).Kind = skClass) then Result:= IMPLICIT_ROOT_CLASS;
   end;
 
+  { 2.3 XRES23H: an untyped head -- a tie between library types of the name (ORM3 CLIENT Blueprint4: Spring.TArray
+    beside System.Generics.Collections.TArray, both visible) is decided by the SITE's uses, the unit used LAST
+    winning (Delphi); BindHead hands DeclUses to the head's own pick only. }
+  function BindScopedHead: string;
+  begin
+    FOracle.DeclUses:= SiteUsesInOrder(ACallRef);
+    try
+      Result:= FOracle.BindHead(AText.Head, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), ScopeType,
+        Reason, HeadText);
+    finally
+      FOracle.DeclUses:= nil;
+    end;
+    if HeadText <> '' then AText.Text:= HeadText;
+  end;
+
 begin
   var PfMark: Int64:= ProfBegin(cpsBindExternally); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
@@ -18310,6 +18353,17 @@ begin
     from the copy (SetShadow) and AdoptCopyAnswer binds what it can, else the library name stays (Loader:
     TStopwatch.StartNew / ElapsedMilliseconds; COND-ORACLE O3 / O4: a library routine typed by the copied class). }
   if (ProjId > 0) and (AText.Text <> '') and FCopyFiles.ContainsKey(SymbolById(ProjId).FileId) then ProjId:= 0;
+  { 2.3 XRES23H: the receiver IS a type name the project declares too, taken as the project's type although the
+    site's scope names the LIBRARY's (the unit used last, LibraryTypeInScope) -- the library type answers, a visible
+    library helper of it first (ORM3 CLIENT Blueprint4 `TArray.Add<T>`, ArrayHelper.TArrayHelper). }
+  var RcvIsTypeName: Boolean:= (ProjId > 0) and (AText.Pending = '') and IsValidIdent(AReceiver)
+                               and SameText(AReceiver, SymbolById(ProjId).Name);
+  if RcvIsTypeName and not FNameToUnitValues.ContainsKey(LowerCase(AReceiver))
+     and LibraryTypeInScope(ACallRef, LowerCase(AReceiver)) then
+  begin
+    AText.Head:= AReceiver;
+    Exit(BindScopedHead);
+  end;
   if ProjId > 0 then
   begin
     var First: string:= if AText.Pending <> '' then AText.Pending.Split(['.'])[0] else ACallRef.NameText;
@@ -18372,10 +18426,12 @@ begin
     Exit;
   end;
   var HeadLc: string:= LowerCase(Trim(AText.Head.Split(['.'])[0]));
-  if ProjectDeclaresTypeName(HeadLc) or FNameToUnitValues.ContainsKey(HeadLc) then Exit; { 1.67 COPYBIND-167: a copy's type is the library's }
-  Result:= FOracle.BindHead(AText.Head, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), ScopeType,
-    Reason, HeadText);
-  if HeadText <> '' then AText.Text:= HeadText;
+  { 2.3 XRES23H: a name the project declares too is the LIBRARY's where the site's scope names the library type
+    (ORM3 CLIENT Blueprint4 `TArray.Add<T>`: System.Generics.Collections is used after Spring) -- the oracle answers
+    it, a visible library helper of it first. }
+  if FNameToUnitValues.ContainsKey(HeadLc)
+     or (ProjectDeclaresTypeName(HeadLc) and not LibraryTypeInScope(ACallRef, HeadLc)) then Exit; { 1.67 COPYBIND-167: a copy's type is the library's }
+  Result:= BindScopedHead;
   finally
     ProfEnd(cpsBindExternally, PfMark);
   end;
