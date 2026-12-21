@@ -257,7 +257,7 @@ begin
   Writeln('                               every owning project) included, is ON by default; only "autofix_off": [...] in drag-lint-lint.json withholds one;');
   Writeln('                               with it the run still prints "rename-local: <N>" (stderr) for the single-project renames.');
   Writeln('                               This is what the IDE Structure form''s right-click Fix it / Fix all in unit run.');
-  Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
+  Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
   Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
   Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--output <f>]');
   Writeln('  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]');
@@ -397,6 +397,7 @@ begin
   Writeln('  drag-lint sql --query "SELECT ..." | --in <q.sql> --db <file.sqlite> [--format text|json] [--json] [--limit N] [--timeout-ms N] [--output <file>]   (guarded READ-ONLY SQL over the index: exactly one statement, an sqlite3 authorizer refuses ATTACH/PRAGMA/DDL/writes, row cap 200 (none with --output unless --limit is given; --limit 0 = every row; JSON says truncated + total_rows) and time cap 10000 ms; ask `schema --format json` for the columns)');
   Writeln('  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.');
   Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)');
+  Writeln('  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
   Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
   Writeln('  drag-lint info [--json] [--db <file.sqlite>]...      (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)');
   Writeln('                               each --db adds an `indexes` entry (--json): stored fingerprints, indexer_stale / resolver_stale, a verdict');
@@ -418,11 +419,14 @@ begin
   Writeln('                               not verifiable (no .delphilsp.json, no answer) = said and written, with --verify-strict not written, exit 2');
   Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
   Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
-  Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
-  Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
+  Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
+  Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
   Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
   Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
-  Writeln('  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)');
+  Writeln('     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker');
+  Writeln('                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.');
+  Writeln('                                 A decl whose full merge would change more is counted (''N decl(s) withheld by --only-stale''; --json onlyStaleWithheld).');
+  Writeln('  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)');
   Writeln('     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block');
   Writeln('     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too');
   Writeln('  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)');
@@ -1003,7 +1007,7 @@ begin
   Writeln('       see wiki page: schema-precision-loss');
   Writeln('  drag-lint lint <unit.pas> --db <db> --project <X.dproj> --fix --apply (--verify-edits | --verify-strict) [--delphi-lsp-config <file>] [--max-dependants <n>] [--timeout-ms <n>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>]');
   Writeln('       see wiki page: verify-before-write');
-  Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)');
+  Writeln('  drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)');
   Writeln('       see wiki page: doc-engine-refresh');
   Writeln('  drag-lint lint-all --db <db> --changed-since <rev> (git or hg; only findings on lines changed since <rev>; unknown revision or no working copy: exit 2, nothing answered)');
   Writeln('       see wiki page: lint-changed-since');
@@ -1376,7 +1380,7 @@ begin
   end;
   if pVerb = 'allow' then
   begin
-    Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
+    Writeln('  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker''s reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)');
     Exit;
   end;
   if pVerb = 'shared-unit' then
@@ -1655,6 +1659,19 @@ begin
     Writeln('  drag-lint wiki --term "<phrase>" | --list | --check [--json] [--db <file.sqlite>]   (dl:wiki CONCEPT topics written in doc comments: --term routes a human word or alias ("the scheduler") to the owning symbol, --list prints every topic, --check resolves every SeeCode entry and exits 1 on drift. Authoring format: docs\wiki\Wiki-Blocks-Authoring.md)');
     Exit;
   end;
+  if pVerb = 'document' then
+  begin
+    Writeln('  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart''s labelled AI text into the symbol''s DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).');
+    Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
+    Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
+    Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
+    Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
+    Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
+    Writeln('     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker');
+    Writeln('                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.');
+    Writeln('                                 A decl whose full merge would change more is counted (''N decl(s) withheld by --only-stale''; --json onlyStaleWithheld).');
+    Exit;
+  end;
   if pVerb = 'explain' then
   begin
     Writeln('  drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>]   (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)');
@@ -1699,18 +1716,9 @@ begin
     Writeln('  drag-lint generate-docs --qname <Foo.TBar.Baz> [--format xmldoc|pasdoc] [--db PATH]');
     Exit;
   end;
-  if pVerb = 'document' then
-  begin
-    Writeln('  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment');
-    Writeln('  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)');
-    Writeln('  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)');
-    Writeln('                                 scope: the compile closure restricted to the project''s own roots (_D-RAG\drag-lint-project.json, same declaration lint-all reads).');
-    Writeln('                                 Vendored roots are named and skipped; --document-third-party writes to them too.');
-    Exit;
-  end;
   if pVerb = 'document-all' then
   begin
-    Writeln('  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)');
+    Writeln('  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)');
     Writeln('     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block');
     Writeln('     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too');
     Writeln('  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)');

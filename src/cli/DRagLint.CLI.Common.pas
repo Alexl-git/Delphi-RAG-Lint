@@ -472,6 +472,7 @@ type
     // the owner's deferral of the purity migration to one explicit run.
     // Consumed by DoDocument / DoDocumentAll via TSharedFacts.MigrateLegacyPure.
     DocMigratePure: Boolean; // document [...] --migrate-pure
+    DocDescribeBundle: string; // v220 AIDESC3: document --qname X --describe-in-remarks <bundle> (DRagLint.Ai.Remarks)
     // doc-forget (2026-09-23): the project-tag reaping command. --project <Name>
     // is shared with the other verbs' ProjectPath field (the verb reads it as a
     // TAG name, not a path); these four are its own.
@@ -484,6 +485,9 @@ type
     // document --qname is never filtered). Off by default (filter ON).
     // Consumed via TDocBatchOptions.IncludeAccessors.
     DocIncludeAccessors: Boolean; // document [...] --include-accessors
+    // 2.2 DOCREFRESH: --only-stale refreshes existing managed facts blocks in place and writes nothing
+    // else (TDocBatchOptions.OnlyStale). Batch forms only (--unit / --project / document-all).
+    DocOnlyStale: Boolean; // document [...] --only-stale
     // ADP1: --reindex (CLI equivalent of IDE menu self-freshening) self-brackets
     // document --project --apply with index: index -> document --apply -> index.
     // INCREMENTAL index auto-detects stale/absent, reindex after document fixes

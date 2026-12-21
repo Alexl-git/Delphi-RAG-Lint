@@ -542,6 +542,7 @@ uses
   DLT.Area.V220d11 in 'areas\v220d11\DLT.Area.V220d11.pas',
   DLT.Area.V220aidesc1 in 'areas\v220aidesc1\DLT.Area.V220aidesc1.pas',
   DLT.Area.V220aidesc2 in 'areas\v220aidesc2\DLT.Area.V220aidesc2.pas',
+  DLT.Area.V220aidesc3 in 'areas\v220aidesc3\DLT.Area.V220aidesc3.pas',
   DLT.Area.V220g12 in 'areas\v220g12\DLT.Area.V220g12.pas',
   DLT.Area.V210tailse in 'areas\v210tailse\DLT.Area.V210tailse.pas',
   DragLint.Plugin.GraphPages in '..\..\src\delphi-plugin\DragLint.Plugin.GraphPages.pas',
@@ -580,7 +581,11 @@ uses
   DLT.Area.V220lsps4 in 'areas\v220lsps4\DLT.Area.V220lsps4.pas',
   DLT.Area.V220lsps8 in 'areas\v220lsps8\DLT.Area.V220lsps8.pas',
   DLT.Area.V220lsps1t in 'areas\v220lsps1t\DLT.Area.V220lsps1t.pas',
-  DLT.Area.V220lspsorig in 'areas\v220lspsorig\DLT.Area.V220lspsorig.pas';
+  DLT.Area.V220lspsorig in 'areas\v220lspsorig\DLT.Area.V220lspsorig.pas',
+  DLT.Area.V220lintfix in 'areas\v220lintfix\DLT.Area.V220lintfix.pas',
+  DLT.V220lintfix.RuleFilter in 'areas\v220lintfix\DLT.V220lintfix.RuleFilter.pas',
+  DLT.Area.V220docrefresh in 'areas\v220docrefresh\DLT.Area.V220docrefresh.pas',
+  DLT.V220docrefresh.OnlyStale in 'areas\v220docrefresh\DLT.V220docrefresh.OnlyStale.pas';
 
 const
   EXIT_FAILED = 1;

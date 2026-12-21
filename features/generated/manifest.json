@@ -215,12 +215,15 @@
               "name": "--migrate-pure"
             },
             {
+              "name": "--only-stale"
+            },
+            {
               "name": "--db",
               "arg": "PATH"
             }
           ],
           "helpOrder": 61,
-          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too."]
+          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
         }
       ],
       "audience": "both",
@@ -237,8 +240,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "f14d003f3d0a641f81c1ec2c3d027ace828e7ba66d4d236018a32869ddd343bf"
+        "build": "2.0.1",
+        "surfaceHash": "919ba3db457574ee0114cc9b94d1976a6e5c34ec178ee79f24b1104f25157db4"
       }
     },
     {
@@ -29537,7 +29540,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)",
+          "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)",
           "flags": [
             {
               "name": "--db",
@@ -29578,8 +29581,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
+        "build": "2.0.1",
+        "surfaceHash": "3e0bd8b74f1e845d45f9aa2fa034393f89df260d2347da7ec012cd2b42e9ab1f"
       }
     },
     {
@@ -29859,7 +29862,7 @@
         {
           "type": "cli",
           "verb": "document-all",
-          "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
+          "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
           "flags": [
             {
               "name": "--stubs"
@@ -29877,6 +29880,9 @@
               "name": "--include-accessors"
             },
             {
+              "name": "--only-stale"
+            },
+            {
               "name": "--migrate-pure"
             },
             {
@@ -29885,7 +29891,7 @@
             }
           ],
           "helpOrder": 62,
-          "help": ["  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)", "     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block", "     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too", "  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)", "     --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs", "     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;", "     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)", "     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent", "     @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed", "     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees", "     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --", "       carry the projects that rendered them: Called from: [DataCopy,DataCopyTests]uX.Foo (uX.pas). A run adds/removes only ITS tag (the project's name, recorded in the index;", "       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules"]
+          "help": ["  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)", "     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block", "     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too", "  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)", "     --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs", "     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;", "     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)", "     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent", "     @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed", "     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees", "     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --", "       carry the projects that rendered them: Called from: [DataCopy,DataCopyTests]uX.Foo (uX.pas). A run adds/removes only ITS tag (the project's name, recorded in the index;", "       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules"]
         },
         {
           "type": "ide-menu",
@@ -29907,8 +29913,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "639e44c0ca6a8e33b152a9f3107f0aad730f47207e350f1c0c2ee5100cf649c3"
+        "build": "2.0.1",
+        "surfaceHash": "0b3a6ac919c9bb03ba5e14298ce7e8f5417f1530b50b0cd5b8a239a5af6daa5a"
       }
     },
     {
@@ -30225,7 +30231,7 @@
         {
           "type": "cli",
           "verb": "allow",
-          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
           "flags": [
             {
               "name": "--fix-line",
@@ -30271,10 +30277,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "d5e684ded4a9c353351fda5aeeafce4a8ac0e4033e495ad1f2eb0db2c23862d0"
+        "build": "2.0.1",
+        "surfaceHash": "7e5f9b2ff11c23b9c2de34876be94bf4edc3feff676becdf2158f9637b9e1d02"
       }
     },
     {
@@ -30296,7 +30302,7 @@
         {
           "type": "cli",
           "verb": "allow",
-          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
           "flags": [
             {
               "name": "--fix-line",
@@ -30337,7 +30343,7 @@
             }
           ],
           "helpOrder": 19,
-          "help": ["  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)"]
+          "help": ["  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)"]
         }
       ],
       "audience": "both",
@@ -30358,10 +30364,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "c0e9674a4ca75f251c95cb335960283efab8acba4f20107d9ac9912531e33168"
+        "build": "2.0.1",
+        "surfaceHash": "46f761e6f1c01db19612bee679ee5d3b4ff41adc77988c5fb08319b33bd1d3d2"
       }
     },
     {
@@ -37539,14 +37545,42 @@
           ],
           "helpOrder": 54,
           "help": ["  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage."]
+        },
+        {
+          "type": "cli",
+          "verb": "document",
+          "example": "drag-lint document --qname uMain.TFoo.Bar --describe-in-remarks <bundle>",
+          "usage": "drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).",
+          "flags": [
+            {
+              "name": "--qname",
+              "arg": "<Foo.TBar.Baz>"
+            },
+            {
+              "name": "--describe-in-remarks",
+              "arg": "bundle"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--db",
+              "arg": "PATH"
+            }
+          ],
+          "helpOrder": 55,
+          "help": ["  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol)."]
         }
       ],
       "audience": "both",
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "797367a41ded9696f661fecff639c8dd3b2f6f1c438f555a34365322925d3e39"
+        "build": "2.0.1",
+        "surfaceHash": "05e1d3b1c09eb1e5a7faf0e7ee7d3c5c3c8e4318aeda32060395a85b783845e7"
       }
     },
     {

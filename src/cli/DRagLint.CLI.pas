@@ -326,6 +326,7 @@ uses
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts    .AskVerb      { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai        .Verbs        { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
+  , DRagLint.Ai        .Remarks      { v220 AIDESC3: document --qname X --describe-in-remarks <bundle> } // dl:unit DRagLint.Ai.Remarks accepted -- AI_REMARKS_FLAG names the flag its writer serves
   , DRagLint.Core      .ProtocolReg  { RunProtocolVerbFromCommandLine: the `protocol` verb }
   , DRagLint.MCP       .ClientConfig { RunMcpConfigVerbFromCommandLine: the `mcp-config` verb }
   , DRagLint.CLI.Common { TArgs + the shared store / lock / database-resolution helpers (v1511 SPLIT) }
@@ -1969,9 +1970,17 @@ begin
     // AutoDocument Phase 3 T2: --strip removes engine output instead of
     // generating it (see TArgs.DocStrip's own comment).
     else if A = '--strip' then Result.DocStrip:= True
+    // v220 AIDESC3: --describe-in-remarks <bundle> copies a bundle's AI description into --qname's doc block.
+    else if (A = '--describe-in-remarks') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DocDescribeBundle:= ParamStr(i);
+    end
     // ADP1 T2: --include-accessors disables the batch modes' trivial-
     // property-accessor skip filter for this run (see TDocBatchOptions.IncludeAccessors).
     else if A = '--include-accessors' then Result.DocIncludeAccessors:= True
+    // 2.2 DOCREFRESH: --only-stale (see TArgs.DocOnlyStale).
+    else if A = '--only-stale' then Result.DocOnlyStale:= True
     // ADP1: --reindex (CLI self-freshening for document --project --apply).
     else if A = '--reindex' then Result.DocReindex:= True
     // AutoDocument (ADF T4): --seealso opts in the <seealso> doc-source.
@@ -15176,7 +15185,20 @@ begin
           2026-08-13). Targeted has already been through the ownership and
           --project filters, so passing it inherits both. See
           TDocLintRules.FixEditsForDocDrift's remarks. }
-        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted, DocRenderOptionsFor(AArgs, APrimaryDb));
+        { LINTFIX22: a run narrowed to rule X repairs only what X reported: --fix-rule names it, else --rule (one id or a comma list).
+          The doc repair rewrites a whole comment, so a decl that also carries another rule's fixable drift is left alone
+          and named on stderr (re-run without --rule, or name both rules). }
+        var DDOnlyRules: TArray<string>:= nil;
+        if AArgs.FixRule <> '' then DDOnlyRules:= [AArgs.FixRule]
+        else if AArgs.RuleList <> '' then DDOnlyRules:= AArgs.RuleList.Split([','])
+        else if AArgs.Rule <> '' then DDOnlyRules:= [AArgs.Rule];
+        var DDSkipped: TArray<string>;
+        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted,
+          DocRenderOptionsFor(AArgs, APrimaryDb), DDOnlyRules, DDSkipped);
+        if Length(DDSkipped) > 0 then
+          Writeln(ErrOutput, Format('drag-lint: note: %d declaration(s) not repaired: --rule %s covers only part of their doc drift, ' +
+            'and the doc repair rewrites the whole comment. Run without --rule, or name every rule listed: %s.',
+            [Length(DDSkipped), string.Join(',', DDOnlyRules), string.Join('; ', DDSkipped)]));
         if Length(DDEdits) > 0 then
         begin
           Edits:= Edits + DDEdits;
@@ -20213,6 +20235,11 @@ begin
   begin
     Writeln('ERROR: --strip and --stubs are mutually exclusive (--strip removes drag-lint-generated doc output; --stubs adds more of it).');
     Result:= 2;
+  end
+  else if AArgs.DocOnlyStale and (AArgs.DocStrip or AArgs.DocStubs) then
+  begin
+    Writeln('ERROR: --only-stale refreshes existing managed blocks only; it cannot be combined with --strip or --stubs.');
+    Result:= 2;
   end;
 end;
 
@@ -20505,6 +20532,16 @@ begin
   Result:= 0;
 end;
 
+{ 2.2 DOCREFRESH: names the declarations --only-stale did not (fully) write, so a
+  withheld change is visible, never silent. Text output only (--json carries
+  onlyStaleWithheld). }
+procedure ReportOnlyStaleWithheld(const AArgs: TArgs; AWithheld: Integer);
+begin
+  if AArgs.DocOnlyStale and (AWithheld > 0) then
+    Writeln(Format('doc: %d decl(s) withheld by --only-stale -- their full merge also changes text outside a managed ' +
+      'block (or adds / removes one); run without --only-stale to preview it', [AWithheld]));
+end;
+
 function DoDocumentUnit(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore     ;
@@ -20560,6 +20597,7 @@ begin
   Opts.ComplexityMin:= LoadDocComplexityMin; // ADP2 T3: manifest docs.complexity_min threshold for the 'Complexity:' line (default 10 on any load failure).
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
   ResetSourceFilesRead; // 152b DOCU: record what the facts read, then refuse on stale text
   Res:= TDocBatch.DocumentUnit(Store, AArgs.DocUnit, Opts);
   var Refused: Boolean;
@@ -20613,6 +20651,7 @@ begin
       O.AddPair('applied'  , TJSONBool.Create(Applied));
       O.AddPair('accessorsSkipped', TJSONNumber.Create(Res.AccessorsSkipped)); // ADP1 T2
       O.AddPair('refused', TJSONNumber.Create(Res.Refused)); // E-DOC-REFUSE
+      if AArgs.DocOnlyStale then O.AddPair('onlyStaleWithheld', TJSONNumber.Create(Res.OnlyStaleWithheld)); // 2.2 DOCREFRESH
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -20627,6 +20666,7 @@ begin
   // skip, or --include-accessors disabled it -- either way, nothing to print).
   if Res.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [Res.AccessorsSkipped]));
   if Res.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [Res.Refused]));
+  ReportOnlyStaleWithheld(AArgs, Res.OnlyStaleWithheld);
   Result:= 0;
 end; // function
 
@@ -20704,6 +20744,7 @@ begin
       // and the machine path silently claims success. 0 on every healthy run.
       O.AddPair('staleAnchorsRefused', TJSONNumber.Create(BatchSkipped));
       O.AddPair('staleFactSources', TJSONNumber.Create(Length(AStaleSrc))); // 1.52 FINDOC2: ADDITIVE, 0 on a fresh index
+      if AArgs.DocOnlyStale then O.AddPair('onlyStaleWithheld', TJSONNumber.Create(ARes.OnlyStaleWithheld)); // 2.2 DOCREFRESH
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -20718,6 +20759,7 @@ begin
   // ADP1 T2: report the trivial-accessor skip count (shared by document --project / document-all).
   if ARes.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [ARes.AccessorsSkipped]));
   if ARes.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [ARes.Refused]));
+  ReportOnlyStaleWithheld(AArgs, ARes.OnlyStaleWithheld);
   Result:= 0;
   // v(PHASE A2): reported LAST so the counts above still print -- a refusal is
   // partial, not total: the sites whose anchors verified were written.
@@ -20808,6 +20850,7 @@ begin
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
   Opts.DocumentThirdParty:= AArgs.DocumentThirdParty; // restore the pre-fix whole-closure behaviour, including vendored source.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
 
   // Step 2: document --apply (shifts lines, which makes index stale)
   ResetSourceFilesRead; // v151 DOCU5 (OQ5)
@@ -20881,6 +20924,7 @@ begin
   Opts.ComplexityMin:= LoadDocComplexityMin; // ADP2 T3: manifest docs.complexity_min threshold for the 'Complexity:' line (default 10 on any load failure).
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
   TSharedFacts.MigrateLegacyPure:= AArgs.DocMigratePure; // 2026-09-23: --migrate-pure regenerates a stored legacy `Pure` line.
   ResetSourceFilesRead; // v151 DOCU5 (OQ5)
   Res:= TDocBatch.DocumentAll(Store, Opts);
@@ -21343,6 +21387,73 @@ begin
   Result:= 0;
 end; // function
 
+// v220 AIDESC3: `document --qname X --describe-in-remarks <bundle> [--apply] [--no-backup] [--db PATH]` -- writes or
+// replaces the labelled <ai-description> element in X's doc block (DRagLint.Ai.Remarks). No model call; exit 0 written /
+// dry run / unchanged, 1 nothing can be placed, 2 refused (layer off, unusable bundle, other symbol, not --qname).
+function DoDocumentDescribeInRemarks(const AArgs: TArgs): Integer;
+var
+  Desc  : TAiBundleDescription;
+  Err   : string;
+  Edit  : TTextEdit;
+  Path  : string;
+  Source: string;
+  Ok    : Boolean;
+begin
+  Result:= 2;
+  Ok:= False;
+  Edit:= Default(TTextEdit);
+  if (AArgs.QName = '') or (AArgs.DocUnit <> '') or (AArgs.ProjectPath <> '') or AArgs.DocStrip then
+    Err:= AI_REMARKS_FLAG + ' works on one symbol: drag-lint document --qname <Foo.TBar.Baz> ' + AI_REMARKS_FLAG +
+      ' <bundle> [--apply] [--no-backup] [--db PATH] (not with --unit, --project or --strip)'
+  else
+    Err:= AiRemarksRefusal;
+  if (Err = '') and ReadAiBundleDescription(ExpandFileName(AArgs.DocDescribeBundle), Desc, Err) and
+    not AiRemarksTargetMatches(Desc.TargetQName, AArgs.QName) then
+    Err:= Format('the bundle describes %s, not %s: describe a chart about %s', [Desc.TargetQName, AArgs.QName, AArgs.QName]);
+  if (Err = '') and not FileExists(AArgs.DbPath) then
+    Err:= 'database not found: ' + AArgs.DbPath;
+  var Store: ISymbolStore:= nil;
+  if Err = '' then
+    Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if (Err <> '') or not Ok then
+  begin
+    if Err <> '' then Writeln(ErrOutput, 'document: ' + Err);
+    Exit;
+  end;
+  Result:= 1;
+  var Syms:= Store.FindSymbolsByQualifiedName(AArgs.QName);
+  Path:= if Length(Syms) > 0 then Store.GetFilePath(Syms[0].FileId) else '';
+  if (Path = '') or not TFile.Exists(Path) then
+    Err:= 'symbol not found: ' + AArgs.QName
+  else
+  begin
+    TTextFileFormat.Decode(TFile.ReadAllBytes(Path), Source);
+    if not PlanAiRemarksEdit(Path, Source, Syms[0].StartLine, Desc, Edit, Err) and (Err = '') then
+      Err:= 'nothing to place';
+  end;
+  if Err <> '' then
+  begin
+    Writeln(ErrOutput, 'document: ' + Err);
+    Exit;
+  end;
+  Result:= 0;
+  var Current:= string.Join(#13#10, Copy(Source.Replace(#13#10, #10).Split([#10]), Edit.Line - 1, Edit.EndLine - Edit.Line + 1));
+  if Current = Edit.Text then
+    Writeln(Format('describe-in-remarks: %s already holds this AI description (%s) -- unchanged', [AArgs.QName, Path]))
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun([Edit]));
+    Writeln(Format('describe-in-remarks: AI lines for %s in %s -- pass --apply to write', [AArgs.QName, Path]));
+  end
+  else if TTextEditApplier.Apply([Edit], not AArgs.NoBackup) = 0 then
+  begin
+    Writeln(ErrOutput, 'document: ' + Path + ' changed while planning; reindex and run again');
+    Result:= 1;
+  end
+  else
+    Writeln(Format('describe-in-remarks: wrote the AI lines for %s in %s%s', [AArgs.QName, Path, IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
+end;
+
 function DoDocument(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore                         ;
@@ -21359,7 +21470,12 @@ begin
   if AArgs.DocUnit <> '' then Exit(DoDocumentUnit(AArgs));
   if AArgs.QName = '' then
   begin
-    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]');
+    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--only-stale|--apply|--json|--no-backup] [--db PATH]');
+    Exit(2);
+  end;
+  if AArgs.DocOnlyStale then
+  begin
+    Writeln('ERROR: --only-stale is a batch refresh: use it with --unit, --project or document-all, not --qname.');
     Exit(2);
   end;
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
@@ -33755,6 +33871,7 @@ begin
     else if Args.Command = 'link-orm'          then Result:= DoLinkOrm         (Args)
     else if Args.Command = 'rename'            then Result:= DoRename          (Args)
     else if Args.Command = 'generate-docs'     then Result:= DoGenerateDocs    (Args)
+    else if (Args.Command = 'document') and (Args.DocDescribeBundle <> '') then Result:= DoDocumentDescribeInRemarks(Args) // v220 AIDESC3
     else if Args.Command = 'document'          then Result:= DoDocument        (Args)
     else if Args.Command = 'document-all'      then Result:= DoDocumentAll     (Args)
     else if Args.Command = 'doc-forget'        then Result:= DoDocForget       (Args)

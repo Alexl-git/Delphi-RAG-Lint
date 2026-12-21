@@ -24,7 +24,7 @@ Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 Records a dl:ok review of one finding, so it stops being reported without being fixed.
 
 ```text
-drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)
+drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -761,23 +761,26 @@ Described in [doc-forget](../../docs/wiki/Features.md).
 
 ### document
 
-Writes DocInsight documentation into every public declaration a project owns.
+An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint.
 
 ```text
-drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] - generate/repair a managed DocInsight comment
+drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--qname` | `<Foo.TBar.Baz>` |  |  |
+| `--describe-in-remarks` | `bundle` |  |  |
 | `--apply` |  |  |  |
-| `--json` |  |  |  |
 | `--no-backup` |  |  |  |
-| `--migrate-pure` |  |  |  |
 | `--db` | `PATH` |  |  |
+| `--json` |  |  |  |
+| `--migrate-pure` |  |  |  |
+| `--only-stale` |  |  |  |
 
 Described in:
 
+* [AI chart description](../../docs/wiki/ai-chart-description.md)
 * [Auto-Document Whole Project](../../docs/wiki/Auto-Document-Whole-Project.md)
 * [Document it](../../docs/wiki/Document-it.md)
 * [Document project](../../docs/wiki/Document-project.md)
@@ -788,7 +791,7 @@ Described in:
 Documents every public declaration in every indexed unit, with no project scope.
 
 ```text
-drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)
+drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -798,6 +801,7 @@ drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|
 | `--json` |  |  |  |
 | `--no-backup` |  |  |  |
 | `--include-accessors` |  |  |  |
+| `--only-stale` |  |  |  |
 | `--migrate-pure` |  |  |  |
 | `--db` | `PATH` |  |  |
 

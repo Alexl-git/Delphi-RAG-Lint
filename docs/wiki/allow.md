@@ -40,6 +40,14 @@ drag-lint allow Unit1.pas --fix-line 42 --fix-rule unused-private-member --apply
 still current); running it again with the same text changes nothing. A marker that `allow`
 moves off a wrapped statement's continuation line keeps its reason, minus the stamp.
 
+### One argument, never split (LINTFIX22, 2.2)
+
+`--reason` takes exactly ONE argument and `allow` never splits it: a comma, a semicolon or a dash inside the
+text stays in the reason. The cut-off reasons seen when many `allow` calls were scripted came from the CALLER's
+quoting, not from `allow`: an unquoted `--reason a, b` (or a PowerShell array in the argument list) reaches the
+program as several arguments (`--reason a` and a stray `b`), and only the first becomes the reason. Pass one
+quoted string, from a PowerShell variable `$why = "REVIEWED 2026-12-21 kept, see X"` as `--reason $why`.
+
 ## What it needs
 
 No index required -- `allow` records the review directly against the given
