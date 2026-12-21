@@ -1623,3 +1623,8 @@ autotest__run_migrate_ddl_raises	e59e453bf	PASS	PASS	exe
 autotest__run_ghost_no_inplace_write	e59e453bf	PASS	PASS	exe
 autotest__run_v1511_RENAME_t09_gate	e59e453bf	PASS	PASS	exe
 autotest__run_q2rules	82a8246b4	PASS	PASS	exe
+autotest__run_hover_signature_guard	3899eb40a	PASS	PASS	exe
+autotest__run_ghost_text_endpoint_guard	3899eb40a	PASS	PASS	exe
+autotest__run_plugin_help_line	3899eb40a	PASS	PASS	exe
+autotest__run_sql_verb_guard	3899eb40a	PASS	PASS	exe
+autotest__run_index_db_diff_coverage_guard	3899eb40a	PASS	PASS	exe
