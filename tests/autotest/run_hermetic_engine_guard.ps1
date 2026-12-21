@@ -36,13 +36,13 @@ $Reported = @(
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
   'run_docs_sync_guard.ps1'                    # '--no-manifest' in the gen-orm-tests flag table (run manifest flag)
-  'run_v166_ORMT2_B.ps1'                       # M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
+  'DLTester DLT.T4cs6.V166Ormt2B'               # (runner retired 1.70) M8 tests the repo --no-manifest run-manifest flag, not the engine manifest
   'DLTester DLT.T4gs3.RunFlagVerbMap'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
   'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
   'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
-  'run_v152_FIXLIB.ps1'            # check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
-  'run_v167_TAILS167_LINT.ps1'     # 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
+  'DLTester DLT.T3s9.V152FixLib'     # (runner retired 1.70) check (d) 'no --library-db' is about the flag; it reads the manifest platform library BY DESIGN
+  'DLTester DLT.T4fS10.Tails167Lint' # (runner retired 1.70) 'no manifest section' = the DB copy has no section; every call passes an explicit --db copy
   'DLTester DLT.T170a.LintDisablePrunes'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
 )
 
