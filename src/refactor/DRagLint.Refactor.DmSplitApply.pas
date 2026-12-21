@@ -1,4 +1,4 @@
-unit DRagLint.Refactor.DmSplitApply;
+unit DRagLint.Refactor.DmSplitApply;  // dl:ok unit-used-by-no-unit@9ed3 -- 2.2 D08 engine; the datamodule split --apply verb (D09) uses it, DLTester v220d08 tests it
 
 { drag-lint 2.2 -- lane D08 (data modules track B): the APPLY engine of `datamodule split`, slice 1 = ONE part of the
   plan per run (PLAN-220-DATAMODULES section 2 "Apply", A2 / A6, owner defaults Q4-Q6).
@@ -12,8 +12,8 @@ unit DRagLint.Refactor.DmSplitApply;
     changed  the module's unit (declarations and bodies removed) and .dfm (the blocks taken out); every other unit
              and .dfm of the project that names a moved member through the module (`Orig.qryX` -> `New.qryX`, the
              new unit added to that uses clause; a binary .dfm is edited as text and written back binary); the .dpr
-             (a uses entry with the IDE's form comment New: TDataModule, and `Application.CreateForm(TNew, New)` right after the original's,
-             Q4) and the .dproj (DCCReference with Form / FormType / DesignClass).
+             (a uses entry with the IDE's form comment New: TDataModule, and `Application.CreateForm(TNew, New)` right after EACH of the original's,
+             Q4: a start-up branch that creates the module again gets it too) and the .dproj (DCCReference with Form / FormType / DesignClass).
   Moved datasets keep pointing at the original module's connection (`Connection = Orig.conMain`, Q6), so the
   original must be created first -- the .dpr line order guarantees it.
 
@@ -42,7 +42,7 @@ unit DRagLint.Refactor.DmSplitApply;
 interface
 
 uses
-  System.SysUtils, DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;
+  System.SysUtils, DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@1a82 -- DmSplit's records and refusal codes are the contract this unit consumes; its other globals are not needed here
 
 const
   /// <summary>Refusal: the index knows no data module of that name.</summary>
@@ -119,21 +119,21 @@ type
 /// apply, so a plan that changed since it was reviewed refuses stale-plan.</summary>
 /// <param name="pPlan">The plan.</param>
 /// <returns>16 lower-case hex digits of the SHA-256 of the plan's text.</returns>
-function DmSplitPlanHash(const pPlan: TDmSplitPlan): string;
+function DmSplitPlanHash(const pPlan: TDmSplitPlan): string;  // dl:ok unused-public-symbol@5cc2 -- public on purpose: the D09 verb shows it with --plan and checks it on --apply; DLTester v220d08 pins it
 
 /// <summary>The edit set of one part of a module's split plan (reads the index and the files, writes nothing).</summary>
 /// <param name="pRequest">Module, part, index, project; see TDmSplitApplyRequest.</param>
 /// <returns>The edit set, or its refusals (see the unit header for every code).</returns>
-/// <exception cref="Exception">What TChartsIndex raises when the index cannot be opened or queried.</exception>
-/// <remarks>Deterministic for the same index and files. Text files keep their bytes outside the edits (one character
+/// <remarks>An index that cannot be opened or queried raises from TChartsIndex (not caught here). Deterministic for the
+/// same index and files. Text files keep their bytes outside the edits (one character
 /// per byte); a binary .dfm goes through the RTL text form and back (D06 CreateAny / FileBytes).</remarks>
-function DmSplitApplyEdits(const pRequest: TDmSplitApplyRequest): TDmSplitEditSet;
+function DmSplitApplyEdits(const pRequest: TDmSplitApplyRequest): TDmSplitEditSet;  // dl:ok unused-public-symbol@bead -- 2.2 D08 contract API for the datamodule split --apply verb (D09); DLTester v220d08 pins it
 
 /// <summary>The edit set as a refactor-preview/1 document (writes nothing).</summary>
 /// <param name="pEdits">From DmSplitApplyEdits.</param>
 /// <param name="pApplyCmd">The command line that applies it (PreviewApplyCmd); shown to the user.</param>
 /// <returns>The preview: created files first, then the changed ones; refused (files [], exit 2) when pEdits is not Ok.</returns>
-function DmSplitApplyPreview(const pEdits: TDmSplitEditSet; const pApplyCmd: string): TRefactorPreview;
+function DmSplitApplyPreview(const pEdits: TDmSplitEditSet; const pApplyCmd: string): TRefactorPreview;  // dl:ok unused-public-symbol@5b9d -- 2.2 D08 contract API for the datamodule split --apply verb (D09); DLTester v220d08 pins it
 
 /// <summary>Writes the edit set through the compile gate.</summary>
 /// <param name="pEdits">From DmSplitApplyEdits.</param>
@@ -143,7 +143,7 @@ function DmSplitApplyPreview(const pEdits: TDmSplitEditSet; const pApplyCmd: str
 /// RefusalText, nothing built or written.</returns>
 /// <remarks>All or nothing: a build that fails after the write rolls every changed file back byte- and mtime-exact
 /// and deletes the created files.</remarks>
-function DmSplitApplyGated(const pEdits: TDmSplitEditSet; const pGate: TGateRequest): TGateOutcome;
+function DmSplitApplyGated(const pEdits: TDmSplitEditSet; const pGate: TGateRequest): TGateOutcome;  // dl:ok unused-public-symbol@40b3 -- 2.2 D08 contract API for the datamodule split --apply verb (D09); DLTester v220d08 pins it
 
 implementation
 
@@ -158,7 +158,6 @@ const
   PART_HASH_LEN = 16;
   DESIGN_CLASS = 'TDataModule';
   VERB_NAME = 'datamodule split --apply';
-  UTF8_BOM_LEN = 3;
   ROOT_INDEX = 0;
   NO_LINE = 0;
   { the character TMaskedSource puts in place of a string literal's characters }
@@ -191,7 +190,7 @@ type
   end;
 
   { the work of one DmSplitApplyEdits call }
-  TSplitBuilder = class
+  TSplitBuilder = class  // dl:ok high-response@515b -- one builder per apply run, its steps are its methods (plan, names, members, stale, units, dfms, unit, dfm, project); splitting it would only pass its state around
   strict private
     FReq: TDmSplitApplyRequest;
     FIndex: TChartsIndex;
@@ -211,7 +210,6 @@ type
     procedure Refuse(const pCode, pSubject: string; pLine: Integer; const pDetail: string);
     function Refused: Boolean;
     function SameAsIndexed(const pPath: string; const pBytes: TBytes): Boolean;
-    function ReadText(const pPath: string): string;
     procedure SetText(const pPath, pText: string);
     function CurrentText(const pPath: string): string;
     function LoadPlan: Boolean;
@@ -244,7 +242,7 @@ function TextBytes(const pText: string): TBytes;
 begin
   SetLength(Result, Length(pText));
   for var I: Integer:= 1 to Length(pText) do
-    Result[I - 1]:= Byte(Ord(pText[I]) and $FF);
+    Result[I - 1]:= Lo(Ord(pText[I]));
 end;
 
 function Sha256Hex(const pBytes: TBytes): string;
@@ -256,7 +254,7 @@ end;
 
 function EolOf(const pText: string): string;
 begin
-  Result:= if Pos(CRLF, pText) > 0 then CRLF else #10;
+  Result:= if pText.Contains(CRLF) then CRLF else #10;
 end;
 
 function SetOf(const pNames: TArray<string>): TDictionary<string, Boolean>;
@@ -327,12 +325,6 @@ begin
     if pText[I] = #10 then Inc(Result);
 end;
 
-{ the source line pLine (1-based) without its line break }
-function LineText(const pText: string; pLine: Integer): string;
-begin
-  var L: TArray<string>:= pText.Split([#10]);
-  Result:= if (pLine >= 1) and (pLine <= Length(L)) then L[pLine - 1].TrimRight([#13]) else '';
-end;
 
 { the first line of the // comment lines right above pLine (pLine when none): they move with it }
 function CommentTop(const pLines: TArray<string>; pLine: Integer): Integer;
@@ -362,13 +354,12 @@ end;
 
 function TDmSplitEditSet.RefusalText: string;
 begin
-  Result:= '';
-  for var R: TDmSplitRefusal in Refusals do
-  begin
-    if Result <> '' then Result:= Result + #10;
-    Result:= Result + R.Code + ': ' + R.Subject + (if R.Line > 0 then ' (line ' + IntToStr(R.Line) + ')' else '') +
-      (if R.Detail <> '' then ' -- ' + R.Detail else '');
-  end;
+  var L: TArray<string>;
+  SetLength(L, Length(Refusals));
+  for var I: Integer:= 0 to High(Refusals) do
+    L[I]:= Refusals[I].Code + ': ' + Refusals[I].Subject + (if Refusals[I].Line > 0 then ' (line ' + IntToStr(Refusals[I].Line) +
+      ')' else '') + (if Refusals[I].Detail <> '' then ' -- ' + Refusals[I].Detail else '');
+  Result:= string.Join(#10, L);
 end;
 
 { ---- TSplitBuilder ---- }
@@ -418,19 +409,29 @@ end;
 
 { True when pBytes are the file the index read: its sha256, or -- for a binary .dfm, whose files.sha256 is not the hash
   of its bytes (index gap logged 2026-12-21 D08) -- its modification time. A file the index does not know is True. }
+{ a binary .dfm: a resource ($FF) or a bare filer stream (TPF0) }
+function IsBinaryDfm(const pBytes: TBytes): Boolean;
+const
+  RES_MARK = $FF;
+  FILER_SIG = 'TPF';
+begin
+  if Length(pBytes) = 0 then Exit(False);
+  Result:= (pBytes[0] = RES_MARK) or ((Length(pBytes) > Length(FILER_SIG)) and
+    (TEncoding.ASCII.GetString(pBytes, 0, Length(FILER_SIG)) = FILER_SIG));
+end;
+
 function TSplitBuilder.SameAsIndexed(const pPath: string; const pBytes: TBytes): Boolean;
 begin
   var H: string;
   if not FHashes.TryGetValue(LowerCase(pPath), H) then Exit(True);
   if H = Sha256Hex(pBytes) then Exit(True);
-  var Binary: Boolean:= (Length(pBytes) > 0) and ((pBytes[0] = $FF) or ((Length(pBytes) > 3) and (pBytes[0] = Ord('T')) and
-    (pBytes[1] = Ord('P')) and (pBytes[2] = Ord('F'))));
-  Result:= Binary and (FMtimes[LowerCase(pPath)] = DateTimeToUnix(TFile.GetLastWriteTimeUtc(pPath), True));
+  Result:= IsBinaryDfm(pBytes) and (FMtimes[LowerCase(pPath)] = DateTimeToUnix(TFile.GetLastWriteTimeUtc(pPath), True));
 end;
 
-function TSplitBuilder.ReadText(const pPath: string): string;
+{ a file's bytes, one character per byte }
+function ReadText(const pPath: string): string;
 begin
-  Result:= BytesText(TFile.ReadAllBytes(pPath));
+  Result:= BytesText(TFile.ReadAllBytes(pPath));  // dl:ok taint-path-traversal@17c8 -- the paths are the project's own units from the index; reading them is the refactor's job
 end;
 
 function TSplitBuilder.CurrentText(const pPath: string): string;
@@ -554,11 +555,12 @@ begin
   try
     var Vis: string:= '';
     var K: Integer:= 0;
+    var RxVis: TRegEx:= TRegEx.Create('^((strict\s+)?(private|protected|public|published))\b', [roIgnoreCase]);
     for var Line: Integer:= FClassStart + 1 to FClassEnd do
     begin
       if Line > High(Src.Starts) then Break;
       var T: string:= Trim(Copy(Src.Masked, Src.Starts[Line], Src.LineEnd(Line) - Src.Starts[Line]));
-      var M: TMatch:= TRegEx.Match(T, '^((strict\s+)?(private|protected|public|published))\b', [roIgnoreCase]);
+      var M: TMatch:= RxVis.Match(T);
       if M.Success then Vis:= LowerCase(M.Groups[1].Value);
       while (K <= High(FMembers)) and (FMembers[K].StartLine <= Line) do
       begin
@@ -632,6 +634,15 @@ end;
 { every other unit of the project: refusals for what the plan cannot see; Orig.member -> New.member + uses }
 procedure TSplitBuilder.ScanProjectUnits;
 begin
+  var RxWith: TRegEx:= TRegEx.Create('\bwith\b(.*?)\bdo\b', [roIgnoreCase, roSingleLine]);
+  var RxNamesOrig: TRegEx:= TRegEx.Create('\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]);
+  var RxCast: TRegEx:= TRegEx.Create('\b' + FOrigClass + '\s*\(|\bas\s+' + FOrigClass + '\b', [roIgnoreCase]);
+  var RxFind: TRegEx:= TRegEx.Create('\bFindComponent\s*\(\s*', [roIgnoreCase]);
+  var RxLit: TRegEx:= TRegEx.Create('^''([^'']*)''');
+  var RxDot: TRegEx:= TRegEx.Create('\b(\w+)\s*\.\s*(\w+)\b');
+  var RxMember: TRegEx:= TRegEx.Create('\b' + FOrigVar + '\s*\.\s*(\w+)\b', [roIgnoreCase]);
+  var RxUses: TRegEx:= TRegEx.Create('\buses\b([^;]*);', [roIgnoreCase]);
+  var RxEntry: TRegEx:= TRegEx.Create('(?<![\w.])' + FOrigUnit + '\b(\s+in\s+' + MASK_STRING + '+)?', [roIgnoreCase]);
   for var Path: string in FPaths do
   begin
     if not MatchText(ExtractFileExt(Path), ['.pas', '.dpr']) or SameText(Path, FUnitPath) or not TFile.Exists(Path) then Continue;
@@ -644,32 +655,32 @@ begin
       var M: string:= Src.Masked;
       var Stale: Boolean:= not SameAsIndexed(Path, TextBytes(Text));
       { with <module> / with <module>.x / with TOrig(...) }
-      for var W: TMatch in TRegEx.Matches(M, '\bwith\b(.*?)\bdo\b', [roIgnoreCase, roSingleLine]) do
-        if TRegEx.IsMatch(W.Groups[1].Value, '\b(' + FOrigVar + '|' + FOrigClass + ')\b', [roIgnoreCase]) then
+      for var W: TMatch in RxWith.Matches(M) do
+        if RxNamesOrig.IsMatch(W.Groups[1].Value) then
           Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Src.LineOf(W.Index), 'a with statement names ' + FOrigVar +
             ': the members it reaches are not seen');
       { casts and typed variables }
       var Typed: Boolean:= TRegEx.IsMatch(M, ':\s*' + FOrigClass + '\b', [roIgnoreCase]);
-      for var C: TMatch in TRegEx.Matches(M, '\b' + FOrigClass + '\s*\(|\bas\s+' + FOrigClass + '\b', [roIgnoreCase]) do
+      for var C: TMatch in RxCast.Matches(M) do
         if not SameText(ExtractFileExt(Path), '.dpr') then
           Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Src.LineOf(C.Index), 'a cast to ' + FOrigClass + ': what it reaches is not seen');
       { FindComponent('<moved>') }
-      for var F: TMatch in TRegEx.Matches(M, '\bFindComponent\s*\(\s*', [roIgnoreCase]) do
+      for var F: TMatch in RxFind.Matches(M) do
       begin
-        var Lit: TMatch:= TRegEx.Match(Copy(Text, F.Index + F.Length, MaxInt), '^''([^'']*)''');
+        var Lit: TMatch:= RxLit.Match(Copy(Text, F.Index + F.Length, MaxInt));
         if Lit.Success and Has(FMoved, Lit.Groups[1].Value) then
           Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Src.LineOf(F.Index), 'FindComponent(''' + Lit.Groups[1].Value +
             ''') names a moved component by string');
       end;
       { x.<moved> through something that is not the module variable, in a unit that has variables of its class }
       if Typed then
-        for var D: TMatch in TRegEx.Matches(M, '\b(\w+)\s*\.\s*(\w+)\b') do
+        for var D: TMatch in RxDot.Matches(M) do
           if Has(FMoved, D.Groups[2].Value) and not SameText(D.Groups[1].Value, FOrigVar) then
             Refuse(DMSPLIT_REFUSE_DYNAMIC_REFERENCE, Path, Src.LineOf(D.Index), D.Groups[1].Value + '.' + D.Groups[2].Value +
               ' may reach ' + FOrigClass + ' through a variable');
       { Orig.member -> New.member }
       var First: Integer:= 0;
-      for var R: TMatch in TRegEx.Matches(M, '\b' + FOrigVar + '\s*\.\s*(\w+)\b', [roIgnoreCase]) do
+      for var R: TMatch in RxMember.Matches(M) do
       begin
         if not Has(FMoved, R.Groups[1].Value) then Continue;
         var Q: string:= QualifierBefore(M, R.Index);
@@ -685,9 +696,9 @@ begin
       end;
       { the new unit beside the original one in the uses clause that lists it, else in the section of the first edit }
       var Placed: Boolean:= False;
-      for var U: TMatch in TRegEx.Matches(M, '\buses\b([^;]*);', [roIgnoreCase]) do
+      for var U: TMatch in RxUses.Matches(M) do
       begin
-        var E: TMatch:= TRegEx.Match(U.Value, '(?<![\w.])' + FOrigUnit + '\b(\s+in\s+' + MASK_STRING + '+)?', [roIgnoreCase]);
+        var E: TMatch:= RxEntry.Match(U.Value);
         if not E.Success then Continue;
         Edits.Add(OffsetEdit(U.Index + E.Index - 1 + E.Length, 0, ', ' + FOut.NewUnit));
         Placed:= True;
@@ -723,7 +734,7 @@ begin
     except
       on E: EDfmWriteRefusal do
       begin
-        if Pos(UpperCase(FOrigVar), UpperCase(BytesText(Raw))) > 0 then Refuse(E.Code, Path, NO_LINE, E.Message);
+        if UpperCase(BytesText(Raw)).Contains(UpperCase(FOrigVar)) then Refuse(E.Code, Path, NO_LINE, E.Message);
         Continue;
       end;
       on E: EDfmWriteError do
@@ -770,6 +781,7 @@ begin
     var BeginAt: TMatch:= TRegEx.Match(M, '\bbegin\b', [roIgnoreCase]);
     var HeaderEnd: Integer:= if BeginAt.Success then BeginAt.Index else Length(M);
     var SeenClass: Boolean:= False;
+    var RxAfter: TRegEx:= TRegEx.Create('^\s*\.\s*(\w+)');
     for var W: TMatch in TRegEx.Matches(M, '\b[A-Za-z_]\w*\b') do
     begin
       var Name: string:= W.Value;
@@ -792,7 +804,7 @@ begin
       if SameText(Name, FOrigVar) then
       begin
         { Orig.<moved> -> New.<moved>; Orig.<staying> needs the original unit }
-        var After: TMatch:= TRegEx.Match(Copy(M, W.Index + W.Length, MaxInt), '^\s*\.\s*(\w+)');
+        var After: TMatch:= RxAfter.Match(Copy(M, W.Index + W.Length, MaxInt));
         if After.Success and Has(FMoved, After.Groups[1].Value) then Edits.Add(OffsetEdit(W.Index, W.Length, FOut.NewModule))
         else pNeedsOrig:= True;
         Continue;
@@ -826,7 +838,7 @@ begin
 end;
 
 { the module's unit: moved declarations and bodies out; the new unit's text }
-procedure TSplitBuilder.SplitUnit;
+procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@e7cf -- one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
 var
   Gone: TArray<Boolean>;
 begin
@@ -841,16 +853,17 @@ begin
     var Bodies: string:= '';
     var NeedsOrig: Boolean:= False;
     var LastVis: string:= '';
+    var RxAlone: TRegEx:= TRegEx.Create('^\w+\s*:\s*[\w.]+\s*;$');
 
     for var Mem: TClassMember in FMembers do
     begin
       if not Has(FMoved, Mem.Name) then Continue;
       { the declaration's lines hold it alone }
       for var Other: TClassMember in FMembers do
-        if not SameText(Other.Name, Mem.Name) and (Other.StartLine >= Mem.StartLine) and (Other.StartLine <= Mem.EndLine) then
+        if not SameText(Other.Name, Mem.Name) and InRange(Other.StartLine, Mem.StartLine, Mem.EndLine) then
           Refuse(DMSPLIT_REFUSE_GROUPED_DECL, FUnitPath, Mem.StartLine, Mem.Name + ' shares its line with ' + Other.Name);
-      if (Mem.Kind = 'field') and not TRegEx.IsMatch(Trim(Copy(Src.Masked, Src.Starts[Mem.StartLine],
-        Src.LineEnd(Mem.StartLine) - Src.Starts[Mem.StartLine])), '^\w+\s*:\s*[\w.]+\s*;$') then
+      if (Mem.Kind = 'field') and not RxAlone.IsMatch(Trim(Copy(Src.Masked, Src.Starts[Mem.StartLine],
+        Src.LineEnd(Mem.StartLine) - Src.Starts[Mem.StartLine]))) then
         Refuse(DMSPLIT_REFUSE_GROUPED_DECL, FUnitPath, Mem.StartLine, Mem.Name + ' is not declared on a line of its own');
       var Top: Integer:= CommentTop(Lines, Mem.StartLine);
       if Mem.Visibility <> LastVis then
@@ -881,7 +894,8 @@ begin
     for var W: TMatch in TRegEx.Matches(Src.Masked, '\b[A-Za-z_]\w*\b') do
     begin
       var Line: Integer:= Src.LineOf(W.Index);
-      if Gone[Line] or ((Line >= FClassStart) and (Line <= FClassEnd)) or not Has(FMoved, W.Value) then Continue;
+      if not InRange(Line, 0, High(Gone)) or Gone[Line] or InRange(Line, FClassStart, FClassEnd) or not Has(FMoved, W.Value) then
+        Continue;
       if PrevChar(Src.Masked, W.Index) = '.' then
       begin
         var Q: string:= QualifierBefore(Src.Masked, W.Index);
@@ -1012,13 +1026,14 @@ begin
       Root:= Root + 'end' + Eol;
       NewDoc:= TDfmDocument.Create(TextBytes(Root), FNewDfmPath);
       var Placed: TArray<string>:= nil;
+      var RxLink: TRegEx:= TRegEx.Create('(?<=[=(,])\s*([A-Za-z_]\w*)\b(?!\s*\.)');
       for var S: TDfmwSubtree in Subs do
       begin
         var Sub: TDfmwSubtree:= S;
         var SM: TMaskedSource:= TMaskedSource.CreateFromText(Sub.Text);
         var Edits: TList<TOffsetEdit>:= TList<TOffsetEdit>.Create;
         try
-          for var W: TMatch in TRegEx.Matches(SM.Masked, '(?<=[=(,])\s*([A-Za-z_]\w*)\b(?!\s*\.)') do
+          for var W: TMatch in RxLink.Matches(SM.Masked) do
           begin
             var Name: string:= W.Groups[1].Value;
             if Has(FStayComps, Name) then Edits.Add(OffsetEdit(W.Groups[1].Index, 0, FOrigVar + '.'))
@@ -1052,8 +1067,49 @@ begin
 end;
 
 { .dpr uses + auto-create, .dproj reference }
-procedure TSplitBuilder.RegisterInProject;
+{ `Application.CreateForm(pClass, pVar);` right after EVERY statement that creates pAfterVar (a start-up branch may
+  create the module a second time, inline): on a line of its own, same indent, after one that holds its line alone;
+  inline after one that shares its line. False with pWhy when none is found or one has no `;` after it (no place for
+  a statement there). }
+function CreateAfterEach(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew, pWhy: string): Boolean;
 begin
+  pNew:= pText;
+  pWhy:= 'no Application.CreateForm of ' + pAfterVar + ' to follow';
+  var Stmt: string:= 'Application.CreateForm(' + pClass + ', ' + pVar + ');';
+  var Src: TMaskedSource:= TMaskedSource.CreateFromText(pText);
+  var Edits: TList<TOffsetEdit>:= TList<TOffsetEdit>.Create;
+  try
+    var M: string:= Src.Masked;
+    var RxTerm: TRegEx:= TRegEx.Create('^[ \t]*;');
+    for var C: TMatch in TRegEx.Matches(M, '\bApplication\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*' + pAfterVar + '\s*\)',
+      [roIgnoreCase]) do
+    begin
+      var LineNo: Integer:= Src.LineOf(C.Index);
+      var Term: TMatch:= RxTerm.Match(Copy(M, C.Index + C.Length, MaxInt));
+      if not Term.Success then
+      begin
+        pWhy:= Format('line %d creates %s with no ; after it: add %s by hand', [LineNo, pAfterVar, pVar]);
+        Exit(False);
+      end;
+      var At: Integer:= C.Index + C.Length + Term.Length;
+      var Indent: string:= Copy(M, Src.Starts[LineNo], C.Index - Src.Starts[LineNo]);
+      if (Trim(Indent) = '') and (Trim(Copy(M, At, Src.LineEnd(LineNo) - At)) = '') then
+        Edits.Add(OffsetEdit(Src.LineEnd(LineNo), 0, pEol + Indent + Stmt))
+      else Edits.Add(OffsetEdit(At, 0, ' ' + Stmt));
+    end;
+    Result:= Edits.Count > 0;
+    if Result then
+    begin
+      pWhy:= '';
+      pNew:= ApplyEdits(pText, Edits);
+    end;
+  finally
+    Edits.Free;
+    Src.Free;
+  end;
+end;
+
+procedure TSplitBuilder.RegisterInProject;begin
   var Dpr: string:= ChangeFileExt(FReq.Project, '.dpr');
   if not TFile.Exists(FReq.Project) or not TFile.Exists(Dpr) then
   begin
@@ -1073,11 +1129,15 @@ begin
     Src.Free;
   end;
   var Rel: string:= ExtractRelativePath(IncludeTrailingPathDelimiter(ExtractFilePath(Dpr)), FNewUnitPath);
-  var WithUses, WithCreate: string;
-  if not AddToDprUses(Text, FOut.NewUnit, Rel, Eol, WithUses, FOut.NewModule + ': ' + DESIGN_CLASS) or
-    not AddDprCreateForm(WithUses, FOut.NewClass, FOut.NewModule, FOrigVar, Eol, WithCreate) then
+  var WithUses, WithCreate, Why: string;
+  if not AddToDprUses(Text, FOut.NewUnit, Rel, Eol, WithUses, FOut.NewModule + ': ' + DESIGN_CLASS) then
   begin
-    Refuse(DMSPLIT_REFUSE_PROJECT_FILE, Dpr, NO_LINE, 'no uses clause or auto-create list to extend');
+    Refuse(DMSPLIT_REFUSE_PROJECT_FILE, Dpr, NO_LINE, 'no uses clause to extend');
+    Exit;
+  end;
+  if not CreateAfterEach(WithUses, FOut.NewClass, FOut.NewModule, FOrigVar, Eol, WithCreate, Why) then
+  begin
+    Refuse(DMSPLIT_REFUSE_PROJECT_FILE, Dpr, NO_LINE, Why);
     Exit;
   end;
   SetText(Dpr, WithCreate);
