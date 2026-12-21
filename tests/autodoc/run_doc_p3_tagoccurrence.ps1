@@ -336,10 +336,12 @@ try {
   foreach ($k in @('TwoRemarksNoFacts','TwoRemarksWithFacts')) {
     Check "E'1 ($k): the FIRST <remarks> survives" `
       ($after[$k] -match [regex]::Escape('First remarks.')) $after[$k]
-    Check "E'2 ($k) PINNED LOSS: the SURPLUS <remarks> is still dropped -- retracting it cannot reach a fixed point (see IsRetractableSurplusContainer)" `
-      (-not ($after[$k] -match [regex]::Escape('Second remarks the author also wrote.'))) $after[$k]
-    Check "E'3 ($k): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)" `
-      ((Count-Of $after[$k] '<remarks>') -eq 1) $after[$k]
+    # v210 DOCAPPLY: the PINNED LOSS is fixed by refusing the region -- MergeComment
+    # returns '' when CountAuthorRemarks > 1, so the author's block stays as written.
+    Check "E'2 ($k): the SURPLUS <remarks> survives (v210 DOCAPPLY: the block is left alone)" `r
+      ($after[$k] -match [regex]::Escape('Second remarks the author also wrote.')) $after[$k]
+    Check "E'3 ($k): the block is byte-identical to what the author wrote (nothing duplicated, nothing dropped)" `r
+      ($after[$k] -ceq $pristine[$k]) $after[$k]
   }
 
   # =====================================================================
@@ -446,8 +448,8 @@ try {
   # is deliberate: a pin that no longer describes the engine is how a guard
   # starts protecting the wrong thing.
   # (guards.TwoSinceTags is the same shape; that runner just does not strip.)
-  $noRoundTrip = @('PrefixProseEmptySummary','PrefixProseBlankSummaryExotic',
-                   'TwoRemarksNoFacts','TwoRemarksWithFacts')
+  # v210 DOCAPPLY: the TwoRemarks shapes are left alone now, so they round-trip.
+  $noRoundTrip = @('PrefixProseEmptySummary','PrefixProseBlankSummaryExotic')
   $roundTripShapes = @($pat.Keys | Where-Object { $noRoundTrip -notcontains $_ })
   foreach ($k in $roundTripShapes) {
     Check "ROUND-TRIP: $k returns to EXACTLY what the author wrote" `
@@ -484,20 +486,6 @@ try {
   # is dropped in both -- the pre-existing loss these two shapes exist to pin
   # (see IsRetractableSurplusContainer: retracting it cannot reach a fixed
   # point, it oscillates A/B/A). Only the line wrapping moved.
-  $remarksStrippedExpected = @{
-    TwoRemarksNoFacts   = "/// <remarks>`n/// First remarks.`n/// </remarks>"
-    TwoRemarksWithFacts = "/// <remarks>`n/// First remarks.`n/// </remarks>"
-  }
-  # TwoSinceAndTwoSummary's two pins were deleted here in session 73 -- it is in
-  # $roundTripShapes now and gets the exact-equality check above. See the
-  # $noRoundTrip comment for why.
-  foreach ($k in @('TwoRemarksNoFacts','TwoRemarksWithFacts')) {
-    Check "ROUND-TRIP (pinned loss): $k does NOT round-trip -- its surplus <remarks> was never carried through" `
-      ($stripped[$k] -cne $pristine[$k]) ("stripped=[" + $stripped[$k] + "]")
-    Check "ROUND-TRIP (pinned loss): $k keeps the FIRST <remarks> and only that" `
-      ($stripped[$k] -ceq $remarksStrippedExpected[$k]) ("stripped=[" + $stripped[$k] + "]")
-  }
-
   # No engine marker survives anywhere after a strip: the whole point of the
   # round-trip is that nothing engine-written is left behind unmarked either.
   $stillMarked = @($strippedLines | Where-Object { $_ -match 'drag-lint:auto' })

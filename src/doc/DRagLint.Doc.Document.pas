@@ -1337,6 +1337,15 @@ begin
         Exit;
       end;
       Existing:= TDocCommentParser.Dispatch(Region);
+      // v210 DOCAPPLY: the merge keeps one <remarks> body; MergeComment leaves
+      // such a region alone (CountAuthorRemarks) -- say so instead of silently.
+      if TDocRegions.CountAuthorRemarks(Existing.RawBlock) > 1 then
+      begin
+        Writeln(ErrOutput, Format('doc: skipped %s at %s:%d -- its doc block holds more than one hand-written <remarks>; ' +
+          'merge them into one <remarks> to document it', [ASym.QualifiedName, ExtractFileName(Path), ASym.StartLine]));
+        Result.Action:= daUnchanged;
+        Exit;
+      end;
     end;
   finally
     Regions.Free;
