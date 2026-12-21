@@ -2432,10 +2432,10 @@
       "groupId": "graphs-reports",
       "entry": "export-graph-dot",
       "title": "Export Graph (DOT)",
-      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
+      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB",
       "wikiPage": "Export-Graph-DOT",
-      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]",
-      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output\n--with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
+      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]",
+      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
       "params": [
         {
           "name": "--db",
@@ -2445,9 +2445,9 @@
         },
         {
           "name": "--format",
-          "arg": "dot|mermaid|json|html|graphify",
+          "arg": "dot|mermaid|json|html|graphml|graphify|cypher",
           "kind": "enum",
-          "values": ["dot", "mermaid", "json", "html", "graphify"]
+          "values": ["dot", "mermaid", "json", "html", "graphml", "graphify", "cypher"]
         },
         {
           "name": "--name",
@@ -5565,8 +5565,8 @@
       "title": "call-path",
       "about": "Finds the shortest resolved call path from one symbol to another",
       "wikiPage": "call-path",
-      "usage": "call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]",
-      "summary": "(shortest resolved call path A -> ... -> B; exit 1 = no path)\na hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)\n1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)",
+      "usage": "call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]",
+      "summary": "(shortest resolved call path A -> ... -> B; exit 1 = no path)\na hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)\n1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)\n2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index",
       "params": [
         {
           "name": "--from",
@@ -5587,6 +5587,10 @@
         },
         {
           "name": "--calls-only",
+          "kind": "switch"
+        },
+        {
+          "name": "--uses",
           "kind": "switch"
         },
         {
@@ -14048,6 +14052,1024 @@
           ]
         }
       ]
+    }
+  ],
+  "menus": [
+    {
+      "path": "drag-lint > About",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "about-and-status",
+      "title": "About and Status",
+      "about": "The plugin's status window -- versions, connection health, and which indexes are actually in use"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Add Missing Units to uses (whole unit)...",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "add-missing-units-to-uses-whole-unit",
+      "title": "Add Missing Units to uses (whole unit)",
+      "about": "The whole-unit form of the undeclared-identifier quick-fix: resolves every unresolved name in a unit at once and adds the units that declare them"
+    },
+    {
+      "path": "drag-lint > Refactor > Allow a Finding on This Line...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "allow",
+      "title": "allow",
+      "about": "Records a dl:ok review of one finding, so it stops being reported without being fixed"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ask",
+      "title": "ask",
+      "about": "Ask one report question and print the answer as text"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Auto-Document Whole Project...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "auto-document-whole-project",
+      "title": "Auto-Document Whole Project",
+      "about": "Writes DocInsight documentation into every public declaration a project owns"
+    },
+    {
+      "path": "drag-lint > Bookmarks > List Bookmarks in This Unit...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Bookmarks > Go to Bookmark...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Bookmarks > Strip Bookmarks from This Unit...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Bookmarks > Restore Bookmarks...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Graph (Butterfly)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "butterfly",
+      "title": "butterfly",
+      "about": "Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Graph (Butterfly)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "call-graph-butterfly",
+      "title": "Call Graph (Butterfly)",
+      "about": "Shows callers and callees of one symbol together in a single \"butterfly\" view"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Path Between Two Routines...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "call-path",
+      "title": "call-path",
+      "about": "Finds the shortest resolved call path from one symbol to another"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "callgraph",
+      "title": "callgraph",
+      "about": "Prints an N-deep resolved call tree for a symbol, in either direction"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "chart-questions",
+      "title": "Chart questions",
+      "about": "Every chart question of the Reports submenu and drag-lint ask, imported from REPORT_QUESTIONS"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "charts-and-the-ide",
+      "title": "Charts and the IDE",
+      "about": "Ask a chart question, open the answer, read a round-trip trace, jump to RAD Studio"
+    },
+    {
+      "path": "drag-lint > Analyze > Check Initialization of Identifier at Cursor...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "check-init",
+      "title": "check-init",
+      "about": "Answers whether a variable or field is set before a given use on every execution (SET / NEVER-SET / MAY-BE-UNSET)"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "circular-dependency-report",
+      "title": "Circular Dependency Report (worked example)",
+      "about": "A worked example: a real four-unit uses cycle, and the report drag-lint produces for it"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "circular-uses-report-cycles-fix-plan",
+      "title": "Circular Uses Report (cycles + fix plan)",
+      "about": "Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Class Surface...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "class-surface",
+      "title": "Class Surface",
+      "about": "Shows the public surface of a class: its members and signatures, without the method bodies"
+    },
+    {
+      "path": "drag-lint > Find Command...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "command-search",
+      "title": "Command Search",
+      "about": "One box that finds every command and menu item by substring, initials (abc) or wildcard (*a*b*c*); a matched group shows as a tree"
+    },
+    {
+      "path": "drag-lint > Reports > Compare a Saved Report or Chart with Current Code...",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "compare",
+      "title": "Compare a report with current code",
+      "about": "Reruns a saved or pasted report and shows before / delta / after"
+    },
+    {
+      "path": "drag-lint > Compile Buffer (unsaved)",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "compile-buffer-unsaved",
+      "title": "Compile Buffer (unsaved)",
+      "about": "Compiles a project with the current editor buffer's unsaved content in place of its file on disk, from a temporary shadow folder, without writing any real file"
+    },
+    {
+      "path": "drag-lint > Compile Dependents",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "compile-dependents",
+      "title": "Compile Dependents",
+      "about": "Check the units that depend on the one being edited now, instead of waiting for the automatic quiet-period pass (lint-tree tier 3)"
+    },
+    {
+      "path": "drag-lint > Compile & Diagnose",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "compile-diagnose",
+      "title": "Compile & Diagnose",
+      "about": "Compiles a project or unit and folds the compiler's errors and warnings into drag-lint findings"
+    },
+    {
+      "path": "drag-lint > Code Quality > Compiler Hints...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "compiler-hints",
+      "title": "Compiler Hints",
+      "about": "Uses query hints to surface compiler hint/warning findings that have been imported into the index, filtered by code or severity"
+    },
+    {
+      "path": "drag-lint > Convert Components > Convert Selected Component(s)...",
+      "group": "Component conversion",
+      "groupId": "component-conversion",
+      "entry": "convert-components",
+      "title": "Convert Components",
+      "about": "Opens ConvRulesEditor on the components selected in the form designer"
+    },
+    {
+      "path": "drag-lint > Convert Components > Convert All of This Type on the Form...",
+      "group": "Component conversion",
+      "groupId": "component-conversion",
+      "entry": "convert-components",
+      "title": "Convert Components",
+      "about": "Opens ConvRulesEditor on the components selected in the form designer"
+    },
+    {
+      "path": "drag-lint > Convert Components > Open Conversion Editor...",
+      "group": "Component conversion",
+      "groupId": "component-conversion",
+      "entry": "convert-components",
+      "title": "Convert Components",
+      "about": "Opens ConvRulesEditor on the components selected in the form designer"
+    },
+    {
+      "path": "drag-lint > Refactor > Enum Record Helper (symbol)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "create-enum-helper",
+      "title": "create-enum-helper",
+      "about": "Generates a Byte-family record helper (ToByte/FromByte/ToInteger/ FromInteger/ToString/FromString) for an enum type"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "cycles-fix",
+      "title": "Cycles fix (mechanical, compile-gated)",
+      "about": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "deps-report",
+      "title": "deps-report",
+      "about": "Produces a third-party dependency rollup from an index: which external units/libraries an indexed codebase depends on"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Doc Comment Stub (symbol)...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-comment-stub-symbol",
+      "title": "Doc Comment Stub (symbol)",
+      "about": "Uses generate-docs to produce a doc-comment stub for one qualified symbol"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Forget Documentation Project Tag...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-forget",
+      "title": "doc-forget",
+      "about": "Reap or rename the project tags on inbound and Registered as: documentation facts; a dry run unless told to apply"
+    },
+    {
+      "path": "drag-lint > Generate & Export > List Documentation Project Tags",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-forget",
+      "title": "doc-forget",
+      "about": "Reap or rename the project tags on inbound and Registered as: documentation facts; a dry run unless told to apply"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Auto-Document Every Indexed Unit...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "document-all",
+      "title": "document-all",
+      "about": "Documents every public declaration in every indexed unit, with no project scope"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "drag-lint-chart-panel",
+      "title": "drag-lint Chart panel",
+      "about": "Report charts open in a dockable drag-lint Chart window inside the IDE (drag-lint-view.exe, WebView2): tabs, click to the line, recentre, back / forward"
+    },
+    {
+      "path": "drag-lint > drag-lint Graph (dockable)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-graph-dockable",
+      "title": "drag-lint Graph (dockable)",
+      "about": "Opens the drag-lint graph viewer as a dockable window inside the IDE, so it can sit beside Structure"
+    },
+    {
+      "path": "drag-lint > drag-lint Options...",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-options",
+      "title": "drag-lint Options",
+      "about": "The plugin's settings dialog for drag-lint: lets you browse and toggle the lint rule catalog"
+    },
+    {
+      "path": "drag-lint > drag-lint Panel (dockable)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-panel-dockable",
+      "title": "drag-lint Panel (dockable)",
+      "about": "Opens the main drag-lint dockable tool window inside the IDE"
+    },
+    {
+      "path": "drag-lint > Help > Effect Summary Legend",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "effect-summary-legend",
+      "title": "Effect Summary Legend",
+      "about": "The purity analysis writes a short token string for every routine it judges -- symbolfacts.effectsummary in the index"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Project Explorer...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "explorer",
+      "title": "Project Explorer",
+      "about": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Export Enums (Delphi const)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-enums-delphi-const",
+      "title": "Export Enums (Delphi const)",
+      "about": "Uses export enums with --format delphi-const to dump indexed enum types as Delphi const declarations"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Export Graph (DOT)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-graph-dot",
+      "title": "Export Graph (DOT)",
+      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Export to Obsidian...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-to-obsidian",
+      "title": "Export to Obsidian",
+      "about": "Uses export obsidian to write the indexed project out as a set of Obsidian vault markdown pages"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-method",
+      "title": "extract-method",
+      "about": "Pulls a run of statements out of a routine into a new method"
+    },
+    {
+      "path": "drag-lint > Field Repository > Open Field Repository Editor...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Refresh Schema from Database...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > FDMemTable from CSV...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate / Update ORM Source...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate DataService Units...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Param Array Assistant...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read Field Info from Dataset",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read Field Info from All Datasets on Form",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Write Field Info into Dataset...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Copy Grid Columns to Grid...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read from Grid or Layout",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read from All Grids on This Form",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Write to Grid or Layout...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate Calculated-Field Handlers...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate Grid Column Events...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Lookup Sources of This Form...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > What This Routine Calls (callees)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-callees",
+      "title": "find-callees",
+      "about": "Lists the resolved outgoing calls of one routine, plus the library-bound ones"
+    },
+    {
+      "path": "drag-lint > Code Quality > Find Dead Code...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "find-dead-code",
+      "title": "Find Dead Code",
+      "about": "Scans the index for code with no references -- candidates to delete"
+    },
+    {
+      "path": "drag-lint > Code Quality > Find Undocumented (public)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-undocumented-public",
+      "title": "Find Undocumented (public)",
+      "about": "Uses query find to list indexed symbols filtered by documentation state, kind, or visibility"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Find Unit for Symbol (add to uses)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-unit",
+      "title": "find-unit",
+      "about": "Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause"
+    },
+    {
+      "path": "drag-lint > Find Usages...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > This symbol",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > Project",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > Group",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > Everywhere",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Format Whole Project with YADF...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "format-whole-project-with-yadf",
+      "title": "Format Whole Project with YADF",
+      "about": "Runs YADF formatting across a project's files, with indexing involved as part of the same action"
+    },
+    {
+      "path": "drag-lint > Format with YADF",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "format-with-yadf",
+      "title": "Format with YADF",
+      "about": "Reformats one Pascal unit by driving the external YADF formatter"
+    },
+    {
+      "path": "drag-lint > Full Compile Sweep",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "full-compile-sweep",
+      "title": "Full Compile Sweep",
+      "about": "Recompiles every unit of a project (a forced full build, refresh-findings --full) and refreshes its stored compiler findings"
+    },
+    {
+      "path": "drag-lint > Reports > Forms for testers (CSV)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "generate-test-helper-csv",
+      "title": "Forms for testers (CSV)",
+      "about": "A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form"
+    },
+    {
+      "path": "drag-lint > Compile Buffer (unsaved)",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "ghost-check",
+      "title": "ghost-check",
+      "about": "Compiles a project with one or more units' content temporarily replaced by their unsaved editor buffers, then restores the original files unchanged"
+    },
+    {
+      "path": "drag-lint > Go to Definition",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "go-to-definition",
+      "title": "Go to Definition",
+      "about": "Jumps the editor caret to the declaration of the symbol under the cursor"
+    },
+    {
+      "path": "drag-lint > Refactor > Helpers of Type...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "helpers-of",
+      "title": "helpers-of",
+      "about": "Lists record/class helper edges targeting a given type, anywhere in the index"
+    },
+    {
+      "path": "drag-lint > Hover at Cursor",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "hover-at-cursor",
+      "title": "Hover at Cursor",
+      "about": "Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers"
+    },
+    {
+      "path": "drag-lint > Help > Help on a feature...",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "ide-help-line",
+      "title": "Help line (DL page)",
+      "about": "Type part of a feature name on the DL page, pick a match (with its menu path) and open that feature's help page at the configured help root"
+    },
+    {
+      "path": "drag-lint > Help > All features (web)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "ide-help-line",
+      "title": "Help line (DL page)",
+      "about": "Type part of a feature name on the DL page, pick a match (with its menu path) and open that feature's help page at the configured help root"
+    },
+    {
+      "path": "drag-lint > Help > IDE Menu Reference",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "ide-menu-reference",
+      "title": "IDE Menu Reference",
+      "about": "What every item in the drag-lint menu does"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "impact-blast-radius-symbol",
+      "title": "Impact / Blast Radius (symbol)",
+      "about": "Reports what would be affected if a chosen symbol changes -- the set of code to retest"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Library Drift Check...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "library-drift-check",
+      "title": "Library Drift Check",
+      "about": "Flags registered library roots that have source on disk but nothing in the index"
+    },
+    {
+      "path": "drag-lint > Code Quality > Project Structure Rules (god-class, layering...)...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-project",
+      "title": "lint-project",
+      "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "migrate-dbs",
+      "title": "migrate-dbs",
+      "about": "Moves project index databases into each project's own D-RAG folder, matching the current index layout"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "outline",
+      "title": "outline",
+      "about": "Prints the file-scoped symbol outline for one Pascal unit"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Shrink Index (purge locals)...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "purge-locals",
+      "title": "purge-locals",
+      "about": "A size escape hatch for an index database that has grown too large: it drops local-variable and parameter symbols and runs VACUUM to reclaim space"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Ancestors of Type (full chain)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-ancestors",
+      "title": "query ancestors",
+      "about": "Resolves the transitive class/interface hierarchy of a type"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Descendants of Class...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-descendants",
+      "title": "query descendants",
+      "about": "The reverse of query ancestors: lists every class that descends from a given ancestor, across all scanned databases"
+    },
+    {
+      "path": "drag-lint > Find Usages...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-find-callers",
+      "title": "query find-callers",
+      "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "quick-fix-add-unit-for-inline-hint-h2443-at-cursor",
+      "title": "Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor",
+      "about": "The same idea as the undeclared-identifier quick-fix, but for compiler hint H2443 -- an inline routine whose declaring unit is not in scope"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "quick-fix-add-unit-for-undeclared-at-cursor-ctrl-alt-u",
+      "title": "Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)",
+      "about": "Finds which unit declares the identifier under the caret and adds that unit to the current unit's uses clause"
+    },
+    {
+      "path": "drag-lint > Refactor > Convert Public Field to Property at Cursor",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "quick-fix-convert-public-field-to-property-at-cursor",
+      "title": "Quick-Fix: Convert Public Field to Property at Cursor",
+      "about": "Rewrites a public field under the caret as a property"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Rebuild Index for This Project",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "rebuild-index-for-this-project",
+      "title": "Rebuild Index for This Project",
+      "about": "Walks a project's .dproj compile closure and (re)builds its index"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "reconcile-project-members-dpr-dproj",
+      "title": "Reconcile Project Members (.dpr/.dproj)",
+      "about": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way"
+    },
+    {
+      "path": "drag-lint > Refactor > Rename Symbol...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "rename-symbol",
+      "title": "Rename Symbol",
+      "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "reverse-call-tree-clickable-messages-window",
+      "title": "Reverse Call Tree (clickable, Messages window)",
+      "about": "The same reverse call tree, rendered into the IDE's Messages window so each line navigates to the caller"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "reverse-call-tree-who-calls-this-n-deep",
+      "title": "Reverse Call Tree (who calls this, N-deep)",
+      "about": "Builds the tree of callers of a chosen symbol, transitively, to a chosen depth"
+    },
+    {
+      "path": "drag-lint > Code Quality > Run Lint All (Full Report)...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "run-lint-all-full-report",
+      "title": "Run Lint All (Full Report)",
+      "about": "Runs the whole rule catalog against a project's indexed code and reports every surviving finding -- the overall project health check"
+    },
+    {
+      "path": "drag-lint > Refactor > Safe Delete Symbol...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "safe-delete",
+      "title": "safe-delete",
+      "about": "Deletes a symbol if and only if it has zero references in the index"
+    },
+    {
+      "path": "drag-lint > Code Quality > Scan TODOs / FIXMEs...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "scan-todos-fixmes",
+      "title": "Scan TODOs / FIXMEs",
+      "about": "Scans source for TODO/FIXME/HACK/XXX/REVIEW/NOTE markers"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Show Graph (unit dependencies)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Show Completion",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "show-completion",
+      "title": "Show Completion",
+      "about": "Shows an index-backed completion list at the editor caret"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Show Resolved DBs (debug)...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "show-resolved-dbs-debug",
+      "title": "Show Resolved DBs (debug)",
+      "about": "Prints which database(s) drag-lint would actually use for a given project, file, or platform, without running a real query"
+    },
+    {
+      "path": "drag-lint > Show Signature Help",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "show-signature-help",
+      "title": "Show Signature Help",
+      "about": "Shows parameter help for the call being typed at the editor caret"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "show-structure",
+      "title": "Show Structure",
+      "about": "Shows a structural outline of the current unit"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-wiring-spring4d-di-dfm-events",
+      "title": "Show Wiring (Spring4D DI + DFM events)",
+      "about": "Surfaces bindings the compiler does not make obvious: Spring4D container registrations and DFM event hookups for a type"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "structure-live-metrics",
+      "title": "Live routine metrics (Structure form)",
+      "about": "Shows the length and cyclomatic complexity of the routine under the caret, from the index"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "structure-new-only",
+      "title": "New findings only (Structure form)",
+      "about": "Shows only the findings of the current unit that the saved lint baseline does not hold; judges the editor buffer, so unsaved edits count"
+    },
+    {
+      "path": "drag-lint > Symbol Search...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "symbol-search",
+      "title": "Symbol Search",
+      "about": "Searches symbols by part of their name across the indexed projects"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Symbol Slice...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "symbol-slice",
+      "title": "Symbol Slice",
+      "about": "Shows the slice of code relevant to one symbol: its declaration, body, and immediate context"
+    },
+    {
+      "path": "drag-lint > Code Quality > Run Lint All (Full Report)...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "target-compiler",
+      "title": "Target compiler (--target-compiler)",
+      "about": "Names the Delphi the code is for: lint drops advice needing a newer compiler; index parses `VER<N>0` / `CompilerVersion` branches for it"
+    },
+    {
+      "path": "drag-lint > Code Quality > Top Symbols (fan-in)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "top-symbols-fan-in",
+      "title": "Top Symbols (fan-in)",
+      "about": "Ranks indexed symbols by fan-in -- how many places reference them"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Type at Cursor",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "type-at-cursor",
+      "title": "Type at Cursor",
+      "about": "Resolves the static type of the expression under the editor caret"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Unit Test Stub (symbol)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "unit-test-stub-symbol",
+      "title": "Unit Test Stub (symbol)",
+      "about": "Uses generate-test to produce a unit-test skeleton for one qualified symbol"
+    },
+    {
+      "path": "drag-lint > Find Usages...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "usages",
+      "title": "usages",
+      "about": "Finds usage sites of a symbol in one of four scopes (this bound symbol, project, group, everywhere), with a choice of report width"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses Audit -- interface->impl moves + unused...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "uses-audit-interface-impl-moves-unused-this-unit",
+      "title": "Uses Audit -- interface->impl moves + unused (this unit)",
+      "about": "For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "uses-cleanup-preview-compiler-verified-this-unit",
+      "title": "Uses Cleanup Preview (compiler-verified, this unit)",
+      "about": "The removals a Uses Audit suggests, but verified by actually compiling"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "uses-deps-tab",
+      "title": "Uses & Deps Tab",
+      "about": "Open the Uses & Deps tab to review uses-clause fixes and apply them"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses Report (CSV)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "uses-report-csv",
+      "title": "Uses Report (CSV)",
+      "about": "Exports the project's unit-dependency data as a CSV file"
+    },
+    {
+      "path": "drag-lint > Code Quality > Disable Rule...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v152-disable-rule",
+      "title": "Disable rule (this line, this unit, this project)",
+      "about": "Silence one lint rule for a line (dl:ok marker), a unit or the project (rule_overrides in drag-lint-lint.json), with a reason and date; rules enable undoes it"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Constant (literal at cursor)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "v152-extract-constant",
+      "title": "Extract constant (manual fix for magic literals)",
+      "about": "Turns one number or string literal into a named constant and replaces every occurrence in the unit; manual fix of the magic-literal rules"
+    },
+    {
+      "path": "drag-lint > Code Quality > Fix with drag-lint (finding at cursor)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "v152-vsfix",
+      "title": "Fix with drag-lint (VS Code and RAD Studio)",
+      "about": "Fix the finding at the cursor, all of one rule, or every fixable finding in a file: VS Code code actions and menus, plus a RAD Studio menu entry"
     }
   ]
 }

@@ -197,7 +197,7 @@ Described in:
 Finds the shortest resolved call path from one symbol to another.
 
 ```text
-drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path)
+drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -206,6 +206,7 @@ drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH
 | `--to` | `<B>` |  |  |
 | `--max-depth` | `N` |  |  |
 | `--calls-only` |  |  |  |
+| `--uses` |  |  |  |
 | `--db` | `PATH` |  |  |
 | `--json` |  |  |  |
 
@@ -1088,10 +1089,10 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
 ### graph
 
-Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients.
+Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1656,6 +1657,7 @@ Described in:
 * [Data-sized allocations, open kernel objects, unchecked privileged actions](../../docs/wiki/v200-access-rules.md)
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
+* [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
 
 ### lint-project
 

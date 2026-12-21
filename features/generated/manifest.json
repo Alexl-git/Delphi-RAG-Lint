@@ -1260,7 +1260,7 @@
         {
           "type": "cli",
           "verb": "call-path",
-          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path)",
+          "usage": "drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json] (shortest resolved call path A -> ... -> B; exit 1 = no path; --uses = the shortest unit-level uses chain between two units)",
           "flags": [
             {
               "name": "--from",
@@ -1278,6 +1278,9 @@
               "name": "--calls-only"
             },
             {
+              "name": "--uses"
+            },
+            {
               "name": "--db",
               "arg": "PATH"
             },
@@ -1286,7 +1289,7 @@
             }
           ],
           "helpOrder": 88,
-          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)"]
+          "help": ["  drag-lint call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]   (shortest resolved call path A -> ... -> B; exit 1 = no path)", "                               a hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)", "                               1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)", "                               2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index"]
         },
         {
           "type": "ide-menu",
@@ -1302,15 +1305,19 @@
           "command": "drag-lint call-path --from <A> --to <B> --db <db>"
         },
         {
+          "ask": "Why does unit A depend on unit B (the chain of uses clauses)?",
+          "command": "drag-lint call-path --from <UnitA> --to <UnitB> --uses --db <db>"
+        },
+        {
           "ask": "How do I cap the search depth?",
           "command": "drag-lint call-path --from <A> --to <B> --max-depth 6 --db <db>"
         }
       ],
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "86109acb83a18b5048858c4ce221e2cb2706486551e61a6480f0dbf4d2b087ca"
+        "build": "2.0.0",
+        "surfaceHash": "6452cd802f53a5416997794bbc75d01302e5345859acf8122ece166ca4788027"
       }
     },
     {
@@ -9370,6 +9377,31 @@
       }
     },
     {
+      "id": "v210-n45-lint-stubs",
+      "title": "unused-parameter on stubs, duplicate-global-decl wording",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "unused-parameter skips empty or comment-only bodies (option, default on); duplicate-global-decl says same signature or different signature, hides",
+      "intro": "Read this when unused-parameter no longer reports a stub routine, when you want it back (set the threshold to 0), or when a duplicate-global-decl finding says same signature or different signature, hides.",
+      "wikiPage": "unused-parameter-stub-210",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --library-db lib.sqlite --rule unused-parameter"
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
+      }
+    },
+    {
       "id": "warm-rule-cache",
       "title": "warm-rule-cache",
       "group": "linting",
@@ -14651,7 +14683,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.6.0-alpha",
-      "summary": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
+      "summary": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB",
       "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
       "wikiPage": "Export-Graph-DOT",
       "surfaces": [
@@ -14663,7 +14695,7 @@
         {
           "type": "cli",
           "verb": "graph",
-          "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
+          "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
           "flags": [
             {
               "name": "--db",
@@ -14700,7 +14732,7 @@
             }
           ],
           "helpOrder": 33,
-          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
+          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
         }
       ],
       "audience": "both",
@@ -14723,6 +14755,14 @@
           "command": "drag-lint graph --db <db> --format graphify --output graph.json --with-report"
         },
         {
+          "ask": "How do I open the unit graph in Gephi, yEd or Cytoscape?",
+          "command": "drag-lint graph --db <db> --format graphml --output graph.graphml"
+        },
+        {
+          "ask": "How do I load the project graph into Neo4j or FalkorDB?",
+          "command": "drag-lint graph --db <db> --format cypher --output graph.cypher"
+        },
+        {
           "ask": "How do I root the graph at one name?",
           "command": "drag-lint graph --db <db> --name <root-substr>"
         }
@@ -14731,7 +14771,7 @@
         "date": "2026-12-20",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "befca989e119daedd3d6112b16bfe9da7ab5fd8018c6d59e1f6f6a559a71c360"
+        "surfaceHash": "cb1f4a5697f08dc5d798e72efaf5e490454261e79e65487e574d2bda98dfa2c2"
       }
     },
     {
@@ -18996,8 +19036,8 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status and reindex",
-      "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
+      "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status, reindex and plan-only refactoring previews",
+      "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
       "wikiPage": "MCP-CLI-Tools",
       "surfaces": [
         {
@@ -19027,6 +19067,34 @@
         {
           "type": "mcp",
           "tool": "reindex"
+        },
+        {
+          "type": "mcp",
+          "tool": "safe_delete"
+        },
+        {
+          "type": "mcp",
+          "tool": "extract_method"
+        },
+        {
+          "type": "mcp",
+          "tool": "extract_interface"
+        },
+        {
+          "type": "mcp",
+          "tool": "lazy_init"
+        },
+        {
+          "type": "mcp",
+          "tool": "narrow_param"
+        },
+        {
+          "type": "mcp",
+          "tool": "unwith"
+        },
+        {
+          "type": "mcp",
+          "tool": "create_enum_helper"
         }
       ],
       "audience": "both",
@@ -19044,8 +19112,8 @@
       "verified": {
         "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "82088510d1923d2b9e3ef374470a169679bfa6320cb8233b7bd0676ce1b0bd9b"
+        "build": "2.0.0",
+        "surfaceHash": "428c24c04bc22c1f510d940925a8cf28dec866ad56ceca9f06370db38cd01d66"
       }
     },
     {
@@ -19808,6 +19876,29 @@
         "by": "ENGINE",
         "build": "1.33.0-alpha",
         "surfaceHash": "0a260e05445f9cf9b87c717b1a300fdfb5e8d65a2b705cc95f5aa861ecf44c5f"
+      }
+    },
+    {
+      "id": "command-search",
+      "title": "Command Search",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "One box that finds every command and menu item by substring, initials (abc) or wildcard (*a*b*c*); a matched group shows as a tree",
+      "intro": "Read this when you know what you want to do but not which menu or verb does it. Type part of a name, its initials, or a wildcard pattern; every matching command appears, and a matched group (say refactoring) lists all of its commands.",
+      "wikiPage": "Command-Search",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Find Command..."
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "alexanderl",
+        "build": "2.0.0"
       }
     },
     {

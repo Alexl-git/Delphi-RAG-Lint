@@ -30,7 +30,7 @@ Seven more tools show what a refactoring would change and never change it. Each 
 | `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
 | `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
 
-`extract_interface` already carries the options of the coming multi-class extraction: `classes` (several source classes) and `own_unit` (the interface in its own unit). Until they ship, a call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
+`extract_interface` accepts two options that are refused today: `classes` (several source classes) and `own_unit` (the interface in its own unit). A call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
 
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.

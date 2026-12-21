@@ -1,10 +1,10 @@
-# Command Search (planned, 2.1)
+# Command Search (2.1)
 
 One search box that finds every drag-lint command: the IDE menu items and the CLI verbs. Use it when you know what
 you want to do but not which menu or verb does it.
 
-Status: planned. Slice 1 (the shared matcher and the command catalogue) is in the engine source; the boxes in the IDE
-(`drag-lint > Find Command...`) and in the DL Console come in the next slices.
+In the IDE: `drag-lint > Find Command...` opens the box. The matcher and the command catalogue are shared, so
+ the DL Console box uses the same rules.
 
 ## How it matches
 
