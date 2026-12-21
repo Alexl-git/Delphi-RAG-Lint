@@ -1,0 +1,3 @@
+# baseline__run_baseline_tests	static+runtime labels; the retired runner's two verdicts (build scan, exe exit code); seed: the 2.2 PSF22D AGREE run
+BaselineTests.dpr builds: the dcc64 log holds no Error / E2nnn / F2nnn / Fatal line	static+runtime	1	
+BaselineTests.exe exits 0	static+runtime	1	
