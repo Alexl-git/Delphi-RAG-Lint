@@ -330,7 +330,7 @@ begin
   Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
   Writeln('  drag-lint export obsidian    --db <file.sqlite>    --output-dir <dir>  [--open]');
   Writeln('  drag-lint top                --db <file.sqlite>    [--by fanin] [--limit N] [--json]');
-  Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]');
+  Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]');
   Writeln('                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output');
   Writeln('                               --with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)');
   Writeln('  drag-lint todos              [<path>] [--json]       (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)');
@@ -1440,7 +1440,7 @@ begin
   end;
   if pVerb = 'graph' then
   begin
-    Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]');
+    Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]');
     Writeln('                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output');
     Writeln('                               --with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)');
     Exit;
