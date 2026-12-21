@@ -4,7 +4,7 @@ All notable changes to Delphi-RAG-Lint. When you update, read the sections betwe
 your version and the new one. What stays stable: "Stability" in README.md.
 
 
-## v2.1.0 -- unreleased
+## v2.1.0 -- 2026-12-21
 
 Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
 
@@ -58,6 +58,28 @@ Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the f
 - New, opt-in and OFF by default: an AI-written, labelled description beside a chart (`ask --describe`, `ask --describe-dry-run`, `describe --bundle`). One OpenAI-compatible endpoint (default local Ollama); the model sees only the chart's `facts.json` (names, relative files, lines, counts), never source; the answer is validated against the facts or nothing is written. Every `ask` bundle now holds `facts.json` and `meta.json` names its hash.
 - New: `ai-credential set|clear|status`, the one AI key store (Windows Credential Manager; `DRAGLINT_AI_KEY` is only the headless fallback).
 
+### Refactoring (new verbs)
+- `change-signature`: add, remove or reorder one parameter at the declaration, the implementation and every certain call site.
+- `move-member`: move one unit-level routine, const or type to another unit with the uses entries it needs; `--to-class <Class>` moves one class member to another class, in the same or another unit (the target unit gains the uses entries it needs, cycles checked); `--widen-visibility` makes a moved member public when another unit could no longer see it.
+- `create-overload`: add an overload of a routine whose body calls the original.
+- `extract-superclass`: pull members of a class up into a new base class in the same unit.
+- Each plans by default; `--apply` goes through the compile gate and is all-or-nothing; every refusal is a named code. `--preview-json` prints the edit as one `refactor-preview/1` JSON document on these verbs and on `rename`, `safe-delete`, `extract-method`, `create-enum-helper`, `extract-interface`, `lazy-init`, `narrow-param`, `unwith` and `lint --fix --fix-rule extract-constant`.
+
+### Communities and graph formats
+- New verb `communities`: groups of own units (or routines) that use and call each other (Louvain by default, `--algorithm leiden` for groups that are never disconnected, `--stability` for modularity and a stability score), byte-identical for the same index. `report` lists them.
+- `graph --format graphml` (the unit graph for Gephi, yEd and Cytoscape), `--format cypher` (statements for Neo4j or FalkorDB) and `--format obsidian` (new).
+- `graph` draws NOTE / WHY / HACK / TODO comments as note nodes next to the code they explain in dot, mermaid, json, html and graphify (`--rationale on|none`, `--rationale-max <n>`; secret-looking text masked unless `--no-rationale-mask`).
+
+### IDE and VS Code
+- Graph pages open in the drag-lint Chart window inside the IDE (browser fallback); the Project Explorer map has a Communities toggle; VS Code has "drag-lint: Show Communities".
+
+### Call resolution
+- More calls bind to the right routine: generic-method chains (`GlobalContainer.RegisterType<T>.Implements<I>.AsSingleton`), casts to a generic instance (`TList<TOrder>(X).First`), two generics of the same name in different units (the unit used last wins, as the compiler does), `with` blocks over library types, and overloads chosen by the numeric type of the arguments.
+
+### Fixes
+- `safe-delete --apply` on a stale index refuses instead of deleting the wrong lines; the apply is all-or-nothing.
+- `cycles --fix`: its verify step ignores a cycle that exists only between copies of one unit.
+- `unwith` and the with-statement fixers pass the library index to their proof re-index.
 ## v2.0.1 -- 2026-12-21
 
 Fix release for 2.0.0. No extraction change: no index is parsed again.

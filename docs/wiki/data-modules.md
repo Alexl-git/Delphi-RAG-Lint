@@ -14,7 +14,7 @@ both ends and keeps the journal. The `data` verb is the direct way to use them; 
 | paradox | `modules\x86\dl-data-paradox.exe` | 32 | read only (needs an installed BDE; refuses by name without it) |
 | fake | test-only, never shipped | 64 / 32 | the deterministic fixture of the conformance suite |
 
-### Defaults (SPEC Q1-Q4, pinned in 2.2)
+### Defaults (SPEC Q1-Q4, pinned in 2.1)
 
 * **Q1 -- never an existing database.** No `data` verb names an existing database (a file) or a non-empty folder as a
   write target: `data export --output <existing file or non-empty folder>` is refused before any module starts

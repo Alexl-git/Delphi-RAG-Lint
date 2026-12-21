@@ -89,7 +89,7 @@ neither edits a caller:
 
 ### Target class in another unit
 
-The target class may live in another unit of the project (2.2), when it is declared in that unit's interface section:
+The target class may live in another unit of the project (2.1), when it is declared in that unit's interface section:
 
 * **pull-up across units** -- the declaration moves into the ancestor as above, and so does the implementation: it leaves
   the member's unit and goes to the end of the ancestor's implementation (before `initialization`, `finalization` or the
