@@ -877,6 +877,7 @@ uses
   DRagLint.CLI.RepoSchema in 'DRagLint.CLI.RepoSchema.pas',
   DRagLint.CLI.RepoDfm in 'DRagLint.CLI.RepoDfm.pas',
   DRagLint.CLI.RepoReconcile in 'DRagLint.CLI.RepoReconcile.pas',
+  DRagLint.CLI.RepoOrigins in 'DRagLint.CLI.RepoOrigins.pas',
   DRagLint.CLI.RepoDfmWrite in 'DRagLint.CLI.RepoDfmWrite.pas',
   DRagLint.CLI.RepoHandlers in 'DRagLint.CLI.RepoHandlers.pas',
   DRagLint.CLI.RepoFib in 'DRagLint.CLI.RepoFib.pas',

@@ -16,6 +16,18 @@ type
   /// <returns>True when the repository has column rows of it.</returns>
   TFrTableCheck = reference to function(const pName: string): Boolean;
 
+  /// <summary>A memory table that a class of the project owns as a field (2.2).</summary>
+  TFrMemberDataset = record
+    /// <summary>The index symbol of the field.</summary>
+    SymbolId: Int64;
+    /// <summary>The class that declares the field.</summary>
+    OwnerClass: string;
+    /// <summary>The field name.</summary>
+    Field: string;
+    /// <summary>The unit that declares it.</summary>
+    UnitName: string;
+  end;
+
   /// <summary>Traces the origin of memory tables in one project index.</summary>
   /// <remarks>
   /// Holds one read-only connection; the trace never writes. Not thread-safe.
@@ -33,6 +45,15 @@ type
     /// <returns>One row per place that fills it, in file and line order; one row of the pattern unknown, with the reason in
     /// Note, when the index shows none.</returns>
     function Trace(const pDfmFile, pDataset: string): TArray<TFrCacheOrigin>;
+    /// <summary>The memory tables the classes of the project own (2.2): class fields declared as a memory table class
+    /// (TFDMemTable, TClientDataSet, TdxMemData, TkbmMemTable, TJvMemoryData).</summary>
+    /// <returns>One per field, ordered by class and field; nil without an index.</returns>
+    function MemberDatasets: TArray<TFrMemberDataset>;
+    /// <summary>Where the rows of a member dataset come from, as Trace.</summary>
+    /// <param name="pSymbol">TFrMemberDataset.SymbolId.</param>
+    /// <returns>One row per place that fills it; one row of the pattern unknown, with the reason, when the index shows
+    /// none.</returns>
+    function TraceMember(pSymbol: Int64): TArray<TFrCacheOrigin>;
   end;
 
 /// <summary>Opens a project index for tracing.</summary>
@@ -115,6 +136,10 @@ const
   MEMBER_NEXT = 'next';
   MEMBER_SAVE = 'savetostream';
   KIND_PARAM = 'param';
+  { 2.2: the class fields whose declared type is a memory table class }
+  SQL_MEMBER_DATASETS = 'SELECT S.id, P.name, S.name, F.path FROM symbols S JOIN symbols P ON P.id = S.parent_id AND P.kind = ''class'' ' +
+    'JOIN files F ON F.id = S.file_id WHERE S.kind = ''field'' AND LOWER(S.signature) IN (''tfdmemtable'', ''tclientdataset'', ' +
+    '''tdxmemdata'', ''tkbmmemtable'', ''tjvmemorydata'') ORDER BY P.name, S.name';
 
 type
   TCell = TArray<string>;
@@ -177,6 +202,8 @@ type
     constructor Create(const pIndexFile: string; const pIsTable: TFrTableCheck);
     destructor Destroy; override;
     function Trace(const pDfmFile, pDataset: string): TArray<TFrCacheOrigin>;
+    function MemberDatasets: TArray<TFrMemberDataset>;
+    function TraceMember(pSymbol: Int64): TArray<TFrCacheOrigin>;
   end;
 
 function UnknownOrigin(const pWhy: string): TFrCacheOrigin;
@@ -814,6 +841,36 @@ begin
       Exit(TArray<TFrCacheOrigin>.Create(VOrigin));
     end;
   Result := TraceSymbol(VSymbol.ToInt64, nil);
+end;
+
+function TCacheOriginTracer.MemberDatasets: TArray<TFrMemberDataset>;
+const // the fields of SQL_MEMBER_DATASETS
+  C_ID = 0;
+  C_CLASS = 1;
+  C_FIELD = 2;
+  C_PATH = 3;
+var
+  VRow: TCell;
+  VMember: TFrMemberDataset;
+begin
+  Result := nil;
+  if FWhyNot <> '' then
+    Exit;
+  for VRow in Rows(SQL_MEMBER_DATASETS, []) do
+  begin
+    VMember.SymbolId := VRow[C_ID].ToInt64;
+    VMember.OwnerClass := VRow[C_CLASS];
+    VMember.Field := VRow[C_FIELD];
+    VMember.UnitName := UnitOfPath(VRow[C_PATH]);
+    Result := Result + [VMember];
+  end;
+end;
+
+function TCacheOriginTracer.TraceMember(pSymbol: Int64): TArray<TFrCacheOrigin>;
+begin
+  if FWhyNot <> '' then
+    Exit(TArray<TFrCacheOrigin>.Create(UnknownOrigin(FWhyNot)));
+  Result := TraceSymbol(pSymbol, nil);
 end;
 
 function NewCacheOriginTracer(const pIndexFile: string; const pIsTable: TFrTableCheck): IFrCacheOriginTracer;

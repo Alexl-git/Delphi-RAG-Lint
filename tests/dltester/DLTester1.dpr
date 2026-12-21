@@ -425,7 +425,8 @@ uses
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
   DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
   DLT.Area.V220lsps2 in 'areas\v220lsps2\DLT.Area.V220lsps2.pas',
-  DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas';
+  DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas',
+  DLT.Area.V220lspsorig in 'areas\v220lspsorig\DLT.Area.V220lspsorig.pas';
 
 const
   EXIT_FAILED = 1;

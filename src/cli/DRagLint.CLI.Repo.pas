@@ -92,6 +92,7 @@ uses
   DRagLint.CLI.RepoGridWrite, { v160 FRAME: write-grid (lane FR-WRITE) }  // dl:ok uses-global-census@f4dd -- REVIEWED v160 INT: the repo dispatcher needs only the verb entry point of this unit
   DRagLint.CLI.RepoCalcGen, { v161 FRAME2: gen-calc (lane FR2-CALC) }  // dl:ok uses-global-census@6447 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
   DRagLint.CLI.RepoEventGen, { v161 FRAME2: gen-events (lane FR2-EVENTS) }  // dl:ok uses-global-census@ded1 -- REVIEWED 2026-11-30 v161 INT: the repo dispatcher needs only the verb entry point and sub-verb list of this unit
+  DRagLint.CLI.RepoOrigins, { 2.2 LSPSORIG: read-origins } // dl:unit DRagLint.CLI.RepoOrigins accepted -- the sub-verb list is the dispatch table of the repo verb RepoOrigins implements
   DRagLint.CLI.RepoLookup, { v162 LOOKUP-RES: lookup-source } // dl:unit DRagLint.CLI.RepoLookup accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookup implements
   DRagLint.CLI.RepoLookupLayer, { v162 LOOKUP-LAYER: gen-lookup-layer } // dl:unit DRagLint.CLI.RepoLookupLayer accepted -- the sub-verb list is the dispatch table of the repo verb RepoLookupLayer implements
   DRagLint.FieldRepo.Describe, { v162 FR3-CLI: describe } // dl:unit DRagLint.FieldRepo.Describe accepted -- the sub-verb list is the dispatch table of the repo verb Describe implements
@@ -124,7 +125,7 @@ const
     + REPO_FIBCONSUMER_SUBS { v163 RG-FIB }
     + REPO_LOOKUP_SUBS + REPO_LOOKUPLAYER_SUBS + REPO_DESCRIBE_SUBS { v162 scaffolds }
     + REPO_ENUMCAND_SUBS + REPO_ENUMGEN_SUBS + REPO_REGEN_SUBS { v164 ENUMCAND, ENUMGEN, RG-A }
-    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
+    + REPO_FIELDUSAGE_SUBS + REPO_PRESERVE_SUBS + REPO_ORIGINS_SUBS; { v156 FUSAGE: field-usage; v166 ORMT2-B: verify-preserve } // 1.56 scaffolds (WIKIGEN gen-wiki, GCP-C grid copy): '' until their lane names a sub-verb
 
 function CommandLineFlag(const pFlag: string): Boolean;
 var
@@ -607,6 +608,7 @@ begin
   if IsRepoSchemaSub(pSub) then Exit(RunRepoSchemaVerb(pSub, Path, pConnection, pJson)); // 1.53 FR-SCHEMA: seed-fb, refresh-schema
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
+  if IsRepoOriginsSub(pSub) then Exit(RunRepoOriginsVerb(Path)); // 2.2 LSPSORIG: read-origins
   if IsRepoDfmWriteSub(pSub) then Exit(RunRepoDfmWriteVerb(pSub, Path, pJson)); // 1.54 TT-DFMWRITE
   if IsRepoHandlersSub(pSub) then Exit(RunRepoHandlersVerb(pSub, Path, pJson)); // 1.54 TT-HANDLERS
   if IsRepoWikiSub(pSub) then Exit(RunRepoWikiVerb(pSub, Path, pJson)); // 1.56 WIKIGEN
@@ -650,7 +652,7 @@ end;
 function IsLaneSub(const pSub: string): Boolean;
 begin
   Result:= IsRepoDfmSub(pSub) or IsRepoReconcileSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
-    or IsRepoWikiSub(pSub);
+    or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub); { 2.2 LSPSORIG }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
 end;
