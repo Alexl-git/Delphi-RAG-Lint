@@ -9003,6 +9003,53 @@
       ]
     },
     {
+      "verb": "repo read-origins",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-read-origins",
+      "title": "Memory tables: record which table fills them",
+      "about": "repo read-origins: traces each memory table a class owns to the one table its fills name and records it, so the schema rules check its FieldByName reads",
+      "wikiPage": "repo-read-origins",
+      "usage": "repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]",
+      "summary": "(2.2; the memory tables the classes of the project own: traces each fill in the index (LoadFromStream with the one table its request text names, CopyDataSet, ...) and records them as DL_DATASET_ORIGINS rows under the home @Class.Field; one line per table, @Class.Field -> TABLE or - when no one table is known; schema-type-mismatch / schema-precision-loss / schema-unknown-column read a FieldByName of such a table as a column of TABLE only when every fill names that same one table; dry run unless --apply; repository schema 12 (else run repo migrate --apply); exit 1 bad arguments or a read error)",
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<project index>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "writes": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "repo write-dfm",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",

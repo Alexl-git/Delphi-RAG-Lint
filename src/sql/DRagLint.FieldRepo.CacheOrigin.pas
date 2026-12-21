@@ -98,6 +98,12 @@ function CacheOriginTable(const pOrigins: TArray<TFrCacheOrigin>): string;
 /// <returns>`@` + class + `.` + field, as written.</returns>
 function MemberHomeName(const pClass, pField: string): string;
 
+/// <summary>Why a repository cannot hold origin rows (2.2, repo read-origins).</summary>
+/// <param name="pRepo">An open repository.</param>
+/// <param name="pPath">Its file, for the fix in the text.</param>
+/// <returns>'' at schema 12 or later; else the schema it has, the one it needs and the migrate command.</returns>
+function OriginsSchemaNote(pRepo: TFDConnection; const pPath: string): string;
+
 /// <summary>CacheOriginTable of every home with origin rows.</summary>
 /// <param name="pRepo">An open repository; a schema below 12 holds none.</param>
 /// <returns>HOME_NAME (upper case) to table, only the homes with a table; the caller owns it.</returns>
@@ -208,12 +214,14 @@ end;
 function CacheOriginTable(const pOrigins: TArray<TFrCacheOrigin>): string;
 var
   VOrigin: TFrCacheOrigin;
+  VOneTable, VOther: Boolean;
 begin
   Result := '';
   for VOrigin in pOrigins do
   begin
-    if (VOrigin.Pattern = FR_ORIGIN_UNKNOWN) or (VOrigin.SourceSql <> '') or (VOrigin.SourceTables = '') or
-       VOrigin.SourceTables.Contains(FR_ORIGIN_TABLE_SEPARATOR) or ((Result <> '') and not SameText(Result, VOrigin.SourceTables)) then
+    VOneTable := (VOrigin.SourceTables <> '') and not VOrigin.SourceTables.Contains(FR_ORIGIN_TABLE_SEPARATOR);
+    VOther := (Result <> '') and not SameText(Result, VOrigin.SourceTables);
+    if (VOrigin.Pattern = FR_ORIGIN_UNKNOWN) or (VOrigin.SourceSql <> '') or (not VOneTable) or VOther then
       Exit('');
     Result := UpperCase(VOrigin.SourceTables);
   end;
@@ -222,6 +230,14 @@ end;
 function MemberHomeName(const pClass, pField: string): string;
 begin
   Result := '@' + pClass + '.' + pField;
+end;
+
+function OriginsSchemaNote(pRepo: TFDConnection; const pPath: string): string;
+begin
+  Result := '';
+  if RepoSchemaVersion(pRepo) < REPO_SCHEMA_VERSION_ORIGINS then
+    Result := Format('the repository is schema %d; DL_DATASET_ORIGINS needs %d -- run repo migrate --apply --repo "%s"',
+      [RepoSchemaVersion(pRepo), REPO_SCHEMA_VERSION_ORIGINS, pPath]);
 end;
 
 function LoadOriginTables(pRepo: TFDConnection): TDictionary<string, string>;

@@ -139,10 +139,8 @@ begin
     try
       VRepo := OpenRepository(pPath, not CommandLineFlag('--apply'));
       try
-        if RepoSchemaVersion(VRepo) < REPO_SCHEMA_VERSION_ORIGINS then
-          VError := Format('the repository is schema %d; DL_DATASET_ORIGINS needs %d -- run repo migrate --apply --repo "%s"',
-            [RepoSchemaVersion(VRepo), REPO_SCHEMA_VERSION_ORIGINS, pPath])
-        else
+        VError := OriginsSchemaNote(VRepo, pPath);
+        if VError = '' then
           Result := ReadOrigins(VRepo, VIndex, CommandLineFlag('--apply'));
       finally
         VRepo.Free;

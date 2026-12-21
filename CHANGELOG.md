@@ -7,6 +7,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 - **schema-precision-loss** (new lint rule, OFF by default, warning): a field read that loses digits of its column -- `AsInteger` on a BIGINT or a NUMERIC with decimals, `AsFloat` on a DECFLOAT(34) or a NUMERIC(p,s) with p > 15, `AsSingle` on INTEGER and wider, `AsCurrency` past 4 decimals; only where the dataset states its table. The FireDAC behaviour behind each message is pinned by a test.
 - `lint` / `lint-all --repo <file.dlrepo>`: the field repository of the schema rules for one run (two projects can share one repository); a repository older than this engine is named once on stderr with `run repo migrate --apply`.
+- `repo read-origins` (new `repo` sub-verb): the schema rules now reach memory tables a class owns and a pipe or stream fills. It traces each fill in the project index and records it as DL_DATASET_ORIGINS rows under the home `@Class.Field` (dry run unless `--apply`, repository schema 12); `schema-type-mismatch` / `schema-precision-loss` / `schema-unknown-column` read a `FieldByName` of such a table as a column of the ONE table every fill names -- two tables, an SQL text or an unknown fill give no link, a field name never picks a table.
 
 ## v2.1.0 -- unreleased
 
