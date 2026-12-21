@@ -50,6 +50,8 @@ const
   CTimeoutMs = 600000;
   CUnused = 'repo-field-unused';
   CNoMsg = 'repo-constraint-without-message';
+  CUnusedCount = 2;   // ORDERS.UNUSED, CTRL.CUNUSED
+  CNoMsgCount = 4;    // UQ_ORD2, CK_ORD, FK_ORD_CUST, UQ_CTRL
   CDfmAnchor = 'uExt2.dfm:6';
   CColAnchor = 'uExt2.dfm:78';
   CRepoNamed = 'field repository repo.dlrepo';
@@ -76,6 +78,7 @@ function Found(const pRules, pDir, pDb, pRule: string; out pMessages: TArray<str
 begin
   Result:= nil;
   pMessages:= nil;
+  var Re: TRegEx:= TRegEx.Create('^(\S+) is in|constraint (\S+) of');
   var R: TDLProcResult:= RunTool(pRules, ['lint', pDb, '--project', TPath.Combine(pDir, 'RepoExt2.dproj'), '--rule', pRule]);
   for var L: string in R.Both.Replace(#13#10, #10).Split([#10]) do
     if L.StartsWith('error'#9) then
@@ -86,7 +89,7 @@ begin
     else if L.StartsWith('finding'#9) then
     begin
       var F: TArray<string>:= L.Split([#9]);
-      var M: TMatch:= TRegEx.Match(F[6], '^(\S+) is in|constraint (\S+) of');
+      var M: TMatch:= Re.Match(F[6]);
       var Nm: string:= '';
       if M.Success then
         Nm:= if M.Groups[1].Value <> '' then M.Groups[1].Value else M.Groups[2].Value;
@@ -138,9 +141,9 @@ begin
     var C: TArray<string>:= Found(Rules, Dir, Db, CNoMsg, CMsg);
     var UGot: string:= 'got [' + string.Join(' ; ', U) + ']';
     var CGot: string:= 'got [' + string.Join(' ; ', C) + ']';
-    FRec.Add(CId1, Has(U, 'ORDERS.UNUSED|' + CDfmAnchor) and (Length(U) = 2), UGot);
+    FRec.Add(CId1, Has(U, 'ORDERS.UNUSED|' + CDfmAnchor) and (Length(U) = CUnusedCount), UGot);
     FRec.Add(CId2, Has(C, 'UQ_ORD2|' + CDfmAnchor) and Has(C, 'CK_ORD|' + CDfmAnchor) and Has(C, 'FK_ORD_CUST|' + CDfmAnchor)
-      and (Length(C) = 4), CGot);
+      and (Length(C) = CNoMsgCount), CGot);
     FRec.Add(CId3, MessageOf(U, UMsg, 'ORDERS.UNUSED|' + CDfmAnchor).Contains(CRepoNamed), UGot + ' msg [' + string.Join(' ; ', UMsg) + ']');
     FRec.Add(CId4, MessageOf(U, UMsg, 'CTRL.CUNUSED|' + CColAnchor).Contains(CRepoNamed), UGot + ' msg [' + string.Join(' ; ', UMsg) + ']');
     FRec.Add(CId5, MessageOf(C, CMsg, 'UQ_CTRL|' + CColAnchor).Contains(CRepoNamed), CGot + ' msg [' + string.Join(' ; ', CMsg) + ']');
