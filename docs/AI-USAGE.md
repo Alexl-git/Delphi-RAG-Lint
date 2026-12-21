@@ -1012,6 +1012,7 @@ have a `cli` surface). Do not edit it by hand; edit the entry and regenerate.
 | `butterfly` | [Show as Graph](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Show-as-Graph) | Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture | index, graphviz |
 | `call-path` | [call-path](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/call-path) | Finds the shortest resolved call path from one symbol to another | index |
 | `callgraph` | [callgraph](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/callgraph) | Prints an N-deep resolved call tree for a symbol, in either direction | index |
+| `change-signature` | [change-signature](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/change-signature) | Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site |  |
 | `check-ast` | [Run AST Checks](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Run-AST-Checks) | Runs drag-lint's AST-level checks against a file |  |
 | `check-init` | [check-init](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/check-init) | Answers whether a variable or field is set before a given use on every execution (SET / NEVER-SET / MAY-BE-UNSET) | index |
 | `check-unit` | [Add Missing Units to uses (whole unit)](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Add-Missing-Units-to-uses-whole-unit) | The whole-unit form of the undeclared-identifier quick-fix: resolves every unresolved name in a unit at once and adds the units that declare them |  |
@@ -1632,6 +1633,7 @@ of the CLI -- exactly **28 tools**:
 | `find_callees` | what a routine calls; same JSON as `find-callees --json` |
 | `index_status` | is the index up to date, and the command that repairs it; same JSON as `info --json` |
 | `reindex` | incremental reindex of one project; writes the index, never a source file |
+| `change_signature` | plan adding / removing / reordering one parameter and every call site; plan only (apply with `change-signature --apply`); same JSON as `change-signature --plan --json` |
 
 > **Bounded and checked.** The seven newest tools (`find_unit` to `reindex`) run the verb itself, so the answer is the verb's own
 > document. An array holds at most `limit` rows (default 100, at most 500) and about 100,000 characters; a

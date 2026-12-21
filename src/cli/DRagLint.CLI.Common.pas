@@ -294,6 +294,11 @@ type
     EiNoRefCount : Boolean; // extract-interface --reparent-interfaced=norefcount
     EiRetype     : string ; // extract-interface --retype-consumer <Routine>.<param> (v151 REPARENT, P22)
     LiDefer      : Boolean; // lazy-init --defer (lane 147 G3P)
+    CsAdd        : string ; // change-signature --add "<decl>=<default>" (2.1 R05)
+    CsRemove     : string ; // change-signature --remove <param>
+    CsOrder      : string ; // change-signature --order a,b,c
+    CsPosition   : string ; // change-signature --position <N> (with --add)
+    CsKeepDefault: Boolean; // change-signature --keep-default (with --add)
     FixNaming    : Boolean; // --fix-naming (batch --fix: explicit consent to the opt-in naming fixes)
     { --stand-in-for <realpath>: analyse THIS file's text, but answer as though
       it were <realpath>. The IDE lints an unsaved buffer by writing a snapshot

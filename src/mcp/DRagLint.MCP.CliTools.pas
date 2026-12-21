@@ -104,6 +104,7 @@ const
   T_FIND_CALLEES = 'find_callees'  ;
   T_INDEX_STATUS = 'index_status'  ;
   T_REINDEX      = 'reindex'       ;
+  T_CHG_SIG      = 'change_signature';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -113,7 +114,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..6] of TToolSpec = (
+  TOOLS: array[0..7] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -141,10 +142,16 @@ const
      Help: 'WRITES THE INDEX (never a source file). Brings the index of one project up to date: an incremental run that parses only '
        + 'the files that changed. Call it when index_status says files-changed, or after editing. It refuses an index that '
        + 'belongs to another project or is not a project index, and one that needs a full rebuild; the refusal names the command. '
-       + 'Returns the end of the run''s log.')
+       + 'Returns the end of the run''s log.'),
+    (Name: T_CHG_SIG; Verb: 'change-signature --plan';
+     Help: 'USE FOR "what must change if I add, remove or reorder a parameter of routine R". Plans one parameter change at the '
+       + 'declaration, the implementation header and every certain call site. PLAN ONLY: the edits are returned, never written (apply with the command line). '
+       + 'Give exactly one of add ("decl=default", e.g. "pTag: string=''x''"), remove (a parameter name) or order (all names, comma list). '
+       + 'A refusal (ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the '
+       + 'project, parameter the body reads) comes back as the refusal code and reason, never a guess. Returns the JSON of drag-lint change-signature --plan --json.')
   );
 
-  ARGS: array[0..21] of TArgSpec = (
+  ARGS: array[0..27] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -170,6 +177,12 @@ const
     (Tool: T_FIND_CALLEES; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Bare routine name: every routine of that name'),
     (Tool: T_FIND_CALLEES; Name: 'calls_only'; Switch: '--calls-only'; Kind: akFlag; Help: 'Leave out routines that are only assigned or passed (optional)'),
 
+    (Tool: T_CHG_SIG; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'Qualified routine name, e.g. Unit.TClass.Method; add /N (the parameter count) to pick one overload'),
+    (Tool: T_CHG_SIG; Name: 'add'; Switch: '--add'; Kind: akText; Help: 'Add a parameter: "declaration=value" -- the value is written at every call site; use single quotes in Pascal strings'),
+    (Tool: T_CHG_SIG; Name: 'remove'; Switch: '--remove'; Kind: akText; Help: 'Remove this parameter (refused when the body reads it)'),
+    (Tool: T_CHG_SIG; Name: 'order'; Switch: '--order'; Kind: akText; Help: 'Reorder: every parameter name once, comma separated, in the new order'),
+    (Tool: T_CHG_SIG; Name: 'position'; Switch: '--position'; Kind: akText; Help: 'With add: the new parameter''s 1-based place (optional, default last)'),
+    (Tool: T_CHG_SIG; Name: 'keep_default'; Switch: '--keep-default'; Kind: akFlag; Help: 'With add: also declare the parameter with its default; only when it is last (optional)'),
     (Tool: T_REINDEX; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj (or .dpr) whose index is brought up to date'),
     (Tool: T_REINDEX; Name: 'dry_run'; Switch: '--dry-run'; Kind: akFlag; Help: 'Report what would be indexed, write nothing (optional)')
   );
@@ -317,6 +330,8 @@ begin
   for var P: TJSONPair in pArgs do
     if not MatchStr(P.JsonString.Value, Known) then
       Exit(Format('unknown argument "%s"; it accepts: %s', [P.JsonString.Value, string.Join(', ', Known)]));
+  if (pTool = T_CHG_SIG) and (Ord(pArgs.GetValue('add') <> nil) + Ord(pArgs.GetValue('remove') <> nil) + Ord(pArgs.GetValue('order') <> nil) <> 1) then
+    Exit('requires exactly one of add, remove, order');
   if (pTool = T_FIND_CALLEES) and (pArgs.GetValue(A_QNAME) = nil) and (pArgs.GetValue(A_NAME) = nil) then
     Result:= 'requires qname or name';
 end;

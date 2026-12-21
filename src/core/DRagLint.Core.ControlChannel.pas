@@ -971,6 +971,7 @@ begin
   Result:= MatchText(ACommand, ['lsp', 'cycles', 'index', 'lint-all', 'warm-rule-cache',
     'narrow-param', 'redundant-cast', 'create-enum-helper', 'extract-interface', 'lazy-init', 'repo gen-param-array',
     'extract-method',  { 1.52 BK-GATE B21 }
+    'change-signature',  { 2.1 R05: the gated --apply write }
     'unwith', 'find-unit', 'safe-delete',  { 1.62 OWED-FIX: their gated --apply writes }
     'lint --fix',      { 1.61 GATE: the gated lint --fix --apply write }
     'data']);          { 1.67 TAILS167B B5: data export / resume (the job's output folder is its "database") }
