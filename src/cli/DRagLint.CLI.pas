@@ -1391,6 +1391,12 @@ begin
     end
     else if (A = '--with-report') and (Result.Command = 'graph') then Result.GraphReport:= True
     else if (A = '--members') and (Result.Command = 'graph') then Result.GraphMembers:= True
+    else if (A = '--no-rationale-mask') and (Result.Command = 'graph') then Result.GraphNoMask:= True
+    else if (A = '--rationale') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphRationale:= ParamStr(i);
+    end
     else if (A = '--with-docs') and (Result.Command = 'graph') and (i < ParamCount) then
     begin
       Inc(i);

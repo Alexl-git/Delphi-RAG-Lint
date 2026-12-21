@@ -326,6 +326,8 @@ type
     GraphLevel: string; // graph --format graphify: --level unit|symbol ('' = symbol)
     GraphMembers: Boolean; // graph --format graphify: --members (fields and properties too)
     GraphReport: Boolean; // graph --format graphify: --with-report (GRAPH_REPORT.md beside --output)
+    GraphRationale: string; // graph: --rationale on|none (2.2 G15; '' = on: rationale notes in every format)
+    GraphNoMask: Boolean; // graph: --no-rationale-mask (note text kept as written; default masks secret-looking tokens)
     GraphDocs: string; // graph --format json|graphify: --with-docs <dir|file|glob> (documents outside the index, R01)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>

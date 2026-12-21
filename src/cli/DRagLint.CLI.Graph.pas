@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.Rationale;
 
 // --- graph ------------------------------------------------------------------
 
@@ -234,7 +234,9 @@ const
   { graphify refuses a larger file unless GRAPHIFY_MAX_GRAPH_BYTES allows it. }
   READER_LIMIT = Int64(512) * 1024 * 1024;
 begin
-  var Fault: string:= if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
+  var Fault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+      '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
       '--level takes unit or symbol (got "' + AArgs.GraphLevel + '")'
     else if AArgs.GraphReport and (AArgs.Output = '') then '--with-report writes ' + REPORT_FILE + ' beside the graph; it needs --output <file>'
     else '';
@@ -262,6 +264,8 @@ begin
   Options.NameFilter:= AArgs.Name;
   Options.WithMembers:= AArgs.GraphMembers;
   Options.Docs:= Docs;
+  Options.Rationale:= not SameText(AArgs.GraphRationale, 'none');
+  Options.RationaleMask:= not AArgs.GraphNoMask;
   var Graph: TGraphifyExport;
   try
     Graph:= TGraphifyExport.Create(AArgs.DbPath, Options);
@@ -317,6 +321,8 @@ var
   Rows       : TStringList   ; { the edges of json / html / mermaid, one per row }
   Dot        : TDotGraph     ;
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
+  Units      : TDictionary<string, Boolean>; { the unit names the graph draws (2.2 G15: where a note can hang) }
+  Notes      : TRationaleNotes;
   TextNodes  : TArray<TGraphTextNode>;
   TextEdges  : TArray<TGraphTextEdge>;
 
@@ -339,6 +345,8 @@ begin
   Rows:= nil;
   Dot:= nil;
   Backed:= nil;
+  Units:= nil;
+  Notes:= nil;
   if AArgs.DbPath = '' then
   begin
     Writeln('ERROR: graph requires --db');
@@ -350,6 +358,11 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
+  if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --rationale takes on or none (got "', AArgs.GraphRationale, '")');
+    Exit(2);
+  end;
   if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify']) then
   begin
     Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json or graphify');
@@ -375,6 +388,7 @@ begin
     Q   .Connection := Conn;
 
     Backed:= BackedPairs(Conn);
+    Units:= TDictionary<string, Boolean>.Create;
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
@@ -389,6 +403,8 @@ begin
       Weight  := Q.FieldByName('weight'   ).AsInteger;
       FromUnit:= UnitName(FromPath);
       ToUnit  := UnitName(ToPath  );
+      Units.AddOrSetValue(FromUnit, True);
+      Units.AddOrSetValue(ToUnit, True);
 
       var Word: string:= if Backed.ContainsKey(Q.FieldByName('from_id').AsString + '>' + Q.FieldByName('to_id').AsString) then 'certain' else 'name-only';
       if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
@@ -405,8 +421,19 @@ begin
       Q.Next;
     end;
 
-    if Format = 'dot' then Source:= Dot.RenderTo
-    else if Format = 'mermaid' then Source:= GraphMermaidSource(Rows)
+    { 2.2 (G15): rationale notes ride along in every format, on unless --rationale none }
+    if not SameText(AArgs.GraphRationale, 'none') then Notes:= LoadRationaleNotes(Conn, not AArgs.GraphNoMask);
+    if Format = 'dot' then
+    begin
+      for var Note: TRationaleNote in Notes do
+        if Units.ContainsKey(Note.UnitName) then Dot.AddNote(Note.UnitName + ':' + IntToStr(Note.Line), Note.Marker + ': ' + Note.Text, Note.UnitName);
+      Source:= Dot.RenderTo;
+    end
+    else if Format = 'mermaid' then
+    begin
+      for var Line: string in RationaleMermaid(Notes, Units) do Rows.Add(Line);
+      Source:= GraphMermaidSource(Rows);
+    end
     else
     begin
       { E-PARITY-GRAPHIFY: the Markdown text nodes and their by-name links ride along. }
@@ -422,8 +449,9 @@ begin
           Docs.Free;
         end;
       end;
-      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson);
-      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges), Source);
+      var NoteJson: string:= RationaleJson(Notes, Units);
+      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson + (if NoteJson = '' then '' else ',' + NoteJson));
+      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges) + RationaleHtml(Notes, Units), Source);
     end;
 
     Result:= 0;
@@ -435,6 +463,7 @@ begin
     end
     else WriteStdoutDocument(WithLineEnd(Source));
   finally
+    Units.Free;
     Backed.Free;
     Dot.Free;
     Rows.Free;

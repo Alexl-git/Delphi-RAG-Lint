@@ -805,6 +805,7 @@
         <DCCReference Include="..\report\DRagLint.Graph.Community.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Graphify.pas"/>
         <DCCReference Include="..\report\DRagLint.Graph.DocLinks.pas"/>
+        <DCCReference Include="..\report\DRagLint.Graph.Rationale.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Overview.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.TestResults.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormsReach.pas"/>
