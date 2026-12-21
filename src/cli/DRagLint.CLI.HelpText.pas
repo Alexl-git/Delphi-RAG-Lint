@@ -800,6 +800,14 @@ begin
   Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
   Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
   Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+  Writeln('  drag-lint coverage           --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
+  Writeln('                               how much of the code the coverage report (import-coverage) ran: lines that ran / lines counted per unit, total last (read-only).');
+  Writeln('                               --changed-since <rev> counts only lines changed since the revision (coverage of new code; git or hg, the working copy of the index folder).');
+  Writeln('                               --under <pct> lists only units under that percentage. --fail-under <pct> is a gate: exit 1 when the total is under the limit (at the limit passes).');
+  Writeln('                               Needs line data (report written with -xml -xmllines); without it, or with no imported report, exit 2 with the reason. --by routine reads the per-routine ratios.');
+  Writeln('                               No changed line can run = ''nothing to cover'', exit 0. A changed file whose coverage is older than its source is refused (exit 2).');
+  Writeln('                               JSON: by, changed_since, items[{name, covered, counted, percent}], covered, counted, percent, nothing_to_cover, passed, changed_files_without_coverage.');
+  Writeln('                               Exit 0 = answered or gate passed; 1 = gate failed; 2 = usage / refusal; 3 = unknown flag.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -2223,6 +2231,18 @@ begin
   if pVerb = 'report' then
   begin
     Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+    Exit;
+  end;
+  if pVerb = 'coverage' then
+  begin
+    Writeln('  drag-lint coverage           --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
+    Writeln('                               how much of the code the coverage report (import-coverage) ran: lines that ran / lines counted per unit, total last (read-only).');
+    Writeln('                               --changed-since <rev> counts only lines changed since the revision (coverage of new code; git or hg, the working copy of the index folder).');
+    Writeln('                               --under <pct> lists only units under that percentage. --fail-under <pct> is a gate: exit 1 when the total is under the limit (at the limit passes).');
+    Writeln('                               Needs line data (report written with -xml -xmllines); without it, or with no imported report, exit 2 with the reason. --by routine reads the per-routine ratios.');
+    Writeln('                               No changed line can run = ''nothing to cover'', exit 0. A changed file whose coverage is older than its source is refused (exit 2).');
+    Writeln('                               JSON: by, changed_since, items[{name, covered, counted, percent}], covered, counted, percent, nothing_to_cover, passed, changed_files_without_coverage.');
+    Writeln('                               Exit 0 = answered or gate passed; 1 = gate failed; 2 = usage / refusal; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'map-report' then

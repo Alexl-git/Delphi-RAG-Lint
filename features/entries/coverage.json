@@ -1,0 +1,66 @@
+{
+  "id": "coverage",
+  "title": "coverage",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Shows how many lines the tests run per unit, only for lines changed since a revision (coverage of new code), and fails a build under a limit",
+  "intro": "Read this when your tests produce a coverage report and you want to know whether the code you just changed is tested, or want a build to fail under a percentage. coverage reads the report that import-coverage stored beside the index; --changed-since narrows it to the changed lines and --fail-under makes it a gate.",
+  "wikiPage": "coverage",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "coverage",
+      "example": "drag-lint coverage --db <db> --changed-since origin/main --fail-under 80",
+      "usage": "drag-lint coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--by",
+          "arg": "unit|routine"
+        },
+        {
+          "name": "--under",
+          "arg": "<pct>"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--fail-under",
+          "arg": "<pct>"
+        },
+        {
+          "name": "--json"
+        }
+      ]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How much of the code I changed since main do my tests run?",
+      "command": "drag-lint coverage --db <db> --changed-since origin/main"
+    },
+    {
+      "ask": "Fail the build when the new code is under 80 percent covered",
+      "command": "drag-lint coverage --db <db> --changed-since origin/main --fail-under 80"
+    },
+    {
+      "ask": "Which units are under 60 percent covered?",
+      "command": "drag-lint coverage --db <db> --under 60"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "fd04f471b3ca3d8e0332ef4e7309e12e2105d8f55e60e88d4517188ab8ecbf05"
+  }
+}

@@ -74,6 +74,11 @@ comment, a declaration) ends a range, so a gap is never counted as run or not ru
 kept (a routine reported twice keeps its better figure); line data is joined as above; the report time is the oldest one.
 A missing or unreadable report refuses the whole import and writes nothing.
 
+## Reading the stored coverage
+
+[coverage](coverage) answers from this sidecar: lines that ran per unit, only the lines changed since a revision (--changed-since),
+and a gate that exits 1 under a limit (--fail-under).
+
 ## How this was tested
 
 DelphiCodeCoverage is not installed on the build machine. The tests for gaps, a file listed twice and a file outside the index

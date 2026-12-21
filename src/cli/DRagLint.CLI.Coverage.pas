@@ -442,8 +442,9 @@ end;
 { Reads the <linehits> block of -xmllines: <file name="U.pas">12=1;13=0;...</file>. The text between the tags is the data. }
 procedure ReadLineHits(const pText: string; pAcc: TLineAccumulator);
 begin
+  var FileRe:= TRegEx.Create(RE_LINEHITS_FILE);
   for var Block in TRegEx.Matches(pText, RE_LINEHITS) do
-    for var F in TRegEx.Matches(Block.Groups[1].Value, RE_LINEHITS_FILE) do
+    for var F in FileRe.Matches(Block.Groups[1].Value) do
     begin
       var Name:= Unescape(F.Groups[1].Value);
       for var Item in F.Groups[2].Value.Split([';']) do
@@ -479,6 +480,20 @@ end;
 /// <param name="pData">The records on success.</param>
 /// <param name="pError">Why it failed; '' on success.</param>
 /// <returns>True when at least one routine record was found.</returns>
+type
+  TReportTag = (tkOther, tkReport, tkSrcFile, tkClass, tkMethod, tkCoverage, tkLine);
+
+const
+  REPORT_TAG_NAMES: array[TReportTag] of string = ('', 'report', 'srcfile', 'class', 'method', 'coverage', 'line');
+
+{ The element name (lower case) as a kind; tkOther for every element the reader does not use. }
+function TagKindOf(const pName: string): TReportTag;
+begin
+  Result:= tkOther;
+  for var K:= Succ(Low(TReportTag)) to High(TReportTag) do
+    if REPORT_TAG_NAMES[K] = pName then
+      Exit(K);
+end;
 function ParseCoverageReport(const pFile: string; out pData: TCoverageData; out pError: string): Boolean;
 begin
   pData:= Default(TCoverageData);
@@ -505,6 +520,7 @@ begin
   var SawSrcFile:= False;
   var SawReport:= False;
   var SawLine:= False;
+  var CountsRe:= TRegEx.Create(RE_COUNTS);
   var Acc:= TLineAccumulator.Create;
   try
   for var Tag in TRegEx.Matches(Text, RE_TAG) do
@@ -513,52 +529,53 @@ begin
     var Name:= Tag.Groups[2].Value.ToLowerInvariant;
     var Attrs:= Tag.Groups[3].Value;
     var SelfClosing:= Tag.Groups[4].Value = '/';
+    var Kind:= TagKindOf(Name);
     if Closing then
     begin
-      if Name = 'method' then
-        FinishMethod(Method, CurFile, CurClass, pData.Routines)
-      else if Name = 'class' then
-        CurClass:= ''
-      else if Name = 'srcfile' then
-        CurFile:= '';
+      case Kind of
+        tkMethod: FinishMethod(Method, CurFile, CurClass, pData.Routines);
+        tkClass: CurClass:= '';
+        tkSrcFile: CurFile:= '';
+      end;
       Continue;
     end;
-    if Name = 'report' then
-      SawReport:= True
-    else if Name = 'srcfile' then
-    begin
-      SawSrcFile:= True;
-      CurFile:= AttrOf(Attrs, 'name');
-    end
-    else if Name = 'class' then
-    begin
-      CurClass:= AttrOf(Attrs, 'name');
-      if AttrOf(Attrs, 'filename') <> '' then
-        CurFile:= AttrOf(Attrs, 'filename');
-      if SelfClosing then
-        CurClass:= '';
-    end
-    else if Name = 'method' then
-    begin
-      FinishMethod(Method, CurFile, CurClass, pData.Routines);
-      Method.Open:= True;
-      Method.Name:= AttrOf(Attrs, 'name');
-      if SelfClosing then
-        FinishMethod(Method, CurFile, CurClass, pData.Routines);
-    end
-    else if Method.Open and (Name = 'coverage') then
-    begin
-      var Prio:= PriorityOf(AttrOf(Attrs, 'type'));
-      var Counts:= TRegEx.Match(AttrOf(Attrs, 'value'), RE_COUNTS);
-      if Counts.Success and (Prio > Method.Prio) then
-      begin
-        Method.Prio:= Prio;
-        Method.Covered:= StrToIntDef(Counts.Groups[1].Value, 0);
-        Method.Total:= StrToIntDef(Counts.Groups[2].Value, 0);
-      end;
-    end
-    else if Name = 'line' then
-      NoteLine(Attrs, CurFile, Method, SawLine, Acc);
+    case Kind of
+      tkReport: SawReport:= True;
+      tkSrcFile:
+        begin
+          SawSrcFile:= True;
+          CurFile:= AttrOf(Attrs, 'name');
+        end;
+      tkClass:
+        begin
+          CurClass:= AttrOf(Attrs, 'name');
+          if AttrOf(Attrs, 'filename') <> '' then
+            CurFile:= AttrOf(Attrs, 'filename');
+          if SelfClosing then
+            CurClass:= '';
+        end;
+      tkMethod:
+        begin
+          FinishMethod(Method, CurFile, CurClass, pData.Routines);
+          Method.Open:= True;
+          Method.Name:= AttrOf(Attrs, 'name');
+          if SelfClosing then
+            FinishMethod(Method, CurFile, CurClass, pData.Routines);
+        end;
+      tkCoverage:
+        if Method.Open then
+        begin
+          var Prio:= PriorityOf(AttrOf(Attrs, 'type'));
+          var Counts:= CountsRe.Match(AttrOf(Attrs, 'value'));
+          if Counts.Success and (Prio > Method.Prio) then
+          begin
+            Method.Prio:= Prio;
+            Method.Covered:= StrToIntDef(Counts.Groups[1].Value, 0);
+            Method.Total:= StrToIntDef(Counts.Groups[2].Value, 0);
+          end;
+        end;
+      tkLine: NoteLine(Attrs, CurFile, Method, SawLine, Acc);
+    end;
 
   end;
   ReadLineHits(Text, Acc);
