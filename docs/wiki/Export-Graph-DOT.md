@@ -101,6 +101,7 @@ drag-lint graph --db app.sqlite --format dot --communities --output graph.dot
 * Click a unit: the side panel shows its file, its community, fan-in and fan-out, the units it **uses** and the units that **use** it (each a link), and the `drag-lint` commands to ask next.
 * Hover a unit to light up its links (red = it uses, blue = used by). Drag to pan, wheel to zoom, **Fit** to see everything again.
 * The legend is a list of check boxes: untick a community to hide it.
+* **Open symbols** in the panel (or double-click a unit, or open the file with `#<unit name>` after it in the address) drills into the unit: its classes and interfaces, each one disc with its methods around it, and its other routines in a disc of their own. Lines show which class a method belongs to and which routine calls which inside the unit. Click a symbol for its line, its members, its calls and callers in the unit, the calls **into and from other units** (each a link that opens that unit), and the `drag-lint` commands for it. **Back** (or Esc) returns to the project view where you left it. A unit with fewer than two symbols opens as a list, without a drawing.
 
 Scope and size:
 
@@ -109,6 +110,7 @@ Scope and size:
 | `--node-limit N` | default 400. Above it the page shows one node per community instead of one per unit, with a notice that says so; the panel of a community gives the command that opens its units. When even the communities are above the limit the run stops (exit code 2) and says to scope it. |
 | `--community <id>` | only the units of one community (their links to other communities are left out). |
 | `--name <part of a path>` | the units whose path below the project folder, or name, contains the text, plus the units they link to. With `--community` it only filters that community. |
+| `--symbol-budget <KB>` | default 8192. The symbol drill-down data of all units together may take this much; each unit's data is its own element, parsed only when the unit is opened. A unit whose data no longer fits gets none (later, smaller units still do), and the page and the run say how many and which flag to raise. `0` = no drill-down. Only unit-level pages carry it (a community-level page has no units to open). |
 
 Measured on two real project indexes (page size, and the time from opening the file to the first drawing in headless Edge):
 
@@ -118,6 +120,15 @@ Measured on two real project indexes (page size, and the time from opening the f
 | drag-lint itself, `--node-limit 100000` (unit level) | 827 | 3862 | 200 KB | 34 ms |
 | a 234-unit VCL application | 234 | 2010 | 58 KB | 37 ms |
 
+With the symbol drill-down (2.2, default budget), same machine:
+
+| Index | Units | Symbols | Page | Largest unit | First drawing | Page opened at the largest unit (`#<unit>`) |
+|---|---|---|---|---|---|---|
+| drag-lint itself, `--node-limit 100000` | 827 | 23,100 | 4.7 MB (detail 4.3 MB) | 535 symbols, 159 KB | 72 ms (35 ms with `--symbol-budget 0`) | 72 ms |
+| a 234-unit VCL application | 234 | 11,086 | 1.9 MB (detail 1.8 MB) | 2,106 symbols, 252 KB | 35 ms (31 ms with `--symbol-budget 0`) | 41 ms |
+
+The drill-down costs about 190 bytes per symbol. The default budget of 8192 KB holds about 43,000 symbols; a project above it gets the drill-down for the units that fit and a notice for the rest, so scope it with `--community` or `--name`, or raise the budget. The first drawing grows only with the bytes the browser has to read past (about 8 ms per MB): the data of a unit is parsed when it is opened, not when the page loads.
+
 The page grows by about 200 bytes per unit (most of it the path) and 12 per link, on top of 10 KB of script and style. The limit of 400 is for reading, not for speed: above a few hundred dots the labels overlap and a community view says more.
 
 The same index and flags give the same bytes: the layout is computed by drag-lint (no random start), not by the browser.
@@ -125,6 +136,7 @@ The same index and flags give the same bytes: the layout is computed by drag-lin
 ```
 drag-lint graph --db app.sqlite --format html --interactive --output graph.html
 drag-lint graph --db app.sqlite --format html --interactive --community 3 --output community-3.html
+drag-lint graph --db app.sqlite --format html --interactive --symbol-budget 0 --output small.html
 ```## Reaching it in the IDE
 drag-lint > Generate & Export > Export Graph (DOT)...
 
