@@ -54,11 +54,14 @@
         <DCCReference Include="..\..\core\DRagLint.Core.OutputEncoding.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.ControlChannel.pas"/>
         <DCCReference Include="..\..\core\DRagLint.Core.EngineHold.pas"/>
+        <DCCReference Include="..\..\core\DRagLint.Core.JobObject.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas"/>
     <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas"/>
         <DCCReference Include="DRagLint.Console.Model.pas"/>
         <DCCReference Include="DRagLint.Console.Engine.pas"/>
         <DCCReference Include="DRagLint.Console.Runner.pas"/>
+        <DCCReference Include="DRagLint.Console.Rpc.pas"/>
+        <DCCReference Include="DRagLint.Console.McpForms.pas"/>
         <DCCReference Include="DRagLint.Console.Ui.pas"/>
         <DCCReference Include="DRagLint.Console.Catalog.pas"/>
         <DCCReference Include="DRagLint.Console.Writes.pas"/>
