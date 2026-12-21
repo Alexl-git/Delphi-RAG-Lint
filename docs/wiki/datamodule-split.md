@@ -142,6 +142,19 @@ Refusals of a part (also the `refused.code` of the preview; nothing is written):
 An unsaved editor buffer is not seen by the command line: save the files first. A file that differs from what the index
 read refuses `stale-plan`.
 
+## In the IDE: drag-lint > Refactor > Split Data Module...
+
+Open the data module (form view) or put the caret on its name, then choose **drag-lint > Refactor > Split Data Module...**.
+The command reads the plan (`datamodule split <module> --plan --json`) and fills the **Part** list with one row per part
+(`1: DmFatA (4 components)`); a module the plan refuses (single-part, not-a-datamodule, no such module) shows the
+refusal as a message and opens no dialog. In the dialog:
+
+* **Module** (pre-filled) and **Threshold** (0.5) as on the command line; **Part** is the row to move out. The list is
+  read for the module the command opened with: to plan another module, close the dialog and start the command there.
+* **Preview** runs `--part N --preview-json --project <x.dproj>` and shows the new unit, the changed files and hunks, or
+  the engine's refusal (`refused.code`) as the banner.
+* **Apply** runs the preview's own `apply_cmd` (compile gate, rollback) and is refused while a file it changes has
+  unsaved edits in the editor; nothing is saved for you. The editor reloads the changed files afterwards.
 ## MCP tools
 
 `datamodule_split_plan` (arguments `name`, `threshold` as a string such as `"0.5"`, `db`) returns the document of

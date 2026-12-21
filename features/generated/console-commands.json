@@ -14942,6 +14942,14 @@
       "about": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output"
     },
     {
+      "path": "drag-lint > Refactor > Split Data Module...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "datamodule-split",
+      "title": "datamodule split",
+      "about": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback"
+    },
+    {
       "path": "drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)...",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",

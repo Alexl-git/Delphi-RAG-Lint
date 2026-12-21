@@ -522,7 +522,10 @@ uses
   DLT.V220d08.SplitApply in 'areas\v220d08\DLT.V220d08.SplitApply.pas',
   DLT.Area.V220d05 in 'areas\v220d05\DLT.Area.V220d05.pas',
   DLT.Area.V220d09 in 'areas\v220d09\DLT.Area.V220d09.pas',
-  DLT.V220d09.SplitVerb in 'areas\v220d09\DLT.V220d09.SplitVerb.pas';
+  DLT.V220d09.SplitVerb in 'areas\v220d09\DLT.V220d09.SplitVerb.pas',
+  DragLint.Plugin.DmSplitSpec in '..\..\src\delphi-plugin\DragLint.Plugin.DmSplitSpec.pas',
+  DLT.Area.V220d10 in 'areas\v220d10\DLT.Area.V220d10.pas',
+  DLT.V220d10.DmSplitSpec in 'areas\v220d10\DLT.V220d10.DmSplitSpec.pas';
 
 const
   EXIT_FAILED = 1;

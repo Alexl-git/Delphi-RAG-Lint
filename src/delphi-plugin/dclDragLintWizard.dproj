@@ -247,6 +247,8 @@
         <DCCReference Include="DragLint.Plugin.Cmd.CreateOverload.pas"/>
         <DCCReference Include="DragLint.Plugin.ExtractSuperclassSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractSuperclass.pas"/>
+        <DCCReference Include="DragLint.Plugin.DmSplitSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.DmSplit.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">
