@@ -68,6 +68,10 @@ type
     /// <summary>A1 (2.1): GetTransitiveAncestors answers the same inside BeginAncestorBulk / EndAncestorBulk as outside:
     /// a resolved chain, an unresolved leaf, and a class with no ancestor.</summary>
     [Test] procedure A1_AncestorBulkSameAnswer;
+    /// <summary>C1 (2.1 FACTSPEED3): the dispatch resolver reads the classes once per run and probes a class-reference
+    /// type name once (two symbols queries for six classref arguments), and the arguments still name the right class
+    /// at the right position.</summary>
+    [Test] procedure C1_ClassRefNamesReadOnce;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -82,6 +86,8 @@ uses
   System.SysUtils,
   System.Variants,
   DLT.WorkDir,
+  DLT.Engine,
+  DRagLint.Index.DispatchResolver,
   DRagLint.Doc.SymbolFacts;
 
 const
@@ -500,6 +506,37 @@ begin
     Assert.AreEqual('', Text(FStore.GetTransitiveAncestors(High(Int64))), 'a symbol without rows');
   finally
     FStore.EndAncestorBulk;
+  end;
+end;
+
+procedure TDLV171FactSpeedTest.C1_ClassRefNamesReadOnce;
+const
+  CR_UNIT = 'unit uCr;'#13#10'interface'#13#10'type'#13#10'  TBase = class end;'#13#10'  TA = class(TBase) end;'#13#10 +
+    '  TB = class(TBase) end;'#13#10'  TC = class(TBase) end;'#13#10'  TBaseClass = class of TBase;'#13#10 +
+    'procedure Make(AFirst: TBaseClass; ASecond: TBaseClass);'#13#10'procedure Use;'#13#10'implementation'#13#10 +
+    'procedure Make(AFirst: TBaseClass; ASecond: TBaseClass);'#13#10'begin'#13#10'end;'#13#10 +
+    'procedure Use;'#13#10'begin'#13#10'  Make(TA, TB);'#13#10'  Make(TC, TA);'#13#10'  Make(TB, TC);'#13#10'end;'#13#10'end.'#13#10;
+var
+  Src, Db: string;
+begin
+  Src:= TPath.Combine(FDir, 'cr');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uCr.pas'), CR_UNIT, TEncoding.ANSI);
+  Db:= TPath.Combine(FDir, 'cr.sqlite');
+  Assert.AreEqual(0, TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
+  var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db);
+  var Store: ISymbolStore:= Obj;
+  var Res: TDispatchResolver:= TDispatchResolver.Create(Store, Obj.GetConnection, []);
+  try
+    Res.Run;
+    var Got: string:= '';
+    for var A: TClassRefArg in Res.Args do
+      Got:= Got + IntToStr(A.ArgIndex) + ':' + VarToStrDef(Obj.GetConnection.ExecSQLScalar(  // dl:ok concat-in-loop -- REVIEWED 2026-12-20 FACTSPEED3: six arguments
+        'SELECT name FROM symbols WHERE id = ?', [A.ClassId]), '?') + '|';
+    Assert.AreEqual('0:TA|1:TB|0:TC|1:TA|0:TB|1:TC|', Got, 'positive control: every argument, in call order');
+    Assert.AreEqual(2, Res.NameQueries, 'class names and class-reference names are read once each');
+  finally
+    Res.Free;
   end;
 end;
 

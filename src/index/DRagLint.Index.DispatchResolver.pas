@@ -173,6 +173,10 @@ type
       FArgs       : TList<TClassRefArg>;
       FEdgeKeys   : TDictionary<string, Boolean>;
       FCounters   : TDispatchCounters;
+      FNameQueries: Integer;                                       // symbols reads for class / class-ref names in this Run
+      { 2.1 FACTSPEED3: every class by lower-cased name, (id, file id) in the order ClassByName's query
+        answered one name (path NOCASE, start_line, id); nil until the first ClassByName of a Run. }
+      FClassesByName: TObjectDictionary<string, TList<TPair<Int64, Int64>>>;
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -541,6 +545,11 @@ type
     property Args: TList<TClassRefArg> read FArgs;
     /// <summary>Row and decline counts of the last Run.</summary>
     property Counters: TDispatchCounters read FCounters;
+    /// <summary>symbols queries the last Run issued to look up a class name (classref argument) or a
+    /// class-reference type name (parameter). 2.1 FACTSPEED3: the classes are read once per Run into a
+    /// map (one query, whatever the number of call sites); a class-reference name is probed once per
+    /// distinct name.</summary>
+    property NameQueries: Integer read FNameQueries;
   end;
 
 implementation
@@ -559,6 +568,7 @@ uses
 
 const
   CHAIN_MAX_DEPTH    = 64; // a deeper class chain is a cycle in bad data
+  LOAD_ROWSET        = 1000; // rows per fetch of a whole-index read (FireDAC default 50)
 
 function IsIdentChar(C: Char): Boolean;
 begin
@@ -607,6 +617,7 @@ end;
 
 destructor TDispatchResolver.Destroy;
 begin
+  FClassesByName.Free;
   FEdgeKeys.Free;
   FArgs.Free;
   FEdges.Free;
@@ -634,6 +645,10 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    { 2.1 FACTSPEED3: three forward-only reads of a whole-library row set (half a million method rows);
+      FireDAC keeps no row cache for them. }
+    Q.FetchOptions.Unidirectional:= True;
+    Q.FetchOptions.RowsetSize    := LOAD_ROWSET;
     Q.SQL.Text  := 'SELECT id, kind, name, generic_params FROM symbols WHERE kind IN (''class'', ''interface'')';
     Q.Open;
     FldId  := Q.FieldByName('id');
@@ -1116,6 +1131,8 @@ begin
   if not IsBareName(Name) then Exit(False);
   if ACache.TryGetValue(Name, Result) then Exit;
   Result:= False;
+  { One probe per distinct name (ACache): it rides idx_symbols_name_nocase, which a whole-table read
+    of the class-reference kinds cannot (symbols has no kind index; measured slower, FACTSPEED3). }
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -1124,6 +1141,7 @@ begin
     Q.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND (kind = ''classref'' ' +
                  'OR (kind = ''type'' AND signature LIKE ''class of %'')) LIMIT 1';
     Q.ParamByName('n').AsWideString:= Name;
+    Inc(FNameQueries);
     Q.Open;
     Result:= not Q.IsEmpty;
   finally
@@ -1243,30 +1261,57 @@ var
   Ids    : TList<Int64>;
   InScope: TList<Int64>;
   Used   : TDictionary<Int64, Boolean>;
+  Named  : TList<TPair<Int64, Int64>>;
   FldId    : TField;
   FldFile  : TField;
+  FldName  : TField;
 begin
   Result:= 0;
   AConf := '';
-  Q:= TFDQuery.Create(nil);
+  if FClassesByName = nil then
+  begin
+    { 2.1 FACTSPEED3: every class read once per Run, grouped by lower-cased name in query order: a
+      group is exactly what the per-name `s.name = :n COLLATE NOCASE` query answered (ASCII case fold
+      both ways), in the same order. }
+    FClassesByName:= TObjectDictionary<string, TList<TPair<Int64, Int64>>>.Create([doOwnsValues]);
+    Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.FetchOptions.Unidirectional:= True;
+      Q.FetchOptions.RowsetSize    := LOAD_ROWSET;
+      { 1.71 IDORDER: by path -- an ambiguous name answers its first class, and id order is the order the files were stored in }
+      Q.SQL.Text  := 'SELECT s.id, s.file_id, s.name FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''class'' ' +
+                     'ORDER BY f.path COLLATE NOCASE, s.start_line, s.id';
+      Inc(FNameQueries);
+      Q.Open;
+      FldId  := Q.FieldByName('id');
+      FldFile:= Q.FieldByName('file_id');
+      FldName:= Q.FieldByName('name');
+      while not Q.Eof do
+      begin
+        var Key:= LowerCase(FldName.AsString);
+        if not FClassesByName.TryGetValue(Key, Named) then
+        begin
+          Named:= TList<TPair<Int64, Int64>>.Create;
+          FClassesByName.Add(Key, Named);
+        end;
+        Named.Add(TPair<Int64, Int64>.Create(FldId.AsLargeInt, FldFile.AsLargeInt));
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+  if not FClassesByName.TryGetValue(LowerCase(AName), Named) then Exit;
   Ids:= TList<Int64>.Create;
   InScope:= TList<Int64>.Create;
   try
-    Q.Connection:= FConn;
-    { 1.71 IDORDER: by path -- an ambiguous name answers its first class, and id order is the order the files were stored in }
-    Q.SQL.Text  := 'SELECT s.id, s.file_id FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind = ''class'' ' +
-                   'AND s.name = :n COLLATE NOCASE ORDER BY f.path COLLATE NOCASE, s.start_line, s.id';
-    Q.ParamByName('n').AsWideString:= AName;
-    Q.Open;
     if not FUsedFiles.TryGetValue(ASiteFile, Used) then Used:= nil;
-    FldId  := Q.FieldByName('id');
-    FldFile:= Q.FieldByName('file_id');
-    while not Q.Eof do
+    for var C in Named do
     begin
-      Ids.Add(FldId.AsLargeInt);
-      if (FldFile.AsLargeInt = ASiteFile) or ((Used <> nil) and Used.ContainsKey(FldFile.AsLargeInt)) then
-        InScope.Add(FldId.AsLargeInt);
-      Q.Next;
+      Ids.Add(C.Key);
+      if (C.Value = ASiteFile) or ((Used <> nil) and Used.ContainsKey(C.Value)) then
+        InScope.Add(C.Key);
     end;
     if InScope.Count = 1 then
     begin
@@ -1286,7 +1331,6 @@ begin
   finally
     InScope.Free;
     Ids.Free;
-    Q.Free;
   end;
 end;
 
@@ -1536,6 +1580,8 @@ end;
 procedure TDispatchResolver.Run;
 begin
   FCounters:= Default(TDispatchCounters);
+  FNameQueries:= 0;
+  FreeAndNil(FClassesByName);
   FEdges.Clear;
   FArgs.Clear;
   FEdgeKeys.Clear;
