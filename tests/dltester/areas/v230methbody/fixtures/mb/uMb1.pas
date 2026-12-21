@@ -15,16 +15,16 @@ type
     procedure Unhook(pA: Integer);
   end;
 
-procedure Y;
+procedure Y;  // dl:ok empty-procedure-body@ae0a -- REVIEWED 2026-12-21 LZ23-1: parser-input fixture of DLTester area; the empty/unused shape is what the test asserts (never compiled), changing it would change the test
 begin
 end;
 
-procedure Unhook(pA: Integer);
+procedure Unhook(pA: Integer);  // dl:ok unused-parameter@0a5c -- REVIEWED 2026-12-21 LZ23-1: parser-input fixture of DLTester area; the empty/unused shape is what the test asserts (never compiled), changing it would change the test
 begin
   Y; // ENC:uMb1.Unhook
 end;
 
-procedure THooks.Unhook(pA: Integer);
+procedure THooks.Unhook(pA: Integer);  // dl:ok unused-parameter@baef, method-could-be-static@baef -- REVIEWED 2026-12-21 LZ23-1: parser-input fixture of DLTester area; the empty/unused shape is what the test asserts (never compiled), changing it would change the test
 begin
   Y; // ENC:uMb1.THooks.Unhook
 end;
