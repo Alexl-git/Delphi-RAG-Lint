@@ -108,7 +108,7 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.IOUtils, System.Generics.Collections,
-  System.Generics.Defaults,
+  System.Generics.Defaults, System.Math,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
 
@@ -217,8 +217,9 @@ type
     procedure CollectUsers;
     procedure CheckUnresolvedAndDfm;
     function MovedPart(pLo, pHi: Integer; pNonRoutine: Boolean): TMovedPart;
-    procedure AddEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pCol, pEndLine: Integer; const pText, pExpect: string;
+    procedure AddLineEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pEndLine: Integer; const pText, pExpect: string;
       pExpectLine: Integer);
+    procedure AddInLineInsert(pFileId: Int64; pLine, pCol: Integer; const pText: string);
     procedure PlanMove;
     procedure PlanUses(var pPlan: TMoveMemberPlan);
     procedure CheckCycles;
@@ -309,14 +310,14 @@ end;
 
 function TUnitText.IsBlank(pLine: Integer): Boolean;
 begin
-  Result:= (pLine >= 1) and (pLine <= Lines.Count) and (Trim(Lines[pLine - 1]) = '');
+  Result:= InRange(pLine, 1, Lines.Count) and (Trim(Lines[pLine - 1]) = '');
 end;
 
 { The uses section a reference on this line needs. }
 function TUnitText.SectionAt(pLine: Integer): string;
 begin
   if IntfLine = 0 then Exit(CProgram);
-  Result:= IfThen((ImplLine = 0) or (pLine < ImplLine), CIntf, CImpl);
+  Result:= if (ImplLine = 0) or (pLine < ImplLine) then CIntf else CImpl;
 end;
 
 { TMovePlanner }
@@ -352,7 +353,7 @@ begin
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
       Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
-    Result.Open;  // dl:ok dataset-open-without-close -- REVIEWED 2026-12-20 F20: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-20 F20: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
   except
     Result.Free;
     raise;
@@ -411,7 +412,7 @@ end;
 
 function TMovePlanner.InMovedText(pLine: Integer): Boolean;
 begin
-  Result:= ((pLine >= FStart) and (pLine <= FEnd)) or ((FImplStart > 0) and (pLine >= FImplStart) and (pLine <= FImplEnd));
+  Result:= InRange(pLine, FStart, FEnd) or ((FImplStart > 0) and InRange(pLine, FImplStart, FImplEnd));
 end;
 
 procedure TMovePlanner.FindSymbol;
@@ -542,8 +543,8 @@ begin
     while not Q.Eof do
     begin
       var Line:= Q.Fields[2].AsInteger;
-      var InHeader:= (Line >= FStart) and (Line <= FEnd);
-      var Sec:= IfThen(InHeader, CIntf, CImpl);
+      var InHeader:= InRange(Line, FStart, FEnd);
+      var Sec:= if InHeader then CIntf else CImpl;
       var DQName:= Q.Fields[3].AsString;
       var DFile:= Q.Fields[4].AsLargeInt;
       if Q.Fields[1].AsLargeInt = 0 then
@@ -676,14 +677,14 @@ begin
   if Src.IsBlank(Result.DelLo - 1) and Src.IsBlank(Result.DelHi + 1) then Inc(Result.DelHi);
 end;
 
-procedure TMovePlanner.AddEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pCol, pEndLine: Integer;
+{ One anchored line edit (delete or insert) of the plan's atomic group. }
+procedure TMovePlanner.AddLineEdit(pKind: TTextEditKind; pFileId: Int64; pLine, pEndLine: Integer;
   const pText, pExpect: string; pExpectLine: Integer);
 begin
   var E:= Default(TTextEdit);
   E.FilePath:= UnitText(pFileId).Path;
   E.Kind:= pKind;
   E.Line:= pLine;
-  E.Col:= pCol;
   E.EndLine:= pEndLine;
   E.Text:= pText;
   E.ExpectText:= pExpect;
@@ -693,18 +694,31 @@ begin
   FEdits.Add(E);
 end;
 
-{ The lines pLo..pHi of a unit, CRLF-joined. }
-function LinesOf(pUnit: TUnitText; pLo, pHi: Integer): string;
+{ One in-line insert (a uses entry appended after the last one) of the plan's atomic group. }
+procedure TMovePlanner.AddInLineInsert(pFileId: Int64; pLine, pCol: Integer; const pText: string);
+begin
+  var E:= Default(TTextEdit);
+  E.FilePath:= UnitText(pFileId).Path;
+  E.Kind:= tekInsertInLine;
+  E.Line:= pLine;
+  E.Col:= pCol;
+  E.Text:= pText;
+  E.Owner:= FGroup;
+  E.AtomGroup:= FGroup;
+  FEdits.Add(E);
+end;
+
+{ The lines pLo..pHi of a unit, CRLF-joined. }function LinesOf(pUnit: TUnitText; pLo, pHi: Integer): string;
 begin
   Result:= '';
   for var L:= pLo to pHi do
-    Result:= Result + pUnit.Lines[L - 1] + IfThen(L < pHi, CCrLf, '');
+    Result:= Result + pUnit.Lines[L - 1] + (if L < pHi then CCrLf else '');
 end;
 
 { The text inserted after line pAfter: a blank line first unless one is there, a blank line after. }
 function Block(pUnit: TUnitText; pAfter: Integer; const pText: string): string;
 begin
-  Result:= IfThen(pUnit.IsBlank(pAfter), '', CCrLf) + pText + CCrLf;
+  Result:= (if pUnit.IsBlank(pAfter) then '' else CCrLf) + pText + CCrLf;
 end;
 
 procedure TMovePlanner.PlanMove;
@@ -716,13 +730,13 @@ begin
   var Decl:= MovedPart(FStart, FEnd, not FIsRoutine);
   var Text:= LinesOf(Src, Decl.TextLo, Decl.TextHi);
   if not FIsRoutine then Text:= Decl.Keyword + CCrLf + Text;
-  AddEdit(tekDeleteLines, FFileId, Decl.DelLo, 0, Decl.DelHi, '', FName, FStart);
-  AddEdit(tekInsertLines, FTargetId, Tgt.ImplLine - 1, 0, 0, Block(Tgt, Tgt.ImplLine - 1, Text), CImpl, Tgt.ImplLine);
+  AddLineEdit(tekDeleteLines, FFileId, Decl.DelLo, Decl.DelHi, '', FName, FStart);
+  AddLineEdit(tekInsertLines, FTargetId, Tgt.ImplLine - 1, 0, Block(Tgt, Tgt.ImplLine - 1, Text), CImpl, Tgt.ImplLine);
   if FIsRoutine and (FImplStart > 0) then
   begin
     var Body:= MovedPart(FImplStart, FImplEnd, False);
-    AddEdit(tekDeleteLines, FFileId, Body.DelLo, 0, Body.DelHi, '', FName, FImplStart);
-    AddEdit(tekInsertLines, FTargetId, Tgt.BodyAnchor - 1, 0, 0,
+    AddLineEdit(tekDeleteLines, FFileId, Body.DelLo, Body.DelHi, '', FName, FImplStart);
+    AddLineEdit(tekInsertLines, FTargetId, Tgt.BodyAnchor - 1, 0,
       Block(Tgt, Tgt.BodyAnchor - 1, LinesOf(Src, Body.TextLo, Body.TextHi)), FirstWord(Tgt.Trimmed(Tgt.BodyAnchor)),
       Tgt.BodyAnchor);
   end;
@@ -785,7 +799,7 @@ begin
         end;
     var Joined:= string.Join(', ', Names);
     if HaveLast then
-      AddEdit(tekInsertInLine, First.FileId, Last.EndLine, Last.EndCol, 0, ', ' + Joined, '', 0)
+      AddInLineInsert(First.FileId, Last.EndLine, Last.EndCol, ', ' + Joined)
     else if Included or (First.Section = CProgram) then
       Refuse(mmrUnparsedSite, '%s: its %s uses clause is not in the unit text (include) or missing', [ExtractFileName(U.Path),
         First.Section])
@@ -794,7 +808,7 @@ begin
       var Anchor:= if First.Section = CIntf then U.IntfLine else U.ImplLine;
       if Anchor = 0 then
         Refuse(mmrUnparsedSite, '%s: no %s line for a new uses clause', [ExtractFileName(U.Path), First.Section]);
-      AddEdit(tekInsertLines, First.FileId, Anchor, 0, 0, CCrLf + 'uses ' + Joined + ';', First.Section, Anchor);
+      AddLineEdit(tekInsertLines, First.FileId, Anchor, 0, CCrLf + 'uses ' + Joined + ';', First.Section, Anchor);
     end;
   end;
 end;
