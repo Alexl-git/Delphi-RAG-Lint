@@ -1715,3 +1715,6 @@ autofix__run_v151_wid_scm_fixers	3899eb40a	PASS	PASS	exe
 autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	3899eb40a	PASS	PASS	exe
 autotest__run_cwd_stray_file_guard	3899eb40a	PASS	PASS	exe
 autotest__run_battery_skipverified_guard	3899eb40a	PASS	PASS	exe
+autotest__run_fieldrepo_csv	3899eb40a	PASS	PASS	exe
+autotest__run_fieldrepo_paramarray	3899eb40a	PASS	PASS	exe
+autotest__run_fieldrepo_seed	3899eb40a	PASS	PASS	exe

@@ -1,0 +1,5 @@
+the test runner builds (gated dcc)	runtime	1	
+the test exe exists	runtime	1	
+no unexpected SKIP line	runtime	1	
+a summary line (the runner did not crash)	runtime	1	
+exit 0 and fail=0	runtime	1	
