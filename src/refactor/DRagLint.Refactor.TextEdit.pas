@@ -1499,23 +1499,66 @@ end;
 { v210 N30B (D1): two separate fixes that each remove one declaration of one routine var section (a converted loop's
   counter, an unused local) leave a `var` header with nothing under it, which Delphi rejects (E2029). After the edits
   of a file are applied this drops every line that is only `var` and is followed, past blank lines, by `begin` or
-  `asm`: a unit-level `var` is never followed by those, so no valid code is touched. }
-procedure DropEmptyVarHeaders(ALines: TStringList);
+  `asm`: a unit-level `var` is never followed by those, so no valid code is touched.
+  v210 TAILS21E: the same holds before a nested routine or a const / type / var / label / resourcestring section
+  (E2029 Identifier expected). Only a class body may hold a bare `var` there legally, so a bare `var` followed by one
+  of those is dropped only when the file as found (AOriginal) did not already have it. }
 const
   AFTER_EMPTY_VAR: array[0..1] of string = ('begin', 'asm');
+  AFTER_EMPTY_VAR_SECTION: array[0..9] of string = ('procedure', 'function', 'constructor', 'destructor', 'const',
+    'type', 'var', 'threadvar', 'label', 'resourcestring');
+
+{ v210 TAILS21E: a bare `var` line's neighbourhood -- the previous and the next non-blank line, trimmed, lower case --
+  which survives edits elsewhere in the file; '' when line AIndex is not a bare `var` }
+function BareVarKey(ALines: TStrings; AIndex: Integer): string;
 var
-  I, J: Integer;
+  P, N: Integer;
 begin
-  I:= ALines.Count - 2;
-  while I >= 0 do
-  begin
-    if SameText(Trim(ALines[I]), 'var') then
-    begin
-      J:= I + 1;
-      while (J < ALines.Count) and (Trim(ALines[J]) = '') do Inc(J);
-      if (J < ALines.Count) and MatchText(FirstWordOf(ALines[J]), AFTER_EMPTY_VAR) then ALines.Delete(I);
+  Result:= '';
+  if not SameText(Trim(ALines[AIndex]), 'var') then Exit;
+  P:= AIndex - 1;
+  while (P >= 0) and (Trim(ALines[P]) = '') do Dec(P);
+  N:= AIndex + 1;
+  while (N < ALines.Count) and (Trim(ALines[N]) = '') do Inc(N);
+  Result:= LowerCase((if P >= 0 then Trim(ALines[P]) else '') + #1 + (if N < ALines.Count then Trim(ALines[N]) else ''));
+end;
+
+procedure DropEmptyVarHeaders(ALines: TStringList; const AOriginal: string);
+var
+  I, J, K: Integer;
+  Next: string;
+  Orig, PreBare: TStringList;
+begin
+  PreBare:= TStringList.Create;
+  try
+    Orig:= TStringList.Create;
+    try
+      Orig.Text:= AOriginal;
+      for I:= 0 to Orig.Count - 1 do
+        if BareVarKey(Orig, I) <> '' then PreBare.Add(BareVarKey(Orig, I));
+    finally
+      Orig.Free;
     end;
-    Dec(I);
+    I:= ALines.Count - 2;
+    while I >= 0 do
+    begin
+      if SameText(Trim(ALines[I]), 'var') then
+      begin
+        J:= I + 1;
+        while (J < ALines.Count) and (Trim(ALines[J]) = '') do Inc(J);
+        Next:= if J < ALines.Count then FirstWordOf(ALines[J]) else '';
+        if MatchText(Next, AFTER_EMPTY_VAR) then ALines.Delete(I)
+        else if MatchText(Next, AFTER_EMPTY_VAR_SECTION) then
+        begin
+          K:= PreBare.IndexOf(BareVarKey(ALines, I));
+          if K >= 0 then PreBare.Delete(K)
+          else ALines.Delete(I);
+        end;
+      end;
+      Dec(I);
+    end;
+  finally
+    PreBare.Free;
   end;
 end;
 class function TTextEditApplier.ApplyGroup(const AFilePath, AContent: string; AGroup: TList<TTextEdit>;
@@ -1622,7 +1665,7 @@ begin
     end;
     AApplied:= AppliedInFile;
     if AppliedInFile = 0 then Exit;
-    DropEmptyVarHeaders(Lines);
+    DropEmptyVarHeaders(Lines, Content);
     { re-join in the file's own line-break style (F8: CRLF unless it was LF-only),
       preserve a trailing newline if the original had one }
     var LB: string:= TTextFileFormat.LineBreakOf(Content);
