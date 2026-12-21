@@ -29,7 +29,6 @@ uses
   , Vcl.ExtCtrls
   , Vcl.Dialogs
   , Vcl.Samples.Spin
-  , ToolsAPI
   , DragLint.Plugin.Settings
   ;
 
@@ -377,7 +376,7 @@ type
     FEdMaxReturnCases: TSpinEdit;
     FGrpRules    : TGroupBox;
     FBtnEditRules: TButton;
-    /// <summary>Opens the drag-lint dock focused on the "Lint Options" tab, where
+    /// <summary>Asks the host (DLHostContext.ShowRuleCatalog) for the rule catalog; in the IDE that opens the drag-lint dock focused on the "Lint Options" tab, where
     /// the full rule catalog (enable/disable, severity, auto-fix) is edited
     /// per project. The catalog is too large/dynamic for the Options dialog, so
     /// this button routes users to the dock surface (same target as the Project
@@ -386,8 +385,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.BuildControls (DragLint.Plugin.OptionsFrames.pas)</para>
-    /// <para>Calls: DragLint.Plugin.DockForm.ShowDragLintDockLintOptions</para>
-    /// <seealso cref="DragLint.Plugin.DockForm.ShowDragLintDockLintOptions"/>
+    /// <seealso cref="DragLint.Plugin.HostContext.IDLHostContext.ShowRuleCatalog"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.BuildControls"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.Load"/>
     /// <seealso cref="DragLint.Plugin.OptionsFrames.TDLLinterOptionsFrame.LoadControls"/>
@@ -396,7 +394,7 @@ type
     /// </remarks>
     procedure BtnEditRulesClick(Sender: TObject);
     /// <summary>Resolves the manifest file to read/write for max_return_cases.
-    /// The field is PROJECT-scoped: if a project is open, targets that
+    /// The field is PROJECT-scoped: if the host (DLHostContext) has a project open, targets that
     /// project's directory + ".drag-lint.json" (DOTTED -- matching the LOCAL
     /// override the CLI/AutoDoc walk up from the start dir to find);
     /// otherwise the GLOBAL manifest the engine reads (UNDOTTED drag-lint.json):
@@ -591,7 +589,7 @@ implementation
 uses
   DragLint.Plugin.ExeResolver
   , DRagLint.Project.Resolver
-  , DragLint.Plugin.DockForm
+  , DragLint.Plugin.HostContext { R18: active project + rule catalog come from the host (IDE or DL Console), not ToolsAPI }
   , DragLint.Plugin.HelpIndex  // dl:unit DragLint.Plugin.HelpIndex accepted -- the Help group shows the default root and normalises through the same rules
   , DragLint.Plugin.Help       { DLOpenHelpUrl }
   , DRagLint.Core.JsonFile    { WriteJsonFileAtomic -- pretty, no BOM, atomic }
@@ -1089,9 +1087,6 @@ end; // procedure
 
 function TDLLinterOptionsFrame.ManifestPathForWrite: string;
 var
-  MS        : IOTAModuleServices;
-  ProjGroup : IOTAProjectGroup  ;
-  ActiveProj: IOTAProject       ;
   ProjDir   : string            ;
   ExeDir    : string            ;
   Exe       : string            ;
@@ -1103,20 +1098,7 @@ begin
     UNDOTTED "drag-lint.json" is read by the CLI ONLY as the global config
     beside drag-lint.exe (see the no-project branch below), so it must never
     be used for the per-project case. }
-  ProjDir:= '';
-  try
-    if Supports(BorlandIDEServices, IOTAModuleServices, MS) and (MS <> nil) then
-    begin
-      ProjGroup:= MS.MainProjectGroup;
-      if ProjGroup <> nil then
-      begin
-        ActiveProj:= ProjGroup.ActiveProject;
-        if ActiveProj <> nil then ProjDir:= ExtractFilePath(ActiveProj.FileName);
-      end;
-    end;
-  except
-    ProjDir:= '';
-  end; // try
+  ProjDir:= DLHostContext.ActiveProjectDir; { R18: IDE -> active project's folder; DL Console -> its open project }
 
   if ProjDir <> '' then Exit(ProjDir + '.drag-lint.json');
 
@@ -1242,7 +1224,7 @@ procedure TDLLinterOptionsFrame.BtnEditRulesClick(Sender: TObject);
 begin
   { The rule catalog is per-project and lives on the dock's Lint Options
     tab -- open it there (same surface as the Project Rules right-click). }
-  ShowDragLintDockLintOptions;
+  DLHostContext.ShowRuleCatalog; { R18: IDE -> dock Lint Options tab; a host without a catalog view does nothing }
 end;
 
 { ==================== TDLEditorOptionsFrame ==================== }
