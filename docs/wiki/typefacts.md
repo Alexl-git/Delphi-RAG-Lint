@@ -58,17 +58,8 @@ on its own stderr at shutdown after a long session; the answers already stored a
 
 ## Typed rules that read the facts (2.2, opt-in)
 
-Three shipped rules read the sidecar at the sites the index cannot type; nothing changes until 	ypefacts has run, and a
-rule is silent where a fact is missing, stale (the site file or the declaring file changed since the answer), a null or
-error answer, or has no type:
-
-| rule | what a fact adds |
-|---|---|
-| `with-hides-outer-symbol` | the type of a `with` target the index cannot type (`with Holder.Item do`), so the member surface of that type can be compared with the enclosing scope |
-| `unsafe-typecast-without-is` (OFF by default) | the static type of a cast operand the index cannot type (`TSub(Holder.Item)`), so an unguarded narrowing to a descendant is reported |
-| `assignment-narrows` | the type of an Int64 property / field / variable the index cannot bind, read into an Integer; a function is never taken (DelphiLSP does not say whether it is overloaded) |
-
-The type named by a fact must still resolve to a class in the project or library index. R10 of the design (`RegisterType<TImpl>.Implements<IFoo>` with a class that does not implement `IFoo`) needs no DelphiLSP: the shipped
-`di-impl-not-implementing` already types the generic chain from the index. A fact is not re-checked against the settings
-hash or the DelphiLSP identity when a rule reads it (those need DelphiLSP's own settings file); run `typefacts` again after a
-configuration change. Community Edition: untested (owner question Q4). Default on or off (Q6): opt-in by running `typefacts`.
+The typed rules (the full list, the sites each one asks and what a fact adds are on the page [typed-rules](typed-rules)) read
+this sidecar. Nothing changes until `typefacts` has run; a rule is silent where a fact is missing, stale (the site file, the
+declaring file, the DelphiLSP settings or the DelphiLSP executable changed since the answer), a null or error answer, or has no
+type. `lint-all` says how much of the sidecar it could use in one stderr line (`typed rules: N facts, S stale, M sites without a
+fact`). Community Edition: untested (owner question Q4). Default on or off (Q6): opt-in by running `typefacts`.

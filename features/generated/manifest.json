@@ -9384,6 +9384,30 @@
       }
     },
     {
+      "id": "typed-rules",
+      "title": "Typed lint rules (DelphiLSP types)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.2.0",
+      "summary": "Eleven lint rules read DelphiLSP types from the typefacts sidecar where the index cannot type a name; opt-in, silent without a fresh fact",
+      "intro": "Read this to see which rules read typefacts, what each fact adds, how to run it, what the typed rules line of lint-all means and how the interface-object-mixing fallback is proven on a small library.",
+      "wikiPage": "typed-rules",
+      "surfaces": [
+        {
+          "type": "workflow",
+          "doc": "docs\\wiki\\typed-rules.md"
+        }
+      ],
+      "audience": "both",
+      "related": ["typefacts", "v220-nullable-read-as-value", "v220-schema-precision-loss"],
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0"
+      }
+    },
+    {
       "id": "v151-typ-rules",
       "title": "Typing and ownership lint rules (casts, Self as interface, destructors)",
       "group": "linting",
@@ -17526,7 +17550,7 @@
       "group": "compiler",
       "owner": "ENGINE",
       "status": "experimental",
-      "since": "2.1.0",
+      "since": "2.2.0",
       "summary": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
       "intro": "Experimental verb (2.2 typed rules, first slices): chooses the doubtful sites of the project's own units, asks DelphiLSP a hover for each (a definition only when the hover has no link), stores the facts in <db base>.typefacts.sqlite and re-asks only missing or stale sites; the index is read-only.",
       "wikiPage": "typefacts",
@@ -27706,6 +27730,26 @@
         "wikiAnchor": "enum-helper-separate-units"
       },
       {
+        "id": "rule.enum-ord-out-of-domain",
+        "title": "enum-ord-out-of-domain",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a number that is no value of the enumeration, or Ord() of... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule enum-ord-out-of-domain"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "enum-ord-out-of-domain"
+      },
+      {
         "id": "rule.enum-ordinal-cast",
         "title": "enum-ordinal-cast",
         "group": "linting",
@@ -32664,6 +32708,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "param-name-prefix"
+      },
+      {
+        "id": "rule.param-type-mismatch",
+        "title": "param-type-mismatch",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule param-type-mismatch"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "param-type-mismatch"
       },
       {
         "id": "rule.parameter-type-too-wide",

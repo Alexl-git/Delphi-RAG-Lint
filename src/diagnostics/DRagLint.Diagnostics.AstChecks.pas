@@ -3925,11 +3925,27 @@ var
     function IsNonRefCounted(const AX: TTSNode): Boolean;
     var
       Leaf: string;
+
+      { tdYes when the leaf descends from one of the three; tdNo only when all three answer tdNo; else tdUnknown. }
+      function Verdict(const ALeaf: string): TDescent;
+      const
+        NON_REF_ROOTS: array[0..2] of string = ('TComponent', 'TNoRefCountObject', 'TSingletonImplementation');
+      begin
+        Result:= tdNo;
+        for var Root in NON_REF_ROOTS do
+          case Reader.Descends(ALeaf, Root) of
+            tdYes: Exit(tdYes);
+            tdUnknown: Result:= tdUnknown;
+          end;
+      end;
     begin
       Result:= False;
-      if (Reader = nil) or not (Reader.TypeLeafOf(AX, Leaf) or (TypedTypeOfExpr(AStore, AFile, AX, Leaf) and (Leaf <> ''))) then Exit; { 2.2 LSPS5 (R13): a DelphiLSP type }
-      Result:= (Reader.Descends(Leaf, 'TComponent') = tdYes) or (Reader.Descends(Leaf, 'TNoRefCountObject') = tdYes)
-               or (Reader.Descends(Leaf, 'TSingletonImplementation') = tdYes);
+      if Reader = nil then Exit;
+      var Known: TDescent:= tdUnknown;
+      if Reader.TypeLeafOf(AX, Leaf) then Known:= Verdict(Leaf);
+      if Known <> tdUnknown then Exit(Known = tdYes);
+      { 2.2 LSPS5 (R13) + LSPS6: the index could not place the type (no row, or an unresolved name such as a unit nobody indexed): a fresh DelphiLSP type may }
+      if TypedTypeOfExpr(AStore, AFile, AX, Leaf) and (Leaf <> '') then Result:= Verdict(Leaf) = tdYes;
     end;
 
     { 'I := X' / 'I := X as ISomething' where I is interface-typed and X is a

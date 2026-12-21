@@ -140,7 +140,6 @@ begin
   finally
     LStore.Free;
   end;
-  TypedFactsReset;
 end;
 
 { The findings as 'file:line:rule'. }

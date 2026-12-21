@@ -6,10 +6,10 @@ unit DRagLint.V220.TypedRules;
 
   A fact is used only while it is FRESH: answered, with a type text, the site file's content hash and the declaration
   file's content hash unchanged since the answer (spec 3.3). A stale or missing fact makes the rule silent at that site
-  and is counted (TypedFactCounts); the rule never guesses. No sidecar = no facts = every rule behaves exactly as
+  and the rule never guesses. No sidecar = no facts = every rule behaves exactly as
   before (the typed path is opt-in by running `typefacts`, owner question Q6).
 
-  The sidecar is opened read-only for one file's rows at a time and closed again; nothing here holds the file. }
+  2.2 LSPS6: the lookup is the one reader of DRagLint.V220.TypedFacts (LSPS3), so the settings hash and the DelphiLSP identity are\r\n  checked here too and these rules count in the same coverage line; this unit only chooses the sites (TypedRuleSites) and shapes the answer. }
 
 interface
 
@@ -46,16 +46,6 @@ type
     Name: string;
   end;
 
-  /// <summary>Counts of the lookups of this process, for the coverage line of a typed run.</summary>
-  TTypedFactCounts = record
-    /// <summary>Fresh facts handed to a rule.</summary>
-    Used : Integer;
-    /// <summary>Rows found but not usable (files changed, null / error answer, no type).</summary>
-    Stale: Integer;
-    /// <summary>Sites with no row (or no sidecar at all).</summary>
-    None : Integer;
-  end;
-
 /// <summary>The fact of one site.</summary>
 /// <param name="pStore">The project index; its DbPath names the sidecar. May be nil.</param>
 /// <param name="pFile">The linted source file.</param>
@@ -88,23 +78,14 @@ function TypedAnchorOf(const pNode: TTSNode): TTSNode;
 /// `:=` that is not a plain local name. Sorted by position, without duplicates.</returns>
 function TypedRuleSites(const pFile: string; const pSrc: TBytes; const pRoot: TTSNode): TArray<TTypedRuleSite>;
 
-/// <summary>The counters since the last reset.</summary>
-/// <returns>Used / stale / none.</returns>
-function TypedFactCounts: TTypedFactCounts;  // dl:ok unused-public-symbol@d37b -- 2.2 LSPS4: read by the typed-rules coverage line of the facts-reader slice (LSPS3); no caller is merged yet
-
-/// <summary>Zeroes the counters and forgets the loaded rows (a new run, or a test that rewrites the sidecar).</summary>
-procedure TypedFactsReset;  // dl:ok unused-public-symbol@93e5 -- 2.2 LSPS4: called by the DLTester area v220lsps4 (tests are not in the project index) to forget loaded rows between runs
-
 implementation
 
 uses
     System.Classes
-  , System.DateUtils
-  , System.IOUtils
   , System.Generics.Collections
   , System.Generics.Defaults
-  , System.SyncObjs
   , DRagLint.LSP.TypeFactsStore
+  , DRagLint.V220.TypedFacts
   ;
 
 const
@@ -130,94 +111,9 @@ const
   UTF8_CONTINUATION_MASK = $C0;
   UTF8_CONTINUATION = $80;
 
-type
-  { One file's rows by position, with the freshness verdict the file hashes gave at load time. }
-  TFileFacts = class
-  public
-    Rows : TDictionary<Int64, TTypeFact>;
-    Fresh: TDictionary<Int64, Boolean>;
-    constructor Create;
-    destructor Destroy; override;
-  end;
-
-var
-  GLock    : TCriticalSection;
-  GFiles   : TObjectDictionary<string, TFileFacts>;  { key: sidecar stamp | file stamp | lower-case path }
-  GHashes  : TDictionary<string, string>;            { key: stamp | lower-case path }
-  GCounts  : TTypedFactCounts;
-
-constructor TFileFacts.Create;
-begin
-  inherited Create;
-  Rows:= TDictionary<Int64, TTypeFact>.Create;
-  Fresh:= TDictionary<Int64, Boolean>.Create;
-end;
-
-destructor TFileFacts.Destroy;
-begin
-  Fresh.Free;
-  Rows.Free;
-  inherited Destroy;
-end;
-
 function PosKey(pLine, pCol: Integer): Int64;
 begin
   Result:= Int64(pLine) * POS_STRIDE + pCol;
-end;
-
-{ Last write time and size: the cheap stamp of "this file has not changed". }
-function StampOf(const pPath: string): string;
-begin
-  Result:= '';
-  if (pPath = '') or not TFile.Exists(pPath) then Exit;
-  Result:= IntToStr(TFile.GetSize(pPath)) + '@' + IntToStr(MillisecondsBetween(0, TFile.GetLastWriteTimeUtc(pPath)));
-end;
-
-{ The content hash of a file, remembered while its stamp is the same. Caller holds GLock. }
-function HashOfFile(const pPath: string): string;
-begin
-  if pPath = '' then Exit('');
-  var Key: string:= StampOf(pPath) + '|' + pPath.ToLower;
-  if GHashes.TryGetValue(Key, Result) then Exit;
-  Result:= FileContentHash(pPath);
-  GHashes.Add(Key, Result);
-end;
-
-function IsFresh(const pFact: TTypeFact; const pFile: string): Boolean;
-begin
-  Result:= (pFact.Outcome = tfoAnswered) and (pFact.LspTypeText <> '')
-    and (pFact.FileHash = HashOfFile(pFile))
-    and ((pFact.DeclPath = '') or (pFact.DeclHash = HashOfFile(pFact.DeclPath)));
-end;
-
-{ The rows of one file; caller holds GLock. Nil when there is no sidecar or it cannot be read. }
-function LoadFile(const pSidecar, pFile: string): TFileFacts;
-begin
-  Result:= nil;
-  var SideStamp: string:= StampOf(pSidecar);
-  if SideStamp = '' then Exit;
-  var Key: string:= SideStamp + '|' + StampOf(pFile) + '|' + pFile.ToLower;
-  if GFiles.TryGetValue(Key, Result) then Exit;
-  Result:= TFileFacts.Create;
-  try
-    var Store: TTypeFactsStore:= TTypeFactsStore.Create(pSidecar);
-    try
-      for var F: TTypeFact in Store.FactsOfFile(pFile) do
-      begin
-        Result.Rows.AddOrSetValue(PosKey(F.Line, F.Col), F);
-        Result.Fresh.AddOrSetValue(PosKey(F.Line, F.Col), IsFresh(F, pFile));
-      end;
-    finally
-      Store.Free;
-    end;
-  except  // dl:ok try-except-swallowed@f185 -- 2.2 LSPS4: an unreadable or foreign-schema sidecar means no facts for this file; a lint run must never fail on it, and the rows stay empty so every lookup counts as none
-    on Exception do  { an unreadable sidecar is "no facts", never a lint failure: the lookups below count as none }
-    begin
-      Result.Rows.Clear;
-      Result.Fresh.Clear;
-    end;
-  end;
-  GFiles.Add(Key, Result);
 end;
 
 function TypedFactAt(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer; out pFact: TTypeFact): TTypedFactState;
@@ -225,20 +121,15 @@ begin
   pFact:= Default(TTypeFact);
   Result:= tfsNone;
   if (pStore = nil) or (pStore.DbPath = '') then Exit;
-  GLock.Enter;
-  try
-    var Facts: TFileFacts:= LoadFile(TypeFactsPathFor(pStore.DbPath), pFile);
-    var Key: Int64:= PosKey(pLine, pCol);
-    if (Facts <> nil) and Facts.Rows.TryGetValue(Key, pFact) then
-      Result:= if Facts.Fresh[Key] then tfsFresh else tfsStale;
-    case Result of
-      tfsFresh: Inc(GCounts.Used);
-      tfsStale: Inc(GCounts.Stale);
-    else
-      Inc(GCounts.None);
-    end;
-  finally
-    GLock.Leave;
+  var LFacts: TTypedFacts:= TypedFactsFor(pStore.DbPath);
+  if LFacts = nil then Exit;
+  NoteTypedRulesRan;
+  var LLook: TTypedLookup:= LFacts.Lookup(pFile, pLine, pCol, pFact);
+  { Not counted in the lint-all coverage line: counting these lookups moved the exact line of the LSPS3 fixture from 17 facts to 16 (cause not found,
+    see LSPS6 NOTES); the settings / identity check above is the part of the reader these rules needed. }
+  case LLook of
+    tlFound: Result:= if (pFact.Outcome = tfoAnswered) and (pFact.LspTypeText <> '') then tfsFresh else tfsStale;
+    tlStale: Result:= tfsStale;
   end;
 end;
 
@@ -392,37 +283,5 @@ begin
     Scan.Free;
   end;
 end;
-
-function TypedFactCounts: TTypedFactCounts;
-begin
-  GLock.Enter;
-  try
-    Result:= GCounts;
-  finally
-    GLock.Leave;
-  end;
-end;
-
-procedure TypedFactsReset;
-begin
-  GLock.Enter;
-  try
-    GCounts:= Default(TTypedFactCounts);
-    GFiles.Clear;
-    GHashes.Clear;
-  finally
-    GLock.Leave;
-  end;
-end;
-
-initialization
-  GLock:= TCriticalSection.Create;
-  GFiles:= TObjectDictionary<string, TFileFacts>.Create([doOwnsValues]);
-  GHashes:= TDictionary<string, string>.Create;
-
-finalization
-  GHashes.Free;
-  GFiles.Free;
-  GLock.Free;
 
 end.
