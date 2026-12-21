@@ -271,6 +271,16 @@ begin
   Result:= TEncoding.UTF8.GetString(Buf, 0, Used);
 end;
 
+// METHCMT (2.3): a routine header's dotted name as the compiler reads it -- every comment (brace, paren-star or
+// line, before or after a dot) and every blank dropped, so a brace comment between TFoo. and TBar.Baz reads
+// TFoo.TBar.Baz.
+function DottedNameText(const ANode: TTSNode; const ASource: TBytes): string;
+begin
+  Result:= '';
+  for var Ch in NodeTextSansComments(ANode, ASource) do
+    if Ch > ' ' then Result:= Result + Ch;
+end;
+
 function FindNamedChildOfType(const AParent: TTSNode; const AType: string): TTSNode;
 var
   i    : Integer;
@@ -5109,7 +5119,9 @@ begin
           // under BARE names, and SetRoutineImplRange / FindRoutineSymbolIndex
           // below match this DOTTED text against QualifiedName, so the dots stay
           // and only each segment's own <...> list is dropped.
-          var HdrName:= StripGenericSegments(NodeText(HdrNameNode, AState.Source));
+          // METHCMT (2.3): read across comments -- `TExceptionManager.{ IDLLExceptionManagerV1 }NotifyModuleLoad`
+          // (EurekaLog) named no symbol, so its body had no enclosing routine.
+          var HdrName:= StripGenericSegments(DottedNameText(HdrNameNode, AState.Source));
           // Ref-gap E: emit type_use refs for the type sites on a METHOD-impl
           // header (constructor/procedure/function Widget.Use(pParam: Widget): Widget).
           // A method impl header (name is a genericDot, i.e. Class.Method) is
