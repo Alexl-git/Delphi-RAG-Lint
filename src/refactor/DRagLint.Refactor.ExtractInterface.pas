@@ -40,6 +40,8 @@ type
     BuildTimeout: string;
     /// <summary>--apply: write through the scratch build and the compile gate; otherwise the plan is printed.</summary>
     Apply: Boolean;
+    /// <summary>--preview-json (2.1 F01): print refactor-preview/1 of the rewrite --apply would write; write nothing.</summary>
+    PreviewJson: Boolean;
     /// <summary>--no-backup (apply only).</summary>
     NoBackup: Boolean;
     /// <summary>--no-compile: legal on the plan only; refused with --apply.</summary>
@@ -99,7 +101,7 @@ uses
   System.Classes, System.IOUtils, System.JSON, System.StrUtils, System.RegularExpressions, System.Hash,
   System.Generics.Collections, Winapi.Windows,
   FireDAC.Comp.Client,
-  DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate, DRagLint.Refactor.VerbShape,
+  DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate, DRagLint.Refactor.VerbShape, DRagLint.Refactor.Preview,
   DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
 
 const
@@ -1653,6 +1655,14 @@ begin
     Planner.Free;
   end;
   if Error <> '' then Exit(Fail(Error));
+  { 2.1 F01: the preview of the very bytes ApplyOneFileThroughScratch would get, or the plan's refusal }
+  if pOpts.PreviewJson then
+  begin
+    var P: TRefactorPreview:= TRefactorPreview.Make(CVerb, pOpts.ClassRef, PreviewApplyCmdOfProcess);
+    if Plan.RefusalKind <> '' then P.Refuse(Plan.RefusalKind, Plan.RefusalReason)
+    else PreviewAddRewrite(P, Plan.FilePath, EncodeSource(Plan.NewText, Plan.Enc));
+    Exit(EmitPreview(P));
+  end;
   var Gate:= Default(TGateOutcome);
   var Ran:= False;
   if pOpts.Apply then

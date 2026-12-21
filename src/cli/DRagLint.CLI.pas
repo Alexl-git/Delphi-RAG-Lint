@@ -94,6 +94,7 @@ uses
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
+  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
   , DRagLint.Lint.GeneratedCode { DropForGeneratedCode -- FinalizeAndOutput: size / complexity rules skip generator-marked units (v162 ORMGEN5.2 D4) }
@@ -996,6 +997,9 @@ end;
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
+  PREVIEW_JSON_VERBS: array[0..7] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -1606,6 +1610,8 @@ begin
     else if (A = '--to') and (i < ParamCount) then begin Inc(i); Result.RenameTo:= ParamStr(i); end
     else if A = '--no-backup' then Result.NoBackup:= True
     else if A = '--no-create' then Result.NoCreate:= True
+    // 2.1 F01: refactor-preview/1 -- only the verbs that print it accept it (any other verb: unknown argument, exit 3)
+    else if (A = '--preview-json') and MatchText(Result.Command, PREVIEW_JSON_VERBS) then Result.PreviewJson:= True
     // cycles --fix
     else if (A = '--cycle') and (i < ParamCount) then
     begin
@@ -16939,6 +16945,7 @@ begin
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
   Opts.ShowBound   := AArgs.NpShowBound;
+  Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
   Opts.OwnDir      := AnchorDirForDb(AArgs.DbPath); { no --project: the DB's own project bounds the plan }
   if not ExplicitDbsExist(AArgs, 'narrow-param') then Exit(2);
   if NoDbResolved(AArgs.DbPath, 'narrow-param') then Exit(2);
@@ -17059,6 +17066,7 @@ begin
   Opts.Reparent    := AArgs.EiReparent;
   Opts.NoRefCount  := AArgs.EiNoRefCount;
   Opts.RetypeConsumer:= AArgs.EiRetype;
+  Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
   Opts.Project     := AArgs.ProjectPath;
   Opts.Platform    := AArgs.CheckPlatform;
   Opts.RsVars      := AArgs.CycleRsVars;
@@ -17096,6 +17104,7 @@ begin
   Opts.NoBackup    := AArgs.NoBackup;
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Defer       := AArgs.LiDefer;
+  Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
   if not ExplicitDbsExist(AArgs, 'lazy-init') then Exit(2);
   if NoDbResolved(AArgs.DbPath, 'lazy-init') then Exit(2);
@@ -21033,6 +21042,31 @@ begin
   Result:= True;
 end; // function
 
+/// <summary>2.1 F01: prints the refactor-preview/1 of a TTextEdit plan (--preview-json) and writes nothing.</summary>
+/// <param name="AVerb">The verb.</param>
+/// <param name="ATarget">What it acts on.</param>
+/// <param name="AEdits">The plan --apply would hand to the applier / the gate.</param>
+/// <returns>The preview's exit code: 0, or 2 when refused.</returns>
+function EmitEditsPreview(const AVerb, ATarget: string; const AEdits: TArray<TTextEdit>): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
+  PreviewAddEdits(P, AEdits);
+  Result:= EmitPreview(P);
+end;
+
+/// <summary>2.1 F01: prints a refused refactor-preview/1 (the verb's own refusal) and writes nothing.</summary>
+/// <param name="AVerb">The verb.</param>
+/// <param name="ATarget">What it acts on.</param>
+/// <param name="ACode">The verb's refusal code.</param>
+/// <param name="AReason">One sentence.</param>
+/// <returns>2 (PREVIEW_EXIT_REFUSED).</returns>
+function EmitRefusedPreview(const AVerb, ATarget, ACode, AReason: string): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
+  P.Refuse(ACode, AReason);
+  Result:= EmitPreview(P);
+end;
+
 /// <summary>drag-lint create-enum-helper --qname &lt;TEnum&gt; [--apply|--json|
 /// --no-backup] [--methods &lt;csv&gt;] [--tostring rtti|case] [--db PATH].
 /// Generates a Byte-family record helper for an enum type via
@@ -21088,6 +21122,11 @@ begin
     ehaUsesInInclude  : ActionStr:= 'uses_in_include'; { N-06 }
     else                ActionStr:= 'unknown';
   end;
+
+  { 2.1 F01: the preview is the plan --apply would write; any other action is the verb's refusal. }
+  if AArgs.PreviewJson then
+    Exit(if Res.Action = ehaBuilt then EmitEditsPreview('create-enum-helper', AArgs.QName, Res.Edits)
+      else EmitRefusedPreview('create-enum-helper', AArgs.QName, ActionStr, Res.Message));
 
   Applied:= AArgs.Apply and (Res.Action = ehaBuilt) and (Length(Res.Edits) > 0);
   var GateRefused:= False;
@@ -21460,6 +21499,10 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2);
   Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
+  { 2.1 F01: --preview-json -- the plan WriteFixerEdits would write, or the refusal }
+  if AArgs.PreviewJson then
+    Exit(if Reason <> '' then EmitRefusedPreview('safe-delete', AArgs.Name, 'safe-delete-refused', Reason)
+      else EmitEditsPreview('safe-delete', AArgs.Name, Edits));
   if Reason <> '' then begin Writeln('REFUSED: ' + Reason); Exit(2); end;
   if Length(Edits) = 0 then begin Writeln('No edit computed.'); Exit(1); end;
   if AArgs.AsJson then
@@ -21511,6 +21554,13 @@ begin
     Exit(2);
   end;
   Edits:= TExtractMethodRefactoring.Build(AArgs.InFile, AArgs.FromLine, AArgs.ToLine, AArgs.Name, Refuse);
+  { 2.1 F01: --preview-json -- the plan the applier / gate would write, or the refusal }
+  if AArgs.PreviewJson then
+  begin
+    var Target: string:= Format('%s:%d-%d', [AArgs.InFile, AArgs.FromLine, AArgs.ToLine]);
+    Exit(if Refuse <> '' then EmitRefusedPreview('extract-method', Target, 'extract-method-refused', Refuse)
+      else EmitEditsPreview('extract-method', Target, Edits));
+  end;
   if Refuse <> '' then begin Writeln(ErrOutput, 'REFUSED: ' + Refuse); Exit(2); end;
   if Length(Edits) = 0 then begin Writeln(ErrOutput, 'No edit computed.'); Exit(1); end;
   if AArgs.AsJson then
@@ -21596,9 +21646,9 @@ end;
 /// <remarks>Opens the DB read-only; a stale DB refuses. The platform library comes from --library-db, else the manifest.</remarks>
 function DoUnwith(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@b63b -- REVIEWED 2026-11-24 INT-W2: one guard per refused flag combination, in the order --help names them
 begin
-  if AArgs.Apply = AArgs.Plan then
+  if (if AArgs.PreviewJson then AArgs.Apply or AArgs.Plan else AArgs.Apply = AArgs.Plan) then { 2.1 F01: or --preview-json alone }
   begin
-    Writeln(ErrOutput, 'ERROR: unwith needs exactly one of --plan and --apply');
+    Writeln(ErrOutput, 'ERROR: unwith needs exactly one of --plan, --apply and --preview-json');
     Exit(2);
   end;
   if AArgs.Apply and (AArgs.ProjectPath = '') then
@@ -21657,7 +21707,8 @@ begin
   Opts.Platform:= AArgs.CheckPlatform;
   Opts.Db:= AArgs.DbPath;
   Opts.NoBackup:= AArgs.NoBackup;
-  Opts.Json:= AArgs.AsJson or SameText(AArgs.Format, 'json');
+  Opts.PreviewJson:= AArgs.PreviewJson; { 2.1 F01 }
+  Opts.Json:= AArgs.AsJson or SameText(AArgs.Format, 'json') or AArgs.PreviewJson;
   Opts.ExcludeUnder:= AArgs.ExcludeUnder;
   { 1.62 OWED-FIX: an --apply run listens on the stand-down channel: `drag-lint shutdown --db` kills the gate's build
     and rolls the rewrite back (exit 1), as extract-method (B21) and lint --fix (GATE 1.61). }
@@ -24737,6 +24788,20 @@ begin
     end;
     Exit(0);
   end;
+  { 2.1 F01: --preview-json -- the very files the gate would get (RenameGateFiles), refused as --apply refuses: a stale
+    ref, or any occurrence not proved. Never reaches the write below, whatever --dry-run says. }
+  if AArgs.PreviewJson then
+  begin
+    var P: TRefactorPreview:= TRefactorPreview.Make('rename', pQName, PreviewApplyCmdOfProcess);
+    var PStale: string:= TRenameRefactoring.StaleEditReason(pProof.Edits);
+    if PStale <> '' then P.Refuse(PREVIEW_REFUSE_STALE_FILE, PStale)
+    else if Length(pProof.Refusals) > 0 then
+      P.Refuse('rename-not-proved', Format('%d occurrence(s) not proved; first: %s', [Length(pProof.Refusals),
+        RefusalLine(pProof.Refusals[0])]))
+    else
+      for var GF: TGateFile in RenameGateFiles(pProof.Edits) do PreviewAddRewrite(P, GF.Path, GF.Bytes);
+    Exit(EmitPreview(P));
+  end;
   if not pApply or AArgs.AsJson then
     for var R in pProof.Refusals do Writeln(ErrOutput, 'drag-lint: note: ' + RefusalLine(R));
   { a ref that moved on disk after indexing is refused, never retargeted }
@@ -24920,6 +24985,7 @@ begin
       end;
       { a ref that moved on disk after indexing is refused, never retargeted }
       Reason:= TRenameRefactoring.StaleEditReason(TRenameRefactoring.Build(KStore, QN, AArgs.RenameTo));
+      if (Reason <> '') and AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', QN, PREVIEW_REFUSE_STALE_FILE, Reason)); { 2.1 F01 }
       if Reason <> '' then
       begin
         Writeln('ERROR: cannot rename -- ' + Reason);
@@ -24973,6 +25039,7 @@ begin
     Exit(2);
   end;
   IncReason:= TRenameRefactoring.StaleEditReason(TRenameRefactoring.Build(Store, AArgs.QName, AArgs.RenameTo));
+  if (IncReason <> '') and AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', AArgs.QName, PREVIEW_REFUSE_STALE_FILE, IncReason)); { 2.1 F01 }
   if IncReason <> '' then
   begin
     Writeln('ERROR: cannot rename -- ' + IncReason);
