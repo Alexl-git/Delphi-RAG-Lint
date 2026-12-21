@@ -14,7 +14,8 @@ interface
 
 uses
   System.Generics.Collections,
-  DRagLint.Graph.Community;  // dl:ok uses-global-census@3cf2 -- REVIEWED 2026-12-21 G01: level names and the resolution unit that the community unit owns; nothing to move
+  DRagLint.Graph.Community,  // dl:ok uses-global-census@3cf2 -- REVIEWED 2026-12-21 G01: level names and the resolution unit that the community unit owns; nothing to move
+  DRagLint.Explorer.Types;
 
 /// <summary>Runs `drag-lint communities ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = written; 1 = the index cannot be read or the file cannot be written; 2 = usage error, no index, or an index
@@ -35,10 +36,16 @@ function ReportCommunities(const pDbPath: string): TCommunityResult;
 /// nothing) is not in it.</returns>
 function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionary<string, Integer>;
 
+/// <summary>The unit communities of a model already loaded, as UnitCommunityMap computes them (unit level, resolution 1.0,
+/// hubs kept), for graph --interactive.</summary>
+/// <param name="pModel">The model of DRagLint.Explorer.Store.LoadExplorerModel; read only.</param>
+/// <returns>The result; Members hold unit names. The project file is in no community.</returns>
+function ModelUnitCommunities(const pModel: TExplorerModel): TCommunityResult;
+
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
+  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
 
 const
   CVerb = 'communities';
@@ -213,6 +220,13 @@ begin
   var Edges: TArray<TCommunityEdge>;
   var Nodes:= if pLevel = COMMUNITY_LEVEL_ROUTINE then RoutineNodes(Model, Edges) else UnitNodes(Model, Edges);
   Result:= FindCommunities(Nodes, Edges, pLevel, pResolution, pExcludeHubs);
+end;
+
+function ModelUnitCommunities(const pModel: TExplorerModel): TCommunityResult;
+begin
+  var Edges: TArray<TCommunityEdge>;
+  var Nodes:= UnitNodes(pModel, Edges);
+  Result:= FindCommunities(Nodes, Edges, COMMUNITY_LEVEL_UNIT, COMMUNITY_RESOLUTION_ONE, False);
 end;
 
 function ReportCommunities(const pDbPath: string): TCommunityResult;

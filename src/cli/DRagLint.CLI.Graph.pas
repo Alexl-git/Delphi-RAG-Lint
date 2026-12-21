@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.CLI.Communities;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive;
 
 // --- graph ------------------------------------------------------------------
 
@@ -410,6 +410,7 @@ begin
     Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, graphify or cypher');
     Exit(2);
   end;
+  if AArgs.GraphInteractive or (AArgs.GraphNodeLimit <> '') or (AArgs.GraphCommunityScope <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10 }
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
   if Format = 'cypher' then Exit(WriteGraphify(AArgs, Format));
   if not MatchText(Format, ['dot', 'mermaid', 'json', 'html', 'graphml']) then
