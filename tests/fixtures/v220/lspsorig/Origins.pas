@@ -16,16 +16,23 @@ type
     FMT: TFDMemTable;
     FMTNone: TFDMemTable;
     FMTTwo: TFDMemTable;
+    FMTConst: TFDMemTable;
+    FMTExpr: TFDMemTable;
     procedure Ask(const pRequest: string; pTo: TStream);
   public
     procedure LoadAmounts;
     procedure LoadNone;
     procedure LoadTwoA;
     procedure LoadTwoB;
+    procedure LoadConst;
+    procedure LoadExpr(const pName: string);
     procedure Reads;
   end;
 
 implementation
+
+const
+  AMOUNTS_TABLE = 'AMOUNTS';
 
 procedure TAmountsModel.Ask(const pRequest: string; pTo: TStream);
 begin
@@ -91,6 +98,36 @@ begin
   end;
 end;
 
+{ the request is built from a unit constant naming one table: linked (2.2 tail) }
+procedure TAmountsModel.LoadConst;
+var
+  MS: TMemoryStream;
+begin
+  MS := TMemoryStream.Create;
+  try
+    Ask('TABLE=' + AMOUNTS_TABLE + '|WHERE=', MS);
+    MS.Position := 0;
+    FMTConst.LoadFromStream(MS, sfBinary);
+  finally
+    MS.Free;
+  end;
+end;
+
+{ the request is built from a parameter: not linked (negative control, a non-constant expression) }
+procedure TAmountsModel.LoadExpr(const pName: string);
+var
+  MS: TMemoryStream;
+begin
+  MS := TMemoryStream.Create;
+  try
+    Ask('TABLE=' + pName + '|WHERE=', MS);
+    MS.Position := 0;
+    FMTExpr.LoadFromStream(MS, sfBinary);
+  finally
+    MS.Free;
+  end;
+end;
+
 procedure TAmountsModel.Reads;
 var
   I: Integer;
@@ -103,6 +140,9 @@ begin
   FMT.FieldByName('ID').AsInteger := I;
   I := FMTNone.FieldByName('ID').AsInteger;
   I := FMTTwo.FieldByName('ID').AsInteger;
+  I := FMTConst.FieldByName('ID').AsInteger; // FIRE schema-precision-loss
+  I := FMTConst.FieldByName('QTY').AsInteger;
+  I := FMTExpr.FieldByName('ID').AsInteger;
   if L = I then
     Exit;
 end;

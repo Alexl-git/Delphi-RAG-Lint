@@ -157,7 +157,9 @@ begin
   Assert.Contains(R.StdOut, '@TAmountsModel.FMT -> AMOUNTS');
   Assert.Contains(R.StdOut, '@TAmountsModel.FMTNone -> -');
   Assert.Contains(R.StdOut, '@TAmountsModel.FMTTwo -> -');
-  Assert.Contains(R.StdOut, '3 member datasets: 1 linked to one table, 2 not linked; 3 changes');
+  Assert.Contains(R.StdOut, '@TAmountsModel.FMTConst -> AMOUNTS', 'a request built from a unit constant');
+  Assert.Contains(R.StdOut, '@TAmountsModel.FMTExpr -> -', 'a request built from a parameter stays unlinked');
+  Assert.Contains(R.StdOut, '5 member datasets: 2 linked to one table, 3 not linked');
 end;
 
 procedure TDLV220MemberOriginTest.DryRunWritesNothing;

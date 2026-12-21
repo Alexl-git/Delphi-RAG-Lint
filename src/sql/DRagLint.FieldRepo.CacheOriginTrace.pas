@@ -129,7 +129,17 @@ const
     '(LOWER(W.target_text) = LOWER(T.name_text) || :X OR LOWER(W.target_text) LIKE ''%.'' || LOWER(T.name_text) || :Y)';
   TEXT_MEMBERS: array[0..2] of string = ('.sql.text', '.commandtext', '.tablename');
   RX_REQUEST = '(?<![\w.])TABLE=([A-Za-z][\w$]*)(?![\w$])';
-  RX_GAP = '^\s*(:=|\()\s*$';
+  { 2.2: a request `'TABLE=' + NAME` whose name is a unit constant: per literal ending in TABLE=, the FIRST reference after it
+    on the same line when that is a constant (its declaration), and the text of the literal that follows it. }
+  SQL_CONST_REQUESTS = 'SELECT C.signature, (SELECT N.text FROM string_literals N WHERE N.symbol_id = L.symbol_id AND ' +
+    'N.source = ''pas'' AND N.kind <> ''comment'' AND N.start_line = L.end_line AND N.start_col >= R.end_col ORDER BY ' +
+    'N.start_col LIMIT 1) FROM string_literals L JOIN refs R ON R.id = (SELECT R2.id FROM refs R2 WHERE R2.file_id = ' +
+    'L.file_id AND R2.enclosing_symbol_id = L.symbol_id AND R2.start_line = L.end_line AND R2.start_col >= L.end_col ' +
+    'ORDER BY R2.start_col, R2.id LIMIT 1) JOIN symbols C ON C.id = R.symbol_id AND C.kind = ''const'' WHERE L.symbol_id = ' +
+    ':S AND L.source = ''pas'' AND L.kind <> ''comment'' AND L.text LIKE ''%TABLE='' AND ' +
+    '(LENGTH(L.text) = 6 OR SUBSTR(L.text, -7, 1) NOT GLOB ''[A-Za-z0-9_.$]'')';
+  RX_CONST_TEXT = '=\s*''([A-Za-z][\w$]*)''\s*;?\s*$';
+  RX_NAME_CONTINUES = '^[\w$]';  RX_GAP = '^\s*(:=|\()\s*$';
   TABLE_NAME_MEMBER = 'TableName';
   NO_SYMBOL = 0;
   ARGUMENT_LINES = 3; // an argument list may start on a line below the call
@@ -591,13 +601,14 @@ begin
 end;
 
 { The rows of a stream: the one dataset the routine saves to a stream, else the one table its request text names
-  (`TABLE=NAME`). }
+  (`TABLE=NAME`, or `'TABLE=' + NAME_CONST` with a unit constant whose value is the name). }
 function TCacheOriginTracer.StreamSource(const pFill: TFill; pSymbol: Int64; var pOrigin: TFrCacheOrigin): Int64;
 var
   VFound: TRows;
   VRow: TCell;
   VMatch: TMatch;
   VTables: TArray<string>;
+  VConstText, VContinues: TRegEx;
 begin
   Result := NO_SYMBOL;
   VFound := Rows(SQL_RECEIVERS, [pFill.Routine, MEMBER_SAVE, 1, MaxInt, pSymbol]);
@@ -608,6 +619,16 @@ begin
     for VMatch in TRegEx.Matches(VRow[0], RX_REQUEST) do
       if not MatchText(VMatch.Groups[1].Value, VTables) then
         VTables := VTables + [UpperCase(VMatch.Groups[1].Value)];
+  VConstText := TRegEx.Create(RX_CONST_TEXT);
+  VContinues := TRegEx.Create(RX_NAME_CONTINUES);
+  for VRow in Rows(SQL_CONST_REQUESTS, [pFill.Routine]) do
+  begin
+    VMatch := VConstText.Match(VRow[0]);
+    // a name that goes on in the text after the constant is not the constant's value
+    if VMatch.Success and not VContinues.IsMatch(VRow[1]) and
+      not MatchText(VMatch.Groups[1].Value, VTables) then
+      VTables := VTables + [UpperCase(VMatch.Groups[1].Value)];
+  end;
   if (Length(VTables) = 1) and FIsTable(VTables[0]) then
     pOrigin.SourceTables := VTables[0]
   else

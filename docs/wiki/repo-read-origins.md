@@ -11,7 +11,7 @@ from a pipe or a stream states none, so the rules stayed silent on it.
 
 1. It lists every memory table a class of the project owns as a field (the project index, `--db`).
 2. It traces every place that fills it, with the same tracer `repo read-dfm` uses for lookup caches:
-   `LoadFromStream` in a routine whose request text names one table (`TABLE=ORDERS|...`), also when the table name is
+   `LoadFromStream` in a routine whose request text names one table (`TABLE=ORDERS|...`, or `'TABLE=' + ORDERS_TABLE` with a unit constant whose value is the table name), also when the table name is
    passed to a shared load routine as a literal; `CopyDataSet` / `Data :=` / `CloneCursor` from a dataset of a known
    table; a loop of `Append` from such a dataset.
 3. It records the fills as `DL_DATASET_ORIGINS` rows under the home `@Class.Field` (repository schema 12).
@@ -41,7 +41,7 @@ the code changes; a home whose rows did not change is not rewritten.
 
 ## Not linked, and why
 
-* `the code does not say which rows the stream holds` -- the request text is built from a constant or a variable
-  (`'TABLE=' + ORDERS_TABLE`), not a literal the index holds.
+* `the code does not say which rows the stream holds` -- the request text is built from a variable, a parameter or a
+  call (`'TABLE=' + ATableName`); only a literal and a unit constant that holds one name are read.
 * `no code in the index fills it` -- the table is filled from outside the class, or not at all.
 * `the code does not name one source dataset` -- a loop or copy whose source the index cannot name.
