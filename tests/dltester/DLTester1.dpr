@@ -609,7 +609,8 @@ uses
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
   DLT.Area.T220psf22f in 'areas\t220psf22f\DLT.Area.T220psf22f.pas',
   DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas',
-  DLT.Area.V220lsps6 in 'areas\v220lsps6\DLT.Area.V220lsps6.pas';
+  DLT.Area.V220lsps6 in 'areas\v220lsps6\DLT.Area.V220lsps6.pas',
+  DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas';
 
 const
   EXIT_FAILED = 1;

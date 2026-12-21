@@ -51,6 +51,12 @@ type
     [Test] procedure P5PendingCap;
     /// <summary>P5 repo check: the harness tree against PWSH-ALLOW.tsv.</summary>
     [Test] procedure P5RepoTwinsAreFree;
+    /// <summary>Owner ruling 2026-12-21: a twin unit listed in PWSH-SPAWN-ALLOWED.txt may name the PS exe.</summary>
+    [Test] procedure P5SpawnListedTwinPasses;
+    /// <summary>Positive control: a unit NOT in the spawn list that names the PS exe is still rejected.</summary>
+    [Test] procedure P5SpawnUnlistedTwinRejected;
+    /// <summary>Red rows of the spawn list: no TWINNED link, no ruling, over the cap, stale, missing helper or unit, empty why.</summary>
+    [Test] procedure P5SpawnListRedRows;
   end;
 
 implementation
@@ -302,11 +308,74 @@ begin
   var Root: string:= TDLPaths.Repo('tests\dltester');
   var Hits: TArray<TDLP5Hit>:= TDLParityP4P5.ScanTree(Root);
   Assert.IsTrue(Length(Hits) > 0, 'positive control: the tree has known PENDING units, so the scan must see some');
-  var V: TArray<string>:= TDLParityP4P5.CheckP5(Hits,
-    TDLParityP4P5.ReadTsv(TPath.Combine(Root, 'parity\PWSH-ALLOW.tsv')), TDLPaths.RepoRoot);
+  var Twinned: TArray<string>:= [];
+  for var T: string in TDirectory.GetFiles(TPath.Combine(Root, 'areas'), 'TWINNED.txt', TSearchOption.soAllDirectories) do
+    Twinned:= Twinned + TFile.ReadAllLines(T, TEncoding.ASCII);
+  var V: TArray<string>:= TDLParityP4P5.CheckP5Spawn(Hits,
+    TDLParityP4P5.ReadTsv(TPath.Combine(Root, 'parity\PWSH-ALLOW.tsv')), TDLPaths.RepoRoot,
+    TDLParityP4P5.ReadTsv(TPath.Combine(Root, 'parity\PWSH-SPAWN-ALLOWED.txt')), Twinned);
   Assert.AreEqual(0, Integer(Length(V)), Format('%d P5 violation(s): %s', [Length(V), Joined(V)]));
 end;
 
+const
+  { A real unit that exists, a real helper that exists, and the TWINNED row that ties them (planted). }
+  SPAWN_UNIT_PATH = 'areas\parity\DLT.Parity.P4P5Gate.pas';
+  SPAWN_HELPER_PATH = 'build\stage-engine.ps1';
+  SPAWN_TWINNED: TArray<string> = ['run_x.ps1 -> DLT.Parity.P4P5Gate   (planted)'];
+
+function SpawnRows(const pRuling: Boolean; pMax: Integer): TArray<TArray<string>>;
+begin
+  Result:= [[DLT_P5_SPAWN_KIND_RUNNER, 'run_x.ps1', SPAWN_HELPER_PATH, 'tests the stage helper'],
+    [DLT_P5_SPAWN_KIND_TWIN, 'run_x.ps1', SPAWN_UNIT_PATH, 'spawns the stage helper'],
+    [DLT_P5_SPAWN_MAX, IntToStr(pMax)]];
+  if pRuling then Result:= Result + [[DLT_P5_SPAWN_RULING, '2026-12-21', 'owner: helper tests may spawn the helper']];
+end;
+
+procedure TParityP4P5Tests.P5SpawnListedTwinPasses;
+begin
+  var V: TArray<string>:= TDLParityP4P5.CheckP5Spawn([Hit(SPAWN_UNIT_PATH)], [], TDLPaths.RepoRoot, SpawnRows(True, 1), SPAWN_TWINNED);
+  Assert.AreEqual(0, Integer(Length(V)), Joined(V));
+end;
+
+procedure TParityP4P5Tests.P5SpawnUnlistedTwinRejected;
+begin
+  var V: TArray<string>:= TDLParityP4P5.CheckP5Spawn([Hit(SPAWN_UNIT_PATH), Hit('areas\other\Unlisted.pas')], [],
+    TDLPaths.RepoRoot, SpawnRows(True, 1), SPAWN_TWINNED);
+  Assert.AreEqual(1, Integer(Length(V)), 'only the unlisted unit fails: ' + Joined(V));
+  Assert.Contains(V[0], 'Unlisted.pas');
+  V:= TDLParityP4P5.CheckP5Spawn([Hit('areas\other\Unlisted.pas')], [], TDLPaths.RepoRoot, [], []);
+  Assert.AreEqual(1, Integer(Length(V)), 'with no spawn list at all the unit fails: ' + Joined(V));
+  { a TWIN row whose runner is not an allowed RUNNER row grants nothing }
+  V:= TDLParityP4P5.CheckP5Spawn([Hit(SPAWN_UNIT_PATH)], [], TDLPaths.RepoRoot,
+    [[DLT_P5_SPAWN_KIND_TWIN, 'run_x.ps1', SPAWN_UNIT_PATH, 'w'], [DLT_P5_SPAWN_MAX, '1'], [DLT_P5_SPAWN_RULING, '2026-12-21', 't']], SPAWN_TWINNED);
+  Assert.IsTrue(Length(V) >= 1, 'twin of a runner that is not listed: ' + Joined(V));
+  Assert.Contains(Joined(V), 'not an allowed RUNNER');
+end;
+
+procedure TParityP4P5Tests.P5SpawnListRedRows;
+begin
+  var Root: string:= TDLPaths.RepoRoot;
+  var H: TArray<TDLP5Hit>:= [Hit(SPAWN_UNIT_PATH)];
+  var V: TArray<string>:= TDLParityP4P5.CheckP5Spawn(H, [], Root, SpawnRows(True, 1), []);
+  Assert.AreEqual(1, Integer(Length(V)), 'no TWINNED row: ' + Joined(V));
+  Assert.Contains(V[0], 'TWINNED');
+  V:= TDLParityP4P5.CheckP5Spawn(H, [], Root, SpawnRows(False, 1), SPAWN_TWINNED);
+  Assert.AreEqual(1, Integer(Length(V)), 'no ruling row: ' + Joined(V));
+  V:= TDLParityP4P5.CheckP5Spawn(H, [], Root, SpawnRows(True, 0), SPAWN_TWINNED);
+  Assert.AreEqual(1, Integer(Length(V)), 'over the cap: ' + Joined(V));
+  V:= TDLParityP4P5.CheckP5Spawn([], [], Root, SpawnRows(True, 1), SPAWN_TWINNED);
+  Assert.AreEqual(1, Integer(Length(V)), 'stale row: ' + Joined(V));
+  Assert.Contains(V[0], 'stale');
+  V:= TDLParityP4P5.CheckP5Spawn(H, [], Root, [[DLT_P5_SPAWN_KIND_RUNNER, 'run_x.ps1', 'tools\no-such-helper.ps1', 'w'],
+    [DLT_P5_SPAWN_KIND_TWIN, 'run_x.ps1', SPAWN_UNIT_PATH, 'w'], [DLT_P5_SPAWN_MAX, '1'], [DLT_P5_SPAWN_RULING, '2026-12-21', 't']], SPAWN_TWINNED);
+  Assert.AreEqual(1, Integer(Length(V)), 'missing helper: ' + Joined(V));
+  V:= TDLParityP4P5.CheckP5Spawn(H, [], Root, [[DLT_P5_SPAWN_KIND_RUNNER, 'run_x.ps1', SPAWN_HELPER_PATH, 'w'],
+    [DLT_P5_SPAWN_KIND_TWIN, 'run_x.ps1', 'areas\no\Such.pas', 'w'], [DLT_P5_SPAWN_MAX, '1'], [DLT_P5_SPAWN_RULING, '2026-12-21', 't']], SPAWN_TWINNED);
+  Assert.IsTrue(Length(V) >= 1, 'missing unit: ' + Joined(V));
+  V:= TDLParityP4P5.CheckP5Spawn(H, [], Root, [[DLT_P5_SPAWN_KIND_RUNNER, 'run_x.ps1', SPAWN_HELPER_PATH, ' '],
+    [DLT_P5_SPAWN_KIND_TWIN, 'run_x.ps1', SPAWN_UNIT_PATH, 'w'], [DLT_P5_SPAWN_MAX, '1'], [DLT_P5_SPAWN_RULING, '2026-12-21', 't']], SPAWN_TWINNED);
+  Assert.AreEqual(1, Integer(Length(V)), 'empty why: ' + Joined(V));
+end;
 initialization
   TDUnitX.RegisterTestFixture(TParityP4P5Tests);
 
