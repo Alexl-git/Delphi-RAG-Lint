@@ -22,7 +22,10 @@ type
     /// <summary>Any subset of Items (TCheckListBox); the value is the checked items joined by ValueSep.</summary>
     rfkChecklist,
     /// <summary>Rows of Columns cells (TStringGrid); the value is one line per row, cells joined by #9.</summary>
-    rfkGrid);
+    rfkGrid,
+    /// <summary>A check box that switches an edit on (F08 "own unit"); the value is the edit's text when checked, else ''.
+    /// Items[0] (when present) is the text the edit shows once the box is checked and the edit is still empty.</summary>
+    rfkToggleEdit);
 
   /// <summary>One input field of a refactor dialog and the command-line argument it becomes.</summary>
   /// <remarks>
@@ -76,6 +79,9 @@ type
     PreviewStallMs: Integer;
     /// <summary>Stall budget of the apply run in ms (0 = the dialog's default).</summary>
     ApplyStallMs: Integer;
+    /// <summary>When non-empty Apply stays disabled and this text is shown as the reason (F08: no active project).
+    /// Preview still runs.</summary>
+    ApplyBlockedReason: string;
   end;
 
   /// <summary>One hunk of a parsed preview (refactor-preview/1 hunk object).</summary>

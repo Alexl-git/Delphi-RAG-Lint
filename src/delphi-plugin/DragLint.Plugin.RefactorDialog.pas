@@ -100,7 +100,10 @@ type
     /// <param name="pValue">The value, in the FieldValues form.</param>
     /// <exception cref="EArgumentOutOfRangeException">pIndex is not a field.</exception>
     procedure SetFieldValue(pIndex: Integer; const pValue: string);
-    /// <summary>The last preview (Valid = False before the first one).</summary>
+    /// <summary>Whether a toggle-edit field's check box is checked.</summary>
+    /// <param name="pIndex">The field index (an rfkToggleEdit field).</param>
+    /// <returns>True when checked; False for a field of another kind.</returns>
+    function ToggleChecked(pIndex: Integer): Boolean;    /// <summary>The last preview (Valid = False before the first one).</summary>
     property Preview: TRefactorPreviewDoc read FPreview;
     /// <summary>The banner line (refusal, summary, validation or apply result).</summary>
     property BannerText: string read GetBannerText;
@@ -156,6 +159,75 @@ const
   BUTTON_WIDTH = 90;
   MEMO_FONT = 'Consolas';
   MEMO_FONT_SIZE = 9;
+  TOGGLE_CHECK_WIDTH = 120;
+
+type
+  { rfkToggleEdit: a check box that switches an edit on. Value = the edit's text when checked, else ''. }
+  TToggleEdit = class(TPanel)
+  strict private
+    FCheck: TCheckBox;
+    FEdit: TEdit;
+    FSuggest: string;
+    FOnChanged: TNotifyEvent;
+    procedure CheckClicked(Sender: TObject);
+    procedure EditChanged(Sender: TObject);
+  public
+    constructor Create(AOwner: TComponent; const pCaption, pSuggest: string; pOnChanged: TNotifyEvent); reintroduce;
+    function Value: string;
+    procedure SetValue(const pValue: string);
+    function Checked: Boolean;
+  end;
+
+constructor TToggleEdit.Create(AOwner: TComponent; const pCaption, pSuggest: string; pOnChanged: TNotifyEvent);
+begin
+  inherited Create(AOwner);
+  FSuggest:= pSuggest;
+  FOnChanged:= pOnChanged;
+  BevelOuter:= bvNone;
+  ShowCaption:= False;
+  FCheck:= TCheckBox.Create(Self);  // dl:ok object-leak@7a31 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the panel frees it)
+  FCheck.Parent:= Self;
+  FCheck.Align:= alLeft;
+  FCheck.Width:= ScaleValue(TOGGLE_CHECK_WIDTH);
+  FCheck.Caption:= pCaption;
+  FCheck.OnClick:= CheckClicked;
+  FEdit:= TEdit.Create(Self);  // dl:ok object-leak@7a32 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the panel frees it)
+  FEdit.Parent:= Self;
+  FEdit.Align:= alClient;
+  FEdit.Enabled:= False;
+  FEdit.OnChange:= EditChanged;
+  Height:= FEdit.Height;
+end;
+
+procedure TToggleEdit.CheckClicked(Sender: TObject);
+begin
+  FEdit.Enabled:= FCheck.Checked;
+  if FCheck.Checked and (FEdit.Text = '') then FEdit.Text:= FSuggest;
+  if Assigned(FOnChanged) then FOnChanged(Self);
+end;
+
+procedure TToggleEdit.EditChanged(Sender: TObject);
+begin
+  if Assigned(FOnChanged) then FOnChanged(Self);
+end;
+
+function TToggleEdit.Checked: Boolean;
+begin
+  Result:= FCheck.Checked;
+end;
+
+function TToggleEdit.Value: string;
+begin
+  Result:= if FCheck.Checked then Trim(FEdit.Text) else '';
+end;
+
+procedure TToggleEdit.SetValue(const pValue: string);
+begin
+  FCheck.Checked:= pValue <> '';
+  FEdit.Enabled:= FCheck.Checked;
+  if pValue <> '' then FEdit.Text:= pValue;
+  if Assigned(FOnChanged) then FOnChanged(Self);
+end;
 
 var
   { Every live dialog; main thread only. A run's answer reaches only a dialog still listed. }
@@ -332,6 +404,14 @@ begin
         Ctl:= C;
         H:= ScaleValue(LIST_HEIGHT);
       end;
+    rfkToggleEdit:
+      begin
+        var T: TToggleEdit:= TToggleEdit.Create(Self, 'in a new unit', if Length(pField.Items) > 0 then pField.Items[0] else '', FieldChanged);
+        T.Parent:= pParent;
+        T.SetValue(pField.Value);
+        Ctl:= T;
+        H:= T.Height;
+      end;
     rfkGrid:
       begin
         var G: TStringGrid:= TStringGrid.Create(Self);
@@ -414,6 +494,7 @@ begin
       end;
       Result[I]:= string.Join(sLineBreak, Rows);
     end
+    else if Ctl is TToggleEdit then Result[I]:= TToggleEdit(Ctl).Value
     else if Ctl is TEdit then Result[I]:= TEdit(Ctl).Text;
   end;
 end;
@@ -426,8 +507,15 @@ begin
   if Ctl is TComboBox then TComboBox(Ctl).ItemIndex:= TComboBox(Ctl).Items.IndexOf(pValue)
   else if Ctl is TCheckListBox then SetChecked(TCheckListBox(Ctl), pValue)
   else if Ctl is TStringGrid then SetGridRows(TStringGrid(Ctl), pValue)
+  else if Ctl is TToggleEdit then TToggleEdit(Ctl).SetValue(pValue)
   else if Ctl is TEdit then TEdit(Ctl).Text:= pValue;
   UpdateApplyEnabled;
+end;
+
+function TRefactorDialog.ToggleChecked(pIndex: Integer): Boolean;
+begin
+  Result:= (pIndex >= 0) and (pIndex <= High(FFieldControls)) and (FFieldControls[pIndex] is TToggleEdit)
+    and TToggleEdit(FFieldControls[pIndex]).Checked;
 end;
 
 procedure TRefactorDialog.FieldChanged(Sender: TObject);
@@ -443,7 +531,7 @@ end;
 procedure TRefactorDialog.UpdateApplyEnabled;
 begin
   if FBtnApply = nil then Exit;
-  FBtnApply.Enabled:= not FBusy and CanApplyPreview(FPreview, FPreviewedValues, FieldValues);
+  FBtnApply.Enabled:= not FBusy and (FSpec.ApplyBlockedReason = '') and CanApplyPreview(FPreview, FPreviewedValues, FieldValues);
 end;
 
 procedure TRefactorDialog.SetBusy(pBusy: Boolean);
@@ -507,6 +595,9 @@ procedure TRefactorDialog.ShowPreview(pExitCode: Integer; const pOutput: string)
 begin
   FPreview:= ParseRefactorPreview(pOutput);
   FBanner.Caption:= PreviewBanner(FPreview, pExitCode);
+  { a good preview that Apply may not run (no active project): say why instead of 'then Apply' }
+  if (FSpec.ApplyBlockedReason <> '') and FPreview.Valid and not FPreview.Refused and (Length(FPreview.Files) > 0) then
+    FBanner.Caption:= FSpec.ApplyBlockedReason;
   FFileList.Items.BeginUpdate;
   try
     FFileList.Items.Clear;
