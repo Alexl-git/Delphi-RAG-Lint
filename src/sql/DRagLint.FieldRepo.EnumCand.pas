@@ -634,6 +634,8 @@ begin
       Break;
   end;
   if not Named(LNode) then Exit(False);
+  { The tree-sitter NodeType tag comes from an external grammar: it can never become a project enum. }
+  if (LNode.NodeType = N_DOT) and (Low(LNode.ChildByField(F_RHS)) = 'nodetype') then Exit(False);
   AId.Node:= LNode;
   AId.Operand:= N;
   AId.RootName:= RootOf(LNode);
