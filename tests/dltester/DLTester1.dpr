@@ -427,6 +427,7 @@ uses
   DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas',
   DLT.Area.V220lsps2 in 'areas\v220lsps2\DLT.Area.V220lsps2.pas',
   DLT.Area.V220lsps3 in 'areas\v220lsps3\DLT.Area.V220lsps3.pas',
+  DLT.Area.V220lsps4 in 'areas\v220lsps4\DLT.Area.V220lsps4.pas',
   DLT.Area.V220lsps5 in 'areas\v220lsps5\DLT.Area.V220lsps5.pas';
 
 const

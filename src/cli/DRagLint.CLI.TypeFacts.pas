@@ -37,7 +37,9 @@ uses
   , DRagLint.LSP.VerifyClient
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore
+  , DRagLint.Diagnostics.ParseCache
   , DRagLint.V220.TypedFacts
+  , DRagLint.V220.TypedRules
   , DRagLint.V220.TypedRules2
   ;
 
@@ -47,7 +49,8 @@ type
 
   /// <summary>Which sites a run asks.</summary>
   /// <remarks>tsDoubtful = the index's untyped receivers in project code (spec 3.2 item 1); tsAll = every name ref of
-  /// project code (measurement only).</remarks>
+  /// project code (measurement only); tsRules = tsDoubtful plus the positions the typed rules read (2.2 LSPS4, spec 3.2
+  /// items 2 to 4: with-targets, cast operands, the sides of an assignment), found in the parse tree of each member unit.</remarks>
   TTypeFactsSites = (tsDoubtful, tsAll, tsRules);
 
   /// <summary>Options of one typefacts run; 0 / '' selects the default.</summary>
@@ -586,6 +589,17 @@ begin
           S.Name:= T2.Name;
           if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
         end;
+        { 2.2 LSPS4: with-targets, cast operands and assignment sides of with-hides-outer-symbol, unsafe-typecast-without-is, assignment-narrows }
+        var PF: TParsedFile:= TAstParseCache.Get(M);
+        if (PF.Tree <> nil) and (PF.Src <> nil) then
+          for var R: TTypedRuleSite in TypedRuleSites(M, PF.Src, PF.Tree.RootNode) do
+          begin
+            S.Path:= M;
+            S.Line:= R.Line;
+            S.Col:= R.Col;
+            S.Name:= R.Name;
+            if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
+          end;
       finally
         Seen.Free;
       end;
@@ -604,7 +618,8 @@ begin
   Members:= TDictionary<string, Boolean>.Create;
   Idx:= TChartsIndex.Create(pOpts.DbPath);
   try
-    for var M in ProjectMemberFiles(pOpts.ProjectPath) do Members.AddOrSetValue(M, True);
+    var Members2: TArray<string>:= ProjectMemberFiles(pOpts.ProjectPath);
+    for var M in Members2 do Members.AddOrSetValue(M, True);
     Rows:= Idx.Query(TypeFactsSiteSql(pOpts.Sites));
     try
       for var R in Rows do
@@ -775,8 +790,8 @@ begin
     if FlagValue('--sites', Text) then
     begin
       if SameText(Text, 'all') then Opts.Sites:= tsAll
-      else if SameText(Text, 'doubtful') then Opts.Sites:= tsDoubtful
       else if SameText(Text, 'rules') then Opts.Sites:= tsRules
+      else if SameText(Text, 'doubtful') then Opts.Sites:= tsDoubtful
       else raise ETypeFactsUsage.Create('--sites takes doubtful, rules or all, got: ' + Text);
     end;
   except

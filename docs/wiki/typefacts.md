@@ -17,8 +17,7 @@ drag-lint typefacts --project <x.dproj> --db <db> --sites all --max-sites 2000  
 Only units of the project itself: the `.dproj`'s `DCCReference` units and main source, or the `.dpr` and its `in`
 units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and
 `member-access` references that have a receiver and no symbol, no external target, no receiver type, no receiver type
-row, no call edge and no member access in the index. `--sites all` takes every name reference of the project units and
-exists to measure DelphiLSP, not for daily use. `--sites rules` takes the places the typed schema rules judge (2.2): a `FieldByName` / `FindField` in a `with` body and a variable that is read through an `As<Type>` accessor after being assigned from one -- the same collector the rules use, so a site is asked exactly where it is judged (see `nullable-read-as-value`).
+row, no call edge and no member access in the index. `--sites all` takes every name reference of the project units and exists to measure DelphiLSP, not for daily use. `--sites rules` (2.2) takes the places the typed rules judge, found in each member unit's parse tree: a `FieldByName` / `FindField` in a `with` body, a variable read through an `As<Type>` accessor after being assigned from one (schema rules); the last name of every `with` target, the operand of every `TName(x)` cast and both sides of a `:=` that is not a bare local; the operands, `Format` arguments, `Ord` / `ParamByName` values and `Free` receivers the index cannot type. A site is asked exactly where a rule judges it.
 
 Per file: one `textDocument/didOpen`, a `textDocument/hover` per site in line order, a `textDocument/definition` only
 when the hover carries no declaration link, then `didClose`. One DelphiLSP per run, started from the project's
@@ -56,3 +55,20 @@ with the sidecar path, definition requests, restarts and milliseconds; `--json` 
 
 Machines without RAD Studio get NOT CHECKED, never a silent "nothing found". DelphiLSP 13 may print an access violation
 on its own stderr at shutdown after a long session; the answers already stored are kept.
+
+## Typed rules that read the facts (2.2, opt-in)
+
+Three shipped rules read the sidecar at the sites the index cannot type; nothing changes until 	ypefacts has run, and a
+rule is silent where a fact is missing, stale (the site file or the declaring file changed since the answer), a null or
+error answer, or has no type:
+
+| rule | what a fact adds |
+|---|---|
+| `with-hides-outer-symbol` | the type of a `with` target the index cannot type (`with Holder.Item do`), so the member surface of that type can be compared with the enclosing scope |
+| `unsafe-typecast-without-is` (OFF by default) | the static type of a cast operand the index cannot type (`TSub(Holder.Item)`), so an unguarded narrowing to a descendant is reported |
+| `assignment-narrows` | the type of an Int64 property / field / variable the index cannot bind, read into an Integer; a function is never taken (DelphiLSP does not say whether it is overloaded) |
+
+The type named by a fact must still resolve to a class in the project or library index. R10 of the design (`RegisterType<TImpl>.Implements<IFoo>` with a class that does not implement `IFoo`) needs no DelphiLSP: the shipped
+`di-impl-not-implementing` already types the generic chain from the index. A fact is not re-checked against the settings
+hash or the DelphiLSP identity when a rule reads it (those need DelphiLSP's own settings file); run `typefacts` again after a
+configuration change. Community Edition: untested (owner question Q4). Default on or off (Q6): opt-in by running `typefacts`.

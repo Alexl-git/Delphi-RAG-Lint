@@ -70,6 +70,8 @@ uses
   , DRagLint.Core.Interfaces
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
+  , DRagLint.LSP.TypeFacts
+  , DRagLint.V220.TypedRules
   ;
 
 const
@@ -397,6 +399,7 @@ type
     class function NameNode(const ANode: TTSNode; AAllowCall: Boolean): TTSNode; static;
     function NameType(const AName: TTSNode; out AWidth: Integer; out ALeaf: string): Boolean;
     function SourceIsPlainValue(const AName: TTSNode): Boolean;
+    function TypedIsPlainValue(const AName: TTSNode): Boolean;
     procedure CheckAssign(const ANode: TTSNode);
     procedure Walk(const ANode: TTSNode);
   public
@@ -453,9 +456,22 @@ begin
   var QName: string;
   Result:= RefStaticTypeAt(FCtx.Store, FCtx.FileId, Integer(AName.StartPoint.Row) + 1,
     TAstParseCache.CharCol(FPath, AName.StartPoint), Text(AName), QName);
+  { 2.2 LSPS4: a name the index cannot type may have a FRESH DelphiLSP fact; none or stale = silent as before }
+  if not Result then
+    Result:= TypedTypeAt(FCtx.Store, FPath, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(FPath, AName.StartPoint), QName);
   if not Result then Exit;
   AWidth:= TypeWidth(FCtx.Store, QName, ALeaf);
   Result:= AWidth > 0;
+end;
+
+{ 2.2 LSPS4: no symbol bound, so DelphiLSP's fresh answer says what the name is. Only a property, field or variable counts: DelphiLSP does
+  not say whether a function is overloaded, and a constant is not a value that narrows. }
+function TNarrowScan.TypedIsPlainValue(const AName: TTSNode): Boolean;
+var
+  Fact: TTypeFact;
+begin
+  Result:= (TypedFactAt(FCtx.Store, FPath, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(FPath, AName.StartPoint), Fact) = tfsFresh)
+    and MatchStr(Fact.DeclKind, ['property', 'class property', 'var', 'field']);
 end;
 
 { The source side must be a bound variable, field, property or non-overloaded function: not a constant, not a cast. }
@@ -464,7 +480,7 @@ begin
   Result:= False;
   var R: TReference:= FCtx.Store.FindReferenceAt(FCtx.FileId, Integer(AName.StartPoint.Row) + 1,
     TAstParseCache.CharCol(FPath, AName.StartPoint));
-  if (R.Id = 0) or (R.SymbolId <= 0) then Exit;
+  if (R.Id = 0) or (R.SymbolId <= 0) then Exit(TypedIsPlainValue(AName));
   var S: TSymbol:= FCtx.Store.GetSymbolById(R.SymbolId);
   if S.Id = 0 then Exit;
   if S.Kind in [skConstDecl, skEnumValue, skTypeAlias, skClass, skRecord, skEnum] then Exit;

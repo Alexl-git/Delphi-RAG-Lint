@@ -1091,6 +1091,7 @@ implementation
 uses
   TreeSitterLib,
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }
+  DRagLint.V220.TypedRules, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,  // dl:ok circular-uses@0099 -- REVIEWED 2026-12-15 v169 INT-ROLL7 (moved from Parser.Delphi13, the cycle is reported here since 1.69): implementation-section uses, compiles; the edge to cut is Parser.Delphi13 -> Doc.SymbolFacts (HarvestJoinedSqlTexts, HarvestNameRefArgs), an extractor-surface refactor, not a freeze-day edit
   System.Math,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
@@ -6083,6 +6084,18 @@ var
         Exit(EntityType(E.ChildByField('entity')));
     end;
 
+    { 2.2 LSPS4: the with-target the index-side reading above cannot type may still have a FRESH DelphiLSP fact (typefacts
+      sidecar) at the position of its last name. '' without one -- silencer 1 stays: no surface, no claim. }
+    function TypedEntityType(const E: TTSNode): string;
+    var T: string;
+    begin
+      Result:= '';
+      var A: TTSNode:= TypedAnchorOf(E);
+      if A.IsNull then Exit;
+      if TypedTypeAt(AStore, AFile, Integer(A.StartPoint.Row) + 1, TAstParseCache.CharCol(AFile, A.StartPoint), T) then
+        Result:= BareTypeName(T);
+    end;
+
     { enum-read-inside-with. The winner is the innermost layer whose class OR
       record surface has the name -- records count here, unlike below. Then the
       index must have bound THIS identifier to an enum_value of the same name;
@@ -6269,6 +6282,7 @@ var
                                and (C.EndByte   = Body.EndByte  ) then Continue;
           Lay.EntityText:= Trim(NodeStr(C));
           Lay.TypeName  := EntityType(C);
+          if Lay.TypeName = '' then Lay.TypeName:= TypedEntityType(C);
           Lay.Surface:= if Lay.TypeName = '' then nil else SurfaceOf(Lay.TypeName);
           Lay.RecSurface:= nil;
           Lay.WithByte  := Integer(N.StartByte);

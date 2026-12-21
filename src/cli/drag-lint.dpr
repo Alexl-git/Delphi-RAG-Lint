@@ -288,6 +288,7 @@ uses
   DRagLint.V210.ComString in '..\lint\v210\DRagLint.V210.ComString.pas',
   DRagLint.V210.RootCertificate in '..\lint\v210\DRagLint.V210.RootCertificate.pas',
   DRagLint.V210.UnusedTypeParam in '..\lint\v210\DRagLint.V210.UnusedTypeParam.pas',
+  DRagLint.V220.TypedRules in '..\lint\v220\DRagLint.V220.TypedRules.pas',
   DRagLint.V210.Modern in '..\lint\v210\DRagLint.V210.Modern.pas',
   DRagLint.Fix.V210.Modern in '..\lint\fixers\DRagLint.Fix.V210.Modern.pas',
   DRagLint.V210.RecordFacts in '..\lint\v210\DRagLint.V210.RecordFacts.pas',
