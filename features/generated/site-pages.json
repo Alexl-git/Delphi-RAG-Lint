@@ -1456,7 +1456,7 @@
     "version": "2.0.0"
   },
   "features/v152-extract-constant.md": {
-    "hash": "6c88d4e099358d2dc84de5a432a5a7d03eff4effa30b0176df31017ca7ca195c",
+    "hash": "d4ff23aa62440ae7e506bd342890c2b54b0ddc2774768984a4aeb2b99702432e",
     "version": "2.0.1"
   },
   "features/v152-fixer-compile-gate.md": {

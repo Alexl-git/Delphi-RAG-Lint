@@ -1503,6 +1503,7 @@ drag-lint lint <path> [--rule <id>] [--disable id1,id2] [--rules-dir <dir>] [--j
 | `--output` | `<file>` |  |  |
 | `--col` | `<c>` |  |  |
 | `--name` | `<ident>` |  |  |
+| `--preview-json` |  |  |  |
 | `--config` | `<file>` |  |  |
 | `--no-budget` |  |  |  |
 | `--verify-edits` |  |  |  |

@@ -12629,7 +12629,7 @@
       "title": "Extract constant (manual fix for magic literals)",
       "about": "Turns one number or string literal into a named constant and replaces every occurrence in the unit; manual fix of the magic-literal rules",
       "wikiPage": "v152-extract-constant",
-      "usage": "lint --in <F> [--db <db>] --enable <rule> --fix --fix-rule <rule> --fix-line <n> [--col <c>] [--name <ident>] [--apply] [--project <X.dproj>]",
+      "usage": "lint --in <F> [--db <db>] --enable <rule> --fix --fix-rule <rule> --fix-line <n> [--col <c>] [--name <ident>] [--apply|--preview-json] [--project <X.dproj>]",
       "summary": "- extract the literal at line n (column c) into a named constant and replace every occurrence in the unit; <rule> = extract-constant (any number or string literal, OFF by default, reports only when its fix is asked for), magic-literal, large-magic-number or case-magic-numbers; risky, manual only (a batch --fix withholds it); report on stderr\nsee wiki page: v152-extract-constant",
       "params": [
         {
@@ -12682,9 +12682,21 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
