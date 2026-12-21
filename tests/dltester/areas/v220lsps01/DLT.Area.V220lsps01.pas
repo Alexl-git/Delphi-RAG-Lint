@@ -10,7 +10,7 @@ interface
 implementation
 
 uses
-  DLT.V220lsps01.HoverParse,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 LSPS01: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V220lsps01.Verb;        // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 LSPS01: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220lsps01.HoverParse,  // dl:ok unused-unit-in-uses@eba0 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220lsps01.Verb;        // dl:ok unused-unit-in-uses@ab1e -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

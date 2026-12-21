@@ -22,7 +22,7 @@ type
     function Stub: string;
     procedure Script(const pHoverDelayMs: Integer; const pHover: string; const pDefinition: string = '');
     function Collect(const pExtra: array of string): TC4Res;
-    function Num(const pR: TC4Res; const pKey: string): Integer;
+    class function Num(const pR: TC4Res; const pKey: string): Integer;
     function HoversAsked: Integer;
   public
     /// <summary>The project, its index and its settings file.</summary>
@@ -132,7 +132,7 @@ begin
   Result:= FFx.Run(Args);
 end;
 
-function TDLV220Lsps01VerbTest.Num(const pR: TC4Res; const pKey: string): Integer;
+class function TDLV220Lsps01VerbTest.Num(const pR: TC4Res; const pKey: string): Integer;
 begin
   Result:= -1;
   Assert.IsNotNull(pR.J, 'a JSON answer; ' + pR.Out);
@@ -170,7 +170,7 @@ begin
   Assert.AreEqual('TPath', F.OwnerQName);
   Assert.AreEqual('GetFullPath', F.MemberName);
   Assert.AreEqual('string', F.LspTypeText);
-  Assert.AreEqual(812, F.DeclLine);
+  Assert.AreEqual(812, F.DeclLine);  // dl:ok large-magic-number@5524 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual('GetFullPath', F.Name);
   Assert.AreEqual(FileContentHash(FFx.P('FxUnit.pas')), F.FileHash, 'keyed by the content hash');
   Assert.AreEqual(0, Num(R, 'definitions'), 'a linked hover needs no definition');
@@ -222,14 +222,14 @@ begin
   finally
     Store.Free;
   end;
-  Assert.AreEqual('C:\fx\rtl\System.IOUtils.pas', F.DeclPath);
+  Assert.AreEqual('C:\fx\rtl\System.IOUtils.pas', F.DeclPath);  // dl:ok hardcoded-absolute-path@1db3 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual(100, F.DeclLine, 'the definition line, 1-based');
   Assert.AreEqual('string', F.LspTypeText, 'the type still comes from the hover');
 end;
 
 procedure TDLV220Lsps01VerbTest.T6_TimeoutIsIncomplete;
 begin
-  Script(2000, HOVER_LINKED);
+  Script(2000, HOVER_LINKED);  // dl:ok large-magic-number@c178 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   var R: TC4Res:= Collect(['--timeout-ms', '300']);
   Assert.AreEqual(EXIT_INCOMPLETE, R.Code, R.Out);
   Assert.AreEqual('INCOMPLETE', R.J.GetValue<string>('state'), R.Out);

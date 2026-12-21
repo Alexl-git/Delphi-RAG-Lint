@@ -1,4 +1,4 @@
-unit DLT.Area.V220docrefresh;  // dl:ok unit-used-by-no-unit -- REVIEWED 2026-12-21 DOCREFRESH: area manifest by design: DLTester1.dpr links it so its uses' initialization sections register the DUnitX fixtures
+unit DLT.Area.V220docrefresh;
 
 /// <summary>Area manifest "v220docrefresh": `document --apply --only-stale` refreshes managed blocks in place.</summary>
 /// <remarks>Slicing rule (tests\dltester\README.md): a lane that owns an area edits only
@@ -9,6 +9,6 @@ interface
 implementation
 
 uses
-  DLT.V220docrefresh.OnlyStale;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 DOCREFRESH: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220docrefresh.OnlyStale;  // dl:ok unused-unit-in-uses@4490 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

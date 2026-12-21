@@ -93,7 +93,7 @@ procedure TDLV220D10DmSplitSpecTest.ComposeBuildsThePreviewArguments;
 var
   Args: TArray<string>;
 begin
-  var C:= DmSplitCompose('C:\p\App.dproj', 'C:\p\App.sqlite');
+  var C:= DmSplitCompose('C:\p\App.dproj', 'C:\p\App.sqlite');  // dl:ok hardcoded-absolute-path@651f -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual('', C(['DmFat', '0.4', '2: DmFatB (1 components)'], Args));
   Assert.AreEqual('DmFat --part 2 --project C:\p\App.dproj --db C:\p\App.sqlite --threshold 0.4', string.Join(' ', Args));
   Assert.AreEqual('', C(['DmFat', '', '1: A (1 components)'], Args));
@@ -104,7 +104,7 @@ procedure TDLV220D10DmSplitSpecTest.ComposeRefusesEmptyPartAndEmptyProject;
 var
   Args: TArray<string>;
 begin
-  var C:= DmSplitCompose('C:\p\App.dproj', 'db');
+  var C:= DmSplitCompose('C:\p\App.dproj', 'db');  // dl:ok hardcoded-absolute-path@4050 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreNotEqual('', C(['DmFat', '0.5', ''], Args), 'no part');
   Assert.AreEqual<Integer>(0, Length(Args));
   Assert.AreNotEqual('', C(['', '0.5', '1: A (1 components)'], Args), 'no module');
@@ -115,10 +115,10 @@ end;
 procedure TDLV220D10DmSplitSpecTest.PreviewLineIsTheSplitPartPreviewJsonCall;
 begin
   var Spec: TRefactorDialogSpec:= Default(TRefactorDialogSpec);
-  Spec.ExePath:= 'C:\x\drag-lint.exe';
+  Spec.ExePath:= 'C:\x\drag-lint.exe';  // dl:ok hardcoded-absolute-path@0032 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Spec.Verb:= DM_SPLIT_VERB;
   Spec.FixedArgs:= ['split'];
-  Spec.Compose:= DmSplitCompose('C:\p\App.dproj', 'C:\p\App.sqlite');
+  Spec.Compose:= DmSplitCompose('C:\p\App.dproj', 'C:\p\App.sqlite');  // dl:ok hardcoded-absolute-path@c9e0 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   var Line:= BuildPreviewCmdLine(Spec, ['DmFat', '0.5', '2: B (1 components)']);
   Assert.IsTrue(Line.Contains(' datamodule split DmFat --part 2 '), Line);
   Assert.IsTrue(Line.EndsWith('--preview-json'), Line);
@@ -130,11 +130,11 @@ begin
   Result:= Default(TRefactorDialogSpec);
   Result.Title:= 'drag-lint: Split Data Module';
   Result.What:= DM_SPLIT_WHAT;
-  Result.ExePath:= 'C:\e\drag-lint.exe';
+  Result.ExePath:= 'C:\e\drag-lint.exe';  // dl:ok hardcoded-absolute-path@978b -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Result.Verb:= DM_SPLIT_VERB;
   Result.FixedArgs:= ['split'];
   Result.Fields:= DmSplitFields('DmFat', '0.5', ReadSplitPlan(PLAN_OK).Parts);
-  Result.Compose:= DmSplitCompose('C:\p\App.dproj', 'C:\p\App.sqlite');
+  Result.Compose:= DmSplitCompose('C:\p\App.dproj', 'C:\p\App.sqlite');  // dl:ok hardcoded-absolute-path@e2c4 -- REVIEWED 2026-12-21 LZ22-7: fixture value
 end;
 
 procedure TDLV220D10DmSplitSpecTest.FormPicksAPartAndPreviewsIt;

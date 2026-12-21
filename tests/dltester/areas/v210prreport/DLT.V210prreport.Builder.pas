@@ -233,15 +233,15 @@ begin
   var Report:= Sample(pfMarkdown);
   Report.FailOn:= 'none';
   Report.Selection:= Default(TPrSelection);
-  Report.Coverage:= CoverageOf(3, 4, 80);
+  Report.Coverage:= CoverageOf(3, 4, 80);  // dl:ok large-magic-number@afd2 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual(Lines(['<!-- drag-lint-pr-report:App -->', '## drag-lint: no new findings', '',
     'Status: **fail** (new-code coverage is under 80%)', '', 'Project App, changes since `main`.', '',
     'New-code coverage: 3 of 4 changed lines ran (75.0%), minimum 80%.']), BuildPrComment(Report));
-  Report.Coverage:= CoverageOf(4, 4, 80);
+  Report.Coverage:= CoverageOf(4, 4, 80);  // dl:ok large-magic-number@3541 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual(Lines(['<!-- drag-lint-pr-report:App -->', '## drag-lint: no new findings', '', 'Status: **pass**', '',
     'Project App, changes since `main`.', '', 'New-code coverage: 4 of 4 changed lines ran (100.0%), minimum 80%.']),
     BuildPrComment(Report));
-  Report.Coverage:= CoverageOf(0, 0, 80);
+  Report.Coverage:= CoverageOf(0, 0, 80);  // dl:ok large-magic-number@ed4c -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.Contains(BuildPrComment(Report), 'New-code coverage: no changed line can run, minimum 80%.'#10);
   Report.FailOn:= 'warning';
   Report.Coverage:= CoverageOf(1, 4, 50);
@@ -253,8 +253,8 @@ end;
 
 procedure TDLPrBuilderTest.CoverageGate;
 begin
-  Assert.IsTrue(PrCoverageFails(CoverageOf(3, 4, 76)), 'under');
-  Assert.IsFalse(PrCoverageFails(CoverageOf(3, 4, 75)), 'exactly at the limit passes');
+  Assert.IsTrue(PrCoverageFails(CoverageOf(3, 4, 76)), 'under');  // dl:ok large-magic-number@2767 -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  Assert.IsFalse(PrCoverageFails(CoverageOf(3, 4, 75)), 'exactly at the limit passes');  // dl:ok large-magic-number@2c23 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.IsFalse(PrCoverageFails(CoverageOf(0, 0, 100)), 'nothing can run: nothing to fail');
   Assert.IsFalse(PrCoverageFails(Default(TPrCoverage)), 'not checked');
   Assert.IsTrue(PrCoverageFails(CoverageOf(0, 5, 0.1)), 'positive control: no line ran');

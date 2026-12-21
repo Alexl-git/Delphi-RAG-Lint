@@ -20,7 +20,6 @@ type
   strict private
     FDir : string;
     FDb  : string;
-    FRepo: string;
     function RunIn(const pWork: string; const pArgs: array of string): TArray<string>;
     function Run(const pArgs: array of string): TArray<string>;
     function PlainMarked: TArray<string>;
@@ -65,7 +64,6 @@ uses
   DRagLint.V220.TypedFacts,
   DLT.Paths,
   DLT.WorkDir,
-  DLT.Process,
   DLT.Engine;
 
 const
@@ -134,10 +132,10 @@ begin
     TFile.Copy(TPath.Combine(TDLPaths.Repo(FIXTURES), LName), TPath.Combine(FDir, LName));
   TDirectory.CreateDirectory(TPath.Combine(FDir, '_D-RAG'));
   TFile.WriteAllText(TPath.Combine(FDir, 'empty.json'), '{}', TEncoding.ASCII);
-  FRepo:= TPath.Combine(FDir, REPO_NAME);
-  var R: TDLRunResult:= TDLEngine.Run(['repo', 'init', '--repo', FRepo], FDir);
+  var LRepo: string:= TPath.Combine(FDir, REPO_NAME);
+  var R: TDLRunResult:= TDLEngine.Run(['repo', 'init', '--repo', LRepo], FDir);
   Assert.AreEqual(0, R.ExitCode, 'repo init: ' + R.StdOut + R.StdErr);
-  R:= TDLEngine.Run(['repo', 'seed-fb', '--ddl', TPath.Combine(FDir, 'db.ddl'), '--repo', FRepo, '--apply'], FDir);
+  R:= TDLEngine.Run(['repo', 'seed-fb', '--ddl', TPath.Combine(FDir, 'db.ddl'), '--repo', LRepo, '--apply'], FDir);
   Assert.AreEqual(0, R.ExitCode, 'repo seed-fb: ' + R.StdOut + R.StdErr);
   TFile.WriteAllText(TPath.Combine(FDir, '_D-RAG\drag-lint-project.json'), '{"fieldRepository": "' + REPO_NAME + '"}', TEncoding.ASCII);
   FDb:= TPath.Combine(FDir, '_D-RAG\P.sqlite');

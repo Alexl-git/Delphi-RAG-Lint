@@ -9,6 +9,6 @@ interface
 implementation
 
 uses
-  DLT.V220copysel.BuildStateFree;
+  DLT.V220copysel.BuildStateFree;  // dl:ok unused-unit-in-uses@fa8d -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

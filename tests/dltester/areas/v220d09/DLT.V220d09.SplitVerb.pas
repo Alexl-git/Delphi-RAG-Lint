@@ -122,7 +122,7 @@ begin
   pWhy:= '';
   if pA.Count <> pB.Count then pWhy:= Format('%d files before, %d after', [pA.Count, pB.Count]);
   for var Pair in pA do
-    if not pB.ContainsKey(Pair.Key) or (pB[Pair.Key] <> Pair.Value) then pWhy:= pWhy + ' changed: ' + Pair.Key;
+    if not pB.ContainsKey(Pair.Key) or (pB[Pair.Key] <> Pair.Value) then pWhy:= pWhy + ' changed: ' + Pair.Key;  // dl:ok concat-in-loop@72da -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
   Result:= pWhy = '';
 end;
 
@@ -233,7 +233,7 @@ begin
       var CreatedN: Integer:= 0;
       for var F: TJSONValue in Files do
       begin
-        Joined:= Joined + ' ' + ExtractFileName(F.GetValue<string>('path'));
+        Joined:= Joined + ' ' + ExtractFileName(F.GetValue<string>('path'));  // dl:ok concat-in-loop@472e -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
         if F.GetValue<Boolean>('created', False) then Inc(CreatedN);
       end;
       Assert.AreEqual(CREATED_FILES, CreatedN, 'two created files (the new .pas and .dfm):' + Joined);
@@ -248,7 +248,8 @@ begin
     end;
     var After: TSnap:= Snapshot(Dir);
     try
-      Assert.IsTrue(SameSnap(Before, After, Why), 'a preview writes nothing:' + Why);
+      var Same: Boolean:= SameSnap(Before, After, Why);
+      Assert.IsTrue(Same, 'a preview writes nothing:' + Why);
     finally
       After.Free;
     end;
@@ -280,7 +281,7 @@ begin
         var Lines: string:= '';
         for var H: TJSONValue in F.GetValue<TJSONArray>('hunks') do
           for var L: string in H.GetValue<string>('text').Replace(#13, '').Split([#10]) do
-            if L.StartsWith('+') then Lines:= Lines + (if Lines = '' then '' else #10) + L.Substring(1);
+            if L.StartsWith('+') then Lines:= Lines + (if Lines = '' then '' else #10) + L.Substring(1);  // dl:ok concat-in-loop@8e35 -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
         Created.Add(ExtractFileName(F.GetValue<string>('path')), Lines);
       end;
     var Held: IT4eSlot:= TT4eDcc.Slot(False);  // dl:ok write-only-local@478f -- the reference IS the held compiler slot
@@ -345,7 +346,8 @@ begin
     Assert.AreEqual(EXIT_GATE, R.ExitCode, 'the gate refuses: ' + R.StdErr + R.StdOut);
     var After: TSnap:= Snapshot(Dir);
     try
-      Assert.IsTrue(SameSnap(Before, After, Why), 'nothing written:' + Why);
+      var Same: Boolean:= SameSnap(Before, After, Why);
+      Assert.IsTrue(Same, 'nothing written:' + Why);
     finally
       After.Free;
     end;
@@ -376,7 +378,8 @@ begin
     Assert.AreEqual(EXIT_REFUSED, F.ExitCode, 'a form is not a data module: ' + F.StdErr);
     var After: TSnap:= Snapshot(Dir);
     try
-      Assert.IsTrue(SameSnap(Before, After, Why), 'no refusal wrote anything:' + Why);
+      var Same: Boolean:= SameSnap(Before, After, Why);
+      Assert.IsTrue(Same, 'no refusal wrote anything:' + Why);
     finally
       After.Free;
     end;
@@ -464,7 +467,7 @@ begin
       var Seen: string:= '';
       var Tools: TJSONArray:= R.ResultOf(ID_LIST).GetValue<TJSONArray>('tools');
       for var T: TJSONValue in Tools do
-        Seen:= Seen + ' ' + T.GetValue<string>('name', '') + ' ';
+        Seen:= Seen + ' ' + T.GetValue<string>('name', '') + ' ';  // dl:ok concat-in-loop@734b -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
       Assert.IsTrue(Seen.Contains(' datamodule_split_plan '), 'control: the plan tool is still offered:' + Seen);
       Assert.IsTrue(Seen.Contains(' datamodule_split_preview '), 'the preview tool is offered:' + Seen);
       for var T: TJSONValue in Tools do
@@ -497,7 +500,8 @@ begin
     end;
     var After: TSnap:= Snapshot(Dir);
     try
-      Assert.IsTrue(SameSnap(Before, After, Why), 'the tool wrote nothing:' + Why);
+      var Same: Boolean:= SameSnap(Before, After, Why);
+      Assert.IsTrue(Same, 'the tool wrote nothing:' + Why);
     finally
       After.Free;
     end;

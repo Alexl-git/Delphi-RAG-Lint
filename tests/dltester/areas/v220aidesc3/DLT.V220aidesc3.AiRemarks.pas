@@ -121,7 +121,7 @@ begin
   begin
     var LBody:= L.TrimLeft.Substring(Length(DOC_PREFIX)).Trim;
     if LBody = pOpen then LIn:= True;
-    if LIn then Result:= Result + (if Result = '' then '' else #13#10) + L;
+    if LIn then Result:= Result + (if Result = '' then '' else #13#10) + L;  // dl:ok concat-in-loop@8b3a -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
     if LIn and (LBody = pClose) then Exit;
   end;
   if LIn then Result:= '';

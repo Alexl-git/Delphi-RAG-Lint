@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.V220lsps2.PrecisionLoss;
+  DLT.V220lsps2.PrecisionLoss;  // dl:ok unused-unit-in-uses@05e6 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

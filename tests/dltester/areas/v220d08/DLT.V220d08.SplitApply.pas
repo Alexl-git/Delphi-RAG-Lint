@@ -196,7 +196,7 @@ begin
   pWhy:= '';
   if pA.Count <> pB.Count then pWhy:= Format('%d files before, %d after', [pA.Count, pB.Count]);
   for var Pair in pA do
-    if not pB.ContainsKey(Pair.Key) or (pB[Pair.Key] <> Pair.Value) then pWhy:= pWhy + ' changed: ' + Pair.Key;
+    if not pB.ContainsKey(Pair.Key) or (pB[Pair.Key] <> Pair.Value) then pWhy:= pWhy + ' changed: ' + Pair.Key;  // dl:ok concat-in-loop@72da -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
   Result:= pWhy = '';
 end;
 
@@ -204,7 +204,7 @@ function Codes(const pE: TDmSplitEditSet): string;
 begin
   Result:= '';
   for var R: TDmSplitRefusal in pE.Refusals do
-    Result:= Result + R.Code + ' ';
+    Result:= Result + R.Code + ' ';  // dl:ok concat-in-loop@f88f -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
   Result:= Trim(Result);
 end;
 
@@ -333,7 +333,8 @@ begin
     var After: TSnap:= Snapshot(Dir);
     try
       var Why: string;
-      Assert.IsTrue(SameSnap(Before, After, Why), 'the edit set wrote nothing:' + Why);
+      var Same: Boolean:= SameSnap(Before, After, Why);
+      Assert.IsTrue(Same, 'the edit set wrote nothing:' + Why);
     finally
       After.Free;
     end;
@@ -483,7 +484,8 @@ begin
       Assert.IsFalse(TFile.Exists(F.Path), 'the new file is gone: ' + F.Path);
     var After: TSnap:= Snapshot(Dir);
     try
-      Assert.IsTrue(SameSnap(Before, After, Why), 'every old file byte- and mtime-equal:' + Why);
+      var Same: Boolean:= SameSnap(Before, After, Why);
+      Assert.IsTrue(Same, 'every old file byte- and mtime-equal:' + Why);
     finally
       After.Free;
     end;

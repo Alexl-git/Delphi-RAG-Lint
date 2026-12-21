@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220d12b.DmSplitForeign;
+  DLT.V220d12b.DmSplitForeign;  // dl:ok unused-unit-in-uses@4d79 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

@@ -114,7 +114,7 @@ begin
   var LUnit: string:= TPath.Combine(FDir, 'Typed.pas');
   var LHash: string:= FileContentHash(LUnit);
   var LLines: TArray<string>:= TFile.ReadAllLines(LUnit);
-  DeleteFile(Sidecar);  { False for a missing file: not an error }
+  DeleteFile(Sidecar);  { False for a missing file: not an error }  // dl:ok ignored-must-use-result@3760 -- REVIEWED 2026-12-21 LZ22-7: test setup, a failed call surfaces at the next read or write
   var LFactRx: TRegEx:= TRegEx.Create(FACT_RX);
   var LStore: TTypeFactsStore:= TTypeFactsStore.Create(Sidecar);
   try
