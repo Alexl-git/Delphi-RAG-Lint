@@ -9,6 +9,7 @@ drag-lint lsp-stats --db <db>                       # the report; records the co
 drag-lint lsp-stats --db <db> --json                # the same as one JSON object
 drag-lint lsp-stats --db <db> --trend               # the stored counts per DL version
 drag-lint lsp-stats --db <db> --no-record           # report only, write nothing
+drag-lint lsp-stats --db <db> --library-db <lib>   # library-bound sites agree when the library declares them (2.3)
 ```
 
 ## What it reports
@@ -22,6 +23,8 @@ the site (the `call` / `member-access` refs at that line and column):
 | **gap** | DL bound nothing, DelphiLSP resolved it. Counted per site kind, with the first 3 examples (`--examples <n>`) as `file:line:col` |
 | **conflict** | DL bound the site to a declaration other than DelphiLSP's: both answers are listed (`--limit <n>`, default 50, caps the listed rows, not the count) |
 | stale / no-site | the fact's files changed, or the index has no call ref at that position: ignored, counted |
+
+Library-bound sites (2.3 LSPSTATS2): a site DL stored as a compiler intrinsic (`System.Exit`, `Inc`) or a namespace segment of a dotted unit name (`refs.external_kind` `intrinsic` / `namespace`) has no declaration the index could hold; it counts as **agree**, not as a gap (on the CLIENT sample 99 of 493 "intrinsic" gaps were these). With `--library-db <db>` (repeatable) a site bound to a library routine NAME (`refs.external_target`, no kind) also agrees when a library declares that name in the file and line (or implementation span) DelphiLSP names. A value-kind target or a name no library declares stays a gap. The library is only read.
 
 lsp edges (`call_edges.resolved_by = 'lsp'`) are not DL answers: they are ignored on the DL side, so the report does not
 shrink after `index` bound the gaps from the same facts.

@@ -13971,7 +13971,7 @@
       "title": "lsp-stats",
       "about": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
       "wikiPage": "lsp-stats",
-      "usage": "lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--no-record] [--trend] [--json]",
+      "usage": "lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--library-db <db>] [--no-record] [--trend] [--json]",
       "summary": "see wiki page: lsp-stats",
       "writes": true,
       "params": [
@@ -14000,6 +14000,11 @@
           "name": "--dl-version",
           "arg": "<label>",
           "kind": "value"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>",
+          "kind": "db"
         },
         {
           "name": "--no-record",
