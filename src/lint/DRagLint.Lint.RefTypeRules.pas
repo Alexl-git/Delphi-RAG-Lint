@@ -322,6 +322,17 @@ function StaticTypeLeafOfExpr(const AStore: ISymbolStore; AFileId: Int64; const 
 function CollectRefTypeRules(const AStore, ALibStore: ISymbolStore; const ARules: TArray<string>;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 
+/// <summary>How many times a ref-type scan has read one file's refs from the store since the last
+/// ResetRefTypeRefLoads (2.1 lane N27).</summary>
+/// <returns>The count over every scan of the process.</returns>
+/// <remarks>Diagnostic only: DLTester area v210lintspeed3c pins the per-scan ref-map cache with it
+/// (one store read per distinct file, however often a thread reach switches files). Counted with
+/// AtomicIncrement, so parallel scans add up without a lock.</remarks>
+function RefTypeRefLoads: Integer;
+
+/// <summary>Sets RefTypeRefLoads back to 0.</summary>
+procedure ResetRefTypeRefLoads;
+
 implementation
 
 uses
@@ -337,6 +348,8 @@ uses
   ;
 
 const
+  { 2.1 N27: TRefTypeScan.FRefCache holds at most this many files' ref maps }
+  REF_CACHE_FILES  = 16;
   TYPE_NODE_ID     = 'identifier';
   NODE_DOT         = 'exprDot';
   { Grammar v1.4.5 (Paul McGee, edb0d50): the right of `is` is a TYPE, so a
@@ -534,6 +547,9 @@ type
       FFindings: TList<TLintFinding>;
       FRefs    : TDictionary<Int64, TRefFact>; { the map of FRefMap; never changed once loaded }
       FRefMap  : IRefMap;
+      { 2.1 N27: the ref maps this scan has loaded, by file id, at most REF_CACHE_FILES of them. A thread
+        reach (RoutineFacts) switches to a callee's file and back; each switch re-read both files' refs. }
+      FRefCache: TDictionary<Int64, IRefMap>;
       FByName  : TDictionary<string, TTypeFacts>;
       FById    : TDictionary<Int64, TTypeFacts>;
       FLibName : TDictionary<string, TTypeFacts>;
@@ -759,6 +775,17 @@ type
 
 var
   GRefRun: TRefRun;
+  GRefLoads: Integer; { RefTypeRefLoads }
+
+function RefTypeRefLoads: Integer;
+begin
+  Result:= GRefLoads;
+end;
+
+procedure ResetRefTypeRefLoads;
+begin
+  GRefLoads:= 0;
+end;
 
 { True while a run is open on this thread; what it kept about another store is dropped. }
 function RefRunFor(const AStore: ISymbolStore): Boolean;
@@ -791,6 +818,7 @@ begin
   FFindings:= TList<TLintFinding>.Create;
   FRefMap  := TRefMap.Create;
   FRefs    := FRefMap.Map;
+  FRefCache:= TDictionary<Int64, IRefMap>.Create;
   FByName  := TDictionary<string, TTypeFacts>.Create;
   FById    := TDictionary<Int64, TTypeFacts>.Create;
   FLibName := TDictionary<string, TTypeFacts>.Create;
@@ -825,6 +853,7 @@ begin
   FLibName.Free;
   FById.Free;
   FByName.Free;
+  FRefCache.Free;
   FFindings.Free;
   inherited Destroy;
 end;
@@ -885,8 +914,20 @@ begin
     FRefs  := FRefMap.Map;
     Exit;
   end;
+  { 2.1 N27: a file this scan loaded already. A map never changes once loaded, so sharing it is safe. }
+  var Kept: IRefMap;
+  if FRefCache.TryGetValue(AFileId, Kept) then
+  begin
+    FRefMap:= Kept;
+    FRefs  := FRefMap.Map;
+    if not InRun then Exit;
+    GRefRun.Refs  := FRefMap;
+    GRefRun.FileId:= AFileId;
+    Exit;
+  end;
   FRefMap:= TRefMap.Create; { a new one, not Clear: another reader may hold the old map }
   FRefs  := FRefMap.Map;
+  AtomicIncrement(GRefLoads);
   if FSubProbe = 0 then
   begin
     FQuery.SQL.Text:= 'SELECT 1 FROM sqlite_master WHERE type = ''table'' AND name = ''ref_subscript_types''';
@@ -950,6 +991,8 @@ begin
   finally
     FQuery.Close;
   end;
+  if FRefCache.Count >= REF_CACHE_FILES then FRefCache.Clear; { bounded: memory stays flat on a big project }
+  FRefCache.Add(AFileId, FRefMap);
   if not InRun then Exit;
   GRefRun.Refs  := FRefMap;
   GRefRun.FileId:= AFileId;

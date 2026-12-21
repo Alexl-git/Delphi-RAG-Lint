@@ -222,7 +222,8 @@ type
     /// </remarks>
     class procedure SetLibraryLocator(const ALocator: TFunc<ISymbolStore>);
     /// <summary>Starts keeping what the raise walks behind ddExceptionNotRaised learn, for one sweep over many
-    /// declarations (2.0 LINTSPEED). The findings are the same with and without it.</summary>
+    /// declarations (2.0 LINTSPEED), and opens a use-directions run so the facts' 'Used in:' classifier is one per
+    /// store (2.1 N27). The findings are the same with and without it.</summary>
     /// <remarks>Per thread; pair with EndRunMemo in a finally. Only while neither index nor sources change: a
     /// kept answer is not checked again. Analyze works without it, answering every question afresh.</remarks>
     class procedure BeginRunMemo; static;
@@ -243,6 +244,7 @@ uses
   DRagLint.Refactor.DocStub, DRagLint.Doc.Regions, // dl:unit DRagLint.Doc.Regions accepted -- AUTO_BEGIN/AUTO_END/AUTO_MARK are the managed-block fence TDocRegions writes and parses; every reader and writer of a block must share them (B-33 item 1)
   DRagLint.Doc.SharedFacts,
   DRagLint.Doc.SharedWiring,
+  DRagLint.Query.Callers, { 2.1 N27: Begin/EndUseDirectionsRun -- BeginRunMemo }
   DRagLint.Lint.ProjectChecks.Parse; { StripPasCommentsKeepLayout -- ReadDeclLine, as Facts.ReadDeclLine }
 
 // ---------------------------------------------------------------------------
@@ -835,6 +837,7 @@ type
     Symbols: TDictionary<string, TSymbol>            ;
     Edges  : TDictionary<string, TArray<TCallEdge>>  ;
     Calls  : TDictionary<string, TArray<TReference>> ;
+    Overrides: TDictionary<string, TArray<TSymbol>>  ; { 2.1 N27: LibraryOverrideCandidates }
     constructor Create;
     destructor Destroy; override;
     function Key(const AStore: ISymbolStore; AId: Int64): string;
@@ -851,10 +854,12 @@ begin
   Symbols:= TDictionary<string, TSymbol>.Create;
   Edges  := TDictionary<string, TArray<TCallEdge>>.Create;
   Calls  := TDictionary<string, TArray<TReference>>.Create;
+  Overrides:= TDictionary<string, TArray<TSymbol>>.Create;
 end;
 
 destructor TRaiseMemo.Destroy;
 begin
+  Overrides.Free;
   Calls.Free;
   Edges.Free;
   Symbols.Free;
@@ -874,11 +879,13 @@ class procedure TDocDrift.BeginRunMemo;
 begin
   EndRunMemo;
   GRaiseMemo:= TRaiseMemo.Create;
+  BeginUseDirectionsRun; { 2.1 N27: one 'Used in:' classifier per store for the run }
 end;
 
 class procedure TDocDrift.EndRunMemo;
 begin
   FreeAndNil(GRaiseMemo);
+  EndUseDirectionsRun;
 end;
 
 { ACompute's answer to AKey, from the run memo when there is one. }
@@ -1110,7 +1117,7 @@ end;
 { 149 RT: a library raise of ARaised satisfies a cref naming ARaised or any of its
   ancestors in the library (Exception over an EInOutError raise). Library bodies only:
   the routine's own-body test stays exact. }
-function LibraryRaiseMatches(const ALib: ISymbolStore; const ARaised, ATypeName: string): Boolean;
+function LibraryRaiseMatchesNow(const ALib: ISymbolStore; const ARaised, ATypeName: string): Boolean;
 begin
   if SameText(ARaised, ATypeName) then Exit(True);
   for var Ty in ALib.FindSymbolsByExactName(ARaised) do
@@ -1122,14 +1129,39 @@ begin
   Result:= False;
 end;
 
+{ LibraryRaiseMatchesNow, asked once per library, raised class and cref class of a run (2.1 N27). }
+function LibraryRaiseMatches(const ALib: ISymbolStore; const ARaised, ATypeName: string): Boolean;
+begin
+  if SameText(ARaised, ATypeName) then Exit(True);
+  Result:= Kept(KeptKey('libmatch', ALib, 0, ARaised + '|' + ATypeName),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      Result.Yes:= LibraryRaiseMatchesNow(ALib, ARaised, ATypeName);
+    end).Yes;
+end;
+
+{ The classes MineRaisesDetailed finds raised in one library routine's body, in its order. 2.1 N27: mined
+  once per routine of a run -- the answer does not depend on the cref class, and every class asked about
+  re-read the library unit (an RTL unit is tens of thousands of lines; SourceLines keeps 16 files). }
+function LibraryRaisedClasses(const ALib: ISymbolStore; const ACand: TSymbol): TArray<string>;
+begin
+  Result:= Kept(KeptKey('libraised', ALib, ACand.Id),
+    function: TKeptAnswer
+    begin
+      Result:= Default(TKeptAnswer);
+      for var D in TDocFactsBuilder.MineRaisesDetailed(ALib, ACand) do Result.Names:= Result.Names + [D.ExcClass];
+    end).Names;
+end;
+
 { One library routine: its own raises and its callees within the library, or the
   contract when it has no body. }
 function MineLibraryRoutine(const ALib: ISymbolStore; const ACand: TSymbol;
   const ATypeName: string): Boolean;
 begin
   if ACand.ImplStartLine <= 0 then Exit(CalleeContractDeclares(ALib, ACand.Id, ATypeName));
-  for var D in TDocFactsBuilder.MineRaisesDetailed(ALib, ACand) do
-    if LibraryRaiseMatches(ALib, D.ExcClass, ATypeName) then Exit(True);
+  for var Raised in LibraryRaisedClasses(ALib, ACand) do
+    if LibraryRaiseMatches(ALib, Raised, ATypeName) then Exit(True);
   var Edges: TArray<TCallEdge>:= nil;
   var Loaded: Boolean:= False;
   Result:= CalleeRaisesType(ALib, ACand, ATypeName, Edges, Loaded);
@@ -1147,27 +1179,47 @@ begin
     end).Yes;
 end;
 
+{ The bodied virtual overrides of AAbstract in the library's descendants, in lookup order, at most
+  LIB_OVERRIDES_MAX + 1 of them (one past the cap says "bounded"). 2.1 N27: kept per routine of a run --
+  FindDescendantNames walked the whole class graph again for every cref class asked about. }
+function LibraryOverrideCandidates(const ALib: ISymbolStore; const AAbstract: TSymbol): TArray<TSymbol>;
+begin
+  var K: string:= '';
+  if GRaiseMemo <> nil then
+  begin
+    K:= GRaiseMemo.Key(ALib, AAbstract.Id);
+    if GRaiseMemo.Overrides.TryGetValue(K, Result) then Exit;
+  end;
+  Result:= nil;
+  var Owner: TSymbol:= ALib.GetSymbolById(AAbstract.ParentId);
+  if Owner.Id > 0 then
+    for var Name in ALib.FindDescendantNames(Owner.Name) do
+    begin
+      for var Ty in ALib.FindSymbolsByExactName(Name) do
+      begin
+        if not IsLibTypeKind(Ty.Kind) then Continue;
+        for var Cand in ALib.FindSymbolsByQualifiedName(Ty.QualifiedName + '.' + AAbstract.Name) do
+          { a static member of the same name HIDES the base one: no dispatch reaches it }
+          if (Cand.ImplStartLine > 0) and Cand.IsVirtual and (Length(Result) <= LIB_OVERRIDES_MAX) then
+            Result:= Result + [Cand];
+      end;
+      if Length(Result) > LIB_OVERRIDES_MAX then Break;
+    end;
+  if GRaiseMemo <> nil then GRaiseMemo.Overrides.Add(K, Result);
+end;
+
 { An abstract method raises what its overrides raise. }
 function LibraryOverrideRaises(const ALib: ISymbolStore; const AAbstract: TSymbol;
   const ATypeName: string): Boolean;
 begin
   Result:= False;
-  var Owner: TSymbol:= ALib.GetSymbolById(AAbstract.ParentId);
-  if Owner.Id <= 0 then Exit;
   var Mined: Integer:= 0;
-  for var Name in ALib.FindDescendantNames(Owner.Name) do
-    for var Ty in ALib.FindSymbolsByExactName(Name) do
-    begin
-      if not IsLibTypeKind(Ty.Kind) then Continue;
-      for var Cand in ALib.FindSymbolsByQualifiedName(Ty.QualifiedName + '.' + AAbstract.Name) do
-      begin
-        { a static member of the same name HIDES the base one: no dispatch reaches it }
-        if (Cand.ImplStartLine <= 0) or not Cand.IsVirtual then Continue;
-        if Mined >= LIB_OVERRIDES_MAX then Exit(False); { bounded: report }
-        Inc(Mined);
-        if LibraryRoutineRaises(ALib, Cand, ATypeName) then Exit(True);
-      end;
-    end;
+  for var Cand in LibraryOverrideCandidates(ALib, AAbstract) do
+  begin
+    if Mined >= LIB_OVERRIDES_MAX then Exit(False); { bounded: report }
+    Inc(Mined);
+    if LibraryRoutineRaises(ALib, Cand, ATypeName) then Exit(True);
+  end;
 end;
 
 function LibraryCandidatesRaise(const ALib: ISymbolStore; const ACands: TArray<TSymbol>;

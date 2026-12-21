@@ -607,10 +607,14 @@ type
     function ModesOf(const ARC: TResolvedCaller): TArray<string>;
   end;
 
-/// <summary>A new IUseDirections over one store.</summary>
+/// <summary>An IUseDirections over one store: a new one, or inside a use-directions run
+/// (BeginUseDirectionsRun) the run's one classifier for that store.</summary>
 /// <param name="AStore">The store the classified sites come from; must not be nil.</param>
 /// <returns>A reference-counted classifier; drop it when the query is done.</returns>
 /// <remarks>
+/// <para>2.1 N27: doc-drift asked for a new classifier per declaration, so each one read the
+/// same source files and name lookups again. Within a run the answers are kept: a store
+/// does not change while a lint run holds it open.</para>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Doc.Facts.TDocFactsBuilder.Build.AddArgWriteEchoes (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build.AddUseRows (DRagLint.Doc.Facts.pas)</para>
 /// <para>Calls: DRagLint.Query.Callers.TUseDirections.Create</para>
@@ -620,6 +624,15 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function NewUseDirections(const AStore: ISymbolStore): IUseDirections;
+
+/// <summary>Opens a use-directions run on the calling thread: until EndUseDirectionsRun,
+/// NewUseDirections answers one shared classifier per store on this thread.</summary>
+/// <remarks>Opened and closed by TDocDrift.BeginRunMemo / EndRunMemo (one doc-drift lint
+/// phase). Another thread keeps getting new classifiers. Opening a run closes an open one.</remarks>
+procedure BeginUseDirectionsRun;
+
+/// <summary>Closes the use-directions run and drops its classifiers.</summary>
+procedure EndUseDirectionsRun;
 
 /// <summary>The setter echo rows the index cannot store: sites of a property whose WRITE
 /// accessor is ASetter that the index stores as a READ (through the property's read
@@ -699,6 +712,7 @@ function ParamModeAt(const ASig: string; AIndex: Integer): string;
 implementation
 
 uses
+  System.Classes, { 2.1 N27: TThread -- the thread a use-directions run belongs to }
   System.IOUtils,
   System.Math,
   System.Masks,
@@ -1960,9 +1974,38 @@ begin
   Result:= ModesForUse(Use, ARC.Mode);
 end;
 
+{ The open use-directions run: its thread (0 = none) and one classifier per store. The store is
+  held, so its address cannot be reused by another store while the run is open. }
+type
+  TUseDirRun = record
+    Thread: TThreadID;
+    Stores: TArray<ISymbolStore>;
+    Dirs  : TArray<IUseDirections>;
+  end;
+
+var
+  GUseDirRun: TUseDirRun;
+
 function NewUseDirections(const AStore: ISymbolStore): IUseDirections;
 begin
+  if (GUseDirRun.Thread = 0) or (GUseDirRun.Thread <> TThread.CurrentThread.ThreadID) then
+    Exit(TUseDirections.Create(AStore));
+  for var I: Integer:= 0 to High(GUseDirRun.Stores) do
+    if GUseDirRun.Stores[I] = AStore then Exit(GUseDirRun.Dirs[I]);
   Result:= TUseDirections.Create(AStore);
+  GUseDirRun.Stores:= GUseDirRun.Stores + [AStore];
+  GUseDirRun.Dirs  := GUseDirRun.Dirs + [Result];
+end;
+
+procedure BeginUseDirectionsRun;
+begin
+  EndUseDirectionsRun;
+  GUseDirRun.Thread:= TThread.CurrentThread.ThreadID;
+end;
+
+procedure EndUseDirectionsRun;
+begin
+  GUseDirRun:= Default(TUseDirRun);
 end;
 
 function SetterArgWriteEchoes(const AStore: ISymbolStore; const ASetter: TSymbol;
