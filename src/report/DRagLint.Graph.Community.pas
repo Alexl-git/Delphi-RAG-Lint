@@ -25,6 +25,9 @@ const
   COMMUNITY_LEVEL_UNIT = 'unit';
   /// <summary>Level name: one node per own routine.</summary>
   COMMUNITY_LEVEL_ROUTINE = 'routine';
+  /// <summary>The heaviest link (both directions added up) that still counts as a bridge between two communities: 2 = a
+  /// uses entry with no certain call.</summary>
+  COMMUNITY_BRIDGE_MAX_WEIGHT = 2;
 
 type
   /// <summary>A neighbour of a node: its number and the weight of the link.</summary>
@@ -79,6 +82,22 @@ type
     Members: TArray<string>;
   end;
 
+  /// <summary>The only link between two communities.</summary>
+  TCommunityBridge = record
+    /// <summary>The name of the node that comes first in key order.</summary>
+    FromName: string;
+    /// <summary>The name of the other node.</summary>
+    ToName: string;
+    /// <summary>The key (path below the root) of the first node.</summary>
+    FromPath: string;
+    /// <summary>Id of the community of the first node.</summary>
+    FromCommunity: Integer;
+    /// <summary>Id of the community of the other node.</summary>
+    ToCommunity: Integer;
+    /// <summary>The weight of the link, both directions added up.</summary>
+    Weight: Int64;
+  end;
+
   /// <summary>The communities of one graph.</summary>
   TCommunityResult = record
     /// <summary>False = not computed (Note says why); the report then leaves its section out.</summary>
@@ -99,6 +118,11 @@ type
     Hubs: TArray<string>;
     /// <summary>The communities by Id.</summary>
     Communities: TArray<TCommunity>;
+    /// <summary>Names of the nodes counted in Isolated, in key order.</summary>
+    IsolatedNames: TArray<string>;
+    /// <summary>Every pair of communities with exactly one link between them, that link no heavier than
+    /// COMMUNITY_BRIDGE_MAX_WEIGHT: by the two community ids, then key order.</summary>
+    Bridges: TArray<TCommunityBridge>;
   end;
 
 /// <summary>The weight of the links between two units, as Project Explorer counts them.</summary>
@@ -370,7 +394,71 @@ type
   TGroupWork = record
     Nodes: TArray<Integer>;   { canonical positions }
     Inside, Outside: Int64;
+    Group: Integer;           { the number Louvain gave it }
   end;
+
+  { one link between two groups, before the pairs of groups with a single link are picked out }
+  TBridgeWork = record
+    Low, High, Left, Right: Integer;   { the two communities (lower, higher id); the two graph nodes, Left < Right }
+    Weight: Int64;
+  end;
+
+{ the pairs of communities with one link between them, light enough to be a bridge. pKept: graph node -> canonical
+  position; pOrder: canonical position -> input position. }
+function FindBridges(const pGraph: TCommunityGraph; const pGroup, pId, pKept, pOrder: TArray<Integer>;
+  const pNodes: TArray<TCommunityNode>): TArray<TCommunityBridge>;
+begin
+  var Links:= TList<TBridgeWork>.Create;
+  var Count:= TDictionary<Int64, Integer>.Create;
+  try
+    for var V:= 0 to High(pGraph.Next) do
+      for var N in pGraph.Next[V] do
+      begin
+        var A:= pId[pGroup[V]];
+        var B:= pId[pGroup[N.Key]];
+        if (N.Key <= V) or (A = B) then
+          Continue;
+        var L:= Default(TBridgeWork);
+        L.Low:= Min(A, B);
+        L.High:= Max(A, B);
+        L.Left:= V;
+        L.Right:= N.Key;
+        L.Weight:= N.Value;
+        Links.Add(L);
+        var Pair: Int64:= Int64(L.Low) * Length(pId) + L.High;
+        var Seen: Integer:= 0;
+        Count.TryGetValue(Pair, Seen);
+        Count.AddOrSetValue(Pair, Seen + 1);
+      end;
+    Links.Sort(TComparer<TBridgeWork>.Construct(
+      function(const pLeft, pRight: TBridgeWork): Integer
+      begin
+        Result:= pLeft.Low - pRight.Low;
+        if Result = 0 then
+          Result:= pLeft.High - pRight.High;
+        if Result = 0 then
+          Result:= pLeft.Left - pRight.Left;
+      end));
+    Result:= nil;
+    for var L in Links do
+    begin
+      if (Count[Int64(L.Low) * Length(pId) + L.High] <> 1) or (L.Weight > COMMUNITY_BRIDGE_MAX_WEIGHT) then
+        Continue;
+      var Bridge:= Default(TCommunityBridge);
+      var First:= pNodes[pOrder[pKept[L.Left]]];
+      Bridge.FromName:= First.Name;
+      Bridge.FromPath:= First.Key;
+      Bridge.ToName:= pNodes[pOrder[pKept[L.Right]]].Name;
+      Bridge.FromCommunity:= pId[pGroup[L.Left]];
+      Bridge.ToCommunity:= pId[pGroup[L.Right]];
+      Bridge.Weight:= L.Weight;
+      Result:= Result + [Bridge];
+    end;
+  finally
+    Count.Free;
+    Links.Free;
+  end;
+end;
 
 function FindCommunities(const pNodes: TArray<TCommunityNode>; const pEdges: TArray<TCommunityEdge>;
   const pLevel: string; pResolution: Integer; pExcludeHubs: Boolean): TCommunityResult;
@@ -469,11 +557,19 @@ begin
     end;
     var Found: TList<TGroupWork>:= TList<TGroupWork>.Create;
     try
-      for var W in Work do
+      for var G:= 0 to High(Work) do
+      begin
+        var W:= Work[G];
+        W.Group:= G;
         if (W.Inside = 0) and (W.Outside = 0) then
-          Inc(Result.Isolated, Length(W.Nodes))
+        begin
+          Inc(Result.Isolated, Length(W.Nodes));
+          for var V in W.Nodes do
+            Result.IsolatedNames:= Result.IsolatedNames + [pNodes[Order[Kept[V]]].Name];
+        end
         else
           Found.Add(W);
+      end;
       Found.Sort(TComparer<TGroupWork>.Construct(
         function(const pLeft, pRight: TGroupWork): Integer
         begin
@@ -508,6 +604,13 @@ begin
         C.Caption:= Format('%s (%s)', [pNodes[Order[Kept[Members[0]]]].UnitName, C.Folder]);
         Result.Communities[I]:= C;
       end;
+      var Id: TArray<Integer>;               { Louvain group -> community id, -1 = none }
+      SetLength(Id, Count);
+      for var G:= 0 to High(Id) do
+        Id[G]:= -1;
+      for var I:= 0 to Found.Count - 1 do
+        Id[Found[I].Group]:= I;
+      Result.Bridges:= FindBridges(Graph, Group, Id, Kept, Order, pNodes);
     finally
       Found.Free;
     end;
