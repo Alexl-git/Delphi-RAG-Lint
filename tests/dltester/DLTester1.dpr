@@ -388,6 +388,7 @@ uses
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
   DLT.Area.V220x2 in 'areas\v220x2\DLT.Area.V220x2.pas',
   DLT.Area.V220x6 in 'areas\v220x6\DLT.Area.V220x6.pas',
+  DLT.Area.V220x8 in 'areas\v220x8\DLT.Area.V220x8.pas',
   DLT.Area.V210graphout in 'areas\v210graphout\DLT.Area.V210graphout.pas',
   DLT.Area.V210rulemod in 'areas\v210rulemod\DLT.Area.V210rulemod.pas',
   DLT.Area.V210ruletext in 'areas\v210ruletext\DLT.Area.V210ruletext.pas',
