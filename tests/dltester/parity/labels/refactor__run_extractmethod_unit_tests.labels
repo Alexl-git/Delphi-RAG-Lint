@@ -1,0 +1,82 @@
+# refactor__run_extractmethod_unit_tests	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+spans-two-routines: refuses	runtime	1	
+spans-two-routines: reason mentions single routine	runtime	1	
+spans-two-routines: nil edits	runtime	1	
+cuts-statement: refuses	runtime	1	
+cuts-statement: reason mentions whole statements	runtime	1	
+cuts-statement: nil edits	runtime	1	
+goto-routine: refuses	runtime	1	
+goto-routine: reason mentions goto/asm	runtime	1	
+goto-routine: nil edits	runtime	1	
+contains-exit: refuses	runtime	1	
+contains-exit: reason mentions Exit	runtime	1	
+contains-exit: nil edits	runtime	1	
+escaping-break: refuses	runtime	1	
+escaping-break: reason mentions break escaping	runtime	1	
+escaping-break: nil edits	runtime	1	
+crosses-nesting: refuses	runtime	1	
+crosses-nesting: reason mentions nesting levels	runtime	1	
+crosses-nesting: nil edits	runtime	1	
+same-line-siblings: refuses	runtime	1	
+same-line-siblings: reason mentions shared line	runtime	1	
+same-line-siblings: nil edits	runtime	1	
+same-line-siblings: [7..8] also refuses	runtime	1	
+safe-selection: no refuse (synthesizes)	runtime	1	
+safe-selection: non-empty edits	runtime	1	
+classify-a: no refuse	runtime	1	
+classify-a: Inputs contains a	runtime	1	
+classify-a: Inputs count = 1	runtime	1	
+classify-a: OutputIdx = -1	runtime	1	
+classify-a: Internals contains t	runtime	1	
+classify-a: OutputIsInput = False	runtime	1	
+classify-b: no refuse	runtime	1	
+classify-b: OutputIdx is sum	runtime	1	
+classify-b: Inputs does not contain sum	runtime	1	
+classify-b: OutputIsInput = False	runtime	1	
+classify-b: Internals empty	runtime	1	
+classify-c: no refuse	runtime	1	
+classify-c: OutputIdx is x	runtime	1	
+classify-c: OutputIsInput = True	runtime	1	
+classify-c: Inputs contains x	runtime	1	
+classify-c: Inputs contains d	runtime	1	
+classify-c: Inputs = [x, d] in first-use order	runtime	1	
+classify-c: Internals empty	runtime	1	
+classify-d: refuses	runtime	1	
+classify-d: reason mentions 2 values escape	runtime	1	
+classify-e: refuses	runtime	1	
+classify-e: reason mentions unknown type	runtime	1	
+classify-f: no refuse	runtime	1	
+classify-f: OutputIdx is t	runtime	1	
+classify-f: OutputIsInput = False	runtime	1	
+classify-f: Inputs = [a, c, b] in first-use order	runtime	1	
+classify-f: t not an Input	runtime	1	
+classify-f: Internals = [u]	runtime	1	
+classify-g: no refuse	runtime	1	
+classify-g: OutputIdx = -1	runtime	1	
+classify-g: Internals = [v]	runtime	1	
+classify-g: Inputs = [c, a] in first-use order	runtime	1	
+classify-h: refuses	runtime	1	
+classify-h: reason mentions conditionally assigned	runtime	1	
+classify-i: no refuse (optimistic try-finally must-def)	runtime	1	
+classify-i: OutputIdx is v	runtime	1	
+classify-i: OutputIsInput = False	runtime	1	
+classify-i: Inputs contains a	runtime	1	
+synth-0out: no refuse	runtime	1	
+synth-0out: edited source matches	runtime	1	
+synth-1out: no refuse	runtime	1	
+synth-1out: edited source matches	runtime	1	
+synth-inout: no refuse	runtime	1	
+synth-inout: edited source matches	runtime	1	
+synth-internal-move: no refuse	runtime	1	
+synth-internal-move: edited source matches	runtime	1	
+synth-method: no refuse	runtime	1	
+synth-method: edited source matches	runtime	1	
+synth-collision: refuses	runtime	1	
+synth-collision: reason mentions already exists	runtime	1	
+synth-collision: source unchanged	runtime	1	
+synth-no-private: refuses	runtime	1	
+synth-no-private: reason mentions private section	runtime	1	
+synth-no-private: source unchanged	runtime	1	
+synth-multivar-split: refuses	runtime	1	
+synth-multivar-split: reason mentions multi-variable	runtime	1	
+synth-multivar-split: source unchanged	runtime	1	

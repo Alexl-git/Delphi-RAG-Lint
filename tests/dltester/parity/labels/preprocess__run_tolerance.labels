@@ -1,0 +1,6 @@
+# preprocess__run_tolerance	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+<*>: Length(out) == Length(in) [OFFSET-IDENTITY]	static+runtime	8	
+<*>: byte-identical to frozen snapshot	static+runtime	8	
+<*>: a ';' replacement actually happened	static+runtime	5	
+<*>: negative case untouched	static+runtime	3	
+opt-in: WITHOUT --tolerances the fixture passes through untouched	static+runtime	1	

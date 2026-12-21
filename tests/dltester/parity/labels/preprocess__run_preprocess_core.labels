@@ -1,0 +1,16 @@
+# preprocess__run_preprocess_core	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+simple_ifdef: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT]	static+runtime	1	
+simple_ifdef: active branch line present (<*>)	static+runtime	1	
+simple_ifdef: inactive 'Other' branch blanked (bytes 85..118 all space/LF)	static+runtime	1	
+simple_ifdef: 'Other' text does NOT survive	static+runtime	1	
+simple_ifdef: {$IFDEF WIN64} directive blanked [31,45)	static+runtime	1	
+simple_ifdef: {$ELSE} directive blanked [78,85)	static+runtime	1	
+simple_ifdef: {$ENDIF} directive blanked [118,126)	static+runtime	1	
+nested_if: Length(output) == Length(input)	static+runtime	1	
+nested_if: outer-A active line present (OuterA)	static+runtime	1	
+nested_if: inner-not-B active line present (InnerNotB)	static+runtime	1	
+nested_if: inner-B line blanked (InnerB absent)	static+runtime	1	
+nested_if: no-A line blanked (NoA absent)	static+runtime	1	
+if_expr: Length(output) == Length(input)	static+runtime	1	
+if_expr: {$IF} THEN branch active (Modern present)	static+runtime	1	
+if_expr: {$ELSE} branch blanked (Legacy absent)	static+runtime	1	

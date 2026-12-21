@@ -1,0 +1,12 @@
+# query__run_syntax_count_verb	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+S1 --in --json exits 0	static+runtime	1	
+S1 totals per feature (decoys excluded)	static+runtime	1	
+S1 files_scanned=1, no parse errors	static+runtime	1	
+S2 --feature keeps only the named totals	static+runtime	1	
+S2 --hits: is-not at line 9	static+runtime	1	
+S3 --db reads the index file list (same totals)	static+runtime	1	
+S4 unknown --feature -> exit 2	static+runtime	1	
+S4 no --db and no --in -> exit 2	static+runtime	1	
+S5 unknown flag -> exit 3, error[unknown-flag]	static+runtime	1	
+S6 text: is-not row with count 1 and Delphi 13	static+runtime	1	
+S6 text --per-file names the file	static+runtime	1	

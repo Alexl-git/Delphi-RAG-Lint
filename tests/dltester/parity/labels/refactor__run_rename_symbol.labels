@@ -1,0 +1,6 @@
+# refactor__run_rename_symbol	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+dry-run shows decl rename Foo->Bar	runtime	1	
+dry-run shows the caller site	runtime	1	
+json edit set non-empty	runtime	1	
+json edit has line/col/old/new	runtime	1	
+refuses reserved-word target	runtime	1	
