@@ -476,7 +476,9 @@ uses
   DragLint.Plugin.FieldToPropertyModel in '..\..\src\delphi-plugin\DragLint.Plugin.FieldToPropertyModel.pas',
   DLT.Area.V210f07 in 'areas\v210f07\DLT.Area.V210f07.pas',
   DragLint.Plugin.ExtractInterfaceModel in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractInterfaceModel.pas',
-  DLT.Area.V210f08 in 'areas\v210f08\DLT.Area.V210f08.pas';
+  DLT.Area.V210f08 in 'areas\v210f08\DLT.Area.V210f08.pas',
+  DragLint.Plugin.LazyInitFields in '..\..\src\delphi-plugin\DragLint.Plugin.LazyInitFields.pas',
+  DLT.Area.V210f09 in 'areas\v210f09\DLT.Area.V210f09.pas';
 
 const
   EXIT_FAILED = 1;

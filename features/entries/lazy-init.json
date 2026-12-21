@@ -74,6 +74,11 @@
         }
       ],
       "help": ["  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - name what an initialization section does and move its body verbatim into a run-once routine: plan by default, every refusal named, --apply through a scratch build and the compile gate; --defer (one --unit) moves the call to the first use"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Lazy Initialization...",
+      "steps": ["Open the unit in the editor", "Choose drag-lint > Refactor > Lazy Initialization...", "Pick the scope (the unit or all), optionally a routine name and Defer, then Preview", "Check the files and hunks, then Apply; save unsaved changes first", "From a shell: `drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj>) --db <db>`"]
     }
   ],
   "audience": "both",
@@ -81,6 +86,6 @@
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "edbe1f90971e5cf652bac877356a7a913d12e915107cf2ece1c285330cf83422"
+    "surfaceHash": "841597ebb51c22ebef88f20b7dad00a763714071e1242f164d5c7b8b1a618b99"
   }
 }
