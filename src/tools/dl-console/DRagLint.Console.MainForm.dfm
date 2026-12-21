@@ -13,14 +13,16 @@ object DLConsoleForm: TDLConsoleForm
   Font.Name = 'Segoe UI'
   Font.Style = []
   Position = poScreenCenter
+  KeyPreview = True
   OnCreate = FormCreate
+  OnShortCut = FormShortCut
   OnDestroy = FormDestroy
   TextHeight = 15
   object splCommands: TSplitter
     Left = 340
-    Top = 122
+    Top = 150
     Width = 5
-    Height = 536
+    Height = 508
   end
   inline ProjectBar: TDLProjectBar
     Left = 0
@@ -30,22 +32,30 @@ object DLConsoleForm: TDLConsoleForm
     Align = alTop
     TabOrder = 0
   end
-  inline CommandList: TDLCommandList
+  inline SearchBox: TDLSearchBox
     Left = 0
     Top = 122
-    Width = 340
-    Height = 536
-    Align = alLeft
+    Width = 1064
+    Height = 28
+    Align = alTop
     TabOrder = 1
+  end
+  inline CommandList: TDLCommandList
+    Left = 0
+    Top = 150
+    Width = 340
+    Height = 508
+    Align = alLeft
+    TabOrder = 2
   end
   object pnlWork: TPanel
     Left = 345
-    Top = 122
+    Top = 150
     Width = 719
-    Height = 536
+    Height = 508
     Align = alClient
     BevelOuter = bvNone
-    TabOrder = 2
+    TabOrder = 3
     object splParams: TSplitter
       Left = 0
       Top = 270
@@ -80,7 +90,7 @@ object DLConsoleForm: TDLConsoleForm
     AutoSize = False
     BorderStyle = sbsSunken
     ShowAccelChar = False
-    TabOrder = 3
+    TabOrder = 4
   end
   object tmrPoll: TTimer
     Interval = 100

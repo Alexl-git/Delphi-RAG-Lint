@@ -19,6 +19,7 @@ uses
   DRagLint.Core.EngineHold in '..\..\core\DRagLint.Core.EngineHold.pas',
   DragLint.Plugin.ProcRun in '..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas',
   DragLint.Plugin.HelpIndex in '..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas',
+  DragLint.Plugin.CommandSearch in '..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas',
   DRagLint.Console.Model in 'DRagLint.Console.Model.pas',
   DRagLint.Console.Engine in 'DRagLint.Console.Engine.pas',
   DRagLint.Console.Runner in 'DRagLint.Console.Runner.pas',
@@ -30,6 +31,7 @@ uses
   DRagLint.Console.Help in 'DRagLint.Console.Help.pas',
   DRagLint.Console.ProjectBar in 'DRagLint.Console.ProjectBar.pas' {DLProjectBar: TFrame},
   DRagLint.Console.CommandList in 'DRagLint.Console.CommandList.pas' {DLCommandList: TFrame},
+  DRagLint.Console.SearchBox in 'DRagLint.Console.SearchBox.pas' {DLSearchBox: TFrame},
   DRagLint.Console.ParamForm in 'DRagLint.Console.ParamForm.pas' {DLParamForm: TFrame},
   DRagLint.Console.RunPanel in 'DRagLint.Console.RunPanel.pas' {DLRunPanel: TFrame},
   DRagLint.Console.MainForm in 'DRagLint.Console.MainForm.pas' {DLConsoleForm};

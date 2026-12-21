@@ -56,6 +56,7 @@
         <DCCReference Include="..\..\core\DRagLint.Core.EngineHold.pas"/>
         <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.ProcRun.pas"/>
     <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.HelpIndex.pas"/>
+    <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.CommandSearch.pas"/>
         <DCCReference Include="DRagLint.Console.Model.pas"/>
         <DCCReference Include="DRagLint.Console.Engine.pas"/>
         <DCCReference Include="DRagLint.Console.Runner.pas"/>
@@ -72,6 +73,11 @@
         </DCCReference>
         <DCCReference Include="DRagLint.Console.CommandList.pas">
             <Form>DLCommandList</Form>
+            <FormType>dfm</FormType>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="DRagLint.Console.SearchBox.pas">
+            <Form>DLSearchBox</Form>
             <FormType>dfm</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
