@@ -61,6 +61,24 @@ type
     /// <param name="pName">Control name.</param>
     /// <returns>LB_GETCOUNT.</returns>
     function ListCount(const pName: string): Integer;
+    /// <summary>Number of rows of a list view (report style, also owner-data).</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>LVM_GETITEMCOUNT.</returns>
+    function ViewCount(const pName: string): Integer;
+    /// <summary>Whether a control and all its parents are shown.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>IsWindowVisible.</returns>
+    function Shown(const pName: string): Boolean;
+    /// <summary>Waits until a list view holds at least pCount rows.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pCount">Rows wanted.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitViewCount(const pName: string; pCount: Integer): Boolean;
+    /// <summary>Double-clicks a row of a list view (mouse messages at the row's position).</summary>
+    /// <param name="pName">The list view.</param>
+    /// <param name="pIndex">Zero-based row.</param>
+    /// <remarks>Row positions come from the header height and LVM_GETITEMSPACING, so it works for rows in view only.</remarks>
+    procedure DoubleClickRow(const pName: string; pIndex: Integer);
     /// <summary>Picks the line of a combo box that starts with pPrefix, as a click would.</summary>
     /// <param name="pName">The combo box.</param>
     /// <param name="pPrefix">Start of the line.</param>
@@ -146,6 +164,7 @@ const
   ANSWER_MS = 1000;
   TREE_TEXT_CHARS = 512;
   BS_TYPE_BITS = $0F;  { the button type is the low nibble of the style }
+  CLICK_X = 12;  // inside the first column of a list view
   WORD_BITS = 16;  // WM_COMMAND wParam: the notification code is the high word
 
 type
@@ -354,6 +373,45 @@ end;
 function TDLGuiApp.ListCount(const pName: string): Integer;
 begin
   Result := SendMessage(Control(pName), LB_GETCOUNT, 0, 0);
+end;
+
+function TDLGuiApp.ViewCount(const pName: string): Integer;
+begin
+  Result := SendMessage(Control(pName), LVM_GETITEMCOUNT, 0, 0);
+end;
+
+function TDLGuiApp.Shown(const pName: string): Boolean;
+begin
+  Result := IsWindowVisible(Control(pName));
+end;
+
+function TDLGuiApp.WaitViewCount(const pName: string; pCount: Integer): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := ViewCount(pName) >= pCount;
+    end);
+end;
+
+procedure TDLGuiApp.DoubleClickRow(const pName: string; pIndex: Integer);
+var
+  H, Header: HWND;
+  R: TRect;
+  Spacing, Y: Integer;
+begin
+  H := Control(pName);
+  Header := SendMessage(H, LVM_GETHEADER, 0, 0);
+  R := Default(TRect);
+  if Header <> 0 then
+    GetWindowRect(Header, R);
+  { LVM_GETITEMSPACING (no pointer, so it works across processes): the row height is its high word }
+  Spacing := HiWord(SendMessage(H, LVM_GETITEMSPACING, 1, 0));
+  Y := (R.Bottom - R.Top) + pIndex * Spacing + Spacing div 2;
+  SendMessage(H, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(CLICK_X, Y));
+  SendMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
+  SendMessage(H, WM_LBUTTONDBLCLK, MK_LBUTTON, MakeLong(CLICK_X, Y));
+  SendMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
 end;
 
 function TDLGuiApp.Enabled(const pName: string): Boolean;

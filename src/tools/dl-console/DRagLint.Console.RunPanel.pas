@@ -10,9 +10,11 @@ interface
 uses
   System.Classes,
   Vcl.Controls,
+  Vcl.ComCtrls,
   Vcl.ExtCtrls,
   Vcl.Forms,
   Vcl.StdCtrls,
+  DRagLint.Console.Results,
   DRagLint.Console.Runner;
 
 type
@@ -29,6 +31,23 @@ type
     lblHistory: TLabel;
     cboHistory: TComboBox;
     btnSave: TButton;
+    btnView: TButton;
+    lvResults: TListView;
+    /// <summary>Switches the answer between the list of rows and the plain text.</summary>
+    /// <param name="Sender">The button.</param>
+    procedure btnViewClick(Sender: TObject);
+    /// <summary>Gives the list view the cells of one row.</summary>
+    /// <param name="Sender">The list view.</param>
+    /// <param name="Item">The row asked for.</param>
+    procedure lvResultsData(Sender: TObject; Item: TListItem);
+    /// <summary>Opens the file of the selected row at its line.</summary>
+    /// <param name="Sender">The list view.</param>
+    procedure lvResultsDblClick(Sender: TObject);
+    /// <summary>The Enter key does what a double click does.</summary>
+    /// <param name="Sender">The list view.</param>
+    /// <param name="Key">The key.</param>
+    /// <param name="Shift">The shift state.</param>
+    procedure lvResultsKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
     /// <summary>Puts the command the user picked from the history into the command line.</summary>
     /// <param name="Sender">The history box.</param>
     procedure cboHistoryChange(Sender: TObject);
@@ -66,6 +85,9 @@ type
     FKnownReason: string;
     FSaveTarget: string;
     FOnCommandRun: TGetStrProc;
+    FRaw: string;
+    FRunArgs: string;
+    FResults: TDLResultSet;
     procedure SetEngine(const pValue: string);
     procedure SetHistory(const pValue: TArray<string>);
     function GetCommandText: string;
@@ -73,6 +95,9 @@ type
     procedure UpdateButtons;
     procedure AppendOutput(const pText: string);
     procedure PumpRun;
+    procedure ShowResults;
+    procedure ShowList(pList: Boolean);
+    procedure ClearResults;
     procedure Status(const pText: string);
   public
     /// <summary>Ends the engine run, if one is open.</summary>
@@ -110,12 +135,15 @@ uses
   DRagLint.Console.Confirm,
   DRagLint.Console.Engine,
   DRagLint.Console.History,
+  DRagLint.Console.OpenAt,
   DRagLint.Console.Writes;
 
 const
   MAX_SHOWN_CHARS = 4_000_000;  // an edit control slows down far beyond this; the run itself goes on
   MAX_EDIT_CHARS = 100_000_000;
   MS_PER_SECOND = 1000;
+  MAX_PARSED_CHARS = 100_000_000;  // a bigger --json answer stays text
+  COLUMN_WIDTH = 150;
 
 destructor TDLRunPanel.Destroy;
 begin
@@ -187,6 +215,8 @@ begin
     Exit;
   end;
   memOutput.Clear;
+  ClearResults;
+  FRunArgs := ArgsFromCommandText(edtCommand.Text);
   FShownChars := 0;
   if Assigned(FOnCommandRun) then
     FOnCommandRun(edtCommand.Text);
@@ -272,6 +302,8 @@ begin
     SendMessage(memOutput.Handle, EM_LIMITTEXT, MAX_EDIT_CHARS, 0);
     FLimited := True;
   end;
+  if Length(FRaw) < MAX_PARSED_CHARS then
+    FRaw := FRaw + pText;
   Part := pText;
   if FShownChars + Length(Part) > MAX_SHOWN_CHARS then
     Part := Copy(Part, 1, MAX_SHOWN_CHARS - FShownChars) + sLineBreak
@@ -297,8 +329,95 @@ begin
   end;
   Outcome := if FRun.Cancelled then 'cancelled' else if FRun.ExitCode < 0 then 'not started' else 'exit ' + FRun.ExitCode.ToString;
   FreeAndNil(FRun);
+  ShowResults;
   UpdateButtons;
   Status(Outcome + ', ' + Seconds);
+end;
+
+procedure TDLRunPanel.ClearResults;
+begin
+  FRaw := '';
+  FResults := Default(TDLResultSet);
+  lvResults.Items.Count := 0;
+  lvResults.Columns.Clear;
+  btnView.Enabled := False;
+  ShowList(False);
+end;
+
+procedure TDLRunPanel.ShowList(pList: Boolean);
+begin
+  lvResults.Visible := pList;
+  memOutput.Visible := not pList;
+  btnView.Caption := if pList then 'Show &text' else 'Show &list';
+end;
+
+{ A curated verb with --json shows its rows as a list; the text stays in the memo (Save output saves it). }
+procedure TDLRunPanel.ShowResults;
+var
+  Title: string;
+  Column: TListColumn;
+begin
+  if (Length(FRaw) >= MAX_PARSED_CHARS) or not IsListVerb(FRunArgs) or not ParseResultRows(FRaw, FResults) then
+    Exit;
+  lvResults.Items.BeginUpdate;
+  try
+    lvResults.Columns.Clear;
+    for Title in FResults.Columns do
+    begin
+      Column := lvResults.Columns.Add;
+      Column.Caption := Title;
+      Column.Width := COLUMN_WIDTH;
+    end;
+    lvResults.Columns[lvResults.Columns.Count - 1].Width := COLUMN_WIDTH div 2;  // Line
+    lvResults.Items.Count := Length(FResults.Rows);
+  finally
+    lvResults.Items.EndUpdate;
+  end;
+  btnView.Enabled := True;
+  ShowList(True);
+end;
+
+procedure TDLRunPanel.btnViewClick(Sender: TObject);
+begin
+  ShowList(not lvResults.Visible);
+end;
+
+procedure TDLRunPanel.lvResultsData(Sender: TObject; Item: TListItem);
+var
+  Row: TDLResultRow;
+  I: Integer;
+begin
+  if Item.Index >= Length(FResults.Rows) then
+    Exit;
+  Row := FResults.Rows[Item.Index];
+  Item.Caption := Row.Cells[0];
+  for I := 1 to High(Row.Cells) do
+    Item.SubItems.Add(Row.Cells[I]);
+end;
+
+procedure TDLRunPanel.lvResultsDblClick(Sender: TObject);
+var
+  Row: TDLResultRow;
+begin
+  if (lvResults.ItemIndex < 0) or (lvResults.ItemIndex >= Length(FResults.Rows)) then
+    Exit;
+  Row := FResults.Rows[lvResults.ItemIndex];
+  if Row.FileName = '' then
+    Status('this row names no file')
+  else
+  begin
+    OpenAt(Row.FileName, Row.Line);
+    Status('opened ' + Row.FileName + ':' + Row.Line.ToString);
+  end;
+end;
+
+procedure TDLRunPanel.lvResultsKeyDown(Sender: TObject; var Key: Word; Shift: TShiftState);
+begin
+  if Key = VK_RETURN then
+  begin
+    lvResultsDblClick(Sender);
+    Key := 0;
+  end;
 end;
 
 procedure TDLRunPanel.tmrPollTimer(Sender: TObject);

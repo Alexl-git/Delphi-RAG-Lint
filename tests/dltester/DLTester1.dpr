@@ -398,6 +398,7 @@ uses
   DLT.Area.V200ownbugs in 'areas\v200ownbugs\DLT.Area.V200ownbugs.pas',
   DLT.Area.V171usessuffix in 'areas\v171usessuffix\DLT.Area.V171usessuffix.pas',
   DLT.Area.V210explsite in 'areas\v210explsite\DLT.Area.V210explsite.pas',
+  DLT.Area.V210r21 in 'areas\v210r21\DLT.Area.V210r21.pas',
   DLT.Area.V210threadmore in 'areas\v210threadmore\DLT.Area.V210threadmore.pas',
   DLT.Area.V210rulesmall in 'areas\v210rulesmall\DLT.Area.V210rulesmall.pas',
   DLT.Area.T210c14 in 'areas\t210c14\DLT.Area.T210c14.pas',
