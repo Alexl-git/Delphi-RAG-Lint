@@ -351,6 +351,15 @@ type
 /// </remarks>
 function InstallPPUnitSource(const AProfile: TDefineProfile; const AProjectDbs, ALibraryDbs: TArray<string>): TPPUnitSourceResolver;
 
+/// <summary>Saves the process-wide PPUnitSource and puts it back when the returned guard is released.</summary>
+/// <returns>The guard; hold it in a local for the scope that installs its own source.</returns>
+/// <remarks>2.3 G1LSPSRC23: DoIndex / DoLint / DoLintAll install a used-unit source and the LSP installs one
+/// per linted file; without the guard the last one stayed for the rest of the process, so a later command or
+/// file in the same process (MCP server, LSP) answered {$IF} names from another project's units. Release
+/// order is the caller's: a guard released last restores the source that was live before the first one.
+/// Not thread-safe (PPUnitSource is process-wide).</remarks>
+function PPUnitSourceScope: IInterface;
+
 implementation
 
 uses
@@ -695,6 +704,33 @@ function InstallPPUnitSource(const AProfile: TDefineProfile; const AProjectDbs, 
 begin
   Result:= TPPUnitSourceResolver.Create(AProfile, nil, AProjectDbs, ALibraryDbs);
   PPSetUnitSource(Result);
+end;
+
+type
+  /// <summary>PPUnitSourceScope's guard: the outer source, restored on destruction.</summary>
+  TPPUnitSourceScope = class(TInterfacedObject)
+  strict private
+    FOuter: IPPUnitSource;
+  public
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TPPUnitSourceScope.Create;
+begin
+  inherited Create;
+  FOuter:= PPUnitSource;
+end;
+
+destructor TPPUnitSourceScope.Destroy;
+begin
+  PPSetUnitSource(FOuter);
+  inherited Destroy;
+end;
+
+function PPUnitSourceScope: IInterface;
+begin
+  Result:= TPPUnitSourceScope.Create;
 end;
 
 end.
