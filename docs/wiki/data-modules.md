@@ -1,4 +1,4 @@
-﻿# data modules
+# data modules
 
 **Experimental (since 1.67), opt-in.** drag-lint reads and writes table data through small **data modules**:
 one exe per kind of data (`dl-data-<kind>.exe`), started by drag-lint, spoken to over its stdin / stdout
@@ -23,8 +23,8 @@ both ends and keeps the journal. The `data` verb is the direct way to use them; 
 * **Q2 -- `--via-modules` stays opt-in.** `repo regen-build --via-modules` is not the default: the in-engine pump is.
   The flip SPEC planned for 1.68 never happened and the parity run on a rehearsal set was never made. Flipping it is an
   owner decision, not a default that changed by itself.
-* **Q3 -- Paradox stays experimental.** Only a generated fixture backs it. `data modules` prints a status per module
-  and `--json` lists `known_kinds` (csv, excel, firebird, paradox: experimental; fake: test-only), from one table.
+* **Q3 -- Paradox is verified (2.2).** The owner named a real legacy folder; a copy of it (69 tables, 910 fields, 361 rows) was read cleanly (counts equal the .db headers; two tables carry the by-design W_FMTMEMO_RAW warning). Before 2.2 only a generated fixture backed it. `data modules` prints a status per module
+  and `--json` lists `known_kinds` (csv, excel, firebird: experimental; paradox: verified on real tables; fake: test-only), from one table.
 * **Q4 -- BDE missing is a named refusal.** `dl-data-paradox.exe` answers `E_DRIVER_MISSING` naming the registry key
   and the `idapi32.dll` path it probed; it never installs or configures BDE.
 ## Running it from the CLI

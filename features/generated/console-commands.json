@@ -10577,7 +10577,7 @@
       "about": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
       "wikiPage": "data-modules",
       "usage": "data modules [--json]",
-      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.",
+      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read only, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.",
       "params": [
         {
           "name": "--json",
