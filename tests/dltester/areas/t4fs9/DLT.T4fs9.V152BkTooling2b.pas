@@ -1,11 +1,21 @@
 unit DLT.T4fs9.V152BkTooling2b;
 
-/// <summary>Twin of run_v152_BK-TOOLING2B.ps1 (lane BK-TOOLING2B, 1.52): M the manifest writer round-trip (settings.ignoreLocalConfig survives register-project --apply, manifest migrate --apply and migrate-dbs --apply; each path is checked for the KEY in the written text and for its EFFECT, with M0 as the positive control that an engine without the key DOES load the CWD defaults), P no ADVANCED runner under tests\autotest has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (with a positive-control fixture and a behavioural control under Windows PowerShell 5 -File), X run_exception_unit_writer.ps1 is green on this engine.</summary>
-/// <remarks>Twin of run_v152_BK-TOOLING2B.ps1. 14 checks, 1:1 with the runner (M0-M8, the P1 control and the two P1 checks, the P2 control and P2; X1 retired in 2.1 with
-/// run_exception_unit_writer.ps1, covered by TDLT4fs1ExceptionUnitWriterTest). The runner's PowerShell AST scan (Parser.ParseFile + ParamBlock) is ported natively: the script's own param block is
-/// found after comments, using lines and attribute lists, its parameters are split at top-level commas, a script is ADVANCED with a CmdletBinding attribute or a [Parameter] attribute on any
-/// parameter, and a default is flagged when its text names PSScriptRoot, MyInvocation or PSCommandPath. The P2 control and P2 spawn powershell.exe -File on the two fixture scripts and X1 spawns pwsh
-/// on run_exception_unit_writer.ps1 against the private engine, as the runner does. The engine copies (exe, dll, castlib, rules) live in the scratch folder; APPDATA, LOCALAPPDATA, DRAGLINT_LAYOUT and
+/// <summary>Twin of run_v152_BK-TOOLING2B.ps1 (lane BK-TOOLING2B, 1.52): M the manifest writer round-trip
+/// (settings.ignoreLocalConfig survives register-project --apply, manifest migrate --apply and migrate-dbs --apply; each
+/// path is checked for the KEY in the written text and for its EFFECT, with M0 as the positive control that an engine
+/// without the key DOES load the CWD defaults), P no ADVANCED runner under tests\autotest has a param() default derived
+/// from $PSScriptRoot / $MyInvocation / $PSCommandPath (with a positive-control fixture and a behavioural control under
+/// Windows PowerShell 5 -File), X run_exception_unit_writer.ps1 is green on this engine.</summary>
+/// <remarks>Twin of run_v152_BK-TOOLING2B.ps1. 14 checks, 1:1 with the runner (M0-M8, the P1 control and the two P1 checks,
+/// the P2 control and P2; X1 retired in 2.1 with
+/// run_exception_unit_writer.ps1, covered by TDLT4fs1ExceptionUnitWriterTest). The runner's PowerShell AST scan
+/// (Parser.ParseFile + ParamBlock) is ported natively: the script's own param block is
+/// found after comments, using lines and attribute lists, its parameters are split at top-level commas, a script is
+/// ADVANCED with a CmdletBinding attribute or a [Parameter] attribute on any
+/// parameter, and a default is flagged when its text names PSScriptRoot, MyInvocation or PSCommandPath. The P2 control and
+/// P2 spawn powershell.exe -File on the two fixture scripts and X1 spawns pwsh
+/// on run_exception_unit_writer.ps1 against the private engine, as the runner does. The engine copies (exe, dll, castlib,
+/// rules) live in the scratch folder; APPDATA, LOCALAPPDATA, DRAGLINT_LAYOUT and
 /// DRAGLINT_MANIFEST are set for the whole fixture and restored at its end. No real database. Category t4fs9.</remarks>
 
 interface
@@ -109,7 +119,8 @@ begin
       Exit;
 end;
 
-/// <summary>The index of the last character of the string literal or comment that starts at pK (pK itself when none starts there).</summary>
+/// <summary>The index of the last character of the string literal or comment that starts at pK (pK itself when none starts
+/// there).</summary>
 function SkipToken(const pText: string; pK: Integer): Integer;
 begin
   Result:= pK;
@@ -255,7 +266,8 @@ begin
     pDefault:= Trim(Copy(pPiece, Eq + 2, MaxInt));
 end;
 
-/// <summary>The runner's Get-PathDefaultsInParam: "file -param" of every default, in an ADVANCED script's own param block, derived from the script path.</summary>
+/// <summary>The runner's Get-PathDefaultsInParam: "file -param" of every default, in an ADVANCED script's own param block,
+/// derived from the script path.</summary>
 function PathDefaultsInParam(const pFiles: TArray<string>): TArray<string>;
 begin
   Result:= nil;
@@ -333,7 +345,8 @@ begin
   Result:= not Rx(FLastOut, 'loaded defaults from');
 end;
 
-/// <summary>The runner's Get-Ignore: settings.ignoreLocalConfig of a manifest file as text ('True', 'False', '' when absent, 'unparsable').</summary>
+/// <summary>The runner's Get-Ignore: settings.ignoreLocalConfig of a manifest file as text ('True', 'False', '' when
+/// absent, 'unparsable').</summary>
 function Ignore(const pPath: string): string;
 begin
   var J: TJSONValue:= nil;
