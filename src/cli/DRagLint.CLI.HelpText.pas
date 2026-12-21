@@ -330,9 +330,10 @@ begin
   Writeln('  drag-lint export enums       --db <file.sqlite>    [--format firebird-sql|csv|json|delphi-const] [--output <file>]');
   Writeln('  drag-lint export obsidian    --db <file.sqlite>    --output-dir <dir>  [--open]');
   Writeln('  drag-lint top                --db <file.sqlite>    [--by fanin] [--limit N] [--json]');
-  Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]');
+  Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]');
   Writeln('                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output');
   Writeln('                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)');
+  Writeln('                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force');
   Writeln('                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend');
   Writeln('  drag-lint todos              [<path>] [--json]       (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)');
   Writeln('  drag-lint arch-diagram       --db <db> [--output <file.html>] [--json]   (one self-contained HTML layer diagram of the units by folder; layers measured from uses; no Graphviz)');
@@ -1441,9 +1442,10 @@ begin
   end;
   if pVerb = 'graph' then
   begin
-    Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]');
+    Writeln('  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]');
     Writeln('                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output');
     Writeln('                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)');
+    Writeln('                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force');
     Writeln('                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend');
     Exit;
   end;

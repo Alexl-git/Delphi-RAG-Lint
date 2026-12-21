@@ -74,6 +74,9 @@ drag-lint graph --db app.sqlite --format cypher --level unit --output graph.cyph
 cypher-shell -f graph.cypher
 ```
 
+## A Markdown vault: `--format obsidian`
+Writes a folder, not a file: `drag-lint graph --db app.sqlite --format obsidian --output vault`. Every unit that takes part in an edge gets `<Unit>.md` with front matter (`unit`, `folder`, `community`, `fan_in`, `fan_out` and, when it has a community, the tag `community-N`), its unit summary if the source documents it, a `## Uses` list and a `## Used by` list of `[[wikilinks]]`, and a `## Classes` list with their DocInsight summaries. `index.md` links the community notes in `_communities/` and the units that have none. The communities are the ones of `drag-lint communities` (a failed map only drops the tags). The same index gives the same bytes. A folder that already holds files is refused (exit code 2, nothing written); `--force` writes into it beside the old files. `--name` limits the units as for the other formats; `--level`, `--root`, `--members`, `--with-report` and `--with-docs` are refused.
+
 ## The community of each unit: `--communities`
 `--communities` (with `--format dot`, `json`, `html`, `graphml`, `graphify` or `cypher`) groups the own units by the Louvain method (the pass of `drag-lint communities` and of Project Explorer) and puts the group number on every node. A unit that is in no group gets -1: the project file, an external or document node, a unit that links to nothing.
 
