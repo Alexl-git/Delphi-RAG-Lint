@@ -63,7 +63,7 @@ begin
     TDirectory.CreateDirectory(ExtractFilePath(pPath));
     TFile.WriteAllText(pPath, 'stub', TEncoding.ASCII);
   end
-  else if TFile.Exists(pPath) then TFile.Delete(pPath);
+  else if TFile.Exists(pPath) then TFile.Delete(pPath);  // dl:ok stat-gated-destructive@3383 -- test cleanup of its own temp file, a failed stat only leaves that temp file behind
 end;
 
 /// <summary>Body-form default of the runner's Exe parameter ('' when the script has none).</summary>
@@ -72,7 +72,7 @@ begin
   Result:= '';
   for var L: string in TFile.ReadAllLines(pScript) do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*$');
+    var M: TMatch:= TRegEx.Match(L, '^\s*if \(-not \$Exe\) \{ \$Exe = (.+?) \}\s*$');  // dl:ok regex-created-in-loop@8dd0 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     if M.Success then Exit(M.Groups[1].Value);
   end;
 end;
@@ -139,7 +139,7 @@ begin
         var OnlyDeployed: string:= LastValue(RunProbe(Probe, Tests).StdOut);
         Ok:= EndsText('src\cli\Win64\Debug\drag-lint.exe', OnlyBuilt) and EndsText('third_party\dll-win64\drag-lint.exe', OnlyDeployed) and EndsText('drag-lint.exe', None);
       end;
-      if not Ok then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);
+      if not Ok then Bad:= Bad + (if Bad = '' then '' else ',') + ExtractFileName(S);  // dl:ok concat-in-loop@9ebd -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end;
     FRec.Add(ID_A, (Bad = '') and (Length(Scripts) >= 1), Format('(%d scripts, bad: %s)', [Length(Scripts), Bad]));
 

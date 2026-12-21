@@ -65,7 +65,6 @@ const
   SUFFIX_RAN = ' names the load failure (0xC000007B or 0xC0000135) when the exe cannot start';
   ID_ANY = 'at least one listed guard still runs (all retired: delete this runner)';
   ID_NEG = 'helper: ordinary exit code gives no hint (negative control)';
-  RUN_TIMEOUT_MS = 300000;
 
 function GuardPath(const pGuard: string): string;
 begin
@@ -110,7 +109,7 @@ begin
       finally
         SetErrorMode(Old);
       end;
-      FRec.Add(CheckId(G), R.Both.Contains('0xC000007B') or R.Both.Contains('0xC0000135'), Copy(R.Both, 1, 300));
+      FRec.Add(CheckId(G), R.Both.Contains('0xC000007B') or R.Both.Contains('0xC0000135'), Copy(R.Both, 1, 300));  // dl:ok large-magic-number@0e9a -- test code: size/timeout literal used once in this check, a named constant adds nothing
     end;
     FRec.Add(ID_ANY, Ran > 0);
     var N: TDLProcResult:= PsfRunCommand('. ' + PsfQ(TDLPaths.Repo('tests\autotest\g8-common.ps1')) + '; "HINT=[$(Get-ExeStartFailureHint 1)]"');

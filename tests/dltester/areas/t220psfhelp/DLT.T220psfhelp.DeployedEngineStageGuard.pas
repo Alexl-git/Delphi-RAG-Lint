@@ -59,7 +59,7 @@ end;
 
 function Txt(const pPath: string): string;
 begin
-  if TFile.Exists(pPath) then Result:= TFile.ReadAllText(pPath, TEncoding.ASCII) else Result:= '<none>';
+  Result:= if TFile.Exists(pPath) then TFile.ReadAllText(pPath, TEncoding.ASCII) else '<none>';
 end;
 
 function NewTree(const pRoot, pName: string; pBuilt, pDeployed: Boolean): string;

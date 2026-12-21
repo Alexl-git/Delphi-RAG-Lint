@@ -437,7 +437,7 @@ begin
       var Kind: string:= Row[0].Trim;
       if SameText(Kind, DLT_P5_SPAWN_RULING) then
       begin
-        Ruling:= (Length(Row) >= 3) and TRegEx.IsMatch(Row[1].Trim, '^\d{4}-\d\d-\d\d$') and (Row[2].Trim <> '');
+        Ruling:= (Length(Row) >= 3) and TRegEx.IsMatch(Row[1].Trim, '^\d{4}-\d\d-\d\d$') and (Row[2].Trim <> '');  // dl:ok regex-created-in-loop@a461 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
         Continue;
       end;
       if SameText(Kind, DLT_P5_SPAWN_MAX) then
@@ -453,7 +453,7 @@ begin
       var Runner: string:= Row[SPAWN_RUNNER].Trim;
       var Target: string:= Row[SPAWN_TARGET].Trim;
       if Row[SPAWN_WHY].Trim = '' then Result:= Result + [Format('P5 spawn-list %s %s: empty why', [Kind, Runner])];
-      if not TRegEx.IsMatch(Runner, '^run_[A-Za-z0-9_]+\.ps1$') then
+      if not TRegEx.IsMatch(Runner, '^run_[A-Za-z0-9_]+\.ps1$') then  // dl:ok regex-created-in-loop@dd4c -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
         Result:= Result + [Format('P5 spawn-list %s: runner must be a bare run_*.ps1 name', [Runner])];
       if SameText(Kind, DLT_P5_SPAWN_KIND_RUNNER) then
       begin
@@ -468,7 +468,7 @@ begin
         var Linked: Boolean:= False;
         var UnitName: string:= TPath.GetFileNameWithoutExtension(Target);
         for var L: string in pTwinnedLines do
-          if L.StartsWith(Runner + ' ->') and (Pos(UnitName, L) > 0) then Linked:= True;
+          if L.StartsWith(Runner + ' ->') and L.Contains(UnitName) then Linked:= True;
         if not Linked then
           Result:= Result + [Format('P5 spawn-list %s: no TWINNED.txt row "%s -> ...%s" ties the unit to the runner', [Runner, Runner, UnitName])];
         Units.Add(Target.ToLower);
