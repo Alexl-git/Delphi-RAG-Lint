@@ -1940,3 +1940,10 @@ autodoc__run_doc_p3_strip_collision	9f368dd9c	PASS	PASS	exe
 autodoc__run_doc_p3_harvest_scan	9f368dd9c	PASS	PASS	exe
 plugin__run_plugin_fix_command	ddcf0e56a	PASS	PASS	exe
 plugin__run_plugin_manifest_layout_v2	ddcf0e56a	PASS	PASS	exe
+autotest__run_v167_RCF3	2ccf8eb38	PASS	PASS	exe
+autotest__run_v163_LKMENU	acb152d7d	PASS	PASS	exe
+autotest__run_v164_enumgen	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMTC_enum_bytetag	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMT_A1	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMT_A2	acb152d7d	PASS	PASS	exe
+autotest__run_v165_ORMT_A3	acb152d7d	PASS	PASS	exe
