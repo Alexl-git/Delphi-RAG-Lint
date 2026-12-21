@@ -1349,6 +1349,16 @@ $covVerbFlags = @($(if ($covVerbSpan -and $covVerbSpan.Success) { [regex]::Match
 Check 'check 9: the coverage verb''s own flag table was read' ($covVerbFlags.Count -ge 5) `
   "only $($covVerbFlags.Count) flag(s) read from VERB_FLAG_NAMES in $covVerbSrcPath -- was the table renamed or moved?"
 foreach ($f in $covVerbFlags) { [void]$accepted.Add($f) }
+# `describe` and `ai-credential` (2.2 AIDESC2), from DESCRIBE_FLAG_NAMES / AI_CREDENTIAL_FLAG_NAMES of DRagLint.Ai.Verbs; same control.
+$aiVerbsSrcPath = Join-Path $Repo 'src\ai\DRagLint.Ai.Verbs.pas'
+$aiVerbsText = $(if (Test-Path -LiteralPath $aiVerbsSrcPath) { [IO.File]::ReadAllText($aiVerbsSrcPath) } else { '' })
+$describeSpan = [regex]::Match($aiVerbsText, "(?s)DESCRIBE_FLAG_NAMES\s*:\s*array\[[^\]]*\]\s*of\s*string\s*=\s*\((.*?)\);")
+$describeFlags = @($(if ($describeSpan.Success) { [regex]::Matches($describeSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+$aiCredSpan = [regex]::Match($aiVerbsText, "(?s)AI_CREDENTIAL_FLAG_NAMES\s*:\s*array\[[^\]]*\]\s*of\s*string\s*=\s*\((.*?)\);")
+$aiCredFlags = @($(if ($aiCredSpan.Success) { [regex]::Matches($aiCredSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the describe and ai-credential flag tables were read' (($describeFlags.Count -ge 3) -and ($aiCredFlags.Count -ge 2)) `
+  "read $($describeFlags.Count) / $($aiCredFlags.Count) flag(s) from DESCRIBE_FLAG_NAMES / AI_CREDENTIAL_FLAG_NAMES in $aiVerbsSrcPath -- were the tables renamed or moved?"
+foreach ($f in ($describeFlags + $aiCredFlags)) { [void]$accepted.Add($f) }
 # `team-site` likewise, from TEAM_SITE_FLAG_NAMES of DRagLint.CLI.TeamSite; same control.
 $teamSiteSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.TeamSite.pas'
 $teamSiteSpan = $(if (Test-Path -LiteralPath $teamSiteSrcPath) {
@@ -1461,7 +1471,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'communities' = $communitiesFlags; 'import-tests' = $impTestsFlags; 'tests' = $testsFlags; 'coverage' = $covVerbFlags; 'team-site' = $teamSiteFlags; 'data' = $dataFlags; 'datamodule' = $dmFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'communities' = $communitiesFlags; 'import-tests' = $impTestsFlags; 'tests' = $testsFlags; 'coverage' = $covVerbFlags; 'team-site' = $teamSiteFlags; 'describe' = $describeFlags; 'ai-credential' = $aiCredFlags; 'data' = $dataFlags; 'datamodule' = $dmFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

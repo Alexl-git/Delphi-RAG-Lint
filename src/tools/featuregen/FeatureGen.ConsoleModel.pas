@@ -128,13 +128,13 @@ const
   WRITE_FLAGS: TArray<string> = [FLAG_APPLY, '--replace', '--in-place', '--discard', '--save', '--update-doc'];
 
   { Commands whose plain run writes although their usage line does not show it (no --dry-run, no needed --output). }
-  WRITING: TArray<string> = ['compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
+  WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
     'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
     'repo init', 'repo restore', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
     'workspace index'];
 
   { Commands that only read: they answer, or write the one report the user names with --output. }
-  READ_ONLY: TArray<string> = ['ambiguous-calls', 'arch-diagram', 'ask', 'ask round-trip', 'bench-context', 'bookmarks', 'butterfly', 'call-path',
+  READ_ONLY: TArray<string> = ['ai-credential status', 'ambiguous-calls', 'arch-diagram', 'ask', 'ask round-trip', 'bench-context', 'bookmarks', 'butterfly', 'call-path',
     'callgraph', 'check-ast', 'check-init', 'check-unit', 'communities', 'compare', 'context', 'convert-scaffold', 'convert-validate', 'coverage', 'cycles', 'data list',
     'data modules', 'data probe', 'datamodule list', 'datamodule report', 'datamodule split', 'deps-report', 'diff', 'doc-drift', 'dump-call-edges', 'dump-refs',
     'exception-facts', 'explain', 'explorer', 'explorer', 'export enums', 'find-callees', 'find-deadcode', 'forms-csv', 'gain', 'generate-docs', 'generate-test',

@@ -3,10 +3,6 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.2.0 -- unreleased
-
-### Data modules
-- New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
 
 ## v2.1.0 -- unreleased
 
@@ -55,6 +51,12 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 ### Autofix
 - `lint --fix --apply` through the compile gate: when a pass rewrites several files and only some of them fail to compile, the gate retries once without those files and writes the rest. Each left-out file is named on a `LEFT OUT (compile-error)` line with its compiler error; the summary counts it, and `--json` marks its findings `"applied": false`. Before, the whole pass was refused.
 - `locale-sensitive-conversion` fix: a `Format` with a float specifier written into a persistence sink (`.AsString :=`, `WriteString`, `AddPair`, `SetValue`, `.Values[..]`) gains `TFormatSettings.Invariant`, as `StrToFloat` / `FloatToStr` there already did. Conversions that parse input or build display text are still left to you: the intended locale cannot be read from the code.
+
+### Data modules
+- New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
+### Charts
+- New, opt-in and OFF by default: an AI-written, labelled description beside a chart (`ask --describe`, `ask --describe-dry-run`, `describe --bundle`). One OpenAI-compatible endpoint (default local Ollama); the model sees only the chart's `facts.json` (names, relative files, lines, counts), never source; the answer is validated against the facts or nothing is written. Every `ask` bundle now holds `facts.json` and `meta.json` names its hash.
+- New: `ai-credential set|clear|status`, the one AI key store (Windows Credential Manager; `DRAGLINT_AI_KEY` is only the headless fallback).
 
 ## v2.0.1 -- 2026-12-21
 
