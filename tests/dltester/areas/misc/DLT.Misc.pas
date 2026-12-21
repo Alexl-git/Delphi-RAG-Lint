@@ -132,18 +132,29 @@ end;
 const
   ORACLE_JS = 'tests\preprocess\oracle\preprocessor\preprocess.js';
 
+/// Path where preprocess.js must exist: env DRAGLINT_PP_ORACLE (a folder; no fallback when set, so a
+/// bad value fails closed) else the in-repo copy. lib\render.js reads the same env.
+function OracleJs: string;
+begin
+  var Dir: string:= GetEnvironmentVariable('DRAGLINT_PP_ORACLE');
+  if Dir <> '' then
+    Result:= TPath.Combine(Dir, 'preprocess.js')
+  else
+    Result:= TDLPaths.Repo(ORACLE_JS);
+end;
+
 class function TMisc.OracleWhy(pNodeFound: Boolean; const pPreprocessJs: string): string;
 begin
   Result:= '';
   if not pNodeFound then
     Result:= 'node is not on PATH';
   if not TFile.Exists(pPreprocessJs) then
-    Result:= Result + (if Result = '' then '' else '; ') + 'the JS preprocessor is not in tests\preprocess\oracle\preprocessor';
+    Result:= Result + (if Result = '' then '' else '; ') + 'oracle absent: ' + pPreprocessJs;
 end;
 
 class function TMisc.OracleOk(out pWhy: string): Boolean;
 begin
-  pWhy:= OracleWhy(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', TDLPaths.Repo(ORACLE_JS));
+  pWhy:= OracleWhy(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', OracleJs);
   Result:= pWhy = '';
 end;
 
@@ -156,7 +167,7 @@ end;
 
 class procedure TMisc.RequireOracle;
 begin
-  RequireOracleAt(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', TDLPaths.Repo(ORACLE_JS));
+  RequireOracleAt(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', OracleJs);
 end;
 
 class function TMisc.Oracle(const pFile: string; const pExtra: array of string; const pWork: string): string;
