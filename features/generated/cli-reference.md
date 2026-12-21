@@ -479,6 +479,7 @@ drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--project` | `<X.dproj>` |  |  |
 | `--platform` | `<p>` |  |  |
 | `--rsvars` | `<bat>` |  |  |
@@ -829,11 +830,12 @@ Described in:
 Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate.
 
 ```text
-drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]
+drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--class` | `<name>` |  |  |
 | `--members` | `<a,b>` |  |  |
 | `--name` | `<IFoo>` |  |  |
@@ -858,11 +860,12 @@ Described in [Extract an interface from the members used (scratch + compile gate
 Pulls a run of statements out of a routine into a new method.
 
 ```text
-drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method
+drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--in` | `<F>` |  |  |
 | `--from-line` | `<L1>` |  |  |
 | `--to-line` | `<L2>` |  |  |
@@ -1357,11 +1360,12 @@ Described in [init: one command from a project to a wired AI client](../../docs/
 Names what an initialization section does; --apply moves its body verbatim into a run-once routine, through a scratch build and the compile gate.
 
 ```text
-drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj>) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]
+drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--unit` | `<name>` |  |  |
 | `--all` |  |  |  |
 | `--name` | `<routine>` |  |  |
@@ -1902,11 +1906,12 @@ Described in [Migrate saved reports](../../docs/wiki/migrate-reports.md).
 Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate.
 
 ```text
-drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]
+drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--routine` | `<QName>` |  |  |
 | `--param` | `<name>` |  |  |
 | `--all` |  |  |  |
@@ -2232,6 +2237,7 @@ drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--kind` |  |  |  |
 | `--name` | `<QName>` |  |  |
 | `--to` | `<New>` |  |  |
@@ -2550,6 +2556,7 @@ drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - de
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--name` | `<QName>` |  |  |
 | `--json` |  |  |  |
 | `--apply` |  |  |  |
@@ -2881,6 +2888,7 @@ drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--preview-json` |  |  |  |
 | `--db` | `<db>` |  |  |
 | `--in` | `<F>` |  |  |
 | `--line` | `<N>` |  |  |

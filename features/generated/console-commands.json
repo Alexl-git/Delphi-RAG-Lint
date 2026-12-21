@@ -3480,7 +3480,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>",
+      "usage": "rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>",
       "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)",
       "params": [
         {
@@ -3514,6 +3514,10 @@
           "name": "--apply",
           "kind": "switch",
           "writes": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch"
         },
         {
           "name": "--no-backup",
@@ -3560,7 +3564,8 @@
         {
           "alternatives": [
             ["--plan"],
-            ["--apply"]
+            ["--apply"],
+            ["--preview-json"]
           ]
         }
       ]
@@ -3573,7 +3578,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--no-backup] [--project <X.dproj>]",
+      "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]",
       "summary": "- routine-local rename (param/var autofix)",
       "params": [
         {
@@ -3626,6 +3631,10 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
         },
@@ -3639,7 +3648,8 @@
         {
           "alternatives": [
             ["--plan"],
-            ["--apply"]
+            ["--apply"],
+            ["--preview-json"]
           ]
         }
       ]
@@ -3652,7 +3662,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run] [--no-backup]",
+      "usage": "rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]",
       "summary": "(--in: file the name was asked from; ranks the not-found candidates)\n(--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)\n(an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)",
       "writes": true,
       "params": [
@@ -3683,8 +3693,20 @@
           "kind": "switch"
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--dry-run"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
@@ -4114,7 +4136,7 @@
       "title": "create-enum-helper",
       "about": "Generates a Byte-family record helper (ToByte/FromByte/ToInteger/ FromInteger/ToString/FromString) for an enum type",
       "wikiPage": "create-enum-helper",
-      "usage": "create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- generate a Byte-family record helper for an enum\n--methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)\nidempotent: a helper for the enum already indexed anywhere -> action=exists, no edit",
       "params": [
         {
@@ -4130,6 +4152,10 @@
         },
         {
           "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--preview-json",
           "kind": "switch"
         },
         {
@@ -4176,6 +4202,14 @@
           "name": "--build-timeout",
           "arg": "<s>",
           "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
@@ -4288,7 +4322,7 @@
       "title": "safe-delete",
       "about": "Deletes a symbol if and only if it has zero references in the index",
       "wikiPage": "safe-delete",
-      "usage": "safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]",
+      "usage": "safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]",
       "summary": "- delete a symbol iff it has zero references",
       "params": [
         {
@@ -4305,6 +4339,10 @@
           "name": "--apply",
           "kind": "switch",
           "writes": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch"
         },
         {
           "name": "--no-backup",
@@ -4334,6 +4372,14 @@
           "name": "--build-timeout",
           "arg": "<s>",
           "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
@@ -4460,7 +4506,7 @@
       "title": "extract-method",
       "about": "Pulls a run of statements out of a routine into a new method",
       "wikiPage": "extract-method",
-      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- pull a statement run into a new method",
       "params": [
         {
@@ -4497,6 +4543,10 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
         },
@@ -4525,6 +4575,14 @@
           "arg": "<s>",
           "kind": "int"
         }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
+        }
       ]
     },
     {
@@ -4535,7 +4593,7 @@
       "title": "unwith",
       "about": "Removes with blocks, proving every name binds to what it bound before",
       "wikiPage": "unwith",
-      "usage": "unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]",
+      "usage": "unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]",
       "summary": "- remove with blocks, proved binding by binding",
       "params": [
         {
@@ -4571,6 +4629,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -4630,7 +4694,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {
@@ -11422,7 +11487,7 @@
       "title": "Extract an interface from the members used (scratch + compile gate)",
       "about": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate",
       "wikiPage": "extract-interface",
-      "usage": "extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "summary": "see wiki page: extract-interface",
       "params": [
         {
@@ -11448,6 +11513,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -11521,7 +11592,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {
@@ -11904,7 +11976,7 @@
       "title": "Prepare heavy initialization for lazy loading (first phase)",
       "about": "Names what an initialization section does; --apply moves its body verbatim into a run-once routine, through a scratch build and the compile gate",
       "wikiPage": "lazy-init",
-      "usage": "lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj>) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "summary": "see wiki page: lazy-init",
       "params": [
         {
@@ -11937,6 +12009,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -12007,7 +12085,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {
@@ -13118,7 +13197,7 @@
       "title": "Narrow parameter types (compile-gated)",
       "about": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate",
       "wikiPage": "narrow-param",
-      "usage": "narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
+      "usage": "narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
       "summary": "see wiki page: narrow-param",
       "params": [
         {
@@ -13157,6 +13236,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -13222,7 +13307,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {

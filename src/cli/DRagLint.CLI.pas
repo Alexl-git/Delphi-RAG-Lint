@@ -94,7 +94,7 @@ uses
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
-  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }
+  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
   , DRagLint.Lint.GeneratedCode { DropForGeneratedCode -- FinalizeAndOutput: size / complexity rules skip generator-marked units (v162 ORMGEN5.2 D4) }
@@ -24915,7 +24915,7 @@ begin
     if PStale <> '' then P.Refuse(PREVIEW_REFUSE_STALE_FILE, PStale)
     else if Length(pProof.Refusals) > 0 then
       P.Refuse('rename-not-proved', Format('%d occurrence(s) not proved; first: %s', [Length(pProof.Refusals),
-        RefusalLine(pProof.Refusals[0])]))
+        DRagLint.Refactor.RenameProof.RefusalLine(pProof.Refusals[0])]))
     else
       for var GF: TGateFile in RenameGateFiles(pProof.Edits) do PreviewAddRewrite(P, GF.Path, GF.Bytes);
     Exit(EmitPreview(P));

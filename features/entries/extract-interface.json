@@ -13,8 +13,11 @@
       "type": "cli",
       "verb": "extract-interface",
       "example": "drag-lint extract-interface --class <name> --plan --db <db>",
-      "usage": "drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "flags": [
+        {
+          "name": "--preview-json"
+        },
         {
           "name": "--class",
           "arg": "<name>"
@@ -75,14 +78,14 @@
           "arg": "json"
         }
       ],
-      "help": ["  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class: plan by default, every refusal named, --apply through a scratch build and the compile gate"]
+      "help": ["  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class: plan by default, every refusal named, --apply through a scratch build and the compile gate"]
     }
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
-    "surfaceHash": "4ad9edae89b45df697219294293408755b5619b9531ad80e44179a9e14bcfe28"
+    "build": "2.0.0",
+    "surfaceHash": "25915aa63bb197f753247cb58cc2022d950820a53bb3791065f7433d7684ab25"
   }
 }

@@ -10886,6 +10886,9 @@
           "usage": "drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - generate a Byte-family record helper for an enum",
           "flags": [
             {
+              "name": "--preview-json"
+            },
+            {
               "name": "--project",
               "arg": "<X.dproj>"
             },
@@ -10930,7 +10933,7 @@
             }
           ],
           "helpOrder": 64,
-          "help": ["  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - generate a Byte-family record helper for an enum", "     --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)", "     idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit"]
+          "help": ["  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - generate a Byte-family record helper for an enum", "     --methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)", "     idempotent: a helper for the enum already indexed anywhere -> action=exists, no edit"]
         },
         {
           "type": "ide-menu",
@@ -10972,8 +10975,11 @@
           "type": "cli",
           "verb": "extract-interface",
           "example": "drag-lint extract-interface --class <name> --plan --db <db>",
-          "usage": "drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+          "usage": "drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
           "flags": [
+            {
+              "name": "--preview-json"
+            },
             {
               "name": "--class",
               "arg": "<name>"
@@ -11034,15 +11040,15 @@
               "arg": "json"
             }
           ],
-          "help": ["  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class: plan by default, every refusal named, --apply through a scratch build and the compile gate"]
+          "help": ["  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class: plan by default, every refusal named, --apply through a scratch build and the compile gate"]
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "4ad9edae89b45df697219294293408755b5619b9531ad80e44179a9e14bcfe28"
+        "build": "2.0.0",
+        "surfaceHash": "25915aa63bb197f753247cb58cc2022d950820a53bb3791065f7433d7684ab25"
       }
     },
     {
@@ -11122,7 +11128,7 @@
           "type": "cli",
           "verb": "extract-method",
           "example": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> --apply",
-          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
+          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
           "flags": [
             {
               "name": "--apply"
@@ -11196,8 +11202,11 @@
         {
           "type": "cli",
           "verb": "extract-method",
-          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
+          "usage": "drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - pull a statement run into a new method",
           "flags": [
+            {
+              "name": "--preview-json"
+            },
             {
               "name": "--in",
               "arg": "<F>"
@@ -11244,7 +11253,7 @@
             }
           ],
           "helpOrder": 68,
-          "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method"]
+          "help": ["  drag-lint extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - pull a statement run into a new method"]
         },
         {
           "type": "ide-menu",
@@ -11265,10 +11274,10 @@
       ],
       "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "ae4b830ee20f58a05cc70892ed755e6cde68af5cce46dfb2ac0ebb15295d872d"
+        "build": "2.0.0",
+        "surfaceHash": "cc7475704a8220d5c86877ebb6749b046ce820a88ea4ec5463f691db2441e3eb"
       }
     },
     {
@@ -11431,8 +11440,11 @@
           "type": "cli",
           "verb": "narrow-param",
           "example": "drag-lint narrow-param --routine <QName> --plan --db <db>",
-          "usage": "drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
+          "usage": "drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
           "flags": [
+            {
+              "name": "--preview-json"
+            },
             {
               "name": "--routine",
               "arg": "<QName>"
@@ -11488,15 +11500,15 @@
               "arg": "json"
             }
           ],
-          "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
+          "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-20",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
-        "surfaceHash": "784b27b33ecdaddb5f47a51ff08ffe78033e768a302cc2829a6add2553f145c8"
+        "build": "2.0.0",
+        "surfaceHash": "6c05e7eaf8dc268e11b9864b1546465bf20f520fce79ec8c141fe0aec8eae469"
       }
     },
     {
@@ -11514,8 +11526,11 @@
           "type": "cli",
           "verb": "lazy-init",
           "example": "drag-lint lazy-init --all --plan --db <db>",
-          "usage": "drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj>) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+          "usage": "drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
           "flags": [
+            {
+              "name": "--preview-json"
+            },
             {
               "name": "--unit",
               "arg": "<name>"
@@ -11571,15 +11586,15 @@
               "arg": "json"
             }
           ],
-          "help": ["  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj>) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - name what an initialization section does and move its body verbatim into a run-once routine: plan by default, every refusal named, --apply through a scratch build and the compile gate; --defer (one --unit) moves the call to the first use"]
+          "help": ["  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - name what an initialization section does and move its body verbatim into a run-once routine: plan by default, every refusal named, --apply through a scratch build and the compile gate; --defer (one --unit) moves the call to the first use"]
         }
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "6aa57b8d947b01bf7871f6b3bbc8c7f9f9029f29b76e86d178c3e89f4a9aaac2"
+        "build": "2.0.0",
+        "surfaceHash": "edbe1f90971e5cf652bac877356a7a913d12e915107cf2ece1c285330cf83422"
       }
     },
     {
@@ -11870,6 +11885,9 @@
           "usage": "drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate",
           "flags": [
             {
+              "name": "--preview-json"
+            },
+            {
               "name": "--kind"
             },
             {
@@ -11921,7 +11939,7 @@
             }
           ],
           "helpOrder": 59,
-          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
+          "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
         }
       ],
       "audience": "both",
@@ -11945,10 +11963,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "dd93025de6b320ea29f550a90f944fecf52db25153a40b349e9d7767c61bdc5d"
+        "build": "2.0.0",
+        "surfaceHash": "dd9b1061f5ed8e0ae336fd6cc4f85c23165f7233ab1bfb76c61390e8d6bd9cd4"
       }
     },
     {
@@ -11967,6 +11985,9 @@
           "verb": "safe-delete",
           "usage": "drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - delete a symbol iff it has zero references",
           "flags": [
+            {
+              "name": "--preview-json"
+            },
             {
               "name": "--name",
               "arg": "<QName>"
@@ -12001,7 +12022,7 @@
             }
           ],
           "helpOrder": 67,
-          "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
+          "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
         },
         {
           "type": "ide-menu",
@@ -12096,6 +12117,9 @@
           "usage": "drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json] - remove with blocks, proved binding by binding",
           "flags": [
             {
+              "name": "--preview-json"
+            },
+            {
               "name": "--db",
               "arg": "<db>"
             },
@@ -12156,7 +12180,7 @@
             }
           ],
           "helpOrder": 69,
-          "help": ["  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding"]
+          "help": ["  drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]  - remove with blocks, proved binding by binding"]
         },
         {
           "type": "cli",
@@ -12218,10 +12242,10 @@
       ],
       "notes": "lane 144 unwith; guard tests\\autotest\\run_unwith.ps1",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "8433300beda108050279e7ee108a80c70294d2a5b1d82fa7b1fa165f9551b425"
+        "build": "2.0.0",
+        "surfaceHash": "1e558ddebea358db40e70255da45ee8af4d7ea1cf10dc660e6a4f2991fdd0e6e"
       }
     },
     {

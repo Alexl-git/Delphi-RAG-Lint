@@ -133,7 +133,7 @@ type
 /// <param name="pText">The decoded text.</param>
 /// <returns>Lines without breaks; a text ending in a break gets one final empty line; '' gives one empty line.</returns>
 /// <remarks>Pure. Breaks are CRLF, LF or a lone CR.</remarks>
-function SplitPreviewLines(const pText: string): TArray<string>;
+function SplitPreviewLines(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@c718 -- refactor-preview/1 contract API: F02 (IDE dialog model) and F13 (MCP) consume it; DLTester v210refprev pins it
 
 /// <summary>The unified hunks that turn pOld into pNew.</summary>
 /// <param name="pOld">The current text.</param>
@@ -141,7 +141,7 @@ function SplitPreviewLines(const pText: string): TArray<string>;
 /// <param name="pContext">Context lines around each change.</param>
 /// <returns>Hunks top to bottom; nil when the line lists are equal.</returns>
 /// <remarks>Pure. Line diff by Myers' O(ND) algorithm over SplitPreviewLines of both texts.</remarks>
-function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTEXT_LINES): TArray<TPreviewHunk>;
+function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTEXT_LINES): TArray<TPreviewHunk>;  // dl:ok unused-public-symbol@8f19 -- refactor-preview/1 contract API (F02 / F13 consumers, DLTester v210refprev)
 
 /// <summary>Applies hunks to a text: the inverse of DiffToHunks, used by consumers and the byte-equal check.</summary>
 /// <param name="pOld">The current text.</param>
@@ -150,7 +150,7 @@ function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTE
 /// <param name="pNew">Out: the new text, lines joined by pLineBreak.</param>
 /// <returns>False when a context or removed line does not match pOld (the preview is stale); pNew is then ''.</returns>
 /// <remarks>Pure.</remarks>
-function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;
+function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;  // dl:ok unused-public-symbol@b73b -- refactor-preview/1 contract API: the consumers' hunk applier (F02 / F13), pinned by DLTester v210refprev
   out pNew: string): Boolean;
 
 /// <summary>The preview of a TTextEdit plan: the edits applied in memory exactly as TTextEditApplier.Apply would.</summary>
@@ -175,7 +175,7 @@ procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string;
 /// <param name="pArgs">The arguments as typed (argv[1..]).</param>
 /// <returns>One command line; an argument holding a space or quote is double-quoted (inner quotes doubled as \").</returns>
 /// <remarks>Pure. --plan / --dry-run are dropped; --apply is not added twice.</remarks>
-function PreviewApplyCmd(const pExe: string; const pArgs: TArray<string>): string;
+function PreviewApplyCmd(const pExe: string; const pArgs: TArray<string>): string;  // dl:ok unused-public-symbol@c845 -- refactor-preview/1 contract API (F02 / F13 build apply commands), pinned by DLTester v210refprev
 
 /// <summary>PreviewApplyCmd over this process's own command line.</summary>
 /// <returns>The apply command line.</returns>
@@ -190,7 +190,7 @@ function EmitPreview(const pPreview: TRefactorPreview): Integer;
 implementation
 
 uses
-  System.Classes, System.JSON, System.IOUtils, System.Generics.Collections;
+  System.Classes, System.JSON, System.IOUtils, System.Math, System.Generics.Collections;
 
 const
   LB_CRLF = 'crlf';
@@ -306,7 +306,7 @@ begin
   M:= Length(B);
   MaxD:= N + M;
   Off:= MaxD + 1;
-  SetLength(V, 2 * MaxD + 3);
+  SetLength(V, Off + Off + 1);
   Trace:= TList<TArray<Integer>>.Create;
   Rev:= TList<TDiffOp>.Create;
   try
@@ -318,10 +318,9 @@ begin
       K:= -D;
       while K <= D do
       begin
-        if (K = -D) or ((K <> D) and (V[Off + K - 1] < V[Off + K + 1])) then X:= V[Off + K + 1]
-        else X:= V[Off + K - 1] + 1;
-        Y:= X - K;
-        while (X < N) and (Y < M) and (A[X] = B[Y]) do  // dl:ok index-possibly-out-of-range -- the loop condition bounds X < N = Length(A) and Y < M = Length(B); X, Y >= 0 on every Myers path
+        X:= if (K = -D) or ((K <> D) and (V[Off + K - 1] < V[Off + K + 1])) then V[Off + K + 1] else V[Off + K - 1] + 1;  // dl:ok index-possibly-out-of-range@c975 -- Myers bounds: X, Y stay in [0, N] x [0, M] on every path (V holds reached x per diagonal); A[X] / B[Y] are read only under X < N and Y < M
+        Y:= X - K;  // dl:ok index-possibly-out-of-range@da37 -- Myers bounds: X, Y stay in [0, N] x [0, M] on every path (V holds reached x per diagonal); A[X] / B[Y] are read only under X < N and Y < M
+        while (X < N) and (Y < M) and (A[X] = B[Y]) do
         begin
           Inc(X);
           Inc(Y);
@@ -343,9 +342,7 @@ begin
     begin
       V:= Trace[D];
       K:= X - Y;
-      var PrevK: Integer;
-      if (K = -D) or ((K <> D) and (V[Off + K - 1] < V[Off + K + 1])) then PrevK:= K + 1
-      else PrevK:= K - 1;
+      var PrevK: Integer:= if (K = -D) or ((K <> D) and (V[Off + K - 1] < V[Off + K + 1])) then K + 1 else K - 1;
       var PrevX: Integer:= V[Off + PrevK];
       var PrevY: Integer:= PrevX - PrevK;
       if D = 0 then
@@ -355,7 +352,7 @@ begin
       end;
       while (X > PrevX) and (Y > PrevY) do
       begin
-        Dec(X);
+        Dec(X);  // dl:ok index-possibly-out-of-range@7025 -- backtrack: the diagonal loop runs only while X > PrevX >= 0 and Y > PrevY >= 0, so A[X] after Dec is in range
         Dec(Y);
         Op.Op:= OP_EQUAL;
         Op.Text:= A[X];
@@ -365,13 +362,13 @@ begin
       begin
         if X = PrevX then
         begin
-          Dec(Y);
+          Dec(Y);  // dl:ok index-possibly-out-of-range@5287 -- backtrack insert step: Y > PrevY >= 0 before Dec, B[Y] is in range
           Op.Op:= OP_INSERT;
           Op.Text:= B[Y];
         end
         else
         begin
-          Dec(X);
+          Dec(X);  // dl:ok index-possibly-out-of-range@7025 -- backtrack delete step: X > PrevX >= 0 before Dec, A[X] is in range
           Op.Op:= OP_DELETE;
           Op.Text:= A[X];
         end;
@@ -406,7 +403,7 @@ begin
     OldNo[I + 1]:= OldNo[I] + Ord(Ops[I].Op <> OP_INSERT);
     NewNo[I + 1]:= NewNo[I] + Ord(Ops[I].Op <> OP_DELETE);
   end;
-  I:= 0;
+  I:= 0;  // dl:ok index-possibly-out-of-range@e7d2 -- the while guard I <= High(Ops) precedes every Ops[I]
   while I <= High(Ops) do
   begin
     if Ops[I].Op = OP_EQUAL then
@@ -424,10 +421,8 @@ begin
       else if J - Last > 2 * pContext then Break;
       Inc(J);
     end;
-    First:= First - pContext;
-    if First < 0 then First:= 0;
-    Next:= Last + pContext;
-    if Next > High(Ops) then Next:= High(Ops);
+    First:= Max(First - pContext, 0);  // dl:ok index-possibly-out-of-range@d47c -- First is clamped to [0, High(Ops)] and OldNo / NewNo have Length(Ops) + 1 entries
+    Next:= Min(Last + pContext, High(Ops));
     H:= Default(TPreviewHunk);
     H.OldLines:= OldNo[Next + 1] - OldNo[First];
     H.NewLines:= NewNo[Next + 1] - NewNo[First];
@@ -566,7 +561,7 @@ begin
     pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('%s does not exist', [pPath]));
     Exit;
   end;
-  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(pPath), OldText);
+  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(pPath), OldText);  // dl:ok taint-path-traversal@1dee -- pPath is the file a refactor verb rewrites (from its own plan / the index), read only to diff it; the chain via TStudioEnv registry roots is the index's provenance, not user input
   TTextFileFormat.Decode(pNewBytes, NewText);
   AddFile(pPreview, pPath, TextFileEncodingName(Fmt), OldText, NewText);
 end;
@@ -581,21 +576,27 @@ end;
 function PreviewApplyCmd(const pExe: string; const pArgs: TArray<string>): string;
 var
   HasApply: Boolean;
+  Parts   : TList<string>;
 begin
   HasApply:= False;
   for var A: string in pArgs do
     if A = '--apply' then HasApply:= True;
-  Result:= QuoteArg(pExe);
-  for var A: string in pArgs do
-  begin
-    if (A = '--plan') or (A = '--dry-run') then Continue;
-    if A = '--preview-json' then
+  Parts:= TList<string>.Create;
+  try
+    Parts.Add(QuoteArg(pExe));
+    for var A: string in pArgs do
     begin
-      if not HasApply then Result:= Result + ' --apply';
-      HasApply:= True;
-      Continue;
+      if (A = '--plan') or (A = '--dry-run') then Continue;
+      if A <> '--preview-json' then Parts.Add(QuoteArg(A))
+      else if not HasApply then
+      begin
+        Parts.Add('--apply');
+        HasApply:= True;
+      end;
     end;
-    Result:= Result + ' ' + QuoteArg(A);
+    Result:= string.Join(' ', Parts.ToArray);
+  finally
+    Parts.Free;
   end;
 end;
 

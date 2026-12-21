@@ -24,8 +24,11 @@
       "type": "cli",
       "verb": "narrow-param",
       "example": "drag-lint narrow-param --routine <QName> --plan --db <db>",
-      "usage": "drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
+      "usage": "drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
       "flags": [
+        {
+          "name": "--preview-json"
+        },
         {
           "name": "--routine",
           "arg": "<QName>"
@@ -81,14 +84,14 @@
           "arg": "json"
         }
       ],
-      "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
+      "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
     }
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-20",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
-    "surfaceHash": "784b27b33ecdaddb5f47a51ff08ffe78033e768a302cc2829a6add2553f145c8"
+    "build": "2.0.0",
+    "surfaceHash": "6c05e7eaf8dc268e11b9864b1546465bf20f520fce79ec8c141fe0aec8eae469"
   }
 }
