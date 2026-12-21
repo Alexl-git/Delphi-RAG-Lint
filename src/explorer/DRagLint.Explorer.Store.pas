@@ -88,11 +88,12 @@ const
   SQL_EVENTS = 'SELECT file_id AS form, COUNT(*) AS n FROM refs WHERE kind = ''event-binding'' GROUP BY file_id';
   SQL_TABLES = 'SELECT s.file_id AS fid, f.sql_reads AS r, f.sql_writes AS w FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ' +
     'WHERE f.sql_reads IS NOT NULL OR f.sql_writes IS NOT NULL';
-  SQL_ROUTINES = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
+  SQL_ROUTINES = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS line, ' +
     'f.cyclomatic AS n FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id JOIN files p ON p.id = s.file_id ' +
     'WHERE f.cyclomatic > 1 ORDER BY f.cyclomatic DESC, s.qualified_name, p.path, line';
-  { all routines with their own numbers; their order is made in code }
-  SQL_CODE = 'SELECT s.id AS id, s.file_id AS fid, s.qualified_name AS qname, s.start_line AS decl, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
+  { all routines with their own numbers; their order is made in code. v210 TAILS21B (G12): impl_start_line is 0, not NULL,
+    for a routine without a body here (an interface method) and for initialization / finalization: NULLIF, or line 0 }
+  SQL_CODE = 'SELECT s.id AS id, s.file_id AS fid, s.qualified_name AS qname, s.start_line AS decl, COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS line, ' +
     'f.body_loc AS loc, f.cyclomatic AS n FROM symbols s LEFT JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.kind IN (''method'', ' +
     '''function'', ''procedure'', ''constructor'', ''destructor'', ''operator'', ''initialization'', ''finalization'')';
   SQL_CODE_CALLS = 'SELECT DISTINCT r.enclosing_symbol_id AS src, e.target_symbol_id AS dst FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +

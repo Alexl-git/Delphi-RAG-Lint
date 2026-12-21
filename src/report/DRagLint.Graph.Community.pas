@@ -239,6 +239,8 @@ end;
 
 { each node moves to the neighbour group with the largest gain until nothing moves; groups are numbered by their first node }
 function OneLevel(const pGraph: TCommunityGraph; pResolution: Integer; out pGroups: Integer): TArray<Integer>;
+const
+  GAIN_INT64_BOUND = 4.0e18; { under High(Int64) ~ 9.2e18, with room for the subtraction }
 begin
   var Count:= Length(pGraph.Next);
   var Group: TArray<Integer>;
@@ -259,6 +261,14 @@ begin
   end;
   { the gain of every group scaled by COMMUNITY_RESOLUTION_ONE: at resolution 1.0 the same order as 2m k_in - Sigma k }
   var Scaled:= TwiceAll * COMMUNITY_RESOLUTION_ONE;
+  { v210 TAILS21B (G13): r * Sigma_tot * k is bounded by r * (2m)^2; past GAIN_INT64_BOUND (a huge --resolution, or a big
+    weighted graph) the Int64 product overflowed and the gains came out wrapped. Then the gain is a Double (exact below
+    2^53, monotonic above); below the bound the integer path is unchanged, so every ordinary run stays byte-identical. }
+  var InFloat:= (Double(pResolution) * TwiceAll * TwiceAll > GAIN_INT64_BOUND) or (Double(Scaled) * TwiceAll > GAIN_INT64_BOUND);
+  var FloatGain:= function(pLinks, pTotal, pDegree: Int64): Double
+    begin
+      Result:= Double(Scaled) * pLinks - Double(pResolution) * pTotal * pDegree;
+    end;
   var Moved:= True;
   var Round:= 0;
   while Moved and (Round < MAX_ROUNDS) do
@@ -272,16 +282,34 @@ begin
       for var N in pGraph.Next[V] do
         Inc(Links[Group[N.Key]], N.Value);
       var Best:= Home;
-      var Stay:= Scaled * Links[Home] - pResolution * Total[Home] * Degree[V];
-      var BestGain:= Stay;
-      for var N in pGraph.Next[V] do
+      if InFloat then
       begin
-        var G:= Group[N.Key];
-        var Gain:= Scaled * Links[G] - pResolution * Total[G] * Degree[V];
-        if (Gain > Stay) and ((Gain > BestGain) or ((Gain = BestGain) and (G < Best))) then
+        var StayF:= FloatGain(Links[Home], Total[Home], Degree[V]);
+        var BestF:= StayF;
+        for var N in pGraph.Next[V] do
         begin
-          Best:= G;
-          BestGain:= Gain;
+          var G:= Group[N.Key];
+          var GainF:= FloatGain(Links[G], Total[G], Degree[V]);
+          if (GainF > StayF) and ((GainF > BestF) or ((GainF = BestF) and (G < Best))) then
+          begin
+            Best:= G;
+            BestF:= GainF;
+          end;
+        end;
+      end
+      else
+      begin
+        var Stay:= Scaled * Links[Home] - pResolution * Total[Home] * Degree[V];
+        var BestGain:= Stay;
+        for var N in pGraph.Next[V] do
+        begin
+          var G:= Group[N.Key];
+          var Gain:= Scaled * Links[G] - pResolution * Total[G] * Degree[V];
+          if (Gain > Stay) and ((Gain > BestGain) or ((Gain = BestGain) and (G < Best))) then
+          begin
+            Best:= G;
+            BestGain:= Gain;
+          end;
         end;
       end;
       for var N in pGraph.Next[V] do
