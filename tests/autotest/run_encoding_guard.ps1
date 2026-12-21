@@ -172,7 +172,7 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if (-not $Ok) { $script:Failed = $true }
 }
 
-$Repo = (Resolve-Path $Repo).Path.TrimEnd('\')  # a trailing backslash shifts every relative path below (control: ..._barecr_control.ps1 E)
+$Repo = (Resolve-Path $Repo).Path.TrimEnd('\')  # a trailing backslash shifts every relative path below (control: DLT.T220psfhelp.EncodingGuardBareCr E)
 Write-Host '== source byte guard (H1) ==' -ForegroundColor Cyan
 
 # --- fixtures that violate the rule ON PURPOSE ------------------------------
@@ -401,7 +401,7 @@ if ($badCr.Count -gt 0) {
   Write-Host '        ^ a stray #13 inside a line (or ending a file). A scripted edit that' -ForegroundColor Yellow
   Write-Host '          splits on LF and rejoins, or a CR-only paste, leaves one; the diff, dcc' -ForegroundColor Yellow
   Write-Host '          and a green battery do not show it. Positive control:' -ForegroundColor Yellow
-  Write-Host '          run_encoding_guard_barecr_control.ps1.' -ForegroundColor Yellow
+  Write-Host '          DLTester DLT.T220psfhelp.EncodingGuardBareCr.' -ForegroundColor Yellow
 }
 
 Check 'no BOM in any source file' ($badBom.Count -eq 0) "($($badBom.Count) offender(s))"
