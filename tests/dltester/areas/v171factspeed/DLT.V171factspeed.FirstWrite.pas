@@ -68,6 +68,21 @@ type
     /// <summary>A1 (2.1): GetTransitiveAncestors answers the same inside BeginAncestorBulk / EndAncestorBulk as outside:
     /// a resolved chain, an unresolved leaf, and a class with no ancestor.</summary>
     [Test] procedure A1_AncestorBulkSameAnswer;
+    /// <summary>C1 (2.1 FACTSPEED3): the dispatch resolver reads the classes once per run and probes a class-reference
+    /// type name once (two symbols queries for six classref arguments), and the arguments still name the right class
+    /// at the right position.</summary>
+    [Test] procedure C1_ClassRefNamesReadOnce;
+    /// <summary>A2 (2.1 FACTSPEED3): the link stages after ancestry (facts-inherited, helpers, prop-types) and the
+    /// calls pass walk the ancestors inside an ancestor bulk: an index whose prop-types fills a re-published property
+    /// two classes down and whose calls pass binds that property issues no per-hop type_ancestors query (was 8:
+    /// 3 prop-types, 5 calls).</summary>
+    [Test] procedure A2_LinkStagesWalkInBulk;
+    /// <summary>H1 (2.1 FACTSPEED3): the helpers stage reads only the symbols named like a helper's target (one row
+    /// here, among a dozen symbols), and still binds the helper to its record.</summary>
+    [Test] procedure H1_HelpersReadTargetNamesOnly;
+    /// <summary>P1 (2.1 FACTSPEED3): the purity contexts come from one slim read of the params and locals, not from two
+    /// whole-row FindSymbolsByKind reads, and a routine that writes only its local and Result is still effect-free.</summary>
+    [Test] procedure P1_PurityContextsSlimRead;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -82,6 +97,8 @@ uses
   System.SysUtils,
   System.Variants,
   DLT.WorkDir,
+  DLT.Engine,
+  DRagLint.Index.DispatchResolver,
   DRagLint.Doc.SymbolFacts;
 
 const
@@ -501,6 +518,99 @@ begin
   finally
     FStore.EndAncestorBulk;
   end;
+end;
+
+procedure TDLV171FactSpeedTest.C1_ClassRefNamesReadOnce;
+const
+  CR_UNIT = 'unit uCr;'#13#10'interface'#13#10'type'#13#10'  TBase = class end;'#13#10'  TA = class(TBase) end;'#13#10 +
+    '  TB = class(TBase) end;'#13#10'  TC = class(TBase) end;'#13#10'  TBaseClass = class of TBase;'#13#10 +
+    'procedure Make(AFirst: TBaseClass; ASecond: TBaseClass);'#13#10'procedure Use;'#13#10'implementation'#13#10 +
+    'procedure Make(AFirst: TBaseClass; ASecond: TBaseClass);'#13#10'begin'#13#10'end;'#13#10 +
+    'procedure Use;'#13#10'begin'#13#10'  Make(TA, TB);'#13#10'  Make(TC, TA);'#13#10'  Make(TB, TC);'#13#10'end;'#13#10'end.'#13#10;
+var
+  Src, Db: string;
+begin
+  Src:= TPath.Combine(FDir, 'cr');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uCr.pas'), CR_UNIT, TEncoding.ANSI);
+  Db:= TPath.Combine(FDir, 'cr.sqlite');
+  Assert.AreEqual(0, TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
+  var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db);
+  var Store: ISymbolStore:= Obj;
+  var Res: TDispatchResolver:= TDispatchResolver.Create(Store, Obj.GetConnection, []);
+  try
+    Res.Run;
+    var Got: string:= '';
+    for var A: TClassRefArg in Res.Args do
+      Got:= Got + IntToStr(A.ArgIndex) + ':' + VarToStrDef(Obj.GetConnection.ExecSQLScalar(  // dl:ok concat-in-loop -- REVIEWED 2026-12-20 FACTSPEED3: six arguments
+        'SELECT name FROM symbols WHERE id = ?', [A.ClassId]), '?') + '|';
+    Assert.AreEqual('0:TA|1:TB|0:TC|1:TA|0:TB|1:TC|', Got, 'positive control: every argument, in call order');
+    Assert.AreEqual(2, Res.NameQueries, 'class names and class-reference names are read once each');
+  finally
+    Res.Free;
+  end;
+end;
+
+procedure TDLV171FactSpeedTest.A2_LinkStagesWalkInBulk;
+const
+  PT_UNIT = 'unit uPt;'#13#10'interface'#13#10'type'#13#10'  TPt0 = class'#13#10'  private'#13#10'    FCaption: string;'#13#10 +
+    '  published'#13#10'    property Caption: string read FCaption write FCaption;'#13#10'  end;'#13#10 +
+    '  TPt1 = class(TPt0) end;'#13#10'  TPt2 = class(TPt1)'#13#10'  published'#13#10'    property Caption;'#13#10'  end;'#13#10 +
+    'implementation'#13#10'end.'#13#10;
+var
+  Src: string;
+begin
+  Src:= TPath.Combine(FDir, 'pt');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uPt.pas'), PT_UNIT, TEncoding.ANSI);
+  var Before: Int64:= TSQLiteSymbolStore.AncestorHopQueries;
+  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'pt.sqlite'), '--library-db', 'none'], FDir);
+  Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
+  Assert.Contains(Res.StdOut, '1 bare re-publication(s), 1 filled', 'positive control: prop-types climbed to TPt0');
+  Assert.AreEqual(Int64(0), TSQLiteSymbolStore.AncestorHopQueries - Before, 'per-hop type_ancestors queries during the index');
+end;
+
+procedure TDLV171FactSpeedTest.H1_HelpersReadTargetNamesOnly;
+const
+  HL_UNIT = 'unit uHl;'#13#10'interface'#13#10'type'#13#10'  TPt3 = record X, Y, Z: Integer; end;'#13#10 +
+    '  TOther = class'#13#10'    FA, FB: Integer;'#13#10'    procedure Run;'#13#10'  end;'#13#10 +
+    '  TPt3Helper = record helper for TPt3'#13#10'    function Sum: Integer;'#13#10'  end;'#13#10 +
+    'implementation'#13#10'procedure TOther.Run;'#13#10'begin'#13#10'end;'#13#10 +
+    'function TPt3Helper.Sum: Integer;'#13#10'begin'#13#10'  Result:= X + Y + Z;'#13#10'end;'#13#10'end.'#13#10;
+var
+  Src, Db: string;
+begin
+  Src:= TPath.Combine(FDir, 'hl');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uHl.pas'), HL_UNIT, TEncoding.ANSI);
+  Db:= TPath.Combine(FDir, 'hl.sqlite');
+  var Before: Int64:= TSQLiteSymbolStore.HelperCandidateRows;
+  Assert.AreEqual(0, TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
+  var Read: Int64:= TSQLiteSymbolStore.HelperCandidateRows - Before;
+  var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db);
+  var Store: ISymbolStore:= Obj;
+  Assert.AreEqual('TPt3', VarToStrDef(Obj.GetConnection.ExecSQLScalar(
+    'SELECT s.name FROM type_helpers h JOIN symbols s ON s.id = h.target_symbol_id'), ''), 'positive control: the helper is bound');
+  Assert.AreEqual(Int64(1), Read, 'candidate rows read by the helpers stage');
+end;
+
+procedure TDLV171FactSpeedTest.P1_PurityContextsSlimRead;
+const
+  PU_UNIT = 'unit uPu;'#13#10'interface'#13#10'var'#13#10'  GCount: Integer;'#13#10 +
+    'function Add(A, B: Integer): Integer;'#13#10'procedure Bump;'#13#10'implementation'#13#10 +
+    'function Add(A, B: Integer): Integer;'#13#10'var'#13#10'  T: Integer;'#13#10'begin'#13#10'  T:= A + B;'#13#10 +
+    '  Result:= T;'#13#10'end;'#13#10'procedure Bump;'#13#10'begin'#13#10'  GCount:= GCount + 1;'#13#10'end;'#13#10'end.'#13#10;
+var
+  Src: string;
+begin
+  Src:= TPath.Combine(FDir, 'pu');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uPu.pas'), PU_UNIT, TEncoding.ANSI);
+  var Before: Int64:= TSQLiteSymbolStore.ParamLocalByKindReads;
+  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'pu.sqlite'), '--library-db', 'none'], FDir);
+  Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
+  Assert.Contains(Res.StdOut, '2 routine(s), 1 effect-free', 'positive control: Add writes only its local and Result');
+  Assert.AreEqual(Int64(0), TSQLiteSymbolStore.ParamLocalByKindReads - Before, 'whole-row param / local_var reads during the index');
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;

@@ -1408,4 +1408,6 @@
 # superseded (same 2.0.0, re-pinned without a bump): 2.0.0|0651c10c36d74d6c92a6b4f37a87ad13bae3e85cbaf2c261faced813e530ef6e
 #   2026-12-20 v210 LINTSPEED2: hash moved WITHOUT a bump: Storage.SQLite GetUnresolvedCallsFromSymbol runs on a kept prepared statement (lint-time reader); no row written differently.
 # superseded (same 2.0.0, re-pinned without a bump): 2.0.0|c95723782adc59e7240f18fa9c7954015e0c235de188f68810d0d0b797c7fe51
-2.0.0|3770c1c9c20f99a8e48b287abb6d1adb2160a65cb421077702666460c4418c17
+#   2026-12-20 v210 FACTSPEED3: hash moved WITHOUT a bump: Storage.SQLite ancestor bulk, helper candidate load by name, FindParamAndLocalBriefs slim scan, forward-only whole-index loads (speed only). Rows proven identical: 81/81 tables equal to the old engine on 1- and 10-file Win64 library updates, update = fresh build.
+# superseded (same version, re-pinned without a bump): 2.0.0|3770c1c9c20f99a8e48b287abb6d1adb2160a65cb421077702666460c4418c17
+2.0.0|4fb903a3b9f628c02c661adbaf45c241f11dbd64445df3e64370ff3a523b4bee

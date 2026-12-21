@@ -3639,6 +3639,14 @@ procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const
 begin
   Stage(AIndent, 'uses-targets',    procedure begin AStore.ResolveUnitUseTargets; end);
   Stage(AIndent, 'ancestry',        procedure begin AStore.ResolveAncestry; end); { v11 (M1): link class/interface heritage cross-unit }
+  var Marker   := AStore.GetMetaValue(PROP_TYPES_META_KEY);
+  var FormatOk := Marker.StartsWith(PROP_TYPES_FORMAT + ';');
+  { 2.1 FACTSPEED3: facts-inherited and prop-types climb class chains through GetTransitiveAncestors, one
+    type_ancestors query per hop; after the ancestry stage nothing below writes type_ancestors, so one in-memory
+    copy serves all three stages. Skipped when no file was parsed and prop-types is skipped too (nothing climbs). }
+  var Bulk: Boolean:= (AIndexer.ParsedFiles > 0) or not FormatOk;
+  if Bulk then AStore.BeginAncestorBulk;
+  try
   Stage(AIndent, 'facts-inherited', procedure begin AIndexer.ApplyInheritedFieldFacts; end);
   Stage(AIndent, 'helpers',         procedure begin AStore.ResolveHelpers; end);  { v15: link record/class helper targets cross-unit }
   { 2026-10-29: store the declared type of every bare re-published property
@@ -3650,8 +3658,6 @@ begin
     re-checks only the bare rows its changes can affect (files parsed since
     that time, and same-named rows of the properties they declare); no marker
     or another format re-checks every bare row. }
-  var Marker   := AStore.GetMetaValue(PROP_TYPES_META_KEY);
-  var FormatOk := Marker.StartsWith(PROP_TYPES_FORMAT + ';');
   var Since: Int64:= 0;
   if FormatOk then Since:= StrToInt64Def(Copy(Marker, Length(PROP_TYPES_FORMAT) + 2, MaxInt), 0);
   if (AIndexer.ParsedFiles = 0) and FormatOk then
@@ -3668,6 +3674,9 @@ begin
         Writeln(Format('%s  prop-types: %d bare re-publication(s), %d filled, %d unresolved, %d bridged',
                        [AIndent, S.Candidates, S.Filled, S.Unresolved, S.Bridged]));
       end);
+  finally
+    if Bulk then AStore.EndAncestorBulk;
+  end;
 end;
 
 { ---------------------------------------------------------------------------

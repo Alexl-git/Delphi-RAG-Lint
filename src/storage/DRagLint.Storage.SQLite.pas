@@ -6253,6 +6253,18 @@ type
       procedure BeginAncestorBulk;
       /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
       procedure EndAncestorBulk;
+      /// <summary>Implements ISymbolStore.FindParamAndLocalBriefs.</summary>
+      procedure FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
+      /// <summary>2.1 FACTSPEED3: type_ancestors queries GetTransitiveAncestors issued one hop at a time (outside an
+      /// ancestor bulk), process-wide, every store. A diagnostic counter only: a test reads its delta over a run to
+      /// see which stages walk inside a bulk.</summary>
+      class var AncestorHopQueries: Int64;
+      /// <summary>2.1 FACTSPEED3: candidate symbol rows ResolveHelpers read, process-wide, every store -- only the
+      /// symbols named like a helper's target. A diagnostic counter only: a test reads its delta over a run.</summary>
+      class var HelperCandidateRows: Int64;
+      /// <summary>2.1 FACTSPEED3: FindSymbolsByKind calls for kind param or local_var, process-wide. A diagnostic
+      /// counter only: a test reads its delta over a run.</summary>
+      class var ParamLocalByKindReads: Int64;
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -21692,6 +21704,7 @@ begin
   // exiting here says so out loud rather than letting a caller read an empty
   // result as a fact about the codebase.
   if (Trim(AKind) = '') or (ALimit < 1) then Exit;
+  if SameText(AKind, 'param') or SameText(AKind, 'local_var') then AtomicIncrement(ParamLocalByKindReads);
   Acc:= TList<TSymbol>.Create;
   try
     if FQFindSymbolsByKind.Active then FQFindSymbolsByKind.Close;
@@ -25610,12 +25623,14 @@ procedure TSQLiteSymbolStore.ResolveHelpers;
   never has heritage text (Delphi disallows record ancestors, and TryWalkHelper
   is the ONLY emitter that ever populates Heritage on a helper-shaped symbol),
   so is_helper is the load-bearing predicate here, not a redundant filter. }
+type
+  THelperRow = record Id, FileId: Int64; Kind, TName: string; end;
 var
   Q          : TFDQuery                            ;
   QIns       : TFDQuery                            ;
   NameToCands: TObjectDictionary<string, TList<TSymbol>>;
   FileScope  : TObjectDictionary<Int64,  TList<Int64>>  ;
-  Lc         : string                             ;
+  Helpers    : TList<THelperRow>                  ; { 2.1 FACTSPEED3: the helpers with a target name, in read order }
   Sym        : TSymbol                            ;
   T0         : Int64                              ; { see ResolveLog }
   HelpRows   : Integer                            ; { type_helpers rows written }
@@ -25635,6 +25650,7 @@ begin
   HelpBound:= 0;
   NameToCands:= TObjectDictionary<string, TList<TSymbol>>.Create([doOwnsValues]);
   FileScope  := TObjectDictionary<Int64,  TList<Int64>>.Create([doOwnsValues]);
+  Helpers    := TList<THelperRow>.Create;
   Q   := TFDQuery.Create(nil);
   QIns:= TFDQuery.Create(nil);
   try
@@ -25644,27 +25660,53 @@ begin
     FConn.StartTransaction;
     try
     Q.Connection:= FConn;
-    { 1. candidate type symbols (all, any kind), indexed by lowercased simple name. }
-    Q.SQL.Text:= 'SELECT id, file_id, kind, name FROM symbols WHERE kind IS NOT NULL';
+    { 1. the helpers and their target names (one heritage entry; a malformed list keeps its first). }
+    Q.SQL.Text:= 'SELECT id, file_id, kind, heritage FROM symbols ' +
+                 'WHERE is_helper = 1 AND heritage IS NOT NULL AND heritage <> ''''';
     Q.Open;
-    var LIdField := Q.FieldByName('id'     );
-    var LFile_idField := Q.FieldByName('file_id');
-    var LKindField := Q.FieldByName('kind');
-    var LNameField := Q.FieldByName('name'   );
+    var LIdField := Q.FieldByName('id'      );
+    var LFile_idField := Q.FieldByName('file_id' );
+    var LKindField := Q.FieldByName('kind'    );
+    var LHeritageField := Q.FieldByName('heritage');
     while not Q.Eof do
     begin
-      Sym:= Default(TSymbol);
-      Sym.Id    := LIdField.AsLargeInt;
-      Sym.FileId:= LFile_idField.AsLargeInt;
-      Sym.Kind  := TSymbolKind.FromText(LKindField.AsString);
-      Sym.Name  := LNameField.AsString;
-      Lc:= LowerCase(Sym.Name);
-      if not NameToCands.ContainsKey(Lc) then NameToCands.Add(Lc, TList<TSymbol>.Create);
-      NameToCands[Lc].Add(Sym);
+      var TargetName:= SplitHeritageList(LHeritageField.AsString);
+      if Length(TargetName) > 0 then
+      begin
+        var H: THelperRow;
+        H.Id    := LIdField.AsLargeInt;
+        H.FileId:= LFile_idField.AsLargeInt;
+        H.Kind  := LKindField.AsString;
+        H.TName := NormalizeAncestorName(TargetName[0]);
+        if H.TName <> '' then
+        begin
+          Helpers.Add(H);
+          if not NameToCands.ContainsKey(LowerCase(H.TName)) then NameToCands.Add(LowerCase(H.TName), TList<TSymbol>.Create);
+        end;
+      end;
       Q.Next;
     end;
     Q.Close;
-    { 2. per-file in-scope set: the resolved target_file_id of each used unit. }
+    { 2. candidate type symbols (any kind) of those names only -- 2.1 FACTSPEED3: was every symbol of the index
+      (2.3M rows on the library for a few hundred helpers). Only a UNIQUE candidate is ever taken (step 4), so the
+      order within a name does not matter; NOCASE folds ASCII case exactly as the LowerCase key does. }
+    Q.SQL.Text:= 'SELECT id, file_id FROM symbols WHERE name = :n COLLATE NOCASE AND kind IS NOT NULL';
+    for var Pair in NameToCands do
+    begin
+      Q.ParamByName('n').AsWideString:= Pair.Key;
+      Q.Open;
+      while not Q.Eof do
+      begin
+        Sym:= Default(TSymbol);
+        Sym.Id    := Q.Fields[0].AsLargeInt;
+        Sym.FileId:= Q.Fields[1].AsLargeInt;
+        Pair.Value.Add(Sym);
+        AtomicIncrement(HelperCandidateRows);
+        Q.Next;
+      end;
+      Q.Close;
+    end;
+    { 3. per-file in-scope set: the resolved target_file_id of each used unit. }
     Q.SQL.Text:= 'SELECT file_id, target_file_id FROM unit_uses WHERE target_file_id IS NOT NULL';
     Q.Open;
     LFile_idField := Q.FieldByName('file_id'       );
@@ -25678,33 +25720,23 @@ begin
       Q.Next;
     end;
     Q.Close;
-    { 3. rebuild helper edges from scratch. }
+    { 4. rebuild helper edges from scratch. }
     QIns.Connection:= FConn;
     QIns.SQL.Text  := 'INSERT INTO type_helpers(helper_symbol_id, target_name, ' +
                       '  target_symbol_id, target_file_id, helper_kind) ' +
                       'VALUES (:hsid, :tn, :tsid, :tfid, :hk)';
     QIns.Params.ParamByName('tsid').DataType:= ftLargeint;
     QIns.Params.ParamByName('tfid').DataType:= ftLargeint;
-    Q.SQL.Text:= 'SELECT id, file_id, kind, heritage FROM symbols ' +
-                 'WHERE is_helper = 1 AND heritage IS NOT NULL AND heritage <> ''''';
       FConn.ExecSQL('DELETE FROM type_helpers');  // dl:ok sql-update-delete-without-where@d821 -- REVIEWED 2026-11-19 SLZ-MARK: intentional full clear of a derived table inside the rebuild transaction
-      Q.Open;
-      LIdField := Q.FieldByName('id'      );
-      LFile_idField := Q.FieldByName('file_id' );
-      LKindField := Q.FieldByName('kind'    );
-      var LHeritageField := Q.FieldByName('heritage');
-      while not Q.Eof do
+      for var H in Helpers do
       begin
-        var HelperId  := LIdField.AsLargeInt;
-        var HelperFile:= LFile_idField.AsLargeInt;
-        var HelperKind:= LKindField.AsString;
-        var TargetName:= SplitHeritageList(LHeritageField.AsString);
+        var HelperId  := H.Id;
+        var HelperFile:= H.FileId;
+        var HelperKind:= H.Kind;
         { A helper has exactly one target (the single heritage entry).
           We ignore multiple targets (malformed, but graceful degradation). }
-        if Length(TargetName) > 0 then
         begin
-          var TName   := NormalizeAncestorName(TargetName[0]);
-          if TName <> '' then
+          var TName   := H.TName;
           begin
             var TSymId : Int64  := 0;
             var TFileId: Int64  := 0;
@@ -25751,9 +25783,7 @@ begin
             Inc(HelpRows);
           end;
         end;
-        Q.Next;
       end;
-      Q.Close;
       FConn.Commit;
     except
       FConn.Rollback;
@@ -25764,6 +25794,7 @@ begin
   finally
     QIns.Free;
     Q.Free;
+    Helpers.Free;
     NameToCands.Free;
     FileScope.Free;
   end; // try
@@ -27640,6 +27671,10 @@ var
   RcvBound      : Int64     ; { item 3: ref_receivers rows written                            }
   TRefTypes     : Double    ; { F1: seconds the ref-types stream took                         }
 begin
+  { 2.1 FACTSPEED3: the receiver walks climb class chains through GetTransitiveAncestors; no type_ancestors row is written here, so one
+    copy serves every hop of the pass and of its follow-up rounds (they nest). }
+  BeginAncestorBulk;
+  try
   T0:= TStopwatch.GetTimeStamp;
   { The accumulators cost two QueryPerformanceCounter reads per ref, which on a
     3.3M-ref corpus is itself measurable -- so the inner ones are gated. The
@@ -28540,6 +28575,9 @@ begin
     must be judged by ITS writes. Not reached when the pass raised, which leaves
     the scope wider than the truth -- the safe direction. }
   ResetResolveScope;
+  finally
+    EndAncestorBulk;
+  end;
 end; // procedure
 
 { The rows one GetTransitiveAncestors hop reads, exactly as that loop maps them (resolved / unresolved, no
@@ -28594,6 +28632,50 @@ begin
   end;
 end;
 
+{ The contract lives on ISymbolStore.FindParamAndLocalBriefs. One scan instead of two whole-row reads;
+  ORDER BY id is the rowid order FindSymbolsByKind's unordered scan returns. }
+procedure TSQLiteSymbolStore.FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
+var
+  Q   : TFDQuery;
+  P, L: TList<TSymbol>;
+begin
+  P:= TList<TSymbol>.Create;
+  L:= TList<TSymbol>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.FetchOptions.Unidirectional:= True;
+    Q.FetchOptions.RowsetSize    := 1000;
+    Q.SQL.Text:= 'SELECT id, kind, parent_id, name, start_line, start_col FROM symbols ' +
+                 'WHERE kind IN (''param'', ''local_var'') ORDER BY id';
+    Q.Open;
+    var FId  : TField:= Q.Fields[0];
+    var FKind: TField:= Q.Fields[1];
+    var FPar : TField:= Q.Fields[2];
+    var FName: TField:= Q.Fields[3];
+    var FLine: TField:= Q.Fields[4];
+    var FCol : TField:= Q.Fields[5];
+    while not Q.Eof do
+    begin
+      var S: TSymbol:= Default(TSymbol);
+      S.Id       := FId.AsLargeInt;
+      S.Kind     := TSymbolKind.FromText(FKind.AsString);
+      S.ParentId := if FPar.IsNull then -1 else FPar.AsLargeInt;
+      S.Name     := FName.AsString;
+      S.StartLine:= FLine.AsInteger;
+      S.StartCol := FCol.AsInteger;
+      if S.Kind = skParam then P.Add(S) else L.Add(S);
+      Q.Next;
+    end;
+    AParams:= P.ToArray;
+    ALocals:= L.ToArray;
+  finally
+    Q.Free;
+    L.Free;
+    P.Free;
+  end;
+end;
+
 procedure TSQLiteSymbolStore.EndAncestorBulk;
 begin
   if FAncBulkDepth > 0 then Dec(FAncBulkDepth);
@@ -28645,6 +28727,7 @@ begin
       else
       begin
       Q.ParamByName('sid').AsLargeInt:= Cur;
+      AtomicIncrement(AncestorHopQueries);
       Q.Open;
       while not Q.Eof do
       begin
