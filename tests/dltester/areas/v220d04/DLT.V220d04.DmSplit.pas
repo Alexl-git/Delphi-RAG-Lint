@@ -83,6 +83,12 @@ const
   TH_DEFAULT = 0.5;
   TH_HIGH = 0.9;
   TH_ZERO = 0.0;
+  { equality of two Double values in the Jaccard checks }
+  EPS = 1E-9;
+  { Jaccard of (A, B) and (B, C): one shared of three }
+  ONE_OF_THREE = 1 / 3;
+  { the line of TDmCross.RefreshBoth in uDmCross.pas }
+  REFRESH_BOTH_LINE = 26;
 
 procedure TDLV220d04DmSplitTest.SetupFixture;
 begin
@@ -160,10 +166,10 @@ end;
 
 procedure TDLV220d04DmSplitTest.JaccardOfSets;
 begin
-  Assert.AreEqual(1 / 3, DmSplitJaccard(['A', 'B'], ['b', 'C']), 1E-9, '{A,B} vs {B,C}');
-  Assert.AreEqual(1.0, DmSplitJaccard(['A', 'a', 'B'], ['B', 'A']), 1E-9, 'duplicates and case');
-  Assert.AreEqual(0.0, DmSplitJaccard([], []), 1E-9, 'empty');
-  Assert.AreEqual(0.0, DmSplitJaccard(['A'], ['B']), 1E-9, 'disjoint');
+  Assert.AreEqual(ONE_OF_THREE, DmSplitJaccard(['A', 'B'], ['b', 'C']), EPS, '{A,B} vs {B,C}');
+  Assert.AreEqual(1.0, DmSplitJaccard(['A', 'a', 'B'], ['B', 'A']), EPS, 'duplicates and case');
+  Assert.AreEqual(0.0, DmSplitJaccard([], []), EPS, 'empty');
+  Assert.AreEqual(0.0, DmSplitJaccard(['A'], ['B']), EPS, 'disjoint');
 end;
 
 procedure TDLV220d04DmSplitTest.FatSplitsInTwoPartsAndCore;
@@ -246,7 +252,7 @@ procedure TDLV220d04DmSplitTest.CrossPartCodeIsRefused;
 begin
   var Plan: TDmSplitPlan:= PlanOf('DmCross', TH_DEFAULT);
   Assert.AreEqual<string>(DMSPLIT_REFUSE_CROSS_PART_CODE + ':RefreshBoth', RefusalCodes(Plan), 'cross-part-code');
-  Assert.AreEqual(26, Plan.Refusals[0].Line, 'the routine''s line in uDmCross.pas');
+  Assert.AreEqual(REFRESH_BOTH_LINE, Plan.Refusals[0].Line, 'the routine''s line in uDmCross.pas');
   CheckGolden(Plan, 'DmCross-0.50');
   var Input: TDmSplitInput:= InputOf('DmCross');
   for var I: Integer:= 0 to High(Input.Routines) do
@@ -340,6 +346,69 @@ begin
     end;
 end;
 
+{ Plans every data module of one open index at 0.5, checks the invariants, writes <db>.plans.txt into pOutDir. }
+function PlanModules(pIndex: TChartsIndex; pModel: TDataModuleModel; const pDb, pOutDir: string): string;
+begin
+  var Ids: TArray<Integer>:= pModel.DfmFileIds(True);
+  pModel.Prime(Ids);
+  var Modules, Oks, MaxParts: Integer;
+  Modules:= 0;
+  Oks:= 0;
+  MaxParts:= 0;
+  var MaxMs: Int64:= 0;
+  var Codes: TStringBuilder:= TStringBuilder.Create;
+  var Plans: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var Id: Integer in Ids do
+    begin
+      var Report: TDataModuleReport:= pModel.Build(Id);
+      if Report = nil then Continue;
+      try
+        var Input: TDmSplitInput:= DmSplitInputOf(pIndex, Report);
+        var Watch: TStopwatch:= TStopwatch.StartNew;
+        var Plan: TDmSplitPlan:= DmSplitPlan(Input, TH_DEFAULT);
+        MaxMs:= Max(MaxMs, Watch.ElapsedMilliseconds);
+        var Text: string:= Plan.ToText;
+        Assert.AreEqual<string>('', Broken(Input, Plan), pDb + ': ' + Input.Module);
+        Assert.AreEqual<string>(Text, DmSplitPlan(Input, TH_DEFAULT).ToText, pDb + ': ' + Input.Module + ' second run');
+        Assert.AreEqual<string>(Text, DmSplitPlan(Reversed(Input), TH_DEFAULT).ToText, pDb + ': ' + Input.Module +
+          ' reversed');
+        Inc(Modules);
+        if Plan.Ok then Inc(Oks);
+        MaxParts:= Max(MaxParts, Length(Plan.Parts));
+        for var R: TDmSplitRefusal in Plan.Refusals do
+          Codes.Append(' ').Append(R.Code);
+        Plans.Append(Text).Append(#10);
+      finally
+        Report.Free;
+      end;
+    end;
+    TFile.WriteAllText(TPath.Combine(pOutDir, TPath.GetFileNameWithoutExtension(pDb) + '.plans.txt'), Plans.ToString,
+      TEncoding.ASCII);
+    Result:= Format('%s modules=%d ok=%d max_parts=%d max_plan_ms=%d refusals:%s', [TPath.GetFileName(pDb), Modules, Oks,
+      MaxParts, MaxMs, Codes.ToString]);
+  finally
+    Plans.Free;
+    Codes.Free;
+  end;
+end;
+
+{ The summary line of one index (see PlanModules). }
+function PlanIndex(const pDb, pOutDir: string): string;
+begin
+  var Index: TChartsIndex:= TChartsIndex.Create(pDb);
+  try
+    var Model: TDataModuleModel:= TDataModuleModel.Create(Index);
+    try
+      Result:= PlanModules(Index, Model, pDb, pOutDir);
+    finally
+      Model.Free;
+    end;
+  finally
+    Index.Free;
+  end;
+end;
+
 procedure TDLV220d04DmSplitTest.RealIndexesKeepTheInvariants;
 begin
   var Dbs: string:= GetEnvironmentVariable('DLTESTER_V220D04_DBS');
@@ -351,59 +420,12 @@ begin
   var OutDir: string:= GetEnvironmentVariable('DLTESTER_V220D04_OUT');
   if OutDir = '' then OutDir:= FFx.P('real');
   TDirectory.CreateDirectory(OutDir);
-  var Summary: string:= '';
+  var Lines: TArray<string>:= nil;
   for var Db: string in Dbs.Split([';'], TStringSplitOptions.ExcludeEmpty) do
-  begin
-    var Index: TChartsIndex:= TChartsIndex.Create(Db);
-    try
-      var Model: TDataModuleModel:= TDataModuleModel.Create(Index);
-      try
-        var Ids: TArray<Integer>:= Model.DfmFileIds(True);
-        Model.Prime(Ids);
-        var Modules, Oks, MaxParts: Integer;
-        Modules:= 0;
-        Oks:= 0;
-        MaxParts:= 0;
-        var Codes: string:= '';
-        var MaxMs: Int64:= 0;
-        var Plans: string:= '';
-        for var Id: Integer in Ids do
-        begin
-          var Report: TDataModuleReport:= Model.Build(Id);
-          if Report = nil then Continue;
-          try
-            var Input: TDmSplitInput:= DmSplitInputOf(Index, Report);
-            var Watch: TStopwatch:= TStopwatch.StartNew;
-            var Plan: TDmSplitPlan:= DmSplitPlan(Input, TH_DEFAULT);
-            MaxMs:= Max(MaxMs, Watch.ElapsedMilliseconds);
-            var Text: string:= Plan.ToText;
-            Assert.AreEqual<string>('', Broken(Input, Plan), Db + ': ' + Input.Module);
-            Assert.AreEqual<string>(Text, DmSplitPlan(Input, TH_DEFAULT).ToText, Db + ': ' + Input.Module + ' second run');
-            Assert.AreEqual<string>(Text, DmSplitPlan(Reversed(Input), TH_DEFAULT).ToText, Db + ': ' + Input.Module + ' reversed');
-            Inc(Modules);
-            if Plan.Ok then Inc(Oks);
-            MaxParts:= Max(MaxParts, Length(Plan.Parts));
-            for var R: TDmSplitRefusal in Plan.Refusals do
-              Codes:= Codes + ' ' + R.Code;
-            Plans:= Plans + Text + #10;
-          finally
-            Report.Free;
-          end;
-        end;
-        TFile.WriteAllText(TPath.Combine(OutDir, TPath.GetFileNameWithoutExtension(Db) + '.plans.txt'), Plans, TEncoding.ASCII);
-        Summary:= Summary + Format('%s modules=%d ok=%d max_parts=%d max_plan_ms=%d refusals:%s'#10,
-          [TPath.GetFileName(Db), Modules, Oks, MaxParts, MaxMs, Codes]);
-      finally
-        Model.Free;
-      end;
-    finally
-      Index.Free;
-    end;
-  end;
-  TFile.WriteAllText(TPath.Combine(OutDir, 'summary.txt'), Summary, TEncoding.ASCII);
-  Assert.AreNotEqual('', Summary, 'at least one index read');
+    Lines:= Lines + [PlanIndex(Db, OutDir)];
+  TFile.WriteAllText(TPath.Combine(OutDir, 'summary.txt'), string.Join(#10, Lines) + #10, TEncoding.ASCII);
+  Assert.IsTrue(Length(Lines) > 0, 'at least one index read');
 end;
-
 initialization
   TDUnitX.RegisterTestFixture(TDLV220d04DmSplitTest);
 

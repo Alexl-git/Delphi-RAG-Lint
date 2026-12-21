@@ -1,4 +1,4 @@
-unit DRagLint.Refactor.DmSplit;
+unit DRagLint.Refactor.DmSplit;  // dl:ok unit-used-by-no-unit@3855 -- REVIEWED 2026-12-21 D04: the split plan engine; the D05 verb (DRagLint.CLI.DataModule) and the D08 apply engine are its users, in later lanes
 
 { drag-lint 2.2 -- lane D04 (data modules track B): the PLAN engine of `datamodule split`. Never writes.
 
@@ -41,7 +41,7 @@ uses
 
 const
   /// <summary>Default Jaccard threshold of the clustering.</summary>
-  DMSPLIT_DEFAULT_THRESHOLD = 0.5;
+  DMSPLIT_DEFAULT_THRESHOLD = 0.5;  // dl:ok unused-global@7baf -- REVIEWED 2026-12-21 D04: the default the D05 verb passes for --threshold; part of the split contract
   /// <summary>Refusal: the target is a form, a frame or a code holder, not a data module.</summary>
   DMSPLIT_REFUSE_NOT_DATAMODULE = 'not-a-datamodule';
   /// <summary>Refusal: the module's .dfm root is an inherited (or inline) object -- slice 1 splits base modules only.</summary>
@@ -169,27 +169,27 @@ type
 /// <param name="pThreshold">Jaccard threshold, 0..1 (DMSPLIT_DEFAULT_THRESHOLD); above 1 merges nothing.</param>
 /// <returns>The plan; Ok is False when a refusal applies (see the unit header).</returns>
 /// <remarks>Deterministic: the order of pInput.Components and pInput.Routines does not change the result.</remarks>
-function DmSplitPlan(const pInput: TDmSplitInput; pThreshold: Double): TDmSplitPlan;
+function DmSplitPlan(const pInput: TDmSplitInput; pThreshold: Double): TDmSplitPlan;  // dl:ok unused-public-symbol@8702 -- REVIEWED 2026-12-21 D04: the 2.2 split contract; callers are the D05 verb and the D08 apply engine (later lanes) and DLTester area v220d04
 
 /// <summary>Jaccard similarity of two sets of strings (case-insensitive).</summary>
 /// <param name="pA">First set; duplicates are ignored.</param>
 /// <param name="pB">Second set.</param>
 /// <returns>|A and B| / |A or B|; 0 when both are empty.</returns>
-function DmSplitJaccard(const pA, pB: TArray<string>): Double;
+function DmSplitJaccard(const pA, pB: TArray<string>): Double;  // dl:ok unused-public-symbol@f5ff -- REVIEWED 2026-12-21 D04: public so the v220d04 area checks the similarity measure directly
 
-/// <summary>The partition input of one report of the DATAMOD-2 model, plus two facts the report does not carry: the
-/// .dfm root's object kind and the routines of the module's unit that name its components (refs.enclosing_symbol_id).</summary>
+/// <summary>The partition input of one report of the DATAMOD-2 model, plus facts the report does not carry: the .dfm
+/// root's object kind, the routines of the unit that name its components, and the units that call them.</summary>
 /// <param name="pIndex">The index the report was built from; open, read-only, not owned.</param>
 /// <param name="pReport">A report of TDataModuleModel; not owned, must not be nil.</param>
 /// <returns>The input record (Components in .dfm order, Routines by line).</returns>
-/// <exception cref="EChartsIndex">Raised when a query of the index fails.</exception>
-function DmSplitInputOf(pIndex: TChartsIndex; pReport: TDataModuleReport): TDmSplitInput;
+/// <remarks>Runs three queries on pIndex; a failing query raises what TChartsIndex.Query raises.</remarks>
+function DmSplitInputOf(pIndex: TChartsIndex; pReport: TDataModuleReport): TDmSplitInput;  // dl:ok unused-public-symbol@f9a3 -- REVIEWED 2026-12-21 D04: the 2.2 split contract; callers are the D05 verb and the D08 apply engine (later lanes) and DLTester area v220d04
 
 implementation
 
 uses
   System.SysUtils, System.Math, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
-  DRagLint.Charts.FormData, DRagLint.Query.DfmRefs;
+  DRagLint.Query.DfmRefs;
 
 const
   PART_SUFFIX = 'Part';
@@ -321,7 +321,7 @@ end;
 
 type
   { The working state of one DmSplitPlan call. }
-  TDmSplitter = class
+  TDmSplitter = class  // dl:ok high-response@53fa -- REVIEWED 2026-12-21 D04: one working object per DmSplitPlan call; its steps (core, atoms, clustering, code placement) share the sorted component state
   strict private
     FIn: TDmSplitInput;
     FThreshold: Double;
@@ -396,7 +396,7 @@ begin
   SetLength(FCore, N);
   for var I: Integer:= 0 to N - 1 do
   begin
-    var A: Integer:= I;
+    var A: Integer:= I;  // dl:ok index-possibly-out-of-range@1b23 -- REVIEWED 2026-12-21 D04: A comes from IndexOf (FPos holds only indexes of FComps) and is tested >= 0 in the loop condition
     var Steps: Integer:= 0;
     while (FComps[A].Kind = dskField) and (IndexOf(FComps[A].Parent) >= 0) and (Steps < N) do
     begin
@@ -435,7 +435,7 @@ begin
   SetLength(FUnion, N);
   for var I: Integer:= 0 to N - 1 do
     FUnion[I]:= I;
-  for var J: Integer:= 0 to N - 1 do
+  for var J: Integer:= 0 to High(FAnchor) do  // dl:ok index-possibly-out-of-range@d2fa -- REVIEWED 2026-12-21 D04: parallel arrays sized Length(FComps) by SetLength in the same routine (FAnchor, FCore, FUnion, FPartOf); every index comes from FPos or a loop over one of them
   begin
     if FCore[FAnchor[J]] then Continue;
     for var L: string in FComps[J].Links do
@@ -452,7 +452,7 @@ begin
   try
     pAtoms:= nil;
     pSigs:= nil;
-    for var I: Integer:= 0 to N - 1 do
+    for var I: Integer:= 0 to High(FAnchor) do  // dl:ok index-possibly-out-of-range@c61b -- REVIEWED 2026-12-21 D04: parallel arrays sized Length(FComps) by SetLength in the same routine (FAnchor, FCore, FUnion, FPartOf); every index comes from FPos or a loop over one of them
     begin
       FPartOf[I]:= CORE_PART;
       if FCore[FAnchor[I]] then Continue;
@@ -460,7 +460,7 @@ begin
       var S: Integer;
       if not Slot.TryGetValue(Root, S) then
       begin
-        S:= Length(pAtoms);
+        S:= Length(pAtoms);  // dl:ok index-possibly-out-of-range@1bdf -- REVIEWED 2026-12-21 D04: S is a slot index handed out as Length(pAtoms) just before pAtoms and pSigs grow by one
         Slot.Add(Root, S);
         pAtoms:= pAtoms + [nil];
         pSigs:= pSigs + [nil];
@@ -473,7 +473,7 @@ begin
   end;
   var KeptAtoms: TArray<TArray<Integer>>:= nil;
   var KeptSigs: TArray<TArray<string>>:= nil;
-  for var S: Integer:= 0 to High(pAtoms) do
+  for var S: Integer:= 0 to High(pSigs) do  // dl:ok index-possibly-out-of-range@ae70 -- REVIEWED 2026-12-21 D04: pAtoms and pSigs grow together (one element each per slot)
   begin
     var Sig: TArray<string>:= UpperSet(pSigs[S]);
     if Length(Sig) = 0 then Continue; { nobody outside the module uses it: core }
@@ -539,7 +539,7 @@ begin
     P.Consumers:= Sigs[I];
     FPlan.Parts:= FPlan.Parts + [P];
   end;
-  for var I: Integer:= 0 to High(FComps) do
+  for var I: Integer:= 0 to High(FPartOf) do  // dl:ok index-possibly-out-of-range@5c75 -- REVIEWED 2026-12-21 D04: parallel arrays sized Length(FComps) by SetLength in the same routine (FAnchor, FCore, FUnion, FPartOf); every index comes from FPos or a loop over one of them
     if FPartOf[I] = CORE_PART then FPlan.Core:= FPlan.Core + [FComps[I].Name];
   FPlan.Core:= SortedUnique(FPlan.Core);
 end;
@@ -580,7 +580,10 @@ begin
     begin
       var Parts: TArray<Integer>:= nil;
       for var Name: string in Served[Key] do
-        if not HasInt(Parts, FPartOf[IndexOf(Name)]) then Parts:= Parts + [FPartOf[IndexOf(Name)]];
+      begin
+        var At: Integer:= IndexOf(Name);
+        if (At >= 0) and (At < Length(FPartOf)) and not HasInt(Parts, FPartOf[At]) then Parts:= Parts + [FPartOf[At]];
+      end;
       if Length(Parts) > 1 then
       begin
         Home.Add(Key, NO_HOME);
