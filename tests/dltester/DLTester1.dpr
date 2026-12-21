@@ -612,7 +612,9 @@ uses
   DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas',
   DLT.Area.V220lsps6 in 'areas\v220lsps6\DLT.Area.V220lsps6.pas',
   DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas',
-  DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas';
+  DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas',
+  DLT.Area.V220docrefuse in 'areas\v220docrefuse\DLT.Area.V220docrefuse.pas',
+  DLT.V220docrefuse.CalleeUnit in 'areas\v220docrefuse\DLT.V220docrefuse.CalleeUnit.pas';
 
 const
   EXIT_FAILED = 1;

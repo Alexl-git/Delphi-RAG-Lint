@@ -1644,7 +1644,7 @@ begin
   if Existing.HasContent then
   begin
     var Lost: string:= TSharedFacts.CallsLostUnseen(AStore,
-      TSharedFacts.StoredBlockBody(Existing.Remarks), TSharedFacts.StoredBlockBody(Merged));
+      TSharedFacts.StoredBlockBody(Existing.Remarks), TSharedFacts.StoredBlockBody(Merged), Path, ASym.QualifiedName);
     if Lost <> '' then
     begin
       Result.Action := daUnchanged;

@@ -1989,7 +1989,7 @@ begin
       begin
         var CanVouch: Boolean:=
           not TSharedFacts.RegenerationDropsUnvouchable(CurBlock, Fresh, AStore,
-                AStore.GetFilePath(ASym.FileId));
+                AStore.GetFilePath(ASym.FileId), ASym.QualifiedName);
         // The message PREFIX stays byte-identical: two runners match it with
         // -like '*managed facts block is out of date*'.
         var Detail: string:= 'managed facts block is out of date';
