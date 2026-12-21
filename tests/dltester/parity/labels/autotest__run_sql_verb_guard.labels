@@ -1,0 +1,39 @@
+a real SELECT exits 0	runtime	1	
+it returns a row with a plausible symbol count	runtime	1	
+it reports a row count footer	runtime	1	
+a GROUP BY / JOIN query works	runtime	1	
+a RECURSIVE CTE works (SQLITE_RECURSIVE is allowed)	runtime	1	
+ATTACH is refused, and the message names it	runtime	1	
+DETACH is refused, and the message names it	runtime	1	
+PRAGMA is refused, and the message names it	runtime	1	
+DELETE is refused, and the message names it	runtime	1	
+INSERT is refused, and the message names it	runtime	1	
+UPDATE is refused, and the message names it	runtime	1	
+CREATE TABLE is refused, and the message names it	runtime	1	
+DROP TABLE is refused, and the message names it	runtime	1	
+load_extension is refused, and the message names it	runtime	1	
+FTS5 MATCH returns rows (positive control)	runtime	1	
+user-written 'PRAGMA data_version' is still refused	runtime	1	
+user-written 'PRAGMA journal_mode' is still refused	runtime	1	
+user-written 'PRAGMA data_version = 5' is still refused	runtime	1	
+an INSERT into the FTS table is still refused	runtime	1	
+a second statement is rejected as a usage error	runtime	1	
+a semicolon INSIDE a string literal is not a second statement	runtime	1	
+a single trailing semicolon is allowed	runtime	1	
+an empty query is rejected rather than answered with no rows	runtime	1	
+a user-supplied LIMIT is not mangled by the fetch options	runtime	1	
+the row cap truncates at --limit	runtime	1	
+and SAYS SO -- a silent cap reads as the whole answer	runtime	1	
+no cap banner when the result exactly fits	runtime	1	
+a cartesian join is interrupted by the time cap	runtime	1	
+the time cap does NOT report itself as a read-only refusal	runtime	1	
+stdout is ONE valid JSON document (the banner is on stderr)	runtime	1	
+it declares the stable schema sql/1	runtime	1	
+columns are named	runtime	1	
+a numeric cell stays a JSON number, not a string	runtime	1	
+truncated is reported explicitly	runtime	1	
+a NULL cell is JSON null, not the string "NULL"	runtime	1	
+a missing --db is a usage error	runtime	1	
+and it did NOT create the file it was pointed at	runtime	1	
+the data fingerprint was actually read	runtime	1	
+the index DATA is unchanged after every query above	runtime	1	

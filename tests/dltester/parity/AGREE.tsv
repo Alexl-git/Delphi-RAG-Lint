@@ -1718,3 +1718,8 @@ autotest__run_battery_skipverified_guard	3899eb40a	PASS	PASS	exe
 autotest__run_fieldrepo_csv	3899eb40a	PASS	PASS	exe
 autotest__run_fieldrepo_paramarray	3899eb40a	PASS	PASS	exe
 autotest__run_fieldrepo_seed	3899eb40a	PASS	PASS	exe
+autotest__run_hover_signature_guard	3899eb40a	PASS	PASS	exe
+autotest__run_ghost_text_endpoint_guard	3899eb40a	PASS	PASS	exe
+autotest__run_plugin_help_line	3899eb40a	PASS	PASS	exe
+autotest__run_sql_verb_guard	3899eb40a	PASS	PASS	exe
+autotest__run_index_db_diff_coverage_guard	3899eb40a	PASS	PASS	exe

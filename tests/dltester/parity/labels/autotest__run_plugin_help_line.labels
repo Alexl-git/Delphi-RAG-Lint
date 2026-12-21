@@ -1,0 +1,100 @@
+HelpLineHarness.dpr builds (Win64)	runtime	1	
+harness ran to completion	runtime	1	
+U1 web root: <root>/help/dl/features/<id>/	runtime	1	
+U2 a trailing slash on the root gives the same URL	runtime	1	
+U3 file: root appends index.html (rendered tree)	runtime	1	
+U4 a plain folder root is a file: root	runtime	1	
+U5 no id -> the all-features page	runtime	1	
+U6 normalise: folder -> file:///C:/dl-help	runtime	1	
+U7 normalise: empty -> the default root	runtime	1	
+U8 normalise: blanks -> the default root	runtime	1	
+U9 normalise: trailing slashes stripped	runtime	1	
+U10 normalise: backslashes in a file: URL become /	runtime	1	
+U11 normalise: an http root keeps its path prefix	runtime	1	
+U12 all features, web	runtime	1	
+U13 all features, file	runtime	1	
+U14 menu tree, web	runtime	1	
+U15 menu tree, file	runtime	1	
+U18 file: root -> its local folder	runtime	1	
+U19 web root -> no local folder	runtime	1	
+U20 DL_DEFAULT_HELP_ROOT is the website	runtime	1	
+S1 DefaultSettings.HelpRoot = the default root	runtime	1	
+S2 a folder is saved normalised and loads back	runtime	1	
+S3 empty on disk reads as the default	runtime	1	
+N1 DefaultSettings.ShowInfoInline is True	runtime	1	
+N2 a saved 0 still wins: the user stays OFF	runtime	1	
+N3 no stored value (fresh install) -> ON	runtime	1	
+I1 LoadFromFile succeeds on the fixture	runtime	1	
+I2 six rows	runtime	1	
+I3 Loaded is True	runtime	1	
+I4 a row with two menus keeps both, in order	runtime	1	
+I5 an absent verb reads as empty	runtime	1	
+I6 verb + file read	runtime	1	
+I7 file field read	runtime	1	
+I8 a row without menus has an empty array	runtime	1	
+I9 ... and without context too	runtime	1	
+I10 context paths read	runtime	1	
+I11 malformed JSON: LoadFromFile returns False	runtime	1	
+I12 ... Loaded False	runtime	1	
+I13 ... zero rows	runtime	1	
+I14 ... LastError non-empty	runtime	1	
+I15 a missing file: False, no exception	runtime	1	
+I16 unchanged file: no reload	runtime	1	
+I17 changed size/mtime: reloaded	runtime	1	
+I18 ... with the new rows	runtime	1	
+L1 engine dir first	runtime	1	
+L2 then the file: help root	runtime	1	
+L3 a web root is skipped -> the dev tree	runtime	1	
+L4 no engine dir -> the dev tree	runtime	1	
+L5 none exists -> empty	runtime	1	
+L0 the locator expectations were printed	runtime	1	
+M1 empty query -> no hits	runtime	1	
+M2 blank query -> no hits	runtime	1	
+M3 rank: title prefix < title contains < caption < id/verb; ties by title	runtime	1	
+M4 case-insensitive and trimmed	runtime	1	
+M5 the summary is never searched	runtime	1	
+M6 a title-only row matches on its title	runtime	1	
+M7 at most 12 hits	runtime	1	
+M8 display: title - menu path	runtime	1	
+M9 display: several menus -> the shortest	runtime	1	
+M10 display: no menu -> the context path	runtime	1	
+M11 display: neither -> the title	runtime	1	
+M12 display: verb only -> CLI: drag-lint <verb>	runtime	1	
+M13 a hit carries its display text	runtime	1	
+M14 caption -> the id whose menu path ends with it	runtime	1	
+M15 accelerator & ignored	runtime	1	
+M16 caption of a single-menu row	runtime	1	
+M17 a context path counts too	runtime	1	
+M18 unknown caption -> empty	runtime	1	
+M19 an inner segment is not a caption	runtime	1	
+M20 resolve: an id in the loaded list -> its page	runtime	1	
+M21 resolve: an id NOT in the loaded list -> all features	runtime	1	
+M22 resolve: no list loaded -> the page, unchecked	runtime	1	
+M23 resolve: nil list -> the page, unchecked	runtime	1	
+F1 a tab caption that is a menu caption resolves through the list	runtime	1	
+F2 Structure -> show-structure (fallback table)	runtime	1	
+F3 a VCL && caption -> uses-deps-tab	runtime	1	
+F4 no list: Call Graph -> call-graph-butterfly	runtime	1	
+F5 Search (no grep) -> symbol-search	runtime	1	
+F6 Find Usages -> find-usages	runtime	1	
+F7 Lint Options -> drag-lint-project-rules	runtime	1	
+F8 unknown tab -> the drag-lint tool-window entry	runtime	1	
+W1 the GitHub-wiki constant is gone (spec 3.1)	runtime	1	
+W2 both existing Help items open their registry ids	runtime	1	
+W3 Help > "Help on a feature..." and "All features (web)" exist	runtime	1	
+W4 the registry-surfaced captions carry no "(wiki)" suffix and match the registry surfaces	runtime	1	
+W5 the help line is created after the status strip, before the pages	runtime	1	
+W6 the four new units are in the .dpk contains and the .dproj (HOWTO rule 4)	runtime	1	
+W7 Options > General: HelpRoot loads and saves through DLNormaliseHelpRoot	runtime	1	
+W8 the Test button opens the all-features page of the root as typed	runtime	1	
+W9 the strip renders DLQueueLines and grows by lines * line height (0 lines = one row, as before)	runtime	1	
+W10 F1: the dock form's OnKeyDown is chained from HandleInitTimer (no application hook)	runtime	1	
+W11 F1 opens DLHelpIdForDockTab(active tab caption); the frame also answers WM_HELP; the hook is undone in Destroy	runtime	1	
+Q1 depth 0 -> no lines (the strip stays as today)	runtime	1	
+Q2 depth 1 -> Now (pct + phase) + Next	runtime	1	
+Q3 depth 3 -> Now + Next + Then + Then	runtime	1	
+Q4 depth 5 -> ... + "+ 2 more waiting"	runtime	1	
+Q5 percent -1 -> "Now: <title> ..."	runtime	1	
+Q6 nothing running yet -> no Now line	runtime	1	
+Q7 every QueueDepth write is the one in SyncPendingLocked (paired with PendingTitles)	runtime	1	
+Q8 StatesEqual compares PendingTitles	runtime	1	

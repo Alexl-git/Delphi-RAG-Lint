@@ -92,20 +92,16 @@ tests/autotest/run_fieldrepo_lookup_orm3_compile.ps1	weekly	rule slow: 76.9 s >=
 tests/autotest/run_fieldrepo_ormgen_golden.ps1	weekly	rule slow: 22.3 s >= 20 s	22.3
 tests/autotest/run_fieldrepo_paramarray_golden.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_generated_output_current_guard.ps1	release	default: fast (13.6 s)	13.6
-tests/autotest/run_ghost_text_endpoint_guard.ps1	release	default: fast (14.3 s)	14.3
 tests/autotest/run_guard_cwd_hygiene.ps1	weekly	rule slow: 165.1 s >= 20 s	165.1
 tests/autotest/run_help_env_table.ps1	release	default: fast (11.7 s)	11.7
 tests/autotest/run_hermetic_engine_guard.ps1	release	default: fast (2.3 s)	2.3
 tests/autotest/run_hover_callers_scope_guard.ps1	release	default: fast (1.4 s)	1.4
-tests/autotest/run_hover_signature_guard.ps1	release	default: fast (1.0 s)	1.0
-tests/autotest/run_index_db_diff_coverage_guard.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_lint_dependent_project_not_recompiled.ps1	release	default: fast (4.4 s)	4.4
 tests/autotest/run_markerless_dproj_platform_guard.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_multi_project_rename.ps1	weekly	rule realdb: needs a real project or library DB	184.9
 tests/autotest/run_pack_vcruntime_guard.ps1	release	default: fast (4.2 s)	4.2
 tests/autotest/run_pipemod_conformance.ps1	release	default: fast (0.9 s)	0.9
 tests/autotest/run_pipemod_layout_guard.ps1	release	default: fast (3.0 s)	3.0
-tests/autotest/run_plugin_help_line.ps1	release	default: fast (3.0 s)	3.0
 tests/autotest/run_pp_profile_in_guard.ps1	release	default: fast (2.7 s)	2.7
 tests/autotest/run_protocol_verb.ps1	release	default: fast (10.8 s)	10.8
 tests/autotest/run_publish_release_guard.ps1	weekly	rule slow: 60.3 s >= 20 s	60.3
@@ -113,7 +109,6 @@ tests/autotest/run_rename_form_component.ps1	release	default: fast (11.1 s)	11.1
 tests/autotest/run_reparse_libraries_guard.ps1	weekly	rule slow: 105.9 s >= 20 s	105.9
 tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
-tests/autotest/run_sql_verb_guard.ps1	weekly	rule realdb: needs a real project or library DB	6.1
 tests/autotest/run_stage_engine_scope_guard.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_stale_compile_error_guard.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_unwith.ps1	weekly	rule realdb: needs a real project or library DB	46.6
