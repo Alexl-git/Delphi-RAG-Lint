@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "2.1.0",
   "summary": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
-  "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager.",
+  "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager. In the IDE, set it all up on Tools > Options > drag-lint > AI description and press Describe (AI)... in the Reports window.",
   "wikiPage": "ai-chart-description",
   "surfaces": [
     {
@@ -43,13 +43,18 @@
       ],
       "helpOrder": 54,
       "help": ["  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage."]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Reports",
+      "steps": ["Once: the AI description page (Tools > Options, Third Party, drag-lint), tick Enable AI-written chart descriptions, set Endpoint and Model, optionally Set key... (stored in Windows Credential Manager) and Show what would be sent", "Ask any chart question from drag-lint > Reports", "In the report text window press Describe (AI)... (shown only when the AI description page is enabled)", "Read the labelled AI-written text under the facts; Copy copies the facts, Copy AI text copies the description"]
     }
   ],
   "audience": "both",
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "797367a41ded9696f661fecff639c8dd3b2f6f1c438f555a34365322925d3e39"
+    "build": "2.0.1",
+    "surfaceHash": "ad5ddcb69ef87b76c9472ceadc3c28f2c8b7f832d012571cc7cfca333f17de7e"
   }
 }
