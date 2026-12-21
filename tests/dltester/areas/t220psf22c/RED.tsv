@@ -1,1 +1,2 @@
 TDLT5bs1EffectRulesTest.T1EffectRulesCheck	stub engine (R13 stub): runner FAIL (exit 1), twin failed 5 of 5; runner prints one verdict so the twin splits it into 5 tests
+TDLT5bs1HeavyInitializationTest.T1HeavyInitializationCheck	stub engine (R13 stub): runner failed 8 of 14, twin the same 8
