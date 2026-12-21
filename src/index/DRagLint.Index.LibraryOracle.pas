@@ -1225,6 +1225,16 @@ type
     /// unit), so a caller may skip it.</returns>
     /// <remarks>The name set is built from every store's files on the first call and kept.</remarks>
     function NamesLibraryUnit(const AUnit: string): Boolean;
+    /// <summary>2.3 XRES23F: True when the library unit AUnit declares a unit-level routine or value named AName
+    /// in its INTERFACE section -- a name a unit that uses AUnit can see.</summary>
+    /// <param name="AUnit">A unit name as written in a uses clause ('Winapi.Windows', or a partly qualified
+    /// 'Windows'), matched against the declaring unit's stem as InUses does.</param>
+    /// <param name="AName">The bare name, any case.</param>
+    /// <param name="AAllOverload">Set True when every such declaration carries the `overload` directive (an
+    /// overload set that may merge with another unit's, rather than hide it); False otherwise.</param>
+    /// <returns>True when at least one interface declaration of AName is in AUnit.</returns>
+    /// <remarks>Reads the cached routine / value candidate lists (Cached); no store write.</remarks>
+    function UnitDeclaresName(const AUnit, AName: string; out AAllOverload: Boolean): Boolean;
     /// <summary>1.51.1 B06: the declared result type text of the ONE library unit-level
     /// FUNCTION a bare name stands for (`HiLibReg` in `HiLibReg.OpenKey`, `var R := HiLibReg`).</summary>
     /// <param name="AName">The function name as written, without arguments.</param>
@@ -3088,6 +3098,26 @@ begin
       end;
   end;
   Result:= FUnitNames.ContainsKey(LowerCase(AUnit));
+end;
+
+function TLibraryOracle.UnitDeclaresName(const AUnit, AName: string; out AAllOverload: Boolean): Boolean;
+begin
+  Result      := False;
+  AAllOverload:= True;
+  if (Length(FStores) = 0) or (AUnit = '') or (AName = '') then Exit;
+  var Lc: string:= LowerCase(AUnit);
+  for var C: TLibCand in Cached(FRoutines, AName, ROUTINE_KINDS, False) + Cached(FValues, AName, VALUE_KINDS, False) do
+  begin
+    if not NamesUnit(C.UnitStem, Lc) then Continue;
+    for var Id: Int64 in C.Ids do
+    begin
+      var S: TSymbol:= FStores[C.Store].GetSymbolById(Id);
+      if SameText(S.Section, 'implementation') then Continue;
+      Result      := True;
+      AAllOverload:= AAllOverload and ContainsText(' ' + S.Directives + ' ', ' overload ');
+    end;
+  end;
+  if not Result then AAllOverload:= False;
 end;
 
 function TLibraryOracle.BindTypeName(const AName: string; ASiteGeneric: Integer;

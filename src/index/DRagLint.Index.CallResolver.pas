@@ -2911,6 +2911,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VariableArgShape(const AName: string; out ATypeKey: string; out ATypeId: Int64): TArgShape;
+    /// <summary>2.3 XRES23F: whether a call argument of the current site (FSiteRef) names a TRUE constant of the
+    /// site's own unit whose value is one character (`KeySep = '=';`, `Tab = #9;`) -- a Char constant to Delphi's
+    /// overload resolution, though the index types it `string`.</summary>
+    /// <param name="AArg">The argument text as lexed.</param>
+    /// <returns>False unless AArg is a plain identifier, exactly one unit-level const of the name is in the
+    /// site's unit, no local, parameter or member of the enclosing class chain shadows it, and its declaration
+    /// line spells it untyped (`Name = 'x';`, not `Name: string = 'x';`).</returns>
+    function IsOwnCharConst(const AArg: string): Boolean;
     /// <summary>Given a resolved receiver TYPE symbol id, look up a method named
     /// AMethodName on the type's own children + its transitive ancestors. Sets
     /// AConfidence ('certain' one surviving candidate | 'ambiguous' >1) and
@@ -3317,6 +3325,28 @@ type
     /// <param name="ALc">The name, lower-cased.</param>
     /// <returns>False only when at least one such unit is indexed and none of them declares the name.</returns>
     function UnresolvedMayDeclare(const AUnitName, ALc: string): Boolean;
+    /// <summary>2.3 XRES23F: whether the latest unit in scope at a site that declares a name is one THIS index does
+    /// not hold but the platform library does -- `DeleteFile` after `uses System.SysUtils, ..., Winapi.Windows`
+    /// when only System.SysUtils is a project file: Winapi.Windows.DeleteFile is what compiled.</summary>
+    /// <param name="ARefFileId">File of the site (a code include stands in its host, below every uses clause).</param>
+    /// <param name="ALine">Line of the site: an implementation uses clause counts only above it.</param>
+    /// <param name="ALc">The name, lower-cased.</param>
+    /// <param name="AUnit">The hiding uses entry as written, lower-cased, when the answer is True; '' otherwise.</param>
+    /// <returns>True when walking the uses from last to first, an unresolved entry whose library unit declares
+    /// the name in its interface (TLibraryOracle.UnitDeclaresName) comes before any indexed unit that declares
+    /// it. False when an indexed unit comes first, when no library unit declares it, when the library's
+    /// declarations are all `overload` (a set that may merge, not hide), or when the uses order is unknown
+    /// (UsesSlotsOf nil).</returns>
+    /// <remarks>False as well when the site's own unit declares the name (a routine in either section, or an
+    /// interface type / const / var): the own unit is nearer than any used unit.</remarks>
+    function LibraryUnitHidesName(ARefFileId: Int64; ALine: Integer; const ALc: string; out AUnit: string): Boolean;
+    /// <summary>2.3 XRES23F: whether a bare call (no receiver) is hidden from every project routine by a later
+    /// library-only unit (LibraryUnitHidesName) AND the library oracle binds it to that unit's declaration.</summary>
+    /// <param name="ACallRef">The call site.</param>
+    /// <returns>True: the project rungs must not bind it -- BindExternally records the library target. False
+    /// leaves the project rungs as they were (also when the oracle names another unit or nothing).</returns>
+    /// <remarks>Asks the oracle once here and once again in BindExternally (same inputs, same answer).</remarks>
+    function LibraryHidesBareCall(const ACallRef: TReference): Boolean;
     /// <summary>Type the receiver expression left of the call. Returns the
     /// receiver TYPE symbol id (0 when the receiver kind is unhandled or its type
     /// is unresolvable). AReceiverExpr is '' for a bare / Self call, in which case
@@ -7860,6 +7890,13 @@ begin
   if (Txt.Pending <> '') or (Txt.Text = '') then Exit;
   ATypeId:= Id;
   Key:= LowerCase(StringReplace(Txt.Text, ' ', '', [rfReplaceAll]));
+  { 2.3 XRES23F: TArray keeps its element (`tarray<string>`), which tells `array of string` from `array of const` }
+  if (Key = 'tarray') and (Txt.Args <> '') then
+  begin
+    var Element: string:= LowerCase(StringReplace(Txt.Args, ' ', '', [rfReplaceAll]));
+    if Element.StartsWith('<') and Element.EndsWith('>') then Element:= Copy(Element, 2, Length(Element) - 2);
+    Key:= 'tarray<' + Element + '>';
+  end;
   case ParamFamily(Key) of
     pfInt   : Result:= asIntVar;
     pfFloat : Result:= asFloatVar;
@@ -7872,6 +7909,33 @@ begin
     the exact type can -- ORM3's TABZMemoryStream.WriteB / Read sets, ~3.85k
     ambiguous sites per DB. }
   ATypeKey:= Key;
+end;
+
+function TCallResolver.IsOwnCharConst(const AArg: string): Boolean;
+var
+  Syms    : TList<TSymbol>;
+  Declared: Boolean;
+  ClassId : Int64;
+begin
+  Result:= False;
+  var Name: string:= Trim(AArg);
+  if not IsValidIdent(Name) or not FNameToUnitValues.TryGetValue(LowerCase(Name), Syms) then Exit;
+  var Hit : TSymbol:= Default(TSymbol);
+  var Hits: Integer:= 0;
+  for var S: TSymbol in Syms do
+    if (S.Kind = skConstDecl) and DeclInRefUnit(S.FileId, FSiteRef.FileId) then
+    begin
+      Hit:= S;
+      Inc(Hits);
+    end;
+  if Hits <> 1 then Exit;
+  LocalInScopeAt(FSiteRef, Name, Declared);
+  if Declared or EnclosingClassChainDeclares(FSiteRef.EnclosingSymbolId, Name, ClassId) then Exit;
+  var Line : Integer    := SymbolById(Hit.Id).StartLine; { the bulk-read value row carries no line }
+  var Lines: TStringList:= LinesOf(Hit.FileId);
+  if (Lines = nil) or (Line < 1) or (Line > Lines.Count) then Exit;
+  Result:= TRegEx.IsMatch(Lines[Line - 1],
+    '(^|[\s;(])' + Name + '\s*=\s*(''([^'']|'''')''|#\$?[0-9A-Fa-f]+)\s*;', [roIgnoreCase]);
 end;
 
 function TCallResolver.SiteArgShapes(AArgCount: Integer; out AShapes: TArray<TArgShape>): Boolean;
@@ -7909,6 +7973,12 @@ begin
         FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i], FSiteArgTypeIds[i])
       else if (FSiteShapes[i] = asUnknown) and IsStringConcatArg(Args[i]) then
         FSiteShapes[i]:= asStrVar; { 2.2 X2: a string value; its exact type (string / AnsiString) stays unknown }
+      if (FSiteShapes[i] = asStrVar) and IsOwnCharConst(Args[i]) then
+      begin { 2.3 XRES23F: a one-character true constant is a Char to overload resolution }
+        FSiteShapes[i]    := asCharLit;
+        FSiteArgTypes[i]  := '';
+        FSiteArgTypeIds[i]:= 0;
+      end;
     end;
     FSiteShapesState:= 1;
   end;
@@ -7989,6 +8059,47 @@ begin
   end;
 end;
 
+{ 2.3 XRES23F: at every argument whose shape is a Char (a one-character literal or true constant, a Char variable),
+  keeps the candidates whose value / const parameter there is Char-family when the others' is string-family --
+  Delphi's exact match beats the Char-to-string conversion (TStringHelper.IndexOf(Char) beside IndexOf(string)).
+  Declines -- AFit unchanged -- when a candidate has any other family, a var / out parameter or a signature
+  misaligned with its arity at such a position. Narrowing only. }
+procedure PreferCharOverloads(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer);
+var
+  Keep  : TList<TSymbol>;
+  Params: TArray<string>;
+  Lo, Hi: Integer;
+begin
+  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) then Exit;
+  Keep:= TList<TSymbol>.Create;
+  try
+    for var S: TSymbol in AFit do
+    begin
+      Params:= ParamTypeKey(S.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      if not SignatureArityRange(S.Signature, Lo, Hi) or (Length(Params) <> Hi) or (AArgCount > Hi) then Exit;
+      var AllChar: Boolean:= True;
+      for var I: Integer:= 0 to AArgCount - 1 do
+        if AShapes[I] in [asCharLit, asCharVar] then
+        begin
+          var Colon   : Integer:= Pos(':', Params[I]);
+          var Modifier: string := Copy(Params[I], 1, Colon - 1);
+          if (Colon = 0) or (Modifier = 'var') or (Modifier = 'out') then Exit;
+          var Family: TParamFamily:= ParamFamily(Copy(Params[I], Colon + 1, MaxInt));
+          if Family = pfString then AllChar:= False
+          else if Family <> pfChar then Exit;
+        end;
+      if AllChar then Keep.Add(S);
+    end;
+    if (Keep.Count > 0) and (Keep.Count < AFit.Count) then
+    begin
+      AFit.Clear;
+      AFit.AddRange(Keep);
+    end;
+  finally
+    Keep.Free;
+  end;
+end;
+
 procedure TCallResolver.NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
 var
   Shapes  : TArray<TArgShape>;
@@ -8030,6 +8141,7 @@ begin
     Keep.Free;
   end;
   PreferStringOverloads(AFit, Shapes, AArgCount); { 2.2 X2 }
+  PreferCharOverloads(AFit, Shapes, AArgCount); { 2.3 XRES23F }
   NarrowByExactArgTypes(AFit, AArgCount);
   NarrowByNumericRanking(AFit, AArgCount); { 2.2 EXPRTYPE }
 end;
@@ -8044,6 +8156,19 @@ end;
 function TypeKeyLeaf(const AKey: string): string;
 begin
   Result:= Copy(AKey, AKey.LastIndexOf('.') + 2, MaxInt);
+end;
+
+{ 2.3 XRES23F: an open array parameter `array of E` takes a dynamic array argument of element E (TArray<E>, or a
+  variable declared `array of E`) as it is -- the exact match beside `array of const` / IEnumerable<E> overloads
+  (TStringHelper.Join(',', LNames) with LNames: TArray<string>). Lower-case keys without spaces. }
+function OpenArrayTakesDynArray(const AParamType, AArgType: string): Boolean;
+begin
+  Result:= False;
+  if not StartsStr(OPEN_ARRAY_PREFIX, AParamType) then Exit;
+  var Element: string:= Copy(AParamType, Length(OPEN_ARRAY_PREFIX) + 1, MaxInt);
+  if (Element = '') or (Element = 'const') then Exit;
+  var DynArray: string:= 'tarray<' + Element + '>';
+  Result:= (AArgType = AParamType) or (AArgType = DynArray) or AArgType.EndsWith('.' + DynArray);
 end;
 
 procedure TCallResolver.NarrowByExactArgTypes(AFit: TList<TSymbol>; AArgCount: Integer);
@@ -8090,6 +8215,7 @@ begin
         if FSiteArgTypes[I] = '' then Exit; { the candidates differ where the argument's type is unknown }
         Decided:= True;
         ArgId  := FSiteArgTypeIds[I];
+        if OpenArrayTakesDynArray(TypeKey, FSiteArgTypes[I]) then Continue;
         if (TypeId > 0) and (ArgId > 0) then
         begin
           { 1.71 USESSUFFIX: Winapi.Windows' `TRect = System.Types.TRect` is the same type as System.Types.TRect }
@@ -9159,6 +9285,75 @@ begin
   Result:= not Known;
 end;
 
+function TCallResolver.LibraryUnitHidesName(ARefFileId: Int64; ALine: Integer; const ALc: string; out AUnit: string): Boolean;
+var
+  AllOverload: Boolean;
+begin
+  Result:= False;
+  AUnit := '';
+  var Own: TList<TSymbol>;
+  if FNameToRoutines.TryGetValue(ALc, Own) then
+    for var S: TSymbol in Own do
+      if DeclInRefUnit(S.FileId, ARefFileId) then Exit; { the site's own unit declares it }
+  var Host: Int64:= RefUnitFile(ARefFileId);
+  if UnitDeclares(Host, ALc, True) then Exit;
+  if Host <> ARefFileId then ALine:= MaxInt;
+  var Slots: TArray<TUsesSlot>:= UsesSlotsOf(Host);
+  for var I: Integer:= High(Slots) downto 0 do
+  begin
+    if Slots[I].Line > ALine then Continue; { the implementation uses, for a site above them }
+    if Slots[I].Target > 0 then
+    begin
+      if UnitDeclares(Slots[I].Target, ALc, True) then Exit; { an indexed unit is the latest that declares it }
+      Continue;
+    end;
+    { an entry the index holds a unit for, unresolved all the same, is the project's to answer }
+    var MayDeclare: Boolean:= UnresolvedMayDeclare(Slots[I].Name, ALc);
+    var Files: TList<Int64>;
+    var Indexed: Boolean:= False;
+    if FUnitFiles.TryGetValue(Copy(Slots[I].Name, Slots[I].Name.LastIndexOf('.') + 2, MaxInt), Files) then
+      for var Id: Int64 in Files do
+      begin
+        var Stem: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(Id)), ''));
+        Indexed:= Indexed or (Stem = Slots[I].Name) or Stem.EndsWith('.' + Slots[I].Name);
+      end;
+    if Indexed then
+    begin
+      if MayDeclare then Exit;
+      Continue;
+    end;
+    if FOracle.UnitDeclaresName(Slots[I].Name, ALc, AllOverload) then
+    begin
+      Result:= not AllOverload;
+      if Result then AUnit:= Slots[I].Name;
+      Exit;
+    end;
+  end;
+end;
+
+function TCallResolver.LibraryHidesBareCall(const ACallRef: TReference): Boolean;
+var
+  HidingUnit: string;
+  Reason    : string;
+  ClassId   : Int64;
+begin
+  Result:= False;
+  if not LibraryUnitHidesName(ACallRef.FileId, ACallRef.StartLine, LowerCase(ACallRef.NameText), HidingUnit) then Exit;
+  { the scope type exactly as BindExternally passes it }
+  EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', ClassId);
+  var Scope: string:= if ClassId > 0 then FirstUnresolvedAncestorName(ClassId) else '';
+  if (Scope = '') and (ClassId > 0) and (SymbolById(ClassId).Kind = skClass) then Scope:= IMPLICIT_ROOT_CLASS;
+  var Got: string;
+  FOracle.SiteUses:= SiteUsesInOrder(ACallRef);
+  try
+    Got:= LowerCase(FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), Scope, Reason, FileOwnUses(ACallRef.FileId)));
+  finally
+    FOracle.SiteUses:= nil;
+  end;
+  var Tail: string:= HidingUnit + '.' + LowerCase(ACallRef.NameText);
+  Result:= (Got = Tail) or Got.EndsWith('.' + Tail);
+end;
+
 function TCallResolver.NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
 
   { The bulk-read row of a routine carries no directives. }
@@ -9255,6 +9450,7 @@ begin
       AddUsedUnitOverloads(Matches, Cands, ACallFileId);
       Exit(PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence));
     end;
+
 
     // RUNG 2 -- units this file USES. Only the INTERFACE section is reachable
     // from another unit; an implementation-section routine is private to its own
@@ -17743,7 +17939,10 @@ begin
       Exit;
     end;
   end;
-  Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ACallRef.StartLine, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
+  { 2.3 XRES23F: a later used unit that only the library holds declares the name -- it hides every project unit
+    listed before it (Winapi.Windows.DeleteFile after System.SysUtils): no project edge; BindExternally (rung 5) answers it. }
+  var LibHides: Boolean:= (Rcv = '') and SameText(ACallRef.Kind, REF_KIND_CALL) and LibraryHidesBareCall(ACallRef);
+  Target:= if LibHides then 0 else if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ACallRef.StartLine, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
   if Target > 0 then
   begin
     // ReceiverTypeSymbolId is CLEARED, matching the lexical rung above. For a
@@ -18173,14 +18372,25 @@ begin
     { A routine of the name in THIS index (unit level, or on the enclosing class
       chain) that local resolution declined -- arity, an overload tie -- is still
       the project's: never answer it from a library. }
-    if Declared or FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText))
-       or EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
+    { 2.3 XRES23F: ... unless a later library-only unit hides the project's routines (LibraryUnitHidesName); then
+      only that unit's declaration is the answer. }
+    var HidingUnit: string:= '';
+    if Declared or EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, ACallRef.NameText, ClassId) then Exit;
+    if FNameToRoutines.ContainsKey(LowerCase(ACallRef.NameText))
+       and not LibraryUnitHidesName(ACallRef.FileId, ACallRef.StartLine, LowerCase(ACallRef.NameText), HidingUnit) then Exit;
     { 149 RB2 item 3: FileUsesUnits is the .dpr's uses followed by the file's own; the oracle
       decides on the file's own first (a unit does not see what the program uses). }
     { 1.69 150-RB2-c: a tie between used units is decided by the uses order at the site. }
     FOracle.SiteUses:= SiteUsesInOrder(ACallRef);
     try
-      Exit(FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId)));
+      Result:= FOracle.BindBare(ACallRef.NameText, FileUsesUnits(ACallRef.FileId), ScopeType, Reason, FileOwnUses(ACallRef.FileId));
+      if HidingUnit <> '' then
+      begin { only the hiding unit's own declaration (windows stands for Winapi.Windows) }
+        var Tail: string:= HidingUnit + '.' + LowerCase(ACallRef.NameText);
+        var Got : string:= LowerCase(Result);
+        if (Got <> Tail) and not Got.EndsWith('.' + Tail) then Result:= '';
+      end;
+      Exit;
     finally
       FOracle.SiteUses:= nil;
     end;
