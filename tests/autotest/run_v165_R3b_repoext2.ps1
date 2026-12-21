@@ -83,8 +83,8 @@ $expected = @(
   'repo-enum-drift|qryOrdFSTATE|',
   'repo-displayformat-drift|qryOrdFDISP|DisplayFormat', 'repo-displayformat-drift|qryOrdFEDIT|EditFormat', 'repo-displayformat-drift|colFmt|Properties.DisplayFormat',
   'repo-visible-drift|qryOrdFVIS1|', 'repo-visible-drift|qryOrdFVIS2|Visible', 'repo-visible-drift|colVisC|',
-  'repo-field-unused|ORDERS.UNUSED',
-  'repo-constraint-without-message|UQ_ORD2', 'repo-constraint-without-message|CK_ORD', 'repo-constraint-without-message|FK_ORD_CUST')
+  'repo-field-unused|qryOrd|UpdateOptions.UpdateTableName',   # REPOANCHOR23: repository-only findings sit on the dataset naming the table
+  'repo-constraint-without-message|qryOrd|UpdateOptions.UpdateTableName', 'repo-constraint-without-message|qryOrd|UpdateOptions.UpdateTableName', 'repo-constraint-without-message|qryOrd|UpdateOptions.UpdateTableName')   # UQ_ORD2, CK_ORD, FK_ORD_CUST
 $expected = @($expected | ForEach-Object { $_ })
 
 try {
@@ -97,7 +97,7 @@ try {
   Write-Host '-- P positive controls'
   $ixe = NewCase 'p1' $true 'DL_EXCEPTIONS'
   $pe = Found $ixe @()
-  V163-Check 'P1 without DL_EXCEPTIONS qryExc and UQ_ORD3 fire' (Same $pe ($expected + @('repo-key-field-drift|qryExc|UpdateOptions.KeyFields', 'repo-constraint-without-message|UQ_ORD3'))) "got [$($pe -join ' ; ')]"
+  V163-Check 'P1 without DL_EXCEPTIONS qryExc and UQ_ORD3 fire' (Same $pe ($expected + @('repo-key-field-drift|qryExc|UpdateOptions.KeyFields', 'repo-constraint-without-message|qryOrd|UpdateOptions.UpdateTableName'))) "got [$($pe -join ' ; ')]"
   foreach ($r in @('repo-key-field-drift', 'repo-generator-drift', 'repo-enum-drift', 'repo-displayformat-drift', 'repo-visible-drift', 'repo-field-unused', 'repo-constraint-without-message')) {
     $pn = Found $ix @('--rule', $r)
     V163-Check "P2 --rule $r narrows" (Same $pn @($expected | Where-Object { $_ -like "$r|*" })) "got [$($pn -join ' ; ')]"

@@ -1,0 +1,13 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <MainSource>RepoExt2.dpr</MainSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <DelphiCompile Include="RepoExt2.dpr">
+      <MainSource>MainSource</MainSource>
+    </DelphiCompile>
+    <DCCReference Include="uExt2.pas">
+      <Form>frmExt2</Form>
+    </DCCReference>
+  </ItemGroup>
+</Project>
