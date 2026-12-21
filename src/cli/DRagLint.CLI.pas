@@ -1000,8 +1000,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..8] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param', 'lint');
+  PREVIEW_JSON_VERBS: array[0..9] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'change-signature', 'lint');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -1469,8 +1469,8 @@ begin
     else if (A = '--jobs') and (i < ParamCount) then begin Inc(i); Result.Jobs:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--force32' then Result.Force32:= True
     else if (A = '--size-guard-mb') and (i < ParamCount) then begin Inc(i); Result.SizeGuardMB:= StrToIntDef(ParamStr(i), 0); Result.SizeGuardMBSet:= True; end
-    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }
-      else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
+    else if (A = '--workers') and (i < ParamCount) then begin Inc(i); SetEnvironmentVariable('DRAGLINT_INDEX_WORKERS', PChar(ParamStr(i))); end { 1.71 PARWALK: the process and its index children }  // dl:ok multiple-statements-per-line@0fca -- REVIEWED 2026-12-20 INT21: one line per flag, as every neighbour of this argument table
+    else if (A = '--max-file-kb') and (i < ParamCount) then begin Inc(i); Result.MaxFileKB:= StrToIntDef(ParamStr(i), 2048); Result.MaxFileKBSet:= True; end
     else if (A = '--connection') and (i < ParamCount) then begin Inc(i); Result.FbConnection:= ParamStr(i); end
     else if (A = '--limit') and (i < ParamCount) then
     begin
@@ -21719,8 +21719,18 @@ begin
   if not ChangeSignatureRequestOf(AArgs, Request) then Exit;
   var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit;
+  var LibPath:= if Length(AArgs.LibraryDbs) > 0 then AArgs.LibraryDbs[0] else ResolveLibraryDb(AArgs);
+  if (LibPath <> '') and TFile.Exists(LibPath) then
+  begin
+    var LibOk: Boolean;
+    Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
+  end;
   var Plan:= PlanChangeSignature(Store, Request);
   var Touched: Integer;
+  { 2.1 F12: --preview-json prints the plan --apply would write (or the planner's refusal) as refactor-preview/1 and writes nothing. }
+  if AArgs.PreviewJson then
+    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason)
+      else EmitEditsPreview('change-signature', Plan.Target, Plan.Edits));
   if Plan.Refused then
   begin
     Writeln(ErrOutput, Format('REFUSED (%s): %s', [ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason]));
@@ -33168,7 +33178,7 @@ begin
     BeatChannelOpen(if (Args.Command = 'cycles') and Args.Fix then 'cycles --fix' else Args.Command, // 142-cyc D4: only the fix run reports
       DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION);
     GStageStallExitMin:= Args.StallExitMin;
-    if Args.Command = 'index' then
+    if Args.Command = 'index' then  // dl:ok string-if-chain@ea66 -- REVIEWED 2026-12-20 INT21: the verb dispatch of DoIndex-era main; a table is a separate refactor, the batch only touched one arm
     begin
       { The MODE flags name opposite intents, so passing both is a usage error
         rather than a precedence rule nobody can remember. Checked HERE so both

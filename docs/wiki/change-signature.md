@@ -66,6 +66,23 @@ The MCP tool `change_signature` returns the same plan (`--plan --json`) and
 never writes: pass `name` and exactly one of `add`, `remove`, `order`
 (`position`, `keep_default` optional). Apply from the command line.
 
+## In the IDE: Change Signature...
+
+`drag-lint > Refactor > Change Signature...` (also in the editor's drag-lint context menu) opens one dialog on the routine
+under the caret. The grid lists its current parameters:
+
+* **Add** appends a row: type the declaration (`pTag: string`) and, in the second column, the value every existing call
+  receives (`'x'`). **Keep default** (only when the new parameter is last) also writes the default into the declaration.
+* **Remove** drops the selected row. **Up** and **Down** move it.
+* **One operation per Apply** -- the verb plans one at a time. After the first change the other buttons switch off (after
+  a move only Up and Down stay, after an add only the new row can move or go, after a remove only Reset); **Reset**
+  starts again. Do the next change by opening the dialog again.
+
+**Preview** runs the verb with `--preview-json` (the `refactor-preview/1` document): the changed files and their
+hunks, byte for byte what Apply writes, or the refusal with its code in the banner (for example
+`family-outside-index`). **Apply** runs the preview's own `apply_cmd` through the compile gate (it needs a project:
+the active project is passed), then reloads the editors it changed. It never saves for you: a target file with unsaved
+changes refuses Apply. The platform library index is passed so an added parameter type's unit is narrowed correctly.
 ## What it needs
 
 An index of the project: `<project folder>\_D-RAG\<project file>.sqlite`

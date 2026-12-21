@@ -10643,7 +10643,7 @@
         {
           "type": "cli",
           "verb": "change-signature",
-          "usage": "drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site",
+          "usage": "drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site",
           "flags": [
             {
               "name": "--name",
@@ -10679,6 +10679,9 @@
               "name": "--apply"
             },
             {
+              "name": "--preview-json"
+            },
+            {
               "name": "--json"
             },
             {
@@ -10705,11 +10708,22 @@
             }
           ],
           "helpOrder": 68,
-          "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan."]
+          "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan."]
         },
         {
           "type": "mcp",
           "tool": "change_signature"
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Refactor > Change Signature...",
+          "steps": ["Put the caret on a procedure, function or method name in the editor", "Choose drag-lint > Refactor > Change Signature...", "The parameters of the routine are listed; use Add, Remove, Up or Down for ONE change (the other buttons switch off; Reset starts again)", "For an added parameter type its declaration (pTag: string) and the value every call receives; press Preview and read the files and hunks", "Apply writes the previewed files; saved editors are reloaded, an editor with unsaved changes refuses it"]
+        },
+        {
+          "type": "ide-context",
+          "host": "Editor",
+          "caption": "drag-lint > Change Signature...",
+          "steps": ["Right-click a routine name in the editor, open the drag-lint submenu", "Choose Change Signature... and make one change in the parameter grid", "Preview, then Apply"]
         }
       ],
       "audience": "both",
@@ -10736,7 +10750,7 @@
         "date": "2026-12-20",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "973da8727d15b01a8e9a59820c072b2add4c4e0ba0a49b21661e9f7206b6c6c0"
+        "surfaceHash": "cce920adf810d0de8806f41f7a4792af262d131a43ee74fa64fe05314f11db57"
       }
     },
     {

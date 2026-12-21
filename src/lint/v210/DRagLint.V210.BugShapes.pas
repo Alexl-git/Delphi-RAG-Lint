@@ -60,7 +60,7 @@ uses
   , DRagLint.V210.OnlyReraises
   , DRagLint.V210.DocDeprecated
   , DRagLint.V210.RepeatedWord
-  , DRagLint.V210.LoopJumps
+  , DRagLint.V210.LoopJumps  // dl:ok uses-global-census@2a7d -- REVIEWED 2026-12-20 INT21: the rule id constant is how each bug-shape unit registers, as for its siblings
   ;
 
 const

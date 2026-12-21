@@ -235,7 +235,7 @@ Described in [callgraph](../../docs/wiki/callgraph.md).
 Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site.
 
 ```text
-drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site
+drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -249,6 +249,7 @@ drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--posit
 | `--db` | `<db>` |  |  |
 | `--plan` |  |  |  |
 | `--apply` |  |  |  |
+| `--preview-json` |  |  |  |
 | `--json` |  |  |  |
 | `--no-backup` |  |  |  |
 | `--no-compile-gate` |  |  |  |

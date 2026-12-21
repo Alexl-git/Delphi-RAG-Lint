@@ -6298,17 +6298,19 @@ type
       /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
       procedure EndAncestorBulk;
       /// <summary>Implements ISymbolStore.FindParamAndLocalBriefs.</summary>
+      /// <param name="AParams">Receives every param symbol (slim rows).</param>
+      /// <param name="ALocals">Receives every local_var symbol (slim rows).</param>
       procedure FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
       /// <summary>2.1 FACTSPEED3: type_ancestors queries GetTransitiveAncestors issued one hop at a time (outside an
       /// ancestor bulk), process-wide, every store. A diagnostic counter only: a test reads its delta over a run to
       /// see which stages walk inside a bulk.</summary>
-      class var AncestorHopQueries: Int64;
+      class var AncestorHopQueries: Int64;  // dl:ok mutable-global-variable@8dcc -- REVIEWED 2026-12-20 INT21: a diagnostic counter (FACTSPEED3) that only DLTester reads
       /// <summary>2.1 FACTSPEED3: candidate symbol rows ResolveHelpers read, process-wide, every store -- only the
       /// symbols named like a helper's target. A diagnostic counter only: a test reads its delta over a run.</summary>
-      class var HelperCandidateRows: Int64;
+      class var HelperCandidateRows: Int64;  // dl:ok mutable-global-variable@faa3 -- REVIEWED 2026-12-20 INT21: a diagnostic counter (FACTSPEED3) that only DLTester reads
       /// <summary>2.1 FACTSPEED3: FindSymbolsByKind calls for kind param or local_var, process-wide. A diagnostic
       /// counter only: a test reads its delta over a run.</summary>
-      class var ParamLocalByKindReads: Int64;
+      class var ParamLocalByKindReads: Int64;  // dl:ok mutable-global-variable@ff63 -- REVIEWED 2026-12-20 INT21: a diagnostic counter (FACTSPEED3) that only DLTester reads
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -25749,8 +25751,8 @@ begin
     Q.SQL.Text:= 'SELECT id, file_id FROM symbols WHERE name = :n COLLATE NOCASE AND kind IS NOT NULL';
     for var Pair in NameToCands do
     begin
-      Q.ParamByName('n').AsWideString:= Pair.Key;
-      Q.Open;
+      Q.ParamByName('n').AsWideString:= Pair.Key;  // dl:ok field-by-name-in-loop@ebeb -- REVIEWED 2026-12-20 INT21: one lookup per helper target name (about 243 on the library) on the nocase index
+      Q.Open;  // dl:ok query-in-loop@225d -- REVIEWED 2026-12-20 INT21: one indexed lookup per helper target name replaces one scan of every symbol (FACTSPEED3 step 4)
       while not Q.Eof do
       begin
         Sym:= Default(TSymbol);
