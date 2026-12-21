@@ -481,7 +481,8 @@ uses
   DLT.Area.V210f09 in 'areas\v210f09\DLT.Area.V210f09.pas',
   DLT.Area.V210r19 in 'areas\v210r19\DLT.Area.V210r19.pas',
   DLT.Area.V210n40 in 'areas\v210n40\DLT.Area.V210n40.pas',
-  DLT.Area.V210f21 in 'areas\v210f21\DLT.Area.V210f21.pas';
+  DLT.Area.V210f21 in 'areas\v210f21\DLT.Area.V210f21.pas',
+  DLT.Area.T210c212 in 'areas\t210c212\DLT.Area.T210c212.pas';
 
 const
   EXIT_FAILED = 1;
