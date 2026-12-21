@@ -1,0 +1,52 @@
+# autodoc__run_doc_drift_window_marker	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+setup: project index built	static+runtime	1	
+setup: fact blocks written	static+runtime	1	
+FIXTURE: Target's engine-written block carries a (+1 more) window	static+runtime	1	
+FIXTURE: the foreign window landed in Target2's block	static+runtime	1	
+FIXTURE: Target4's engine-written block is un-windowed	static+runtime	1	
+FIXTURE: the hidden window landed in Target4's block	static+runtime	1	
+FIXTURE: GoMixed's engine window is K1..K5 (+1 more), unverified A1 hidden	static+runtime	1	
+FIXTURE: GoFlat's engine list is whole and marks A2 unverified	static+runtime	1	
+FIXTURE: the store-order window landed in GoMixed's block	static+runtime	1	
+FIXTURE: the plain-A2 window landed in GoFlat's block	static+runtime	1	
+FIXTURE: Target3's stored window ends at S6 (+1 more)	static+runtime	1	
+FIXTURE: Target5's stored window ends at U5 (+1 more)	static+runtime	1	
+FIXTURE: Target6's stored window ends at P6 (+2 more)	static+runtime	1	
+setup: reindexed after the new caller	static+runtime	1	
+FIXTURE: the fresh render carries (+2 more)	static+runtime	1	
+FIXTURE: the fresh render keeps C5 as the last visible entry	static+runtime	1	
+FIXTURE: Target3's fresh window shifted to S5 (+2 more)	static+runtime	1	
+FIXTURE: Target5's fresh render is un-windowed and ends at U6	static+runtime	1	
+FIXTURE: Target6's fresh window is P1..P5 (+1 more)	static+runtime	1	
+CASE-WINDOW a grown window is reported	static+runtime	1	
+CASE-WINDOW a grown window is FIXABLE	static+runtime	1	
+CASE-WINDOW no "not auto-fixed" refusal	static+runtime	1	
+CONTROL-FOREIGN the foreign window is reported	static+runtime	1	
+CONTROL-FOREIGN the foreign window is NOT fixable	static+runtime	1	
+CONTROL-FOREIGN the refusal names the unheld unit	static+runtime	1	
+CASE-SHIFT a shifted window is reported	static+runtime	1	
+CASE-SHIFT a shifted window is FIXABLE	static+runtime	1	
+CASE-SHIFT no "not auto-fixed" refusal	static+runtime	1	
+CASE-UNWINDOWED a window that closed on a visible drop is reported	static+runtime	1	
+CASE-UNWINDOWED a window that closed on a visible drop is FIXABLE	static+runtime	1	
+CASE-UNWINDOWED no "not auto-fixed" refusal	static+runtime	1	
+CASE-HIDDEN-LOSS a shrunken hidden window is reported	static+runtime	1	
+CASE-HIDDEN-LOSS a shrunken hidden window is NOT fixable	static+runtime	1	
+CASE-HIDDEN-LOSS the fix is refused	static+runtime	1	
+CASE-PUSHED-OUT a pushed-out window with a hidden loss is reported	static+runtime	1	
+CASE-PUSHED-OUT a pushed-out window with a hidden loss is NOT fixable	static+runtime	1	
+CASE-PUSHED-OUT the fix is refused	static+runtime	1	
+CASE-STORE-ORDER a store-order window with a hidden loss is reported	static+runtime	1	
+CASE-STORE-ORDER a store-order window with a hidden loss is NOT fixable	static+runtime	1	
+CASE-STORE-ORDER the fix is refused	static+runtime	1	
+CASE-CONFIDENCE a confidence-only difference with a hidden loss is reported	static+runtime	1	
+CASE-CONFIDENCE a confidence-only difference with a hidden loss is NOT fixable	static+runtime	1	
+CASE-CONFIDENCE the fix is refused	static+runtime	1	
+FIX --fix --apply rewrote Target's window to (+2 more)	static+runtime	1	
+FIX --fix --apply kept the foreign entry in Target2's block	static+runtime	1	
+FIX --fix --apply shifted Target3's window to S1..S5 (+2 more)	static+runtime	1	
+FIX --fix --apply kept Target4's hidden window	static+runtime	1	
+FIX --fix --apply closed Target5's window on U2..U6	static+runtime	1	
+FIX --fix --apply kept Target6's stored window	static+runtime	1	
+FIX --fix --apply kept GoMixed's stored window	static+runtime	1	
+FIX --fix --apply kept GoFlat's stored window	static+runtime	1	

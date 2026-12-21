@@ -1,0 +1,19 @@
+# autodoc__run_doc_exception_cref	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+Fresh gets <exception cref="EFreshError">	static+runtime	1	
+...and it carries the engine ownership marker	static+runtime	1	
+...and the mined raise message is carried	static+runtime	1	
+TwoKinds gets a tag for EAlpha	static+runtime	1	
+TwoKinds gets a tag for EBeta	static+runtime	1	
+no "Raises:" fact line survives anywhere in the file	static+runtime	1	
+HandDoc keeps its hand-written description verbatim	static+runtime	1	
+HandDoc does NOT get a second, engine-generated tag for the same cref	static+runtime	1	
+the hand-written tag gains NO ownership marker	static+runtime	1	
+CONTROL: Quiet (raises nothing) gains no <exception> tag	static+runtime	1	
+IDEMPOTENT: reindex + a second --apply is byte-identical	static+runtime	1	
+every emitted /// line is 7-bit ASCII	static+runtime	1	
+PHASE 2 SETUP: the raise really is gone from the body	static+runtime	1	
+the engine-generated <exception cref="EFreshError"> is REMOVED	static+runtime	1	
+CONTROL: the hand-written EAlreadyDocumented tag still survives phase 2	static+runtime	1	
+CONTROL: EAlpha/EBeta (still raised) keep their tags	static+runtime	1	

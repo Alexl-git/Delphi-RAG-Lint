@@ -1,0 +1,12 @@
+# autodoc__run_doc_p2_complexity	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+ComplexFn decl found	static+runtime	1	
+ComplexFn has a managed block (AUTO_BEGIN)	static+runtime	1	
+ComplexFn has a Complexity: N (cyclomatic, outer body), M lines (full implementation) line	static+runtime	1	
+ComplexFn Complexity N >= 10 (docs.complexity_min default)	static+runtime	1	
+ComplexFn Complexity M lines > 0	static+runtime	1	
+TrivialFn decl found	static+runtime	1	
+TrivialFn has a managed block (Called-from: ComplexFn keeps it non-empty)	static+runtime	1	
+TrivialFn block has NO Complexity line (CC below docs.complexity_min)	static+runtime	1	
+idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	

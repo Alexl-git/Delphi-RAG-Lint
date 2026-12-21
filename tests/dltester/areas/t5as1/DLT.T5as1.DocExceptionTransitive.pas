@@ -25,6 +25,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('SANITY: engine produces findings for this fixture', 'c01')]
     [TestCase('RED-A: Go -- no ddExceptionNotRaised (singular delegates to the raising overload)', 'c02')]
     [TestCase('RED-B: ViaHelper -- no ddExceptionNotRaised (helper raises EBoom)', 'c03')]

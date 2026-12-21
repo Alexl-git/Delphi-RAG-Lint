@@ -5,31 +5,10 @@
 # by -Timings at generation (-1 = none on record).
 runner	tier	reason	seconds
 tests/autodoc/run_doc_adjacent_decls.ps1	release	default: fast (2.7 s)	2.7
-tests/autodoc/run_doc_cap.ps1	release	default: fast (1.6 s)	1.6
-tests/autodoc/run_doc_deprecated.ps1	release	default: fast (2.5 s)	2.5
 tests/autodoc/run_doc_drift_rule.ps1	release	default: fast (11.5 s)	11.5
-tests/autodoc/run_doc_drift_window_marker.ps1	release	default: fast (7.5 s)	7.5
-tests/autodoc/run_doc_exception_cref.ps1	release	default: fast (4.1 s)	4.1
-tests/autodoc/run_doc_exception_handles.ps1	release	default: fast (6.3 s)	6.3
-tests/autodoc/run_doc_exception_message.ps1	release	default: fast (2.7 s)	2.7
-tests/autodoc/run_doc_exception_reraise_var.ps1	release	default: fast (2.9 s)	2.9
-tests/autodoc/run_doc_exception_transitive_writer.ps1	release	default: fast (10.4 s)	10.4
-tests/autodoc/run_doc_exception_transitive.ps1	release	default: fast (4.0 s)	4.0
-tests/autodoc/run_doc_extend.ps1	release	default: fast (1.5 s)	1.5
-tests/autodoc/run_doc_fact_terminator.ps1	weekly	rule slow: 24.1 s >= 20 s	24.1
 tests/autodoc/run_doc_idempotent.ps1	release	default: fast (2.3 s)	2.3
-tests/autodoc/run_doc_malformed_region_holds.ps1	release	default: fast (3.5 s)	3.5
 tests/autodoc/run_doc_omit_empty_elements.ps1	release	default: fast (6.1 s)	6.1
-tests/autodoc/run_doc_orphan_block.ps1	release	default: fast (11.2 s)	11.2
-tests/autodoc/run_doc_p2_complexity.ps1	release	default: fast (2.2 s)	2.2
-tests/autodoc/run_doc_p2_covered.ps1	release	default: fast (2.8 s)	2.8
-tests/autodoc/run_doc_p2_fields.ps1	release	default: fast (2.6 s)	2.6
-tests/autodoc/run_doc_p2_hover.ps1	release	default: fast (6.5 s)	6.5
 tests/autodoc/run_doc_p2_index.ps1	release	default: fast (6.3 s)	6.3
-tests/autodoc/run_doc_p2_owner.ps1	release	default: fast (3.0 s)	3.0
-tests/autodoc/run_doc_p2_sql.ps1	release	default: fast (2.8 s)	2.8
-tests/autodoc/run_doc_p2_store.ps1	release	default: fast (1.4 s)	1.4
-tests/autodoc/run_doc_p3_callerline.ps1	release	default: fast (4.9 s)	4.9
 tests/autodoc/run_doc_p3_decay.ps1	release	default: fast (2.5 s)	2.5
 tests/autodoc/run_doc_p3_decayrouting.ps1	release	default: fast (7.5 s)	7.5
 tests/autodoc/run_doc_p3_drift_fixable.ps1	release	default: fast (11.8 s)	11.8

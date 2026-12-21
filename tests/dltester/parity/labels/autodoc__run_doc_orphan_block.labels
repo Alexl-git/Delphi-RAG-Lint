@@ -1,0 +1,6 @@
+# autodoc__run_doc_orphan_block	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+a stacked pair is reported	static+runtime	1	
+it anchors on the FIRST block -- the one to delete	static+runtime	1	
+a stacked pair with DIFFERING content is reported	static+runtime	1	
+two blocks with their own declarations are silent	static+runtime	1	
+a single block is silent	static+runtime	1	

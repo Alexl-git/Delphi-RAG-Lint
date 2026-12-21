@@ -1,0 +1,20 @@
+# autodoc__run_doc_exception_transitive_writer	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+fixture indexed	static+runtime	1	
+1 NoDocDelegates gets an EBoom tag attributed to its callee	static+runtime	1	
+2a HelperRaise still carries its OWN message, unattributed	static+runtime	1	
+2b NoDocOwnAndVia puts its OWN message first, then the via	static+runtime	1	
+3 NoDocTwoHops gets NO tag (one hop is the bound, both sides)	static+runtime	1	
+4 NoDocRtlOnly gets NO tag (unresolved callee is not evidence)	static+runtime	1	
+5 NoDocRecursive is exactly its own message, with no self-attribution	static+runtime	1	
+6 NoDocMulti gets EBoom then EOther, each via its own callee	static+runtime	1	
+7 NoDocTwoVia lists its callees in name order, not edge-row order	static+runtime	1	
+8 NoDocFanOut names three callees then counts the rest	static+runtime	1	
+9a the tag assertion 1 wanted is actually IN the file	static+runtime	1	
+9b doc-drift does not report the tag the writer just wrote	static+runtime	1	
+12 a second --apply leaves the file byte-identical	static+runtime	1	
+10a the via tag is GONE once the callee stops raising	static+runtime	1	
+10b NoDocOwnAndVia keeps its OWN message through the reap	static+runtime	1	
+11 a dry run after renaming the callee re-attributes the via	static+runtime	1	
+13a ViaHelper keeps the human sentence verbatim	static+runtime	1	
+13b and did NOT stamp it as engine-owned	static+runtime	1	
+13c StillWrong is STILL reported (the rule was not weakened)	static+runtime	1	

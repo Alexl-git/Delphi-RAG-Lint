@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('a stacked pair is reported', 'c01')]
     [TestCase('it anchors on the FIRST block -- the one to delete', 'c02')]
     [TestCase('a stacked pair with DIFFERING content is reported', 'c03')]

@@ -1,0 +1,31 @@
+# autodoc__run_doc_p2_hover	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+hover (pre-document) exits 0	static+runtime	1	
+hover (pre-document) shows a Complexity: line	static+runtime	1	
+hover Complexity line has the "N (cyclomatic, outer body), M lines (full implementation)" shape	static+runtime	1	
+hover Complexity N >= 10 (docs.complexity_min default)	static+runtime	1	
+hover Complexity M lines > 0	static+runtime	1	
+hover (pre-document) shows a Reads: ... Writes: ... line	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+TBusy.Complex has a managed block (AUTO_BEGIN)	static+runtime	1	
+doc block has a Complexity: line	static+runtime	1	
+doc block Reads/Writes is exactly 'Reads: FCount Writes: FCount'	static+runtime	1	
+hover (post-document) exits 0	static+runtime	1	
+CONSISTENCY LOCK: Complexity line identical in doc block and hover md	static+runtime	1	
+CONSISTENCY LOCK: Reads/Writes line identical in doc block and hover md	static+runtime	1	
+Echo hover (plain) exits 0	static+runtime	1	
+Echo hover (md) exits 0	static+runtime	1	
+Echo hover (json) exits 0	static+runtime	1	
+T1: hover plain never leaks the AUTO_MARK ownership token	static+runtime	1	
+T1: hover md never leaks the AUTO_MARK ownership token	static+runtime	1	
+T1: hover json never leaks the AUTO_MARK ownership token	static+runtime	1	
+T1: hover plain shows the cleaned Returns line	static+runtime	1	
+T1: hover md shows the cleaned Returns line	static+runtime	1	
+T1: hover json summary is empty after stripping (was ONLY the marker)	static+runtime	1	
+T3: hover plain NOW shows the doc-derived param row (name + type)	static+runtime	1	
+T3: hover md shows the doc-derived param row (name + type, no marker)	static+runtime	1	
+reindex + re-hover: Complexity line unchanged	static+runtime	1	
+reindex + re-hover: Reads/Writes line unchanged	static+runtime	1	
+CONSISTENCY (ADP3): the doc block carries a Mutates: line	static+runtime	1	
+CONSISTENCY (ADP3): hover carries a Mutates: line	static+runtime	1	
+CONSISTENCY (ADP3): doc and hover show the SAME Mutates: text	static+runtime	1	

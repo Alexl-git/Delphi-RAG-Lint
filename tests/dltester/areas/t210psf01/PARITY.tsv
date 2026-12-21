@@ -1,0 +1,420 @@
+autodoc__run_doc_cap	preview: a "Called from:" line is present	TDLDoc1DocCapTest.PreviewHasCalledFrom	exe	check-for-check
+autodoc__run_doc_cap	cap: line ends with "(+11 more)"	TDLDoc1DocCapTest.CapSuffix	exe	check-for-check
+autodoc__run_doc_cap	cap: exactly 5 named callers shown	TDLDoc1DocCapTest.FiveNamedShown	exe	check-for-check
+autodoc__run_doc_cap	cap: Caller01 shown (first)	TDLDoc1DocCapTest.Caller01Shown	exe	check-for-check
+autodoc__run_doc_cap	cap: Caller05 shown (last kept)	TDLDoc1DocCapTest.Caller05Shown	exe	check-for-check
+autodoc__run_doc_cap	cap: Caller06 NOT shown (past cap)	TDLDoc1DocCapTest.Caller06NotShown	exe	check-for-check
+autodoc__run_doc_cap	json: action = created	TDLDoc1DocCapTest.JsonActionCreated	exe	check-for-check
+autodoc__run_doc_deprecated	apply #1: exit 0	TDLDoc1DeprecatedTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_deprecated	file has a triple-slash comment	TDLDoc1DeprecatedTest.HasTripleSlash	exe	check-for-check
+autodoc__run_doc_deprecated	has managed facts block (AUTO_BEGIN)	TDLDoc1DeprecatedTest.HasManagedBlock	exe	check-for-check
+autodoc__run_doc_deprecated	OldWay has Deprecated: use NewWay	TDLDoc1DeprecatedTest.OldWayDeprecatedUse	exe	check-for-check
+autodoc__run_doc_deprecated	OldBare has bare Deprecated. line	TDLDoc1DeprecatedTest.OldBareDeprecated	exe	check-for-check
+autodoc__run_doc_deprecated	Fine decl found	TDLDoc1DeprecatedTest.FineDeclFound	exe	check-for-check
+autodoc__run_doc_deprecated	Fine has a managed facts block	TDLDoc1DeprecatedTest.FineHasManagedBlock	exe	check-for-check
+autodoc__run_doc_deprecated	Fine has a Calls fact	TDLDoc1DeprecatedTest.FineHasCallsFact	exe	check-for-check
+autodoc__run_doc_deprecated	Fine has NO deprecation line	TDLDoc1DeprecatedTest.FineNoDeprecation	exe	check-for-check
+autodoc__run_doc_deprecated	idempotent: file byte-identical on 2nd run	TDLDoc1DeprecatedTest.SecondRunByteIdentical	exe	check-for-check
+autodoc__run_doc_drift_window_marker	setup: project index built	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	setup: fact blocks written	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target's engine-written block carries a (+1 more) window	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: the foreign window landed in Target2's block	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target4's engine-written block is un-windowed	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: the hidden window landed in Target4's block	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: GoMixed's engine window is K1..K5 (+1 more), unverified A1 hidden	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: GoFlat's engine list is whole and marks A2 unverified	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: the store-order window landed in GoMixed's block	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: the plain-A2 window landed in GoFlat's block	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target3's stored window ends at S6 (+1 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target5's stored window ends at U5 (+1 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target6's stored window ends at P6 (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	setup: reindexed after the new caller	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: the fresh render carries (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: the fresh render keeps C5 as the last visible entry	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target3's fresh window shifted to S5 (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target5's fresh render is un-windowed and ends at U6	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIXTURE: Target6's fresh window is P1..P5 (+1 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-WINDOW a grown window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-WINDOW a grown window is FIXABLE	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-WINDOW no "not auto-fixed" refusal	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the foreign window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the foreign window is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CONTROL-FOREIGN the refusal names the unheld unit	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-SHIFT a shifted window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-SHIFT a shifted window is FIXABLE	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-SHIFT no "not auto-fixed" refusal	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-UNWINDOWED a window that closed on a visible drop is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-UNWINDOWED a window that closed on a visible drop is FIXABLE	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-UNWINDOWED no "not auto-fixed" refusal	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS a shrunken hidden window is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS a shrunken hidden window is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-HIDDEN-LOSS the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT a pushed-out window with a hidden loss is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT a pushed-out window with a hidden loss is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-PUSHED-OUT the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER a store-order window with a hidden loss is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER a store-order window with a hidden loss is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-STORE-ORDER the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE a confidence-only difference with a hidden loss is reported	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE a confidence-only difference with a hidden loss is NOT fixable	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	CASE-CONFIDENCE the fix is refused	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply rewrote Target's window to (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply kept the foreign entry in Target2's block	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply shifted Target3's window to S1..S5 (+2 more)	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply kept Target4's hidden window	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply closed Target5's window on U2..U6	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply kept Target6's stored window	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply kept GoMixed's stored window	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_drift_window_marker	FIX --fix --apply kept GoFlat's stored window	TDLT5as1DocDriftWindowMarkerTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	index exits 0	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	document --apply exits 0	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	Fresh gets <exception cref="EFreshError">	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	...and it carries the engine ownership marker	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	...and the mined raise message is carried	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	TwoKinds gets a tag for EAlpha	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	TwoKinds gets a tag for EBeta	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	no "Raises:" fact line survives anywhere in the file	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	HandDoc keeps its hand-written description verbatim	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	HandDoc does NOT get a second, engine-generated tag for the same cref	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	the hand-written tag gains NO ownership marker	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	CONTROL: Quiet (raises nothing) gains no <exception> tag	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	IDEMPOTENT: reindex + a second --apply is byte-identical	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	every emitted /// line is 7-bit ASCII	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	PHASE 2 SETUP: the raise really is gone from the body	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	the engine-generated <exception cref="EFreshError"> is REMOVED	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	CONTROL: the hand-written EAlreadyDocumented tag still survives phase 2	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_cref	CONTROL: EAlpha/EBeta (still raised) keep their tags	TDLT5as1DocExceptionCrefTest.Check	exe	check-for-check
+autodoc__run_doc_exception_handles	fixture indexed	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	dialog: `on E: EConvertError do ShowMessage(..)` -> EConvertError (dialog: ShowMessage)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	swallowed: a handler that only logs -> EFOpenError (swallowed)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	re-raise: a bare `raise;` in the handler -> Exception (re-raise)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	re-raise: `raise E` through the handler variable -> EInOutError (re-raise)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	empty: a bare `except end` is an implicit catch-all -> Exception (empty)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	empty: `on E: EAbort do ;` -> EAbort (empty)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	else clause counts as `on Exception`, and keeps its own disposition	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	raises: a handler raising a DIFFERENT class -> EAlpha (raises EZulu)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	dialog witness keeps the dotted source spelling: Application.MessageBox	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	a handler binding WRAPPED across lines (`on E:` / `EConvertError do`) is still seen	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	an `else` that belongs to an `if` inside the handler is NOT an except-else	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	a routine with no try..except gets NO Catches: line (fabrication control)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	a try..finally contributes nothing	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	a handler inside { }, //, (* *) or a string literal is NOT reported	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	entries are ordered by class name, case-insensitive, NOT source order	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	two handlers of one class with one disposition are ONE entry	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	ten handlers are capped at the default 8 with a VISIBLE (+2 more)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	the cap keeps the FIRST eight by name (EThree and ETwo are the ones dropped)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	the DFM event-wiring line is still there: Handles: Button1.OnClick	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	and the handler fact is beside it: Catches: Exception (dialog: ShowMessage)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	apply #1 wrote a Catches: line into the unit	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	apply #2 after a reindex is byte-identical (a non-convergent fact is definitely wrong)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	dialog_routines: [] is the OFF switch -- the dialog handler becomes (swallowed)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	a custom list replaces the built-in one -- Log becomes the dialog witness	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	the match is case-insensitive and the witness keeps the SOURCE spelling	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_handles	max_handles: 3 caps at three with (+7 more)	TDLT5as5ExceptionHandlesTest.ExcHandlesCheck	exe	check-for-check
+autodoc__run_doc_exception_message	fixture indexed	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	SameLine produced an <exception cref="Exception">	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	same-line message is captured	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	WRAPPED message is captured (literal on a LATER line than the raise)	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	brace-commented raise does NOT appear	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	line-commented raise does NOT appear	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	InComments emits NO exception tag at all	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	NoRaise emits NO exception tag (and calls no RESOLVABLE raiser)	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	concatenated message captures the FIRST literal only, trimmed ('head')	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	concatenated message does NOT invent the runtime value	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	Format(...) message captures the format STRING ('formatted %s')	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	both messages of the same class are present	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	they are joined into ONE <exception cref> tag, not two	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	doc-drift still answers for this fixture	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	a routine whose only raise is a re-raise emits NO <exception cref>	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	and it does not adopt the handler's `on E: Exception` class	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	CONTROL: the same shape WITH a real raise does emit its exception	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_message	CONTROL: and it reports the real message, not the re-raise	TDLT5as1DocExceptionMessageTest.Check	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	index exits 0	TDLDoc1ExceptionReraiseVarTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	document --apply exits 0	TDLDoc1ExceptionReraiseVarTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	no <exception cref="E"> anywhere in the file	TDLDoc1ExceptionReraiseVarTest.NoCrefE	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	ReRaiseBase: `on E: Exception do ... raise E` -> cref="Exception"	TDLDoc1ExceptionReraiseVarTest.ReRaiseBaseException	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	ReRaiseTyped: `on E: EConvertError do raise E` -> cref="EConvertError"	TDLDoc1ExceptionReraiseVarTest.ReRaiseTypedConvertError	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	ReRaiseTwoHandlers: the SAME variable name bound twice resolves to BOTH types	TDLDoc1ExceptionReraiseVarTest.TwoHandlersBothTypes	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	...and to nothing else	TDLDoc1ExceptionReraiseVarTest.TwoHandlersNothingElse	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	CONTROL: PlainCtor keeps cref="EPlainThing" WITH its mined message	TDLDoc1ExceptionReraiseVarTest.PlainCtorMinedMessage	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	DottedCtor: `raise System.SysUtils.Exception.Create` -> cref="Exception", not "System"	TDLDoc1ExceptionReraiseVarTest.DottedCtorCrefException	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	...and its message is still mined	TDLDoc1ExceptionReraiseVarTest.DottedCtorMessageMined	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	UnknownVar: `raise Err` (a local, no `on` binding) emits NO <exception> at all	TDLDoc1ExceptionReraiseVarTest.UnknownVarNoException	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	BareReRaise: a bare `raise;` emits NO <exception>	TDLDoc1ExceptionReraiseVarTest.BareReRaiseNoException	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	CONTROL: Quiet (raises nothing) gains no <exception>	TDLDoc1ExceptionReraiseVarTest.QuietGainsNothing	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	IDEMPOTENT: reindex + a second --apply is byte-identical	TDLDoc1ExceptionReraiseVarTest.SecondApplyByteIdentical	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	every emitted /// line is 7-bit ASCII	TDLDoc1ExceptionReraiseVarTest.DocLinesAscii	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	document --strip --apply exits 0	TDLDoc1ExceptionReraiseVarTest.StripExitsZero	exe	check-for-check
+autodoc__run_doc_exception_reraise_var	INVERSE: strip(apply(original)) is byte-identical to the original	TDLDoc1ExceptionReraiseVarTest.StripInvertsApply	exe	check-for-check
+autodoc__run_doc_exception_transitive	SANITY: engine produces findings for this fixture	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-A: Go -- no ddExceptionNotRaised (singular delegates to the raising overload)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-B: ViaHelper -- no ddExceptionNotRaised (helper raises EBoom)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-1: StillWrong -- ddExceptionNotRaised for ENever STILL reported	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-2: AncestorCref -- ancestor cref STILL reported (no subtype match)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-3: Unresolved -- unresolved callee STILL reports EFoo (fail-safe)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-C: TwoHops -- no ddExceptionNotRaised (raise two hops down, within the bound)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-D: ThreeHops -- no ddExceptionNotRaised (raise exactly three hops down)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-4: FourHops -- four-hop raise STILL reported (depth bound holds)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-5: Ping -- Ping/Pong cycle raises nothing, ENever STILL reported	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	OS SANITY: engine produces findings for the OS fixture	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-E: OsBare -- RaiseLastOSError justifies cref EOSError	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-F: OsQualified -- System.SysUtils.RaiseLastOSError justifies it	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-G: OsWin32 -- Win32Check justifies it	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	RED-H: OsCheck -- CheckOSError justifies it	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-6: OsNone -- no raiser call, EOSError STILL reported	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-7: AbortCref -- Abort is not in the table, EAbort STILL reported	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	CONTROL-8: TShadow.Run -- resolved same-name member, EOSError STILL reported	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	WRITER-1: document adds <exception cref="EOSError"> for a Win32Check caller	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	WRITER-C1: document adds NO EAbort cref for an Abort caller	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive	WRITER-C2: the AbortWriter render is not empty (probe is live)	TDLT5as1DocExceptionTransitiveTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	fixture indexed	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	1 NoDocDelegates gets an EBoom tag attributed to its callee	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	2a HelperRaise still carries its OWN message, unattributed	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	2b NoDocOwnAndVia puts its OWN message first, then the via	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	3 NoDocTwoHops gets NO tag (one hop is the bound, both sides)	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	4 NoDocRtlOnly gets NO tag (unresolved callee is not evidence)	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	5 NoDocRecursive is exactly its own message, with no self-attribution	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	6 NoDocMulti gets EBoom then EOther, each via its own callee	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	7 NoDocTwoVia lists its callees in name order, not edge-row order	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	8 NoDocFanOut names three callees then counts the rest	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	9a the tag assertion 1 wanted is actually IN the file	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	9b doc-drift does not report the tag the writer just wrote	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	12 a second --apply leaves the file byte-identical	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	10a the via tag is GONE once the callee stops raising	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	10b NoDocOwnAndVia keeps its OWN message through the reap	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	11 a dry run after renaming the callee re-attributes the via	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	13a ViaHelper keeps the human sentence verbatim	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	13b and did NOT stamp it as engine-owned	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_exception_transitive_writer	13c StillWrong is STILL reported (the rule was not weakened)	TDLT5as1DocExceptionTransitiveWriterTest.Check	exe	check-for-check
+autodoc__run_doc_extend	apply: reports extended	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	preserved: hand summary "Real prose." verbatim	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	preserved: hand param "Real param desc." verbatim (no AUTO_MARK)	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	v(PHASE A3, D-3): ADDED -- <param name="Y"> gets an engine-marked tag with an empty body	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	multi-line prose: "/// First remark line." survives on its own line	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	multi-line prose: "/// Second remark line." survives on its own line	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	inserted: managed facts block with Called from: doc_extend.UseCompute	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_extend	structure: exactly one <remarks> open tag (prose + facts share one block)	TDLT5as1DocExtendTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	apply 1 exits 0 (Zed.Types.pas)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	R1 Echo.Client.pas without a reindex is REFUSED (exit 1)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	R1 the refusal names the changed callee file Zed.Types.pas	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	R1 the refused run wrote nothing	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	apply 1 exits 0 (Echo.Client.pas, after the reindex)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	all five fixture blocks were written	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	C1 TRep Used by: is canonical on apply 1 (declaration before Echo.Client.Note)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	C2 TMode Used by: is canonical on apply 1	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	C4 CONTROL: TRep Used in units: still names both units	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	C4 CONTROL: TRep Used by: still has exactly 3 entries (declaration, Note, Probe)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	C8 CONTROL: TWide truncated list is still W1..W5 (+4 more: W6, Note, Wide, declaration)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A3 CONTROL: TInner fence still carries all four standalone <seealso> lines	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A3 CONTROL: TInner Used by: still names Create, Ping and Pong	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A3 CONTROL: TInner Used in units: line is exactly Zed.Types	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D9 the human prose line is byte-identical after apply 1	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D10 no fact line in Gamma's fence contains a backtick	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D10 Gamma's fence Called from: names exactly the real caller	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D11 CONTROL: Gamma's hand-written <summary> survives byte-identical	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D11 CONTROL: exactly one AUTO_BEGIN/AUTO_END pair was added to Gamma	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A1/C3 Zed.Types.pas is BYTE-IDENTICAL after a reindexed second apply	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A1/C3 Echo.Client.pas is BYTE-IDENTICAL after a reindexed second apply	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A1 the second apply reports nothing to document for Zed.Types.pas	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A2 no <seealso> is swallowed inside TInner's <para> after apply 2	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A2 TInner Used in units: does not duplicate the unit name	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	DECAY SANITY: no ref anywhere still names TInner, TRep or TMode	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B5 decayed NESTED type is removed	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B5 decayed RECORD is removed	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B6 CONTROL: decayed ENUM is removed (the reap path is alive)	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B7 doc-drift REPORTS the phantom block on the nested type	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B7 doc-drift calls the nested phantom block fixable	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B7 doc-drift calls the record phantom block fixable	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B5 after the apply, TInner's block is GONE	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B5 after the apply, TRep's block is GONE	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B6 CONTROL: after the apply, TMode's block is GONE	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B7 the checker agrees after the apply: no stale-block finding for TRep	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	SEED SANITY: the corrupted shape really is in the file	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A4 doc-drift calls a corrupted block FIXABLE	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A4 the apply REPAIRS the corrupted block	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A4 the repaired line is exactly Used in units: Zed.Types	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	A4 the checker is quiet after the repair	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	SEED SANITY: the foreign entry really is in the file	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B8 CONTROL: a PLAUSIBLE foreign entry is still preserved	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B8b CONTROL: an OVERLOAD-disambiguated foreign entry survives	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	B8b CONTROL: an escaped GENERIC foreign entry survives	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	SEED SANITY: the junk line really is inside the fence	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D12 the junk entry is DROPPED, not preserved as a foreign entry	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_fact_terminator	D12 and the file is at a fixed point on the next apply	TDLT5as1DocFactTerminatorTest.Check	exe	check-for-check
+autodoc__run_doc_malformed_region_holds	the engine declines to document a malformed region	TDLDoc1MalformedRegionHoldsTest.DeclinesMalformedRegion	exe	check-for-check
+autodoc__run_doc_malformed_region_holds	the file is byte-identical after --apply	TDLDoc1MalformedRegionHoldsTest.ByteIdenticalAfterApply	exe	check-for-check
+autodoc__run_doc_malformed_region_holds	the hand-written <value> survives	TDLDoc1MalformedRegionHoldsTest.HandWrittenValueSurvives	exe	check-for-check
+autodoc__run_doc_malformed_region_holds	same routine, same caller, no block: the engine WANTS to write	TDLDoc1MalformedRegionHoldsTest.ControlWantsToWrite	exe	check-for-check
+autodoc__run_doc_malformed_region_holds	and what it would write is a real fact, not an empty block	TDLDoc1MalformedRegionHoldsTest.ControlWritesRealFact	exe	check-for-check
+autodoc__run_doc_orphan_block	a stacked pair is reported	TDLT5as1DocOrphanBlockTest.Check	exe	check-for-check
+autodoc__run_doc_orphan_block	it anchors on the FIRST block -- the one to delete	TDLT5as1DocOrphanBlockTest.Check	exe	check-for-check
+autodoc__run_doc_orphan_block	a stacked pair with DIFFERING content is reported	TDLT5as1DocOrphanBlockTest.Check	exe	check-for-check
+autodoc__run_doc_orphan_block	two blocks with their own declarations are silent	TDLT5as1DocOrphanBlockTest.Check	exe	check-for-check
+autodoc__run_doc_orphan_block	a single block is silent	TDLT5as1DocOrphanBlockTest.Check	exe	check-for-check
+autodoc__run_doc_p2_complexity	index exits 0	TDLDoc1P2ComplexityTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p2_complexity	document --apply #1 exits 0	TDLDoc1P2ComplexityTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p2_complexity	ComplexFn decl found	TDLDoc1P2ComplexityTest.ComplexDeclFound	exe	check-for-check
+autodoc__run_doc_p2_complexity	ComplexFn has a managed block (AUTO_BEGIN)	TDLDoc1P2ComplexityTest.ComplexHasManagedBlock	exe	check-for-check
+autodoc__run_doc_p2_complexity	ComplexFn has a Complexity: N (cyclomatic, outer body), M lines (full implementation) line	TDLDoc1P2ComplexityTest.ComplexHasComplexityLine	exe	check-for-check
+autodoc__run_doc_p2_complexity	ComplexFn Complexity N >= 10 (docs.complexity_min default)	TDLDoc1P2ComplexityTest.ComplexityAtLeastTen	exe	check-for-check
+autodoc__run_doc_p2_complexity	ComplexFn Complexity M lines > 0	TDLDoc1P2ComplexityTest.ComplexityLinesPositive	exe	check-for-check
+autodoc__run_doc_p2_complexity	TrivialFn decl found	TDLDoc1P2ComplexityTest.TrivialDeclFound	exe	check-for-check
+autodoc__run_doc_p2_complexity	TrivialFn has a managed block (Called-from: ComplexFn keeps it non-empty)	TDLDoc1P2ComplexityTest.TrivialHasManagedBlock	exe	check-for-check
+autodoc__run_doc_p2_complexity	TrivialFn block has NO Complexity line (CC below docs.complexity_min)	TDLDoc1P2ComplexityTest.TrivialNoComplexity	exe	check-for-check
+autodoc__run_doc_p2_complexity	idempotent: file byte-identical after reindex + 2nd apply	TDLDoc1P2ComplexityTest.SecondApplyByteIdentical	exe	check-for-check
+autodoc__run_doc_p2_covered	index exits 0	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	document --apply #1 exits 0	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	Target decl found	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	Target has a managed block (AUTO_BEGIN)	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	Target has a Covered by: line	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	Covered by is exactly {coveredtest.TTargetTests.TestTarget, coveredfixture.TLegacyCase.CheckTarget}	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	Covered by does NOT include the non-test caller UseTargetDirectly	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	Covered by does NOT include ScanHelper -- a non-test helper inside a *Test-named unit (B10)	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	UseTargetDirectly decl found	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	UseTargetDirectly has a managed block (via its own Calls: fact)	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	UseTargetDirectly has NO Covered by line (nothing calls it)	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_covered	idempotent: file byte-identical after reindex + 2nd apply	TDLT5as1DocP2CoveredTest.Check	exe	check-for-check
+autodoc__run_doc_p2_fields	index exits 0	TDLD2P2FieldsTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p2_fields	document --apply #1 exits 0	TDLD2P2FieldsTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_doc_p2_fields	Bump has a managed block (AUTO_BEGIN)	TDLD2P2FieldsTest.BumpHasBlock	exe	check-for-check
+autodoc__run_doc_p2_fields	Bump Reads is exactly {FName}	TDLD2P2FieldsTest.BumpReads	exe	check-for-check
+autodoc__run_doc_p2_fields	Bump Writes is exactly {FCount}	TDLD2P2FieldsTest.BumpWrites	exe	check-for-check
+autodoc__run_doc_p2_fields	AddN has a managed block (AUTO_BEGIN)	TDLD2P2FieldsTest.AddNHasBlock	exe	check-for-check
+autodoc__run_doc_p2_fields	AddN Reads is exactly {FCount}	TDLD2P2FieldsTest.AddNReads	exe	check-for-check
+autodoc__run_doc_p2_fields	AddN Writes is exactly {FCount}	TDLD2P2FieldsTest.AddNWrites	exe	check-for-check
+autodoc__run_doc_p2_fields	TouchMany has a managed block (AUTO_BEGIN)	TDLD2P2FieldsTest.TouchHasBlock	exe	check-for-check
+autodoc__run_doc_p2_fields	TouchMany has NO Reads segment (empty side omitted, not rendered empty)	TDLD2P2FieldsTest.TouchNoReads	exe	check-for-check
+autodoc__run_doc_p2_fields	TouchMany has a Writes segment	TDLD2P2FieldsTest.TouchHasWrites	exe	check-for-check
+autodoc__run_doc_p2_fields	TouchMany Writes is 8 comma-joined names + ' (+1 more)'	TDLD2P2FieldsTest.TouchWritesCapped	exe	check-for-check
+autodoc__run_doc_p2_fields	TouchMany Writes shows 8 DISTINCT FA..FH names	TDLD2P2FieldsTest.TouchEightDistinct	exe	check-for-check
+autodoc__run_doc_p2_fields	TouchMany Writes does NOT include FCount (9th occurrence, dropped by the cap)	TDLD2P2FieldsTest.TouchNoFCount	exe	check-for-check
+autodoc__run_doc_p2_fields	idempotent: file byte-identical after reindex + 2nd apply	TDLD2P2FieldsTest.Idempotent	exe	check-for-check
+autodoc__run_doc_p2_hover	index exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover (pre-document) exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover (pre-document) shows a Complexity: line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover Complexity line has the "N (cyclomatic, outer body), M lines (full implementation)" shape	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover Complexity N >= 10 (docs.complexity_min default)	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover Complexity M lines > 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover (pre-document) shows a Reads: ... Writes: ... line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	document --apply exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	TBusy.Complex has a managed block (AUTO_BEGIN)	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	doc block has a Complexity: line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	doc block Reads/Writes is exactly 'Reads: FCount Writes: FCount'	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	hover (post-document) exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	CONSISTENCY LOCK: Complexity line identical in doc block and hover md	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	CONSISTENCY LOCK: Reads/Writes line identical in doc block and hover md	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	Echo hover (plain) exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	Echo hover (md) exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	Echo hover (json) exits 0	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T1: hover plain never leaks the AUTO_MARK ownership token	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T1: hover md never leaks the AUTO_MARK ownership token	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T1: hover json never leaks the AUTO_MARK ownership token	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T1: hover plain shows the cleaned Returns line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T1: hover md shows the cleaned Returns line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T1: hover json summary is empty after stripping (was ONLY the marker)	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T3: hover plain NOW shows the doc-derived param row (name + type)	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	T3: hover md shows the doc-derived param row (name + type, no marker)	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	reindex + re-hover: Complexity line unchanged	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	reindex + re-hover: Reads/Writes line unchanged	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	CONSISTENCY (ADP3): the doc block carries a Mutates: line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	CONSISTENCY (ADP3): hover carries a Mutates: line	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_hover	CONSISTENCY (ADP3): doc and hover show the SAME Mutates: text	TDLT5as1DocP2HoverTest.Check	exe	check-for-check
+autodoc__run_doc_p2_owner	index exits 0	TDLD2P2OwnerTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p2_owner	document --apply #1 exits 0	TDLD2P2OwnerTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_doc_p2_owner	MakeIt has a managed block (AUTO_BEGIN)	TDLD2P2OwnerTest.MakeItHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	MakeIt Owns returned is exactly 'new (caller owns)'	TDLD2P2OwnerTest.MakeItOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	GetIt has a managed block (AUTO_BEGIN)	TDLD2P2OwnerTest.GetItHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	GetIt Owns returned is exactly 'borrowed'	TDLD2P2OwnerTest.GetItOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	Me has a managed block (AUTO_BEGIN)	TDLD2P2OwnerTest.MeHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	Me Owns returned is exactly 'self'	TDLD2P2OwnerTest.MeOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	Amb has a managed block (AUTO_BEGIN, via the unrelated Reads: FFoo fact)	TDLD2P2OwnerTest.AmbHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	Amb has NO Owns returned: line (ambiguous -- new+borrowed mixed -- absence over a guessed verdict)	TDLD2P2OwnerTest.AmbNoOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	Count has a managed block (AUTO_BEGIN, via the unrelated Reads: FCount fact)	TDLD2P2OwnerTest.CountHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	Count has NO Owns returned: line (return-type gate: Integer is not a reference type)	TDLD2P2OwnerTest.CountNoOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	MakeViaExit has a managed block (AUTO_BEGIN)	TDLD2P2OwnerTest.MakeViaExitHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	MakeViaExit Owns returned is exactly 'new (caller owns)' (proves Exit(..) sites are collected)	TDLD2P2OwnerTest.MakeViaExitOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	DisposedResult has a managed block (AUTO_BEGIN, via the unrelated Reads/Writes: FCount fact)	TDLD2P2OwnerTest.DisposedResultHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	DisposedResult has NO Owns returned: line (Result.Free seen -- does not cleanly escape)	TDLD2P2OwnerTest.DisposedResultNoOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	Borrow has a managed block (AUTO_BEGIN, via the unrelated Writes: FLastPool fact)	TDLD2P2OwnerTest.BorrowHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	Borrow has NO Owns returned: line (APool.Create receiver is an existing instance, not a type -- FIX 1)	TDLD2P2OwnerTest.BorrowNoOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	GetRec has a managed block (AUTO_BEGIN, via the unrelated Reads: FRec fact)	TDLD2P2OwnerTest.GetRecHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	GetRec has NO Owns returned: line (TMyRec is a record, not a reference type -- FIX 2)	TDLD2P2OwnerTest.GetRecNoOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	GetBounds has a managed block (AUTO_BEGIN, via the unrelated Reads: FBounds fact)	TDLD2P2OwnerTest.GetBoundsHasBlock	exe	check-for-check
+autodoc__run_doc_p2_owner	GetBounds has NO Owns returned: line (TRect is an unresolved RTL value-record, not a reference type -- FINAL REVIEW FIX)	TDLD2P2OwnerTest.GetBoundsNoOwns	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.MakeItIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.GetItIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.MeIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.AmbIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.CountIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.MakeViaExitIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.DisposedResultIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.BorrowIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.GetRecIdempotent	exe	check-for-check
+autodoc__run_doc_p2_owner	idempotent: <*> Owns-returned unchanged after reindex + 2nd apply	TDLD2P2OwnerTest.GetBoundsIdempotent	exe	check-for-check
+autodoc__run_doc_p2_sql	index exits 0	TDLD2P2SqlTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p2_sql	document --apply #1 exits 0	TDLD2P2SqlTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_doc_p2_sql	SyncOne has a managed block (AUTO_BEGIN)	TDLD2P2SqlTest.SyncOneHasBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	SyncOne SQL reads is exactly {OPTRLIST}	TDLD2P2SqlTest.SyncOneSqlreads	exe	check-for-check
+autodoc__run_doc_p2_sql	SyncOne SQL writes is exactly {PDF_SCAN}	TDLD2P2SqlTest.SyncOneSqlwrites	exe	check-for-check
+autodoc__run_doc_p2_sql	RunJoinConcat has a managed block (AUTO_BEGIN)	TDLD2P2SqlTest.RunJoinConcatHasBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	RunJoinConcat SQL reads is exactly {OPTRLIST, SCANQUEUE}	TDLD2P2SqlTest.RunJoinConcatSqlreads	exe	check-for-check
+autodoc__run_doc_p2_sql	RunJoinConcat SQL has NO writes side	TDLD2P2SqlTest.RunJoinConcatNoSqlwrites	exe	check-for-check
+autodoc__run_doc_p2_sql	MultiFromList has a managed block (AUTO_BEGIN)	TDLD2P2SqlTest.MultiFromListHasBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	MultiFromList SQL reads is exactly {CLIENT, VENDOR}	TDLD2P2SqlTest.MultiFromListSqlreads	exe	check-for-check
+autodoc__run_doc_p2_sql	MultiFromList SQL has NO writes side	TDLD2P2SqlTest.MultiFromListNoSqlwrites	exe	check-for-check
+autodoc__run_doc_p2_sql	InsertAndDelete has a managed block (AUTO_BEGIN)	TDLD2P2SqlTest.InsertAndDeleteHasBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	InsertAndDelete SQL writes is exactly {SCAN_LOG, TEMP_ROWS}	TDLD2P2SqlTest.InsertAndDeleteSqlwrites	exe	check-for-check
+autodoc__run_doc_p2_sql	InsertAndDelete SQL has NO reads side	TDLD2P2SqlTest.InsertAndDeleteNoSqlreads	exe	check-for-check
+autodoc__run_doc_p2_sql	SelectWithExtractFunction has a managed block (AUTO_BEGIN)	TDLD2P2SqlTest.SelectWithExtractFunctionHasBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	SelectWithExtractFunction SQL reads is exactly {ORDERS} (EXTRACT(...FROM...) inner FROM excluded; ORDER_DATE never appears)	TDLD2P2SqlTest.SelectWithExtractFunctionSqlreads	exe	check-for-check
+autodoc__run_doc_p2_sql	SelectWithExtractFunction SQL has NO writes side	TDLD2P2SqlTest.SelectWithExtractFunctionNoSqlwrites	exe	check-for-check
+autodoc__run_doc_p2_sql	DynamicQuery has a managed block (AUTO_BEGIN, via the unrelated Reads fact)	TDLD2P2SqlTest.DynamicQueryHasBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	DynamicQuery has NO SQL: line (dynamic concat -- non-literal operand -- dropped, never guessed)	TDLD2P2SqlTest.DynamicQueryNoSqlLine	exe	check-for-check
+autodoc__run_doc_p2_sql	NoSql has NO managed block at all (no fact fires)	TDLD2P2SqlTest.NoSqlNoBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	NoSql has NO SQL: line (redundant with the no-block check above, kept explicit per the task brief)	TDLD2P2SqlTest.NoSqlNoSqlLine	exe	check-for-check
+autodoc__run_doc_p2_sql	EnglishSentenceNotSql has NO managed block at all (prose rejected before extraction; no other fact fires)	TDLD2P2SqlTest.EnglishSentenceNotSqlNoBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	EnglishSentenceNotSql has NO SQL: line (must never fabricate reads THE)	TDLD2P2SqlTest.EnglishSentenceNotSqlNoSqlLine	exe	check-for-check
+autodoc__run_doc_p2_sql	UpdateProseNotSql has NO managed block at all (no SET/INTO -- companion-keyword gate rejects; no other fact fires)	TDLD2P2SqlTest.UpdateProseNotSqlNoBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	UpdateProseNotSql has NO SQL: line (must never fabricate writes COMPLETE)	TDLD2P2SqlTest.UpdateProseNotSqlNoSqlLine	exe	check-for-check
+autodoc__run_doc_p2_sql	SelectProseNotSql has NO managed block at all (FROM present but table token is the stopword THE; no other fact fires)	TDLD2P2SqlTest.SelectProseNotSqlNoBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	SelectProseNotSql has NO SQL: line (must never fabricate reads THE)	TDLD2P2SqlTest.SelectProseNotSqlNoSqlLine	exe	check-for-check
+autodoc__run_doc_p2_sql	DeleteProseNotSql has NO managed block at all (no FROM -- companion-keyword gate rejects; no other fact fires)	TDLD2P2SqlTest.DeleteProseNotSqlNoBlock	exe	check-for-check
+autodoc__run_doc_p2_sql	DeleteProseNotSql has NO SQL: line (must never fabricate a writes side)	TDLD2P2SqlTest.DeleteProseNotSqlNoSqlLine	exe	check-for-check
+autodoc__run_doc_p2_sql	idempotent: file byte-identical after reindex + 2nd apply	TDLD2P2SqlTest.Idempotent	exe	check-for-check
+autodoc__run_doc_p2_store	doc-facts-selftest exits 0	TDLD2P2StoreTest.SelftestExitsZero	exe	check-for-check
+autodoc__run_doc_p2_store	RT=/CYC= line present	TDLD2P2StoreTest.RtCycLinePresent	exe	check-for-check
+autodoc__run_doc_p2_store	RT round-tripped as 'new'	TDLD2P2StoreTest.RtRoundTrip	exe	check-for-check
+autodoc__run_doc_p2_store	CYC round-tripped as 14	TDLD2P2StoreTest.CycRoundTrip	exe	check-for-check
+autodoc__run_doc_p2_store	READS round-tripped (CSV via SymbolFactsCsvJoin)	TDLD2P2StoreTest.ReadsRoundTrip	exe	check-for-check
+autodoc__run_doc_p2_store	WRITES round-tripped (CSV via SymbolFactsCsvJoin)	TDLD2P2StoreTest.WritesRoundTrip	exe	check-for-check
+autodoc__run_doc_p2_store	PRESENT=1 for the row just written	TDLD2P2StoreTest.PresentForWrittenRow	exe	check-for-check
+autodoc__run_doc_p2_store	ABSENT_PRESENT=0 for a symbol_id with no symbol_facts row	TDLD2P2StoreTest.AbsentForUnknownId	exe	check-for-check
+autodoc__run_doc_p3_callerline	<*> FORMAT: dump-call-edges still emits exactly ref_id|target_qname|confidence (3 fields)	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A PRECONDITION: the index holds exactly ONE certain call edge into <*>	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A PRECONDITION: A's index holds NO unresolved call site (the control lists are uniformly CERTAIN, not merely unmarked)	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A PRECONDITION: the index holds NO call edge into TPoint2 (its list is uniformly UNCERTAIN, not merely unmarked)	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A: <*> resolved to an interface declaration line	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A CONTROL: exactly ONE "Used by:" line in the applied file	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A CONTROL: exactly TWO "Called from:" lines in the applied file	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A LABEL: TPoint2 (a RECORD) renders "Used by:"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A LABEL: TPoint2 does NOT render "Called from:"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A LABEL: <*> (a FUNCTION) renders "Called from:"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A LABEL: <*> does NOT render "Used by:"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A MARKER: the whole applied file carries ZERO " ?" markers	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A MARKER: TPoint2 uniformly-UNCERTAIN list has 3 entries and no marker	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A MARKER: <*>'s uniformly-CERTAIN list still renders plain (unchanged)	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A MARKER: <*>'s single entry is the callerline.OriginSum edge the PRECONDITION asserted certain	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A IDEMPOTENT: a second --apply after a reindex is byte-identical	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A: every emitted /// line is 7-bit ASCII	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B PRECONDITION: the index holds exactly ONE certain call edge into Ping	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B PRECONDITION: the cross-unit site FarCaller is UNRESOLVED in the index	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B PRECONDITION: NearCaller is NOT in the unresolved set (so the two halves really differ)	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B: a reference line was rendered for Ping	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B LABEL: Ping (a PROCEDURE) renders "Called from:"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B: the mixed list renders exactly TWO entries	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B MARKER: exactly ONE of the two entries carries " ?"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B MARKER: the UNVERIFIED entry (FarCaller) carries " ?"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B MARKER: the CERTAIN entry (NearCaller) does NOT carry " ?"	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B ORDER: the certain entry is rendered FIRST (ordering unchanged)	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	A	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
+autodoc__run_doc_p3_callerline	B	TDLT5as5CallerLineTest.CallerLineCheck	exe	check-for-check
