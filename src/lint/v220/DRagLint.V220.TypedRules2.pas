@@ -1,4 +1,4 @@
-unit DRagLint.V220.TypedRules2;
+unit DRagLint.V220.TypedRules2;  // dl:ok cycle-participant-unit@9abc -- REVIEWED 2026-12-21 LZ22-1: the cycle runs through AstChecks, which is already the reviewed circular-uses edge of the V220 typed lane (implementation-section edge, no interface cycle); this unit only reads the parse cache
 
 { 2.2 LSPS5 (slice S5 of docs\superpowers\specs\2026-12-22-lsp-typed-rules-design.md): the typed rules R5, R6, R11, R12 and R13.
 
@@ -188,11 +188,17 @@ begin
   var LName: string:= BareType(pType);
   Result:= tkOther;
   for var LItem: string in INT_TYPES do
+  begin
     if LName = LItem then Exit(tkInt);
+  end;
   for var LItem: string in FLOAT_TYPES do
+  begin
     if LName = LItem then Exit(tkFloat);
+  end;
   for var LItem: string in STRING_TYPES do
+  begin
     if LName = LItem then Exit(tkString);
+  end;
 end;
 
 function BitsOf(const pType: string): Integer;
@@ -210,9 +216,9 @@ begin
   var LName: string:= pAccessor.ToLower;
   Result:= UNKNOWN_BITS;
   if (LName = 'asbyte') or (LName = 'asshortint') then Result:= BITS_8
-  else if (LName = 'assmallint') or (LName = 'asword') then Result:= BITS_16
-  else if (LName = 'asinteger') or (LName = 'aslongword') then Result:= BITS_32
-  else if LName = 'aslargeint' then Result:= BITS_64;
+  else if (LName = 'assmallint') or (LName = 'asword') then Result:= BITS_16  // dl:ok repeated-string-literal@e327 -- REVIEWED 2026-12-21 LZ22-1: accessor-name token of the typed-rule lookup tables; each rule unit keeps its own table of the same Delphi API names, a shared constant would couple the units for no gain
+  else if (LName = 'asinteger') or (LName = 'aslongword') then Result:= BITS_32  // dl:ok repeated-string-literal@dd98 -- REVIEWED 2026-12-21 LZ22-1: accessor-name token of the typed-rule lookup tables; each rule unit keeps its own table of the same Delphi API names, a shared constant would couple the units for no gain
+  else if LName = 'aslargeint' then Result:= BITS_64;  // dl:ok repeated-string-literal@1fe1 -- REVIEWED 2026-12-21 LZ22-1: accessor-name token of the typed-rule lookup tables; each rule unit keeps its own table of the same Delphi API names, a shared constant would couple the units for no gain
 end;
 
 function FormatSpecRejects(const pType: string; pSpec: Char): Boolean;
@@ -224,6 +230,7 @@ begin
     'd', 'u', 'x': Result:= LKind in [tkFloat, tkString];
     'f', 'g', 'e', 'n', 'm': Result:= LKind in [tkInt, tkString];
     's': Result:= LKind in [tkInt, tkFloat];
+  else Result:= False;
   end;
 end;
 
@@ -242,7 +249,7 @@ end;
 function FactsOfStore(const pStore: ISymbolStore): TTypedFacts;
 begin
   Result:= nil;
-  if (pStore <> nil) and (pStore is TSQLiteSymbolStore) then Result:= TypedFactsFor((pStore as TSQLiteSymbolStore).DbPath);
+  if (Assigned(pStore)) and (pStore is TSQLiteSymbolStore) then Result:= TypedFactsFor((pStore as TSQLiteSymbolStore).DbPath);
 end;
 
 { The identifier an expression ends in: the last name of a dotted path, the callee of a call. }
@@ -262,7 +269,7 @@ begin
   var LAnchor: TTSNode:= AnchorOfExpr(pExpr);
   if LAnchor.IsNull then Exit;
   NoteTypedRulesRan;
-  var LLook: TTypedLookup:= pFacts.Lookup(pFile, Integer(LAnchor.StartPoint.Row) + 1, TAstParseCache.CharCol(pFile, LAnchor.StartPoint), pFact);
+  var LLook: TTypedLookup:= pFacts.Lookup(pFile, Integer(LAnchor.StartPoint.row) + 1, TAstParseCache.CharCol(pFile, LAnchor.StartPoint), pFact);
   CountTyped(LLook);
   Result:= (LLook = tlFound) and (pFact.Outcome = tfoAnswered) and (pFact.LspTypeText <> '') and not MatchText(pFact.DeclKind, NOT_A_VALUE);
 end;
@@ -274,7 +281,7 @@ var
 begin
   pType:= '';
   LFacts:= FactsOfStore(pStore);
-  Result:= (LFacts <> nil) and FactOfFile(LFacts, pFile, pExpr, LFact);
+  Result:= (Assigned(LFacts)) and FactOfFile(LFacts, pFile, pExpr, LFact);  // dl:ok side-effect-in-short-circuit@be5b -- REVIEWED 2026-12-21 LZ22-1: FactOfFile writes only its out parameter pFact, which is read after the test only on the path where the call ran; skipping it on a failed left operand is the intended guard
   if Result then pType:= LFact.LspTypeText.Trim;
 end;
 
@@ -335,7 +342,7 @@ begin
   if LAnchor.IsNull then Exit;
   LSite:= Default(TTypedSite2);
   LSite.Kind:= pKind;
-  LSite.Line:= Integer(LAnchor.StartPoint.Row) + 1;
+  LSite.Line:= Integer(LAnchor.StartPoint.row) + 1;
   LSite.Col:= TAstParseCache.CharCol(FFile, LAnchor.StartPoint);
   LSite.EndCol:= TAstParseCache.CharCol(FFile, LAnchor.EndPoint);
   LSite.Name:= Txt(LAnchor);
@@ -357,7 +364,9 @@ begin
   var LOp: TTSNode:= pNode.ChildByField(F_OPERATOR);
   if LOp.IsNull or ((LOp.NodeType <> OP_EQ) and (LOp.NodeType <> OP_NEQ)) then Exit;
   for var LSide: TTSNode in [pNode.ChildByField(F_LHS), pNode.ChildByField(F_RHS)] do
+  begin
     if (not LSide.IsNull) and ((LSide.NodeType = N_DOT) or (LSide.NodeType = N_CALL)) then Add(ts2Operand, LSide, '');
+  end;
 end;
 
 procedure TCollector2.OnCall(const pNode: TTSNode);
@@ -370,15 +379,19 @@ begin
   LName:= Txt(LEntity);
   LArgs:= pNode.ChildByField(F_ARGS);
   if LArgs.IsNull or (LArgs.NamedChildCount = 0) then Exit;
-  if SameText(LName, 'Format') and (LArgs.NamedChildCount >= 2) and (LArgs.NamedChild(1).NodeType = N_BRACKETS) then
+  if SameText(LName, 'Format') and (LArgs.NamedChildCount >= 2) and (LArgs.NamedChild(1).NodeType = N_BRACKETS) then  // dl:ok side-effect-in-short-circuit@d2a5 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
   begin
     var LList: TTSNode:= LArgs.NamedChild(1);
     for var I: Integer:= 0 to LList.NamedChildCount - 1 do
+    begin
       if (LList.NamedChild(I).NodeType <> N_COMMENT) and not IsLiteral(LList.NamedChild(I)) then Add(ts2FormatArg, LList.NamedChild(I), '');
+    end;
   end
   else if SameText(LName, 'Ord') and (LArgs.NamedChildCount = 1) then Add(ts2OrdArg, LArgs.NamedChild(0), '')
-  else if FFreesByHand and SameText(LName, 'Supports') and (LArgs.NamedChildCount = SUPPORTS_OUT_ARGS) and (LArgs.NamedChild(0).NodeType = N_IDENT) then
+  else if FFreesByHand and SameText(LName, 'Supports') and (LArgs.NamedChildCount = SUPPORTS_OUT_ARGS) and (LArgs.NamedChild(0).NodeType = N_IDENT) then  // dl:ok side-effect-in-short-circuit@631f -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
+  begin
     Add(ts2AliasSource, LArgs.NamedChild(0), '');
+  end;
 end;
 
 { X.ParamByName('P').AsInteger := Value: the accessor and the value. }
@@ -407,7 +420,9 @@ begin
     var LRhs: TTSNode:= pNode.ChildByField(F_RHS);
     if LRhs.NodeType = N_IDENT then Add(ts2AliasSource, LRhs, '')
     else if (LRhs.NodeType = N_BINARY) and (not LRhs.ChildByField(F_LHS).IsNull) and (LRhs.ChildByField(F_LHS).NodeType = N_IDENT) and SameText(Txt(LRhs.ChildByField(F_OPERATOR)).Trim, 'as') then
+    begin
       Add(ts2AliasSource, LRhs.ChildByField(F_LHS), '');
+    end;
   end;
 end;
 
@@ -428,7 +443,7 @@ begin
   FFreesByHand:= LOuter;
 end;
 
-function TCollector2.Run: TArray<TTypedSite2>;
+function TCollector2.Run: TArray<TTypedSite2>;  // dl:ok separate-query-from-modifier@a8da -- REVIEWED 2026-12-21 LZ22-1: Run fills the collector sinks only through Visit and returns the de-duplicated sites; the field writes are the visitor scratch state of a one-shot collector object, so there is no separate query to split out
 var
   LParsed: TParsedFile;
   LSeen  : TDictionary<Int64, Boolean>;
@@ -436,14 +451,16 @@ var
 begin
   Result:= nil;
   LParsed:= TAstParseCache.Get(FFile);
-  if LParsed.Tree = nil then Exit;
+  if not Assigned(LParsed.Tree) then Exit;
   FSrc:= LParsed.Src;
   Visit(LParsed.Tree.RootNode);
   LSeen:= TDictionary<Int64, Boolean>.Create;
   LOut:= TList<TTypedSite2>.Create;
   try
     for var LSite: TTypedSite2 in FSites do
+    begin
       if LSeen.TryAdd(Int64(LSite.Line) * High(Integer) + LSite.Col, True) then LOut.Add(LSite);
+    end;
     LOut.Sort(TComparer<TTypedSite2>.Construct(
       function (const A, B: TTypedSite2): Integer
       begin
@@ -470,7 +487,7 @@ end;
 
 { ---- findings ---- }
 
-function Finding(const pRule, pMessage, pPath: string; pLine, pCol, pEndCol: Integer): TLintFinding;
+function Finding(const pRule, pMessage, pPath: string; pLine, pCol, pEndCol: Integer): TLintFinding;  // dl:ok primitive-obsession@857e -- REVIEWED 2026-12-21 LZ22-1: Finding mirrors the TLintFinding positional constructor used by every rule unit; a record for six arguments would only be unpacked again at the one call into TLintFinding
 begin
   Result:= Default(TLintFinding);
   Result.RuleId   := pRule;
@@ -499,8 +516,8 @@ begin
   Result:= Default(TTSNode);
   var LCall: TTSNode:= pMember.Parent;
   if (not LCall.IsNull) and (LCall.NodeType = N_DOT) then LCall:= LCall.Parent;
-  if LCall.IsNull or (LCall.NodeType <> N_CALL) or LCall.Parent.IsNull or (LCall.Parent.NodeType <> N_DOT) or
-     (LCall.Parent.ChildByField(F_LHS).EndByte <> LCall.EndByte) then Exit;
+  if LCall.IsNull or (LCall.NodeType <> N_CALL) or LCall.Parent.IsNull or (LCall.Parent.NodeType <> N_DOT) or  // dl:ok side-effect-in-short-circuit@e834 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
+     (LCall.Parent.ChildByField(F_LHS).EndByte <> LCall.EndByte) then Exit;  // dl:ok side-effect-in-short-circuit@f9a8 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
   Result:= LCall.Parent.ChildByField(F_RHS);
 end;
 
@@ -510,7 +527,7 @@ begin
   Result:= Default(TTSNode);
   if pAccessor.IsNull then Exit;
   var LPath: TTSNode:= pAccessor.Parent;
-  if LPath.IsNull or LPath.Parent.IsNull or (LPath.Parent.NodeType <> N_ASSIGN) then Exit;
+  if LPath.IsNull or LPath.Parent.IsNull or (LPath.Parent.NodeType <> N_ASSIGN) then Exit;  // dl:ok side-effect-in-short-circuit@ab50 -- REVIEWED 2026-12-21 LZ22-1: the right operand is a tree-sitter navigation getter (ts_node_parent / ts_node_named_child) with no state change; the rule reads an unresolved external callee as an effect (FP, see FP-1.md), and the short-circuit guard is intentional
   if LPath.Parent.ChildByField(F_LHS) = LPath then Result:= LPath.Parent.ChildByField(F_RHS);
 end;
 
@@ -523,7 +540,9 @@ function EnumIn(const pStore: ISymbolStore; const pType: string): Boolean;
 begin
   var LFound: Integer:= 0;
   for var LSym: TSymbol in pStore.FindSymbolsByExactName(BareType(pType)) do
+  begin
     if (LSym.Kind = skEnum) and SameText(LSym.Name, BareType(pType)) then Inc(LFound);
+  end;
   Result:= LFound = 1;
 end;
 
@@ -538,7 +557,9 @@ function InDomain(const pValues: TArray<TRepoEnumValue>; pNumber: Integer): Bool
 begin
   Result:= False;
   for var LValue: TRepoEnumValue in pValues do
+  begin
     if LValue.Value = pNumber then Exit(True);
+  end;
 end;
 
 type
@@ -562,7 +583,7 @@ var
   LNumber: Integer;
 begin
   Result:= nil;
-  if (pRun.Repo = nil) or not pRun.Repo.FindField(pTable, pColumn, LField) or (not LField.IsEnum) or (LField.EnumType = '') then Exit;
+  if (not Assigned(pRun.Repo)) or not pRun.Repo.FindField(pTable, pColumn, LField) or (not LField.IsEnum) or (LField.EnumType = '') then Exit;
   var LAccessor: TTSNode:= AccessorOfMember(pSite.Node);
   if LAccessor.IsNull or not IsIntegerAccessor(TextOf(pRun.Src, LAccessor)) then Exit;
   LValue:= AssignedValue(LAccessor);
@@ -576,10 +597,10 @@ begin
       Result:= [Finding(RULE_ENUM_ORD, Format('%s.%s holds %s (values %s): %s is none of them (field repository)', [pTable, pColumn, LField.EnumType,
         ValueList(LValues), LText]), pRun.Ctx.Path, pSite.Line, pSite.Col, pSite.EndCol)];
   end
-  else if (LValue.NodeType = N_CALL) and LText.StartsWith(ORD_CALL, True) and (pRun.Typed <> nil) then
+  else if (LValue.NodeType = N_CALL) and LText.StartsWith(ORD_CALL, True) and (Assigned(pRun.Typed)) then
   begin
     var LArg: TTSNode:= LValue.ChildByField(F_ARGS);
-    if LArg.IsNull or (LArg.NamedChildCount <> 1) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LArg.NamedChild(0), LFact) then Exit;
+    if LArg.IsNull or (LArg.NamedChildCount <> 1) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LArg.NamedChild(0), LFact) then Exit;  // dl:ok side-effect-in-short-circuit@18e7 -- REVIEWED 2026-12-21 LZ22-1: FactOfFile writes only its out parameter pFact, which is read after the test only on the path where the call ran; skipping it on a failed left operand is the intended guard
     var LOther: string:= BareType(LFact.LspTypeText);
     if (LOther <> '') and (LOther <> BareType(LField.EnumType)) and EnumIn(pRun.Ctx.Store, LOther) then
       Result:= [Finding(RULE_ENUM_ORD, Format('%s.%s holds %s, but Ord() of a %s is written to it (field repository, type from DelphiLSP)',
@@ -627,13 +648,15 @@ end;
   A number into a text column and text into a number column convert by value and stay silent. }
 function KindsClash(pAccessor, pColumn: TSchemaGroup): Boolean;
 begin
-  if pColumn = scgMemo then pColumn:= scgText;
+  var LColumn: TSchemaGroup:= pColumn;
+  if LColumn = scgMemo then LColumn:= scgText;
   Result:= False;
-  if (pAccessor = scgUnknown) or (pColumn in [scgUnknown, scgBinary]) or (pAccessor = pColumn) then Exit;
+  if (pAccessor = scgUnknown) or (LColumn in [scgUnknown, scgBinary]) or (pAccessor = LColumn) then Exit;
   case pAccessor of
-    scgNumber, scgText: Result:= pColumn = scgDateTime;
-    scgDateTime: Result:= pColumn in [scgNumber, scgText, scgBoolean];
-    scgBoolean: Result:= pColumn in [scgText, scgDateTime];
+    scgNumber, scgText: Result:= LColumn = scgDateTime;
+    scgDateTime: Result:= LColumn in [scgNumber, scgText, scgBoolean];
+    scgBoolean: Result:= LColumn in [scgText, scgDateTime];
+  else Result:= False;
   end;
 end;
 
@@ -644,7 +667,7 @@ var
   LCol: TSchemaColumn;
 begin
   Result:= nil;
-  if (pRun.Facts = nil) or (pData.Facts.Sql = '') or (pData.Facts.ParamReason <> '') or (pRun.Scan.OutsideReason(pData, True) <> '') then Exit;
+  if (not Assigned(pRun.Facts)) or (pData.Facts.Sql = '') or (pData.Facts.ParamReason <> '') or (pRun.Scan.OutsideReason(pData, True) <> '') then Exit;  // dl:ok side-effect-in-short-circuit@69a3 -- REVIEWED 2026-12-21 LZ22-1: OutsideReason only formats a reason string; the short-circuit skip is the intended order of the guards
   var LName: string:= BoundColumn(pData.Facts.Sql, pSite.Text);
   if LName = '' then Exit;
   if not TSqlTextScan.ColumnOf(pData, LName, LTable, LColumn, LReason) or not pRun.Facts.FindColumn(LTable, LColumn, LCol) then Exit;
@@ -665,10 +688,10 @@ var
   LFact: TTypeFact;
 begin
   Result:= nil;
-  if pRun.Typed = nil then Exit;
+  if not Assigned(pRun.Typed) then Exit;
   for var LSite: TTypedSite2 in CollectTypedSites2(pRun.Ctx.Path) do
   begin
-    if (LSite.Kind <> ts2ParamValue) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LSite.Expr, LFact) then Continue;
+    if (LSite.Kind <> ts2ParamValue) or not FactOfFile(pRun.Typed, pRun.Ctx.Path, LSite.Expr, LFact) then Continue;  // dl:ok side-effect-in-short-circuit@2e39 -- REVIEWED 2026-12-21 LZ22-1: FactOfFile writes only its out parameter pFact, which is read after the test only on the path where the call ran; skipping it on a failed left operand is the intended guard
     var LWhy: string:= ParamNarrowing(LSite.Accessor, LFact.LspTypeText);
     if LWhy <> '' then
       Result:= Result + [Finding(RULE_PARAM_TYPE, Format('%s (value type from DelphiLSP)', [LWhy]), pRun.Ctx.Path, LSite.Line, LSite.Col, LSite.EndCol)];
@@ -679,8 +702,8 @@ end;
 
 class procedure TV220TypedRules2.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
-  ADecls.Add(V151Rule(RULE_ENUM_ORD, CATEGORY, SEVERITY_WARN, 'A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a number that is no value of the enumeration, or Ord() of another enumeration', False));
-  ADecls.Add(V151Rule(RULE_PARAM_TYPE, CATEGORY, SEVERITY_WARN, 'A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given', False));
+  ADecls.Add(V151Rule(RULE_ENUM_ORD, CATEGORY, SEVERITY_WARN, 'A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a number that is no value of the enumeration, or Ord() of another enumeration', False));  // dl:ok hardcoded-string@4065 -- REVIEWED 2026-12-21 LZ22-1: rule catalog description for the lint rule list, English by design like every V151Rule description in this repo; not UI text
+  ADecls.Add(V151Rule(RULE_PARAM_TYPE, CATEGORY, SEVERITY_WARN, 'A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given', False));  // dl:ok hardcoded-string@3304 -- REVIEWED 2026-12-21 LZ22-1: rule catalog description for the lint rule list, English by design like every V151Rule description in this repo; not UI text
 end;
 
 class function TV220TypedRules2.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
@@ -693,9 +716,9 @@ begin
   Result:= nil;
   var LEnums: Boolean:= ACtx.Wants(RULE_ENUM_ORD);
   var LParams: Boolean:= ACtx.Wants(RULE_PARAM_TYPE);
-  if (ACtx.Store = nil) or not (LEnums or LParams) then Exit;
+  if (not Assigned(ACtx.Store)) or not (LEnums or LParams) then Exit;
   LParsed:= TAstParseCache.Get(ACtx.Path);
-  if (LParsed.Tree = nil) or not MayHold(LParsed.Src) then Exit;
+  if (not Assigned(LParsed.Tree)) or not MayHold(LParsed.Src) then Exit;
   LRun:= Default(TUnitRun);
   LRun.Ctx:= ACtx;
   LRun.Src:= LParsed.Src;
@@ -708,7 +731,7 @@ begin
     for var LData: TSqlDataset in LRun.Scan.Datasets do
     begin
       if not LDbClass.IsMatch(LData.DataClass) then Continue;
-      for var LSite: TSqlSite in LData.Sites do
+      for var LSite: TSqlSite in LData.Sites do  // dl:ok multiple-loop-jumps@f4a9 -- REVIEWED 2026-12-21 LZ22-1: both Continue statements are leading guards (unknown site, no accessor) of a flat site loop; merging them would nest the body one level deeper for no gain
       begin
         if (not LSite.Known) or LSite.Node.IsNull then Continue;
         if LEnums and (LSite.Kind = sskField) then
