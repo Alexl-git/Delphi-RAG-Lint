@@ -415,7 +415,8 @@ uses
   DLT.Area.V210parwalk in 'areas\v210parwalk\DLT.Area.V210parwalk.pas',
   DLT.Area.V210explsummary in 'areas\v210explsummary\DLT.Area.V210explsummary.pas',
   DLT.Area.V210regas in 'areas\v210regas\DLT.Area.V210regas.pas',
-  DLT.Area.V210fpormc13 in 'areas\v210fpormc13\DLT.Area.V210fpormc13.pas';
+  DLT.Area.V210fpormc13 in 'areas\v210fpormc13\DLT.Area.V210fpormc13.pas',
+  DLT.Area.V210sonar16 in 'areas\v210sonar16\DLT.Area.V210sonar16.pas';
 
 const
   EXIT_FAILED = 1;
