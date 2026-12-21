@@ -17763,10 +17763,19 @@ begin
     a helper's method hides a same-named method of the type it helps, so the library is
     asked only for what the helper does not declare.
     1.71 USESSUFFIX: also for a receiver typed to a type of that very name whose helper edge names no symbol
-    (Vcl.Skia's TSkBitmapHelper): no method or member of the type answered above. }
+    (Vcl.Skia's TSkBitmapHelper): no method or member of the type answered above.
+    2.3 XRES23D: also for a receiver that IS the type name (`TArray.Add<Integer>`, `TArray.Hello`): it types to no
+    text, only a head equal to the receiver; a local or a unit-level value of the name is a value, never the type. }
+  var HelpedText: string:= RcvType.Text;
+  if (HelpedText = '') and (TypeId = 0) and (Rcv <> '') and IsValidIdent(Rcv) and SameText(Trim(RcvType.Head), Rcv) then
+  begin
+    var ValueDeclared: Boolean;
+    LocalInScopeAt(ACallRef, Rcv, ValueDeclared);
+    if not ValueDeclared and not FNameToUnitValues.ContainsKey(LowerCase(Rcv)) then HelpedText:= Rcv;
+  end;
   if (Result.TargetSymbolId = 0) and ((TypeId = 0) or SameText(SymbolById(TypeId).Name, RcvType.Text)) and (Rcv <> '') and (RcvType.Pending = '') then
   begin
-    Target:= LookupLibraryTypeHelper(ACallRef, RcvType.Text, ArgCount, ArgsKnown, Conf);
+    Target:= LookupLibraryTypeHelper(ACallRef, HelpedText, ArgCount, ArgsKnown, Conf);
     if Target > 0 then
     begin
       Result.TargetSymbolId:= Target;

@@ -605,7 +605,8 @@ uses
   DLT.V220perf22a.RefQuery in 'areas\v220perf22a\DLT.V220perf22a.RefQuery.pas',
   DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas',
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
-  DLT.Area.V230xres23b in 'areas\v230xres23b\DLT.Area.V230xres23b.pas';
+  DLT.Area.V230xres23b in 'areas\v230xres23b\DLT.Area.V230xres23b.pas',
+  DLT.Area.V230xres23d in 'areas\v230xres23d\DLT.Area.V230xres23d.pas';
 
 const
   EXIT_FAILED = 1;

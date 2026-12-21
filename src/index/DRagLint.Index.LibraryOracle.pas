@@ -899,6 +899,19 @@ type
     /// </remarks>
     function MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
       out AReason: string): string;
+    /// <summary>2.3 XRES23D: a member of a library TYPE that a visible library helper of that type declares itself
+    /// (`TGUID.NewGuid`, System.SysUtils.TGuidHelper) -- in Delphi the helper's member hides the type's.</summary>
+    /// <param name="ACand">The library type the member is asked of (never itself a helper).</param>
+    /// <param name="AMember">The member name.</param>
+    /// <param name="AKind">Call or member access.</param>
+    /// <param name="AVisible">The calling file's units in scope (a helper's scope is the site's).</param>
+    /// <param name="AResult">The helper member's qualified name; '' when the decision is a decline.</param>
+    /// <param name="AReason">'' or R_AMBIGUOUS (two visible helpers, one declares it: the active one rests on uses
+    /// order) or MemberOf's reason.</param>
+    /// <returns>True when a helper decided (bound or declined); False when no visible helper declares AMember and the
+    /// type's own member answers.</returns>
+    function HelperMemberWins(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
+      const AVisible: TArray<string>; out AResult, AReason: string): Boolean;
     /// <summary>1.51.1 (B02 / B04 / B06): the library unit-level var, const, function or
     /// procedure a bare AName stands for.</summary>
     /// <param name="AName"><!-- drag-lint:auto type -->const string</param>
@@ -2771,6 +2784,28 @@ begin
   end;
   AReason:= R_NO_MEMBER;
   Result := '';
+end;
+
+function TLibraryOracle.HelperMemberWins(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
+  const AVisible: TArray<string>; out AResult, AReason: string): Boolean;
+begin
+  AResult:= '';
+  AReason:= '';
+  if ACand.Name = '' then Exit(False);
+  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(ACand.Name), AVisible);
+  var Declares: Integer:= -1;
+  for var I: Integer:= 0 to High(Seen) do
+    for var Id: Int64 in Seen[I].Ids do
+      for var S: TSymbol in Kids(Seen[I].Store, Id) do
+        if SameText(S.Name, AMember) and (S.Kind <> skParam) then Declares:= I;
+  if Declares < 0 then Exit(False);
+  if Length(Seen) > 1 then
+  begin
+    AReason:= R_AMBIGUOUS;
+    Exit(True);
+  end;
+  AResult:= MemberOf(Seen[Declares], AMember, AKind, AReason);
+  Result := True;
 end;
 
 function TLibraryOracle.Count(const AResult, AReason: string): string;
