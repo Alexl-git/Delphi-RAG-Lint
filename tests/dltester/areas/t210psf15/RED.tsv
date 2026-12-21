@@ -1,0 +1,8 @@
+TDLT5bs2ConvertSelectionEditorWiringTest.T1ConvertSelectionEditorWiringCheck	src\delphi-plugin\DragLint.Plugin.Wizard.pas with the Register call RegisterConvertSelectionEditorX;	twin failed 1 of 2 (wiring); runner failed the same 1 (exit 1)
+TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	src\delphi-plugin\DragLint.Plugin.FanOutState.pas with the marker [UNCHEKED -- dependent edited	twin failed 1 of 66 (16c); runner failed the same 1 (exit 1)
+TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	src\delphi-plugin\DragLint.Plugin.JobQueue.pas with DB_FLAG = ' --dbX '	twin failed 6 of 12 (1a 1b 1c 2a 2c 2d); runner failed the same 6 (exit 1)
+TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	src\delphi-plugin\DragLint.Plugin.JobQueue.pas with WaitWhileEngineHeld looping on 'False and EngineIsHeld(SecsLeft)'	twin failed 6 of 12 (2a 2b 4a 6b 7a 7b); runner failed the same 6 (exit 1)
+TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	src\delphi-plugin\DragLint.Plugin.HoverTracker.pas with CancelRequestX(	twin failed 1 of 117 (W4); runner failed the same 1 (exit 1)
+TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	src\delphi-plugin\DragLint.Plugin.ProcRun.pas with IsEmptyExeCommand testing StartsWith('"x"')	twin failed 7 of 20; runner failed the same 7 (exit 1)
+TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	src\delphi-plugin\DragLint.Plugin.ProcRun.pas with ProcRunBeatText answering GBeatText + 'x'	twin failed 2 of 8 (H5a, H5b); runner failed the same 2 (exit 1)
+TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	src\delphi-plugin\DragLint.Plugin.ProcRun.pas with the kill text 'did not stand dXown'	twin failed 1 of 15 (S2d); runner failed the same 1 (exit 1)

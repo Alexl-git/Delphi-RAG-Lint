@@ -1,0 +1,21 @@
+# plugin__run_procrun_empty_exe	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+1a empty exe: exit -1	static+runtime	1	
+1b empty exe: the shared message is the output	static+runtime	1	
+2 leading blanks: same refusal	static+runtime	1	
+3 positive control: a real command runs	static+runtime	1	
+4 positive control: a later doubled quote is not refused	static+runtime	1	
+5a the hook is told about a refusal	static+runtime	1	
+5b positive control: a real command does not tell it	static+runtime	1	
+5c a raising hook does not fail the refusal	static+runtime	1	
+5d a raising hook is dropped	static+runtime	1	
+6 IsEmptyExeCommand	static+runtime	1	
+source anchor: FullCompileSweep refuses an empty exe	static+runtime	1	
+source anchor: ghost lint refuses an empty exe	static+runtime	1	
+source anchor: YADF project bat refuses an empty exe	static+runtime	1	
+source anchor: auto-document bat refuses an empty exe	static+runtime	1	
+source anchor: SpawnIndexer (its one caller) refuses an empty exe	static+runtime	1	
+source anchor: outline spawn refuses an empty exe	static+runtime	1	
+positive control: anchor rejects a site with no refusal	static+runtime	1	
+source anchor: EnsureLspClient refuses an empty exe, no bare-name fallback	static+runtime	1	
+EnsureLspClient body found (FAIL-only line in the runner: the anchor would pass vacuously)	static+runtime	1	
+the direct CreateProcess sites are the reviewed list: ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2	static+runtime	1	

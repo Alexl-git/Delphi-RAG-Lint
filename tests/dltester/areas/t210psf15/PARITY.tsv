@@ -1,0 +1,252 @@
+plugin__run_convert_selection_editor_wiring	wiring: Register call, package, registry captions	TDLT5bs2ConvertSelectionEditorWiringTest.T1ConvertSelectionEditorWiringCheck	exe	check-for-check
+plugin__run_convert_selection_editor_wiring	positive control: the guard fails with the Register call removed	TDLT5bs2ConvertSelectionEditorWiringTest.T1ConvertSelectionEditorWiringCheck	exe	check-for-check
+plugin__run_fanout_state	1a the baseline run writes a baseline	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	1b and it does NOT read the buffer	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	1c POSITIVE CONTROL: it is a lint-tree run at all	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	2a a run diffs the BUFFER against the episode baseline	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	2b it asks for json	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	2c tier 2 does NOT compile	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	2d tier 3 does	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	3a an unknown project is omitted, not passed empty	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	3b so is an unknown platform	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	3c POSITIVE CONTROL: the rest survives	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4a it parses	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4b changed is read	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4c both findings survive	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4d the member-access row is present, by kind	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4e the unchecked flag survives	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4f the suppression count survives	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4g the closure counts survive	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	4h two distinct dependents	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	5a a usage banner does not parse and does not raise	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	5b and it says why	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	5c empty output is handled	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	5d truncated json is handled	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	6a a buffer that does not parse is reported as such	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	6b with the engine's reason	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	7a starting an episode asks for a baseline	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	7b a second call for the SAME unit does not re-baseline	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	7c a DIFFERENT unit does re-baseline	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	8a a save does NOT end the episode	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	8b and the baseline is still the same file	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	8c a second BeginEpisode after a save still does not re-baseline	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	9a the current generation is accepted	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	9b a superseded generation is discarded	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	9c POSITIVE CONTROL: the newest is still accepted	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	9d a buffer that did not parse is not shown as an all-clear	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	10a the first wait is the base wait	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	10b each consecutive discard doubles the wait	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	10c and it is capped	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	10d a save resets the wait	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	10e a discard after the reset backs off again	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	10f an accepted result resets the wait	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	11a the worklist is the DISTINCT dependents	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	11b editing one dependent drops only its rows	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	11c and the episode is still alive	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	11d editing the last one ends the episode	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	12a a different shape keeps the episode open	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	12b undoing back to the baseline shape ends it	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	13a nothing fires before tier 2 has finished	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	13b nor during the quiet period	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	13c it fires once the pause is long enough	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	13d for the generation tier 2 answered	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	13e and only ONCE per arming	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	14a an edit lengthens the quiet period	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	14b and restarts it, measured from the EDIT and not the arming	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	14c it still fires once the pause is that long AFTER the edit	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	14d the back-off is capped	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	15a a save fires the compile immediately	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	15b for the right generation	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	15c and the back-off is reset	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	15d a save with nothing armed fires nothing	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16a a row names the reference kind	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16b a checked row carries no unchecked marker	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16c an unchecked row says so	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16d the title counts places, units and the generation	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16e and reports the ambiguous names it did NOT check	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16f a kind the run could NOT check is named in the title	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_fanout_state	16g a run with nothing unreportable says no such thing	TDLT5cs3FanoutStateTest.T5cs3FanoutStateCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	1a quoted --db	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	1b bare --db	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	1c the FIRST --db wins (lint-all passes the library second)	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	1d no --db	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	2b positive control: a reindex on ANOTHER db runs during the hold	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	3 a generic job on the held db is not held	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	2a the reindex on the held db did NOT run	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	2c the lint-all on the held db (other case) did NOT run	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	2d both held jobs are still pending	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	4a the held reindex runs once the hold is released	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	4b and the held lint-all	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_db_hold	4c in FIFO order	TDLT5cs3JobqueueDbHoldTest.T5cs3JobqueueDbHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	1 positive control: a job runs when nothing is held	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	2a the job did NOT run while the engine was held	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	2b the job is still pending, and nothing is running	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	3 the deferred job runs once the hold is released	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	3b it ran exactly once	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	4a three jobs with one key collapse to one while held	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	4b exactly one of them ran, and it is the LAST enqueued	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	5 deferred jobs keep their order	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	7a the deferral was reported exactly once	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	7b the message names the job and its key	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	6a shutdown returns promptly even with a job deferred	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_jobqueue_hold	6b the deferred job never ran	TDLT5cs3JobqueueHoldTest.T5cs3JobqueueHoldCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	H1 PopulateOnce (spawn fallback, slow engine) returns at once	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	H2 ... the late labels are stored when the slow children finish	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	H3 ... with the parsed caller count	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	H4 ... AOnStored ran once; a second call while in flight started no second pass	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	J1 JsonDocStart: a document alone starts at 1	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	J2 JsonDocStart: stderr place notes before the document are skipped	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	J3 JsonDocStart: an object document	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	J4 JsonDocStart: no document -> 0 (a bracket inside a note line is not one)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K1 RefreshSymbolsAsync (slow engine) returns at once and starts a fetch	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K2 ... a second call while in flight stacks no second engine run	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K3 ... the late outline reaches the LATEST callback	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K4 ... once, with the parsed symbol; the replaced callback never runs	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K5 ... and is cached	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K6 a cache freed mid-fetch gets no callback (and no access violation)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	K7 StopStructureFetches (package unload) drops the queued answer: no callback after it	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	R1 RunRefactorCliAsync (slow engine) returns at once	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	R2 ... the late answer is delivered once, with exit code and output	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	R3 a HUNG child is stopped by the stall budget and reported (timed-out exit), not waited on for good	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G1 anchor X span = text left + column * char width	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G2 same window, inside the token, on the line -> show	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G3 the first pixel of the token shows	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G4 the first pixel AFTER the token does not	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G5 one pixel before the token does not	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G6 another window (Project Manager) -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G7 window under the cursor 0 -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G8 Y = centre + 9 (inside 0.6 line heights) shows	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G9 Y = centre - 9 shows	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G10 Y = centre + 10 (next line) -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G11 Y = centre - 10 (previous line) -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G12 window is checked before geometry	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G13 no anchor -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G14 scrolled: same pixels, another row -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G15 edited: same row, column left the token -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G16 the last column of the token shows	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G17 the column just after the token does not	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G18 pointer no longer maps to a cell -> discard	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G19 anchor records the row and the column span	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G20a a fresh anchor has no row (fallback)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	G20 a fallback anchor (row unknown) skips the cell rule	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S1 middle of an identifier	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S2 first char	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S3 last char	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S4 whitespace is no identifier	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S5 punctuation is no identifier	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S6 a dotted name splits at the dot	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S7 past the end of the line	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S8 negative column	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	S9 underscore and digits belong to the identifier	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T1 resolved qname + token	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T2 leading stderr noise before the JSON is ignored	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T3 token without resolved gives empty qname but keeps the token	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T4 empty rename_target	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T5 not JSON	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T6 malformed JSON	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T7 empty output	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T8 rename cmdline without --in	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T9 rename cmdline with --in, apply, no backup	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	B1 a sync Request whose frame could not be sent returns nil	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	B2 ... and leaves nothing outstanding	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	B3 ... so the client is neither busy nor stuck afterwards	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W1 50 Enqueue calls into an unread pipe return (no block)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W2 the queue is bounded: frames beyond capacity are dropped, not waited for	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W3 WriteStalledMs reports the writer blocked in the full pipe	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W4 Destroy returns while the writer is blocked in WriteFile	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W5 three didChange for one document coalesce into one waiting frame	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W6 a different key and an unkeyed frame queue separately	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C1 RequestAsync returns an id at once	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C2 the answer is delivered to the callback with its id and lrsResult	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C3 ... on the main thread	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C4 a superseded (cancelled) hover never reaches its callback, though the engine answered it	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C5 the request that superseded it does	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C6 the engine was sent $/cancelRequest for the superseded id	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C7 a request cancelled while its answer is already queued is still dropped	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C8 an idle client is neither busy nor stuck	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C9 an unanswered request times out to lrsTimeout	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C10 ... and the engine is NOT sent $/cancelRequest for it	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C11 IsBusy while the engine still owes that answer	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C12 IsStuck once the engine has been silent past StuckAfterMs	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	HB1 an engine silent on stdio for 2.5x StuckAfterMs whose status ADVANCES is not stuck	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	HB2 EngineBeatText shows its last status	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	HB3 an engine that keeps answering with a FROZEN status is stuck after StuckAfterMs	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	L1 a late answer reaches the callback after the lrsTimeout notice (timeout, then result)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	L2 ... carrying the engine's answer	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	L3 ... and the engine was never told to cancel it	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	L4 nothing is owed once it answered	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	L5 a request superseded after its notice never sees its late answer	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	B7 PREMISE the background request is still outstanding	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	B8 an old outstanding BACKGROUND request does not make the client busy (hover still asks)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	B9 CONTROL an old outstanding foreground request does	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C13 80 x 64 KB notifications return while the engine reads nothing	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C14 IsBusy sees the stdin writer stalled	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	C15 Stop returns while the writer is blocked on the full pipe	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T1 Free of a client whose engine is deaf returns inside the stop budget	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	T2 Free of a client whose engine is dead returns inside the stop budget	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W1 Editor: no synchronous Client.Request on the main thread	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W1 HoverTracker: no synchronous Client.Request on the main thread	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W1 CodeLensCache: no synchronous Client.Request on the main thread	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W2 Editor: the engine handshake is InitializeAsync, not the blocking Initialize	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W3 HoverTracker: the dwell sends ONE async hover bundle (no serial QueryHoverText / spawn fallback)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W4 HoverTracker: superseded hovers are cancelled	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W5 HoverTracker: the popup is gated (DLHoverGate) on WindowFromPoint at show time	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W6 HoverTracker: an engine-busy client gets no new hover and says so	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W7 the watchdog restarts a stuck engine through EnsureLspClient	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W8 didChange is coalesced per document	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W9 HoverTracker: a late hover keeps its in-flight slot, so the answer is still shown (bundle + text)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W10 Editor: a late callerCounts keeps its slot and merges the counts when they arrive	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W11 LspClient: a late initialize does not fail the handshake (ADone only on the answer)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W12 Editor: no "timed out -- engine busy" note survives; late answers are announced as late	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W13 the watchdog also covers an engine hung in its handshake (dlsStarting)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W14 Editor: a late definition only jumps while the caret is still where it was asked	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W15 StructureForm: the outline is fetched async (RefreshSymbolsAsync), never by the blocking GetSymbolsForFile	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W16 CodeLensCache: the spawn fallback runs on a worker and each child is stall-bounded (no raw ReadFile loop)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W17 EditViewNotifier: a late code-lens answer repaints the gutter	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W19 RefactorForm: preview + apply of both dialogs run the CLI off the main thread (no ReadFile / WaitForSingleObject left)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W20 RefactorForm: neither dialog can close while a run is in flight (the answer is shown, never dropped)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W18 JobQueue: no INFINITE wait; the idle loop waits in bounded slices (WORKER_IDLE_RECHECK_MS)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_lsp_nonblocking	W18 LspWriteQueue: no INFINITE wait; the idle loop waits in bounded slices (WRITER_IDLE_RECHECK_MS)	TDLT5cs3LspNonblockingTest.T5cs3LspNonblockingCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	1a empty exe: exit -1	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	1b empty exe: the shared message is the output	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	2 leading blanks: same refusal	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	3 positive control: a real command runs	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	4 positive control: a later doubled quote is not refused	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	5a the hook is told about a refusal	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	5b positive control: a real command does not tell it	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	5c a raising hook does not fail the refusal	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	5d a raising hook is dropped	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	6 IsEmptyExeCommand	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: FullCompileSweep refuses an empty exe	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: ghost lint refuses an empty exe	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: YADF project bat refuses an empty exe	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: auto-document bat refuses an empty exe	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: SpawnIndexer (its one caller) refuses an empty exe	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: outline spawn refuses an empty exe	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	positive control: anchor rejects a site with no refusal	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	source anchor: EnsureLspClient refuses an empty exe, no bare-name fallback	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	EnsureLspClient body found (FAIL-only line in the runner: the anchor would pass vacuously)	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_empty_exe	the direct CreateProcess sites are the reviewed list: ChartHost=1 Cmd.FieldRepo=1 ConvertLaunch=1 Editor=2 GraphWindow=1 LiveDiagnostics=1 LspClient=1 ProcRun=1 ProjectNotifier=2	TDLT5cs3ProcrunEmptyExeTest.T5cs3ProcrunEmptyExeCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H1a exit 0, not killed	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H1b its own output arrived	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H5a ProcRunBeatText named the action while it ran	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H5b and is empty once the run returned	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H2a killed as timed out	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H2b within budget + 2 polls + slack	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H3 exit 0	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_heartbeat	H4 killed as timed out	TDLT5cs3ProcrunHeartbeatTest.T5cs3ProcrunHeartbeatCheck	exe	check-for-check
+plugin__run_procrun_standdown	S1a the child's own exit code (1), not the cancelled code	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S1b its "cancelled -- rolled back" line is in the output	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S1c no kill line	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S1d well inside the 10 s grace	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S2a PROCRUN_CANCELLED_EXIT_CODE	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S2b not before the grace ended (cancel at 1.5 s + 2 s grace)	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S2c and not long after it	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S2d the "did not stand down" line	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S2e the child is gone	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S3a PROCRUN_CANCELLED_EXIT_CODE	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S3b after the grace	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S3c the child is gone	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S4a PROCRUN_CANCELLED_EXIT_CODE	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S4b at once (no grace)	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_procrun_standdown	S4c the plain cancelled line, no stand-down	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check

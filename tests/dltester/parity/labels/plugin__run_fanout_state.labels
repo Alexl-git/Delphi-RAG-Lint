@@ -1,0 +1,67 @@
+# plugin__run_fanout_state	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+1a the baseline run writes a baseline	static+runtime	1	
+1b and it does NOT read the buffer	static+runtime	1	
+1c POSITIVE CONTROL: it is a lint-tree run at all	static+runtime	1	
+2a a run diffs the BUFFER against the episode baseline	static+runtime	1	
+2b it asks for json	static+runtime	1	
+2c tier 2 does NOT compile	static+runtime	1	
+2d tier 3 does	static+runtime	1	
+3a an unknown project is omitted, not passed empty	static+runtime	1	
+3b so is an unknown platform	static+runtime	1	
+3c POSITIVE CONTROL: the rest survives	static+runtime	1	
+4a it parses	static+runtime	1	
+4b changed is read	static+runtime	1	
+4c both findings survive	static+runtime	1	
+4d the member-access row is present, by kind	static+runtime	1	
+4e the unchecked flag survives	static+runtime	1	
+4f the suppression count survives	static+runtime	1	
+4g the closure counts survive	static+runtime	1	
+4h two distinct dependents	static+runtime	1	
+5a a usage banner does not parse and does not raise	static+runtime	1	
+5b and it says why	static+runtime	1	
+5c empty output is handled	static+runtime	1	
+5d truncated json is handled	static+runtime	1	
+6a a buffer that does not parse is reported as such	static+runtime	1	
+6b with the engine's reason	static+runtime	1	
+7a starting an episode asks for a baseline	static+runtime	1	
+7b a second call for the SAME unit does not re-baseline	static+runtime	1	
+7c a DIFFERENT unit does re-baseline	static+runtime	1	
+8a a save does NOT end the episode	static+runtime	1	
+8b and the baseline is still the same file	static+runtime	1	
+8c a second BeginEpisode after a save still does not re-baseline	static+runtime	1	
+9a the current generation is accepted	static+runtime	1	
+9b a superseded generation is discarded	static+runtime	1	
+9c POSITIVE CONTROL: the newest is still accepted	static+runtime	1	
+9d a buffer that did not parse is not shown as an all-clear	static+runtime	1	
+10a the first wait is the base wait	static+runtime	1	
+10b each consecutive discard doubles the wait	static+runtime	1	
+10c and it is capped	static+runtime	1	
+10d a save resets the wait	static+runtime	1	
+10e a discard after the reset backs off again	static+runtime	1	
+10f an accepted result resets the wait	static+runtime	1	
+11a the worklist is the DISTINCT dependents	static+runtime	1	
+11b editing one dependent drops only its rows	static+runtime	1	
+11c and the episode is still alive	static+runtime	1	
+11d editing the last one ends the episode	static+runtime	1	
+12a a different shape keeps the episode open	static+runtime	1	
+12b undoing back to the baseline shape ends it	static+runtime	1	
+13a nothing fires before tier 2 has finished	static+runtime	1	
+13b nor during the quiet period	static+runtime	1	
+13c it fires once the pause is long enough	static+runtime	1	
+13d for the generation tier 2 answered	static+runtime	1	
+13e and only ONCE per arming	static+runtime	1	
+14a an edit lengthens the quiet period	static+runtime	1	
+14b and restarts it, measured from the EDIT and not the arming	static+runtime	1	
+14c it still fires once the pause is that long AFTER the edit	static+runtime	1	
+14d the back-off is capped	static+runtime	1	
+15a a save fires the compile immediately	static+runtime	1	
+15b for the right generation	static+runtime	1	
+15c and the back-off is reset	static+runtime	1	
+15d a save with nothing armed fires nothing	static+runtime	1	
+16a a row names the reference kind	static+runtime	1	
+16b a checked row carries no unchecked marker	static+runtime	1	
+16c an unchecked row says so	static+runtime	1	
+16d the title counts places, units and the generation	static+runtime	1	
+16e and reports the ambiguous names it did NOT check	static+runtime	1	
+16f a kind the run could NOT check is named in the title	static+runtime	1	
+16g a run with nothing unreportable says no such thing	static+runtime	1	
