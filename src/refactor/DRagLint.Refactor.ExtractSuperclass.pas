@@ -145,7 +145,7 @@ type
   end;
 
   /// <summary>One planning run: reads the index through one connection and the class's file once.</summary>
-  TXsPlanner = class
+  TXsPlanner = class  // dl:ok god-class@7d99, high-response@7d99 -- REVIEWED 2026-12-20 F17: one planning run (index reads, shape checks, edit building) sharing one source view and one refusal path; the same shape as TSigPlanner / TIfacePlanner -- splitting it spreads one proof over several classes
   strict private
     FStore: ISymbolStore;
     FConn: TFDConnection;
@@ -263,7 +263,7 @@ begin
     Result.Connection:= FConn;
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do Result.Params[I].Value:= pArgs[I];
-    Result.Open;  // dl:ok dataset-open-without-close -- REVIEWED 2026-12-20 F17: returns the open query to the caller, which frees it in its own finally (Free closes); the except branch frees it here
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-20 F17: returns the open query to the caller, which frees it in its own finally (Free closes); the except branch frees it here
   except
     Result.Free;
     raise;
@@ -761,7 +761,7 @@ end;
 
 procedure TXsPlanner.Run(var pPlan: TExtractSuperclassPlan);
 begin
-  if not (FStore is TSQLiteSymbolStore) then Refuse(xsrNoTarget, 'the index is not a SQLite store', []);
+  if FStore is not TSQLiteSymbolStore then Refuse(xsrNoTarget, 'the index is not a SQLite store', []);
   FConn:= (FStore as TSQLiteSymbolStore).GetConnection;
   CheckRequest;
   FindClass;

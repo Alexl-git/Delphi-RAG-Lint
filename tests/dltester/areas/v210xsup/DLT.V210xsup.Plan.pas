@@ -81,6 +81,7 @@ uses
 const
   CRLF = #13#10;
   XS = 'uXs.pas';
+  MIN_PLANNED_EDITS = 3;  // the base insert, the heritage rewrite and at least one declaration delete
 
   GOLDEN_GOLD =
     'extract-superclass uXs.TGold -> TGoldBase' + CRLF +
@@ -162,7 +163,7 @@ procedure TDLV210xsupPlanTest.ExpectPlanned(const pClass: string; const pMembers
 begin
   var P:= PlanExtractSuperclass(FStore, Req(pClass, 'TXsBase', pMembers));
   Assert.AreEqual('none', ExtractSuperclassRefusalCode(P.Refusal), pClass + ': ' + P.Reason);
-  Assert.IsTrue(Length(P.Edits) >= 3, pClass + ': insert + heritage + delete at least');
+  Assert.IsTrue(Length(P.Edits) >= MIN_PLANNED_EDITS, pClass + ': insert + heritage + delete at least');
 end;
 
 procedure TDLV210xsupPlanTest.GoldenThreeMemberPullUp;
