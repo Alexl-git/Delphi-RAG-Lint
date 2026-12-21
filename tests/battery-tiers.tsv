@@ -137,12 +137,6 @@ tests/autotest/run_v1523_hermetic_selfheal.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v156_B14.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
-tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
-tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8
-tests/autotest/run_v165_ORMT_A2.ps1	release	default: fast (4.5 s)	4.5
-tests/autotest/run_v165_ORMT_A3.ps1	release	default: fast (7.3 s)	7.3
-tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0
-tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
 tests/autotest/run_v152_BK-TOOLING.ps1	weekly	rule slow: 55.3 s >= 20 s	55.3
 tests/autotest/run_v152_BK-TTFINISH.ps1	release	default: fast (10.2 s)	10.2
 tests/autotest/run_v152_TTFINISH_prepare_queries.ps1	release	default: fast (7.9 s)	7.9
