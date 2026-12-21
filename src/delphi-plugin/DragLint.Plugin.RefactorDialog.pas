@@ -47,7 +47,7 @@ type
   /// cannot close while a run is in flight; a run's answer that arrives after the dialog is freed is dropped.
   /// Owns its controls; does not own the runner or the callbacks.
   /// </remarks>
-  TRefactorDialog = class(TForm)
+  TRefactorDialog = class(TForm)  // dl:ok high-response@3d00 -- REVIEWED 2026-12-20 one form owns fields, preview, file list, hunk view and apply; the pure part is in RefactorDialogModel
   strict private
     FSpec: TRefactorDialogSpec;
     FRunner: TRefactorRunner;
@@ -66,12 +66,15 @@ type
     FBtnClose: TButton;
     procedure BuildControls;
     function AddFieldControl(pParent: TWinControl; const pField: TRefactorField; pTop: Integer): Integer;
+    function NewButton(pParent: TWinControl; const pCaption: string): TButton;
+    class procedure SetChecked(pList: TCheckListBox; const pValue: string); static;
+    class procedure SetGridRows(pGrid: TStringGrid; const pValue: string); static;
     procedure FieldChanged(Sender: TObject);
-    procedure GridEdited(Sender: TObject; ACol, ARow: Integer; const Value: string);
+    procedure GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);
     procedure PreviewClick(Sender: TObject);
     procedure ApplyClick(Sender: TObject);
-    procedure FileSelected(Sender: TObject; Item: TListItem; Selected: Boolean);
-    procedure CloseQueryHandler(Sender: TObject; var CanClose: Boolean);
+    procedure FileSelected(Sender: TObject; AItem: TListItem; ASelected: Boolean);
+    procedure CloseQueryHandler(Sender: TObject; var ACanClose: Boolean);
     procedure SetBusy(pBusy: Boolean);
     procedure UpdateApplyEnabled;
     procedure ShowPreview(pExitCode: Integer; const pOutput: string);
@@ -129,7 +132,7 @@ function DefaultRefactorRunner: TRefactorRunner;
 /// <param name="pApplied">After-apply hook (nil = none).</param>
 /// <remarks>Main thread only. Command units use DragLint.Plugin.RefactorDialogIde.ShowIdeRefactorDialog, which
 /// passes the IDE hooks.</remarks>
-procedure ShowRefactorDialog(const pSpec: TRefactorDialogSpec; const pRunner: TRefactorRunner;
+procedure ShowSharedRefactorDialog(const pSpec: TRefactorDialogSpec; const pRunner: TRefactorRunner;
   const pIsModified: TIsModified; const pBeforeApply: TRefactorBeforeApply; const pApplied: TRefactorApplied);
 
 implementation
@@ -137,21 +140,20 @@ implementation
 uses
   System.Math,
   Vcl.Graphics,
-  DragLint.Plugin.RefactorForm;
+  DragLint.Plugin.RefactorForm; // dl:unit DragLint.Plugin.RefactorForm accepted -- REFACTOR_STALL_MS / REFACTOR_APPLY_STALL_MS are the stall budgets of RunRefactorCliAsync, which this unit calls
 
 const
   FORM_WIDTH = 920;
   FORM_HEIGHT = 660;
   MARGIN = 8;
   LABEL_WIDTH = 120;
-  ROW_HEIGHT = 26;
+  LABEL_NUDGE = 4;
+  ROW_GAP = 4;
   LIST_HEIGHT = 84;
   GRID_HEIGHT = 124;
   GRID_SPARE_ROWS = 2;
   FILE_LIST_WIDTH = 300;
   BUTTON_WIDTH = 90;
-  BUTTON_BAR_HEIGHT = 40;
-  BANNER_HEIGHT = 36;
   MEMO_FONT = 'Consolas';
   MEMO_FONT_SIZE = 9;
 
@@ -172,7 +174,7 @@ begin
     end;
 end;
 
-procedure ShowRefactorDialog(const pSpec: TRefactorDialogSpec; const pRunner: TRefactorRunner;
+procedure ShowSharedRefactorDialog(const pSpec: TRefactorDialogSpec; const pRunner: TRefactorRunner;
   const pIsModified: TIsModified; const pBeforeApply: TRefactorBeforeApply; const pApplied: TRefactorApplied);
 begin
   var F: TRefactorDialog:= TRefactorDialog.CreateDialog(nil, pSpec, pRunner, pIsModified);
@@ -215,17 +217,17 @@ var
   Top    : Integer;
 begin
   Caption:= FSpec.Title;
-  Width:= FORM_WIDTH;
-  Height:= FORM_HEIGHT;
+  ClientWidth:= ScaleValue(FORM_WIDTH);
+  ClientHeight:= ScaleValue(FORM_HEIGHT);
   Position:= poScreenCenter;
   BorderIcons:= [biSystemMenu, biMaximize];
   OnCloseQuery:= CloseQueryHandler;
 
-  Fields:= TPanel.Create(Self);
+  Fields:= TPanel.Create(Self);  // dl:ok object-leak@f404 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
   Fields.Parent:= Self;
   Fields.Align:= alTop;
   Fields.BevelOuter:= bvNone;
-  Top:= MARGIN;
+  Top:= ScaleValue(MARGIN);
   SetLength(FFieldControls, Length(FSpec.Fields));
   for var I: Integer:= 0 to High(FSpec.Fields) do
   begin
@@ -237,58 +239,43 @@ begin
   FBanner:= TLabel.Create(Self);
   FBanner.Parent:= Self;
   FBanner.Align:= alTop;
-  FBanner.AutoSize:= False;
-  FBanner.Height:= BANNER_HEIGHT;
+  FBanner.AlignWithMargins:= True;
   FBanner.WordWrap:= True;
-  FBanner.Layout:= tlCenter;
   FBanner.Font.Style:= [fsBold];
   FBanner.Caption:= 'Fill in the fields, then Preview.';
 
   Buttons:= TPanel.Create(Self);
   Buttons.Parent:= Self;
   Buttons.Align:= alBottom;
-  Buttons.Height:= BUTTON_BAR_HEIGHT;
+  Buttons.AutoSize:= True;
   Buttons.BevelOuter:= bvNone;
 
-  FBtnClose:= TButton.Create(Self);
-  FBtnClose.Parent:= Buttons;
-  FBtnClose.Caption:= 'Close';
+  { alRight: the first one created sits rightmost -> Preview | Apply | Close }
+  FBtnClose:= NewButton(Buttons, 'Close');
   FBtnClose.Cancel:= True;
   FBtnClose.ModalResult:= mrCancel;
-  FBtnClose.SetBounds(FORM_WIDTH - 3 * (BUTTON_WIDTH + MARGIN) - MARGIN, MARGIN, BUTTON_WIDTH, ROW_HEIGHT);
-  FBtnClose.Anchors:= [akRight, akTop];
-
-  FBtnPreview:= TButton.Create(Self);
-  FBtnPreview.Parent:= Buttons;
-  FBtnPreview.Caption:= 'Preview';
+  FBtnApply:= NewButton(Buttons, 'Apply');
+  FBtnApply.OnClick:= ApplyClick;
+  FBtnPreview:= NewButton(Buttons, 'Preview');
   FBtnPreview.Default:= True;
   FBtnPreview.OnClick:= PreviewClick;
-  FBtnPreview.SetBounds(FBtnClose.Left - 2 * (BUTTON_WIDTH + MARGIN), MARGIN, BUTTON_WIDTH, ROW_HEIGHT);
-  FBtnPreview.Anchors:= [akRight, akTop];
-
-  FBtnApply:= TButton.Create(Self);
-  FBtnApply.Parent:= Buttons;
-  FBtnApply.Caption:= 'Apply';
-  FBtnApply.OnClick:= ApplyClick;
-  FBtnApply.SetBounds(FBtnClose.Left - (BUTTON_WIDTH + MARGIN), MARGIN, BUTTON_WIDTH, ROW_HEIGHT);
-  FBtnApply.Anchors:= [akRight, akTop];
 
   FFileList:= TListView.Create(Self);
   FFileList.Parent:= Self;
   FFileList.Align:= alLeft;
-  FFileList.Width:= FILE_LIST_WIDTH;
+  FFileList.Width:= ScaleValue(FILE_LIST_WIDTH);
   FFileList.ViewStyle:= vsReport;
   FFileList.ReadOnly:= True;
   FFileList.RowSelect:= True;
   FFileList.HideSelection:= False;
   FFileList.Columns.Add.Caption:= 'File';
-  FFileList.Columns[0].Width:= FILE_LIST_WIDTH - MARGIN * 3;
+  FFileList.Columns[0].AutoSize:= True;
   FFileList.OnSelectItem:= FileSelected;
 
-  Split:= TSplitter.Create(Self);
+  Split:= TSplitter.Create(Self);  // dl:ok object-leak@2621 -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
   Split.Parent:= Self;
   Split.Align:= alLeft;
-  Split.Left:= FFileList.Width + 1;
+  Split.Left:= FFileList.Left + FFileList.Width;
 
   FHunkMemo:= TMemo.Create(Self);
   FHunkMemo.Parent:= Self;
@@ -300,6 +287,17 @@ begin
   FHunkMemo.Font.Size:= MEMO_FONT_SIZE;
 end;
 
+{ One button of the bottom bar, right-aligned with margins. }
+function TRefactorDialog.NewButton(pParent: TWinControl; const pCaption: string): TButton;
+begin
+  Result:= TButton.Create(Self);
+  Result.Parent:= pParent;
+  Result.Caption:= pCaption;
+  Result.Align:= alRight;
+  Result.AlignWithMargins:= True;
+  Result.Width:= ScaleValue(BUTTON_WIDTH);
+end;
+
 { One label + control row; returns the next row's top. The control is the panel's last control. }
 function TRefactorDialog.AddFieldControl(pParent: TWinControl; const pField: TRefactorField; pTop: Integer): Integer;
 var
@@ -307,10 +305,11 @@ var
   H  : Integer;
   Ctl: TControl;
 begin
-  Lbl:= TLabel.Create(Self);
+  Lbl:= TLabel.Create(Self);  // dl:ok object-leak@edae -- REVIEWED 2026-12-20 owned: created with Owner = Self (the form frees it)
   Lbl.Parent:= pParent;
   Lbl.Caption:= pField.Caption + (if pField.Required then ' *' else '');
-  Lbl.SetBounds(MARGIN, pTop + MARGIN div 2, LABEL_WIDTH, ROW_HEIGHT);
+  Lbl.Left:= ScaleValue(MARGIN);
+  Lbl.Top:= pTop + ScaleValue(LABEL_NUDGE);
   case pField.Kind of
     rfkCombo:
       begin
@@ -321,20 +320,17 @@ begin
         C.ItemIndex:= C.Items.IndexOf(pField.Value);
         C.OnChange:= FieldChanged;
         Ctl:= C;
-        H:= ROW_HEIGHT;
+        H:= C.Height;
       end;
     rfkChecklist:
       begin
         var C: TCheckListBox:= TCheckListBox.Create(Self);
         C.Parent:= pParent;
         C.Items.AddStrings(pField.Items);
-        var Checked: TArray<string>:= pField.Value.Split([',', #10, #13], TStringSplitOptions.ExcludeEmpty);
-        for var I: Integer:= 0 to C.Items.Count - 1 do
-          for var S: string in Checked do
-            if SameText(Trim(S), C.Items[I]) then C.Checked[I]:= True;
+        SetChecked(C, pField.Value);
         C.OnClickCheck:= FieldChanged;
         Ctl:= C;
-        H:= LIST_HEIGHT;
+        H:= ScaleValue(LIST_HEIGHT);
       end;
     rfkGrid:
       begin
@@ -342,19 +338,14 @@ begin
         G.Parent:= pParent;
         G.FixedCols:= 0;
         G.ColCount:= Max(1, Length(pField.Columns));
-        var Rows: TArray<string>:= pField.Value.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty);
-        G.RowCount:= 1 + Length(Rows) + GRID_SPARE_ROWS;
+        G.RowCount:= 1 + GRID_SPARE_ROWS;
         G.FixedRows:= 1;
         G.Options:= G.Options + [goEditing, goColSizing];
         for var C: Integer:= 0 to High(pField.Columns) do G.Cells[C, 0]:= pField.Columns[C];
-        for var R: Integer:= 0 to High(Rows) do
-        begin
-          var Cells: TArray<string>:= Rows[R].Split([#9]);
-          for var C: Integer:= 0 to Min(High(Cells), G.ColCount - 1) do G.Cells[C, R + 1]:= Cells[C];
-        end;
+        SetGridRows(G, pField.Value);
         G.OnSetEditText:= GridEdited;
         Ctl:= G;
-        H:= GRID_HEIGHT;
+        H:= ScaleValue(GRID_HEIGHT);
       end;
   else
     var E: TEdit:= TEdit.Create(Self);
@@ -362,11 +353,39 @@ begin
     E.Text:= pField.Value;
     E.OnChange:= FieldChanged;
     Ctl:= E;
-    H:= ROW_HEIGHT - MARGIN div 2;
+    H:= E.Height;
   end;
-  Ctl.SetBounds(MARGIN + LABEL_WIDTH, pTop, FORM_WIDTH - LABEL_WIDTH - MARGIN * 5, H);
+  Ctl.Left:= ScaleValue(MARGIN + LABEL_WIDTH);
+  Ctl.Top:= pTop;
+  Ctl.Width:= pParent.ClientWidth - Ctl.Left - ScaleValue(MARGIN);
+  Ctl.Height:= H;
   Ctl.Anchors:= [akLeft, akTop, akRight];
-  Result:= pTop + H + MARGIN div 2;
+  Result:= pTop + H + ScaleValue(ROW_GAP);
+end;
+
+{ Checks exactly the items named in pValue (comma or line separated, any case). }
+class procedure TRefactorDialog.SetChecked(pList: TCheckListBox; const pValue: string);
+begin
+  var Wanted: TArray<string>:= pValue.Split([',', #10, #13], TStringSplitOptions.ExcludeEmpty);
+  for var J: Integer:= 0 to pList.Items.Count - 1 do
+  begin
+    pList.Checked[J]:= False;
+    for var S: string in Wanted do
+      if SameText(Trim(S), pList.Items[J]) then pList.Checked[J]:= True;
+  end;
+end;
+
+{ Fills the grid's data rows from pValue (rows by line, cells by #9), keeping GRID_SPARE_ROWS empty rows to type in. }
+class procedure TRefactorDialog.SetGridRows(pGrid: TStringGrid; const pValue: string);
+begin
+  var Rows: TArray<string>:= pValue.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty);
+  pGrid.RowCount:= pGrid.FixedRows + Length(Rows) + GRID_SPARE_ROWS;
+  for var R: Integer:= pGrid.FixedRows to pGrid.RowCount - 1 do pGrid.Rows[R].Clear;
+  for var R: Integer:= 0 to High(Rows) do
+  begin
+    var Cells: TArray<string>:= Rows[R].Split([#9]);
+    for var C: Integer:= 0 to Min(High(Cells), pGrid.ColCount - 1) do pGrid.Cells[C, R + pGrid.FixedRows]:= Cells[C];
+  end;
 end;
 
 function TRefactorDialog.FieldValues: TArray<string>;
@@ -405,29 +424,8 @@ begin
     raise EArgumentOutOfRangeException.CreateFmt('TRefactorDialog: no field %d', [pIndex]);
   var Ctl: TControl:= FFieldControls[pIndex];
   if Ctl is TComboBox then TComboBox(Ctl).ItemIndex:= TComboBox(Ctl).Items.IndexOf(pValue)
-  else if Ctl is TCheckListBox then
-  begin
-    var L: TCheckListBox:= TCheckListBox(Ctl);
-    var Wanted: TArray<string>:= pValue.Split([',', #10, #13], TStringSplitOptions.ExcludeEmpty);
-    for var J: Integer:= 0 to L.Items.Count - 1 do
-    begin
-      L.Checked[J]:= False;
-      for var S: string in Wanted do
-        if SameText(Trim(S), L.Items[J]) then L.Checked[J]:= True;
-    end;
-  end
-  else if Ctl is TStringGrid then
-  begin
-    var G: TStringGrid:= TStringGrid(Ctl);
-    var Rows: TArray<string>:= pValue.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty);
-    G.RowCount:= G.FixedRows + Length(Rows) + GRID_SPARE_ROWS;
-    for var R: Integer:= G.FixedRows to G.RowCount - 1 do G.Rows[R].Clear;
-    for var R: Integer:= 0 to High(Rows) do
-    begin
-      var Cells: TArray<string>:= Rows[R].Split([#9]);
-      for var C: Integer:= 0 to Min(High(Cells), G.ColCount - 1) do G.Cells[C, R + G.FixedRows]:= Cells[C];
-    end;
-  end
+  else if Ctl is TCheckListBox then SetChecked(TCheckListBox(Ctl), pValue)
+  else if Ctl is TStringGrid then SetGridRows(TStringGrid(Ctl), pValue)
   else if Ctl is TEdit then TEdit(Ctl).Text:= pValue;
   UpdateApplyEnabled;
 end;
@@ -437,7 +435,7 @@ begin
   UpdateApplyEnabled;
 end;
 
-procedure TRefactorDialog.GridEdited(Sender: TObject; ACol, ARow: Integer; const Value: string);
+procedure TRefactorDialog.GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);
 begin
   UpdateApplyEnabled;
 end;
@@ -462,9 +460,9 @@ begin
   Result:= FBanner.Caption;
 end;
 
-procedure TRefactorDialog.CloseQueryHandler(Sender: TObject; var CanClose: Boolean);
+procedure TRefactorDialog.CloseQueryHandler(Sender: TObject; var ACanClose: Boolean);
 begin
-  CanClose:= not FBusy;
+  ACanClose:= not FBusy;
 end;
 
 { Runs through the runner; the answer reaches pDone only while this dialog is alive. }
@@ -526,10 +524,10 @@ begin
   UpdateApplyEnabled;
 end;
 
-procedure TRefactorDialog.FileSelected(Sender: TObject; Item: TListItem; Selected: Boolean);
+procedure TRefactorDialog.FileSelected(Sender: TObject; AItem: TListItem; ASelected: Boolean);
 begin
-  if Selected and (Item <> nil) and (Item.Index <= High(FPreview.Files)) then
-    FHunkMemo.Lines.Text:= PreviewHunkText(FPreview.Files[Item.Index]);
+  if ASelected and (AItem <> nil) and (AItem.Index <= High(FPreview.Files)) then
+    FHunkMemo.Lines.Text:= PreviewHunkText(FPreview.Files[AItem.Index]);
 end;
 
 procedure TRefactorDialog.ApplyClick(Sender: TObject);

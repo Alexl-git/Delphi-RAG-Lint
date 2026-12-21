@@ -153,7 +153,7 @@ function QuoteCmdArg(const pArg: string): string;
 /// <param name="pFields">The field specs (for Flag, Kind and ValueSep).</param>
 /// <param name="pValues">The current values, one per field; a missing value counts as empty.</param>
 /// <returns>The arguments, unquoted.</returns>
-function RefactorArgs(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): TArray<string>;
+function RefactorArgs(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): TArray<string>;  // dl:ok unused-public-symbol@b4eb -- REVIEWED 2026-12-20 public as the test seam: DLTester area v210refdlg calls it (not a member of this project)
 
 /// <summary>The preview command line for the current field values.</summary>
 /// <param name="pSpec">The dialog spec.</param>
@@ -198,11 +198,6 @@ function PreviewFileCaption(const pFile: TRefactorPreviewFile): string;
 /// <returns>The text, lines joined by CRLF.</returns>
 function PreviewHunkText(const pFile: TRefactorPreviewFile): string;
 
-/// <summary>Whether two value lists are equal element by element.</summary>
-/// <param name="pA">One list.</param>
-/// <param name="pB">The other.</param>
-/// <returns>True when both have the same length and the same strings (case-sensitive).</returns>
-function SameValues(const pA, pB: TArray<string>): Boolean;
 
 implementation
 
@@ -237,22 +232,30 @@ end;
 function QuoteCmdArg(const pArg: string): string;
 var
   Slashes: Integer;
+  SB     : TStringBuilder;
 begin
   if (pArg <> '') and (pArg.IndexOfAny([' ', #9, '"']) < 0) then Exit(pArg);
-  Result:= '"';
-  Slashes:= 0;
-  for var C: Char in pArg do
-  begin
-    if C = '\' then
-    begin
-      Inc(Slashes);
-      Continue;
-    end;
-    if C = '"' then Result:= Result + StringOfChar('\', Slashes * 2 + 1) + '"'
-    else Result:= Result + StringOfChar('\', Slashes) + C;
+  SB:= TStringBuilder.Create;
+  try
+    SB.Append('"');
     Slashes:= 0;
+    for var C: Char in pArg do
+    begin
+      if C = '\' then
+      begin
+        Inc(Slashes);
+        Continue;
+      end;
+      SB.Append('\', if C = '"' then Slashes * 2 + 1 else Slashes);
+      SB.Append(C);
+      Slashes:= 0;
+    end;
+    SB.Append('\', Slashes * 2);
+    SB.Append('"');
+    Result:= SB.ToString;
+  finally
+    SB.Free;
   end;
-  Result:= Result + StringOfChar('\', Slashes * 2) + '"';
 end;
 
 function ValueAt(const pValues: TArray<string>; pIndex: Integer): string;
@@ -348,10 +351,10 @@ begin
   Result.Encoding:= StrOf(pObj, 'encoding');
   Result.LineBreak:= StrOf(pObj, 'line_break');
   var Arr: TJSONValue:= pObj.GetValue('hunks');
-  if not (Arr is TJSONArray) then Exit;
+  if Arr is not TJSONArray then Exit;
   for var V: TJSONValue in TJSONArray(Arr) do
   begin
-    if not (V is TJSONObject) then Continue;
+    if V is not TJSONObject then Continue;
     var H: TRefactorHunk;
     H.OldStart:= IntOf(TJSONObject(V), 'old_start');
     H.OldLines:= IntOf(TJSONObject(V), 'old_lines');
@@ -370,7 +373,7 @@ begin
   if Span = '' then Exit(Invalid('the engine printed no preview'));
   Root:= TJSONObject.ParseJSONValue(Span);
   try
-    if not (Root is TJSONObject) then Exit(Invalid('the preview is not valid JSON'));
+    if Root is not TJSONObject then Exit(Invalid('the preview is not valid JSON'));
     var Obj: TJSONObject:= TJSONObject(Root);
     if StrOf(Obj, 'schema') <> PREVIEW_SCHEMA then
       Exit(Invalid('not a ' + PREVIEW_SCHEMA + ' document (schema "' + StrOf(Obj, 'schema') + '")'));
@@ -395,6 +398,7 @@ begin
   end;
 end;
 
+{ Equal length and equal strings, element by element (case-sensitive). }
 function SameValues(const pA, pB: TArray<string>): Boolean;
 begin
   if Length(pA) <> Length(pB) then Exit(False);

@@ -29,12 +29,12 @@ uses
 /// <param name="pSpec">The spec: Title, What, Verb, ExePath, FixedArgs = ['--db', &lt;project index&gt;]; no fields.</param>
 /// <param name="pWhyNot">Why there is no spec ('' on success).</param>
 /// <returns>False when no engine or no project index is found.</returns>
-function NewIdeRefactorSpec(const pWhat, pVerb: string; out pSpec: TRefactorDialogSpec; out pWhyNot: string): Boolean;
+function NewIdeRefactorSpec(const pWhat, pVerb: string; out pSpec: TRefactorDialogSpec; out pWhyNot: string): Boolean;  // dl:ok unused-public-symbol@4119 -- REVIEWED 2026-12-20 entry point of the 2.1 refactor command units (F03-F12), which land after this lane
 
 /// <summary>Shows the refactor dialog modally with the IDE hooks (runner, unsaved check, stamps, reload).</summary>
 /// <param name="pSpec">The spec (NewIdeRefactorSpec plus the command's fields).</param>
 /// <remarks>Main thread only. Returns when the user closes the dialog; the dialog cannot close during a run.</remarks>
-procedure ShowIdeRefactorDialog(const pSpec: TRefactorDialogSpec);
+procedure ShowIdeRefactorDialog(const pSpec: TRefactorDialogSpec);  // dl:ok unused-public-symbol@b3d7 -- REVIEWED 2026-12-20 entry point of the 2.1 refactor command units (F03-F12), which land after this lane
 
 implementation
 
@@ -65,7 +65,7 @@ procedure ShowIdeRefactorDialog(const pSpec: TRefactorDialogSpec);
 var
   Before: TDiskStamps;
 begin
-  ShowRefactorDialog(pSpec, DefaultRefactorRunner(), BufferIsModified,
+  ShowSharedRefactorDialog(pSpec, DefaultRefactorRunner(), BufferIsModified,
     procedure(const pFiles: TArray<string>)
     begin
       Before:= OpenFileStamps(pFiles);
