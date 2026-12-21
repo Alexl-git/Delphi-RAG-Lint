@@ -1635,3 +1635,9 @@ plugin__run_plugin_reference_db	43231357f	PASS	PASS	exe
 plugin__run_procrun_cancel	43231357f	PASS	PASS	exe
 plugin__run_draglintexe_guarded	43231357f	PASS	PASS	exe
 plugin__run_plugin_bounded_waits	43231357f	PASS	PASS	exe
+callresolve__run_forin_element_bind	43231357f	PASS	PASS	exe
+callresolve__run_enum_value_refs_bind	43231357f	PASS	PASS	exe
+callresolve__run_bare_namespace_unit_bind	43231357f	PASS	PASS	exe
+callresolve__run_write_refs_bind	43231357f	PASS	PASS	exe
+callresolve__run_inline_var_ctor_bind	43231357f	PASS	PASS	exe
+callresolve__run_parenless_call_bind	43231357f	PASS	PASS	exe
