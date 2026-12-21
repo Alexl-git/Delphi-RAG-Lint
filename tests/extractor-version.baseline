@@ -1430,4 +1430,6 @@
 #   2026-12-21 INT22: LSPSTATS 617680135 adds src\index\DRagLint.Index.LspStats.pas (the lsp-stats report; its lsp_stats_trend table is created lazily by the report, never by index) and DOCREFUSE faf49529a changes Doc.SharedFacts (CalleeVouchable, doc engine) -- no parse/emit change; hash-only within the one 2.2.0 bump
 # superseded (same version, re-pinned without a bump): 2.2.0|edd5306edfcc75c42fbafc889ec8f9b31e743e834269c61eed9a2277281aaecf
 #   2026-12-21 INT22B: PERF22C 36524c006 changes Storage.SQLite, Index.DispatchResolver, Index.IndirectCalls and Analysis.PurityStage (raw SQLite statements + per-run caches; the rows written are the same: index_db_diff IDENTICAL x3 on the lane) and LZ22-1/2/4/6/8 LoopZero edits (begin/end, Assigned, case else, markers) -- no parse/emit change; hash-only within the one 2.2.0 bump.
-2.2.0|eb4af97a8628dc021cd0d7fc0820b93ac44906293c44083e3f0268c408a4a50f
+# superseded (same version, re-pinned without a bump): 2.2.0|eb4af97a8628dc021cd0d7fc0820b93ac44906293c44083e3f0268c408a4a50f
+#   2026-12-21 INT22B: LSPLINT b7bcf228c adds TFinding.Via (lint output only, never stored by index) to Core.Model and the --dl-only TEMP VIEW over call_edges to Storage.FileMembership (installed only on reader connections while GDlOnlyEdgeShadow is set by lint / lint-all / ask; index never sets it) -- no parse/emit change; hash-only within the one 2.2.0 bump.
+2.2.0|25e84a9c2a81833868c0761cacd145e4490a2eb61224a8568ce2956bbd011e4c

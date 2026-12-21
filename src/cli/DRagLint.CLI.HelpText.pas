@@ -911,7 +911,8 @@ begin
   Writeln('                               breaks there and names the reason. Same bundles -> byte-identical pages; only changed files are written.');
   Writeln('                               --output must be new, empty or an earlier result of team-site. A bundle that cannot be read is named and left out.');
   Writeln('                               Exit 0 = written; 1 = no store or no readable bundle; 2 = usage, or --output holds other files; 3 = unknown flag.');
-  Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]');
+  Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--dl-only]');
+  Writeln('                               --dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like');
   Writeln('                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
   Writeln('                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a');
   Writeln('                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new');
@@ -2485,7 +2486,8 @@ begin
   end;
   if pVerb = 'pr-report' then
   begin
-    Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]');
+    Writeln('  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--dl-only]');
+    Writeln('                               --dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like');
     Writeln('                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]');
     Writeln('                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a');
     Writeln('                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new');
