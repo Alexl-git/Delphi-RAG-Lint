@@ -820,6 +820,9 @@ type
       /// 1.68 (ORM3S-16): a captured local read inside an anonymous method after the try counts as acted on
       /// (unless the lambda declares its own variable of that name); an EMPTY handler around nothing but
       /// best-effort teardown (Close / Free / FreeAndNil / := nil / := False) is reported as a hint, not a warning.
+      /// 2.1 N10: `FreeAndNil(Result)` or `FreeAndNil(<var/out parameter>)` counts as the Result/parameter
+      /// assignment above (the caller receives nil); an `on [E:] X do;` clause with no statement runs no
+      /// code, so with an explanatory comment it is the documented deliberate swallow and is not reported.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddDeclaredNames, AddValueArgs, CollectAssignedNames, CollectHandlingAssignTargets, CollectOwnLocals, Copy, Default, Delete, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+26 more)</para>
@@ -9010,6 +9013,20 @@ var
     Result:= (I <= Length(S)) and (S[I] = '(');
   end;
 
+  { True when the call N is FreeAndNil whose single argument is a bare identifier listed in
+    AHandled (the routine's Result or a var/out parameter). }
+  function IsFreeAndNilOf(const N: TTSNode; const AHandled: TStrings): Boolean;
+  var
+    Ent, Args: TTSNode;
+  begin
+    Result:= False;
+    Ent:= N.ChildByField('entity');
+    if Ent.IsNull or (not SameText(Trim(NodeStr(Ent)), 'FreeAndNil')) then Exit;
+    Args:= N.ChildByField('args');
+    if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'identifier') then Exit;
+    Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
+  end;
+
   function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@59b6 -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I  : Integer;
@@ -9104,6 +9121,11 @@ var
         only in a function, so accepting it cannot loosen the procedure case --
         a bare `exit;` carries no status and is deliberately NOT matched here. }
       if (N.NodeType = 'exprCall') and StartsWithExitCall(T) then Exit(True);
+      { 2.1 N10 (FPORM-C, ORM3 GAGEFRM2.PAS:241): `FreeAndNil(Result)` / `FreeAndNil(AOut)` IS
+        "free it, then assign nil" -- the caller receives nil, the same status `Result := nil`
+        hands it above. Only when the argument is one of AHandled; a field or a plain local
+        still fires. }
+      if (N.NodeType = 'exprCall') and IsFreeAndNilOf(N, AHandled) then Exit(True);
     end;
     for I:= 0 to N.ChildCount - 1 do
       if HandlesException(N.Child(I), AHandled) then Exit(True);
@@ -9418,6 +9440,30 @@ var
     end;
   end;
 
+  { 2.1 N10: True when AHandler is an `on [E:] X do` clause with no statement after `do`. An
+    explanatory comment inside it sets ADocumented. }
+  function IsEmptyOnHandler(const AHandler: TTSNode; var ADocumented: Boolean): Boolean;
+  var
+    J     : Integer;
+    K     : TTSNode;
+    SeenDo: Boolean;
+    Doc   : Boolean;
+  begin
+    Result:= False;
+    if AHandler.NodeType <> 'exceptionHandler' then Exit;
+    SeenDo:= False;
+    Doc   := False;
+    for J:= 0 to AHandler.ChildCount - 1 do
+    begin
+      K:= AHandler.Child(J);
+      if K.NodeType = 'comment' then Doc:= Doc or IsExplanatoryComment(K)
+      else if K.NodeType = 'kDo' then SeenDo:= True
+      else if SeenDo and K.IsNamed then Exit;
+    end;
+    Result:= SeenDo;
+    if Result and Doc then ADocumented:= True;
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
@@ -9475,7 +9521,9 @@ var
             begin
               if IsExplanatoryComment(C) then Documented:= True;
             end
-            else
+            { 2.1 N10: `on E: X do;` runs no code -- it keeps CommentsOnly, so a documented one
+              is the owner-ruled deliberate swallow below (ORM3 uDIContainerConfig.pas:429). }
+            else if not IsEmptyOnHandler(C, Documented) then
             begin
               CommentsOnly:= False;
               if HandlesException(C, HandledNames) then Handled:= True;

@@ -1450,7 +1450,7 @@ begin
     Result:= TPath.Combine(TPath.GetTempPath, PP_TRACE_FILE);
     try
       Writeln(ErrOutput, 'NOTE: ' + PP_TRACE_ENV + '=' + Raw + ' is a flag; tracing to ' + Result);
-    except  // dl:ok try-except-swallowed@d59a -- best-effort NOTE: no console (IDE / service) must not stop the trace
+    except
       on EInOutError do ; // no console (IDE / service): the NOTE is best-effort  // dl:ok empty-on-handler@59cd
     end;
   end

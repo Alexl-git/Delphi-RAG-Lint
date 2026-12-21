@@ -159,7 +159,7 @@ begin
       var Fingerprint: string:= Stamp(Conn, INDEXER_FINGERPRINT_META_KEY);
       if IsOlderIndex(Schema, Fingerprint) then
         pException:= EIndexTooOld.Create(OlderIndexSentence(FDbPath, Schema, Fingerprint, Stamp(Conn, 'scan_type'), OLDER_INDEX_LACKS), pException.Message);
-    except  // dl:ok try-except-swallowed@5e7f -- REVIEWED 2026-12-20 UPGRADE20: the stamps could not be read, so the original SQL error is raised unchanged by FireDAC; nothing is lost
+    except
       on Exception do { no readable stamps: the first error is the one to report }  // dl:ok empty-on-handler@5292 -- REVIEWED 2026-12-20 UPGRADE20: see the line above
     end;
   finally
