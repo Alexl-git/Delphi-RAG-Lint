@@ -4,7 +4,7 @@ unit DRagLint.Explorer.Store;
 
   Where a unit summary comes from, first match: its DocInsight summary; the DocInsight summary of its main class, which
   is the one named like the unit, else its only class; the first sentence of the ordinary comment at its top that describes the
-  unit. Banners in capitals, change logs, dates, work items, licences, compiler switches and generated lines are no description:
+  unit (above the heading, or below it before any code; a comment on a directive or in the uses clause is not about the unit). Banners in capitals, change logs, dates, work items, licences, compiler switches and generated lines are no description:
   no text is better than a wrong one. }
 
 interface
@@ -29,7 +29,10 @@ uses
 /// Code holds certain calls only; a call through an interface or a virtual method leads to the declared routine.
 /// ShownForms looks at Show, ShowModal, Run, Execute and Visible in the project file; a dialog whose class the index cannot tell ends
 /// the search, because a later form is not the first one.
-/// The result depends on the text in the index only, never on its database ids or on the source files.
+/// The result depends on the indexed text only, never on database ids. One exception reads a source file: a header comment below
+/// the unit heading counts only when no code comes before it (interface, uses) and no directive follows it on the next line, which
+/// the index cannot tell; the file is read only when its SHA-256 equals the index's, else the index alone decides.
+/// Change history ("replaced the previous ...", "per-user direction") is no summary either.
 /// </remarks>
 function LoadExplorerModel(const pDbPath: string): TExplorerModel;  // dl:ok doc-drift@7014 -- REVIEWED 2026-12-20 v200 SELFLINT: the Exception is the index store's, raised when it opens the database below this routine; the rule does not follow it; documented on purpose
 
@@ -37,6 +40,7 @@ implementation
 
 uses
   System.SysUtils, System.StrUtils, System.Character, System.RegularExpressions, System.Generics.Collections, System.Generics.Defaults,
+  System.Classes, System.IOUtils, System.Hash,
   DRagLint.Charts.Index, DRagLint.Report.HealthStore, DRagLint.Site.Html;
 
 const
@@ -60,7 +64,8 @@ const
     'JOIN symbols s ON s.id = d.symbol_id WHERE d.format = ''xmldoc'' AND d.summary <> '''' AND s.kind IN (''class'', ''interface'', ' +
     UNIT_KINDS + ') ORDER BY s.file_id, s.start_line';
   { the comments above the first uses entry and the first declaration }
-  SQL_HEADERS = 'SELECT c.file_id AS fid, c.line AS line, c.end_line AS last, c.kind AS kind, c.text AS text FROM comment_facts c ' +
+  SQL_HEADERS = 'SELECT c.file_id AS fid, c.line AS line, c.col AS col, c.end_line AS last, c.kind AS kind, c.text AS text, ' +
+    'u.start_line AS uline, f.path AS path, f.sha256 AS sha FROM comment_facts c JOIN files f ON f.id = c.file_id ' +
     'JOIN symbols u ON u.file_id = c.file_id AND u.kind IN (' + UNIT_KINDS + ') WHERE c.line <= u.start_line + 15 ' +
     'AND (c.anchor_kind = ''block'' OR c.line < u.start_line) AND c.anchor_kind <> ''end-of-line'' ' +
     'AND c.line < COALESCE((SELECT MIN(n.start_line) FROM unit_uses n WHERE n.file_id = c.file_id), c.line + 1) ' +
@@ -165,7 +170,8 @@ const
   BRACKETS = '\s*\(((?:[^()]|\([^()]*\))*)\)';
   MOST_LEADS = 3;
   WORK_LOG = '(?i)\b(?:wave|lane|autofix wave|owner|checked (?:in|out))\b|\b(?:PLAN|SPEC|INBOX|BACKLOG)-|docs\\|\.md\b|\d{4}-\d\d-\d\d|' +
-    '\d{1,2}/\d{1,2}/\d{2,4}|(?:\b\d+\b.*){5}|^(?:moved|split|renamed|rewritten|ported|fixed|added|changed)\b';
+    '\d{1,2}/\d{1,2}/\d{2,4}|(?:\b\d+\b.*){5}|^(?:moved|split|renamed|rewritten|ported|fixed|added|changed)\b|' +
+    '\bper-(?:user|owner) (?:direction|request|ruling)\b|\b(?:replaced|replaces|supersedes) the (?:previous|old|former|earlier)\b';
 
 { the text without the work items around it: 'drag-lint 1.56 -- lane X (gap G-1): the risk question (owner, 2026-11-02).' becomes
   'The risk question.' }
@@ -281,28 +287,126 @@ begin
   end;
 end;
 
+{ True when code comes after the unit heading (the first ';' outside a comment) before line pLine, column pCol (both from 1): a
+  comment there stands in a section (interface, uses), not above the unit. A directive is a comment here }
+function CodeAfterHeading(const pLines: TArray<string>; pLine, pCol: Integer): Boolean;
+type
+  TLexState = (lsCode, lsBrace, lsParen);
+begin
+  var State:= lsCode;
+  var HeadingDone:= False;
+  var Lines:= if pLine < Length(pLines) then pLine else Length(pLines);
+  for var L:= 0 to Lines - 1 do
+  begin
+    var S:= pLines[L];
+    var Stop:= if (L = pLine - 1) and (pCol - 1 < Length(S)) then pCol - 1 else Length(S);
+    var I:= 1;
+    while I <= Stop do
+    begin
+      var Next:= if I < Length(S) then S[I + 1] else #0;
+      case State of
+        lsBrace:
+          if S[I] = '}' then
+            State:= lsCode;
+        lsParen:
+          if (S[I] = '*') and (Next = ')') then
+          begin
+            State:= lsCode;
+            Inc(I);
+          end;
+      else
+        if S[I] = '{' then
+          State:= lsBrace
+        else if (S[I] = '(') and (Next = '*') then
+        begin
+          State:= lsParen;
+          Inc(I);
+        end
+        else if (S[I] = '/') and (Next = '/') then
+          Break
+        else if S[I] = ';' then
+          HeadingDone:= True
+        else if HeadingDone and (S[I].IsLetter or (S[I] = '_')) then
+          Exit(True);
+      end;
+      Inc(I);
+    end;
+  end;
+  Result:= False;
+end;
+
+{ True when line pLine (from 1) starts with a compiler directive }
+function DirectiveAt(const pLines: TArray<string>; pLine: Integer): Boolean;
+begin
+  if (pLine < 1) or (pLine > Length(pLines)) then
+    Exit(False);
+  var S:= pLines[pLine - 1].TrimLeft;
+  Result:= S.StartsWith('{$') or S.StartsWith('(*$');
+end;
+
 type
   { joins the comment rows of one unit to blocks and looks for its summary }
   THeaderReader = record
     UnitName: string;
+    Path: string;
+    Sha: string;
+    UnitLine: Integer;
+    Source: TArray<string>;
+    SourceRead: Boolean;
     Kind: string;
     Block: string;
+    FirstLine: Integer;
+    FirstCol: Integer;
     LastLine: Integer;
     Closed: Boolean;
     Found: TExplorerSummary;
-    procedure Start(const pUnitName: string);
+    procedure Start(const pUnitName: string; const pRow: TIndexRow);
+    procedure ReadSource;
+    function HeadsTheUnit: Boolean;
     procedure Flush;
     procedure Add(const pRow: TIndexRow);
   end;
 
-procedure THeaderReader.Start(const pUnitName: string);
+procedure THeaderReader.Start(const pUnitName: string; const pRow: TIndexRow);
 begin
   Self:= Default(THeaderReader);
   UnitName:= pUnitName;
+  Path:= pRow.S('path');
+  Sha:= pRow.S('sha');
+  UnitLine:= pRow.I('uline');
+end;
+
+{ the source lines, only when the file still holds the indexed text (same SHA-256); else none }
+procedure THeaderReader.ReadSource;
+begin
+  if SourceRead then
+    Exit;
+  SourceRead:= True;
+  try
+    if FileExists(Path) and SameText(THashSHA2.GetHashStringFromFile(Path), Sha) then
+      Source:= TFile.ReadAllLines(Path);
+  except
+    on EStreamError do
+      Source:= nil; { locked or unreadable: the index alone decides }
+    on EInOutError do
+      Source:= nil;
+  end;
+end;
+
+{ a block above the unit heading is a header; one below it only while no code came before it (interface, uses) and no directive
+  follows it on the next line (then it is about that directive). Without the source the index alone decides, as before }
+function THeaderReader.HeadsTheUnit: Boolean;
+begin
+  if FirstLine <= UnitLine then
+    Exit(True);
+  ReadSource;
+  Result:= (Source = nil) or not (CodeAfterHeading(Source, FirstLine, FirstCol) or DirectiveAt(Source, LastLine + 1));
 end;
 
 procedure THeaderReader.Flush;
 begin
+  if (Block <> '') and not HeadsTheUnit then
+    Block:= '';
   if (Block <> '') and (Found.Kind <> eskDoc) then
     if Kind = KIND_DOC then
     begin
@@ -322,7 +426,11 @@ end;
 procedure THeaderReader.Add(const pRow: TIndexRow);
 begin
   if (pRow.S('kind') <> Kind) or (pRow.I('line') <> LastLine + 1) then
+  begin
     Flush;
+    FirstLine:= pRow.I('line');
+    FirstCol:= pRow.I('col');
+  end;
   Kind:= pRow.S('kind');
   LastLine:= pRow.I('last');
   Block:= Block + WithoutMarks(Kind, pRow.S('text')) + #10;
@@ -659,7 +767,7 @@ begin
       begin
         Finish();
         Current:= U;
-        Reader.Start(Units[U].Name);
+        Reader.Start(Units[U].Name, pRow);
       end;
       Reader.Add(pRow);
     end);
