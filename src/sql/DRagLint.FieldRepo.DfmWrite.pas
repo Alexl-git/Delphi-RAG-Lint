@@ -22,6 +22,21 @@ type
   /// </remarks>
   EDfmWriteError = class(Exception);
 
+  /// <summary>A named refusal of the DFM writer: the edit is one it will not make, and nothing has been recorded.</summary>
+  /// <remarks>2.2 D06. Codes: inherited-object, root-object, move-into-self, name-taken, encoding-mismatch,
+  /// subtree-indent, binary-header, binary-roundtrip. Callers that catch EDfmWriteError catch it too.</remarks>
+  EDfmWriteRefusal = class(EDfmWriteError)
+  strict private
+    FCode: string;
+  public
+    /// <summary>Creates the refusal.</summary>
+    /// <param name="pCode">Refusal code (lower case, dash-separated).</param>
+    /// <param name="pMessage">Text for the user; it starts with the code.</param>
+    constructor Create(const pCode, pMessage: string);
+    /// <summary>The refusal code.</summary>
+    property Code: string read FCode;
+  end;
+
   /// <summary>One edit: replace Len bytes at Pos by Text (7-bit ASCII).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
@@ -99,6 +114,28 @@ type
     ItemProp: string;
     /// <summary>The decoded string.</summary>
     Text: string;
+  end;
+
+  /// <summary>An object block taken out of a DFM by TDfmDocument.ExtractObject, every byte of it kept.</summary>
+  /// <remarks>2.2 D06. Text holds one character per byte of the file (bytes above 127 as they are), whole lines from
+  /// the header line to the line end after `end`: collections, binary `{ }` data, `&lt;&gt;` lists and the header's
+  /// `[n]` order index are bytes like any other.</remarks>
+  TDfmwSubtree = record
+    /// <summary>object, inline (an inherited block is never extracted).</summary>
+    Kind: string;
+    /// <summary>Component name.</summary>
+    Name: string;
+    /// <summary>Class name.</summary>
+    ObjClass: string;
+    /// <summary>The block's lines, line ends included, one character per byte.</summary>
+    Text: string;
+    /// <summary>The white space before the header word on its line.</summary>
+    Indent: string;
+    /// <summary>True when the document it came from is UTF-8 (has a BOM); else its bytes are ANSI.</summary>
+    Utf8: Boolean;
+    /// <summary>Names the block brings to the form's owner: its own and those of the objects in it, inline frame
+    /// contents excluded (a frame owns them).</summary>
+    Names: TArray<string>;
   end;
 
   /// <summary>Byte buffer with recorded edits.</summary>
@@ -301,6 +338,7 @@ type
     /// </remarks>
     function BomLength: Integer;
     property Bytes: TBytes read FBytes;
+    property FileName: string read FFileName;
   public
     /// <summary>Takes a reference to the bytes; they are never modified.</summary>
     /// <param name="pBytes">The file's bytes as read from disk.</param>
@@ -351,6 +389,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ClearEdits;
+    /// <summary>Whether a recorded replacement covers a byte.</summary>
+    /// <param name="pPos">0-based byte offset into the original bytes.</param>
+    /// <param name="pAtStart">True: a byte at the very start of a replacement counts as covered; False: only the bytes
+    /// after its first one do (an insertion there lands before the removed text, not in it).</param>
+    /// <returns>True when a recorded edit with Len above 0 covers pPos.</returns>
+    function Removed(pPos: Integer; pAtStart: Boolean): Boolean;
   end;
 
   /// <summary>A text DFM.</summary>
@@ -365,6 +409,15 @@ type
     FObjects: TArray<TDfmwObject>;
     FUtf8: Boolean;
     FPos: Integer;
+    FBinaryHeader: TBytes;
+    FBinaryBytes: TBytes;
+    FBinary: Boolean;
+    /// <summary>Index of the last object inside pObject (pObject itself when it has none).</summary>
+    function LastInside(pObject: Integer): Integer;
+    /// <summary>True when an inline object other than pTop encloses pObject, up to and including pTop.</summary>
+    function InFrame(pObject, pTop: Integer): Boolean;
+    /// <summary>Raises EDfmWriteRefusal with the file name in the message.</summary>
+    procedure Refuse(const pCode, pMessage: string);
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail: :</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -747,6 +800,45 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure RemoveObject(pObject: Integer);
+    /// <summary>Opens a text or a binary DFM for editing.</summary>
+    /// <param name="pBytes">The file's bytes: a text DFM, a bare `TPF0` stream or one behind a resource header.</param>
+    /// <param name="pFileName">Name used in messages.</param>
+    /// <exception cref="EDfmWriteRefusal">binary-header: the resource header does not state the size of the stream
+    /// after it; binary-roundtrip: the RTL text of the stream does not convert back to the same bytes, so a write could
+    /// change bytes nobody edited.</exception>
+    /// <exception cref="EDfmWriteError">As Create for a text DFM; a binary stream the RTL cannot read.</exception>
+    /// <remarks>2.2 D06. A binary DFM is edited as the text ObjectBinaryToText gives (7-bit ASCII, a UTF-8 BOM when a
+    /// name is not ASCII); FileBytes writes it back binary behind the same header.</remarks>
+    constructor CreateAny(const pBytes: TBytes; const pFileName: string);
+    /// <summary>Records: take an object block out (as RemoveObject) and give its bytes.</summary>
+    /// <param name="pObject">Index in Objects.</param>
+    /// <returns>The block, for InsertObjectText into this or another document.</returns>
+    /// <exception cref="EDfmWriteRefusal">inherited-object: the block is `inherited` (its object belongs to the
+    /// ancestor form, so a move would write a broken form); root-object: pObject is the root.</exception>
+    /// <exception cref="EDfmWriteError">pObject is no index in Objects; its first or last line holds other text.</exception>
+    /// <remarks>2.2 D06. Nothing is recorded when it raises. Parsing and Objects are unchanged by the record: indices
+    /// stay valid for further edits of the same bytes.</remarks>
+    function ExtractObject(pObject: Integer): TDfmwSubtree;
+    /// <summary>Records: insert an extracted block as a child of an object.</summary>
+    /// <param name="pParent">Index of the new parent in Objects.</param>
+    /// <param name="pSubtree">A block from ExtractObject of this or another document.</param>
+    /// <param name="pSiblings">As InsertChild: the block goes after the last child among them, else before the first
+    /// child, else before the parent's `end`.</param>
+    /// <exception cref="EDfmWriteRefusal">move-into-self: the place is inside a block this document gives away;
+    /// name-taken: a name the block brings is a component of this form already (one this document gives away
+    /// excluded); encoding-mismatch: the block has bytes above 127 and the two documents differ in UTF-8 / ANSI;
+    /// subtree-indent: the block must change depth and one of its lines does not start with its indentation.</exception>
+    /// <exception cref="EDfmWriteError">pParent is no index in Objects; the neighbouring text is not line-structured.</exception>
+    /// <remarks>2.2 D06. At the block's own depth its bytes are written as they are; at another depth every line's
+    /// leading indentation changes by the difference and nothing else does.</remarks>
+    procedure InsertObjectText(pParent: Integer; const pSubtree: TDfmwSubtree; const pSiblings: TArray<string>);
+    /// <summary>The bytes to write in the file's own format: Output for a text DFM, Output converted by the RTL behind
+    /// the original header (its size updated) for a binary one.</summary>
+    /// <returns>The file's new bytes; the original bytes when nothing was recorded.</returns>
+    /// <exception cref="EDfmWriteError">The edited text does not convert to binary.</exception>
+    function FileBytes: TBytes;
+    /// <summary>True when the document was opened from a binary DFM (CreateAny).</summary>
+    property IsBinary: Boolean read FBinary;
     /// <summary>Properties (collection items included) whose value names a component outside a string.</summary>
     /// <param name="pName">Component name.</param>
     /// <returns>`Component.Property` per reference, the component's own properties excluded.</returns>
@@ -1562,6 +1654,10 @@ const
   UTF8_BOM: array[0..2] of Byte = ($EF, $BB, $BF);
   BINARY_SIGNATURE: array[0..3] of Byte = (Ord('T'), Ord('P'), Ord('F'), Ord('0'));
   BLOCK_KINDS: array[0..2] of string = ('object', 'inherited', 'inline');
+  KIND_INHERITED = 'inherited';
+  KIND_INLINE = 'inline';
+  RES_NAME_AT = 3;        // FF + the type word, then the resource name
+  RES_ORDINAL_LENGTH = 3; // a name given as FF + an ordinal word
   PROBE_PROP = 'P =';
   PROBE_HEAD = 'object A: TB' + CRLF + '  ' + PROBE_PROP + ' ';
   PROBE_TAIL = CRLF + WORD_END + CRLF;
@@ -2384,6 +2480,241 @@ begin
   Edit(VStart, LineEnd(FObjects[pObject].Finish) - VStart, '');
 end;
 
+{ ---- 2.2 D06: subtree move, binary DFM through text ---- }
+
+constructor EDfmWriteRefusal.Create(const pCode, pMessage: string);
+begin
+  inherited Create(pMessage);
+  FCode := pCode;
+end;
+
+function RefusalOf(const pFileName, pCode, pMessage: string): EDfmWriteRefusal;
+begin
+  Result := EDfmWriteRefusal.Create(pCode, pFileName + ': ' + pCode + ': ' + pMessage);
+end;
+
+function BytesEqual(const pA, pB: TBytes): Boolean;
+begin
+  Result := (Length(pA) = Length(pB)) and ((Length(pA) = 0) or CompareMem(@pA[0], @pB[0], Length(pA)));
+end;
+
+function HasHighByte(const pText: string): Boolean;
+var
+  VC: Char;
+begin
+  Result := False;
+  for VC in pText do
+    if Ord(VC) >= FIRST_NON_ASCII then
+      Exit(True);
+end;
+
+{ Offset of the TPF0 stream: 0 for a bare stream, else the end of the resource header (FF, type word, name, flags
+  word, size dword) after checking that the size is the rest of the file. }
+function BinaryStreamStart(const pBytes: TBytes; const pFileName: string): Integer;
+var
+  VSize: Cardinal;
+begin
+  if StartsWithBytes(pBytes, BINARY_SIGNATURE) then
+    Exit(0);
+  Result := RES_NAME_AT;
+  if (Length(pBytes) > Result) and (pBytes[Result] = RESOURCE_BYTE) then
+    Inc(Result, RES_ORDINAL_LENGTH)
+  else
+  begin
+    while (Result < Length(pBytes)) and (pBytes[Result] <> 0) do
+      Inc(Result);
+    Inc(Result);
+  end;
+  Inc(Result, SizeOf(Word));
+  if Result + SizeOf(VSize) > Length(pBytes) then
+    raise RefusalOf(pFileName, 'binary-header', 'the resource header is cut short');
+  Move(pBytes[Result], VSize, SizeOf(VSize));
+  Inc(Result, SizeOf(VSize));
+  if (Int64(VSize) <> Length(pBytes) - Result) or not StartsWithBytes(Copy(pBytes, Result, Length(BINARY_SIGNATURE)), BINARY_SIGNATURE) then
+    raise RefusalOf(pFileName, 'binary-header', 'the resource header does not state the size of the stream after it');
+end;
+
+function TDfmwBuffer.Removed(pPos: Integer; pAtStart: Boolean): Boolean;
+var
+  VEdit: TDfmwEdit;
+begin
+  Result := False;
+  for VEdit in FEdits do
+    if (VEdit.Len > 0) and (pPos < VEdit.Pos + VEdit.Len) and ((pPos > VEdit.Pos) or (pAtStart and (pPos = VEdit.Pos))) then
+      Exit(True);
+end;
+
+function TDfmDocument.LastInside(pObject: Integer): Integer;
+begin
+  Result := pObject;
+  while (Result < High(FObjects)) and (FObjects[Result + 1].Start < FObjects[pObject].Finish) do
+    Inc(Result);
+end;
+
+function TDfmDocument.InFrame(pObject, pTop: Integer): Boolean;
+var
+  VI: Integer;
+begin
+  Result := False;
+  VI := FObjects[pObject].Parent;  // dl:ok index-possibly-out-of-range@5e78 -- REVIEWED 2026-12-21 D06: private helper; ExtractObject / InsertObjectText pass an index into Objects and the walk follows Parent links, which are -1 or indices into Objects
+  while VI >= 0 do
+  begin
+    if FObjects[VI].Kind = KIND_INLINE then
+      Exit(True);
+    if VI = pTop then
+      Exit;
+    VI := FObjects[VI].Parent;
+  end;
+end;
+
+procedure TDfmDocument.Refuse(const pCode, pMessage: string);
+begin
+  raise RefusalOf(FileName, pCode, pMessage);
+end;
+
+constructor TDfmDocument.CreateAny(const pBytes: TBytes; const pFileName: string);
+var
+  VAt: Integer;
+  VIn, VOut: TBytesStream;
+  VText: TBytes;
+begin
+  if not IsBinaryDfm(pBytes) then
+  begin
+    Create(pBytes, pFileName);
+    Exit;
+  end;
+  VAt := BinaryStreamStart(pBytes, pFileName);
+  VIn := TBytesStream.Create(pBytes);
+  VOut := TBytesStream.Create;
+  try
+    VIn.Position := VAt;
+    try
+      ObjectBinaryToText(VIn, VOut);
+    except
+      on E: Exception do
+        Exception.RaiseOuterException(EDfmWriteError.Create(pFileName + ': Delphi cannot read the binary DFM: ' + E.Message));
+    end;
+    VText := Copy(VOut.Bytes, 0, VOut.Size);
+  finally
+    VOut.Free;
+    VIn.Free;
+  end;
+  if not BytesEqual(DfmTextToBinary(VText), Copy(pBytes, VAt, Length(pBytes) - VAt)) then
+    raise RefusalOf(pFileName, 'binary-roundtrip', 'the RTL text of the stream does not convert back to the same bytes');
+  Create(VText, pFileName);
+  FBinary := True;
+  FBinaryHeader := Copy(pBytes, 0, VAt);
+  FBinaryBytes := pBytes;
+end;
+
+function TDfmDocument.ExtractObject(pObject: Integer): TDfmwSubtree;
+var
+  VI, VStart: Integer;
+begin
+  if (pObject < 0) or (pObject > High(FObjects)) then
+    Fail('no object ' + IntToStr(pObject));
+  if pObject = 0 then
+    Refuse('root-object', FObjects[0].Name + ' is the form itself');
+  if FObjects[pObject].Kind = KIND_INHERITED then  // dl:ok index-possibly-out-of-range@5c47 -- REVIEWED 2026-12-21 D06: the line before raises (Fail) for pObject outside Objects
+    Refuse('inherited-object', FObjects[pObject].Name + ' is inherited: its object belongs to the ancestor form');
+  RemoveObject(pObject);
+  VStart := LineStart(FObjects[pObject].Start);
+  Result := Default(TDfmwSubtree);
+  Result.Kind := FObjects[pObject].Kind;
+  Result.Name := FObjects[pObject].Name;
+  Result.ObjClass := FObjects[pObject].ObjClass;
+  Result.Indent := Slice(VStart, FObjects[pObject].Start);
+  Result.Text := Slice(VStart, LineEnd(FObjects[pObject].Finish));
+  Result.Utf8 := FUtf8;
+  for VI := pObject to LastInside(pObject) do
+    if (FObjects[VI].Name <> '') and ((VI = pObject) or not InFrame(VI, pObject)) then
+      Result.Names := Result.Names + [FObjects[VI].Name];
+end;
+
+{ pText with pOld at the start of each line replaced by pNew; a blank line stays as it is. '' when a line that is not
+  blank does not start with pOld. }
+function Reindent(const pText, pOld, pNew: string; out pOk: Boolean): string;
+var
+  VBuilder: TStringBuilder;
+  VAt, VEnd: Integer;
+  VLine: string;
+begin
+  pOk := True;
+  VBuilder := TStringBuilder.Create;
+  try
+    VAt := 1;
+    while VAt <= Length(pText) do
+    begin
+      VEnd := VAt;
+      while (VEnd <= Length(pText)) and not CharInSet(pText[VEnd], [#10, #13]) do
+        Inc(VEnd);
+      while (VEnd <= Length(pText)) and CharInSet(pText[VEnd], [#10, #13]) do
+        Inc(VEnd);
+      VLine := Copy(pText, VAt, VEnd - VAt);
+      if VLine.StartsWith(pOld) then
+        VBuilder.Append(pNew).Append(VLine.Substring(Length(pOld)))
+      else if Trim(VLine) = '' then
+        VBuilder.Append(VLine)
+      else
+      begin
+        pOk := False;
+        Exit('');
+      end;
+      VAt := VEnd;
+    end;
+    Result := VBuilder.ToString;
+  finally
+    VBuilder.Free;
+  end;
+end;
+
+procedure TDfmDocument.InsertObjectText(pParent: Integer; const pSubtree: TDfmwSubtree; const pSiblings: TArray<string>);
+var
+  VI, VPos: Integer;
+  VIndent, VText: string;
+  VOk: Boolean;
+begin
+  if (pParent < 0) or (pParent > High(FObjects)) then
+    Fail('no object ' + IntToStr(pParent));
+  VPos := ChildInsertPosition(pParent, pSiblings);
+  if Removed(FObjects[pParent].Start, True) or Removed(VPos, False) then  // dl:ok index-possibly-out-of-range@a106 -- REVIEWED 2026-12-21 D06: the line before raises (Fail) for pParent outside Objects
+    Refuse('move-into-self', FObjects[pParent].Name + ' is inside a block this form gives away');
+  for VI := 0 to High(FObjects) do
+    if (FObjects[VI].Name <> '') and MatchText(FObjects[VI].Name, pSubtree.Names) and not InFrame(VI, -1)
+      and not Removed(FObjects[VI].Start, True) then
+      Refuse('name-taken', 'the form has a component ' + FObjects[VI].Name + ' already');
+  if (pSubtree.Utf8 <> FUtf8) and HasHighByte(pSubtree.Text) then
+    Refuse('encoding-mismatch', pSubtree.Name + ' holds bytes above 127 and the two DFMs differ in UTF-8 / ANSI');
+  VIndent := IndentAt(FObjects[pParent].Start) + STEP;
+  VText := pSubtree.Text;
+  if VIndent <> pSubtree.Indent then
+  begin
+    VText := Reindent(pSubtree.Text, pSubtree.Indent, VIndent, VOk);
+    if not VOk then
+      Refuse('subtree-indent', 'a line of ' + pSubtree.Name + ' does not start with its indentation');
+  end;
+  Edit(VPos, 0, VText, True);
+end;
+
+function TDfmDocument.FileBytes: TBytes;
+var
+  VText, VBody: TBytes;
+  VSize: Cardinal;
+begin
+  VText := Output;
+  if not FBinary then
+    Exit(VText);
+  if BytesEqual(VText, Bytes) then
+    Exit(FBinaryBytes);
+  VBody := DfmTextToBinary(VText);
+  Result := Copy(FBinaryHeader);
+  if Length(Result) > 0 then
+  begin
+    VSize := Length(VBody);
+    Move(VSize, Result[Length(Result) - SizeOf(VSize)], SizeOf(VSize));
+  end;
+  Result := Result + VBody;
+end;
 function TDfmDocument.ReferencesTo(const pName: string): TArray<string>;
 var
   VObject: TDfmwObject;
