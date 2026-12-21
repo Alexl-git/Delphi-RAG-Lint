@@ -1,0 +1,5 @@
+# plugin__run_ancestry_name_collision	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+TTimer IS a TComponent, despite a record of the same name sorting first	static+runtime	1	
+TTimer is NOT a descendant of an absent ancestor	static+runtime	1	
+a name that is ONLY a record is still not a TComponent	static+runtime	1	
+an entirely unknown name is not a TComponent	static+runtime	1	

@@ -82,9 +82,7 @@ tests/autotest/run_uri_handler.ps1	weekly	rule realdb: needs a real project or l
 tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_uses_fix_forced_library_unit.ps1	weekly	rule realdb: needs a real project or library DB	10.2
 tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
-tests/autotest/run_v1511_CLI_b16_rule_list_narrows.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v1511_CYC_loader_gate.ps1	release	default: fast (0.6 s)	0.6
-tests/autotest/run_v1511_lint_phase_budget.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
 tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
@@ -136,13 +134,10 @@ tests/flowengine/run_flowengine_tests.ps1	release	default: fast (1.9 s)	1.9
 tests/lint-project/effect-rules/run_effect_rules.ps1	weekly	rule lintall: lint-all with extra rules, 22.9 s >= 15 s	22.9
 tests/lint-project/heavy-initialization/run_heavy_initialization.ps1	release	default: fast (16.3 s)	16.3
 tests/lint-project/lh-types/run_lh_types.ps1	release	default: fast (17.6 s)	17.6
-tests/lint-project/ref-type-helpers/run_ref_type_helpers.ps1	release	default: fast (16.4 s)	16.4
 tests/lint/run_hover_parameter_facts.ps1	weekly	rule realdb: needs a real project or library DB	1.6
 tests/lsp/run_lsp_codeaction_endtoend.ps1	release	default: fast (3.4 s)	3.4
 tests/pipemod/firebird/run_fb_regen_profile.ps1	weekly	rule slow: 174.1 s >= 20 s	174.1
 tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1	weekly	rule slow: 600.1 s >= 20 s	600.1
-tests/plugin/run_about_freshness_states.ps1	release	default: fast (6.5 s)	6.5
-tests/plugin/run_ancestry_name_collision.ps1	release	default: fast (6.9 s)	6.9
 tests/plugin/run_cli_async.ps1	weekly	rule slow: 25.7 s >= 20 s	25.7
 tests/plugin/run_codelens_cache_lru.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_codelens_exceptions.ps1	release	default: fast (1.4 s)	1.4

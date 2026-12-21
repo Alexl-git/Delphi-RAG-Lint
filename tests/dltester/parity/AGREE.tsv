@@ -1906,3 +1906,8 @@ callresolve__run_in_class_field_bind	c64b620cd	PASS	PASS	exe
 callresolve__run_include_host_refs	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_attribution	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_consumers	c64b620cd	PASS	PASS	exe
+autotest__run_v1511_lint_phase_budget	9f368dd9c	PASS	PASS	exe
+autotest__run_v1511_CLI_b16_rule_list_narrows	9f368dd9c	PASS	PASS	exe
+plugin__run_ancestry_name_collision	9f368dd9c	PASS	PASS	exe
+plugin__run_about_freshness_states	9f368dd9c	PASS	PASS	exe
+lint-project__ref-type-helpers__run_ref_type_helpers	9f368dd9c	PASS	PASS	exe

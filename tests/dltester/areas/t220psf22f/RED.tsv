@@ -1,0 +1,5 @@
+TDLT220psf22fLintPhaseBudgetTest.T1LintPhaseBudgetCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 2 of 3 (lines, control); runner failed the same 2 (exit 1)
+TDLT220psf22fCliB16RuleListNarrowsTest.T1CliB16Check	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 1 of 5 (control: union not empty); runner aborts on the empty output (exit 1, JSON parse), both RED
+TDLT220psf22fAncestryNameCollisionTest.T1AncestryNameCollisionCheck	src\storage\DRagLint.Storage.SQLite.pas IsDescendantOf using the single-candidate ResolveTypeSymbolId	twin failed 2 of 6 (headline + harness exit); runner failed the same headline (3 passed, 1 failed, exit 1)
+TDLT220psf22fAboutFreshnessStatesTest.T1AboutFreshnessStatesCheck	src\delphi-plugin\DragLint.Plugin.Diagnose.pas with reparse-owed mapped to dsOk	twin failed 3 of 11; runner failed the same 3 (exit 1)
+TDLT220psf22fRefTypeHelpersTest.T1RefTypeHelpersCheck	src\lint\DRagLint.Lint.RefTypeRules.pas TypeDescendsFrom with the two names swapped	twin failed 5 of 51; runner failed the same 5 (exit 1)
