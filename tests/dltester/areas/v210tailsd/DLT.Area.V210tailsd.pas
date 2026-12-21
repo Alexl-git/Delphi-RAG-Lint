@@ -9,6 +9,7 @@ interface
 implementation
 
 uses
-  DLT.V210tailsd.ResolveOnlyScope;
+  DLT.V210tailsd.ResolveOnlyScope,
+  DLT.V210tailsd.CycleVerifyCopies;
 
 end.
