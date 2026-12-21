@@ -7822,7 +7822,7 @@ begin
     if HNul <> INVALID_HANDLE_VALUE then CloseHandle(HNul);
     try
       TFile.Delete(TmpPath);
-    except  // dl:ok try-except-swallowed@767f -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+    except
       on Exception do ; { a leftover temp file is harmless; raising out of didSave is not }  // dl:ok empty-on-handler@17b2 -- v167 LOOPZERO-DL: didSave cleanup of a temp file: a leftover temp file is harmless, raising out of didSave is not
     end;
   end;
