@@ -446,7 +446,8 @@ uses
   DLT.Area.V210g07 in 'areas\v210g07\DLT.Area.V210g07.pas',
   DLT.Area.V210r22 in 'areas\v210r22\DLT.Area.V210r22.pas',
   DLT.Area.V210docapply in 'areas\v210docapply\DLT.Area.V210docapply.pas',
-  DLT.V210docapply.KeepHandText in 'areas\v210docapply\DLT.V210docapply.KeepHandText.pas';
+  DLT.V210docapply.KeepHandText in 'areas\v210docapply\DLT.V210docapply.KeepHandText.pas',
+  DLT.Area.V210r18 in 'areas\v210r18\DLT.Area.V210r18.pas';
 
 const
   EXIT_FAILED = 1;

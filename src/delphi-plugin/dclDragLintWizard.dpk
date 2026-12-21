@@ -129,6 +129,8 @@ contains
   DragLint.Plugin.UsesDepsFrame in 'DragLint.Plugin.UsesDepsFrame.pas',
   DragLint.Plugin.ExeResolver in 'DragLint.Plugin.ExeResolver.pas',
   DragLint.Plugin.ManifestPaths in 'DragLint.Plugin.ManifestPaths.pas',
+  DragLint.Plugin.HostContext in 'DragLint.Plugin.HostContext.pas',
+  DragLint.Plugin.HostContextOta in 'DragLint.Plugin.HostContextOta.pas',
   DragLint.Plugin.ReferenceDb in 'DragLint.Plugin.ReferenceDb.pas',
   DragLint.Plugin.FixCommand in 'DragLint.Plugin.FixCommand.pas',
   DragLint.Plugin.SeverityGlyph in 'DragLint.Plugin.SeverityGlyph.pas',
