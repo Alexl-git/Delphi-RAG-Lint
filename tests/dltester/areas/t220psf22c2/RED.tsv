@@ -1,0 +1,2 @@
+TDLT4fS10CondSelectTest.T1CondSelectCheck	stub engine (PSF22C\stub): runner 3 passed 28 failed (PSF22C log), refactored twin the same 28 red, 3 green, P3 SKIP
+TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	guard call removed from run_cond_select.ps1 / RunCondSelectScript: G2 fails in both, the other 7 stay green

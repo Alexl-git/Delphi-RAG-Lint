@@ -1,0 +1,40 @@
+autotest__run_cond_select	I1 private library index over lib\ built, with file_build rows	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S1 ProjA: exactly one copy, LibUnit, attributed to proj_x (PROJ_Q is undefined by the unit before its test)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S2 ProjA: the stage line and the Done line both say copies=1	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S3 ProjA: LibUser (only uses LibUnit) and LibPlain (no user conditional) are not copied	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S4 the copy is indexed with the project defines (XOnly present, QOnly absent, a project profile digest)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S5 the copy row names the library it was compared with	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S6 a second run with nothing changed reuses the selection (stamp) and keeps the copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S7 ProjB (no project define): copies=0, LibUnit not in the project index	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S8 ProjC (PROJ_Y, tested only inside libcfg.inc): one copy, LibUnit, attributed to proj_y	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S9 ProjB on Win64 (environment symbols only): no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S10 PROJ_X removed from ProjA: the copy is evicted (row gone, LibUnit gone, files= one less)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S11 PROJ_X restored: the copy is back	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	P1 conditionalCopies=off: copies=off, the existing copy evicted, LibUnit gone	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	P2 conditionalCopies=off on a fresh index: no copy at all	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S23 the copy set changed (setting back to auto, the copy added): the resolve pass re-derives the WHOLE project index	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S24 ProjS: the copy appears with no project file changed, and the resolve pass runs WHOLE-DB (not scoped to the one new file)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	A1 auto, no libraryResolve, no --library-db (manifest library only): copies=off naming libraryResolve, no copy, LibUnit not indexed	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	A2 auto on an index that held a copy (made by on), no libraryResolve: the copy is evicted	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	A3 auto with an explicit --library-db (the CLI form of libraryResolve): the copy is made	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S12 lint-all on ProjA reports no finding in the copy and says it skipped it as library code	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S13 document --project (preview) would write no file under lib\	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S14 document-all (preview) skips the copy, says so, and would write no file under lib\	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S22 find-deadcode: LibUnit members are dead code in the library index (control), never in ProjA (the copy is library code)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S15 LibUnit edited after the library index: library-stale NOTE, no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S16 after the library reindex the copy is made again, and the copy set change re-derives the WHOLE index (no project file changed)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S17 libcfg.inc (an include of LibUnit) edited after the library index: library-stale, no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S18 the library reindex re-parses the HOST of the edited include (LibUnit), not only the include	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S19 ... and ProjC copies LibUnit again	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	P3 a library indexed before 1.67: copies=n/a (no conditional header), no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	A4 index --all, ProjA section without libraryResolve, auto: cond-select copies=off, no copy	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S20 index --all: the ProjA section (libraryResolve) prints cond-select and copies LibUnit	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select	S21 real-DB guard: the real platform libraries are untouched (size + mtime)	TDLT4fS10CondSelectTest.T1CondSelectCheck	exe	check-for-check
+autotest__run_cond_select_guard	I1 planted engine folder built without the source manifest	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G1 the guard names the planted outDir, the section db and the include	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G2 run_cond_select.ps1 REFUSES the planted engine: exit 2, says REFUSED and names the planted db	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	G3 it refused before anything ran: no run folder, no planted DB, no outDir	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C1 no manifest beside the engine (none resolved): nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C2 a manifest whose every path lies inside the run folder: nothing to refuse	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C3 DRAGLINT_MANIFEST naming the planted manifest (none beside the exe): the guard follows the engine and refuses	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
+autotest__run_cond_select_guard	C4 the same engine folder with no manifest: run_cond_select.ps1 is NOT refused and runs to its summary line	TDLT4fS10CondSelectGuardTest.T1CondSelectGuardCheck	exe	check-for-check
