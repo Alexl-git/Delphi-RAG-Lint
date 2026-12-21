@@ -87,21 +87,28 @@ end;
 /// <summary>The finding lines of pRule in pOut, as ',n,m,' (a line number per finding).</summary>
 function HitLines(const pOut, pRule: string): string;
 begin
-  Result:= ',';
-  for var L: string in pOut.Split([#10]) do
-    if L.Contains(pRule) then
-    begin
-      var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');
-      if M.Success then
-        for var G: Integer:= 1 to M.Groups.Count - 1 do
-          Result:= Result + M.Groups[G].Value;
-      Result:= Result + ',';
-    end;
+  var Rx: TRegEx:= TRegEx.Create('\((\d+),\d+\):|:(\d+):\d+\s+\[');
+  var Sb: TStringBuilder:= TStringBuilder.Create(',');
+  try
+    for var L: string in pOut.Split([#10]) do
+      if L.Contains(pRule) then
+      begin
+        var M: TMatch:= Rx.Match(L);
+        if M.Success then
+          for var G: Integer:= 1 to M.Groups.Count - 1 do
+            Sb.Append(M.Groups[G].Value);
+        Sb.Append(',');
+      end;
+    Result:= Sb.ToString;
+  finally
+    Sb.Free;
+  end;
 end;
 
 procedure TDLTV230memoex23MemoChainTest.SetupFixture;
 const
   CRule = 'side-effect-in-short-circuit';
+  COutHead = 600; { characters of the lint output shown in a failure message }
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('v230memoex23');
@@ -125,7 +132,7 @@ begin
       var Ln: Integer:= LineOf(Src, C[1]);
       var Hit: Boolean:= Hits.Contains(',' + IntToStr(Ln) + ',');
       FRec.Add(C[0], Hit = (C[2] = '1'), C[3] + (if Hit then ' flagged' else ' not flagged') + ' (line ' +
-        IntToStr(Ln) + '), hits ' + Hits + ' out ' + Copy(Lint.Out, 1, 600));
+        IntToStr(Ln) + '), hits ' + Hits + ' out ' + Copy(Lint.Out, 1, COutHead));
     end;
   finally
     Fx.Free;
