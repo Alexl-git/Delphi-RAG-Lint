@@ -1175,7 +1175,7 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
 ### graph
 
-Exports the unit graph as DOT, Mermaid, JSON, HTML or an interactive page, graphify graph.json for AI clients, Cypher for Neo4j / FalkorDB, or an Obsidian vault.
+Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault.
 
 ```text
 drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>]

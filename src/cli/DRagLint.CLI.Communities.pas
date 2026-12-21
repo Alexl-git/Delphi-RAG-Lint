@@ -41,7 +41,6 @@ function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionar
 /// <param name="pDbPath">The project index.</param>
 /// <returns>The groups; 0 when there is none or the index cannot be read.</returns>
 function ReportCycleGroups(const pDbPath: string): Integer;
-
 /// <summary>The unit communities of a model already loaded, as UnitCommunityMap computes them (unit level, resolution 1.0,
 /// hubs kept), for graph --interactive.</summary>
 /// <param name="pModel">The model of DRagLint.Explorer.Store.LoadExplorerModel; read only.</param>

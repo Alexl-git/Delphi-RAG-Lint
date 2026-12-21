@@ -139,3 +139,5 @@ Illustrative only:
 drag-lint graph --db C:\Projects\MyApp\_D-RAG\MyApp.sqlite --format dot --name TCustomerOrder --output order.dot
 ```
 This would write a DOT graph rooted around `TCustomerOrder` to `order.dot`.
+
+See [Graphs in drag-lint](Graphs-in-drag-lint) for every graph surface on one page, and for how `graph --format obsidian` differs from `export obsidian`.
