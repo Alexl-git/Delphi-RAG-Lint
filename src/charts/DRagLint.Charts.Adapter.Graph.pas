@@ -60,6 +60,8 @@ type
     FromId: string;
     /// <summary>Identity of the edge's target.</summary>
     ToId  : string;
+    /// <summary>True when every drawing of this edge is dashed (a by-name guess, not a resolved link).</summary>
+    Dashed: Boolean;
   end;
 
   /// <summary>A parsed chart.</summary>
@@ -164,6 +166,7 @@ const
   RE_FONT = '<FONT[^>]*>(.*?)</FONT>';
   RE_TAG = '<[^>]*>';
   RE_EDGE = '^\s*(\w+|"[^"]*")(?::(\w+|"[^"]*"))?\s*->\s*(\w+|"[^"]*")(?::(\w+|"[^"]*"))?';
+  RE_DASHED = '\bstyle\s*=\s*"?dashed';
   RE_ENTITY = '&(#x[0-9A-Fa-f]+|#[0-9]+|amp|lt|gt|quot|apos);';
   HEX_BASE = '$';
   ENT_HEX = 'x';
@@ -249,7 +252,7 @@ end;
 function ParseDot(const pDotText: string): TGraphModel;
 begin
   var NodeIds:= TDictionary<string, Boolean>.Create(TStringComparer.Ordinal);
-  var EdgeIds:= TDictionary<string, Boolean>.Create(TStringComparer.Ordinal);
+  var EdgeIds:= TDictionary<string, Integer>.Create(TStringComparer.Ordinal);
   var Defaults:= TDictionary<string, string>.Create(TStringComparer.Ordinal);
   var Ports:= TList<TPair<string, string>>.Create;
   var PortSeen:= TDictionary<string, Boolean>.Create(TStringComparer.Ordinal);
@@ -318,13 +321,25 @@ begin
       var FromId:= Resolve(GroupOf(EM, G_FROM_ID), GroupOf(EM, G_FROM_PORT));
       var ToId:= Resolve(GroupOf(EM, G_TO_ID), GroupOf(EM, G_TO_PORT));
       var Key:= FromId + EDGE_ARROW + ToId;
-      if EdgeIds.ContainsKey(Key) then Continue;
-      EdgeIds.Add(Key, True);
+      var Dashed:= TRegEx.IsMatch(Line, RE_DASHED);
+      var Seen: Integer;
+      if EdgeIds.TryGetValue(Key, Seen) then
+      begin
+        if not Dashed then
+        begin
+          var Again:= Edges[Seen];
+          Again.Dashed:= False;
+          Edges[Seen]:= Again;
+        end;
+        Continue;
+      end;
+      EdgeIds.Add(Key, Edges.Count);
       AddNode(FromId, '', '');
       AddNode(ToId, '', '');
       var E: TGraphEdge;
       E.FromId:= FromId;
       E.ToId:= ToId;
+      E.Dashed:= Dashed;
       Edges.Add(E);
     end;
     Result.Nodes:= Nodes.ToArray;

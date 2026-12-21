@@ -158,7 +158,7 @@ it is a fact from the index with a file and a line. Each answer is a bundle --
 the link clickable -- see
 [Click-to-source links](#click-to-source-links-draglint)), PNG and PDF exports of the same layout, a browser shell, a
 `meta.json` that fingerprints the index and records the command that regenerates
-the chart, and a ready-to-paste DocInsight `<remarks>` reference. Full reference,
+the chart, and a `facts.json` that holds the chart as data (nodes, edges, file:line), and a ready-to-paste DocInsight `<remarks>` reference. Full reference,
 one page per question: **[Diagrams and Charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Diagrams-and-Charts)**.
 
 The three charts below are drag-lint's own code, produced by the engine's

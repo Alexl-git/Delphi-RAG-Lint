@@ -208,6 +208,7 @@ uses
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
+  , DRagLint.Charts.Facts // dl:unit DRagLint.Charts.Facts accepted -- the facts.json packet of the chart this bundle holds is built from the same graph.dot and viewer nodes written here
   , DRagLint.Charts.Tools // dl:unit DRagLint.Charts.Tools accepted -- the clone-guard override's variable name travels with the guard (CloneDb) that reads it
   ;
 
@@ -858,9 +859,32 @@ begin
   end;
 end;
 
+{ facts.json: the dl-chart-facts/1 packet of the chart this bundle holds (owner Q8: in EVERY bundle). Built from the
+  graph.dot just written, so the picture and the packet cannot drift; deterministic, ASCII, no absolute path. }
+procedure WriteFacts(const pArgs: TQuestionArgs; const pDir: string; const pNodes: TArray<TViewerNode>);
+begin
+  var FactsIn:= Default(TFactsInput);
+  FactsIn.Question:= pArgs.Question;
+  FactsIn.Target:= pArgs.Target;
+  FactsIn.EngineVersion:= pArgs.EngineVersion;
+  FactsIn.Fingerprint:= IndexFingerprint(pArgs.DbPath);
+  FactsIn.Depth:= pArgs.Depth;
+  FactsIn.Cap:= pArgs.Cap;
+  FactsIn.Nodes:= pNodes;
+  var Proj:= pArgs.Command.Get('Project');
+  var InArg:= pArgs.Command.Get('In');
+  if Proj <> '' then
+    FactsIn.ProjectDir:= ExtractFileDir(ExpandFileName(Proj))
+  else if InArg <> '' then
+    FactsIn.ProjectDir:= if TDirectory.Exists(InArg) then ExpandFileName(InArg) else ExtractFileDir(ExpandFileName(InArg));
+  var DotPath:= TPath.Combine(pDir, GRAPH_DOT);
+  if TFile.Exists(DotPath) then
+    FactsIn.DotText:= TFile.ReadAllText(DotPath, TEncoding.UTF8);
+  TFile.WriteAllBytes(TPath.Combine(pDir, FACTS_JSON), TEncoding.ASCII.GetBytes(BuildFactsJson(FactsIn)));
+end;
+
 function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
-var
-  Emitter: TChartEmitter;
+var  Emitter: TChartEmitter;
   Chart  : TChartResult;
   LeftLabel, RightLabel: string;
 begin
@@ -909,6 +933,7 @@ begin
   TFile.WriteAllBytes(ShellPath, TEncoding.UTF8.GetBytes(ShellHtml(pArgs, Chart, LeftLabel, RightLabel, Generated, SvgPath,
     ViewerNodesJson(Nodes, '', LF))));
   TFile.WriteAllBytes(TPath.Combine(Dir, XREF_TXT), TEncoding.ASCII.GetBytes(XrefText(pArgs, ShellPath, Generated, Regenerate)));
+  WriteFacts(pArgs, Dir, Nodes);
 
   var ToRoutine:= pArgs.Command.Get('To');
   var SentTarget:= if ToRoutine <> '' then pArgs.Target + ' -> ' + ToRoutine else pArgs.Target;

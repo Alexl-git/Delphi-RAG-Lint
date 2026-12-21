@@ -795,6 +795,7 @@ uses
   DRagLint.Charts.PsSort in '..\charts\DRagLint.Charts.PsSort.pas',
   DRagLint.Charts.Question in '..\charts\DRagLint.Charts.Question.pas',
   DRagLint.Charts.Ask in '..\charts\DRagLint.Charts.Ask.pas',
+  DRagLint.Charts.Facts in '..\charts\DRagLint.Charts.Facts.pas',
   DRagLint.Charts.Viewer in '..\charts\DRagLint.Charts.Viewer.pas',
   DRagLint.Charts.Q.TouchesTables in '..\charts\DRagLint.Charts.Q.TouchesTables.pas',
   DRagLint.Charts.Q.ShownWhere in '..\charts\DRagLint.Charts.Q.ShownWhere.pas',
