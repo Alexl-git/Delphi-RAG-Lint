@@ -565,7 +565,9 @@ type
     /// of AQName, but ONLY when it has zero references. Reference check uses
     /// FindCallersByName(short name) -- FindReferencesTo is unreliable (refs.
     /// symbol_id is NULL in the index). Returns empty + ARefuseReason when the
-    /// symbol is referenced or not found.</summary>
+    /// symbol is referenced or not found. Every delete is anchored (its first
+    /// line must still name the symbol) and both share one atom group, so an
+    /// index older than the file makes the applier refuse them together (2.1).</summary>
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ARefuseReason"><!-- drag-lint:auto type -->out string</param>
@@ -2010,6 +2012,11 @@ begin
       E.EndLine:= Sym.ImplEndLine;
       E.Col:= 0;
       E.Text:= '';
+      { 2.1 TAILS21D: the indexed first line must still declare the symbol, or the index is older than the file
+        and the delete would remove whatever moved onto these lines; one atom, so neither delete runs alone }
+      E.ExpectLine:= Sym.ImplStartLine;
+      E.ExpectText:= Short;
+      E.AtomGroup := 'safe-delete:' + AQName;
       Edits.Add(E);
     end;
     { 2.1 F01B: a routine with no interface declaration has Sym.Start..End on its own implementation; a second
@@ -2024,6 +2031,9 @@ begin
       E.EndLine:= Sym.EndLine;
       E.Col:= 0;
       E.Text:= '';
+      E.ExpectLine:= Sym.StartLine; { 2.1 TAILS21D: the same anchor guard as the body }
+      E.ExpectText:= Short;
+      E.AtomGroup := 'safe-delete:' + AQName;
       Edits.Add(E);
     end;
     Result:= Edits.ToArray;
