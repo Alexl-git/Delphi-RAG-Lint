@@ -452,6 +452,7 @@ uses
   DLT.Area.V210refmcp in 'areas\v210refmcp\DLT.Area.V210refmcp.pas',
   DLT.Area.V210g09 in 'areas\v210g09\DLT.Area.V210g09.pas',
   DLT.Area.V210r20 in 'areas\v210r20\DLT.Area.V210r20.pas',
+  DLT.Area.V220r20gui in 'areas\v220r20gui\DLT.Area.V220r20gui.pas',
   DLT.Area.V210autofixa in 'areas\v210autofixa\DLT.Area.V210autofixa.pas',
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',

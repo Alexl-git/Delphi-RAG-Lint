@@ -66,6 +66,7 @@
         <DCCReference Include="DRagLint.Console.Runner.pas"/>
         <DCCReference Include="DRagLint.Console.Rpc.pas"/>
         <DCCReference Include="DRagLint.Console.McpForms.pas"/>
+        <DCCReference Include="DRagLint.Console.McpTab.pas"/>
         <DCCReference Include="DRagLint.Console.Ui.pas"/>
         <DCCReference Include="DRagLint.Console.Catalog.pas"/>
         <DCCReference Include="DRagLint.Console.Writes.pas"/>

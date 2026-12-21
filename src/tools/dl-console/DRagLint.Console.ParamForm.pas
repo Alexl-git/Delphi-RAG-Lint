@@ -39,7 +39,6 @@ type
     procedure PickClick(Sender: TObject);
     procedure FieldHelpClick(Sender: TObject);
     function HelpHeader: string;
-    function Values: TArray<string>;
     procedure ApplyExclusive;
   public
     /// <summary>Shows the help and the fields of a command; the previous fields go.</summary>
@@ -58,6 +57,9 @@ type
     /// <param name="pOwnDb">The project bar's database: an index into any other database asks.</param>
     /// <returns>The confirmation reason; '' when it only reads or no command is shown.</returns>
     function WriteReason(const pOwnDb: string): string;
+    /// <summary>The value of every field, in the order of the form's parameters.</summary>
+    /// <returns>One string per parameter; '' = not given. Empty when no command is shown.</returns>
+    function Values: TArray<string>;
     /// <summary>True while a command's form is on screen.</summary>
     property Active: Boolean read FActive;
     /// <summary>Raised when the user changes a field.</summary>

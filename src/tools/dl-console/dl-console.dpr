@@ -45,6 +45,7 @@ uses
   DRagLint.Console.Runner in 'DRagLint.Console.Runner.pas',
   DRagLint.Console.Rpc in 'DRagLint.Console.Rpc.pas',
   DRagLint.Console.McpForms in 'DRagLint.Console.McpForms.pas',
+  DRagLint.Console.McpTab in 'DRagLint.Console.McpTab.pas',
   DRagLint.Console.Ui in 'DRagLint.Console.Ui.pas',
   DRagLint.Console.Catalog in 'DRagLint.Console.Catalog.pas',
   DRagLint.Console.Writes in 'DRagLint.Console.Writes.pas',
