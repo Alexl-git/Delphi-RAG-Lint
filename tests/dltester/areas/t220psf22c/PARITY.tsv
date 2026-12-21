@@ -26,3 +26,20 @@ lint-project__lh-types__run_lh_types	wait-while-holding-lock has a trigger and a
 lint-project__lh-types__run_lh_types	wait-while-holding-lock with the index fires exactly on the TRIGGER lines	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
 lint-project__lh-types__run_lh_types	wait-while-holding-lock with ref_types dropped answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
 lint-project__lh-types__run_lh_types	wait-while-holding-lock with no index answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T1 manifest exists	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T1 every runner in exactly one tier	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T1 weekly tier not empty	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T1 release tier not empty	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T2 an unlisted new runner is reported	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T2 a runner listed twice is reported	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T2 a tier other than release|weekly is reported	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T2 a stale row is reported	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T2 an empty weekly tier is reported	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T3 -List -Tier release|weekly|all exit 0	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T3 release and weekly lists are disjoint	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T3 release + weekly = all	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T3 every runner -Tier release lists is a release row	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T3 the default tier is release	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T3 the header prints the tier and the count it skipped	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T4 -Include without -Tier selects a weekly runner	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check
+autotest__run_battery_tier_guard	T4 -Include with -Tier release leaves it out (refuses an empty selection, exit 2)	TDLT4cs1BatteryTierGuardTest.T1BatteryTierCheck	exe	check-for-check

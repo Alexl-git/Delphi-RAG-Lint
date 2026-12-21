@@ -16,7 +16,6 @@ tests/autodoc/run_doc_p3_returns.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
 tests/autodoc/run_doc_p3_strip_collision.ps1	release	default: fast (7.6 s)	7.6
 tests/autotest/run_backlog_index_guard.ps1	release	default: fast (1.0 s)	1.0
 tests/autotest/run_battery_jobs_guard.ps1	weekly	rule slow: 30.4 s >= 20 s	30.4
-tests/autotest/run_battery_tier_guard.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_busy_beat_guard.ps1	weekly	rule slow: 71.7 s >= 20 s	71.7
 tests/autotest/run_charts_cycles_fixit.ps1	weekly	rule slow: 29.5 s >= 20 s	29.5
 tests/autotest/run_charts_interface_loop.ps1	release	default: fast (0.7 s)	0.7
