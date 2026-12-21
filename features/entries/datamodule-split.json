@@ -4,7 +4,7 @@
   "group": "refactoring",
   "owner": "ENGINE",
   "status": "experimental",
-  "since": "2.2.0",
+  "since": "2.1.0",
   "summary": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
   "intro": "Read this when a data module has grown too big and you want to know where it would split. The plan groups components that belong together (master and detail, a lookup, a data source and its dataset), groups those by the units and forms that use them, and proposes parts with their handlers, routines and the consumers to rewrite. Shared connections stay. A cut that would break code is refused with its name and line. Plan only; nothing is written.",
   "wikiPage": "datamodule-split",

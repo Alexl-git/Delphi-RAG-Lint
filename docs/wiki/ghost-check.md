@@ -40,8 +40,8 @@ plugin also overlays every open form whose designer reports unsaved changes
 `.dfm`, plus its owning `.pas` (only `.pas` entries are recompiled). An open
 form that is not modified adds nothing. If a form cannot be read, that form
 is skipped and the `.pas`-only overlay is used. The plugin debug log shows one
-line per run: `GhostDfm: <n> overlay(s), <m> form(s) modified, <k> form read
-failure(s)`.
+line per run: 
+`GhostDfm: <n> overlay(s), <m> form(s) modified, <k> form read failure(s)`.
 
 Why it is off by default: designer edits that break a compile -- deleting or
 renaming a component that code still uses -- also change the field list in the
