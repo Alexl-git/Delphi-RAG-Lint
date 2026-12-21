@@ -35,6 +35,10 @@ type
     FFailFiles   : Integer;
     FBaseFiles   : Integer;
     FFailHasLeaf : Boolean;
+    FFailExit    : Integer;
+    FLastOut     : string;
+    FLastExit    : Integer;
+    FLastTimedOut: Boolean;
     FCapOut: string;
     function DbOf(pIndex: Integer): string;
   public
@@ -56,6 +60,11 @@ type
     [Test] procedure MemoryManagerOnlyWithWorkers;
     /// <summary>A worker that fails on one file: the run ends (no hang) and its output names that file.</summary>
     [Test] procedure WorkerFailureNamesTheFileWithoutHang;
+    /// <summary>A worker failure mid-walk is the one-thread SKIP of that file (exit 0): the line names the
+    /// failed file, never the file the walk was at.</summary>
+    [Test] procedure WorkerFailureIsTheSkipOfThatFile;
+    /// <summary>A worker failure on the walk's last file (met by the final drain) is a SKIP too, not FATAL.</summary>
+    [Test] procedure WorkerFailureOnTheLastFileIsASkip;
     /// <summary>A worker failure loses that one file only: every other file is stored.</summary>
     [Test] procedure WorkerFailureLosesOnlyThatFile;
     /// <summary>--workers 999 is capped to the logical processors - 2 (at least 1).</summary>
@@ -89,6 +98,7 @@ const
   CAP_REQUEST       = '999';
   CPU_RESERVE       = 2;
   FAIL_LEAF         = 'PwFailMe.pas';
+  FAIL_LINE_TAIL    = 'EIndexWorkerFailed: forced worker failure (DRAGLINT_INDEX_TEST_WORKER_FAIL)';
   CLOCK_KEYS        = '''indexed_at_unix'', ''prop_types_filled'', ''concept_derived_stamp_unix''';
   ENV_PROFILE = 'DRAGLINT_PROFILE';
   ENV_JITTER  = 'DRAGLINT_INDEX_TEST_WORKER_JITTER';
@@ -279,6 +289,16 @@ begin
     FFailTimedOut:= F.TimedOut;
     FFailFiles:= FileRows(FailDb);
     FFailHasLeaf:= HasFileRow(FailDb, FAIL_LEAF);
+    FFailExit:= F.ExitCode;
+    var Last: string:= TPath.Combine(FWork, 'last');
+    TDirectory.CreateDirectory(Last);
+    TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Last, FAIL_LEAF), UnitText(TPath.GetFileNameWithoutExtension(FAIL_LEAF), ''));
+    SetEnv(ENV_FAIL, FAIL_LEAF);
+    var LR: TDLProcResult:= RunIndex(FWork, Last, TPath.Combine(FWork, 'last.sqlite'), '4', FAIL_TIMEOUT_MS);
+    SetEnv(ENV_FAIL, '');
+    FLastOut:= LR.Both;
+    FLastExit:= LR.ExitCode;
+    FLastTimedOut:= LR.TimedOut;
 
     FCapOut:= RunIndex(FWork, Gen, TPath.Combine(FWork, 'cap.sqlite'), CAP_REQUEST, ENGINE_TIMEOUT_MS).Both;
   finally
@@ -334,6 +354,33 @@ begin
   Assert.IsFalse(FFailTimedOut, 'the failing run hung until the timeout');
   Assert.IsTrue(FFail.Contains('\' + FAIL_LEAF) and FFail.Contains('forced worker failure'),
     'output does not name ' + FAIL_LEAF + ' with the forced failure: ' + FFail);
+end;
+
+function SkipLines(const pOut: string): TArray<string>;
+begin
+  Result:= [];
+  for var L: string in pOut.Replace(#13#10, #10).Split([#10]) do
+    if L.StartsWith('  SKIP ') then
+      Result:= Result + [L];
+end;
+
+procedure TDLV210parwalkWorkersTest.WorkerFailureIsTheSkipOfThatFile;
+begin
+  var Skips: TArray<string>:= SkipLines(FFail);
+  Assert.AreEqual(1, Integer(Length(Skips)), 'SKIP lines: ' + string.Join(' | ', Skips));
+  var Expected: string:= '  SKIP ' + TPath.Combine(TPath.Combine(FCorpus, 'gen'), FAIL_LEAF) + ': ' + FAIL_LINE_TAIL;
+  Assert.AreEqual(Expected, Skips[0]);
+  Assert.AreEqual(0, FFailExit, 'exit of the failing run: ' + FFail);
+end;
+
+procedure TDLV210parwalkWorkersTest.WorkerFailureOnTheLastFileIsASkip;
+begin
+  Assert.IsFalse(FLastTimedOut, 'the run hung until the timeout');
+  Assert.AreEqual(0, FLastExit, 'exit: ' + FLastOut);
+  var Skips: TArray<string>:= SkipLines(FLastOut);
+  Assert.AreEqual(1, Integer(Length(Skips)), 'SKIP lines: ' + FLastOut);
+  var Expected: string:= '  SKIP ' + TPath.Combine(TPath.Combine(FWork, 'last'), FAIL_LEAF) + ': ' + FAIL_LINE_TAIL;
+  Assert.AreEqual(Expected, Skips[0]);
 end;
 
 procedure TDLV210parwalkWorkersTest.WorkerFailureLosesOnlyThatFile;

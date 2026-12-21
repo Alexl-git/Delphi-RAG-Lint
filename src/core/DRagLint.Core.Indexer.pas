@@ -160,9 +160,29 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   /// <summary>1.71 PARWALK: an extraction worker could not extract a file; the message names it.</summary>
-  /// <remarks>Raised by the walk on the caller's thread when it reaches that file; ends the run as the
-  /// same failure on one thread would.</remarks>
-  EIndexWorkerFailed = class(Exception);
+  /// <remarks>2.1 PARWALK2: raised on the caller's thread by the next IndexFile or Drain call after the
+  /// writer reached that file in walk order, once every file of that call is queued or stored, so no other
+  /// file is lost; one failure per raise (call Drain again for the next). FilePath, FailClass and FailText
+  /// are the failed file and the worker's original exception: a caller that skips a failing file on one
+  /// thread prints the same line from them.</remarks>
+  EIndexWorkerFailed = class(Exception)
+  strict private
+    FFilePath : string;
+    FFailClass: string;
+    FFailText : string;
+  public
+    /// <summary>The failure of APath, whose extraction raised AClass with AText.</summary>
+    /// <param name="APath">The file the worker could not extract.</param>
+    /// <param name="AClass">The class name of the worker's exception.</param>
+    /// <param name="AText">The message of the worker's exception.</param>
+    constructor CreateFor(const APath, AClass, AText: string);
+    /// <summary>The file the worker could not extract.</summary>
+    property FilePath: string read FFilePath;
+    /// <summary>The class name of the worker's exception.</summary>
+    property FailClass: string read FFailClass;
+    /// <summary>The message of the worker's exception.</summary>
+    property FailText: string read FFailText;
+  end;
 
   TIndexer = class(TInterfacedObject, IIndexer)    strict private type
       { 1.71 PARSPLIT: one file goes through AdmitFile (reads the store: is there work, which include
@@ -248,6 +268,11 @@ type
         FailClass: string      ; { ExtractFile raised (the parse part): the run ends naming Job.Path }
         FailText : string      ;
       end;
+      { 2.1 PARWALK2: a worker failure the writer met in walk order, raised once the call that met it has
+        queued or stored all its files. }
+      TWorkerFailure = record
+        Path, FailClass, FailText: string;
+      end;
       { 1.71 PARWALK: an extraction worker. Takes files from the shared queue until it is shut down. }
       TExtractWorker = class(TThread)
       strict private
@@ -286,6 +311,8 @@ type
       { 1.71 PARWALK: stores the oldest queued file once its worker is done; AWait = wait for it. False = not
         done yet (AWait False) or nothing queued. A worker failure is raised here, naming the file. }
       function StoreHead(AWait: Boolean): Boolean;
+      { 2.1 PARWALK2: raises the oldest worker failure StoreHead met (EIndexWorkerFailed), if any. }
+      procedure RaiseWorkerFailure;
       { 1.71 PARWALK: the walk path when workers run. }
       procedure IndexFileQueued(const AFilePath: string);
     strict private
@@ -376,7 +403,8 @@ type
       FWake           : TEvent                             ;
       FPending        : TQueue<TPending>                   ; { admitted, in walk order }
       FPendingKeys    : TDictionary<string, Integer>       ; { lowercase path -> how often it is queued }
-      FPendingBytes   : Int64                              ;      /// <summary>PP-Task-9: log a per-file preprocess fallback the FIRST time it
+      FPendingBytes   : Int64                              ;
+      FFailures       : TQueue<TWorkerFailure>             ; { 2.1 PARWALK2: met by StoreHead, not raised yet }      /// <summary>PP-Task-9: log a per-file preprocess fallback the FIRST time it
       /// happens in this run, then stay silent so a bad batch does not flood the
       /// output with one line per file. The file is still indexed from its RAW
       /// UTF-8 bytes (old behaviour) -- a preprocess exception never hard-fails
@@ -1185,6 +1213,7 @@ uses
 
 const
   BYTES_PER_KB = 1024; { GH #26: the size-skip warning and OversizeSkipped entries report whole KB }
+  WORKER_QUEUE_SLOTS = 4096; { 2.1 PARWALK2: files handed to the workers but not taken yet }
   JITTER_SEED_STEP = 7919; { 2.1 PARWALK2: one jitter seed per worker (a prime; small, so no overflow check fires) }
 
 type
@@ -1741,6 +1770,7 @@ begin
   FHeld        := TList<THeldFieldFacts>.Create;
   FWorkers    := 1;
   FPending    := TQueue<TPending>.Create;
+  FFailures   := TQueue<TWorkerFailure>.Create;
   FPendingKeys:= TDictionary<string, Integer>.Create;
   FIntern      := TDictionary<string, string>.Create;
   FParsedPaths := TDictionary<string, string>.Create;
@@ -1792,6 +1822,7 @@ begin
     FWake.Free;
   end;
   FPending.Free;
+  FFailures.Free;
   FPendingKeys.Free;
   FStore:= nil;
   inherited;
@@ -4178,6 +4209,14 @@ begin
   end;
 end;
 
+constructor EIndexWorkerFailed.CreateFor(const APath, AClass, AText: string);
+begin
+  inherited CreateFmt('extracting %s failed: %s: %s', [APath, AClass, AText]);
+  FFilePath := APath;
+  FFailClass:= AClass;
+  FFailText := AText;
+end;
+
 constructor TIndexer.TExtractWorker.Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent; AJitterMs: Integer;
   const AFailLeaf: string; ASeed: Cardinal);
 begin
@@ -4237,7 +4276,10 @@ begin
   var Jitter: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_TEST_WORKER_JITTER'), 0);
   var FailLeaf: string:= GetEnvironmentVariable('DRAGLINT_INDEX_TEST_WORKER_FAIL');
   FWake:= TEvent.Create(nil, False, False, '');
-  FTodo:= TThreadedQueue<TPending>.Create(MaxInt, INFINITE, INFINITE);
+  { 2.1 PARWALK2: TThreadedQueue allocates its whole ring at Create: MaxInt slots were a 16 GB array (commit
+    charge; EurekaLog's debug manager raised ERangeError freeing it). A full ring blocks the writer's push
+    until a worker pops, which the workers do without the writer. }
+  FTodo:= TThreadedQueue<TPending>.Create(WORKER_QUEUE_SLOTS, INFINITE, INFINITE);
   FPool:= TObjectList<TThread>.Create(True);
   for var I: Integer:= 1 to FWorkers do
     FPool.Add(TExtractWorker.Create(FTodo, FWake, Jitter, FailLeaf, Cardinal(I) * JITTER_SEED_STEP));
@@ -4276,7 +4318,14 @@ begin
   if FPendingKeys.TryGetValue(Key, N) and (N > 1) then FPendingKeys[Key]:= N - 1 else FPendingKeys.Remove(Key);
   try
     if P.FailClass <> '' then
-      raise EIndexWorkerFailed.CreateFmt('extracting %s failed: %s: %s', [P.Job.Path, P.FailClass, P.FailText]);
+    begin
+      var F: TWorkerFailure;
+      F.Path     := P.Job.Path;
+      F.FailClass:= P.FailClass;
+      F.FailText := P.FailText;
+      FFailures.Enqueue(F); { raised by RaiseWorkerFailure once the current call lost nothing else }
+      Exit(True);
+    end;
     Inc(GProfExtract, P.Ticks); { summed over the workers: more than the wall time }
     var T: Int64:= ProfNow;
     StoreFile(P.Job, P.Parts);
@@ -4287,9 +4336,17 @@ begin
   Result:= True;
 end;
 
+procedure TIndexer.RaiseWorkerFailure;
+begin
+  if FFailures.Count = 0 then Exit;
+  var F: TWorkerFailure:= FFailures.Dequeue;
+  raise EIndexWorkerFailed.CreateFor(F.Path, F.FailClass, F.FailText);
+end;
+
 procedure TIndexer.Drain;
 begin
   while FPending.Count > 0 do StoreHead(True);
+  RaiseWorkerFailure;
 end;
 
 procedure TIndexer.IndexFileQueued(const AFilePath: string);
@@ -4303,8 +4360,13 @@ begin
     every earlier file stored first: an .inc parsed in its hosts' contexts (the contexts come from the
     hosts' StoreFile, the host unit from the store) and a path that is queued already. }
   if FPendingKeys.ContainsKey(LowerCase(AFilePath))
-     or (FIncludeContext and FPreprocessEnabled and SameText(ExtractFileExt(AFilePath), '.inc')) then Drain;
-  if not AdmitFile(AFilePath, Job) then Exit;
+     or (FIncludeContext and FPreprocessEnabled and SameText(ExtractFileExt(AFilePath), '.inc')) then
+    while FPending.Count > 0 do StoreHead(True); { not Drain: a failure is raised below, after this file }
+  if not AdmitFile(AFilePath, Job) then
+  begin
+    RaiseWorkerFailure;
+    Exit;
+  end;
   if Job.IsInclude then
   begin
     { an include parsed in its hosts' contexts goes through on this thread, after the queue (drained
@@ -4319,6 +4381,7 @@ begin
       end;
     end;
     StoreFile(Job, Parts);
+    RaiseWorkerFailure;
     Exit;
   end;
   P:= TPending.Create;
@@ -4331,6 +4394,7 @@ begin
   FTodo.PushItem(P);
   while StoreHead(False) do ;
   while FPendingBytes > FQueueCapBytes do StoreHead(True);
+  RaiseWorkerFailure; { 2.1 PARWALK2: AFilePath is queued; only the failed file is lost }
 end;
 
 procedure TIndexer.IndexFileBody(const AFilePath: string);
@@ -4466,6 +4530,8 @@ begin
       try
         IndexFile(F);
       except
+        on E: EIndexWorkerFailed do { 2.1 PARWALK2: an EARLIER file failed on a worker; F itself is queued }
+          Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
         on E: Exception do Writeln(Format('  SKIP %s: %s: %s', [F, E.ClassName, E.Message]));
       end;
     end; // for
@@ -4511,7 +4577,14 @@ begin
   var TWall: Int64:= ProfNow;
   try
     WalkAndIndex(APath, ARecursive);
-    Drain;
+    repeat { 2.1 PARWALK2: a worker failure met by the final drain is that file's SKIP, as on one thread }
+      try
+        Drain;
+        Break;
+      except
+        on E: EIndexWorkerFailed do Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
+      end;
+    until False;
     Inc(GProfWalkWall, ProfNow - TWall); { 1.71 PARWALK: the deferred include reports need every file of the walk stored }
   finally
     if OuterWalk then

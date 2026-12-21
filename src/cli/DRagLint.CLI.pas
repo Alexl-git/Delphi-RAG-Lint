@@ -3826,12 +3826,29 @@ begin
   try
     AIndexer.IndexFile(APath);
   except
+    on E: EIndexWorkerFailed do { 2.1 PARWALK2: an EARLIER file failed on a worker; APath itself is queued }
+      Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
     on E: Exception do
     begin
       Writeln(Format('  SKIP %s: %s: %s', [APath, E.ClassName, E.Message]));
       Result:= False;
     end;
   end;
+end;
+
+{ 2.1 PARWALK2: Drain for a tolerant walk: a file whose worker failed is skipped with the line a
+  one-thread walk prints for it, and the drain goes on. }
+procedure DrainTolerant(const AIndexer: IIndexer);
+begin
+  repeat
+    try
+      AIndexer.Drain;
+      Exit;
+    except
+      on E: EIndexWorkerFailed do
+        Writeln(Format('  SKIP %s: %s: %s', [E.FilePath, E.FailClass, E.FailText]));
+    end;
+  until False;
 end;
 
 { ARebuild selects the MODE, and False is the default because --recompile is:
@@ -4692,7 +4709,7 @@ begin
         end; // try
       end; // begin
     end; // case
-    Indexer.Drain; { 1.71 PARWALK: every queued file stored inside the batch }
+    DrainTolerant(Indexer); { 1.71 PARWALK: every queued file stored inside the batch }
     finally
       Store.EndFileBatch;
     end; // try
