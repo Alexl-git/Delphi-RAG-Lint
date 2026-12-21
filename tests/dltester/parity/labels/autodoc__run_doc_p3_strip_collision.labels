@@ -1,0 +1,41 @@
+# autodoc__run_doc_p3_strip_collision	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22B\scratch\seed\tests__autodoc__run_doc_p3_strip_collision.ps1.log
+A: index exits 0	static+runtime	1	
+A: query --name Combine exits 0	static+runtime	1	
+A FIXTURE: strip_collision.Combine resolves to exactly TWO rows	static+runtime	1	
+A: document --qname --apply exits 0	static+runtime	1	
+A FIXTURE: both overload declarations are present after --apply	static+runtime	1	
+A FIXTURE: the two declarations are on CONSECUTIVE lines (no blank/comment between them)	static+runtime	1	
+A FIXTURE: an engine-owned comment sits directly above the FIRST overload	static+runtime	1	
+A FIXTURE: the SECOND overload has NO comment line directly above it (its own declaration line is what sits there)	static+runtime	1	
+A: every emitted /// line is 7-bit ASCII	static	1	SKIP-ARM not printed in the seed run
+A: re-index before strip exits 0	static+runtime	1	
+A: document --qname --strip --apply exits 0	static+runtime	1	
+A CRITICAL: reports the NON-DOUBLED counts (tagsRemoved:2, blocksRemoved:1, edits:1)	static+runtime	1	
+A: skippedCount/skippedFiles are ALWAYS present in --json, even when 0/empty	static+runtime	1	
+A CRITICAL: the FIRST overload declaration SURVIVES intact	static+runtime	1	
+A CRITICAL: the SECOND overload declaration SURVIVES intact (this is what the un-deduplicated union deleted)	static+runtime	1	
+A CRITICAL: the implementation keyword SURVIVES (the doubled delete ate past it in the unfixed code)	static+runtime	1	
+A CRITICAL: both implementation bodies SURVIVE	static+runtime	1	
+A ROUND-TRIP: file is BYTE-IDENTICAL to the pre-apply pristine fixture	static+runtime	1	
+A IDEMPOTENT: re-index before the second strip exits 0	static+runtime	1	
+A IDEMPOTENT: the second strip --apply itself exits 0	static+runtime	1	
+A IDEMPOTENT: a second strip --apply is byte-identical (no further change)	static+runtime	1	
+B: index exits 0	static+runtime	1	
+B FIXTURE: dup.Widget resolves across exactly TWO files	static+runtime	1	
+B: document --unit (X) --apply exits 0	static+runtime	1	
+B: document --unit (Y) --apply exits 0	static+runtime	1	
+B FIXTURE: BOTH files independently gained an engine marker	static+runtime	1	
+B: re-index before strip exits 0	static+runtime	1	
+B: query --name Widget (pre-strip ordering probe) exits 0	static+runtime	1	
+B FIXTURE: the ordering probe returned at least one row with a non-empty file property	static+runtime	1	
+B: document --qname --strip --apply exits 0	static+runtime	1	
+B: the summary line names exactly ONE file path (Syms[0]'s own)	static+runtime	1	
+B IMPORTANT: a note names how many OTHER matches in how many OTHER files were skipped	static+runtime	1	
+B IMPORTANT 2: the NAMED file (X) was stripped back to pristine	static+runtime	1	
+B IMPORTANT 2: the OTHER file (Y) was NOT touched -- still carries its own marker, byte-identical to right after its own --apply	static+runtime	1	
+B IMPORTANT 2: the NAMED file (Y) was stripped back to pristine	static	1	SKIP-ARM not printed in the seed run
+B IMPORTANT 2: the OTHER file (X) was NOT touched -- still carries its own marker, byte-identical to right after its own --apply	static	1	SKIP-ARM not printed in the seed run
+B: the JSON-mode re-check of the same strip exits 0	static+runtime	1	
+B IMPORTANT: --json also reports skippedCount:1	static+runtime	1	
+B IMPORTANT: --json skippedFiles names the OTHER file (Y)	static+runtime	1	
+B IMPORTANT: --json skippedFiles names the OTHER file (X)	static	1	SKIP-ARM not printed in the seed run

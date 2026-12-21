@@ -14,7 +14,7 @@
        total, default-on, built-in (source builtin), external (source scm), fixable, categories;
     2. writes those counts where the docs-sync guard and the docrules catalog read them: README.md, INSTALL.md,
        docs\INSTALL.md, docs\wiki\*.md (the guard's own claim patterns), tests\dltester\common\DLT.RuleCounts.pas,
-       tests\autodoc\run_docrules_catalog.ps1 ($ExpectedBuiltins);
+       tests\dltester\areas\t5as4\DLT.T5as4.DocrulesCatalog.pas (EXPECTED_BUILTINS);
     3. DRAGLINT_VERSION, DRAGLINT_EXTRACTOR_VERSION, DRAGLINT_RESOLVER_VERSION = 2.0.0; the plugin version strings;
        src\tools\dl-console\dl-console-ver.h;
     4. CHANGELOG.md {{DATE}} {{RULES_TOTAL}} {{RULES_ON}} and the same placeholders in C:\TEMP\rel-2.0.0-notes\NOTES.md;
@@ -23,7 +23,7 @@
     6. rebuilds the engine, re-pins tests\extractor-version.baseline and tests\resolver-version.baseline from what the
        guards print (a bump 1.70.1-alpha -> 2.0.0, no re-parse beyond the one the bump already means);
     7. featuregen normalise, build --all, check --level full;
-    8. runs run_docs_sync_guard, run_extractor_version_guard, run_resolver_version_guard, run_docrules_catalog.
+    8. runs run_docs_sync_guard, run_extractor_version_guard, run_resolver_version_guard, and the DLTester twin t5as4 (DocrulesCatalog).
 
   Exit 0 = every step passed and all four guards are green; 1 = something failed (named above the last line).
   Not automated: the commit (do it with a pathspec), and the owner steps of the release notes.
@@ -153,8 +153,8 @@ foreach ($k in @(@('RULES_EXPECT_TOTAL', $c.total), @('RULES_EXPECT_FIXABLE', $c
   Edit-Text -Path $rc -Require -Pattern ("(?:; 2\.0\.0 freeze: \d+)?(\.</summary>)(?=\r?\n\s*$name\b)") `
     -Replace ({ param($m) "; 2.0.0 freeze: $val" + $m.Groups[1].Value }.GetNewClosure())
 }
-Edit-Text -Path (Join-Path $Wt 'tests\autodoc\run_docrules_catalog.ps1') -Require `
-  -Pattern '(?m)^(\$ExpectedBuiltins\s*=\s*)\d+(?:\s*\+\s*\d+)*(?=[ \t]*(?:#|\r?$))' `
+Edit-Text -Path (Join-Path $Wt 'tests\dltester\areas\t5as4\DLT.T5as4.DocrulesCatalog.pas') -Require `
+  -Pattern '(?m)^(\s*EXPECTED_BUILTINS\s*=\s*)\d+(?:\s*\+\s*\d+)*(?=[ \t]*;)' `
   -Replace ({ param($m) $m.Groups[1].Value + [string]$c.builtin }.GetNewClosure())
 
 # ---- 3. version strings -----------------------------------------------------------------------------------------
@@ -252,7 +252,7 @@ $guards = @(
   @{ n = 'docs-sync';          s = 'tests\autotest\run_docs_sync_guard.ps1';       a = @('-Exe', $exe, '-Repo', $Wt) },
   @{ n = 'extractor-version';  s = 'tests\autotest\run_extractor_version_guard.ps1'; a = @('-Exe', $exe) },
   @{ n = 'resolver-version';   s = 'tests\autotest\run_resolver_version_guard.ps1';  a = @('-Exe', $exe) },
-  @{ n = 'docrules-catalog';   s = 'tests\autodoc\run_docrules_catalog.ps1';       a = @('-Exe', $exe) })
+  @{ n = 'docrules-catalog';   s = 'tests\dltester\run_dltester.ps1';                 a = @('-Include', 't5as4', '-Exe', $exe) })
 foreach ($g in $guards) {
   $r = Invoke-Guard $g.s $g.a
   $stillPrints = $r.Out -match 'update the baseline to'

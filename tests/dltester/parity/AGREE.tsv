@@ -1906,3 +1906,16 @@ callresolve__run_in_class_field_bind	c64b620cd	PASS	PASS	exe
 callresolve__run_include_host_refs	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_attribution	c64b620cd	PASS	PASS	exe
 callresolve__run_interface_dispatch_consumers	c64b620cd	PASS	PASS	exe
+autodoc__run_doc_p3_returns	9f368dd9c	PASS	PASS	exe
+autodoc__run_doc_p3_strip_collision	9f368dd9c	PASS	PASS	exe
+autodoc__run_doc_p3_harvest_scan	9f368dd9c	PASS	PASS	exe
+autotest__run_encoding_guard_barecr_control	9f368dd9c	PASS	PASS	exe
+autotest__run_encoding_guard_ps51_parity	9f368dd9c	PASS	PASS	exe
+autotest__run_engine_companions_guard	9f368dd9c	PASS	PASS	exe
+autotest__run_deployed_engine_stage_guard	9f368dd9c	PASS	PASS	exe
+autotest__run_docs_surface_harvest_lib	68dff1853	PASS	PASS	exe
+autotest__run_exe_start_hint_guard	bc4de9f92	PASS	PASS	exe
+autotest__run_engine_hold	de81182e4	PASS	PASS	exe
+autotest__run_exe_freshness	dcbdfb04c	PASS	PASS	exe
+autotest__run_engine_companion_dlls_guard	3a779651f	PASS	PASS	exe
+autotest__run_default_engine_fallback_guard	fe217dc01	PASS	PASS	exe

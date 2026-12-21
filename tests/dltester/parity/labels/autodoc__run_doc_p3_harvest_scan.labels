@@ -1,0 +1,37 @@
+# autodoc__run_doc_p3_harvest_scan	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22B\scratch\seed\tests__autodoc__run_doc_p3_harvest_scan.ps1.log
+FIXTURE: {0}'s {1} declaration resolved to a line	static	1	SKIP-ARM not printed in the seed run
+CONTROL: every invocation exited 0 and printed a parseable REASON= line	static+runtime	1	
+CONTROL: the observed verdicts cover more than one value	static+runtime	1	
+{0} ({1}) -> {2}	static	1	SKIP-ARM not printed in the seed run
+CaseAdjacent: the accepted block is exactly ONE line	static+runtime	1	
+CaseAdjacent: the raw text carries the comment it harvested	static+runtime	1	
+CaseAdjacent: START/END delimit the comment line in the file, and the source there is that comment	static+runtime	1	
+CaseBlankGap: the accepted block is the comment alone -- the separating blank line is not part of it	static+runtime	1	
+{0}: NONE reports an empty block and zeroed line numbers	static	1	SKIP-ARM not printed in the seed run
+CONTROL: the shipped fixture is 7-bit ASCII (so the scratch copy's byte is the only one)	static+runtime	1	
+CONTROL: the scratch copy really carries exactly ONE byte >= 128	static+runtime	1	
+NONASCII: the same comment, plus one Latin-1 byte, is rejected	static+runtime	1	
+PROBE: a missing --file exits 2	static+runtime	1	
+PROBE: a --line past end-of-file is NONE, not a crash	static+runtime	1	
+FIXTURE: CaseAdjacent's interface declaration resolved to a line line=15	runtime	1	
+FIXTURE: CaseBlankGap's interface declaration resolved to a line line=19	runtime	1	
+FIXTURE: CaseBanner's interface declaration resolved to a line line=22	runtime	1	
+FIXTURE: CaseCommentedCode's interface declaration resolved to a line line=25	runtime	1	
+FIXTURE: CaseNoComment's interface declaration resolved to a line line=27	runtime	1	
+FIXTURE: CaseEmptyComment's interface declaration resolved to a line line=30	runtime	1	
+FIXTURE: CaseNestedBrace's interface declaration resolved to a line line=34	runtime	1	
+FIXTURE: CaseAlreadyDoc's interface declaration resolved to a line line=37	runtime	1	
+FIXTURE: CaseTrailer's implementation declaration resolved to a line line=62	runtime	1	
+FIXTURE: CaseAfterEnd's implementation declaration resolved to a line line=71	runtime	1	
+CaseAdjacent (a plain adjacent header comment) -> ACCEPTED got=ACCEPTED lines=1 raw=[// Accepted: a plain adjacent header comment.]	runtime	1	
+CaseBlankGap (separated from the declaration by a blank line) -> ACCEPTED got=ACCEPTED lines=1 raw=[// Accepted: separated from the declaration by a blank line.]	runtime	1	
+CaseBanner (a separator rule is decoration, not prose) -> BANNER got=BANNER lines=1 raw=[// -----------------------------------------------------------------]	runtime	1	
+CaseCommentedCode (dead code parked in a comment) -> COMMENTEDCODE got=COMMENTEDCODE lines=1 raw=[// Result := ComputeSomething(A, B);]	runtime	1	
+CaseNoComment (nothing but code above the declaration) -> NONE got=NONE lines=0 raw=[]	runtime	1	
+CaseEmptyComment (a bare // with no content) -> EMPTY got=EMPTY lines=1 raw=[//]	runtime	1	
+CaseNestedBrace (a { } comment whose own text contains a brace) -> NESTEDBRACE got=NESTEDBRACE lines=2 raw=[{ Legacy note: an unbalanced { brace / survived a copy-paste and is still in here. }]	runtime	1	
+CaseAlreadyDoc (the block above is already DocInsight -- not a harvest candidate) -> NONE got=NONE lines=0 raw=[]	runtime	1	
+CaseTrailer (the comment hugs end; and a blank line separates it from the declaration) -> TRAILER got=TRAILER lines=1 raw=[// Trailer: this note closes CaseCommentedCode above.]	runtime	1	
+CaseAfterEnd (same stop keyword, opposite layout -- blank after end;, comment adjacent) -> ACCEPTED got=ACCEPTED lines=4 raw=[// Accepted: a note that introduces CaseAfterEnd. Its scan stops at the same / // closing keyword CaseTrailer's does, with the opposite layout -- a blank line / // after that keyword, and this comment adjacent to the declaration -- so the / // tie-breaker must accept here where it rejected there.]	runtime	1	
+CaseNoComment: NONE reports an empty block and zeroed line numbers lines=0 start=0 end=0	runtime	1	
+CaseAlreadyDoc: NONE reports an empty block and zeroed line numbers lines=0 start=0 end=0	runtime	1	

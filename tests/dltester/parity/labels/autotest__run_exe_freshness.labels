@@ -1,0 +1,26 @@
+# autotest__run_exe_freshness	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP5\scratch\run_exe_freshness-base.log
+CLI .dproj present	static+runtime	1	
+search-path parse reads EVERY build configuration, not just the first (K5)	static+runtime	1	
+source dirs read from the .dproj search path	static+runtime	1	
+newest source file located	static+runtime	1	
+a RunnerDefaultExe.ps1 call is an exe site naming this tree's dll-win64 exe (1.66 TAILS166)	static+runtime	1	
+CONTROL: a RunnerDefaultExe.ps1 call inside a comment is not a site	static+runtime	1	
+a # inside a STRING LITERAL does not hide a following exe literal (K11)	static+runtime	1	
+a # that really does start a comment still hides the rest of the line (K11)	static+runtime	1	
+code before a trailing comment counts, the comment after it does not (K11)	static+runtime	1	
+a line marked "# exe-freshness: absent" yields an EXEMPT literal (B-33 #6)	static+runtime	1	
+the marker inside a STRING does not exempt (positive control, B-33 #6)	static+runtime	1	
+the marker exempts its own line only, not the next one (positive control, B-33 #6)	static+runtime	1	
+a rooted literal in the MAIN checkout resolves to THIS checkout's copy from a worktree (W1)	static+runtime	1	
+CONTROL: a sibling directory sharing the main root as a PREFIX is not remapped (W1)	static+runtime	1	
+CONTROL: in the main checkout itself (no main root) a rooted literal is unchanged (W1)	static+runtime	1	
+runners enumerated	static+runtime	1	
+run from a worktree, no resolved target lies in the MAIN checkout (W1)	static+runtime	1	
+runners resolve at least one exe target	static+runtime	1	
+the battery starts every runner with the REPO ROOT as CWD (what makes a bare relative exe literal resolve here) (K10)	static+runtime	1	
+at least 70% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)	static+runtime	1	
+every extracted exe literal resolves to a concrete path	static+runtime	1	
+src\cli\Win64\Debug\drag-lint.exe is not older than the newest source file	static+runtime	1	
+third_party\dll-win64\drag-lint.exe is not older than the newest source file	static+runtime	1	
+src\cli\Win64\Debug\drag-lint.exe exists (canonical build output)	static+runtime	1	
+third_party\dll-win64\drag-lint.exe exists (canonical build output)	static+runtime	1	

@@ -1,0 +1,39 @@
+# autotest__run_engine_hold	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP4\scratch\run_engine_hold-base.log
+with nothing set, --status reports NOT held	static+runtime	1	
+ide-release exits 0	static+runtime	1	
+the hold is then observable	static+runtime	1	
+and it reports a plausible remaining time	static+runtime	1	
+the sentinel actually exists on disk	static+runtime	1	
+it is under %LOCALAPPDATA%, not %TEMP%	static+runtime	1	
+--resume exits 0	static+runtime	1	
+and the hold is gone	static+runtime	1	
+the sentinel file is removed too	static+runtime	1	
+clearing a hold that does not exist is a success	static+runtime	1	
+an UNPARSEABLE sentinel reports NOT held	static+runtime	1	
+an EMPTY sentinel reports NOT held	static+runtime	1	
+an EXPIRED sentinel reports NOT held	static+runtime	1	
+and the expired sentinel is tidied away	static+runtime	1	
+negative control: --status can still report TRUE	static+runtime	1	
+an absurd --seconds is clamped to an hour, not honoured	static+runtime	1	
+runtime output does not claim a status tick	static+runtime	1	
+runtime output names the refusal and the killer	static+runtime	1	
+the --help line for ide-release exists	static+runtime	1	
+--help does not claim a status tick	static+runtime	1	
+--help says the plugin will not respawn, and who does the killing	static+runtime	1	
+README.md: the ide-release description was found	static+runtime	1	
+README.md: does not overstate the verb as 'stop its/their children'	static+runtime	1	
+README.md: says the plugin will not respawn	static+runtime	1	
+docs\AI-USAGE.md: the ide-release description was found	static+runtime	1	
+docs\AI-USAGE.md: does not overstate the verb as 'stop its/their children'	static+runtime	1	
+docs\AI-USAGE.md: says the plugin will not respawn	static+runtime	1	
+docs\wiki\ide-release.md: the ide-release description was found	static+runtime	1	
+docs\wiki\ide-release.md: does not overstate the verb as 'stop its/their children'	static+runtime	1	
+docs\wiki\ide-release.md: says the plugin will not respawn	static+runtime	1	
+positive control: the OLD wording is rejected	static+runtime	1	
+positive control: text missing "respawn" is rejected	static+runtime	1	
+positive control: correct text still passes both	static+runtime	1	
+the recovery script is present	static+runtime	1	
+the recovery finished rather than hanging	static+runtime	1	
+it staged the file once the lock was released	static+runtime	1	
+and it said the target was locked rather than failing silently	static+runtime	1	
+it did not try to launch a fresh file that is not an executable image	static+runtime	1	

@@ -614,7 +614,8 @@ uses
   DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas',
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',
-  DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas';
+  DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas',
+  DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas';
 
 const
   EXIT_FAILED = 1;
