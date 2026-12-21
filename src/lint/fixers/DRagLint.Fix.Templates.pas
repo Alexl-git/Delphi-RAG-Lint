@@ -196,7 +196,89 @@ begin
   Result:= [E];
 end;
 
+{ ---- collapsible-if: carry the comment the template would drop (N31 F8) ---- }
+
+{ The text of the finding's span, lines joined with #10. }
+function SpanText(const AFinding: TLintFinding; ALines: TStringList): string;
+var
+  R: Integer;
+begin
+  if AFinding.StartLine = AFinding.EndLine then
+    Exit(Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, AFinding.EndCol - AFinding.StartCol));
+  Result:= Copy(ALines[AFinding.StartLine - 1], AFinding.StartCol, MaxInt);
+  for R:= AFinding.StartLine + 1 to AFinding.EndLine - 1 do Result:= Result + #10 + ALines[R - 1];
+  Result:= Result + #10 + Copy(ALines[AFinding.EndLine - 1], 1, AFinding.EndCol - 1);
+end;
+
+// The comments (line, brace and paren-star) of ASpan that ANew does not hold: a template rebuilds
+// the statement from its captures, so a comment between two captures is lost. String literals are
+// skipped; an unclosed comment or literal ends the scan.
+function LostComments(const ASpan, ANew: string): TArray<string>;
+var
+  I, J: Integer;
+  C   : string ;
+begin
+  Result:= nil;
+  I:= 1;
+  while I <= Length(ASpan) do
+  begin
+    if ASpan[I] = '''' then
+      J:= Pos('''', ASpan, I + 1)
+    else if Copy(ASpan, I, 2) = '//' then
+    begin
+      J:= Pos(#10, ASpan, I);
+      if J = 0 then J:= Length(ASpan) + 1;
+      Dec(J);
+    end
+    else if ASpan[I] = '{' then
+      J:= Pos('}', ASpan, I + 1)
+    else if Copy(ASpan, I, 2) = '(*' then
+    begin
+      J:= Pos('*)', ASpan, I + 2);
+      if J > 0 then Inc(J);
+    end
+    else
+    begin
+      Inc(I);
+      Continue;
+    end;
+    if J = 0 then Exit;
+    if ASpan[I] <> '''' then
+    begin
+      C:= TrimRight(Copy(ASpan, I, J - I + 1));
+      if not ANew.Contains(C) then Result:= Result + [C];
+    end;
+    I:= J + 1;
+  end;
+end;
+
+{ collapsible-if: the sidecar template rebuilds `if A then if B then S` as `if (A) and (B) then S;` from
+  its captures, so a comment between them -- the outer line's trailing `// dl:ok ...` marker above all --
+  was dropped and the reviewed finding came back. One lost comment is carried, byte for byte, to the end
+  of the merged statement's first line; with two or more (their order and lines cannot be kept) or a
+  first line that already ends in a `//` comment, the merge is not made and the finding stays. }
+function FixCollapsibleIf(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
+var
+  E   : TTextEdit     ;
+  Lost: TArray<string>;
+  Br  : Integer       ;
+begin
+  Result:= BuildSidecarFixEdits(AFinding, ALines);
+  if Length(Result) <> 1 then Exit;
+  E:= Result[0];
+  Lost:= LostComments(SpanText(AFinding, ALines), E.Text);
+  if Length(Lost) = 0 then Exit;
+  Result:= nil;
+  if (Length(Lost) > 1) or (E.Kind <> tekReplaceLines) then Exit;
+  Br:= Pos(sLineBreak, E.Text);
+  if Br = 0 then Br:= Length(E.Text) + 1;
+  if Copy(E.Text, 1, Br - 1).Contains('//') then Exit;
+  E.Text:= TrimRight(Copy(E.Text, 1, Br - 1)) + ' ' + Lost[0] + Copy(E.Text, Br, MaxInt);
+  Result:= [E];
+end;
+
 initialization
   RegisterSidecarFixer(BuildSidecarFixEdits);
+  RegisterFixer('collapsible-if', FixCollapsibleIf);
 
 end.
