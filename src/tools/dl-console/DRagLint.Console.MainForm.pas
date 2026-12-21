@@ -20,6 +20,7 @@ uses
   Vcl.StdCtrls,
   DRagLint.Console.Model,
   DRagLint.Console.SettingsTab,
+  DRagLint.Console.McpTab,
   DRagLint.Console.Runner,
   DRagLint.Console.ProjectBar,
   DRagLint.Console.CommandList,
@@ -66,6 +67,7 @@ type
     pcMain: TPageControl;
     tsCommands: TTabSheet;
     tsSettings: TTabSheet;
+    tsMcp: TTabSheet;
     mnuMain: TMainMenu;
     mniOptions: TMenuItem;
     mniAskBeforeWrites: TMenuItem;
@@ -98,6 +100,7 @@ type
     FTestNames: Boolean;
     FStateFile: string;
     FSettingsTab: TDLSettingsTab;
+    FMcpTab: TDLMcpTab;
     FState: string;
     FCommandsFile: string;
     FSaveTo: string;
@@ -193,6 +196,8 @@ begin
   FSettingsTab.Align := alClient;
   FSettingsTab.LoadFromStore;
   FSettingsTab.OnAskChanged := SettingsAskChanged;
+  FMcpTab := TDLMcpTab.CreateIn(tsMcp);
+  FMcpTab.Align := alClient;
   ProjectBar.OnOpenProject := ProjectOpenRequested;
   ProjectBar.OnDbChange := DbChanged;
   ProjectBar.OnReloadEngine := ReloadEngine;
@@ -210,6 +215,7 @@ begin
   begin
     MarkTree(Self);
     FSettingsTab.MarkPages;
+    FMcpTab.MarkForTests;
   end;
   LoadEngine;
   if ProjectBar.Project <> '' then
@@ -344,6 +350,7 @@ var
 begin
   FEngine := LocateEngine(FEngineHint, TPath.GetDirectoryName(ParamStr(0)), Tried);
   RunPanel.Engine := FEngine;
+  FMcpTab.Configure(FEngine, ProjectBar.Db);
   if FEngine = '' then
     ProjectBar.EngineText := 'engine not found; tried: ' + string.Join('; ', Tried)
   else
@@ -432,6 +439,7 @@ end;
 procedure TDLConsoleForm.DbChanged(pSender: TObject);
 begin
   ParamForm.RefreshDefaults(ProjectBar.Project, ProjectBar.Db);
+  FMcpTab.Configure(FEngine, ProjectBar.Db);
 end;
 
 procedure TDLConsoleForm.CommandPicked(pSender: TObject; pIndex: Integer);

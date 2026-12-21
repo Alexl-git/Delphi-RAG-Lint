@@ -90,7 +90,8 @@ function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
 /// <param name="pStore">The project index; may be nil.</param>
 /// <returns>The repository file (it need not exist); '' = none configured.</returns>
 /// <remarks>
-/// For rules that have only the index: the project is --project of a lint / lint-all command line, else the
+/// --repo &lt;file&gt; of a lint / lint-all command line wins (2.2 S2: CLIENT and SERVER can lint against COMMON's file).
+/// Else, for rules that have only the index: the project is --project of a lint / lint-all command line, else the
 /// manifest section that owns the index, else &lt;dir&gt;\&lt;base&gt;.dproj for &lt;dir&gt;\_D-RAG\&lt;base&gt;.sqlite when
 /// it exists, else the project the index recorded (IndexRecordedProject). Not cached; see
 /// DRagLint.V154.SCHEMA.Support.
@@ -107,6 +108,11 @@ function RunSchemaRules(const pStore: ISymbolStore; const pRepoFile: string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;
+
+/// <summary>--repo &lt;file&gt; of this run's own command line, expanded (2.2 S2).</summary>
+/// <returns>'' when the run is not lint / lint-all or names no --repo.</returns>
+/// <remarks>Reads ParamStr only; thread-safe. SchemaRepositoryOf lets it win; a cache of located repositories keys on it.</remarks>
+function RepoOfCommandLine: string;
 
 /// <summary>The project file an index recorded about itself: the .dproj beside its one program / package file.</summary>
 /// <param name="pDb">The index (.sqlite); opened read-only and closed again.</param>
@@ -168,7 +174,8 @@ function NoSchemaFactsNote(const pRepoFile: string): string;
 /// <summary>The banner of a run against schema facts.</summary>
 /// <param name="pRepo">An open repository with schema facts.</param>
 /// <param name="pRepoFile">The repository file.</param>
-/// <returns>One line.</returns>
+/// <returns>One line; a second line (its own `drag-lint: ` prefix) when the repository is older than REPO_SCHEMA_VERSION:
+/// it names the file, both versions and `repo migrate --apply` (2.2 S2).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.SchemaRules.RunSchemaRules (DRagLint.Lint.SchemaRules.pas), DRagLint.V154.SCHEMA.Support.Refresh (DRagLint.V154.SCHEMA.Support.pas)</para>
@@ -205,7 +212,7 @@ function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFi
 /// <param name="pResult">What RunSchemaRules returned.</param>
 /// <param name="pQuiet">True suppresses everything (lint --quiet).</param>
 /// <remarks>
-/// At most one line per process, so a run over many files says it once. The banner and the note
+/// At most one line per run (BeginSchemaReport starts a run), so a run over many files says it once. The banner and the note
 /// of a Broken repository always show; the ordinary silence notes only with DRAGLINT_DEBUG set.
 /// Not thread-safe; call from the main thread.
 /// <!-- drag-lint:auto BEGIN -->
@@ -215,6 +222,10 @@ function RunLocalNaming(const pStore: ISymbolStore; const pRepoFile: string; pFi
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
+
+/// <summary>Lets ReportSchemaRun speak again: a run (lint, lint-all) calls it first, so an in-process host that lints twice hears the banner twice.</summary>
+/// <remarks>Not thread-safe; call from the main thread before the run starts.</remarks>
+procedure BeginSchemaReport;
 
 implementation
 
@@ -250,6 +261,7 @@ const
   NOTE_NO_FACTS = 'schema rules: field repository %s holds no schema facts';
   NOTE_NOT_FOUND = 'schema rules: field repository %s not found';
   NOTE_OPEN_FAILED = 'schema rules: field repository %s cannot be opened: %s';
+  NOTE_OLD_SCHEMA = 'schema rules: field repository %s is schema %d, this engine writes %d -- run repo migrate --apply --repo "%s"';
   PROP_SIZE = 'Size';
   PROP_MAXLEN = 'MaxLength';
   { G-72: the prefixes of a local named after a field, longest first. }
@@ -257,6 +269,7 @@ const
   DPROJ_EXT = '.dproj';
   DRAG_DIR = '_D-RAG';
   PROJECT_SWITCH = '--project';
+  REPO_SWITCH = '--repo';
 
 type
   { What kind of target a symbol is: an ORM field / property takes `X := rhs`, a dataset field
@@ -1227,9 +1240,14 @@ end;
 function SchemaFactsBanner(pRepo: TFDConnection; const pRepoFile: string): string;
 var
   VInfo: TSchemaInfo;
+  VVersion: Integer;
 begin
   VInfo := SchemaInfo(pRepo);
   Result := Format('schema facts %s (%s) from %s', [VInfo.ReadAtUtc, VInfo.Source, ExtractFileName(pRepoFile)]);
+  VVersion := RepoSchemaVersion(pRepo);
+  { 2.2 S2: an old repository still serves its facts, but says so once, with the fix }
+  if VVersion < REPO_SCHEMA_VERSION then
+    Result := Result + sLineBreak + 'drag-lint: ' + Format(NOTE_OLD_SCHEMA, [ExtractFileName(pRepoFile), VVersion, REPO_SCHEMA_VERSION, pRepoFile]);
 end;
 
 { --project of this run's own command line; '' when the run is not lint / lint-all or names none. }
@@ -1325,11 +1343,25 @@ begin
     Result := ExpandFileName(VPick);
 end;
 
+function RepoOfCommandLine: string;
+var
+  VIdx: Integer;
+begin
+  Result := '';
+  if not MatchText(ParamStr(1), ['lint', 'lint-all']) then
+    Exit;
+  for VIdx := 2 to ParamCount - 1 do
+    if SameText(ParamStr(VIdx), REPO_SWITCH) then
+      Exit(ExpandFileName(ParamStr(VIdx + 1)));
+end;
+
 function SchemaRepositoryOf(const pStore: ISymbolStore): string;
 var
   VProject: string;
 begin
-  Result := '';
+  Result := RepoOfCommandLine;
+  if Result <> '' then
+    Exit;
   VProject := ProjectOfCommandLine;
   if (VProject = '') and (pStore is TSQLiteSymbolStore) then
     VProject := ProjectOfIndex((pStore as TSQLiteSymbolStore).DbPath);
@@ -1400,8 +1432,13 @@ begin
 end;
 
 var
-  { ReportSchemaRun spoke already in this process. }
+  { ReportSchemaRun spoke already in this run. }
   GReported: Boolean = False;
+
+procedure BeginSchemaReport;
+begin
+  GReported := False;
+end;
 
 procedure ReportSchemaRun(const pResult: TSchemaLintResult; pQuiet: Boolean);
 var

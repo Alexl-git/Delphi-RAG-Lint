@@ -1,18 +1,18 @@
 {
   "id": "datamodule-split",
-  "title": "datamodule split --plan",
+  "title": "datamodule split",
   "group": "refactoring",
   "owner": "ENGINE",
   "status": "experimental",
   "since": "2.1.0",
-  "summary": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
-  "intro": "Read this when a data module has grown too big and you want to know where it would split. The plan groups components that belong together (master and detail, a lookup, a data source and its dataset), groups those by the units and forms that use them, and proposes parts with their handlers, routines and the consumers to rewrite. Shared connections stay. A cut that would break code is refused with its name and line. Plan only; nothing is written.",
+  "summary": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback",
+  "intro": "Read this when a data module has grown too big. --plan groups components that belong together, groups those by the units and forms that use them, and proposes parts with their handlers, routines and consumers; a cut that would break code is refused with its name and line. --part N --preview-json shows every edit of moving one part into a new module and writes nothing; --part N --apply makes them: the project builds before, the files are written, it builds again, and a failure puts every file back.",
   "wikiPage": "datamodule-split",
   "surfaces": [
     {
       "type": "cli",
       "verb": "datamodule",
-      "usage": "drag-lint datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]",
+      "usage": "drag-lint datamodule split (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]",
       "flags": [
         {
           "name": "--name",
@@ -39,14 +39,48 @@
         {
           "name": "--format",
           "arg": "text|json"
+        },
+        {
+          "name": "--part",
+          "arg": "<N>"
+        },
+        {
+          "name": "--preview-json"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--plan-hash",
+          "arg": "<H>"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<rsvars.bat>"
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64"
         }
       ],
       "helpOrder": 142,
-      "help": ["  drag-lint datamodule split   (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]", "                               2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in", "                               report. Components that belong together (master / detail, lookups, a data source and its dataset)", "                               are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is", "                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,", "                               transactions and update objects that several atoms name stay in the original module (core). Output:", "                               per part its components, event handlers, routines and the consumers to rewrite, then the core and", "                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a", "                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is", "                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,", "                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).", "                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,", "                               no module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag."]
+      "help": ["  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]", "                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.", "                               --plan (nothing is written): components that belong together (master / detail, lookups, a data source and its", "                               dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is", "                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions", "                               and update objects that several atoms name stay in the original module (core). Output: per part its components,", "                               event handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,", "                               cross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,", "                               class, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,", "                               routines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.", "                               --part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a", "                               refactor-preview/1 document (new unit and .dfm, the module, consumers, .dpr, .dproj); nothing is written; its apply_cmd", "                               is the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).", "                               --part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure", "                               restores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.", "                               --no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.", "                               Refusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),", "                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =", "                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.", "                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag."]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Split Data Module...",
+      "steps": ["Open the data module (form view) or put the caret on its name", "Choose drag-lint > Refactor > Split Data Module...", "Pick the Part from the list (it comes from the plan of the module), set the Threshold if needed, press Preview and read the diff or the refusal", "Press Apply (it needs the active project and saved files); the editor reloads the changed files"]
     },
     {
       "type": "mcp",
       "tool": "datamodule_split_plan"
+    },
+    {
+      "type": "mcp",
+      "tool": "datamodule_split_preview"
     }
   ],
   "audience": "both",
@@ -64,15 +98,23 @@
       "command": "drag-lint datamodule split <module> --plan --threshold 0.9 --db <project.sqlite>"
     },
     {
+      "ask": "What exactly would moving part 1 into its own module change?",
+      "command": "drag-lint datamodule split <module> --part 1 --preview-json --project <x.dproj>   (files with unified hunks, and the apply_cmd)"
+    },
+    {
+      "ask": "Move part 1 into its own module, safely.",
+      "command": "drag-lint datamodule split <module> --part 1 --apply --project <x.dproj>   (builds before and after; a failure restores every file)"
+    },
+    {
       "ask": "How does my assistant ask for the same plan?",
-      "command": "drag-lint serve --db <index>  (then tools/call datamodule_split_plan {\"name\":\"DmMain\",\"threshold\":\"0.5\"})"
+      "command": "drag-lint serve --db <index>  (then tools/call datamodule_split_plan {\"name\":\"DmMain\",\"threshold\":\"0.5\"} or datamodule_split_preview {\"name\":\"DmMain\",\"part\":1,\"project\":\"<x.dproj>\"})"
     }
   ],
   "access": "cli-only",
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "4e20df3d78735dda4550a1a07dda1adbcc74915520a32591e3843310d7082e90"
+    "build": "2.0.1",
+    "surfaceHash": "592a22f41fa3b3c0a7c7b68a7c7cca88044086ec5f37544db66e942259d9500b"
   }
 }

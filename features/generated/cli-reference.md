@@ -24,7 +24,7 @@ Described in [AI chart description](../../docs/wiki/ai-chart-description.md).
 Records a dl:ok review of one finding, so it stops being reported without being fixed.
 
 ```text
-drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)
+drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason "<text>"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. "REVIEWED <yyyy-mm-dd> <why>" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -403,11 +403,12 @@ Described in [compile-check](../../docs/wiki/compile-check.md).
 Returns a compact context bundle for a symbol -- its doc comment, class surface (signatures), the target's own body, and a capped list of callers.
 
 ```text
-drag-lint context --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)
+drag-lint context --task "verb qname" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a "## Wiki" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--dl-only` |  |  |  |
 | `--task` |  |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
@@ -574,7 +575,7 @@ Described in [Create Overload: a second routine of the same name whose body call
 Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them.
 
 ```text
-drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)
+drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a "Fix it" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -659,11 +660,18 @@ drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj
 | `--name` | `<module>` |  |  |
 | `--plan` |  |  |  |
 | `--threshold` | `<N>` |  |  |
+| `--part` | `<N>` |  |  |
+| `--preview-json` |  |  |  |
+| `--apply` |  |  |  |
+| `--plan-hash` | `<H>` |  |  |
+| `--no-backup` |  |  |  |
+| `--rsvars` | `<rsvars.bat>` |  |  |
+| `--platform` | `win32\|win64` |  |  |
 
 Described in:
 
 * [datamodule report](../../docs/wiki/datamodule-report.md)
-* [datamodule split --plan](../../docs/wiki/datamodule-split.md)
+* [datamodule split](../../docs/wiki/datamodule-split.md)
 
 ### deps-report
 
@@ -753,23 +761,26 @@ Described in [doc-forget](../../docs/wiki/Features.md).
 
 ### document
 
-Writes DocInsight documentation into every public declaration a project owns.
+An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint.
 
 ```text
-drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] - generate/repair a managed DocInsight comment
+drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one "AI-written (model, date, facts sha):" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--qname` | `<Foo.TBar.Baz>` |  |  |
+| `--describe-in-remarks` | `bundle` |  |  |
 | `--apply` |  |  |  |
-| `--json` |  |  |  |
 | `--no-backup` |  |  |  |
-| `--migrate-pure` |  |  |  |
 | `--db` | `PATH` |  |  |
+| `--json` |  |  |  |
+| `--migrate-pure` |  |  |  |
+| `--only-stale` |  |  |  |
 
 Described in:
 
+* [AI chart description](../../docs/wiki/ai-chart-description.md)
 * [Auto-Document Whole Project](../../docs/wiki/Auto-Document-Whole-Project.md)
 * [Document it](../../docs/wiki/Document-it.md)
 * [Document project](../../docs/wiki/Document-project.md)
@@ -780,7 +791,7 @@ Described in:
 Documents every public declaration in every indexed unit, with no project scope.
 
 ```text
-drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)
+drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -790,6 +801,7 @@ drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|
 | `--json` |  |  |  |
 | `--no-backup` |  |  |  |
 | `--include-accessors` |  |  |  |
+| `--only-stale` |  |  |  |
 | `--migrate-pure` |  |  |  |
 | `--db` | `PATH` |  |  |
 
@@ -981,10 +993,10 @@ Described in:
 
 ### extract-superclass
 
-Pulls members of a class up into a new base class of the same unit, proved by the compile gate.
+Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate.
 
 ```text
-drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]
+drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -997,6 +1009,7 @@ drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c
 | `--apply` |  |  |  |
 | `--project` | `<X.dproj>` |  |  |
 | `--db` | `<db>` |  |  |
+| `--base-unit` | `<Unit>` |  |  |
 | `--no-backup` |  |  |  |
 | `--no-compile-gate` |  |  |  |
 | `--platform` | `<p>` |  |  |
@@ -1322,11 +1335,12 @@ Described in [ide-release](../../docs/wiki/ide-release.md).
 Reports what would be affected if a chosen symbol changes -- the set of code to retest.
 
 ```text
-drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]
+drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
+| `--dl-only` |  |  |  |
 | `--qname` | `<Foo.Bar>` |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--depth` | `N` |  |  |
@@ -1589,6 +1603,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--name` | `<ident>` |  |  |
 | `--preview-json` |  |  |  |
 | `--config` | `<file>` |  |  |
+| `--repo` | `<file.dlrepo>` |  |  |
 | `--verify-edits` |  |  |  |
 | `--verify-strict` |  |  |  |
 | `--delphi-lsp-config` | `<file>` |  |  |
@@ -1682,6 +1697,7 @@ Described in:
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
+* [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1718,6 +1734,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--apply` |  |  |  |
 | `--fix-rule` | `<id>` |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
+| `--repo` | `<file.dlrepo>` |  |  |
 
 Described in:
 
@@ -1801,6 +1818,8 @@ Described in:
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
+* [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
+* [Weak crypto and certificate-check taint rule](../../docs/wiki/v220-taint-weak-crypto.md)
 
 ### lint-project
 
@@ -1869,6 +1888,8 @@ drag-lint lsp --db <file.sqlite> [--no-exception-facts]
 | `--full-rules` |  |  |  |
 | `--delphi-lsp-bits` | `32\|64` |  |  |
 | `--no-preprocess` |  |  |  |
+| `--typefacts-on-save` |  |  |  |
+| `--typefacts-budget-ms` | `<n>` |  |  |
 
 Described in:
 
@@ -2140,7 +2161,7 @@ Described in [pp-profile](../../docs/wiki/pp-profile.md).
 Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it.
 
 ```text
-drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none]
+drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -2150,7 +2171,8 @@ drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comme
 | `--base` | `<rev>` |  |  |
 | `--output` | `<comment file>` |  |  |
 | `--previous` | `<bundle.zip>` |  |  |
-| `--format` | `markdown\|github` |  |  |
+| `--format` | `markdown\|github\|gitlab` |  |  |
+| `--min-new-coverage` | `<pct>` |  |  |
 | `--fail-on` | `error\|warning\|info\|hint\|none` |  |  |
 
 Described in [pr-report](../../docs/wiki/pr-report.md).
@@ -2278,7 +2300,7 @@ drag-lint query find [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-
 drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)
 drag-lint query ancestors --name <type> [--of <ancestor>] [--db ...] [--json] (transitive class/interface hierarchy)
 drag-lint query descendants --of <ancestor> [--db ...] [--json] (the REVERSE of ancestors: every CLASS descending from <ancestor>, across all scanned DBs. Derived INTERFACES are deliberately excluded -- this backs the conversion editor's class pickers. exit 1 = no such ancestor)
-drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--db ...] [--json]
+drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]
 drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]
 drag-lint query type-usage --in <file.pas> (--names A,B,C | --names-file <f>) [--db ...] [--json]
 drag-lint query typecat --name <type> [--db ...] [--json] (resolve type category: float/string/class/interface/...)
@@ -2304,6 +2326,7 @@ drag-lint query unit-usage --unit <UnitName> [--in <file.pas>] [--db ...] [--jso
 | `--public` |  |  |  |
 | `--target` | `<IFoo\|TFoo>` |  |  |
 | `--of` | `<ancestor>` |  |  |
+| `--dl-only` |  |  |  |
 | `--context` | `N` |  |  |
 | `--resolved` |  | precise callers via resolved call_edges (grouped by target, certain\|ambiguous); a PROPERTY/FIELD name lists its bound accesses [certain, read\|write]; an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha) |  |
 | `--qname` | `<Unit.TClass.Method>` |  |  |
@@ -2481,6 +2504,7 @@ drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --cli
 drag-lint repo read-dfm (--dfm <file.dfm>[;...] | --project-dfms --db <project index>) [--dataset <Name>] --direction dfm-to-repo (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json] [--db <project index>] (the persistent fields of a form's datasets as a change set: data, calc, lookup, internal-calc and aggregate fields, captions / formats / widths, lookup wiring, OnCalcFields code as CALC_BODY with {{FIELD}} component macros, OnGetText / OnSetText / OnValidate / OnChange code and OnGetDisplayText / OnCustomDrawCell code of TcxGridDBTableView columns (2.0: every other column event of the 14 the forms of two large client/server app clients assign, and every event of a banded / layout column, into DL_LAYOUT_EVENTS, see repo read-grid), the column order of table and banded grid views and each column's in-place editor, PropertiesClassName and its Properties.* lines as the form has them (DL_GRID_COLUMNS; the editor needs schema 5, an older repository gets a warning); 1.69.1: the events of the grid VIEWS themselves into DL_GRID_VIEW_EVENTS (schema 11), the same rows and rules as repo read-grid, an inherited view included; code in generated DLFR regions (hashed or volatile) is not read back; needs a schema-4 repository or later (schema 7: also LOOKUP_DATASET, LOOKUP_CACHE, FIELD_PROPS of non-data fields); text or binary DFM, BDE or FireDAC; the table comes from UpdateTableName, TableName or a one-table SELECT, a join gives every field its own table, a calc reading several tables goes to the child end with {{ALIAS.FIELD}} inputs (alias = the table name) and DL_FIELD_INPUTS / DL_RELATIONS rows (the form's ON / WHERE joins choose the path; a join on a parent key with no FK is offered as a FORM relation, unchecked), a memory table takes the source of its AttachedTo or of a literal AttachTable / CloneCursor / CopyDataSet / CopyData / AppendData / Data := (cycle or two sources = unresolved), a link source, a lookup dataset and a grid's dataset that the module only inherits are read from the DFM of the ancestor form / data module (ancestor class from the unit beside the DFM, the one DFM of the same folder with that root class; not found or two = a warning, nothing picked), AttachTable(X.Table, ...) links to dataset X, an inherited dataset of an inherited form or module is itself read from the ancestor DFM (handler code from the unit of the form that states it), a module dmX.tblY that is not in the form's folder is found through the units the form's unit uses, in the project folder (nearest folder with a .dpr/.dproj/.dpk, up to three levels up) and below it, folders starting with __ or . left out, two candidates = a warning, nothing picked, anything else is listed as UNRESOLVED; with --dataset --json also lists the persistent fields and the repository fields of the table; --db <project index> = the index the lineage facts are read from: a persistent data field without a table column that code fills from other fields is proposed as insert DL_FIELDS_INFO T|F: derived(direct|aggregate); inputs {{..}} + insert DL_FIELD_INPUTS T|F||ALIAS, all unchecked (write them with --select), without it one warning lineage: skipped (no index); no --apply = dry run; exit 1 read / apply failure, 2 usage or a bad --select file) --project-dfms (1.67) reads every DFM the --db project index holds (dfm_objects), instead of a --dfm list. A dataset with no Firebird table (a memory table, a TTable / TQuery with no TableName and no SQL, or a dataset filled by CopyDataSet / AttachedTo from such a one) is read into a DATASET HOME (schema 9): its fields are DL_FIELDS_INFO rows of TABLE_NAME @<Form>.<Dataset>, one DL_DATASET_HOMES row names the form, dataset, class, DFM path, LINKED_FROM and FieldDefs; a home name over 68 characters is blocked, never truncated; a schema-8 repository skips them with one warning. Every other stated property of a data field (Required, EditMask, ReadOnly, Precision, Size of a non-string field; not Origin) goes to FIELD_PROPS. The grid columns of a view on a dataset with no table are stored under its dataset home, those of a view on a CopyDataSet / AttachedTo dataset under the linked table (1.67; before: no TABLE_NAME). A lookup field on a memory table (2.0, schema 12) stores the dataset home as DESTTABLE and one DL_DATASET_ORIGINS change: the source tables or SQL, the unit and routine that fills it and the fill pattern, traced in the --db project index; not found = unknown with the reason, never guessed.
 drag-lint repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]
 drag-lint repo read-grid --dfm <file.dfm> [--unit <file.pas>] [--from <view>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]
+drag-lint repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]
 drag-lint repo regen-plan (--repo <file> | --project <project file>) [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--select <id,...|all>] --output <plan dir> [--json]
 drag-lint repo regen-verify --plan-dir <plan dir> --source "<connection>" --target "<connection>" [--for-swap [--backup-manifest <file>]] [--json]
 drag-lint repo regen-build --plan-dir <plan dir> --target "<connection of a NEW local file>" [--source "<connection>"] [--seed-dir <folder of TABLE.csv>] [--apply | --discard] [--via-modules] [--json]
@@ -2610,6 +2634,7 @@ Described in:
 * [Read a form into the field repository](../../docs/wiki/repo-read-dfm.md)
 * [Datasets of an inherited form or data module](../../docs/wiki/repo-read-dfm-ancestor.md)
 * [Read grid columns into the field repository](../../docs/wiki/repo-read-grid.md)
+* [Memory tables: record which table fills them](../../docs/wiki/repo-read-origins.md)
 * [Database regeneration: plan, build and verify](../../docs/wiki/repo-regen-db.md)
 * [Field repository: ORM preservation proof and run rollback](../../docs/wiki/repo-verify-preserve.md)
 * [Write the field repository into a form](../../docs/wiki/repo-write-dfm.md)
@@ -3101,6 +3126,7 @@ drag-lint usages --name <X> [--width narrow|wide|very-wide] [--db <path>] [--dep
 | `--depth` | `N` |  |  |
 | `--format` |  |  |  |
 | `--json` |  |  |  |
+| `--dl-only` |  |  |  |
 | `--limit` | `N` |  |  |
 | `--rw` |  |  |  |
 | `--in` | `<file>` |  |  |

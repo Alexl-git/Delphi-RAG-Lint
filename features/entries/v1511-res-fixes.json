@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "usages",
       "example": "drag-lint usages --name Application --db <file.sqlite> --library-db <lib.sqlite> --json",
-      "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+      "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
       "flags": [
         {
           "name": "--name",
@@ -153,7 +153,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "88e4ae6f75223e4516c17b7cae9c5a912ba3473e9d8251b09d72130feb1d6e0f"
+    "build": "2.0.1",
+    "surfaceHash": "82c9e9b428175754b43e459037c22867ddb237472317f7de0bd156202121d874"
   }
 }

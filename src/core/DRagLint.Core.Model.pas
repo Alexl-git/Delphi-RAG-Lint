@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.0.1';
+  DRAGLINT_VERSION = '2.1.0';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -364,7 +364,11 @@ const
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, before the 1.70 release; resolver only, no schema change): R1 -- SystemDeclOf
     collapses a System class's forward + full declaration (TObject casts bind again) and a cast binds a type whose unit
     an UNRESOLVED uses entry names ('uses Classes' -> System.Classes.TComponent). }
-  DRAGLINT_EXTRACTOR_VERSION = '2.1.0';
+  { 2.1.0 -> 2.2.0 (2026-12-21, COPYSEL22; the 2.2 merger folds every 2.2 lane into ONE bump): which library units
+    cond-select copies into a project index is decided by content only -- a library unit is current when its bytes and
+    its includes' bytes match the library's files.sha256 rows (was: any include newer than parsed_at), and the
+    selection stamp hashes bytes and the search path, not mtimes. Every project index re-selects its copies once. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.2.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -671,7 +675,12 @@ const
     EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, riding the 1.70.1 extractor bump): R1 forward + full System declaration is one
     type (SystemDeclOf); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit). }
-  DRAGLINT_RESOLVER_VERSION = '2.1.0';
+  { 2.1.0 -> 2.2.0 (2026-12-21, INT22, ONE bump for the 2.2 resolver group, riding the COPYSEL22 extractor bump):
+    R22B X9 pointer deref (inline record after ^, library pointer pointee, second ^ in a library chain); R22C same-result
+    overload chain steps, project-helper tails, Low/High/Copy intrinsic results, N44 inline var typing; R22D bare
+    inherited First/Last of a library generic list ancestor; R22E X11 simple-type helpers (LibraryOracle.SimpleTypeHelper);
+    LSPS7P call_edges.resolved_by + lsp-edges stage; PERF22B fast-row loads (rows identical). }
+  DRAGLINT_RESOLVER_VERSION = '2.2.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -1342,6 +1351,10 @@ type
     /// ambiguous call_edges row; external = refs.external_target is set; name-only = none of
     /// those, the row matched by NAME alone.</remarks>
     Resolution: string;
+    /// <summary>2.2 LSPS7P: call_edges.resolved_by of the site's edge -- '' for a DL edge or no edge,
+    /// RESOLVED_BY_LSP when the edge was bound from a DelphiLSP type fact.</summary>
+    /// <remarks>Filled by FindCallersByName (so also FindCallersByNameWithContext) when the column exists.</remarks>
+    ResolvedBy: string;
   end;
 
   /// <summary>v14 (D5): one resolved call-site edge, written by the
@@ -1564,6 +1577,9 @@ type
     /// <remarks>Filled by FindResolvedCallers' call_edges arm; '' on an index written before 1.68
     /// (no edge_kind column). A consumer that means "calls" skips a non-empty value.</remarks>
     EdgeKind         : string;
+    /// <summary>2.2 LSPS7P: call_edges.resolved_by -- '' for a DL edge (and on every non-call_edges arm),
+    /// RESOLVED_BY_LSP for an edge bound from a DelphiLSP type fact.</summary>
+    ResolvedBy       : string;
   end;
 
   /// <summary>One property access that ran a METHOD accessor (getter or
@@ -3673,6 +3689,9 @@ type
     CallerCount: Integer       ;
     UnitCount  : Integer       ;
     Categories : TArray<string>;
+    /// <summary>2.2 LSPS7P: how many of CallerCount this depth reaches through lsp edges ONLY (edges bound from a
+    /// DelphiLSP type fact; a caller a DL edge also reaches is not counted); 0 with --dl-only and on an index without facts. Text adds [lsp: N], JSON lsp_callers, when set.</summary>
+    LspCallerCount: Integer;
   end;
 
   /// <remarks>
@@ -3812,6 +3831,8 @@ type
     /// <summary>Qualified name of the interface method this site reaches the
     /// bundle's target THROUGH (RB-5 P1); empty for a direct caller.</summary>
     Via        : string ;
+    /// <summary>2.2 LSPS7P: RESOLVED_BY_LSP when the site's edge was bound from a DelphiLSP type fact; '' otherwise.</summary>
+    ResolvedBy : string ;
   end;
 
   /// <summary>Sites reaching a bundle target through one interface method.</summary>
@@ -4340,6 +4361,12 @@ const
   RESOLUTION_EXTERNAL  = 'external';
   /// <summary>See RESOLUTION_EXACT.</summary>
   RESOLUTION_NAME_ONLY = 'name-only';
+
+  /// <summary>2.2 LSPS7P: call_edges.resolved_by of an edge bound from a DelphiLSP type fact. A DL edge
+  /// leaves the column NULL (read back as '').</summary>
+  RESOLVED_BY_LSP = 'lsp';
+  /// <summary>The text-output tag of a row whose edge is RESOLVED_BY_LSP (leading blank included).</summary>
+  LSP_EDGE_TAG = ' [lsp]';
 
   /// <summary>refs.external_kind of a call through an event property or procedural field:
   /// external_target names the PROPERTY / field; the routine behind it is chosen at run time,

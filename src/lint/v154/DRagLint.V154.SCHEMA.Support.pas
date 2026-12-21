@@ -21,6 +21,10 @@ const
   RULE_UNKNOWN = 'schema-unknown-column';
   RULE_TYPE = 'schema-type-mismatch';
   RULE_REQUIRED = 'schema-required-not-set';
+  { 2.2 S2 (typed-rules design R1): a read accessor that loses digits of the column }
+  RULE_PRECISION = 'schema-precision-loss';
+  { 2.2 S3 (R3): a nullable column read into a value type with no IsNull check }
+  RULE_NULLABLE = 'nullable-read-as-value';
 
 /// <summary>The schema facts of the project's field repository.</summary>
 /// <param name="ACtx">The file being linted.</param>
@@ -55,7 +59,7 @@ function FactsOf(const ACtx: TV151FileCtx): ISchemaFacts;
 /// </remarks>
 function MayUseFields(const AFile: string): Boolean;
 
-/// <summary>The three rules on the datasets and the SQL texts of one unit.</summary>
+/// <summary>The three rules on the datasets and the SQL texts of one unit, and schema-precision-loss on its field reads.</summary>
 /// <param name="ACtx">The file.</param>
 /// <param name="AScan">Its datasets.</param>
 /// <param name="AFacts">The repository facts; not nil.</param>
@@ -133,6 +137,8 @@ uses
   , DRagLint.FieldRepo.DfmReadSql
   , DRagLint.FieldRepo.Exceptions
   , DRagLint.Lint.SchemaRules
+  , DRagLint.LSP.TypeFacts
+  , DRagLint.V220.TypedFacts
   ;
 
 const
@@ -293,7 +299,8 @@ var
   Db  : string;
   Note: TSchemaLintResult;
 begin
-  Db:= if ACtx.Store is TSQLiteSymbolStore then (ACtx.Store as TSQLiteSymbolStore).DbPath else '';
+  { the index and the --repo of the run (2.2 S2): an in-process host runs lint after lint }
+  Db:= (if ACtx.Store is TSQLiteSymbolStore then (ACtx.Store as TSQLiteSymbolStore).DbPath else '') + '|' + RepoOfCommandLine;
   TMonitor.Enter(GLock);
   try
     if (GWhereTick = 0) or (not SameText(Db, GWhereDb)) or (GetTickCount64 - GWhereTick > LOCATE_TTL_MS) then
@@ -612,21 +619,251 @@ type
     Source: TBytes;
   end;
 
-function CheckSiteType(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite;
-  const AFact: TSchemaColumn): TArray<TLintFinding>;
+  { One accessor read or write at a field site and where the receiver's type came from. }
+  TAccessRead = record
+    Access : string;
+    Written: Boolean;
+    Source : string;
+    Routine: string;   // text of the routine around the site (nullable-read-as-value)
+    VarName: string;   // the variable that holds the field; '' = none
+  end;
+
+const
+  SOURCE_REPOSITORY = 'field repository';
+  SOURCE_TYPED = 'field repository, receiver type from DelphiLSP';
+
+{ The type finding of one accessor at a field site; ASource says where the receiver's type came from. }
+function TypeFinding(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite;
+  const AFact: TSchemaColumn; const ARead: TAccessRead): TArray<TLintFinding>;
 var
-  Access, Clash: string;
-  Node: TTSNode;
+  Clash: string;
 begin
   Result:= nil;
-  Node  := AccessorOf(ASite.Site.Node);
-  Access:= SourceText(Node, ASite.Source);
-  Clash := if AFact.Calculated then '' else AccessorClash(AFact.Group, Access, IsWritten(Node));
+  Clash:= if AFact.Calculated then '' else AccessorClash(AFact.Group, ARead.Access, ARead.Written);
   if (Clash = '') or Excepted(AFacts, RULE_TYPE, DatasetKeyOf(ACtx, ASite.Data), ASite.Table, ASite.Column) or
      (AScan.OutsideReason(ASite.Data, False) <> '') then
     Exit;
-  Result:= [FindingAt(RULE_TYPE, Format('%s.%s is %s: %s %s (field repository)', [ASite.Table, ASite.Column, AFact.TypeText, Access, Clash]),
+  Result:= [FindingAt(RULE_TYPE, Format('%s.%s is %s: %s %s (%s)', [ASite.Table, ASite.Column, AFact.TypeText, ARead.Access, Clash, ARead.Source]),
     ACtx.Path, ASite.Site.Line, ASite.Site.Col, ASite.Site.EndCol)];
+end;
+
+function CheckSiteType(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite;
+  const AFact: TSchemaColumn): TArray<TLintFinding>;
+var
+  Node: TTSNode;
+  Read: TAccessRead;
+begin
+  Node:= AccessorOf(ASite.Site.Node);
+  Read:= Default(TAccessRead);
+  Read.Access:= SourceText(Node, ASite.Source);
+  Read.Written:= IsWritten(Node);
+  Read.Source:= SOURCE_REPOSITORY;
+  Result:= TypeFinding(ACtx, AScan, AFacts, ASite, AFact, Read);
+end;
+
+{ ---- schema-precision-loss ---- }
+
+const
+  { RDB$FIELD_TYPE codes the rule tells apart }
+  FB_SHORT = 7;
+  FB_LONG = 8;
+  FB_INT64 = 16;
+  FB_DEC16 = 24;
+  FB_DEC34 = 25;
+  FB_INT128 = 26;
+  { significant digits of the storage of an exact column }
+  SHORT_DIGITS = 5;
+  LONG_DIGITS = 10;
+  INT64_DIGITS = 19;
+  INT128_DIGITS = 39;
+  DEC16_DIGITS = 16;
+  DEC34_DIGITS = 34;
+  { what the Delphi types keep }
+  DOUBLE_DIGITS = 15;
+  EXTENDED_DIGITS = 19;      // Win32 Extended; on Win64 it is a Double (15)
+  SINGLE_DIGITS = 7;
+  CURRENCY_DECIMALS = 4;
+  CURRENCY_DIGITS = 19;
+  ORDINAL_READS: array[0..2] of string = ('asinteger', 'aslongword', 'aslargeint');
+  INT32_READS: array[0..1] of string = ('asinteger', 'aslongword');
+  FLOAT_READS: array[0..1] of string = ('asfloat', 'asextended');
+  LARGEINT_ACCESSOR = 'aslargeint';
+  EXTENDED_ACCESSOR = 'asextended';
+  SINGLE_ACCESSOR = 'assingle';
+  CURRENCY_ACCESSOR = 'ascurrency';
+  LOSS_FRACTION = 'rounds the fraction away (12.75 reads 13)';
+  LOSS_LOW32 = 'keeps the low 32 bits: a value past 2147483647 reads wrong, no exception';
+  LOSS_INT64 = 'reads a value past 9223372036854775807 wrong, no exception';
+  LOSS_DIGITS = 'keeps %d significant digits of %d';
+  LOSS_DECIMALS = 'keeps %d decimals of %d';
+  LOSS_CURRENCY = 'keeps %d decimals and %d significant digits of %d';
+
+{ The significant digits the column holds; 0 = not known (a NUMERIC whose precision the repository does not state). }
+function DigitsOf(const AFact: TSchemaColumn): Integer;
+begin
+  if AFact.Scale < 0 then
+    Result:= if AFact.Precision > 0 then AFact.Precision else if AFact.FbType = FB_INT128 then INT64_DIGITS else 0
+  else
+    case AFact.FbType of
+      FB_SHORT: Result:= SHORT_DIGITS;
+      FB_LONG: Result:= LONG_DIGITS;
+      FB_INT64: Result:= INT64_DIGITS;
+      FB_INT128: Result:= INT128_DIGITS;
+      FB_DEC16: Result:= DEC16_DIGITS;
+      FB_DEC34: Result:= DEC34_DIGITS;
+    else
+      Result:= 0;
+    end;
+end;
+
+{ The column type as DDL spells it: NUMERIC(18,4), DECFLOAT(34); else the repository's text. }
+function ExactTypeOf(const AFact: TSchemaColumn): string;
+begin
+  if (AFact.Scale < 0) and (AFact.Precision > 0) then Result:= Format('NUMERIC(%d,%d)', [AFact.Precision, -AFact.Scale])
+  else if AFact.FbType = FB_DEC16 then Result:= Format('DECFLOAT(%d)', [DEC16_DIGITS])
+  else if AFact.FbType = FB_DEC34 then Result:= Format('DECFLOAT(%d)', [DEC34_DIGITS])
+  else Result:= AFact.TypeText;
+end;
+
+{ What reading the column through the accessor loses; '' = nothing certain. Behaviour pinned by DLTester v220lsps2
+  FireDacBehaviour: TLargeintField.AsInteger keeps the low 32 bits, TBCDField / TFMTBCDField.AsInteger and AsLargeInt
+  round the fraction, a TFMTBCDField past the range reads 0 / Low(Int64). Whole-number columns read as floating point
+  are judged by their storage only where every value can be past the float's exact range: AsSingle (2^24) on INTEGER and
+  wider, AsFloat / AsExtended (2^53) on INT128 -- not on BIGINT, whose keys stay far below 2^53. }
+function PrecisionLoss(const AFact: TSchemaColumn; const AAccessor: string): string;
+var
+  Name    : string;
+  Digits  : Integer;
+  Fraction: Boolean;
+  Decimal : Boolean;
+begin
+  Result  := '';
+  Name    := LowerCase(AAccessor);
+  Digits  := DigitsOf(AFact);
+  Decimal := AFact.FbType in [FB_DEC16, FB_DEC34];
+  Fraction:= (AFact.Scale < 0) or Decimal;
+  if (AFact.Group <> scgNumber) or AFact.Calculated or ((Digits = 0) and (not Fraction)) then Exit;
+  if MatchStr(Name, ORDINAL_READS) then
+  begin
+    if Fraction then Result:= LOSS_FRACTION
+    else if MatchStr(Name, INT32_READS) and (AFact.FbType in [FB_INT64, FB_INT128]) then Result:= LOSS_LOW32
+    else if (Name = LARGEINT_ACCESSOR) and (AFact.FbType = FB_INT128) then Result:= LOSS_INT64;
+  end
+  else if MatchStr(Name, FLOAT_READS) then
+  begin
+    var Keeps: Integer:= if Name = EXTENDED_ACCESSOR then EXTENDED_DIGITS else DOUBLE_DIGITS;
+    { DECFLOAT(16) is decimal64, the counterpart of a Double: its 16th digit is not reported (design R1) }
+    if (Fraction or (AFact.FbType = FB_INT128)) and (AFact.FbType <> FB_DEC16) and (Digits > Keeps) then
+      Result:= Format(LOSS_DIGITS, [Keeps, Digits]);
+  end
+  else if Name = SINGLE_ACCESSOR then
+  begin
+    if Digits > SINGLE_DIGITS then Result:= Format(LOSS_DIGITS, [SINGLE_DIGITS, Digits]);
+  end
+  else if Name = CURRENCY_ACCESSOR then
+  begin
+    if Decimal then Result:= Format(LOSS_CURRENCY, [CURRENCY_DECIMALS, CURRENCY_DIGITS, Digits])
+    else if -AFact.Scale > CURRENCY_DECIMALS then Result:= Format(LOSS_DECIMALS, [CURRENCY_DECIMALS, -AFact.Scale]);
+  end;
+end;
+
+function PrecisionFinding(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite;
+  const AFact: TSchemaColumn; const ARead: TAccessRead): TArray<TLintFinding>;
+var
+  Loss: string;
+begin
+  Result:= nil;
+  if (ARead.Access = '') or ARead.Written then Exit;
+  Loss:= PrecisionLoss(AFact, ARead.Access);
+  if (Loss = '') or Excepted(AFacts, RULE_PRECISION, DatasetKeyOf(ACtx, ASite.Data), ASite.Table, ASite.Column) or
+     (AScan.OutsideReason(ASite.Data, False) <> '') then
+    Exit;
+  Result:= [FindingAt(RULE_PRECISION, Format('%s.%s is %s: %s %s (%s)', [ASite.Table, ASite.Column,
+    ExactTypeOf(AFact), ARead.Access, Loss, ARead.Source]), ACtx.Path, ASite.Site.Line, ASite.Site.Col, ASite.Site.EndCol)];
+end;
+
+function CheckSitePrecision(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts;
+  const ASite: TFieldSite; const AFact: TSchemaColumn): TArray<TLintFinding>;
+var
+  Node: TTSNode;
+  Read: TAccessRead;
+begin
+  Node:= AccessorOf(ASite.Site.Node);
+  Read:= Default(TAccessRead);
+  Read.Access:= SourceText(Node, ASite.Source);
+  Read.Written:= IsWritten(Node);
+  Read.Source:= SOURCE_REPOSITORY;
+  Result:= PrecisionFinding(ACtx, AScan, AFacts, ASite, AFact, Read);
+end;
+
+{ ---- nullable-read-as-value ---- }
+
+const
+  NULL_AS_ZERO: array[0..7] of string = ('asinteger', 'aslongword', 'aslargeint', 'asfloat', 'assingle', 'asextended', 'ascurrency', 'asbcd');
+  NULL_AS_DATE = 'asdatetime';
+  NULL_ZERO_TEXT = '0';
+  NULL_DATE_TEXT = 'the date 1899-12-30';
+  NULL_FALSE_TEXT = 'False';
+  KIND_ROUTINE_NODE = 'defProc';
+
+{ What a NULL reads as through the accessor; '' = the accessor does not turn NULL into a value. }
+function NullReadsAs(const AAccess: string): string;
+var
+  Name: string;
+begin
+  Name:= LowerCase(AAccess);
+  if MatchStr(Name, NULL_AS_ZERO) then Result:= NULL_ZERO_TEXT
+  else if Name = NULL_AS_DATE then Result:= NULL_DATE_TEXT
+  else if Name = BOOL_ACCESSOR then Result:= NULL_FALSE_TEXT
+  else Result:= '';
+end;
+
+{ The text of the routine around a node; '' = none. }
+function RoutineTextOf(const ANode: TTSNode; const ASrc: TBytes): string;
+var
+  Up: TTSNode;
+begin
+  Up:= ANode;
+  while (not Up.IsNull) and (Up.NodeType <> KIND_ROUTINE_NODE) do Up:= Up.Parent;
+  Result:= SourceText(Up, ASrc);
+end;
+
+{ The routine asks IsNull of this field: FieldByName('X').IsNull, or V.IsNull for the variable that holds it. }
+function AsksIsNull(const ARoutine, AColumn, AVar: string): Boolean;
+begin
+  Result:= TRegEx.IsMatch(ARoutine, '''' + TRegEx.Escape(AColumn) + '''\s*\)\s*\.IsNull\b', [roIgnoreCase]) or
+    ((AVar <> '') and TRegEx.IsMatch(ARoutine, '\b' + TRegEx.Escape(AVar) + '\s*\.IsNull\b', [roIgnoreCase]));
+end;
+
+function NullFinding(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite;
+  const AFact: TSchemaColumn; const ARead: TAccessRead): TArray<TLintFinding>;
+var
+  Reads: string;
+begin
+  Result:= nil;
+  if ARead.Written or AFact.NotNull or AFact.Calculated or (AFact.Group not in [scgNumber, scgDateTime, scgBoolean]) then Exit;
+  Reads:= NullReadsAs(ARead.Access);
+  if (Reads = '') or (AccessorClash(AFact.Group, ARead.Access, False) <> '') or AsksIsNull(ARead.Routine, ASite.Column, ARead.VarName) or
+     Excepted(AFacts, RULE_NULLABLE, DatasetKeyOf(ACtx, ASite.Data), ASite.Table, ASite.Column) or
+     (AScan.OutsideReason(ASite.Data, False) <> '') then
+    Exit;
+  Result:= [FindingAt(RULE_NULLABLE, Format('%s.%s is nullable (%s): %s reads NULL as %s, and this routine never asks IsNull (%s)',
+    [ASite.Table, ASite.Column, AFact.TypeText, ARead.Access, Reads, ARead.Source]), ACtx.Path, ASite.Site.Line, ASite.Site.Col, ASite.Site.EndCol)];
+end;
+
+function CheckSiteNull(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite;
+  const AFact: TSchemaColumn): TArray<TLintFinding>;
+var
+  Node: TTSNode;
+  Read: TAccessRead;
+begin
+  Node:= AccessorOf(ASite.Site.Node);
+  Read:= Default(TAccessRead);
+  Read.Access:= SourceText(Node, ASite.Source);
+  Read.Written:= IsWritten(Node);
+  Read.Source:= SOURCE_REPOSITORY;
+  Read.Routine:= RoutineTextOf(ASite.Site.Node, ASite.Source);
+  Result:= NullFinding(ACtx, AScan, AFacts, ASite, AFact, Read);
 end;
 
 function CheckSiteName(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASite: TFieldSite): TArray<TLintFinding>;
@@ -643,34 +880,156 @@ begin
     [ASite.Data.Name, ASite.Table, ASite.Column]), ACtx.Path, ASite.Site.Line, ASite.Site.Col, ASite.Site.EndCol)];
 end;
 
+{ The field sites the plain scan resolved to a table and a column, by the start byte of their member name. }
+function KnownSites(const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASource: TBytes): TDictionary<Cardinal, TFieldSite>;
+var
+  Item  : TFieldSite;
+  Reason: string;
+  Data  : TSqlDataset;
+  Site  : TSqlSite;
+begin
+  Result:= TDictionary<Cardinal, TFieldSite>.Create;
+  Item.Source:= ASource;
+  for Data in AScan.Datasets do
+    for Site in Data.Sites do
+    begin
+      Item.Data:= Data;
+      Item.Site:= Site;
+      if (Site.Kind = sskField) and Site.Known and SpeaksDatabase(Data.DataClass) and
+         AScan.ColumnOf(Item.Data, Item.Site.Text, Item.Table, Item.Column, Reason) and AFacts.KnowsTable(Item.Table) then
+        Result.AddOrSetValue(Site.Node.StartByte, Item);
+    end;
+end;
+
+{ The dataset a `with` body call binds to: the LAST target (Delphi looks the innermost target up first), when the scan knows
+  it as a database dataset. }
+function WithDataset(const AScan: TSqlTextScan; const ASite: TTypedSite): TSqlDataset;
+var
+  Data: TSqlDataset;
+begin
+  Result:= nil;
+  if Length(ASite.WithTargets) = 0 then Exit;
+  for Data in AScan.Datasets do
+    if SameText(Data.Name, ASite.WithTargets[High(ASite.WithTargets)]) and SpeaksDatabase(Data.DataClass) then Exit(Data);
+end;
+
+const
+  TFIELD_CLASS_PATTERN = '^T[A-Za-z0-9_]*Field$';
+  DATASET_BASE = 'TDataSet';
+
+{ The DelphiLSP answer says what the shape of the site suggests: a with-body FieldByName declared by a dataset class, a
+  variable typed as a TField class. }
+function FactConfirms(const ASite: TTypedSite; const AFact: TTypeFact): Boolean;
+begin
+  if AFact.Outcome <> tfoAnswered then Exit(False);
+  Result:= if ASite.Kind = tskWithCall then SameText(AFact.OwnerQName, DATASET_BASE) or SpeaksDatabase(AFact.OwnerQName)
+    else TRegEx.IsMatch(AFact.LspTypeText, TFIELD_CLASS_PATTERN);
+end;
+
+{ The rules at the sites that need a DelphiLSP fact: a FieldByName in a `with` body and a variable that holds a field. A site
+  with no valid fact is silent and counted (DRagLint.V220.TypedFacts). }
+function CheckTypedSites(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts; const ASource: TBytes;
+  ATypes, APrecise, ANulls: Boolean): TArray<TLintFinding>;
+var
+  Known: TDictionary<Cardinal, TFieldSite>;
+  Typed: TTypedFacts;
+  Sites: TArray<TTypedSite>;
+  Site : TTypedSite;
+  Item : TFieldSite;
+  Data : TSqlDataset;
+  Fact : TTypeFact;
+  Col  : TSchemaColumn;
+  Look : TTypedLookup;
+  Read : TAccessRead;
+  Reason: string;
+begin
+  Result:= nil;
+  NoteTypedRulesRan;
+  Sites:= CollectTypedSites(ACtx.Path);
+  if Length(Sites) = 0 then Exit;
+  Typed:= if ACtx.Store is TSQLiteSymbolStore then TypedFactsFor((ACtx.Store as TSQLiteSymbolStore).DbPath) else nil;
+  Known:= KnownSites(AScan, AFacts, ASource);
+  try
+    for Site in Sites do
+    begin
+      if Site.Kind = tskWithCall then
+      begin
+        Data:= WithDataset(AScan, Site);
+        Item:= Default(TFieldSite);
+        if (Data = nil) or Known.ContainsKey(Site.Origin.StartByte) then Continue;
+        Item.Data:= Data;
+        if (not AScan.ColumnOfInWith(Data, Site.FieldName, Item.Table, Item.Column, Reason)) or (not AFacts.KnowsTable(Item.Table)) then Continue;
+      end
+      else if not Known.TryGetValue(Site.Origin.StartByte, Item) then Continue;
+      if (Site.Accessor = '') or (not AFacts.FindColumn(Item.Table, Item.Column, Col)) then Continue;
+      Look:= if Typed = nil then tlNone else Typed.Lookup(ACtx.Path, Site.Line, Site.Col, Fact);
+      CountTyped(Look);
+      if (Look <> tlFound) or (not FactConfirms(Site, Fact)) then Continue;
+      Item.Source:= ASource;
+      Item.Site.Line:= Site.Line;
+      Item.Site.Col:= Site.Col;
+      Item.Site.EndCol:= Site.EndCol;
+      Read:= Default(TAccessRead);
+      Read.Access:= Site.Accessor;
+      Read.Written:= Site.Written;
+      Read.Source:= SOURCE_TYPED;
+      Read.Routine:= RoutineTextOf(Site.Node, ASource);
+      Read.VarName:= if Site.Kind = tskVarRead then Site.Name else '';
+      if ATypes then Result:= Result + TypeFinding(ACtx, AScan, AFacts, Item, Col, Read);
+      if APrecise then Result:= Result + PrecisionFinding(ACtx, AScan, AFacts, Item, Col, Read);
+      if ANulls then Result:= Result + NullFinding(ACtx, AScan, AFacts, Item, Col, Read);
+    end;
+  finally
+    Known.Free;
+  end;
+end;
+
+{ The table and column behind a field site: the table the dataset states (SQL text or TableName), else (2.2 LSPSORIG) the
+  one table the field repository records as the origin of a memory table the class owns -- the DL_DATASET_ORIGINS rows
+  of `@Class.Field` that repo read-origins traced; never a table picked by field name. }
+function SiteColumn(const AFacts: ISchemaFacts; var AItem: TFieldSite): Boolean;
+var
+  Reason: string;
+begin
+  if SpeaksDatabase(AItem.Data.DataClass) and TSqlTextScan.ColumnOf(AItem.Data, AItem.Site.Text, AItem.Table, AItem.Column, Reason) then
+    Exit(True);
+  AItem.Table:= if (AItem.Data.Scope = ssMember) and (AItem.Data.OwnerClass <> '') then
+    AFacts.OriginTable(AItem.Data.OwnerClass, AItem.Data.Name) else '';
+  AItem.Column:= UpperCase(AItem.Site.Text);
+  Result:= AItem.Table <> '';
+end;
+
 function CheckSites(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 var
   Item  : TFieldSite;
   Fact  : TSchemaColumn;
-  Reason: string;
   Data  : TSqlDataset;
   Site  : TSqlSite;
-  Names, Types: Boolean;
+  Names, Types, Precise, Nulls: Boolean;
 begin
   Result:= nil;
-  Names := ACtx.Wants(RULE_UNKNOWN);
-  Types := ACtx.Wants(RULE_TYPE);
-  if not (Names or Types) then Exit;
+  Names  := ACtx.Wants(RULE_UNKNOWN);
+  Types  := ACtx.Wants(RULE_TYPE);
+  Precise:= ACtx.Wants(RULE_PRECISION);
+  Nulls  := ACtx.Wants(RULE_NULLABLE);
+  if not (Names or Types or Precise or Nulls) then Exit;
   Item.Source:= TAstParseCache.Get(ACtx.Path).Src;
   for Data in AScan.Datasets do
     for Site in Data.Sites do
     begin
       Item.Data:= Data;
       Item.Site:= Site;
-      if (Site.Kind <> sskField) or (not Site.Known) or (not SpeaksDatabase(Data.DataClass)) or
-         (not AScan.ColumnOf(Item.Data, Item.Site.Text, Item.Table, Item.Column, Reason)) or (not AFacts.KnowsTable(Item.Table)) then
+      if (Site.Kind <> sskField) or (not Site.Known) or (not SiteColumn(AFacts, Item)) or (not AFacts.KnowsTable(Item.Table)) then
         Continue;
       if AFacts.FindColumn(Item.Table, Item.Column, Fact) then
       begin
         if Types then Result:= Result + CheckSiteType(ACtx, AScan, AFacts, Item, Fact);
+        if Precise then Result:= Result + CheckSitePrecision(ACtx, AScan, AFacts, Item, Fact);
+        if Nulls then Result:= Result + CheckSiteNull(ACtx, AScan, AFacts, Item, Fact);
       end
       else if Names then Result:= Result + CheckSiteName(ACtx, AScan, AFacts, Item);
     end;
+  if Types or Precise or Nulls then Result:= Result + CheckTypedSites(ACtx, AScan, AFacts, Item.Source, Types, Precise, Nulls);
 end;
 
 function CheckUnit(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TLintFinding>;

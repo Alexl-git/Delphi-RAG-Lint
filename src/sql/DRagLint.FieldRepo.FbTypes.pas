@@ -134,7 +134,8 @@ begin
     Entry(FB_TYPE_BLOB + FB_SUBTYPE_ADD, 'AsString', 'TStringList')];
 end;
 
-{ Finds the entry for (pType, pSubType); False for any sub_type other than 0 / 1. }
+{ Finds the entry for (pType, pSubType); False for any sub_type other than 0 / 1, except that the integer types
+  7 / 8 / 16 with sub_type 1 (NUMERIC) or 2 (DECIMAL) are scaled decimals and map to the BCD entry. }
 function FindEntry(pType, pSubType: Integer; out pEntry: TFbTypeEntry): Boolean;
 var
   Key: Integer;
@@ -142,6 +143,11 @@ var
 begin
   Result := False;
   pEntry := Default(TFbTypeEntry);
+  if (pType in [FB_TYPE_SHORT, FB_TYPE_LONG, FB_TYPE_INT64]) and (pSubType in [1, 2]) then
+  begin
+    pEntry := Entry(pType + pSubType * FB_SUBTYPE_ADD, 'AsBCD', 'TBCD');
+    Exit(True);
+  end;
   if (pSubType <> 0) and (pSubType <> 1) then
     Exit;
   Key := if pSubType = 1 then pType + FB_SUBTYPE_ADD else pType;

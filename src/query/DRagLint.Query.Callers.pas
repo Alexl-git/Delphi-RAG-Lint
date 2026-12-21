@@ -120,6 +120,9 @@ type
     /// an ADDRESS call_edges row (the routine is assigned or passed there, not called); '' otherwise.
     /// The CLI's --json adds "edge" only when it is set.</summary>
     EdgeKind   : string ;
+    /// <summary>2.2 LSPS7P: RESOLVED_BY_LSP when the row's call edge was bound from a DelphiLSP type fact; '' for a DL
+    /// edge and every other row. Text adds LSP_EDGE_TAG, --json adds "resolved_by": "lsp", only when it is set.</summary>
+    ResolvedBy : string ;
   end;
 
   /// <remarks>
@@ -872,6 +875,7 @@ begin
   Result.Mode        := ARC.Mode          ;
   Result.TargetQName := ATargetQName      ;
   Result.EdgeKind    := ARC.EdgeKind      ;  { 1.68: '' for a call }
+  Result.ResolvedBy  := ARC.ResolvedBy    ;  { 2.2 LSPS7P: '' for a DL edge }
   { Line is the caller SYMBOL's own start line (routine-granular; the CLI's
     caller_line, omitted when the enclosing symbol is unknown). The site
     is CallSiteLine above. }

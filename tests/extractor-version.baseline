@@ -1422,4 +1422,6 @@
 # superseded (same version, re-pinned without a bump): 2.1.0|1583e89e1a231da9a52ca0e3006a0fbe425898dae35ace2877ce0e5ec44dc9a1
 #   2026-12-21 INT21h: resolver group X8 / X7 / EXPRTYPE + DRAGLINT_RESOLVER_VERSION 2.1.0 in Core.Model -- resolve-pass code only, no parse/emit change; hash-only
 # superseded (same version, re-pinned without a bump): 2.1.0|a3ff5296c2f07bb59785dce80768d3615be08c0d8e1bcdfa63e9f147df4ea71b
-2.1.0|ed54cea32ecc4cef39545774c68c2d98dec6d11c6e52177c34b2b0ef78a53a5f
+# superseded: 2.1.0|ed54cea32ecc4cef39545774c68c2d98dec6d11c6e52177c34b2b0ef78a53a5f
+#   2026-12-21 2.1.0 -> 2.2.0 (INT22, ONE extractor bump for 2.2): COPYSEL22 cond-select copies library units by content (files.sha256 of unit + includes, stamp cs2 hashes bytes + search path); the 2.2 resolver group (R22B/C/D/E, LSPS7P lsp-edges + resolved_by column, PERF22B fast-row loads) rides the same re-parse.
+2.2.0|603b77ddd31f73bdab92f347d6df6b12ba9644f046635c36c573ac91886bfc9c

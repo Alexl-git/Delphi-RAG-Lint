@@ -182,6 +182,9 @@ const
     'let now={kind:"",at:0},lastStep=0,picked=null,first=true,wanted=null;' + LF +
     '' + LF +
     'function setPanel(nodes){panel.hidden=false;panel.replaceChildren(...nodes.filter(n=>n));panel.scrollTop=0;}' + LF +
+    '/* the wiki page of an area, unit or class, when the page was written for a wiki */' + LF +
+    'const WL=(()=>{const e=$("wiki-links");return e?JSON.parse(e.textContent):{};})();' + LF +
+    'function wiki(key){return WL[key]?put(el("div","act"),link("Read in the wiki",WL[key],"btn")):null;}' + LF +
     'function showGuide(){panel.hidden=false;panel.replaceChildren(...aboutColour(),...(colour.value?[]:guide));panel.scrollTop=0;}' + LF +
     'function title(text,kind){const h=el("h2","",text);return put(el("div"),h,el("p","muted",kind));}' + LF +
     'function sumOf(list,f){return list.reduce((n,x)=>n+f(x),0);}' + LF +
@@ -312,7 +315,7 @@ const
     '  },LISTED));' + LF +
     '  view.replaceChildren(put(el("div","cols"),areaSide("Used by",areaUsers[a],"No other area uses it."),mid,areaSide("Uses",areaUses[a],"It uses no other area.")));' + LF +
     '  setPanel([title(x.name,"Area, "+num(x.units.length,"unit")+", "+num(classes,"class","classes")),' + LF +
-    '    put(el("div","act"),link("Show on the map",mapRef(homeMap[a]),"btn")),' + LF +
+    '    put(el("div","act"),link("Show on the map",mapRef(homeMap[a]),"btn")),wiki("area="+x.id),' + LF +
     '    ...facts(x.units),el("h3","","Folder"),el("p","name",x.folder==="."?"The top folder":x.folder),' + LF +
     '    el("h3","","Why is this an area?"),el("p","name",x.rule)]);' + LF +
     '  panel.querySelector(".act a").onclick=()=>{wanted=homeBox[a];};' + LF +
@@ -337,7 +340,7 @@ const
     '  if(free.length)put(mid,el("h3","","Routines outside these classes ("+free.length+")"),list(free,r=>codeRow(r.at,r.name),SIDE));' + LF +
     '  view.replaceChildren(put(el("div","cols"),unitSide("Used by",users[u],l=>l.from,"No unit of this project uses it."),mid,unitSide("Uses",uses[u],l=>l.to,"It uses no other unit of this project.")));' + LF +
     '  setPanel([title(x.name,"Unit, used by "+x.users+", uses "+sumOf(uses[u],l=>l.uses?1:0)),summary(x)||el("p","muted","No summary in the source."),' + LF +
-    '    put(el("div","act"),source(u,x.line,"Open the source","btn main")),...facts([u]),el("h3","","Area"),put(el("p"),areaLink(x.area)),el("h3","","File"),el("p","name",x.id),el("h3","","Charts"),' + LF +
+    '    put(el("div","act"),source(u,x.line,"Open the source","btn main")),wiki("unit="+x.id),...facts([u]),el("h3","","Area"),put(el("p"),areaLink(x.area)),el("h3","","File"),el("p","name",x.id),el("h3","","Charts"),' + LF +
     '    charts(x.name,[["deps","Dependencies of this unit"]])||el("p","muted","None for this name.")]);' + LF +
     '}' + LF +
     '' + LF +
@@ -358,7 +361,7 @@ const
     '  if(mine.length)mid.append(list(mine,r=>codeRow(r.at,r.name),LISTED));' + LF +
     '  view.replaceChildren(put(el("div","cols"),ownerSide("Called from",ends("callers"),"No certain call from outside."),mid,ownerSide("Calls",ends("calls"),"It calls nothing else of this project.")));' + LF +
     '  setPanel([title(c.name,(c.kind==="interface"?"Interface":"Class")+", "+num(c.members,"member")),summary(c)||el("p","muted","No DocInsight summary in the source."),' + LF +
-    '    put(el("div","act"),source(u,c.line,"Open the source","btn main")),el("h3","","Unit"),put(el("p"),link(x.name,unitRef(u))),el("p","muted name",x.id+", line "+c.line),el("h3","","About the calls"),el("p","muted",CERTAIN),el("h3","","Charts"),' + LF +
+    '    put(el("div","act"),source(u,c.line,"Open the source","btn main")),wiki("unit="+x.id+"&class="+c.name),el("h3","","Unit"),put(el("p"),link(x.name,unitRef(u))),el("p","muted name",x.id+", line "+c.line),el("h3","","About the calls"),el("p","muted",CERTAIN),el("h3","","Charts"),' + LF +
     '    charts(x.name+"."+c.name,[["class-surface","What it offers"],["hierarchy","Ancestors and descendants"],["class-diagram","Class diagram"]])||el("p","muted","None for this name.")]);' + LF +
     '}' + LF +
     'function callSide(head,ends,none){' + LF +

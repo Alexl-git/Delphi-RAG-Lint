@@ -17,8 +17,11 @@
     {
       "type": "cli",
       "verb": "impact",
-      "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]",
+      "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]",
       "flags": [
+        {
+          "name": "--dl-only"
+        },
         {
           "name": "--qname",
           "arg": "<Foo.Bar>"
@@ -47,7 +50,7 @@
         }
       ],
       "helpOrder": 40,
-      "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
+      "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
     }
   ],
   "audience": "both",
@@ -66,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-05",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.66.0-alpha",
-    "surfaceHash": "74763653143d43ea25c679bb113ea6f144c9ee8165708732decf806d2090dec9"
+    "build": "2.0.1",
+    "surfaceHash": "e45488deacf538f8d3c1bafeaf2841b105516843f13f3e29bd674d329ec00af6"
   }
 }

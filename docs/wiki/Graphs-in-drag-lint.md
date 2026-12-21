@@ -48,7 +48,7 @@ graph LR
 ```
 
 **json** -- `drag-lint.graph/1`: nodes and edges, every edge with its provenance (a resolved fact of the index, or a
-bound guess) and a confidence. `--with-docs <dir|file|glob>` adds `.md` / `.txt` documents outside the index, linked to
+bound guess) and a confidence. `--with-docs <dir|file|glob>` adds `.md` / `.txt` / `.sql` / `.ini` / `.json` documents (and `.pdf` as a name-and-title node) outside the index, linked to
 the units and symbols they name (an exact qualified name is certain, the only match of a name is inferred, an ambiguous
 name is counted and never guessed).
 

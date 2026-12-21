@@ -83,6 +83,7 @@ uses
   DragLint.Plugin.OpenSourcePath in '..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas',
   DRagLint.Storage.Schema in '..\storage\DRagLint.Storage.Schema.pas',
   DRagLint.Storage.SQLite in '..\storage\DRagLint.Storage.SQLite.pas',
+  DRagLint.Storage.FastRows in '..\storage\DRagLint.Storage.FastRows.pas',
   DRagLint.Storage.ProtocolCommands in '..\storage\DRagLint.Storage.ProtocolCommands.pas',
   DRagLint.Storage.IndexAge in '..\storage\DRagLint.Storage.IndexAge.pas',
   DRagLint.Storage.FileMembership in '..\storage\DRagLint.Storage.FileMembership.pas',
@@ -290,6 +291,7 @@ uses
   DRagLint.V210.ComString in '..\lint\v210\DRagLint.V210.ComString.pas',
   DRagLint.V210.RootCertificate in '..\lint\v210\DRagLint.V210.RootCertificate.pas',
   DRagLint.V210.UnusedTypeParam in '..\lint\v210\DRagLint.V210.UnusedTypeParam.pas',
+  DRagLint.V220.TypedFacts in '..\lint\v220\DRagLint.V220.TypedFacts.pas',
   DRagLint.V210.Modern in '..\lint\v210\DRagLint.V210.Modern.pas',
   DRagLint.Fix.V210.Modern in '..\lint\fixers\DRagLint.Fix.V210.Modern.pas',
   DRagLint.V210.RecordFacts in '..\lint\v210\DRagLint.V210.RecordFacts.pas',
@@ -400,6 +402,7 @@ uses
   DRagLint.Index.AliasFacts in '..\index\DRagLint.Index.AliasFacts.pas',
   DRagLint.Index.IndirectCalls in '..\index\DRagLint.Index.IndirectCalls.pas',
   DRagLint.Index.RepoCopy in '..\index\DRagLint.Index.RepoCopy.pas',
+  DRagLint.Index.LspEdges in '..\index\DRagLint.Index.LspEdges.pas',
   DRagLint.Query.LockSites in '..\query\DRagLint.Query.LockSites.pas',
   DRagLint.Query.ConceptRepo in '..\query\DRagLint.Query.ConceptRepo.pas',
   DRagLint.FieldRepo.GridCopy in '..\sql\DRagLint.FieldRepo.GridCopy.pas',
@@ -486,6 +489,7 @@ uses
   DRagLint.CLI.Metrics in 'DRagLint.CLI.Metrics.pas',
   DRagLint.CLI.Site in 'DRagLint.CLI.Site.pas', { v160 FRAME scaffold, lane SITE }
   DRagLint.CLI.DataModule in 'DRagLint.CLI.DataModule.pas', { v167 DATAMOD-1: datamodule verb }
+  DRagLint.CLI.DataModuleSplit in 'DRagLint.CLI.DataModuleSplit.pas', { v220 D09: datamodule split --part --preview-json / --apply }
   DRagLint.Charts.DataModule in '..\charts\DRagLint.Charts.DataModule.pas', { v167 DATAMOD-1: datamodule report model }
   DRagLint.Query.DfmRefs in '..\query\DRagLint.Query.DfmRefs.pas', { v167 DATAMOD-1 G1: .dfm bindings for usages / impact }
   DRagLint.Charts.Q.DataModuleMap in '..\charts\DRagLint.Charts.Q.DataModuleMap.pas', { v167 DATAMOD-2: ask datamodule-map }
@@ -615,6 +619,7 @@ uses
   DRagLint.Core.LiveDocs in '..\core\DRagLint.Core.LiveDocs.pas',
   DRagLint.LSP.Completion in '..\lsp\DRagLint.LSP.Completion.pas',
   DRagLint.LSP.Proxy.Settings in '..\lsp\DRagLint.LSP.Proxy.Settings.pas',
+  DRagLint.LSP.Proxy.Facts in '..\lsp\DRagLint.LSP.Proxy.Facts.pas',
   DRagLint.LSP.Proxy in '..\lsp\DRagLint.LSP.Proxy.pas',
   DRagLint.LSP.Proxy.Merge in '..\lsp\DRagLint.LSP.Proxy.Merge.pas',
   DRagLint.LSP.Context in '..\lsp\DRagLint.LSP.Context.pas',
@@ -649,6 +654,7 @@ uses
   DRagLint.Refactor.RedundantCast in '..\refactor\DRagLint.Refactor.RedundantCast.pas',
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
   DRagLint.Refactor.ScratchGate in '..\refactor\DRagLint.Refactor.ScratchGate.pas',
+  DRagLint.Refactor.GateBaselineCache in '..\refactor\DRagLint.Refactor.GateBaselineCache.pas',
   DRagLint.Refactor.VerbShape in '..\refactor\DRagLint.Refactor.VerbShape.pas',
   DRagLint.Refactor.Preview in '..\refactor\DRagLint.Refactor.Preview.pas',
   DRagLint.Refactor.ExtractInterface in '..\refactor\DRagLint.Refactor.ExtractInterface.pas',
@@ -824,6 +830,7 @@ uses
   DRagLint.Ai.Credentials in '..\ai\DRagLint.Ai.Credentials.pas',
   DRagLint.Ai.Describe in '..\ai\DRagLint.Ai.Describe.pas',
   DRagLint.Ai.Verbs in '..\ai\DRagLint.Ai.Verbs.pas',
+  DRagLint.Ai.Remarks in '..\ai\DRagLint.Ai.Remarks.pas',
   DRagLint.Charts.Viewer in '..\charts\DRagLint.Charts.Viewer.pas',
   DRagLint.Charts.Q.TouchesTables in '..\charts\DRagLint.Charts.Q.TouchesTables.pas',
   DRagLint.Charts.Q.ShownWhere in '..\charts\DRagLint.Charts.Q.ShownWhere.pas',
@@ -890,6 +897,11 @@ uses
   DRagLint.CLI.CheckInit in 'DRagLint.CLI.CheckInit.pas',
   DRagLint.CLI.VerifyIndex in 'DRagLint.CLI.VerifyIndex.pas',
   DRagLint.LSP.VerifyClient in '..\lsp\DRagLint.LSP.VerifyClient.pas',
+  DRagLint.CLI.TypeFacts in 'DRagLint.CLI.TypeFacts.pas',
+  DRagLint.LSP.TypeFacts in '..\lsp\DRagLint.LSP.TypeFacts.pas',
+  DRagLint.LSP.TypeFactsStore in '..\lsp\DRagLint.LSP.TypeFactsStore.pas',
+  DRagLint.V220.TypeOnlyFacts in '..\lint\v220\DRagLint.V220.TypeOnlyFacts.pas',
+  DRagLint.V220.TypedRules2 in '..\lint\v220\DRagLint.V220.TypedRules2.pas',
   DRagLint.LSP.EditCheck in '..\lsp\DRagLint.LSP.EditCheck.pas',
   DRagLint.CLI.VerifyEdit in 'DRagLint.CLI.VerifyEdit.pas',
   DRagLint.CLI.Repo in 'DRagLint.CLI.Repo.pas',
@@ -903,6 +915,7 @@ uses
   DRagLint.CLI.RepoSchema in 'DRagLint.CLI.RepoSchema.pas',
   DRagLint.CLI.RepoDfm in 'DRagLint.CLI.RepoDfm.pas',
   DRagLint.CLI.RepoReconcile in 'DRagLint.CLI.RepoReconcile.pas',
+  DRagLint.CLI.RepoOrigins in 'DRagLint.CLI.RepoOrigins.pas',
   DRagLint.CLI.RepoDfmWrite in 'DRagLint.CLI.RepoDfmWrite.pas',
   DRagLint.CLI.RepoHandlers in 'DRagLint.CLI.RepoHandlers.pas',
   DRagLint.CLI.RepoFib in 'DRagLint.CLI.RepoFib.pas',
@@ -914,7 +927,8 @@ uses
   DRagLint.CLI in 'DRagLint.CLI.pas',
   DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
   DRagLint.Refactor.ExtractInterface.Units in '..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas',
-  DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas';
+  DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas',
+  DRagLint.Refactor.DmSplitApply in '..\refactor\DRagLint.Refactor.DmSplitApply.pas';
 
 begin
   { ONE number format, whatever the machine's locale. Every figure the engine

@@ -122,6 +122,7 @@
         <DCCReference Include="..\delphi-plugin\DragLint.Plugin.OpenSourcePath.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.Schema.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.SQLite.pas"/>
+        <DCCReference Include="..\storage\DRagLint.Storage.FastRows.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.ProtocolCommands.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.IndexAge.pas"/>
         <DCCReference Include="..\storage\DRagLint.Storage.FileMembership.pas"/>
@@ -226,6 +227,7 @@
         <DCCReference Include="..\lsp\DRagLint.LSP.Deferred.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Completion.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Settings.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Facts.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Proxy.Merge.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.Context.pas"/>
@@ -260,6 +262,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.RedundantCast.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.NarrowParam.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ScratchGate.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.GateBaselineCache.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.VerbShape.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Preview.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractInterface.pas"/>
@@ -491,6 +494,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.ComString.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RootCertificate.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.UnusedTypeParam.pas"/>
+        <DCCReference Include="..\lint\v220\DRagLint.V220.TypedFacts.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.Modern.pas"/>
         <DCCReference Include="..\lint\fixers\DRagLint.Fix.V210.Modern.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.RecordFacts.pas"/>
@@ -585,6 +589,7 @@
         <DCCReference Include="..\index\DRagLint.Index.AliasFacts.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.IndirectCalls.pas"/>
         <DCCReference Include="..\index\DRagLint.Index.RepoCopy.pas"/>
+        <DCCReference Include="..\index\DRagLint.Index.LspEdges.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.LockSites.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.ConceptRepo.pas"/>
         <DCCReference Include="..\sql\DRagLint.FieldRepo.GridCopy.pas"/>
@@ -672,6 +677,7 @@
         <DCCReference Include="DRagLint.CLI.Metrics.pas"/>
         <DCCReference Include="DRagLint.CLI.Site.pas"/>
         <DCCReference Include="DRagLint.CLI.DataModule.pas"/>
+        <DCCReference Include="DRagLint.CLI.DataModuleSplit.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DataModule.pas"/>
         <DCCReference Include="..\query\DRagLint.Query.DfmRefs.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.DataModuleMap.pas"/>
@@ -785,6 +791,11 @@
         <DCCReference Include="DRagLint.CLI.CheckInit.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyIndex.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.VerifyClient.pas"/>
+        <DCCReference Include="DRagLint.CLI.TypeFacts.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.TypeFacts.pas"/>
+        <DCCReference Include="..\lsp\DRagLint.LSP.TypeFactsStore.pas"/>
+        <DCCReference Include="..\lint\v220\DRagLint.V220.TypeOnlyFacts.pas"/>
+        <DCCReference Include="..\lint\v220\DRagLint.V220.TypedRules2.pas"/>
         <DCCReference Include="..\lsp\DRagLint.LSP.EditCheck.pas"/>
         <DCCReference Include="DRagLint.CLI.VerifyEdit.pas"/>
         <DCCReference Include="DRagLint.CLI.Repo.pas"/>
@@ -798,6 +809,7 @@
         <DCCReference Include="DRagLint.CLI.RepoSchema.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfm.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoReconcile.pas"/>
+        <DCCReference Include="DRagLint.CLI.RepoOrigins.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoDfmWrite.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoHandlers.pas"/>
         <DCCReference Include="DRagLint.CLI.RepoFib.pas"/>
@@ -927,6 +939,7 @@
     <DCCReference Include="..\ai\DRagLint.Ai.Credentials.pas"/>
     <DCCReference Include="..\ai\DRagLint.Ai.Describe.pas"/>
     <DCCReference Include="..\ai\DRagLint.Ai.Verbs.pas"/>
+    <DCCReference Include="..\ai\DRagLint.Ai.Remarks.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Viewer.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.TouchesTables.pas"/>
     <DCCReference Include="..\charts\DRagLint.Charts.Q.ShownWhere.pas"/>
@@ -967,6 +980,7 @@
     <DCCReference Include="..\charts\DRagLint.Charts.Q.RoundTrip.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas"/>
     <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplit.pas"/>
+    <DCCReference Include="..\refactor\DRagLint.Refactor.DmSplitApply.pas"/>
   </ItemGroup>
     <ProjectExtensions>
         <Borland.Personality>Delphi.Personality.12</Borland.Personality>

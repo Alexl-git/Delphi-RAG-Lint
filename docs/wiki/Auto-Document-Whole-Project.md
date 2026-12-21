@@ -18,7 +18,26 @@ it is trusted again.
 
 `document --project` also accepts `--stubs`, `--json`, `--no-backup`,
 `--include-accessors`, `--reindex` (self-freshens the index after applying,
-folding steps 2-3 into one call), and `--document-third-party`.
+folding steps 2-3 into one call), `--document-third-party` and `--only-stale`.
+
+### Refresh only: `--only-stale` (2.2)
+A full `document --project --apply` documents every public declaration, so on a
+project with many undocumented declarations it adds thousands of new blocks.
+When you only want the facts blocks that already exist brought up to date
+(the `doc-engine-refresh` findings), add `--only-stale`:
+```
+drag-lint document --project <file.dproj> --only-stale --apply --db <db>
+```
+The contract: only the lines strictly between an existing
+`<!-- drag-lint:auto BEGIN -->` and `<!-- drag-lint:auto END -->` marker change.
+No block is added, no block is removed, and every other line of the file --
+hand-written `///` text, tags outside the markers, code -- stays byte-identical.
+A declaration whose full merge would also change something outside the
+markers (a missing `<returns>`, a new block, a marked `<summary>` whose source
+comment changed) keeps those parts untouched and is counted on the summary
+line (`N decl(s) withheld by --only-stale`; `--json` key `onlyStaleWithheld`);
+run without `--only-stale` to preview them. Works with `--unit` and
+`document-all` too; `--qname`, `--stubs` and `--strip` refuse it (exit 2).
 
 ## Reaching it in the IDE
 drag-lint > Generate & Export > Auto-Document Whole Project...

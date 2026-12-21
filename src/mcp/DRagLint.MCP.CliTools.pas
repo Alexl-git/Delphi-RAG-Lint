@@ -140,6 +140,7 @@ const
   A_CLASSES  = 'classes'  ;
   A_OWN_UNIT = 'own_unit' ;
   T_SPLIT_PLAN   = 'datamodule_split_plan';
+  T_SPLIT_PREVIEW = 'datamodule_split_preview';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -149,7 +150,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..18] of TToolSpec = (
+  TOOLS: array[0..19] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -227,11 +228,14 @@ const
     (Name: T_SPLIT_PLAN; Verb: 'datamodule split --plan';
      Help: 'USE FOR "how would I cut this data module into smaller ones". PLAN ONLY, writes nothing: proposes the parts of one data module '
        + '(components, event handlers, routines, the units and forms to rewrite), the core that stays, and the refusals (single-part, '
-       + 'shared-handler, cross-part-code, inherited-module, not-a-datamodule) that say why it cannot be cut as asked. A refused '
-       + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.')
+       + 'shared-handler, cross-part-code, inherited-module, has-descendants, not-a-datamodule) that say why it cannot be cut as asked. A refused '
+       + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.'),
+    (Name: T_SPLIT_PREVIEW; Verb: 'datamodule split'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "show me the edits of moving part N of this data module into a new one". Previews one part of the split plan (name, part, project): the new unit and .dfm, the module and its .dfm without the part, the consumers, the .dpr and the .dproj. '
+       + 'Returns a refactor-preview/1 document (files with unified hunks, apply_cmd, or refused with a named code such as no-such-part, dynamic-reference, stale-plan). To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..66] of TArgSpec = (
+  ARGS: array[0..70] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -311,7 +315,11 @@ const
     (Tool: T_EXTRACT_SUPER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The new base class name, e.g. TFooBase'),
     (Tool: T_EXTRACT_SUPER; Name: 'members'; Switch: '--members'; Kind: akText; Required: True; Help: 'Comma list of the members (fields, methods, properties) to pull up'),
     (Tool: T_SPLIT_PLAN; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The data module: root object name (dmMain), class (TdmMain) or unit / .dfm base name'),
-    (Tool: T_SPLIT_PLAN; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'Similarity from 0 to 1 above which two groups of components stay together, as a string, e.g. "0.5" (optional, default 0.5)')
+    (Tool: T_SPLIT_PLAN; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'Similarity from 0 to 1 above which two groups of components stay together, as a string, e.g. "0.5" (optional, default 0.5)'),
+    (Tool: T_SPLIT_PREVIEW; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The data module: root object name (dmMain), class (TdmMain) or unit / .dfm base name'),
+    (Tool: T_SPLIT_PREVIEW; Name: 'part'; Switch: '--part'; Kind: akLine; Required: True; Help: 'The part of the plan to move, from 1 (see datamodule_split_plan)'),
+    (Tool: T_SPLIT_PREVIEW; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj of the project: its .dpr and .dproj get the new module'),
+    (Tool: T_SPLIT_PREVIEW; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'The plan''s similarity from 0 to 1, as a string, e.g. "0.5" (optional, default 0.5)')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }

@@ -161,9 +161,19 @@ type
     /// point of the 2026-08-13 fix and must not be defaulted away.</param>
     /// <param name="AOpts">MUST be the options the checker just graded under, or
     /// the repairer regenerates a block the checker calls stale again.</param>
+    /// <param name="AOnlyRules">The rule ids the run was narrowed to (--rule
+    /// or --fix-rule); empty = a blanket run, nothing is held back. When set, a decl is
+    /// repaired only if EVERY fixable drift signal it carries belongs to one of these
+    /// rules: the repair regenerates the whole comment (facts block AND stubs), so a
+    /// decl that also carries another rule's fixable drift would receive that rule's
+    /// edit too -- it is left alone instead (LINTFIX22).</param>
+    /// <param name="ASkippedForRule">Out: one "Decl (rule, rule)" entry per decl left
+    /// alone for that reason, naming the other rules; empty on a blanket run.</param>
     /// <returns>The repair edits (a delete+insert pair per repaired doc span);
     /// empty when nothing fixable drifted.</returns>
     /// <remarks>
+    /// LINTFIX22: the rule a drift kind reports under is DocDriftRuleId, the same
+    /// mapping RunDocDrift uses; AOnlyRules is compared against it.
     /// 152b DOCU2: a decl whose facts were read from another file changed since
     /// indexing gets NO edit -- regenerating its block would write facts mined
     /// from text the index no longer describes (see RunDocDrift).
@@ -208,7 +218,9 @@ type
     /// </remarks>
     class function FixEditsForDocDrift(const AStore: ISymbolStore;
       const ATargeted: TArray<TLintFinding>;
-      const AOpts: TDocFactsRenderOptions): TArray<TTextEdit>;
+      const AOpts: TDocFactsRenderOptions;
+      const AOnlyRules: TArray<string>;
+      out ASkippedForRule: TArray<string>): TArray<TTextEdit>;
 
     /// <summary>Builds the DocInsight comment insert edits for a set of TARGETED
     /// missing-doc findings -- the SINGLE-FIX "Fix it" on an undocumented public
@@ -284,6 +296,7 @@ implementation
 uses
   System.Diagnostics, { TStopwatch -- DRAGLINT_PROFILE doc-drift attribution }
   System.Math,        { Min -- the stale-callee note }
+  System.StrUtils,    { MatchText -- LINTFIX22 rule-narrowed repair }
   { DRagLint.Doc.Facts is in the INTERFACE uses -- TDocFactsRenderOptions appears
     in the signatures below, and it also supplies DocFactsBuildProfile here. }
   System.Classes, System.IOUtils,
@@ -679,6 +692,16 @@ const
     text behind the index, not human text that disagrees with the code. }
   ENGINE_REFRESH_KINDS: set of TDocDriftKind = [ddFactsBlockStale, ddHarvestDrift];
 
+{ LINTFIX22: the rule id a drift kind is reported under -- ONE mapping for RunDocDrift (the
+  report) and FixEditsForDocDrift (which repairs only what a rule-narrowed run asked for). }
+function DocDriftRuleId(AKind: TDocDriftKind): string;
+begin
+  if AKind = ddParamNoDescription then Result:= 'doc-param-no-description'
+  else if AKind = ddParamRenamedOrRemoved then Result:= 'doc-param-not-in-signature'
+  else if AKind in ENGINE_REFRESH_KINDS then Result:= DOC_ENGINE_REFRESH_RULE
+  else Result:= 'doc-drift';
+end;
+
 { 152b DOCU2: the files the last fact build read (Doc.Facts.SourceFilesRead,
   reset by the caller before TDocDrift.Analyze) that changed since AStore
   indexed them, AOwnFile excluded -- the lint twin of the CLI's
@@ -842,7 +865,7 @@ begin
               empty body is not drift -- nothing moved apart, the description was
               never written -- and the id is already in the catalogue, in
               baselines, and in consumers' configs. }
-            F.RuleId  := 'doc-param-no-description';
+            F.RuleId  := DocDriftRuleId(D.Kind);
             F.Severity:= 'warning';
           end
           else if D.Kind = ddParamRenamedOrRemoved then
@@ -863,7 +886,7 @@ begin
               documentation that is INCOMPLETE, while this one describes
               documentation that is FALSE -- it names a parameter the caller
               cannot pass, so following it produces code that does not compile. }
-            F.RuleId  := 'doc-param-not-in-signature';
+            F.RuleId  := DocDriftRuleId(D.Kind);
             F.Severity:= 'error';
           end
           else if D.Kind in ENGINE_REFRESH_KINDS then
@@ -874,12 +897,12 @@ begin
               disagrees with the code, so it is not doc-drift: 1.60 FP-NOISE
               sampled 10 ORM3 doc-drift findings and 0 came from a code change.
               One `--fix` (or `document --apply`) clears it, hence `info`. }
-            F.RuleId  := DOC_ENGINE_REFRESH_RULE;
+            F.RuleId  := DocDriftRuleId(D.Kind);
             F.Severity:= 'info';
           end
           else
           begin
-            F.RuleId  := 'doc-drift';
+            F.RuleId  := DocDriftRuleId(D.Kind);
             F.Severity:= 'warning';
           end;
           F.Message := D.Detail;
@@ -937,8 +960,11 @@ end;
 
 class function TDocLintRules.FixEditsForDocDrift(const AStore: ISymbolStore;
   const ATargeted: TArray<TLintFinding>;
-  const AOpts: TDocFactsRenderOptions): TArray<TTextEdit>;
+  const AOpts: TDocFactsRenderOptions;
+  const AOnlyRules: TArray<string>;
+  out ASkippedForRule: TArray<string>): TArray<TTextEdit>;
 var
+  OtherRules: TArray<string>      ; { LINTFIX22: the fixable drift rules of this decl outside AOnlyRules }
   Edits   : TList<TTextEdit>    ;
   Sym     : TSymbol             ;
   Live    : TParsedDoc          ;
@@ -970,6 +996,7 @@ var
 
 begin
   Result:= nil;
+  ASkippedForRule:= nil;
   Trace:= GetEnvironmentVariable('DRAGLINT_FIXDOC_TRACE') <> '';
   Changed:= nil;
   ChangedKnown:= False;
@@ -1033,6 +1060,22 @@ begin
         begin
           ReportTrace(Format('DROP no-fixable-of-%d', [Length(Drifts)]), ResSym.QualifiedName);
           Continue;
+        end;
+        { LINTFIX22: a rule-narrowed run repairs a decl only when every fixable signal on it
+          belongs to a named rule. The repair below regenerates the WHOLE comment, so a decl that
+          also carries another rule's fixable drift would get that rule's edit too. }
+        if Length(AOnlyRules) > 0 then
+        begin
+          OtherRules:= nil;
+          for D in Drifts do
+            if D.Fixable and (not MatchText(DocDriftRuleId(D.Kind), AOnlyRules))
+               and (not MatchText(DocDriftRuleId(D.Kind), OtherRules)) then OtherRules:= OtherRules + [DocDriftRuleId(D.Kind)];
+          if Length(OtherRules) > 0 then
+          begin
+            ReportTrace('DROP other-rule-drift', ResSym.QualifiedName);
+            ASkippedForRule:= ASkippedForRule + [Format('%s (%s)', [ResSym.QualifiedName, string.Join(', ', OtherRules)])];
+            Continue;
+          end;
         end;
         { 152b DOCU2: BuildForSymbol regenerates the WHOLE managed block from the
           same facts, so a decl whose facts read a stale callee file gets no edit

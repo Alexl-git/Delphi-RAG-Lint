@@ -197,6 +197,9 @@
             <FormType>dfm</FormType>
             <DesignClass>TFrame</DesignClass>
         </DCCReference>
+        <DCCReference Include="DragLint.Plugin.AiDescribeModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.AiDescribeIde.pas"/>
+        <DCCReference Include="DragLint.Plugin.AiOptionsFrame.pas"/>
         <DCCReference Include="DragLint.Plugin.About.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DocInsight.pas"/>
         <DCCReference Include="DragLint.Plugin.ExplorerPage.pas"/>
@@ -252,6 +255,8 @@
         <DCCReference Include="DragLint.Plugin.Cmd.CreateOverload.pas"/>
         <DCCReference Include="DragLint.Plugin.ExtractSuperclassSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractSuperclass.pas"/>
+        <DCCReference Include="DragLint.Plugin.DmSplitSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.DmSplit.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">

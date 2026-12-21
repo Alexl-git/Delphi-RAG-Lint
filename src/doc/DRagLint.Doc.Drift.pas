@@ -883,6 +883,7 @@ begin
   GRaiseMemo:= TRaiseMemo.Create;
   BeginUseDirectionsRun; { 2.1 N27: one 'Used in:' classifier per store for the run }
   TSharedUnit.BeginRunMemo; { 2.1 N27: the dl:shared marker test reads each unit once }
+  BeginFactsRunMemo; { 2.2 PERF22A: `raise EFoo.Create(..)` read every routine named Create per raise }
 end;
 
 class procedure TDocDrift.EndRunMemo;
@@ -890,6 +891,7 @@ begin
   FreeAndNil(GRaiseMemo);
   EndUseDirectionsRun;
   TSharedUnit.EndRunMemo;
+  EndFactsRunMemo;
 end;
 
 { ACompute's answer to AKey, from the run memo when there is one. }

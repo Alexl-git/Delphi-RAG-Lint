@@ -5,11 +5,14 @@ unit DRagLint.FieldRepo.CacheOrigin;
   dataset home (`@Form.Dataset`, DRagLint.FieldRepo.DatasetHome); this unit holds the rows that say where its rows come from: the source
   dataset, tables and SQL, the unit and routine that fills it, and the fill pattern. One DL_DATASET_ORIGINS row (schema 12)
   per fill.
-  DRagLint.FieldRepo.CacheOriginTrace finds the rows. }
+  DRagLint.FieldRepo.CacheOriginTrace finds the rows.
+  2.2 (lane LSPSORIG): repo read-origins records the fills of the memory tables a class owns as a field under the home
+  `@Class.Field`; CacheOriginTable is the one table such a table is filled from, the link the schema rules read it through. }
 
 interface
 
 uses
+  System.Generics.Collections,
   FireDAC.Comp.Client;
 
 const
@@ -83,6 +86,29 @@ function CacheSourceTables(const pOrigins: TArray<TFrCacheOrigin>): TArray<strin
 /// <returns>True for an empty list too.</returns>
 function CacheOriginsUnknown(const pOrigins: TArray<TFrCacheOrigin>): Boolean;
 
+/// <summary>The one table a dataset is filled from: the link the schema rules read a memory table through (2.2).</summary>
+/// <param name="pOrigins">The rows of one home.</param>
+/// <returns>The table, upper case, when there is at least one row and every row names that same one table and no SQL
+/// text; '' otherwise (no row, a row of the pattern unknown, a fill from a SELECT, two tables). Never a guess.</returns>
+function CacheOriginTable(const pOrigins: TArray<TFrCacheOrigin>): string;
+
+/// <summary>HOME_NAME of a memory table a class owns as a field (2.2, repo read-origins): `@Class.Field`, the shape of a DFM home.</summary>
+/// <param name="pClass">The class that declares the field.</param>
+/// <param name="pField">The field name.</param>
+/// <returns>`@` + class + `.` + field, as written.</returns>
+function MemberHomeName(const pClass, pField: string): string;
+
+/// <summary>Why a repository cannot hold origin rows (2.2, repo read-origins).</summary>
+/// <param name="pRepo">An open repository.</param>
+/// <param name="pPath">Its file, for the fix in the text.</param>
+/// <returns>'' at schema 12 or later; else the schema it has, the one it needs and the migrate command.</returns>
+function OriginsSchemaNote(pRepo: TFDConnection; const pPath: string): string;
+
+/// <summary>CacheOriginTable of every home with origin rows.</summary>
+/// <param name="pRepo">An open repository; a schema below 12 holds none.</param>
+/// <returns>HOME_NAME (upper case) to table, only the homes with a table; the caller owns it.</returns>
+function LoadOriginTables(pRepo: TFDConnection): TDictionary<string, string>;
+
 implementation
 
 uses
@@ -97,6 +123,8 @@ const
   ORIGIN_SEPARATOR = ' | ';
   SQL_LOAD = 'SELECT "PATTERN", "SOURCE_DATASET", "SOURCE_TABLES", "SOURCE_SQL", "FILL_UNIT", "FILL_ROUTINE", "NOTE" ' +
     'FROM "DL_DATASET_ORIGINS" WHERE "HOME_NAME" = :H ORDER BY "POSITION"';
+  SQL_LOAD_ALL = 'SELECT "HOME_NAME", "PATTERN", "SOURCE_DATASET", "SOURCE_TABLES", "SOURCE_SQL", "FILL_UNIT", "FILL_ROUTINE", ' +
+    '"NOTE" FROM "DL_DATASET_ORIGINS" ORDER BY "HOME_NAME", "POSITION"';
   SQL_DELETE = 'DELETE FROM "DL_DATASET_ORIGINS" WHERE "HOME_NAME" = :H';
   SQL_INSERT = 'INSERT INTO "DL_DATASET_ORIGINS" ("HOME_NAME", "POSITION", "PATTERN", "SOURCE_DATASET", "SOURCE_TABLES", ' +
     '"SOURCE_SQL", "FILL_UNIT", "FILL_ROUTINE", "NOTE") VALUES (:H, :P, :A, NULLIF(:D, ''''), NULLIF(:T, ''''), ' +
@@ -104,6 +132,25 @@ const
 
 { ---- rows ---- }
 
+{ One row of SQL_LOAD (pFirst 0) or SQL_LOAD_ALL (pFirst 1): the seven columns from PATTERN to NOTE. }
+function OriginOfRow(pQuery: TFDQuery; pFirst: Integer): TFrCacheOrigin;
+const // offsets from PATTERN
+  C_PATTERN = 0;
+  C_SOURCE_DATASET = 1;
+  C_SOURCE_TABLES = 2;
+  C_SOURCE_SQL = 3;
+  C_FILL_UNIT = 4;
+  C_FILL_ROUTINE = 5;
+  C_NOTE = 6;
+begin
+  Result.Pattern := pQuery.Fields[pFirst + C_PATTERN].AsString;
+  Result.SourceDataset := pQuery.Fields[pFirst + C_SOURCE_DATASET].AsString;
+  Result.SourceTables := pQuery.Fields[pFirst + C_SOURCE_TABLES].AsString;
+  Result.SourceSql := pQuery.Fields[pFirst + C_SOURCE_SQL].AsString;
+  Result.FillUnit := pQuery.Fields[pFirst + C_FILL_UNIT].AsString;
+  Result.FillRoutine := pQuery.Fields[pFirst + C_FILL_ROUTINE].AsString;
+  Result.Note := pQuery.Fields[pFirst + C_NOTE].AsString;
+end;
 function TFrCacheOrigin.SourceKnown: Boolean;
 begin
   Result := (SourceTables <> '') or (SourceSql <> '');
@@ -164,18 +211,79 @@ begin
         Result := Result + [VTable];
 end;
 
-function LoadCacheOrigins(pRepo: TFDConnection; const pHome: string): TArray<TFrCacheOrigin>;
-const // the fields of SQL_LOAD
-  C_PATTERN = 0;
-  C_SOURCE_DATASET = 1;
-  C_SOURCE_TABLES = 2;
-  C_SOURCE_SQL = 3;
-  C_FILL_UNIT = 4;
-  C_FILL_ROUTINE = 5;
-  C_NOTE = 6;
+function CacheOriginTable(const pOrigins: TArray<TFrCacheOrigin>): string;
+var
+  VOrigin: TFrCacheOrigin;
+  VOneTable, VOther: Boolean;
+begin
+  Result := '';
+  for VOrigin in pOrigins do
+  begin
+    VOneTable := (VOrigin.SourceTables <> '') and not VOrigin.SourceTables.Contains(FR_ORIGIN_TABLE_SEPARATOR);
+    VOther := (Result <> '') and not SameText(Result, VOrigin.SourceTables);
+    if (VOrigin.Pattern = FR_ORIGIN_UNKNOWN) or (VOrigin.SourceSql <> '') or (not VOneTable) or VOther then
+      Exit('');
+    Result := UpperCase(VOrigin.SourceTables);
+  end;
+end;
+
+function MemberHomeName(const pClass, pField: string): string;
+begin
+  Result := '@' + pClass + '.' + pField;
+end;
+
+function OriginsSchemaNote(pRepo: TFDConnection; const pPath: string): string;
+begin
+  Result := '';
+  if RepoSchemaVersion(pRepo) < REPO_SCHEMA_VERSION_ORIGINS then
+    Result := Format('the repository is schema %d; DL_DATASET_ORIGINS needs %d -- run repo migrate --apply --repo "%s"',
+      [RepoSchemaVersion(pRepo), REPO_SCHEMA_VERSION_ORIGINS, pPath]);
+end;
+
+function LoadOriginTables(pRepo: TFDConnection): TDictionary<string, string>;
+const // the fields of SQL_LOAD_ALL
+  C_HOME = 0;
 var
   VQuery: TFDQuery;
-  VOrigin: TFrCacheOrigin;
+  VHome: string;
+  VRows: TArray<TFrCacheOrigin>;
+
+  procedure Take;
+  begin
+    if (VHome <> '') and (CacheOriginTable(VRows) <> '') then
+      Result.AddOrSetValue(UpperCase(VHome), CacheOriginTable(VRows));
+  end;
+
+begin
+  Result := TDictionary<string, string>.Create;
+  if RepoSchemaVersion(pRepo) < REPO_SCHEMA_VERSION_ORIGINS then
+    Exit;
+  VQuery := TFDQuery.Create(nil);
+  try
+    VQuery.Connection := pRepo;
+    VQuery.Open(SQL_LOAD_ALL);
+    VHome := '';
+    VRows := nil;
+    while not VQuery.Eof do
+    begin
+      if not SameText(VHome, VQuery.Fields[C_HOME].AsString) then
+      begin
+        Take;
+        VHome := VQuery.Fields[C_HOME].AsString;
+        VRows := nil;
+      end;
+      VRows := VRows + [OriginOfRow(VQuery, 1)];
+      VQuery.Next;
+    end;
+    Take;
+  finally
+    VQuery.Free;
+  end;
+end;
+
+function LoadCacheOrigins(pRepo: TFDConnection; const pHome: string): TArray<TFrCacheOrigin>;
+var
+  VQuery: TFDQuery;
 begin
   Result := nil;
   if RepoSchemaVersion(pRepo) < REPO_SCHEMA_VERSION_ORIGINS then
@@ -186,14 +294,7 @@ begin
     VQuery.Open(SQL_LOAD, [pHome]);
     while not VQuery.Eof do
     begin
-      VOrigin.Pattern := VQuery.Fields[C_PATTERN].AsString;
-      VOrigin.SourceDataset := VQuery.Fields[C_SOURCE_DATASET].AsString;
-      VOrigin.SourceTables := VQuery.Fields[C_SOURCE_TABLES].AsString;
-      VOrigin.SourceSql := VQuery.Fields[C_SOURCE_SQL].AsString;
-      VOrigin.FillUnit := VQuery.Fields[C_FILL_UNIT].AsString;
-      VOrigin.FillRoutine := VQuery.Fields[C_FILL_ROUTINE].AsString;
-      VOrigin.Note := VQuery.Fields[C_NOTE].AsString;
-      Result := Result + [VOrigin];
+      Result := Result + [OriginOfRow(VQuery, 0)];
       VQuery.Next;
     end;
   finally

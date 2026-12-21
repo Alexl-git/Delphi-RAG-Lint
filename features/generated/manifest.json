@@ -1,7 +1,7 @@
 {
-  "product": "2.0.1",
-  "extractor": "2.1.0",
-  "resolver": "2.1.0",
+  "product": "2.1.0",
+  "extractor": "2.2.0",
+  "resolver": "2.2.0",
   "schema": 30,
   "groups": [
     {
@@ -215,12 +215,15 @@
               "name": "--migrate-pure"
             },
             {
+              "name": "--only-stale"
+            },
+            {
               "name": "--db",
               "arg": "PATH"
             }
           ],
           "helpOrder": 61,
-          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too."]
+          "help": ["  drag-lint document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]   - generate/repair a managed DocInsight comment", "  drag-lint document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]         - document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)", "  drag-lint document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]  - document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)", "                                 scope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).", "                                 Vendored roots are named and skipped; --document-third-party writes to them too.", "     --only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker", "                                 and nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.", "                                 A decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld)."]
         }
       ],
       "audience": "both",
@@ -237,8 +240,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "f14d003f3d0a641f81c1ec2c3d027ace828e7ba66d4d236018a32869ddd343bf"
+        "build": "2.0.1",
+        "surfaceHash": "919ba3db457574ee0114cc9b94d1976a6e5c34ec178ee79f24b1104f25157db4"
       }
     },
     {
@@ -797,7 +800,7 @@
           "type": "cli",
           "verb": "usages",
           "example": "drag-lint usages --name Application --db <file.sqlite> --library-db <lib.sqlite> --json",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
             {
               "name": "--name",
@@ -937,8 +940,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "88e4ae6f75223e4516c17b7cae9c5a912ba3473e9d8251b09d72130feb1d6e0f"
+        "build": "2.0.1",
+        "surfaceHash": "82c9e9b428175754b43e459037c22867ddb237472317f7de0bd156202121d874"
       }
     },
     {
@@ -1171,7 +1174,7 @@
           "type": "cli",
           "verb": "usages",
           "example": "drag-lint usages --name <Unit.X> --db <file.sqlite> --json",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
             {
               "name": "--name",
@@ -1247,8 +1250,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "fb8f4b34d6b024c448d6b6e597823e7b82069c3632244a4bb68ade22ef77a69b"
+        "build": "2.0.1",
+        "surfaceHash": "c58f59a62f3d667ccb779599036c07c2ffcbf3e1d27e6d4e5900dba30fbe416a"
       }
     },
     {
@@ -1598,7 +1601,7 @@
           "type": "cli",
           "verb": "usages",
           "example": "drag-lint usages --name <QualifiedName> --db <file.sqlite>",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
             {
               "name": "--name",
@@ -1674,8 +1677,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "3a17a34ac6001d589177167c1c48fcf79592c1d89ae75d6103126681921a5e9a"
+        "build": "2.0.1",
+        "surfaceHash": "1f0eca7d801a265933a7e2281cf1605d2ff768346434ba8f1cb3be6809cfb14d"
       }
     },
     {
@@ -2405,8 +2408,11 @@
         {
           "type": "cli",
           "verb": "context",
-          "usage": "drag-lint context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)",
+          "usage": "drag-lint context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--task"
             },
@@ -2441,7 +2447,7 @@
             }
           ],
           "helpOrder": 45,
-          "help": ["  drag-lint context            --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)", "                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]", "                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)", "                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.", "                               a method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)"]
+          "help": ["  drag-lint context            --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only]   (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)", "                               [--max-callers N (default 5)] [--context N] [--max-body-tokens N]", "                               lsp edges (2.2, experimental): a caller site bound from a DelphiLSP type fact is tagged [lsp] (JSON callers[].resolved_by \"lsp\"); --dl-only drops those edges", "                               a whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)", "                               the Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.", "                               a method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)"]
         }
       ],
       "audience": "both",
@@ -2471,10 +2477,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "73381d8394042aa5af4a5dd8c3b39c7ebf2941917add21347c42f1baadee2f19"
+        "build": "2.0.1",
+        "surfaceHash": "9dcf9cc6d0d7189d80e4d6e0f4cfd0c5e953bf410839b690b00d10dace14cf62"
       }
     },
     {
@@ -3849,8 +3855,11 @@
           "type": "cli",
           "verb": "query",
           "sub": "find-callers",
-          "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--db ...] [--json]",
+          "usage": "drag-lint query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--name",
               "arg": "<callee-name>"
@@ -3880,7 +3889,7 @@
             }
           ],
           "helpOrder": 3,
-          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
+          "help": ["  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]", "                               lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone", "  drag-lint query find-callers --qname <Unit.TClass.Method>  [--context N] [--db ...] [--json]   (= --resolved --name Unit.TClass.Method; 1.66)", "  drag-lint query find-callers --name <callee> --receiver-type <type|qname|mask> [--db ...] [--json]", "                               only the call sites whose RECEIVER's static type matches (case-insensitive; * ? masks);", "                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)", "  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]", "                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;", "                               a body-fragment region names its enclosing routine (\"inside X\"); --region \"DB-RAD 4\" matches \"DB-RAD 4 hash=..\"; exit 1 = none (1.65)", "                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);", "                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];", "                                 an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)", "                               A component bound from .dfm files (DataSet = dmMain.qryX) adds \"dfm bindings: N in M .dfm file(s)\" and one row", "                               each ([dfm]; JSON kind dfm_binding; --resolved: confidence / resolution dfm, mode dfm-binding); bound only from", "                               .dfm files -> exit 0 (1.67).", "                               EXIT 0 = callers listed, 1 = ZERO callers (a valid answer, not an error;", "                               --json prints []), 2 = usage error or a missing/stale --db. See \"Exit codes\" below.", "                               --json: every row ends with \"resolution\": exact|ambiguous|external|name-only (derived; XERJ item 3); --resolved rows also carry \"path\" = the full path of the caller file (\"file\" stays the bare name), before \"resolution\"", "                               a FIELD name also lists its write sites, each row tagged [read] or [write].", "                               a method reached only THROUGH an interface lists those sites as a separate \"via IFoo.Bar dispatch\" group;", "                                 --json rows gain \"via\" (interface method QName), \"via_kind\" (\"interface\") and, when the implements edge is ambiguous, \"via_edge\" (RB-5)", "  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)"]
         },
         {
           "type": "ide-menu",
@@ -3902,10 +3911,10 @@
       ],
       "notes": "issued by the plugin from TDragLintCodeLensCache.PopulateOnce (DragLint.Plugin.CodeLensCache.pas)",
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "3fdecb9f555c1f6a2cc9f0a9ed31d4272800ddd0e8f4bfd693654bbec6b7ad7c"
+        "build": "2.0.1",
+        "surfaceHash": "872d5b02f5d7334db9bc8bcb6ab940035003988e421588b420b3124d8ee84f11"
       }
     },
     {
@@ -4476,8 +4485,11 @@
         {
           "type": "cli",
           "verb": "usages",
-          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+          "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--name",
               "arg": "<X>"
@@ -4535,7 +4547,7 @@
             }
           ],
           "helpOrder": 5,
-          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
+          "help": ["  drag-lint usages             --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]", "                               grouped usage report; backs the IDE Symbol Search dialog's Usages view.", "                               --width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.", "                               --scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).", "                               --limit N keeps the first N rows of each JSON group (declarations included) and adds", "                               \"limit\" and \"totals\" (the full counts); without it nothing is capped.", "                               --rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.", "                               dfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".", "                               --rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).", "                               With no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2."]
         },
         {
           "type": "ide-menu",
@@ -4565,8 +4577,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "7ecfdee23c341bbac4069d79bbd148d15df8d9821aea7aa32f19ce09f7fa1e85"
+        "build": "2.0.1",
+        "surfaceHash": "0faf8db7eea13e19a5bf209c8cd131b21796f007d2ef8bdd06af0e0b5e1ec306"
       }
     },
     {
@@ -10785,7 +10797,7 @@
             }
           ],
           "helpOrder": 22,
-          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) and taint-mail-header (2.1, CWE-93) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
+          "help": ["  drag-lint lint-all           [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]", "                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).", "                               --fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)", "                               --rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in", "                               for the run (no --enable needed) -- the same contract as lint and lint-project.", "                               --quiet: suppress per-file progress lines written to stderr", "                               on a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).", "                               --project <.dproj|.dpr>: report ONLY on the units that project compiles", "                               (its compile closure + their .dfm siblings). Use it when one folder holds", "                               several projects, or when the DB spans more than the project you are reviewing.", "                               taint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows", "                               facts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the", "                               \"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds", "                               follow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.", "                               --fix [--apply]: AUTOFIX every fixable finding across the whole project.", "                               DRY RUN WITHOUT --apply. This is what the Structure form's right-click", "                               \"Fix all in project\" runs. It can rewrite many files at once -- dry-run first."]
         }
       ],
       "audience": "both",
@@ -10803,8 +10815,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "1b47a3667a8be55ef53fb50d00eccf77eefe48514977f71c2329851c557de155"
+        "build": "2.0.1",
+        "surfaceHash": "2bb189909dc3be9420c52e0fdcabaf7356a41e746da6d2bc26505d3f1def09a4"
       }
     },
     {
@@ -13210,6 +13222,83 @@
         "by": "ENGINE",
         "build": "2.0.0",
         "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
+      }
+    },
+    {
+      "id": "v220-nullable-read-as-value",
+      "title": "Lint rule nullable-read-as-value",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.2.0",
+      "summary": "Warns (OFF) about a nullable column read as a value with no IsNull check; with typefacts it also judges with-blocks and field variables",
+      "intro": "Read this to see which reads turn NULL into 0, False or 1899-12-30, which sites need a typefacts fact, and what the typed rules line at the end of lint-all means.",
+      "wikiPage": "nullable-read-as-value",
+      "surfaces": [
+        {
+          "type": "workflow",
+          "doc": "docs\\wiki\\nullable-read-as-value.md"
+        }
+      ],
+      "audience": "both",
+      "related": ["typefacts", "v220-schema-precision-loss"],
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+      }
+    },
+    {
+      "id": "v220-schema-precision-loss",
+      "title": "Lint rule schema-precision-loss and lint --repo",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.2.0",
+      "summary": "Warns (OFF) about a field read that loses digits: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34); lint takes --repo for the schema rules",
+      "intro": "Read this to see which accessor and column pairs lose digits, what FireDAC does in each case, where the rule stays silent, and how --repo lets two projects share one field repository.",
+      "wikiPage": "schema-precision-loss",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule schema-precision-loss [--repo <file.dlrepo>]",
+          "usage": "drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project's fieldRepository; an older repository is named once on stderr)",
+          "flags": [
+            {
+              "name": "--rule",
+              "arg": "<id>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file.dlrepo>"
+            }
+          ]
+        },
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint <unit.pas> --db <db> --rule schema-precision-loss [--repo <file.dlrepo>]",
+          "usage": "drag-lint lint <unit.pas> --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (the field repository of the schema rules for this run)",
+          "flags": [
+            {
+              "name": "--rule",
+              "arg": "<id>"
+            },
+            {
+              "name": "--repo",
+              "arg": "<file.dlrepo>"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "ac94882d9648e0fd20c986d92a73e5e8490e9fabf3aa6436b40926e0b007dce6"
       }
     },
     {
@@ -28819,6 +28908,46 @@
       }
     },
     {
+      "id": "v220-taint-weak-crypto",
+      "title": "Weak crypto and certificate-check taint rule",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "taint-weak-crypto: request text that picks a cipher or decides a certificate check (OFF by default)",
+      "intro": "Read this for the 2.2 taint rule taint-weak-crypto: text from another machine that reaches a cipher or digest name (CWE-327) or decides whether a server certificate is checked (CWE-295).",
+      "wikiPage": "v220-taint-weak-crypto",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db <db> --rule taint-weak-crypto"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Can request text pick the cipher or turn off the certificate check?",
+          "command": "drag-lint lint-all --db <db> --rule taint-weak-crypto"
+        },
+        {
+          "ask": "How do I silence one finding on a single line?",
+          "command": "drag-lint rules disable --rule taint-weak-crypto --scope line --in <file> --line <n> --reason \"<why>\""
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.1",
+        "surfaceHash": "516d9a8c2a98f2b8a916fbb252b4e0147abd4cf6c291296a94710d979b9c7c57"
+      }
+    },
+    {
       "id": "v169-sonar-4",
       "title": "Web and crypto Sonar rules, secrets in config files, sent-not-handled",
       "group": "linting",
@@ -29451,7 +29580,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)",
+          "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)",
           "flags": [
             {
               "name": "--db",
@@ -29492,8 +29621,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
+        "build": "2.0.1",
+        "surfaceHash": "3e0bd8b74f1e845d45f9aa2fa034393f89df260d2347da7ec012cd2b42e9ab1f"
       }
     },
     {
@@ -29773,7 +29902,7 @@
         {
           "type": "cli",
           "verb": "document-all",
-          "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
+          "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
           "flags": [
             {
               "name": "--stubs"
@@ -29791,6 +29920,9 @@
               "name": "--include-accessors"
             },
             {
+              "name": "--only-stale"
+            },
+            {
               "name": "--migrate-pure"
             },
             {
@@ -29799,7 +29931,7 @@
             }
           ],
           "helpOrder": 62,
-          "help": ["  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)", "     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block", "     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too", "  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)", "     --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs", "     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;", "     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)", "     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent", "     @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed", "     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees", "     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --", "       carry the projects that rendered them: Called from: [DataCopy,DataCopyTests]uX.Foo (uX.pas). A run adds/removes only ITS tag (the project's name, recorded in the index;", "       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules"]
+          "help": ["  drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]               - document every public decl in every indexed unit (no project scope)", "     batch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block", "     batch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too", "  drag-lint document --unit <file.pas> --strip [--apply|--no-backup] [--db PATH]   - REMOVE drag-lint-generated doc tags/blocks (marker-keyed; hand-written docs untouched)", "     --strip is also accepted on --qname/--project/document-all (strips just that symbol's doc region, or every file in scope); mutually exclusive with --stubs", "     <seealso cref> links to related symbols (callees + siblings) are emitted BY DEFAULT in every document mode;", "     --no-seealso turns them off. (--seealso is still accepted and does nothing -- it was the opt-in before it became the default.)", "     add --since [--base-dir <repoRoot>] to emit a git-derived <since> date; degrades silently when git is absent", "     @deprecated is auto-detected from the Pascal 'deprecated' directive on the decl -- no flag needed", "     --migrate-pure: regenerate a stored legacy <para>Pure</para> fact (purity v1). Without it a block whose ONLY difference is that line is left byte-identical, and doc-drift agrees", "     PROJECT TAGS: on a block reconciled across projects (dl:shared, or holding facts this index cannot see) the inbound entries -- Called from:, Used by:, Used in units:, Covered by: --", "       carry the projects that rendered them: Called from: [DataCopy,DataCopyTests]uX.Foo (uX.pas). A run adds/removes only ITS tag (the project's name, recorded in the index;", "       the DB base name for indexes built before 1.18.0); an entry goes when its set empties; untagged legacy entries keep the old rules"]
         },
         {
           "type": "ide-menu",
@@ -29821,8 +29953,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "639e44c0ca6a8e33b152a9f3107f0aad730f47207e350f1c0c2ee5100cf649c3"
+        "build": "2.0.1",
+        "surfaceHash": "0b3a6ac919c9bb03ba5e14298ce7e8f5417f1530b50b0cd5b8a239a5af6daa5a"
       }
     },
     {
@@ -30139,7 +30271,7 @@
         {
           "type": "cli",
           "verb": "allow",
-          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
           "flags": [
             {
               "name": "--fix-line",
@@ -30185,10 +30317,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "d5e684ded4a9c353351fda5aeeafce4a8ac0e4033e495ad1f2eb0db2c23862d0"
+        "build": "2.0.1",
+        "surfaceHash": "7e5f9b2ff11c23b9c2de34876be94bf4edc3feff676becdf2158f9637b9e1d02"
       }
     },
     {
@@ -30210,7 +30342,7 @@
         {
           "type": "cli",
           "verb": "allow",
-          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+          "usage": "drag-lint allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>] (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
           "flags": [
             {
               "name": "--fix-line",
@@ -30251,7 +30383,7 @@
             }
           ],
           "helpOrder": 19,
-          "help": ["  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)"]
+          "help": ["  drag-lint allow <file>       --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]   (record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)"]
         }
       ],
       "audience": "both",
@@ -30272,10 +30404,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "c0e9674a4ca75f251c95cb335960283efab8acba4f20107d9ac9912531e33168"
+        "build": "2.0.1",
+        "surfaceHash": "46f761e6f1c01db19612bee679ee5d3b4ff41adc77988c5fb08319b33bd1d3d2"
       }
     },
     {
@@ -30357,7 +30489,7 @@
             }
           ],
           "helpOrder": 68,
-          "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan."]
+          "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan."]
         },
         {
           "type": "mcp",
@@ -30396,10 +30528,10 @@
       ],
       "notes": "The MCP tool change_signature is plan-only (--plan --json). Planner: src\\refactor\\DRagLint.Refactor.ChangeSignature.pas; verb: DoChangeSignature in DRagLint.CLI.pas.",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "cce920adf810d0de8806f41f7a4792af262d131a43ee74fa64fe05314f11db57"
+        "build": "2.0.1",
+        "surfaceHash": "d27be1e82e47bbf08b20326fd0f96bb6ea7b4c2eff3427cb305f81848486fc3f"
       }
     },
     {
@@ -30552,6 +30684,7 @@
         }
       ],
       "audience": "both",
+      "pitfalls": ["With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked"],
       "questions": [
         {
           "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
@@ -30561,8 +30694,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "ece56983b054a5720e422d1ae1e5dfe3d73fc7d9eab3f215792cf625c849c070"
+        "build": "2.0.1",
+        "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
       }
     },
     {
@@ -30658,19 +30791,19 @@
     },
     {
       "id": "datamodule-split",
-      "title": "datamodule split --plan",
+      "title": "datamodule split",
       "group": "refactoring",
       "owner": "ENGINE",
       "status": "experimental",
       "since": "2.1.0",
-      "summary": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
-      "intro": "Read this when a data module has grown too big and you want to know where it would split. The plan groups components that belong together (master and detail, a lookup, a data source and its dataset), groups those by the units and forms that use them, and proposes parts with their handlers, routines and the consumers to rewrite. Shared connections stay. A cut that would break code is refused with its name and line. Plan only; nothing is written.",
+      "summary": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback",
+      "intro": "Read this when a data module has grown too big. --plan groups components that belong together, groups those by the units and forms that use them, and proposes parts with their handlers, routines and consumers; a cut that would break code is refused with its name and line. --part N --preview-json shows every edit of moving one part into a new module and writes nothing; --part N --apply makes them: the project builds before, the files are written, it builds again, and a failure puts every file back.",
       "wikiPage": "datamodule-split",
       "surfaces": [
         {
           "type": "cli",
           "verb": "datamodule",
-          "usage": "drag-lint datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]",
+          "usage": "drag-lint datamodule split (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]",
           "flags": [
             {
               "name": "--name",
@@ -30697,14 +30830,48 @@
             {
               "name": "--format",
               "arg": "text|json"
+            },
+            {
+              "name": "--part",
+              "arg": "<N>"
+            },
+            {
+              "name": "--preview-json"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--plan-hash",
+              "arg": "<H>"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--rsvars",
+              "arg": "<rsvars.bat>"
+            },
+            {
+              "name": "--platform",
+              "arg": "win32|win64"
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint datamodule split   (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]", "                               2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in", "                               report. Components that belong together (master / detail, lookups, a data source and its dataset)", "                               are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is", "                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,", "                               transactions and update objects that several atoms name stay in the original module (core). Output:", "                               per part its components, event handlers, routines and the consumers to rewrite, then the core and", "                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a", "                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is", "                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,", "                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).", "                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,", "                               no module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag."]
+          "help": ["  drag-lint datamodule split   (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]", "                               2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.", "                               --plan (nothing is written): components that belong together (master / detail, lookups, a data source and its", "                               dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is", "                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions", "                               and update objects that several atoms name stay in the original module (core). Output: per part its components,", "                               event handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,", "                               cross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,", "                               class, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,", "                               routines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.", "                               --part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a", "                               refactor-preview/1 document (new unit and .dfm, the module, consumers, .dpr, .dproj); nothing is written; its apply_cmd", "                               is the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).", "                               --part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure", "                               restores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.", "                               --no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.", "                               Refusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),", "                               grouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =", "                               applied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.", "                               Exit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag."]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Refactor > Split Data Module...",
+          "steps": ["Open the data module (form view) or put the caret on its name", "Choose drag-lint > Refactor > Split Data Module...", "Pick the Part from the list (it comes from the plan of the module), set the Threshold if needed, press Preview and read the diff or the refusal", "Press Apply (it needs the active project and saved files); the editor reloads the changed files"]
         },
         {
           "type": "mcp",
           "tool": "datamodule_split_plan"
+        },
+        {
+          "type": "mcp",
+          "tool": "datamodule_split_preview"
         }
       ],
       "audience": "both",
@@ -30722,16 +30889,24 @@
           "command": "drag-lint datamodule split <module> --plan --threshold 0.9 --db <project.sqlite>"
         },
         {
+          "ask": "What exactly would moving part 1 into its own module change?",
+          "command": "drag-lint datamodule split <module> --part 1 --preview-json --project <x.dproj>   (files with unified hunks, and the apply_cmd)"
+        },
+        {
+          "ask": "Move part 1 into its own module, safely.",
+          "command": "drag-lint datamodule split <module> --part 1 --apply --project <x.dproj>   (builds before and after; a failure restores every file)"
+        },
+        {
           "ask": "How does my assistant ask for the same plan?",
-          "command": "drag-lint serve --db <index>  (then tools/call datamodule_split_plan {\"name\":\"DmMain\",\"threshold\":\"0.5\"})"
+          "command": "drag-lint serve --db <index>  (then tools/call datamodule_split_plan {\"name\":\"DmMain\",\"threshold\":\"0.5\"} or datamodule_split_preview {\"name\":\"DmMain\",\"part\":1,\"project\":\"<x.dproj>\"})"
         }
       ],
       "access": "cli-only",
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "4e20df3d78735dda4550a1a07dda1adbcc74915520a32591e3843310d7082e90"
+        "build": "2.0.1",
+        "surfaceHash": "592a22f41fa3b3c0a7c7b68a7c7cca88044086ec5f37544db66e942259d9500b"
       }
     },
     {
@@ -31104,15 +31279,15 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate",
-      "intro": "Read this when several members of a class belong in a base class of their own. It plans the change as guarded text edits (the new base in front of the class, the pulled members moved, the class made to inherit from it). --plan prints it, --preview-json prints refactor-preview/1, --apply writes through the compile gate. A pull-up that would not compile is refused with a named code and exit 2.",
+      "summary": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate",
+      "intro": "Read this when several members of a class belong in a base class of their own. It plans guarded text edits (the base in front of the class, the members moved, the class inheriting it); generic, nested and helper classes work too, and --base-unit puts the base and the pulled bodies in a new unit. --plan prints the edits, --preview-json prints refactor-preview/1, --apply writes through the compile gate. A pull-up that would not compile is refused with a named code and exit 2.",
       "wikiPage": "extract-superclass",
       "surfaces": [
         {
           "type": "cli",
           "verb": "extract-superclass",
           "example": "drag-lint extract-superclass --class <unit.TFoo> --name TFooBase --members A,B --plan --db <db>",
-          "usage": "drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+          "usage": "drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
           "flags": [
             {
               "name": "--class",
@@ -31142,6 +31317,10 @@
             {
               "name": "--db",
               "arg": "<db>"
+            },
+            {
+              "name": "--base-unit",
+              "arg": "<Unit>"
             },
             {
               "name": "--no-backup"
@@ -31187,11 +31366,12 @@
         }
       ],
       "audience": "both",
+      "pitfalls": ["Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a unit name that exists (base-unit-exists); TBase into an EXISTING unit is not offered", "Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass plans the same-unit form only"],
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "3bfd378c15c6cdb81cef195af20072e2073f34599c78e2989344b62beee0333a"
+        "build": "2.0.1",
+        "surfaceHash": "5ad4d8b78e47d50345c5a5f55c83ea330912984e711f9cd2165deb9fb2c4ea32"
       }
     },
     {
@@ -34193,7 +34373,7 @@
         {
           "type": "cli",
           "verb": "cycles",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
+          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047, each edge with its forcing symbols and the next --plan / --fix commands; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group naming the exact --fix dry-run and --apply commands; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical fix of one group, see the cycles-fix entry)",
           "flags": [
             {
               "name": "--db",
@@ -34286,7 +34466,7 @@
             }
           ],
           "helpOrder": 77,
-          "help": ["  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere"]
+          "help": ["  drag-lint cycles             --db <file.sqlite>    [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]   (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere"]
         }
       ],
       "audience": "both",
@@ -34657,7 +34837,7 @@
           "type": "cli",
           "verb": "cycles",
           "example": "drag-lint cycles --fix --project <X.dproj> --db <file.sqlite>",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
           "flags": [
             {
               "name": "--db",
@@ -34833,7 +35013,7 @@
           "type": "cli",
           "verb": "cycles",
           "example": "--fix --hub-surface --project <X.dproj> --db <db> --cycle <n> [--apply]",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
           "flags": [
             {
               "name": "--db",
@@ -35357,7 +35537,7 @@
             }
           ],
           "helpOrder": 33,
-          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community", "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"]
+          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, html, graphify, cypher): .md / .markdown / .txt / .sql / .ini / .json documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed; a bare word of a .sql / .ini / .json file links on a unique match only); a .pdf is one node (file name and title, no text)", "                               --format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community", "                               --rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)"]
         }
       ],
       "audience": "both",
@@ -35697,8 +35877,11 @@
         {
           "type": "cli",
           "verb": "impact",
-          "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]",
+          "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]",
           "flags": [
+            {
+              "name": "--dl-only"
+            },
             {
               "name": "--qname",
               "arg": "<Foo.Bar>"
@@ -35727,7 +35910,7 @@
             }
           ],
           "helpOrder": 40,
-          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
+          "help": ["  drag-lint impact             --qname <Foo.Bar>     [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]", "                               lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges", "                               an interface method also lists its implementors; an implementor, the interface sites reaching it", "                               --format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)", "                               --all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one", "                               --format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen", "                               A component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,", "                               dfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67)."]
         }
       ],
       "audience": "both",
@@ -35746,10 +35929,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "74763653143d43ea25c679bb113ea6f144c9ee8165708732decf806d2090dec9"
+        "build": "2.0.1",
+        "surfaceHash": "e45488deacf538f8d3c1bafeaf2841b105516843f13f3e29bd674d329ec00af6"
       }
     },
     {
@@ -36253,7 +36436,7 @@
         {
           "type": "cli",
           "verb": "pr-report",
-          "usage": "drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github] [--fail-on error|warning|info|hint|none]",
+          "usage": "drag-lint pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none]",
           "flags": [
             {
               "name": "--project",
@@ -36277,7 +36460,11 @@
             },
             {
               "name": "--format",
-              "arg": "markdown|github"
+              "arg": "markdown|github|gitlab"
+            },
+            {
+              "name": "--min-new-coverage",
+              "arg": "<pct>"
             },
             {
               "name": "--fail-on",
@@ -36285,7 +36472,7 @@
             }
           ],
           "helpOrder": 145,
-          "help": ["  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]", "                               [--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]", "                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a", "                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new", "                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line", "                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step", "                               posts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.", "                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on); 2 = usage, no repository or base, unreadable --previous; 3 = unknown flag."]
+          "help": ["  drag-lint pr-report          --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]", "                               [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]", "                               runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a", "                               count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new", "                               (a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line", "                               (<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step", "                               posts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).", "                               --format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines", "                               (from import-coverage line data) to the comment and fails the status under <pct>.", "                               --rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.", "                               Exit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag."]
         }
       ],
       "audience": "both",
@@ -36298,6 +36485,14 @@
         {
           "ask": "How do I fail the build when a change adds a warning?",
           "command": "drag-lint pr-report --project <App.dproj> --db <db> --base origin/main --fail-on warning --output pr-comment.md"
+        },
+        {
+          "ask": "How do I fail a pull request whose new code is barely tested?",
+          "command": "drag-lint pr-report --project <App.dproj> --db <db> --base origin/main --min-new-coverage 80 --output pr-comment.md"
+        },
+        {
+          "ask": "How do I show the findings of a merge request in GitLab?",
+          "command": "drag-lint pr-report --project <App.dproj> --db <db> --base origin/main --format gitlab --output gl-code-quality-report.json"
         },
         {
           "ask": "How do I list the findings a pull request fixed?",
@@ -36766,7 +36961,7 @@
           "type": "cli",
           "verb": "cycles",
           "example": "drag-lint cycles --db <db> --format dot",
-          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+          "usage": "drag-lint cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>] (circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
           "flags": [
             {
               "name": "--db",
@@ -37413,7 +37608,7 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
-      "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager.",
+      "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager. In the IDE, set it all up on the AI description page of the drag-lint options (Tools > Options, Third Party) and press Describe (AI)... in the Reports window.",
       "wikiPage": "ai-chart-description",
       "surfaces": [
         {
@@ -37450,14 +37645,47 @@
           ],
           "helpOrder": 54,
           "help": ["  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage."]
+        },
+        {
+          "type": "cli",
+          "verb": "document",
+          "example": "drag-lint document --qname uMain.TFoo.Bar --describe-in-remarks <bundle>",
+          "usage": "drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).",
+          "flags": [
+            {
+              "name": "--qname",
+              "arg": "<Foo.TBar.Baz>"
+            },
+            {
+              "name": "--describe-in-remarks",
+              "arg": "bundle"
+            },
+            {
+              "name": "--apply"
+            },
+            {
+              "name": "--no-backup"
+            },
+            {
+              "name": "--db",
+              "arg": "PATH"
+            }
+          ],
+          "helpOrder": 55,
+          "help": ["  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol)."]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Reports",
+          "steps": ["Once: the AI description page (Tools > Options, Third Party, drag-lint), tick Enable AI-written chart descriptions, set Endpoint and Model, optionally Set key... (stored in Windows Credential Manager) and Show what would be sent", "Ask any chart question from drag-lint > Reports", "In the report text window press Describe (AI)... (shown only when the AI description page is enabled)", "Read the labelled AI-written text under the facts; Copy copies the facts, Copy AI text copies the description"]
         }
       ],
       "audience": "both",
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "797367a41ded9696f661fecff639c8dd3b2f6f1c438f555a34365322925d3e39"
+        "build": "2.0.1",
+        "surfaceHash": "05e1d3b1c09eb1e5a7faf0e7ee7d3c5c3c8e4318aeda32060395a85b783845e7"
       }
     },
     {
@@ -38209,6 +38437,47 @@
       }
     },
     {
+      "id": "lsp-edges",
+      "title": "Call edges from DelphiLSP facts",
+      "group": "compiler",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.2.0",
+      "summary": "index binds the call sites its own resolver left unbound from the DelphiLSP answers typefacts stored, tagged [lsp]; --dl-only gives the reproducible answer",
+      "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context and the MCP tools include those edges, tagged [lsp] / resolved_by lsp; --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
+      "wikiPage": "lsp-edges",
+      "surfaces": [
+        {
+          "type": "workflow",
+          "doc": "docs\\wiki\\lsp-edges.md"
+        }
+      ],
+      "audience": "both",
+      "related": ["query-find-callers", "typefacts"],
+      "questions": [
+        {
+          "ask": "Who calls X, including the calls only the compiler can bind?",
+          "command": "drag-lint query find-callers --name X --resolved --db <db>"
+        },
+        {
+          "ask": "Who calls X, the same answer on every machine?",
+          "command": "drag-lint query find-callers --name X --resolved --dl-only --db <db>"
+        }
+      ],
+      "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.1",
+        "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+      }
+    },
+    {
       "id": "compile-diagnose",
       "title": "Compile & Diagnose",
       "group": "compiler",
@@ -38788,6 +39057,102 @@
         "by": "ENGINE",
         "build": "1.35.1-alpha",
         "surfaceHash": "62d5ef9ff43c9561439cf267dc117d351a28f150a750c198381be9d101ea7ed5"
+      }
+    },
+    {
+      "id": "typefacts",
+      "title": "typefacts",
+      "group": "compiler",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.1.0",
+      "summary": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
+      "intro": "Experimental verb (2.2 typed rules, first slices): chooses the doubtful sites of the project's own units, asks DelphiLSP a hover for each (a definition only when the hover has no link), stores the facts in <db base>.typefacts.sqlite and re-asks only missing or stale sites; the index is read-only.",
+      "wikiPage": "typefacts",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "typefacts",
+          "example": "drag-lint typefacts --project <x.dproj> --db <db>",
+          "usage": "drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|rules|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+          "flags": [
+            {
+              "name": "--project",
+              "arg": "<x.dproj|x.dpr>"
+            },
+            {
+              "name": "--db",
+              "arg": "PATH"
+            },
+            {
+              "name": "--sites"
+            },
+            {
+              "name": "--max-sites",
+              "arg": "<n>"
+            },
+            {
+              "name": "--budget-s",
+              "arg": "<n>"
+            },
+            {
+              "name": "--timeout-ms",
+              "arg": "<n>"
+            },
+            {
+              "name": "--in-flight",
+              "arg": "<n>"
+            },
+            {
+              "name": "--facts",
+              "arg": "<file>"
+            },
+            {
+              "name": "--rebuild"
+            },
+            {
+              "name": "--delphi-lsp-config",
+              "arg": "<file>"
+            },
+            {
+              "name": "--delphi-lsp",
+              "arg": "<exe>"
+            },
+            {
+              "name": "--delphi-lsp-bits"
+            },
+            {
+              "name": "--trace",
+              "arg": "<file>"
+            },
+            {
+              "name": "--dry-run"
+            },
+            {
+              "name": "--json"
+            }
+          ]
+        }
+      ],
+      "audience": "agent",
+      "related": ["verify-edit", "verify-index"],
+      "questions": [
+        {
+          "ask": "What type does the compiler give the names the index could not type?",
+          "command": "drag-lint typefacts --project <x.dproj> --db <db>"
+        }
+      ],
+      "notes": "experimental: slices S0+S1+S3 of the 2.2 typed-rules design: --sites rules asks the places schema-type-mismatch, schema-precision-loss and nullable-read-as-value judge. Needs RAD Studio's DelphiLSP and the project's .delphilsp.json.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "2b18f73ef043abbb508344447ac6b416930fe0c48a26bf1446233afda621033a"
       }
     },
     {
@@ -39908,7 +40273,7 @@
           "type": "cli",
           "verb": "lsp",
           "example": "drag-lint lsp --proxy --delphi-lsp-bits 32 --merge-diagnostics --merge-budget-ms 300 --merge-completion --merge-hover --merge-definition",
-          "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]",
+          "usage": "drag-lint lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]",
           "flags": [
             {
               "name": "--proxy"
@@ -39945,6 +40310,13 @@
             },
             {
               "name": "--merge-budget-ms",
+              "arg": "<n>"
+            },
+            {
+              "name": "--typefacts-on-save"
+            },
+            {
+              "name": "--typefacts-budget-ms",
               "arg": "<n>"
             }
           ]
@@ -41368,7 +41740,7 @@
             }
           ],
           "helpOrder": 139,
-          "help": ["  drag-lint data modules        [--json]   (1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)", "                               Every module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then", "                               <engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is", "                               unusable; the first one of a kind is the one used. An installed module of another version than the", "                               engine is refused; one named by the manifest is a warning.", "                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are", "                               experimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.", "  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).", "  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]", "                               The tables of a source (read-only), or the columns, wire types and key of one table.", "  drag-lint data export         --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]]...", "                               --output <new folder> [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]", "                               Every (or each named) table of the source -> one <TABLE>.csv each + export.json, written by the CSV", "                               module into a NEW (or empty) folder. Without --apply a dry run: tables, counts, refusals, nothing", "                               written. Rows travel in batches of N (default 1000), one commit and one BATCH journal line each,", "                               after the target's acknowledgement; the host checks counts and the table checksum chain of both ends.", "                               Journal, job.json, job.lock and job.log live in <output>\\.dl-data-job\\.", "  drag-lint data resume         --job-dir <export folder> [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--json]", "                               Continues an interrupted export from its last committed batch (a table without a deterministic", "                               order, or a target that holds another count than the journal, restarts from row 0); a changed source", "                               is refused. One runner per job: a second one is refused with the pid of the first.", "  drag-lint data discard        --job-dir <export folder> [--json]   deletes the folder only when its journal says this job", "                               created it and it holds nothing an export does not write.", "                               No verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);", "                               import (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.", "                               No credential on the command line: --conn / --password are refused; the connection is a JSON object", "                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job", "                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,", "                               3 unknown flag, 4 = stood down (stop-now --db <output folder>); data resume continues the job."]
+          "help": ["  drag-lint data modules        [--json]   (1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)", "                               Every module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then", "                               <engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is", "                               unusable; the first one of a kind is the one used. An installed module of another version than the", "                               engine is refused; one named by the manifest is a warning.", "                               Each module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are", "                               experimental (excel: read only, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.", "  drag-lint data probe          --kind <k> [--json]   starts the module, hello, close; exit 0 usable, 2 refused (named).", "  drag-lint data list           --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]", "                               The tables of a source (read-only), or the columns, wire types and key of one table.", "  drag-lint data export         --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]]...", "                               --output <new folder> [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]", "                               Every (or each named) table of the source -> one <TABLE>.csv each + export.json, written by the CSV", "                               module into a NEW (or empty) folder. Without --apply a dry run: tables, counts, refusals, nothing", "                               written. Rows travel in batches of N (default 1000), one commit and one BATCH journal line each,", "                               after the target's acknowledgement; the host checks counts and the table checksum chain of both ends.", "                               Journal, job.json, job.lock and job.log live in <output>\\.dl-data-job\\.", "  drag-lint data resume         --job-dir <export folder> [--conn-file <file.json> | --conn-env <VAR>] [--password-stdin] [--json]", "                               Continues an interrupted export from its last committed batch (a table without a deterministic", "                               order, or a target that holds another count than the journal, restarts from row 0); a changed source", "                               is refused. One runner per job: a second one is refused with the pid of the first.", "  drag-lint data discard        --job-dir <export folder> [--json]   deletes the folder only when its journal says this job", "                               created it and it holds nothing an export does not write.", "                               No verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);", "                               import (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.", "                               No credential on the command line: --conn / --password are refused; the connection is a JSON object", "                               in a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job", "                               (exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,", "                               3 unknown flag, 4 = stood down (stop-now --db <output folder>); data resume continues the job."]
         }
       ],
       "audience": "both",
@@ -41390,7 +41762,7 @@
           "command": "drag-lint data resume --job-dir <export folder>"
         }
       ],
-      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only. 2.2 D01: the four defaults of SPEC Q1-Q4 are stated and pinned (no verb writes into an existing database or non-empty folder, E_TARGET_NOT_NEW; --via-modules stays opt-in; every kind is experimental per a table, paradox for a generated fixture only; BDE missing is a named refusal E_DRIVER_MISSING). 2.2 D03: the Excel module dl-data-excel.exe (Win64, read only) reads the sheets of an .xlsx workbook as tables: data export with kind excel writes one CSV per sheet into a new folder (conn: file, header_row, infer_rows, sheet, types); experimental.",
+      "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only. 2.2 D01: the four defaults of SPEC Q1-Q4 are stated and pinned (no verb writes into an existing database or non-empty folder, E_TARGET_NOT_NEW; --via-modules stays opt-in; every kind but paradox is experimental per a table (paradox: verified on real tables, 2.2); BDE missing is a named refusal E_DRIVER_MISSING). 2.2 D03: the Excel module dl-data-excel.exe (Win64, read only) reads the sheets of an .xlsx workbook as tables: data export with kind excel writes one CSV per sheet into a new folder (conn: file, header_row, infer_rows, sheet, types); experimental.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-21",
@@ -41399,8 +41771,8 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "590837a1ca2db5a51973f2ecc44b68aabda0e61701caecdff2502389e42f66c3"
+        "build": "2.0.1",
+        "surfaceHash": "4fb3460d9e3ba866d771dbaeecd5c933bcc39a0ada8cdc5618d90ae4464cd092"
       }
     },
     {
@@ -44916,6 +45288,44 @@
       }
     },
     {
+      "id": "repo-read-origins",
+      "title": "Memory tables: record which table fills them",
+      "group": "maintenance",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.2.0",
+      "summary": "repo read-origins: traces each memory table a class owns to the one table its fills name and records it, so the schema rules check its FieldByName reads",
+      "intro": "Read this when the schema rules stay silent on view models whose memory tables a pipe or a stream fills: such a table states no table. repo read-origins traces every fill of each memory table a class owns (LoadFromStream with the one table its request names, CopyDataSet from a known table) and records it under @Class.Field; the rules then read its FieldByName as a column of the ONE table every fill names. Two tables, SQL or an unknown fill: no link.",
+      "wikiPage": "repo-read-origins",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "repo",
+          "sub": "read-origins",
+          "example": "drag-lint repo read-origins --repo App.dlrepo --db _D-RAG\\App.sqlite --apply",
+          "usage": "drag-lint repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<project index>"
+            },
+            {
+              "name": "--apply"
+            }
+          ],
+          "helpOrder": 122,
+          "help": ["  drag-lint repo read-origins  (--repo <file> | --project <project file>) --db <project index> [--apply]   (2.2; the memory tables the classes of the project own: traces each fill in the index (LoadFromStream with the one table its request text names, CopyDataSet, ...) and records them as DL_DATASET_ORIGINS rows under the home @Class.Field; one line per table, @Class.Field -> TABLE or - when no one table is known; schema-type-mismatch / schema-precision-loss / schema-unknown-column read a FieldByName of such a table as a column of TABLE only when every fill names that same one table; dry run unless --apply; repository schema 12 (else run repo migrate --apply); exit 1 bad arguments or a read error)"]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "665174c7f908fe9ce19c0dd74d614f6f5359073c5bc5f15f24c997011f6e7f12"
+      }
+    },
+    {
       "id": "open-plugin-log",
       "title": "Open Plugin Log",
       "group": "maintenance",
@@ -46217,7 +46627,7 @@
           "command": "drag-lint repo write-dfm --dfm <form.dfm> --dataset <name> --names all --direction repo-to-dfm --repo <file>"
         }
       ],
-      "notes": "Writer capabilities (2.2): TDfmDocument.ExtractObject / InsertObjectText move an object block with every byte kept (collections, binary data, continued strings, [n] order index), within a form or into another one, reindenting only at another depth; refusals inherited-object, root-object, move-into-self, name-taken, encoding-mismatch, subtree-indent. CreateAny opens a binary DFM (bare or behind a resource header) as RTL text and FileBytes writes it back binary; binary-header and binary-roundtrip refuse a stream that would not come back byte-equal. Real-form round trip: 840 forms, 5852 blocks out and back byte-equal. The repo write-dfm verb itself still refuses a binary DFM.",
+      "notes": "Writer capabilities (2.1): TDfmDocument.ExtractObject / InsertObjectText move an object block with every byte kept (collections, binary data, continued strings, [n] order index), within a form or into another one, reindenting only at another depth; refusals inherited-object, root-object, move-into-self, name-taken, encoding-mismatch, subtree-indent. CreateAny opens a binary DFM (bare or behind a resource header) as RTL text and FileBytes writes it back binary; binary-header and binary-roundtrip refuse a stream that would not come back byte-equal. Real-form round trip: 840 forms, 5852 blocks out and back byte-equal. The repo write-dfm verb itself still refuses a binary DFM.",
       "access": "cli-only",
       "accessReviewed": {
         "date": "2026-12-21",
@@ -50475,6 +50885,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "enum-helper-separate-units"
+      },
+      {
+        "id": "rule.enum-ord-out-of-domain",
+        "title": "enum-ord-out-of-domain",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A FieldByName of an enumeration column (field repository ENUMTYPE) assigned a number that is no value of the enumeration, or Ord() of... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule enum-ord-out-of-domain"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "enum-ord-out-of-domain"
       },
       {
         "id": "rule.enum-ordinal-cast",
@@ -55057,6 +55487,26 @@
         "wikiAnchor": "null-compare"
       },
       {
+        "id": "rule.nullable-read-as-value",
+        "title": "nullable-read-as-value",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A nullable column read through AsInteger / AsFloat / AsDateTime / AsBoolean with no IsNull check in the routine: NULL reads as 0, Fal... (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nullable-read-as-value"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nullable-read-as-value"
+      },
+      {
         "id": "rule.object-freed-while-task-runs",
         "title": "object-freed-while-task-runs",
         "group": "linting",
@@ -55415,6 +55865,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "param-name-prefix"
+      },
+      {
+        "id": "rule.param-type-mismatch",
+        "title": "param-type-mismatch",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A ParamByName accessor of another kind than the column the SQL binds the parameter to, or one that truncates the value it is given (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule param-type-mismatch"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "param-type-mismatch"
       },
       {
         "id": "rule.parameter-type-too-wide",
@@ -57337,6 +57807,26 @@
         "wikiAnchor": "schema-maxlen-drift"
       },
       {
+        "id": "rule.schema-precision-loss",
+        "title": "schema-precision-loss",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A field read that loses digits of the column: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34) (field repository) (project-wide, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule schema-precision-loss"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "schema-precision-loss"
+      },
+      {
         "id": "rule.schema-required-not-set",
         "title": "schema-required-not-set",
         "group": "linting",
@@ -58835,6 +59325,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "taint-ssrf"
+      },
+      {
+        "id": "rule.taint-weak-crypto",
+        "title": "taint-weak-crypto",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Text from another machine picks a cipher or decides a certificate check -- a request field or a response body flows across routines into... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule taint-weak-crypto"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "taint-weak-crypto"
       },
       {
         "id": "rule.task-captures-modified-local",

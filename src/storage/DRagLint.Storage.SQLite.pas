@@ -295,6 +295,8 @@ type
       FHasMustWrites         : Integer      ; { 1.56 EXT-S (B5): -1 unprobed, 0 absent, 1 present -- see HasMustWrites }
       FHasVariantPath        : Integer      ; { 1.63 FOLD-VREC (F8): -1 unprobed, 0 absent, 1 present -- see HasVariantPath }
       FHasCallEdgeKind       : Integer      ; { 1.68 READ168: 0 unprobed or absent (re-probed), 1 present -- see HasCallEdgeKind }
+    FHasResolvedBy         : Integer      ; { 2.2 LSPS7P: as FHasCallEdgeKind, for call_edges.resolved_by }
+    FDlOnly                : Boolean      ; { 2.2 LSPS7P: see DlOnly }
       FHasV163Tables         : Integer      ; { 1.63 EXT163-EMIT: -1 unprobed, 0 absent, 1 present -- see HasV163Tables }
       FHasCondFacts          : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasCondFacts }
       FHasProjectCopies      : Integer      ; { 1.67 COND-EXT: -1 unprobed, 0 absent, 1 present -- see HasProjectCopies }
@@ -4667,6 +4669,20 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function HasCallEdgeKind: Boolean;
+      /// <summary>2.2 LSPS7P: True when call_edges has the resolved_by column (written lazily by the lsp-edges stage
+      /// with its first lsp edge); a positive answer is cached, an absent one is re-probed.</summary>
+      /// <returns>False on an index that never held an lsp edge: every call_edges row there is a DL edge.</returns>
+      function HasCallEdgeResolvedBy: Boolean;
+      /// <summary>2.2 LSPS7P: AND <alias>.resolved_by IS NULL  under DlOnly on an index that has the column; '' otherwise.</summary>
+      /// <param name="AAlias">The call_edges alias of the statement.</param>
+      /// <returns>The SQL term, with a trailing blank.</returns>
+      function DlOnlyEdgeFilter(const AAlias: string): string;
+      /// <summary>2.2 LSPS7P (--dl-only, MCP dl_only): when True, FindResolvedCallers and FindCallersByName[WithContext]
+      /// ignore every lsp edge (call_edges.resolved_by = 'lsp'), so find-callers, impact, context and usages answer
+      /// exactly as on an index without DelphiLSP facts.</summary>
+      /// <remarks>A read-side filter, not a view: a read-only connection cannot create one. Other call_edges readers
+      /// (charts, lint rules) are not filtered.</remarks>
+      property DlOnly: Boolean read FDlOnly write FDlOnly;
       /// <summary>1.63 F8: the symbol_extras SELECT list ReadSymbolExtraRow maps positionally:
       /// SYMBOL_EXTRAS_COLS, then variant_path (NULL AS variant_path on an older index).</summary>
       /// <returns>The column list.</returns>
@@ -6311,6 +6327,10 @@ type
       /// <summary>2.1 FACTSPEED3: FindSymbolsByKind calls for kind param or local_var, process-wide. A diagnostic
       /// counter only: a test reads its delta over a run.</summary>
       class var ParamLocalByKindReads: Int64;  // dl:ok mutable-global-variable@ff63 -- REVIEWED 2026-12-20 INT21: a diagnostic counter (FACTSPEED3) that only DLTester reads
+      /// <summary>2.2 PERF22B: FindSymbolsWithFacts / GetAllSymbolFacts calls answered through a TFDQuery (the
+      /// connection had no raw statement), process-wide. A diagnostic counter only: a test reads its delta over a
+      /// run.</summary>
+      class var BulkDataSetReads: Int64;  // dl:ok mutable-global-variable@76d1 -- REVIEWED 2026-12-21 PERF22B: a diagnostic counter that only DLTester reads
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -8265,6 +8285,17 @@ function TSQLiteSymbolStore.HasCallEdgeKind: Boolean;
 begin
   if FHasCallEdgeKind <> 1 then FHasCallEdgeKind:= if CallEdgeKindExists(FConn) then 1 else 0;
   Result:= FHasCallEdgeKind = 1;
+end;
+
+function TSQLiteSymbolStore.DlOnlyEdgeFilter(const AAlias: string): string;
+begin
+  Result:= if FDlOnly and HasCallEdgeResolvedBy then 'AND ' + AAlias + '.resolved_by IS NULL ' else '';
+end;
+
+function TSQLiteSymbolStore.HasCallEdgeResolvedBy: Boolean;
+begin
+  if FHasResolvedBy <> 1 then FHasResolvedBy:= if ColumnExists('call_edges', 'resolved_by') then 1 else 0;
+  Result:= FHasResolvedBy = 1;
 end;
 
 function TSQLiteSymbolStore.SymbolExtrasSelectCols: string;
@@ -16961,19 +16992,18 @@ begin
   Q:= nil;
   Owned:= False;
   try
-    if HasMemberAccesses then
-      MemberArm:=
+    MemberArm:=
+      if HasMemberAccesses then
         'UNION ALL ' +
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ma.mode, ' +
         { 150-RS2 (2): the persisted var / out ARGUMENT use (accessor_kind on an accessor-less row). }
-        'CASE WHEN ma.accessor_symbol_id IS NULL AND ma.accessor_kind IN (''var-arg'', ''out-arg'') THEN ma.accessor_kind ELSE '''' END AS arg_use, NULL AS edge_kind ' +
+        'CASE WHEN ma.accessor_symbol_id IS NULL AND ma.accessor_kind IN (''var-arg'', ''out-arg'') THEN ma.accessor_kind ELSE '''' END AS arg_use, NULL AS edge_kind, NULL AS resolved_by ' +
         'FROM member_accesses ma ' +
         'JOIN refs r ON r.id = ma.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
         'JOIN files f ON f.id = r.file_id ' +
         'WHERE ma.member_symbol_id = :x OR (ma.accessor_kind = ''field'' AND ma.accessor_symbol_id = :x) '
-    else
-      MemberArm:= '';
+      else '';
 
     { 2026-09-23 (enum-value-ref-binding, owner ruling R-A): a BOUND USAGE -- a
       ref whose symbol_id is this symbol and which owns neither a call_edges nor
@@ -17013,7 +17043,7 @@ begin
     ValueArm:=
       'UNION ALL ' +
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
-      'CASE r.kind WHEN ''write'' THEN ''write'' ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind ' +
+      'CASE r.kind WHEN ''write'' THEN ''write'' ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind, NULL AS resolved_by ' +
       'FROM refs r ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
@@ -17031,7 +17061,7 @@ begin
         'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ''certain'' AS confidence, ' +
         'CASE WHEN r.kind = ''write'' THEN ''write'' ' +
         'WHEN (SELECT t.kind FROM symbols t WHERE t.id = :x) IN (''procedure'',''function'',''method'',''constructor'',''destructor'') THEN '''' ' +
-        'ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind ' +
+        'ELSE ''read'' END AS mode, '''' AS arg_use, NULL AS edge_kind, NULL AS resolved_by ' +
         'FROM ref_host_bindings hb ' +
         'JOIN refs r ON r.id = hb.ref_id ' +
         'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
@@ -17048,11 +17078,14 @@ begin
       'SELECT r.enclosing_symbol_id, s.qualified_name AS encl_qname, f.path AS file_path, r.start_line, r.start_col, ce.confidence, '''' AS mode, '''' AS arg_use, ' +
       { 1.68 READ168: an ADDRESS edge is reported, marked; each consumer decides (TResolvedCaller.EdgeKind). }
       (if HasCallEdgeKind then 'ce.edge_kind ' else 'NULL AS edge_kind ') +
+      { 2.2 LSPS7P: the edge's provenance; NULL (a DL edge) on every other arm and on an index with no lsp edge ever. }
+      (if HasCallEdgeResolvedBy then ', ce.resolved_by ' else ', NULL AS resolved_by ') +
       'FROM call_edges ce ' +
       'JOIN refs r ON r.id = ce.ref_id ' +
       'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id ' +
       'JOIN files f ON f.id = r.file_id ' +
       'WHERE ce.target_symbol_id = :x ' +
+      DlOnlyEdgeFilter('ce') +
       { 2026-09-16: PROPERTY / FIELD accesses. The member itself, and a FIELD
         that backs one of its accessors, are 'called' by every bound access --
         with the mode carried so the CLI can print read/write. A METHOD accessor
@@ -17098,6 +17131,7 @@ begin
       var ArgF: TField:= Q.FindField('arg_use');
       if (ArgF <> nil) and not ArgF.IsNull then R.ArgUse:= ArgF.AsString;
       R.EdgeKind:= Q.FieldByName('edge_kind').AsString;
+      R.ResolvedBy:= Q.FieldByName('resolved_by').AsString;
       List.Add(R);
       Q.Next;
     end; // while
@@ -19548,6 +19582,7 @@ type
     function SymbolRows(ARows: TList<TSymbol>): Boolean;
     function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
     function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
+    function FactRows(ARows: TList<TSymbolFacts>): Boolean;
     function FirstText(out AText: string): Boolean;
   end;
 
@@ -19752,6 +19787,66 @@ begin
   end;
   Result:= Code = SQLITE_DONE;
   SetLength(ARows, if Result then Count else 0);
+end;
+
+{ 2.2 PERF22B: ReadSymbolFactsFromQuery over a statement, field for field: a NULL text reads '', a NULL number 0, and
+  an ABSENT or NULL effect_free -1 ("not computed"); Present is True on every row. Columns are found by name. }
+function TRawStatement.FactRows(ARows: TList<TSymbolFacts>): Boolean;
+type
+  TFactCol = (fcSymbol, fcReads, fcWrites, fcOwner, fcCyclomatic, fcBodyLoc, fcDfm, fcSqlReads, fcSqlWrites, fcCovered,
+    fcMutates, fcUi, fcTouches, fcWiring, fcMust, fcFree, fcSummary, fcWitness);
+const
+  FACT_COLS: array[TFactCol] of string = ('symbol_id', 'reads_fields', 'writes_fields', 'returns_owner', 'cyclomatic',
+    'body_loc', 'dfm_event', 'sql_reads', 'sql_writes', 'covered_by', 'mutates_params', 'ui_affinity', 'touches', 'wiring',
+    'must_writes', 'effect_free', 'effect_summary', 'effect_witness');
+var
+  Col: array[TFactCol] of Integer;
+  F  : TSymbolFacts;
+begin
+  if FStmt = nil then Exit(False);
+  for var C:= Low(TFactCol) to High(TFactCol) do Col[C]:= -1;
+  for var I:= 0 to FLib.Fsqlite3_column_count(FStmt) - 1 do
+  begin
+    var Nm: string:= PChar(FLib.Fsqlite3_column_name(FStmt, I));
+    for var C:= Low(TFactCol) to High(TFactCol) do
+      if SameText(FACT_COLS[C], Nm) then Col[C]:= I;
+  end;
+  var Before: Integer:= ARows.Count;
+  var Code  : Integer;
+  var FpExc : NativeUInt:= FDDisableFPExc;
+  try
+    repeat
+      Code:= FLib.Fsqlite3_step(FStmt);
+      if Code <> SQLITE_ROW then Break;
+      F:= Default(TSymbolFacts);
+      F.SymbolId     := Int(Col[fcSymbol]);  // dl:ok used-before-assignment@c96b -- REVIEWED 2026-12-21 PERF22B: Col is filled for every TFactCol by the loop above the step (-1, then the column found by name)
+      F.ReadsFields  := Text(Col[fcReads]);
+      F.WritesFields := Text(Col[fcWrites]);
+      F.ReturnsOwner := Text(Col[fcOwner]);
+      F.Cyclomatic   := Int32Of(Col[fcCyclomatic]);
+      F.BodyLoc      := Int32Of(Col[fcBodyLoc]);
+      F.DfmEvent     := Text(Col[fcDfm]);
+      F.SqlReads     := Text(Col[fcSqlReads]);
+      F.SqlWrites    := Text(Col[fcSqlWrites]);
+      F.CoveredBy    := Text(Col[fcCovered]);
+      F.MutatesParams:= Text(Col[fcMutates]);
+      F.UiAffinity   := Text(Col[fcUi]);
+      F.Touches      := Text(Col[fcTouches]);
+      F.Wiring       := Text(Col[fcWiring]);
+      F.MustWrites   := Text(Col[fcMust]);
+      F.EffectFree   := if (Col[fcFree] < 0) or (FLib.Fsqlite3_column_type(FStmt, Col[fcFree]) = SQLITE_NULL) then -1
+                        else Int32Of(Col[fcFree]);
+      F.EffectSummary:= Text(Col[fcSummary]);
+      F.EffectWitness:= Text(Col[fcWitness]);
+      F.Present      := True;
+      ARows.Add(F);
+    until False;
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
+  Result:= Code = SQLITE_DONE;
+  if not Result then ARows.Count:= Before;
 end;
 
 function TRawStatement.FirstText(out AText: string): Boolean;
@@ -20552,15 +20647,17 @@ begin
         ', (SELECT COUNT(*) FROM ref_host_bindings hb WHERE hb.ref_id = refs.id AND hb.symbol_id IS NULL) AS host_unbound'
       else '';
     var NoBareInh: string:= UnboundBareInheritedFilter('refs');
+    { 2.2 LSPS7P: the provenance of the site's edge, only when an lsp edge was ever written (the column is lazy). }
+    var EdgeByCol: string:= if HasCallEdgeResolvedBy then ', ce.resolved_by AS edge_by' else '';
     Q.SQL.Text:=
       if HasMemberAccesses then
-        'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
+        'SELECT refs.*, ma.mode AS ma_mode, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
         'LEFT JOIN member_accesses ma ON ma.ref_id = refs.id ' +
-        'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
+        'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' + DlOnlyEdgeFilter('ce') +
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id'
       else
-        'SELECT refs.*, ce.confidence AS edge_conf' + HostCols + ' FROM refs ' +
-        'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' +
+        'SELECT refs.*, ce.confidence AS edge_conf' + EdgeByCol + HostCols + ' FROM refs ' +
+        'LEFT JOIN call_edges ce ON ce.ref_id = refs.id ' + DlOnlyEdgeFilter('ce') +
         'WHERE (refs.name_text = :name COLLATE NOCASE' + ATTR_BOUND_TO_NAME + ')' + NoBareInh + ' ORDER BY ' + SQL_BY_FILE_PATH + ', refs.start_line, refs.start_col, refs.id';
     Q.ParamByName('name').AsWideString:= ACalleeName;
     Q.Open;
@@ -20617,6 +20714,8 @@ begin
         add or drop a row. }
       var EdgeF: TField:= Q.FindField('edge_conf');
       var ExtF : TField:= Q.FindField('external_target');
+      var ByF  : TField:= Q.FindField('edge_by');
+      if (ByF <> nil) and not ByF.IsNull then R.ResolvedBy:= ByF.AsString;
       if (EdgeF <> nil) and not EdgeF.IsNull then
         R.Resolution:= (if SameText(EdgeF.AsString, 'ambiguous') then RESOLUTION_AMBIGUOUS else RESOLUTION_EXACT)
       else if (ExtF <> nil) and not ExtF.IsNull and (ExtF.AsString <> '') then
@@ -21622,10 +21721,18 @@ var
   List: TList<TSymbolFacts>;
 begin
   List:= TList<TSymbolFacts>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
   try
+    { 2.2 PERF22B: the whole table (half a million rows on a library) through a raw statement; a TFDQuery
+      only where the connection has none. }
+    var Sql: string:= 'SELECT ' + SymbolFactsSelectCols + ' FROM symbol_facts';
+    var St: TRawStatement:= RawStatement(FConn, FRawStmts, Sql);
+    if (St <> nil) and St.FactRows(List) then Exit(List.ToArray);
+    List.Clear;
+    Q:= TFDQuery.Create(nil);
     Q.Connection:= FConn;
-    Q.SQL.Text:= 'SELECT ' + SymbolFactsSelectCols + ' FROM symbol_facts';
+    Q.SQL.Text:= Sql;
+    AtomicIncrement(BulkDataSetReads);
     Q.Open;
     while not Q.Eof do
     begin
@@ -21645,13 +21752,20 @@ var
   List: TList<TSymbol>;
 begin
   List:= TList<TSymbol>.Create;
-  Q:= TFDQuery.Create(nil);
+  Q:= nil;
   try
-    Q.Connection:= FConn;
     { s.* is FindSymbolsByFile's own column list (SELECT * FROM symbols), so
-      ReadSymbolFromQuery maps it; the join is the only difference. }
-    Q.SQL.Text:= 'SELECT s.* FROM symbols s ' +
+      ReadSymbolFromQuery maps it; the join is the only difference. 2.2 PERF22B: stepped raw (TRawStatement.ReadRow
+      is ReadSymbolFromQuery's twin); a TFDQuery only where the connection has no raw statement. }
+    var Sql: string:= 'SELECT s.* FROM symbols s ' +
                  'JOIN symbol_facts f ON f.symbol_id = s.id WHERE ifnull(f.body_loc, 0) > 0 ORDER BY s.file_id, s.id';
+    var St: TRawStatement:= RawStatement(FConn, FRawStmts, Sql);
+    if (St <> nil) and St.SymbolRows(List) then Exit(List.ToArray);
+    List.Clear;
+    Q:= TFDQuery.Create(nil);
+    Q.Connection:= FConn;
+    Q.SQL.Text:= Sql;
+    AtomicIncrement(BulkDataSetReads);
     Q.Open;
     while not Q.Eof do
     begin

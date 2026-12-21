@@ -99,7 +99,7 @@ function PmResolveModule(const pKind, pExeDir, pManifestPath: string; const pTim
   out pInfo: TPmModuleInfo): Boolean;
 
 /// <summary>The status of a module kind, from a table: every kind that ships is "experimental" in 2.x (the whole data-module
-/// feature is opt-in), paradox says why ("generated fixture only"), fake is "test-only".</summary>
+/// feature is opt-in), paradox is "verified on real Paradox tables" (2.2: 69 legacy tables read cleanly), fake is "test-only".</summary>
 /// <param name="pKind">The module kind (case-insensitive).</param>
 /// <returns>The status text; "experimental" for a kind the table does not name.</returns>
 function PmModuleStatus(const pKind: string): string;
@@ -310,7 +310,7 @@ const
     (Kind: 'csv'; Status: 'experimental'),
     (Kind: 'excel'; Status: 'experimental (read only; .xlsx workbooks)'),
     (Kind: 'firebird'; Status: 'experimental'),
-    (Kind: 'paradox'; Status: 'experimental (generated fixture only; needs an installed BDE)'),
+    (Kind: 'paradox'; Status: 'verified on real Paradox tables (2.2; needs an installed BDE)'),
     (Kind: 'fake'; Status: 'test-only'));
 
 function PmModuleStatus(const pKind: string): string;

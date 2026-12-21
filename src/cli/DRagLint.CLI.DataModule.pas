@@ -5,6 +5,7 @@ unit DRagLint.CLI.DataModule;
     drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj>) [--json]
     drag-lint datamodule list [--all] (--db <project.sqlite> | --project <x.dproj>) [--json]
     drag-lint datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json]
+    drag-lint datamodule split <module> --part N (--preview-json | --apply) --project <x.dproj> [--plan-hash H] [--no-backup] ... (D09)
 
   <module> = the root object name (dmMain), the class (TdmMain) or the unit / .dfm base name (DmMain), of a data
   module or of a form. One page per module: its components by role, grouped by connection and transaction; per
@@ -27,12 +28,15 @@ interface
 /// <summary>Runs `drag-lint datamodule ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = report or list written; 1 = no form, data module or code holder (a class / unit with no .dfm whose
 /// field are datasets) of that name in the index, or the index cannot be read, or (split --plan) a plan was written but is
-/// refused (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule); 2 = usage error (no sub-verb,
-/// no target for report / split, a target for list, split without --plan or with a --threshold outside 0..1, no --db /
-/// --project, no index for the project); 3 = unknown flag.</returns>
+/// refused (single-part, shared-handler, cross-part-code, inherited-module, has-descendants, not-a-datamodule); 2 = usage error (no sub-verb,
+/// no target for report / split, a target for list, split without a mode (--plan, or --part N with --preview-json / --apply) or
+/// with a --threshold outside 0..1, no --db / --project, no index for the project); 3 = unknown flag. With split --part N:
+/// --preview-json 0 = a preview that can be applied, 2 = refused; --apply 0 = applied, 1 = the compile gate refused (tree
+/// unchanged), 2 = a named refusal or a failed rollback (DRagLint.CLI.DataModuleSplit).</returns>
 /// <remarks>
 /// The report goes to stdout (text, or one JSON document with --json / --format json), errors to stderr.
 /// split --plan prints the plan even when it is refused (the parts show why); exit 0 only for a plan that can be applied.
+/// split --part N --apply writes project files (through the compile gate, with a rollback); everything else is read-only.
 /// Read-only for the index. Not thread-safe; reads ParamStr.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
@@ -54,7 +58,8 @@ uses
   System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, DRagLint.Core.Interfaces,
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText,
-  DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.Query.DfmRefs, DRagLint.Refactor.DmSplit;
+  DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.Query.DfmRefs, DRagLint.Refactor.DmSplit,
+  DRagLint.Refactor.DmSplitApply, DRagLint.CLI.DataModuleSplit;
 
 const
   CVerb = 'datamodule';
@@ -67,22 +72,25 @@ const
   CExitUnknownFlag = 3;
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint datamodule report <module> | list [--all] | split (<module> | --name <module>) --plan [--threshold N] ' +
-    '(--db <project.sqlite> | --project <x.dproj>) [--json]';
+    '(--db <project.sqlite> | --project <x.dproj>) [--json] | split <module> --part N (--preview-json | --apply) --project <x.dproj> ' +
+    '[--db <project.sqlite>] [--threshold N] [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64]';
   CFormatJson = 'json';
   CNone = '(none)';
 
 type
-  TDmFlag = (dfDb, dfProject, dfJson, dfFormat, dfHelp, dfOutputEncoding, dfAll, dfName, dfPlan, dfThreshold);
+  TDmFlag = (dfDb, dfProject, dfJson, dfFormat, dfHelp, dfOutputEncoding, dfAll, dfName, dfPlan, dfThreshold, dfPart, dfPreviewJson,
+    dfApply, dfNoBackup, dfRsvars, dfPlatform, dfPlanHash);
 
 const
   DM_FLAG_NAMES: array[TDmFlag] of string = ('--db', '--project', '--json', '--format', '--help', '--output-encoding',
-    '--all', '--name', '--plan', '--threshold');
-  DM_VALUE_FLAGS = [dfDb, dfProject, dfFormat, dfOutputEncoding, dfName, dfThreshold];
+    '--all', '--name', '--plan', '--threshold', '--part', '--preview-json', '--apply', '--no-backup', '--rsvars', '--platform',
+    '--plan-hash');
+  DM_VALUE_FLAGS = [dfDb, dfProject, dfFormat, dfOutputEncoding, dfName, dfThreshold, dfPart, dfRsvars, dfPlatform, dfPlanHash];
 
 type
   TDmArgs = record
-    Sub, Target, DbPath, Project, NameFlag, ThresholdText: string;
-    AsJson, ShowHelp, All, Plan: Boolean;
+    Sub, Target, DbPath, Project, NameFlag, ThresholdText, PartText, PlanHash, RsVars, Platform: string;
+    AsJson, ShowHelp, All, Plan, PreviewJson, Apply, NoBackup: Boolean;
   end;
 
 function Usage(const pWhy: string): Integer;
@@ -144,6 +152,13 @@ begin
         dfName: pArgs.NameFlag:= Value;
         dfPlan: pArgs.Plan:= True;
         dfThreshold: pArgs.ThresholdText:= Value;
+        dfPart: pArgs.PartText:= Value;
+        dfPreviewJson: pArgs.PreviewJson:= True;
+        dfApply: pArgs.Apply:= True;
+        dfNoBackup: pArgs.NoBackup:= True;
+        dfRsvars: pArgs.RsVars:= Value;
+        dfPlatform: pArgs.Platform:= Value;
+        dfPlanHash: pArgs.PlanHash:= Value;
       end;
     end
     else if Tok.StartsWith('-') then
@@ -379,6 +394,37 @@ begin
   Result:= TryStrToFloat(pText, pValue, TFormatSettings.Invariant) and (pValue >= 0) and (pValue <= 1);
 end;
 
+{ True when a flag that only a part run (--preview-json / --apply) takes was typed }
+function HasPartOnlyFlag(const pArgs: TDmArgs): Boolean;
+begin
+  Result:= (pArgs.PartText <> '') or (pArgs.PlanHash <> '') or pArgs.NoBackup or (pArgs.RsVars <> '') or (pArgs.Platform <> '');
+end;
+
+{ True when a flag of split was typed }
+function HasSplitFlag(const pArgs: TDmArgs): Boolean;
+begin
+  Result:= pArgs.Plan or pArgs.PreviewJson or pArgs.Apply or (pArgs.ThresholdText <> '') or HasPartOnlyFlag(pArgs);
+end;
+
+{ '' when a split's mode flags make sense together: one of --plan, --preview-json, --apply, and --part N with the last two }
+function SplitModeProblem(const pArgs: TDmArgs): string;
+begin
+  var Modes: Integer:= Ord(pArgs.Plan) + Ord(pArgs.PreviewJson) + Ord(pArgs.Apply);
+  var Part: Integer;
+  var PartMode: Boolean:= pArgs.PreviewJson or pArgs.Apply;
+  Result:= '';
+  if Modes = 0 then
+    Result:= 'split needs --plan (propose), or --part N with --preview-json (show the edits) or --apply (write them)'
+  else if Modes > 1 then Result:= 'choose one of --plan, --preview-json and --apply'
+  else if pArgs.Plan and HasPartOnlyFlag(pArgs) then
+    Result:= '--part, --plan-hash, --no-backup, --rsvars and --platform belong to --preview-json and --apply, not --plan'
+  else if PartMode and (pArgs.PartText = '') then Result:= 'give --part N: the part of the plan to move'
+  else if PartMode and not (TryStrToInt(pArgs.PartText, Part) and (Part >= 1)) then
+    Result:= '--part must be a whole number from 1, got ' + pArgs.PartText
+  else if PartMode and (pArgs.Project = '') then
+    Result:= 'give --project <x.dproj>: the project the new unit is registered in' + (if pArgs.Apply then ' and the compile gate builds' else '');
+end;
+
 { '' when the arguments name a sub-verb, a module (report, split) and an index; else the usage message }
 function ArgsProblem(var pArgs: TDmArgs): string;
 begin
@@ -393,14 +439,14 @@ begin
       else 'unknown sub-verb "' + pArgs.Sub + '"; use report, list or split'
   else if (not IsList) and (pArgs.Target = '') then Result:= 'give the module: root name, class or unit name'
   else if IsList and (pArgs.Target <> '') then Result:= 'list takes no module, got ' + pArgs.Target
-  else if (not IsSplit) and (pArgs.Plan or (pArgs.ThresholdText <> '')) then Result:= '--plan and --threshold belong to split'
-  else if IsSplit and not pArgs.Plan then Result:= 'split needs --plan (it only proposes the split; nothing is applied)'
+  else if (not IsSplit) and HasSplitFlag(pArgs) then
+    Result:= '--plan, --part, --preview-json, --apply, --threshold, --plan-hash, --no-backup, --rsvars and --platform belong to split'
+  else if IsSplit and (SplitModeProblem(pArgs) <> '') then Result:= SplitModeProblem(pArgs)
   else if IsSplit and (pArgs.ThresholdText <> '') and not ParseThreshold(pArgs.ThresholdText, Threshold) then
     Result:= '--threshold must be a number from 0 to 1, got ' + pArgs.ThresholdText
   else if (pArgs.DbPath = '') and (pArgs.Project = '') then Result:= 'give --db <project.sqlite> or --project <x.dproj>'
   else Result:= '';
 end;
-
 { The data components of a report (datasets, data sources, connections, transactions, update objects). }
 function DataComponentCount(pReport: TDataModuleReport): Integer;
 begin
@@ -511,7 +557,7 @@ begin
   Result.AddPair('detail', pRefusal.Detail);
 end;
 
-{ The plan as one document: module, class, unit, threshold, ok, core, core_code, parts[], refusals[]. }
+{ The plan as one document: module, class, unit, threshold, ok, plan_hash, core, core_code, parts[], refusals[]. }
 function PlanJson(const pPlan: TDmSplitPlan): TJSONObject;
 begin
   Result:= TJSONObject.Create;
@@ -520,6 +566,7 @@ begin
   Result.AddPair('unit', pPlan.UnitPath);
   Result.AddPair('threshold', TJSONNumber.Create(pPlan.Threshold));
   Result.AddPair('ok', TJSONBool.Create(pPlan.Ok));
+  Result.AddPair('plan_hash', DmSplitPlanHash(pPlan));
   Result.AddPair('core', StrArray(pPlan.Core));
   Result.AddPair('core_code', StrArray(pPlan.CoreCode));
   var JParts: TJSONArray:= TJSONArray.Create;
@@ -538,8 +585,24 @@ begin
   Result:= CExitFail;
 end;
 
+{ The preview / apply options of a split --part run. }
+function PartOptionsOf(const pArgs: TDmArgs; pThreshold: Double): TSplitPartOptions;
+begin
+  Result:= Default(TSplitPartOptions);
+  Result.Db:= pArgs.DbPath;
+  Result.Project:= pArgs.Project;
+  Result.Part:= StrToInt(pArgs.PartText); { SplitModeProblem proved it }
+  Result.Threshold:= pThreshold;
+  Result.PlanHash:= pArgs.PlanHash;
+  Result.Apply:= pArgs.Apply;
+  Result.NoBackup:= pArgs.NoBackup;
+  Result.RsVars:= pArgs.RsVars;
+  Result.Platform:= pArgs.Platform;
+  Result.Json:= pArgs.AsJson;
+end;
+
 { datamodule split <module> --plan: the D04 plan of one module; written even when refused. 0 = a plan that can be
-  applied, 1 = a refused plan or no such module. }
+  applied, 1 = a refused plan or no such module. With --part N and --preview-json / --apply: DRagLint.CLI.DataModuleSplit. }
 function RunSplit(pIndex: TChartsIndex; const pArgs: TDmArgs): Integer;
 begin
   var Report: TDataModuleReport:= BuildDataModuleReport(pIndex, pArgs.Target);
@@ -548,6 +611,7 @@ begin
     var Threshold: Double:= DMSPLIT_DEFAULT_THRESHOLD;
     if pArgs.ThresholdText <> '' then ParseThreshold(pArgs.ThresholdText, Threshold); { ArgsProblem proved it parses }
     var Plan: TDmSplitPlan:= DmSplitPlan(DmSplitInputOf(pIndex, Report), Threshold);
+    if pArgs.PreviewJson or pArgs.Apply then Exit(RunSplitPart(PartOptionsOf(pArgs, Threshold), Plan));
     if pArgs.AsJson then
     begin
       var J: TJSONObject:= PlanJson(Plan);

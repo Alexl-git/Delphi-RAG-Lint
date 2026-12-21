@@ -203,6 +203,7 @@ type
     WiringCoverage: Boolean; // v8: --coverage for the wiring command
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
+    DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
@@ -409,6 +410,8 @@ type
     LspNoExceptionFacts: Boolean; // --no-exception-facts (D1, wave 148: the Raises: hover line + exception lens are ON by default)
     LspMergeBudgetMs   : Integer; // --merge-budget-ms <n>
     LspMergeBudgetSet  : Boolean; // False = LSP_MERGE_BUDGET_DEFAULT_MS
+    LspTypeFactsOnSave : Boolean; // --typefacts-on-save (2.2 LSPS8; OFF by default)
+    LspTypeFactsBudgetMs: Integer; // --typefacts-budget-ms <n>: the budget of one save, 0 = 2000
     ResolveOnly : Boolean; // index --resolve-only: re-derive edges, skip the walk
     StallExitMin: Integer; // index --stall-exit-min: minutes without progress before the run gives up; 0 = warn only
     WaitLibraryMin : Integer; // index --wait-library <minutes>: poll a not-ready platform library, then continue
@@ -469,6 +472,7 @@ type
     // the owner's deferral of the purity migration to one explicit run.
     // Consumed by DoDocument / DoDocumentAll via TSharedFacts.MigrateLegacyPure.
     DocMigratePure: Boolean; // document [...] --migrate-pure
+    DocDescribeBundle: string; // v220 AIDESC3: document --qname X --describe-in-remarks <bundle> (DRagLint.Ai.Remarks)
     // doc-forget (2026-09-23): the project-tag reaping command. --project <Name>
     // is shared with the other verbs' ProjectPath field (the verb reads it as a
     // TAG name, not a path); these four are its own.
@@ -481,6 +485,9 @@ type
     // document --qname is never filtered). Off by default (filter ON).
     // Consumed via TDocBatchOptions.IncludeAccessors.
     DocIncludeAccessors: Boolean; // document [...] --include-accessors
+    // 2.2 DOCREFRESH: --only-stale refreshes existing managed facts blocks in place and writes nothing
+    // else (TDocBatchOptions.OnlyStale). Batch forms only (--unit / --project / document-all).
+    DocOnlyStale: Boolean; // document [...] --only-stale
     // ADP1: --reindex (CLI equivalent of IDE menu self-freshening) self-brackets
     // document --project --apply with index: index -> document --apply -> index.
     // INCREMENTAL index auto-detects stale/absent, reindex after document fixes
@@ -620,6 +627,7 @@ type
     Team        : TTeamExportOptions; // team-export: --revision --branch --commit-time --author --no-messages (DRagLint.CLI.TeamExport)
     PrBase      : string ; // --base <rev>  (pr-report: the revision the change is measured against)
     PrPrevious  : string ; // --previous <bundle.zip>  (pr-report: the team-export bundle of the base revision; '' = none)
+    PrMinCoverage: string ; // --min-new-coverage <pct>  (pr-report: the least coverage of the changed lines; '' = not checked)
     // refactor-preview (2.1 F01)
     PreviewJson : Boolean; // --preview-json  (refactor verbs: print refactor-preview/1, write nothing; DRagLint.Refactor.Preview)
     // create-overload (2.1 F15)
@@ -857,6 +865,11 @@ function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): st
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenReadOnlyStore(const ADbPath: string; out AOk: Boolean; AQuiet: Boolean = False): ISymbolStore;
+
+var
+  /// <summary>2.2 LSPS7P: --dl-only of the current run. ParseArgs sets it (False on every parse, so an in-process
+  /// host's next run starts clean); OpenReadOnlyStore then hides every lsp edge from the store's readers.</summary>
+  GDlOnlyRead: Boolean = False;  // dl:ok mutable-global-variable@9537 -- REVIEWED 2026-12-21 LSPS7P: the run's --dl-only reaches OpenReadOnlyStore (100+ callers) without a parameter on each; one writer (ParseArgs), reset on every parse so an in-process host never carries it
 
 /// <summary>Takes `&lt;db&gt;.indexing.lock` for ADbPath: one index run per database, refused at the start (Gitea drag-lint#17).</summary>
 /// <param name="ADbPath">The database an index run writes.</param>
@@ -1883,6 +1896,8 @@ begin
     Advisory only: no finding, no exit code, no stdout. The ruling's open
     questions -- refuse vs warn vs auto-reindex, and whether the gate lives here
     or per-command -- stay open, and a warning cannot pre-empt them. }
+  { 2.2 LSPS7P: --dl-only -- the caller readers of this store ignore every lsp edge (TSQLiteSymbolStore.DlOnly). }
+  if GDlOnlyRead then (Result as TSQLiteSymbolStore).DlOnly:= True;
   if AOk then NoteIndexFreshnessOnce(Result, ADbPath);
   NoteIndexRunInProgressOnce(ADbPath);
   if AOk then NoteIndexIncompleteOnce(Result, ADbPath);

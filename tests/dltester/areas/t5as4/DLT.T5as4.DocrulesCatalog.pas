@@ -60,7 +60,7 @@ uses
   DLT.T5as4.Common;
 
 const
-  EXPECTED_BUILTINS = 494 + 77;   // 2.1: +77 built-in rules (INT21f: 571 live after N41 +2; PSF04: +1 at the lane/v210-int tip, 3899eb40a); 2.0.0 freeze: rules --json built-ins (was 395 + 27 + 17 + 28 + 4 + 1 + 2 + 1 + 2 + 1 + 2 + 1 = 481 at 1.70); the PS twin run_docrules_catalog.ps1 pins the same number. 1.70: +1 TABLETOOLS calc-field-read-before-calculated; 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1, +1 INT-ROLL2 (taint-ssrf, a built-in taint rule), +2 RC-H-2 (setlength-uninitialized-read, thread-writes-global-unlocked), +1 READ169-ALIAS (interface-object-mixing-across-routines)  // dl:ok magic-literal@655c -- REVIEWED 2026-12-15 v169 INT-ROLL5: one addend per release batch, the last +2 is SONAR-4
+  EXPECTED_BUILTINS = 494 + 77 + 5;   // 2.2: +5 (INT22, 576 live): schema-precision-loss (LSPS2), nullable-read-as-value (LSPS3), enum-ord-out-of-domain + param-type-mismatch (LSPS5), taint-weak-crypto (CRYPTOSINK); 2.1: +77 built-in rules (INT21f: 571 live after N41 +2; PSF04: +1 at the lane/v210-int tip, 3899eb40a); 2.0.0 freeze: rules --json built-ins (was 395 + 27 + 17 + 28 + 4 + 1 + 2 + 1 + 2 + 1 + 2 + 1 = 481 at 1.70); the PS twin run_docrules_catalog.ps1 pins the same number. 1.70: +1 TABLETOOLS calc-field-read-before-calculated; 1.69: +1 const-string-param-mutated (CONSTSTR), +2 RC-H-1, +1 INT-ROLL2 (taint-ssrf, a built-in taint rule), +2 RC-H-2 (setlength-uninitialized-read, thread-writes-global-unlocked), +1 READ169-ALIAS (interface-object-mixing-across-routines)
   EXPECTED_DOC_BUILTINS = 9;
 
 procedure TDLT5as4DocrulesCatalogTest.SetupFixture;

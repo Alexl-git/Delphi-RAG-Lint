@@ -85,6 +85,7 @@
     }
   ],
   "audience": "both",
+  "pitfalls": ["With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked"],
   "questions": [
     {
       "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
@@ -94,7 +95,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "ece56983b054a5720e422d1ae1e5dfe3d73fc7d9eab3f215792cf625c849c070"
+    "build": "2.0.1",
+    "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
   }
 }

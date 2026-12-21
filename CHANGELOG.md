@@ -3,7 +3,29 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.2.0 -- unreleased
 
+- **lsp edges** (experimental): after `typefacts`, `index` binds the call sites its own resolver left unbound from the DelphiLSP answers (new last stage `lsp-edges`; column `call_edges.resolved_by`, added only with the first such edge). `query find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged `[lsp]` / `"resolved_by": "lsp"`; new flag `--dl-only` (MCP `dl_only`) answers from the DL edges alone. Without a typefacts sidecar nothing changes. Resolver version moves with the 2.2 bump; no re-parse.
+- **nullable-read-as-value** (new lint rule, OFF by default, warning): a nullable column read through `AsInteger` / `AsFloat` / `AsDateTime` / `AsBoolean` with no `IsNull` check in the routine -- NULL reads as 0, False or 1899-12-30. `schema-type-mismatch`, `schema-precision-loss` and this rule also judge a `FieldByName` in a `with` block of several targets and a variable that holds a field, when a `typefacts` fact confirms the type; `lint-all` ends with one stderr line, `typed rules: N facts, S stale, M sites without a fact` (or `typed rules: no facts (DelphiLSP not run)`). `typefacts --sites rules` asks exactly those sites.
+- The schema banner and the old-repository line are said once per run, not once per process (an in-process host that lints twice heard them once).
+- **schema-precision-loss** (new lint rule, OFF by default, warning): a field read that loses digits of its column -- `AsInteger` on a BIGINT or a NUMERIC with decimals, `AsFloat` on a DECFLOAT(34) or a NUMERIC(p,s) with p > 15, `AsSingle` on INTEGER and wider, `AsCurrency` past 4 decimals; only where the dataset states its table. The FireDAC behaviour behind each message is pinned by a test.
+- `lint` / `lint-all --repo <file.dlrepo>`: the field repository of the schema rules for one run (two projects can share one repository); a repository older than this engine is named once on stderr with `run repo migrate --apply`.
+### Data modules
+- New (experimental), `datamodule split <module> --part N --preview-json --project <x.dproj>` and `--part N --apply --project <x.dproj> [--plan-hash H] [--no-backup] [--rsvars <bat>] [--platform P]`: the preview is a refactor-preview/1 document of every edit of moving part N into a new module (new unit and .dfm, the module, consumers, .dpr, .dproj; nothing written; its apply_cmd is the apply); the apply builds the project, writes every file or none, builds again and restores the tree when that fails. `--plan --json` gained `plan_hash`. New plan-only MCP tool `datamodule_split_preview`. The .dpr gets the new module after EVERY CreateForm of the original, inline ones too.
+- `typefacts --sites rules` (experimental): also asks the positions the typed rules read -- with targets, cast operands, the sides of an assignment. `with-hides-outer-symbol`, `unsafe-typecast-without-is` and `assignment-narrows` use a fresh answer where the index cannot type the name; no sidecar, no fact, a stale fact or a function = silent, as before. `di-impl-not-implementing` already covers the Spring4D `Implements` case without DelphiLSP.
+- `repo read-origins` (new `repo` sub-verb): the schema rules now reach memory tables a class owns and a pipe or stream fills. It traces each fill in the project index and records it as DL_DATASET_ORIGINS rows under the home `@Class.Field` (dry run unless `--apply`, repository schema 12); `schema-type-mismatch` / `schema-precision-loss` / `schema-unknown-column` read a `FieldByName` of such a table as a column of the ONE table every fill names -- two tables, an SQL text or an unknown fill give no link, a field name never picks a table. A request built as `'TABLE=' + SOME_TABLE` is read through the unit constant (its value must be one plain name); a variable or a call stays unlinked.
+
+## v2.1.0 -- 2026-12-21
+## v2.2.0 -- unreleased
+
+### Refactoring
+- `change-signature` no longer drops comments: a block comment inside a kept argument moves with that argument; any other comment in a rewritten parameter or argument list (a `//` comment or a directive in the arguments, a comment on a removed argument, any comment in a rewritten header) refuses with the new code `comment-in-list`. An added parameter named `Result` on a function or `Self` on a method refuses (`bad-request`; they are the implicit locals, E2004) even when the body never names them. Method resolution clauses stay refused (`family-mismatch`), now pinned at `--apply`.
+
+## v2.2.0 -- unreleased
+
+### Refactoring
+- `extract-superclass` plans generic classes (the base repeats the type parameters and constraints, the class inherits `TBase<T>`), classes nested in another type (the base goes into the same nested type block) and class helpers (the base is a helper for the same type, the helper inherits it). New `--base-unit <Unit>`: the base class and the pulled implementations go into a NEW unit next to the class's unit, which then uses it; with `--project` the `.dpr` and `.dproj` register it, all in one compile-gate run. New refusal codes for `--base-unit`: `names-source-unit`, `visibility-narrows`, `base-unit-exists`. `generic-class` and `nested-class` now refuse only with `--base-unit`.
+- `create-overload` walks ancestor classes and implemented interfaces the project index does not hold through the library index (`--library-db`): a library ancestor routine with the same parameter list refuses (`overload-collision`), a library interface that does not declare the routine no longer refuses, one that does refuses (`interface-method`).
 ## v2.1.0 -- unreleased
 
 Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
@@ -17,6 +39,7 @@ Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the f
 - New, threads. ON: `thread-execute-called-directly`, `com-in-thread-without-coinitialize`, `object-freed-while-task-runs`. OFF: `shared-database-component-in-thread`, `task-synchronize-deadlock`, `threadvar-set-in-initialization`. `criticalsection-not-released` counts only receivers of a lock type.
 - New, misread code. ON: `dangling-else`, `except-only-reraises`, `doc-deprecated-without-directive`, `repeated-word`. OFF: `write-to-read-only-open`. No finding on the Delphi RTL and data sources or on Spring4D for the three that are ON.
 - New, security, all OFF: `db-transport-not-secured` (CWE-319 / CWE-295; code and form files), `ssh-host-key-not-checked` (CWE-295), `taint-mail-header` (CWE-93).
+- New, security, OFF: `taint-weak-crypto` (CWE-327 / CWE-295) -- request text or a response body that reaches a cipher or digest name (Indy `SSLOptions.CipherList`, OpenSSL `EVP_get_cipherbyname` / `EVP_get_digestbyname`, CNG `BCryptOpenAlgorithmProvider`) or decides a certificate check (Indy `SSLOptions.VerifyMode` / `.VerifyDepth`, the `Accepted` of a `TCertificate` handler, the `Result` of a `TIdX509` verify handler, the WinHTTP / WinInet `SECURITY_FLAGS` option). Remote sources only; a number or flag converted with `StrToIntDef` / `StrToBool` still counts; a fixed name never fires. Taint sinks may now be a handler's own out parameter or `Result` (`"kind": "outparam"` / `"result"` with `"signature"`) and may require an argument (`"args_match"`).
 - New, error codes and call order, all ON: `getlasterror-after-other-call`, `hresult-tested-wrongly`, `evaluation-order-dependence`, `new-object-read-and-dropped`, `not-implemented-stub`, `regex-created-in-loop`, `recursive-delete-of-root-folder`.
 - New, numbers, all ON: `overflow-test-after-arithmetic`, `float-loop-counter`, `nan-comparison`, `math-argument-out-of-domain`, `abs-of-smallest-integer`, `random-constant-range`, `randomize-in-loop`, `xor-used-as-power`. `fillchar-args-swapped` is more exact.
 - New, records, keys and guards. ON: `raw-record-write`, `record-key-compared-as-bytes`, `exception-as-loop-control`. OFF: `mutable-dictionary-key`, `owning-record-copied`, `full-evaluation-defeats-guard`, `hides-rtl-name`.
@@ -53,11 +76,33 @@ Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the f
 - `locale-sensitive-conversion` fix: a `Format` with a float specifier written into a persistence sink (`.AsString :=`, `WriteString`, `AddPair`, `SetValue`, `.Values[..]`) gains `TFormatSettings.Invariant`, as `StrToFloat` / `FloatToStr` there already did. Conversions that parse input or build display text are still left to you: the intended locale cannot be read from the code.
 
 ### Data modules
-- New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
+- New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, has-descendants (a class descends from the module class), not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
 ### Charts
 - New, opt-in and OFF by default: an AI-written, labelled description beside a chart (`ask --describe`, `ask --describe-dry-run`, `describe --bundle`). One OpenAI-compatible endpoint (default local Ollama); the model sees only the chart's `facts.json` (names, relative files, lines, counts), never source; the answer is validated against the facts or nothing is written. Every `ask` bundle now holds `facts.json` and `meta.json` names its hash.
 - New: `ai-credential set|clear|status`, the one AI key store (Windows Credential Manager; `DRAGLINT_AI_KEY` is only the headless fallback).
 
+### Refactoring (new verbs)
+- `change-signature`: add, remove or reorder one parameter at the declaration, the implementation and every certain call site.
+- `move-member`: move one unit-level routine, const or type to another unit with the uses entries it needs; `--to-class <Class>` moves one class member to another class, in the same or another unit (the target unit gains the uses entries it needs, cycles checked); `--widen-visibility` makes a moved member public when another unit could no longer see it.
+- `create-overload`: add an overload of a routine whose body calls the original.
+- `extract-superclass`: pull members of a class up into a new base class in the same unit.
+- Each plans by default; `--apply` goes through the compile gate and is all-or-nothing; every refusal is a named code. `--preview-json` prints the edit as one `refactor-preview/1` JSON document on these verbs and on `rename`, `safe-delete`, `extract-method`, `create-enum-helper`, `extract-interface`, `lazy-init`, `narrow-param`, `unwith` and `lint --fix --fix-rule extract-constant`.
+
+### Communities and graph formats
+- New verb `communities`: groups of own units (or routines) that use and call each other (Louvain by default, `--algorithm leiden` for groups that are never disconnected, `--stability` for modularity and a stability score), byte-identical for the same index. `report` lists them.
+- `graph --format graphml` (the unit graph for Gephi, yEd and Cytoscape), `--format cypher` (statements for Neo4j or FalkorDB) and `--format obsidian` (new).
+- `graph` draws NOTE / WHY / HACK / TODO comments as note nodes next to the code they explain in dot, mermaid, json, html and graphify (`--rationale on|none`, `--rationale-max <n>`; secret-looking text masked unless `--no-rationale-mask`).
+
+### IDE and VS Code
+- Graph pages open in the drag-lint Chart window inside the IDE (browser fallback); the Project Explorer map has a Communities toggle; VS Code has "drag-lint: Show Communities".
+
+### Call resolution
+- More calls bind to the right routine: generic-method chains (`GlobalContainer.RegisterType<T>.Implements<I>.AsSingleton`), casts to a generic instance (`TList<TOrder>(X).First`), two generics of the same name in different units (the unit used last wins, as the compiler does), `with` blocks over library types, and overloads chosen by the numeric type of the arguments.
+
+### Fixes
+- `safe-delete --apply` on a stale index refuses instead of deleting the wrong lines; the apply is all-or-nothing.
+- `cycles --fix`: its verify step ignores a cycle that exists only between copies of one unit.
+- `unwith` and the with-statement fixers pass the library index to their proof re-index.
 ## v2.0.1 -- 2026-12-21
 
 Fix release for 2.0.0. No extraction change: no index is parsed again.

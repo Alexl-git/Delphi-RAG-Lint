@@ -50,6 +50,9 @@ type
       { The freshness note of the store this tools/call reads ('' when fresh),
         returned as a SECOND text item so the first stays parseable JSON. }
       FCallNote      : string;
+      { 2.2 LSPS7P: the stores one tools/call put in DlOnly mode (argument dl_only); reset when the call ends. }
+      FDlOnly        : Boolean;
+      FDlOnlyStores  : TArray<TSQLiteSymbolStore>;
       { 1.40: the freshness probe is throttled -- one probe per DB per window
         (DRAGLINT_MCP_PROBE_TTL_MS, default 5000, 0 = every call). }
       FProbeDb       : string;
@@ -174,6 +177,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure DispatchToolsCall(const AId: TJSONValue; const AParams: TJSONObject);
+      { 2.2 LSPS7P: dl_only -- AStore ignores lsp edges for the rest of this tools/call. }
+      procedure DlOnlyFor(const AStore: ISymbolStore);
       /// <param name="AText"><!-- drag-lint:auto type -->const string</param>
       /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetBytes</exception>
       /// <remarks>
@@ -693,9 +698,8 @@ begin
     if B.Bound then SB.Append(' (' + B.QName + ')');
     SB.AppendLine;
     if Note <> '' then SB.AppendLine('note: ' + Note + ' (asked ' + USAGE_SCOPE_NAMES[AScope] + ')');
-    for var I:= 0 to High(Stores) do
+    for var St: ISymbolStore in Stores do
     begin
-      var St: ISymbolStore:= Stores[I];
       var Decls: TArray<TSymbol>;
       var Refs : TArray<TReference>;
       if (Scope = usSymbol) and B.HasDecl then Refs:= BoundUsageRefs(St, B, Decls)
@@ -707,7 +711,7 @@ begin
       for var D: TSymbol in KeepSymbols(Shadow, St.DbPath, St, Decls) do
         SB.AppendLine(Format('declaration %s  %s:%d', [D.QualifiedName, St.GetFilePath(D.FileId), D.StartLine]));
       for var R: TReference in KeepRefs(Shadow, St.DbPath, St, Refs) do
-        SB.AppendLine(Format('%s  %s:%d:%d', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol]));
+        SB.AppendLine(Format('%s  %s:%d:%d%s', [UsageBucketIn(R, Decls), St.GetFilePath(R.FileId), R.StartLine, R.StartCol, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
     end;
     SB.Append('databases: ' + string.Join('; ', Paths));
     Result:= SB.ToString;
@@ -735,7 +739,7 @@ const
     + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
     + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
-    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan, and the edits of one part: datamodule_split_preview. If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1023,7 +1027,8 @@ begin
         + 'source lines.',
       '{"type":"object","properties":{' + '"name":{"type":"string","description":"Callee/handler name"},'
         + '"context":{"type":"integer","description":"Number of surrounding source lines to include (optional, default 0)"},'
-        + '"receiver_type":{"type":"string","description":"Optional: keep only the call sites whose receiver''s static type matches this type name, qualified name or * / ? mask (case-insensitive), like query find-callers --receiver-type"}' + '},"required":["name"],"additionalProperties":false}'
+        + '"receiver_type":{"type":"string","description":"Optional: keep only the call sites whose receiver''s static type matches this type name, qualified name or * / ? mask (case-insensitive), like query find-callers --receiver-type"},'
+        + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"}' + '},"required":["name"],"additionalProperties":false}'
     ));
 
   Tools.AddElement(ToolDescriptor(
@@ -1038,6 +1043,7 @@ begin
         + '"col":{"type":"integer","description":"1-based column of the position (optional)"},'
         + '"scope":{"type":"string","enum":["symbol","project","group","everywhere"],"description":"Default symbol"},'
         + '"group":{"type":"string","description":"The .groupproj scope group reads (optional)"},'
+        + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"additionalProperties":false}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -1068,6 +1074,7 @@ begin
         + 'refs table. Input: qualified name (last segment used for lookup) and ' + 'optional depth (default 3).',
       '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Qualified symbol name (e.g. Unit.TClass.Method)"},'
         + '"depth":{"type":"integer","description":"Maximum recursion depth (optional, default 3)"},'
+        + '"dl_only":{"type":"boolean","description":"Optional: answer from the reproducible DL edges alone, hiding call edges bound from DelphiLSP type facts (CLI --dl-only)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["qname"]}'));
 
   Tools.AddElement(ToolDescriptor(
@@ -1236,6 +1243,7 @@ begin
   Tools.AddElement(ToolDescriptor('create_overload')); { 2.1 F15 }
   Tools.AddElement(ToolDescriptor('extract_superclass'));
   Tools.AddElement(ToolDescriptor('datamodule_split_plan'));
+  Tools.AddElement(ToolDescriptor('datamodule_split_preview'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
@@ -1282,7 +1290,7 @@ begin
     for R in ARefs do
     begin
       Path:= FStore.GetFilePath(R.FileId);
-      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind]));
+      Sb.AppendLine(Format('%s:%d:%d  %s  [%s]%s', [Path, R.StartLine, R.StartCol, R.NameText, R.Kind, (if R.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
     end;
     if Length(ARefs) = 0 then Sb.AppendLine('No references.')
     else Sb.AppendLine(Format('%d reference(s).', [Length(ARefs)]));
@@ -1532,7 +1540,7 @@ begin
           if Row.FirstOfTarget then Sb.AppendLine(Row.TargetQName + ':');
           var Tag: string:= Row.Confidence;
           if Row.Mode <> '' then Tag:= Tag + ', ' + Row.Mode;
-          Sb.AppendLine(Format('  %s  (%s)  [%s]', [Row.CallerQName, Where, Tag]));
+          Sb.AppendLine(Format('  %s  (%s)  [%s]%s', [Row.CallerQName, Where, Tag, (if Row.ResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '')]));
         end;
       end;
       Sb.Append(Format('%d caller(s), resolved through the call graph.', [Length(Rows)]));
@@ -1620,7 +1628,8 @@ begin
   begin
     FilePath:= if Store <> nil then Store.GetFilePath(ARefs[I].FileId) else '';
     Parts[I]:= '{"file":"' + JsonEscape(FilePath) + '"' + ',"line":' + IntToStr(ARefs[I].StartLine) + ',"col":' + IntToStr(ARefs[I].StartCol) +
-    ',"context":"' + JsonEscape(ARefs[I].ContextText) + '"' + '}';
+    ',"context":"' + JsonEscape(ARefs[I].ContextText) + '"' +
+    (if ARefs[I].ResolvedBy <> '' then ',"resolved_by":"' + JsonEscape(ARefs[I].ResolvedBy) + '"' else '') + '}';  { 2.2 LSPS7P }
   end;
   Result:= '{"callers":[' + string.Join(',', Parts) + ']}';
 end; // function
@@ -1644,7 +1653,8 @@ begin
   begin
     Delta:= ALevels[I].CallerCount - PrevCount;
     Parts[I]:= '{"depth":' + IntToStr(ALevels[I].Depth) + ',"callers":' + IntToStr(ALevels[I].CallerCount) + ',"units":' + IntToStr(ALevels[I].UnitCount) +
-    ',"delta":' + IntToStr(Delta) + '}';
+    ',"delta":' + IntToStr(Delta) +
+    (if ALevels[I].LspCallerCount > 0 then ',"lsp_callers":' + IntToStr(ALevels[I].LspCallerCount) else '') + '}';  { 2.2 LSPS7P }
     PrevCount:= ALevels[I].CallerCount;
   end;
   Result:= '{"qname":"' + JsonEscape(AQName) + '"' + ',"levels":[' + string.Join(',', Parts) + ']}';
@@ -1730,6 +1740,14 @@ begin
   end;
 end;
 
+procedure TMCPServer.DlOnlyFor(const AStore: ISymbolStore);
+begin
+  if not FDlOnly or (AStore = nil) or (AStore is not TSQLiteSymbolStore) then Exit;
+  var DlStore: TSQLiteSymbolStore:= AStore as TSQLiteSymbolStore;
+  DlStore.DlOnly:= True;
+  FDlOnlyStores:= FDlOnlyStores + [DlStore];
+end;
+
 procedure TMCPServer.DispatchToolsCall(const AId: TJSONValue; const AParams: TJSONObject);
 var
   ToolName  : string              ;
@@ -1750,6 +1768,7 @@ begin
   ToolName:= AParams.GetValue('name').Value;
   var ArgsVal:= AParams.GetValue('arguments');
   Args:= if ArgsVal is TJSONObject then TJSONObject(ArgsVal) else TJSONObject.Create;
+  FDlOnly:= (Args.GetValue('dl_only') is TJSONBool) and TJSONBool(Args.GetValue('dl_only')).AsBoolean; { 2.2 LSPS7P }
   try
     if IsCliTool(ToolName) then
     begin
@@ -1802,6 +1821,7 @@ begin
         Exit;
       end;
       Name:= Args.GetValue('name').Value;
+      DlOnlyFor(FStore);
       if Length(FDbPaths) > 0 then FCallNote:= NoteFor(FDbPaths[0], FStore);
       var CtxLines:= 0;
       if Args.GetValue('context') <> nil then CtxLines:= StrToIntDef(Args.GetValue('context').Value, 0);
@@ -1817,6 +1837,7 @@ begin
         SendError(AId, JSONRPC_SERVER_ERROR, NoStoreMessage);
         Exit;
       end;
+      DlOnlyFor(UStore);
       var UPath: string:= '';
       if (Args <> nil) and (Args.GetValue('db') <> nil) then UPath:= Args.GetValue('db').Value
       else if Length(FDbPaths) > 0 then UPath:= FDbPaths[0];
@@ -1957,6 +1978,7 @@ begin
         SendError(AId, JSONRPC_SERVER_ERROR, NoStoreMessage);
         Exit;
       end;
+      DlOnlyFor(ImpStore);
       var ImpQName:= '';
       if Args.GetValue('qname') <> nil then ImpQName:= Args.GetValue('qname').Value;
       if ImpQName = '' then
@@ -2226,6 +2248,7 @@ begin
         Exit;
       end;
 
+      DlOnlyFor(BundleStore);
       // Parse qname (required)
       var BundleQName:= '';
       if Args.GetValue('qname') <> nil then BundleQName:= Args.GetValue('qname').Value;
@@ -2503,6 +2526,10 @@ begin
       Exit;
     end;
   finally
+    { 2.2 LSPS7P: the next call sees lsp edges again unless it asks for dl_only too. }
+    for var DlStore: TSQLiteSymbolStore in FDlOnlyStores do DlStore.DlOnly:= False;
+    FDlOnlyStores:= nil;
+    FDlOnly:= False;
     { 1.39.1: free the stand-in whenever `arguments` was not an object -- missing,
       a string, an array -- not only when missing (DLTester DLT.T4fs6.McpArgsLeak). }
     if ArgsVal is not TJSONObject then Args.Free;

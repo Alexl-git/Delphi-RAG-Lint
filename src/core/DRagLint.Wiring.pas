@@ -206,15 +206,23 @@ begin
     begin
       var Next : TArray<Int64>:= [];
       var Count: Integer:= 0;
+      { 2.2 LSPS7P: caller key -> reached at this level by lsp edges only (a DL edge to it clears the mark) }
+      var LspOnly: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+      try
       FreeAndNil(Units);
       Units:= TDictionary<string, Boolean>.Create;
       for var Id in Frontier do
         for var C in AStore.FindResolvedCallers(Id) do
         begin
           var Key:= if C.EnclosingSymbolId > 0 then IntToStr(C.EnclosingSymbolId) else 'file:' + LowerCase(C.FullPath);
-          if Seen.ContainsKey(Key) then Continue;
+          if Seen.ContainsKey(Key) then
+          begin
+            if (C.ResolvedBy <> RESOLVED_BY_LSP) and LspOnly.ContainsKey(Key) then LspOnly[Key]:= False;
+            Continue;
+          end;
           Seen.Add(Key, True);
           Inc(Count);
+          LspOnly.Add(Key, C.ResolvedBy = RESOLVED_BY_LSP);
           Units.AddOrSetValue(LowerCase(C.FullPath), True);
           if C.EnclosingSymbolId > 0 then Next:= Next + [C.EnclosingSymbolId];
         end;
@@ -223,8 +231,13 @@ begin
       L.Depth      := Lvl;
       L.CallerCount:= Count;
       L.UnitCount  := Units.Count;
+      for var IsLsp: Boolean in LspOnly.Values do
+        if IsLsp then Inc(L.LspCallerCount);
       ALevels:= ALevels + [L];
       Frontier:= Next;
+      finally
+        LspOnly.Free;
+      end;
     end;
   finally
     Units.Free;

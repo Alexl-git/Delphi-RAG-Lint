@@ -11,7 +11,7 @@ uses
   DRagLint.CLI.Common;
 
 /// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json, or with --format cypher as Cypher statements, or with --format obsidian as a Markdown vault.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify|cypher|obsidian (obsidian = a Markdown vault folder, --output &lt;dir&gt;, --force into a non-empty one; cypher = the graphify graph as Cypher statements, no --with-report); --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify|cypher|obsidian (obsidian = a Markdown vault folder, --output &lt;dir&gt;, --force into a non-empty one; cypher = the graphify graph as Cypher statements, no --with-report); --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json, html, graphify and cypher) adds the documents outside the index (.md .markdown .txt .sql .ini .json .pdf) and the units and symbols they name.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
 /// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
@@ -501,9 +501,9 @@ begin
     Writeln(ErrOutput, 'ERROR: graph ', RationaleFault);
     Exit(2);
   end;
-  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify', 'cypher']) then
+  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'html', 'graphify', 'cypher']) then
   begin
-    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, graphify or cypher');
+    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, html, graphify or cypher');
     Exit(2);
   end;
   if AArgs.GraphInteractive or (AArgs.GraphNodeLimit <> '') or (AArgs.GraphCommunityScope <> '') or (AArgs.GraphSymbolBudget <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10, v220 G12 }
@@ -632,12 +632,14 @@ begin
       { E-PARITY-GRAPHIFY: the Markdown text nodes and their by-name links ride along. }
       LoadGraphTextNodes(Conn, RootSubstr, TextNodes, TextEdges);
       var DocJson: string:= '';
+      var DocHtml: string:= '';
       if AArgs.GraphDocs <> '' then
       begin
         var Docs: TDocLinks:= LoadDocLinks(AArgs);
         if Docs = nil then Exit(2);
         try
           DocJson:= ',' + Docs.GraphJson;
+          DocHtml:= Docs.HtmlLayer;
         finally
           Docs.Free;
         end;
@@ -645,7 +647,7 @@ begin
       var NoteJson: string:= RationaleJson(Notes, Units);
       Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson + (if NoteJson = '' then '' else ',' + NoteJson),
         if UnitNames <> nil then CommunityNodesJson(UnitNames, Communities) else '');
-      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges) + RationaleHtml(Notes, Units), Source);
+      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges) + DocHtml + RationaleHtml(Notes, Units), Source);
     end;
 
     Result:= 0;

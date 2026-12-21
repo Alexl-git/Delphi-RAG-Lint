@@ -6,7 +6,7 @@
   "status": "shipped",
   "since": "2.1.0",
   "summary": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
-  "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager.",
+  "intro": "Reach for it when you want a short prose reading of a chart. It is off by default (aiDescribe.enabled in settings.json); the model sees only the chart's facts packet, never source; every output is labelled AI-written and validated against the facts. The key lives in Windows Credential Manager. In the IDE, set it all up on the AI description page of the drag-lint options (Tools > Options, Third Party) and press Describe (AI)... in the Reports window.",
   "wikiPage": "ai-chart-description",
   "surfaces": [
     {
@@ -43,13 +43,46 @@
       ],
       "helpOrder": 54,
       "help": ["  drag-lint ai-credential      set|clear|status --integration describe [--endpoint <url>]   the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage."]
+    },
+    {
+      "type": "cli",
+      "verb": "document",
+      "example": "drag-lint document --qname uMain.TFoo.Bar --describe-in-remarks <bundle>",
+      "usage": "drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).",
+      "flags": [
+        {
+          "name": "--qname",
+          "arg": "<Foo.TBar.Baz>"
+        },
+        {
+          "name": "--describe-in-remarks",
+          "arg": "bundle"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH"
+        }
+      ],
+      "helpOrder": 55,
+      "help": ["  drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]   copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol)."]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Reports",
+      "steps": ["Once: the AI description page (Tools > Options, Third Party, drag-lint), tick Enable AI-written chart descriptions, set Endpoint and Model, optionally Set key... (stored in Windows Credential Manager) and Show what would be sent", "Ask any chart question from drag-lint > Reports", "In the report text window press Describe (AI)... (shown only when the AI description page is enabled)", "Read the labelled AI-written text under the facts; Copy copies the facts, Copy AI text copies the description"]
     }
   ],
   "audience": "both",
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "797367a41ded9696f661fecff639c8dd3b2f6f1c438f555a34365322925d3e39"
+    "build": "2.0.1",
+    "surfaceHash": "05e1d3b1c09eb1e5a7faf0e7ee7d3c5c3c8e4318aeda32060395a85b783845e7"
   }
 }

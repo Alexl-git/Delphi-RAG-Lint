@@ -1,0 +1,38 @@
+{
+  "id": "repo-read-origins",
+  "title": "Memory tables: record which table fills them",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.2.0",
+  "summary": "repo read-origins: traces each memory table a class owns to the one table its fills name and records it, so the schema rules check its FieldByName reads",
+  "intro": "Read this when the schema rules stay silent on view models whose memory tables a pipe or a stream fills: such a table states no table. repo read-origins traces every fill of each memory table a class owns (LoadFromStream with the one table its request names, CopyDataSet from a known table) and records it under @Class.Field; the rules then read its FieldByName as a column of the ONE table every fill names. Two tables, SQL or an unknown fill: no link.",
+  "wikiPage": "repo-read-origins",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "repo",
+      "sub": "read-origins",
+      "example": "drag-lint repo read-origins --repo App.dlrepo --db _D-RAG\\App.sqlite --apply",
+      "usage": "drag-lint repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<project index>"
+        },
+        {
+          "name": "--apply"
+        }
+      ],
+      "helpOrder": 122,
+      "help": ["  drag-lint repo read-origins  (--repo <file> | --project <project file>) --db <project index> [--apply]   (2.2; the memory tables the classes of the project own: traces each fill in the index (LoadFromStream with the one table its request text names, CopyDataSet, ...) and records them as DL_DATASET_ORIGINS rows under the home @Class.Field; one line per table, @Class.Field -> TABLE or - when no one table is known; schema-type-mismatch / schema-precision-loss / schema-unknown-column read a FieldByName of such a table as a column of TABLE only when every fill names that same one table; dry run unless --apply; repository schema 12 (else run repo migrate --apply); exit 1 bad arguments or a read error)"]
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "665174c7f908fe9ce19c0dd74d614f6f5359073c5bc5f15f24c997011f6e7f12"
+  }
+}

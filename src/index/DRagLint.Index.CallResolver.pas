@@ -3386,6 +3386,34 @@ type
     /// </remarks>
     function TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;
       out AText: TRcvTypeText): Int64;
+    /// <summary>2.2 R22C (N34 X10 / X12 / X14): the rungs TypeReceiverCore leaves to the text of a receiver it
+    /// could not type to a project symbol. A pending tail on a type a PROJECT helper helps is stepped through
+    /// that helper (`S.Trimmed.Upper` -- the oracle never sees a project helper); the intrinsics `Low(T)` /
+    /// `High(T)` on an ordinal type name give T and `Copy(X, ..)` of a string gives its string type; a
+    /// unit-qualified function `Unit.F` gives its declared result.</summary>
+    /// <param name="ACallRef">The site: its file, line and enclosing routine scope the names.</param>
+    /// <param name="AReceiverExpr">The receiver text TypeReceiverCore was given.</param>
+    /// <param name="AText">In: what TypeReceiverCore answered. Out: unchanged when no rung here applies; else the
+    /// type text reached, with any pending tail no project helper declares left for the oracle.</param>
+    /// <returns>The project type the text names when the tail was stepped to its end, else 0.</returns>
+    /// <remarks>Only ever called with TypeReceiverCore's 0 answer, so no receiver that typed before changes.
+    /// A helper step needs exactly one active project helper (ActiveTypeHelper) and a member whose result text
+    /// names the same type at the site; an intrinsic needs no project routine of the name.</remarks>
+    function TypeOfReceiverTail(const ACallRef: TReference; const AReceiverExpr: string;
+      var AText: TRcvTypeText): Int64;
+    /// <summary>2.2 R22C: the type text an intrinsic `Low(T)` / `High(T)` / `Copy(X, ..)` receiver gives, or ''.</summary>
+    /// <param name="ACallRef">The site.</param>
+    /// <param name="AExpr">The whole receiver text, one call group (`Low(TMode)`).</param>
+    /// <returns>T for Low / High of an ordinal TYPE name (a project enum or a System ordinal); X's text for Copy
+    /// of a string X; '' otherwise, and always when the project declares a routine of the name.</returns>
+    function IntrinsicResultText(const ACallRef: TReference; const AExpr: string): string;
+    /// <summary>2.2 R22C (N44): the declared result of `Unit.F` / `My.Unit.F` -- the function F that unit
+    /// declares (interface, or the site's own unit), exactly one of the name; '' otherwise.</summary>
+    /// <param name="ACallRef">The site.</param>
+    /// <param name="AExpr">A dotted identifier chain, optionally ending in one argument group.</param>
+    /// <param name="AFile">Out: the file that declares F (its result text is read there).</param>
+    /// <returns>F's declared result text, or ''.</returns>
+    function UnitQualifiedFunctionText(const ACallRef: TReference; const AExpr: string; out AFile: Int64): string;
     /// <summary>X1: Delphi's implicit dereference -- `p.K` with p: PRec = ^TRec
     /// reaches TRec.K. Answers the pointee type when ATypeId is a type alias
     /// spelled `^T` and T resolves; otherwise ATypeId unchanged (a pointer type
@@ -11795,14 +11823,15 @@ begin
 end;
 
 { 1.65 EXT165-RES X5: a segment as the library oracle steps it -- AName, then the subscript marks of AMarks from
-  index AFrom on (TLibraryOracle.StepPending reads the arity of each); '' when a mark from AFrom on is a dereference
-  (`^`): the oracle steps subscripts only. }
+  index AFrom on (TLibraryOracle.StepPending reads the arity of each). 2.2 R22B (X9): a dereference mark (`^`) is
+  dropped -- the oracle reads a library pointer type as its pointee when it picks the next type
+  (PickTypeOrHelper), so `TypeData^.RecSize` steps as `TypeData.RecSize`; a pointer to a pointer still declines
+  there (its pointee is itself a pointer). }
 function OraclePendingSegment(const AName: string; const AMarks: TArray<string>; AFrom: Integer): string;
 begin
   Result:= AName;
   for var I: Integer:= AFrom to High(AMarks) do
-    if AMarks[I] = '^' then Exit('')
-    else Result:= Result + AMarks[I]; // dl:ok concat-in-loop@d313 -- 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
+    if AMarks[I] <> '^' then Result:= Result + AMarks[I]; // dl:ok concat-in-loop@0a0f -- REVIEWED 2026-12-21 v220 R22B: still one short mark per selector; 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
 end;
 
 { The parameter names of a generic_params text, in order (constraints after a ':' dropped). }
@@ -12234,6 +12263,13 @@ var
     TextFile := Member.FileId;
     TextScope:= Member.ParentId;
     Result   := (Member.Id > 0) and (TypeText <> '');
+    { 2.2 R22B (X9): a field declared `Sub: record .. end` (variant parts too) is its own type -- its fields are
+      its children, so `P^.Sub.Code.Tree` walks on, as TypeReceiverCore's plain chain does (1.68 ANONREC) }
+    if Result and (DeclaredTypeId(TypeText, Member, Member.FileId) = Member.Id) then
+    begin
+      TypeId  := Member.Id;
+      TypeText:= '';
+    end;
   end;
 
   { 149-RB1 (146 b3 p3): a CALL head `F()[0]` / `F(A)[0]^` -- one identifier, ONE paren group, then selectors
@@ -12569,7 +12605,18 @@ var
       Target:= SharedResultOverload(AOwner, Name);
       if Target > 0 then Conf:= 'certain';
     end;
-    if (Target <= 0) or (Conf <> 'certain') then Exit;
+    { 2.2 R22C (N34 X14): an overload set whose members, all declared on ONE type, return one type types the step
+      whichever overload the arguments pick -- `ELog.Category(C).Enter(Self, 'M').P('a', A).C` (ChainMemberText's
+      gate: no generic member, one declaring type, one result text). }
+    if (Target > 0) and (Conf <> 'certain') then
+    begin
+      var SharedFile, SharedScope: Int64;
+      var Shared: string:= ChainMemberText(AOwner, Name, True, SharedFile, SharedScope);
+      if Shared = '' then Exit;
+      AStepText:= NormalizeTypeLeaf(Shared);
+      Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Shared, SharedFile)));
+    end;
+    if Target <= 0 then Exit;
     var Method: TSymbol:= SymbolById(Target);
     var RetType: string:= SignatureReturnType(Method.Signature);
     AStepText:= NormalizeTypeLeaf(RetType);
@@ -12670,6 +12717,152 @@ function TCallResolver.TypeReceiver(const ACallRef: TReference; const AReceiverE
   out AText: TRcvTypeText): Int64;
 begin
   Result:= DerefPointerAlias(TypeReceiverCore(ACallRef, AReceiverExpr, AText));
+  if Result <= 0 then Result:= TypeOfReceiverTail(ACallRef, AReceiverExpr, AText); { 2.2 R22C }
+end;
+
+{ 2.2 R22C: the text inside the one argument group that closes AExpr (`Low(TMode)` -> `TMode`), and the callee
+  name before it; False when AExpr is not `Name(..)` with Name a plain identifier. }
+function SplitOneCall(const AExpr: string; out AName, AInner: string): Boolean;
+begin
+  AName := '';
+  AInner:= '';
+  var Open: Integer:= Pos('(', AExpr);
+  Result:= (Open > 1) and IsValidIdent(Trim(Copy(AExpr, 1, Open - 1))) and IsOneParenGroup(Copy(AExpr, Open, MaxInt));
+  if not Result then Exit;
+  AName := Trim(Copy(AExpr, 1, Open - 1));
+  AInner:= Trim(Copy(AExpr, Open + 1, Length(AExpr) - Open - 1));
+end;
+
+{ 2.2 R22C: AText without the blanks outside its string literals -- source spelling to receiver spelling
+  (`Copy(S, 1, 2)` -> `Copy(S,1,2)`). }
+function CompactCodeText(const AText: string): string;
+begin
+  var Buf: TStringBuilder:= TStringBuilder.Create(Length(AText));
+  try
+    var Quoted: Boolean:= False;
+    for var C: Char in AText do
+    begin
+      if C = '''' then Quoted:= not Quoted;
+      if Quoted or (C > ' ') then Buf.Append(C);
+    end;
+    Result:= Buf.ToString;
+  finally
+    Buf.Free;
+  end;
+end;
+
+{ 2.2 R22C: the first argument of an argument list -- up to the first comma outside quotes and brackets. }
+function FirstArgText(const AList: string): string;
+begin
+  var Depth: Integer:= 0;
+  var Quoted: Boolean:= False;
+  for var I: Integer:= 1 to Length(AList) do
+  begin
+    var C: Char:= AList[I];
+    if C = '''' then Quoted:= not Quoted
+    else if Quoted then Continue
+    else if CharInSet(C, ['(', '[']) then Inc(Depth)
+    else if CharInSet(C, [')', ']']) then Dec(Depth)
+    else if (C = ',') and (Depth = 0) then Exit(Trim(Copy(AList, 1, I - 1)));
+  end;
+  Result:= Trim(AList);
+end;
+
+function TCallResolver.IntrinsicResultText(const ACallRef: TReference; const AExpr: string): string;
+const
+  STRING_TYPES  = '|string|unicodestring|ansistring|widestring|shortstring|rawbytestring|utf8string|';
+  ORDINAL_TYPES = '|integer|cardinal|shortint|smallint|longint|int64|uint64|byte|word|longword|nativeint|' +
+                  'nativeuint|int8|int16|int32|uint8|uint16|uint32|boolean|char|ansichar|widechar|';
+var
+  Name : string;
+  Inner: string;
+begin
+  Result:= '';
+  if not SplitOneCall(AExpr, Name, Inner) or (Inner = '') or FNameToRoutines.ContainsKey(LowerCase(Name)) then Exit;
+  if SameText(Name, 'Low') or SameText(Name, 'High') then
+  begin
+    { only a TYPE argument: `Low(Arr)` / `High(S)` of a value is an index, not the value's type }
+    if not IsIdentChain(Inner.Split(['.'])) then Exit;
+    var TypeId: Int64:= ResolveTypeNameToSymbol(Inner, ACallRef.FileId);
+    var ValDecl: TSymbol;
+    ValueDeclaredText(ACallRef, Inner, False, ValDecl);
+    if ValDecl.Id > 0 then Exit;
+    if (TypeId > 0) and (SymbolById(TypeId).Kind = skEnum) then Exit(Inner);
+    if (TypeId = 0) and ORDINAL_TYPES.Contains('|' + LowerCase(Inner) + '|') then Exit(Inner);
+  end
+  else if SameText(Name, 'Copy') then
+  begin
+    var Arg: TRcvTypeText;
+    var ArgType: Int64:= TypeReceiver(ACallRef, FirstArgText(Inner), Arg);
+    if (ArgType = 0) and (Arg.Pending = '') and STRING_TYPES.Contains('|' + LowerCase(Arg.Text) + '|') then
+      Result:= Arg.Text;
+  end;
+end;
+
+function TCallResolver.UnitQualifiedFunctionText(const ACallRef: TReference; const AExpr: string; out AFile: Int64): string;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= '';
+  AFile := 0;
+  var Open: Integer:= Pos('(', AExpr);
+  var Body: string:= if Open > 0 then Trim(Copy(AExpr, 1, Open - 1)) else AExpr;
+  var Dot: Integer:= Body.LastIndexOf('.') + 1;
+  var Name: string:= Copy(Body, Dot + 1, MaxInt);
+  if ((Open > 0) and not IsOneParenGroup(Copy(AExpr, Open, MaxInt))) or (Dot <= 1)
+     or not IsIdentChain(Body.Split(['.'])) or not FNameToRoutines.TryGetValue(LowerCase(Name), Cands) then Exit;
+  var Probe: TReference:= ACallRef;
+  Probe.NameText:= Name;
+  var UnitFile: Int64:= UnshadowedUnitFile(Probe, Copy(Body, 1, Dot - 1));
+  var Found: TSymbol:= Default(TSymbol);
+  var Seen: Integer:= 0; { two of the name in the unit: an overload set, or both branches of a conditional -- no guess }
+  for var S: TSymbol in Cands do
+    if (UnitFile > 0) and (UnitFileOfDecl(S.FileId) = UnitFile)
+       and (SameText(S.Section, 'interface') or (UnitFile = ACallRef.FileId)) then
+    begin
+      Inc(Seen);
+      Found:= S;
+    end;
+  if (Seen <> 1) or (Found.Kind <> skFunction) then Exit;
+  Result:= SignatureReturnType(Found.Signature);
+  AFile := Found.FileId;
+end;
+
+function TCallResolver.TypeOfReceiverTail(const ACallRef: TReference; const AReceiverExpr: string;
+  var AText: TRcvTypeText): Int64;
+begin
+  Result:= 0;
+  if (AText.Text = '') and (AText.Pending = '') then
+  begin
+    var DeclFile: Int64:= ACallRef.FileId;
+    var Head: string:= IntrinsicResultText(ACallRef, AReceiverExpr);
+    if Head = '' then Head:= UnitQualifiedFunctionText(ACallRef, AReceiverExpr, DeclFile);
+    if (Head = '') or not TypeTextSameAt(Head, DeclFile, 0, ACallRef.FileId, ACallRef.EnclosingSymbolId) then Exit;
+    AText     := Default(TRcvTypeText);
+    AText.Text:= NormalizeTypeLeaf(Head);
+    Exit(DerefPointerAlias(ResolveTypeNameToSymbol(Head, DeclFile)));
+  end;
+  if (AText.Text = '') or (AText.Pending = '') then Exit;
+  { a pending tail on a type a PROJECT helper helps: the helper's members, step by step, while one is active }
+  var Names: TArray<string>:= AText.Pending.Split(['.']);
+  var Text: string:= AText.Text;
+  var Done: Integer:= 0;
+  while Done <= High(Names) do
+  begin
+    var Helper: Int64:= ActiveTypeHelper(ACallRef, Text);
+    if (Helper <= 0) or not IsValidIdent(Names[Done]) then Break;
+    var StepFile, StepScope: Int64;
+    var Next: string:= ChainMemberText(Helper, Names[Done], False, StepFile, StepScope);
+    if (Next = '') or not TypeTextSameAt(Next, StepFile, StepScope, ACallRef.FileId, ACallRef.EnclosingSymbolId) then Break;
+    Text:= NormalizeTypeLeaf(Next);
+    Inc(Done);
+    if ResolveTypeNameToSymbol(Text, ACallRef.FileId) > 0 then Break; { a project type: its members are the project walk's }
+  end;
+  if Done = 0 then Exit;
+  AText        := Default(TRcvTypeText);
+  AText.Text   := Text;
+  AText.Pending:= string.Join('.', Names, Done, Length(Names) - Done);
+  if AText.Pending = '' then Result:= DerefPointerAlias(ResolveTypeNameToSymbol(Text, ACallRef.FileId));
 end;
 
 { 1.71: True when AExpr is one selector chain: an identifier, then only `.Name`, `(..)`, `[..]` and `^` steps. }
@@ -12851,7 +13044,14 @@ end;
 // cast, selector chain, unit-qualified type, local/field/Result, function result, ordinary name, ...) answers
 // and leaves; the body is the old TypeReceiver unchanged, renamed so TypeReceiver can apply the implicit
 // dereference once. One exit would thread a found flag through a dozen rungs whose order IS the contract.
-function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@8d70, cyclomatic-complexity@4cba, method-too-long@da50, cognitive-complexity@5c3a -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169 INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung (Unit.Hook:= Handler), still one rung per receiver kind; REVIEWED 2026-12-20 v200 SELFLINT: 1.71 added the parenthesised-receiver rung, the generic-parameter selector step and the nearest-const pick (now 446 lines, 28 exits, CC 105, cognitive 176); still one exit per rung, the rung order is the contract
+// marker history moved here by v220 R22D (line length): REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2
+// own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13
+// L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169
+// INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung
+// (Unit.Hook:= Handler), still one rung per receiver kind; REVIEWED 2026-12-20 v200 SELFLINT: 1.71 added the
+// parenthesised-receiver rung, the generic-parameter selector step and the nearest-const pick (now 446 lines, 28
+// exits, CC 105, cognitive 176); still one exit per rung, the rung order is the contract
+function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@b83b, cyclomatic-complexity@ff28, method-too-long@5cdb, cognitive-complexity@de78 -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above); REVIEWED 2026-12-21 v220 R22D: +the inherited-library-member rung for a bare receiver (488 lines, 32 exits, CC 115, cognitive 192), still one exit per rung
   out AText: TRcvTypeText): Int64;
 var
   Encl    : TSymbol;
@@ -13347,6 +13547,21 @@ begin
   begin
     AText.Text:= AReceiverExpr;
     Exit;
+  end;
+
+  { 2.2 R22D: a bare parameterless member the class inherits from a LIBRARY generic ancestor -- `First.Amount` in a
+    method of `class(TObjectList<TOrder>)` -- typed by the argument the heritage wrote, as `Self.First` already was.
+    Last of the project rungs, so every value, type and function of the name in scope keeps its answer; only a
+    project type answers here, a library one stays the oracle's below. }
+  if Length(FExtraStores) > 0 then
+  begin
+    var InhText: TRcvTypeText;
+    var InhType: Int64:= TypeOfSelectorChain(ACallRef, AReceiverExpr, InhText);
+    if InhType > 0 then
+    begin
+      AText:= InhText;
+      Exit(InhType);
+    end;
   end;
 
   // Unresolved receiver identifier (unknown local/param/field, and not a type we
@@ -15793,6 +16008,77 @@ var
   FromFile : Int64  ;
   FromScope: Int64  ;
 
+  { 2.2 R22C (N44): AText is a type System declares (`string`, `Integer`, `Boolean`) that no project type shadows --
+    it names the same type in every unit. }
+  function BuiltinValueType(const AText: string): Boolean;
+  begin
+    Result:= IsValidIdent(AText) and IsSystemBuiltinTypeName(LowerCase(AText)) and not ProjectDeclaresTypeName(LowerCase(AText));
+  end;
+
+  { 2.2 R22C: AText with the pending steps APending taken through the oracle, read at ATextFile first and at the
+    site after (each step's text names its type there); for a for-in the last step answers the element. '' when
+    a step is a subscript mark or the oracle has no single answer. }
+  function OracleTailText(const ASite: TReference; const AText, APending: string; ATextFile: Int64): string;
+  begin
+    Result:= AText;
+    var SiteUses: TArray<string>:= FileUsesUnits(ASite.FileId);
+    var Names: TArray<string>:= APending.Split(['.']);
+    var StepFile: Int64:= ATextFile;
+    for var K: Integer:= 0 to High(Names) do
+      if Result <> '' then
+      begin
+        Result:= if IsValidIdent(Names[K])
+                 then FOracle.MemberResultText(Result, Names[K], FileUsesUnits(StepFile), SiteUses, IsFor and (K = High(Names)))
+                 else '';
+        StepFile:= ASite.FileId;
+      end;
+  end;
+
+  { 2.2 R22C: the var keeps a TEXT and reads it again at the var -- True when AText names the same type there
+    (not `TDup` of another used unit): the project type ARcvType, a built-in type, a text the oracle stepped at
+    the site (AStepped), or one library type read the same from ATextFile and from the var. }
+  function SameAtVar(const AText: string; ARcvType, ATextFile: Int64; AStepped: Boolean): Boolean;
+  begin
+    Result:= if ARcvType > 0
+             then (ResolveTypeNameToSymbol(AText, ADecl.FileId) = ARcvType)
+                  and TypeTextSameAt(AText, SymbolById(ARcvType).FileId, 0, ADecl.FileId, ADecl.ParentId)
+             else BuiltinValueType(AText) or AStepped
+                  or (TypeTextSameAt(AText, ATextFile, 0, ADecl.FileId, ADecl.ParentId)
+                      and FOracle.NamesSameType(AText, FileUsesUnits(ATextFile), FileUsesUnits(ADecl.FileId)));
+  end;
+
+  { 2.2 R22C (N34 X12 / X14, N44): the value read as a RECEIVER of the same text is typed -- the receiver rungs
+    (helper tails, intrinsics, overload sets with one result, unit-qualified functions) -- and a tail only the
+    library declares is stepped through the oracle. For a for-in, the element. '' when a step is not proved. }
+  function ReceiverChainText(const ASite: TReference; const AExpr: string): string;
+  begin
+    Result:= '';
+    var Rcv: TRcvTypeText;
+    var RcvType: Int64:= TypeReceiver(ASite, CompactCodeText(AExpr), Rcv);
+    var Text: string:= if RcvType > 0 then SymbolById(RcvType).Name else Rcv.Text;
+    var Pending: string:= if RcvType > 0 then '' else Rcv.Pending;
+    { a chain nothing in this index names (`TEncoding.UTF8.GetString(B).Split(..)`): the oracle's HEAD -- a library
+      function's result or a library type name -- then the rest as pending steps }
+    if (Text = '') and (Rcv.Head <> '') and (Length(FExtraStores) > 0) then
+    begin
+      var HeadSegs: TArray<string>:= Rcv.Head.Split(['.']);
+      var SiteUses: TArray<string>:= FileUsesUnits(ASite.FileId);
+      Text:= LibraryFunctionResultText(ASite, HeadSegs[0]);
+      if (Text = '') and FOracle.NamesSameType(HeadSegs[0], SiteUses, SiteUses) then Text:= HeadSegs[0];
+      Pending:= string.Join('.', HeadSegs, 1, High(HeadSegs));
+    end;
+    { the unit whose names the text is written in: a library head and a built-in type read the same at the site;
+      any other text must say where it was written, or it may name another unit's type of the same name }
+    var TextFile: Int64:= if Rcv.DeclFile > 0 then Rcv.DeclFile else Rcv.RawFile;
+    if (RcvType > 0) or (Rcv.Text = '') or BuiltinValueType(Text) then TextFile:= ASite.FileId;
+    if (Text = '') or (TextFile <= 0) or ((Pending <> '') and (Length(FExtraStores) = 0)) then Exit;
+    if Pending <> '' then Text:= OracleTailText(ASite, Text, Pending, TextFile);
+    if IsFor and (Pending = '') then
+      Result:= CollectionElementOfText(Text, TextFile, ASite.EnclosingSymbolId, ADecl.FileId, ADecl.ParentId)
+    else if IsFor or ((Text <> '') and SameAtVar(Text, RcvType, TextFile, Pending <> '')) then
+      Result:= Text;
+  end;
+
   { True when AText, a declared result read at FromFile / FromScope, may type the var: it names the same type at
     the var and that type is a PROJECT type or a collection (FACTS-REF-3 gate, shared by the call forms), or
     (1.70 L-OPAQUE-a2) one library type both units see. }
@@ -15800,6 +16086,7 @@ var
   begin
     Result:= (AText <> '') and TypeTextSameAt(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId)
              and ((ResolveTypeNameToSymbol(AText, ADecl.FileId) > 0)
+                  or BuiltinValueType(AText) { 2.2 R22C (N44): `var T := F(1)` with F: string }
                   or (CollectionElementOfText(AText, FromFile, FromScope, ADecl.FileId, ADecl.ParentId) <> '')
                   or FOracle.NamesSameType(AText, FileUsesUnits(FromFile), FileUsesUnits(ADecl.FileId)));
   end;
@@ -15847,6 +16134,8 @@ var
       else if ProjectResultTypes(Text) then Exit(Text);
       if Text = '' then Result:= ChainLibraryText(Site, Head, Expr, IsFor);
       if (Text = '') and (Result = '') then Result:= HelperChainText(Site, Head, Expr, IsFor); { 2.2 X5 }
+      { 2.2 R22C: only where no declared text was read -- a text the gates above declined stays declined }
+      if (Text = '') and (Result = '') then Result:= ReceiverChainText(Site, Expr);
     finally
       FWith.Stats       := Saved;
       FIndexDefaultProp := SavedProp;

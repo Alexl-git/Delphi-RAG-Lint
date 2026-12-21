@@ -575,8 +575,8 @@
       "title": "query find-callers",
       "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
       "wikiPage": "query-find-callers",
-      "usage": "query find-callers --name <callee-name> [--context N] [--resolved] [--db ...] [--json]",
-      "summary": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers",
+      "usage": "query find-callers --name <callee-name> [--context N] [--resolved] [--dl-only] [--db ...] [--json]",
+      "summary": "lsp edges (2.2, experimental): a site bound from a DelphiLSP type fact (typefacts, then index) is tagged [lsp] and its JSON row carries \"resolved_by\": \"lsp\"; --dl-only answers from the reproducible DL edges alone",
       "params": [
         {
           "name": "--name",
@@ -591,6 +591,10 @@
         },
         {
           "name": "--resolved",
+          "kind": "switch"
+        },
+        {
+          "name": "--dl-only",
           "kind": "switch"
         },
         {
@@ -819,7 +823,7 @@
       "title": "usages",
       "about": "Finds usage sites of a symbol in one of four scopes (this bound symbol, project, group, everywhere), with a choice of report width",
       "wikiPage": "usages",
-      "usage": "usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+      "usage": "usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
       "summary": "grouped usage report; backs the IDE Symbol Search dialog's Usages view.\n--width wide|very-wide prints one `<group> file:line:col` site row per usage instead of the group counts.\n--scope (1.52): symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group <x.groupproj>; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases).\n--limit N keeps the first N rows of each JSON group (declarations included) and adds\n\"limit\" and \"totals\" (the full counts); without it nothing is capped.\n--rw: the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader.\ndfm_bindings (1.67): the .dfm properties whose value names the component -- bare in its own .dfm (DataSet = qryCust), <module>.<name> from any other .dfm (DataSet = dmMain.qryCust), and for a module instance name every <module>.<component> value; scope symbol (a qualified name or a position) keeps only the declared component's .dfm. Text: \"dfm bindings: N\".\n--rw (1.67): each declaration block adds \"dfm bindings (N):\" (JSON dfm_bindings[], totals.dfm_bindings).\nWith no --db, --in <file> finds the unit's project and its database. No DB: prints the index command, exits 2. Two projects list it: names both, exits 2. No project: a library unit on an assumed platform, unless it uses units the library lacks (names them, exits 2). With neither --db nor --in the verb exits 2.",
       "params": [
         {
@@ -870,6 +874,10 @@
           "name": "--db",
           "arg": "<path>",
           "kind": "db"
+        },
+        {
+          "name": "--dl-only",
+          "kind": "switch"
         },
         {
           "name": "--depth",
@@ -1692,7 +1700,7 @@
       "about": "Records a dl:ok review of one finding, so it stops being reported without being fixed",
       "wikiPage": "allow",
       "usage": "allow <file> --fix-line <L> --fix-rule <id> [--apply] [--reason \"<text>\"] [--rules-dir <dir>] [--config <file>] [--profile <name>] [--enable id,...] [--disable id,...] [--stand-in-for <realpath>]",
-      "summary": "(record a dl:ok review of ONE finding; dry-run without --apply; --reason replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
+      "summary": "(record a dl:ok review of ONE finding; dry-run without --apply; --reason is ONE argument and is never split at a comma: quote the whole text (an unquoted a, b or a PowerShell array reaches the program as several arguments and only the first becomes the reason); it replaces the marker's reason, e.g. \"REVIEWED <yyyy-mm-dd> <why>\" -- without it a re-hash of a stale marker drops its REVIEWED stamp; the lint options decide which findings the line has)",
       "params": [
         {
           "name": "",
@@ -1846,7 +1854,7 @@
       "about": "Applies autofixes for every fixable finding across the whole project, starting from the Structure form",
       "wikiPage": "Fix-all-in-project",
       "usage": "lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
-      "summary": "--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests) and taint-mail-header (2.1, CWE-93) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
+      "summary": "--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
       "params": [
         {
           "name": "--profile",
@@ -2440,7 +2448,7 @@
       "about": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
       "wikiPage": "Export-Graph-DOT",
       "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]",
-      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)\n--format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force\n--communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend\n--format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community\n--rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)",
+      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, html, graphify, cypher): .md / .markdown / .txt / .sql / .ini / .json documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed; a bare word of a .sql / .ini / .json file links on a unique match only); a .pdf is one node (file name and title, no text)\n--format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force\n--communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend\n--format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community\n--rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)",
       "params": [
         {
           "name": "--db",
@@ -2642,8 +2650,8 @@
       "title": "Impact / Blast Radius (symbol)",
       "about": "Reports what would be affected if a chosen symbol changes -- the set of code to retest",
       "wikiPage": "Impact-Blast-Radius-symbol",
-      "usage": "impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json]",
-      "summary": "an interface method also lists its implementors; an implementor, the interface sites reaching it\n--format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)\n--all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one\n--format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen\nA component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,\ndfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67).",
+      "usage": "impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]",
+      "summary": "lsp edges (2.2, experimental): the callers of a depth reached ONLY through edges bound from DelphiLSP type facts are counted, [lsp: N] (JSON lsp_callers); --dl-only ignores those edges\nan interface method also lists its implementors; an implementor, the interface sites reaching it\n--format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)\n--all-projects: asks every database the manifest names instead of one (--db is refused). A project DB answers callers and implementors, a library declarations only; a section with no DB, an old schema or an unreadable file is a line of its own with its repair command, and so is a stale one\n--format json with --all-projects: {qname,depth,platform,complete,found,declarations[],sections[{name,kind,db,state,repair,stale_files,target_declared,by_name_refs,levels[],implementors[{qname,edge}],via_dispatch[]}],summary}; exit 0 found, 1 found nowhere, 2 --db given or the manifest did not load. complete covers manifest sections only; a project the manifest does not name is not seen\nA component bound from .dfm files adds \"dfm bindings: N in M .dfm file(s)\" and one line per binding (JSON dfm_bindings,\ndfm_files); bound only from .dfm files -> exit 0 \"(no code callers)\" (1.67).",
       "params": [
         {
           "name": "--qname",
@@ -2683,6 +2691,10 @@
           "help": "--format json: \"implementors\" [QName,...] and \"via_dispatch\" [{via,kind,sites}] (keys present only when non-empty; RB-5)",
           "kind": "enum",
           "values": ["text", "json"]
+        },
+        {
+          "name": "--dl-only",
+          "kind": "switch"
         }
       ],
       "exclusive": [
@@ -2917,8 +2929,8 @@
       "title": "context",
       "about": "Returns a compact context bundle for a symbol -- its doc comment, class surface (signatures), the target's own body, and a capped list of callers",
       "wikiPage": "context",
-      "usage": "context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>]",
-      "summary": "(AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)\n[--max-callers N (default 5)] [--context N] [--max-body-tokens N]\na whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)\nthe Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.\na method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)",
+      "usage": "context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only]",
+      "summary": "(AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)\n[--max-callers N (default 5)] [--context N] [--max-body-tokens N]\nlsp edges (2.2, experimental): a caller site bound from a DelphiLSP type fact is tagged [lsp] (JSON callers[].resolved_by \"lsp\"); --dl-only drops those edges\na whole TYPE target keeps its method bodies up to --max-body-tokens estimated tokens (default 20000; 0 = uncapped): a FOCUS method named after the type (\"modify TFoo Bar\") first, then the most-called-in-type, then the smallest; the rest are listed as header + line range under \"## Omitted bodies\" (json body_cap, bodies_omitted, omitted_bodies). A member target is never cut (CTX-TYPECAP). When the cap engages, the class surface also drops the member docs of the omitted bodies; a kept body keeps its docs (CTX-SURFACE-DOCS)\nthe Library calls line also counts the calls whose receiver type the library binds now (json library_calls.via stored|oracle); the library is --library-db or a second --db, else the manifest's for the DB's platform; --library-db none turns that off.\na method reached only THROUGH an interface also gets \"## Callers via interface dispatch (IFoo.Bar): N site(s)\" sections, after the direct callers; --format json gains \"via_dispatch\" [{via,kind,sites}] (present only when non-empty) (RB-5)",
       "params": [
         {
           "name": "--task",
@@ -2949,6 +2961,10 @@
           "name": "--library-db",
           "arg": "<library.sqlite>",
           "kind": "db"
+        },
+        {
+          "name": "--dl-only",
+          "kind": "switch"
         }
       ]
     },
@@ -3463,6 +3479,45 @@
       ]
     },
     {
+      "verb": "document",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]",
+      "summary": "copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).",
+      "params": [
+        {
+          "name": "--qname",
+          "arg": "<Foo.TBar.Baz>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--describe-in-remarks",
+          "arg": "<bundle>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "kind": "db"
+        }
+      ]
+    },
+    {
       "verb": "explain",
       "group": "Linting",
       "groupId": "linting",
@@ -3972,7 +4027,7 @@
       "title": "Auto-Document Whole Project",
       "about": "Writes DocInsight documentation into every public declaration a project owns",
       "wikiPage": "Auto-Document-Whole-Project",
-      "usage": "document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]",
+      "usage": "document --unit <file.pas> [--apply|--json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
       "summary": "- document every public decl in the unit (facts-only; ONE --unit per run: a second, different --unit is exit 2)",
       "params": [
         {
@@ -3999,6 +4054,10 @@
           "kind": "switch"
         },
         {
+          "name": "--only-stale",
+          "kind": "switch"
+        },
+        {
           "name": "--document-third-party",
           "kind": "switch"
         },
@@ -4011,6 +4070,14 @@
           "arg": "PATH",
           "kind": "db"
         }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--only-stale"]
+          ]
+        }
       ]
     },
     {
@@ -4021,8 +4088,8 @@
       "title": "Auto-Document Whole Project",
       "about": "Writes DocInsight documentation into every public declaration a project owns",
       "wikiPage": "Auto-Document-Whole-Project",
-      "usage": "document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--reindex|--document-third-party|--migrate-pure] [--db PATH]",
-      "summary": "- document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)\nscope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).\nVendored roots are named and skipped; --document-third-party writes to them too.",
+      "usage": "document --project <p.dpr|.dproj> [--stubs|--apply|--json|--no-backup|--include-accessors|--only-stale|--reindex|--document-third-party|--migrate-pure] [--db PATH]",
+      "summary": "- document every public decl the project OWNS (--reindex brackets with index: self-freshens so hover/LSP are correct immediately after)\nscope: the compile closure restricted to the project's own roots (_D-RAG\\drag-lint-project.json, same declaration lint-all reads).\nVendored roots are named and skipped; --document-third-party writes to them too.\n--only-stale (--unit / --project / document-all, 2.2): REFRESH ONLY -- rewrite the lines between an existing <!-- drag-lint:auto BEGIN --> and END marker\nand nothing else: no new block, no block removed, every line outside the markers (hand-written /// text included) byte-identical.\nA decl whose full merge would change more is counted ('N decl(s) withheld by --only-stale'; --json onlyStaleWithheld).",
       "params": [
         {
           "name": "--project",
@@ -4052,6 +4119,10 @@
           "kind": "switch"
         },
         {
+          "name": "--only-stale",
+          "kind": "switch"
+        },
+        {
           "name": "--reindex",
           "kind": "switch"
         },
@@ -4068,6 +4139,14 @@
           "arg": "PATH",
           "kind": "db"
         }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--only-stale"]
+          ]
+        }
       ]
     },
     {
@@ -4078,7 +4157,7 @@
       "title": "document-all",
       "about": "Documents every public declaration in every indexed unit, with no project scope",
       "wikiPage": "document-all",
-      "usage": "document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--document-third-party|--migrate-pure] [--db PATH]",
+      "usage": "document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH]",
       "summary": "- document every public decl in every indexed unit (no project scope)\nbatch modes (--unit/--project/document-all) default facts-only: an empty tag is never written, <param> never gets a skeleton, and <summary> appears only when harvested from a nearby // comment; add --stubs to keep a fresh comment that has no facts block\nbatch modes also skip TRIVIAL Get*/Set* property accessors (impl body <= docs.accessor_trivial_max_lines, default 2) by default; add --include-accessors to document them too",
       "params": [
         {
@@ -4114,6 +4193,10 @@
           "kind": "switch"
         },
         {
+          "name": "--only-stale",
+          "kind": "switch"
+        },
+        {
           "name": "--document-third-party",
           "kind": "switch"
         },
@@ -4125,6 +4208,14 @@
           "name": "--db",
           "arg": "PATH",
           "kind": "db"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--only-stale"]
+          ]
         }
       ]
     },
@@ -4493,7 +4584,7 @@
       "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
       "wikiPage": "change-signature",
       "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
-      "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.",
+      "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site, a comment the rewrite would lose (comment-in-list).     Limits: a block comment inside a kept argument moves with it, any other comment inside a rewritten parameter or argument list refuses instead of being dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.",
       "params": [
         {
           "name": "--name",
@@ -5214,7 +5305,7 @@
       "about": "Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them",
       "wikiPage": "Circular-Uses-Report-cycles-fix-plan",
       "usage": "cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]",
-      "summary": "(circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+      "summary": "(circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
       "params": [
         {
           "name": "--db",
@@ -9315,6 +9406,53 @@
       ]
     },
     {
+      "verb": "repo read-origins",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "repo-read-origins",
+      "title": "Memory tables: record which table fills them",
+      "about": "repo read-origins: traces each memory table a class owns to the one table its fills name and records it, so the schema rules check its FieldByName reads",
+      "wikiPage": "repo-read-origins",
+      "usage": "repo read-origins (--repo <file> | --project <project file>) --db <project index> [--apply]",
+      "summary": "(2.2; the memory tables the classes of the project own: traces each fill in the index (LoadFromStream with the one table its request text names, CopyDataSet, ...) and records them as DL_DATASET_ORIGINS rows under the home @Class.Field; one line per table, @Class.Field -> TABLE or - when no one table is known; schema-type-mismatch / schema-precision-loss / schema-unknown-column read a FieldByName of such a table as a column of TABLE only when every fill names that same one table; dry run unless --apply; repository schema 12 (else run repo migrate --apply); exit 1 bad arguments or a read error)",
+      "params": [
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<project index>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "writes": true
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "repo write-dfm",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -10577,7 +10715,7 @@
       "about": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
       "wikiPage": "data-modules",
       "usage": "data modules [--json]",
-      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.",
+      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read only, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.",
       "params": [
         {
           "name": "--json",
@@ -10984,11 +11122,11 @@
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
       "entry": "datamodule-split",
-      "title": "datamodule split --plan",
-      "about": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
+      "title": "datamodule split",
+      "about": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback",
       "wikiPage": "datamodule-split",
-      "usage": "datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]",
-      "summary": "2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in\nreport. Components that belong together (master / detail, lookups, a data source and its dataset)\nare one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,\ntransactions and update objects that several atoms name stay in the original module (core). Output:\nper part its components, event handlers, routines and the consumers to rewrite, then the core and\nthe refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a\ncomponent of another part, with its line), inherited-module, not-a-datamodule. A refused plan is\nstill printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,\ncomponents, consumers, handlers, routines), refusals[] (code, subject, line, detail).\nExit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,\nno module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag.",
+      "usage": "datamodule split (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]",
+      "summary": "2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.\n--plan (nothing is written): components that belong together (master / detail, lookups, a data source and its\ndataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions\nand update objects that several atoms name stay in the original module (core). Output: per part its components,\nevent handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,\ncross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,\nclass, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,\nroutines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.\n--part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a\nrefactor-preview/1 document (new unit and .dfm, the module, consumers, .dpr, .dproj); nothing is written; its apply_cmd\nis the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).\n--part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure\nrestores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.\n--no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.\nRefusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),\ngrouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =\napplied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.\nExit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.",
       "params": [
         {
           "name": "",
@@ -11006,8 +11144,31 @@
         },
         {
           "name": "--plan",
+          "help": "--plan (nothing is written): components that belong together (master / detail, lookups, a data source and its dataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions and update objects that several atoms name stay in the original module (core). Output: per part its components,",
           "kind": "switch",
-          "required": true
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--part",
+          "arg": "N",
+          "help": "--part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure restores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.",
+          "kind": "int",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
         },
         {
           "name": "--threshold",
@@ -11029,6 +11190,26 @@
           "alternative": true
         },
         {
+          "name": "--plan-hash",
+          "arg": "H",
+          "kind": "value"
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<rsvars.bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--platform",
+          "arg": "win32|win64",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
           "name": "--json",
           "kind": "switch"
         },
@@ -11045,6 +11226,20 @@
           "alternatives": [
             ["<module>"],
             ["--name"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--preview-json"],
+            ["--apply"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--part", "--preview-json", "--apply"]
           ]
         },
         {
@@ -11231,7 +11426,7 @@
       "about": "Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it",
       "wikiPage": "pr-report",
       "usage": "pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]",
-      "summary": "[--format markdown|github] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]\nruns lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a\ncount) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new\n(a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line\n(<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step\nposts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).\n--rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.\nExit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on); 2 = usage, no repository or base, unreadable --previous; 3 = unknown flag.",
+      "summary": "[--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]\nruns lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a\ncount) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new\n(a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line\n(<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step\nposts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).\n--format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines\n(from import-coverage line data) to the comment and fails the status under <pct>.\n--rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.\nExit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.",
       "writes": true,
       "params": [
         {
@@ -11753,7 +11948,7 @@
       "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
       "wikiPage": "create-overload",
       "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
-      "summary": "see wiki page: create-overload",
+      "summary": "^ With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked\nsee wiki page: create-overload",
       "params": [
         {
           "name": "--name",
@@ -11997,10 +12192,10 @@
       "groupId": "refactoring",
       "entry": "extract-superclass",
       "title": "extract-superclass",
-      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate",
+      "about": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate",
       "wikiPage": "extract-superclass",
-      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
-      "summary": "see wiki page: extract-superclass",
+      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "summary": "^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a unit name that exists (base-unit-exists); TBase into an EXISTING unit is not offered\n^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass plans the same-unit form only\nsee wiki page: extract-superclass",
       "params": [
         {
           "name": "--class",
@@ -12051,6 +12246,11 @@
           "arg": "<db>",
           "kind": "db",
           "required": true
+        },
+        {
+          "name": "--base-unit",
+          "arg": "<Unit>",
+          "kind": "value"
         },
         {
           "name": "--no-backup",
@@ -13193,6 +13393,42 @@
     },
     {
       "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v220-schema-precision-loss",
+      "title": "Lint rule schema-precision-loss and lint --repo",
+      "about": "Warns (OFF) about a field read that loses digits: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34); lint takes --repo for the schema rules",
+      "wikiPage": "schema-precision-loss",
+      "usage": "lint <unit.pas> --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>]",
+      "summary": "(the field repository of the schema rules for this run)\nsee wiki page: schema-precision-loss",
+      "params": [
+        {
+          "name": "",
+          "arg": "<unit.pas>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "schema-precision-loss",
+          "kind": "enum",
+          "values": ["schema-precision-loss"]
+        },
+        {
+          "name": "--repo",
+          "arg": "<file.dlrepo>",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
       "entry": "verify-before-write",
@@ -13294,7 +13530,7 @@
       "about": "Lint rule (ON, info, fixable) split from doc-drift: a facts block or marked `<summary>` drag-lint wrote is behind the index; doc-drift keeps human-written text",
       "wikiPage": "doc-engine-refresh",
       "usage": "lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh]",
-      "summary": "(documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)\nsee wiki page: doc-engine-refresh",
+      "summary": "(documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)\nsee wiki page: doc-engine-refresh",
       "params": [
         {
           "name": "--db",
@@ -13567,6 +13803,36 @@
       ]
     },
     {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v220-schema-precision-loss",
+      "title": "Lint rule schema-precision-loss and lint --repo",
+      "about": "Warns (OFF) about a field read that loses digits: AsInteger on BIGINT or NUMERIC, AsFloat on DECFLOAT(34); lint takes --repo for the schema rules",
+      "wikiPage": "schema-precision-loss",
+      "usage": "lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>]",
+      "summary": "(schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project's fieldRepository; an older repository is named once on stderr)\nsee wiki page: schema-precision-loss",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--rule",
+          "arg": "schema-precision-loss",
+          "kind": "enum",
+          "values": ["schema-precision-loss"]
+        },
+        {
+          "name": "--repo",
+          "arg": "<file.dlrepo>",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
       "verb": "lsp",
       "group": "Editor integration",
       "groupId": "editor-integration",
@@ -13627,7 +13893,7 @@
       "title": "LSP proxy merge",
       "about": "Merges drag-lint diagnostics, completion, hover, definition and navigation (hierarchy, type definition, highlight, folding) into a DelphiLSP proxy session",
       "wikiPage": "lsp-proxy-merge",
-      "usage": "lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>]",
+      "usage": "lsp --proxy [--delphi-lsp <path>] [--delphi-lsp-bits 32|64] [--trace <file>] [--no-project-settings] [--merge-diagnostics] [--merge-completion] [--merge-hover] [--merge-definition] [--merge-navigation] [--merge-budget-ms <n>] [--typefacts-on-save] [--typefacts-budget-ms <n>]",
       "summary": "see wiki page: lsp-proxy-merge",
       "writes": true,
       "params": [
@@ -13678,6 +13944,15 @@
         },
         {
           "name": "--merge-budget-ms",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--typefacts-on-save",
+          "kind": "switch"
+        },
+        {
+          "name": "--typefacts-budget-ms",
           "arg": "<n>",
           "kind": "int"
         }
@@ -14741,6 +15016,96 @@
       ]
     },
     {
+      "verb": "typefacts",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "typefacts",
+      "title": "typefacts",
+      "about": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
+      "wikiPage": "typefacts",
+      "usage": "typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|rules|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+      "summary": "see wiki page: typefacts",
+      "writes": true,
+      "params": [
+        {
+          "name": "--project",
+          "arg": "<x.dproj|x.dpr>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--sites",
+          "arg": "doubtful|rules|all",
+          "kind": "enum",
+          "values": ["doubtful", "rules", "all"]
+        },
+        {
+          "name": "--max-sites",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--budget-s",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--timeout-ms",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--in-flight",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--facts",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--rebuild",
+          "kind": "switch"
+        },
+        {
+          "name": "--delphi-lsp-config",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--delphi-lsp",
+          "arg": "<exe>",
+          "kind": "value"
+        },
+        {
+          "name": "--delphi-lsp-bits",
+          "arg": "32|64",
+          "kind": "enum",
+          "values": ["32", "64"]
+        },
+        {
+          "name": "--trace",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--dry-run",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "usages",
       "group": "Search and navigation",
       "groupId": "search-navigation",
@@ -14810,6 +15175,14 @@
       "entry": "add-missing-units-to-uses-whole-unit",
       "title": "Add Missing Units to uses (whole unit)",
       "about": "The whole-unit form of the undeclared-identifier quick-fix: resolves every unresolved name in a unit at once and adds the units that declare them"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint"
     },
     {
       "path": "drag-lint > Refactor > Allow a Finding on This Line...",
@@ -15060,6 +15433,14 @@
       "about": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output"
     },
     {
+      "path": "drag-lint > Refactor > Split Data Module...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "datamodule-split",
+      "title": "datamodule split",
+      "about": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback"
+    },
+    {
       "path": "drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)...",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",
@@ -15201,7 +15582,7 @@
       "groupId": "refactoring",
       "entry": "extract-superclass",
       "title": "extract-superclass",
-      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate"
+      "about": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate"
     },
     {
       "path": "drag-lint > Field Repository > Open Field Repository Editor...",

@@ -20,8 +20,12 @@ flags tune the proxy itself:
 | `--merge-definition` | drag-lint locations when DelphiLSP answers null or empty; also references and workspace symbols |
 | `--merge-navigation` | type and call hierarchy, type definition, document highlight and folding answered from the index, for each provider DelphiLSP does not advertise |
 | `--merge-budget-ms` | per-frame time budget, default 300 |
+| `--typefacts-on-save` | on every save, ask the DelphiLSP this proxy already relays for the saved unit's doubtful sites and store the answers in the [type-facts sidecar](typefacts) (see below) |
+| `--typefacts-budget-ms` | budget of one save for `--typefacts-on-save`, default 2000 |
 | `--no-project-settings` | do not give DelphiLSP the project settings (see [Project settings for DelphiLSP](#project-settings-for-delphilsp-170)) |
 | `--delphi-lsp-bits` | `32` forwards to the 32-bit DelphiLSP, `64` (default) to bin64 |
+
+**Type facts on save (2.2).** With `--typefacts-on-save --db <project index>` the proxy asks its own DelphiLSP (no second one is started) a hover for each doubtful site of the unit just saved, one request at a time, and writes the answers to the same sidecar and keys as the `typefacts` verb (the first `--db`, or `--facts <file>`). The hover replies never reach the client. A unit with no doubtful site costs no request; a site whose stored fact is still valid is not asked again; a unit the index has not re-read since the save (its file is newer than its index row) is skipped, because its positions would not match. After the budget of one save (default 2000 ms, `--typefacts-budget-ms`) the proxy stops without a message to the client and counts the save incomplete. At the end of the session one stderr line reports `saves`, `nosites`, `cached`, `asked`, `answered`, `null`, `error` and `incomplete`. Off by default; with the flag off nothing is constructed and every frame takes the plain relay path. Unlike the verb it sends no definition request, so a hover without a declaration link keeps an empty declaration path.
 
 With every merge flag off the proxy relays DelphiLSP's bytes unchanged. Merging
 fails open: a handler that overruns the budget, raises or finds no index makes

@@ -49,7 +49,7 @@ communities: 2 (level unit, resolution 1.0; 29 units, 22 links, 19 isolated; hub
 The same index gives the same bytes, whatever order the index holds its files in: the units are numbered by their path
 before the pass runs.
 
-## Leiden and stability (2.2)
+## Leiden and stability (2.1)
 
 Louvain can leave a group whose members are not linked to each other: a unit that held two halves together moves to
 another group later in the pass, and the two halves stay one group with no link between them.

@@ -204,6 +204,7 @@ uses
   , DRagLint.Lint   .ClassMetrics
   , DRagLint.Lint   .TaintRules
   , DRagLint.Lint   .DocRules
+  , DRagLint.V220.TypedFacts        { 2.2 LSPS3: coverage line of the typed rules }
   , DRagLint.Lint.SchemaRules       { 1.53 FR-LINT } // dl:unit DRagLint.Lint.SchemaRules accepted -- SCHEMA_LENGTH_BOUND_RULE and SCHEMA_MAXLEN_DRIFT_RULE are the rule ids of the two schema rules; the CLI names them only to route the rule selection (AddAll / LintRuleWants), the rules themselves live in that unit
   , DRagLint.Lint   .SharedUnit
   , DRagLint.Lint.Bookmarks { bookmarks verb: dl:bk comment anchors (E-BOOKMARKS) }
@@ -269,6 +270,8 @@ uses
   , DRagLint.Diagnostics.ModernizeChecks
   , DRagLint.Diagnostics.PpChecks
   , DRagLint.Index.PPUnitSource
+  , DRagLint.Index.LspEdges { 2.2 LSPS7P: the lsp-edges stage and --dl-only }
+  , DRagLint.LSP.TypeFactsStore { 2.2 LSPS7P: TypeFactsPathFor, ETypeFactsStore }
   , DRagLint.Diagnostics.OwnershipChecks
   , DRagLint.Diagnostics.BoundsNilChecks
   , DRagLint.Diagnostics.ExceptionThreadChecks
@@ -323,6 +326,7 @@ uses
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts    .AskVerb      { RunAskVerbFromCommandLine: the `ask` verb }
   , DRagLint.Ai        .Verbs        { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
+  , DRagLint.Ai        .Remarks      { v220 AIDESC3: document --qname X --describe-in-remarks <bundle> } // dl:unit DRagLint.Ai.Remarks accepted -- AI_REMARKS_FLAG names the flag its writer serves
   , DRagLint.Core      .ProtocolReg  { RunProtocolVerbFromCommandLine: the `protocol` verb }
   , DRagLint.MCP       .ClientConfig { RunMcpConfigVerbFromCommandLine: the `mcp-config` verb }
   , DRagLint.CLI.Common { TArgs + the shared store / lock / database-resolution helpers (v1511 SPLIT) }
@@ -331,6 +335,7 @@ uses
   , DRagLint.CLI.ConvertApply { convert-apply verb (v1511 SPLIT) }
   , DRagLint.CLI.CheckInit { check-init verb (1.52 FRAME; lane HBSKEL) }
 , DRagLint.CLI.VerifyIndex { verify-index verb (1.53.0 LSP1-VERB) }
+, DRagLint.CLI.TypeFacts { typefacts verb (2.2 LSPS01) }
   , DRagLint.CLI.VerifyEdit { verify-edit verb (1.70 LSPV-4) }
   , DRagLint.CLI.Repo { repo verb family (1.52 FRAME; lane TTE) }
   , DRagLint.CLI.Settings { settings verb (1.53 SETTINGS-CORE) }
@@ -1047,6 +1052,7 @@ var
   A: string ;
 begin
   Result:= Default(TArgs);
+  GDlOnlyRead:= False; { 2.2 LSPS7P: set again below from --dl-only; never carried into an in-process host's next run }
   { NO DEFAULT DATABASE (owner ruling 2026-08-26). DbPath stays EMPTY unless
     --db is given or a manifest section resolves one.
 
@@ -1356,6 +1362,11 @@ begin
       Inc(i);
       Result.PrPrevious:= ParamStr(i);
     end
+    else if (Result.Command = PR_REPORT_VERB) and (A = '--min-new-coverage') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.PrMinCoverage:= ParamStr(i);
+    end
     else if (A = '--shared-db') and (i < ParamCount) then
     begin
       { lint-all only: a verb that accepted and ignored it would read as "judged". }
@@ -1586,6 +1597,11 @@ begin
     else if (A = '--context') and (i < ParamCount) then begin Inc(i); Result.ContextLines:= StrToIntDef(ParamStr(i), 0); end
     else if A = '--resolved' then Result.Resolved:= True // v14 (D5 T8): find-callers --resolved
     else if A = '--calls-only' then Result.CallsOnly:= True // 1.68 READ168: tree / path verbs skip address edges
+    else if A = '--dl-only' then  // 2.2 LSPS7P: read verbs hide lsp edges (OpenReadOnlyStore)
+    begin
+      Result.DlOnly:= True;
+      GDlOnlyRead:= True;
+    end
     else if A = '--rw' then Result.UsagesRw:= True
     else if (A = '--receiver-type') and (i < ParamCount) then // 1.65 T14: find-callers
     begin
@@ -1729,6 +1745,11 @@ begin
       Inc(i);
       Result.EiOwnUnit:= ParamStr(i);
     end
+    else if (A = '--base-unit') and (Result.Command = 'extract-superclass') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.EiOwnUnit:= ParamStr(i);  { 2.2 REFLIM: the new unit of the base class; shares extract-interface's field }
+    end
     else if A = '--reparent-interfaced' then Result.EiReparent:= True
     else if A = '--reparent-interfaced=norefcount' then
     begin
@@ -1855,6 +1876,12 @@ begin
     else if (Result.Command = 'dump-refs') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'format'   ) and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (Result.Command = 'allow'    ) and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
+    { ALLOWREASON (2.2): a second bare word after allow's file is never an argument of the verb. It used to be taken as the
+      scan path and dropped without a word, so a caller whose shell split `--reason "a, b"` into `a,` and `b` (PowerShell
+      array splatting) got a shortened reason and no hint. Say so on stderr; the run itself carries on unchanged. }
+    else if (Result.Command = 'allow') and (not A.StartsWith('--')) then
+      Writeln(ErrOutput, Format('drag-lint: warning: allow ignored the extra argument "%s". A value with spaces or commas ' +
+        'must reach the engine as ONE argument: quote it (--reason "a, b, c"); in PowerShell pass it as a single array element.', [A]))
     else if (Result.Command = 'workspace') and (Result.SubCommand = 'add') and (Result.Target = '') and (not A.StartsWith('--')) then Result.Target:= A
     else if (A = '--dir') and (i < ParamCount) then begin Inc(i); Result.Path:= ParamStr(i); Result.PathFromConfig:= False; end  // dl:ok multiple-statements-per-line@a652 -- REVIEWED 2026-10-25: the ParseArgs one-line value-flag arm shape shared by every sibling arm; W5-C adds the config-flag reset to it
     else if (A = '--parent-pid') and (i < ParamCount) then begin Inc(i); Result.ParentPid:= Cardinal(StrToInt64Def(ParamStr(i), 0)); end
@@ -1879,6 +1906,14 @@ begin
     else if A = '--merge-definition' then Result.LspMergeDefinition:= True
     else if A = '--merge-navigation' then Result.LspMergeNavigation:= True
     else if A = '--full-rules' then Result.LspFullRules:= True
+    else if A = '--typefacts-on-save' then Result.LspTypeFactsOnSave:= True
+    else if (A = '--typefacts-budget-ms') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.LspTypeFactsBudgetMs:= StrToIntDef(ParamStr(i), -1);
+      if Result.LspTypeFactsBudgetMs < 0 then
+        raise Exception.CreateFmt('--typefacts-budget-ms must be a non-negative whole number of milliseconds, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception -- ParseArgs' contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
+    end
     else if A = '--no-exception-facts' then Result.LspNoExceptionFacts:= True
     else if (A = '--merge-budget-ms') and (i < ParamCount) then
     begin
@@ -1951,9 +1986,17 @@ begin
     // AutoDocument Phase 3 T2: --strip removes engine output instead of
     // generating it (see TArgs.DocStrip's own comment).
     else if A = '--strip' then Result.DocStrip:= True
+    // v220 AIDESC3: --describe-in-remarks <bundle> copies a bundle's AI description into --qname's doc block.
+    else if (A = '--describe-in-remarks') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.DocDescribeBundle:= ParamStr(i);
+    end
     // ADP1 T2: --include-accessors disables the batch modes' trivial-
     // property-accessor skip filter for this run (see TDocBatchOptions.IncludeAccessors).
     else if A = '--include-accessors' then Result.DocIncludeAccessors:= True
+    // 2.2 DOCREFRESH: --only-stale (see TArgs.DocOnlyStale).
+    else if A = '--only-stale' then Result.DocOnlyStale:= True
     // ADP1: --reindex (CLI self-freshening for document --project --apply).
     else if A = '--reindex' then Result.DocReindex:= True
     // AutoDocument (ADF T4): --seealso opts in the <seealso> doc-source.
@@ -2013,6 +2056,11 @@ begin
     else if (A = '--seed') and (i < ParamCount) then Inc(i)
     else if (A = '--warmup-ms') and (i < ParamCount) then Inc(i)
     else if (A = '--delphi-lsp-config') and (i < ParamCount) then Inc(i)
+    { 2.2 LSPS01: typefacts' own flags; DRagLint.CLI.TypeFacts reads their values from ParamStr }
+    else if (A = '--sites') and (i < ParamCount) then Inc(i)
+    else if (A = '--budget-s') and (i < ParamCount) then Inc(i)
+    else if (A = '--in-flight') and (i < ParamCount) then Inc(i)
+    else if (A = '--facts') and (i < ParamCount) then Inc(i)
     { 1.70 LSPV-4: verify-edit's own flags; DRagLint.CLI.VerifyEdit reads them from ParamStr }
     else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
     else if (A = '--stdin') and (Result.Command = 'verify-edit') then Result.FromStdIn:= True
@@ -2246,6 +2294,12 @@ begin
   Result:= if (AResolution = '') or (AResolution = RESOLUTION_EXACT) then '' else '  [' + AResolution + ']';
 end; // function
 
+{ 2.2 LSPS7P: the text tag of a row whose call edge was bound from a DelphiLSP fact; '' for a DL edge. }
+function LspSuffix(const AResolvedBy: string): string;
+begin
+  Result:= if AResolvedBy = RESOLVED_BY_LSP then LSP_EDGE_TAG else '';
+end; // function
+
 /// <summary>Appends one JSON object per reference to AJArr: id, kind,
 ///  name_text, file_path, start/end line and column, plus `context` when the
 ///  row carries source lines (--context N) and `resolution` (LAST key) when known.</summary>
@@ -2276,6 +2330,7 @@ begin
     { D08 / D10 (owner ruling 2026-11-08): an event firing or a built-in, not a routine call. }
     if R.ExternalKind = EXTERNAL_KIND_INDIRECT then JObj.AddPair('mode', CALLER_MODE_EVENT)
     else if R.ExternalKind = EXTERNAL_KIND_INTRINSIC then JObj.AddPair('mode', CALLER_MODE_BUILT_IN);
+    if R.ResolvedBy <> '' then JObj.AddPair('resolved_by', R.ResolvedBy); { 2.2 LSPS7P: lsp rows only }
     if R.Resolution <> '' then JObj.AddPair('resolution', R.Resolution); { XERJ item 3: LAST key }
     AJArr.AddElement(JObj);
   end;
@@ -2294,7 +2349,7 @@ var
 begin
   for R in ARefs do
   begin
-    Writeln(Format('%s:%d:%d  %s%s', [AStore.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.NameText, ResolutionSuffix(R.Resolution)]));
+    Writeln(Format('%s:%d:%d  %s%s%s', [AStore.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.NameText, ResolutionSuffix(R.Resolution), LspSuffix(R.ResolvedBy)]));
     if R.ContextText <> '' then Writeln('  ' + StringReplace(R.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
     ATally.Add(R.Resolution);
   end;
@@ -3762,6 +3817,30 @@ end;
 /// DLTester DLT.T4e5.IndexStageListFactsInherited.
 /// facts-inherited needs RESOLVED ancestry (v23, spec F2), and a run that
 /// parsed nothing makes it a no-op (F7).</remarks>
+{ 2.2 LSPS7P (S7): the lsp-edges stage -- binds, from the typefacts sidecar beside ADbPath, the call sites the DL resolver
+  left unbound (DRagLint.Index.LspEdges.ApplyLspEdges). Absent sidecar: one skip line, nothing written, so an index
+  without facts is today's index. A sidecar of another schema is a warning, never a failed index. }
+procedure RunLspEdgeStage(const AIndent: string; const AStore: ISymbolStore; const ADbPath: string);
+begin
+  var FactsPath: string:= TypeFactsPathFor(ADbPath);
+  if not FileExists(FactsPath) then
+  begin
+    Writeln(AIndent + 'stage: lsp-edges -- skipped, no typefacts sidecar.');
+    Exit;
+  end;
+  Stage(AIndent, 'lsp-edges',
+    procedure
+    var
+      Counts: TLspEdgeCounts;
+    begin
+      try
+        ApplyLspEdges((AStore as TSQLiteSymbolStore).GetConnection, FactsPath, Counts);
+        Writeln(AIndent + LspEdgeSummary(Counts));
+      except
+        on E: ETypeFactsStore do Writeln(ErrOutput, 'WARNING: lsp-edges: ' + E.Message + '; no lsp edge written.');
+      end;
+    end);
+end;
 procedure RunLinkStages(const AIndent: string; const AStore: ISymbolStore; const AIndexer: IIndexer);
 begin
   Stage(AIndent, 'uses-targets',    procedure begin AStore.ResolveUnitUseTargets; end);
@@ -4958,6 +5037,8 @@ begin
       Only the call pass is guarded -- see the DoIndex note for why the other
       three stay unconditional (they are the repair path, and they cost ~21 s
       together on that same index). }
+    { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
+    DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
     RunLinkStages('  ', Store, Indexer); { B-24: the one stage list }
     { CallEdgesNeedRebuild: see the DoIndex site for the full argument. Short
       version -- "no file changed" only implies "every edge still holds" if the
@@ -5015,6 +5096,7 @@ begin
       Writeln('  stage: purity -- skipped, calls did not run and every routine already carries a verdict.');
     { xj-5: concept-search table; incremental, backfills from existing rows (no re-parse). }
     Stage('  ', 'search', procedure begin Store.BuildSymbolSearch; end);
+    RunLspEdgeStage('  ', Store, AItem.DbPath); { 2.2 LSPS7P: LAST, after every DL-derived stage }
     { The checkpoint below folds the -wal in and is NOT free on a multi-gigabyte
       index, so it is announced too: it is the last thing between the operator
       and the section summary, and an unannounced pause there reads exactly like
@@ -7964,6 +8046,8 @@ begin
       principle leave a call edge that was derived from the broken uses graph.
       `--force-reparse` re-runs everything, and DRAGLINT_NO_SCOPED_RESOLVE=1
       forces the full-corpus call pass; both are one flag away. }
+    { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
+    DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
     RunLinkStages('', Store, Indexer); { B-24: the one stage list }
     { A MISSING EDGE SET ALSO FORCES THE PASS. Every other term here asks "did
       anything change?", and the skip message's premise -- no file changed, so
@@ -8030,6 +8114,7 @@ begin
       Writeln('stage: purity -- skipped, calls did not run and every routine already carries a verdict.');
     { xj-5: concept-search table; incremental, backfills from existing rows (no re-parse). }
     Stage('', 'search', procedure begin Store.BuildSymbolSearch; end);
+    RunLspEdgeStage('', Store, ResolvedDb); { 2.2 LSPS7P: LAST, after every DL-derived stage }
     { Walk + resolve both finished -- see CommitIndexerFingerprint for why the
       stamp waits until here rather than happening before the walk. }
     if AArgs.ResolveOnly then CommitAfterResolveOnly(Store, not NoPp, PpPlatform, IdxCfgLimb)
@@ -10595,6 +10680,7 @@ begin
                 resolution, which stays the LAST key. Omitted when the row has no full path. }
               { 1.68 READ168 (GitHub #24): a callback row whose site owns an ADDRESS edge says so. }
               if Row.EdgeKind <> '' then JObj.AddPair('edge', Row.EdgeKind);
+              if Row.ResolvedBy <> '' then JObj.AddPair('resolved_by', Row.ResolvedBy); { 2.2 LSPS7P: lsp rows only }
               if Row.FullPath <> '' then JObj.AddPair('path', Row.FullPath);
               JObj.AddPair('resolution', Row.Resolution);
               JOut.AddElement(JObj);
@@ -10622,7 +10708,7 @@ begin
                 if Row.ViaCount > 0 then
                   Writeln(Format('    via %s dispatch (%s): %d site(s)%s',
                     [Row.ViaKind, Row.Via, Row.ViaCount, (if Row.ViaEdge = 'ambiguous' then ' [ambiguous edge]' else '')]));
-                Writeln(Format('%s%s  (%s)  [%s]', [(if Row.Via <> '' then '      ' else '    '), Row.CallerQName, Where, Tag]));
+                Writeln(Format('%s%s  (%s)  [%s]%s', [(if Row.Via <> '' then '      ' else '    '), Row.CallerQName, Where, Tag, LspSuffix(Row.ResolvedBy)]));
               end;
             end;
             Inc(TotalCallers);
@@ -10739,7 +10825,7 @@ begin
         else
           for var Rf: TReference in Refs do
           begin
-            Writeln(Format('%s:%d:%d  %s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution),
+            Writeln(Format('%s:%d:%d  %s%s%s%s', [Store.GetFilePath(Rf.FileId), Rf.StartLine, Rf.StartCol, Rf.NameText, ResolutionSuffix(Rf.Resolution), LspSuffix(Rf.ResolvedBy),
               if SameText(Rf.Kind, 'write') or SameText(Rf.Kind, 'read') then '  [' + LowerCase(Rf.Kind) + ']'
               else if MatchText(Rf.AccessMode, ['read', 'write', 'readwrite', 'var']) then '  [' + LowerCase(Rf.AccessMode) + ']' else '']));
             if Rf.ContextText <> '' then Writeln('  ' + StringReplace(Rf.ContextText, sLineBreak, sLineBreak + '  ', [rfReplaceAll]));
@@ -11960,7 +12046,7 @@ var
   JDfm       : TJSONArray    ; { v167 DATAMOD-1 G1: .dfm properties that name the component }
   JImpact    : TJSONArray    ;
 
-  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess: string);
+  procedure AddRefRow(AArr: TJSONArray; const AFile: string; ALine, ACol: Integer; const AResolution, AAccess, AResolvedBy: string);
   var
     O: TJSONObject;
   begin
@@ -11970,6 +12056,7 @@ var
     O.AddPair('col' , TJSONNumber.Create(ACol ));
     { v164 CLI-TAILS: a readwrite / var site sits in writes but is NOT a plain write -- say so (absent on a plain row and on a pre-1.63 index). }
     if MatchText(AAccess, [REF_ACCESS_READWRITE, REF_ACCESS_VAR]) then O.AddPair('access', AAccess);
+    if AResolvedBy <> '' then O.AddPair('resolved_by', AResolvedBy); { 2.2 LSPS7P: lsp rows only }
     if AResolution <> '' then O.AddPair('resolution', AResolution); { XERJ item 3: LAST key }
     AArr.AddElement(O);
   end;
@@ -12005,9 +12092,10 @@ var
       begin
         if (AArgs.Limit > 0) and (I >= AArgs.Limit) then Break;
         var O: TJSONObject:= AGroups[G].Items[I] as TJSONObject;
-        Writeln(Format('  %-10s %s:%s:%s%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
+        Writeln(Format('  %-10s %s:%s:%s%s%s%s', [ANames[G], O.GetValue<string>('file'), O.GetValue<string>('line'), O.GetValue<string>('col'),
           if O.GetValue('access') <> nil then '  [' + O.GetValue<string>('access') + ']' else '',
-          if O.GetValue('resolution') <> nil then '  [' + O.GetValue<string>('resolution') + ']' else '']));
+          if O.GetValue('resolution') <> nil then '  [' + O.GetValue<string>('resolution') + ']' else '',
+          if O.GetValue('resolved_by') <> nil then LspSuffix(O.GetValue<string>('resolved_by')) else '']));
       end;
   end;
 
@@ -12025,7 +12113,7 @@ begin
   if (AArgs.Name = '') and not HasPosition then
   begin
     Writeln('Usage: drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope ' + UsageScopeChoices + '] [--group <x.groupproj>] ' +
-      '[--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json]');
+      '[--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json]');
     Exit(2);
   end;
   var Requested: TUsageScope:= USAGE_SCOPE_DEFAULT;
@@ -12196,7 +12284,7 @@ begin
         JDecls.AddElement(DeclO);
       end;
 
-      for R in KeepRefs(Shadow, DbPath, Store, Refs) do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode);
+      for R in KeepRefs(Shadow, DbPath, Store, Refs) do AddRefRow(GroupFor(R, Decls), Store.GetFilePath(R.FileId), R.StartLine, R.StartCol, R.Resolution, R.AccessMode, R.ResolvedBy);
 
       { v167 DATAMOD-1 G1: the .dfm properties that name the component (DataSet = dmMain.qryCust). Scope symbol
         keeps the components the bound declarations declare; a symbol scope that bound nothing adds none. }
@@ -15113,7 +15201,20 @@ begin
           2026-08-13). Targeted has already been through the ownership and
           --project filters, so passing it inherits both. See
           TDocLintRules.FixEditsForDocDrift's remarks. }
-        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted, DocRenderOptionsFor(AArgs, APrimaryDb));
+        { LINTFIX22: a run narrowed to rule X repairs only what X reported: --fix-rule names it, else --rule (one id or a comma list).
+          The doc repair rewrites a whole comment, so a decl that also carries another rule's fixable drift is left alone
+          and named on stderr (re-run without --rule, or name both rules). }
+        var DDOnlyRules: TArray<string>:= nil;
+        if AArgs.FixRule <> '' then DDOnlyRules:= [AArgs.FixRule]
+        else if AArgs.RuleList <> '' then DDOnlyRules:= AArgs.RuleList.Split([','])
+        else if AArgs.Rule <> '' then DDOnlyRules:= [AArgs.Rule];
+        var DDSkipped: TArray<string>;
+        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted,
+          DocRenderOptionsFor(AArgs, APrimaryDb), DDOnlyRules, DDSkipped);
+        if Length(DDSkipped) > 0 then
+          Writeln(ErrOutput, Format('drag-lint: note: %d declaration(s) not repaired: --rule %s covers only part of their doc drift, ' +
+            'and the doc repair rewrites the whole comment. Run without --rule, or name every rule listed: %s.',
+            [Length(DDSkipped), string.Join(',', DDOnlyRules), string.Join('; ', DDSkipped)]));
         if Length(DDEdits) > 0 then
         begin
           Edits:= Edits + DDEdits;
@@ -15949,13 +16050,13 @@ const
   LINT_GATE_LIFETIME_SHAPE: array[0..2] of string = (
     STREAM_BUFFER_AFTER_FREE_RULE, INTERFACED_OBJECT_NIL_LEAK_RULE, IDENTIFIER_CASE_MISMATCH_RULE);
   { taint wave T2: the store-backed interprocedural taint rules (DRagLint.Lint.TaintRules) }
-  LINT_GATE_TAINT: array[0..11] of string = (
+  LINT_GATE_TAINT: array[0..12] of string = (
     'taint-sql-injection', 'taint-command-injection', 'taint-path-traversal',
     'taint-deserialization', 'taint-html-output', 'taint-log', { v156 TAINT-1 }
     'taint-format-string', 'taint-open-redirect', 'taint-regex-injection', { v167 RC-G5 }
     'taint-ssrf', { v169 SONAR-3 }
     'credential-exposure', { v200 SEC-012 }
-    'taint-mail-header');
+    'taint-mail-header', 'taint-weak-crypto'); { 2.2 CRYPTOSINK }
   { lane INC3: the preprocessor's own report (DRagLint.Diagnostics.PpChecks) }
   LINT_GATE_PP: array[0..0] of string = ('pp-unresolved-if');
 { See the forward declaration before ApplyLineMarkers. }
@@ -16647,6 +16748,23 @@ var
   GLintTraceMark: Int64 = 0;
   GLintTracePrev: string = '';
 
+/// <summary>`lint <dir>` progress line: at most one line per interval (10 s; env DRAGLINT_LINT_HEARTBEAT_SECS
+/// overrides, for tests) to STDERR, so a long directory run is visibly alive and --format json|sarif stdout stays clean.</summary>
+/// <param name="ADone">Files finished so far.</param>
+/// <param name="ATotal">Files the run will lint.</param>
+/// <param name="ACurrent">File about to be linted.</param>
+/// <param name="ALastBeat">Timestamp of the previous line (TStopwatch ticks); updated when a line is written.</param>
+/// <remarks>Text: `lint: <done>/<total> files (<pct>%), current: <file>`. Pinned by DLTester v220lintdirhb.</remarks>
+procedure LintDirHeartbeat(ADone, ATotal: Integer; const ACurrent: string; var ALastBeat: Int64);
+begin
+  var Secs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_LINT_HEARTBEAT_SECS'), 10);
+  var Now64: Int64:= TStopwatch.GetTimeStamp;
+  if (Now64 - ALastBeat) < Secs * TStopwatch.Frequency then Exit;
+  ALastBeat:= Now64;
+  Writeln(ErrOutput, Format('lint: %d/%d files (%d%%), current: %s',
+    [ADone, ATotal, (if ATotal > 0 then (ADone * 100) div ATotal else 0), ACurrent]));
+  Flush(ErrOutput);
+end; // procedure
 procedure TraceLintChecker(const AName: string);
 begin
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then
@@ -17381,7 +17499,8 @@ begin
 end;
 
 /// <summary>drag-lint extract-superclass --class C --name TBase --members a,b (--plan | --apply --project P | --preview-json)
-/// --db D [--no-backup] [--no-compile-gate] [--json]: pulls members of a class up into a new base class of the same unit.</summary>
+/// --db D [--base-unit U] [--no-backup] [--no-compile-gate] [--json]: pulls members of a class up into a new base class of
+/// the same unit, or (2.2 --base-unit) of a new unit U.</summary>
 /// <param name="AArgs">Parsed CLI args.</param>
 /// <returns>RunExtractSuperclass's code; 2 on a usage error or a missing DB.</returns>
 /// <remarks>Opens the DB read-only; an --apply run listens for a stand-down (shutdown / Cancel) while the gate builds.</remarks>
@@ -17391,6 +17510,7 @@ begin
   Opts.ClassRef     := AArgs.EiClass;
   Opts.BaseName     := AArgs.Name;
   Opts.Members      := AArgs.EiMembers;
+  Opts.BaseUnit     := AArgs.EiOwnUnit;
   Opts.Apply        := AArgs.Apply;
   Opts.PreviewJson  := AArgs.PreviewJson;
   Opts.Project      := AArgs.ProjectPath;
@@ -17605,7 +17725,8 @@ var
     start reporting markers in files the run deliberately does not report on. }
   ScannedFiles: TArray<string>              ;
 begin
-  SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  BeginSchemaReport;
+ SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -18040,9 +18161,24 @@ begin
       PerFileTargets:= [EffPath];
     var DirPending: TObjectDictionary<string, TList<TLintFinding>> := nil;
     var DirOut    : TList<TLintFinding>                            := nil;
+    { LINTDIRHB: what is the same for every file of a directory run is resolved once, not
+      per file (a store open + a config read cost ~10 ms a file; N01 measured ~0.5 s/file on a
+      5319-file directory). Single-file runs keep the one-shot path. }
+    var DirStores   : TDictionary<string, ISymbolStore> := nil;
+    var DirConsumers: TArray<string>                    := nil;
+    var DirConsumersDone: Boolean                       := False;
+    var DirCfg      : TLintConfig;
+    var DirCfgDone  : Boolean                           := False;
+    var DirLibStore : ISymbolStore                      := nil;
+    var DirLibDb    : string                            := '';
+    var DirLibDone  : Boolean                           := False;
+    var DirTotal    : Integer                           := Length(PerFileTargets);
+    var DirDone     : Integer                           := 0;
+    var DirBeat     : Int64                             := TStopwatch.GetTimestamp;
     try
     if LintDirMode then
     begin
+      DirStores := TDictionary<string, ISymbolStore>.Create;
       DirPending:= TObjectDictionary<string, TList<TLintFinding>>.Create([doOwnsValues]);
       DirOut    := TList<TLintFinding>.Create;
       for var PT: string in PerFileTargets do DirPending.AddOrSetValue(LowerCase(PT), TList<TLintFinding>.Create);
@@ -18067,7 +18203,12 @@ begin
     begin
       EffPath:= PerFile;
       if LintDirMode then Findings:= DirPending[LowerCase(PerFile)].ToArray;
-      var Cfg: TLintConfig:= LoadLintConfig(AArgs);
+      TraceLintChecker('config');
+      if LintDirMode then LintDirHeartbeat(DirDone, DirTotal, PerFile, DirBeat);
+      var Cfg: TLintConfig;
+      if LintDirMode and DirCfgDone then Cfg:= DirCfg
+      else begin Cfg:= LoadLintConfig(AArgs); DirCfg:= Cfg; DirCfgDone:= LintDirMode; end;
+      TraceLintChecker('store-resolve');
       { THE STORE IS RESOLVED ONCE, HERE, FOR EVERY PER-FILE CHECKER BELOW.
 
         It used to be resolved further down and handed to TFlowChecker alone,
@@ -18122,14 +18263,23 @@ begin
       if TFile.Exists(AArgs.DbPath) and DbContainsFile(AArgs.DbPath, FlowAbs) then
         FlowDb:= AArgs.DbPath;
       if FlowDb = '' then
-        for var FlowC: string in ResolveConsumerDbs(AArgs) do
+      begin
+        if not (LintDirMode and DirConsumersDone) then
+        begin DirConsumers:= ResolveConsumerDbs(AArgs); DirConsumersDone:= LintDirMode; end;
+        for var FlowC: string in DirConsumers do
           if TFile.Exists(FlowC) and DbContainsFile(FlowC, FlowAbs) then
           begin FlowDb:= FlowC; Break; end;
+      end;
       if (FlowDb <> '') and TFile.Exists(FlowDb) then
       begin
         var FlowOk: Boolean;
-        FlowStore:= OpenReadOnlyStore(FlowDb, FlowOk, {AQuiet=}True);
-        if not FlowOk then FlowStore:= nil;
+        if LintDirMode and DirStores.TryGetValue(FlowDb, FlowStore) then FlowOk:= FlowStore <> nil
+        else
+        begin
+          FlowStore:= OpenReadOnlyStore(FlowDb, FlowOk, {AQuiet=}True);
+          if not FlowOk then FlowStore:= nil;
+          if LintDirMode then DirStores.AddOrSetValue(FlowDb, FlowStore);
+        end;
         if FlowStore <> nil then
         begin
           { EXPAND FIRST. The index stores absolute, backslash-separated paths,
@@ -18206,9 +18356,14 @@ begin
           here was an access violation waiting for the next schema bump. }
         var FlowLibWhy: string;
         TraceLintChecker('library-store');
-        FlowLibStore:= OpenLibraryStoreIfCurrent(FlowLibDb, FlowLibWhy);
+        if LintDirMode and DirLibDone and SameText(DirLibDb, FlowLibDb) then FlowLibStore:= DirLibStore
+        else
+        begin
+          FlowLibStore:= OpenLibraryStoreIfCurrent(FlowLibDb, FlowLibWhy);
+          if FlowLibWhy <> '' then EmitStatusLine(AArgs, 'WARNING: ' + FlowLibWhy);
+          if LintDirMode then begin DirLibStore:= FlowLibStore; DirLibDb:= FlowLibDb; DirLibDone:= True; end;
+        end;
         if FlowLibStore <> nil then FlowLibUsed:= FlowLibDb;
-        if FlowLibWhy <> '' then EmitStatusLine(AArgs, 'WARNING: ' + FlowLibWhy);
       end;
       { Mirror of lint-all's drop (see the note above ScanAdd(0) there): when a
         store is present, the PRECISE type-aware string-equality built-in runs
@@ -18324,7 +18479,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, ['loop-executes-at-most-once']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce(EffPath);
       { v0.63: Format() specifier/argument count + literal type mismatch (one walk, two ids) }
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_FORMAT_CALL) then
-        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath) do
+        for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(EffPath, FlowStore) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { v0.63: try..except that swallows the exception (no raise/log/HandleException) }
       if LintGateOpen(NarrowRule, GateKept, ['try-except-swallowed']) then Findings:= Findings + DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(EffPath);
@@ -18594,7 +18749,7 @@ begin
           end;
           if LintRuleWants(NarrowRule, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then   { 1.53 FR-LINT: field repository facts }
           begin
-            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), ''), FlowFid);
+            var SchemaRun: TSchemaLintResult:= RunSchemaRules(FlowStore, LocateFieldRepository(IfdefProjectFile(AArgs, FlowDb), AArgs.RepoPath), FlowFid);  // dl:ok query-in-loop@4d2b -- REVIEWED 2026-12-21 LSPS2: lint <path> runs the schema rules once per linted file; the repository is opened once per file by design (pre-existing loop, only the --repo argument changed)
             ReportSchemaRun(SchemaRun, AArgs.Quiet);
             for F in SchemaRun.Findings do
               if SameText(F.FilePath, MyPath) and ((NarrowRule = '') or (NarrowRule = F.RuleId)) then Findings:= Findings + [F];
@@ -18630,6 +18785,7 @@ begin
       { Free cached tree after single-file lint }
       TraceLintChecker('after-checkers');
       DRagLint.Diagnostics.ParseCache.TAstParseCache.Clear;
+      Inc(DirDone);
       if LintDirMode then
       begin
         DirOut.AddRange(Findings);
@@ -18639,6 +18795,7 @@ begin
     if LintDirMode then Findings:= DirOut.ToArray;
     finally
       EffPath:= LintRoot;
+      DirStores.Free;
       DirPending.Free;
       DirOut.Free;
     end;
@@ -20149,6 +20306,11 @@ begin
   begin
     Writeln('ERROR: --strip and --stubs are mutually exclusive (--strip removes drag-lint-generated doc output; --stubs adds more of it).');
     Result:= 2;
+  end
+  else if AArgs.DocOnlyStale and (AArgs.DocStrip or AArgs.DocStubs) then
+  begin
+    Writeln('ERROR: --only-stale refreshes existing managed blocks only; it cannot be combined with --strip or --stubs.');
+    Result:= 2;
   end;
 end;
 
@@ -20441,6 +20603,16 @@ begin
   Result:= 0;
 end;
 
+{ 2.2 DOCREFRESH: names the declarations --only-stale did not (fully) write, so a
+  withheld change is visible, never silent. Text output only (--json carries
+  onlyStaleWithheld). }
+procedure ReportOnlyStaleWithheld(const AArgs: TArgs; AWithheld: Integer);
+begin
+  if AArgs.DocOnlyStale and (AWithheld > 0) then
+    Writeln(Format('doc: %d decl(s) withheld by --only-stale -- their full merge also changes text outside a managed ' +
+      'block (or adds / removes one); run without --only-stale to preview it', [AWithheld]));
+end;
+
 function DoDocumentUnit(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore     ;
@@ -20496,6 +20668,7 @@ begin
   Opts.ComplexityMin:= LoadDocComplexityMin; // ADP2 T3: manifest docs.complexity_min threshold for the 'Complexity:' line (default 10 on any load failure).
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
   ResetSourceFilesRead; // 152b DOCU: record what the facts read, then refuse on stale text
   Res:= TDocBatch.DocumentUnit(Store, AArgs.DocUnit, Opts);
   var Refused: Boolean;
@@ -20549,6 +20722,7 @@ begin
       O.AddPair('applied'  , TJSONBool.Create(Applied));
       O.AddPair('accessorsSkipped', TJSONNumber.Create(Res.AccessorsSkipped)); // ADP1 T2
       O.AddPair('refused', TJSONNumber.Create(Res.Refused)); // E-DOC-REFUSE
+      if AArgs.DocOnlyStale then O.AddPair('onlyStaleWithheld', TJSONNumber.Create(Res.OnlyStaleWithheld)); // 2.2 DOCREFRESH
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -20563,6 +20737,7 @@ begin
   // skip, or --include-accessors disabled it -- either way, nothing to print).
   if Res.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [Res.AccessorsSkipped]));
   if Res.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [Res.Refused]));
+  ReportOnlyStaleWithheld(AArgs, Res.OnlyStaleWithheld);
   Result:= 0;
 end; // function
 
@@ -20640,6 +20815,7 @@ begin
       // and the machine path silently claims success. 0 on every healthy run.
       O.AddPair('staleAnchorsRefused', TJSONNumber.Create(BatchSkipped));
       O.AddPair('staleFactSources', TJSONNumber.Create(Length(AStaleSrc))); // 1.52 FINDOC2: ADDITIVE, 0 on a fresh index
+      if AArgs.DocOnlyStale then O.AddPair('onlyStaleWithheld', TJSONNumber.Create(ARes.OnlyStaleWithheld)); // 2.2 DOCREFRESH
       Writeln(O.ToJson);
     finally
       O.Free;
@@ -20654,6 +20830,7 @@ begin
   // ADP1 T2: report the trivial-accessor skip count (shared by document --project / document-all).
   if ARes.AccessorsSkipped > 0 then Writeln(Format('doc: %d trivial accessor(s) skipped (pass --include-accessors to include)', [ARes.AccessorsSkipped]));
   if ARes.Refused > 0 then Writeln(Format('doc: %d declaration(s) REFUSED -- left untouched, their blocks name facts this --db cannot see (see stderr)', [ARes.Refused]));
+  ReportOnlyStaleWithheld(AArgs, ARes.OnlyStaleWithheld);
   Result:= 0;
   // v(PHASE A2): reported LAST so the counts above still print -- a refusal is
   // partial, not total: the sites whose anchors verified were written.
@@ -20744,6 +20921,7 @@ begin
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
   Opts.DocumentThirdParty:= AArgs.DocumentThirdParty; // restore the pre-fix whole-closure behaviour, including vendored source.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
 
   // Step 2: document --apply (shifts lines, which makes index stale)
   ResetSourceFilesRead; // v151 DOCU5 (OQ5)
@@ -20817,6 +20995,7 @@ begin
   Opts.ComplexityMin:= LoadDocComplexityMin; // ADP2 T3: manifest docs.complexity_min threshold for the 'Complexity:' line (default 10 on any load failure).
   Opts.Handles:= LoadDocHandlesOptions; // gap 3: manifest docs.dialog_routines / docs.max_handles for the 'Catches:' line.
   Opts.IncludeAccessors:= AArgs.DocIncludeAccessors; // ADP1 T2: --include-accessors disables the trivial-accessor skip for this run.
+  Opts.OnlyStale:= AArgs.DocOnlyStale; // 2.2 DOCREFRESH
   TSharedFacts.MigrateLegacyPure:= AArgs.DocMigratePure; // 2026-09-23: --migrate-pure regenerates a stored legacy `Pure` line.
   ResetSourceFilesRead; // v151 DOCU5 (OQ5)
   Res:= TDocBatch.DocumentAll(Store, Opts);
@@ -21279,6 +21458,73 @@ begin
   Result:= 0;
 end; // function
 
+// v220 AIDESC3: `document --qname X --describe-in-remarks <bundle> [--apply] [--no-backup] [--db PATH]` -- writes or
+// replaces the labelled <ai-description> element in X's doc block (DRagLint.Ai.Remarks). No model call; exit 0 written /
+// dry run / unchanged, 1 nothing can be placed, 2 refused (layer off, unusable bundle, other symbol, not --qname).
+function DoDocumentDescribeInRemarks(const AArgs: TArgs): Integer;
+var
+  Desc  : TAiBundleDescription;
+  Err   : string;
+  Edit  : TTextEdit;
+  Path  : string;
+  Source: string;
+  Ok    : Boolean;
+begin
+  Result:= 2;
+  Ok:= False;
+  Edit:= Default(TTextEdit);
+  if (AArgs.QName = '') or (AArgs.DocUnit <> '') or (AArgs.ProjectPath <> '') or AArgs.DocStrip then
+    Err:= AI_REMARKS_FLAG + ' works on one symbol: drag-lint document --qname <Foo.TBar.Baz> ' + AI_REMARKS_FLAG +
+      ' <bundle> [--apply] [--no-backup] [--db PATH] (not with --unit, --project or --strip)'
+  else
+    Err:= AiRemarksRefusal;
+  if (Err = '') and ReadAiBundleDescription(ExpandFileName(AArgs.DocDescribeBundle), Desc, Err) and
+    not AiRemarksTargetMatches(Desc.TargetQName, AArgs.QName) then
+    Err:= Format('the bundle describes %s, not %s: describe a chart about %s', [Desc.TargetQName, AArgs.QName, AArgs.QName]);
+  if (Err = '') and not FileExists(AArgs.DbPath) then
+    Err:= 'database not found: ' + AArgs.DbPath;
+  var Store: ISymbolStore:= nil;
+  if Err = '' then
+    Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if (Err <> '') or not Ok then
+  begin
+    if Err <> '' then Writeln(ErrOutput, 'document: ' + Err);
+    Exit;
+  end;
+  Result:= 1;
+  var Syms:= Store.FindSymbolsByQualifiedName(AArgs.QName);
+  Path:= if Length(Syms) > 0 then Store.GetFilePath(Syms[0].FileId) else '';
+  if (Path = '') or not TFile.Exists(Path) then
+    Err:= 'symbol not found: ' + AArgs.QName
+  else
+  begin
+    TTextFileFormat.Decode(TFile.ReadAllBytes(Path), Source);
+    if not PlanAiRemarksEdit(Path, Source, Syms[0].StartLine, Desc, Edit, Err) and (Err = '') then
+      Err:= 'nothing to place';
+  end;
+  if Err <> '' then
+  begin
+    Writeln(ErrOutput, 'document: ' + Err);
+    Exit;
+  end;
+  Result:= 0;
+  var Current:= string.Join(#13#10, Copy(Source.Replace(#13#10, #10).Split([#10]), Edit.Line - 1, Edit.EndLine - Edit.Line + 1));
+  if Current = Edit.Text then
+    Writeln(Format('describe-in-remarks: %s already holds this AI description (%s) -- unchanged', [AArgs.QName, Path]))
+  else if not AArgs.Apply then
+  begin
+    Writeln(TTextEditApplier.RenderDryRun([Edit]));
+    Writeln(Format('describe-in-remarks: AI lines for %s in %s -- pass --apply to write', [AArgs.QName, Path]));
+  end
+  else if TTextEditApplier.Apply([Edit], not AArgs.NoBackup) = 0 then
+  begin
+    Writeln(ErrOutput, 'document: ' + Path + ' changed while planning; reindex and run again');
+    Result:= 1;
+  end
+  else
+    Writeln(Format('describe-in-remarks: wrote the AI lines for %s in %s%s', [AArgs.QName, Path, IfThen(AArgs.NoBackup, '', ' (.bak written)')]));
+end;
+
 function DoDocument(const AArgs: TArgs): Integer;
 var
   Store  : ISymbolStore                         ;
@@ -21295,7 +21541,12 @@ begin
   if AArgs.DocUnit <> '' then Exit(DoDocumentUnit(AArgs));
   if AArgs.QName = '' then
   begin
-    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--apply|--json|--no-backup] [--db PATH]');
+    Writeln('Usage: drag-lint document (--qname X | --unit F | --project P) [--stubs|--strip|--only-stale|--apply|--json|--no-backup] [--db PATH]');
+    Exit(2);
+  end;
+  if AArgs.DocOnlyStale then
+  begin
+    Writeln('ERROR: --only-stale is a batch refresh: use it with --unit, --project or document-all, not --qname.');
     Exit(2);
   end;
   if not FileExists(AArgs.DbPath) then begin Writeln(Format('Database not found: %s', [AArgs.DbPath])); Exit(2); end;
@@ -22047,8 +22298,8 @@ end;
 /// <remarks>Plan by default; --apply writes all files or none, through the compile gate unless --no-compile-gate
 /// (as extract-method). The planner refuses rather than guess: ambiguous callers, method-pointer use, a .dfm
 /// handler, an overload collision, an override or interface family, a caller outside the project, a parameter the
-/// body reads. Limits: comments inside a rewritten parameter or argument list are dropped, a multi-line call is
-/// joined onto its first line, and any unresolved reference carrying the routine's name refuses the plan.</remarks>
+/// body reads, a comment the rewrite would lose. Limits: a block comment inside a kept argument moves with it (any
+/// other comment in a rewritten list refuses), a multi-line call is joined onto its first line, and any unresolved reference carrying the routine's name refuses the plan.</remarks>
 function DoChangeSignature(const AArgs: TArgs): Integer;
 begin
   Result:= 2;
@@ -22438,7 +22689,7 @@ begin
   var Asked: string:= if AArgs.RuleList <> '' then AArgs.RuleList else AArgs.Rule;
   for var Id: string in Asked.Split([','], TStringSplitOptions.ExcludeEmpty) do
     Listed:= Listed + [Trim(Id)];
-  var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, '');
+  var RepoFile: string:= if AProject = '' then '' else LocateFieldRepository(AProject, AArgs.RepoPath);
   var NoRepo: Boolean:= (AProject <> '') and ((RepoFile = '') or not TFile.Exists(RepoFile));
   Result.Reason:= if AProject = '' then
       'no project resolves for this index (no --project, no manifest section, not in a _D-RAG folder, no program ' +
@@ -23644,7 +23895,9 @@ var
   end;
 
 begin
-  SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  BeginSchemaReport;
+  ResetTypedCounts;
+ SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
@@ -24080,7 +24333,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['loop-executes-at-most-once']) then
           ScanAdd(20, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckLoopAtMostOnce           (PasPath));
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FORMAT_CALL) then
-          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath) do ScanList.Add(F);
+          for F in DRagLint.Diagnostics.AstChecks.TAstChecker.CheckFormatCall(PasPath, Store) do ScanList.Add(F);
         ScanMark(21);
         if LintGateOpen(Nr, FlowKeep, ['try-except-swallowed']) then
           ScanAdd(22, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept(PasPath));
@@ -24510,7 +24763,7 @@ begin
   LintPhase('schema');
   if LintRuleWants(Nr, [SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]) then
   begin
-    var SchemaRun: TSchemaLintResult:= RunSchemaRules(Store, LocateFieldRepository(IfdefProjectFile(AArgs, ProjectDb), ''), 0);
+    var SchemaRun: TSchemaLintResult:= RunSchemaRules(Store, LocateFieldRepository(IfdefProjectFile(AArgs, ProjectDb), AArgs.RepoPath), 0);
     ReportSchemaRun(SchemaRun, AArgs.Quiet);
     Findings:= Findings + SchemaRun.Findings;
   end;
@@ -24848,6 +25101,8 @@ begin
 
     Config "enabled":["<id>"] still overrides any of them (opt-in). doc-drift
     stays ON -- do NOT add it. }
+  { 2.2 LSPS3: the typed schema rules say how much of the typefacts sidecar they could use; a lint-all that judged none stays quiet }
+  if TypedRulesRan and not AArgs.Quiet then Writeln(ErrOutput, TypedCoverageLine(ProjectDb));
   LintPhase('finalize+output');
   var MarkerUnion: TMarkerUnion:= RunMarkerPeers(AArgs, ProjectDb, FilePaths);
   var RepairSurv: TArray<TLintFinding>:= nil; { v162 Q2RULES G-52: the survivors the text callback saw, for the repair-time line }
@@ -26995,6 +27250,7 @@ var
   Sccs   : TList<TArray<string>>       ;
   JArr   : TJSONArray                  ;
   i      : Integer                     ;
+  CopyUnits: TArray<string>            ; { 2.2 CYCTAG: the index's conditional library copies (project_copies) }
 
   function UnitNameOfFile(const APath: string): string;
   var
@@ -27259,6 +27515,7 @@ begin
   Sccs     := nil;
   try
     Sccs:= ComputeSccs(CycGraph);
+    CopyUnits:= CycleCopyUnits(Store);
 
     if AArgs.F2047 then
     begin
@@ -27474,6 +27731,8 @@ begin
           JO.AddPair('units', JMembers);
           JO.AddPair('size', TJSONNumber.Create(Length(Comp)));
           JO.AddPair('interface_cycle', TJSONBool.Create(HasIntf));
+          { 2.2 CYCTAG: only a copy-only group carries the key, so a project's JSON stays byte-identical }
+          if IsCopyOnlyGroup(Comp, CopyUnits) then JO.AddPair('copy_only', TJSONBool.Create(True));
           { --hub (spec 2026-11-08-hub-scc-phased P1): the hub analysis of the group, read-only }
           if AArgs.Hub then AddCycleHubJson(AnalyseCycleHubs(Store, Comp, CycGraph), JO);
           JArr.AddElement(JO);
@@ -27519,9 +27778,18 @@ begin
       if Sccs.Count = 0 then Writeln(CCycleNone)
       else
       begin
-        Writeln(Format(CCycleCountFmt, [Sccs.Count]));
-        for i:= 0 to Sccs.Count - 1 do
+        { 2.2 CYCTAG: the project's cycles first, then the groups made only of library copies under their own heading }
+        var Order: TArray<Integer>:= nil;
+        for var K:= 0 to Sccs.Count - 1 do
+          if not IsCopyOnlyGroup(Sccs[K], CopyUnits) then Order:= Order + [K];
+        var ProjectGroups:= Length(Order);
+        for var K:= 0 to Sccs.Count - 1 do
+          if IsCopyOnlyGroup(Sccs[K], CopyUnits) then Order:= Order + [K];
+        Writeln(CycleCountLine(ProjectGroups, Sccs.Count - ProjectGroups));
+        for var Pos:= 0 to High(Order) do
         begin
+          i:= Order[Pos];
+          if (Pos = ProjectGroups) and (ProjectGroups < Sccs.Count) then Writeln(CCycleCopyHeading);
           var Comp:= Sccs[i];
           var HasIntf:= False;
           for var A in Comp do
@@ -32577,11 +32845,14 @@ begin
           // index site's post-pass) so unit_uses / ancestry / calls resolve.
           if CohScanned > 0 then
           begin
+            { 2.2 LSPS7P: every lsp edge goes BEFORE the DL stages, so they derive from DL edges alone (DRagLint.Index.LspEdges). }
+            DropLspEdges((Store as TSQLiteSymbolStore).GetConnection);
             RunLinkStages('  ', Store, Indexer2); { B-24: the one stage list (facts-inherited was missing here) }
             Stage('  ', 'calls',        procedure begin Store.ResolveCallTargets; end);
             Stage('  ', 'dispatch',     procedure begin Store.ResolveDispatch; end);     { 2026-10-26: derived from the edges just written }
             Stage('  ', 'purity',       procedure begin RunPurityStage(Store); end);   { Purity v2: verdicts follow the edges; no gate, this block already runs only when files were scanned }
             Stage('  ', 'search',       procedure begin Store.BuildSymbolSearch; end);   { xj-5: concept-search table, incremental }
+            RunLspEdgeStage('  ', Store, CohDbPath); { 2.2 LSPS7P }
           end;
 
           // Recompile + refresh compiler_findings for the whole project when
@@ -33384,6 +33655,7 @@ begin
   var Options: TPrReportOptions:= Default(TPrReportOptions);
   Options.Base:= AArgs.PrBase;
   Options.Previous:= AArgs.PrPrevious;
+  Options.MinCoverage:= AArgs.PrMinCoverage;
   Options.Format:= AArgs.Format;
   Options.FailOn:= AArgs.FailOn;
   Options.Output:= ExpandFileName(AArgs.Output);
@@ -33611,6 +33883,7 @@ begin
     else if (Args.Command = 'rules') and MatchText(Args.SubCommand, ['disable', 'enable']) then Result:= RunRuleScope(LowerCase(Args.SubCommand), Args.Rule, Args.RuleScope, Args.InFile, Args.RefLine, Args.Reason, Args.ProjectPath, Args.ConfigPath, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.RuleScope }
     else if Args.Command = 'rules'             then Result:= DoRules           (Args)
     else if Args.Command = 'verify-index'      then Result:= if NoDbResolved(Args.DbPath, 'verify-index') then 2 else RunVerifyIndexVerb(Args) { 1.53.0 LSP1-VERB: DRagLint.CLI.VerifyIndex }
+    else if Args.Command = 'typefacts'         then Result:= if NoDbResolved(Args.DbPath, 'typefacts') then 2 else RunTypeFactsVerb(Args) { 2.2 LSPS01: DRagLint.CLI.TypeFacts }
     else if Args.Command = 'verify-edit'       then Result:= RunVerifyEditVerb(Args) { 1.70 LSPV-4: DRagLint.CLI.VerifyEdit }
     else if Args.Command = 'check-init'        then Result:= RunCheckInit(if Args.SubCommand <> '' then Args.SubCommand else Args.QName, Args.At, Args.DbPath, Args.ProjectPath, Args.AsJson or SameText(Args.Format, 'json'), Args.HbExplain, Args.MaxRoutines, Args.MaxSeconds) { 1.52 FRAME: DRagLint.CLI.CheckInit; v152 HBFIX --max-seconds }
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
@@ -33683,6 +33956,7 @@ begin
     else if Args.Command = 'link-orm'          then Result:= DoLinkOrm         (Args)
     else if Args.Command = 'rename'            then Result:= DoRename          (Args)
     else if Args.Command = 'generate-docs'     then Result:= DoGenerateDocs    (Args)
+    else if (Args.Command = 'document') and (Args.DocDescribeBundle <> '') then Result:= DoDocumentDescribeInRemarks(Args) // v220 AIDESC3
     else if Args.Command = 'document'          then Result:= DoDocument        (Args)
     else if Args.Command = 'document-all'      then Result:= DoDocumentAll     (Args)
     else if Args.Command = 'doc-forget'        then Result:= DoDocForget       (Args)
@@ -33783,6 +34057,12 @@ begin
         ProxyOpt.MergeDefinition := Args.LspMergeDefinition;
         ProxyOpt.MergeNavigation := Args.LspMergeNavigation;
         ProxyOpt.FullRules       := Args.LspFullRules;
+        if Args.LspTypeFactsOnSave then
+        begin
+          var FactsWhy: string;
+          ProxyOpt.TypeFacts:= MakeTypeFactsOnSave(Args, FactsWhy);   { 2.2 LSPS8: a zeroed record = off, and FactsWhy says why }
+          if FactsWhy <> '' then Writeln(ErrOutput, 'drag-lint lsp --proxy: --typefacts-on-save is off: ', FactsWhy);
+        end;
         ProxyOpt.DbPaths         := Args.DbPaths;
         ProxyOpt.ResolveDbs      := MakeConsumerDbResolver(Args);   { P0 review I1: lazy, on the merge worker }
         ProxyOpt.PrepareLint     := MakeLspLintSetup(Args);         { C14: plain lsp's lint setup, lazily }

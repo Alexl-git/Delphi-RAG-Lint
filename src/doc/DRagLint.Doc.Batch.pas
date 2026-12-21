@@ -153,6 +153,13 @@ type
     /// DocumentThirdParty opens it up, as it does for --project; IsExcluded
     /// still applies on top.</remarks>
     OwnAnchorDir: string;
+    /// <summary>2.2 DOCREFRESH: --only-stale. When True the batch only REFRESHES managed facts blocks that already
+    /// exist: for each declaration it keeps, of the full merge, nothing but the lines strictly between the existing
+    /// AUTO_BEGIN and AUTO_END markers (see FenceOnlyEdits). No block is created or removed, and no line outside a
+    /// fence -- hand-written /// text, engine tags outside the fence, code -- is touched.</summary>
+    /// <remarks>A declaration whose full merge changes anything else is counted in TDocBatchResult.OnlyStaleWithheld
+    /// (the fence part, if any, is still written). Mutually exclusive with Stubs and Strip (the CLI refuses).</remarks>
+    OnlyStale: Boolean;
   end;
 
   /// <summary>Aggregated batch result. Edits is the union of every kept
@@ -187,6 +194,10 @@ type
     /// the batch touched). 0 unless AOptions.Strip was True for this
     /// run.</summary>
     BlocksRemoved: Integer;
+    /// <summary>2.2 DOCREFRESH: --only-stale. Declarations whose full merge would change something --only-stale does
+    /// not write (a new block, a removed block, or any line outside an existing fence). 0 unless
+    /// AOptions.OnlyStale.</summary>
+    OnlyStaleWithheld: Integer;
   end;
 
   /// <remarks>
@@ -414,6 +425,102 @@ begin
   Result := (ASym.ImplEndLine - ASym.ImplStartLine) <= AMaxLines;
 end;
 
+{ 2.2 DOCREFRESH: the lines of a text, CR / LF / CRLF alike -- the split
+  Doc.Document's ExtractSourceSpan uses, so line numbers agree with its edits. }
+function SplitDocLines(const AText: string): TArray<string>;
+begin
+  Result:= AText.Replace(#13#10, #10, [rfReplaceAll]).Replace(#13, #10, [rfReplaceAll]).Split([#10]);
+end;
+
+{ 2.2 DOCREFRESH: the 0-based index of the only line of ALines[AFrom..ATo] holding
+  AUTO_BEGIN, with the first AUTO_END after it in AEnd; -1 when there is none,
+  more than one, or no END after it -- an ambiguous fence is never refreshed. }
+function SoleFence(const ALines: TArray<string>; AFrom, ATo: Integer; out AEnd: Integer): Integer;
+begin
+  Result:= -1;
+  AEnd:= -1;
+  for var I: Integer:= Max(AFrom, 0) to Min(ATo, High(ALines)) do
+    if ContainsStr(ALines[I], AUTO_BEGIN) then
+    begin
+      if Result >= 0 then Exit(-1);
+      Result:= I;
+    end;
+  if Result < 0 then Exit;
+  for var I: Integer:= Result + 1 to Min(ATo, High(ALines)) do
+    if ContainsStr(ALines[I], AUTO_END) then
+    begin
+      AEnd:= I;
+      Exit;
+    end;
+  Result:= -1;
+end;
+
+{ 2.2 DOCREFRESH -- THE PROVENANCE CONTRACT of `document --only-stale`.
+  AEdits is one declaration's full merge from TDocumenter.BuildForSymbol. The
+  only shape refreshed is the repair pair (delete the old comment [L..E], insert
+  the merged one after L-1) where the OLD comment holds exactly one
+  AUTO_BEGIN..AUTO_END fence and the merged one does too. The result then
+  replaces ONLY the old fence's interior lines with the merged fence's interior
+  (re-indented to the old fence's prefix): the marker lines and every line
+  outside them are never in an edit's range, so they are byte-identical by
+  construction, not by comparison. A create (no old comment), a removal, an old
+  comment without a fence or with two, or a merge that drops the fence yields
+  no edit. AWithheld is True when the full merge changes anything the result
+  does not write -- the caller counts it, so a skipped change is named, not
+  silent. AFileLines is the declaration's file, split by SplitDocLines. }
+function FenceOnlyEdits(const AEdits: TArray<TTextEdit>; const AFileLines: TArray<string>;
+  out AWithheld: Boolean): TArray<TTextEdit>;
+var
+  Del, Ins: TTextEdit;
+  OldB, OldE, NewB, NewE: Integer;
+  NewLines, NewInner, OldInner: TArray<string>;
+  OldPrefix, NewPrefix: string;
+begin
+  Result:= nil;
+  AWithheld:= Length(AEdits) > 0;
+  if Length(AEdits) <> 2 then Exit;
+  Del:= AEdits[0];
+  Ins:= AEdits[1];
+  if (Del.Kind <> tekDeleteLines) or (Ins.Kind <> tekInsertLines) or (Ins.Line <> Del.Line - 1) then Exit;
+  OldB:= SoleFence(AFileLines, Del.Line - 1, Del.EndLine - 1, OldE);
+  if OldB < 0 then Exit;
+  NewLines:= SplitDocLines(Ins.Text);
+  { a trailing line break leaves one empty tail element; it is not a line }
+  if (Length(NewLines) > 0) and (NewLines[High(NewLines)] = '') then SetLength(NewLines, Length(NewLines) - 1);
+  NewB:= SoleFence(NewLines, 0, High(NewLines), NewE);
+  if NewB < 0 then Exit;
+
+  OldPrefix:= Copy(AFileLines[OldB], 1, Pos('///', AFileLines[OldB]) - 1);
+  NewPrefix:= Copy(NewLines[NewB], 1, Pos('///', NewLines[NewB]) - 1);
+  NewInner:= Copy(NewLines, NewB + 1, NewE - NewB - 1);
+  for var I: Integer:= 0 to High(NewInner) do
+    if (OldPrefix <> NewPrefix) and StartsStr(NewPrefix, NewInner[I]) then
+      NewInner[I]:= OldPrefix + Copy(NewInner[I], Length(NewPrefix) + 1, MaxInt);
+  OldInner:= Copy(AFileLines, OldB + 1, OldE - OldB - 1);
+
+  { Withheld = the full merge differs from "old comment with only the interior swapped". }
+  var Spliced: TArray<string>:= Copy(AFileLines, Del.Line - 1, OldB - (Del.Line - 1) + 1) + NewInner +
+    Copy(AFileLines, OldE, Del.EndLine - OldE);
+  AWithheld:= string.Join(#10, Spliced) <> string.Join(#10, NewLines);
+
+  if string.Join(#10, OldInner) = string.Join(#10, NewInner) then Exit;
+
+  if Length(OldInner) > 0 then
+  begin
+    var D: TTextEdit:= Del;
+    D.Line:= OldB + 2;    { 1-based first interior line }
+    D.EndLine:= OldE;     { 1-based last interior line (0-based OldE - 1) }
+    Result:= Result + [D];
+  end;
+  if Length(NewInner) > 0 then
+  begin
+    var N: TTextEdit:= Ins;
+    N.Line:= OldB + 1;    { insert AFTER the 1-based BEGIN line }
+    N.Text:= string.Join(sLineBreak, NewInner);
+    Result:= Result + [N];
+  end;
+end;
+
 { The body of TDocBatch.DocumentUnit, without the cache release, so a batch over
   many files (AggregateOverFiles) keeps the trees shared between units and
   releases them once, at its end. }
@@ -427,8 +534,10 @@ var
   Keep   : Boolean           ;
   Cmp    : IComparer<TTextEdit>;
   E      : TTextEdit         ;
+  FileLines: TArray<string>  ; { --only-stale: AUnitFile's lines, read on first need }
 begin
   Result := Default(TDocBatchResult);
+  FileLines := nil;
 
   { THE ONE PLACE exclude_paths is enforced, because this is the one place every
     entry point funnels through: `document --project` and `document-all` arrive
@@ -504,6 +613,19 @@ begin
         Writeln(ErrOutput, 'doc: ' + Res.Refused);
       end;
       if Length(Res.Edits) = 0 then Continue; // daUnchanged / daNotFound: nothing to do
+
+      // 2.2 DOCREFRESH: --only-stale keeps only the interior of an existing fence (FenceOnlyEdits).
+      if AOptions.OnlyStale then
+      begin
+        if FileLines = nil then FileLines:= SplitDocLines(TEncoding.ANSI.GetString(TFile.ReadAllBytes(AUnitFile)));
+        var Withheld: Boolean;
+        Res.Edits:= FenceOnlyEdits(Res.Edits, FileLines, Withheld);
+        if Withheld then Inc(Result.OnlyStaleWithheld);
+        if Length(Res.Edits) = 0 then Continue;
+        Inc(Result.DocCount);
+        for E in Res.Edits do Collected.Add(E);
+        Continue;
+      end;
 
       // Facts-only filter (Stubs=False, the default): keep the edit when the
       // merged comment has a managed facts block, OR the decl already had a
@@ -636,6 +758,7 @@ begin
       Inc(Result.Refused, Sub.Refused); // E-DOC-REFUSE
       Inc(Result.TagsRemoved  , Sub.TagsRemoved  ); // v(ADP3 T2): --strip
       Inc(Result.BlocksRemoved, Sub.BlocksRemoved); // v(ADP3 T2): --strip
+      Inc(Result.OnlyStaleWithheld, Sub.OnlyStaleWithheld); // 2.2 DOCREFRESH: --only-stale
       for E in Sub.Edits do Collected.Add(E);
     end;
     Result.Edits := Collected.ToArray;

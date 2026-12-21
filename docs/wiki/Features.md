@@ -149,7 +149,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**726 rules. 166 have an auto-fix. 543 are on by default.** 571 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**731 rules. 166 have an auto-fix. 543 are on by default.** 576 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -168,14 +168,14 @@ Rules, autofix, suppression markers and project-wide checks.
 | other | 20 | 4 |
 | platform | 16 | 4 |
 | policy | 7 | - |
-| project-wide | 74 | 9 |
+| project-wide | 78 | 9 |
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
-| security | 74 | 2 |
+| security | 75 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **726** | **166** |
+| **Total** | **731** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -241,6 +241,8 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
 | [Lint rule for calls that never return (noreturn)](v156-noreturn-contract) | `lint` |  |
+| [Lint rule nullable-read-as-value](nullable-read-as-value) | procedure: `docs\wiki\nullable-read-as-value.md` |  |
+| [Lint rule schema-precision-loss and lint --repo](schema-precision-loss) | `lint-all`; `lint` |  |
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
 | [Lint rule: SQL built with Format (sql-injection-format)](sonar-security-rules) | `lint` |  |
 | [Lint rule: weak TLS version (weak-tls-version)](sonar-security-rules) | `lint` |  |
@@ -261,7 +263,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 726 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 731 rules, 166 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -318,6 +320,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |
+| [Weak crypto and certificate-check taint rule](v220-taint-weak-crypto) | `lint-all` |  |
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |
 | [Wider built-in rules (1.51)](v151-wid-ast-rules) | `lint` |  |
 | [Wider scm rules and three new fixers](v151-wid-scm-rules) | `lint` |  |
@@ -356,7 +359,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
 | [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload`; drag-lint > Refactor > Create Overload...; Editor: drag-lint > Create Overload... |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
-| [datamodule split --plan](datamodule-split) | `datamodule`; `mcp datamodule_split_plan` | experimental |
+| [datamodule split](datamodule-split) | `datamodule`; drag-lint > Refactor > Split Data Module...; `mcp datamodule_split_plan`; `mcp datamodule_split_preview` | experimental |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | drag-lint > Refactor > Extract Interface...; Editor: drag-lint > Extract Interface...; `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |
@@ -473,7 +476,7 @@ Ask a question about a symbol and get a clickable chart.
 
 | Feature | Surfaces | Status |
 |---|---|---|
-| [AI chart description](ai-chart-description) | `describe`; `ai-credential` |  |
+| [AI chart description](ai-chart-description) | `describe`; `ai-credential`; `document`; drag-lint > Reports |  |
 | [ask](ask) | `ask`; drag-lint > Reports |  |
 | [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
@@ -490,6 +493,7 @@ Compile, fold compiler output into findings, preprocess.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [Add Missing Units to uses (whole unit)](Add-Missing-Units-to-uses-whole-unit) | drag-lint > Uses & Dependencies > Add Missing Units to uses (whole unit)...; `check-unit` |  |
+| [Call edges from DelphiLSP facts](lsp-edges) | procedure: `docs\wiki\lsp-edges.md` | experimental |
 | [Compile & Diagnose](Compile-Diagnose) | drag-lint > Compile & Diagnose |  |
 | [Compile Buffer (unsaved)](Compile-Buffer-unsaved) | drag-lint > Compile Buffer (unsaved) |  |
 | [Compile Dependents](Features) | drag-lint > Compile Dependents |  |
@@ -502,6 +506,7 @@ Compile, fold compiler output into findings, preprocess.
 | [preprocess-file](preprocess-file) | `preprocess-file` |  |
 | [project-facts](Features) | `project-facts` |  |
 | [Recover Buffer-Compile Files](Recover-Buffer-Compile-Files) | About window: Recover Buffer-Compile Files |  |
+| [typefacts](typefacts) | `typefacts` | experimental |
 | [verify-edit](verify-edit) | `verify-edit` |  |
 
 ## Database and Firebird
@@ -603,6 +608,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |
+| [Memory tables: record which table fills them](repo-read-origins) | `repo read-origins` |  |
 | [Open Plugin Log](Open-Plugin-Log) | About window: Open Plugin Log |  |
 | [Per-table ALTER from the field repository](repo-alter-table) | `repo alter-table` |  |
 | [Project settings](project-settings) | `settings list`; `settings get`; `settings set`; `settings unset`; `settings`; procedure: `docs\wiki\project-settings.md` |  |

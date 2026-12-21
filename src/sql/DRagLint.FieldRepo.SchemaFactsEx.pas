@@ -46,6 +46,14 @@ type
     Filled: Boolean;
     /// <summary>True for a calculated or lookup row: a dataset field, not a table column.</summary>
     Calculated: Boolean;
+    /// <summary>RDB$FIELD_TYPE (own or domain): 16 BIGINT / NUMERIC on Int64, 24 DECFLOAT(16), 25 DECFLOAT(34), 26 INT128;
+    /// 0 = unknown.</summary>
+    FbType: Integer;
+    /// <summary>RDB$FIELD_SCALE (own or domain): negative for a NUMERIC / DECIMAL with decimals; 0 otherwise.</summary>
+    Scale: Integer;
+    /// <summary>RDB$FIELD_PRECISION (own or domain): declared digits of a NUMERIC / DECIMAL or a DECFLOAT; 0 = not
+    /// stated (a repository before schema 8 has no own column for it).</summary>
+    Precision: Integer;
   end;
 
   /// <summary>The schema facts of one field repository at the time it was read.</summary>
@@ -124,6 +132,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Excepted(const pFinding: TFrFinding): Boolean;
+    /// <summary>The one table a memory table a class owns is filled from (2.2): the DL_DATASET_ORIGINS rows of its home
+    /// `@Class.Field` (repo read-origins), read by CacheOrigin.CacheOriginTable.</summary>
+    /// <param name="pClass">The class that declares the field.</param>
+    /// <param name="pField">The field name.</param>
+    /// <returns>The table, upper case; '' when the repository records none or more than one, or a schema below 12.</returns>
+    function OriginTable(const pClass, pField: string): string;
   end;
 
 /// <summary>Reads the schema facts of a repository.</summary>
@@ -145,7 +159,8 @@ implementation
 uses
   System.SysUtils,
   System.Generics.Collections,
-  Data.DB;
+  Data.DB,
+  DRagLint.FieldRepo.CacheOrigin;
 
 const
   CHAR_LENGTH_UNKNOWN = -1;
@@ -172,9 +187,14 @@ const
   SQL_COLUMNS =
     'SELECT F."TABLE_NAME", F."FIELD_NAME", F."FIELD_TYPE", F."FIELD_SUBTYPE", F."FIELD_SCALE", F."CHAR_LENGTH", ' +
     'F."NULL_FLAG", F."DEFAULTVAL", F."TRIGGERED", F."SEQUENCE_NAME", F."PRIMARY_KEY", F."ISCALCULATED", F."ISLOOKUP", ' +
-    'F."FIELD_KIND", D."FIELD_TYPE", D."FIELD_SUBTYPE", D."FIELD_SCALE", D."CHAR_LENGTH", D."NULL_FLAG", D."DEFAULT_SOURCE" ' +
+    'F."FIELD_KIND", D."FIELD_TYPE", D."FIELD_SUBTYPE", D."FIELD_SCALE", D."CHAR_LENGTH", D."NULL_FLAG", D."DEFAULT_SOURCE", ' +
+    '%s, D."FIELD_PRECISION" ' +
     'FROM "DL_FIELDS_INFO" F LEFT JOIN "DL_DOMAINS" D ON D."DOMAIN_NAME" = F."DOMAIN_NAME" ORDER BY 1, 2';
   SQL_GENERATORS = 'SELECT "GENERATOR_NAME" FROM "DL_GENERATORS"';
+  { the own precision column of DL_FIELDS_INFO came with schema 8; before it the domain's is the only one }
+  SQL_HAS_PRECISION = 'SELECT COUNT(*) FROM pragma_table_info(''DL_FIELDS_INFO'') WHERE name = ''FIELD_PRECISION''';
+  OWN_PRECISION = 'F."FIELD_PRECISION"';
+  NO_PRECISION = 'NULL';
   { columns of SQL_COLUMNS }
   C_TABLE = 0;
   C_FIELD = 1;
@@ -196,6 +216,8 @@ const
   C_DOM_CHARS = 17;
   C_DOM_NULL = 18;
   C_DOM_DEFAULT = 19;
+  C_PRECISION = 20;
+  C_DOM_PRECISION = 21;
 
 type
   TSchemaFacts = class(TInterfacedObject, ISchemaFacts)
@@ -207,6 +229,7 @@ type
     FByTable: TObjectDictionary<string, TList<Integer>>;
     FByName: TObjectDictionary<string, TList<Integer>>;
     FRead: TDictionary<string, Boolean>; // tables a schema read covered
+    FOrigins: TDictionary<string, string>; // 2.2: home of a member memory table -> its one table
     procedure Add(const pFact: TSchemaColumn);
     procedure LoadColumns(pRepo: TFDConnection);
     function Pick(pMap: TObjectDictionary<string, TList<Integer>>; const pKey: string): TArray<TSchemaColumn>;
@@ -219,6 +242,7 @@ type
     function ColumnsOf(const pTable: string): TArray<TSchemaColumn>;
     function ColumnsNamed(const pColumn: string): TArray<TSchemaColumn>;
     function Excepted(const pFinding: TFrFinding): Boolean;
+    function OriginTable(const pClass, pField: string): string;
   end;
 
 function KeyOf(const pTable, pColumn: string): string;
@@ -294,6 +318,9 @@ begin
   VSubType := OwnOr(pQuery, C_SUBTYPE, C_DOM_SUBTYPE, 0);
   VScale := OwnOr(pQuery, C_SCALE, C_DOM_SCALE, 0);
   Result.Group := GroupOf(VType, VSubType);
+  Result.FbType := VType;
+  Result.Scale := VScale;
+  Result.Precision := OwnOr(pQuery, C_PRECISION, C_DOM_PRECISION, 0);
   Result.TypeText := TypeName(VType, VSubType, VScale);
   if (Result.Group = scgText) and (Result.CharLength > 0) then
     Result.TypeText := Format('%s(%d)', [Result.TypeText, Result.CharLength]);
@@ -323,10 +350,12 @@ begin
   FInfo := SchemaInfo(pRepo);
   FExceptions := LoadExceptions(pRepo);
   LoadColumns(pRepo);
+  FOrigins := LoadOriginTables(pRepo);
 end;
 
 destructor TSchemaFacts.Destroy;
 begin
+  FOrigins.Free;
   FRead.Free;
   FByName.Free;
   FByTable.Free;
@@ -372,7 +401,7 @@ begin
       VGenerators.AddOrSetValue(UpperCase(Trim(VQuery.Fields[0].AsString)), True);
       VQuery.Next;
     end;
-    VQuery.Open(SQL_COLUMNS);
+    VQuery.Open(Format(SQL_COLUMNS, [if Integer(pRepo.ExecSQLScalar(SQL_HAS_PRECISION)) > 0 then OWN_PRECISION else NO_PRECISION]));
     while not VQuery.Eof do
     begin
       VFact := FactOf(VQuery, VGenerators);
@@ -431,6 +460,12 @@ end;
 function TSchemaFacts.Excepted(const pFinding: TFrFinding): Boolean;
 begin
   Result := IsExcepted(FExceptions, pFinding);
+end;
+
+function TSchemaFacts.OriginTable(const pClass, pField: string): string;
+begin
+  if not FOrigins.TryGetValue(UpperCase(MemberHomeName(pClass, pField)), Result) then
+    Result := '';
 end;
 
 function LoadSchemaFacts(pRepo: TFDConnection): ISchemaFacts;
