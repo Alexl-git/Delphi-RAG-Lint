@@ -133,7 +133,6 @@ tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: need
 tests/dltester/run_dltester.ps1	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release	2400.7
 tests/fieldrepo/fixtures/lookupsrc/tier3-orm3/tests/run_tests.ps1	release	default: fast (0.7 s)	0.7
 tests/flowengine/run_flowengine_tests.ps1	release	default: fast (1.9 s)	1.9
-tests/lint-project/effect-rules/run_effect_rules.ps1	weekly	rule lintall: lint-all with extra rules, 22.9 s >= 15 s	22.9
 tests/lint-project/heavy-initialization/run_heavy_initialization.ps1	release	default: fast (16.3 s)	16.3
 tests/lint-project/lh-types/run_lh_types.ps1	release	default: fast (17.6 s)	17.6
 tests/lint-project/ref-type-helpers/run_ref_type_helpers.ps1	release	default: fast (16.4 s)	16.4

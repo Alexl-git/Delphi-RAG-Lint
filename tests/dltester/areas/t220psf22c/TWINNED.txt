@@ -1,0 +1,1 @@
+run_effect_rules.ps1 -> TDLT5bs1EffectRulesTest.T1EffectRulesCheck (1 runner labels; existing twin DLT.T5bs1.EffectRules, 5 tests; runner has ONE verdict line) DELETED 2.2 PSF22C (exe-mode AGREE PASS/PASS, same engine; RED: stub engine (R13 stub): runner FAIL (exit 1), twin failed 5 of 5; runner prints one verdict so the twin splits it into 5 tests)
