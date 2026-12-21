@@ -1,4 +1,4 @@
-# data modules
+﻿# data modules
 
 **Experimental (since 1.67), opt-in.** drag-lint reads and writes table data through small **data modules**:
 one exe per kind of data (`dl-data-<kind>.exe`), started by drag-lint, spoken to over its stdin / stdout
@@ -9,6 +9,7 @@ both ends and keeps the journal. The `data` verb is the direct way to use them; 
 | Kind | Exe | Bitness | Can |
 |---|---|---|---|
 | csv | `modules\dl-data-csv.exe` | 64 | read a folder of UTF-8 CSV files; write a NEW / job-owned folder |
+| excel | `modules\dl-data-excel.exe` | 64 | read only: the sheets of an `.xlsx` workbook as tables (see [Excel](#excel-dl-data-excelexe-22-experimental)) |
 | firebird | `modules\dl-data-firebird.exe` | 64 | read (one read-only snapshot); write only into a database carrying a regeneration's INCOMPLETE mark |
 | paradox | `modules\x86\dl-data-paradox.exe` | 32 | read only (needs an installed BDE; refuses by name without it) |
 | fake | test-only, never shipped | 64 / 32 | the deterministic fixture of the conformance suite |
@@ -23,7 +24,7 @@ both ends and keeps the journal. The `data` verb is the direct way to use them; 
   The flip SPEC planned for 1.68 never happened and the parity run on a rehearsal set was never made. Flipping it is an
   owner decision, not a default that changed by itself.
 * **Q3 -- Paradox stays experimental.** Only a generated fixture backs it. `data modules` prints a status per module
-  and `--json` lists `known_kinds` (csv, firebird, paradox: experimental; fake: test-only), from one table.
+  and `--json` lists `known_kinds` (csv, excel, firebird, paradox: experimental; fake: test-only), from one table.
 * **Q4 -- BDE missing is a named refusal.** `dl-data-paradox.exe` answers `E_DRIVER_MISSING` naming the registry key
   and the `idapi32.dll` path it probed; it never installs or configures BDE.
 ## Running it from the CLI
@@ -55,7 +56,7 @@ The first module of a kind is THE module of that kind: if it cannot be used, it 
 An installed module ships with its engine: a different version there is refused; a module named in the
 manifest may differ (a warning). `data modules` shows which rule found each module and which one is used.
 
-The setup installs the modules to `{app}\bin\modules\` (`dl-data-firebird.exe`, `dl-data-csv.exe`, 64-bit) and
+The setup installs the modules to `{app}\bin\modules\` (`dl-data-firebird.exe`, `dl-data-csv.exe`, `dl-data-excel.exe`, 64-bit) and
 `{app}\bin\modules\x86\` (`dl-data-paradox.exe`, 32-bit); the win64 zip carries the same `modules\` folder. A dev
 build stages them with `build\build_pipemod_all.bat [<engine dir> ...]` (the end of `build_draglint_win64.bat`; a
 `-NoStage` build does not). No BDE and no Firebird client are shipped.
@@ -153,6 +154,38 @@ the modules end with it (each runs inside a job object that closes with drag-lin
 Ctrl+C / Ctrl+Break: exit 2 (`E_CANCELLED`), resumable. `drag-lint stop-now --db <output folder>` stands a running
 export or resume down from another console: the batch in flight is acknowledged, both modules are cancelled, the
 journal ends `CANCELLED` and the run exits 4 (stood down); `data resume` continues it. Both are resumable.
+
+## Excel (`dl-data-excel.exe`, 2.2, experimental)
+
+Reads the sheets of an `.xlsx` workbook as tables, **read only**. Win64, no Excel, no OLE / COM and no ACE driver
+needed (the reader is `System.Zip` plus an XML pass), so it runs on a server; a workbook open in Excel can be read.
+
+```
+{"file": "C:\\data\\budget.xlsx", "header_row": 1, "infer_rows": 200, "sheet": "Q1", "types": {"AMOUNT": "dec"}}
+drag-lint data list   --kind excel --conn-file excel.json
+drag-lint data export --kind excel --conn-file excel.json --output C:\out\budget --apply
+```
+
+* **Tables** -- one per worksheet (kind `sheet`, hidden ones included; a chart sheet is never a table). `"sheet"` in the
+  connection keeps only that one. The header row names the columns (trimmed; an empty cell is `COLUMN_n`, a repeat
+  gets `_2`, `_3`; each with a warning); an entirely empty row ends the table (`W_ROWS_AFTER_EMPTY` when more rows
+  follow).
+* **Types** are inferred from the first `infer_rows` data rows (default 200; `0` scans the whole sheet first): integral
+  numbers `i64`, other numbers `dec` (the stored text, never a re-formatted Double), date-formatted numbers `date` /
+  `ts` / `time` (1900 and 1904 date systems), booleans `bool`, text `text`. A column that mixes kinds is `text` with
+  warning `W_MIXED_COLUMN` (exit 1, "done with warnings"). A cell AFTER the inference window that does not fit its
+  column is **not coerced**: the export stops with `E_ROW` naming sheet, column, row and value, and the advice
+  `"infer_rows": 0` or `"types": {"COL": "text"}`. An empty cell is NULL; a formula delivers its cached value; an error
+  cell (`#N/A`) is NULL with a warning.
+* **Refused** (`E_OPEN`): a missing file, `.xls` (BIFF) and every old OLE2 compound file -- including a
+  password-protected `.xlsx` -- (save as `.xlsx`), `.xlsb`, a file that is not a ZIP package.
+* **Caps** `read`, `count-exact` (a count is a full pass of the sheet). No write: `import --new` is refused.
+  `sharedStrings.xml` above 64 MiB is spooled to the job's temp folder (`W_SPOOL_NO_TMPDIR` without one).
+* Standalone: `dl-data-excel.exe --version | --help | --caps [--json]`, `list`, `describe`, `export` (the
+  Excel-to-CSV tool), same shape as the other modules.
+* **Status**: experimental, like every module; `data modules` lists it with that status.
+* **Tests**: the PIPEMOD conformance suite (`tests\autotest\run_pipemod_conformance.ps1 -Kind excel`, the exe) and
+  DLTester area `v220d03` (the driver in process, golden CSV of the export, warnings, refusals).
 
 ## Safety
 

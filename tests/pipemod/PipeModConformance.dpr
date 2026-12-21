@@ -6,7 +6,7 @@ program PipeModConformance;
   out-of-process half (a module exe) and, for the fake, the in-process half too. Runner:
   tests\autotest\run_pipemod_conformance.ps1.
 
-    PipeModConformance.exe --kind fake|csv (--exe <dl-data-KIND.exe> | --inproc) [--scratch <dir>] [--groups C-READ,...]
+    PipeModConformance.exe --kind fake|csv|paradox|excel (--exe <dl-data-KIND.exe> | --inproc) [--scratch <dir>] [--groups C-READ,...]
                            [--huge-rows N] [--big-rows N] [--expect-version V] [--results <file>] [--keep]
 
   Output: the suite's PASS / FAIL / SKIP lines, GROUP lines and one SUMMARY line. --results appends that SUMMARY line
@@ -28,7 +28,9 @@ uses
   PipeMod.ConfSession in 'PipeMod.ConfSession.pas',
   PipeMod.ConfFixtures in 'PipeMod.ConfFixtures.pas',
   PipeMod.Conformance in 'PipeMod.Conformance.pas',
-  PipeMod.ConfFixture.Paradox in 'fixtures\paradox\PipeMod.ConfFixture.Paradox.pas';
+  PipeMod.ConfFixture.Paradox in 'fixtures\paradox\PipeMod.ConfFixture.Paradox.pas',
+  PipeMod.XlsxFixture in 'PipeMod.XlsxFixture.pas',
+  PipeMod.ConfFixture.Excel in 'PipeMod.ConfFixture.Excel.pas';
 
 const
   EXIT_GREEN = 0;
@@ -47,7 +49,7 @@ var
 procedure Usage(const pWhy: string);  // dl:ok noreturn-contract@4923 -- REVIEWED 2026-12-05 v167 PIPEMOD-CONF: Usage is the console runner's bad-arguments exit (Halt 2); callers rely on it not returning
 begin
   Writeln(ErrOutput, 'PipeModConformance: ' + pWhy);
-  Writeln(ErrOutput, 'usage: PipeModConformance --kind fake|csv (--exe <module exe> | --inproc) [--scratch <dir>] ' +
+  Writeln(ErrOutput, 'usage: PipeModConformance --kind fake|csv|paradox|excel (--exe <module exe> | --inproc) [--scratch <dir>] ' +
     '[--groups G1,G2] [--huge-rows N] [--big-rows N] [--expect-version V] [--results <file>] [--keep]');
   Halt(EXIT_USAGE);
 end;
@@ -99,8 +101,8 @@ begin
       Usage('unknown argument ' + ParamStr(i));
     Inc(i);
   end;
-  if (GKind <> 'fake') and (GKind <> 'csv') and (GKind <> 'paradox') then
-    Usage('--kind must be fake, csv or paradox (firebird / excel get their descriptors with their modules)');
+  if (GKind <> 'fake') and (GKind <> 'csv') and (GKind <> 'paradox') and (GKind <> 'excel') then
+    Usage('--kind must be fake, csv, paradox or excel (firebird gets its descriptor with its module)');
   if (GKind = 'paradox') and ((GPdxSource = '') or (GPdxHelper = '')) then
     Usage('--kind paradox needs --pdx-source <tables dir> and --pdx-helper <PdxTests.exe>');
   if GInProc = (GExe <> '') then
@@ -132,6 +134,8 @@ begin
       end;
   if GKind = 'paradox' then
     VFixture := TPmConfParadoxFixture.Create(GPdxSource, GPdxHelper, GBigRows)
+  else if GKind = 'excel' then
+    VFixture := TPmConfExcelFixture.Create(GBigRows)
   else if GKind = 'fake' then
     VFixture := TPmConfFakeFixture.Create(GHugeRows)
   else

@@ -4,6 +4,7 @@
 
     src\tools\data-modules\firebird\Win64\<Config>\dl-data-firebird.exe -> <dir>\modules\dl-data-firebird.exe
     src\tools\data-modules\csv\Win64\<Config>\dl-data-csv.exe           -> <dir>\modules\dl-data-csv.exe
+    src\tools\data-modules\excel\Win64\<Config>\dl-data-excel.exe       -> <dir>\modules\dl-data-excel.exe
     src\tools\data-modules\paradox\Win32\<Config>\dl-data-paradox.exe   -> <dir>\modules\x86\dl-data-paradox.exe
 
   Each copy goes through stage-engine.ps1 (plain copy first; on a lock it names the holder, stops only processes
