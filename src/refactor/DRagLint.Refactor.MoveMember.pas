@@ -31,7 +31,7 @@ type
   /// mmrCallerOutsideIndex: an edit would land outside the request's Roots or in a file not on disk.
   /// mmrStaleFile: a file the plan edits changed since it was indexed. mmrUnparsedSite: a unit whose layout the
   /// planner cannot read with certainty (no implementation line, no final end., a uses entry in the wrong section,
-  /// uses in an include).
+  /// uses in an include, a unit-qualified reference Source.Name).
   /// </remarks>
   TMoveMemberRefusal = (mmrNone, mmrBadRequest, mmrNoTarget, mmrAmbiguousTarget, mmrNoTargetUnit, mmrNotUnitLevel,
     mmrImplementationOnly, mmrTypeWithMethods, mmrNameClash, mmrNotVisible, mmrUsesCycle, mmrDfmReference,
@@ -582,11 +582,19 @@ begin
   end;
 end;
 
+{ Is the reference at pLine:pCol written as <pUnitName>.Name? }
+function IsUnitQualified(pUnit: TUnitText; pLine, pCol: Integer; const pUnitName: string): Boolean;
+begin
+  if (pLine < 1) or (pLine > pUnit.Lines.Count) then Exit(False);
+  var Before:= TrimRight(Copy(pUnit.Lines[pLine - 1], 1, pCol - 1));
+  Result:= EndsText('.', Before) and EndsText(LowerCase(pUnitName), LowerCase(TrimRight(Copy(Before, 1, Length(Before) - 1))));
+end;
+
 { Every unit that names the symbol (or a part of it, e.g. an enum value) gains the target. }
 procedure TMovePlanner.CollectUsers;
 begin
   var Target:= UnitName(FTargetId);
-  var Q:= Query('SELECT r.file_id, r.start_line, COALESCE(e.confidence, ''''), f.path FROM refs r ' +
+  var Q:= Query('SELECT r.file_id, r.start_line, COALESCE(e.confidence, ''''), f.path, r.start_col FROM refs r ' +
     'JOIN files f ON f.id = r.file_id LEFT JOIN call_edges e ON e.ref_id = r.id ' +
     'WHERE e.target_symbol_id = :a OR r.symbol_id IN (SELECT id FROM symbols WHERE id = :a OR (file_id = :b AND ' +
     'lower(substr(qualified_name, 1, :c)) = :d)) ORDER BY f.path, r.start_line, r.start_col',
@@ -606,6 +614,9 @@ begin
         if not SameText(ExtractFileExt(U.Path), '.pas') and not SameText(ExtractFileExt(U.Path), '.dpr') then
           Refuse(mmrUnparsedSite, '%s:%d names %s; only units and programs gain uses entries', [ExtractFileName(U.Path),
             Line, FName]);
+        if IsUnitQualified(U, Line, Q.Fields[4].AsInteger, UnitName(FFileId)) then
+          Refuse(mmrUnparsedSite, '%s:%d writes %s.%s; a unit-qualified reference would still name the source unit',
+            [ExtractFileName(U.Path), Line, UnitName(FFileId), FName]);
         AddNeed(FileId, Target, FTargetId, U.SectionAt(Line));
       end;
       Q.Next;

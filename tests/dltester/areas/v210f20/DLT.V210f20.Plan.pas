@@ -47,7 +47,8 @@ type
     /// <summary>UsesPriv reads CPriv, private to uMvA's implementation: refused. Control: NeedsBase calls a routine of
     /// another unit, and the plan adds that unit to the target's uses.</summary>
     [Test] procedure RefuseNotVisible;
-    /// <summary>Empty request, no such symbol, no such unit, target = source, a parameter (not unit-level).</summary>
+    /// <summary>Empty request, no such symbol, no such unit, target = source, a parameter (not unit-level), a user that
+    /// writes the reference unit-qualified (uMvA.Capped).</summary>
     [Test] procedure RefuseBadRequests;
   end;
 
@@ -74,7 +75,7 @@ procedure TDLV210f20PlanTest.SetupFixture;
 begin
   FFx:= TT4e7Fx.Create('v210f20');
   FFx.Put('mv\mv.dpr', Lines(['program mv;', '', 'uses', '  uMvBase in ''uMvBase.pas'',', '  uMvA in ''uMvA.pas'',',
-    '  uMvB in ''uMvB.pas'',', '  uMvC in ''uMvC.pas'',', '  uMvD in ''uMvD.pas'',', '  uMvHub in ''uMvHub.pas'';', '',
+    '  uMvB in ''uMvB.pas'',', '  uMvC in ''uMvC.pas'',', '  uMvD in ''uMvD.pas'',', '  uMvHub in ''uMvHub.pas'',', '  uMvE in ''uMvE.pas'';', '',
     'begin', 'end.']));
   FFx.Put('mv\uMvBase.pas', Lines(['unit uMvBase;', '', 'interface', '', 'function BaseInc(N: Integer): Integer;', '',
     'implementation', '', 'function BaseInc(N: Integer): Integer;', 'begin', '  Result := N + 1;', 'end;', '', 'end.']));
@@ -99,6 +100,8 @@ begin
     'function DTwice(N: Integer): Integer;', 'begin', '  Result := Twice(N);', 'end;', '', 'end.']));
   FFx.Put('mv\uMvHub.pas', Lines(['unit uMvHub;', '', 'interface', '', 'uses', '  uMvD;', '', 'procedure HubGo;', '',
     'implementation', '', 'uses', '  uMvA;', '', 'procedure HubGo;', 'begin', '  Paint(shDark);', 'end;', '', 'end.']));
+  FFx.Put('mv\uMvE.pas', Lines(['unit uMvE;', '', 'interface', '', 'implementation', '', 'uses', '  uMvA;', '',
+    'procedure ECall;', 'begin', '  uMvA.Capped(1);', 'end;', '', 'end.']));
   var Ix:= FFx.IndexProj(FFx.P('mv\mv.dpr'), FFx.P('mv.sqlite'), ['--library-db', 'none']);
   Assert.AreEqual(0, Ix.Code, 'index of the fixture project: ' + Ix.Out);
   FStore:= TSQLiteSymbolStore.Create(FFx.P('mv.sqlite'), True);
@@ -234,6 +237,8 @@ begin
   ExpectRefused('uMvA.Twice', 'uMvZ', mmrNoTargetUnit);
   ExpectRefused('uMvA.Twice', 'uMvA', mmrBadRequest);
   ExpectRefused('uMvA.Twice.N', 'uMvB', mmrNotUnitLevel);
+  ExpectRefused('uMvA.Capped', 'uMvB', mmrUnparsedSite);
+  Assert.Contains(Plan('uMvA.Capped', 'uMvB').Reason, 'uMvE.pas:12 writes uMvA.Capped');
 end;
 
 initialization
