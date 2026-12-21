@@ -1599,9 +1599,13 @@
     "hash": "9a4a6435a36a69d0ac17af9f8fb1a3a626c2680e3b0ddf8d8035ea823ea21376",
     "version": "1.70.0-alpha"
   },
+  "features/v210-n45-lint-stubs.md": {
+    "hash": "7eb2f2a3ff0e141c21f0a9b95ce700a88eeda07de0bf2dc927d20c6a919a7230",
+    "version": "2.0.0"
+  },
   "features/v210-number-rules.md": {
-    "hash": "bc4e5553035ca9986d88a9e5f18852095da4fadd6347cbcf2b9c205d3210ff22",
-    "version": "1.70.0-alpha"
+    "hash": "c2784904a95cd64faf8ff1073cf0d22e5dd03342777b606f7b32418a63fcb6f6",
+    "version": "2.0.0"
   },
   "features/verify-before-write.md": {
     "hash": "8eae6af9825b5bc300ac00620cbdc0bca5ab5dc33ee323924f19270b6064f2cc",
@@ -1616,12 +1620,12 @@
     "version": "1.70.0-alpha"
   },
   "features/warm-rule-cache.md": {
-    "hash": "0cb488b87a85a9fba6bf2570f00909be2341ddd1421a12b9bcd44271039fd036",
-    "version": "1.70.0-alpha"
+    "hash": "737c747a3b217a09c8841e134ab6f8865bc76cbb1bd8d16bbc9147264a42f3c0",
+    "version": "2.0.0"
   },
   "features/weak-tls-version.md": {
-    "hash": "cd659bc48e5152146298e8082ccc40da47458238bec6e99f5276b1dea26eb0a5",
-    "version": "1.70.0-alpha"
+    "hash": "424b4d073e2f006d6258955a1cd2b07735ad16b7b8056b88da45cf682f83d055",
+    "version": "2.0.0"
   },
   "features/wiki-blocks-authoring.md": {
     "hash": "7c12c61b2a160448044acba9a1e700c53922c9e03198884932d198abe193f0db",

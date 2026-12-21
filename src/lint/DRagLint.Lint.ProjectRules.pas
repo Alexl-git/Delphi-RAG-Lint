@@ -1927,6 +1927,23 @@ var
       end;
     end;
 
+    // N45/Q9: how the library unit ALibUnit declares AName against the project signature ASig: AFound = the unit
+    // declares it at all; Result = ANY of its overloads has the same normalised signature.
+    function LibSameSignature(const AName, ALibUnit, ASig: string; out AFound: Boolean): Boolean;
+    var
+      Sy, Par: TSymbol;
+    begin
+      Result:= False;
+      AFound:= False;
+      for Sy in ALibStore.FindSymbolsByNameOfKinds(AName, CGlobalKinds, {AAnyCase=}False) do
+      begin
+        if (not SameText(Sy.Section, 'interface')) or (Sy.ParentId = 0) then Continue;
+        Par:= ALibStore.GetSymbolById(Sy.ParentId);
+        if (Par.Kind not in [skUnit, skProgram]) or (not SameText(Par.Name, ALibUnit)) then Continue;
+        AFound:= True;
+        if NormSig(Sy.Signature) = NormSig(ASig) then Exit(True);
+      end;
+    end;
     // One NAME: Sites[AFrom..ATo-1] are its project declaring sites. Emits at
     // most one finding, anchored at the first masking site.
     procedure ReportName(AFrom, ATo: Integer; const ALibUnits: TArray<string>);
@@ -1941,6 +1958,9 @@ var
       SiteList : TArray<string>;
       Shown    : Integer;
       F        : TLintFinding;
+      LibSame  : Boolean;
+      LibFound : Boolean;
+      SigNote  : string;
     begin
       Masking  := nil;
       MaskUnits:= nil;
@@ -1996,13 +2016,23 @@ var
           'declaration is meant and rename or delete the others with a refactoring tool',
           [Masking[0].Name, NProject, MaskUnits[0], string.Join(', ', SiteList), Masking[0].Name])
       else
+      begin
+        { N45/Q9: same rule id, two readings -- the project declaration repeats the library signature (a
+          deliberate redeclare, redundant) or has a different one (it HIDES the library routine). }
+        LibSame:= LibSameSignature(Masking[0].Name, MaskUnits[0], Masking[0].Signature, LibFound);
+        if not LibFound then SigNote:= ''
+        else if LibSame then
+          SigNote:= Format('same signature as %s.%s (a deliberate redeclare, redundant) -- ', [MaskUnits[0], Masking[0].Name])
+        else
+          SigNote:= Format('different signature, hides %s.%s -- ', [MaskUnits[0], Masking[0].Name]);
         F.Message:= Format(
           '%s is declared at interface level as %s in a unit that USES library unit %s, which also ' +
-          'declares it (%s) -- the project declaration masks the library one, and an unqualified %s ' +
+          'declares it (%s) -- %sthe project declaration masks the library one, and an unqualified %s ' +
           'now means a different thing here than in every other unit. Almost always a naming error ' +
           'rather than deliberate masking; rename the project declaration (a refactoring tool, not an ' +
           'autofix: only you know which one is meant) or qualify every use',
-          [Masking[0].Name, Masking[0].Kind, MaskUnits[0], string.Join(', ', SiteList), Masking[0].Name]);
+          [Masking[0].Name, Masking[0].Kind, MaskUnits[0], string.Join(', ', SiteList), SigNote, Masking[0].Name]);
+      end;
       AFindings.Add(F);
     end;
 

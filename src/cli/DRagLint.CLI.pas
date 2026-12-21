@@ -18000,7 +18000,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DEAD_CODE) then
         for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
           EffPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore) do
+          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Clippy-parity wave (L0): the seven new per-file checker units. }
       TraceLintChecker('controlflow');
@@ -23560,7 +23560,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
-            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore) do ScanList.Add(F);
+            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do ScanList.Add(F);
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then

@@ -1607,6 +1607,7 @@ Described in:
 * [Data-sized allocations, open kernel objects, unchecked privileged actions](../../docs/wiki/v200-access-rules.md)
 * [Credentials in URLs, logs and errors; SQL macro text](../../docs/wiki/v200-credential-rules.md)
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
+* [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
 
 ### lint-project
 
