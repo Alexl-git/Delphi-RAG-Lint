@@ -384,6 +384,7 @@ uses
   DLT.Area.V210mcptools in 'areas\v210mcptools\DLT.Area.V210mcptools.pas',
   DLT.Area.V220x1 in 'areas\v220x1\DLT.Area.V220x1.pas',
   DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
+  DLT.Area.V220x5 in 'areas\v220x5\DLT.Area.V220x5.pas',
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
   DLT.Area.V220x2 in 'areas\v220x2\DLT.Area.V220x2.pas',
   DLT.Area.V220x6 in 'areas\v220x6\DLT.Area.V220x6.pas',
