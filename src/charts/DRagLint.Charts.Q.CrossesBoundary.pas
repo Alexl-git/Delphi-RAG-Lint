@@ -85,13 +85,13 @@ begin
   try
     Result:= Far.Query(
       'SELECT tgt.name AS cmd, encl.qualified_name AS routine,' + sLineBreak +
-      '       encl.impl_start_line AS line, ef.path AS path, COUNT(*) AS n' + sLineBreak +
+      '       COALESCE(NULLIF(encl.impl_start_line, 0), encl.start_line) AS line, ef.path AS path, COUNT(*) AS n' + sLineBreak +
       '  FROM refs r' + sLineBreak +
       '  JOIN symbols tgt ON tgt.id = r.symbol_id' + sLineBreak +
       '  JOIN symbols encl ON encl.id = r.enclosing_symbol_id' + sLineBreak +
       '  JOIN files ef ON ef.id = encl.file_id' + sLineBreak +
       ' WHERE tgt.kind = ''enum_value'' AND tgt.name IN (' + TChartsIndex.SqlInList(SortUniqueNames(Names)) + ')' + sLineBreak +
-      ' GROUP BY tgt.name, encl.qualified_name, encl.impl_start_line, ef.path' + sLineBreak +
+      ' GROUP BY tgt.name, encl.qualified_name, COALESCE(NULLIF(encl.impl_start_line, 0), encl.start_line), ef.path' + sLineBreak +
       ' ORDER BY n DESC');
   finally
     Far.Free;
@@ -138,7 +138,7 @@ begin
 
     { ---- evidence 3: call edges from this method into a transport routine ---- }
     PipeCalls:= Index.Query(
-      'SELECT DISTINCT s.qualified_name AS q, s.impl_start_line AS line, f.path AS path' + sLineBreak +
+      'SELECT DISTINCT s.qualified_name AS q, COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS line, f.path AS path' + sLineBreak +
       '  FROM call_edges ce' + sLineBreak +
       '  JOIN refs r ON r.id = ce.ref_id' + sLineBreak +
       '  JOIN symbols s ON s.id = ce.target_symbol_id' + sLineBreak +

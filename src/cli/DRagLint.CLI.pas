@@ -14448,7 +14448,7 @@ begin
       if AArgs.Apply then
         Reindex:= function(AProjectFile, ADbPath: string): Boolean
           begin
-            Result:= ReindexOwnerProject(AProjectFile, ADbPath);
+            Result:= ReindexOwnerProject(AProjectFile, ADbPath, 'rename', AArgs.LibraryDbs);
           end;
       Plan:= PlanMultiProjectRename(Disc, FindingsInFile(ATargets, Path), ANaming, Reindex, RefactorLibraries(AArgs));
       EmitRenamePlan(Plan, AArgs.AsJson or SameText(AArgs.Format, 'json'));
@@ -25241,7 +25241,7 @@ begin
   if pWriting then
     Req.Reindex:= function(pProject, pDb: string): Boolean
       begin
-        Result:= ReindexOwnerProject(pProject, pDb);
+        Result:= ReindexOwnerProject(pProject, pDb, 'rename', AArgs.LibraryDbs);
       end;
   Result:= RenameAcrossOwners(Req, pProof);
 end;
