@@ -2,9 +2,8 @@ unit DLT.Fix.FindUnit;
 
 /// <summary>`find-unit --name X --in F`: the dry run proposes the unit, the JSON edit set is non-empty, --apply adds
 /// the unit to a uses clause, and an already-used or unresolved name is a clean no-op.</summary>
-/// <remarks>Twin of tests\refactor\run_find_unit.ps1 (5 checks -> 5 tests). The old runner's last check
-/// (`$LASTEXITCODE -ne $null`) can never fail; the twin asserts what it names: the verb returns without an escaped
-/// exception. Category fix.</remarks>
+/// <remarks>Twin of tests\refactor\run_find_unit.ps1 (7 checks -> 7 tests, same expectations, 2.1 PSFR4:
+/// the last two runner checks are asserted with their exit codes and messages). Category fix.</remarks>
 
 interface
 
@@ -21,7 +20,10 @@ type
     FDry: string;
     FJsonRows: Integer;
     FAfter: string;
-    FNoopEscaped: string;
+    FAgain: string;
+    FAgainExit: Integer;
+    FNone: string;
+    FNoneExit: Integer;
   public
     /// <summary>Indexes the fixtures and runs the dry run, json, apply and no-op once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -35,8 +37,10 @@ type
     [Test] procedure ApplyAddedLib;
     /// <summary>apply kept it compilable-looking (uses ... ;).</summary>
     [Test] procedure ApplyKeptUsesShape;
-    /// <summary>already-used or unresolved is a clean no-op (no crash).</summary>
-    [Test] procedure UnresolvedIsCleanNoOp;
+    /// <summary>already-used unit: reports 'already in the uses clause', exit 0.</summary>
+    [Test] procedure AlreadyUsedReportsExitZero;
+    /// <summary>unresolved symbol: 'Could not resolve', exit 1, proposes no unit.</summary>
+    [Test] procedure UnresolvedExitsOne;
   end;
 
 implementation
@@ -79,7 +83,13 @@ begin
   TDLEngine.Run(['find-unit', '--name', 'TWidget', '--in', T, '--apply', '--no-compile-gate', '--no-backup', '--db', Db2],
     FWork);
   FAfter:= TFile.ReadAllText(T);
-  FNoopEscaped:= TDLEngine.Run(['find-unit', '--name', 'TObject', '--in', Target, '--db', Db], FWork).Escaped;
+  TFX.Index(Tmp, Db2, FWork);
+  var Again: TDLRunResult:= TDLEngine.Run(['find-unit', '--name', 'TWidget', '--in', T, '--db', Db2], FWork);
+  FAgain:= Again.StdOut + Again.StdErr;
+  FAgainExit:= Again.ExitCode;
+  var None: TDLRunResult:= TDLEngine.Run(['find-unit', '--name', 'TNoSuchTypeAnywhere', '--in', Target, '--db', Db], FWork);
+  FNone:= None.StdOut + None.StdErr;
+  FNoneExit:= None.ExitCode;
 end;
 
 procedure TDLFixFindUnitTest.TearDownFixture;
@@ -107,9 +117,16 @@ begin
   Assert.IsTrue(TRegEx.IsMatch(FAfter, 'uses[^;]*Lib[^;]*;'), FAfter);
 end;
 
-procedure TDLFixFindUnitTest.UnresolvedIsCleanNoOp;
+procedure TDLFixFindUnitTest.AlreadyUsedReportsExitZero;
 begin
-  Assert.AreEqual('', FNoopEscaped, 'an exception escaped the verb');
+  Assert.IsTrue(TRegEx.IsMatch(FAgain, 'already in the uses clause') and (FAgainExit = 0),
+    Format('exit %d: %s', [FAgainExit, FAgain]));
+end;
+
+procedure TDLFixFindUnitTest.UnresolvedExitsOne;
+begin
+  Assert.IsTrue(TRegEx.IsMatch(FNone, 'Could not resolve') and (FNoneExit = 1) and not TRegEx.IsMatch(FNone, 'insert at'),
+    Format('exit %d: %s', [FNoneExit, FNone]));
 end;
 
 initialization

@@ -1,0 +1,6 @@
+# PSFR4 (2.1) -- PS filler remainders: runners already twinned but never retired; proof rows (PARITY / RED / TWINNED) live here, AGREE in parity\AGREE.tsv
+run_find_unit.ps1 -> DLT.Fix.FindUnit (6 runner labels; check-for-check) DELETED 2.1 PSFR4 (exe-mode AGREE PASS/PASS, same engine; RED rows in RED.tsv)
+run_review_marker_e2e.ps1 -> DLT.Misc.ReviewMarkerE2e (13 runner labels; check-for-check) DELETED 2.1 PSFR4 (exe-mode AGREE PASS/PASS, same engine; RED rows in RED.tsv)
+run_marker_misplaced_vs_changed.ps1 -> DLT.Misc.MarkerMisplacedVsChanged (11 runner labels; check-for-check) DELETED 2.1 PSFR4 (exe-mode AGREE PASS/PASS, same engine; RED rows in RED.tsv)
+run_query_descendants_exitcode.ps1 -> DLT.Misc.QueryDescendantsExitcode (3 runner labels; check-for-check) DELETED 2.1 PSFR4 (exe-mode AGREE PASS/PASS, same engine; RED rows in RED.tsv)
+run_query_implementors_alias.ps1 -> DLT.Misc.QueryImplementorsAlias (5 runner labels; check-for-check) DELETED 2.1 PSFR4 (exe-mode AGREE PASS/PASS, same engine; RED rows in RED.tsv)

@@ -1,0 +1,6 @@
+# query__run_query_implementors_alias	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSFR4 AGREE run
+VACUITY top-level verb names TCircle	static+runtime	1	
+A1 query implementors --target -> exit 0	static+runtime	1	
+A2 alias output identical to the verb	static+runtime	1	
+A3 query implementors --name == --target	static+runtime	1	
+A4 positive control: misspelt subcommand still exit 2	static+runtime	1	

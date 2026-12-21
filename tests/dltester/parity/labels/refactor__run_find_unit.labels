@@ -1,0 +1,7 @@
+# refactor__run_find_unit	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSFR4 AGREE run
+dry-run proposes adding Lib	runtime	1	
+json edit set non-empty	runtime	1	
+apply added Lib to a uses clause	runtime	1	
+apply kept it compilable-looking (uses ... ;)	runtime	1	
+already-used unit: reports 'already in the uses clause', exit 0	runtime	1	
+unresolved symbol: 'Could not resolve', exit 1, proposes no unit	runtime	1	

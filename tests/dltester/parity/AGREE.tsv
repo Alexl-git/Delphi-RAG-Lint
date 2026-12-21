@@ -1853,3 +1853,8 @@ rules-catalog__run_rules_cli_test	3899eb40a	PASS	PASS	exe
 sarif__run_sarif_tests	3899eb40a	PASS	PASS	exe
 searchparse__run_searchparse_tests	3899eb40a	PASS	PASS	exe
 textindex__run_textindex_tests	3899eb40a	PASS	PASS	exe
+refactor__run_find_unit	c64b620cd	PASS	PASS	exe
+reviewmarker__run_review_marker_e2e	c64b620cd	PASS	PASS	exe
+reviewmarker__run_marker_misplaced_vs_changed	c64b620cd	PASS	PASS	exe
+query__run_query_descendants_exitcode	c64b620cd	PASS	PASS	exe
+query__run_query_implementors_alias	c64b620cd	PASS	PASS	exe
