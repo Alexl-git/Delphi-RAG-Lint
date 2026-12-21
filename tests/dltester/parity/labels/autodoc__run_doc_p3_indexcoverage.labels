@@ -1,0 +1,13 @@
+# autodoc__run_doc_p3_indexcoverage	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF02\scratch\seed\tests__autodoc__run_doc_p3_indexcoverage.ps1.log
+index exits 0	static+runtime	1	
+ExampleOnlySymbol: symbol found	static+runtime	1	
+ExampleOnlySymbol: symbol_docs row EXISTS	static+runtime	1	
+ExampleOnlySymbol: example_text populated	static+runtime	1	
+SeeAlsoOnlySymbol: symbol found	static+runtime	1	
+SeeAlsoOnlySymbol: symbol_docs row EXISTS	static+runtime	1	
+SeeAlsoOnlySymbol: seealso_json populated	static+runtime	1	
+SinceOnlySymbol: symbol found	static+runtime	1	
+SinceOnlySymbol: symbol_docs row EXISTS	static+runtime	1	
+SinceOnlySymbol: since_text populated	static+runtime	1	
+NoCommentControl: symbol found	static+runtime	1	
+NoCommentControl: NO symbol_docs row (control)	static+runtime	1	

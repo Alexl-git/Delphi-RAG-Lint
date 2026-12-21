@@ -44,17 +44,13 @@ tests/autodoc/run_doc_p3_harvest_text.ps1	release	default: fast (3.2 s)	3.2
 tests/autodoc/run_doc_p3_idempotency_sweep.ps1	weekly	rule slow: 84.1 s >= 20 s	84.1
 tests/autodoc/run_doc_p3_idempotent_edgecases.ps1	release	default: fast (5.4 s)	5.4
 tests/autodoc/run_doc_p3_indent.ps1	weekly	rule slow: 29.7 s >= 20 s	29.7
-tests/autodoc/run_doc_p3_indexcoverage.ps1	release	default: fast (2.6 s)	2.6
 tests/autodoc/run_doc_p3_marked_prose_survives.ps1	release	default: fast (3.0 s)	3.0
 tests/autodoc/run_doc_p3_markededit.ps1	release	default: fast (3.2 s)	3.2
-tests/autodoc/run_doc_p3_mutates.ps1	release	default: fast (5.0 s)	5.0
 tests/autodoc/run_doc_p3_param_structure.ps1	release	default: fast (5.9 s)	5.9
 tests/autodoc/run_doc_p3_preserve_tags.ps1	weekly	rule slow: 84.1 s >= 20 s	84.1
 tests/autodoc/run_doc_p3_provenance.ps1	release	default: fast (4.8 s)	4.8
 tests/autodoc/run_doc_p3_residual_lines.ps1	weekly	rule slow: 43.5 s >= 20 s	43.5
 tests/autodoc/run_doc_p3_returns.ps1	weekly	rule slow: 21.4 s >= 20 s	21.4
-tests/autodoc/run_doc_p3_stale_anchor.ps1	release	default: fast (5.3 s)	5.3
-tests/autodoc/run_doc_p3_store19.ps1	release	default: fast (2.7 s)	2.7
 tests/autodoc/run_doc_p3_strip_collision.ps1	release	default: fast (7.6 s)	7.6
 tests/autodoc/run_doc_p3_strip_paramkeep.ps1	release	default: fast (1.8 s)	1.8
 tests/autodoc/run_doc_p3_strip_static.ps1	release	default: fast (2.8 s)	2.8

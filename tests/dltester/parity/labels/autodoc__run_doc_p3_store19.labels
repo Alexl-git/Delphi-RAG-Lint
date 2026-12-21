@@ -1,0 +1,16 @@
+# autodoc__run_doc_p3_store19	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF02\scratch\seed\tests__autodoc__run_doc_p3_store19.ps1.log
+index exits 0	static+runtime	1	
+mutates_params column exists	static+runtime	1	
+mutates_params is TEXT	static+runtime	1	
+ui_affinity column exists	static+runtime	1	
+ui_affinity is TEXT	static+runtime	1	
+touches column exists	static+runtime	1	
+touches is TEXT	static+runtime	1	
+wiring column exists	static+runtime	1	
+wiring is TEXT	static+runtime	1	
+schema_version = 19	static+runtime	1	
+doc-facts-selftest exits 0	static+runtime	1	
+MUT= line present (MutatesParams)	static+runtime	1	
+UIA= line present (UiAffinity)	static+runtime	1	
+TCH= line present (Touches)	static+runtime	1	
+WIR= line present (Wiring)	static+runtime	1	
