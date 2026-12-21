@@ -16687,6 +16687,15 @@ begin
     if ACfg.ShouldKeep(Id, {ADefaultDisabled=}not MatchText(Id, LINT_FILE_OPTIN_ON)) then Result:= Result + [Id];
 end;
 
+{ FPFIX23C (2.3): does this `lint <file>` run the doc rules (doc-drift family, missing-doc)? With
+  --project-rules, or when --rule names one of them: `lint X --rule doc-engine-refresh` answered "0 finding(s)"
+  for a rule it never ran while lint-all reported the block (SELFLZ22, DRagLint.Analysis.Cfg.pas:97). Same
+  exception the OptedIn-gated project rules make for the one --rule names. }
+function LintFileRunsDocRules(const AArgs: TArgs): Boolean;
+begin
+  Result:= AArgs.ProjectRules or MatchText(AArgs.Rule, LINT_GATE_DOC_DRIFT) or SameText(AArgs.Rule, 'missing-doc');
+end;
+
 /// <summary>The rule ids a `lint` run does not evaluate the way lint-all does, so
 /// a dl:ok naming one of them cannot be judged unused by that run.</summary>
 /// <param name="AArgs">The run's arguments (--project-rules, --project).</param>
@@ -16718,7 +16727,7 @@ begin
   Result:= nil;
   AddAll(['duplicate-code', 'interface-reference-cycle']);
   AddAll([SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]);   { 1.53 FR-LINT: silent without a field repository }
-  if not (AStoreSeen and AArgs.ProjectRules) then
+  if not (AStoreSeen and LintFileRunsDocRules(AArgs)) then
   begin
     AddAll(LINT_GATE_DOC_DRIFT);
     AddAll(['missing-doc']);
@@ -18759,7 +18768,7 @@ begin
           SibOwned.Free;
         end;
       end;
-      if (FlowStore <> nil) and (FlowFid > 0) and AArgs.ProjectRules then
+      if (FlowStore <> nil) and (FlowFid > 0) and LintFileRunsDocRules(AArgs) then
       begin
         var DocDb: string := if FlowDb <> '' then FlowDb else AArgs.DbPath;
         if LintRuleWants(NarrowRule, LINT_GATE_DOC_DRIFT) then
@@ -18871,7 +18880,7 @@ begin
     else if FlowStoreSeen then
       Writeln(ErrOutput,
         'drag-lint: note: project rules ran for this file. STILL NOT reported here: ' +
-        (if AArgs.ProjectRules then '' else 'doc-drift/missing-doc (pass --project-rules), ') +
+        (if LintFileRunsDocRules(AArgs) then '' else 'doc-drift/missing-doc (pass --project-rules), ') +
         'cross-file ' +
         'duplicate-code, interface-reference-cycle, exception-class enrichment, and ' +
         'unit-not-in-dpr without --project.')
@@ -18921,7 +18930,7 @@ begin
   { Here, not in the shared FinalizeAndOutput: --project-rules is a per-file
     `lint` flag, and lint-all / lint-project / check-ast reach that routine too
     (run_flag_verb_map caught the note pointing them at a flag they lack). }
-  if AArgs.Fix and AArgs.Apply and (not AArgs.ProjectRules) then
+  if AArgs.Fix and AArgs.Apply and (not LintFileRunsDocRules(AArgs)) then
     Writeln(ErrOutput, 'drag-lint: note: --fix --apply without --project-rules: doc-drift/missing-doc findings are not produced, so no doc fixes are applied.');
   { v1511 R10: a one-file --fix was silent that some rules are judged only by lint-all, so
     neither their findings nor a review-marker-unused on a dl:ok naming them is fixed by
