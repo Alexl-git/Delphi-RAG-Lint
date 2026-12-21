@@ -53,6 +53,8 @@ The **Settings** tab (also **Options > Settings...**) holds the same switch, tic
 
 The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
 
+A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` run that ended with exit 0 the console opens the file in the default browser.
+
 ## Where the commands come from
 
 The list and the fields are read from `console-commands.json` beside the engine (generated from the feature

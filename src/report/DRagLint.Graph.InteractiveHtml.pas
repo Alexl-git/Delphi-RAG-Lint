@@ -11,7 +11,16 @@ unit DRagLint.Graph.InteractiveHtml;
 interface
 
 type
-  /// <summary>One node of the page: a unit, or (community level) a whole community.</summary>
+  /// <summary>A call across units in a symbol detail: the other end, by name and by page node.</summary>
+  TInteractiveRef = record
+    /// <summary>The unit's node on the page that holds the detail; -1 = the unit is not on the page.</summary>
+    Node: Integer;
+    /// <summary>'Unit.Symbol' of the other end.</summary>
+    Name: string;
+  end;
+
+  /// <summary>One node of the page: a unit, or (community level) a whole community; in a symbol detail, a class,
+  /// interface or routine of the unit.</summary>
   TInteractiveNode = record
     /// <summary>The name shown and searched: the unit name, or 'N: caption' for a community.</summary>
     Id: string;
@@ -23,6 +32,14 @@ type
     Members: Integer;
     /// <summary>Position and radius in page units; set by LayoutInteractiveGraph.</summary>
     X, Y, Radius: Integer;
+    /// <summary>Symbol detail only: 'class', 'interface', 'method' or 'routine'; '' on the page itself.</summary>
+    Kind: string;
+    /// <summary>Symbol detail only: line of the declaration or body.</summary>
+    Line: Integer;
+    /// <summary>Symbol detail only: the routines of other units it calls.</summary>
+    CallsOut: TArray<TInteractiveRef>;
+    /// <summary>Symbol detail only: the routines of other units that call it.</summary>
+    CallsIn: TArray<TInteractiveRef>;
   end;
 
   /// <summary>One link: FromNode uses or calls ToNode (positions in TInteractiveGraph.Nodes).</summary>
@@ -63,8 +80,15 @@ type
     Nodes: TArray<TInteractiveNode>;
     /// <summary>The links.</summary>
     Edges: TArray<TInteractiveEdge>;
-    /// <summary>The communities of the legend, by Id.</summary>
+    /// <summary>The communities of the legend, by Id. In a symbol detail: the classes and interfaces, Id = position.</summary>
     Communities: TArray<TInteractiveCommunity>;
+    /// <summary>Per node ('' = none, else Length(Nodes) entries): the symbol detail of the unit (InteractiveDetailJson),
+    /// written into a data element of its own that the page parses only when the unit is opened.</summary>
+    Details: TArray<string>;
+    /// <summary>Symbols per detail (the count on the Open button); parallel to Details.</summary>
+    DetailSymbols: TArray<Integer>;
+    /// <summary>A sentence for the units without a detail ('' = none left out): why, and the flag that changes it.</summary>
+    DetailNotice: string;
   end;
 
 const
@@ -74,6 +98,8 @@ const
   INTERACTIVE_LEVEL_COMMUNITY = 'community';
   /// <summary>Default of --node-limit.</summary>
   INTERACTIVE_DEFAULT_NODE_LIMIT = 400;
+  /// <summary>Default of --symbol-budget, in KB: the symbol details of all units of a unit-level page together.</summary>
+  INTERACTIVE_DEFAULT_SYMBOL_BUDGET_KB = 8192;
 
 /// <summary>Sets X, Y and Radius of every node: one disc per community (unit level) or per node (community level), the
 /// discs packed in rows, largest first.</summary>
@@ -85,6 +111,16 @@ procedure LayoutInteractiveGraph(var pGraph: TInteractiveGraph);
 /// <param name="pGraph">The graph, laid out (LayoutInteractiveGraph).</param>
 /// <returns>The whole document. A Content-Security-Policy of default-src 'none' keeps the browser from fetching anything.</returns>
 function InteractiveGraphHtml(const pGraph: TInteractiveGraph): string;
+
+/// <summary>The symbol detail of one unit as one JSON object: its classes, interfaces and routines, the call and member
+/// edges between them, and per routine the calls into and from other units.</summary>
+/// <param name="pUnit">The unit name.</param>
+/// <param name="pSub">The symbols as nodes (Kind, Line, CallsOut, CallsIn set; Community = position in Communities, the
+/// classes, or -1), Edges = member (Calls 0) and call (Calls 1) edges inside the unit.</param>
+/// <returns>The JSON text, 7-bit. With two symbols or more the nodes carry a layout (LayoutInteractiveGraph, one disc
+/// per class) and "layout":true; with fewer, no positions and "layout":false.</returns>
+/// <remarks>Pure and deterministic: same input, same bytes.</remarks>
+function InteractiveDetailJson(const pUnit: string; const pSub: TInteractiveGraph): string;
 
 implementation
 
@@ -125,33 +161,35 @@ const
     '#main{display:flex;height:calc(100% - 40px)}' + LF +
     '#side{width:340px;overflow:auto;border-right:1px solid #ccc;padding:8px;box-sizing:border-box}' + LF +
     '#stage{flex:1;position:relative;overflow:hidden}#cv{display:block}' + LF +
-    '#notice{background:#fff3cd;border:1px solid #e0c060;padding:6px;margin:0 0 8px}' + LF +
+    '#notice,#detail-notice{background:#fff3cd;border:1px solid #e0c060;padding:6px;margin:0 0 8px}' + LF +
     '#hits{margin:4px 0;padding-left:18px}#legend label{display:block;white-space:nowrap}' + LF +
     '.sw{display:inline-block;width:12px;height:12px;border:1px solid #555;margin:0 4px;vertical-align:middle}' + LF +
     'pre{white-space:pre-wrap;background:#f4f4f4;padding:4px;font-size:12px}.path{font-family:monospace;word-break:break-all}' + LF +
     '.w{color:#888}h2{font-size:15px;margin:4px 0}h3{font-size:13px;margin:10px 0 2px}ul{margin:0;padding-left:18px}' + LF;
 
-  { The script: reads the element 'dl-graph', fetches nothing, writes every text with textContent. No single quote. }
+  { The script: reads the element 'dl-graph', fetches nothing, writes every text with textContent. No single quote.
+    A unit's symbol detail is the element 'dl-u-<node>'; it is parsed only when the unit is opened (Open symbols, a
+    double-click or '#<unit>' in the address), so the first draw does not pay for it. }
   PAGE_SCRIPT =
     '"use strict";' + LF +
     '(function(){' + LF +
     'const $=id=>document.getElementById(id);' + LF +
-    'const G=JSON.parse($("dl-graph").textContent),N=G.nodes,C=G.communities;' + LF +
+    'const G=JSON.parse($("dl-graph").textContent);' + LF +
     'const cv=$("cv"),ctx=cv.getContext("2d"),panel=$("panel"),search=$("search"),hits=$("hits"),legend=$("legend");' + LF +
-    'const colour={};C.forEach(c=>colour[c.id]=c.color);' + LF +
-    'const out=N.map(()=>[]),inn=N.map(()=>[]);' + LF +
-    'G.edges.forEach(e=>{out[e[0]].push(e);inn[e[1]].push(e);});' + LF +
-    'N.forEach((n,i)=>{n.i=i;});' + LF +
+    'let N,E,C,out,inn,colour,U=-1,D=null,home=null;' + LF +
+    'function use(nodes,edges,comms){N=nodes;E=edges;C=comms;colour={};C.forEach(c=>colour[c.id]=c.color);' + LF +
+    ' out=N.map(()=>[]);inn=N.map(()=>[]);E.forEach(e=>{out[e[0]].push(e);inn[e[1]].push(e);});N.forEach((n,i)=>{n.i=i;});}' + LF +
+    'use(G.nodes,G.edges,G.communities);' + LF +
     'const hidden={};let sel=-1,hov=-1,sx=1,ox=0,oy=0,drag=null;' + LF +
     'function size(){const r=cv.parentNode.getBoundingClientRect();cv.width=Math.max(200,Math.floor(r.width));cv.height=Math.max(200,Math.floor(r.height));}' + LF +
     'function fit(){let a=0,b=0,c=1,d=1;if(N.length){a=b=1e9;c=d=-1e9;}' + LF +
     ' N.forEach(n=>{a=Math.min(a,n.x-n.r);b=Math.min(b,n.y-n.r);c=Math.max(c,n.x+n.r);d=Math.max(d,n.y+n.r);});' + LF +
     ' sx=Math.min(cv.width/(c-a+40),cv.height/(d-b+40));ox=cv.width/2-sx*(a+c)/2;oy=cv.height/2-sx*(b+d)/2;}' + LF +
-    'function vis(n){return !hidden[n.community];}' + LF +
+    'function vis(n){return U>=0||!hidden[n.community];}' + LF +
     'function near(i){if(i<0)return null;const s=new Set([i]);out[i].forEach(e=>s.add(e[1]));inn[i].forEach(e=>s.add(e[0]));return s;}' + LF +
     'function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.setTransform(sx,0,0,sx,ox,oy);' + LF +
     ' const f=sel>=0?sel:hov,H=near(f);' + LF +
-    ' G.edges.forEach(e=>{const a=N[e[0]],b=N[e[1]];if(!vis(a)||!vis(b))return;const on=H&&(e[0]===f||e[1]===f);' + LF +
+    ' E.forEach(e=>{const a=N[e[0]],b=N[e[1]];if(!vis(a)||!vis(b))return;const on=H&&(e[0]===f||e[1]===f);' + LF +
     '  ctx.strokeStyle=on?(e[0]===f?"#d62728":"#1f77b4"):(H?"rgba(0,0,0,0.04)":"rgba(0,0,0,0.12)");' + LF +
     '  ctx.lineWidth=(on?2:1)/sx;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();});' + LF +
     ' N.forEach(n=>{if(!vis(n))return;ctx.globalAlpha=H&&!H.has(n.i)?0.25:1;ctx.fillStyle=colour[n.community]||"' + NO_COMMUNITY_FILL + '";' + LF +
@@ -161,28 +199,55 @@ const
     'function hit(px,py){const x=(px-ox)/sx,y=(py-oy)/sx;let best=-1,bd=1e18;' + LF +
     ' N.forEach(n=>{if(!vis(n))return;const d=(n.x-x)**2+(n.y-y)**2,r=Math.max(n.r,6/sx);if(d<=r*r&&d<bd){bd=d;best=n.i;}});return best;}' + LF +
     'function el(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;}' + LF +
+    'function button(text,fn){const b=el("button",text);b.onclick=fn;return b;}' + LF +
     'function link(i){const a=el("a",N[i].id);a.href="#";a.onclick=ev=>{ev.preventDefault();pick(i,true);};return a;}' + LF +
     'function list(title,edges,end){const box=el("div");box.appendChild(el("h3",title+" ("+edges.length+")"));const ul=el("ul");' + LF +
     ' edges.slice().sort((p,q)=>q[2]-p[2]||(N[p[end]].id<N[q[end]].id?-1:1)).forEach(e=>{const li=el("li");li.appendChild(link(e[end]));' + LF +
-    '  if(e[2])li.appendChild(el("span"," "+e[2]+" calls","w"));ul.appendChild(li);});box.appendChild(ul);return box;}' + LF +
+    '  if(e[2]&&U<0)li.appendChild(el("span"," "+e[2]+" calls","w"));ul.appendChild(li);});box.appendChild(ul);return box;}' + LF +
+    'function ask(lines,map){panel.appendChild(el("h3","Ask drag-lint"));' + LF +
+    ' lines.forEach(t=>{let s=t;for(const k in map)s=s.split("{"+k+"}").join(map[k]);panel.appendChild(el("pre",s));});}' + LF +
+    'function detail(i){return G.level==="unit"?$("dl-u-"+i):null;}' + LF +
     'function pick(i,centre){sel=i;panel.textContent="";' + LF +
-    ' if(i<0){panel.appendChild(el("p",G.hint));draw();return;}' + LF +
-    ' const n=N[i],unit=G.level==="unit";panel.appendChild(el("h2",n.id));' + LF +
+    ' if(U>=0)pickSymbol(i);else if(i<0)panel.appendChild(el("p",G.hint));else pickUnit(i);' + LF +
+    ' if(i>=0&&centre){ox=cv.width/2-sx*N[i].x;oy=cv.height/2-sx*N[i].y;}draw();}' + LF +
+    'function pickUnit(i){const n=N[i],unit=G.level==="unit",d=detail(i);panel.appendChild(el("h2",n.id));' + LF +
     ' if(n.path)panel.appendChild(el("p",n.path,"path"));' + LF +
     ' const c=C.find(x=>x.id===n.community);' + LF +
     ' panel.appendChild(el("p",(c?"Community "+c.id+": "+c.caption:"No community")+(unit?"":", "+n.members+" units")));' + LF +
+    ' if(d)panel.appendChild(button("Open symbols ("+d.getAttribute("data-symbols")+")",()=>openUnit(i)));' + LF +
+    ' else if(unit&&G.detailNotice)panel.appendChild(el("p",G.detailNotice,"w"));' + LF +
     ' panel.appendChild(el("p","Fan-out "+out[i].length+", fan-in "+inn[i].length));' + LF +
     ' panel.appendChild(list(unit?"Uses":"Links to",out[i],1));panel.appendChild(list(unit?"Used by":"Linked from",inn[i],0));' + LF +
-    ' panel.appendChild(el("h3","Ask drag-lint"));' + LF +
-    ' G.ask.forEach(t=>panel.appendChild(el("pre",t.split("{id}").join(n.id).split("{community}").join(String(n.community)))));' + LF +
-    ' if(centre){ox=cv.width/2-sx*n.x;oy=cv.height/2-sx*n.y;}draw();}' + LF +
+    ' ask(G.ask,{id:n.id,community:String(n.community)});}' + LF +
+    'function openUnit(i){const d=detail(i);if(!d)return;D=JSON.parse(d.textContent);' + LF +
+    ' if(D.layout){home={sx:sx,ox:ox,oy:oy,unit:i};U=i;use(D.nodes,D.edges,D.classes);fit();sel=-1;hov=-1;showUnit();draw();}' + LF +
+    ' else{sel=i;showUnit();}}' + LF +
+    'function back(){const i=U>=0?home.unit:sel;if(U>=0){use(G.nodes,G.edges,G.communities);U=-1;sx=home.sx;ox=home.ox;oy=home.oy;}' + LF +
+    ' D=null;hov=-1;pick(i,false);}' + LF +
+    'function showUnit(){panel.textContent="";panel.appendChild(button(D.layout?"Back to the project":"Back",back));' + LF +
+    ' panel.appendChild(el("h2",D.unit));panel.appendChild(el("p",D.symbols+" symbols, "+D.callEdges+" calls inside the unit"));' + LF +
+    ' const ul=el("ul");D.nodes.slice().sort((p,q)=>p.line-q.line||(p.id<q.id?-1:1)).forEach(n=>{const li=el("li");' + LF +
+    '  li.appendChild(D.layout?link(n.i):el("span",n.id));li.appendChild(el("span"," "+n.kind+", line "+n.line,"w"));ul.appendChild(li);});' + LF +
+    ' panel.appendChild(ul);if(!D.layout)D.nodes.forEach(n=>symbolInfo(n,-1));}' + LF +
+    'function pickSymbol(i){if(i<0){showUnit();return;}panel.appendChild(button("Back to "+D.unit,()=>pick(-1,false)));symbolInfo(N[i],i);}' + LF +
+    'function cross(title,refs){const box=el("div");box.appendChild(el("h3",title+" ("+refs.length+")"));const ul=el("ul");' + LF +
+    ' refs.forEach(r=>{const li=el("li");if(r[0]>=0&&$("dl-u-"+r[0])){const a=el("a",r[1]);a.href="#";' + LF +
+    '  a.onclick=ev=>{ev.preventDefault();jump(r[0]);};li.appendChild(a);}else li.appendChild(el("span",r[1]));ul.appendChild(li);});' + LF +
+    ' box.appendChild(ul);return box;}' + LF +
+    'function symbolInfo(n,i){panel.appendChild(el("h2",n.id));panel.appendChild(el("p",n.kind+", line "+n.line+" of "+D.unit));' + LF +
+    ' if(i>=0){const mem=out[i].filter(e=>e[2]===0);if(mem.length)panel.appendChild(list("Members",mem,1));' + LF +
+    '  panel.appendChild(list("Calls in "+D.unit,out[i].filter(e=>e[2]>0),1));panel.appendChild(list("Called in "+D.unit+" by",inn[i].filter(e=>e[2]>0),0));}' + LF +
+    ' panel.appendChild(cross("Calls into other units",n.to||[]));panel.appendChild(cross("Called from other units",n.from||[]));' + LF +
+    ' ask(G.askSymbol,{unit:D.unit,symbol:n.id,bare:n.id.split(".").pop()});}' + LF +
+    'function jump(u){if(U>=0)back();pick(u,true);openUnit(u);}' + LF +
     'function find(q){hits.textContent="";if(!q)return [];q=q.toLowerCase();' + LF +
-    ' const m=N.filter(n=>n.id.toLowerCase().includes(q)||n.path.toLowerCase().includes(q)).slice(0,20);' + LF +
+    ' const m=N.filter(n=>n.id.toLowerCase().includes(q)||(n.path||"").toLowerCase().includes(q)).slice(0,20);' + LF +
     ' m.forEach(n=>{const li=el("li");li.appendChild(link(n.i));hits.appendChild(li);});return m;}' + LF +
     'search.oninput=()=>find(search.value);' + LF +
     'search.onkeydown=ev=>{if(ev.key==="Enter"){const m=find(search.value);if(m.length)pick(m[0].i,true);}' + LF +
     ' else if(ev.key==="Escape"){search.value="";find("");search.blur();}};' + LF +
-    'document.addEventListener("keydown",ev=>{if(ev.key==="/"&&document.activeElement!==search){ev.preventDefault();search.focus();}});' + LF +
+    'document.addEventListener("keydown",ev=>{if(document.activeElement===search)return;' + LF +
+    ' if(ev.key==="/"){ev.preventDefault();search.focus();}else if(ev.key==="Escape"&&D)back();});' + LF +
     'C.forEach(c=>{const l=el("label"),b=el("input"),s=el("span","","sw");b.type="checkbox";b.checked=true;' + LF +
     ' b.onchange=()=>{hidden[c.id]=!b.checked;draw();};s.style.background=c.color;' + LF +
     ' l.appendChild(b);l.appendChild(s);l.appendChild(el("span",c.id+" "+c.caption+" ("+c.size+")"));legend.appendChild(l);});' + LF +
@@ -191,11 +256,13 @@ const
     '  if(drag.moved){ox=drag.ox+dx;oy=drag.oy+dy;draw();}return;}' + LF +
     ' const h=hit(ev.offsetX,ev.offsetY);if(h!==hov){hov=h;cv.style.cursor=h>=0?"pointer":"default";if(sel<0)draw();}};' + LF +
     'window.addEventListener("mouseup",ev=>{if(drag&&!drag.moved&&ev.target===cv)pick(hit(ev.offsetX,ev.offsetY),false);drag=null;});' + LF +
+    'cv.ondblclick=ev=>{if(U>=0)return;const h=hit(ev.offsetX,ev.offsetY);if(h>=0&&detail(h))openUnit(h);};' + LF +
     'cv.addEventListener("wheel",ev=>{ev.preventDefault();const k=Math.exp(-ev.deltaY*0.0015),x=ev.offsetX,y=ev.offsetY;' + LF +
     ' ox=x-(x-ox)*k;oy=y-(y-oy)*k;sx*=k;draw();},{passive:false});' + LF +
     '$("fit").onclick=()=>{fit();draw();};' + LF +
     'window.addEventListener("resize",()=>{size();draw();});' + LF +
-    'size();fit();pick(-1,false);' + LF +
+    'const want=decodeURIComponent(location.hash.slice(1)),start=want?N.findIndex(n=>n.id===want):-1;' + LF +
+    'size();fit();pick(start,start>=0);if(start>=0)openUnit(start);' + LF +
     'document.body.setAttribute("data-drawn-ms",String(Math.round(performance.now())));' + LF +
     '})();' + LF;
 
@@ -365,7 +432,10 @@ begin
       else 'Click a community to see its links and the command that opens its units. Drag to pan, wheel to zoom, / to search.'));
     B.Append(',"ask":[');
     for var I:= 0 to High(Ask) do B.Append(if I = 0 then '' else ',').Append(JsonText(Ask[I]));
-    B.Append('],"communities":[');
+    B.Append('],"askSymbol":[').Append(JsonText('drag-lint context --task "modify {unit}.{symbol}" --db ' + Db + ' --format markdown'))
+      .Append(',').Append(JsonText('drag-lint query find-callers --name {bare} --db ' + Db)).Append(']');
+    B.Append(',"detailNotice":').Append(JsonText(pGraph.DetailNotice));
+    B.Append(',"communities":[');
     for var I:= 0 to High(pGraph.Communities) do
     begin
       var C: TInteractiveCommunity:= pGraph.Communities[I];
@@ -393,6 +463,60 @@ begin
   end;
 end;
 
+{ the cross-unit calls of a symbol as a JSON array of [node, "Unit.Symbol"] }
+procedure AppendRefs(pBuilder: TStringBuilder; const pRefs: TArray<TInteractiveRef>);
+begin
+  pBuilder.Append('[');
+  for var I:= 0 to High(pRefs) do
+    pBuilder.Append(if I = 0 then '' else ',').Append('[').Append(pRefs[I].Node).Append(',').Append(JsonText(pRefs[I].Name)).Append(']');
+  pBuilder.Append(']');
+end;
+
+function InteractiveDetailJson(const pUnit: string; const pSub: TInteractiveGraph): string;
+begin
+  var Sub: TInteractiveGraph:= pSub;
+  var Laid: Boolean:= Length(Sub.Nodes) >= 2;
+  if Laid then LayoutInteractiveGraph(Sub);
+  var CallEdges: Integer:= 0;
+  for var E: TInteractiveEdge in Sub.Edges do
+    if E.Calls > 0 then Inc(CallEdges);
+  var B: TStringBuilder:= TStringBuilder.Create;
+  try
+    B.Append('{"unit":').Append(JsonText(pUnit)).Append(',"layout":').Append(if Laid then 'true' else 'false')
+      .Append(',"symbols":').Append(Length(Sub.Nodes)).Append(',"callEdges":').Append(CallEdges).Append(',"classes":[');
+    for var I:= 0 to High(Sub.Communities) do
+      B.Append(if I = 0 then '' else ',').Append('{"id":').Append(Sub.Communities[I].Id).Append(',"caption":')
+        .Append(JsonText(Sub.Communities[I].Caption)).Append(',"color":').Append(JsonText(InteractiveCommunityColour(Sub.Communities[I].Id))).Append('}');
+    B.Append('],"nodes":[');
+    for var I:= 0 to High(Sub.Nodes) do
+    begin
+      var N: TInteractiveNode:= Sub.Nodes[I];
+      B.Append(if I = 0 then '' else ',').Append(LF).Append('{"id":').Append(JsonText(N.Id)).Append(',"kind":').Append(JsonText(N.Kind))
+        .Append(',"line":').Append(N.Line).Append(',"community":').Append(N.Community);
+      if Laid then B.Append(',"x":').Append(N.X).Append(',"y":').Append(N.Y).Append(',"r":').Append(N.Radius);
+      if N.CallsOut <> nil then
+      begin
+        B.Append(',"to":');
+        AppendRefs(B, N.CallsOut);
+      end;
+      if N.CallsIn <> nil then
+      begin
+        B.Append(',"from":');
+        AppendRefs(B, N.CallsIn);
+      end;
+      B.Append('}');
+    end;
+    B.Append('],"edges":[');
+    for var I:= 0 to High(Sub.Edges) do
+      B.Append(if I = 0 then '' else ',').Append('[').Append(Sub.Edges[I].FromNode).Append(',').Append(Sub.Edges[I].ToNode)
+        .Append(',').Append(Sub.Edges[I].Calls).Append(']');
+    B.Append(']}');
+    Result:= B.ToString;
+  finally
+    B.Free;
+  end;
+end;
+
 function InteractiveGraphHtml(const pGraph: TInteractiveGraph): string;
 begin
   var Stats: string:= Format('%d units, %d links, %d communities', [pGraph.UnitCount, pGraph.LinkCount, Length(pGraph.Communities)]);
@@ -408,9 +532,15 @@ begin
       .Append('<button id="fit">Fit</button></div>').Append(LF);
     B.Append('<div id="main"><div id="side">');
     if pGraph.Notice <> '' then B.Append('<p id="notice">').Append(HtmlText(pGraph.Notice)).Append('</p>');
+    if pGraph.DetailNotice <> '' then B.Append('<p id="detail-notice">').Append(HtmlText(pGraph.DetailNotice)).Append('</p>');
     B.Append('<ul id="hits"></ul><div id="panel"></div><h3>Communities</h3><div id="legend"></div></div>').Append(LF);
     B.Append('<div id="stage"><canvas id="cv"></canvas></div></div>').Append(LF);
     B.Append('<script type="application/json" id="dl-graph">').Append(PageData(pGraph)).Append('</script>').Append(LF);
+    for var I:= 0 to High(pGraph.Details) do
+      if pGraph.Details[I] <> '' then
+        B.Append('<script type="application/json" class="dl-unit" data-unit="').Append(HtmlText(pGraph.Nodes[I].Id))
+          .Append('" data-symbols="').Append(pGraph.DetailSymbols[I]).Append('" id="dl-u-').Append(I).Append('">')
+          .Append(pGraph.Details[I]).Append('</script>').Append(LF);
     B.Append('<script>').Append(LF).Append(PAGE_SCRIPT).Append('</script>').Append(LF).Append('</body></html>').Append(LF);
     Result:= B.ToString;
   finally

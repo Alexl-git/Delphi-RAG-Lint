@@ -36,18 +36,24 @@ const
   ALL_COMMUNITIES = -1;
   { --community that is no number }
   NO_NUMBER = -2;
+  BYTES_PER_KB = 1024;
+  { edge kinds of a symbol detail: a class to its method, a call }
+  EDGE_MEMBER = 0;
+  EDGE_CALL = 1;
 
 { the usage error of the flags, '' when they are fine; ALimit = the node limit, ACommunity = --community (ALL_COMMUNITIES = none) }
-function UsageFault(const AArgs: TArgs; const AFormat: string; out ALimit, ACommunity: Integer): string;
+function UsageFault(const AArgs: TArgs; const AFormat: string; out ALimit, ACommunity, ABudgetKb: Integer): string;
 begin
+  ABudgetKb:= if AArgs.GraphSymbolBudget = '' then INTERACTIVE_DEFAULT_SYMBOL_BUDGET_KB else StrToIntDef(AArgs.GraphSymbolBudget, NO_NUMBER);
   ALimit:= if AArgs.GraphNodeLimit = '' then INTERACTIVE_DEFAULT_NODE_LIMIT else StrToIntDef(AArgs.GraphNodeLimit, 0);
   ACommunity:= if AArgs.GraphCommunityScope = '' then ALL_COMMUNITIES else StrToIntDef(AArgs.GraphCommunityScope, NO_NUMBER);
-  Result:= if not AArgs.GraphInteractive then '--node-limit and --community need --interactive'
+  Result:= if not AArgs.GraphInteractive then '--node-limit, --community and --symbol-budget need --interactive'
     else if AFormat <> 'html' then '--interactive needs --format html'
     else if ALimit < 1 then '--node-limit takes a positive number (got "' + AArgs.GraphNodeLimit + '")'
+    else if ABudgetKb < 0 then '--symbol-budget takes a size in KB, 0 or more (got "' + AArgs.GraphSymbolBudget + '")'
     else if ACommunity < ALL_COMMUNITIES then '--community takes a community id, 0 or more (got "' + AArgs.GraphCommunityScope + '")'
     else if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport or (AArgs.GraphDocs <> '') then
-      '--interactive takes --name, --community, --node-limit and --output only (not --level, --root, --members, --with-report, --with-docs)'
+      '--interactive takes --name, --community, --node-limit, --symbol-budget and --output only (not --level, --root, --members, --with-report, --with-docs)'
     else '';
 end;
 
@@ -202,10 +208,138 @@ begin
     if C.Id = AId then Exit(True);
 end;
 
+{ 'Class.Name' or 'Name' of routine ACode below its unit }
+function SymbolName(const AModel: TExplorerModel; ACode: Integer): string;
+begin
+  var Code: TExplorerCode:= AModel.Code[ACode];
+  Result:= if Code.ClassIndex = EXPLORER_NONE then Code.Name else AModel.Units[Code.UnitIndex].Classes[Code.ClassIndex].Name + '.' + Code.Name;
+end;
+
+{ a cross-unit end of a call: routine ACode, named 'Unit.Symbol', with the page node of its unit (-1 = not on the page) }
+function CrossRef(const AModel: TExplorerModel; ACode: Integer; const ANodeOf: TArray<Integer>): TInteractiveRef;
+begin
+  Result.Node:= ANodeOf[AModel.Code[ACode].UnitIndex];
+  Result.Name:= AModel.Units[AModel.Code[ACode].UnitIndex].Name + '.' + SymbolName(AModel, ACode);
+end;
+
+{ the symbols of unit AUnit as a graph: its classes (one disc each), then its routines; member and call edges inside it }
+function UnitSymbols(const AModel: TExplorerModel; AUnit: Integer; const ACodeOf, ACallers: TArray<TArray<Integer>>;
+  const ANodeOf: TArray<Integer>): TInteractiveGraph;
+begin
+  Result:= Default(TInteractiveGraph);
+  Result.Level:= INTERACTIVE_LEVEL_UNIT;
+  var Classes: TArray<TExplorerClass>:= AModel.Units[AUnit].Classes;
+  for var K:= 0 to High(Classes) do
+  begin
+    var Node:= Default(TInteractiveNode);
+    Node.Id:= Classes[K].Name;
+    Node.Kind:= Classes[K].Kind;
+    Node.Line:= Classes[K].Line;
+    Node.Community:= K;
+    Result.Nodes:= Result.Nodes + [Node];
+    var Shown:= Default(TInteractiveCommunity);
+    Shown.Id:= K;
+    Shown.Caption:= Classes[K].Name;
+    Result.Communities:= Result.Communities + [Shown];
+  end;
+  var SymbolOf: TDictionary<Integer, Integer>:= TDictionary<Integer, Integer>.Create;
+  try
+    for var C: Integer in ACodeOf[AUnit] do  // dl:ok index-possibly-out-of-range@82e9 -- REVIEWED 2026-12-21 G12: AUnit is a model unit index from AddSymbolDetails' UnitOf map and ACodeOf has one entry per model unit
+    begin
+      var Code: TExplorerCode:= AModel.Code[C];
+      var Node:= Default(TInteractiveNode);
+      Node.Id:= SymbolName(AModel, C);
+      Node.Kind:= if Code.ClassIndex = EXPLORER_NONE then 'routine' else 'method';
+      Node.Line:= Code.Line;
+      Node.Community:= if Code.ClassIndex = EXPLORER_NONE then -1 else Code.ClassIndex;
+      for var Target: Integer in Code.Calls do
+        if AModel.Code[Target].UnitIndex <> AUnit then Node.CallsOut:= Node.CallsOut + [CrossRef(AModel, Target, ANodeOf)];
+      for var Caller: Integer in ACallers[C] do
+        if AModel.Code[Caller].UnitIndex <> AUnit then Node.CallsIn:= Node.CallsIn + [CrossRef(AModel, Caller, ANodeOf)];
+      SymbolOf.Add(C, Length(Result.Nodes));
+      if Code.ClassIndex <> EXPLORER_NONE then
+      begin
+        var Member:= Default(TInteractiveEdge);
+        Member.FromNode:= Code.ClassIndex;
+        Member.ToNode:= Length(Result.Nodes);
+        Member.Calls:= EDGE_MEMBER;
+        Result.Edges:= Result.Edges + [Member];
+      end;
+      Result.Nodes:= Result.Nodes + [Node];
+    end;
+    for var C: Integer in ACodeOf[AUnit] do
+      for var Target: Integer in AModel.Code[C].Calls do
+      begin
+        var ToNode: Integer;
+        if not SymbolOf.TryGetValue(Target, ToNode) then Continue;
+        var Call:= Default(TInteractiveEdge);
+        Call.FromNode:= SymbolOf[C];
+        Call.ToNode:= ToNode;
+        Call.Calls:= EDGE_CALL;
+        Result.Edges:= Result.Edges + [Call];
+      end;
+  finally
+    SymbolOf.Free;
+  end;
+end;
+
+{ G12: the symbol detail of every unit node, in node order, as long as the details together stay within ABudget bytes; a
+  detail that does not fit is left out (the later, smaller ones still go in) and the page and stderr say how many }
+procedure AddSymbolDetails(const AModel: TExplorerModel; var AGraph: TInteractiveGraph; ABudget: Int64);
+begin
+  var CodeOf, Callers: TArray<TArray<Integer>>;
+  SetLength(CodeOf, Length(AModel.Units));
+  SetLength(Callers, Length(AModel.Code));
+  for var C:= 0 to High(AModel.Code) do
+  begin
+    CodeOf[AModel.Code[C].UnitIndex]:= CodeOf[AModel.Code[C].UnitIndex] + [C];
+    for var Target: Integer in AModel.Code[C].Calls do Callers[Target]:= Callers[Target] + [C];
+  end;
+  var NodeOf: TArray<Integer>;
+  SetLength(NodeOf, Length(AModel.Units));
+  var UnitOf: TArray<Integer>;
+  SetLength(UnitOf, Length(AGraph.Nodes));
+  var ByName: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var I:= 0 to High(AGraph.Nodes) do ByName.AddOrSetValue(AGraph.Nodes[I].Id.ToLowerInvariant, I);
+    for var I:= 0 to High(UnitOf) do UnitOf[I]:= EXPLORER_NONE;
+    for var U:= 0 to High(AModel.Units) do
+    begin
+      if (U = AModel.Facts.ProgramUnit) or not ByName.TryGetValue(AModel.Units[U].Name.ToLowerInvariant, NodeOf[U]) then NodeOf[U]:= -1
+      else if UnitOf[NodeOf[U]] = EXPLORER_NONE then UnitOf[NodeOf[U]]:= U;
+    end;
+  finally
+    ByName.Free;
+  end;
+  SetLength(AGraph.Details, Length(AGraph.Nodes));
+  SetLength(AGraph.DetailSymbols, Length(AGraph.Nodes));
+  var Used: Int64:= 0;
+  var LeftOut: Integer:= 0;
+  for var I:= 0 to High(AGraph.Nodes) do
+  begin
+    if UnitOf[I] = EXPLORER_NONE then Continue;
+    var Sub: TInteractiveGraph:= UnitSymbols(AModel, UnitOf[I], CodeOf, Callers, NodeOf);
+    var Json: string:= InteractiveDetailJson(AGraph.Nodes[I].Id, Sub);
+    if Used + Length(Json) > ABudget then
+    begin
+      Inc(LeftOut);
+      Continue;
+    end;
+    Used:= Used + Length(Json);
+    AGraph.Details[I]:= Json;
+    AGraph.DetailSymbols[I]:= Length(Sub.Nodes);
+  end;
+  if LeftOut = 0 then Exit;
+  AGraph.DetailNotice:= Format('%d of %d units have no symbol detail: it did not fit in the symbol budget of %d KB. Raise ' +
+    '--symbol-budget or scope the page with --community <id> or --name <part of a path>.',
+    [LeftOut, Length(AGraph.Nodes), ABudget div BYTES_PER_KB]);
+  Writeln(ErrOutput, 'NOTE: graph --interactive: ', AGraph.DetailNotice);
+end;
+
 function WriteInteractiveGraph(const AArgs: TArgs; const AFormat: string): Integer;
 begin
-  var Limit, Community: Integer;
-  var Fault: string:= UsageFault(AArgs, AFormat, Limit, Community);
+  var Limit, Community, BudgetKb: Integer;
+  var Fault: string:= UsageFault(AArgs, AFormat, Limit, Community, BudgetKb);
   if Fault <> '' then
   begin
     Writeln(ErrOutput, 'ERROR: graph ', Fault);
@@ -260,6 +394,7 @@ begin
   end;
   Graph.DbPath:= AArgs.DbPath;
   LayoutInteractiveGraph(Graph);
+  if (Graph.Level = INTERACTIVE_LEVEL_UNIT) and (BudgetKb > 0) then AddSymbolDetails(Model, Graph, Int64(BudgetKb) * BYTES_PER_KB);
   var Html: string:= InteractiveGraphHtml(Graph);
   Writeln(ErrOutput, Format('graph --interactive: %d units, %d links, %d communities, %s level, %d nodes, %d bytes',
     [Graph.UnitCount, Graph.LinkCount, Length(Graph.Communities), Graph.Level, Length(Graph.Nodes), Length(Html)]));

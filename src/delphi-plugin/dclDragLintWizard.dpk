@@ -149,6 +149,7 @@ contains
   DragLint.Plugin.About in 'DragLint.Plugin.About.pas',
   DRagLint.Charts.DocInsight in '..\charts\DRagLint.Charts.DocInsight.pas',
   DragLint.Plugin.ExplorerPage in 'DragLint.Plugin.ExplorerPage.pas',
+  DragLint.Plugin.GraphPages in 'DragLint.Plugin.GraphPages.pas',
   DragLint.Plugin.ReportText in 'DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.Reports in 'DragLint.Plugin.Reports.pas',
   DragLint.Plugin.ReportProgress in 'DragLint.Plugin.ReportProgress.pas',

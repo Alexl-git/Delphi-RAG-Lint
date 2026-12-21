@@ -334,7 +334,7 @@ end;
 procedure TDLRunPanel.PumpRun;
 var
   Done: Boolean;
-  Seconds, Outcome: string;
+  Seconds, Outcome, Page: string;
 begin
   Done := FRun.Finished;
   AppendOutput(FRun.Drain);
@@ -345,8 +345,14 @@ begin
     Exit;
   end;
   Outcome := if FRun.Cancelled then 'cancelled' else if FRun.ExitCode < 0 then 'not started' else 'exit ' + FRun.ExitCode.ToString;
+  Page := if FRun.ExitCode = 0 then GraphPageOf(FRunArgs) else '';
   FreeAndNil(FRun);
   ShowResults;
+  if (Page <> '') and FileExists(Page) then
+  begin
+    OpenAt(Page, 0);
+    Outcome := Outcome + ', opened ' + Page;
+  end;
   UpdateButtons;
   Status(Outcome + ', ' + Seconds);
 end;

@@ -379,6 +379,7 @@ uses
   DLT.Area.V210rulelock in 'areas\v210rulelock\DLT.Area.V210rulelock.pas',
   DLT.Area.V200RuleSec2 in 'areas\v200rulesec2\DLT.Area.V200RuleSec2.pas',
   DragLint.Plugin.ExplorerPage in '..\..\src\delphi-plugin\DragLint.Plugin.ExplorerPage.pas',
+  DragLint.Plugin.GraphPages in '..\..\src\delphi-plugin\DragLint.Plugin.GraphPages.pas',
   DLT.Area.V200explide in 'areas\v200explide\DLT.Area.V200explide.pas',
   DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
   DLT.Area.V210mcptools in 'areas\v210mcptools\DLT.Area.V210mcptools.pas',
@@ -513,7 +514,9 @@ uses
   DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas',
   DLT.Area.V210g04 in 'areas\v210g04\DLT.Area.V210g04.pas',
   DLT.Area.V210g10 in 'areas\v210g10\DLT.Area.V210g10.pas',
-  DLT.Area.V220tls in 'areas\v220tls\DLT.Area.V220tls.pas';
+  DLT.Area.V220tls in 'areas\v220tls\DLT.Area.V220tls.pas',
+  DLT.Area.V220g12 in 'areas\v220g12\DLT.Area.V220g12.pas',
+  DLT.Area.V220g14 in 'areas\v220g14\DLT.Area.V220g14.pas';
 
 const
   EXIT_FAILED = 1;

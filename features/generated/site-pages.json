@@ -36,8 +36,8 @@
     "version": "1.42.0-alpha"
   },
   "features/auto-uses-on-save.md": {
-    "hash": "5b2ea4672b9318c1906cb67cb886017a8a16d27d6490b10d2a870315be078d15",
-    "version": "1.70.0-alpha"
+    "hash": "dcdb8817babe0a7125065de6a044ef09be6318961ff6d877e267e0a30851d149",
+    "version": "2.0.1"
   },
   "features/autofix-wave.md": {
     "hash": "bc16dcf598456792134a292e612b2d965a5e1f76e9b0d033651ede5bde2bf4aa",
@@ -120,7 +120,7 @@
     "version": "2.0.1"
   },
   "features/communities.md": {
-    "hash": "16f369cb6f19989a6dea0f8626b68c8a998d7bd7aeff95ddfef1865d56098a0c",
+    "hash": "7cea70da6bd0a26d99c9ea39825e97156106f38d681911a353ee15485f85f5b3",
     "version": "2.0.1"
   },
   "features/compare.md": {
@@ -336,7 +336,7 @@
     "version": "2.0.1"
   },
   "features/dl-console.md": {
-    "hash": "b139949a60ab4c262f015deebdbe713d73ebbd3b5b0beab83e24843b2fc5eeb0",
+    "hash": "75a2891d72136772528dbac44f1e28f171c9e20d75ac50368db60987b69885a7",
     "version": "2.0.1"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -456,7 +456,7 @@
     "version": "2.0.1"
   },
   "features/export-graph-dot.md": {
-    "hash": "69e9cf33c213db14c14c00fa9446cb0ab17fea14b91281c11437a665e7896671",
+    "hash": "4ef29d39fdbe064acb9fb30641a6c26f26424eb6f374bafbbc711d9c4277adba",
     "version": "2.0.1"
   },
   "features/export-to-obsidian.md": {
@@ -1668,8 +1668,8 @@
     "version": "1.70.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "796926bbc091979e04a1a5e2ea98b3b468ec26369827ff827c0dcfd7ca94da27",
-    "version": "1.70.0-alpha"
+    "hash": "ebee33d8cb3b965c95b61922f49a46d8543d5b1c0525c7d93cc4025332e79d49",
+    "version": "2.0.1"
   },
   "features/warm-rule-cache.md": {
     "hash": "87b4291a2996305dc69440b76475c4184601e2ae3e447015b6ac5d1e648a39cb",

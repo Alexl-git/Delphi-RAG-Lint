@@ -99,6 +99,8 @@ Settings `dragLint.project`, `dragLint.platform`, `dragLint.config` choose which
 
 **drag-lint: Open Project Explorer** writes one HTML page with the areas, units and classes of the current project and opens it in your browser. It offers to build or update the index when that is missing or old. Needs drag-lint 2.0.
 
+**drag-lint: Open Interactive Graph** writes the clickable graph page of the current project (units coloured by community, search, a panel per unit, drill-down into its classes and routines) and opens it in your browser. Same questions as Open Project Explorer about a missing or old index. Needs drag-lint 2.2.
+
 Code lenses: above each routine the server shows `N callers` and, when the routine raises or handles exceptions, `raises N types, handles M types`. Clicking the exception lens lists its raise and handler sites in a quick pick (`workspace/executeCommand draglint.exceptionFacts`, engine 1.49 or later); picking one jumps to it. `lsp --no-exception-facts` turns the exception lens and the hover `Raises:` line off.
 
 Hover, fast then complete (engine 1.52 or later): the declaration, doc and signature show at once; the slow lines (analysis facts, `Raises:`, a variable's `Init:` / `Set by:` writers) appear below them a moment later. Moving the pointer away cancels the slow part in the engine. An older engine answers in one piece, as before.

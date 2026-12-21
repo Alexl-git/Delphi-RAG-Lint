@@ -455,7 +455,7 @@ begin
     Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, graphify or cypher');
     Exit(2);
   end;
-  if AArgs.GraphInteractive or (AArgs.GraphNodeLimit <> '') or (AArgs.GraphCommunityScope <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10 }
+  if AArgs.GraphInteractive or (AArgs.GraphNodeLimit <> '') or (AArgs.GraphCommunityScope <> '') or (AArgs.GraphSymbolBudget <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10, v220 G12 }
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
   if Format = 'cypher' then Exit(WriteGraphify(AArgs, Format));
   if Format = 'obsidian' then Exit(WriteObsidianVault(AArgs));

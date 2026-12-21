@@ -54,6 +54,10 @@ before the pass runs.
 `report` shows the unit-level result (resolution 1.0, hubs kept) as its last section, and its JSON carries the same
 `communities` array: see [report](report).
 
+## From the IDE, VS Code and the DL Console
+
+**drag-lint > Uses & Dependencies > Communities...** runs the verb on the active project's index and shows the answer as a page in the default browser (`<project>.communities.html`, beside the index). In the DL Console, `communities ... --json` is shown as a list: id, size, cohesion and label of each group. For the groups as a picture, use the interactive graph (see [Export Graph (DOT)](Export-Graph-DOT)).
+
 ## Exit codes
 
 0 = written; 1 = the index cannot be read or the file cannot be written; 2 = usage error, no index, or an index without

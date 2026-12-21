@@ -10,6 +10,11 @@
   "wikiPage": "communities",
   "surfaces": [
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Uses & Dependencies > Communities...",
+      "steps": ["Open the project", "Choose drag-lint > Uses & Dependencies > Communities...", "When the index is missing, choose whether to build it first", "The groups open as a page in the default browser, written beside the index as Project.communities.html (Project = the index name)"]
+    },
+    {
       "type": "cli",
       "verb": "communities",
       "usage": "drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]",
@@ -61,11 +66,10 @@
       "command": "drag-lint communities --db <db> --level routine --json --output communities.json"
     }
   ],
-  "access": "cli-only",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "62326e128a14bfcbe272323afcc8727265851ea4e6c72d49399274b9d1a0a7c0"
+    "build": "2.0.1",
+    "surfaceHash": "d6bfdf37b71946100c0668d1dcd8fe015145748e481d3759ec09051d91f971bc"
   }
 }
