@@ -1595,10 +1595,8 @@ begin
         end;
       end;
       if Gen <> '' then
-      begin
         AFindings[I].Message:= AFindings[I].Message +
-          Format(' No existing exception class covers this message -- add %s to %s.', [Gen, FExcUnit]);
-      end
+          Format(' No existing exception class covers this message -- add %s to %s.', [Gen, FExcUnit])
       else
         AFindings[I].Message:= AFindings[I].Message +
           Format(' No existing exception class covers this message -- add one to %s.', [FExcUnit]);
