@@ -1181,13 +1181,12 @@ const
   /// FrameworkType, one row, ordinal 0).</summary>
   PROJECT_SETTING_FRAMEWORK_TYPE = 'FrameworkType';
 
-var
-  /// <summary>2.1 PARWALK2: the memory manager the host installed, by name, for the DRAGLINT_PROFILE line
-  /// "INDEX WORKERS: N, memory manager: X". '' = the host installed none (the line then says "replaced"
-  /// when another unit did, else "rtl").</summary>
-  /// <remarks>Set once by the host at start (the CLI: "process heap" when DRagLint.CLI.HeapMM switched);
-  /// read in this unit's finalization.</remarks>
-  GIndexMemoryManagerName: string;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-20 PARWALK2: written once by the host before any index work, read in this unit's finalization; no thread writes it
+/// <summary>2.1 PARWALK2: names the memory manager the host installed, for the DRAGLINT_PROFILE line
+/// "INDEX WORKERS: N, memory manager: X".</summary>
+/// <param name="AName">The manager's name (the CLI: "process heap"); '' = the host installed none, and the
+/// line says "replaced" when another unit did, else "rtl".</param>
+/// <remarks>Call once at start, before any index work; the line is printed in this unit's finalization.</remarks>
+procedure SetIndexMemoryManagerName(const AName: string);
 
 implementation
 
@@ -1210,6 +1209,14 @@ uses
   , DRagLint.Preprocess.Expr       { INCRPP: TPPValue, TPPNameKind (IPPUnitSource's signature) }
   , DRagLint.Index.PPUnitSource    { 1.52.3 INCRPP-LIMITS: IPPUnitDeps -- the units a used unit's constants read }
   ;
+
+var
+  GIndexMemoryManagerName: string;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-20 PARWALK2: written once by the host before any index work (SetIndexMemoryManagerName), read in this unit's finalization; no thread writes it
+
+procedure SetIndexMemoryManagerName(const AName: string);
+begin
+  GIndexMemoryManagerName:= AName;
+end;
 
 const
   BYTES_PER_KB = 1024; { GH #26: the size-skip warning and OversizeSkipped entries report whole KB }

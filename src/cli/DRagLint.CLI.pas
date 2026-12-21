@@ -33195,7 +33195,7 @@ var
 begin
   Command:= '';
   if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
-    DRagLint.Core.Indexer.GIndexMemoryManagerName:= 'process heap'; { 2.1 PARWALK2: the profile line names it }
+    DRagLint.Core.Indexer.SetIndexMemoryManagerName('process heap'); { 2.1 PARWALK2: the profile line names it }
   try
     Result:= RunCommand(Command);
   finally

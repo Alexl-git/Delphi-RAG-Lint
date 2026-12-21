@@ -1402,4 +1402,4 @@
 # 2026-12-18 v170 FIXR1-2: hash-only re-pin under the same unreleased 1.70.1 bump -- Storage.SQLite's long-lived statements re-prepare every QUERY_REPREPARE_USES uses (AttachQueryReuse: FireDAC FExecuteCount overflow). No row written differently.
 # superseded (hash-only): 1.70.1-alpha|4e7cd9c140546598ab9a23662f6ef677c6b7bea140ad80d338b548956888fb05
 # 2026-12-20 v210 PARWALK / PARWALK2: hash-only re-pin -- extraction runs on worker threads (thread-safe shared state, TExtractWorker, one writer in walk order, worker failure = the one-thread SKIP). Rows identical at 1/4/6/8 workers (DLTester v210parwalk, every table and column, ids included). No row written differently.
-1.70.1-alpha|917554016190dbf4d06bfc85925b4f615d2e56f1222b628209f9ee87f070e67c
+1.70.1-alpha|b28ad801fff51a8a40e4ef4f37426e7e5e78b774d228897a18668d35c08a7ee1

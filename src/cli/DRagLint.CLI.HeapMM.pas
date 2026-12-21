@@ -108,7 +108,7 @@ begin
   if P = nil then Exit;
   while P^ <> #0 do
   begin
-    if ((P = GetCommandLineW) or ((P - 1)^ = ' ') or ((P - 1)^ = #9)) and ArgIs(P, WORKERS_FLAG) then  // dl:ok pchar-arithmetic -- REVIEWED 2026-12-20 PARWALK2: the raw command line before the first allocation: no string type may be made yet; P > the buffer start is checked first
+    if ((P = GetCommandLineW) or ((P - 1)^ = ' ') or ((P - 1)^ = #9)) and ArgIs(P, WORKERS_FLAG) then  // dl:ok pchar-arithmetic@f6ea -- REVIEWED 2026-12-20 PARWALK2: the raw command line before the first allocation: no string type may be made yet; P > the buffer start is checked first
     begin
       Inc(P, Length(WORKERS_FLAG));
       while (P^ = ' ') or (P^ = #9) do Inc(P);
