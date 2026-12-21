@@ -612,7 +612,8 @@ uses
   DLT.Area.V230methbody in 'areas\v230methbody\DLT.Area.V230methbody.pas',
   DLT.Area.V230xres23a in 'areas\v230xres23a\DLT.Area.V230xres23a.pas',
   DLT.V230xres23a.WithIntrinsic in 'areas\v230xres23a\DLT.V230xres23a.WithIntrinsic.pas',
-  DLT.Area.V230xres23c in 'areas\v230xres23c\DLT.Area.V230xres23c.pas';
+  DLT.Area.V230xres23c in 'areas\v230xres23c\DLT.Area.V230xres23c.pas',
+  DLT.Area.V230xres23b in 'areas\v230xres23b\DLT.Area.V230xres23b.pas';
 
 const
   EXIT_FAILED = 1;

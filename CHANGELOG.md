@@ -6,6 +6,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 ## v2.3.0 -- unreleased
 
 - **Call resolution** (library): a member after a hard cast to a library type whose name does not start with T/I/E/P plus a capital (`TcxGridDBColumn(X).DataBinding.FieldName`, `TsgDXFViewport(E).Box.TopLeft`) now binds through the library index, and so does every further step of the chain. Before, the cast type was dropped and the whole chain stayed unbound. Needs a re-resolve. A project built without a library index is unchanged.
+- Call resolution: a bare call to a routine marked `overload` is picked from the overloads of its own unit AND of the units it uses that are also marked `overload` (Delphi ranks them as one set) -- `IfThen(C, 'a', 'b')` beside an own `IfThen(Boolean, Boolean, Boolean)` now binds System.StrUtils.IfThen; a tie across units is marked ambiguous. A member reached through a library generic instance whose argument is the site's own type parameter (`TComparer<T>.Default.Compare` inside a generic class) binds the member of the generic declaration. Resolver version moves with the 2.3 bump; existing indexes need `index --resolve-only`.
 
 ## v2.2.0 -- unreleased
 
