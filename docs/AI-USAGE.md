@@ -147,7 +147,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 > Engine isolation (1.70): `"isolated": true` at the top of the engine's own `drag-lint.json`
 > (beside the exe) is the FULL switch -- no walked-up `.drag-lint.json` AND no `%APPDATA%`
 > manifest (layout v2); only `DRAGLINT_MANIFEST` / `--manifest` can replace that file.
-> `manifest where` shows `local: ... (ignored (isolated))`. Library Studio:
+> `manifest where` shows `local: ... (ignored (isolated))`. Fail closed (2.2): an `isolated` key under `settings` or not a JSON boolean (`"true"`) is treated as `true` with a stderr warning naming the file and the fix. A copy that is neither the deployed build (`third_party\dll-win32|dll-win64`) nor isolated REFUSES to write (`index`, `repo migrate --apply`) a db a `.drag-lint.json` `db` / `project` key chose: exit 2, nothing written; pass `--db` explicitly. Library Studio:
 > `"settings": {"studio": "37.0"}` names the BDS key for every project (beats a `.dproj`
 > ProjectVersion; `--target-compiler` beats it); unset = BDS 37.0 when registered, else the
 > newest installed BDS. `index` prints `Library path: BDS <key> (<why>)` when it is not 37.0.

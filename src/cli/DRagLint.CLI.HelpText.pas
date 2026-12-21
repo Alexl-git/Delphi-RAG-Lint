@@ -22,6 +22,7 @@ implementation
 procedure WriteVerbReference;
 begin
   Writeln('  drag-lint index <path>                              [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]');
+  Writeln('                               ISOGUARD (2.2): an engine that is not the deployed build (exe folder third_party\dll-win32|dll-win64) and not isolated ("isolated": true in its own drag-lint.json) refuses to WRITE a db that a .drag-lint.json "db" key chose: exit 2, message names the file, nothing written; pass --db explicitly. Reads and an explicit --db are unaffected. Same for repo migrate --apply on a file the "project" key chose (pass --repo)');
   Writeln('                               --library-db (v21, repeatable): consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library.');
   Writeln('                               A hit is recorded by qualified NAME on refs.external_target -- never as a call_edges row,');
   Writeln('                               because target_symbol_id is a NOT NULL FK into this db. A LOCAL answer always wins (the');

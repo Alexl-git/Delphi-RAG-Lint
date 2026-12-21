@@ -87,7 +87,9 @@ uses
   System.RegularExpressions,
   DLT.FX,
   DLT.Process,
-  DLT.WorkDir;
+  DLT.WorkDir,
+  DLT.T2c4.Common,
+  DLT.T4e4.Common;
 
 function TDLT2cConfigSourceNamedTest.FirstLineStarting(const pText, pPrefix: string): string;
 begin
@@ -131,7 +133,17 @@ begin
   TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Cfg2, '.drag-lint.json'), '{"db": "A.sqlite"}');
   TFile.Copy(TPath.Combine(FProj, 'P.dpr'), TPath.Combine(ProjA, 'P.dpr'));
   TFile.Copy(FU1, TPath.Combine(ProjA, 'sub\U1.pas'));
-  FC:= TDLEngine.Run(['index', '--project', TPath.Combine(ProjA, 'P.dpr')], Cfg2);
+  { 2.2 ISOGUARD: a db a defaults file chose is written only by a DEPLOYED (or isolated) engine; the in-process engine is
+    the tester exe, so this run is a spawned copy laid out like third_party\dll-win64. }
+  var DepFx: TC4Fx:= TC4Fx.Create('t2c1deployed');
+  try
+    var RC: TDLProcResult:= TDLProcess.Run(TT4.PrivateEngine(DepFx, 'repo\third_party\dll-win64'), ['index', '--project', TPath.Combine(ProjA, 'P.dpr')], Cfg2);
+    FC.ExitCode:= RC.ExitCode;
+    FC.StdOut:= RC.StdOut;
+    FC.StdErr:= RC.StdErr;
+  finally
+    DepFx.Free;
+  end;
   FCDbLine:= FirstLineStarting(FC.Both, 'Database:');
   FCSrcLine:= '';
   for var L: string in FC.Both.Replace(#13, '').Split([#10]) do
