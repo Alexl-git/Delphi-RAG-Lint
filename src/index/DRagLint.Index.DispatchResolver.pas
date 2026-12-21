@@ -1371,51 +1371,52 @@ var
   Texts   : TArray<string>;
   A       : TClassRefArg;
   Conf    : string;
-  FldId, FldPar, FldSig, FldRef, FldFile, FldLine, FldCol, FldName: TField;
+  FldRef, FldFile, FldLine, FldCol, FldName: TField;
 begin
   Cache    := TDictionary<string, Boolean>.Create;
   ByRoutine:= TObjectDictionary<Int64, TList<TParamAt>>.Create([doOwnsValues]);
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
-    { 2.2 PERF22B: forward-only, as LoadTypes' reads -- both reads below go front to back once. }
+    { 2.2 PERF22B: forward-only, as LoadTypes' reads -- the per-routine call-site read below goes front to back. }
     Q.FetchOptions.Unidirectional:= True;
     Q.FetchOptions.RowsetSize    := LOAD_ROWSET;
     { Params of every routine some call edge targets, in declaration order: the
       parser emits one param row per name at its own position. Never id order: an
       in-place re-parse keeps old ids (1.70 K1). }
-    Q.SQL.Text:=
+    { 2.2 PERF22C: stepped raw (TFastRows): about a million param rows on a library, a TDataSet row each was
+      ~2 s of a one-file update. Columns: 0 id, 1 parent_id, 2 signature. }
+    var Params: TFastRows:= TFastRows.Create(FConn,
       'SELECT p.id, p.parent_id, p.signature FROM symbols p ' +
       'WHERE p.kind = ''param'' AND p.parent_id IN (SELECT DISTINCT target_symbol_id FROM call_edges) ' +
-      'ORDER BY p.parent_id, p.start_line, p.start_col, p.id';
-    Q.Open;
-    FldId := Q.FieldByName('id');
-    FldPar:= Q.FieldByName('parent_id');
-    FldSig:= Q.FieldByName('signature');
-    LastPar:= -1;
-    Idx    := 0;
-    while not Q.Eof do
-    begin
-      if FldPar.AsLargeInt <> LastPar then
+      'ORDER BY p.parent_id, p.start_line, p.start_col, p.id');
+    try
+      LastPar:= -1;
+      Idx    := 0;
+      while Params.Next do
       begin
-        LastPar:= FldPar.AsLargeInt;
-        Idx    := 0;
-      end;
-      if IsClassRefTypeName(FldSig.AsString, Cache) then
-      begin
-        if not ByRoutine.TryGetValue(LastPar, PL) then
+        var Par: Int64:= Params.Int(1);
+        if Par <> LastPar then
         begin
-          PL:= TList<TParamAt>.Create;
-          ByRoutine.Add(LastPar, PL);
+          LastPar:= Par;
+          Idx    := 0;
         end;
-        PA.Id   := FldId.AsLargeInt;
-        PA.Index:= Idx;
-        PL.Add(PA);
+        if IsClassRefTypeName(Params.Text(2), Cache) then
+        begin
+          if not ByRoutine.TryGetValue(LastPar, PL) then
+          begin
+            PL:= TList<TParamAt>.Create;
+            ByRoutine.Add(LastPar, PL);
+          end;
+          PA.Id   := Params.Int(0);
+          PA.Index:= Idx;
+          PL.Add(PA);
+        end;
+        Inc(Idx);
       end;
-      Inc(Idx);
-      Q.Next;
+    finally
+      Params.Free;
     end;
-    Q.Close;
     if ByRoutine.Count = 0 then Exit;
     Q.SQL.Text:=
       'SELECT ce.ref_id, r.file_id, r.start_line, r.start_col, r.name_text FROM call_edges ce ' +
