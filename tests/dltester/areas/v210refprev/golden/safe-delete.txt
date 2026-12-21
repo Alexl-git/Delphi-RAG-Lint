@@ -1,0 +1,17 @@
+file RpUnit.pas ansi crlf
+@@ -13,15 +13,10 @@
+   end;
+ 
+ procedure RpRun;
+-procedure RpDead;
+ function RpOldName(pValue: Integer): Integer;
+ 
+ implementation
+ 
+-procedure RpDead;
+-begin
+-  Writeln('never called');
+-end;
+ 
+ function RpOldName(pValue: Integer): Integer;
+ begin

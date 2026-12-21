@@ -1,0 +1,28 @@
+file RpUnit.pas ansi crlf
+@@ -14,7 +14,7 @@
+ 
+ procedure RpRun;
+ procedure RpDead;
+-function RpOldName(pValue: Integer): Integer;
++function RpNewName(pValue: Integer): Integer;
+ 
+ implementation
+ 
+@@ -23,7 +23,7 @@
+   Writeln('never called');
+ end;
+ 
+-function RpOldName(pValue: Integer): Integer;
++function RpNewName(pValue: Integer): Integer;
+ begin
+   Result:= pValue * 2;
+ end;
+@@ -39,7 +39,7 @@
+   with P do
+   begin
+     X:= Total;
+-    Y:= RpOldName(X);
++    Y:= RpNewName(X);
+   end;
+   Writeln(P.X + P.Y);
+ end;

@@ -15,6 +15,9 @@
       "usage": "drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - delete a symbol iff it has zero references",
       "flags": [
         {
+          "name": "--preview-json"
+        },
+        {
           "name": "--name",
           "arg": "<QName>"
         },
@@ -48,7 +51,7 @@
         }
       ],
       "helpOrder": 67,
-      "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
+      "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
     },
     {
       "type": "ide-menu",
@@ -69,9 +72,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-15",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
-    "surfaceHash": "14470aea1ce845a70e26f2d8429a2b5691e9c67d225e487dae476905ad43aea7"
+    "build": "2.0.0",
+    "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
   }
 }

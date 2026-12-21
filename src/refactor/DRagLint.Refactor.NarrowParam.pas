@@ -243,7 +243,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Refactor.Preview;
+  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@ac92 -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the refactor-preview/1 contract
 
 const
   CExitOk      = 0;
