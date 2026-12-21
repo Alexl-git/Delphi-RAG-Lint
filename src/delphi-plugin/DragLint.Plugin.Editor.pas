@@ -7422,28 +7422,6 @@ begin
     'drag-lint-find-unit.txt');
 end;
 
-/// <summary>Deletes a symbol only when the index shows zero references
-/// (safe-delete); preview by default, apply on explicit confirmation.</summary>
-procedure InvokeSafeDelete(Sender: TObject);
-var
-  Db: string;
-begin
-  if not DLNeedDb(Db) then Exit;
-  DLQNamePrefillThen(Db,
-    procedure(ADefault: string)
-    var
-      Q: string;
-      Apply: Boolean;
-    begin
-      if not DLAskQNameFrom(ADefault, Q) then Exit;
-      if not DLAskApply('Delete "' + Q + '" if and only if it has no references?', Apply) then Exit;
-      DLSaveAllIfApply(Apply);
-      DLRunReport(Format('safe-delete --name "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
-        'drag-lint-safe-delete.txt');
-    end);
-end;
-
-
 /// <summary>Opens the Extract Method dialog for the current selection. The
 /// implementation lives in DragLint.Plugin.Keyboard (it needs the key-binding
 /// reload path); Keyboard registers it in DLExtractMethodHandler on load.</summary>
@@ -8041,7 +8019,6 @@ begin
   AddWrappedItem(SubRefactor, 'Rename Symbol...'        , InvokeRename          );
   AddWrappedItem(SubRefactor, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
   AddWrappedItem(SubRefactor, 'Extract Method (selection)... (Ctrl+Alt+M)', InvokeExtractMethodMenu);
-  AddWrappedItem(SubRefactor, 'Safe Delete Symbol...'   , InvokeSafeDelete      );
   AddWrappedItem(SubRefactor, 'Enum Record Helper (symbol)...', InvokeCreateEnumHelper);
   AddWrappedItem(SubRefactor, 'Helpers of Type...'      , InvokeHelpersOf       );
   AddWrappedItem(SubRefactor, 'Allow a Finding on This Line...', InvokeAllowFinding);

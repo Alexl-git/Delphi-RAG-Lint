@@ -458,7 +458,9 @@ uses
   DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas',
   DLT.Area.V210n49b in 'areas\v210n49b\DLT.Area.V210n49b.pas',
   DragLint.Plugin.UnwithSpec in '..\..\src\delphi-plugin\DragLint.Plugin.UnwithSpec.pas',
-  DLT.Area.V210f11 in 'areas\v210f11\DLT.Area.V210f11.pas';
+  DLT.Area.V210f11 in 'areas\v210f11\DLT.Area.V210f11.pas',
+  DragLint.Plugin.SafeDeleteSpec in '..\..\src\delphi-plugin\DragLint.Plugin.SafeDeleteSpec.pas',
+  DLT.Area.V210f03 in 'areas\v210f03\DLT.Area.V210f03.pas';
 
 const
   EXIT_FAILED = 1;
