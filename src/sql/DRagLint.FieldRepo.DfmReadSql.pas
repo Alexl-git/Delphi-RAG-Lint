@@ -31,8 +31,8 @@ type
   /// <summary>A table of the FROM clause.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.DfmReadPlan.InFromOrder (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas) (+4 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql</para>
+  /// <para>Used by: DRagLint.FieldRepo.CacheOriginTrace.TablesOfSql (DRagLint.FieldRepo.CacheOriginTrace.pas) ?, DRagLint.FieldRepo.DfmReadPlan.InFromOrder (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlaceSeveral (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrSqlTable = record
@@ -66,8 +66,8 @@ type
   /// <summary>What a SELECT reads.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.FieldRepo.DfmReadSql.pas) ?, declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadFrom (DRagLint.FieldRepo.DfmReadSql.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource (DRagLint.FieldRepo.DfmReadSql.pas) (+10 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.V154.SqlText</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.FieldRepo.DfmReadSql.pas) ?, declaration (DRagLint.V154.SqlText.pas) ?, DRagLint.FieldRepo.CacheOriginTrace.TablesOfSql (DRagLint.FieldRepo.CacheOriginTrace.pas) ?, DRagLint.FieldRepo.DfmReadSql.ReadSelectSource (DRagLint.FieldRepo.DfmReadSql.pas) (+11 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.CacheOriginTrace, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmReadSql, DRagLint.FieldRepo.DfmWritePlan, DRagLint.FieldRepo.Handlers, DRagLint.FieldRepo.LookupSource, DRagLint.V154.SqlText</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrSqlSource = record
@@ -90,7 +90,7 @@ type
 /// as BDE and FireDAC name it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.SourceOf (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.LookupSource.SourceOfDataset (DRagLint.FieldRepo.LookupSource.pas), DRagLint.V154.SqlText.ReadSqlText (DRagLint.V154.SqlText.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.CacheOriginTrace.TablesOfSql (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmWritePlan.SourceOf (DRagLint.FieldRepo.DfmWritePlan.pas), DRagLint.FieldRepo.Handlers.FieldsOf (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.LookupSource.SourceOfDataset (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
 /// <para>Calls: Copy, Default, DRagLint.FieldRepo.DfmReadSql.AddEqualities, DRagLint.FieldRepo.DfmReadSql.FindAtDepthZero, DRagLint.FieldRepo.DfmReadSql.HasMacro, DRagLint.FieldRepo.DfmReadSql.IsKeyword, DRagLint.FieldRepo.DfmReadSql.IsSymbol, DRagLint.FieldRepo.DfmReadSql.NameRepeats, DRagLint.FieldRepo.DfmReadSql.ReadFrom, DRagLint.FieldRepo.DfmReadSql.ReadItem, DRagLint.FieldRepo.DfmReadSql.SelectListStart, DRagLint.FieldRepo.DfmReadSql.SplitItems, DRagLint.FieldRepo.DfmReadSql.Tokenize</para>
 /// <para>Returns: Default(TDfmrSqlSource)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 47 lines (full implementation)</para>
@@ -175,7 +175,7 @@ function SqlFieldColumn(const pSource: TDfmrSqlSource; const pField, pOrigin: st
 /// <returns>`TOOLS`.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.FromEntry (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.TableOfQualifier (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmWritePlan.SourceOf (DRagLint.FieldRepo.DfmWritePlan.pas) (+4 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.CacheOriginTrace.TCacheOriginTracer.DfmSource (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.CacheOriginTrace.TCacheOriginTracer.TextWrites (DRagLint.FieldRepo.CacheOriginTrace.pas), DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadSql.FromEntry (DRagLint.FieldRepo.DfmReadSql.pas), DRagLint.FieldRepo.DfmReadSql.ReadTable (DRagLint.FieldRepo.DfmReadSql.pas) (+6 more)</para>
 /// <para>Calls: System.StrUtils.MatchText, System.SysUtils.Trim, System.SysUtils.TStringHelper.DeQuotedString/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.LastIndexOfAny/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2, System.SysUtils.UpperCase/1</para>
 /// <seealso cref="System.StrUtils.MatchText"/>
 /// <seealso cref="System.SysUtils.Trim"/>

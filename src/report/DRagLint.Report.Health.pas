@@ -169,7 +169,13 @@ type
   end;
 
   /// <summary>The analysed health report. Owns its lists.</summary>
-  /// <remarks>Every list is sorted deterministically (see AnalyzeHealth); not thread-safe.</remarks>
+  /// <remarks>
+  /// Every list is sorted deterministically (see AnalyzeHealth); not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.AnalyzeHealth (DRagLint.Report.Health.pas), DRagLint.Report.Health.CollectSurprises (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.HealthToJson (DRagLint.Report.Health.pas) ?, DRagLint.Report.Health.HealthToText (DRagLint.Report.Health.pas) ? (+2 more)</para>
+  /// <para>Used in units: DRagLint.Report.Health, DRagLint.Report.HealthStore</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THealthReport = class
   strict private
     FGodNodes: TList<THealthRank>;
@@ -224,9 +230,17 @@ type
 /// <returns>Mean and population sd of the non-zero degrees, Value = max(HEALTH_MIN_DEGREE,
 /// ceil(Mean + HEALTH_SIGMA * Sd)) and the count of degrees &gt;= Value. An empty input gives Value =
 /// HEALTH_MIN_DEGREE and zero counts.</returns>
-/// <remarks>Mean + 3 sd: call-graph degrees are long-tailed, so this marks the outliers of THIS project (about
+/// <remarks>
+/// Mean + 3 sd: call-graph degrees are long-tailed, so this marks the outliers of THIS project (about
 /// the top 1 %) instead of a fixed number that is too low for a big project and too high for a small one; the
-/// floor keeps a tiny project from calling a routine with 4 callers a god.</remarks>
+/// floor keeps a tiny project from calling a routine with 4 callers a god.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Report.Health.CollectGods (DRagLint.Report.Health.pas)</para>
+/// <para>Calls: Default, Double, System.Math.Ceil/1</para>
+/// <para>Returns: Default(THealthThreshold)</para>
+/// <seealso cref="System.Math.Ceil"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function HealthThreshold(const pDegrees: TArray<Integer>): THealthThreshold;  // dl:ok unused-public-symbol@5a1b -- REVIEWED 2026-12-13 CHART-REPORT: public for the white-box tests (DLTester v169chartreport Analysis), which the engine index does not hold
 
 /// <summary>The role of a god node or unit.</summary>

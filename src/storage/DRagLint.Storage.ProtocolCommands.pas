@@ -41,7 +41,20 @@ type
 /// <param name="ANear">The index whose sends are read; must not be nil.</param>
 /// <param name="AFar">The counterpart index; must not be nil.</param>
 /// <returns>One record per command name, in name order (case-blind); empty when nothing is sent.</returns>
-/// <remarks>Read-only on both stores; the caller owns them. An index without the call_edges.edge_kind column counts every edge as a call.</remarks>
+/// <remarks>
+/// Read-only on both stores; the caller owns them. An index without the call_edges.edge_kind column counts every edge as a call.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.SentNotHandled.CommandsOf (DRagLint.Charts.Q.SentNotHandled.pas), DRagLint.V169.Sonar4.TSonar4Checks.SentNotHandled (DRagLint.V169.Sonar4.pas)</para>
+/// <para>Calls: Default, DRagLint.Core.Model.CallsOnlyEdgeSql, DRagLint.Storage.ProtocolCommands.ForRows, DRagLint.Storage.ProtocolCommands.TransportFileSql, DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryAdd, System.Generics.Collections.TList.Add (+6 more)</para>
+/// <para>Returns: nil; LFound.ToArray</para>
+/// <para>SQL: reads FILES, REFS, SYMBOLS</para>
+/// <seealso cref="DRagLint.Core.Model.CallsOnlyEdgeSql"/>
+/// <seealso cref="DRagLint.Storage.ProtocolCommands.ForRows"/>
+/// <seealso cref="DRagLint.Storage.ProtocolCommands.TransportFileSql"/>
+/// <seealso cref="DRagLint.Storage.SQLite.TSQLiteSymbolStore.HasCallEdgeKind"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SentCommands(const ANear, AFar: TSQLiteSymbolStore): TArray<TSentCommand>;
 
 implementation

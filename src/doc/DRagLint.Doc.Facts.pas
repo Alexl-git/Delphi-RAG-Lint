@@ -785,8 +785,8 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas), DRagLint.Query.ProjectNotes.FillBuildFacts (DRagLint.Query.ProjectNotes.pas)</para>
-    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName (+78 more)</para>
-    /// <para>Complexity: 92 (cyclomatic, outer body), 1257 lines (full implementation)</para>
+    /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses, DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols, DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName, DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNamesOfKind, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName (+79 more)</para>
+    /// <para>Complexity: 94 (cyclomatic, outer body), 1260 lines (full implementation)</para>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAccessorEchoUses"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindAllChildSymbols"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindCallersByName"/>
@@ -1060,12 +1060,22 @@ function SourceFilesRead: TArray<string>;
 /// <param name="pSym">An indexed symbol; any kind.</param>
 /// <returns>True for a function/procedure whose indexed Signature is empty and whose directives name
 /// `external` but not `overload`; False otherwise.</returns>
-/// <remarks>The clause is the SAME routine as its declaration, not an overload, and carries no parameter
+/// <remarks>
+/// The clause is the SAME routine as its declaration, not an overload, and carries no parameter
 /// list or result type of its own: the contract is documented once, on the full declaration. The doc
 /// writer therefore does not count it in "Overload k of n" (nor in a caller's /arity tag), and doc-drift
 /// does not demand a &lt;returns&gt; on it (1.70.1 DOCFIX, ORM3 COMMON uPipesBase). A real overload
 /// carries the `overload` directive, and a parameterless function still has its `: T` result in the
-/// Signature, so neither matches. Pure.</remarks>
+/// Signature, so neither matches. Pure.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Doc.Drift.TDocDrift.Analyze/4 (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.RoutineNameCount (DRagLint.Doc.Facts.pas), DRagLint.Doc.Facts.TDocFactsBuilder.Build (DRagLint.Doc.Facts.pas)</para>
+/// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
+/// <para>Returns: False; HasExternal</para>
+/// <seealso cref="System.SysUtils.LowerCase"/>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsExternalCompletionClause(const pSym: TSymbol): Boolean;
 
   /// <summary>Applies the display cap: a list of ATotal items shows all of them

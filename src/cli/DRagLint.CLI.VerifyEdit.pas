@@ -59,8 +59,20 @@ type
 /// from ParamStr.</param>
 /// <param name="pWrite">The edit.</param>
 /// <returns>Whether to write. An edit that could not be verified is written unless VerifyStrict is set.</returns>
-/// <remarks>Writes no file. The new errors, as `file(line): Error code: message` with the lines of the edited text, and one
-/// `verify-edits:` line go to standard error. Costs a start of DelphiLSP per call.</remarks>
+/// <remarks>
+/// Writes no file. The new errors, as `file(line): Error code: message` with the lines of the edited text, and one
+/// `verify-edits:` line go to standard error. Costs a start of DelphiLSP per call.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.FinalizeAndOutput (DRagLint.CLI.pas), DRagLint.CLI.FinishRename (DRagLint.CLI.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.VerifyEdit.PrintWriteReport, DRagLint.CLI.VerifyEdit.ReadOptions, DRagLint.CLI.VerifyEdit.TReport.ErrorCount, DRagLint.CLI.VerifyEdit.TVerifier.Create, DRagLint.CLI.VerifyEdit.TVerifier.VerifyWrite, Int64, System.SysUtils.Format/2</para>
+/// <para>Returns: Default(TWriteCheck)</para>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.PrintWriteReport"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.TReport.ErrorCount"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.TVerifier.Create"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.TVerifier.VerifyWrite"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CheckBeforeWrite(const pArgs: TArgs; const pWrite: TPlannedWrite): TWriteCheck;
 
 /// <summary>Runs `verify-edit`.</summary>
@@ -68,7 +80,19 @@ function CheckBeforeWrite(const pArgs: TArgs; const pWrite: TPlannedWrite): TWri
 /// LspTraceFile, AsJson and Format as parsed. --delphi-lsp-config, --max-dependants and --stdin are read from ParamStr.</param>
 /// <returns>0 ok, 1 errors, 2 not checked or wrong usage, 3 incomplete. With --stdin: 1 when any answer had errors, else the
 /// highest code of all answers.</returns>
-/// <remarks>Read-only: sources, settings and index are never written. DelphiLSP ends with the verb.</remarks>
+/// <remarks>
+/// Read-only: sources, settings and index are never written. DelphiLSP ends with the verb.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.VerifyEdit.Answer, DRagLint.CLI.VerifyEdit.AnswerLines, DRagLint.CLI.VerifyEdit.ReadOptions, DRagLint.CLI.VerifyEdit.TVerifier.Create, System.SysUtils.FindCmdLineSwitch/3, System.SysUtils.SameText/2, Writeln</para>
+/// <para>Returns: EXIT_UNCHECKED; if FromStdIn then AnswerLines(Verifier, Opts)</para>
+/// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.Answer"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.AnswerLines"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.ReadOptions"/>
+/// <seealso cref="DRagLint.CLI.VerifyEdit.TVerifier.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunVerifyEditVerb(const pArgs: TArgs): Integer;
 
 implementation

@@ -20,7 +20,7 @@ type
   /// process) on large trees where Matches is invoked tens of millions of
   /// times. Not thread-safe state is involved: Matches is a pure function.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]DRagLint.CLI.DoSelfTestGlob (DRagLint.CLI.pas), [drag-lint]DRagLint.Core.Indexer.DirPrunedByFilter (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve.EnqueueFile (DRagLint.Index.Closure.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [drag-lint]DRagLint.Index.Coverage.IsBuiltinPrune (DRagLint.Index.Coverage.pas), [drag-lint]DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored (DRagLint.Index.IgnoreFiles.pas), [drag-lint]DRagLint.Index.Reconcile.StaleNameReason (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas) ?</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.DoSelfTestGlob (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DropExcludedDocs (DRagLint.CLI.pas), [drag-lint]DRagLint.Core.Indexer.DirPrunedByFilter (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas), [drag-lint]DRagLint.Index.Closure.TClosureResolver.Resolve.EnqueueFile (DRagLint.Index.Closure.pas), [drag-lint]DRagLint.Index.Coverage.ComputeCoverage (DRagLint.Index.Coverage.pas), [drag-lint]DRagLint.Index.Coverage.IsBuiltinPrune (DRagLint.Index.Coverage.pas), [drag-lint]DRagLint.Index.IgnoreFiles.TIgnoreStack.IsIgnored (DRagLint.Index.IgnoreFiles.pas), [drag-lint]DRagLint.Index.Reconcile.StaleNameReason (DRagLint.Index.Reconcile.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf (DRagLint.Lint.ProjectRules.pas), [drag-lint]DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Core.Indexer, DRagLint.Index.Closure, DRagLint.Index.Coverage, DRagLint.Index.IgnoreFiles, DRagLint.Index.Reconcile, DRagLint.Lint.ProjectRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -52,7 +52,7 @@ type
       /// <returns>True if AName matches at least one pattern.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.DoSelfTestGlob (DRagLint.CLI.pas), DRagLint.Core.Indexer.DirPrunedByFilter (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.EnqueueFile (DRagLint.Index.Closure.pas), DRagLint.Lint.ProjectRules.TProjectLintRules.CheckLayering.LayerOf (DRagLint.Lint.ProjectRules.pas)</para>
+      /// <para>Called from: DRagLint.CLI.DoSelfTestGlob (DRagLint.CLI.pas), DRagLint.CLI.DropExcludedDocs (DRagLint.CLI.pas), DRagLint.Core.Indexer.DirPrunedByFilter (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TClosureResolver.Resolve.EnqueueFile (DRagLint.Index.Closure.pas) (+1 more)</para>
       /// <para>Calls: DRagLint.Index.Glob.GlobMatch, DRagLint.Index.Glob.Normalize</para>
       /// <para>Returns: False</para>
       /// <para>Pure</para>

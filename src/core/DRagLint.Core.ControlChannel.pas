@@ -833,8 +833,14 @@ function BatchStandDownTaken: Boolean;
 type
   /// <summary>1.69 L-CTRLPIPE: carries a TAKEN batch stand-down out of deep work (inside one file's
   /// analysis, inside the calls stage) to the handler that rolls that work's transaction back.</summary>
-  /// <remarks>Raised only by RaiseIfBatchStandDownTaken. A handler that sees it must roll back what it
-  /// wrote and re-raise (or end the run through BatchStandDownExit) -- never count it as a failure.</remarks>
+  /// <remarks>
+  /// Raised only by RaiseIfBatchStandDownTaken. A handler that sees it must roll back what it
+  /// wrote and re-raise (or end the run through BatchStandDownExit) -- never count it as a failure.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.ResolveCallsClearingFirst (DRagLint.CLI.pas) ?, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken (DRagLint.Core.ControlChannel.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas) ?, DRagLint.Index.DataFlowFacts.TDataFlowFacts.Collect (DRagLint.Index.DataFlowFacts.pas) ?, DRagLint.Storage.SQLite.TSQLiteSymbolStore.ResolveCallTargets (DRagLint.Storage.SQLite.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Core.ControlChannel, DRagLint.Core.Indexer, DRagLint.Index.DataFlowFacts, DRagLint.Storage.SQLite</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   EStandDownTaken = class(Exception);
 
   /// <summary>The host's close-and-exit for a taken stand-down; AStore is the writer store.</summary>
@@ -848,23 +854,37 @@ var
 /// <summary>A safe point INSIDE a transaction: raises EStandDownTaken when this run's batch channel has a
 /// stand-down request (taking it).</summary>
 /// <exception cref="EStandDownTaken">A stand-down was taken; the caller's handler rolls back.</exception>
-/// <remarks>Raises only on the main thread of a host that installed GBatchStandDownExit (index) with a batch
+/// <remarks>
+/// Raises only on the main thread of a host that installed GBatchStandDownExit (index) with a batch
 /// channel open; everywhere else (LSP, lint-all, data, reconcile heal, a worker thread) it never raises, so a
 /// poll site costs two checks. 1.69 L-CTRLPIPE: an indexing engine takes `stop-now` within a poll
-/// interval instead of answering `busy` until the next file.</remarks>
+/// interval instead of answering `busy` until the next file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.RunRoutineFactsHooks (DRagLint.Core.Indexer.pas), DRagLint.Index.DataFlowFacts.TCollector.RunInsensitive (DRagLint.Index.DataFlowFacts.pas), DRagLint.Index.DataFlowFacts.TCollector.Transfer (DRagLint.Index.DataFlowFacts.pas), DRagLint.Storage.SQLite.BeatStreamOpen (DRagLint.Storage.SQLite.pas) (+9 more)</para>
+/// <para>Calls: DRagLint.Core.ControlChannel.BatchStandDownTaken, System.SysUtils.Exception.Create/1</para>
+/// <seealso cref="DRagLint.Core.ControlChannel.BatchStandDownTaken"/>
+/// <seealso cref="System.SysUtils.Exception.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure RaiseIfBatchStandDownTaken;
 
 /// <summary>Ends the run on a taken stand-down after the caller rolled its transaction back.</summary>
 /// <param name="AStore">The writer store (TSQLiteSymbolStore); no transaction open on it.</param>
-/// <remarks>Calls GBatchStandDownExit, which does not return (Halt(CONTROL_EXIT_STOOD_DOWN)). Returns only
-/// when no exit is installed -- the caller then re-raises.</remarks>
+/// <remarks>
+/// Calls GBatchStandDownExit, which does not return (Halt(CONTROL_EXIT_STOOD_DOWN)). Returns only
+/// when no exit is installed -- the caller then re-raises.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.ResolveCallsClearingFirst (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas)</para>
+/// <para>Calls: GBatchStandDownExit</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure BatchStandDownExit(AStore: TObject);
 
 /// <summary>Releases the batch channel; when a request was taken, answers `exiting` first.</summary>
 /// <remarks>
 /// Call AFTER every store is closed. Safe when no channel is open.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Data.RunJob (DRagLint.CLI.Data.pas), DRagLint.CLI.LibraryFresh.RunLibraryFresh (DRagLint.CLI.LibraryFresh.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.StandDownIndexStore (DRagLint.CLI.pas)</para>
+/// <para>Called from: DRagLint.CLI.Data.RunJob (DRagLint.CLI.Data.pas), DRagLint.CLI.LibraryFresh.RunLibraryFresh (DRagLint.CLI.LibraryFresh.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas), DRagLint.CLI.RunLintAll (DRagLint.CLI.pas), DRagLint.CLI.StandDownIndexStore (DRagLint.CLI.pas)</para>
 /// <para>Calls: DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete, System.SysUtils.FreeAndNil</para>
 /// <seealso cref="DRagLint.Core.ControlChannel.TControlChannel.StandDownComplete"/>
 /// <seealso cref="System.SysUtils.FreeAndNil"/>

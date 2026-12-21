@@ -55,7 +55,7 @@ type
   /// for an inherited or generic member. Caller queries must run against THIS
   /// store, or they answer about a different symbol that shares the name.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.HandleHover (DRagLint.LSP.Server.pas) ? (+1 more)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.FillIntrinsicHover (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleHover (DRagLint.LSP.Server.pas) ? (+3 more)</para>
   /// <para>Used in units: DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -106,7 +106,7 @@ type
   /// <para>HaveOwnerFloor: the resolver found the owner TYPE but not the
   /// member; OwnerFloorType is that type and Sel is NOT the hovered symbol.</para>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas)</para>
+  /// <para>Used by: declaration (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.ResolveSymbolAt (DRagLint.LSP.Server.pas) ?, DRagLint.LSP.Server.TLSPServer.SelectDeclaredAt (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.SelectSymbolAt (DRagLint.LSP.Server.pas)</para>
   /// <para>Used in units: DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -227,8 +227,8 @@ type
   /// (full sync) and stored in TLiveDocuments; SYMBOL RESOLUTION still comes from the index, so the
   /// original reasoning is intact -- only the text under the caret is live.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas),
-  /// [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TakeDeferHover (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Create (DRagLint.LSP.Server.pas) ?</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]declaration (DRagLint.LSP.Server.pas) ?, [drag-lint]DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnnounceOpen (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Answer (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.AnswerOnWorker (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeCompletion (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeDefinition (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverText (DRagLint.LSP.Proxy.Merge.pas) ?,
+  /// [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.MergeDiagnostics (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NavAnswer (DRagLint.LSP.Proxy.Merge.pas) ?, [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.NoteWatchedFiles (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.PickupContext (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.RecordRequest (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.Server (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TakeDeferHover (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.TrackDocument (DRagLint.LSP.Proxy.Merge.pas), [drag-lint]DRagLint.LSP.Server.TLspServerContextAdapter.Create (DRagLint.LSP.Server.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.LSP.Proxy.Merge, DRagLint.LSP.Server</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -364,7 +364,7 @@ type
       end;
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Used by: declaration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas)</para>
+      /// <para>Used by: declaration (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.FileContext (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.HandleDidOpenOrSave (DRagLint.LSP.Server.pas)</para>
       /// <para>Used in units: DRagLint.LSP.Server</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AddBoundReferences"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.AnnounceProxyOpen"/>
@@ -1368,23 +1368,19 @@ type
       /// <returns>As for ComputeHover.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.Model.IntrinsicSignature, DRagLint.Core.Model.IsCompilerIntrinsic, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build (+33 more)</para>
+      /// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHover (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdown (DRagLint.LSP.Server.pas), DRagLint.LSP.Server.TLSPServer.ComputeHoverMarkdownOf (DRagLint.LSP.Server.pas)</para>
+      /// <para>Calls: Copy, Default, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.LiveDocs.TLiveDocuments.Readable, DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines, DRagLint.Core.Model.IsCompilerIntrinsic, DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines (+36 more)</para>
       /// <para>Returns: False; True</para>
-      /// <para>Complexity: 45 (cyclomatic, outer body), 336 lines (full implementation)</para>
+      /// <para>Complexity: 54 (cyclomatic, outer body), 344 lines (full implementation)</para>
       /// <para>Reads: FStores, FHoverFastOnly</para>
       /// <para>Mutates: AOut (out)</para>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
       /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Readable"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.ReadLines"/>
-      /// <seealso cref="DRagLint.Core.Model.IntrinsicSignature"/>
+      /// <seealso cref="DRagLint.Core.Model.IsCompilerIntrinsic"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
-      /// <param name="ADeclFile">'' = the symbol the position means to the index (SelectSymbolAt).
-      /// Otherwise the local path of the declaration the hover must describe (SelectDeclaredAt); no
-      /// indexed symbol there, or more than one, makes the result False.</param>
-      /// <param name="ADeclLine">1-based line in ADeclFile; read only with ADeclFile.</param>
       function ComputeHoverAt(const APath: string; ALine, ACol: Integer; out AOut: THoverComputation; const ADeclFile: string = ''; ADeclLine: Integer = 0): Boolean;
       /// <summary>1.71 HOVERLINK: the one symbol named AIdent whose declaration, forward
       /// declaration or implementation starts at a given line of a given file.</summary>
@@ -1733,8 +1729,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.LSP.Server.TLSPServer.DispatchMessage (DRagLint.LSP.Server.pas)</para>
-      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.PublishDiagnostics, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.Generics.Collections.TDictionary.AddOrSetValue, System.JSON.TJSONAncestor.Value, System.JSON.TJSONObject.GetValue, System.SysUtils.LowerCase/1</para>
-      /// <para>Reads: FOpenDocs   Writes: FLastOpenPath</para>
+      /// <para>Calls: DRagLint.Core.LiveDocs.TLiveDocuments.Remove, DRagLint.Core.LiveDocs.TLiveDocuments.SetText, DRagLint.LSP.Server.TLSPServer.FileFromUri, DRagLint.LSP.Server.TLSPServer.PublishDiagnostics, DRagLint.LSP.Server.TLSPServer.QueueContextNotification, DRagLint.LSP.Server.TLSPServer.StoresForFile, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.TryGetValue, System.JSON.TJSONAncestor.Value, System.JSON.TJSONObject.GetValue, System.SysUtils.LowerCase/1</para>
+      /// <para>Reads: FCtxCache, FOpenDocs   Writes: FLastOpenPath</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.Remove"/>
       /// <seealso cref="DRagLint.Core.LiveDocs.TLiveDocuments.SetText"/>
@@ -2128,7 +2124,7 @@ type
       /// writable store this server owns is the ephemeral single-unit index in
       /// %TEMP% (BuildEphemeralStore), which is never a project DB.
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Calls: DRagLint.LSP.Context.RegisteredLspFeatures, DRagLint.LSP.Context.TLspFeature.Create, DRagLint.LSP.Context.TLspFeature.Methods, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle, System.Classes.THandleStream.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TObjectDictionary.Create/2, System.Generics.Collections.TObjectList.Create/1, System.Generics.Collections.TQueue.Create/0</para>
+      /// <para>Calls: DRagLint.LSP.Context.RegisteredLspFeatures, DRagLint.LSP.Context.TLspFeature.Create, DRagLint.LSP.Context.TLspFeature.Methods, DRagLint.LSP.Server.SweepStaleEphemeralStores, DRagLint.LSP.Server.TLSPServer.OpenReaderStore, DRagLint.LSP.Server.TLspServerContextAdapter.Create, GetStdHandle, System.Classes.THandleStream.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey (+6 more)</para>
       /// <para>Overload 2 of 2</para>
       /// <para>constructor</para>
       /// <para>Reads: FStores, FStorePaths, FFeatures, FFeatureByMethod   Writes: FExceptionFacts, FStdIn, FLinter, FStores, FStorePaths, FStore, FSets, FCtxCache (+18 more)</para>
@@ -2137,7 +2133,6 @@ type
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Create"/>
       /// <seealso cref="DRagLint.LSP.Context.TLspFeature.Methods"/>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.OpenReaderStore"/>
-      /// <seealso cref="DRagLint.LSP.Server.TLspServerContextAdapter.Create"/>
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       constructor Create(const ADbPaths: TArray<string>); overload;
@@ -2557,7 +2552,7 @@ type
       /// <returns>The markdown; '' exactly when hover answers null.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.ComputeHover (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverAnswer (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
+      /// <para>Called from: DRagLint.LSP.Proxy.Merge.TProxyMergeEngine.HoverText (DRagLint.LSP.Proxy.Merge.pas), DRagLint.LSP.Server.TLspServerContextAdapter.HoverMarkdown (DRagLint.LSP.Server.pas)</para>
       /// <para>Calls: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt</para>
       /// <para>Returns: if ComputeHoverAt(APath, ALine0, ACol0, Comp) then Comp.MdValue</para>
       /// <seealso cref="DRagLint.LSP.Server.TLSPServer.ComputeHoverAt"/>
@@ -2613,12 +2608,23 @@ type
 /// -shm and -journal siblings) that a drag-lint process which no longer runs left in pDir.</summary>
 /// <param name="pDir">Folder to sweep, normally TPath.GetTempPath. Empty or missing sweeps nothing.</param>
 /// <returns>Number of files deleted.</returns>
-/// <remarks>A file is stale when the pid in its name is not this process and either no process runs under that
+/// <remarks>
+/// A file is stale when the pid in its name is not this process and either no process runs under that
 /// pid, or the process running under it was created after the file (the pid was reused). A file of a running
 /// owner, of this process, or whose name is not exactly an ephemeral store's is left alone. Best effort: a file
 /// that will not delete stays and is not counted; nothing is raised. TLSPServer.Create calls it on %TEMP% because
 /// the hard exits -- the --parent-pid watchdog's TerminateProcess, the proxy stand-down's ExitProcess, a killed
-/// engine -- never reach DropEphemeralStore, so the next server start removes what they left.</remarks>
+/// engine -- never reach DropEphemeralStore, so the next server start removes what they left.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.Create/1 (DRagLint.LSP.Server.pas)</para>
+/// <para>Calls: Cardinal, DRagLint.LSP.Server.EphemOwnerGone, System.SysUtils.DeleteFile, System.SysUtils.StrToInt64Def</para>
+/// <para>Catches: Exception (empty)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.LSP.Server.EphemOwnerGone"/>
+/// <seealso cref="System.SysUtils.DeleteFile"/>
+/// <seealso cref="System.SysUtils.StrToInt64Def"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SweepStaleEphemeralStores(const pDir: string): Integer;  // dl:ok unused-public-symbol@e7cc -- EPHEMTEMP 1.71: public so the DLTester area v171ephemtemp drives the sweep white-box; the tester is outside this project
 
 implementation

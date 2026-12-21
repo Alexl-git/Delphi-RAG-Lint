@@ -41,12 +41,30 @@ const
 
 type
   /// <summary>Checker entry points of v168 lane SCAGAPS; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV168SCARules = class
   public
     /// <summary>Declares the four rule ids of the lane (source-non-ascii OFF, the others ON).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V168.SCA.TV168SCARules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V168.SCA.TV168SCARules.CheckFile"/>
+    /// <seealso cref="DRagLint.V168.SCA.TV168SCARules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas from its parse tree: param-name-mismatch and inherited-called-twice.</summary>
     /// <param name="ACtx">The file being linted; Store is not used.</param>
@@ -72,7 +90,17 @@ type
 /// <summary>The parameter-name identifiers of a declArgs node, in order (one entry per declared name).</summary>
 /// <param name="AArgs">A declArgs node; may be null.</param>
 /// <returns>The identifier nodes; empty for a null node or no parameters.</returns>
-/// <remarks>Shared with the fixer.</remarks>
+/// <remarks>
+/// Shared with the fixer.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Fix.V168.SCA.ParamAt (DRagLint.Fix.V168.SCA.pas), DRagLint.V168.SCA.TScaRun.CheckParamNames (DRagLint.V168.SCA.pas)</para>
+/// <para>Calls: TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
+/// <seealso cref="TreeSitter.TTSNodeHelper.IsNull"/>
+/// <seealso cref="TreeSitter.TTSNodeHelper.NamedChild"/>
+/// <seealso cref="TreeSitter.TTSNodeHelper.NamedChildCount"/>
+/// <seealso cref="TreeSitter.TTSNodeHelper.NodeType"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ScaParamNames(const AArgs: TTSNode): TArray<TTSNode>;
 
 implementation

@@ -49,7 +49,8 @@ type
   TCondCopiesMode = (ccmOff, ccmAuto, ccmOn);
 
   /// <summary>What one run of the stage did.</summary>
-  /// <remarks>Field is the summary token ('copies=1', 'copies=0', 'copies=off',
+  /// <remarks>
+  /// Field is the summary token ('copies=1', 'copies=0', 'copies=off',
   /// 'copies=n/a'); Lines the stage's report, unindented, in print order;
   /// CopyPaths every copy the project index holds after the run (the caller adds
   /// them to its in-scope set); Evicted the copies removed (or, on a dry sweep,
@@ -57,7 +58,12 @@ type
   /// the one before the run (one added or one gone) -- the caller then re-derives
   /// EVERY call edge, because the resolve pass answers library lookups from the
   /// copies (LibraryOracle.SetShadow) and an edge of an unchanged project file
-  /// can move (COND-ORACLE request).</remarks>
+  /// can move (COND-ORACLE request).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Project.CondSelect.pas) ?, DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.CondSelect</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCondSelectRun = record
     Field     : string        ;
     Lines     : TArray<string>;
@@ -68,14 +74,20 @@ type
   end;
 
   /// <summary>What one run of the stage compares, besides the index and its indexer.</summary>
-  /// <remarks>Setting = settings.conditionalCopies ('' = COND_COPIES_DEFAULT);
+  /// <remarks>
+  /// Setting = settings.conditionalCopies ('' = COND_COPIES_DEFAULT);
   /// LibraryDbs = the platform library indexes (a manifest may split the library
   /// across sections; a missing file is skipped; none = n/a); Build = the project's
   /// active build; SearchPaths = the closure's search path (a copy's includes);
   /// Scope = the project's in-scope files (never empty: it bounds the eviction);
   /// DryEvict = --no-prune (report the evictions, delete nothing); LibraryResolve
   /// = the run resolves against a library (the section's libraryResolve key, or an
-  /// explicit --library-db) -- 'auto' copies only when it is True (OD-4).</remarks>
+  /// explicit --library-db) -- 'auto' copies only when it is True (OD-4).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Project.CondSelect.pas) ?, DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.Project.CondSelect.RunCondSelectStage (DRagLint.Project.CondSelect.pas) ?</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.Project.CondSelect</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCondSelectInputs = record
     Setting    : string        ;
     LibraryResolve: Boolean    ;
@@ -113,14 +125,28 @@ function CondProfileDelta(const AProject, ABase: TDefineProfile): TArray<string>
 /// <param name="AInputs">The setting, the libraries, the build, the search path,
 /// the scope and the dry-sweep flag (TCondSelectInputs).</param>
 /// <returns>The run's summary token, report lines, copies and evictions.</returns>
-/// <remarks>Not thread-safe; call on the indexing thread after the walk and
+/// <remarks>
+/// Not thread-safe; call on the indexing thread after the walk and
 /// before the link / resolve stages. Opens the libraries read-only. Every state
 /// that cannot compare (no library, an old library, another platform, setting
 /// off) holds NO copy: the stage then evicts what an earlier run copied. A
 /// library unit with no file_build row (a raw-text fallback such as FastMM4's
 /// translated FastMM4Messages.pas, or a pre-1.67 parse) is never copied: a
 /// raw-text parse reads every branch under every profile, so a copy would hold
-/// the same code; it is named in a NOTE.</remarks>
+/// the same code; it is named in a NOTE.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas)</para>
+/// <para>Calls: CondSeedPath, Default, DRagLint.Core.Interfaces.IIndexer.IndexFile, DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch, DRagLint.Core.Interfaces.ISymbolStore.EndFileBatch, DRagLint.Core.Interfaces.ISymbolStore.EvictOutOfScopeFiles, DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.HasProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.PutProjectCopies, DRagLint.Core.Interfaces.ISymbolStore.SetMetaValue (+28 more)</para>
+/// <para>Returns: Default(TCondSelectRun)</para>
+/// <para>Complexity: 28 (cyclomatic, outer body), 191 lines (full implementation)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.IIndexer.IndexFile"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.BeginFileBatch"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.EndFileBatch"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.EvictOutOfScopeFiles"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetProjectCopies"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunCondSelectStage(const AStore: ISymbolStore; const AIndexer: IIndexer;
   const AInputs: TCondSelectInputs): TCondSelectRun;
 

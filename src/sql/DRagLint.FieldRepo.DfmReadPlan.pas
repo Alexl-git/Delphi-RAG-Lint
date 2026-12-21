@@ -149,8 +149,8 @@ type
   /// <summary>What one change writes; parallel to the change set.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas) ? (+8 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.CLI.RepoGridRead.GridDatasetTables/4 (DRagLint.CLI.RepoGridRead.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddGridChange (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddRowChange (DRagLint.FieldRepo.DfmReadPlan.pas) (+9 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TDfmrChangeItem = record
@@ -201,7 +201,7 @@ type
   /// <summary>Where the fields of a dataset come from (SourceOf).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.Index.RepoCopy.pas) ?, DRagLint.FieldRepo.DfmReadPlan.FieldSource (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas) (+13 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadPlan.pas) ?, declaration (DRagLint.Index.RepoCopy.pas) ?, DRagLint.FieldRepo.DfmReadPlan.FieldSource (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.DfmReadPlan.SourceOf (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLookup (DRagLint.FieldRepo.DfmReadPlan.pas) (+14 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.DfmReadPlan, DRagLint.Index.RepoCopy</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -607,7 +607,7 @@ procedure RegisterDfmrPlanExtension(const pExtension: TDfmrPlanExtension);
 /// checked, a FORM relation offered for a join on a parent key without an FK unchecked (ruling XQ6), and an input that
 /// goes through an offered relation unchecked.</para>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Execute (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables/4 (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.Handlers.TFormPlan.Execute (DRagLint.FieldRepo.Handlers.pas), DRagLint.FieldRepo.ReconcileRun.BuildReconcileReport (DRagLint.FieldRepo.ReconcileRun.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Execute, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
 /// <para>Returns: VRead.Execute(pFiles, pDataset)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create"/>
@@ -646,14 +646,13 @@ function TableFieldsOf(pRepo: TFDConnection; const pTable: string): TArray<TFrSe
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoDfm.ReadOnRepo (DRagLint.CLI.RepoDfm.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.ChangeSet.ApplyLogLine, DRagLint.FieldRepo.DfmReadPlan.ApplyField, DRagLint.FieldRepo.DfmReadPlan.ApplyGrid, DRagLint.FieldRepo.DfmReadPlan.ApplyHome, DRagLint.FieldRepo.DfmReadPlan.ApplyInput, DRagLint.FieldRepo.DfmReadPlan.ApplyRelation, DRagLint.FieldRepo.DfmReadPlan.CheckChosen</para>
+/// <para>Calls: DRagLint.FieldRepo.CacheOrigin.SaveCacheOrigins, DRagLint.FieldRepo.ChangeSet.ApplyLogLine, DRagLint.FieldRepo.DfmReadPlan.ApplyField, DRagLint.FieldRepo.DfmReadPlan.ApplyGrid, DRagLint.FieldRepo.DfmReadPlan.ApplyHome, DRagLint.FieldRepo.DfmReadPlan.ApplyInput, DRagLint.FieldRepo.DfmReadPlan.ApplyRelation, DRagLint.FieldRepo.DfmReadPlan.CheckChosen, DRagLint.FieldRepo.GridColumnEvents.ApplyLayoutEventChange, DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
 /// <seealso cref="DRagLint.FieldRepo.ChangeSet.ApplyLogLine"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyField"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyGrid"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyHome"/>
-/// <seealso cref="DRagLint.FieldRepo.DfmReadPlan.ApplyInput"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyDfmRead(pRepo: TFDConnection; const pPlan: TDfmrPlan; const pChosen: TArray<TFrChange>): TArray<string>;

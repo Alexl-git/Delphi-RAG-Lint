@@ -28,8 +28,22 @@ function ResolveCallPathEndpoint(const AStore: ISymbolStore; const AName: string
 /// <param name="ACallsOnly">True walks call edges only (drops address-of edges, as call-path --calls-only).</param>
 /// <returns>The symbol ids of the path, source first and target last (a source that is itself a target is a
 /// one-element path); an empty array when no path exists within the cap.</returns>
-/// <remarks>Ties are broken by edge order as the store returns it, so the answer is deterministic per DB.
-/// A cycle is walked once (visited set).</remarks>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add; via System.Generics.Collections.TDictionary.GetItem</exception>
+/// <remarks>
+/// Ties are broken by edge order as the store returns it, so the answer is deterministic per DB.
+/// A cycle is walked once (visited set).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.CallGraph.DoCallPath (DRagLint.CLI.CallGraph.pas), DRagLint.MCP.Server.ShortestPathText (DRagLint.MCP.Server.pas)</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks, DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol, DRagLint.Core.Model.CallEdgesOnly, DRagLint.Query.CallPath.FindShortestCallPath.Visit, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetItem, System.Generics.Collections.TDictionary.TryGetValue (+7 more)</para>
+/// <para>Returns: nil; PathIds.ToArray</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 82 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindDispatchLinks"/>
+/// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetCallEdgesFromSymbol"/>
+/// <seealso cref="DRagLint.Core.Model.CallEdgesOnly"/>
+/// <seealso cref="DRagLint.Query.CallPath.FindShortestCallPath.Visit"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindShortestCallPath(const AStore: ISymbolStore; const AFromIds, AToIds: TArray<Int64>;
   AMaxDepth: Integer; ACallsOnly: Boolean): TArray<Int64>;
 

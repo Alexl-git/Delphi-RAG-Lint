@@ -85,7 +85,7 @@ type
   /// first token (see TTok).
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Convert.UnitRules.pas) ?, DRagLint.Convert.UnitRules.ParseClause (DRagLint.Convert.UnitRules.pas), DRagLint.Convert.UnitRules.TUnitRulePlanner.IsPresent (DRagLint.Convert.UnitRules.pas) ?, DRagLint.Convert.UnitRules.TUnitRulePlanner.RecordKeeps (DRagLint.Convert.UnitRules.pas) ?, DRagLint.Convert.UnitRules.TUnitRulePlanner.SectionOf (DRagLint.Convert.UnitRules.pas) ? (+8 more)</para>
-  /// <para>Used in units: DRagLint.Convert.UnitRules, DRagLint.Report.CyclePlan</para>
+  /// <para>Used in units: DRagLint.Convert.UnitRules, DRagLint.FieldRepo.OrmUses, DRagLint.Report.CyclePlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TUsesEntry = record

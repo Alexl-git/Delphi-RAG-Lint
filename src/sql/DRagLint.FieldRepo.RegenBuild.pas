@@ -248,7 +248,14 @@ type
   end;
 
   /// <summary>A row source that can start a table at a row number (resume, SPEC-PIPEMOD 5.3 / 3.8).</summary>
-  /// <remarks>Same thread and call order rules as IRegenRowSource; OpenTableAt replaces OpenTable.</remarks>
+  /// <remarks>
+  /// Same thread and call order rules as IRegenRowSource; OpenTableAt replaces OpenTable.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.RegenAdapter.pas) ?, DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.PipeMod.RegenAdapter</para>
+  /// <para>Implemented by: TPipeModRowSource</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IRegenRowSourceResumable = interface
     ['{8E5D1A3C-7B42-4F6E-9D08-2C6A4B1E3F75}']
     /// <summary>Starts reading one table after its first pSkipRows rows (in the load's OrderBy order).</summary>
@@ -259,7 +266,14 @@ type
   end;
 
   /// <summary>A row sink whose WriteBatch is durable when it returns (one transaction per batch, SPEC-PIPEMOD R5).</summary>
-  /// <remarks>Same thread and call order rules as IRegenRowSink; OpenTableAt replaces OpenTable.</remarks>
+  /// <remarks>
+  /// Same thread and call order rules as IRegenRowSink; OpenTableAt replaces OpenTable.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.RegenAdapter.pas) ?, DRagLint.FieldRepo.RegenBuild.PumpTableJournaled (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.FieldRepo.RegenBuild.RestartReason (DRagLint.FieldRepo.RegenBuild.pas) ?</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.PipeMod.RegenAdapter</para>
+  /// <para>Implemented by: TPipeModRowSink</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IRegenRowSinkResumable = interface
     ['{3A9F6C21-D84B-4E07-B5A2-6F1C8E0D7B49}']
     /// <summary>Rows the target holds for the table now.</summary>
@@ -497,10 +511,24 @@ function PumpTable(const pSource: IRegenRowSource; const pSink: IRegenRowSink; c
 /// <returns>Rows of the table the target holds at the end (a resumed table counts its earlier batches).</returns>
 /// <exception cref="ERgBuildError">A resume was asked but source or sink is not resumable; or the source's count differs
 /// from the interrupted run's ("source changed since the interrupted run").</exception>
-/// <remarks>Without both resumable interfaces it is PumpTable plus a TABLE-BEGIN line saying "resumable=no". A resume
+/// <remarks>
+/// Without both resumable interfaces it is PumpTable plus a TABLE-BEGIN line saying "resumable=no". A resume
 /// continues mid-table only for a table with OrderBy whose target count equals the journal's rows_total; otherwise the
 /// sink's table is truncated and loaded again from row 0 (RESUMED ... restarted). The sink is not closed when a call
-/// raises; the caller's error path rolls back.</remarks>
+/// raises; the caller's error path rolls back.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.FieldRepo.RegenBuildFb.TBuild.PumpJournaled (DRagLint.FieldRepo.RegenBuildFb.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch, DRagLint.FieldRepo.RegenBuild.IRegenRowSinkResumable.Chain, DRagLint.FieldRepo.RegenBuild.IRegenRowSinkResumable.OpenTableAt, DRagLint.FieldRepo.RegenBuild.IRegenRowSinkResumable.Truncate, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.CloseTable, DRagLint.FieldRepo.RegenBuild.IRegenRowSource.ReadBatch, DRagLint.FieldRepo.RegenBuild.IRegenRowSourceResumable.OpenTableAt, DRagLint.FieldRepo.RegenBuild.PumpTable (+7 more)</para>
+/// <para>Returns: PumpTable(pSource, pSink, pLoad, pBatchRows, pSourceRows); VStart + pSink.CloseTable</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 65 lines (full implementation)</para>
+/// <para>Mutates: pSourceRows (out)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.CloseTable"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSink.WriteBatch"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSinkResumable.Chain"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSinkResumable.OpenTableAt"/>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.IRegenRowSinkResumable.Truncate"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PumpTableJournaled(const pSource: IRegenRowSource; const pSink: IRegenRowSink; const pLoad: TRgLoad;
   pBatchRows: Integer; const pJournal: TProc<string, string>; const pResume: TRgTableJournal; out pSourceRows: Int64): Int64;
 
@@ -508,7 +536,17 @@ function PumpTableJournaled(const pSource: IRegenRowSource; const pSink: IRegenR
 /// <param name="pJournal">journal.txt text.</param>
 /// <param name="pTable">The table (exact name).</param>
 /// <returns>Begun / Done / the source count of the last TABLE-BEGIN / the last BATCH after it (Last.Batch = -1 none).</returns>
-/// <remarks>Pure. A TABLE-BEGIN starts the table again (row 0): it resets Done and Last. A RESUMED line changes nothing.</remarks>
+/// <remarks>
+/// Pure. A TABLE-BEGIN starts the table again (row 0): it resets Done and Last. A RESUMED line changes nothing.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Calls: Default, DRagLint.FieldRepo.RegenBuild.JournalValue, System.SysUtils.StrToInt64Def, System.SysUtils.StrToIntDef, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Returns: Default(TRgTableJournal)</para>
+/// <seealso cref="DRagLint.FieldRepo.RegenBuild.JournalValue"/>
+/// <seealso cref="System.SysUtils.StrToInt64Def"/>
+/// <seealso cref="System.SysUtils.StrToIntDef"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function JournalTableState(const pJournal, pTable: string): TRgTableJournal;  // dl:ok unused-public-symbol@8c5f -- REVIEWED 2026-12-05 v167 PIPEMOD-FB: the resume reader of SPEC-PIPEMOD 3.8; RegenBuildTests J2-J9 call it (outside the cli project); regen-build --resume (1.68) is its production caller
 
 implementation

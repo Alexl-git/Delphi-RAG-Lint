@@ -56,8 +56,8 @@ type
   /// <summary>A refusal of the model (a text the writer or parser cannot keep faithful); the message is the PowerShell throw text.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ItemNumber (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.CheckAscii (DRagLint.Charts.Trace.Chart.pas) (+9 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Walk</para>
+  /// <para>Used by: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.ItemNumber (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ResolveInto (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Calc.TCalcFactsReader.ReadHandler (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Chart.TChartBuilder.CheckAscii (DRagLint.Charts.Trace.Chart.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   EChartsTrace = class(Exception);
@@ -125,8 +125,8 @@ type
   /// Owns Children. The walker fields (Line .. Omits) are set by Trace.Walk and ignored by
   /// WriteFormA; they are Add-Member properties in the PowerShell. Number is assigned by WriteFormA.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.Disown/1 (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.Disown/2 (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Trace.FormA.NewTraceStep (DRagLint.Charts.Trace.FormA.pas) (+43 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Walk</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.Disown/1 (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.Disown/2 (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Create (DRagLint.Charts.Q.RoundTrip.pas) ?, DRagLint.Charts.Trace.FormA.NewTraceStep (DRagLint.Charts.Trace.FormA.pas) (+52 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Anchor, DRagLint.Charts.Trace.Calc, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow, DRagLint.Charts.Trace.FormA, DRagLint.Charts.Trace.Walk</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTraceItem = class
@@ -246,8 +246,8 @@ type
   /// <remarks>
   /// Owns Sections and everything under them. Free it when done.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.Chart.TChartBuilder.Create (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.Chart.TraceChart (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.FormA.NewTrace (DRagLint.Charts.Trace.FormA.pas) (+6 more)</para>
-  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.FormA</para>
+  /// <para>Used by: declaration (DRagLint.Charts.Q.RoundTrip.pas) ?, declaration (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.Chart.TChartBuilder.Create (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.Chart.TraceChartLanes (DRagLint.Charts.Trace.Chart.pas) ?, DRagLint.Charts.Trace.FormA.NewTrace (DRagLint.Charts.Trace.FormA.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.Charts.Q.RoundTrip, DRagLint.Charts.Trace.Chart, DRagLint.Charts.Trace.DataFlow, DRagLint.Charts.Trace.FormA</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TTrace = class
@@ -533,7 +533,7 @@ function WriteFormA(pTrace: TTrace): string;
 /// <exception cref="EChartsTrace">E-EOL (bare LF or no final CRLF), E-NO-END, E-COUNTS, or an unparseable line.</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.Emit (DRagLint.Charts.Q.RoundTrip.pas)</para>
+/// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.DrawnDot (DRagLint.Charts.Q.RoundTrip.pas)</para>
 /// <para>Calls: Default, DRagLint.Charts.Trace.FormA.AddTraceSection, DRagLint.Charts.Trace.FormA.CheckCount, DRagLint.Charts.Trace.FormA.Grp, DRagLint.Charts.Trace.FormA.NewTrace, DRagLint.Charts.Trace.FormA.NewTraceCond, DRagLint.Charts.Trace.FormA.NewTraceFacet, DRagLint.Charts.Trace.FormA.NewTraceStep, DRagLint.Charts.Trace.FormA.Refuse, DRagLint.Charts.Trace.FormA.Rx (+6 more)</para>
 /// <para>Returns: NewTrace('x', 'x', 'x', 'x', 'x', 'x', 'x')</para>
 /// <para>Complexity: 27 (cyclomatic, outer body), 132 lines (full implementation)</para>

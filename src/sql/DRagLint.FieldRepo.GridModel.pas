@@ -44,7 +44,7 @@ type
   /// Stored in DL_GRID_COLUMNS.VIEW_CLASS as the Delphi class name (FrViewClassName). New values are appended
   /// only: arrays indexed by the type exist in GridWrite.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, declaration (DRagLint.FieldRepo.GridModel.pas) ?, DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridModel.FrViewClassFromName (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.FrViewClassName (DRagLint.FieldRepo.GridModel.pas) ? (+4 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.EventGen.pas) ?, declaration (DRagLint.FieldRepo.GridColumnEvents.pas) ?, DRagLint.CLI.RepoGridWrite.LoadRequest (DRagLint.CLI.RepoGridWrite.pas) ?, DRagLint.FieldRepo.GridColumnEvents.ColumnEventLayout (DRagLint.FieldRepo.GridColumnEvents.pas) ?, DRagLint.FieldRepo.GridModel.FrViewClassFromName (DRagLint.FieldRepo.GridModel.pas) (+6 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrGridViewClass = (fgvCxGridDBTableView, fgvDBGrid, fgvCxGridDBBandedTableView, fgvCxGridDBLayoutView);
@@ -72,8 +72,8 @@ type
   /// the code bodies are 1.61).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.GridModel.pas), declaration (DRagLint.FieldRepo.GridRead.pas), DRagLint.CLI.RepoGridRead.ColumnJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridModel.DecodeColumnEvents (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.EncodeColumnEvents (DRagLint.FieldRepo.GridModel.pas) (+7 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridWrite</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridModel.pas), DRagLint.CLI.RepoGridRead.ColumnJson (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.GridModel.DecodeColumnEvents (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridModel.EncodeColumnEvents (DRagLint.FieldRepo.GridModel.pas) (+12 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridWrite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrColumnEvent = record
@@ -90,8 +90,8 @@ type
   /// and Column.Properties stay ''. An unbound column has Column.FieldName = the EntryName of its unbound entry and
   /// UnboundKind &lt;&gt; fukNone.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.GridModel.ReadColumn (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.NewColumn (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddColumnInfo (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadCxColumns (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadGridColumns (DRagLint.FieldRepo.GridWrite.pas) (+28 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridWrite</para>
+  /// <para>Used by: DRagLint.FieldRepo.GridModel.ReadColumn (DRagLint.FieldRepo.GridModel.pas), DRagLint.FieldRepo.GridRead.NewColumn (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddColumnInfo (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadCxColumns (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ReadGridColumns (DRagLint.FieldRepo.GridWrite.pas) (+29 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.CLI.RepoGridWrite, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.GridModel, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridReadPlan, DRagLint.FieldRepo.GridWrite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrGridColumnInfo = record

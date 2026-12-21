@@ -55,15 +55,14 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.OpenWritableStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoPropTree.KindLabel (+22 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.JsonRowsSource, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.OpenWritableStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WithLineEnd, DRagLint.CLI.Common.WriteStdoutDocument/1 (+19 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 27 (cyclomatic, outer body), 193 lines (full implementation)</para>
+/// <para>Complexity: 27 (cyclomatic, outer body), 192 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenWritableStore"/>
 /// <seealso cref="DRagLint.CLI.Common.ReportNotFoundFor"/>
-/// <seealso cref="DRagLint.CLI.Common.StaleDbRefusesRun"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoPropTree(const AArgs: TArgs): Integer;
@@ -125,7 +124,7 @@ function DoConvertValidate(const AArgs: TArgs): Integer;
 /// ReemitComponent, and serializes the result. Read-only against the store.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.ConvertClassIn, DRagLint.CLI.Convert.DoConvertReemit.ArrJson, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.CLI.Convert.UnreachableJson, DRagLint.Convert.CastLib.ParseCastLib (+15 more)</para>
+/// <para>Calls: Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.AmbiguousArgMessage, DRagLint.CLI.Convert.ConvertClassIn, DRagLint.CLI.Convert.DoConvertReemit.ArrJson, DRagLint.CLI.Convert.QualifyConvertArg, DRagLint.CLI.Convert.UnreachableJson, DRagLint.Convert.CastLib.ParseCastLib (+15 more)</para>
 /// <para>Returns: 2; 1</para>
 /// <para>Complexity: 15 (cyclomatic, outer body), 184 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>
@@ -208,9 +207,9 @@ function DoConvertReemit(const AArgs: TArgs): Integer;
 /// convert-validate. Read-only.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoConvertScaffold.FromCandidates, DRagLint.CLI.Convert.DoConvertScaffold.IsValidTarget, DRagLint.CLI.Convert.DoConvertScaffold.LeafLower (+20 more)</para>
+/// <para>Calls: Copy, Default, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.ConsumerDbs.ResolveConsumerDbs, DRagLint.CLI.Convert.DoConvertScaffold.FromCandidates, DRagLint.CLI.Convert.DoConvertScaffold.IsValidTarget, DRagLint.CLI.Convert.DoConvertScaffold.LeafLower (+23 more)</para>
 /// <para>Returns: 2; 1; 0</para>
-/// <para>Complexity: 30 (cyclomatic, outer body), 312 lines (full implementation)</para>
+/// <para>Complexity: 30 (cyclomatic, outer body), 315 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.Common.OpenReadOnlyStore"/>

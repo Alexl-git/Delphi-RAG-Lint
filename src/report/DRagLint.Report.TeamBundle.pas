@@ -109,7 +109,16 @@ function TeamPath(const pPath, pRoot: string): string;
 /// <param name="pRoot">The fingerprint root.</param>
 /// <returns>pText with every path under pRoot made relative, every other full path cut to its last name, and a
 /// user's profile folder written as "~".</returns>
-/// <remarks>Pure: the same message in two checkouts gives the same text.</remarks>
+/// <remarks>
+/// Pure: the same message in two checkouts gives the same text.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.TeamExport.BundleFindings (DRagLint.CLI.TeamExport.pas)</para>
+/// <para>Calls: System.SysUtils.IncludeTrailingPathDelimiter, System.SysUtils.StringReplace, System.SysUtils.TStringHelper.Replace/2</para>
+/// <seealso cref="System.SysUtils.IncludeTrailingPathDelimiter"/>
+/// <seealso cref="System.SysUtils.StringReplace"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TeamText(const pText, pRoot: string): string;
 
 /// <summary>A file name made from a project, branch or revision name.</summary>
@@ -129,7 +138,21 @@ function TeamBundlePath(const pStore: string; const pBundle: TTeamBundle): strin
 /// <param name="pBundle">The bundle.</param>
 /// <returns>The path written.</returns>
 /// <exception cref="ETeamBundle">The folder or the file cannot be written; an earlier bundle is then unchanged.</exception>
-/// <remarks>Written beside its target under a temporary name and renamed, so a reader never sees half a file.</remarks>
+/// <remarks>
+/// Written beside its target under a temporary name and renamed, so a reader never sees half a file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.TeamExport.ExportTeamBundle (DRagLint.CLI.TeamExport.pas)</para>
+/// <para>Calls: DRagLint.Report.TeamBundle.RenameOver, DRagLint.Report.TeamBundle.TeamBundlePath, DRagLint.Report.TeamBundle.WriteZip, System.SysUtils.DeleteFile, System.SysUtils.Exception.CreateFmt, System.SysUtils.Exception.RaiseOuterException, System.SysUtils.ExtractFileDir</para>
+/// <para>Returns: TeamBundlePath(pStore, pBundle)</para>
+/// <para>Catches: Exception (swallowed)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Report.TeamBundle.RenameOver"/>
+/// <seealso cref="DRagLint.Report.TeamBundle.TeamBundlePath"/>
+/// <seealso cref="DRagLint.Report.TeamBundle.WriteZip"/>
+/// <seealso cref="System.SysUtils.DeleteFile"/>
+/// <seealso cref="System.SysUtils.Exception.CreateFmt"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SaveTeamBundle(const pStore: string; const pBundle: TTeamBundle): string;
 
 /// <summary>Reads a bundle.</summary>

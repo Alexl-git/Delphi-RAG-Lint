@@ -32,7 +32,17 @@ function FindRandomOrder(const ASql: TSqlTokens): TArray<TSqlHit>;
 /// <param name="AComplete">False when the program may still add to the text: a query that runs to the end of the text is
 /// then left alone.</param>
 /// <returns>At most one hit per query; nil when none.</returns>
-/// <remarks>Silent for CROSS JOIN, a table limited by = or IN, a derived table, a selectable procedure and a one-row system table.</remarks>
+/// <remarks>
+/// Silent for CROSS JOIN, a table limited by = or IN, a derived table, a selectable procedure and a one-row system table.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V210.SchemaRules.TFileTexts.Check (DRagLint.V210.SchemaRules.pas)</para>
+/// <para>Calls: Default, DRagLint.V200.SqlShape.TSqlToken.IsWord, DRagLint.V210.SqlQuery.TQueryReader.Run, DRagLint.V210.SqlScript.SqlHit, System.SysUtils.Format/2</para>
+/// <seealso cref="DRagLint.V200.SqlShape.TSqlToken.IsWord"/>
+/// <seealso cref="DRagLint.V210.SqlQuery.TQueryReader.Run"/>
+/// <seealso cref="DRagLint.V210.SqlScript.SqlHit"/>
+/// <seealso cref="System.SysUtils.Format"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindUnjoinedTables(const ASql: TSqlTokens; AComplete: Boolean): TArray<TSqlHit>;
 
 /// <summary>A search for one item inside a delimited list that a column holds.</summary>

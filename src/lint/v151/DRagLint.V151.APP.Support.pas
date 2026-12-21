@@ -113,14 +113,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.Support.TAppSrc.Create (DRagLint.V151.APP.Support.pas)</para>
-    /// <para>Calls: Copy, DRagLint.V151.APP.Support.TAppSrc.Mask.Blank, System.Generics.Collections.TList.Add, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/2, System.SysUtils.TStringHelper.ToCharArray/0, System.SysUtils.UpperCase/1</para>
-    /// <para>Complexity: 30 (cyclomatic, outer body), 92 lines (full implementation)</para>
+    /// <para>Calls: CharInSet, Copy, DRagLint.V151.APP.Support.TAppSrc.Mask.Blank, DRagLint.V151.APP.Support.TAppSrc.Mask.TextBlockEnd, Odd, QuoteRun, System.Generics.Collections.TList.Add, System.SysUtils.Trim, System.SysUtils.TStringHelper.IndexOf/2, System.SysUtils.TStringHelper.ToCharArray/0, System.SysUtils.UpperCase/1</para>
+    /// <para>Complexity: 32 (cyclomatic, outer body), 129 lines (full implementation)</para>
     /// <para>Reads: FRaw, FLineStarts, FDirs   Writes: FLineStarts, FMasked</para>
     /// <seealso cref="DRagLint.V151.APP.Support.TAppSrc.Mask.Blank"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="System.SysUtils.Trim"/>
     /// <seealso cref="System.SysUtils.TStringHelper.IndexOf"/>
-    /// <seealso cref="System.SysUtils.TStringHelper.ToCharArray"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Mask;

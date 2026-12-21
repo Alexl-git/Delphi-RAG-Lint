@@ -238,7 +238,8 @@ function ParseSignatureParams(const ASignature: string): TArray<TParamPart>;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
-/// <para>Calls: DRagLint.Hover.Renderer.KindQualifier, DRagLint.Hover.Renderer.ParseSignatureParams, DRagLint.Hover.Renderer.ReturnTypeFromSig</para>
+/// <para>Calls: DRagLint.Hover.Renderer.HoverDocLines, DRagLint.Hover.Renderer.KindQualifier, DRagLint.Hover.Renderer.ParseSignatureParams, DRagLint.Hover.Renderer.ReturnTypeFromSig</para>
+/// <seealso cref="DRagLint.Hover.Renderer.HoverDocLines"/>
 /// <seealso cref="DRagLint.Hover.Renderer.KindQualifier"/>
 /// <seealso cref="DRagLint.Hover.Renderer.ParseSignatureParams"/>
 /// <seealso cref="DRagLint.Hover.Renderer.ReturnTypeFromSig"/>
@@ -263,7 +264,7 @@ function BuildHoverModel(const ASym: TSymbol; const ADoc: TParsedDoc; const AUni
 /// <para>Returns: SB.ToString</para>
 /// <para>Overload 2 of 2</para>
 /// <para>Pure</para>
-/// <para>Complexity: 12 (cyclomatic, outer body), 80 lines (full implementation)</para>
+/// <para>Complexity: 14 (cyclomatic, outer body), 89 lines (full implementation)</para>
 /// <para>Directives: overload</para>
 /// <seealso cref="DRagLint.Core.Model.JsonEscape"/>
 /// <seealso cref="DRagLint.Doc.Regions.TDocRegions.StripForDisplay"/>

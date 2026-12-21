@@ -16,11 +16,22 @@ uses
 
 type
   /// <summary>State of a compiler switch at one place of a unit.</summary>
-  /// <remarks>ssUnknown: the last directive stands inside a conditional.</remarks>
+  /// <remarks>
+  /// ssUnknown: the last directive stands inside a conditional.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.RecordFacts.pas), DRagLint.V210.RecordFacts.TSwitchMap.FullBoolean (DRagLint.V210.RecordFacts.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSwitchState = (ssDefault, ssOn, ssOff, ssUnknown);
 
   /// <summary>The $B and $A directives of one unit, read from the text on disk.</summary>
-  /// <remarks>Comments and strings are skipped. Include files are not followed.</remarks>
+  /// <remarks>
+  /// Comments and strings are skipped. Include files are not followed.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.RecordFacts.pas) ?, DRagLint.V210.BooleanEval.CheckBooleanEval (DRagLint.V210.BooleanEval.pas) ?, DRagLint.V210.RecordFacts.TTypeFactReader.OpenScope (DRagLint.V210.RecordFacts.pas), DRagLint.V210.RecordFacts.TTypeFactReader.Switches (DRagLint.V210.RecordFacts.pas) ?</para>
+  /// <para>Used in units: DRagLint.V210.BooleanEval, DRagLint.V210.RecordFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSwitchMap = class
   strict private type
     TEntry = record
@@ -72,7 +83,13 @@ type
   end;
 
   /// <summary>Answers type facts for the unit being linted.</summary>
-  /// <remarks>Not thread-safe; lives for one CheckFile call, because it keeps nodes of the parse cache.</remarks>
+  /// <remarks>
+  /// Not thread-safe; lives for one CheckFile call, because it keeps nodes of the parse cache.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.BooleanEval.pas) ?, declaration (DRagLint.V210.DataShapes.pas) ?, declaration (DRagLint.V210.ExceptionFlow.pas) ?, DRagLint.V210.BooleanEval.CheckBooleanEval (DRagLint.V210.BooleanEval.pas) ?, DRagLint.V210.DataShapes.TV210DataShapeRules.CheckFile (DRagLint.V210.DataShapes.pas) (+13 more)</para>
+  /// <para>Used in units: DRagLint.V210.BooleanEval, DRagLint.V210.DataShapes, DRagLint.V210.ExceptionFlow, DRagLint.V210.HidesRtl, DRagLint.V210.KeyRules, DRagLint.V210.OwningCopy, DRagLint.V210.RecordBytes, DRagLint.V210.RecordFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TTypeFactReader = class  // dl:ok high-response@553f -- REVIEWED 2026-12-20 v210 RULEDATA: the one shared type reader of the data-shape rules; small lookup methods
   strict private type
     TScope = class

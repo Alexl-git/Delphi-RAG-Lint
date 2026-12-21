@@ -17,7 +17,7 @@ type
   /// <summary>One DL_DATASET_HOMES row (schema 9).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DatasetHome.pas) ?, DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.DatasetHome.FindDatasetHome (DRagLint.FieldRepo.DatasetHome.pas), DRagLint.FieldRepo.DatasetHome.HomeOfRow (DRagLint.FieldRepo.DatasetHome.pas) ?, DRagLint.FieldRepo.DatasetHome.LoadDatasetHomes (DRagLint.FieldRepo.DatasetHome.pas) ? (+7 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DatasetHome.pas) ?, DRagLint.FieldRepo.Check.CalcOrderDfms (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.DatasetHome.FindDatasetHome (DRagLint.FieldRepo.DatasetHome.pas) (+9 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DatasetHome, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.DfmWritePlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -44,7 +44,7 @@ type
 /// <returns>An absolute folder path without a trailing delimiter.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DatasetHome.DatasetHomeDfmPath (DRagLint.FieldRepo.DatasetHome.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.Check.CalcOrderDfms (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.DatasetHome.DatasetHomeDfmPath (DRagLint.FieldRepo.DatasetHome.pas)</para>
 /// <para>Calls: System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExpandFileName, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2</para>
 /// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
 /// <seealso cref="System.SysUtils.ExpandFileName"/>
@@ -79,7 +79,7 @@ function DatasetHomeDfmPath(const pRepoFile, pDfmFile: string): string;
 /// <returns>'' when it fits; else `the home name has N characters, more than 68`.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanHomes (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddCacheLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.PlanHomes (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
 /// <para>Calls: System.SysUtils.Format/2</para>
 /// <para>Returns: if Length(pHome) &gt; HOME_NAME_LEN then</para>
 /// <seealso cref="System.SysUtils.Format"/>
@@ -109,7 +109,7 @@ function FindDatasetHome(pRepo: TFDConnection; const pName: string; out pHome: T
 /// <returns>The rows.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.Check.CalcOrderDfms (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckHomes (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckRepository (DRagLint.FieldRepo.Check.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DatasetHome.HomeOfRow, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
 /// <seealso cref="DRagLint.FieldRepo.DatasetHome.HomeOfRow"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>

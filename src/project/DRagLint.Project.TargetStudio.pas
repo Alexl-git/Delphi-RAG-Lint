@@ -80,8 +80,8 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.WriteIndexStudioSummary (DRagLint.CLI.pas)</para>
     /// <para>Calls: DRagLint.Project.TargetStudio.TTargetStudio.IsForeign, System.SysUtils.Format/2</para>
-    /// <para>Returns: if IsForeign then Format('Library path: BDS %s (target %s)', [UsedBds, TargetName])</para>
-    /// <para>Reads: UsedBds, TargetName</para>
+    /// <para>Returns: if IsForeign then Format('Library path: BDS %s (%s)', [UsedBds, Reason])</para>
+    /// <para>Reads: UsedBds, Reason</para>
     /// <seealso cref="DRagLint.Project.TargetStudio.TTargetStudio.IsForeign"/>
     /// <seealso cref="System.SysUtils.Format"/>
     /// <seealso cref="DRagLint.Project.TargetStudio.TTargetStudio.OpenResolver"/>
@@ -106,7 +106,14 @@ procedure SetRunTargetCompilerArg(const pTargetArg: string);
 /// <summary>Records the library Studio the engine's manifest names (settings.studio, 1.70
 /// CFGISOLATE) for ResolveTargetStudio.</summary>
 /// <param name="pBdsKey">A BDS key such as '37.0'; '' when the manifest names none.</param>
-/// <remarks>Set once at start-up, before any verb, from TManifestIO.ConfiguredStudio.</remarks>
+/// <remarks>
+/// Set once at start-up, before any verb, from TManifestIO.ConfiguredStudio.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: System.SysUtils.Trim</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SetRunConfiguredStudio(const pBdsKey: string);
 
 /// <summary>Chooses the Studio key for a project: --target-compiler, then the engine
@@ -120,14 +127,14 @@ procedure SetRunConfiguredStudio(const pBdsKey: string);
 /// project has no target, so nothing was not honoured. Reads the .dproj and the
 /// registry; never raises for a missing file.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.CLI.SectionTargetStudio (DRagLint.CLI.pas) (+5 more)</para>
-/// <para>Calls: Default, DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.Lint.TargetCompiler.ResolveTargetCompiler, DRagLint.Project.Resolver.IsBdsStudioInstalled, DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
+/// <para>Called from: DRagLint.CLI.BuildProjectFileScope (DRagLint.CLI.pas), DRagLint.CLI.DoIndex (DRagLint.CLI.pas), DRagLint.CLI.DoReconcileProject (DRagLint.CLI.pas), DRagLint.CLI.DoSelfTestClosure (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas) (+6 more)</para>
+/// <para>Calls: Default, DRagLint.Lint.TargetCompiler.CompilerDisplayName, DRagLint.Lint.TargetCompiler.ResolveTargetCompiler, DRagLint.Project.Resolver.IsBdsStudioInstalled, DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion, DRagLint.Project.TargetStudio.DefaultStudioKey, System.SysUtils.ExtractFileExt, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
 /// <para>Returns: Default(TTargetStudio)</para>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.CompilerDisplayName"/>
 /// <seealso cref="DRagLint.Lint.TargetCompiler.ResolveTargetCompiler"/>
 /// <seealso cref="DRagLint.Project.Resolver.IsBdsStudioInstalled"/>
 /// <seealso cref="DRagLint.Project.TargetStudio.BdsKeyOfCompilerVersion"/>
-/// <seealso cref="System.SysUtils.ExtractFileExt"/>
+/// <seealso cref="DRagLint.Project.TargetStudio.DefaultStudioKey"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ResolveTargetStudio(const pProjectFile: string): TTargetStudio;

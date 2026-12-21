@@ -15,7 +15,7 @@ type
   /// title, category and default severity, and the compliance labels.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Create (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Map (DRagLint.CLI.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.CLI.pas), [drag-lint]declaration (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Create (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.TSarifMetaMap.Map (DRagLint.CLI.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject (DRagLint.Output.Sarif.pas), [drag-lint]DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
   /// <para>Used in units: DRagLint.CLI, DRagLint.Output.Sarif</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -33,7 +33,7 @@ type
   /// <returns>False when the rule is unknown (it is then emitted as a bare `{id}`).</returns>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Output.Sarif.pas), DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Output.Sarif.pas), DRagLint.CLI.SarifMetaLookup (DRagLint.CLI.pas), DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSarifMetaLookup = reference to function(const ARuleId: string; out AMeta: TSarifRuleMeta): Boolean;
@@ -71,7 +71,7 @@ type
     /// <returns><!-- drag-lint:auto -->TJSONObject -- Observed: TJSONObject.Create.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
+    /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
     /// <para>Calls: DRagLint.Output.Sarif.TSarifWriter.SarifLevel, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.Math.Max/2</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Pure</para>
@@ -91,7 +91,7 @@ type
     /// <returns>The new driver.rules[] object; the caller owns it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
+    /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
     /// <para>Calls: DRagLint.Output.Sarif.SecuritySeverity, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.SarifLevel, System.JSON.TJSONArray.Add/1, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1</para>
     /// <para>Returns: TJSONObject.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
@@ -112,7 +112,7 @@ type
     /// <returns>The run.taxonomies array; the caller owns it.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/3 (DRagLint.Output.Sarif.pas)</para>
+    /// <para>Called from: DRagLint.Output.Sarif.TSarifWriter.ToJson/4 (DRagLint.Output.Sarif.pas)</para>
     /// <para>Calls: System.Classes.TStrings.GetCount, System.Classes.TStrings.GetEnumerator, System.Classes.TStringsEnumerator.GetCurrent, System.Classes.TStringsEnumerator.MoveNext, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
     /// <para>Returns: TJSONArray.Create</para>
     /// <para>Owns returned: new (caller owns)</para>
@@ -133,7 +133,7 @@ type
     /// distinct rule ids; runs[0].results carries one entry per finding.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Calls: DRagLint.Output.Sarif.TSarifWriter.ToJson/3</para>
+    /// <para>Calls: DRagLint.Output.Sarif.TSarifWriter.ToJson/4</para>
     /// <para>Returns: ToJson(AFindings, AToolVersion, nil)</para>
     /// <para>Pure</para>
     /// <para>Overload 1 of 2</para>
@@ -166,7 +166,7 @@ type
     /// <para>Calls: ALookup, DRagLint.Output.Sarif.StdIds, DRagLint.Output.Sarif.TaxonId, DRagLint.Output.Sarif.TSarifWriter.BuildResult, DRagLint.Output.Sarif.TSarifWriter.BuildRuleObject, DRagLint.Output.Sarif.TSarifWriter.BuildTaxonomies, System.Classes.TStringList.Add, System.Classes.TStringList.Clear, System.Classes.TStringList.Create/0, System.Classes.TStringList.IndexOf (+11 more)</para>
     /// <para>Returns: Root.Format(2)</para>
     /// <para>Overload 2 of 2</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 88 lines (full implementation)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 92 lines (full implementation)</para>
     /// <para>Directives: overload; static</para>
     /// <seealso cref="DRagLint.Output.Sarif.StdIds"/>
     /// <seealso cref="DRagLint.Output.Sarif.TaxonId"/>

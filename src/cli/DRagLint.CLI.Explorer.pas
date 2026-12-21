@@ -20,8 +20,20 @@ uses
 /// <summary>Runs `drag-lint explorer ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = written; 1 = the index cannot be read or the file cannot be written; 2 = usage error, no index, or an index
 /// without own units (nothing is written); 3 = unknown flag.</returns>
-/// <remarks>With --wiki a folder of pages is written (DRagLint.Site.Generator with DRagLint.Explorer.Wiki). Without --output the page or the JSON goes to stdout. The summary line and errors go to stderr. Read-only for the
-/// index. Not thread-safe; reads ParamStr.</remarks>
+/// <remarks>
+/// With --wiki a folder of pages is written (DRagLint.Site.Generator with DRagLint.Explorer.Wiki). Without --output the page or the JSON goes to stdout. The summary line and errors go to stderr. Read-only for the
+/// index. Not thread-safe; reads ParamStr.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Explorer.Execute, DRagLint.CLI.Explorer.ParseExplorerArgs, DRagLint.CLI.Explorer.Usage, DRagLint.CLI.HelpText.WriteVerbHelp, DRagLint.Core.CliError.CommandLineWantsJson, DRagLint.Core.CliError.WriteCliError, Writeln</para>
+/// <para>Returns: CExitUnknownFlag; Usage(Error); CExitOk; Execute(Args)</para>
+/// <seealso cref="DRagLint.CLI.Explorer.Execute"/>
+/// <seealso cref="DRagLint.CLI.Explorer.ParseExplorerArgs"/>
+/// <seealso cref="DRagLint.CLI.Explorer.Usage"/>
+/// <seealso cref="DRagLint.CLI.HelpText.WriteVerbHelp"/>
+/// <seealso cref="DRagLint.Core.CliError.CommandLineWantsJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunExplorerVerb: Integer;
 
 /// <summary>Reads an index and runs every part that fills the model.</summary>

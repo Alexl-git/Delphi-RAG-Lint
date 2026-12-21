@@ -19,7 +19,7 @@ type
   /// <summary>One object / inherited / inline block of a text form file.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.ParseHeader (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmModel.Add (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Create (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Find (DRagLint.V151.DFMB.Support.pas) ? (+36 more)</para>
+  /// <para>Used by: declaration (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.ParseHeader (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmModel.Add (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Create (DRagLint.V151.DFMB.Support.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Find (DRagLint.V151.DFMB.Support.pas) ? (+38 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.ParamArray.Prepare, DRagLint.Index.RepoCopy, DRagLint.V151.DFMB.Support, DRagLint.V154.DFM, DRagLint.V154.DFM.Support, DRagLint.V156.DFMR.Support</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -74,7 +74,7 @@ type
     /// <returns>Index into Props, or -1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.DFMB.Support.BindFieldLine (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Has (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Val (DRagLint.V151.DFMB.Support.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.BindFieldLine (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckMasterFields (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.CheckRequired (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Has (DRagLint.V151.DFMB.Support.pas), DRagLint.V151.DFMB.Support.TDfmObj.Val (DRagLint.V151.DFMB.Support.pas) (+4 more)</para>
     /// <para>Calls: System.Generics.Collections.TList.GetItem, System.SysUtils.SameText/2</para>
     /// <para>Returns: 0 to Props.Count - 1 do; -1</para>
     /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
@@ -163,7 +163,7 @@ type
     /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmBChecker.Run (DRagLint.V151.DFMB.Support.pas), DRagLint.V154.DFM.TV154DFMRules.CheckDfm (DRagLint.V154.DFM.pas), DRagLint.V156.DFMR.TV156DFMRRules.CheckDfm (DRagLint.V156.DFMR.pas)</para>
     /// <para>Calls: Copy, DRagLint.V151.DFMB.Support.ParseHeader, DRagLint.V151.DFMB.Support.ScanSegment, DRagLint.V151.DFMB.Support.StartsWordCI, DRagLint.V151.DFMB.Support.TDfmModel.Add, DRagLint.V151.DFMB.Support.TDfmModel.Create, Pos, System.Classes.TStringList.Create/0, System.Classes.TStrings.Get, System.Classes.TStrings.GetCount (+9 more)</para>
     /// <para>Returns: TDfmModel.Create</para>
-    /// <para>Complexity: 16 (cyclomatic, outer body), 61 lines (full implementation)</para>
+    /// <para>Complexity: 17 (cyclomatic, outer body), 62 lines (full implementation)</para>
     /// <para>Owns returned: new (caller owns)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.DFMB.Support.ParseHeader"/>
@@ -198,13 +198,11 @@ type
     /// <param name="AParent">Enclosing object or nil.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.ClosureScansOf (DRagLint.CLI.pas) ?, DRagLint.CLI.DoQueryUnitUsageProjectWide (DRagLint.CLI.pas) ?, DRagLint.CLI.ExpandProjectScope.AddOnce (DRagLint.CLI.pas) ?, DRagLint.CLI.ProjectScopeRoots.AddDir (DRagLint.CLI.pas) ?, DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas) (+49 more)</para>
-    /// <para>Calls: LowerCase</para>
+    /// <para>Called from: DRagLint.V151.DFMB.Support.TDfmModel.Parse (DRagLint.V151.DFMB.Support.pas)</para>
+    /// <para>Calls: System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TList.Add, System.SysUtils.LowerCase/1</para>
     /// <para>Reads: FRoots, FAll, FByName</para>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Create"/>
     /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Destroy"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Find"/>
-    /// <seealso cref="DRagLint.V151.DFMB.Support.TDfmModel.Parse"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure Add(AObj, AParent: TDfmObj);

@@ -89,7 +89,7 @@ function OrmDefaultUnitMap: TOrmUnitMap;
 /// <remarks>
 /// 1.66 ORMT2-A made it public: update-orm finds the interface uses clause of a unit with it.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.OrmGen.WithInterfaceUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmUses.OrmComputeUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmNeededUnits (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmRefreshUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.ScanSection (DRagLint.FieldRepo.OrmUses.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.OrmGen.WithInterfaceUnit (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.OrmPreserve.OutsideLines.TakeClause (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmPreserve.SectionsWithUses (DRagLint.FieldRepo.OrmPreserve.pas), DRagLint.FieldRepo.OrmUses.OrmComputeUses (DRagLint.FieldRepo.OrmUses.pas), DRagLint.FieldRepo.OrmUses.OrmNeededUnits (DRagLint.FieldRepo.OrmUses.pas) (+2 more)</para>
 /// <para>Calls: CharInSet, DRagLint.FieldRepo.OrmUses.CodeOnly.Blank, System.StrUtils.PosEx, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <para>Complexity: 16 (cyclomatic, outer body), 46 lines (full implementation)</para>
@@ -183,13 +183,13 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// comma) is part of a conditional block; conditional blocks stay byte-identical.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.OrmGen.TOrmGenerator.UpdateRegions (DRagLint.FieldRepo.OrmGen.pas)</para>
-/// <para>Calls: Copy, DRagLint.FieldRepo.OrmUses.ClauseHasNonCode, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Report, DRagLint.FieldRepo.OrmUses.ReplaceClause, DRagLint.FieldRepo.OrmUses.ScanSection, DRagLint.FieldRepo.OrmUses.UnitName, DRagLint.FieldRepo.OrmUses.WithoutUses, MatchText, Qualified, SameText</para>
+/// <para>Calls: ClauseHasNonCode, Copy, DRagLint.FieldRepo.OrmUses.CodeOnly, DRagLint.FieldRepo.OrmUses.ConditionalUnits, DRagLint.FieldRepo.OrmUses.FindUses, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh, DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Write, DRagLint.FieldRepo.OrmUses.ScanSection, DRagLint.FieldRepo.OrmUses.UnitName, DRagLint.FieldRepo.OrmUses.WithoutUses (+8 more)</para>
+/// <para>Returns: pText</para>
 /// <para>Mutates: pChanges (out)</para>
-/// <seealso cref="DRagLint.FieldRepo.OrmUses.ClauseHasNonCode"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.CodeOnly"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.FindUses"/>
 /// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Refresh"/>
-/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Report"/>
+/// <seealso cref="DRagLint.FieldRepo.OrmUses.OrmRefreshUses.Write"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;

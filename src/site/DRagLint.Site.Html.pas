@@ -86,7 +86,7 @@ type
 /// <exception cref="ERangeError"><!-- drag-lint:auto exc -->via System.SysUtils.TStringBuilder.Create</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.OldStages (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.PageHead (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.DepthHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.FactsHtml (DRagLint.Site.Generator.pas) (+9 more)</para>
+/// <para>Called from: DRagLint.Explorer.Page.AddGuide (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddHeader (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.AddPlainList (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.ExplorerPageHtml (DRagLint.Explorer.Page.pas), DRagLint.Explorer.Page.SummaryText (DRagLint.Explorer.Page.pas) (+47 more)</para>
 /// <para>Calls: System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/1, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: SB.ToString</para>
 /// <seealso cref="System.SysUtils.TStringBuilder.Append"/>
@@ -103,7 +103,7 @@ function HtmlEscape(const pText: string): string;
 /// Two names that differ only by case, or only by replaced characters, give the same slug; the
 /// generator makes them unique (it adds a suffix in its own fixed page order).
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas)</para>
+/// <para>Called from: DRagLint.Explorer.Wiki.TExplorerWiki.Create (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Model.TSiteLoader.AssignUrls (DRagLint.Site.Model.pas), DRagLint.Site.Model.TSiteLoader.ReadMembers (DRagLint.Site.Model.pas)</para>
 /// <para>Returns: TRegEx.Replace(pQName, '[^A-Za-z0-9._-]', '_')</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>

@@ -81,8 +81,20 @@ function FreshOptionsOf(const AArgs: TArgs): TFreshOptions;
 /// <returns>0 all swapped in (or a clean dry run); 1 a platform failed (its old library stays
 /// live); 2 refused by the preflight (held DB, another index run, no disk, nothing to build);
 /// 4 stood down by stop-now.</returns>
-/// <remarks>Writes nothing with --dry-run. Prints one progress line per running platform every
-/// ProgressSec seconds and a final line per platform. Not thread-safe; the CLI main thread.</remarks>
+/// <remarks>
+/// Writes nothing with --dry-run. Prints one progress line per running platform every
+/// ProgressSec seconds and a final line per platform. Not thread-safe; the CLI main thread.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas)</para>
+/// <para>Calls: DRagLint.CLI.Common.AcquireIndexLock, DRagLint.CLI.Common.ReleaseIndexLock, DRagLint.CLI.LibraryFresh.GatherLibraries, DRagLint.CLI.LibraryFresh.PlanJobs, DRagLint.CLI.LibraryFresh.PrintPlan, DRagLint.CLI.LibraryFresh.RunChildren, DRagLint.CLI.LibraryFresh.WriteSummary, DRagLint.Core.ControlChannel.BatchChannelClose, DRagLint.Core.ControlChannel.BatchChannelOpen, DRagLint.Core.ControlChannel.BatchStandDownTaken, SetEnvironmentVariable, System.SysUtils.Now, Writeln</para>
+/// <para>Returns: EXIT_REFUSED; WriteSummary(Libs, Runs, T0); CONTROL_EXIT_STOOD_DOWN</para>
+/// <seealso cref="DRagLint.CLI.Common.AcquireIndexLock"/>
+/// <seealso cref="DRagLint.CLI.Common.ReleaseIndexLock"/>
+/// <seealso cref="DRagLint.CLI.LibraryFresh.GatherLibraries"/>
+/// <seealso cref="DRagLint.CLI.LibraryFresh.PlanJobs"/>
+/// <seealso cref="DRagLint.CLI.LibraryFresh.PrintPlan"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunLibraryFresh(const AItems: TArray<TPlanSection>; const AOpt: TFreshOptions): Integer;
 
 implementation

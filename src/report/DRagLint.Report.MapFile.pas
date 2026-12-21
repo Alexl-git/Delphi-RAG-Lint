@@ -40,8 +40,24 @@ type
 /// Empty on failure.</param>
 /// <param name="pError">Empty on success; else why the map cannot be used (same texts as ReadLinkerMap).</param>
 /// <returns>True when the map has a detailed section that names at least one linked unit.</returns>
-/// <remarks>Pure: one file in, one list out. A segment of length zero adds neither bytes nor a segment count; a
-/// unit with only such segments is not listed.</remarks>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
+/// <remarks>
+/// Pure: one file in, one list out. A segment of length zero adds neither bytes nor a segment count; a
+/// unit with only such segments is not listed.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.MapReport.RunMapReportVerb (DRagLint.CLI.MapReport.pas), DRagLint.Report.MapFile.ReadLinkerMap (DRagLint.Report.MapFile.pas)</para>
+/// <para>Calls: Default, DRagLint.Report.MapFile.UnitOfSegmentLine, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/1, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.FileExists, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Trim/0</para>
+/// <para>Returns: False; pError = ''</para>
+/// <para>Complexity: 10 (cyclomatic, outer body), 52 lines (full implementation)</para>
+/// <para>Mutates: pError (out), pSizes (out)</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Report.MapFile.UnitOfSegmentLine"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <seealso cref="System.SysUtils.FileExists"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ReadLinkerMapSizes(const pPath: string; out pSizes: TMapUnitSizes; out pError: string): Boolean;
 /// <summary>Reads the units a detailed linker map links.</summary>
 /// <param name="pPath">The .map file. Read-only; any bytes are accepted (the file is decoded as ANSI).</param>

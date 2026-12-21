@@ -50,7 +50,7 @@ function CliErrorLine(const pReason, pMessage: string; pAsJson: Boolean; const p
 /// <param name="pValue">The extra member's value.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.HappensBefore.RunHappensBeforeVerb (DRagLint.CLI.HappensBefore.pas) (+9 more)</para>
+/// <para>Called from: DRagLint.CLI.Compare.CompareEmit (DRagLint.CLI.Compare.pas), DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.Explorer.RunExplorerVerb (DRagLint.CLI.Explorer.pas) (+11 more)</para>
 /// <para>Calls: DRagLint.Core.CliError.CliErrorLine, Writeln</para>
 /// <seealso cref="DRagLint.Core.CliError.CliErrorLine"/>
 /// <!-- drag-lint:auto END -->
@@ -61,7 +61,7 @@ procedure WriteCliError(const pReason, pMessage: string; pAsJson: Boolean; const
 /// <returns>True if any ParamStr is exactly --json.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.HappensBefore.RunHappensBeforeVerb (DRagLint.CLI.HappensBefore.pas), DRagLint.CLI.MapReport.RunMapReportVerb (DRagLint.CLI.MapReport.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.CLI.Coverage.RunCoverageVerb (DRagLint.CLI.Coverage.pas), DRagLint.CLI.Data.RunDataVerb (DRagLint.CLI.Data.pas), DRagLint.CLI.DataModule.RunDataModuleVerb (DRagLint.CLI.DataModule.pas), DRagLint.CLI.Explorer.RunExplorerVerb (DRagLint.CLI.Explorer.pas), DRagLint.CLI.HappensBefore.RunHappensBeforeVerb (DRagLint.CLI.HappensBefore.pas) (+8 more)</para>
 /// <para>Calls: ParamStr</para>
 /// <para>Returns: False</para>
 /// <!-- drag-lint:auto END -->

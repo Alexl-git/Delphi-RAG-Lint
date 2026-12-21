@@ -325,8 +325,8 @@ function SelectEventGen(const pPlan: TEventGenPlan; const pLines: TArray<string>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoEventGen.RunOptions (DRagLint.CLI.RepoEventGen.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.EventGen.IndexOfId, System.SysUtils.Exception.CreateFmt</para>
-/// <para>Returns: nil; [VOutput, VUnitOutput]</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.SetProp, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.EventGen.IndexOfId, DRagLint.FieldRepo.GridEventRegion.ApplyGridEventJobs, System.SysUtils.Exception.CreateFmt</para>
+/// <para>Returns: nil; [VUnitOutput]; [VOutput, VUnitOutput]</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>

@@ -38,8 +38,20 @@ function TourHash(pStep: Integer): string;
 /// <param name="pModel">The finished model.</param>
 /// <returns>7-bit text with project, root, fingerprint, leftOut, areas, units, links, routines, maps and tour. Units, areas, maps,
 /// routines and boxes are named by their position in their array. No '&lt;' occurs, so the text can stand in a script element.</returns>
-/// <remarks>An empty root or path is written as ''. The facts of TExplorerFacts are not written: the tour shows them. The measures of a
-/// unit hold findings, covered lines and changes only when they were read.</remarks>
+/// <remarks>
+/// An empty root or path is written as ''. The facts of TExplorerFacts are not written: the tour shows them. The measures of a
+/// unit hold findings, covered lines and changes only when they were read.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.Execute (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Html.AddNumber, DRagLint.Explorer.Html.AreaJson, DRagLint.Explorer.Html.CodeJson, DRagLint.Explorer.Html.LinkJson, DRagLint.Explorer.Html.MapJson, DRagLint.Explorer.Html.Printed, DRagLint.Explorer.Html.StepJson, DRagLint.Explorer.Html.UnitJson, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
+/// <para>Returns: Printed(Doc)</para>
+/// <seealso cref="DRagLint.Explorer.Html.AddNumber"/>
+/// <seealso cref="DRagLint.Explorer.Html.AreaJson"/>
+/// <seealso cref="DRagLint.Explorer.Html.CodeJson"/>
+/// <seealso cref="DRagLint.Explorer.Html.LinkJson"/>
+/// <seealso cref="DRagLint.Explorer.Html.MapJson"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExplorerJson(const pModel: TExplorerModel): string;
 
 /// <summary>What the script of the page needs at once, in a short form.</summary>

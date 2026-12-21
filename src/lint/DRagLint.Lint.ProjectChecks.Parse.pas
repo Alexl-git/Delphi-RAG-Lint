@@ -96,7 +96,7 @@ function NormUnitQualified(const AName: string): string;
 /// <returns><!-- drag-lint:auto -->string -- Observed: ASrc.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Doc.Drift.ReadDeclLine (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.ReadDeclLine (DRagLint.Doc.Facts.pas), DRagLint.FormsMap.ReadPasLinesScrubbed (DRagLint.FormsMap.pas), DRagLint.Index.Closure.TClosureResolver.ParseDprUses (DRagLint.Index.Closure.pas), DRagLint.Lint.ProjectChecks.Parse.ParseUsesFromContent (DRagLint.Lint.ProjectChecks.Parse.pas) (+6 more)</para>
+/// <para>Called from: DRagLint.Doc.Drift.ReadDeclLine (DRagLint.Doc.Drift.pas), DRagLint.Doc.Facts.ReadDeclLine (DRagLint.Doc.Facts.pas), DRagLint.FormsMap.ReadPasLinesScrubbed (DRagLint.FormsMap.pas), DRagLint.Index.Closure.TClosureResolver.ParseDprUses (DRagLint.Index.Closure.pas), DRagLint.Lint.InitSections.BodyFreesParam (DRagLint.Lint.InitSections.pas) (+7 more)</para>
 /// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout.Blank</para>
 /// <para>Complexity: 23 (cyclomatic, outer body), 62 lines (full implementation)</para>
 /// <para>Effect-free (proven)</para>
@@ -113,7 +113,7 @@ function StripPasCommentsKeepLayout(const ASrc: string): string;
 /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
+/// <para>Called from: DRagLint.CLI.VerifyEdit.DirectUsers (DRagLint.CLI.VerifyEdit.pas), DRagLint.Lint.ProjectChecks.Parse.ExtractUsesNames (DRagLint.Lint.ProjectChecks.Parse.pas)</para>
 /// <para>Calls: DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.SameText/2</para>
 /// <para>Mutates: AUsesStartLine (out)</para>
 /// <seealso cref="DRagLint.Lint.ProjectChecks.Parse.StripPasCommentsKeepLayout"/>
@@ -146,7 +146,7 @@ function ExtractUsesNames(const AProgramPath: string; out AUsesStartLine: Intege
 /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed: List.ToArray.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteScannedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoParamArray.CollectUnits (DRagLint.CLI.RepoParamArray.pas), DRagLint.CLI.VerifyEdit.ProjectUnits (DRagLint.CLI.VerifyEdit.pas), DRagLint.Lint.ProjectChecks.TProjectChecks.CheckUnitsInDpr (DRagLint.Lint.ProjectChecks.pas), DRagLint.Lint.SharedScope.NoteScannedPeer (DRagLint.Lint.SharedScope.pas), DRagLint.Lint.SharedScope.NoteUnindexedPeer (DRagLint.Lint.SharedScope.pas)</para>
 /// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.SysUtils.ExtractFileExt, System.SysUtils.SameText/2</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>

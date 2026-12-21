@@ -22,7 +22,7 @@ type
   /// <summary>What a change does to its target.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.CalcGen.pas), declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonChange (DRagLint.FieldRepo.AlterReport.pas) (+18 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Alter.pas), declaration (DRagLint.FieldRepo.CalcGen.pas), declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.Alter.TAlterPlanner.NewChange (DRagLint.FieldRepo.Alter.pas), DRagLint.FieldRepo.AlterReport.JsonChange (DRagLint.FieldRepo.AlterReport.pas) (+20 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrChangeOp = (fcoInsert, fcoUpdate, fcoDelete);

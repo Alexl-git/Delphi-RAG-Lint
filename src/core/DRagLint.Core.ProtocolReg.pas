@@ -93,7 +93,7 @@ function ReadProtocolStatus: TProtocolStatus;
 /// already written and the exit stays 0.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Core.ProtocolReg.RunProtocolVerbFromCommandLine (DRagLint.Core.ProtocolReg.pas)</para>
-/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName</para>
+/// <para>Calls: DRagLint.Core.ProtocolReg.ProtocolRegistryRoot, DRagLint.Core.ProtocolReg.ReadProtocolStatus, DRagLint.Core.ProtocolReg.RemoveLegacyCopy, DRagLint.Core.ProtocolReg.ShownCommand, DRagLint.Core.ProtocolReg.UnsafeTestRoot, System.SysUtils.Exception.Create/1, System.SysUtils.ExpandFileName, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.ToLower/0</para>
 /// <para>Returns: EXIT_SETUP; EXIT_REFUSED; EXIT_OK</para>
 /// <para>Complexity: 13 (cyclomatic, outer body), 52 lines (full implementation)</para>
 /// <para>Mutates: pReport (out)</para>

@@ -101,7 +101,13 @@ type
   end;
 
   /// <summary>The two RC-H-1 checks over one unit.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V169.RcH1.ReadSignature (DRagLint.V169.RcH1.pas), DRagLint.V169.RcH1.TRcH1Scope.Create (DRagLint.V169.RcH1.pas), DRagLint.V169.RcH1.TV169RcH1Rules.CheckFile (DRagLint.V169.RcH1.pas)</para>
+  /// <para>Used in units: DRagLint.V169.RcH1</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcH1Checks = class
   public
     /// <summary>True for a normalised type the compiler converts to an ANSI code page: AnsiString (with or without a code
@@ -135,12 +141,30 @@ type
   end;
 
   /// <summary>Checker entry points of v169 lane RC-H-1; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV169RcH1Rules = class
   public
     /// <summary>Declares the two rule ids (bug-patterns / warning, default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V169.RcH1.TV169RcH1Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V169.RcH1.TV169RcH1Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V169.RcH1.TV169RcH1Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree and the project index.</summary>
     /// <param name="ACtx">The file being linted; Store must be set (a run without --db reports nothing).</param>

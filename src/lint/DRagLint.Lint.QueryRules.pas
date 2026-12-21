@@ -113,7 +113,7 @@ type
   /// id, severity, message.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Lint.Linter.pas) ?, DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (DRagLint.Lint.Linter.pas) ?, DRagLint.Lint.Linter.TLinter.Destroy (DRagLint.Lint.Linter.pas) ?, DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas) ?, DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred (DRagLint.Lint.QueryRules.pas) (+4 more)</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Lint.Linter.pas) ?, [drag-lint]declaration (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.DefaultDisabledRuleIds (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.Destroy (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.Linter.TLinter.QueryRulesFor (DRagLint.Lint.Linter.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.CompilePending (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas) ?, [drag-lint]DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadDeferred (DRagLint.Lint.QueryRules.pas)</para>
   /// <para>Used in units: DRagLint.Lint.Linter, DRagLint.Lint.QueryRules</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -572,8 +572,8 @@ type
       /// call that compiled something.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Lint.Linter.TLinter.CheckFileImpl (DRagLint.Lint.Linter.pas), DRagLint.Lint.QueryRules.TQueryRule.Run (DRagLint.Lint.QueryRules.pas), DRagLint.Lint.QueryRules.TQueryRuleLoader.LoadAll (DRagLint.Lint.QueryRules.pas)</para>
-      /// <para>Calls: DRagLint.Lint.QueryRules.CachedQuery, DRagLint.Lint.QueryRules.PublishQuery, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, System.SysUtils.Format/2, System.SysUtils.Format/3, System.SysUtils.TFormatSettings.Invariant, TreeSitter.Query.TTSQuery.Create, Writeln</para>
-      /// <para>Complexity: 12 (cyclomatic, outer body), 76 lines (full implementation)</para>
+      /// <para>Calls: CompileOne, DRagLint.Lint.QueryRules.CachedQuery, DRagLint.Lint.QueryRules.PublishQuery, DRagLint.Lint.QueryRules.RuleProfileArmed, DRagLint.Lint.QueryRules.TQueryRule.AdoptQuery, System.SysUtils.Format/2, System.SysUtils.Format/3, System.SysUtils.TFormatSettings.Invariant, TreeSitter.Query.TTSQuery.Create, Writeln</para>
+      /// <para>Complexity: 12 (cyclomatic, outer body), 83 lines (full implementation)</para>
       /// <para>Catches: Exception (swallowed)</para>
       /// <seealso cref="DRagLint.Lint.QueryRules.CachedQuery"/>
       /// <seealso cref="DRagLint.Lint.QueryRules.PublishQuery"/>

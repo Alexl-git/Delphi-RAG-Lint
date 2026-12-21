@@ -31,8 +31,8 @@ type
   /// <summary>One node of a site chart.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Chart.pas), DRagLint.Site.Chart.AddSide (DRagLint.Site.Chart.pas), DRagLint.Site.Chart.NodeLine (DRagLint.Site.Chart.pas), DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart.Node (DRagLint.Site.Generator.pas)</para>
-  /// <para>Used in units: DRagLint.Site.Chart, DRagLint.Site.Generator</para>
+  /// <para>Used by: declaration (DRagLint.Site.Chart.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.AreaChart.Node (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Chart.AddSide (DRagLint.Site.Chart.pas) ?, DRagLint.Site.Chart.NodeLine (DRagLint.Site.Chart.pas) ?, DRagLint.Site.Generator.TSiteRun.ChartOf.Node (DRagLint.Site.Generator.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Chart, DRagLint.Site.Generator</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteChartNode = record
@@ -51,8 +51,8 @@ type
   /// <summary>One site chart: a focus, the nodes on its left and the nodes on its right.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Chart.pas) ?, declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Chart.SiteChartDot (DRagLint.Site.Chart.pas) ?, DRagLint.Site.Generator.TSiteRun.ChartOf (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart (DRagLint.Site.Generator.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.Site.Chart, DRagLint.Site.Generator</para>
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas) ?, declaration (DRagLint.Site.Chart.pas) ?, DRagLint.Explorer.Wiki.TExplorerWiki.AreaChart (DRagLint.Explorer.Wiki.pas), DRagLint.Site.Generator.TSiteRun.ChartOf (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.CollaborationChart (DRagLint.Site.Generator.pas) (+4 more)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Chart, DRagLint.Site.Generator, DRagLint.Site.Wiki</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteChart = record
@@ -103,7 +103,7 @@ function SiteChartDot(const pChart: TSiteChart): string;
 /// (DRagLint.Charts.Dot.UseDotFontCache, same SVG bytes).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Site.Generator.TSiteRun.LayOutCharts (DRagLint.Site.Generator.pas)</para>
-/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, System.Math.Min/2, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.Threading.TThreadPool.Create/0, System.Threading.TThreadPool.SetMaxWorkerThreads, System.Threading.TThreadPool.SetMinWorkerThreads</para>
+/// <para>Calls: DRagLint.Charts.Dot.UseDotFontCache, DRagLint.Site.Chart.RunBatch, System.Math.Min/2, System.SysUtils.Exception.Create/1, System.SysUtils.Exception.CreateFmt, System.SysUtils.IntToStr/1, System.SysUtils.TEncoding.GetBytes/1, System.SysUtils.TEncoding.GetUTF8, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.TrimRight/0, System.Threading.TThreadPool.Create/0, System.Threading.TThreadPool.SetMaxWorkerThreads, System.Threading.TThreadPool.SetMinWorkerThreads</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.Charts.Dot.UseDotFontCache"/>
 /// <seealso cref="DRagLint.Site.Chart.RunBatch"/>

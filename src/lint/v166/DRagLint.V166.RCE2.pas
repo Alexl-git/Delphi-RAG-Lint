@@ -71,8 +71,8 @@ type
   /// <remarks>
   /// Stateless; class methods only. Never touches the index.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.V166.RCE2.TV166RCE2Rules.CheckFile (DRagLint.V166.RCE2.pas)</para>
-  /// <para>Used in units: DRagLint.V166.RCE2</para>
+  /// <para>Used by: DRagLint.CLI.RepoModel.EarlyCalcReads (DRagLint.CLI.RepoModel.pas), DRagLint.V166.RCE2.TV166RCE2Rules.CheckFile (DRagLint.V166.RCE2.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoModel, DRagLint.V166.RCE2</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TRce2Checks = class

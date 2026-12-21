@@ -61,8 +61,20 @@ type
 /// the same path without extension as one of them. Empty = every component of that name (scope project).</param>
 /// <returns>The bindings ordered by .dfm path, line, column; empty when the index holds no .dfm property table, no
 /// component of that name, or no property naming it.</returns>
-/// <remarks>Read-only; one SELECT on dfm_objects and one on dfm_properties. Not thread-safe on a shared
-/// connection. A component reached only from code (FindComponent('qryCust'), `with dmMain do`) is not seen here.</remarks>
+/// <remarks>
+/// Read-only; one SELECT on dfm_objects and one on dfm_properties. Not thread-safe on a shared
+/// connection. A component reached only from code (FindComponent('qryCust'), `with dmMain do`) is not seen here.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoUsages (DRagLint.CLI.pas), DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas), DRagLint.CLI.Wiring.DoImpact (DRagLint.CLI.Wiring.pas), DRagLint.LSP.Server.TLSPServer.HandleUsages (DRagLint.LSP.Server.pas)</para>
+/// <para>Calls: DRagLint.Query.DfmRefs.LastIdentOf, DRagLint.Query.DfmRefs.LoadTargets, DRagLint.Query.DfmRefs.MatchTarget, DRagLint.Query.DfmRefs.SqlLit, DRagLint.Query.DfmRefs.TableExists, System.Classes.TStrings.SetTextStr, System.SysUtils.IntToStr/1, System.SysUtils.Trim</para>
+/// <para>SQL: reads DFM_OBJECTS, DFM_PROPERTIES, FILES</para>
+/// <seealso cref="DRagLint.Query.DfmRefs.LastIdentOf"/>
+/// <seealso cref="DRagLint.Query.DfmRefs.LoadTargets"/>
+/// <seealso cref="DRagLint.Query.DfmRefs.MatchTarget"/>
+/// <seealso cref="DRagLint.Query.DfmRefs.SqlLit"/>
+/// <seealso cref="DRagLint.Query.DfmRefs.TableExists"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function DfmBindingsOf(pConn: TFDConnection; const pName: string; const pScopeFiles: TArray<string>): TArray<TDfmBinding>;
 
 /// <summary>The .dfm files a list of bindings comes from, each once, in first-seen order.</summary>

@@ -58,8 +58,14 @@ type
     pfLoseAck);
 
   /// <summary>Test-only hooks a FAKE driver implements (real drivers never do); found with Supports.</summary>
-  /// <remarks>Points: 'hello' (batch -1, before the hello reply), 'read-batch' (before an R frame is sent),
-  /// 'write-commit' (before CommitBatch), 'write-ack' (after CommitBatch, before the ack).</remarks>
+  /// <remarks>
+  /// Points: 'hello' (batch -1, before the hello reply), 'read-batch' (before an R frame is sent),
+  /// 'write-commit' (before CommitBatch), 'write-ack' (after CommitBatch, before the ack).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.ModuleMain.pas) ?, DRagLint.PipeMod.ModuleMain.TPmSession.Run (DRagLint.PipeMod.ModuleMain.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.ModuleMain</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IPipeModFaultHooks = interface
     ['{B4E81C27-5D3F-4A96-8E0B-1F7C2A6D9E35}']
     /// <summary>May change the hello reply (protocol range, module_version) before it is sent.</summary>

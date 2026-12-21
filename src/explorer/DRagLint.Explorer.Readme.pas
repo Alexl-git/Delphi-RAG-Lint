@@ -19,9 +19,21 @@ type
 
 /// <summary>Fills the README fields of pModel.Facts from the nearest README.</summary>
 /// <param name="pModel">A freshly loaded model that still has its full paths; only the README fields change.</param>
-/// <remarks>Looks in the folder of the project file, then in each folder above it up to the version-control root (.git, .hg or .svn).
+/// <remarks>
+/// Looks in the folder of the project file, then in each folder above it up to the version-control root (.git, .hg or .svn).
 /// Without such a root only the folder of the project file counts. When that folder is not on this machine, the fields keep
-/// what the index gave.</remarks>
+/// what the index gave.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Readme.FoldersFrom, DRagLint.Explorer.Readme.ParseReadme, DRagLint.Explorer.Readme.ReadmeIn, DRagLint.Explorer.Readme.TextOf, System.SysUtils.ExcludeTrailingPathDelimiter, System.SysUtils.ExtractFileDir</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Explorer.Readme.FoldersFrom"/>
+/// <seealso cref="DRagLint.Explorer.Readme.ParseReadme"/>
+/// <seealso cref="DRagLint.Explorer.Readme.ReadmeIn"/>
+/// <seealso cref="DRagLint.Explorer.Readme.TextOf"/>
+/// <seealso cref="System.SysUtils.ExcludeTrailingPathDelimiter"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure FindReadme(var pModel: TExplorerModel);
 
 /// <summary>The title and the first paragraph of a README.</summary>

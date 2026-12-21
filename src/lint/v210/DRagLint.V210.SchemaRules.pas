@@ -14,7 +14,13 @@ uses
 
 type
   /// <summary>The SQL query, procedure and table rules of version 2.1.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV210SchemaRules = class
   public
     /// <summary>Declares the rules.</summary>

@@ -17,7 +17,7 @@ type
   /// <summary>How serious a finding is; an error and a warning make `repo check` exit 1, a note (1.71) does not.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.FactRule (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.SeverityName (DRagLint.FieldRepo.Check.pas)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CountSeverity (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.FactRule (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.SeverityName (DRagLint.FieldRepo.Check.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrCheckSeverity = (fcsError, fcsWarn, fcsNote);
@@ -25,7 +25,7 @@ type
   /// <summary>One finding of `repo check`.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas) (+20 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.Check.pas), DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas), DRagLint.FieldRepo.Check.Add (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckKindFlags (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.Check.CheckLookups (DRagLint.FieldRepo.Check.pas) (+23 more)</para>
   /// <para>Used in units: DRagLint.CLI.RepoModel, DRagLint.FieldRepo.Check</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -81,9 +81,9 @@ type
 /// parsed is skipped.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CalcOrderDfms, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCalcOrder, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes (+14 more)</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.AliasKey, DRagLint.FieldRepo.Check.CalcOrderDfms, DRagLint.FieldRepo.Check.CheckAlignment, DRagLint.FieldRepo.Check.CheckBodies, DRagLint.FieldRepo.Check.CheckCalcOrder, DRagLint.FieldRepo.Check.CheckCycles, DRagLint.FieldRepo.Check.CheckEventColumn, DRagLint.FieldRepo.Check.CheckFacts, DRagLint.FieldRepo.Check.CheckGridColumns, DRagLint.FieldRepo.Check.CheckHomes (+19 more)</para>
 /// <para>Returns: nil</para>
-/// <para>Complexity: 11 (cyclomatic, outer body), 87 lines (full implementation)</para>
+/// <para>Complexity: 12 (cyclomatic, outer body), 94 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.Check.AliasKey"/>
 /// <seealso cref="DRagLint.FieldRepo.Check.CalcOrderDfms"/>
 /// <seealso cref="DRagLint.FieldRepo.Check.CheckAlignment"/>
@@ -106,8 +106,9 @@ function CheckProblems(const pFindings: TArray<TFrCheckFinding>): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.SeverityName, System.SysUtils.Format/2</para>
-/// <para>Returns: nil</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.CheckProblems, DRagLint.FieldRepo.Check.CountSeverity, DRagLint.FieldRepo.Check.SeverityName, System.SysUtils.Format/2</para>
+/// <seealso cref="DRagLint.FieldRepo.Check.CheckProblems"/>
+/// <seealso cref="DRagLint.FieldRepo.Check.CountSeverity"/>
 /// <seealso cref="DRagLint.FieldRepo.Check.SeverityName"/>
 /// <seealso cref="System.SysUtils.Format"/>
 /// <!-- drag-lint:auto END -->
@@ -120,13 +121,12 @@ function RenderCheckText(const pFindings: TArray<TFrCheckFinding>): TArray<strin
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoModel.RunCheck (DRagLint.CLI.RepoModel.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.Check.SeverityName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1</para>
+/// <para>Calls: DRagLint.FieldRepo.Check.CountSeverity, DRagLint.FieldRepo.Check.SeverityName, System.JSON.TJSONAncestor.ToJSON/0, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONNumber.Create/1, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.SysUtils.LowerCase/1</para>
 /// <para>Returns: VRoot.ToJSON</para>
 /// <seealso cref="DRagLint.FieldRepo.Check.SeverityName"/>
 /// <seealso cref="System.JSON.TJSONAncestor.ToJSON"/>
 /// <seealso cref="System.JSON.TJSONArray.AddElement"/>
 /// <seealso cref="System.JSON.TJSONArray.Create"/>
-/// <seealso cref="System.JSON.TJSONNumber.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RenderCheckJson(const pFindings: TArray<TFrCheckFinding>): string;

@@ -384,7 +384,7 @@ function LiteralSourceText(const pText: string; pCol, pEcol: Integer; const pRaw
 /// Port of Test-OtherTableBranch. Pure.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Walk.TRoutineWalk.ReadOmits (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: DRagLint.Charts.Trace.Shim.Grp, System.SysUtils.SameStr/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
+/// <para>Calls: DRagLint.Charts.Trace.Shim.Grp, System.SysUtils.SameStr/2, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.ToUpperInvariant</para>
 /// <para>Returns: False; True</para>
 /// <seealso cref="DRagLint.Charts.Trace.Shim.Grp"/>
 /// <seealso cref="System.SysUtils.SameStr"/>
@@ -436,7 +436,7 @@ function TraceNoteLocator(const pAnchorFile, pRefFile: string; pRefLine: Integer
 /// Port of ConvertTo-TraceWord.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.AnchorFromControl (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.FollowDirectChain (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.Classify (DRagLint.Charts.Trace.Walk.pas), DRagLint.Charts.Trace.Walk.TRoutineWalk.ClassifyCalls (DRagLint.Charts.Trace.Walk.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Source.PsTrim</para>
+/// <para>Calls: Copy, DRagLint.Charts.Source.PsTrim, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: if Length(T) &gt; pMax then Copy(T, 1, pMax - Length(ELLIPSIS)) + ELLIPSIS</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
 /// <!-- drag-lint:auto END -->
@@ -464,7 +464,7 @@ function TraceNoteText(const pS: string): string;
 /// Port of ConvertTo-TraceStopText.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Q.RoundTrip.TRoundTripRun.BuildAnchor (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Q.RoundTrip.TRoundTripRun.WalkRead (DRagLint.Charts.Q.RoundTrip.pas), DRagLint.Charts.Trace.Anchor.TTraceAnchorResolver.ColumnFactNote (DRagLint.Charts.Trace.Anchor.pas), DRagLint.Charts.Trace.Calc.CalcFieldByNameRow (DRagLint.Charts.Trace.Calc.pas), DRagLint.Charts.Trace.Calc.CalcSourceRow (DRagLint.Charts.Trace.Calc.pas) (+7 more)</para>
-/// <para>Calls: DRagLint.Charts.Source.PsTrim</para>
+/// <para>Calls: DRagLint.Charts.Source.PsTrim, System.SysUtils.TStringHelper.Replace/2</para>
 /// <para>Returns: T.Replace(' -- ', ' - ').Replace(' @', ' at ').Replace(' [', ' (').Replace('; ', ', ')</para>
 /// <seealso cref="DRagLint.Charts.Source.PsTrim"/>
 /// <!-- drag-lint:auto END -->

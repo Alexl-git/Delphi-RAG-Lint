@@ -18,7 +18,13 @@ uses
 
 type
   /// <summary>The value of a constant numeric expression.</summary>
-  /// <remarks>Num always holds the value; Int only when IsInt.</remarks>
+  /// <remarks>
+  /// Num always holds the value; Int only when IsInt.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V210.NumFacts.TNumConstFlow.Apply (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.Eval (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.EvalBinary (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.EvalBinary.Divide (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.EvalBound (DRagLint.V210.NumFacts.pas) (+15 more)</para>
+  /// <para>Used in units: DRagLint.V210.NumFacts, DRagLint.V210.NumRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNumValue = record
     IsInt: Boolean;
     Int  : Int64;
@@ -46,7 +52,13 @@ type
   end;
 
   /// <summary>The locals of a routine at a program point.</summary>
-  /// <remarks>Vars nil: no knowledge of locals. Vars is not owned.</remarks>
+  /// <remarks>
+  /// Vars nil: no knowledge of locals. Vars is not owned.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V210.NumFacts.TNumUnit.EvalName (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumRules.TNumScan.LimitIsSafe (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.LimitIsSafe.LastStart (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.StepOf (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.Walk (DRagLint.V210.NumRules.pas) (+14 more)</para>
+  /// <para>Used in units: DRagLint.V210.NumFacts, DRagLint.V210.NumRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNumState = record
     Vars : TRoutineVarTable;
     Cells: TArray<TNumCell>;
@@ -62,7 +74,13 @@ type
   end;
 
   /// <summary>Number facts of one parsed unit.</summary>
-  /// <remarks>Not thread-safe. Does not own the source, the tree or the store; must not outlive them.</remarks>
+  /// <remarks>
+  /// Not thread-safe. Does not own the source, the tree or the store; must not outlive them.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V210.NumFacts.NumFlowFilter (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumConstFlow.Apply (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumRules.TNumScan.CheckCall (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.CheckFloatLoop.Search (DRagLint.V210.NumRules.pas), DRagLint.V210.NumRules.TNumScan.CheckFloatLoop.Try1 (DRagLint.V210.NumRules.pas) (+17 more)</para>
+  /// <para>Used in units: DRagLint.V210.NumFacts, DRagLint.V210.NumRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TNumUnit = class  // dl:ok high-response@185d -- REVIEWED 2026-12-20 RULENUM: one facade over the facts of a unit; its callers see eleven questions
   public const
     /// <summary>TIntShape.Bits of NativeInt / NativeUInt.</summary>
@@ -138,8 +156,22 @@ type
     /// <param name="AState">The locals at this point; Default(TNumState) for none.</param>
     /// <param name="AValue">Receives the value.</param>
     /// <returns>False when any part is not constant or not understood.</returns>
-    /// <remarks>Literals, + - * / div, unary minus, Low / High of an integer type, MaxInt, Pi, constants of this unit and
-    /// the locals of AState. Integer arithmetic near the 64-bit limits is refused.</remarks>
+    /// <remarks>
+    /// Literals, + - * / div, unary minus, Low / High of an integer type, MaxInt, Pi, constants of this unit and
+    /// the locals of AState. Integer arithmetic near the 64-bit limits is refused.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V210.NumFacts.TNumConstFlow.Apply (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.EvalBinary (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.EvalName (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumFacts.TNumUnit.EvalSigned (DRagLint.V210.NumFacts.pas), DRagLint.V210.NumRules.TNumScan.CheckDomain (DRagLint.V210.NumRules.pas) (+5 more)</para>
+    /// <para>Calls: Default, DRagLint.V210.NumFacts.TNumUnit.EvalBinary, DRagLint.V210.NumFacts.TNumUnit.EvalBound, DRagLint.V210.NumFacts.TNumUnit.EvalName, DRagLint.V210.NumFacts.TNumUnit.EvalNumber, DRagLint.V210.NumFacts.TNumUnit.EvalSigned, DRagLint.V210.NumFacts.TNumUnit.Unwrap, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType</para>
+    /// <para>Returns: False; EvalNumber(LNode, AValue); EvalName(LNode, AState, AValue); EvalBinary(LNode, AState, AValue); EvalBound(LNode, AValue); EvalSigned(LNode, AState, AValue)</para>
+    /// <para>Reads: FDepth   Writes: FDepth</para>
+    /// <para>Mutates: AValue (out)</para>
+    /// <seealso cref="DRagLint.V210.NumFacts.TNumUnit.EvalBinary"/>
+    /// <seealso cref="DRagLint.V210.NumFacts.TNumUnit.EvalBound"/>
+    /// <seealso cref="DRagLint.V210.NumFacts.TNumUnit.EvalName"/>
+    /// <seealso cref="DRagLint.V210.NumFacts.TNumUnit.EvalNumber"/>
+    /// <seealso cref="DRagLint.V210.NumFacts.TNumUnit.EvalSigned"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Eval(const ANode: TTSNode; const AState: TNumState; out AValue: TNumValue): Boolean;
     /// <summary>Declared type of a bare name.</summary>
     /// <param name="ANode">An identifier, or Self with a dot and an identifier.</param>

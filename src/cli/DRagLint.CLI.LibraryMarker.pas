@@ -113,8 +113,17 @@ function LibraryPendingNote(const AMarker: TLibraryMarker; const ADb, ARemedy: s
 /// <summary>Tells whether an output line is the LibraryPendingNote.</summary>
 /// <param name="ALine">One line of an engine run's output.</param>
 /// <returns>True for that note only; False for every other NOTE.</returns>
-/// <remarks>Pure. For a caller that compares two outputs: the note says which library the index was resolved with, it is
-/// not part of the answer.</remarks>
+/// <remarks>
+/// Pure. For a caller that compares two outputs: the note says which library the index was resolved with, it is
+/// not part of the answer.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.CycleFix.AddApplyLines (DRagLint.CLI.CycleFix.pas), DRagLint.CLI.CycleFix.SameCyclesOutput.Normalized (DRagLint.CLI.CycleFix.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Returns: ALine.StartsWith(NOTE_HEAD) and ALine.Contains(PENDING_TEXT)</para>
+/// <seealso cref="System.SysUtils.TStringHelper.Contains"/>
+/// <seealso cref="System.SysUtils.TStringHelper.StartsWith"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsLibraryPendingNote(const ALine: string): Boolean;
 
 implementation

@@ -28,8 +28,8 @@ type
   /// <summary>A view event DL reads and writes.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridRead.ViewEventsOf (DRagLint.FieldRepo.GridRead.pas) ?, DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas) ?, DRagLint.FieldRepo.GridViewEvents.FindViewEventType (DRagLint.FieldRepo.GridViewEvents.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridViewEvents</para>
+  /// <para>Used by: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas) ?, DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas) ?, DRagLint.FieldRepo.EventGen.KnownColumnEvents (DRagLint.FieldRepo.EventGen.pas) ?, DRagLint.FieldRepo.GridColumnEvents.FindColumnEventType (DRagLint.FieldRepo.GridColumnEvents.pas), DRagLint.FieldRepo.GridViewEvents.FindViewEventType (DRagLint.FieldRepo.GridViewEvents.pas) (+7 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.Check, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.EventGen, DRagLint.FieldRepo.GridColumnEvents, DRagLint.FieldRepo.GridRead, DRagLint.FieldRepo.GridViewEventRead, DRagLint.FieldRepo.GridViewEvents</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrViewEventType = record
@@ -182,7 +182,11 @@ const
 /// <returns>MouseDown; DataControllerCompare.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanColumn (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas)</para>
+/// <para>Calls: System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Replace/2, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
+/// <seealso cref="System.SysUtils.TStringHelper.LastIndexOf"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Replace"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Substring"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ViewEventHandlerSuffix(const pEvent: string): string;
@@ -194,7 +198,7 @@ function ViewEventHandlerSuffix(const pEvent: string): string;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.Check.CheckViewEvents (DRagLint.FieldRepo.Check.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.PlanViewEvent (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridRead.ViewEventsOf (DRagLint.FieldRepo.GridRead.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
-/// <para>Calls: Default, SameText</para>
+/// <para>Calls: Default, System.SysUtils.SameText/2</para>
 /// <para>Returns: False; True</para>
 /// <para>Mutates: pType (out)</para>
 /// <!-- drag-lint:auto END -->
@@ -206,8 +210,10 @@ function FindViewEventType(const pEvent: string; out pType: TFrViewEventType): B
 /// <returns>The names in order.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
-/// <para>Calls: Trim</para>
+/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadLayoutEvents (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.EventGen.TEventGenPlanner.UncheckedNames (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridEventRegion.GridEventJob (DRagLint.FieldRepo.GridEventRegion.pas), DRagLint.FieldRepo.GridViewEventRead.ReadViewEventCode (DRagLint.FieldRepo.GridViewEventRead.pas)</para>
+/// <para>Calls: System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
+/// <seealso cref="System.SysUtils.Trim"/>
+/// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function EventParamNames(const pParams: string): TArray<string>;
@@ -246,7 +252,7 @@ function LoadViewEvents(pConn: TFDConnection; const pFormName, pViewName: string
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange (DRagLint.FieldRepo.GridViewEvents.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent, DRagLint.FieldRepo.GridViewEvents.HasViewEvents, DRagLint.FieldRepo.Schema.RepoSchemaVersion</para>
+/// <para>Calls: DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent, DRagLint.FieldRepo.GridViewEvents.HasViewEvents, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.DeleteViewEvent"/>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.HasViewEvents"/>
 /// <seealso cref="DRagLint.FieldRepo.Schema.RepoSchemaVersion"/>
@@ -273,7 +279,7 @@ procedure DeleteViewEvent(pConn: TFDConnection; const pEvent: TFrViewEvent);
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.GridReadPlan.PlanGridViewEvents (DRagLint.FieldRepo.GridReadPlan.pas)</para>
-/// <para>Calls: Default, DRagLint.FieldRepo.GridViewEvents.CellValues, DRagLint.FieldRepo.GridViewEvents.IndexOfEvent, DRagLint.FieldRepo.GridViewEvents.RowText, MatchText</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.GridViewEvents.CellValues, DRagLint.FieldRepo.GridViewEvents.IndexOfEvent, DRagLint.FieldRepo.GridViewEvents.RowText, System.StrUtils.MatchText</para>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.CellValues"/>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.IndexOfEvent"/>
 /// <seealso cref="DRagLint.FieldRepo.GridViewEvents.RowText"/>

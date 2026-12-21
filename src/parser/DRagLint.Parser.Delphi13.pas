@@ -95,12 +95,24 @@ type
       /// {$I} stands in; '' leaves the section unset, as Parse does.</param>
       /// <returns>The same shapes Parse returns, qualified under AHostUnit.</returns>
       /// <exception cref="ETreeSitterException">As Parse.</exception>
-      /// <remarks>Thread-safe like Parse (no field written; the host travels per call). The
+      /// <remarks>
+      /// Thread-safe like Parse (no field written; the host travels per call). The
       /// host-unit symbol is NOT emitted and top-level rows keep ParentIdx -1: parenting them to the
       /// host's skUnit row, pairing an interface half in one include with an implementation half in
       /// another, and choosing the host of an .inc included by several units are the caller's
       /// (Core.Indexer, EXT169-STORE). An .inc that is a whole unit (has its own `unit` line) keeps
-      /// that unit's name.</remarks>
+      /// that unit's name.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Core.Indexer.ParseInHost (DRagLint.Core.Indexer.pas), DRagLint.Parser.Delphi13.TDelphi13Parser.Parse (DRagLint.Parser.Delphi13.pas)</para>
+      /// <para>Calls: Default, DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts, DRagLint.Doc.SymbolFacts.HarvestNameRefArgs, DRagLint.Parser.Delphi13.CollectParseErrors, DRagLint.Parser.Delphi13.EmitNoReturnExtras, DRagLint.Parser.Delphi13.FilterConstCandidates, DRagLint.Parser.Delphi13.HarvestAttributes, DRagLint.Parser.Delphi13.HarvestStringLiterals, DRagLint.Parser.Delphi13.TV163Collector.Create, DRagLint.Parser.Delphi13.TV163Collector.Run (+13 more)</para>
+      /// <para>Reads: FLanguage, EmitUsageRefs</para>
+      /// <seealso cref="DRagLint.Doc.SymbolFacts.HarvestJoinedSqlTexts"/>
+      /// <seealso cref="DRagLint.Doc.SymbolFacts.HarvestNameRefArgs"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.CollectParseErrors"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.EmitNoReturnExtras"/>
+      /// <seealso cref="DRagLint.Parser.Delphi13.FilterConstCandidates"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function ParseAsInclude(const ASource: TBytes; const AFilePath, AHostUnit, AHostSection: string): TParseResult;
   end;
 

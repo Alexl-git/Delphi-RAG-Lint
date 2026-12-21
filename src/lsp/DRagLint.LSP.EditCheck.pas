@@ -50,7 +50,13 @@ type
   end;
 
   /// <summary>One DelphiLSP process with one project, for many checks.</summary>
-  /// <remarks>Not thread-safe. The process ends with the object. Never writes a file except the trace.</remarks>
+  /// <remarks>
+  /// Not thread-safe. The process ends with the object. Never writes a file except the trace.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.CLI.VerifyEdit.pas) ?, DRagLint.CLI.VerifyEdit.TVerifier.Ready (DRagLint.CLI.VerifyEdit.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.VerifyEdit</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TEditCheckSession = class
   strict private
     FClient  : TLspVerifyClient;
@@ -80,15 +86,39 @@ type
     /// <param name="pTexts">The texts; each unit at most once between two CloseAll calls.</param>
     /// <param name="pTimeoutMs">The longest wait without any new answer.</param>
     /// <returns>One result per text, in the same order.</returns>
-    /// <remarks>An unanswered text makes the session unusable: its answer could still arrive and be taken for a later one.</remarks>
+    /// <remarks>
+    /// An unanswered text makes the session unusable: its answer could still arrive and be taken for a later one.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyEdit.TVerifier.CheckAll (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.TVerifier.CheckDependants (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.TVerifier.CheckEdited (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.TVerifier.DropOldErrors (DRagLint.CLI.VerifyEdit.pas)</para>
+    /// <para>Calls: DRagLint.LSP.EditCheck.TEditCheckSession.Answers, DRagLint.LSP.EditCheck.TEditCheckSession.TellOpen</para>
+    /// <para>Returns: Answers(pTexts, pTimeoutMs)</para>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.Answers"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.TellOpen"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.CloseAll"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.Create"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.Destroy"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Check(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
     /// <summary>Sends open texts again and waits for the answers.</summary>
     /// <param name="pTexts">Texts an earlier Check opened.</param>
     /// <param name="pTimeoutMs">The longest wait without any new answer.</param>
     /// <returns>One result per text, in the same order.</returns>
-    /// <remarks>For several edited units. DelphiLSP does not check a document again when another one changes. Texts opened in
+    /// <remarks>
+    /// For several edited units. DelphiLSP does not check a document again when another one changes. Texts opened in
     /// one go were judged together when measured (3 units, 2026-12-16), but nothing promises that: on a slow machine the first
-    /// could be checked before the last arrives. The answers of this second round are about all of them for certain.</remarks>
+    /// could be checked before the last arrives. The answers of this second round are about all of them for certain.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.VerifyEdit.TVerifier.CheckEdited (DRagLint.CLI.VerifyEdit.pas)</para>
+    /// <para>Calls: DRagLint.LSP.EditCheck.TEditCheckSession.Answers, DRagLint.LSP.EditCheck.TEditCheckSession.TellAgain</para>
+    /// <para>Returns: Answers(pTexts, pTimeoutMs)</para>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.Answers"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.TellAgain"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.Check"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.CloseAll"/>
+    /// <seealso cref="DRagLint.LSP.EditCheck.TEditCheckSession.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function Recheck(const pTexts: TArray<TEditText>; pTimeoutMs: Integer): TArray<TEditResult>;
     /// <summary>Why the last Check left a text unanswered.</summary>
     /// <param name="pTimeoutMs">The limit that Check had.</param>

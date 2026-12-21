@@ -78,7 +78,13 @@ type
   end;
 
   /// <summary>The SQL texts of one Pascal unit.</summary>
-  /// <remarks>One use per file. The parse tree belongs to TAstParseCache.</remarks>
+  /// <remarks>
+  /// One use per file. The parse tree belongs to TAstParseCache.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V200.SqlRules.TV200SqlRules.CheckFile (DRagLint.V200.SqlRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckFile (DRagLint.V210.SchemaRules.pas)</para>
+  /// <para>Used in units: DRagLint.V200.SqlRules, DRagLint.V210.SchemaRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPasSqlTexts = class  // dl:ok high-response@4de4 -- RULESQL: one walk over one unit; constants, consumed nodes and statement lists share its state
   strict private
     FFile    : string;

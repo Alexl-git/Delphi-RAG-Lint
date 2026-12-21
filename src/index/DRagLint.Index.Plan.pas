@@ -112,7 +112,7 @@ type
 /// Not thread-safe; call from a single thread.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.Common.LibrarySectionDbs (DRagLint.CLI.Common.pas), DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas), DRagLint.CLI.DoLibraryDrift (DRagLint.CLI.pas), DRagLint.CLI.DoResolveDbsList (DRagLint.CLI.pas), DRagLint.CLI.LibrarySectionRoots (DRagLint.CLI.pas) (+8 more)</para>
-/// <para>Calls: Default, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.TIndexManifest.FindSection, DRagLint.Index.Plan.AppendUnique, DRagLint.Index.Plan.BuildFilter, DRagLint.Index.Plan.ClassifyMode, DRagLint.Index.Plan.CollectRootsByName, DRagLint.Index.Plan.CollectRootsExcept, DRagLint.Index.Plan.CompilerLabelOfBds, DRagLint.Index.Plan.ExpandDbPath (+11 more)</para>
+/// <para>Calls: Default, DRagLint.Index.Manifest.ExpandSectionDb, DRagLint.Index.Manifest.TIndexManifest.FindSection, DRagLint.Index.Plan.AppendUnique, DRagLint.Index.Plan.BuildFilter, DRagLint.Index.Plan.ClassifyMode, DRagLint.Index.Plan.CollectRootsByName, DRagLint.Index.Plan.CollectRootsExcept, DRagLint.Index.Plan.CompilerLabelOfBds, DRagLint.Index.Plan.ExpandDbPath (+12 more)</para>
 /// <para>Returns: Default(TIndexPlan)</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 134 lines (full implementation)</para>
 /// <seealso cref="DRagLint.Index.Manifest.ExpandSectionDb"/>
@@ -128,8 +128,13 @@ function ResolvePlan(const AManifest: TIndexManifest; const APlatformsFilter: TA
 /// "studio" is unset: the same chain a project takes (settings.studio, else BDS 37.0 when
 /// registered, else the newest installed).</summary>
 /// <param name="pProvider">Returns a BDS key; nil restores the fixed DEFAULT_BDS_KEY.</param>
-/// <remarks>Set once at start-up by the engine CLI. Not thread-safe against a concurrent ResolvePlan;
-/// a host that never calls it (the IDE plugin) keeps DEFAULT_BDS_KEY.</remarks>
+/// <remarks>
+/// Set once at start-up by the engine CLI. Not thread-safe against a concurrent ResolvePlan;
+/// a host that never calls it (the IDE plugin) keeps DEFAULT_BDS_KEY.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure SetLibraryDefaultBdsProvider(const pProvider: TFunc<string>);
 
 /// <summary>The short compiler label of a RAD Studio BDS key, the text the
@@ -137,7 +142,16 @@ procedure SetLibraryDefaultBdsProvider(const pProvider: TFunc<string>);
 /// <param name="ABdsKey">A BDS key as DEFAULT_BDS_KEY writes it ('37.0', '23.0').</param>
 /// <returns>'D13' for 37.0, 'D12' for 23.0, 'D11' for 22.0, 'D10.4' for 21.0 down
 /// to 'D10' for 17.0 and 'XE8' for 16.0; 'BDS' + key for a key outside 14..37.</returns>
-/// <remarks>Pure. Delphi 13 is BDS 37: the number jumps from 23 (Delphi 12).</remarks>
+/// <remarks>
+/// Pure. Delphi 13 is BDS 37: the number jumps from 23 (Delphi 12).
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.Plan.LegacyLibraryDbAlias (DRagLint.Index.Plan.pas), DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas)</para>
+/// <para>Calls: Copy, Pos, System.Math.InRange/3, System.SysUtils.TryStrToInt</para>
+/// <para>Returns: 'D13'; LABELS[N]; 'BDS' + ABdsKey</para>
+/// <seealso cref="System.Math.InRange"/>
+/// <seealso cref="System.SysUtils.TryStrToInt"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function CompilerLabelOfBds(const ABdsKey: string): string;
 
 /// <summary>The legacy file a fresh library db name stands in for.</summary>
@@ -146,8 +160,21 @@ function CompilerLabelOfBds(const ABdsKey: string): string;
 /// <returns>The path of an EXISTING library-Win32.sqlite beside ADbPath when ADbPath
 /// ends in '-D13.sqlite', does not exist and ACompiler is the default compiler's
 /// label; '' in every other case (including a missing legacy file).</returns>
-/// <remarks>Alias rule of COND-LIBVER: the D13 fingerprint carries no cv= limb, so the
-/// legacy file is the same index under its old name. Nothing is deleted or copied.</remarks>
+/// <remarks>
+/// Alias rule of COND-LIBVER: the D13 fingerprint carries no cv= limb, so the
+/// legacy file is the same index under its old name. Nothing is deleted or copied.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.Plan.ResolvePlan (DRagLint.Index.Plan.pas)</para>
+/// <para>Calls: Copy, DRagLint.Index.Plan.CompilerLabelOfBds, System.SysUtils.ExtractFileName, System.SysUtils.ExtractFilePath, System.SysUtils.SameText/2, System.SysUtils.TStringHelper.EndsWith/2</para>
+/// <para>Returns: ''; Dir + Nm</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.Index.Plan.CompilerLabelOfBds"/>
+/// <seealso cref="System.SysUtils.ExtractFileName"/>
+/// <seealso cref="System.SysUtils.ExtractFilePath"/>
+/// <seealso cref="System.SysUtils.SameText"/>
+/// <seealso cref="System.SysUtils.TStringHelper.EndsWith"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function LegacyLibraryDbAlias(const ADbPath, ACompiler: string): string;
 
 /// <summary>How many sections of the plan `index --all` leaves out.</summary>

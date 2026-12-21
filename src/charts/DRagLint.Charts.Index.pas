@@ -31,8 +31,8 @@ type
   /// sql/1 columns and positional rows. PS traps closed: property access is case-insensitive
   /// (SameText lookup); `[string]$null` is '' and `[int]$null` is 0. Immutable once built.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.CommonRootOf (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.Chain.BindingRow (DRagLint.Charts.Chain.pas) ?, DRagLint.Charts.Chain.DataSourceRows (DRagLint.Charts.Chain.pas) ?, DRagLint.Charts.Index.TChartsIndex.Query (DRagLint.Charts.Index.pas) (+109 more)</para>
-  /// <para>Used in units: DRagLint.Charts.ArchDiagram, DRagLint.Charts.Chain, DRagLint.Charts.DataModule, DRagLint.Charts.Index, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles (+20 more)</para>
+  /// <para>Used by: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.CommonRootOf (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.Chain.BindingRow (DRagLint.Charts.Chain.pas) ?, DRagLint.Charts.Chain.DataSourceRows (DRagLint.Charts.Chain.pas) ?, DRagLint.Charts.Index.TChartsIndex.Query (DRagLint.Charts.Index.pas) (+129 more)</para>
+  /// <para>Used in units: DRagLint.Charts.ArchDiagram, DRagLint.Charts.Chain, DRagLint.Charts.DataModule, DRagLint.Charts.Index, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeImpact, DRagLint.Charts.Q.ClassDiagram, DRagLint.Charts.Q.Consumers, DRagLint.Charts.Q.CrossesBoundary, DRagLint.Charts.Q.Cycles (+22 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TIndexRow = class
@@ -44,8 +44,8 @@ type
     /// <returns><!-- drag-lint:auto -->Integer -- Observed: K; -1.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.FormData.TFormDfm.TablesOf (DRagLint.Charts.FormData.pas) ?, DRagLint.Charts.Index.TIndexRow.Has (DRagLint.Charts.Index.pas), DRagLint.Charts.Index.TIndexRow.S (DRagLint.Charts.Index.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas) ?, DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas) ? (+9 more)</para>
-    /// <para>Calls: SameText</para>
+    /// <para>Called from: DRagLint.Charts.Index.TIndexRow.Has (DRagLint.Charts.Index.pas), DRagLint.Charts.Index.TIndexRow.S (DRagLint.Charts.Index.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas) ?, DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas) ?, DRagLint.Charts.Q.DepMatrix.Emit (DRagLint.Charts.Q.DepMatrix.pas) ? (+1 more)</para>
+    /// <para>Calls: System.SysUtils.SameText/2</para>
     /// <para>Reads: FNames</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.Create"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.Has"/>
@@ -76,7 +76,7 @@ type
     /// <returns>The value's text; '' for NULL or an absent column.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.MetaValue (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BindingRow (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+243 more)</para>
+    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.CLI.VerifyEdit.Column (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.CountUnresolved (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.UnitsTheIndexMissed (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+227 more)</para>
     /// <para>Calls: DRagLint.Charts.Index.TIndexRow.IndexOf</para>
     /// <para>Returns: if (K &lt; 0) or FNulls[K] then ''</para>
     /// <para>Reads: FNulls, FValues</para>
@@ -92,8 +92,8 @@ type
     /// <returns>The value; 0 for NULL, an absent column or non-integer text.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.CountOf (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BindingRow (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+186 more)</para>
-    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.S, StrToIntDef</para>
+    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.CountOf (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.BindingRow (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+180 more)</para>
+    /// <para>Calls: DRagLint.Charts.Index.TIndexRow.S, System.SysUtils.StrToIntDef</para>
     /// <para>Returns: StrToIntDef(S(pCol), 0)</para>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.S"/>
     /// <seealso cref="DRagLint.Charts.Index.TIndexRow.Create"/>
@@ -188,8 +188,8 @@ type
   /// connection (spec P5: no process is started). Not thread-safe; one owning thread.
   /// Lines the PS wrote with Write-Host ' NOTE: ...' are collected in Notes instead.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.ArchDiagram.MetaValue (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+233 more)</para>
-  /// <para>Used in units: DRagLint.Charts.ArchDiagram, DRagLint.Charts.Chain, DRagLint.Charts.Columns, DRagLint.Charts.DataModule, DRagLint.Charts.Exceptions, DRagLint.Charts.FormData, DRagLint.Charts.MemberAccess, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeCoupling (+52 more)</para>
+  /// <para>Used by: DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.VerifyEdit.FileIs (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.FindDependants (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.UnresolvedSql (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+239 more)</para>
+  /// <para>Used in units: DRagLint.Charts.ArchDiagram, DRagLint.Charts.Chain, DRagLint.Charts.Columns, DRagLint.Charts.DataModule, DRagLint.Charts.Exceptions, DRagLint.Charts.FormData, DRagLint.Charts.MemberAccess, DRagLint.Charts.Q.ArchDelta, DRagLint.Charts.Q.Architecture, DRagLint.Charts.Q.ChangeCoupling (+54 more)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TChartsIndex = class
@@ -201,7 +201,20 @@ type
     /// <summary>Wraps a store that is already open, without owning it (1.67 DATAMOD-2: a lint rule reads the
     /// data-module model through the project index lint-all opened).</summary>
     /// <param name="pStore">An open project index; must not be nil and must outlive this object.</param>
-    /// <remarks>Destroy frees the notes only, never pStore.</remarks>
+    /// <remarks>
+    /// Destroy frees the notes only, never pStore.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
+    /// <para>Calls: System.Classes.TStringList.Create/0</para>
+    /// <para>constructor</para>
+    /// <para>Writes: FNotes, FStore, FOwnsStore</para>
+    /// <seealso cref="System.Classes.TStringList.Create"/>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.AllRows"/>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.CallsOnlySql"/>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Connection"/>
+    /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Create"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor CreateOn(pStore: TSQLiteSymbolStore);
     /// <summary>The FireDAC connection of the index (for readers that take one, DRagLint.Query.DfmRefs).</summary>
     /// <returns>The store's connection; owned by the store.</returns>
@@ -212,7 +225,7 @@ type
     /// <remarks>
     /// The store is owned and freed by Destroy. Errors opening it propagate.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.Charts.Q.Architecture.Emit (DRagLint.Charts.Q.Architecture.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+43 more)</para>
+    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Q.ArchDelta.Emit (DRagLint.Charts.Q.ArchDelta.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas), DRagLint.CLI.VerifyEdit.FindDependants (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+44 more)</para>
     /// <para>Calls: DRagLint.Storage.SQLite.TSQLiteSymbolStore.CreateReadable, System.Classes.TStringList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Writes: FNotes, FStore, FOwnsStore</para>
@@ -246,7 +259,7 @@ type
     /// so nothing is cut. PS trap closed: the unary-comma contract (a 0- or 1-row result must
     /// stay an array) does not exist here -- a list is always a list.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.DataSourceRows (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.FieldRows (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+185 more)</para>
+    /// <para>Called from: DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyEdit.Column (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.CountUnresolved (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.UnitsTheIndexMissed (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyIndex.LoadSample (DRagLint.CLI.VerifyIndex.pas) (+187 more)</para>
     /// <para>Calls: DRagLint.Charts.Index.TIndexRow.Create, DRagLint.Storage.SQLite.TSQLiteSymbolStore.GetConnection, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TObjectList.Create/1</para>
     /// <para>Returns: TObjectList&lt;TIndexRow&gt;.Create(True)</para>
     /// <para>Reads: FStore</para>
@@ -284,7 +297,7 @@ type
     /// <remarks>
     /// Port of ConvertTo-SqlText (Emit-Common.ps1:375).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.MetaValue (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.DataSourceRows (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.ModuleDangles (DRagLint.Charts.Chain.pas) (+80 more)</para>
+    /// <para>Called from: DRagLint.Charts.ArchDiagram.MetaValue (DRagLint.Charts.ArchDiagram.pas), DRagLint.Charts.Chain.AccessorField (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.BareRhsStop (DRagLint.Charts.Chain.pas), DRagLint.CLI.VerifyEdit.FileIs (DRagLint.CLI.VerifyEdit.pas), DRagLint.CLI.VerifyEdit.UnresolvedSql (DRagLint.CLI.VerifyEdit.pas) (+81 more)</para>
     /// <para>Calls: System.SysUtils.StringReplace</para>
     /// <para>Returns: StringReplace(pS, '''', '''''', [rfReplaceAll])</para>
     /// <seealso cref="System.SysUtils.StringReplace"/>
@@ -301,7 +314,7 @@ type
     /// <remarks>
     /// Port of ConvertTo-SqlInList (Emit-Common.ps1:400).
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.Chain.LoadTableLiterals (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointSites (DRagLint.Charts.Chain.pas), DRagLint.Charts.DataModule.SqlList (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.LoadNameCounts (DRagLint.Charts.DataModule.pas) (+25 more)</para>
+    /// <para>Called from: DRagLint.Charts.Chain.LoadTableLiterals (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.DataSetTableLiterals (DRagLint.Charts.Chain.pas), DRagLint.Charts.Chain.TChainWalker.RePointSites (DRagLint.Charts.Chain.pas), DRagLint.Charts.DataModule.SqlList (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.LoadNameCounts (DRagLint.Charts.DataModule.pas) (+24 more)</para>
     /// <para>Calls: DRagLint.Charts.Index.TChartsIndex.SqlText</para>
     /// <para>Returns: string.Join(',', Quoted)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.SqlText"/>

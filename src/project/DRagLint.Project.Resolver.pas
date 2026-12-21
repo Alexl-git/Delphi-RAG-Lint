@@ -25,7 +25,7 @@ const
 /// behind pointing at a folder that is gone.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
+/// <para>Called from: DRagLint.Project.TargetStudio.DefaultStudioKey (DRagLint.Project.TargetStudio.pas), DRagLint.Project.TargetStudio.ResolveTargetStudio (DRagLint.Project.TargetStudio.pas)</para>
 /// <para>Calls: DRagLint.Project.Resolver.ActiveBdsRegistry, DRagLint.Project.Resolver.IBdsRegistry.RootDir, System.SysUtils.Trim</para>
 /// <para>Returns: (Root &lt;&gt; '') and TDirectory.Exists(Root)</para>
 /// <para>Touches: file system</para>

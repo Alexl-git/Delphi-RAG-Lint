@@ -27,8 +27,14 @@ const
 
 type
   /// <summary>Decides which names and values of a configuration file may be secrets, and masks them.</summary>
-  /// <remarks>Holds compiled expressions: create one per parse, never share one between threads.
-  /// No method raises on any input.</remarks>
+  /// <remarks>
+  /// Holds compiled expressions: create one per parse, never share one between threads.
+  /// No method raises on any input.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Parser.TextDoc.pas) ?, DRagLint.Parser.TextDoc.AddMasked (DRagLint.Parser.TextDoc.pas) ?, DRagLint.Parser.TextDoc.ParseIni (DRagLint.Parser.TextDoc.pas) ?, DRagLint.Parser.TextDoc.ParseIniEntry (DRagLint.Parser.TextDoc.pas) ?, DRagLint.Parser.TextDoc.TTextDocParser.Parse (DRagLint.Parser.TextDoc.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.Parser.TextDoc</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSecretMask = class
     strict private
       FNamed   : TRegEx;

@@ -52,7 +52,16 @@ type
 /// <returns>The counts.</returns>
 /// <exception cref="ETeamSiteOutDir">pOutDir holds files of something else (nothing is touched).</exception>
 /// <exception cref="ETeamSite">The store does not exist or holds no readable bundle (nothing is touched).</exception>
-/// <remarks>A bundle that cannot be read is left out and named on the page and in the result. Read-only for the store.</remarks>
+/// <remarks>
+/// A bundle that cannot be read is left out and named on the page and in the result. Read-only for the store.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.TeamSite.Execute (DRagLint.CLI.TeamSite.pas)</para>
+/// <para>Calls: DRagLint.Site.Team.TTeamSiteRun.Create, DRagLint.Site.Team.TTeamSiteRun.Execute</para>
+/// <para>Returns: Run.Execute</para>
+/// <seealso cref="DRagLint.Site.Team.TTeamSiteRun.Create"/>
+/// <seealso cref="DRagLint.Site.Team.TTeamSiteRun.Execute"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function GenerateTeamSite(const pStore, pOutDir: string): TTeamSiteResult;
 
 implementation

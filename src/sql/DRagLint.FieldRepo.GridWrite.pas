@@ -59,7 +59,7 @@ type
   /// <remarks>
   /// A value type.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.LoadGridWriteRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanBanded (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanLayout (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.RowOfColumn (DRagLint.FieldRepo.GridWrite.pas) (+13 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.LoadGridWriteRows (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanBanded (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanLayout (DRagLint.FieldRepo.GridWrite.pas) ?, DRagLint.FieldRepo.GridWrite.TGridWritePlanner.RowOfColumn (DRagLint.FieldRepo.GridWrite.pas) (+14 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.GridWrite</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -105,7 +105,7 @@ type
     /// <returns>UnboundKind &lt;&gt; fukNone.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddGridRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FieldNote (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanProviderHandler (DRagLint.FieldRepo.GridWrite.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddCxRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.AddGridRow (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.FieldNote (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanEntryUpdates (DRagLint.FieldRepo.GridWrite.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ProviderCode (DRagLint.FieldRepo.GridWrite.pas)</para>
     /// <para>Returns: UnboundKind &lt;&gt; fukNone</para>
     /// <para>Reads: UnboundKind</para>
     /// <para>Effect-free (proven)</para>
@@ -469,8 +469,8 @@ function SelectGridWrite(const pPlan: TGridWritePlan; const pLines: TArray<strin
 /// unit as it is (no unit output).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridWrite.RunOptions (DRagLint.CLI.RepoGridWrite.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddField, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.GridWrite.AddPlacementObjects, DRagLint.FieldRepo.GridWrite.CheckIds, DRagLint.FieldRepo.GridWrite.IndexOfId, DRagLint.FieldRepo.GridWriteProps.RecordPropEdits</para>
-/// <para>Complexity: 13 (cyclomatic, outer body), 88 lines (full implementation)</para>
+/// <para>Calls: DRagLint.FieldRepo.DfmWrite.DfmTextToBinary, DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject, DRagLint.FieldRepo.DfmWrite.TDfmDocument.InsertChild, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddField, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.AddMethod, DRagLint.FieldRepo.DfmWrite.TDfmUnitDocument.Create, DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Output, DRagLint.FieldRepo.GridEventRegion.ApplyGridEventJobs, DRagLint.FieldRepo.GridWrite.AddPlacementObjects, DRagLint.FieldRepo.GridWrite.CheckIds, DRagLint.FieldRepo.GridWrite.IndexOfId, DRagLint.FieldRepo.GridWriteProps.RecordPropEdits</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 104 lines (full implementation)</para>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.DfmTextToBinary"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.Create"/>
 /// <seealso cref="DRagLint.FieldRepo.DfmWrite.TDfmDocument.FindObject"/>
@@ -538,7 +538,7 @@ function RenderGridWriteJson(const pPlan: TGridWritePlan): string;
 /// not before repo compose-sql) and a malformed macro. A macro in a string or a comment is text. Pure; the caller
 /// checks that the unit uses `System.Variants` when the code calls VarIsNull / VarToStr.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderBody (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.PlanProviderHandler (DRagLint.FieldRepo.GridWrite.pas)</para>
+/// <para>Called from: DRagLint.FieldRepo.EventGen.TEventGenPlanner.ProviderCode (DRagLint.FieldRepo.EventGen.pas), DRagLint.FieldRepo.GridWrite.TGridWritePlanner.ProviderCode (DRagLint.FieldRepo.GridWrite.pas)</para>
 /// <para>Calls: Copy, DRagLint.FieldRepo.GridWrite.ProviderMacroText, DRagLint.FieldRepo.Kinds.ForeignMacros, DRagLint.FieldRepo.Kinds.ParseMacros, System.StrUtils.MatchText, System.SysUtils.Format/2, System.SysUtils.QuotedStr</para>
 /// <para>Returns: False; True</para>
 /// <para>Catches: EFrKindError (swallowed)</para>

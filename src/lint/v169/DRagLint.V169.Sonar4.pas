@@ -36,7 +36,13 @@ const
 
 type
   /// <summary>The checks of lane SONAR-4, callable without a dispatch context.</summary>
-  /// <remarks>Stateless; class methods only. Thread-safe as long as the stores passed in are.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Thread-safe as long as the stores passed in are.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V169.Sonar4.TV169Sonar4Rules.CheckProject (DRagLint.V169.Sonar4.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V169.Sonar4</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSonar4Checks = class
   public
     /// <summary>True when the file is a configuration file the secret scan reads.</summary>
@@ -67,13 +73,29 @@ type
   end;
 
   /// <summary>Checker entry points of v169 lane SONAR-4; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. No per-file, form or raw-bytes hook: the dispatch row passes NoFileCheck /
-  /// NoBytesCheck (a .pas literal is secret-literal-value's).</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. No per-file, form or raw-bytes hook: the dispatch row passes NoFileCheck /
+  /// NoBytesCheck (a .pas literal is secret-literal-value's).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV169Sonar4Rules = class
   public
     /// <summary>Declares secret-in-config-file (security) and sent-not-handled (project-wide), both warning, ON.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V169.Sonar4.TV169Sonar4Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Project-wide: the config files beside the sources, and sent-not-handled when the run has a counterpart.</summary>
     /// <param name="ACtx">The project; CounterpartStore nil = sent-not-handled is silent.</param>

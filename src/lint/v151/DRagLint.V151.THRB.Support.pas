@@ -43,8 +43,8 @@ type
   /// Every index question degrades to "unknown" without a store, so a run with no index answers
   /// by spelling alone.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.THRB.Support.pas) ?, DRagLint.V151.THRB.Support.CallName (DRagLint.V151.THRB.Support.pas) ?, DRagLint.V151.THRB.Support.ThrbLambdaKind (DRagLint.V151.THRB.Support.pas) ?, DRagLint.V151.THRB.TThrbRun.Create (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals (DRagLint.V169.RcH2.pas) (+6 more)</para>
-  /// <para>Used in units: DRagLint.V151.THRB, DRagLint.V151.THRB.Support, DRagLint.V169.RcH2</para>
+  /// <para>Used by: declaration (DRagLint.V151.THRB.Support.pas) ?, DRagLint.V151.THRB.Support.ThrbLambdaKind (DRagLint.V151.THRB.Support.pas) ?, DRagLint.V151.THRB.TThrbRun.Create (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals (DRagLint.V169.RcH2.pas), DRagLint.V210.ThreadCode.TThreadCode.Create (DRagLint.V210.ThreadCode.pas) (+8 more)</para>
+  /// <para>Used in units: DRagLint.V151.THRB, DRagLint.V151.THRB.Support, DRagLint.V169.RcH2, DRagLint.V210.ThreadCode</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TThrbFile = class  // dl:ok high-response@3601 -- REVIEWED 2026-11-21 SLZ-S05: RFC 51; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
@@ -147,7 +147,7 @@ type
     /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Create (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals (DRagLint.V169.RcH2.pas)</para>
+    /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Create (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals (DRagLint.V169.RcH2.pas), DRagLint.V210.ThreadCode.TThreadCode.Create (DRagLint.V210.ThreadCode.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V151.THRB.Support.TThrbFile.CollectClass, DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals, DRagLint.V151.THRB.Support.TThrbFile.Flatten, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TObjectDictionary.Create/2, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSTree.RootNode</para>
     /// <para>constructor</para>
     /// <para>Reads: FOk, FRawSrc, FSrc, FRoot, FNodes   Writes: FPath, FStore, FLibStore, FFileId, FNodes, FParentOf, FFieldsOf, FGlobals (+5 more)</para>
@@ -181,7 +181,7 @@ type
     /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.Canon (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkWrites (DRagLint.V151.THRB.pas) (+2 more)</para>
+    /// <para>Called from: DRagLint.V151.THRB.Support.TThrbFile.Canon (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkWrites (DRagLint.V151.THRB.pas) (+9 more)</para>
     /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
     /// <para>Returns: ''; TEncoding.UTF8.GetString(FSrc, S, E - S)</para>
     /// <para>Reads: FSrc</para>
@@ -199,7 +199,7 @@ type
     /// <returns>The canonical spelling used for every name comparison of the lane.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.THRB.Support.AddIdentChildren (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.CallName (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals (DRagLint.V151.THRB.Support.pas) (+14 more)</para>
+    /// <para>Called from: DRagLint.V151.THRB.Support.AddIdentChildren (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.CallName (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.AddFieldNames (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectGlobals (DRagLint.V151.THRB.Support.pas) (+32 more)</para>
     /// <para>Calls: Delete, DRagLint.V151.THRB.Support.TThrbFile.Text, System.StrUtils.StartsText, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
     /// <para>Returns: SB.ToString</para>
     /// <seealso cref="DRagLint.V151.THRB.Support.TThrbFile.Text"/>
@@ -252,7 +252,7 @@ type
     /// <returns>True for a form or frame class.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas)</para>
+    /// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas), DRagLint.V210.ThreadRules.TThreadChecks.WaitedTaskSync (DRagLint.V210.ThreadRules.pas)</para>
     /// <para>Calls: DRagLint.Lint.RefTypeRules.TExprTypeReader.Create, DRagLint.Lint.RefTypeRules.TExprTypeReader.Descends, DRagLint.V151.THRB.Support.TThrbFile.SpelledAncestorEndsWith, System.Generics.Collections.TDictionary.ContainsKey</para>
     /// <para>Returns: if SpelledAncestorEndsWith(AClass, ['form', 'frame']) then (DForm &lt;&gt; tdNo) or (DFrame &lt;&gt; tdNo)</para>
     /// <para>Reads: FStore, FReader, FLibStore, FFileId, FSrc, FParentOf   Writes: FReader</para>
@@ -288,7 +288,7 @@ type
     /// <returns>True when the class declares a field of that name.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Scan.Visit (DRagLint.V169.RcH2.pas)</para>
+    /// <para>Called from: DRagLint.V151.THRB.TThrbRun.WalkIncrements (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Scan.Visit (DRagLint.V169.RcH2.pas), DRagLint.V210.ThreadRules.TThreadChecks.IsGlobalModule (DRagLint.V210.ThreadRules.pas)</para>
     /// <para>Calls: System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.IndexOf</para>
     /// <para>Returns: FFieldsOf.TryGetValue(AClass, Fields) and (Fields.IndexOf(AName) &gt;= 0)</para>
     /// <para>Reads: FFieldsOf</para>
@@ -341,7 +341,7 @@ type
 /// <returns>True when both denote the same syntax node.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.THRB.TThrbRun.InsideWith (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.LocalUsedAgain (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.TaskObserved (DRagLint.V151.THRB.pas)</para>
+/// <para>Called from: DRagLint.V151.THRB.TThrbRun.InsideWith (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.LocalUsedAgain (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.TaskObserved (DRagLint.V151.THRB.pas), DRagLint.V210.ThreadCode.HasPart (DRagLint.V210.ThreadCode.pas), DRagLint.V210.ThreadRules.TThreadChecks.FreeFollows (DRagLint.V210.ThreadRules.pas) (+4 more)</para>
 /// <para>Calls: TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.StartByte</para>
 /// <para>Returns: (not A.IsNull) and (not B.IsNull) and (A.StartByte = B.StartByte) and (A.EndByte = B.EndByte)</para>
 /// <seealso cref="TreeSitter.TTSNodeHelper.EndByte"/>
@@ -357,7 +357,7 @@ function ThrbSameNode(const A, B: TTSNode): Boolean;
 /// <returns>The leaf; AName itself when it has no dot.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.THRB.Support.ThrbTakesLock (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.RoutineBodyByName (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.TornDownInRoutine (DRagLint.V151.THRB.pas) (+2 more)</para>
+/// <para>Called from: DRagLint.V151.THRB.Support.ThrbTakesLock (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.Support.TThrbFile.CollectClass (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckTask (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.RoutineBodyByName (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.TornDownInRoutine (DRagLint.V151.THRB.pas) (+8 more)</para>
 /// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: Copy(AName, LastDelimiter('.', AName) + 1, MaxInt)</para>
 /// <para>Effect-free (proven)</para>
@@ -371,7 +371,7 @@ function ThrbLeaf(const AName: string): string;
 /// <returns>The receiver; '' when AName has no dot.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.THRB.TThrbRun.TornDownInRoutine (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas)</para>
+/// <para>Called from: DRagLint.V151.THRB.TThrbRun.TornDownInRoutine (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.WalkBlocking (DRagLint.V151.THRB.pas), DRagLint.V210.ThreadRules.TThreadChecks.CreatesCom (DRagLint.V210.ThreadRules.pas), DRagLint.V210.ThreadRules.TThreadChecks.FreedName (DRagLint.V210.ThreadRules.pas)</para>
 /// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: if K &gt; 0 then Copy(AName, 1, K - 1)</para>
 /// <para>Effect-free (proven)</para>
@@ -388,7 +388,7 @@ function ThrbReceiver(const AName: string): string;
 /// routine or lambda is tlkTaskInLoop.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas)</para>
+/// <para>Called from: DRagLint.V151.THRB.TThrbRun.Execute (DRagLint.V151.THRB.pas), DRagLint.V210.ThreadCode.TThreadCode.CollectBodies (DRagLint.V210.ThreadCode.pas), DRagLint.V210.ThreadRules.TThreadChecks.CheckTaskFrees (DRagLint.V210.ThreadRules.pas), DRagLint.V210.ThreadRules.TThreadChecks.WaitedTaskSync (DRagLint.V210.ThreadRules.pas)</para>
 /// <para>Calls: Default, DRagLint.V151.THRB.Support.InList, DRagLint.V151.THRB.Support.IsLoop, DRagLint.V151.THRB.Support.TThrbFile.Canon, TreeSitter.TTSNodeHelper.ChildByField/1, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NodeType, TreeSitter.TTSNodeHelper.Parent</para>
 /// <para>Returns: tlkNone; tlkTask</para>
 /// <para>Complexity: 12 (cyclomatic, outer body), 22 lines (full implementation)</para>
@@ -409,7 +409,7 @@ function ThrbLambdaKind(const AFile: TThrbFile; const ALambda: TTSNode; out ACal
 /// <returns>Whether any lock is taken in it.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.THRB.Support.ThrbTakesLock (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckIncrements (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.CheckParallelBody (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Scan (DRagLint.V169.RcH2.pas)</para>
+/// <para>Called from: DRagLint.V151.THRB.Support.ThrbTakesLock (DRagLint.V151.THRB.Support.pas), DRagLint.V151.THRB.TThrbRun.CheckIncrements (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.CheckParallelBody (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Scan (DRagLint.V169.RcH2.pas), DRagLint.V210.ThreadCode.TThreadCode.BodyFrom (DRagLint.V210.ThreadCode.pas)</para>
 /// <para>Calls: DRagLint.V151.THRB.Support.CallName, DRagLint.V151.THRB.Support.InList, DRagLint.V151.THRB.Support.ThrbLeaf, DRagLint.V151.THRB.Support.ThrbTakesLock, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Returns: False</para>
 /// <para>Recursive</para>
@@ -448,7 +448,7 @@ function ThrbGuarded(const ABody: TTSNode): Boolean;
 /// <param name="ANames">List to append to; owned by the caller.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.THRB.TThrbRun.CheckParallelBody (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.LocalUsedAgain (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.ShadowedLocally (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Shadowed (DRagLint.V169.RcH2.pas)</para>
+/// <para>Called from: DRagLint.V151.THRB.TThrbRun.CheckParallelBody (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.LocalUsedAgain (DRagLint.V151.THRB.pas), DRagLint.V151.THRB.TThrbRun.ShadowedLocally (DRagLint.V151.THRB.pas), DRagLint.V169.RcH2.TRcH2Checks.ThreadGlobals.Shadowed (DRagLint.V169.RcH2.pas), DRagLint.V210.ThreadCode.TThreadCode.IsLocalAt (DRagLint.V210.ThreadCode.pas) (+2 more)</para>
 /// <para>Calls: DRagLint.V151.THRB.Support.CollectDecls</para>
 /// <seealso cref="DRagLint.V151.THRB.Support.CollectDecls"/>
 /// <!-- drag-lint:auto END -->

@@ -72,7 +72,7 @@ type
   /// Stateless; class methods only. Never touches the index. ARaw is the on-disk text (TParsedFile.RawSrc, or Src
   /// when the walk did not preprocess); ASrc is the text the tree was parsed from. Both share byte offsets.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas) (+1 more)</para>
+  /// <para>Used by: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixLegacyInitialization (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.SameGroup (DRagLint.Fix.V167.RCF3.pas) (+3 more)</para>
   /// <para>Used in units: DRagLint.Fix.V167.RCF3, DRagLint.V167.RCF3</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -103,7 +103,7 @@ type
     /// <returns>E.g. 'var', 'threadvar', 'resourcestring', 'strict private', 'class var'; '' when it has none.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.EndsNestedSection (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Walk (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, DRagLint.V167.RCF3.IsKeyword, System.SysUtils.LowerCase/1, System.SysUtils.Trim, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
@@ -122,7 +122,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Fix.V167.RCF3.FixConsecutiveSection (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections (DRagLint.V167.RCF3.pas)</para>
-    /// <para>Calls: BlankGap, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk, KeywordText, PairKind, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
+    /// <para>Calls: BlankGap, DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk, EndsNestedSection, KeywordText, PairKind, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
     /// <para>Returns: LOut.ToArray</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.SectionPairs.Walk"/>
@@ -173,7 +173,7 @@ type
     /// <returns>The key; compare keys with CompareText.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Called from: DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical.Report (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: DRagLint.V151.CMP.Support.CmpText</para>
     /// <para>Returns: TRegEx.Replace(CmpText(ASrc, AUsesUnit), '\s+', '')</para>
     /// <para>Directives: static</para>
@@ -188,15 +188,28 @@ type
     /// <summary>The namespace root of a uses key: the text before its first dot, lower-cased.</summary>
     /// <param name="AKey">A uses key (UsesKey) or a unit name.</param>
     /// <returns>'system' for System.SysUtils, 'vcl' for VCL.Forms; '' for an undotted name.</returns>
-    /// <remarks>Two uses entries with different roots belong to different groups (RTL / VCL / third-party / own)
-    /// and are never compared by uses-not-alphabetical nor reordered by its fixer.</remarks>
+    /// <remarks>
+    /// Two uses entries with different roots belong to different groups (RTL / VCL / third-party / own)
+    /// and are never compared by uses-not-alphabetical nor reordered by its fixer.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.SameGroup (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Calls: Copy, Pos, System.SysUtils.LowerCase/1</para>
+    /// <para>Returns: if P = 0 then ''</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.BlankGap"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
+    /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.KeywordText"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function UsesRoot(const AKey: string): string; static;
     /// <summary>The members of a section: its named children after the opening keyword(s), comments left out.</summary>
     /// <param name="ASection">A declVars / declConsts / declTypes / declSection node.</param>
     /// <returns>The member nodes in source order; empty for an empty section.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas)</para>
+    /// <para>Called from: DRagLint.Fix.V167.RCF3.ClassMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V167.RCF3.EndsNestedSection (DRagLint.V167.RCF3.pas), DRagLint.V167.RCF3.TRcf3Checks.EmptySections.Empty (DRagLint.V167.RCF3.pas)</para>
     /// <para>Calls: DRagLint.V167.RCF3.IsKeyword, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V167.RCF3.IsKeyword"/>
@@ -293,13 +306,12 @@ type
     /// Called ONCE at start-up; must not touch files or stores.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Calls: Default, DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add, System.SysUtils.IntToStr/1</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
     /// <seealso cref="System.Generics.Collections.TList.Add"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckDfm"/>
     /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckProject"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
@@ -309,14 +321,13 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
-    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections, DRagLint.V167.RCF3.TRcf3Checks.EmptySections, DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical, DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
-    /// <para>Complexity: 10 (cyclomatic, outer body), 20 lines (full implementation)</para>
+    /// <para>Calls: DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.Config.TLintConfig.ThresholdFor, DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections, DRagLint.V167.RCF3.TRcf3Checks.EmptySections, DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical, DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile.Enabled, SameText, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Complexity: 10 (cyclomatic, outer body), 22 lines (full implementation)</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.ConsecutiveSections"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.EmptySections"/>
     /// <seealso cref="DRagLint.V167.RCF3.TRcf3Checks.UsesNotAlphabetical"/>
-    /// <seealso cref="DRagLint.V167.RCF3.TV167RCF3Rules.CheckFile.Enabled"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>; static;

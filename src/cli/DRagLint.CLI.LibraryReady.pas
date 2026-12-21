@@ -38,7 +38,7 @@ type
   /// must stop with exit 2 (--require-library and not ready). Explicit = the user named the store
   /// with --library-db: printed, never waited on, never refused.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas) ?, DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), DRagLint.CLI.ManifestLibraryStores (DRagLint.CLI.pas) ?</para>
+  /// <para>Used by: [drag-lint]DRagLint.CLI.BuildPlanItem (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoIndex (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoIndexAll (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.EvaluateLibraryGate (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ManifestLibraryStores (DRagLint.CLI.pas) ?</para>
   /// <para>Used in units: DRagLint.CLI</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

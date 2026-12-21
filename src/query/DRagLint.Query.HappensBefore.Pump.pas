@@ -54,7 +54,13 @@ type
   end;
 
   /// <summary>Finds the pump sites of a program-block prefix through the call graph of one index.</summary>
-  /// <remarks>Read-only; owns its name cache, not the index. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Read-only; owns its name cache, not the index. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.ReadProgram (DRagLint.Query.HappensBefore.Handlers.pas)</para>
+  /// <para>Used in units: DRagLint.Query.HappensBefore.Handlers</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THbPumpWalker = class
   strict private
     FIndex: TChartsIndex;

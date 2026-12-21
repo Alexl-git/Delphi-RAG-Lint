@@ -47,8 +47,15 @@ type
   end;
 
   /// <summary>Gives the generator the pages and links that turn the reference site into a wiki.</summary>
-  /// <remarks>The generator calls Prepare once, then the others in any order. All HTML is ready to write: the texts in it are
-  /// escaped. Same index, same answers.</remarks>
+  /// <remarks>
+  /// The generator calls Prepare once, then the others in any order. All HTML is ready to write: the texts in it are
+  /// escaped. Same index, same answers.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Explorer.Wiki.pas), declaration (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.Explorer.Wiki, DRagLint.Site.Generator</para>
+  /// <para>Directives: abstract</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TSiteWiki = class abstract
   public
     /// <summary>Gets the pages that exist, to link to them.</summary>

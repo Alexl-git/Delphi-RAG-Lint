@@ -119,7 +119,18 @@ function OwnBuildExtras(const ANotes: TProjectNotes; const AExtras: TArray<ISymb
 /// Phase-2 facts, from the same builder and formatters `document` writes with.</summary>
 /// <param name="ANotes">FindProjectBuilds' answer; filled in place.</param>
 /// <param name="AFrom">First build to fill: 1 when the caller has the hovered build's lines, 0 for all.</param>
-/// <remarks>A build whose representative index does not declare the symbol gets one line saying so.</remarks>
+/// <remarks>
+/// A build whose representative index does not declare the symbol gets one line saying so.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.ComputeHoverAt (DRagLint.LSP.Server.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas), DRagLint.Query.HoverModel.AttachProjectNotes (DRagLint.Query.HoverModel.pas)</para>
+/// <para>Calls: DRagLint.Doc.Facts.FormatHoverCalledFromLine, DRagLint.Doc.Facts.TDocFactsBuilder.Build, DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines, DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines, DRagLint.Index.Manifest.LoadDocComplexityMin, DRagLint.Index.Manifest.LoadDocHandlesOptions</para>
+/// <seealso cref="DRagLint.Doc.Facts.FormatHoverCalledFromLine"/>
+/// <seealso cref="DRagLint.Doc.Facts.TDocFactsBuilder.Build"/>
+/// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatPhase2FactLines"/>
+/// <seealso cref="DRagLint.Doc.Regions.TDocRegions.FormatUsedInLines"/>
+/// <seealso cref="DRagLint.Index.Manifest.LoadDocComplexityMin"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure FillBuildFacts(var ANotes: TProjectNotes; AFrom: Integer);
 
 /// <summary>The labelled note lines every surface shows: the divergence line, the hovered build's

@@ -126,7 +126,14 @@ type
   end;
 
   /// <summary>What the skeleton offers a driver.</summary>
-  /// <remarks>Thread-safe; Cancelled may be polled from long driver work (a count pass, a big describe).</remarks>
+  /// <remarks>
+  /// Thread-safe; Cancelled may be polled from long driver work (a count pass, a big describe).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.Driver.pas), declaration (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.RunCli (DRagLint.PipeMod.ModuleMain.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.Driver, DRagLint.PipeMod.ModuleMain</para>
+  /// <para>Implemented by: TPmCliContext, TPmContext</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IPipeModContext = interface
     ['{9C2A4E61-3B7D-4F08-A15E-6D2B8C0E4F93}']
     /// <summary>Sends a warning frame (a warning never loses data).</summary>
@@ -144,10 +151,16 @@ type
   end;
 
   /// <summary>One data module kind, in-process: rows in / rows out (SPEC-PIPEMOD section 6).</summary>
-  /// <remarks>One instance serves one module process, on the skeleton's main thread only. Calls come in protocol
+  /// <remarks>
+  /// One instance serves one module process, on the skeleton's main thread only. Calls come in protocol
   /// order: Open first, Close last; one read OR one write at a time. A read-only kind raises EPipeModUnsupported from
   /// the write methods (the skeleton answers E_READ_ONLY before calling them anyway). Every other refusal is an
-  /// EPipeModError with a code of section 3.6; any other exception becomes E_INTERNAL.</remarks>
+  /// EPipeModError with a code of section 3.6; any other exception becomes E_INTERNAL.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.Driver.pas), declaration (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.CliExport (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.ExportTable (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.PmHelloReply (DRagLint.PipeMod.ModuleMain.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.PipeMod.Driver, DRagLint.PipeMod.ModuleMain</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IPipeModDriver = interface
     ['{2F7B9D13-6A4C-4E85-B0D2-8E1F3A5C7B60}']
     /// <summary>The kind ('fake', 'csv', 'firebird', 'paradox', 'excel'); equals the exe's dl-data-KIND.</summary>

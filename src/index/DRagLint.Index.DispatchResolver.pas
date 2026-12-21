@@ -304,7 +304,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Index.DispatchResolver.LastSegment, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/2</para>
+    /// <para>Calls: Copy, DRagLint.Index.DispatchResolver.LastSegment, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.Split/2</para>
     /// <para>SQL: reads SYMBOLS</para>
     /// <seealso cref="DRagLint.Index.DispatchResolver.LastSegment"/>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
@@ -438,8 +438,8 @@ type
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
     /// <para>Calls: System.Classes.TStrings.SetTextStr, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetItem</para>
-    /// <para>Complexity: 11 (cyclomatic, outer body), 49 lines (full implementation)</para>
-    /// <para>SQL: reads SYMBOLS</para>
+    /// <para>Complexity: 11 (cyclomatic, outer body), 51 lines (full implementation)</para>
+    /// <para>SQL: reads FILES, SYMBOLS</para>
     /// <para>Mutates: AConf (out)</para>
     /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
     /// <seealso cref="System.Generics.Collections.TDictionary.ContainsKey"/>
@@ -460,15 +460,43 @@ type
     /// when several used units declare one (the unit used LAST wins, as Delphi's scope rule does).</param>
     /// <returns>The library class's qualified name; '' when no library store is open or no used unit
     /// declares a class of that name.</returns>
-    /// <remarks>Read only; no row is written here (ResolveClassRefArgs stores it by name).</remarks>
+    /// <remarks>
+    /// Read only; no row is written here (ResolveClassRefArgs stores it by name).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveClassRefArgs (DRagLint.Index.DispatchResolver.pas), DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Calls: Copy, System.Classes.TStrings.SetTextStr, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.LastIndexOf, System.SysUtils.LowerCase/1, System.SysUtils.SameText/2</para>
+    /// <para>Returns: ''; S.QualifiedName</para>
+    /// <para>SQL: reads UNIT_USES</para>
+    /// <para>Mutates: AConf (out)</para>
+    /// <seealso cref="System.Classes.TStrings.SetTextStr"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="System.Generics.Collections.TList.Create"/>
+    /// <seealso cref="System.Generics.Collections.TList.LastIndexOf"/>
+    /// <seealso cref="System.SysUtils.LowerCase"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function  LibraryClassByName(const AName: string; ASiteFile: Int64; ASiteLine: Integer; out AConf: string): string;
     /// <summary>1.69 CLASSREF-LIB (contract X3): class-reference arguments of calls to a LIBRARY routine
     /// (refs.external_target, no call edge) -- one row per class-ref parameter whose argument is a bare
     /// class name, stored by name (ParamId 0, ParamQName the library parameter).</summary>
-    /// <remarks>The callee must be ONE routine in the library stores (every row of the qualified name
+    /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
+    /// <remarks>
+    /// The callee must be ONE routine in the library stores (every row of the qualified name
     /// has the same signature: an overloaded callee is skipped, its argument cannot be matched to a
     /// parameter here). The class binds like ResolveClassRefArgs: the project's class by id, else
-    /// LibraryClassByName. Counters as ResolveClassRefArgs (ClassRefArgs / Stale / Unread / Indirect).</remarks>
+    /// LibraryClassByName. Counters as ResolveClassRefArgs (ClassRefArgs / Stale / Unread / Indirect).
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Index.DispatchResolver.TDispatchResolver.Run (DRagLint.Index.DispatchResolver.pas)</para>
+    /// <para>Calls: Default, DRagLint.Analysis.Purity.LexCallArguments, DRagLint.Index.DispatchResolver.IsBareName, DRagLint.Index.DispatchResolver.LastSegment, DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName, DRagLint.Index.DispatchResolver.TDispatchResolver.LinesOf, DRagLint.Index.DispatchResolver.TDispatchResolver.ResolveLibraryCalleeClassRefArgs.ParamsOf, IsClassRefTypeName, SameText (+8 more)</para>
+    /// <para>Complexity: 12 (cyclomatic, outer body), 123 lines (full implementation)</para>
+    /// <para>SQL: reads REFS</para>
+    /// <seealso cref="DRagLint.Analysis.Purity.LexCallArguments"/>
+    /// <seealso cref="DRagLint.Index.DispatchResolver.IsBareName"/>
+    /// <seealso cref="DRagLint.Index.DispatchResolver.LastSegment"/>
+    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.ClassByName"/>
+    /// <seealso cref="DRagLint.Index.DispatchResolver.TDispatchResolver.LibraryClassByName"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure ResolveLibraryCalleeClassRefArgs;
   public
     /// <summary>Prepares a resolver over one index.</summary>

@@ -138,8 +138,8 @@ type
       /// what the unit DECLARES.</para>
       /// <para>Touches the file system and the registry.</para>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.CLI.ApplyPositionalProjectPrecedence (DRagLint.CLI.pas) ?, DRagLint.CLI.CheckConvertIgnoredDefaults (DRagLint.CLI.pas) ?, DRagLint.CLI.Format.DoFormat (DRagLint.CLI.Format.pas), DRagLint.CLI.Format.DoPurgeLocals (DRagLint.CLI.Format.pas) ?, DRagLint.CLI.LoadConfigDefaults (DRagLint.CLI.pas) ? (+145 more)</para>
-      /// <para>Calls: DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr, DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath, DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence, DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion, DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff, DRagLint.Format.Yadf.TYadfFormatter.SpawnAndCapture, DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint</para>
+      /// <para>Called from: DRagLint.CLI.Format.DoFormat (DRagLint.CLI.Format.pas)</para>
+      /// <para>Calls: DRagLint.Format.Yadf.TYadfFormatter.CompareVersionStr, DRagLint.Format.Yadf.TYadfFormatter.FindYadfPath, DRagLint.Format.Yadf.TYadfFormatter.FirstDivergence, DRagLint.Format.Yadf.TYadfFormatter.ReadFileVersion, DRagLint.Format.Yadf.TYadfFormatter.SimpleDiff, DRagLint.Format.Yadf.TYadfFormatter.SpawnAndCapture, DRagLint.Format.Yadf.TYadfFormatter.SymbolFingerprint, System.SysUtils.Exception.CreateFmt, System.SysUtils.Format/2, System.SysUtils.TEncoding.GetANSI, System.SysUtils.TEncoding.GetString/1</para>
       /// <para>Complexity: 23 (cyclomatic, outer body), 221 lines (full implementation)</para>
       /// <para>Catches: Exception (empty); Exception (swallowed)</para>
       /// <para>Touches: file system</para>

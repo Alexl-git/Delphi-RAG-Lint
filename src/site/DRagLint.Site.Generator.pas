@@ -38,8 +38,8 @@ type
   /// <summary>The output folder holds files and no site marker: nothing is written or removed.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas) ?, DRagLint.Site.Generator.TSiteRun.PrepareOutDir (DRagLint.Site.Generator.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Site, DRagLint.Site.Generator</para>
+  /// <para>Used by: DRagLint.CLI.Explorer.WriteWiki (DRagLint.CLI.Explorer.pas) ?, DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas) ?, DRagLint.Site.Generator.TSiteRun.PrepareOutDir (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Explorer, DRagLint.CLI.Site, DRagLint.Site.Generator</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   ESiteOutDir = class(ESiteError);
@@ -47,8 +47,8 @@ type
   /// <summary>What to generate.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Generator.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas), DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas)</para>
-  /// <para>Used in units: DRagLint.CLI.Site, DRagLint.Site.Generator</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.CLI.Explorer.WriteWiki (DRagLint.CLI.Explorer.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas), DRagLint.Site.Generator.HubHtml (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Create (DRagLint.Site.Generator.pas) ? (+1 more)</para>
+  /// <para>Used in units: DRagLint.CLI.Explorer, DRagLint.CLI.Site, DRagLint.Site.Generator</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSiteOptions = record
@@ -72,7 +72,7 @@ type
   /// <summary>What a run wrote.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas)</para>
+  /// <para>Used by: declaration (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.GenerateSite (DRagLint.Site.Generator.pas) ?, DRagLint.Site.Generator.TSiteRun.Execute (DRagLint.Site.Generator.pas), DRagLint.Site.Generator.TSiteRun.WriteWiki (DRagLint.Site.Generator.pas) ?</para>
   /// <para>Used in units: DRagLint.Site.Generator</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -117,7 +117,7 @@ type
 /// to four dot.exe processes at once; everything else is sequential. Same index, same engine: byte-identical files,
 /// whether written fresh or incrementally.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
+/// <para>Called from: DRagLint.CLI.Explorer.WriteWiki (DRagLint.CLI.Explorer.pas), DRagLint.CLI.Site.Execute (DRagLint.CLI.Site.pas)</para>
 /// <para>Calls: DRagLint.Site.Generator.TSiteRun.Create, DRagLint.Site.Generator.TSiteRun.Execute</para>
 /// <para>Returns: Run.Execute</para>
 /// <seealso cref="DRagLint.Site.Generator.TSiteRun.Create"/>

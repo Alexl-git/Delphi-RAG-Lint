@@ -82,7 +82,7 @@ function PlaceUsageError: string;
 /// <returns>spLibrary for a library-*.sqlite file name, else spProject.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.Query.PlaceRows.FirstProjectDb (DRagLint.Query.PlaceRows.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.DoQuery.NotePlace (DRagLint.CLI.pas), DRagLint.CLI.DoQueryText (DRagLint.CLI.pas), DRagLint.MCP.CliTools.DbSwitches (DRagLint.MCP.CliTools.pas) (+2 more)</para>
 /// <para>Calls: System.StrUtils.StartsText, System.SysUtils.ExtractFileName</para>
 /// <para>Returns: if StartsText(LIBRARY_DB_PREFIX, ExtractFileName(pDb)) then spLibrary</para>
 /// <seealso cref="System.StrUtils.StartsText"/>

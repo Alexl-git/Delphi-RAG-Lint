@@ -18,7 +18,7 @@ uses
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
 /// <para>Calls: CharInSet, ComputeStem, Copy, CsvEscape, Delete, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader, DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate, DRagLint.CLI.UsesReport.DoUsesReport.LoadFilesAndEdges, DRagLint.CLI.UsesReport.DoUsesReport.OpenStores (+19 more)</para>
 /// <para>Returns: 0; 2</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 383 lines (full implementation)</para>
+/// <para>Complexity: 16 (cyclomatic, outer body), 384 lines (full implementation)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoUsesReport.EmitCsvHeader"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoUsesReport.IsSourceCandidate"/>
@@ -41,7 +41,7 @@ function DoUsesReport(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AddStalenessPairs, CsvEscape, DepsGroupStr, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoDepsReport.OpenStores, DRagLint.CLI.UsesReport.DoDepsReport.RenderCsv, DRagLint.CLI.UsesReport.DoDepsReport.RenderJson, DRagLint.CLI.UsesReport.DoDepsReport.RenderText, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Report.Deps.BuildDepsReport (+9 more)</para>
+/// <para>Calls: AddStalenessPairs, CsvEscape, DepsGroupStr, DRagLint.CLI.Common.ExplicitDbsExist, DRagLint.CLI.UsesReport.DoDepsReport.OpenStores, DRagLint.CLI.UsesReport.DoDepsReport.RenderCsv, DRagLint.CLI.UsesReport.DoDepsReport.RenderJson, DRagLint.CLI.UsesReport.DoDepsReport.RenderText, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.Report.Deps.BuildDepsReport (+9 more)</para>
 /// <seealso cref="DRagLint.CLI.Common.ExplicitDbsExist"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoDepsReport.OpenStores"/>
 /// <seealso cref="DRagLint.CLI.UsesReport.DoDepsReport.RenderCsv"/>

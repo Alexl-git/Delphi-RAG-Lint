@@ -23,7 +23,19 @@ const
 /// event that is not stored: an event DL does not read, no unit, a handler the unit lacks, one that cannot be read (compiler
 /// directives, a nested routine), an empty one, and one whose code DL generated (it came from the repository).</param>
 /// <param name="pUnitFile">The form unit; a file that does not exist = no unit.</param>
-/// <remarks>An event named in Warnings stays in View.Events, so a stored row of it is not taken for deleted.</remarks>
+/// <remarks>
+/// An event named in Warnings stays in View.Events, so a stored row of it is not taken for deleted.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas)</para>
+/// <para>Calls: Default, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create, DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.WholeBody, DRagLint.FieldRepo.GridViewEventRead.FormDeclaredNames, DRagLint.FieldRepo.GridViewEventRead.OwnNames, DRagLint.FieldRepo.GridViewEventRead.UnreadWhy, DRagLint.FieldRepo.GridViewEvents.EventParamNames, DRagLint.FieldRepo.GridViewEvents.FindViewEventType</para>
+/// <para>Touches: file system</para>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.Create"/>
+/// <seealso cref="DRagLint.FieldRepo.DfmReadCalc.TDfmrUnit.WholeBody"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEventRead.FormDeclaredNames"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEventRead.OwnNames"/>
+/// <seealso cref="DRagLint.FieldRepo.GridViewEventRead.UnreadWhy"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure ReadViewEventCode(var pForm: TFrGridReadForm; const pUnitFile: string);
 
 /// <summary>The names a form and its unit declare: the components, the members of the form class and every type, constant,

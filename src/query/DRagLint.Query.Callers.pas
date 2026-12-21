@@ -148,7 +148,7 @@ type
     /// <param name="AKind"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Charts.ArchDiagram.BuildArchModel (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.Charts.ArchDiagram.DiagramSvg (DRagLint.Charts.ArchDiagram.pas) ?, DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas) (+1646 more)</para>
+    /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.PrintReferenceLines (DRagLint.CLI.pas), DRagLint.Context.Bundler.TContextBundler.RenderJson (DRagLint.Context.Bundler.pas), DRagLint.Doc.Document.ScanDocRegions.ClosePiece (DRagLint.Doc.Document.pas) ?, DRagLint.FormsMap.BuildEdges.TryAddEdge (DRagLint.FormsMap.pas) ?</para>
     /// <para>Writes: Exact, Ambiguous, External, NameOnly</para>
     /// <seealso cref="DRagLint.Query.Callers.TResolutionTally.ToText"/>
     /// <!-- drag-lint:auto END -->
@@ -461,7 +461,7 @@ type
   /// on a writer row whose site writes a member reached through this one
   /// (`Edt.Binding.Field := X` for Edt and for Binding); '' for every other row.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Callers.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.RowsJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.WriteRows (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName.AddRows (DRagLint.Query.Callers.pas), [drag-lint]DRagLint.Query.CopyShadow.KeepUserRows (DRagLint.Query.CopyShadow.pas) ?</para>
+  /// <para>Used by: [drag-lint]declaration (DRagLint.Query.Callers.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.RowsJson (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.CLI.DoUsagesReadersWriters.WriteRows (DRagLint.CLI.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName (DRagLint.Query.Callers.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName.AddRow (DRagLint.Query.Callers.pas) ?, [drag-lint]DRagLint.Query.Callers.MemberUsersForName.AddRows (DRagLint.Query.Callers.pas), [drag-lint]DRagLint.Query.CopyShadow.KeepUserRows (DRagLint.Query.CopyShadow.pas) ?</para>
   /// <para>Used in units: [drag-lint]DRagLint.CLI, [drag-lint]DRagLint.Query.Callers, [drag-lint]DRagLint.Query.CopyShadow</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -549,12 +549,11 @@ type
 /// index in it, Inc of a chain and a `with` body have no such ref and stay readers.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoUsagesReadersWriters (DRagLint.CLI.pas)</para>
-/// <para>Calls: AccessorSymbol, AddAccessorRows, AddRows, DeclaredAccessors, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Query.Callers.MemberUsersForName.GatherMember, DRagLint.Query.Callers.MemberUsersForName.GatherProperty, DRagLint.Query.Callers.ReadLinesOrNothing (+9 more)</para>
+/// <para>Calls: AccessorSymbol, AddAccessorRows, AddRows, Copy, DeclaredAccessors, Default, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Query.Callers.MemberUsersForName.AddRow, DRagLint.Query.Callers.MemberUsersForName.GatherMember (+12 more)</para>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByExactName"/>
 /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetFilePath"/>
 /// <seealso cref="DRagLint.Query.Callers.MemberUsersForName.GatherMember"/>
 /// <seealso cref="DRagLint.Query.Callers.MemberUsersForName.GatherProperty"/>
-/// <seealso cref="DRagLint.Query.Callers.ReadLinesOrNothing"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function MemberUsersForName(const AStore: ISymbolStore; const AName: string): TArray<TMemberUsers>;

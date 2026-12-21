@@ -30,7 +30,18 @@ function FindHiddenExceptions(const ASql: TSqlTokens; const AText: string): TArr
 /// <summary>Declared variables and cursors that nothing names.</summary>
 /// <param name="ASql">The statement.</param>
 /// <returns>The hits; nil when none or when the statement is no procedure.</returns>
-/// <remarks>A column of the same name counts as a use.</remarks>
+/// <remarks>
+/// A column of the same name counts as a use.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V210.SchemaRules.TFileTexts.Check (DRagLint.V210.SchemaRules.pas)</para>
+/// <para>Calls: DRagLint.V210.SqlPsql.BodyStart, DRagLint.V210.SqlPsql.DeclaredNames, DRagLint.V210.SqlPsql.HasHole, DRagLint.V210.SqlScript.SqlHit, DRagLint.V210.SqlScript.SqlNameOf, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
+/// <seealso cref="DRagLint.V210.SqlPsql.BodyStart"/>
+/// <seealso cref="DRagLint.V210.SqlPsql.DeclaredNames"/>
+/// <seealso cref="DRagLint.V210.SqlPsql.HasHole"/>
+/// <seealso cref="DRagLint.V210.SqlScript.SqlHit"/>
+/// <seealso cref="DRagLint.V210.SqlScript.SqlNameOf"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function FindUnusedVariables(const ASql: TSqlTokens): TArray<TSqlHit>;
 
 /// <summary>Declared cursors with an OPEN and no CLOSE.</summary>

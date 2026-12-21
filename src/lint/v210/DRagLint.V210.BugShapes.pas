@@ -14,7 +14,13 @@ uses
 
 type
   /// <summary>Provider entry points of the bug-shape rules; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV210BugShapeRules = class
   public
     /// <summary>Declares the rule ids.</summary>

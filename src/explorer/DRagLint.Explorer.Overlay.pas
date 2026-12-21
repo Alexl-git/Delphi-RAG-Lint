@@ -16,7 +16,15 @@ type
 /// <summary>Adds the test coverage that was imported for the index.</summary>
 /// <param name="pModel">The loaded model; HasCoverage, CoverLines and CoveredLines are filled.</param>
 /// <param name="pDbPath">The index; its coverage file is the one `import-coverage` writes.</param>
-/// <remarks>Without an import nothing changes. Records are matched to routines as `import-coverage` matches them.</remarks>
+/// <remarks>
+/// Without an import nothing changes. Records are matched to routines as `import-coverage` matches them.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: Default, DRagLint.CLI.Coverage.LoadCoverageSidecar, DRagLint.CLI.Coverage.MatchCoverage</para>
+/// <seealso cref="DRagLint.CLI.Coverage.LoadCoverageSidecar"/>
+/// <seealso cref="DRagLint.CLI.Coverage.MatchCoverage"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AddCoverage(var pModel: TExplorerModel; const pDbPath: string);
 
 /// <summary>Counts the lint findings of each unit.</summary>
@@ -24,15 +32,37 @@ procedure AddCoverage(var pModel: TExplorerModel; const pDbPath: string);
 /// <param name="pFile">A document of `lint-all --json`.</param>
 /// <returns>How many findings belong to no unit of the model.</returns>
 /// <exception cref="EExplorerOverlay">The file is missing or is no such document.</exception>
-/// <remarks>A finding belongs to the unit with the same path, else to the only unit with the same file name. The rows in which lint-all
-/// reports on its own run are no findings.</remarks>
+/// <remarks>
+/// A finding belongs to the unit with the same path, else to the only unit with the same file name. The rows in which lint-all
+/// reports on its own run are no findings.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Overlay.PathKey, DRagLint.Explorer.Overlay.ReadFindings, DRagLint.Explorer.Overlay.UnitsBy, System.Generics.Collections.TArray.Contains/2, System.Generics.Collections.TDictionary.TryGetValue, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.JSON.TJSONArray.GetEnumerator, System.SysUtils.Exception.Create/1, System.SysUtils.ExtractFileName</para>
+/// <seealso cref="DRagLint.Explorer.Overlay.PathKey"/>
+/// <seealso cref="DRagLint.Explorer.Overlay.ReadFindings"/>
+/// <seealso cref="DRagLint.Explorer.Overlay.UnitsBy"/>
+/// <seealso cref="System.Generics.Collections.TArray.Contains"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function AddFindings(var pModel: TExplorerModel; const pFile: string): Integer;
 
 /// <summary>Counts the commits that added or changed each unit.</summary>
 /// <param name="pModel">The loaded model; ChangesSince and Changes are filled.</param>
 /// <param name="pSince">A day YYYY-MM-DD, or a revision that is itself not counted.</param>
 /// <exception cref="EExplorerOverlay">The units are in no git or hg working copy, or the revision is unknown.</exception>
-/// <remarks>Merges are not read, and a commit with more than MECHANICAL_FILES files counts for no unit.</remarks>
+/// <remarks>
+/// Merges are not read, and a commit with more than MECHANICAL_FILES files counts for no unit.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.Explorer.BuildExplorerModel (DRagLint.CLI.Explorer.pas)</para>
+/// <para>Calls: DRagLint.Explorer.Overlay.PathKey, DRagLint.Explorer.Overlay.UnitsBy, DRagLint.Query.Vcs.FindWorkingCopy, DRagLint.Query.Vcs.ReadCommitLog, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Exception.Create/1, System.SysUtils.ExtractFileDir</para>
+/// <seealso cref="DRagLint.Explorer.Overlay.PathKey"/>
+/// <seealso cref="DRagLint.Explorer.Overlay.UnitsBy"/>
+/// <seealso cref="DRagLint.Query.Vcs.FindWorkingCopy"/>
+/// <seealso cref="DRagLint.Query.Vcs.ReadCommitLog"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.TryGetValue"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AddChanges(var pModel: TExplorerModel; const pSince: string);
 
 implementation

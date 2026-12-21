@@ -154,7 +154,7 @@ procedure PrintApplyReport(const AReport: TApplyReport; AEditCount: Integer; con
 /// and every Writeln, or the document would not parse.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.ConvertApply.DoConvertApply.FailUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.DoConvertApply.RefuseUnit (DRagLint.CLI.ConvertApply.pas), DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas)</para>
-/// <para>Calls: ApplyFieldName, ApplyItemKindName, DRagLint.CLI.Common.WriteStdoutDocument, DRagLint.CLI.Convert.UnreachableJson, DRagLint.CLI.ConvertApplyJson.EmitApplyJson.ArrOf, DRagLint.CLI.ConvertApplyJson.EmitApplyJson.GlyphsJson, DRagLint.CLI.ConvertApplyJson.EmitApplyJson.ItemJson, DRagLint.CLI.ConvertApplyJson.PasUsesJson, DRagLint.Convert.Rules.DistinctUnreachable, System.JSON.TJSONAncestor.ToJSON/0 (+6 more)</para>
+/// <para>Calls: ApplyFieldName, ApplyItemKindName, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Convert.UnreachableJson, DRagLint.CLI.ConvertApplyJson.EmitApplyJson.ArrOf, DRagLint.CLI.ConvertApplyJson.EmitApplyJson.GlyphsJson, DRagLint.CLI.ConvertApplyJson.EmitApplyJson.ItemJson, DRagLint.CLI.ConvertApplyJson.PasUsesJson, DRagLint.Convert.Rules.DistinctUnreachable, System.JSON.TJSONAncestor.ToJSON/0 (+6 more)</para>
 /// <seealso cref="DRagLint.CLI.Common.WriteStdoutDocument"/>
 /// <seealso cref="DRagLint.CLI.Convert.UnreachableJson"/>
 /// <seealso cref="DRagLint.CLI.ConvertApplyJson.EmitApplyJson.ArrOf"/>

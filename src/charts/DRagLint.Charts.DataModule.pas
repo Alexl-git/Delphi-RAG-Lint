@@ -84,7 +84,13 @@ type
   end;
 
   /// <summary>One component of the module with what the index says about it.</summary>
-  /// <remarks>Obj belongs to the report's TFormDfm; the record never frees it.</remarks>
+  /// <remarks>
+  /// Obj belongs to the report's TFormDfm; the record never frees it.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleReport.GroupKeys (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleReport.GroupMembers (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleReport.OfRole (DRagLint.Charts.DataModule.pas) ? (+13 more)</para>
+  /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.Charts.Q.DataModuleMap, DRagLint.CLI.DataModule, DRagLint.V167.DataModule</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDmComponent = record
     /// <summary>The .dfm object (for a code holder: one object per data field, built from the declaration).</summary>
     Obj: TFormObject;
@@ -148,8 +154,14 @@ type
   end;
 
   /// <summary>Everything `datamodule report` prints about one module.</summary>
-  /// <remarks>Owns its TFormDfm (and through it every TFormObject the components point at). Built by
-  /// TDataModuleModel; read-only afterwards.</remarks>
+  /// <remarks>
+  /// Owns its TFormDfm (and through it every TFormObject the components point at). Built by
+  /// TDataModuleModel; read-only afterwards.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.FillComponents (DRagLint.Charts.DataModule.pas) ?, DRagLint.Charts.DataModule.TDataModuleModel.Build (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.BuildCodeAt (DRagLint.Charts.DataModule.pas), DRagLint.Charts.DataModule.TDataModuleModel.LoadEvents (DRagLint.Charts.DataModule.pas) ? (+26 more)</para>
+  /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.Charts.Q.DataModuleMap, DRagLint.CLI.DataModule, DRagLint.V167.DataModule</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataModuleReport = class
   private
     { set by TDataModuleModel (this unit) only }
@@ -220,8 +232,14 @@ type
   end;
 
   /// <summary>Builds reports over one index, sharing the project-wide scans between them (see the unit header).</summary>
-  /// <remarks>Does not own the index. Every scan is lazy and runs once per model. The reports it returns belong
-  /// to the caller. Not thread-safe; one owning thread.</remarks>
+  /// <remarks>
+  /// Does not own the index. Every scan is lazy and runs once per model. The reports it returns belong
+  /// to the caller. Not thread-safe; one owning thread.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V167.DataModule.pas) ?, DRagLint.Charts.DataModule.BuildDataModuleReport (DRagLint.Charts.DataModule.pas), DRagLint.CLI.DataModule.RunList (DRagLint.CLI.DataModule.pas), DRagLint.V167.DataModule.DataModuleFindings (DRagLint.V167.DataModule.pas), DRagLint.V167.DataModule.TDmForms.Create (DRagLint.V167.DataModule.pas) ?</para>
+  /// <para>Used in units: DRagLint.Charts.DataModule, DRagLint.CLI.DataModule, DRagLint.V167.DataModule</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TDataModuleModel = class  // dl:ok high-response@8040 -- REVIEWED 2026-12-05 DATAMOD-2: the one model every report, list, chart and rule builds through; its lazy project-wide scans are the point of sharing it
   strict private
     FIndex: TChartsIndex;
@@ -302,7 +320,16 @@ const
 /// <param name="pTarget">Root object name, class, or unit / .dfm base name; case-insensitive. With no .dfm of that
 /// name, a class or unit whose class fields are data components (a code holder).</param>
 /// <returns>A new report the caller frees; nil when neither a .dfm nor a code holder matches pTarget.</returns>
-/// <remarks>Read-only. A few SELECTs over the whole project (refs, string_literals) -- seconds on a large index.</remarks>
+/// <remarks>
+/// Read-only. A few SELECTs over the whole project (refs, string_literals) -- seconds on a large index.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Charts.Q.DataModuleMap.TDataModuleMap.Run (DRagLint.Charts.Q.DataModuleMap.pas), DRagLint.CLI.DataModule.Execute (DRagLint.CLI.DataModule.pas)</para>
+/// <para>Calls: DRagLint.Charts.DataModule.TDataModuleModel.Create, DRagLint.Charts.DataModule.TDataModuleModel.Find</para>
+/// <para>Returns: Model.Find(pTarget)</para>
+/// <seealso cref="DRagLint.Charts.DataModule.TDataModuleModel.Create"/>
+/// <seealso cref="DRagLint.Charts.DataModule.TDataModuleModel.Find"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function BuildDataModuleReport(pIndex: TChartsIndex; const pTarget: string): TDataModuleReport;
 
 implementation

@@ -158,8 +158,19 @@ function AssembleHover(const AStore: ISymbolStore; const ASym: TSymbol;
 /// build's lines. Afterwards FactLines = divergence line, '[Tag] ' + own lines, then each other
 /// build's '[Tag] ' lines; CalledFromLine gets the own tag; Model.ProjectNotesJson and
 /// Model.ConditionalDivergence are set.</param>
-/// <remarks>The LSP's reuse path (facts built by its markdown hover) calls it after rebuilding
-/// FactLines; AssembleHover calls it itself. Reads other indexes; writes nothing.</remarks>
+/// <remarks>
+/// The LSP's reuse path (facts built by its markdown hover) calls it after rebuilding
+/// FactLines; AssembleHover calls it itself. Reads other indexes; writes nothing.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.LSP.Server.TLSPServer.HandleHoverBundle (DRagLint.LSP.Server.pas), DRagLint.Query.HoverModel.AssembleHover (DRagLint.Query.HoverModel.pas)</para>
+/// <para>Calls: DRagLint.Query.ProjectNotes.FillBuildFacts, DRagLint.Query.ProjectNotes.LabelledNoteLines, DRagLint.Query.ProjectNotes.ProjectNotesJson, DRagLint.Query.ProjectNotes.TProjectBuild.TagText, DRagLint.Query.ProjectNotes.TProjectNotes.Diverges</para>
+/// <seealso cref="DRagLint.Query.ProjectNotes.FillBuildFacts"/>
+/// <seealso cref="DRagLint.Query.ProjectNotes.LabelledNoteLines"/>
+/// <seealso cref="DRagLint.Query.ProjectNotes.ProjectNotesJson"/>
+/// <seealso cref="DRagLint.Query.ProjectNotes.TProjectBuild.TagText"/>
+/// <seealso cref="DRagLint.Query.ProjectNotes.TProjectNotes.Diverges"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 procedure AttachProjectNotes(var ANotes: TProjectNotes; var AAsm: THoverAssembly);
 
 /// <summary>Adds the check-init writer list of ASym (ruling HB2: which routines / events set this

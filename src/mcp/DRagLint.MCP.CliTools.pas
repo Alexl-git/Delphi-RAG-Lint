@@ -22,7 +22,13 @@ uses
 
 type
   /// <summary>A command-line verb behind a tool that did not finish: a crash, a timeout or a refused reindex.</summary>
-  /// <remarks>The server answers it as that call's isError result and keeps serving.</remarks>
+  /// <remarks>
+  /// The server answers it as that call's isError result and keeps serving.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.MCP.CliTools.CheckReindexTarget (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunReindex (DRagLint.MCP.CliTools.pas), DRagLint.MCP.CliTools.RunVerb (DRagLint.MCP.CliTools.pas)</para>
+  /// <para>Used in units: DRagLint.MCP.CliTools</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   ECliToolError = class(Exception);
 
   /// <summary>What a tool call produced.</summary>
@@ -59,8 +65,20 @@ function CliToolSchema(const pTool: string): string;
 /// by the verb itself (exit code 2).</returns>
 /// <exception cref="ECliToolError">The verb could not be started, timed out or failed, or the reindex
 /// was refused.</exception>
-/// <remarks>Read tools never write an index. An array answer holds at most `limit` rows (default 100,
-/// at most 500) and stops at about 100,000 characters; Note says how many rows were left out.</remarks>
+/// <remarks>
+/// Read tools never write an index. An array answer holds at most `limit` rows (default 100,
+/// at most 500) and stops at about 100,000 characters; Note says how many rows were left out.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
+/// <para>Calls: Copy, Default, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim</para>
+/// <para>Returns: Default(TCliToolAnswer)</para>
+/// <seealso cref="DRagLint.MCP.CliTools.ArgsError"/>
+/// <seealso cref="DRagLint.MCP.CliTools.Bounded"/>
+/// <seealso cref="DRagLint.MCP.CliTools.LimitOf"/>
+/// <seealso cref="DRagLint.MCP.CliTools.RunReindex"/>
+/// <seealso cref="DRagLint.MCP.CliTools.RunVerb"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 
 implementation

@@ -18,7 +18,7 @@ uses
 /// <returns>The text; '' when the value is not a string literal (a list, a number, an identifier).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckAccelerators (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas)</para>
 /// <para>Calls: Char, Copy, System.StrUtils.IfThen, System.SysUtils.CharInSet/2, System.SysUtils.StrToIntDef, System.SysUtils.Trim</para>
 /// <para>Complexity: 17 (cyclomatic, outer body), 41 lines (full implementation)</para>
 /// <seealso cref="System.StrUtils.IfThen"/>
@@ -46,7 +46,7 @@ function AcceleratorOf(const ACaption: string): Char;
 /// <returns>The last dotted segment.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.RootIsDataModule (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HasDefaultName (DRagLint.V154.DFM.Support.pas), DRagLint.V154.DFM.Support.IsAcceleratorClass (DRagLint.V154.DFM.Support.pas) (+5 more)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckTabOrder (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.RootIsDataModule (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.Support.HasDefaultName (DRagLint.V154.DFM.Support.pas) (+6 more)</para>
 /// <para>Calls: Copy, System.SysUtils.LastDelimiter</para>
 /// <para>Returns: Copy(AClass, LastDelimiter('.', AClass) + 1, MaxInt)</para>
 /// <para>Effect-free (proven)</para>
@@ -74,7 +74,7 @@ function IsAcceleratorClass(const AClass: string): Boolean;
 /// <returns>False for data sources, in-memory tables and data-aware controls.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V154.DFM.CheckDbOnForm (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas)</para>
+/// <para>Called from: DRagLint.V154.DFM.CheckDbOnForm (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDbTransport (DRagLint.V154.DFM.pas), DRagLint.V154.DFM.CheckDefaultPolicy (DRagLint.V154.DFM.pas)</para>
 /// <para>Calls: DRagLint.V154.DFM.Support.ClassLeaf, DRagLint.V154.DFM.Support.IsStoredDataClass, System.StrUtils.ContainsText, System.StrUtils.MatchText, System.StrUtils.StartsText</para>
 /// <para>Returns: False; MatchText(C, ['TFDTable', 'TADOTable', 'TIBTable', 'TTable', 'TDatabase', 'TIBDatabase', 'TIBSQL', 'TUniTable', 'TSQLTable'])</para>
 /// <seealso cref="DRagLint.V154.DFM.Support.ClassLeaf"/>

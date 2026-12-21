@@ -20,8 +20,8 @@ type
   /// <remarks>
   /// Names are lower case; an accessor that is not a plain identifier is ''.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.CMP.pas) ?, declaration (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TCmpClass.Create (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.TCmpRun.CheckFreeNotification (DRagLint.V151.CMP.pas) ? (+4 more)</para>
-  /// <para>Used in units: DRagLint.V151.CMP, DRagLint.V151.CMP.Support</para>
+  /// <para>Used by: declaration (DRagLint.V151.CMP.pas) ?, declaration (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TCmpClass.Create (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.TCmpRun.CheckFreeNotification (DRagLint.V151.CMP.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.V151.CMP, DRagLint.V151.CMP.Support, DRagLint.V171.RuleRes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCmpProp = record
@@ -41,8 +41,8 @@ type
   /// Owns its collections. Name and Parents are lower-case leaf names (generic
   /// arguments and unit qualifiers cut off).
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.V151.CMP.pas) ?, declaration (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.CollectMembers (DRagLint.V151.CMP.Support.pas) ? (+9 more)</para>
-  /// <para>Used in units: DRagLint.V151.CMP, DRagLint.V151.CMP.Support</para>
+  /// <para>Used by: declaration (DRagLint.V151.CMP.pas) ?, declaration (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas) ?, DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.CollectMembers (DRagLint.V151.CMP.Support.pas) ? (+10 more)</para>
+  /// <para>Used in units: DRagLint.V151.CMP, DRagLint.V151.CMP.Support, DRagLint.V171.RuleRes</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TCmpClass = class
@@ -84,7 +84,7 @@ type
 /// <exception cref="EEncodingError"><!-- drag-lint:auto exc -->via System.SysUtils.TEncoding.GetString</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.LiteralText (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.Squeezed (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.SubjectOf (DRagLint.FieldRepo.EnumCand.pas) (+59 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.AddSite (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.LiteralText (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.Squeezed (DRagLint.FieldRepo.EnumCand.pas), DRagLint.FieldRepo.EnumCand.TScanRun.SubjectOf (DRagLint.FieldRepo.EnumCand.pas) (+92 more)</para>
 /// <para>Calls: Integer, System.SysUtils.TEncoding.GetString/3, System.SysUtils.TEncoding.GetUTF8, TreeSitter.TTSNodeHelper.EndByte, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.StartByte</para>
 /// <para>Returns: ''; TEncoding.UTF8.GetString(ASrc, S, L)</para>
 /// <seealso cref="System.SysUtils.TEncoding.GetString"/>
@@ -101,7 +101,7 @@ function CmpText(const ASrc: TBytes; const ANode: TTSNode): string;
 /// <returns>The normalised text; '' for a null node.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.Low (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.Low (DRagLint.V151.CMP.pas) (+25 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.Low (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.Support.AddMember (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.Low (DRagLint.V151.CMP.pas) (+64 more)</para>
 /// <para>Calls: DRagLint.V151.CMP.Support.CmpText, System.SysUtils.LowerCase/1, System.SysUtils.TStringBuilder.Append/1, System.SysUtils.TStringBuilder.Create/0, System.SysUtils.TStringBuilder.ToString/0</para>
 /// <para>Returns: B.ToString</para>
 /// <seealso cref="DRagLint.V151.CMP.Support.CmpText"/>
@@ -117,7 +117,7 @@ function CmpLow(const ASrc: TBytes; const ANode: TTSNode): string;
 /// <returns>`TFoo` (case kept).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CallName (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.CheckPaletteIcon (DRagLint.V151.CMP.pas) (+9 more)</para>
+/// <para>Called from: DRagLint.Fix.V167.RCF3.TypeMergeSafe (DRagLint.Fix.V167.RCF3.pas), DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.Support.TypeLeafOf (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CallName (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.CheckPaletteIcon (DRagLint.V151.CMP.pas) (+55 more)</para>
 /// <para>Calls: Copy, Pos, System.SysUtils.LastDelimiter, System.SysUtils.Trim</para>
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <seealso cref="System.SysUtils.Trim"/>
@@ -130,7 +130,7 @@ function CmpLeaf(const AName: string): string;
 /// <param name="AList">Receives the nodes in source order; owned by the caller.</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.EnterRoutine (DRagLint.FieldRepo.EnumCand.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V168.SCA.FixParamNameMismatch (DRagLint.Fix.V168.SCA.pas), DRagLint.V151.CMP.Support.CmpCollect (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CheckDefaultOfProp (DRagLint.V151.CMP.pas) (+25 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.EnterRoutine (DRagLint.FieldRepo.EnumCand.pas), DRagLint.Fix.V167.RCF3.FixUsesNotAlphabetical (DRagLint.Fix.V167.RCF3.pas), DRagLint.Fix.V168.SCA.FixParamNameMismatch (DRagLint.Fix.V168.SCA.pas), DRagLint.V151.CMP.Support.CmpCollect (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.CheckDefaultOfProp (DRagLint.V151.CMP.pas) (+36 more)</para>
 /// <para>Calls: DRagLint.V151.CMP.Support.CmpCollect, System.Generics.Collections.TList.Add, TreeSitter.TTSNodeHelper.IsNull, TreeSitter.TTSNodeHelper.NamedChild, TreeSitter.TTSNodeHelper.NamedChildCount, TreeSitter.TTSNodeHelper.NodeType</para>
 /// <para>Recursive</para>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
@@ -151,7 +151,7 @@ procedure CmpCollect(const ANode: TTSNode; const AType: string; AList: TList<TTS
 /// <returns>The finding (1-based lines and columns).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.CMP.TCmpRun.Emit (DRagLint.V151.CMP.pas), DRagLint.V163.SMELL.Support.TSmellRun.Emit (DRagLint.V163.SMELL.Support.pas), DRagLint.V164.Sonar.TSonarRun.CheckFormat (DRagLint.V164.Sonar.pas), DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas), DRagLint.V165.DivZeroFlow.ScanDivisions (DRagLint.V165.DivZeroFlow.pas) (+27 more)</para>
+/// <para>Called from: DRagLint.V151.CMP.TCmpRun.Emit (DRagLint.V151.CMP.pas), DRagLint.V163.SMELL.Support.TSmellRun.Emit (DRagLint.V163.SMELL.Support.pas), DRagLint.V164.Sonar.TSonarRun.CheckFormat (DRagLint.V164.Sonar.pas), DRagLint.V164.Sonar.TSonarRun.CheckTls (DRagLint.V164.Sonar.pas), DRagLint.V165.DivZeroFlow.ScanDivisions (DRagLint.V165.DivZeroFlow.pas) (+39 more)</para>
 /// <para>Calls: Default, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, Integer, TreeSitter.TTSNodeHelper.EndPoint, TreeSitter.TTSNodeHelper.StartPoint</para>
 /// <para>Returns: Default(TLintFinding)</para>
 /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol"/>
@@ -166,7 +166,7 @@ function CmpFinding(const AFile, ARule, ASeverity, AMessage: string; const AFrom
 /// <returns>False for a real number or anything that is not an integer literal.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.FixedValue (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.HasFixedLiteral (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.LitKey (DRagLint.V151.CMP.pas) (+1 more)</para>
+/// <para>Called from: DRagLint.FieldRepo.EnumCand.TScanRun.ClassifyNumber (DRagLint.FieldRepo.EnumCand.pas), DRagLint.V151.CMP.TCmpRun.CheckPaintRoutines (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.FixedValue (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.HasFixedLiteral (DRagLint.V151.CMP.pas), DRagLint.V151.CMP.TCmpRun.LitKey (DRagLint.V151.CMP.pas) (+7 more)</para>
 /// <para>Calls: Copy, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TryStrToInt64</para>
 /// <para>Returns: TryStrToInt64(S, AValue)</para>
 /// <para>Mutates: AValue (out)</para>
@@ -230,7 +230,7 @@ function CmpResourceNames(const APath: string): TArray<string>;
 /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.Prepare (DRagLint.V151.CMP.pas)</para>
+/// <para>Called from: DRagLint.V151.CMP.Support.CmpCollectClasses (DRagLint.V151.CMP.Support.pas), DRagLint.V151.CMP.TCmpRun.Prepare (DRagLint.V151.CMP.pas), DRagLint.V171.RuleRes.TResScan.GatherFields (DRagLint.V171.RuleRes.pas)</para>
 /// <para>Calls: Default, DRagLint.V151.CMP.Support.CmpCollectClasses, DRagLint.V151.CMP.Support.CmpLeaf, DRagLint.V151.CMP.Support.CmpLow, DRagLint.V151.CMP.Support.CmpText, DRagLint.V151.CMP.Support.CollectMembers, DRagLint.V151.CMP.Support.TCmpClass.Create, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.SysUtils.LowerCase/1 (+6 more)</para>
 /// <para>Complexity: 14 (cyclomatic, outer body), 30 lines (full implementation)</para>
 /// <para>Recursive</para>

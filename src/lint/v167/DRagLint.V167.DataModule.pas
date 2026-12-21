@@ -76,13 +76,30 @@ type
   end;
 
   /// <summary>Checker entry points of lane DATAMOD (1.67 DATAMOD-2); called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. Project-wide only: the per-file entry points of the lane are the
-  /// dispatch's NoFileCheck / NoBytesCheck.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. Project-wide only: the per-file entry points of the lane are the
+  /// dispatch's NoFileCheck / NoBytesCheck.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV167DataModuleRules = class
   public
     /// <summary>Declares the four rule ids of the lane, ON by default.</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject (DRagLint.V167.DataModule.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, DRagLint.V167.DataModule.IntParam, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="DRagLint.V167.DataModule.IntParam"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V167.DataModule.TV167DataModuleRules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Project-wide check, run once by lint-all after the per-file loop.</summary>
     /// <param name="ACtx">The project; Store is not nil.</param>

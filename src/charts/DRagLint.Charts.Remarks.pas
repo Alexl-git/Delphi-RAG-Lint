@@ -95,7 +95,7 @@ function RemarksBlockIsReport(const pBlock: TRemarksBlock; out pHeader: TReportH
 /// equal pBlock.Lines, or the write fails. Not thread-safe per file.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Charts.Compare.UpdateDoc (DRagLint.Charts.Compare.pas)</para>
-/// <para>Calls: Copy, DRagLint.Charts.Remarks.BytesAreValidUtf8, DRagLint.Charts.Remarks.FirstLineEnd, DRagLint.Charts.Remarks.HasBom, DRagLint.Charts.Remarks.HasHighByte, DRagLint.Charts.Remarks.SplitSpans, Move, MoveFileEx, PChar, System.SysUtils.DeleteFile (+7 more)</para>
+/// <para>Calls: Copy, DRagLint.Charts.Remarks.BytesAreValidUtf8, DRagLint.Charts.Remarks.FirstLineEnd, DRagLint.Charts.Remarks.HasBom, DRagLint.Charts.Remarks.HasHighByte, DRagLint.Charts.Remarks.SplitSpans, Move, MoveFileEx, PChar, System.SysUtils.DeleteFile (+9 more)</para>
 /// <para>Returns: False; True</para>
 /// <para>Complexity: 18 (cyclomatic, outer body), 88 lines (full implementation)</para>
 /// <para>Catches: Exception (swallowed)</para>

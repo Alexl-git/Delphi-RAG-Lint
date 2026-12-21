@@ -155,7 +155,7 @@ type
 /// (L.Contains('\program files')) or (L.Contains('\dcc\')).</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.WalkBfs (DRagLint.Report.Deps.pas)</para>
+/// <para>Called from: DRagLint.Lint.TaintRules.TTaintWalker.IsLibFile (DRagLint.Lint.TaintRules.pas), DRagLint.Report.Deps.BuildDepsReport (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.NoteEdgeIfExternal (DRagLint.Report.Deps.pas), DRagLint.Report.Deps.WalkBfs (DRagLint.Report.Deps.pas)</para>
 /// <para>Calls: System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1</para>
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <seealso cref="System.SysUtils.TStringHelper.Contains"/>

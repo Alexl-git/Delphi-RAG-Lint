@@ -37,7 +37,7 @@ function DoWiring(const AArgs: TArgs): Integer;
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.DoQuery (DRagLint.CLI.pas), DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.OutputEncoding.WriteOutputFile, DRagLint.Query.Implementors.BuildImplementorsReport, DRagLint.Query.Implementors.ImplementorsReportToChart, DRagLint.Query.Implementors.ImplementorsReportToJson, DRagLint.Query.Implementors.ImplementorsReportToText (+6 more)</para>
+/// <para>Calls: DRagLint.CLI.Common.NoDbResolved, DRagLint.CLI.Common.OpenReadOnlyStore, DRagLint.CLI.Common.ReportNotFoundFor, DRagLint.CLI.Common.StaleDbRefusesRun, DRagLint.CLI.GraphRender.RenderGraphBundle, DRagLint.Core.OutputEncoding.WriteOutputFile/2, DRagLint.Query.Implementors.BuildImplementorsReport, DRagLint.Query.Implementors.ImplementorsReportToChart, DRagLint.Query.Implementors.ImplementorsReportToJson, DRagLint.Query.Implementors.ImplementorsReportToText (+6 more)</para>
 /// <para>Returns: 2; if E.Ambiguous then 2 else 1; 0; RenderGraphBundle(OutText, AArgs.RenderDir, 'Interface Implementors ' + Target)</para>
 /// <para>Complexity: 24 (cyclomatic, outer body), 67 lines (full implementation)</para>
 /// <para>Catches: EImplementorsTarget (swallowed)</para>

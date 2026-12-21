@@ -161,9 +161,9 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsCall (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+86 more)</para>
-      /// <para>Complexity: 186 (cyclomatic, outer body), 740 lines (full implementation)</para>
-      /// <para>Reads: FDbPaths, FStore, FLinter, FMoreStores, FCallNote   Writes: FCallNote</para>
+      /// <para>Calls: Copy, Default, DRagLint.Context.Bundler.TContextBundler.Build, DRagLint.Context.Bundler.TContextBundler.RenderJson, DRagLint.Core.Interfaces.ISymbolStore.FindByDocTag, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsByQualifiedName, DRagLint.Core.Interfaces.ISymbolStore.FindUndocumented, DRagLint.Core.Interfaces.ISymbolStore.GetClassSurface, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolDoc, DRagLint.Core.Interfaces.ISymbolStore.GetSymbolSlice (+88 more)</para>
+      /// <para>Complexity: 190 (cyclomatic, outer body), 757 lines (full implementation)</para>
+      /// <para>Reads: FStore, FDbPaths, FLinter, FMoreStores, FCallNote   Writes: FCallNote, FProbeDb</para>
       /// <para>Catches: EHbUsage (swallowed); EImplementorsTarget (swallowed)</para>
       /// <para>Touches: file system</para>
       /// <seealso cref="DRagLint.Context.Bundler.TContextBundler.Build"/>
@@ -240,7 +240,7 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.MCP.Server.TMCPServer.Run (DRagLint.MCP.Server.pas)</para>
-      /// <para>Calls: DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.ToolDescriptor, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
+      /// <para>Calls: DRagLint.MCP.Server.TMCPServer.SendResult, DRagLint.MCP.Server.TMCPServer.ToolDescriptor/1, DRagLint.MCP.Server.TMCPServer.ToolDescriptor/3, System.JSON.TJSONArray.AddElement, System.JSON.TJSONArray.Create/0, System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.SendResult"/>
       /// <seealso cref="DRagLint.MCP.Server.TMCPServer.ToolDescriptor"/>
@@ -272,11 +272,11 @@ type
       /// <returns><!-- drag-lint:auto -->TJSONObject -- Observed: TJSONObject.Create.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
-      /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsList (DRagLint.MCP.Server.pas)</para>
+      /// <para>Called from: DRagLint.MCP.Server.TMCPServer.HandleToolsList (DRagLint.MCP.Server.pas), DRagLint.MCP.Server.TMCPServer.ToolDescriptor/1 (DRagLint.MCP.Server.pas)</para>
       /// <para>Calls: System.JSON.TJSONObject.AddPair/2, System.JSON.TJSONObject.Create/0, System.JSON.TJSONValue.ParseJSONValue/3</para>
       /// <para>Owns returned: new (caller owns)</para>
       /// <para>Pure</para>
-      /// <para>Directives: static</para>
+      /// <para>Directives: overload; static</para>
       /// <seealso cref="System.JSON.TJSONObject.AddPair"/>
       /// <seealso cref="System.JSON.TJSONObject.Create"/>
       /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>

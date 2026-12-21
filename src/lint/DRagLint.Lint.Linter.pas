@@ -237,7 +237,7 @@ type
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName, DRagLint.Lint.ExceptionNaming.UniqueExceptionClassName, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.TryGetValue, System.SysUtils.Format/2, System.SysUtils.SameText/2</para>
-      /// <para>Complexity: 17 (cyclomatic, outer body), 86 lines (full implementation)</para>
+      /// <para>Complexity: 17 (cyclomatic, outer body), 84 lines (full implementation)</para>
       /// <para>Reads: FExcUnit, FExcCand, FExcSites</para>
       /// <para>Pure</para>
       /// <seealso cref="DRagLint.Lint.ExceptionNaming.DeriveExceptionClassName"/>

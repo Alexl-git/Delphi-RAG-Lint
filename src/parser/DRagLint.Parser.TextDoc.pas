@@ -60,9 +60,18 @@ type
       function LanguageName: string;
       /// <summary>The extensions this parser claims.</summary>
       /// <returns>['.ini', '.json', '.pdf'].</returns>
-      /// <remarks>A directory walk admits none of them (see IsTextDocExt and
+      /// <remarks>
+      /// A directory walk admits none of them (see IsTextDocExt and
       /// TIndexer.WalkAndIndex); a project index admits the ones beside its project file
-      /// (ExpandProjectScope).</remarks>
+      /// (ExpandProjectScope).
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Returns: ['.ini', '.json', '.pdf']</para>
+      /// <para>Implements: DRagLint.Core.Interfaces.IParser.FileExtensions</para>
+      /// <para>Effect-free (proven)</para>
+      /// <seealso cref="DRagLint.Parser.TextDoc.TTextDocParser.LanguageName"/>
+      /// <seealso cref="DRagLint.Parser.TextDoc.TTextDocParser.Parse"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       function FileExtensions: TArray<string>;
       /// <summary>Splits one .ini, .json or .pdf file into text nodes.</summary>
       /// <param name="ASource">The file bytes. .ini / .json: UTF-8 (a BOM is skipped), never
@@ -78,9 +87,17 @@ type
 /// TTextDocParser extensions.</summary>
 /// <param name="AExt">An extension with its dot, any case.</param>
 /// <returns>True for '.md', '.ini', '.json', '.pdf'.</returns>
-/// <remarks>The indexer never pre-processes such a file (an {$IFDEF} in prose is text) and a
+/// <remarks>
+/// The indexer never pre-processes such a file (an {$IFDEF} in prose is text) and a
 /// directory walk never admits one: only a project index does, for the files beside its
-/// project file.</remarks>
+/// project file.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.DropExcludedDocs (DRagLint.CLI.pas), DRagLint.Core.Indexer.TIndexer.IndexFileBody (DRagLint.Core.Indexer.pas), DRagLint.Core.Indexer.TIndexer.WalkAndIndex (DRagLint.Core.Indexer.pas)</para>
+/// <para>Calls: System.StrUtils.MatchText</para>
+/// <para>Returns: MatchText(AExt, ['.md', '.ini', '.json', '.pdf'])</para>
+/// <seealso cref="System.StrUtils.MatchText"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function IsTextDocExt(const AExt: string): Boolean;
 
 /// <summary>True for an extension whose bytes reach the parser untranscoded.</summary>

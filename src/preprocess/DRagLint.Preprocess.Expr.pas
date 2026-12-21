@@ -218,8 +218,21 @@ function TryEvalPPConst(const AExpr: string; const ADefines: TDictionary<string,
 /// an operator keyword, True / False, the name of a function the evaluator knows,
 /// a name qualified by a unit other than System (System. is stripped), a string
 /// or number literal.</returns>
-/// <remarks>Pure, never raises, evaluates nothing, so the answer depends on the
-/// text alone -- never on a define profile. Thread-safe.</remarks>
+/// <remarks>
+/// Pure, never raises, evaluates nothing, so the answer depends on the
+/// text alone -- never on a define profile. Thread-safe.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Preprocess.NoteConditional (DRagLint.Preprocess.pas)</para>
+/// <para>Calls: Copy, DRagLint.Preprocess.Expr.PPExprDefineNames.Add, DRagLint.Preprocess.Expr.SkipBlanks, DRagLint.Preprocess.Expr.SkipParenGroup, DRagLint.Preprocess.Expr.SkipQuoted, IndexStr, System.StrUtils.MatchStr, System.SysUtils.CharInSet/2, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Returns: nil</para>
+/// <para>Complexity: 21 (cyclomatic, outer body), 53 lines (full implementation)</para>
+/// <seealso cref="DRagLint.Preprocess.Expr.PPExprDefineNames.Add"/>
+/// <seealso cref="DRagLint.Preprocess.Expr.SkipBlanks"/>
+/// <seealso cref="DRagLint.Preprocess.Expr.SkipParenGroup"/>
+/// <seealso cref="DRagLint.Preprocess.Expr.SkipQuoted"/>
+/// <seealso cref="System.StrUtils.MatchStr"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function PPExprDefineNames(const AExpr: string): TArray<string>;
 
 implementation

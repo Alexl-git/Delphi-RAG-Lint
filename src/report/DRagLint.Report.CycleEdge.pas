@@ -568,7 +568,7 @@ function ClassifyTypeUse(const pLineText, pName: string): TEdgeRefKind;
 /// visible index row declares (e.g. Integer) gets DeclStem ''.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.RoutineSlice (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.CheckMethod (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TSurfaceBuilder.Finish (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.EvaluateEdge (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.ProbeInversionMoves (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: Default, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.BindName, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.IsSccStem, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.Split/1</para>
+/// <para>Calls: Default, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.BindName, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.IsSccStem, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsText, System.SysUtils.LowerCase/1, System.SysUtils.TStringHelper.LastIndexOf/1, System.SysUtils.TStringHelper.Split/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: L.ToArray</para>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceSource.BindName"/>
 /// <seealso cref="DRagLint.Report.CycleEdge.IEdgeSurfaceSource.IsSccStem"/>
@@ -976,7 +976,7 @@ function MemberSurfaceDecls(const pSurfaces: TArray<TMemberSurface>): TArray<str
 /// scope-rooted prefix that names no unit; the two cannot drift.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.ProjectUnitScopes (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CycleEdge.TMemberPlan.Create (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.PlanMemberHandOver (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsStr, System.SysUtils.Trim</para>
+/// <para>Calls: System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, System.StrUtils.ContainsStr, System.SysUtils.Trim, System.SysUtils.TStringHelper.Split/1</para>
 /// <para>Returns: L.ToArray</para>
 /// <seealso cref="System.Generics.Collections.TList.Add"/>
 /// <seealso cref="System.Generics.Collections.TList.Contains"/>
@@ -1197,7 +1197,7 @@ function InitOrderVerdict(const pStore: ISymbolStore; const pWhy, pFromUnit, pDe
 /// calls.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Report.CycleEdge.CallRefusal (DRagLint.Report.CycleEdge.pas), DRagLint.Report.CyclePlan.TCyclePlanner.MetaclassSteps (DRagLint.Report.CyclePlan.pas), DRagLint.Report.CyclePlan.TCyclePlanner.TakeCtor (DRagLint.Report.CyclePlan.pas)</para>
-/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.InitializesBefore, DRagLint.Lint.InitSections.ProveInitOrderInversion, DRagLint.Report.CycleEdge.FinalStateSeen, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.Store, DRagLint.Report.CycleEdge.RunsAtFinalization, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.TStringHelper.StartsWith/1</para>
+/// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Lint.InitSections.InitializesBefore, DRagLint.Lint.InitSections.ProveInitOrderInversion, DRagLint.Report.CycleEdge.FinalStateSeen, DRagLint.Report.CycleEdge.IEdgeSurfaceSource.Store, DRagLint.Report.CycleEdge.RunsAtFinalization, System.SysUtils.ChangeFileExt, System.SysUtils.ExtractFileName, System.SysUtils.Format/2, System.SysUtils.TStringHelper.IndexOf/1, System.SysUtils.TStringHelper.StartsWith/1, System.SysUtils.TStringHelper.Substring/1, System.SysUtils.TStringHelper.Substring/2</para>
 /// <para>Returns: ''; if Same.Answer = ioaConfigDependent then Maybe + '; ' + CReverse + ', and ' + Same.Text</para>
 /// <para>Complexity: 10 (cyclomatic, outer body), 43 lines (full implementation)</para>
 /// <para>Mutates: pProof (var)</para>

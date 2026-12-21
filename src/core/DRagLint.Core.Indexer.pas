@@ -633,8 +633,8 @@ type
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.Core.Indexer.TIndexer.IndexFile (DRagLint.Core.Indexer.pas)</para>
-      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows, DRagLint.Core.Indexer.CountTopLevelNamed (+123 more)</para>
-      /// <para>Complexity: 155 (cyclomatic, outer body), 867 lines (full implementation)</para>
+      /// <para>Calls: Default, DRagLint.Core.ControlChannel.BatchStandDownExit, DRagLint.Core.ControlChannel.RaiseIfBatchStandDownTaken, DRagLint.Core.Encoding.EnsureUtf8Bytes, DRagLint.Core.FileTime.FileMTimeUnix, DRagLint.Core.Indexer.BuildContainingLineMap, DRagLint.Core.Indexer.BuildEnclosingLineMap, DRagLint.Core.Indexer.BuildPpDirectiveRows, DRagLint.Core.Indexer.ConditionalRows, DRagLint.Core.Indexer.CountTopLevelNamed (+125 more)</para>
+      /// <para>Complexity: 155 (cyclomatic, outer body), 874 lines (full implementation)</para>
       /// <para>Reads: FVisitedKeys, FVisited, FWalkFilter, FOversizeSkipped, FResumeFingerprint, FStore, FIncludeContext, FPreprocessEnabled (+11 more)   Writes: FOversizeSkipped, FSkippedUpToDate, FParsedFiles, FDeferredIncs, FFailedFiles</para>
       /// <para>Catches: EFileBatchLost (swallowed); EStandDownTaken (re-raise); Exception (re-raise); Exception (swallowed)</para>
       /// <para>Touches: file system</para>

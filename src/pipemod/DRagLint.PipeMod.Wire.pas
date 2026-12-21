@@ -42,8 +42,15 @@ const
 
 type
   /// <summary>A BLOB / memo value delivered in pieces (3.4 "blobs as streams").</summary>
-  /// <remarks>Reference counted; a reader handed out by a driver's ReadRow must stay valid until the next ReadRow /
-  /// EndRead of that driver.</remarks>
+  /// <remarks>
+  /// Reference counted; a reader handed out by a driver's ReadRow must stay valid until the next ReadRow /
+  /// EndRead of that driver.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.CsvText.pas), declaration (DRagLint.PipeMod.Wire.pas), DRagLint.PipeMod.Wire.PmBlobOfBytes (DRagLint.PipeMod.Wire.pas), DRagLint.PipeMod.Wire.PmBlobOfStream (DRagLint.PipeMod.Wire.pas), DRagLint.PipeMod.Wire.TPmPrefixBlob.Create (DRagLint.PipeMod.Wire.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.PipeMod.CsvText, DRagLint.PipeMod.Wire</para>
+  /// <para>Implemented by: TPmBytesBlob, TPmCsvBase64Blob, TPmPrefixBlob, TPmStreamBlob</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   IPipeModBlob = interface
     ['{5E0F6C1A-8B2D-4E7F-9A31-2C4D6B8E0F17}']
     /// <summary>Total bytes; -1 when unknown.</summary>
@@ -57,10 +64,16 @@ type
   end;
 
   /// <summary>The value of one field, typed by its column's wire type (no Variant).</summary>
-  /// <remarks>Which fields are meaningful depends on the wire type: bool / i16 / i32 / i64 use AsInt; f32 / f64 use
+  /// <remarks>
+  /// Which fields are meaningful depends on the wire type: bool / i16 / i32 / i64 use AsInt; f32 / f64 use
   /// AsFloat; dec and text use AsText; date uses Days; time uses TimeUnits; ts uses Days + TimeUnits; tstz / timetz add
   /// Zone; bytes uses AsBytes; blob / memo use AsBytes (whole value) or Blob (a stream); a memo may instead carry AsText
-  /// when AsBytes and Blob are both empty. A zero-length blob is a VALUE, never NULL.</remarks>
+  /// when AsBytes and Blob are both empty. A zero-length blob is a VALUE, never NULL.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.FieldRepo.RegenBuild.RoundTripFloat (DRagLint.FieldRepo.RegenBuild.pas), DRagLint.PipeMod.CsvText.PmValueOfCsv (DRagLint.PipeMod.CsvText.pas), DRagLint.PipeMod.RegenAdapter.PmValueOfVariant (DRagLint.PipeMod.RegenAdapter.pas), DRagLint.PipeMod.Wire.ResolveBlobStream (DRagLint.PipeMod.Wire.pas), DRagLint.PipeMod.Wire.TPipeModBatchReader.Decode (DRagLint.PipeMod.Wire.pas) (+18 more)</para>
+  /// <para>Used in units: DRagLint.FieldRepo.RegenBuild, DRagLint.PipeMod.CsvText, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Wire</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModValue = record
     /// <summary>True for SQL NULL (every other field is ignored).</summary>
     IsNull: Boolean;
@@ -129,7 +142,13 @@ type
   end;
 
   /// <summary>Reads frames from a stream (a pipe: partial reads are joined).</summary>
-  /// <remarks>Not thread-safe; one reader thread per stream. Does not own the stream.</remarks>
+  /// <remarks>
+  /// Not thread-safe; one reader thread per stream. Does not own the stream.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.Client.pas) ?, declaration (DRagLint.PipeMod.ModuleMain.pas) ?, DRagLint.PipeMod.Client.TPmModuleProcess.Start (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.ModuleMain.TPmSession.Create (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.RegenAdapter.TPipeLink.StartReading (DRagLint.PipeMod.RegenAdapter.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.PipeMod.Client, DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.RegenAdapter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModFrameReader = class
   private
     FStream: TStream;
@@ -151,7 +170,13 @@ type
   end;
 
   /// <summary>Writes frames to a stream.</summary>
-  /// <remarks>Thread-safe (one lock per writer). Does not own the stream.</remarks>
+  /// <remarks>
+  /// Thread-safe (one lock per writer). Does not own the stream.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.ModuleMain.pas) ?, declaration (DRagLint.PipeMod.Wire.pas) ?, DRagLint.PipeMod.Client.TPmModuleProcess.Start (DRagLint.PipeMod.Client.pas), DRagLint.PipeMod.ModuleMain.TPmSession.Create (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.RegenAdapter.TPipeLink.StartReading (DRagLint.PipeMod.RegenAdapter.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.PipeMod.Client, DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Wire</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModFrameWriter = class
   private
     FStream: TStream;
@@ -177,7 +202,13 @@ type
   end;
 
   /// <summary>The running checksum of one table (3.4).</summary>
-  /// <remarks>Usage per batch: AddRows (the R payload), AddBlob for each B payload in order, EndBatch.</remarks>
+  /// <remarks>
+  /// Usage per batch: AddRows (the R payload), AddBlob for each B payload in order, EndBatch.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.PipeMod.Job.TPmExportJob.CopyTable (DRagLint.PipeMod.Job.pas), DRagLint.PipeMod.ModuleMain.CliImport (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.ExportTable (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmSession.HandleRead (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmSession.HandleWriteBegin (DRagLint.PipeMod.ModuleMain.pas) (+10 more)</para>
+  /// <para>Used in units: DRagLint.PipeMod.Job, DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Wire</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModChain = class
   private
     FValue: TBytes;
@@ -221,7 +252,13 @@ type
   end;
 
   /// <summary>Encodes one R payload (3.4 / 3.5).</summary>
-  /// <remarks>Not thread-safe. Start, AddRow until it returns False or the caller closes the batch, Payload, Blobs.</remarks>
+  /// <remarks>
+  /// Not thread-safe. Start, AddRow until it returns False or the caller closes the batch, Payload, Blobs.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.Wire.pas) ?, DRagLint.PipeMod.ModuleMain.CliImport (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.ExportTable (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.ModuleMain.TPmSession.HandleRead (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.RegenAdapter.TPipeModRowSink.BeginTable (DRagLint.PipeMod.RegenAdapter.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.RegenAdapter, DRagLint.PipeMod.Wire</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModBatchWriter = class
   private
     FColumns: TArray<TPipeModColumn>;
@@ -278,8 +315,14 @@ type
   end;
 
   /// <summary>Decodes one R payload and joins its B frames (3.4).</summary>
-  /// <remarks>Not thread-safe. Decode, then AddChunk for each B frame while NeedsBlobs; then Rows is complete. A
-  /// referenced blob is delivered in AsBytes (held whole: limit G3 of the spec).</remarks>
+  /// <remarks>
+  /// Not thread-safe. Decode, then AddChunk for each B frame while NeedsBlobs; then Rows is complete. A
+  /// referenced blob is delivered in AsBytes (held whole: limit G3 of the spec).
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.PipeMod.ModuleMain.pas) ?, declaration (DRagLint.PipeMod.RegenAdapter.pas) ?, DRagLint.PipeMod.ModuleMain.TPmSession.HandleWriteBegin (DRagLint.PipeMod.ModuleMain.pas), DRagLint.PipeMod.RegenAdapter.TPipeModRowSource.StartRead (DRagLint.PipeMod.RegenAdapter.pas)</para>
+  /// <para>Used in units: DRagLint.PipeMod.ModuleMain, DRagLint.PipeMod.RegenAdapter</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TPipeModBatchReader = class
   private
     FColumns: TArray<TPipeModColumn>;

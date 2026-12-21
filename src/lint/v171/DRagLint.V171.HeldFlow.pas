@@ -38,15 +38,26 @@ const
 
 type
   /// <summary>What a piece of code does with the variable, whatever the path.</summary>
-  /// <remarks>htRelease also covers a member access or a call whose name says the object's life ends or moves there (Release,
-  /// Parent, ReleaseAll(X), Extract(X)); htEscape is every other use of the bare variable.</remarks>
+  /// <remarks>
+  /// htRelease also covers a member access or a call whose name says the object's life ends or moves there (Release,
+  /// Parent, ReleaseAll(X), Extract(X)); htEscape is every other use of the bare variable.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V171.HeldFlow.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THeldTouch = (htRelease, htStore, htNil, htEscape);
   /// <summary>A set of THeldTouch.</summary>
   THeldTouches = set of THeldTouch;
 
   /// <summary>The variable one solve follows.</summary>
-  /// <remarks>Names are lower case. Sites maps the start byte of an assignment node to its site number (0-based); an
-  /// assignment to the variable that is not listed there stores something unknown.</remarks>
+  /// <remarks>
+  /// Names are lower case. Sites maps the start byte of an assignment node to its site number (0-based); an
+  /// assignment to the variable that is not listed there stores something unknown.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V171.HeldFlow.pas) ?, declaration (DRagLint.V171.RuleRes.pas) ?, DRagLint.V171.HeldFlow.THeldFlow.Create (DRagLint.V171.HeldFlow.pas) ?, DRagLint.V171.RuleRes.TResScan.CheckGuarded (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.FieldSubject (DRagLint.V171.RuleRes.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.V171.HeldFlow, DRagLint.V171.RuleRes</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THeldSubject = record
     Name: string;
     /// <summary>Properties that read the field directly; '' entries never match.</summary>
@@ -59,8 +70,14 @@ type
   end;
 
   /// <summary>Forward may-hold analysis of one variable (see the unit comment).</summary>
-  /// <remarks>Not thread-safe. Does not own THeldSubject.Sites, which must outlive the solve. Bottom is 0: a block no path
-  /// reaches keeps it, and a question about it answers "nothing known".</remarks>
+  /// <remarks>
+  /// Not thread-safe. Does not own THeldSubject.Sites, which must outlive the solve. Bottom is 0: a block no path
+  /// reaches keeps it, and a question about it answers "nothing known".
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V171.RuleRes.pas) ?, DRagLint.V171.RuleRes.TResScan.CheckField (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.CheckGuarded (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.OwnedAtExit (DRagLint.V171.RuleRes.pas), DRagLint.V171.RuleRes.TResScan.TouchesOfField (DRagLint.V171.RuleRes.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.V171.RuleRes</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   THeldFlow = class(TInterfacedObject, IDataFlowAnalysis<UInt64>)
   strict private
     FSrc: TBytes;

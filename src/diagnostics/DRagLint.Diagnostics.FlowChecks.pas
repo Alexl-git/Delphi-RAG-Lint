@@ -69,9 +69,9 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoCheckAst (DRagLint.CLI.pas), DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
-    /// <para>Calls: AKeep, ApplyEntryDefs, ApplyWithRecordEntity, AssignedUnderSameGuard, AssignmentBaseIndex, AssignmentTargetIndex, Cardinal, CharInSet, CheckByValueArgs, CheckOutArgLiveness (+94 more)</para>
+    /// <para>Calls: AKeep, ApplyEntryDefs, ApplyWithRecordEntity, AssignedUnderSameGuard, AssignmentBaseIndex, AssignmentTargetIndex, Cardinal, CharInSet, CheckByValueArgs, CheckOutArgLiveness (+96 more)</para>
     /// <para>Returns: nil; True; not ParamClearlyNonOwning(DP, PName, CPF.Src); False; CanBeCallTarget(MemSym.Kind); pmUnknown; if Any then Seen; StoreModes(ACalleeName, AIndex); Seen; Findings.ToArray</para>
-    /// <para>Complexity: 71 (cyclomatic, outer body), 1701 lines (full implementation)</para>
+    /// <para>Complexity: 71 (cyclomatic, outer body), 1708 lines (full implementation)</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Analysis.Cfg.CfgFindProcs"/>
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.FindChildSymbolByName"/>
@@ -241,7 +241,18 @@ type
 /// <param name="ALibStore">The platform library index, or nil.</param>
 /// <param name="AFileId">The unit's id in AStore.</param>
 /// <returns>False for any other expression, for Create(nil) and when no owner can be shown.</returns>
-/// <remarks>The ownership test object-leak uses, shared with the rules of DRagLint.V171.RuleRes.</remarks>
+/// <remarks>
+/// The ownership test object-leak uses, shared with the rules of DRagLint.V171.RuleRes.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.V171.RuleRes.TResScan.IsOwnedNew (DRagLint.V171.RuleRes.pas)</para>
+/// <para>Calls: DRagLint.Analysis.Flow.Lattices.ExprIsConstructor, DRagLint.Diagnostics.FlowChecks.ConstructedThreadFreesItself, DRagLint.Diagnostics.FlowChecks.ConstructedTypeText, DRagLint.Diagnostics.FlowChecks.ConstructorTransfersOwnership, System.SysUtils.TEncoding.GetString/1, System.SysUtils.TEncoding.GetUTF8</para>
+/// <seealso cref="DRagLint.Analysis.Flow.Lattices.ExprIsConstructor"/>
+/// <seealso cref="DRagLint.Diagnostics.FlowChecks.ConstructedThreadFreesItself"/>
+/// <seealso cref="DRagLint.Diagnostics.FlowChecks.ConstructedTypeText"/>
+/// <seealso cref="DRagLint.Diagnostics.FlowChecks.ConstructorTransfersOwnership"/>
+/// <seealso cref="System.SysUtils.TEncoding.GetString"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ConstructedObjectHasOtherOwner(const ANode: TTSNode; const ASrc: TBytes; const AStore, ALibStore: ISymbolStore;
   AFileId: Int64): Boolean;
 

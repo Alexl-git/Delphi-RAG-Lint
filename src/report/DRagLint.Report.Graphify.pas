@@ -35,7 +35,13 @@ type
   end;
 
   /// <summary>One loaded graphify export: read the index once, then write the document as often as needed.</summary>
-  /// <remarks>Not thread-safe. Holds nodes and links in memory, no connection after Create returns.</remarks>
+  /// <remarks>
+  /// Not thread-safe. Holds nodes and links in memory, no connection after Create returns.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+  /// <para>Used in units: DRagLint.CLI.Graph</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TGraphifyExport = class  // dl:ok high-response@7d00 -- one job, one document: each loader reads one table into the node and link lists that only this class sees
   strict private
     type
@@ -142,13 +148,37 @@ type
     /// <summary>Reads the index.</summary>
     /// <param name="pDbPath">An existing index of the current schema; opened read-only.</param>
     /// <param name="pOptions">Level, root, filter and members.</param>
-    /// <remarks>FireDAC raises when the file is not a drag-lint index.</remarks>
+    /// <remarks>
+    /// FireDAC raises when the file is not a drag-lint index.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+    /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadCalls, DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments, DRagLint.Report.Graphify.TGraphifyExport.LoadFiles, DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage, DRagLint.Report.Graphify.TGraphifyExport.LoadIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadSymbols, DRagLint.Report.Graphify.TGraphifyExport.LoadUses, DRagLint.Report.Graphify.TGraphifyExport.SelectAndSort, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
+    /// <para>constructor</para>
+    /// <para>Touches: file system</para>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadCalls"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadFiles"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     constructor Create(const pDbPath: string; const pOptions: TGraphifyOptions);
     /// <summary>Frees the nodes and links.</summary>
     destructor Destroy; override;
     /// <summary>The document: a node-link JSON object, one node or link per line, pure ASCII.</summary>
     /// <param name="pEmit">Receives the pieces in document order.</param>
-    /// <remarks>Repeatable: every call emits the same text, so it serves as a TTextSource.</remarks>
+    /// <remarks>
+    /// Repeatable: every call emits the same text, so it serves as a TTextSource.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+    /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.HeaderJson, DRagLint.Report.Graphify.TGraphifyExport.LinkJson, DRagLint.Report.Graphify.TGraphifyExport.NodeJson, pEmit, System.Generics.Collections.TList.GetItem</para>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.HeaderJson"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LinkJson"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.NodeJson"/>
+    /// <seealso cref="System.Generics.Collections.TList.GetItem"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.AddLink"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     procedure RenderTo(const pEmit: TTextEmit);
     /// <summary>What was written and what has no link, for stderr.</summary>
     /// <returns>One or two lines without a final line end.</returns>

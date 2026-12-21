@@ -50,11 +50,10 @@ interface
 /// Truncates sub-second precision downwards, which is what
 /// `SecondsBetween` does on the writer's side and what the stored stamps show.
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.Analysis.LintTree.CollectUnchecked (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), DRagLint.Core.FileTime.FileMTimeUnix (DRagLint.Core.FileTime.pas), DRagLint.Index.Freshness.StampState (DRagLint.Index.Freshness.pas)</para>
-/// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, FindFirstFile, GetFileAttributesEx, PChar</para>
-/// <para>Returns: False; True</para>
-/// <para>Mutates: AMTimeUnix (out)</para>
-/// <seealso cref="DRagLint.Core.FileTime.FileTimeToUnix"/>
+/// <para>Called from: DRagLint.Analysis.LintTree.CollectUnchecked (DRagLint.Analysis.LintTree.pas), DRagLint.Analysis.PurityStage.TPurityRun.ScanFiles (DRagLint.Analysis.PurityStage.pas), DRagLint.CLI.VerifyEdit.UnitsTheIndexMissed (DRagLint.CLI.VerifyEdit.pas), DRagLint.Core.FileTime.FileMTimeUnix (DRagLint.Core.FileTime.pas)</para>
+/// <para>Calls: DRagLint.Core.FileTime.TryGetFileMTimeAndSize</para>
+/// <para>Returns: TryGetFileMTimeAndSize(APath, AMTimeUnix, Size)</para>
+/// <seealso cref="DRagLint.Core.FileTime.TryGetFileMTimeAndSize"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolean;
@@ -64,8 +63,17 @@ function TryGetFileMTimeUnix(const APath: string; out AMTimeUnix: Int64): Boolea
 /// <param name="pMTimeUnix">Out: unix seconds UTC on success; 0 otherwise.</param>
 /// <param name="pSize">Out: size in bytes on success; 0 otherwise.</param>
 /// <returns>False when the path does not exist, is a directory, or cannot be read at all. Never raises.</returns>
-/// <remarks>v170 FIXDOC: the freshness sweep compares the recorded size too, because a rewrite in the same second
-/// the index stamped the file keeps the unix-second mtime.</remarks>
+/// <remarks>
+/// v170 FIXDOC: the freshness sweep compares the recorded size too, because a rewrite in the same second
+/// the index stamped the file keeps the unix-second mtime.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Core.FileTime.TryGetFileMTimeUnix (DRagLint.Core.FileTime.pas), DRagLint.Index.Freshness.StampState (DRagLint.Index.Freshness.pas)</para>
+/// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, FindFirstFile, GetFileAttributesEx, Int64, PChar</para>
+/// <para>Returns: False; True</para>
+/// <para>Mutates: pMTimeUnix (out), pSize (out)</para>
+/// <seealso cref="DRagLint.Core.FileTime.FileTimeToUnix"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function TryGetFileMTimeAndSize(const pPath: string; out pMTimeUnix, pSize: Int64): Boolean;
 
 /// <summary>Write times of many files from one folder listing per folder, where the folder holds enough of them.</summary>
@@ -76,9 +84,24 @@ function TryGetFileMTimeAndSize(const pPath: string; out pMTimeUnix, pSize: Int6
 /// same FILETIME and by the same conversion as TryGetFileMTimeUnix.</param>
 /// <param name="pSizes">Out: per path, the listed size in bytes (0 where pFound is False).</param>
 /// <returns>The number of folders listed.</returns>
-/// <remarks>1.70 LIBSPEED2: a listing costs about as much as a few file queries, so a folder of many indexed files
+/// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
+/// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
+/// <remarks>
+/// 1.70 LIBSPEED2: a listing costs about as much as a few file queries, so a folder of many indexed files
 /// is read at a fraction of the per-file cost. pFound = False says only "not listed", never "gone": the caller asks
-/// TryGetFileMTimeUnix. Never raises for a missing or unreadable folder.</remarks>
+/// TryGetFileMTimeUnix. Never raises for a missing or unreadable folder.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Index.Freshness.SweepStampStates (DRagLint.Index.Freshness.pas)</para>
+/// <para>Calls: DRagLint.Core.FileTime.FileTimeToUnix, FindFirstFileEx, FindNextFile, Int64, PChar, System.Generics.Collections.TDictionary.Add, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Clear, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetValues (+12 more)</para>
+/// <para>Complexity: 11 (cyclomatic, outer body), 70 lines (full implementation)</para>
+/// <para>Mutates: pFound (out), pMTimes (out), pSizes (out)</para>
+/// <seealso cref="DRagLint.Core.FileTime.FileTimeToUnix"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Add"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Clear"/>
+/// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ListFolderMTimesUnix(const pPaths: TArray<string>; pMinPerFolder: Integer; out pFound: TArray<Boolean>;
   out pMTimes, pSizes: TArray<Int64>): Integer;
 

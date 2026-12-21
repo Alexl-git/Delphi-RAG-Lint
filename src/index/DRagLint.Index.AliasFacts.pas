@@ -91,8 +91,14 @@ type
   end;
 
   /// <summary>Computes the alias facts of routines and registers the indexer hook.</summary>
-  /// <remarks>Stateless apart from a per-thread cache of the current file's declared types and the
-  /// atomic Stats counters; every method is a class method.</remarks>
+  /// <remarks>
+  /// Stateless apart from a per-thread cache of the current file's declared types and the
+  /// atomic Stats counters; every method is a class method.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.Index.AliasFacts.initialization (DRagLint.Index.AliasFacts.pas), DRagLint.Index.AliasFacts.TAliasFacts.RegisterHooks (DRagLint.Index.AliasFacts.pas)</para>
+  /// <para>Used in units: DRagLint.Index.AliasFacts</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TAliasFacts = class
     public
       /// <summary>The alias facts of one routine body.</summary>
@@ -103,8 +109,21 @@ type
       /// <param name="AFilePath">Key of the per-thread declared-types cache ('' = no cache).</param>
       /// <returns>Slots, events (volume filter D5 applied) and depth-0 summaries; empty arrays when
       /// the routine has no class / interface slot or AProc is not a defProc with a body.</returns>
-      /// <remarks>Never raises: an exception inside the walk gives empty rows and a one-line stderr
-      /// note -- silence over a wrong claim; the file tx is not rolled back for it.</remarks>
+      /// <remarks>
+      /// Never raises: an exception inside the walk gives empty rows and a one-line stderr
+      /// note -- silence over a wrong claim; the file tx is not rolled back for it.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.AliasFacts.TAliasFacts.IndexHook (DRagLint.Index.AliasFacts.pas)</para>
+      /// <para>Calls: Default, DRagLint.Index.AliasFacts.RootOf, DRagLint.Index.AliasFacts.RunOne, DRagLint.Index.AliasFacts.TFileTypes.Create, System.SysUtils.FreeAndNil, System.SysUtils.IntToStr/1, TreeSitter.TTSNodeHelper.IsNull</para>
+      /// <para>Returns: RunOne(AQualifiedName, ASymbolId, AProc, ASrc, Types)</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.AliasFacts.RootOf"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.RunOne"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TFileTypes.Create"/>
+      /// <seealso cref="System.SysUtils.FreeAndNil"/>
+      /// <seealso cref="System.SysUtils.IntToStr"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function CollectRoutine(const AQualifiedName: string; ASymbolId: Int64; const AProc: TTSNode;
         const ASrc: TBytes; const AFilePath: string): TAliasRoutineRows; static;
       /// <summary>Test seam and gate proxy (D6): the alias facts of EVERY routine body in a parsed
@@ -113,14 +132,38 @@ type
       /// <param name="ASrc">The UTF-8 bytes the tree indexes into.</param>
       /// <param name="AUnitName">Prefix of every QualifiedName ('uAlias' gives 'uAlias.THolder.Keep').</param>
       /// <returns>One entry per defProc with a body (nested routines included).</returns>
-      /// <remarks>Same collector as the hook; touches no DB and no global state but Stats.</remarks>
+      /// <remarks>
+      /// Same collector as the hook; touches no DB and no global state but Stats.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Calls: DRagLint.Index.AliasFacts.TAliasFacts.CollectTree.Visit, DRagLint.Index.AliasFacts.TFileTypes.Create, NodeText, RunOne, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray, Trim</para>
+      /// <para>Returns: Acc.ToArray</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TAliasFacts.CollectTree.Visit"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TFileTypes.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.Create"/>
+      /// <seealso cref="System.Generics.Collections.TList.ToArray"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TAliasFacts.CollectRoutine"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class function CollectTree(const ARoot: TTSNode; const ASrc: TBytes;
         const AUnitName: string): TArray<TAliasRoutineRows>; static;
       /// <summary>The routine-facts hook (registered as 'alias-facts').</summary>
       /// <param name="ACtx">The routine as the indexer hands it to every hook.</param>
       /// <param name="AFlows">Not changed.</param>
       /// <param name="AFacts">Receives the routine's rows (AliasSlots / AliasEvents / AliasSummaries, D1).</param>
-      /// <remarks>Returns at once for a main block or when DRAGLINT_NO_ALIAS=1.</remarks>
+      /// <remarks>
+      /// Returns at once for a main block or when DRAGLINT_NO_ALIAS=1.
+      /// <!-- drag-lint:auto BEGIN -->
+      /// <para>Called from: DRagLint.Index.AliasFacts.TAliasFacts.RegisterHooks (DRagLint.Index.AliasFacts.pas)</para>
+      /// <para>Calls: DRagLint.Index.AliasFacts.TAliasFacts.CollectRoutine, System.SysUtils.GetEnvironmentVariable</para>
+      /// <para>Directives: static</para>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TAliasFacts.CollectRoutine"/>
+      /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TAliasFacts.CollectTree"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TAliasFacts.RegisterHooks"/>
+      /// <seealso cref="DRagLint.Index.AliasFacts.TAliasFacts.Stats"/>
+      /// <!-- drag-lint:auto END -->
+      /// </remarks>
       class procedure IndexHook(const ACtx: TRoutineFactsCtx; var AFlows: TArray<TDataFlowRow>;
         var AFacts: TExtFileFacts); static;
       /// <summary>The counters so far (all threads).</summary>

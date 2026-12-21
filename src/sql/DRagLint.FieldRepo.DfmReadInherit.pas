@@ -58,8 +58,8 @@ type
   /// <remarks>
   /// Not thread-safe: one instance per read, used from one thread. Holds no file open.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadInherit.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/1 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/2 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
-  /// <para>Used in units: DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.LookupSource</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.DfmReadInherit.pas), declaration (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.CLI.RepoEventGen.AncestorDfms (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/1 (DRagLint.FieldRepo.DfmReadInherit.pas), DRagLint.FieldRepo.DfmReadInherit.NewDfmrAncestry/2 (DRagLint.FieldRepo.DfmReadInherit.pas) (+2 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoEventGen, DRagLint.FieldRepo.DfmReadInherit, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.LookupSource</para>
   /// <para>Implemented by: TDfmrAncestry</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -71,7 +71,7 @@ type
     /// (the reason is then in Notes, once per file).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CodeForm (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.FormChain (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas) (+1 more)</para>
+    /// <para>Called from: DRagLint.CLI.RepoEventGen.AncestorDfms (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.CodeForm (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.FormChain (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas) (+2 more)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.FindDataset"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.Notes"/>
     /// <!-- drag-lint:auto END -->
@@ -86,7 +86,7 @@ type
     /// <returns>True when the form or one of its ancestors has the dataset.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LookupTarget (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+    /// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.AddCacheLookup (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LinkedSource (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.LookupTarget (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadDataset (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ViewDatasetSource (DRagLint.FieldRepo.DfmReadPlan.pas) (+1 more)</para>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.AncestorFile"/>
     /// <seealso cref="DRagLint.FieldRepo.DfmReadInherit.IDfmrAncestry.Notes"/>
     /// <!-- drag-lint:auto END -->
@@ -222,7 +222,7 @@ function UsedUnitsOf(const pUnitText: string): TArray<string>;  // dl:ok unused-
 /// <returns>The finder.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoEventGen.AncestorDfms (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmReadInherit.TDfmrModuleFinder.Create</para>
 /// <para>Returns: TDfmrModuleFinder.Create</para>
 /// <para>Owns returned: new (caller owns)</para>
@@ -238,7 +238,7 @@ function NewDfmrModuleFinder: IDfmrModuleFinder;
 /// <returns>The ancestry.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoEventGen.AncestorDfms (DRagLint.CLI.RepoEventGen.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.Create (DRagLint.FieldRepo.DfmReadPlan.pas), DRagLint.FieldRepo.LookupSource.AncestorFiles (DRagLint.FieldRepo.LookupSource.pas), DRagLint.FieldRepo.LookupSource.AncestorTest (DRagLint.FieldRepo.LookupSource.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.DfmReadInherit.TDfmrAncestry.Create</para>
 /// <para>Returns: TDfmrAncestry.Create(pLoad, pFinder)</para>
 /// <para>Overload 1 of 2</para>

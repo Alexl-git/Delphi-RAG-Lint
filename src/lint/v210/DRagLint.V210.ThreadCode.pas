@@ -19,11 +19,22 @@ uses
 
 type
   /// <summary>How a piece of code gets onto a worker thread.</summary>
-  /// <remarks>tbkTask is TTask.Run / Create / Future; tbkAnonymous is TThread.CreateAnonymousThread.</remarks>
+  /// <remarks>
+  /// tbkTask is TTask.Run / Create / Future; tbkAnonymous is TThread.CreateAnonymousThread.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.ThreadCode.pas), DRagLint.V210.ThreadCode.TThreadCode.BodyFrom (DRagLint.V210.ThreadCode.pas), DRagLint.V210.ThreadCode.TThreadCode.CollectBodies (DRagLint.V210.ThreadCode.pas)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TThreadBodyKind = (tbkExecute, tbkAnonymous, tbkTask, tbkParallelFor);
 
   /// <summary>One routine or anonymous method that runs on a worker thread.</summary>
-  /// <remarks>Plain data; the node is valid while the unit's parse tree is.</remarks>
+  /// <remarks>
+  /// Plain data; the node is valid while the unit's parse tree is.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.ThreadCode.pas) ?, declaration (DRagLint.V210.ThreadRules.pas) ?, DRagLint.V210.ThreadCode.HasPart (DRagLint.V210.ThreadCode.pas) ?, DRagLint.V210.ThreadCode.TThreadCode.BodyFrom (DRagLint.V210.ThreadCode.pas), DRagLint.V210.ThreadRules.TThreadChecks.InitialisesCom (DRagLint.V210.ThreadRules.pas) ? (+5 more)</para>
+  /// <para>Used in units: DRagLint.V210.ThreadCode, DRagLint.V210.ThreadRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TThreadPart = record
     /// <summary>The defProc or lambda node.</summary>
     Scope: TTSNode;
@@ -46,7 +57,13 @@ type
   end;
 
   /// <summary>The thread bodies of one unit, with the type and name questions the thread rules ask.</summary>
-  /// <remarks>Not thread-safe; one instance per linted file. Reads the index, never writes it.</remarks>
+  /// <remarks>
+  /// Not thread-safe; one instance per linted file. Reads the index, never writes it.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.ThreadRules.pas) ?, DRagLint.V210.ThreadRules.TThreadChecks.Create (DRagLint.V210.ThreadRules.pas), DRagLint.V210.ThreadRules.WithoutLimit (DRagLint.V210.ThreadRules.pas) ?</para>
+  /// <para>Used in units: DRagLint.V210.ThreadRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TThreadCode = class  // dl:ok high-response@faaf -- REVIEWED 2026-12-20: one reader of the thread bodies of a unit; the rules share its type and name questions
   strict private
     FSource: TThrbFile;

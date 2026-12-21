@@ -21,9 +21,15 @@ const
 
 type
   /// <summary>What TCloneChecker.Measure counts (v169 SONAR-3 SQ-7).</summary>
-  /// <remarks>Plain value record. Blocks = clone pairs (the same pairs duplicate-code reports);
+  /// <remarks>
+  /// Plain value record. Blocks = clone pairs (the same pairs duplicate-code reports);
   /// DuplicatedLines = distinct source lines that lie inside at least one side of a pair;
-  /// DuplicatedFiles = files with at least one such line.</remarks>
+  /// DuplicatedFiles = files with at least one such line.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.Diagnostics.CloneChecks.pas) ?, DRagLint.Diagnostics.CloneChecks.TCloneChecker.Measure (DRagLint.Diagnostics.CloneChecks.pas), DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas) ?</para>
+  /// <para>Used in units: DRagLint.Diagnostics.CloneChecks, DRagLint.Query.Metrics</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TCloneStats = record
     /// <summary>Clone pairs found.</summary>
     Blocks: Integer;
@@ -77,7 +83,19 @@ type
     /// <param name="AFiles">All .pas files to scan.</param>
     /// <param name="AMinTokens">Minimum clone length in normalized tokens.</param>
     /// <returns>Pairs, distinct duplicated lines and files with duplication; all 0 when nothing is cloned.</returns>
-    /// <remarks>Same engine and thresholds as CheckProject, so the count agrees with the duplicate-code findings. Not thread-safe.</remarks>
+    /// <remarks>
+    /// Same engine and thresholds as CheckProject, so the count agrees with the duplicate-code findings. Not thread-safe.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.Query.Metrics.MeasureDuplication (DRagLint.Query.Metrics.pas)</para>
+    /// <para>Calls: Default, DRagLint.Diagnostics.CloneChecks.RunEngine, Integer, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TDictionary.GetKeys</para>
+    /// <para>Returns: Default(TCloneStats)</para>
+    /// <seealso cref="DRagLint.Diagnostics.CloneChecks.RunEngine"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.AddOrSetValue"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.Create"/>
+    /// <seealso cref="System.Generics.Collections.TDictionary.GetKeys"/>
+    /// <seealso cref="DRagLint.Diagnostics.CloneChecks.TCloneChecker.Check"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function Measure(const AFiles: TArray<string>; AMinTokens: Integer = DUPLICATE_CODE_MIN_TOKENS): TCloneStats;
   end;
 

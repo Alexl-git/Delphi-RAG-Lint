@@ -148,7 +148,15 @@ function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: st
 /// <returns>True when they are equal after dropping blank and informational lines (the note that library-bound edges are
 /// pending among them: it is about calls into the library, not about the uses graph) and sorting the units inside each group
 /// line and the group lines themselves (a SET of groups).</returns>
-/// <remarks>Pure. Any other NOTE still differs: an index that is incomplete cannot confirm a fix.</remarks>
+/// <remarks>
+/// Pure. Any other NOTE still differs: an index that is incomplete cannot confirm a fix.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.CLI.CycleFix.VerifyAfterCore (DRagLint.CLI.CycleFix.pas)</para>
+/// <para>Calls: CyclesLines, DRagLint.CLI.CycleFix.SameCyclesOutput.Normalized, IsLibraryPendingNote</para>
+/// <para>Returns: Normalized(pPredicted) = Normalized(pActual)</para>
+/// <seealso cref="DRagLint.CLI.CycleFix.SameCyclesOutput.Normalized"/>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok unused-public-symbol@7cdf -- REVIEWED 2026-12-16 v1691 INT: public for DLTester DLT.V1691cycapply.Engine, which calls it directly
 
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>

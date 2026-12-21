@@ -90,7 +90,7 @@ type
   /// recovered from the nearest visibility-bearing sibling instead of being
   /// fabricated.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Convert.DoConvertScaffold.NodeOfPath (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoPropTree.KindLabel (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoPropTree.PassesMinVisibility (DRagLint.CLI.Convert.pas) ?, DRagLint.Convert.PropCache.TClassRef.ResolvePath (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas) (+20 more)</para>
+  /// <para>Used by: DRagLint.CLI.Convert.DoConvertScaffold.NodeOfPath (DRagLint.CLI.Convert.pas), DRagLint.CLI.Convert.DoPropTree (DRagLint.CLI.Convert.pas) ?, DRagLint.CLI.Convert.DoPropTree.PassesMinVisibility (DRagLint.CLI.Convert.pas) ?, DRagLint.Convert.PropCache.TClassRef.ResolvePath (DRagLint.Convert.PropCache.pas), DRagLint.Convert.PropTree.TPropMemberResolver.ResolveMembers (DRagLint.Convert.PropTree.pas) (+20 more)</para>
   /// <para>Used in units: DRagLint.CLI.Convert, DRagLint.Convert.Apply, DRagLint.Convert.DfmReemit, DRagLint.Convert.GlyphVacuum, DRagLint.Convert.PropCache, DRagLint.Convert.PropTree</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>

@@ -22,7 +22,13 @@ const
 
 type
   /// <summary>One unit as the bug-shape rules read it.</summary>
-  /// <remarks>Not thread-safe; lives for one CheckFile call. Must not outlive the stores of its context.</remarks>
+  /// <remarks>
+  /// Not thread-safe; lives for one CheckFile call. Must not outlive the stores of its context.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V210.ArgumentName.CheckArgumentName (DRagLint.V210.ArgumentName.pas), DRagLint.V210.BooleanEval.CastsTo (DRagLint.V210.BooleanEval.pas), DRagLint.V210.BooleanEval.CheckBooleanEval (DRagLint.V210.BooleanEval.pas), DRagLint.V210.BooleanEval.DividesBy (DRagLint.V210.BooleanEval.pas), DRagLint.V210.BooleanEval.IsComparisonGuard (DRagLint.V210.BooleanEval.pas) (+203 more)</para>
+  /// <para>Used in units: DRagLint.V210.ArgumentName, DRagLint.V210.BooleanEval, DRagLint.V210.BugShapes, DRagLint.V210.CharRange, DRagLint.V210.ComString, DRagLint.V210.DanglingElse, DRagLint.V210.DataShapes, DRagLint.V210.DefaultArgument, DRagLint.V210.DocDeprecated, DRagLint.V210.DuplicateKey (+29 more)</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TBugShapeUnit = class  // dl:ok high-response@5f6f -- REVIEWED 2026-12-20 v210 MEDBUG1: the one shared reader of the bug-shape rules; small lookup methods
   strict private
     FCtx: TV151FileCtx;

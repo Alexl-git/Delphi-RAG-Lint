@@ -54,7 +54,13 @@ type
   TV210ParamMode = (pmUnknown, pmValue, pmConst, pmByRef);
 
   /// <summary>One parsed unit with the index answers the 2.1 rules ask for.</summary>
-  /// <remarks>Create once per file and free it; the tree stays owned by the parse cache. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Create once per file and free it; the tree stays owned by the parse cache. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V210.Ast.pas) ?, declaration (DRagLint.V210.DroppedFresh.pas) ?, DRagLint.V210.Ast.V210Implementation (DRagLint.V210.Ast.pas), DRagLint.V210.Ast.V210Run (DRagLint.V210.Ast.pas), DRagLint.V210.DroppedFresh.LocalOf (DRagLint.V210.DroppedFresh.pas) ? (+30 more)</para>
+  /// <para>Used in units: DRagLint.V210.Ast, DRagLint.V210.DroppedFresh, DRagLint.V210.EvalOrder, DRagLint.V210.HResult, DRagLint.V210.LastError, DRagLint.V210.NotImplemented, DRagLint.V210.RegexInLoop, DRagLint.V210.RootDelete</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV210Unit = class
   strict private
     type

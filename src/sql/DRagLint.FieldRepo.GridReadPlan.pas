@@ -20,8 +20,8 @@ type
   /// <summary>Which repository table a dataset of the form maps to (from the read-dfm resolver).</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.CLI.RepoGridRead.pas), declaration (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.GridReadPlan.GridTableOfDataset (DRagLint.FieldRepo.GridReadPlan.pas) (+2 more)</para>
-  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.GridReadPlan</para>
+  /// <para>Used by: declaration (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables/3 (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.GridDatasetTables/4 (DRagLint.CLI.RepoGridRead.pas), DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas), DRagLint.FieldRepo.DfmReadPlan.TDfmRead.ReadViewEvents (DRagLint.FieldRepo.DfmReadPlan.pas) (+5 more)</para>
+  /// <para>Used in units: DRagLint.CLI.RepoGridRead, DRagLint.FieldRepo.DfmReadPlan, DRagLint.FieldRepo.GridReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TFrDatasetTable = record
@@ -34,7 +34,7 @@ type
   /// <summary>What one change of a grid-read plan writes; parallel to the change set.</summary>
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: declaration (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MakeContainerItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MakeItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MergedView (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.Add (DRagLint.FieldRepo.GridReadPlan.pas) (+2 more)</para>
+  /// <para>Used by: declaration (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MakeContainerItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.MakeItem (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.Add (DRagLint.FieldRepo.GridReadPlan.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.PlanViewEvents (DRagLint.FieldRepo.GridReadPlan.pas) (+4 more)</para>
   /// <para>Used in units: DRagLint.FieldRepo.GridReadPlan</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -93,7 +93,7 @@ type
 /// <returns>Its TableName; '' when it is not listed or is unresolved.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
-/// <para>Called from: DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridReadPlan.TPlanner.Run (DRagLint.FieldRepo.GridReadPlan.pas)</para>
+/// <para>Called from: DRagLint.CLI.RepoGridWrite.ResolvedTable (DRagLint.CLI.RepoGridWrite.pas), DRagLint.FieldRepo.GridReadPlan.SetGridViewTables (DRagLint.FieldRepo.GridReadPlan.pas)</para>
 /// <para>Calls: System.SysUtils.SameText/2</para>
 /// <para>Returns: VPair.TableName; ''</para>
 /// <seealso cref="System.SysUtils.SameText"/>
@@ -134,7 +134,7 @@ function PlanGridViewEvents(pConn: TFDConnection; var pForm: TFrGridReadForm; pV
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas)</para>
 /// <para>Calls: DRagLint.FieldRepo.GridModel.FrViewClassName, DRagLint.FieldRepo.GridReadPlan.HasPlacement, DRagLint.FieldRepo.GridReadPlan.TPlanner.Create, DRagLint.FieldRepo.GridReadPlan.TPlanner.Run, DRagLint.FieldRepo.Schema.RepoSchemaVersion, System.SysUtils.Exception.CreateFmt</para>
-/// <para>Returns: VPlanner.Run(pForm, pTables)</para>
+/// <para>Returns: VPlanner.Run(pForm, pTables, pColumnEvents)</para>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.FrViewClassName"/>
 /// <seealso cref="DRagLint.FieldRepo.GridReadPlan.HasPlacement"/>
 /// <seealso cref="DRagLint.FieldRepo.GridReadPlan.TPlanner.Create"/>
@@ -189,7 +189,7 @@ function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<strin
 /// writes its DL_GRID_VIEW_EVENTS row at once, in the same transaction.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RepoGridRead.RunOptions (DRagLint.CLI.RepoGridRead.pas)</para>
-/// <para>Calls: DRagLint.FieldRepo.GridModel.SaveGridContainers, DRagLint.FieldRepo.GridModel.SaveGridView, DRagLint.FieldRepo.GridModel.SaveUnboundEntry, DRagLint.FieldRepo.GridReadPlan.EntryOf, DRagLint.FieldRepo.GridReadPlan.HasView, DRagLint.FieldRepo.GridReadPlan.MergedContainers, DRagLint.FieldRepo.GridReadPlan.MergedView</para>
+/// <para>Calls: DRagLint.FieldRepo.GridColumnEvents.ApplyLayoutEventChange, DRagLint.FieldRepo.GridModel.SaveGridContainers, DRagLint.FieldRepo.GridModel.SaveGridView, DRagLint.FieldRepo.GridModel.SaveUnboundEntry, DRagLint.FieldRepo.GridReadPlan.EntryOf, DRagLint.FieldRepo.GridReadPlan.HasView, DRagLint.FieldRepo.GridReadPlan.MergedContainers, DRagLint.FieldRepo.GridReadPlan.MergedView, DRagLint.FieldRepo.GridViewEvents.ApplyViewEventChange</para>
 /// <para>Returns: 0; Length(pChosen)</para>
 /// <para>Catches: Exception (re-raise)</para>
 /// <para>Transaction: starts, commits, rolls back</para>
@@ -197,7 +197,6 @@ function SelectGridRead(const pPlan: TFrGridReadPlan; const pLines: TArray<strin
 /// <seealso cref="DRagLint.FieldRepo.GridModel.SaveGridView"/>
 /// <seealso cref="DRagLint.FieldRepo.GridModel.SaveUnboundEntry"/>
 /// <seealso cref="DRagLint.FieldRepo.GridReadPlan.EntryOf"/>
-/// <seealso cref="DRagLint.FieldRepo.GridReadPlan.HasView"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplyGridRead(pConn: TFDConnection; const pPlan: TFrGridReadPlan; const pChosen: TArray<TFrChange>): Integer;

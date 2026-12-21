@@ -198,7 +198,7 @@ type
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.SourceLine, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Trim</para>
+    /// <para>Calls: Copy, DRagLint.Charts.Index.TChartsIndex.Query, DRagLint.Query.HappensBefore.Handlers.Sq, DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.SourceLine, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.GetEnumerator, System.SysUtils.Trim, System.SysUtils.TStringHelper.EndsWith/1</para>
     /// <para>SQL: reads FILES, REFS, SYMBOLS</para>
     /// <para>Mutates: pBindings (out), pEvents (out)</para>
     /// <seealso cref="DRagLint.Charts.Index.TChartsIndex.Query"/>
@@ -723,7 +723,7 @@ type
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Query.HappensBefore.Handlers.THbHandlerOrderer.OrderOf (DRagLint.Query.HappensBefore.Handlers.pas)</para>
-/// <para>Calls: DRagLint.Query.HappensBefore.Handlers.InList, System.SysUtils.CharInSet/2, System.SysUtils.Trim</para>
+/// <para>Calls: DRagLint.Query.HappensBefore.Handlers.InList, System.SysUtils.CharInSet/2, System.SysUtils.Trim, System.SysUtils.TStringHelper.StartsWith/2</para>
 /// <para>Returns: False</para>
 /// <seealso cref="DRagLint.Query.HappensBefore.Handlers.InList"/>
 /// <seealso cref="System.SysUtils.CharInSet"/>

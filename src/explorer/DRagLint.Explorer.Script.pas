@@ -9,9 +9,16 @@ interface
 
 /// <summary>The script that makes the page clickable.</summary>
 /// <returns>7-bit JavaScript without a script element around it and without '&lt;/script'.</returns>
-/// <remarks>It reads the elements 'explorer-data' (DRagLint.Explorer.Html.ExplorerPageData) and, when the first unit is opened,
+/// <remarks>
+/// It reads the elements 'explorer-data' (DRagLint.Explorer.Html.ExplorerPageData) and, when the first unit is opened,
 /// 'explorer-routines' (ExplorerRoutineData), fetches nothing and writes
-/// every text with textContent. It needs the element ids that DRagLint.Explorer.Page writes.</remarks>
+/// every text with textContent. It needs the element ids that DRagLint.Explorer.Page writes.
+/// <!-- drag-lint:auto BEGIN -->
+/// <para>Called from: DRagLint.Explorer.Page.ExplorerPageHtml (DRagLint.Explorer.Page.pas)</para>
+/// <para>Returns: PAGE_SCRIPT</para>
+/// <para>Effect-free (proven)</para>
+/// <!-- drag-lint:auto END -->
+/// </remarks>
 function ExplorerScript: string;
 
 implementation

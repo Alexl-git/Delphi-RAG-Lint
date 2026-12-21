@@ -39,7 +39,13 @@ const
 
 type
   /// <summary>The local variables of one unit's routines, as the index declares them.</summary>
-  /// <remarks>Built once per file from ISymbolStore.FindSymbolsByFile; read-only afterwards. Not thread-safe.</remarks>
+  /// <remarks>
+  /// Built once per file from ISymbolStore.FindSymbolsByFile; read-only afterwards. Not thread-safe.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: declaration (DRagLint.V169.RcH2.pas) ?, DRagLint.V169.RcH2.TRcH2Checks.SetLengthRead (DRagLint.V169.RcH2.pas) ?, DRagLint.V169.RcH2.TV169RcH2Rules.CheckFile (DRagLint.V169.RcH2.pas), DRagLint.V171.LocalTime.TLocalTimeScan.Create (DRagLint.V171.LocalTime.pas), DRagLint.V171.RuleRes.TResScan.Create (DRagLint.V171.RuleRes.pas) (+3 more)</para>
+  /// <para>Used in units: DRagLint.V169.RcH2, DRagLint.V171.LocalTime, DRagLint.V171.RuleRes</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcH2Locals = class
   strict private
     type
@@ -71,7 +77,13 @@ type
   end;
 
   /// <summary>The two RC-H-2 checks over one unit.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V169.RcH2.TV169RcH2Rules.CheckFile (DRagLint.V169.RcH2.pas)</para>
+  /// <para>Used in units: DRagLint.V169.RcH2</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TRcH2Checks = class
   public
     /// <summary>True for a declared type whose SetLength leaves the added characters uninitialised: string,
@@ -94,12 +106,30 @@ type
   end;
 
   /// <summary>Checker entry points of v169 lane RC-H-2; every method is called by TV151Dispatch.</summary>
-  /// <remarks>Stateless; class methods only. A method that has nothing to check returns nil.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only. A method that has nothing to check returns nil.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+  /// <para>Used in units: DRagLint.V151.Dispatch</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV169RcH2Rules = class
   public
     /// <summary>Declares the two rule ids (bug-patterns / warning, default OFF).</summary>
     /// <param name="ADecls">List to append to; owned by the caller.</param>
-    /// <remarks>Called ONCE at start-up; must not touch files or stores.</remarks>
+    /// <remarks>
+    /// Called ONCE at start-up; must not touch files or stores.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
+    /// <para>Calls: DRagLint.V151.Api.V151Rule, System.Generics.Collections.TList.Add</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V151.Api.V151Rule"/>
+    /// <seealso cref="System.Generics.Collections.TList.Add"/>
+    /// <seealso cref="DRagLint.V169.RcH2.TV169RcH2Rules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V169.RcH2.TV169RcH2Rules.CheckFile"/>
+    /// <seealso cref="DRagLint.V169.RcH2.TV169RcH2Rules.CheckProject"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class procedure Catalog(const ADecls: TList<TV151RuleDecl>); static;
     /// <summary>Per-file check of one .pas: the rules this run enabled, from the parse tree and the project index.</summary>
     /// <param name="ACtx">The file being linted; Store must be set (a run without --db reports nothing).</param>

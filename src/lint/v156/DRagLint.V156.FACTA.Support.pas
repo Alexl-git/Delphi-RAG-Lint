@@ -141,8 +141,22 @@ type
     /// carries noreturn.</param>
     /// <returns>True when the case applies and the parse tree answered; False leaves the
     /// answer to the index.</returns>
-    /// <remarks>The index cannot answer: EXT168-NORETFWD (1.67 extractor) merges a body
-    /// header's noreturn onto the declaration's directives.</remarks>
+    /// <remarks>
+    /// The index cannot answer: EXT168-NORETFWD (1.67 extractor) merges a body
+    /// header's noreturn onto the declaration's directives.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.V156.FACTA.Support.TNoReturnFacts.CallNeverReturns (DRagLint.V156.FACTA.Support.pas)</para>
+    /// <para>Calls: DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.V156.FACTA.Support.DeclHeaderAt, DRagLint.V156.FACTA.Support.HeaderHasNoReturn, TreeSitter.TTSTree.RootNode</para>
+    /// <para>Returns: False; True</para>
+    /// <para>Reads: FFileId, FStore, FPath, FSrc</para>
+    /// <para>Mutates: ANoReturn (out)</para>
+    /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
+    /// <seealso cref="DRagLint.Diagnostics.ParseCache.TAstParseCache.Get"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.DeclHeaderAt"/>
+    /// <seealso cref="DRagLint.V156.FACTA.Support.HeaderHasNoReturn"/>
+    /// <seealso cref="TreeSitter.TTSTree.RootNode"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     function DeclOnlyNoReturn(AId: Int64; ACallLine: Integer; out ANoReturn: Boolean): Boolean;
     /// <summary><!-- drag-lint:auto sum -->Every symbol of the name, in both indexes, is
     /// a routine that carries the fact: a variable, a field or a routine that returns

@@ -24,7 +24,13 @@ const
 
 type
   /// <summary>The SQL text rules of version 2.0.</summary>
-  /// <remarks>Stateless; class methods only.</remarks>
+  /// <remarks>
+  /// Stateless; class methods only.
+  /// <!-- drag-lint:auto BEGIN -->
+  /// <para>Used by: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas), DRagLint.V200.SqlRules.TV200SqlRules.SqlFilesOf (DRagLint.V200.SqlRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckProject (DRagLint.V210.SchemaRules.pas), DRagLint.V210.SchemaRules.TV210SchemaRules.CheckSqlFile (DRagLint.V210.SchemaRules.pas)</para>
+  /// <para>Used in units: DRagLint.CLI, DRagLint.V151.Dispatch, DRagLint.V210.SchemaRules</para>
+  /// <!-- drag-lint:auto END -->
+  /// </remarks>
   TV200SqlRules = class
   public
     /// <summary>Declares the four rules.</summary>
@@ -45,7 +51,20 @@ type
     /// <summary>Checks one .sql file with all four rules.</summary>
     /// <param name="AFile">The file.</param>
     /// <returns>Findings, the rules that are OFF included: the caller's config filter decides.</returns>
-    /// <remarks>INSERT without a column list is reported once per table, at its first line: a data script repeats it.</remarks>
+    /// <remarks>
+    /// INSERT without a column list is reported once per table, at its first line: a data script repeats it.
+    /// <!-- drag-lint:auto BEGIN -->
+    /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.V200.SqlRules.TV200SqlRules.CheckProject (DRagLint.V200.SqlRules.pas)</para>
+    /// <para>Calls: DRagLint.V200.SqlRules.CheckTexts, DRagLint.V200.SqlSource.ReadSqlFileText</para>
+    /// <para>Returns: CheckTexts(AFile, [ReadSqlFileText(AFile)], True)</para>
+    /// <para>Directives: static</para>
+    /// <seealso cref="DRagLint.V200.SqlRules.CheckTexts"/>
+    /// <seealso cref="DRagLint.V200.SqlSource.ReadSqlFileText"/>
+    /// <seealso cref="DRagLint.V200.SqlRules.TV200SqlRules.Catalog"/>
+    /// <seealso cref="DRagLint.V200.SqlRules.TV200SqlRules.CheckDfm"/>
+    /// <seealso cref="DRagLint.V200.SqlRules.TV200SqlRules.CheckFile"/>
+    /// <!-- drag-lint:auto END -->
+    /// </remarks>
     class function CheckSqlFile(const AFile: string): TArray<TLintFinding>; static;
     /// <summary>True when `lint` gives the file to CheckSqlFile instead of the Pascal parser.</summary>
     /// <param name="APath">The file.</param>
