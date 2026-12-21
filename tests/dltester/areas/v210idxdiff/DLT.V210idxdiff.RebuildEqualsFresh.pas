@@ -42,6 +42,10 @@ type
     [Test] procedure R2_SecondRebuildIsEqual;
     /// <summary>--resolve-only on a copy of the fresh index re-derives the same rows.</summary>
     [Test] procedure O1_ResolveOnlyEqualsFresh;
+    /// <summary>--resolve-only does not list the conditional copies as out-of-closure rows to drop.</summary>
+    [Test] procedure O2_ResolveOnlyDoesNotCallCopiesOutsideTheClosure;
+    /// <summary>The WITHHELD line names the file whose source changed since the parse.</summary>
+    [Test] procedure W1_WithheldLineNamesTheFile;
   end;
 
 implementation
@@ -175,6 +179,34 @@ begin
   var Log: string:= Index(Db, ['--resolve-only']);
   Assert.Contains(Log, 'Resolve-only: skipping the walk');
   SameIndex(FFresh, Db);
+end;
+
+procedure TDLV210RebuildEqualsFreshTest.O2_ResolveOnlyDoesNotCallCopiesOutsideTheClosure;
+begin
+  var Db: string:= TPath.Combine(FFx.Work, 'p1-ro2.sqlite');
+  TFile.Copy(FFresh, Db, True);
+  var Log: string:= Index(Db, ['--resolve-only']);
+  Assert.IsFalse(Log.Contains('outside this project'), 'a conditional copy is meant to be there: ' + Log);
+  Assert.IsFalse(Log.Contains('pass --rebuild to drop'), Log);
+end;
+
+procedure TDLV210RebuildEqualsFreshTest.W1_WithheldLineNamesTheFile;
+begin
+  var Db: string:= TPath.Combine(FFx.Work, 'p1-w1.sqlite');
+  TFile.Copy(FFresh, Db, True);
+  var Dpr : string:= TPath.Combine(FRoot, 'p1\P1.dpr');
+  var Orig: string:= TFile.ReadAllText(Dpr, TEncoding.ASCII);
+  TFile.WriteAllText(Dpr, '{ edited after the parse }' + #13#10 + Orig, TEncoding.ASCII);
+  try
+    var Log: string:= Index(Db, ['--resolve-only']);
+    Assert.Contains(Log, 'WITHHELD', 'the edited file must be withheld (positive control)');
+    var Line: string:= '';
+    for var L: string in Log.Split([#10]) do
+      if L.Contains('WITHHELD') then Line:= L;
+    Assert.Contains(Line.ToLower, 'p1.dpr', 'the WITHHELD line must name the file: ' + Line);
+  finally
+    TFile.WriteAllText(Dpr, Orig, TEncoding.ASCII);
+  end;
 end;
 
 initialization

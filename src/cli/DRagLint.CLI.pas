@@ -7715,6 +7715,11 @@ begin
       for var CondLine: string in CondRun.Lines do Writeln(CondLine);
     end;
     var CondScope: TArray<string>:= Folders + CondRun.CopyPaths;
+    { 2.1 IDXDIFF2: --resolve-only runs no copy stage (CopyPaths is empty), but the stored copies
+      are meant to be in the index: they are in scope, not "outside the closure". }
+    if (AArgs.ProjectPath <> '') and AArgs.ResolveOnly then
+      for var StoredCopy: TProjectCopyRow in Store.GetProjectCopies do
+        CondScope:= CondScope + [StoredCopy.Path];
     { --prune: drop rows for source that has been deleted, moved or renamed since
       the last run. The incremental walk adds and refreshes but has no notion of
       a file that went away, so without this the linter goes on reporting against
