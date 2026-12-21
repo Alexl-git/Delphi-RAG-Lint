@@ -127,6 +127,7 @@ uses
   DRagLint.Console.Help,
   DRagLint.Console.History,
   DRagLint.Console.HostContext,
+  DRagLint.Console.OpenAt,
   DRagLint.Console.Ui,
   DragLint.Plugin.HostContext;
 
@@ -138,6 +139,8 @@ const
   SWITCH_SAVE_TO = '--save-to';
   SWITCH_COMMANDS = '--commands';
   SWITCH_URL_LOG = '--url-log';
+  SWITCH_OPEN_LOG = '--open-log';
+  SWITCH_OPEN_WITH = '--open-with';
   PROP_MAIN = 'MainForm';
 
 { TDLQuestion }
@@ -219,7 +222,11 @@ begin
     else if SameText(ParamStr(I - 1), SWITCH_COMMANDS) then
       FCommandsFile := ParamStr(I)
     else if SameText(ParamStr(I - 1), SWITCH_URL_LOG) then
-      SetUrlLog(ParamStr(I));
+      SetUrlLog(ParamStr(I))
+    else if SameText(ParamStr(I - 1), SWITCH_OPEN_LOG) then
+      SetOpenLog(ParamStr(I))
+    else if SameText(ParamStr(I - 1), SWITCH_OPEN_WITH) then
+      SetOpenCommand(ParamStr(I));
 end;
 
 { What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,

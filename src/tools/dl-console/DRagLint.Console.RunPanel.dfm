@@ -92,7 +92,7 @@ object DLRunPanel: TDLRunPanel
     object btnSave: TButton
       Left = 441
       Top = 71
-      Width = 178
+      Width = 120
       Height = 25
       Hint = 'Save the output shown below as a text file'
       Anchors = [akTop, akRight]
@@ -103,6 +103,38 @@ object DLRunPanel: TDLRunPanel
       TabOrder = 5
       OnClick = btnSaveClick
     end
+    object btnView: TButton
+      Left = 567
+      Top = 71
+      Width = 144
+      Height = 25
+      Hint = 'Switch the answer between the list of rows and the plain text'
+      Anchors = [akTop, akRight]
+      Caption = 'Show &text'
+      Enabled = False
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 6
+      OnClick = btnViewClick
+    end
+  end
+  object lvResults: TListView
+    Left = 0
+    Top = 104
+    Width = 719
+    Height = 187
+    Align = alClient
+    Columns = <>
+    GridLines = True
+    OwnerData = True
+    ReadOnly = True
+    RowSelect = True
+    TabOrder = 2
+    ViewStyle = vsReport
+    Visible = False
+    OnData = lvResultsData
+    OnDblClick = lvResultsDblClick
+    OnKeyDown = lvResultsKeyDown
   end
   object memOutput: TMemo
     Left = 0
