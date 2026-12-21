@@ -68,7 +68,7 @@ Described in [arch-diagram](../../docs/wiki/arch-diagram.md).
 Ask one report question and print the answer as text.
 
 ```text
-drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only]
+drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -90,6 +90,7 @@ drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db
 | `--max-rows` | `N` |  |  |
 | `--since` | `<rev\|YYYY-MM-DD>` |  |  |
 | `--min-support` | `N` |  |  |
+| `--coverage-db` | `<idx>` |  |  |
 | `--out-root` | `<dir>` |  |  |
 | `--pairs-file` | `<f.json>` |  |  |
 | `--allow-stale` |  |  |  |
@@ -447,6 +448,25 @@ drag-lint convert-validate --rules <file> [--from <FromType>] [--to <ToType>] [-
 | `--db` | `PATH` |  |  |
 
 Described in [convert-validate](../../docs/wiki/convert-validate.md).
+
+### coverage
+
+Shows how many lines the tests run per unit, only for lines changed since a revision (coverage of new code), and fails a build under a limit.
+
+```text
+drag-lint coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<file.sqlite>` |  |  |
+| `--by` | `unit\|routine` |  |  |
+| `--under` | `<pct>` |  |  |
+| `--changed-since` | `<rev>` |  |  |
+| `--fail-under` | `<pct>` |  |  |
+| `--json` |  |  |  |
+
+Described in [coverage](../../docs/wiki/coverage.md).
 
 ### create-enum-helper
 

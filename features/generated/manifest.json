@@ -14166,6 +14166,72 @@
       }
     },
     {
+      "id": "coverage",
+      "title": "coverage",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Shows how many lines the tests run per unit, only for lines changed since a revision (coverage of new code), and fails a build under a limit",
+      "intro": "Read this when your tests produce a coverage report and you want to know whether the code you just changed is tested, or want a build to fail under a percentage. coverage reads the report that import-coverage stored beside the index; --changed-since narrows it to the changed lines and --fail-under makes it a gate.",
+      "wikiPage": "coverage",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "coverage",
+          "example": "drag-lint coverage --db <db> --changed-since origin/main --fail-under 80",
+          "usage": "drag-lint coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<file.sqlite>"
+            },
+            {
+              "name": "--by",
+              "arg": "unit|routine"
+            },
+            {
+              "name": "--under",
+              "arg": "<pct>"
+            },
+            {
+              "name": "--changed-since",
+              "arg": "<rev>"
+            },
+            {
+              "name": "--fail-under",
+              "arg": "<pct>"
+            },
+            {
+              "name": "--json"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "How much of the code I changed since main do my tests run?",
+          "command": "drag-lint coverage --db <db> --changed-since origin/main"
+        },
+        {
+          "ask": "Fail the build when the new code is under 80 percent covered",
+          "command": "drag-lint coverage --db <db> --changed-since origin/main --fail-under 80"
+        },
+        {
+          "ask": "Which units are under 60 percent covered?",
+          "command": "drag-lint coverage --db <db> --under 60"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "fd04f471b3ca3d8e0332ef4e7309e12e2105d8f55e60e88d4517188ab8ecbf05"
+      }
+    },
+    {
       "id": "cycles-fix",
       "title": "Cycles fix (mechanical, compile-gated)",
       "group": "graphs-reports",
@@ -14997,7 +15063,7 @@
       "verified": {
         "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
+        "build": "2.0.0",
         "surfaceHash": "68edf21445f9755beb7984afb0f306fad03bfbfcf398e4e5e81c536fbc7e927a"
       }
     },
@@ -16350,7 +16416,7 @@
           "type": "cli",
           "verb": "ask",
           "example": "drag-lint ask who-writes --target U.TForm.FField --project P.dproj",
-          "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only]",
+          "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>] [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--plain] [--open] [--resolve-only]",
           "flags": [
             {
               "name": "--question",
@@ -16421,6 +16487,10 @@
               "arg": "N"
             },
             {
+              "name": "--coverage-db",
+              "arg": "<idx>"
+            },
+            {
               "name": "--out-root",
               "arg": "<dir>"
             },
@@ -16442,7 +16512,7 @@
             }
           ],
           "helpOrder": 11,
-          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66)."]
+          "help": ["  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]", "                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]", "                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]", "                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:", "                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process", "                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.", "                               --question <id> is the same as the positional <question>.", "                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).", "                               --coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.", "                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).", "                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;", "                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66)."]
         },
         {
           "type": "ide-menu",

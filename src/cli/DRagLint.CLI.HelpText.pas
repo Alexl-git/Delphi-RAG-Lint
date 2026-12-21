@@ -206,12 +206,13 @@ begin
   Writeln('                               styles, so this is optional. Exit 0 = done; 1 = missing path / unreadable file; 2 = usage.');
   Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
   Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-  Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
+  Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
   Writeln('                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:');
   Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
   Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
   Writeln('                               --question <id> is the same as the positional <question>.');
   Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
+  Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
   Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
   Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;');
   Writeln('                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).');
@@ -891,6 +892,8 @@ begin
     'named X (ignored)''); --unit may repeat (1.23.0): every unit runs in ONE process sharing one rule-book validation and one member cache -- text: one ''=== unit i of N: <path> ==='' section per unit, then ''batch: N unit(s) -- a ok, b refused, c failed; classes_built K; exit E''; json: ONE apply-batch/1 document {mode,rules_file,units_count,ok,exit_code,ok_count,refused_count,failed_count,classes_built (the run total),units[]: one apply/1 per unit, each equal to that unit''s single run -- its classes_built is the unit''s own}; under --apply a file a unit cannot write fails that unit before anything is written (exit 2); a unit''s refusal or failure never stops the others; exit = the worst unit''s; info capability batch_units; json has ok=false, refused=true (a JSON bool) and reason = that text -- ' +
     'every other outcome, success or failure, has refused=false and reason '''')');
   Writeln('       see wiki page: convert-apply-migrate');
+  Writeln('  drag-lint coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]');
+  Writeln('       see wiki page: coverage');
   Writeln('  drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--methods <csv>] [--tostring rtti|case] [--db PATH] - generate a Byte-family record helper for an enum');
   Writeln('       see wiki page: Create-helper-class');
   Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-backup]');
@@ -1260,12 +1263,13 @@ begin
   begin
     Writeln('  drag-lint ask <question>     --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]');
     Writeln('                               [--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]');
-    Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
+    Writeln('                               [--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]');
     Writeln('                               [--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:');
     Writeln('                               the DocInsight remarks block, or with --plain the plain answer. Every question answers in-process');
     Writeln('                               (no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.');
     Writeln('                               --question <id> is the same as the positional <question>.');
     Writeln('                               --since / --min-support: change-coupling only (the history read; the least shared commits of a pair).');
+    Writeln('                               --coverage-db: risk only; the index (the test project''s) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.');
     Writeln('                               --counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).');
     Writeln('                               --mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;');
     Writeln('                               for findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).');
