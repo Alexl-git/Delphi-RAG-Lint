@@ -3433,6 +3433,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function DerefPointerAlias(ATypeId: Int64): Int64;
+    /// <summary>2.3 XRES23D4: the PROJECT generic declaration an alias to one of its instances names
+    /// (`TItem = TXrdNode&lt;TKey, TValue&gt;` -> TXrdNode), so a member step binds to the declaration's member
+    /// (the member set is the same for every instantiation). DerefPointerAlias follows it.</summary>
+    /// <param name="AAlias">A type-alias symbol.</param>
+    /// <returns>The generic declaration's id; 0 when the signature is not `Head&lt;Args&gt;`, Head is not a
+    /// project generic type, or the argument count differs from its parameter count.</returns>
+    /// <remarks>A member typed by a bare parameter still types nothing: the parameter names no declared type.</remarks>
+    function GenericAliasDecl(const AAlias: TSymbol): Int64;
     /// <summary>X1: type a receiver with SELECTORS -- an array element or a
     /// pointer dereference: `A[0]`, `R.Arr[1]`, `pM[X]`, `P^`, `A[0].Inner`.
     /// The head identifier is typed as a value (local / param / Result / own
@@ -11747,9 +11755,34 @@ begin
   if ATypeId <= 0 then Exit;
   var S: TSymbol:= SymbolById(ATypeId);
   var Sig: string:= Trim(S.Signature);
-  if (S.Kind <> skTypeAlias) or (not Sig.StartsWith('^')) then Exit;
+  if S.Kind <> skTypeAlias then Exit;
+  if not Sig.StartsWith('^') then
+  begin
+    Result:= GenericAliasDecl(S);
+    if Result <= 0 then Result:= ATypeId;
+    Exit;
+  end;
   var Pointee: Int64:= ResolveTypeNameToSymbol(Copy(Sig, 2, MaxInt), S.FileId);
   if Pointee > 0 then Result:= Pointee;
+end;
+
+function TCallResolver.GenericAliasDecl(const AAlias: TSymbol): Int64;
+begin
+  Result:= 0;
+  var Sig: string:= Trim(AAlias.Signature);
+  var Lt: Integer:= Sig.IndexOf('<');
+  if (Lt <= 0) or not Sig.EndsWith('>') then Exit;
+  var Head: string:= Trim(Sig.Substring(0, Lt));
+  if not IsValidIdent(Head) then Exit;
+  var Decl: TSymbol:= SymbolById(ResolveTypeNameToSymbol(Head, AAlias.FileId));
+  if (Decl.Id <= 0) or (Decl.Kind = skTypeAlias) or (Decl.GenericParams = '') then Exit;
+  var Depth: Integer:= 0;
+  var Arity: Integer:= 1;
+  for var C: Char in Sig.Substring(Lt + 1, Sig.Length - Lt - 2) do
+    if C = '<' then Inc(Depth)
+    else if C = '>' then Dec(Depth)
+    else if (C = ',') and (Depth = 0) then Inc(Arity);
+  if Arity = Length(GenericParamNames(Decl.GenericParams)) then Result:= Decl.Id;
 end;
 
 { X1: split a receiver at its TOP-LEVEL dots only -- `A[I.J].K` is the two
@@ -15887,6 +15920,49 @@ begin
   ACol  := Toks[VALUE_TOK].Col;
 end;
 
+{ 2.3 XRES23D4: `Name in TGen<Args>.Create[(..)] do` at ADecl -- a generic instance constructed in place and
+  iterated; a constructor yields its own class, so the collection IS `TGen<Args>`. ATypeText is that text as
+  written; the head and its argument list must stand on one line. False for any other form. }
+function ParseForInConstructed(ALines: TStringList; const ADecl: TSymbol; out ATypeText: string): Boolean;
+const
+  MAX_INIT_LINES = 16;
+  VALUE_TOK = 2; // name, in, value...
+  MIN_FORM_TOKS = 4; // after the head: < Arg > . -- the shortest `TGen<A>.Create` still needs Create and do
+var
+  Toks: TArray<TCodeTok>;
+begin
+  Result   := False;
+  ATypeText:= '';
+  Toks     := CodeTokens(ALines, ADecl.StartLine, ADecl.StartCol, Min(ADecl.StartLine + MAX_INIT_LINES, ALines.Count), MaxInt);
+  if (Length(Toks) <= VALUE_TOK + MIN_FORM_TOKS) or (Toks[0].Text <> LowerCase(ADecl.Name)) or (Toks[1].Text <> 'in')
+     or not IsIdentStart(Toks[VALUE_TOK].Text[1]) or (Toks[VALUE_TOK + 1].Text <> '<') then Exit;
+  var I: Integer:= VALUE_TOK + 2;
+  var Depth: Integer:= 1;
+  while (Depth > 0) and (I <= High(Toks)) do
+  begin
+    var Tok: string:= Toks[I].Text;
+    if Tok = '<' then Inc(Depth)
+    else if Tok = '>' then Dec(Depth)
+    else if not (IsIdentStart(Tok[1]) or (Tok = ',') or (Tok = '.')) then Exit;
+    Inc(I);
+  end;
+  if (Depth <> 0) or (I + 2 > High(Toks)) or (Toks[I].Text <> '.') or (Toks[I + 1].Text <> 'create') then Exit;
+  var Close: TCodeTok:= Toks[I - 1];
+  var J: Integer:= I + 2;
+  if Toks[J].Text = '(' then
+  begin
+    Depth:= 0;
+    repeat
+      if Toks[J].Text = '(' then Inc(Depth)
+      else if Toks[J].Text = ')' then Dec(Depth);
+      Inc(J);
+    until (Depth = 0) or (J > High(Toks));
+  end;
+  if (J > High(Toks)) or (Toks[J].Text <> 'do') or (Close.Line <> Toks[VALUE_TOK].Line) then Exit;
+  ATypeText:= Copy(ALines[Close.Line - 1], Toks[VALUE_TOK].Col, Close.Col - Toks[VALUE_TOK].Col + 1);
+  Result   := not (ATypeText.Contains('{') or ATypeText.Contains('//') or ATypeText.Contains('(*'));
+end;
+
 { 1.70 EXT170-B: the last segment of a chain apart from what stands before it. False for one segment or an unbalanced text. }
 function SplitLastSegment(const AExpr: string; out APrefix, ALast: string): Boolean;
 var
@@ -16116,6 +16192,26 @@ var
       end;
   end;
 
+  { 2.3 XRES23D4: a for-in over a LIBRARY generic instance reached by a chain (`D.Values`, `D.Keys`, `D` with
+    D: TDictionary<string, TFoo>): each pending step through the oracle's generic walk, which keeps the arguments
+    on a type nested in the generic (`TDictionary<string, TFoo>.TValueCollection`); then the element its
+    GetEnumerator's Current yields. Every text is written in ATextFile's names. '' when a step is not proved. }
+  function GenericTailElement(const ASite: TReference; const AText, APending: string; ATextFile: Int64): string;
+  begin
+    Result:= AText;
+    var TextUses: TArray<string>:= FileUsesUnits(ATextFile);
+    if APending <> '' then
+      for var Name: string in APending.Split(['.']) do
+        if Result <> '' then
+        begin
+          var Substituted: Boolean:= False;
+          if IsValidIdent(Name) then Result:= FOracle.GenericMemberResultText(Result, Name, TextUses, nil, Substituted);
+          if not Substituted then Result:= '';
+        end;
+    if Result <> '' then
+      Result:= CollectionElementOfText(Result, ATextFile, ASite.EnclosingSymbolId, ADecl.FileId, ADecl.ParentId);
+  end;
+
   { 2.2 R22C: the var keeps a TEXT and reads it again at the var -- True when AText names the same type there
     (not `TDup` of another used unit): the project type ARcvType, a built-in type, a text the oracle stepped at
     the site (AStepped), or one library type read the same from ATextFile and from the var. }
@@ -16154,6 +16250,11 @@ var
     var TextFile: Int64:= if Rcv.DeclFile > 0 then Rcv.DeclFile else Rcv.RawFile;
     if (RcvType > 0) or (Rcv.Text = '') or BuiltinValueType(Text) then TextFile:= ASite.FileId;
     if (Text = '') or (TextFile <= 0) or ((Pending <> '') and (Length(FExtraStores) = 0)) then Exit;
+    if IsFor and (RcvType <= 0) and (Rcv.Args <> '') and (Length(FExtraStores) > 0) then
+    begin
+      Result:= GenericTailElement(ASite, Text + Rcv.Args, Pending, TextFile);
+      if Result <> '' then Exit;
+    end;
     if Pending <> '' then Text:= OracleTailText(ASite, Text, Pending, TextFile);
     if IsFor and (Pending = '') then
       Result:= CollectionElementOfText(Text, TextFile, ASite.EnclosingSymbolId, ADecl.FileId, ADecl.ParentId)
@@ -16303,6 +16404,9 @@ begin
                else LibraryMemberResultText(Site, Init.Head, Init.TypeText, Init.Member, True);
     end;
     if Result = '' then Result:= SelectorChainText;
+    var Built: string;
+    if (Result = '') and ParseForInConstructed(Lines, ADecl, Built) then
+      Result:= CollectionElementOfText(Built, ADecl.FileId, ADecl.ParentId, ADecl.FileId, ADecl.ParentId);
     Exit;
   end;
   { 149-RB1 (146 b3): `var X := Default(T);` on one line is a T -- the intrinsic, unless the project declares a

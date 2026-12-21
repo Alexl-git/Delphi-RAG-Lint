@@ -1321,6 +1321,21 @@ type
     function GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
       AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; APlainOk: Boolean;
       out AIndexed, ASubstituted: Boolean): string;
+    /// <summary>2.3 XRES23D4: the non-generic type named AName declared inside AOwner (`TDictionary.TPairEnumerator`).</summary>
+    /// <param name="AStore">The store AOwner lives in.</param>
+    /// <param name="AOwner">The generic library type's symbol id.</param>
+    /// <param name="AName">The nested type's name.</param>
+    /// <returns>Its symbol id; 0 when none, more than one, or the nested type has parameters of its own.</returns>
+    function NestedTypeId(AStore: Integer; AOwner: Int64; const AName: string): Int64;
+    /// <summary>2.3 XRES23D4: `Outer&lt;Args&gt;.Nested` when every candidate's result is the same plain name of a
+    /// type nested in ALevel (a member typed by an enumerator or collection class of its own generic owner).</summary>
+    /// <param name="AStore">The store ALevel lives in.</param>
+    /// <param name="ALevel">The generic level the candidates belong to (the outer type of a nested one).</param>
+    /// <param name="ACands">The member's overloads; must not be empty.</param>
+    /// <param name="AArgs">ALevel's instance arguments.</param>
+    /// <returns>The qualified instance text, or '' (the caller then substitutes as before).</returns>
+    function NestedResultText(AStore: Integer; ALevel: Int64; const ACands: TArray<TSymbol>;
+      const AArgs: TArray<string>): string;
     /// <summary>1.69 E-RENAME-RESIDUE: every library type name the candidates' result templates write (not a
     /// generic parameter, not a built-in, not TArray) is the same declaration from ASiteUses as from
     /// ADeclUses.</summary>
@@ -3605,6 +3620,29 @@ begin
   end;
 end;
 
+function TLibraryOracle.NestedTypeId(AStore: Integer; AOwner: Int64; const AName: string): Int64;
+begin
+  Result:= 0;
+  for var S: TSymbol in Kids(AStore, AOwner) do
+    if (S.Kind in [skClass, skRecord, skInterface]) and SameText(S.Name, AName) then
+    begin
+      if (Result <> 0) or (S.GenericParams <> '') then Exit(0);
+      Result:= S.Id;
+    end;
+end;
+
+function TLibraryOracle.NestedResultText(AStore: Integer; ALevel: Int64; const ACands: TArray<TSymbol>;
+  const AArgs: TArray<string>): string;
+begin
+  Result:= '';
+  if (Length(AArgs) = 0) or (Length(ACands) = 0) or (AStore < 0) or (AStore > High(FStores)) then Exit;
+  var Name: string:= Trim(MemberTypeText(ACands[0]));
+  for var S: TSymbol in ACands do
+    if not SameText(Trim(MemberTypeText(S)), Name) then Exit;
+  if IsIdent(Name) and (NestedTypeId(AStore, ALevel, Name) > 0) then
+    Result:= FStores[AStore].GetSymbolById(ALevel).Name + '<' + string.Join(', ', AArgs) + '>.' + Name;
+end;
+
 function TLibraryOracle.GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
   AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
 begin
@@ -3653,6 +3691,15 @@ begin
   AIndexed    := False;
   ASubstituted:= False;
   var Text: string:= Trim(ATypeText);
+  { 2.3 XRES23D4: `Outer<Args>.Nested` -- a type nested in a generic library type; its parameters are Outer's }
+  var Nested: string:= '';
+  var Close : Integer:= Text.LastIndexOf('>');
+  if (Close > 0) and (Close < Length(Text) - 1) and (Text.Chars[Close + 1] = '.') then
+  begin
+    Nested:= Trim(Text.Substring(Close + 2));
+    Text  := Text.Substring(0, Close + 1);
+    if not IsIdent(Nested) then Exit;
+  end;
   var Lt  : Integer:= Pos('<', Text);
   var Head: string:= if Lt > 0 then Trim(Copy(Text, 1, Lt - 1)) else Text;
   if (Length(FStores) = 0) or not IsIdent(Head) or ((Lt > 0) and not Text.EndsWith('>')) then Exit;
@@ -3669,9 +3716,17 @@ begin
   var Store: Integer:= C.Store;
   if (Store < 0) or (Store > High(FStores)) or (Length(C.Ids) = 0) then Exit;
   var Id   : Int64  := C.Ids[0];
+  var Outer: Int64  := Id;
+  if Nested <> '' then
+  begin
+    Id:= NestedTypeId(Store, Outer, Nested);
+    if Id <= 0 then Exit;
+  end;
   for var Hop: Integer:= 0 to MAX_ANCESTOR_HOPS do
   begin
-    var Params: TArray<string>:= GenericParamNames(FStores[Store].GetSymbolById(Id).GenericParams);
+    { the generic level whose parameters the members write: the outer type for a nested one at the first hop }
+    var Level: Int64:= if (Hop = 0) and (Nested <> '') then Outer else Id;
+    var Params: TArray<string>:= GenericParamNames(FStores[Store].GetSymbolById(Level).GenericParams);
     if Length(Params) <> Length(Args) then Exit;
     { the members of the name this type declares itself (overloads), or its default indexed property }
     var Cands: TArray<TSymbol>:= [];
@@ -3686,6 +3741,14 @@ begin
       end;
     if Length(Cands) > 0 then
     begin
+      { 2.3 XRES23D4: a result naming a type nested in this generic level (`GetEnumerator: TPairEnumerator`)
+        keeps the level's arguments: `TDictionary<string, TFoo>.TPairEnumerator` }
+      Result:= NestedResultText(Store, Level, Cands, Args);
+      if Result <> '' then
+      begin
+        ASubstituted:= True;
+        Exit;
+      end;
       Result:= SelectGenericResultEx(Cands, Params, Args, AExplicit, AIsCall, AArgTypes, APlainOk, AIndexed,
         ASubstituted);
       if (Result <> '') and not TemplateNamesVisible(Cands, Params, SiteUses,
