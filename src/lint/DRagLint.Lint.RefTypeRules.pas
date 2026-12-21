@@ -338,6 +338,7 @@ uses
   , FireDAC.Stan.Param
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Storage.SQLite
+  , DRagLint.V220.TypedFacts { 2.2 LSPS4: DelphiLSP types for operands the index cannot type }
   ;
 
 const
@@ -551,6 +552,7 @@ type
         as the lexical check's are: a guard elsewhere silences, which errs towards silence. }
       FGuards  : TDictionary<string, Boolean>;
       FWithDepth: Integer;
+      FTyped    : Boolean; { 2.2 LSPS4: inside unsafe-typecast-without-is, StaticType may fall back to a DelphiLSP fact }
       { 1.63 F6: 0 not probed yet, 1 the index has ref_subscript_types, 2 it has not }
       FSubProbe: Integer;
       FOwnRefCount: TArray<string>;
@@ -608,6 +610,7 @@ type
       function WrittenType(const ANode: TTSNode): TTypeFacts;
       function CastTarget(const ANode: TTSNode; out AFacts: TTypeFacts; out AOperand: TTSNode): Boolean;
       function StaticType(const ANode: TTSNode): TExprType;
+      function TypedFallback(const AName: TTSNode): TExprType;
       { 1.63 F6: `A[i]` / `a.B[i]` / `M[i][j]` typed from the ref_subscript_types row of the name the
         subscripts follow; unknown without that row, inside a with body for a bare head, or on another shape. }
       function SubscriptType(const ANode: TTSNode): TExprType;
@@ -1178,8 +1181,19 @@ begin
   end;
   if Name.IsNull or (Name.NodeType <> TYPE_NODE_ID) then Exit;
   if (FWithDepth > 0) and ((NT = TYPE_NODE_ID) or (ANode.ChildByField(FIELD_LHS).IsNull)) then Exit;
-  if not FactAt(Name, Fact) or (Fact.TypeQName = '') then Exit;
+  if not FactAt(Name, Fact) or (Fact.TypeQName = '') then Exit(TypedFallback(Name));
   Result.Facts:= if Fact.TypeSymbolId > 0 then FactsOfId(Fact.TypeSymbolId) else FactsOfName(Fact.TypeQName);
+  Result.Known:= Result.Facts.Known;
+end;
+
+{ 2.2 LSPS4: the index cannot type this name, so a FRESH DelphiLSP fact of its position (typefacts sidecar) may. Silent when there is none;
+  a stale fact is as good as none. The type must still resolve to a class in the project or library index. }
+function TRefTypeScan.TypedFallback(const AName: TTSNode): TExprType;
+begin
+  Result:= Default(TExprType);
+  var TypeText: string;
+  if (not FTyped) or not TypedTypeAt(FStore, FPath, Integer(AName.StartPoint.Row) + 1, TAstParseCache.CharCol(FPath, AName.StartPoint), TypeText) then Exit;
+  Result.Facts:= FactsOfName(TypeText);
   Result.Known:= Result.Facts.Known;
 end;
 
@@ -1199,7 +1213,7 @@ begin
   end
   else if Head.NodeType = NODE_DOT then Name:= Head.ChildByField(FIELD_RHS);
   if Name.IsNull or (Name.NodeType <> TYPE_NODE_ID) then Exit;
-  if not FactAt(Name, Fact) or (Fact.SubQName = '') then Exit;
+  if not FactAt(Name, Fact) or (Fact.SubQName = '') then Exit(TypedFallback(Name));
   Result.Facts:= if Fact.SubTypeId > 0 then FactsOfId(Fact.SubTypeId) else FactsOfName(Fact.SubQName);
   Result.Known:= Result.Facts.Known;
 end;
@@ -1342,7 +1356,13 @@ begin
   if SameText(AOuter.Name, ROOT_CLASS) then Exit;
   { A cast of a cast is upcast-then-downcast's. }
   if CastParts(AOperand, Inner, InnerOp) then Exit;
-  var Source: TExprType:= StaticType(AOperand);
+  FTyped:= True;
+  var Source: TExprType;
+  try
+    Source:= StaticType(AOperand);
+  finally
+    FTyped:= False;
+  end;
   if (not Source.Known) or (not Source.Facts.IsClass) then Exit;
   if Source.Facts.HasAncestor(AOuter.Name.ToLower) then Exit; { an upcast cannot fail }
   var OperandText: string:= Text(AOperand).Trim;

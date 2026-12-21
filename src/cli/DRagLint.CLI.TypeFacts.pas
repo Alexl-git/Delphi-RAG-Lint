@@ -37,6 +37,8 @@ uses
   , DRagLint.LSP.VerifyClient
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore
+  , DRagLint.Diagnostics.ParseCache
+  , DRagLint.V220.TypedFacts
   ;
 
 type
@@ -45,8 +47,9 @@ type
 
   /// <summary>Which sites a run asks.</summary>
   /// <remarks>tsDoubtful = the index's untyped receivers in project code (spec 3.2 item 1); tsAll = every name ref of
-  /// project code (measurement only).</remarks>
-  TTypeFactsSites = (tsDoubtful, tsAll);
+  /// project code (measurement only); tsRules = tsDoubtful plus the positions the typed rules read (2.2 LSPS4, spec 3.2
+  /// items 2 to 4: with-targets, cast operands, the sides of an assignment), found in the parse tree of each member unit.</remarks>
+  TTypeFactsSites = (tsDoubtful, tsAll, tsRules);
 
   /// <summary>Options of one typefacts run; 0 / '' selects the default.</summary>
   TTypeFactsOptions = record
@@ -121,7 +124,7 @@ const
   DEFAULT_HANDSHAKE_MS = 60000;
   MAX_TIMEOUTS_IN_ROW = 3;
   MS_PER_S = 1000;
-  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all');
+  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all', 'rules');
   STATE_COMPLETE = 'COMPLETE';
   STATE_INCOMPLETE = 'INCOMPLETE';
   STATE_NOT_CHECKED = 'NOT CHECKED';
@@ -564,6 +567,43 @@ begin
   end;
 end;
 
+{ 2.2 LSPS4: the doubtful sites plus the positions the typed rules read, from the parse tree of each member unit. A file keeps the
+  path form the index rows used; a position already asked is not added twice. }
+function AddRuleSites(const pSites: TArray<TSite>; const pMembers: TArray<string>): TArray<TSite>;
+var
+  Seen : TDictionary<string, Boolean>;
+  Forms: TDictionary<string, string>;
+  S    : TSite;
+begin
+  Result:= pSites;
+  Seen:= TDictionary<string, Boolean>.Create;
+  Forms:= TDictionary<string, string>.Create;
+  try
+    for var X in pSites do
+    begin
+      Seen.AddOrSetValue(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True);
+      Forms.TryAdd(X.Path.ToLower, X.Path);
+    end;
+    for var M in pMembers do
+    begin
+      if not (TFile.Exists(M) and (SameText(ExtractFileExt(M), '.pas') or SameText(ExtractFileExt(M), '.dpr'))) then Continue;
+      var PF: TParsedFile:= TAstParseCache.Get(M);
+      if (PF.Tree = nil) or (PF.Src = nil) then Continue;
+      for var R: TTypedSite in TypedRuleSites(M, PF.Src, PF.Tree.RootNode) do
+      begin
+        S.Path:= if Forms.ContainsKey(M.ToLower) then Forms[M.ToLower] else M;
+        S.Line:= R.Line;
+        S.Col:= R.Col;
+        S.Name:= R.Name;
+        if Seen.TryAdd(Format('%s|%d|%d', [M.ToLower, S.Line, S.Col]), True) then Result:= Result + [S];
+      end;
+    end;
+  finally
+    Forms.Free;
+    Seen.Free;
+  end;
+end;
+
 function LoadSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
 var
   Idx    : TChartsIndex;
@@ -575,7 +615,8 @@ begin
   Members:= TDictionary<string, Boolean>.Create;
   Idx:= TChartsIndex.Create(pOpts.DbPath);
   try
-    for var M in ProjectMemberFiles(pOpts.ProjectPath) do Members.AddOrSetValue(M, True);
+    var Members2: TArray<string>:= ProjectMemberFiles(pOpts.ProjectPath);
+    for var M in Members2 do Members.AddOrSetValue(M, True);
     Rows:= Idx.Query(TypeFactsSiteSql(pOpts.Sites));
     try
       for var R in Rows do
@@ -590,6 +631,7 @@ begin
     finally
       Rows.Free;
     end;
+    if pOpts.Sites = tsRules then Result:= AddRuleSites(Result, Members2);
   finally
     Idx.Free;
     Members.Free;
@@ -746,9 +788,9 @@ begin
     if FlagValue('--sites', Text) then
     begin
       if SameText(Text, 'all') then Opts.Sites:= tsAll
+      else if SameText(Text, 'rules') then Opts.Sites:= tsRules
       else if SameText(Text, 'doubtful') then Opts.Sites:= tsDoubtful
-      else raise ETypeFactsUsage.Create('--sites takes doubtful or all, got: ' + Text +
-        ' (rule site classes arrive with the typed rules)');
+      else raise ETypeFactsUsage.Create('--sites takes doubtful, rules or all, got: ' + Text);
     end;
   except
     on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));
