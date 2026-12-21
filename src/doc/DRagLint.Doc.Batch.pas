@@ -617,7 +617,7 @@ begin
       // 2.2 DOCREFRESH: --only-stale keeps only the interior of an existing fence (FenceOnlyEdits).
       if AOptions.OnlyStale then
       begin
-        if FileLines = nil then FileLines:= SplitDocLines(TEncoding.ANSI.GetString(TFile.ReadAllBytes(AUnitFile)));
+        if not Assigned(FileLines) then FileLines:= SplitDocLines(TEncoding.ANSI.GetString(TFile.ReadAllBytes(AUnitFile)));
         var Withheld: Boolean;
         Res.Edits:= FenceOnlyEdits(Res.Edits, FileLines, Withheld);
         if Withheld then Inc(Result.OnlyStaleWithheld);

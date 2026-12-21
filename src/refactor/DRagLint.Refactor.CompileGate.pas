@@ -748,7 +748,7 @@ implementation
 uses
   System.IOUtils, System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math,
   System.Generics.Collections,
-  DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;
+  DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;  // dl:ok circular-uses@271d -- REVIEWED 2026-12-21 implementation-section back-reference between the gate and its baseline cache; no interface cycle
 
 const
   CDefaultPlatform = 'win64';

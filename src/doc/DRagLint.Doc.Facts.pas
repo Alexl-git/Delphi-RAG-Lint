@@ -4284,7 +4284,7 @@ end;
   kept ones and the callers below only read them. Outside a memo each call reads the store, as before. }
 function MemoSymbolById(const AStore: ISymbolStore; AId: Int64): TSymbol;
 begin
-  if GFactsMemo = nil then
+  if not Assigned(GFactsMemo) then
   begin
     Inc(GClassRelationReads);
     Exit(AStore.GetSymbolById(AId));
@@ -4298,7 +4298,7 @@ end;
 
 function MemoTransitiveAncestors(const AStore: ISymbolStore; AId: Int64): TArray<TTypeAncestor>;
 begin
-  if GFactsMemo = nil then
+  if not Assigned(GFactsMemo) then
   begin
     Inc(GClassRelationReads);
     Exit(AStore.GetTransitiveAncestors(AId));
@@ -4312,7 +4312,7 @@ end;
 
 function MemoAllChildSymbols(const AStore: ISymbolStore; AId: Int64): TArray<TSymbol>;
 begin
-  if GFactsMemo = nil then
+  if not Assigned(GFactsMemo) then
   begin
     Inc(GClassRelationReads);
     Exit(AStore.FindAllChildSymbols(AId));
@@ -4326,7 +4326,7 @@ end;
 
 function MemoDescendantNames(const AStore: ISymbolStore; const AName: string): TArray<string>;
 begin
-  if GFactsMemo = nil then
+  if not Assigned(GFactsMemo) then
   begin
     Inc(GClassRelationReads);
     Exit(AStore.FindDescendantNames(AName));
@@ -4340,7 +4340,7 @@ end;
 
 function MemoSymbolsByExactName(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
 begin
-  if GFactsMemo = nil then
+  if not Assigned(GFactsMemo) then
   begin
     Inc(GClassRelationReads);
     Exit(AStore.FindSymbolsByExactName(AName));
@@ -4371,7 +4371,7 @@ end;
 function RaiseNameEntry(const AStore: ISymbolStore; const AName: string): TRaiseNameEntry;
 begin
   var Key: string:= '';
-  if GFactsMemo <> nil then
+  if Assigned(GFactsMemo) then
   begin
     Key:= GFactsMemo.Key(AStore, AName);
     if GFactsMemo.Names.TryGetValue(Key, Result) then Exit;
