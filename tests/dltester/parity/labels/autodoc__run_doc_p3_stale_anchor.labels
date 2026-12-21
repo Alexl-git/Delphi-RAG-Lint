@@ -1,0 +1,14 @@
+# autodoc__run_doc_p3_stale_anchor	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF02\scratch\seed\tests__autodoc__run_doc_p3_stale_anchor.ps1.log
+CONTROL: one --unit pass documents BOTH members	static+runtime	1	
+CONTROL: ... and neither block is nested	static+runtime	1	
+the first apply succeeded (de-vacuator: the pair must actually run)	static+runtime	1	
+NESTING: Create's doc block does not contain a nested <remarks>	static+runtime	1	
+NESTING: the file holds as many </remarks> as <remarks> in each block	static+runtime	1	
+RECOVERY: Ping ends up documented above its OWN declaration	static+runtime	1	
+RECOVERY: the second command reported success	static+runtime	1	
+ATTRIBUTION: Create's block carries Create's facts, not Ping's	static+runtime	1	
+ATTRIBUTION: Ping's block carries Ping's facts, not Create's	static+runtime	1	
+the --qname pair mined the same facts as the single --unit pass (Create)	static+runtime	1	
+the --qname pair mined the same facts as the single --unit pass (Ping)	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	

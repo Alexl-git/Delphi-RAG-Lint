@@ -1682,3 +1682,7 @@ autodoc__run_doc_p2_owner	3899eb40a	PASS	PASS	exe
 autodoc__run_doc_p2_sql	3899eb40a	PASS	PASS	exe
 autodoc__run_doc_p2_store	3899eb40a	PASS	PASS	exe
 autodoc__run_doc_p3_callerline	3899eb40a	PASS	PASS	exe
+autodoc__run_doc_p3_indexcoverage	3899eb40a	PASS	PASS	exe
+autodoc__run_doc_p3_mutates	3899eb40a	PASS	PASS	exe
+autodoc__run_doc_p3_store19	3899eb40a	PASS	PASS	exe
+autodoc__run_doc_p3_stale_anchor	3899eb40a	PASS	PASS	exe
