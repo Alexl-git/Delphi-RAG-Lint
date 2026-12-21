@@ -564,7 +564,9 @@ uses
   DLT.Area.V220lsps2 in 'areas\v220lsps2\DLT.Area.V220lsps2.pas',
   DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas',
   DLT.Area.V220lsps7p in 'areas\v220lsps7p\DLT.Area.V220lsps7p.pas',
-  DLT.Area.V220perf22b in 'areas\v220perf22b\DLT.Area.V220perf22b.pas';
+  DLT.Area.V220perf22b in 'areas\v220perf22b\DLT.Area.V220perf22b.pas',
+  DLT.Area.V230xres23a in 'areas\v230xres23a\DLT.Area.V230xres23a.pas',
+  DLT.V230xres23a.WithIntrinsic in 'areas\v230xres23a\DLT.V230xres23a.WithIntrinsic.pas';
 
 const
   EXIT_FAILED = 1;
