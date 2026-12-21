@@ -4548,6 +4548,18 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 
+const
+  /// <summary>2.1 N29: names a doc or hover line shows of a routine's SQL table list before ' (+N more)'.</summary>
+  SQL_TABLE_DISPLAY_CAP = 8;
+
+/// <summary>2.1 N29: the display form of a stored SQL table list (TSymbolFacts.SqlReads / SqlWrites). The index stores
+/// every table, ', '-separated; a doc, hover or purity line shows the first SQL_TABLE_DISPLAY_CAP of them and
+/// ' (+N more)'.</summary>
+/// <param name="ACsv">The stored list, names separated by ', '; '' for none.</param>
+/// <returns>ACsv itself when it names at most SQL_TABLE_DISPLAY_CAP tables, else the first ones and ' (+N more)'.</returns>
+/// <remarks>Pure. A table name never holds a comma, so splitting on ', ' (the stored separator) is exact.</remarks>
+function SqlTablesDisplay(const ACsv: string): string;
+
 /// <summary>1.68 READ168 (GitHub #24): the SQL predicate a reader that means "calls" adds over
 /// the call_edges alias AAlias -- `(<alias>.edge_kind IS NULL)` -- so a site that only takes a
 /// routine's ADDRESS (edge_kind CALL_EDGE_KIND_ADDRESS) is not counted as a call.</summary>
@@ -5423,6 +5435,15 @@ end;
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+end;
+
+function SqlTablesDisplay(const ACsv: string): string;
+begin
+  var Parts: TArray<string>:= ACsv.Split([', ']);
+  if Length(Parts) <= SQL_TABLE_DISPLAY_CAP then
+    Exit(ACsv);
+  Result:= string.Join(', ', Copy(Parts, 0, SQL_TABLE_DISPLAY_CAP)) +
+    Format(' (+%d more)', [Length(Parts) - SQL_TABLE_DISPLAY_CAP]);
 end;
 
 function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;

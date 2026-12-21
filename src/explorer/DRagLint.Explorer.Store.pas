@@ -999,7 +999,7 @@ begin
         var U: Integer;
         if not FFiles.TryGetValue(pRow.I('fid'), U) then
           Exit;
-        { a fact names at most eight tables and ends with (+N more) }
+        { since 2.1 a fact names every table; an older index names eight and ends with (+N more) }
         var Names:= TRegEx.Replace(pRow.S('r') + ',' + pRow.S('w'), '\(\+\d+ more\)', '').Split([',']);
         for var I:= 0 to High(Names) do
         begin

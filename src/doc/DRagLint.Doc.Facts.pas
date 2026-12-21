@@ -5862,8 +5862,9 @@ begin
   // Cyclomatic/BodyLoc/ReadsFields/WritesFields/DfmEvent above (already the
   // final display CSVs, computed at index time by DRagLint.Doc.SymbolFacts.
   // TSymbolFactsAnalyzer.Analyze/AnalyzeSqlTables).
-  Result.SqlReads := SFacts.SqlReads;
-  Result.SqlWrites:= SFacts.SqlWrites;
+  // 2.1 N29: the index stores every table now; the doc line keeps the cap of 8.
+  Result.SqlReads := SqlTablesDisplay(SFacts.SqlReads);
+  Result.SqlWrites:= SqlTablesDisplay(SFacts.SqlWrites);
   // v(ADP2 T8): returned-object ownership -- same raw-passthrough contract
   // as Cyclomatic/BodyLoc/ReadsFields/WritesFields/DfmEvent/SqlReads/
   // SqlWrites above (already the final stored word, computed at index time

@@ -423,6 +423,7 @@ uses
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
+  DLT.Area.V210n29 in 'areas\v210n29\DLT.Area.V210n29.pas',
   DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas';
 
 const
