@@ -259,7 +259,7 @@ end;
 
 procedure TDLV210xsupPlanTest.RefuseStaleFile;
 begin
-  var R:= Req('uXs.TGold', 'TGoldBase', ['Keep']);
+  var R:= Req('uXs.TGold', 'TGoldBase', ['FCount', 'Calc', 'Count']);
   var P:= PlanExtractSuperclass(FStale, R);
   Assert.AreEqual('stale-file', ExtractSuperclassRefusalCode(P.Refusal), RenderExtractSuperclassPlan(P));
   P:= PlanExtractSuperclass(FStore, R);
