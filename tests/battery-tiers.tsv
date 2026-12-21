@@ -38,14 +38,10 @@ tests/autotest/run_cyclefix_ctorwide_dcc.ps1	weekly	rule realdb: needs a real pr
 tests/autotest/run_cyclefix_cyc_string_literal.ps1	weekly	rule realdb: needs a real project or library DB	41.5
 tests/autotest/run_cyclefix_dryrun.ps1	weekly	rule realdb: needs a real project or library DB	22.9
 tests/autotest/run_default_engine_fallback_guard.ps1	release	default: fast (8.0 s)	8.0
-tests/autotest/run_deployed_engine_stage_guard.ps1	release	default: fast (2.8 s)	2.8
 tests/autotest/run_dfm_grammar_corpus_ab.ps1	release	default: fast (0.7 s)	0.7
 tests/autotest/run_docs_surface_harvest_lib.ps1	weekly	rule realdb: needs a real project or library DB	15.0
-tests/autotest/run_encoding_guard_barecr_control.ps1	release	default: fast (6.8 s)	6.8
-tests/autotest/run_encoding_guard_ps51_parity.ps1	weekly	rule slow: 36.4 s >= 20 s	36.4
 tests/autotest/run_encoding_guard.ps1	weekly	rule node: runs node	11.9
 tests/autotest/run_engine_companion_dlls_guard.ps1	release	default: fast (19.3 s)	19.3
-tests/autotest/run_engine_companions_guard.ps1	release	default: fast (1.5 s)	1.5
 tests/autotest/run_engine_hold.ps1	release	default: fast (6.0 s)	6.0
 tests/autotest/run_exe_freshness.ps1	weekly	rule slow: 22.9 s >= 20 s	22.9
 tests/autotest/run_exe_start_hint_guard.ps1	weekly	rule slow: 57.3 s >= 20 s	57.3
