@@ -3807,6 +3807,12 @@ type
     /// <param name="ARef">As for the overload without ARetText.</param>
     /// <param name="AName">As for the overload without ARetText.</param>
     /// <param name="ARetText">The agreed return type text, leaf-normalised; ''.</param>
+    /// <param name="AParenless">True when AName is used WITHOUT an argument list (a bare receiver `F.M`): the
+    /// candidates a parenless read cannot call -- procedures and functions that need an argument -- are dropped first,
+    /// so an overload set of one zero-argument function beside procedures types from that function (2.2 X1,
+    /// EurekaLog `ELog.Category(..)`). When none is callable every candidate is kept: inside function F a bare `F.X`
+    /// names F's Result, typed by F's return type as before. False keeps every candidate (`F(x).M`: the arguments
+    /// decide).</param>
     /// <returns>As for the overload without ARetText.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -3824,7 +3830,8 @@ type
     /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string): Int64; overload;
+    function TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
+      AParenless: Boolean = False): Int64; overload;
     /// <summary>X2: True when ancestor AAncestor is an INTERFACE named in the
     /// heritage of AOwnerId and AOwnerId is not itself an interface.</summary>
     /// <param name="AOwnerId">The type whose ancestors are walked.</param>
@@ -9912,7 +9919,8 @@ begin
   Result:= TypeOfFunctionResult(ARef, AName, Ignored);
 end;
 
-function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string): Int64;
+function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
+  AParenless: Boolean): Int64;
 var
   Probe  : TReference    ;
   Matches: TList<TSymbol>;
@@ -9928,6 +9936,17 @@ begin
   Matches       := TList<TSymbol>.Create;
   try
     if FindParenlessCandidates(Probe, '', Matches) <> '' then Exit;
+    { 2.2 X1: a bare name read as a value calls only an overload that needs no argument; the procedures and the
+      functions with a required parameter beside it are not candidates there. }
+    if AParenless and (Matches.Count > 1) then
+    begin
+      var Callable: Integer:= 0;
+      for S in Matches do
+        if IsParenlessCallable(S) then Inc(Callable);
+      if Callable > 0 then
+        for var I: Integer:= Matches.Count - 1 downto 0 do
+          if not IsParenlessCallable(Matches[I]) then Matches.Delete(I);
+    end;
     { Item 4: the return type TEXT, when every candidate writes the same leaf
       -- known even when the type is a library one. }
     for S in Matches do
@@ -10398,6 +10417,15 @@ begin
   end;
 end;
 
+{ 2.2 X1: True when the bare name at ARef is followed, on its own line, by `.` (not the `..` of a range):
+  the name is a member-access receiver. }
+function ParenlessIsReceiver(const ARef: TReference; ALines: TStringList): Boolean;
+begin
+  var After: string:= TrimLeft(StripLineComment(Copy(ALines[ARef.StartLine - 1],
+    ARef.StartCol + Length(ARef.NameText), MaxInt)));
+  Result:= StartsStr('.', After) and not StartsStr('..', After);
+end;
+
 procedure TCallResolver.TallyParenless(const AReason: string);
 begin
   if AReason = '' then Inc(FParenlessStats.Bound)
@@ -10469,6 +10497,23 @@ begin
           end;
       end;
     if (AReason = '') and not ByWith then AReason:= FindParenlessCandidates(ARef, Rcv, Matches);
+    { 2.2 X1: a name followed by `.` is a member-access RECEIVER -- a value, never a procedure value -- so only an
+      overload a parenless read may call can be meant (`ELog.Category(..)`: 1 function + 23 procedures). }
+    if (AReason = '') and (Matches.Count > 1) and ParenlessIsReceiver(ARef, Lines) then
+    begin
+      var Callable: TList<TSymbol>:= TList<TSymbol>.Create;
+      try
+        for S in Matches do
+          if IsParenlessCallable(S) then Callable.Add(S);
+        if Callable.Count > 0 then
+        begin
+          Matches.Clear;
+          Matches.AddRange(Callable);
+        end;
+      finally
+        Callable.Free;
+      end;
+    end;
     { EVERY member of the answering set must be callable bare. One that needs
       an argument means the name may stand for a procedure value here. }
     if AReason = '' then
@@ -12188,7 +12233,7 @@ begin
   //     already answered. Known gap: a unit-level var of the name found by
   //     TypeOfOrdinaryName wins over a nearer class METHOD of the name.
   var FnText: string;
-  Result:= TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText);
+  Result:= TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText, True);
   if (Result > 0) or ((AText.Text = '') and (FnText <> '')) then AText.Text:= FnText;
   if Result > 0 then Exit;
 
