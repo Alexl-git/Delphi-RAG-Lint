@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="Windows-1252" standalone="no"?>
+<report>
+  <stats>
+    <packages value="1"/>
+    <classes value="1"/>
+    <methods value="2"/>
+    <srcfiles value="1"/>
+    <srclines value="8"/>
+    <totallines value="8"/>
+    <coveredlines value="6"/>
+    <coveredpercent value="75"/>
+  </stats>
+  <data>
+    <all name="all classes">
+      <coverage type="class, %" value="100%   (1/1)"/>
+      <coverage type="method, %" value="100%   (2/2)"/>
+      <coverage type="block, %" value="75%   (6/8)"/>
+      <coverage type="line, %" value="75%   (6/8)"/>
+      <package name="DLT.Shop">
+        <coverage type="class, %" value="100%   (1/1)"/>
+        <coverage type="method, %" value="100%   (2/2)"/>
+        <coverage type="block, %" value="75%   (6/8)"/>
+        <coverage type="line, %" value="75%   (6/8)"/>
+        <srcfile name="DLT.Shop.pas">
+          <coverage type="class, %" value="100%   (1/1)"/>
+          <coverage type="method, %" value="100%   (2/2)"/>
+          <coverage type="block, %" value="75%   (6/8)"/>
+          <coverage type="line, %" value="75%   (6/8)"/>
+          <class name="TShop">
+            <coverage type="class, %" value="100%   (1/1)"/>
+            <coverage type="method, %" value="100%   (2/2)"/>
+            <coverage type="block, %" value="75%   (6/8)"/>
+            <coverage type="line, %" value="75%   (6/8)"/>
+            <method name="Total">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="100%   (4/4)"/>
+              <coverage type="line, %" value="100%   (4/4)"/>
+            </method>
+            <method name="Refund">
+              <coverage type="method, %" value="100%   (1/1)"/>
+              <coverage type="block, %" value="50%   (2/4)"/>
+              <coverage type="line, %" value="50%   (2/4)"/>
+            </method>
+          </class>
+        </srcfile>
+      </package>
+    </all>
+  </data>
+</report>
