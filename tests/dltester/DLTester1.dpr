@@ -553,6 +553,7 @@ uses
   DLT.Area.V220x2 in 'areas\v220x2\DLT.Area.V220x2.pas',
   DLT.Area.V220x6 in 'areas\v220x6\DLT.Area.V220x6.pas',
   DLT.Area.V220x8 in 'areas\v220x8\DLT.Area.V220x8.pas',
+  DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220r22b in 'areas\v220r22b\DLT.Area.V220r22b.pas';
