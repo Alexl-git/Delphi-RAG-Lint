@@ -53,6 +53,15 @@ type
     [Test] procedure FormIsNotADataModule;
     /// <summary>Two runs give the same bytes; the reversed component and routine order gives the same bytes.</summary>
     [Test] procedure PlanIsDeterministic;
+    /// <summary>DmCalls: no unit names its datasets, the forms call FindP / FindQ through it -- the callers make the
+    /// signatures (2 parts, each routine with its dataset); control: without the callers nothing is used outside the
+    /// module (single-part).</summary>
+    [Test] procedure RoutineCallersMakeTheSignature;
+    /// <summary>Opt-in (DLTESTER_V220D04_DBS = ';'-separated COPIES of real project indexes): every data module of
+    /// each index is planned at 0.5; every component lands exactly once (core or one part), no internal link crosses
+    /// two parts, two runs and the reversed input give the same bytes. The plans and a summary go to
+    /// DLTESTER_V220D04_OUT (default: the scratch folder). SKIP when the variable is unset.</summary>
+    [Test] procedure RealIndexesKeepTheInvariants;
   end;
 
 implementation
@@ -63,6 +72,9 @@ uses
   DLT.Paths,
   DLT.T2c4.Common,
   DRagLint.Charts.Index,
+  System.Math,
+  System.Diagnostics,
+  System.Generics.Collections,
   DRagLint.Charts.DataModule;
 
 const
@@ -120,6 +132,18 @@ begin
   if TFile.Exists(Path) then Want:= TFile.ReadAllText(Path, TEncoding.ASCII).Replace(#13#10, #10);
   if Want <> Actual then TFile.WriteAllText(FFx.P(pName + '.actual.txt'), Actual, TEncoding.ASCII);
   Assert.AreEqual<string>(Want, Actual, 'golden ' + pName + ' (actual text: ' + FFx.P(pName + '.actual.txt') + ')');
+end;
+
+{ pInput with its components and routines in reverse order. }
+function Reversed(const pInput: TDmSplitInput): TDmSplitInput;
+begin
+  Result:= pInput;
+  Result.Components:= nil;
+  for var I: Integer:= High(pInput.Components) downto 0 do
+    Result.Components:= Result.Components + [pInput.Components[I]];
+  Result.Routines:= nil;
+  for var I: Integer:= High(pInput.Routines) downto 0 do
+    Result.Routines:= Result.Routines + [pInput.Routines[I]];
 end;
 
 function Joined(const pList: TArray<string>): string;
@@ -262,14 +286,122 @@ begin
   var First: string:= DmSplitPlan(Input, TH_DEFAULT).ToText;
   Assert.AreNotEqual('', First, 'a plan has text');
   Assert.AreEqual<string>(First, DmSplitPlan(InputOf('DmFat'), TH_DEFAULT).ToText, 'second run, same bytes');
-  var Rev: TDmSplitInput:= Input;
-  Rev.Components:= nil;
-  for var I: Integer:= High(Input.Components) downto 0 do
-    Rev.Components:= Rev.Components + [Input.Components[I]];
-  Rev.Routines:= nil;
-  for var I: Integer:= High(Input.Routines) downto 0 do
-    Rev.Routines:= Rev.Routines + [Input.Routines[I]];
-  Assert.AreEqual<string>(First, DmSplitPlan(Rev, TH_DEFAULT).ToText, 'reversed input order, same bytes');
+  Assert.AreEqual<string>(First, DmSplitPlan(Reversed(Input), TH_DEFAULT).ToText, 'reversed input order, same bytes');
+end;
+
+function CountOf(pMap: TDictionary<string, Integer>; const pKey: string): Integer;
+begin
+  if not pMap.TryGetValue(pKey, Result) then Result:= 0;
+end;
+
+procedure TDLV220d04DmSplitTest.RoutineCallersMakeTheSignature;
+begin
+  var Input: TDmSplitInput:= InputOf('DmCalls');
+  var Plan: TDmSplitPlan:= DmSplitPlan(Input, TH_DEFAULT);
+  Assert.AreEqual<string>('', RefusalCodes(Plan), 'no refusal');
+  Assert.AreEqual(2, Integer(Length(Plan.Parts)), 'parts');
+  Assert.AreEqual<string>('qryP', Joined(Plan.Parts[0].Components), 'part 1');
+  Assert.AreEqual<string>('FindP', Joined(Plan.Parts[0].Routines), 'FindP moves with qryP');
+  Assert.AreEqual<string>('UFRMCUST', Joined(Plan.Parts[0].Consumers), 'the caller of FindP');
+  Assert.AreEqual<string>('FindQ', Joined(Plan.Parts[1].Routines), 'FindQ moves with qryQ');
+  CheckGolden(Plan, 'DmCalls-0.50');
+  for var I: Integer:= 0 to High(Input.Routines) do
+    Input.Routines[I].Callers:= nil;
+  Assert.AreEqual<string>(DMSPLIT_REFUSE_SINGLE_PART + ':DmCalls', RefusalCodes(DmSplitPlan(Input, TH_DEFAULT)),
+    'control: without the callers');
+end;
+
+{ The invariants of one plan over its input; '' when they hold, else the first broken one. }
+function Broken(const pInput: TDmSplitInput; const pPlan: TDmSplitPlan): string;
+begin
+  Result:= '';
+  if not pInput.IsDataModule or pInput.IsInherited then Exit;
+  var Seen: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  try
+    for var S: string in pPlan.Core do
+      Seen.AddOrSetValue(UpperCase(S), CountOf(Seen, UpperCase(S)) + 1);
+    for var P: TDmSplitPart in pPlan.Parts do
+      for var S: string in P.Components do
+        Seen.AddOrSetValue(UpperCase(S), CountOf(Seen, UpperCase(S)) + 1);
+    for var C: TDmSplitComponent in pInput.Components do
+      if CountOf(Seen, UpperCase(C.Name)) <> 1 then
+        Exit(C.Name + ' placed ' + IntToStr(CountOf(Seen, UpperCase(C.Name))) + ' time(s)');
+    if Seen.Count <> Length(pInput.Components) then Exit('the plan names a component the input does not hold');
+  finally
+    Seen.Free;
+  end;
+  for var C: TDmSplitComponent in pInput.Components do
+    for var L: string in C.Links do
+    begin
+      var From: Integer:= pPlan.PartOf(C.Name);
+      var To_: Integer:= pPlan.PartOf(L);
+      if (From > 0) and (To_ > 0) and (From <> To_) then
+        Exit('link ' + C.Name + ' -> ' + L + ' crosses part ' + IntToStr(From) + ' and part ' + IntToStr(To_));
+    end;
+end;
+
+procedure TDLV220d04DmSplitTest.RealIndexesKeepTheInvariants;
+begin
+  var Dbs: string:= GetEnvironmentVariable('DLTESTER_V220D04_DBS');
+  if Dbs = '' then
+  begin
+    Assert.Pass('SKIP: DLTESTER_V220D04_DBS unset (opt-in: copies of real project indexes)');
+    Exit;
+  end;
+  var OutDir: string:= GetEnvironmentVariable('DLTESTER_V220D04_OUT');
+  if OutDir = '' then OutDir:= FFx.P('real');
+  TDirectory.CreateDirectory(OutDir);
+  var Summary: string:= '';
+  for var Db: string in Dbs.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    var Index: TChartsIndex:= TChartsIndex.Create(Db);
+    try
+      var Model: TDataModuleModel:= TDataModuleModel.Create(Index);
+      try
+        var Ids: TArray<Integer>:= Model.DfmFileIds(True);
+        Model.Prime(Ids);
+        var Modules, Oks, MaxParts: Integer;
+        Modules:= 0;
+        Oks:= 0;
+        MaxParts:= 0;
+        var Codes: string:= '';
+        var MaxMs: Int64:= 0;
+        var Plans: string:= '';
+        for var Id: Integer in Ids do
+        begin
+          var Report: TDataModuleReport:= Model.Build(Id);
+          if Report = nil then Continue;
+          try
+            var Input: TDmSplitInput:= DmSplitInputOf(Index, Report);
+            var Watch: TStopwatch:= TStopwatch.StartNew;
+            var Plan: TDmSplitPlan:= DmSplitPlan(Input, TH_DEFAULT);
+            MaxMs:= Max(MaxMs, Watch.ElapsedMilliseconds);
+            var Text: string:= Plan.ToText;
+            Assert.AreEqual<string>('', Broken(Input, Plan), Db + ': ' + Input.Module);
+            Assert.AreEqual<string>(Text, DmSplitPlan(Input, TH_DEFAULT).ToText, Db + ': ' + Input.Module + ' second run');
+            Assert.AreEqual<string>(Text, DmSplitPlan(Reversed(Input), TH_DEFAULT).ToText, Db + ': ' + Input.Module + ' reversed');
+            Inc(Modules);
+            if Plan.Ok then Inc(Oks);
+            MaxParts:= Max(MaxParts, Length(Plan.Parts));
+            for var R: TDmSplitRefusal in Plan.Refusals do
+              Codes:= Codes + ' ' + R.Code;
+            Plans:= Plans + Text + #10;
+          finally
+            Report.Free;
+          end;
+        end;
+        TFile.WriteAllText(TPath.Combine(OutDir, TPath.GetFileNameWithoutExtension(Db) + '.plans.txt'), Plans, TEncoding.ASCII);
+        Summary:= Summary + Format('%s modules=%d ok=%d max_parts=%d max_plan_ms=%d refusals:%s'#10,
+          [TPath.GetFileName(Db), Modules, Oks, MaxParts, MaxMs, Codes]);
+      finally
+        Model.Free;
+      end;
+    finally
+      Index.Free;
+    end;
+  end;
+  TFile.WriteAllText(TPath.Combine(OutDir, 'summary.txt'), Summary, TEncoding.ASCII);
+  Assert.AreNotEqual('', Summary, 'at least one index read');
 end;
 
 initialization

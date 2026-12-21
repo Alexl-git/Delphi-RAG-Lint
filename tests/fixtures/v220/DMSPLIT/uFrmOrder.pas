@@ -3,7 +3,7 @@ unit uFrmOrder;
 interface
 
 uses
-  System.Classes, Vcl.Forms, Vcl.DBGrids, uDmFat, uDmShared, uDmCross, uDmChild;
+  System.Classes, Vcl.Forms, Vcl.DBGrids, uDmFat, uDmShared, uDmCross, uDmChild, uDmCalls;
 
 type
   TFrmOrder = class(TForm)
@@ -24,6 +24,7 @@ begin
   DmShared.qryB.Open;
   DmCross.qryY.Open;
   DmChild.qryChild2.Open;
+  DmCalls.FindQ(2);
 end;
 
 end.

@@ -3,7 +3,7 @@ unit uFrmCust;
 interface
 
 uses
-  System.Classes, Vcl.Forms, Vcl.DBGrids, uDmFat, uDmShared, uDmCross, uDmChild;
+  System.Classes, Vcl.Forms, Vcl.DBGrids, uDmFat, uDmShared, uDmCross, uDmChild, uDmCalls;
 
 type
   TFrmCust = class(TForm)
@@ -24,6 +24,7 @@ begin
   DmShared.qryA.Open;
   DmCross.qryX.Open;
   DmChild.qryChild.Open;
+  DmCalls.FindP(1);
 end;
 
 end.

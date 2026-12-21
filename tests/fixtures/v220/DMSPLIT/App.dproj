@@ -29,6 +29,10 @@
             <Form>DmChild</Form>
             <DesignClass>TDataModule</DesignClass>
         </DCCReference>
+        <DCCReference Include="uDmCalls.pas">
+            <Form>DmCalls</Form>
+            <DesignClass>TDataModule</DesignClass>
+        </DCCReference>
         <DCCReference Include="uFrmCust.pas">
             <Form>FrmCust</Form>
         </DCCReference>
