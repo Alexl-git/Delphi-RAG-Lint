@@ -60,7 +60,7 @@ uses
 
 const
   PROG = 'R23eFx';
-  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-21 v230 XRES23E: the platform library DB lives at this fixed machine path (R22E precedent); read only, DLTESTER_LIBRARY_DB overrides it
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-21 v230 XRES23E: the platform library DB lives at this fixed machine path (R22E precedent); read only, DLTESTER_LIBRARY_DB overrides it
   ENV_LIBRARY = 'DLTESTER_LIBRARY_DB';
   MS_PER_MIN = 60000;
   STEP_TIMEOUT_MS = 5 * MS_PER_MIN;
@@ -119,7 +119,7 @@ begin
       '--library-db', Lib]);
     if not TFile.Exists(FDb) then
       raise EX23eSetup.Create('index made no db: ' + Copy(Ix.Both, 1, MSG_LEN));
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-21 v230 XRES23E: not swallowed: FSetupError keeps the message and every test asserts it is empty first
+  except  // dl:ok try-except-swallowed@2db5 -- REVIEWED 2026-12-21 v230 XRES23E: not swallowed: FSetupError keeps the message and every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.Message;
   end;
