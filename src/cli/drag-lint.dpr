@@ -892,6 +892,8 @@ uses
   DRagLint.CLI.VerifyIndex in 'DRagLint.CLI.VerifyIndex.pas',
   DRagLint.LSP.VerifyClient in '..\lsp\DRagLint.LSP.VerifyClient.pas',
   DRagLint.CLI.TypeFacts in 'DRagLint.CLI.TypeFacts.pas',
+  DRagLint.CLI.LspStats in 'DRagLint.CLI.LspStats.pas',
+  DRagLint.Index.LspStats in '..\index\DRagLint.Index.LspStats.pas',
   DRagLint.LSP.TypeFacts in '..\lsp\DRagLint.LSP.TypeFacts.pas',
   DRagLint.LSP.TypeFactsStore in '..\lsp\DRagLint.LSP.TypeFactsStore.pas',
   DRagLint.LSP.EditCheck in '..\lsp\DRagLint.LSP.EditCheck.pas',
