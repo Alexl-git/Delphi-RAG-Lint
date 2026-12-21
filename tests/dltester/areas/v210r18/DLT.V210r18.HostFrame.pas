@@ -28,6 +28,9 @@ type
     [Test] procedure LinterPage_ReadsManifestOfHostProject;
     /// <summary>The Linter page's "Edit rules" button asks the host for the rule catalog.</summary>
     [Test] procedure LinterPage_EditRulesAsksHost;
+    /// <summary>The DL Console's host (TDLConsoleHostContext): the project bar's project file gives the project folder,
+    /// no project gives ''; no rule catalog; the Linter page hosted by it reads that folder's .drag-lint.json.</summary>
+    [Test] procedure ConsoleHost_ProjectFolderDrivesLinterPage;
   end;
 
 implementation
@@ -43,7 +46,8 @@ uses
   DLT.Temp,
   DragLint.Plugin.HostContext,
   DragLint.Plugin.OptionsFrames,
-  DragLint.Plugin.LintOptionsFrame;
+  DragLint.Plugin.LintOptionsFrame,
+  DRagLint.Console.HostContext;
 
 const
   HOST_MAX_RETURN_CASES = 7;
@@ -164,6 +168,21 @@ begin
   finally
     Form.Free;
   end;
+end;
+
+procedure TDLTV210r18HostFrameTest.ConsoleHost_ProjectFolderDrivesLinterPage;
+begin
+  var Dir:= IncludeTrailingPathDelimiter(TDLTemp.NewTestDir('V210r18', 'ConsoleHost'));
+  TFile.WriteAllText(Dir + '.drag-lint.json',
+    '{"docs": {"max_return_cases": ' + IntToStr(HOST_MAX_RETURN_CASES) + '}}');
+  var Project:= '';
+  var Host: IDLHostContext:= TDLConsoleHostContext.Create(function: string begin Result:= Project; end);
+  Assert.AreEqual('', Host.ActiveProjectDir, 'no project open: no folder');
+  Assert.IsFalse(Host.ShowRuleCatalog, 'console: no rule catalog view yet');
+  Project:= Dir + 'App.dproj';
+  Assert.AreEqual(Dir, Host.ActiveProjectDir, 'project file -> its folder');
+  DLSetHostContext(Host);
+  Assert.AreEqual(HOST_MAX_RETURN_CASES, HostedMaxReturnCases, 'Linter page reads the console project manifest');
 end;
 
 initialization

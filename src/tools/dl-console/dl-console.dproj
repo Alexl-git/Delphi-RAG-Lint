@@ -33,7 +33,7 @@
         <DCC_DcuOutput>.\$(Platform)\$(Config)</DCC_DcuOutput>
         <DCC_Namespace>System;System.Win;Winapi;Vcl;Vcl.Imaging;Data;$(DCC_Namespace)</DCC_Namespace>
         <SanitizedProjectName>dl_console</SanitizedProjectName>
-        <DCC_UnitSearchPath>..\..\core;..\..\delphi-plugin;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\..\core;..\..\delphi-plugin;..\..\project;..\..\lint;..\..\index;..\..\preprocess;..\..\storage;..\..\output;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <VerInfo_Locale>1033</VerInfo_Locale>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
@@ -65,6 +65,13 @@
         <DCCReference Include="DRagLint.Console.Confirm.pas"/>
     <DCCReference Include="DRagLint.Console.History.pas"/>
     <DCCReference Include="DRagLint.Console.Help.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.HostContext.pas"/>
+        <DCCReference Include="DRagLint.Console.HostContext.pas"/>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.OptionsFrames.pas">
+            <Form>DLPageFrame</Form>
+            <DesignClass>TFrame</DesignClass>
+        </DCCReference>
+        <DCCReference Include="..\..\delphi-plugin\DragLint.Plugin.LintOptionsFrame.pas"/>
         <DCCReference Include="DRagLint.Console.ProjectBar.pas">
             <Form>DLProjectBar</Form>
             <FormType>dfm</FormType>

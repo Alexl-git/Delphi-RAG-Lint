@@ -56,10 +56,10 @@ type
     RunPanel: TDLRunPanel;
     lblStatus: TStaticText;
     tmrPoll: TTimer;
-    /// <summary>Reads the command line switches and looks for the engine.</summary>
+    /// <summary>Reads the command line switches, registers the console as the option frames' host and looks for the engine.</summary>
     /// <param name="Sender">The form.</param>
     procedure FormCreate(Sender: TObject);
-    /// <summary>Ends every engine question this window started.</summary>
+    /// <summary>Ends every engine question this window started and withdraws the option frames' host.</summary>
     /// <param name="Sender">The form.</param>
     procedure FormDestroy(Sender: TObject);
     /// <summary>Moves answers of the small engine questions into the window.</summary>
@@ -107,7 +107,9 @@ uses
   DRagLint.Console.Engine,
   DRagLint.Console.Help,
   DRagLint.Console.History,
-  DRagLint.Console.Ui;
+  DRagLint.Console.HostContext,
+  DRagLint.Console.Ui,
+  DragLint.Plugin.HostContext;
 
 const
   SWITCH_ENGINE = '--engine';
@@ -147,6 +149,8 @@ end;
 procedure TDLConsoleForm.FormCreate(Sender: TObject);
 begin
   FQuestions := TObjectList<TDLQuestion>.Create(True);
+  { R18: the plugin's option frames see the project in the project bar as the active project }
+  DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
   ProjectBar.OnOpenProject := ProjectOpenRequested;
   ProjectBar.OnDbChange := DbChanged;
   ProjectBar.OnReloadEngine := ReloadEngine;
@@ -170,6 +174,7 @@ end;
 procedure TDLConsoleForm.FormDestroy(Sender: TObject);
 begin
   tmrPoll.Enabled := False;
+  DLSetHostContext(nil); { the host's getter reads ProjectBar, which goes with this form }
   FreeAndNil(FQuestions);
 end;
 

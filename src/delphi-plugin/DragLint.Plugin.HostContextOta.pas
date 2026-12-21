@@ -40,7 +40,8 @@ begin
     if PR = nil then Exit;
     Result:= ExtractFilePath(PR.FileName);
   except
-    Result:= ''; { the contract says "never raise": an Options page calls this }
+    on Exception do
+      Result:= ''; { the contract says "never raise": an Options page calls this }
   end;
 end;
 
