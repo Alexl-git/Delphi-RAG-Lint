@@ -1,6 +1,6 @@
 unit DragLint.Plugin.Options;
 
-{ INTAAddInOptions implementation: registers the four drag-lint Options
+{ INTAAddInOptions implementation: registers the five drag-lint Options
   page frames (DragLint.Plugin.OptionsFrames) as four nested pages under
   Tools > Options > Third Party > drag-lint > General/Indexer/Linter/Editor.
 
@@ -37,6 +37,7 @@ uses
   , Vcl.Controls
   , ToolsAPI
   , DragLint.Plugin.OptionsFrames
+  , DragLint.Plugin.AiOptionsFrame
   ;
 
 { ---- TDragLintOptionsPage: INTAAddInOptions ---- }
@@ -142,6 +143,7 @@ begin
   Add('drag-lint.Indexer', TDLIndexerOptionsFrame);
   Add('drag-lint.Linter' , TDLLinterOptionsFrame );
   Add('drag-lint.Editor' , TDLEditorOptionsFrame );
+  Add('drag-lint.AI description', TDLAiOptionsFrame);
 end;
 
 procedure UnregisterDragLintOptions;

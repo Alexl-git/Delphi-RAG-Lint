@@ -128,6 +128,8 @@ uses
   , Vcl.Dialogs
   , Vcl.Clipbrd
   , ToolsAPI
+  , DragLint.Plugin.AiDescribeModel
+  , DragLint.Plugin.AiDescribeIde
   , DragLint.Plugin.ReportText  // dl:unit DragLint.Plugin.ReportText accepted -- REPORT_QUESTIONS is the catalog this unit builds the menu from; it travels with the unit by design
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.IndexJob  // dl:unit DragLint.Plugin.IndexJob accepted -- a section reindex shares the save-time reindex ceiling INDEX_JOB_TIMEOUT_MS on purpose
@@ -163,6 +165,7 @@ const
   GAP = 6;
   DEFAULT_FONT_NAME = 'Consolas';
   DEFAULT_FONT_SIZE = 9;
+  AI_PANEL_HEIGHT = 150;
 
 type
   { A small modeless window: the DocInsight block in a read-only memo, with
@@ -170,12 +173,21 @@ type
   TDragLintReportTextForm = class(TForm)
   private
     FMemo: TMemo;
+    FBundle: string;
+    FAiPanel: TPanel;
+    FAiLabel: TLabel;
+    FAiMemo: TMemo;
+    FBtnDescribe: TButton;
+    FBtnCopyAi: TButton;
     procedure HandleCopy(Sender: TObject);
+    procedure HandleCopyAi(Sender: TObject);
+    procedure HandleDescribe(Sender: TObject);
+    procedure HandleDescribeDone(pExit: Integer; const pOutput: string);
     procedure HandleClose(Sender: TObject);
   protected
     procedure DoClose(var Action: TCloseAction); override;
   public
-    constructor CreateReport(AOwner: TComponent; const ACaption, AText: string);
+    constructor CreateReport(AOwner: TComponent; const ACaption, AText: string; const ABundle: string = '');
     destructor Destroy; override;
   end;
 
@@ -184,7 +196,7 @@ var
     this package's code), so finalization frees them. Destroy removes each one. }
   GReportTexts: TList<TDragLintReportTextForm> = nil;
 
-constructor TDragLintReportTextForm.CreateReport(AOwner: TComponent; const ACaption, AText: string);
+constructor TDragLintReportTextForm.CreateReport(AOwner: TComponent; const ACaption, AText: string; const ABundle: string);
 var
   Bar     : TPanel;
   FontName: string;
@@ -219,6 +231,32 @@ begin
   { alRight stacks right-to-left in creation order: Close ends up rightmost }
   AddButton('Close', HandleClose).Cancel:= True;
   AddButton('Copy', HandleCopy).Default:= True;
+  FBundle:= ABundle;
+  { Describe (AI)... shows only when the page enabled it, no kill switch is set, and the answer has a chart bundle }
+  FBtnCopyAi:= AddButton('Copy AI text', HandleCopyAi);
+  FBtnCopyAi.Width:= BTN_WIDTH + 20;
+  FBtnCopyAi.Visible:= False;
+  FBtnDescribe:= AddButton(AI_DESCRIBE_BUTTON_CAPTION, HandleDescribe);
+  FBtnDescribe.Width:= BTN_WIDTH + 20;
+  FBtnDescribe.Visible:= AiDescribeButtonVisible(LoadAiPageSettings(AiSettingsFilePath(GetEnvironmentVariable('APPDATA'))),
+    AiDescribePolicyOff(GetEnvironmentVariable(AI_PAGE_KILL_SWITCH_ENV)), FBundle);
+  if FBundle <> '' then RememberLastBundle(FBundle);
+  FAiPanel:= TPanel.Create(Self);
+  FAiPanel.Parent:= Self;
+  FAiPanel.Align:= alBottom;
+  FAiPanel.Height:= AI_PANEL_HEIGHT;  // dl:ok control-fixed-bounds@7970 -- REVIEWED 2026-12-21 AIDESC4: fixed-height memo panel of the Reports result window, which has a fixed size
+  FAiPanel.BevelOuter:= bvNone;
+  FAiPanel.Visible:= False;
+  FAiLabel:= TLabel.Create(Self);
+  FAiLabel.Parent:= FAiPanel;
+  FAiLabel.Align:= alTop;
+  FAiLabel.WordWrap:= True;
+  FAiMemo:= TMemo.Create(Self);
+  FAiMemo.Parent:= FAiPanel;
+  FAiMemo.Align:= alClient;
+  FAiMemo.ReadOnly:= True;
+  FAiMemo.WordWrap:= True;
+  FAiMemo.ScrollBars:= ssVertical;
 
   FMemo:= TMemo.Create(Self);
   FMemo.Parent:= Self;
@@ -253,6 +291,53 @@ end;
 procedure TDragLintReportTextForm.HandleCopy(Sender: TObject);
 begin
   Clipboard.AsText:= FMemo.Lines.Text;
+end;
+
+procedure TDragLintReportTextForm.HandleCopyAi(Sender: TObject);
+begin
+  Clipboard.AsText:= FAiLabel.Caption + sLineBreak + sLineBreak + FAiMemo.Lines.Text;
+end;
+
+{ Runs the engine's describe verb for this window's bundle; the model call is the engine's, never the plugin's. }
+procedure TDragLintReportTextForm.HandleDescribe(Sender: TObject);
+var
+  Exe: string;
+begin
+  if not ResolveEngine(Exe) or not FileExists(Exe) then
+  begin
+    ShowMessage(MSG_PREFIX + 'drag-lint.exe was not found.');
+    Exit;
+  end;
+  FBtnDescribe.Enabled:= False;
+  FBtnDescribe.Caption:= 'Describing...';
+  RunCliAsync(BuildDescribeCmdLine(Exe, FBundle, False),
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      HandleDescribeDone(AExit, AOut);
+    end);
+end;
+
+procedure TDragLintReportTextForm.HandleDescribeDone(pExit: Integer; const pOutput: string);
+begin
+  FBtnDescribe.Enabled:= True;
+  FBtnDescribe.Caption:= AI_DESCRIBE_BUTTON_CAPTION;
+  if pExit <> 0 then
+  begin
+    ShowMessage(MSG_PREFIX + 'the description was not written (exit ' + IntToStr(pExit) + ').' + sLineBreak + sLineBreak + pOutput);
+    Exit;
+  end;
+  var Lines:= TStringList.Create;
+  try
+    Lines.Text:= Trim(pOutput);
+    if Lines.Count = 0 then Exit;
+    FAiLabel.Caption:= Lines[0];
+    Lines.Delete(0);
+    FAiMemo.Lines.Text:= Trim(Lines.Text);
+  finally
+    Lines.Free;
+  end;
+  FAiPanel.Visible:= True;
+  FBtnCopyAi.Visible:= True;
 end;
 
 procedure TDragLintReportTextForm.HandleClose(Sender: TObject);
@@ -480,9 +565,9 @@ end;
 
 { ---- the answer ---- }
 
-procedure ShowReportText(const pCaption, pText: string);
+procedure ShowReportText(const pCaption, pText: string; const pBundle: string = '');
 begin
-  TDragLintReportTextForm.CreateReport(nil, pCaption, pText).Show;
+  TDragLintReportTextForm.CreateReport(nil, pCaption, pText, pBundle).Show;
 end;
 
 function SectionReindexJob(const pExe, pSection: string): TDragLintJob;
@@ -552,7 +637,7 @@ begin
         if pRecentre then Exit;
         Text:= FormatReportAsDocInsight(pQuestionId, pTarget, Now, pOutput);
         { 1.70 REPORTS-CLIPBOARD: nothing is copied by itself; the window's Copy button does it on a click. }
-        ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text);
+        ShowReportText(Format('drag-lint report: %s -- %s', [pQuestionId, pTarget]), Text, ParseAskBundleDir(pOutput));
       end;
     ASK_EXIT_REFUSED:
       ShowMessage(MSG_PREFIX + 'the question was refused.' + sLineBreak + sLineBreak + AskReportReason(pOutput));
