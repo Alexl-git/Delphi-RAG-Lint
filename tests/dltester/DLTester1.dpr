@@ -437,7 +437,8 @@ uses
   DLT.Area.V210n48 in 'areas\v210n48\DLT.Area.V210n48.pas',
   DLT.Area.V210n36 in 'areas\v210n36\DLT.Area.V210n36.pas',
   DLT.Area.V210xsup in 'areas\v210xsup\DLT.Area.V210xsup.pas',
-  DLT.Area.V210f20 in 'areas\v210f20\DLT.Area.V210f20.pas';
+  DLT.Area.V210f20 in 'areas\v210f20\DLT.Area.V210f20.pas',
+  DLT.Area.V210crovl in 'areas\v210crovl\DLT.Area.V210crovl.pas';
 
 const
   EXIT_FAILED = 1;

@@ -1,0 +1,1398 @@
+unit DRagLint.Refactor.CreateOverload;
+
+// ---------------------------------------------------------------------------
+// create-overload, engine slice (2.1 wave, refactoring track F14): the PLAN only. Nothing here writes a file; the
+// verb, the compile gate and --apply come in F15.
+//
+// "Add an overload of routine R with parameter list S whose body calls R." Two shapes: (a) fewer parameters, the body
+// passes the values the user gives for the rest; (b) other parameter types, the body converts with a call the user
+// types (IntOf(S)), accepted only when the index proves the call returns the parameter's type. The plan adds
+// `overload;` to R's declaring header when it lacks one, declares the new routine after R's declaration and
+// implements it after R's implementation, as guarded TTextEdits of one atomic group. Anything the index cannot prove
+// is REFUSED with a named reason (TCreateOverloadRefusal); the planner never guesses.
+// ---------------------------------------------------------------------------
+
+interface
+
+uses
+  System.SysUtils, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
+
+type
+  /// <summary>Why a create-overload plan was refused; corNone = planned.</summary>
+  /// <remarks>
+  /// Each value has a stable code (CreateOverloadRefusalCode) that a verb prints and a test asserts.
+  /// corBadRequest: the request is invalid (an unreadable parameter list, a wrong argument count, a var / out
+  /// parameter given anything but a new var / out parameter of its type, a destructor, an empty argument with no new
+  /// parameter of that name). corNoTarget / corAmbiguousTarget: no routine, or several (an overload set: add /N,
+  /// N = the parameter count). corStaleFile: a file the plan edits or reads changed since it was indexed.
+  /// corOverloadCollision: the new parameter list equals one of the overload set's (the routine itself, a sibling of
+  /// that name in its class or unit, or a routine of that name in an ancestor class the index holds).
+  /// corPublishedMethod: a published method, a method of an unlabelled section of a class with an ancestor (it may be
+  /// published under $M+), or a method a .dfm binds as an event handler. corMessageMethod: a message method.
+  /// corInterfaceMethod: declared in an interface, linked to one by dispatch edges, or named by an interface its class
+  /// implements (or an implemented interface the index does not hold). corOverrideFamily: a virtual / override
+  /// family of more than one member, or one the index cannot see whole. corExternal: an external routine.
+  /// corAmbiguousCall: an existing call of the overload set the new routine would also accept with the same types
+  /// (E2251), a call the plan cannot prove stays where it is, an unresolved reference of the name, the routine taken
+  /// as a value, or a body call that could resolve to the new routine itself. corUnprovenConversion: a body argument
+  /// the index cannot prove has the parameter's type. corUnparsedSite: a header or call the planner cannot read with
+  /// certainty (generic, an implementation header without its parameter list, a one-line routine).
+  /// corOutsideRoots: a header lies outside the request's Roots.
+  /// </remarks>
+  TCreateOverloadRefusal = (corNone, corBadRequest, corNoTarget, corAmbiguousTarget, corStaleFile,
+    corOverloadCollision, corPublishedMethod, corMessageMethod, corInterfaceMethod, corOverrideFamily, corExternal,
+    corAmbiguousCall, corUnprovenConversion, corUnparsedSite, corOutsideRoots);
+
+  /// <summary>One create-overload request.</summary>
+  /// <remarks>Default(TCreateOverloadRequest) plus Target, NewParams and Args is a complete request.</remarks>
+  TCreateOverloadRequest = record
+    /// <summary>The existing routine's qualified name (unit.class.method or unit.routine); a suffix /N picks the
+    /// overload with N parameters.</summary>
+    Target: string;
+    /// <summary>The new routine's parameter list as declared, without parentheses, e.g. 'const S: string';
+    /// '' = no parameters.</summary>
+    NewParams: string;
+    /// <summary>One entry per parameter of the existing routine, in order: the expression the new body passes for
+    /// it. '' = the new parameter of the same name. A value (literal, constant, nil), a new parameter of exactly the
+    /// same type, a typecast to the parameter's type, or a call of a function the index declares with exactly that
+    /// result type.</summary>
+    Args: TArray<string>;
+    /// <summary>Folders the plan may edit; empty = no bound.</summary>
+    Roots: TArray<string>;
+    /// <summary>The platform library index; nil = only the project index proves conversion calls, and every
+    /// unresolved reference of the routine's name refuses.</summary>
+    LibraryStore: ISymbolStore;
+  end;
+
+  /// <summary>One existing call of the overload set the plan checked.</summary>
+  TCreateOverloadSite = record
+    /// <summary>The file.</summary>
+    FilePath: string;
+    /// <summary>1-based line of the routine's name.</summary>
+    Line: Integer;
+  end;
+
+  /// <summary>The result of PlanCreateOverload: the edits, or the refusal.</summary>
+  /// <remarks>When Refusal is not corNone, Edits and CallSites are empty and Reason names the blocker with a file
+  /// name and line. Every edit carries ExpectText (the stale-position guard) and the same AtomGroup
+  /// 'create-overload:&lt;Target&gt;', so an applier writes all of them or none.</remarks>
+  TCreateOverloadPlan = record
+    /// <summary>The request's Target, as given.</summary>
+    Target: string;
+    /// <summary>corNone = planned.</summary>
+    Refusal: TCreateOverloadRefusal;
+    /// <summary>Why it was refused; '' when planned.</summary>
+    Reason: string;
+    /// <summary>The existing routine's parameter list, rendered: '(N: Integer)' or '()'.</summary>
+    Existing: string;
+    /// <summary>The new routine's parameter list, rendered the same way.</summary>
+    NewList: string;
+    /// <summary>The call the new body makes, e.g. 'Put(IntOf(S))'.</summary>
+    BodyCall: string;
+    /// <summary>The existing calls of the overload set the plan proved unaffected.</summary>
+    CallSites: TArray<TCreateOverloadSite>;
+    /// <summary>The edits, sorted by file and line.</summary>
+    Edits: TArray<TTextEdit>;
+    /// <summary>True when the plan was refused.</summary>
+    /// <returns>Refusal &lt;&gt; corNone.</returns>
+    function Refused: Boolean;
+  end;
+
+/// <summary>Plans one create-overload: reads the index and the source files, writes nothing.</summary>
+/// <param name="pStore">The project index; must be a SQLite store (anything else refuses with corNoTarget).</param>
+/// <param name="pRequest">The request.</param>
+/// <returns>The plan, or a refusal with its reason.</returns>
+/// <remarks>Only CERTAIN call edges count as calls; an unresolved reference of the name refuses. An existing call is
+/// proved to stay where it is when its argument count is outside the new routine's arity, or when at a position
+/// whose types differ its argument is a variable or parameter the index types as the old parameter's type, or a
+/// literal the new parameter's type cannot take. The new routine's own call is proved not to resolve to itself the
+/// same way. Not thread-safe per store connection.</remarks>
+function PlanCreateOverload(const pStore: ISymbolStore; const pRequest: TCreateOverloadRequest): TCreateOverloadPlan;
+
+/// <summary>The stable code of a refusal, e.g. 'ambiguous-call'.</summary>
+/// <param name="pRefusal">The refusal.</param>
+/// <returns>The code; 'none' for corNone.</returns>
+function CreateOverloadRefusalCode(pRefusal: TCreateOverloadRefusal): string;
+
+/// <summary>A deterministic text form of a plan, for golden tests and the plan print.</summary>
+/// <param name="pPlan">The plan.</param>
+/// <returns>CRLF-separated lines; files are named without their folder, line breaks inside an edit as \n.</returns>
+function RenderCreateOverloadPlan(const pPlan: TCreateOverloadPlan): string;
+
+implementation
+
+uses
+  System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
+  System.Generics.Defaults,
+  FireDAC.Comp.Client,
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
+
+const
+  CRoutineKinds = '''method'',''function'',''procedure'',''constructor'',''destructor''';
+  CMaxHeritageDepth = 32;     // a heritage walk deeper than this is a cycle in the index, not a real hierarchy
+  CHeaderScanChars  = 4000;   // how far past its first line a header's name, result type or directives may lie
+  CArgSep           = ', ';
+  CParamSep         = '; ';
+  CCrLf             = #13#10;
+  CMaskString       = #1;     // TMaskedSource's mark for a string literal character (RedundantCast's CMaskString)
+  CBodyIndent       = '  ';
+  CFamNum           = 'num';
+  CFamStr           = 'str';
+  CFamBool          = 'bool';
+  { routine directives a declaring header may carry after its first ';' }
+  CDirectives: array[0..25] of string = ('overload', 'virtual', 'dynamic', 'override', 'abstract', 'reintroduce',
+    'static', 'inline', 'stdcall', 'cdecl', 'register', 'pascal', 'safecall', 'winapi', 'deprecated', 'platform',
+    'library', 'experimental', 'final', 'message', 'dispid', 'assembler', 'varargs', 'external', 'forward', 'export');
+  { RTL interfaces a project index without a library does not hold, and their members }
+  CWellKnownInterfaces: array[0..2] of string = ('IInterface', 'IUnknown', 'IDispatch');
+  CWellKnownMembers: array[0..6] of string = ('QueryInterface', '_AddRef', '_Release', 'GetTypeInfoCount',
+    'GetTypeInfo', 'GetIDsOfNames', 'Invoke');
+  { type families: a literal of one family is never assignment-compatible with a type of another }
+  CNumTypes: array[0..19] of string = ('integer', 'cardinal', 'int64', 'uint64', 'byte', 'word', 'shortint',
+    'smallint', 'longint', 'longword', 'nativeint', 'nativeuint', 'single', 'double', 'extended', 'real', 'currency',
+    'comp', 'fixedint', 'fixeduint');
+  CStrTypes: array[0..10] of string = ('string', 'ansistring', 'unicodestring', 'widestring', 'shortstring', 'char',
+    'ansichar', 'widechar', 'pchar', 'pansichar', 'pwidechar');
+  CBoolTypes: array[0..3] of string = ('boolean', 'bytebool', 'wordbool', 'longbool');
+
+type
+  /// <summary>One parameter as declared.</summary>
+  TCoParam = record
+    Modifier: string;     // '', const, var, out, constref
+    Name: string;
+    TypeText: string;     // '' = untyped (var X)
+    DefaultText: string;  // '' = no default
+    Group: Integer;       // items of one declaration group (A, B: Integer) share it
+  end;
+  TCoParams = TArray<TCoParam>;
+
+  /// <summary>One argument of a call or one segment of a list: offsets of its first and last character.</summary>
+  TCoSpan = record
+    First: Integer;
+    Last: Integer;
+  end;
+
+  /// <summary>A routine header found in a source.</summary>
+  TCoHeader = record
+    Path: string;
+    NameStart: Integer;   // 1-based offset of the name
+    NameEnd: Integer;     // offset one past it
+    Open: Integer;        // offset of '('; 0 = the header has no parameter list
+    Close: Integer;       // offset of the matching ')'
+    LastSemi: Integer;    // offset of the ';' that ends the header's last directive
+    ResultText: string;   // ': Integer', or '' for a procedure / constructor
+    HasOverload: Boolean;
+    Items: TCoParams;
+  end;
+
+  /// <summary>A routine the new parameter list must differ from.</summary>
+  TCoSetMember = record
+    Id: Int64;
+    QName: string;
+    Path: string;
+    Line: Integer;
+    Items: TCoParams;
+    InSet: Boolean;       // True: the routine or a sibling (its calls are checked); False: an ancestor's routine
+  end;
+
+  /// <summary>One certain call of a member of the overload set.</summary>
+  TCoSite = record
+    Path: string;
+    FileId: Int64;
+    Line: Integer;
+    Col: Integer;
+    EndCol: Integer;
+    Member: Integer;      // index into the set
+  end;
+
+  /// <summary>Raised inside the planner to stop with a refusal; never leaves PlanCreateOverload.</summary>
+  ECoRefused = class(Exception)
+  public
+    Why: TCreateOverloadRefusal;
+    constructor Create(pWhy: TCreateOverloadRefusal; const pReason: string);
+  end;
+
+  /// <summary>One planning run. Owns the source cache; reads the index through one connection.</summary>
+  TOverloadPlanner = class  // dl:ok god-class@93be, high-response@93be -- REVIEWED 2026-12-20 F14: one planning run (index reads, header/call parsing, proofs, edit building) sharing one source cache and one refusal path; the same shape as TSigPlanner / TNarrowPlanner
+  strict private
+    FStore: ISymbolStore;
+    FConn: TFDConnection;
+    FReq: TCreateOverloadRequest;
+    FSources: TObjectDictionary<string, TMaskedSource>;
+    FReadFiles: TDictionary<string, string>;
+    FEdits: TList<TTextEdit>;
+    FClosure: TCsUnitClosure;
+    FGroup: string;
+    { the target }
+    FId: Int64;
+    FName: string;
+    FKind: string;
+    FGeneric: string;
+    FTarget: TCsMember;
+    FDecl: TCoHeader;
+    FImpl: TCoHeader;
+    FImplOnly: Boolean;
+    { the overload set, then the ancestors' routines of that name }
+    FSet: TArray<TCoSetMember>;
+    { the new routine }
+    FNew: TCoParams;
+    FBodyArgs: TArray<string>;
+    FSelfSafe: Boolean;
+    function Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
+    function Source(const pPath: string): TMaskedSource;
+    function UnderRoots(const pPath: string): Boolean;
+    function NewIndex(const pName: string): Integer;
+    procedure FindTarget;
+    procedure CheckTarget;
+    procedure CheckPublished;
+    procedure AddAncestorRoutines(pClassId: Int64);
+    procedure WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
+    function ReadHeader(const pPath: string; pLine: Integer): TCoHeader;
+    procedure ReadHeaders;
+    procedure ParseRequest;
+    function ReturnTypes(const pFunc: string): TArray<string>;
+    function BodyArg(pIndex: Integer; out pStrict: Boolean): string;
+    procedure LoadSet;
+    procedure CheckCollision;
+    procedure CheckSelfCall;
+    function CollectSites: TArray<TCoSite>;
+    function SymbolTypeAt(pFileId: Int64; pLine, pCol: Integer): string;
+    function ArgStays(pSrc: TMaskedSource; const pSite: TCoSite; const pArg: TCoSpan; const pOld, pNew: TCoParam): Boolean;
+    procedure CheckSite(const pSite: TCoSite);
+    procedure CheckUnresolved;
+    procedure AddLineEdit(pSrc: TMaskedSource; const pPath: string; pLine: Integer; const pText: string);
+    procedure PlanEdits(const pBodyCall: string);
+    procedure CheckFresh;
+  public
+    constructor Create(const pStore: ISymbolStore; const pReq: TCreateOverloadRequest);
+    destructor Destroy; override;
+    procedure Run(var pPlan: TCreateOverloadPlan);
+  end;
+
+constructor ECoRefused.Create(pWhy: TCreateOverloadRefusal; const pReason: string);
+begin
+  inherited Create(pReason);
+  Why:= pWhy;
+end;
+
+{ Stops the plan with a refusal. }
+procedure Refuse(pWhy: TCreateOverloadRefusal; const pFmt: string; const pArgs: array of const);
+begin
+  raise ECoRefused.Create(pWhy, Format(pFmt, pArgs));
+end;
+
+function TCreateOverloadPlan.Refused: Boolean;
+begin
+  Result:= Refusal <> corNone;
+end;
+
+function CreateOverloadRefusalCode(pRefusal: TCreateOverloadRefusal): string;
+const
+  CCodes: array[TCreateOverloadRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
+    'stale-file', 'overload-collision', 'published-method', 'message-method', 'interface-method', 'override-family',
+    'external', 'ambiguous-call', 'unproven-conversion', 'unparsed-site', 'outside-roots');
+begin
+  Result:= CCodes[pRefusal];
+end;
+
+{ ---- text helpers ------------------------------------------------------------------------------------------------- }
+
+function IsIdentChar(pC: Char): Boolean;
+begin
+  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
+end;
+
+function IsBlank(pC: Char): Boolean;
+begin
+  Result:= CharInSet(pC, [' ', #9, #10, #13]);
+end;
+
+function SkipBlanks(pSrc: TMaskedSource; pAt: Integer): Integer;
+begin
+  Result:= pAt;
+  while (Result <= Length(pSrc.Masked)) and IsBlank(pSrc.Masked[Result]) do Inc(Result);
+end;
+
+{ The offset of the ')' matching the '(' at pOpen, nesting () and []; 0 when there is none. }
+function MatchParen(pSrc: TMaskedSource; pOpen: Integer): Integer;
+begin
+  var Depth:= 0;
+  for var I:= pOpen to Length(pSrc.Masked) do
+    case pSrc.Masked[I] of
+      '(', '[': Inc(Depth);
+      ')', ']':
+        begin
+          Dec(Depth);
+          if Depth = 0 then Exit(if pSrc.Masked[I] = ')' then I else 0);
+        end;
+    end;
+  Result:= 0;
+end;
+
+{ pFirst..pLast with comments dropped and every run of blanks outside a string literal folded into one space. }
+function CleanSlice(pSrc: TMaskedSource; pFirst, pLast: Integer): string;
+begin
+  var SB:= TStringBuilder.Create;
+  try
+    var Pending:= False;
+    for var I:= pFirst to pLast do
+    begin
+      var M:= pSrc.Masked[I];
+      if M = CMaskString then
+        SB.Append(pSrc.Text[I])
+      else if IsBlank(M) then
+        Pending:= SB.Length > 0
+      else
+      begin
+        if Pending then SB.Append(' ');
+        Pending:= False;
+        SB.Append(M);
+      end;
+    end;
+    Result:= SB.ToString;
+  finally
+    SB.Free;
+  end;
+end;
+
+{ Top-level separators pSep in pFirst..pLast (outside () and []); returns the pieces as spans, empty pieces kept. }
+function SplitTop(pSrc: TMaskedSource; pFirst, pLast: Integer; pSep: Char): TArray<TCoSpan>;
+begin
+  Result:= nil;
+  var Depth:= 0;
+  var S: TCoSpan;
+  S.First:= pFirst;
+  for var I:= pFirst to pLast do
+  begin
+    var C:= pSrc.Masked[I];
+    if CharInSet(C, ['(', '[']) then Inc(Depth)
+    else if CharInSet(C, [')', ']']) then Dec(Depth)
+    else if (C = pSep) and (Depth = 0) then
+    begin
+      S.Last:= I - 1;
+      Result:= Result + [S];
+      S.First:= I + 1;
+    end;
+  end;
+  S.Last:= pLast;
+  Result:= Result + [S];
+end;
+
+{ The offset of the first top-level pChar in pFirst..pLast, or 0; ':' never matches the ':' of ':='. }
+function FindTop(pSrc: TMaskedSource; pFirst, pLast: Integer; pChar: Char): Integer;
+begin
+  var Depth:= 0;
+  for var I:= pFirst to pLast do
+  begin
+    var C:= pSrc.Masked[I];
+    if CharInSet(C, ['(', '[']) then Inc(Depth)
+    else if CharInSet(C, [')', ']']) then Dec(Depth)
+    else if (C = pChar) and (Depth = 0) and not ((C = ':') and (I < pLast) and (pSrc.Masked[I + 1] = '=')) then
+      Exit(I);
+  end;
+  Result:= 0;
+end;
+
+{ One parameter group 'const A, B: Integer = 0' (a ';'-segment of a list) appended to pItems; False when a name is not
+  an identifier. }
+function ParseGroup(pSrc: TMaskedSource; const pSeg: TCoSpan; pGroup: Integer; var pItems: TCoParams): Boolean;
+begin
+  var Colon:= FindTop(pSrc, pSeg.First, pSeg.Last, ':');
+  var TypeText:= '';
+  var DefaultText:= '';
+  if Colon > 0 then
+  begin
+    var Eq:= FindTop(pSrc, Colon + 1, pSeg.Last, '=');
+    TypeText:= CleanSlice(pSrc, Colon + 1, if Eq > 0 then Eq - 1 else pSeg.Last);
+    if Eq > 0 then DefaultText:= CleanSlice(pSrc, Eq + 1, pSeg.Last);
+  end;
+  var Names:= CleanSlice(pSrc, pSeg.First, if Colon > 0 then Colon - 1 else pSeg.Last);
+  var Modifier:= '';
+  var Space:= Pos(' ', Names);
+  if (Space > 0) and MatchStr(LowerCase(Copy(Names, 1, Space - 1)), ['const', 'var', 'out', 'constref']) then
+  begin
+    Modifier:= LowerCase(Copy(Names, 1, Space - 1));
+    Names:= Trim(Copy(Names, Space + 1, MaxInt));
+  end;
+  for var N in Names.Split([',']) do
+  begin
+    var Item: TCoParam;
+    Item.Modifier:= Modifier;
+    Item.Name:= Trim(N);
+    Item.TypeText:= TypeText;
+    Item.DefaultText:= DefaultText;
+    Item.Group:= pGroup;
+    if not IsValidIdent(Item.Name) then Exit(False);
+    pItems:= pItems + [Item];
+  end;
+  Result:= True;
+end;
+
+{ The items of the parameter list between pOpen '(' and pClose ')'. False when a group cannot be read with certainty. }
+function ParseParams(pSrc: TMaskedSource; pOpen, pClose: Integer; out pItems: TCoParams): Boolean;
+begin
+  pItems:= nil;
+  var Group:= 0;
+  for var Seg in SplitTop(pSrc, pOpen + 1, pClose - 1, ';') do
+  begin
+    if CleanSlice(pSrc, Seg.First, Seg.Last) = '' then Continue;
+    if not ParseGroup(pSrc, Seg, Group, pItems) then Exit(False);
+    Inc(Group);
+  end;
+  Result:= True;
+end;
+
+{ The parameter list of a text such as '(A, B: Integer): Integer'; empty when it has none. }
+function ParamsOfText(const pText: string; out pItems: TCoParams): Boolean;
+begin
+  pItems:= nil;
+  var Src:= TMaskedSource.CreateFromText(pText);
+  try
+    var Open:= Pos('(', Src.Masked);
+    if Open = 0 then Exit(True);
+    var Close:= MatchParen(Src, Open);
+    Result:= (Close > 0) and ParseParams(Src, Open, Close, pItems);
+  finally
+    Src.Free;
+  end;
+end;
+
+{ The result type of a routine signature text, '' when it has none. }
+function ResultOfSignature(const pSignature: string): string;
+begin
+  Result:= '';
+  var Src:= TMaskedSource.CreateFromText(pSignature);
+  try
+    var Len:= Length(Src.Masked);
+    var From:= 1;
+    var Open:= Pos('(', Src.Masked);
+    if Open > 0 then
+    begin
+      From:= MatchParen(Src, Open) + 1;
+      if From = 1 then Exit;
+    end;
+    var Colon:= FindTop(Src, From, Len, ':');
+    if Colon = 0 then Exit;
+    var Semi:= FindTop(Src, Colon + 1, Len, ';');
+    Result:= CleanSlice(Src, Colon + 1, if Semi > 0 then Semi - 1 else Len);
+  finally
+    Src.Free;
+  end;
+end;
+
+function RenderItems(const pItems: TCoParams): string;
+begin
+  Result:= '';
+  var I:= 0;
+  while I <= High(pItems) do
+  begin
+    var J:= I;
+    while (J < High(pItems)) and (pItems[J + 1].Group = pItems[I].Group) do Inc(J);
+    var Part:= if pItems[I].Modifier <> '' then pItems[I].Modifier + ' ' else '';
+    for var K:= I to J do
+      Part:= Part + (if K > I then CArgSep else '') + pItems[K].Name;
+    if pItems[I].TypeText <> '' then Part:= Part + ': ' + pItems[I].TypeText;
+    if pItems[J].DefaultText <> '' then Part:= Part + ' = ' + pItems[J].DefaultText;
+    Result:= Result + (if I > 0 then CParamSep else '') + Part;
+    I:= J + 1;
+  end;
+end;
+
+function RenderList(const pItems: TCoParams): string;
+begin
+  Result:= '(' + RenderItems(pItems) + ')';
+end;
+
+{ A type text compared the way overload resolution sees it: case, blanks and a unit qualifier dropped. }
+function NormType(const pType: string): string;
+begin
+  Result:= LowerCase(pType.Replace(' ', ''));
+  if Result.Contains('<') then Exit;
+  var Dot:= LastDelimiter('.', Result);
+  if Dot > 0 then Result:= Copy(Result, Dot + 1, MaxInt);
+end;
+
+{ What Delphi compares to tell two overloads apart at one position: const / constref / none are one passing class,
+  var / out another. }
+function ParamKey(const pP: TCoParam): string;
+begin
+  Result:= (if MatchStr(pP.Modifier, ['var', 'out']) then 'ref' else 'val') + ':' + NormType(pP.TypeText);
+end;
+
+function ListKey(const pItems: TCoParams): string;
+begin
+  Result:= '';
+  for var P in pItems do
+    Result:= Result + ParamKey(P) + ';';
+end;
+
+{ Does a call with pCount arguments fit the list (no more than its parameters, no fewer than its required ones)? }
+function Accepts(const pItems: TCoParams; pCount: Integer): Boolean;
+begin
+  var Required:= 0;
+  while (Required < Length(pItems)) and (pItems[Required].DefaultText = '') do Inc(Required);
+  Result:= InRange(pCount, Required, Length(pItems));
+end;
+
+function TypeFamily(const pType: string): string;
+begin
+  var T:= NormType(pType);
+  if MatchStr(T, CNumTypes) then Result:= CFamNum
+  else if MatchStr(T, CStrTypes) then Result:= CFamStr
+  else if MatchStr(T, CBoolTypes) then Result:= CFamBool
+  else Result:= '';
+end;
+
+{ The family of a literal: str (a string or character literal), num (a number), bool; '' for anything else. }
+function LiteralFamily(const pText: string): string;
+begin
+  Result:= '';
+  if pText = '' then Exit;
+  if CharInSet(pText[1], ['''', '#']) then Exit(CFamStr);
+  if SameText(pText, 'True') or SameText(pText, 'False') then Exit(CFamBool);
+  var T:= pText;
+  if CharInSet(T[1], ['+', '-']) then T:= Trim(Copy(T, 2, MaxInt));
+  if (T = '') or not (CharInSet(T[1], ['0'..'9']) or ((T[1] = '$') and (Length(T) > 1))) then Exit;
+  for var C in T do
+    if not CharInSet(C, ['0'..'9', 'A'..'F', 'a'..'f', '$', '.', '+', '-']) then Exit;
+  Result:= CFamNum;
+end;
+
+function IsDottedIdent(const pText: string): Boolean;
+begin
+  Result:= pText <> '';
+  for var Part in pText.Split(['.']) do
+    if not IsValidIdent(Part) then Exit(False);
+end;
+
+function HasWord(const pText, pWord: string): Boolean;
+begin
+  Result:= False;
+  for var W in LowerCase(pText).Split([' ', ';', ',', #9]) do
+    if W = pWord then Exit(True);
+end;
+
+{ The first identifier pName in pFrom..pStop followed by '(', ';' or ':' (a routine header's name); pNext = the
+  offset of that character. }
+function FindHeaderName(pSrc: TMaskedSource; pFrom, pStop: Integer; const pName: string;
+  out pNameStart, pNameEnd, pNext: Integer): Boolean;
+begin
+  pNameStart:= 0;
+  pNameEnd:= 0;
+  pNext:= 0;
+  var I:= pFrom;
+  while I <= pStop do
+  begin
+    if not IsIdentChar(pSrc.Masked[I]) or ((I > 1) and IsIdentChar(pSrc.Masked[I - 1])) then
+    begin
+      Inc(I);
+      Continue;
+    end;
+    var J:= I;
+    while (J <= Length(pSrc.Masked)) and IsIdentChar(pSrc.Masked[J]) do Inc(J);
+    var K:= SkipBlanks(pSrc, J);
+    if SameText(Copy(pSrc.Masked, I, J - I), pName) and (K <= Length(pSrc.Masked)) and
+      CharInSet(pSrc.Masked[K], ['(', ';', ':']) then
+    begin
+      pNameStart:= I;
+      pNameEnd:= J;
+      pNext:= K;
+      Exit(True);
+    end;
+    I:= J;
+  end;
+  Result:= False;
+end;
+
+{ Walks the directives after the header's first ';' (pSemi): fills LastSemi and HasOverload. A word followed by ':'
+  or ',' is a field, not a directive. }
+procedure ScanDirectives(pSrc: TMaskedSource; pSemi: Integer; var pHeader: TCoHeader);
+begin
+  var Len:= Length(pSrc.Masked);
+  pHeader.LastSemi:= pSemi;
+  var I:= pSemi + 1;
+  while I <= Len do
+  begin
+    var J:= SkipBlanks(pSrc, I);
+    var K:= J;
+    while (K <= Len) and IsIdentChar(pSrc.Masked[K]) do Inc(K);
+    var Word:= LowerCase(Copy(pSrc.Masked, J, K - J));
+    var After:= SkipBlanks(pSrc, K);
+    if (Word = '') or not MatchStr(Word, CDirectives) or ((After <= Len) and CharInSet(pSrc.Masked[After], [':', ','])) then
+      Break;
+    if Word = 'overload' then pHeader.HasOverload:= True;
+    var S:= K;
+    while (S <= Len) and (pSrc.Masked[S] <> ';') do Inc(S);
+    if S > Len then Break;
+    pHeader.LastSemi:= S;
+    I:= S + 1;
+  end;
+end;
+
+function LineText(pSrc: TMaskedSource; pLine: Integer): string;
+begin
+  Result:= Copy(pSrc.Text, pSrc.Starts[pLine], pSrc.LineEnd(pLine) - pSrc.Starts[pLine]);
+end;
+
+{ ---- TOverloadPlanner --------------------------------------------------------------------------------------------- }
+
+constructor TOverloadPlanner.Create(const pStore: ISymbolStore; const pReq: TCreateOverloadRequest);
+begin
+  inherited Create;
+  FStore:= pStore;
+  FConn:= (pStore as TSQLiteSymbolStore).GetConnection;
+  FReq:= pReq;
+  FGroup:= 'create-overload:' + pReq.Target;
+  FSources:= TObjectDictionary<string, TMaskedSource>.Create([doOwnsValues]);
+  FReadFiles:= TDictionary<string, string>.Create;
+  FEdits:= TList<TTextEdit>.Create;
+end;
+
+destructor TOverloadPlanner.Destroy;
+begin
+  FClosure.Free;
+  FEdits.Free;
+  FReadFiles.Free;
+  FSources.Free;
+  inherited Destroy;
+end;
+
+{ An open query; params are :a, :b, ... in order. The caller frees it. }
+function TOverloadPlanner.Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
+begin
+  Result:= OpenCsQuery(FConn, pSql, pArgs);
+end;
+
+function TOverloadPlanner.Source(const pPath: string): TMaskedSource;
+begin
+  var Key:= LowerCase(pPath);
+  if FSources.TryGetValue(Key, Result) then Exit;
+  if not TFile.Exists(pPath) then
+    Refuse(corStaleFile, '%s: the index names this file but it is not on disk', [ExtractFileName(pPath)]);
+  Result:= TMaskedSource.Create(pPath);
+  FSources.Add(Key, Result);
+end;
+
+function TOverloadPlanner.UnderRoots(const pPath: string): Boolean;
+begin
+  if Length(FReq.Roots) = 0 then Exit(True);
+  var Full:= ExpandFileName(pPath);
+  for var R in FReq.Roots do
+    if StartsText(IncludeTrailingPathDelimiter(ExpandFileName(R)), Full) then Exit(True);
+  Result:= False;
+end;
+
+function TOverloadPlanner.NewIndex(const pName: string): Integer;
+begin
+  for var I:= 0 to High(FNew) do
+    if SameText(FNew[I].Name, pName) then Exit(I);
+  Result:= -1;
+end;
+
+procedure TOverloadPlanner.FindTarget;
+begin
+  var QName:= FReq.Target;
+  var Arity:= -1;
+  var Slash:= LastDelimiter('/', QName);
+  if Slash > 0 then
+  begin
+    if not TryStrToInt(Copy(QName, Slash + 1, MaxInt), Arity) then
+      Refuse(corBadRequest, '%s: the part after / must be the parameter count', [FReq.Target]);
+    QName:= Copy(QName, 1, Slash - 1);
+  end;
+  var Q:= Query('SELECT s.id, s.name, f.path, s.start_line, ' +
+    '(SELECT COUNT(*) FROM symbols c WHERE c.parent_id = s.id AND c.kind = ''param''), s.kind, ' +
+    'COALESCE(s.generic_params, '''') FROM symbols s JOIN files f ON f.id = s.file_id ' +
+    'WHERE s.qualified_name = :a COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ') ORDER BY f.path, s.start_line',
+    [QName]);
+  try
+    var Found:= 0;
+    var Lines: TArray<string>:= nil;
+    while not Q.Eof do
+    begin
+      if (Arity < 0) or (Q.Fields[4].AsInteger = Arity) then
+      begin
+        Inc(Found);
+        Lines:= Lines + [Format('%s:%d', [ExtractFileName(Q.Fields[2].AsString), Q.Fields[3].AsInteger])];
+        FId:= Q.Fields[0].AsLargeInt;
+        FName:= Q.Fields[1].AsString;
+        FKind:= Q.Fields[5].AsString;
+        FGeneric:= Q.Fields[6].AsString;
+      end;
+      Q.Next;
+    end;
+    if Found = 0 then Refuse(corNoTarget, '%s: no routine of that name in the index', [FReq.Target]);
+    if Found > 1 then
+      Refuse(corAmbiguousTarget, '%s: %d routines carry that name (%s); add /N, N = the parameter count',
+        [FReq.Target, Found, string.Join(' ', Lines)]);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ What no overload can be added to: a destructor, a generic, a message or external routine, an interface method, a
+  member of a dispatch family of more than one (or one the index cannot see whole). }
+procedure TOverloadPlanner.CheckTarget;
+begin
+  if SameText(FKind, 'destructor') then Refuse(corBadRequest, '%s: a destructor takes no overload', [FReq.Target]);
+  if FGeneric <> '' then Refuse(corUnparsedSite, '%s: a generic routine (<%s>)', [FReq.Target, FGeneric]);
+  var Family:= GatherCsFamily(FStore, FReq.LibraryStore, FId);
+  if Length(Family.Members) = 0 then Refuse(corNoTarget, '%s: the index holds no row for it', [FReq.Target]);
+  FTarget:= Family.Members[0];
+  var Where:= Format('%s:%d', [ExtractFileName(FTarget.Path), FTarget.Line]);
+  if HasWord(FTarget.Directives, 'message') then
+    Refuse(corMessageMethod, '%s (%s) is a message method; the message dispatch fixes its signature', [FReq.Target, Where]);
+  if HasWord(FTarget.Directives, 'external') then
+    Refuse(corExternal, '%s (%s) is external; its declaration belongs to the library that exports it', [FReq.Target, Where]);
+  if FTarget.ParentKind = 'interface' then
+    Refuse(corInterfaceMethod, '%s (%s) is an interface method; every implementor would need the overload too',
+      [FReq.Target, Where]);
+  if (Family.Verdict = cfvOk) and (Length(Family.Members) = 1) then Exit;
+  for var M in Family.Members do
+    if M.ParentKind = 'interface' then
+      Refuse(corInterfaceMethod, '%s implements %s (%s:%d); every implementor would need the overload too',
+        [FReq.Target, M.QName, ExtractFileName(M.Path), M.Line]);
+  if Family.Verdict <> cfvOk then Refuse(corOverrideFamily, '%s: %s', [FReq.Target, Family.Reason]);
+  var Names: TArray<string>:= nil;
+  for var I:= 1 to High(Family.Members) do
+    Names:= Names + [Family.Members[I].QName];
+  Refuse(corOverrideFamily, '%s is one member of a virtual / override family (%s); an overload beside one member ' +
+    'splits the family', [FReq.Target, string.Join(', ', Names)]);
+end;
+
+{ A published method (or one that may be: the unlabelled first section of a class with an ancestor), or a method a
+  .dfm binds by name, keeps a single signature. }
+procedure TOverloadPlanner.CheckPublished;
+begin
+  var Where:= Format('%s:%d', [ExtractFileName(FTarget.Path), FTarget.Line]);
+  var Q:= Query('SELECT COALESCE(modifiers, ''''), COALESCE(vis_explicit, 1) FROM symbols WHERE id = :a', [FId]);
+  try
+    if SameText(Q.Fields[0].AsString, 'published') then
+      Refuse(corPublishedMethod, '%s (%s) is published; RTTI and .dfm streaming find it by name and a published ' +
+        'method cannot be overloaded', [FReq.Target, Where]);
+    var Ancestor:= if FTarget.ParentHeritage = '' then '' else Trim(FTarget.ParentHeritage.Split([','])[0]);
+    if (Q.Fields[1].AsInteger = 0) and (Ancestor <> '') and not SameText(Ancestor, 'TObject') then
+      Refuse(corPublishedMethod, '%s (%s) sits in the unlabelled first section of a class derived from %s, which is ' +
+        'published when an ancestor is compiled with $M+; label the section public first', [FReq.Target, Where, Ancestor]);
+  finally
+    Q.Free;
+  end;
+  Q:= Query('SELECT f.path, p.start_line, p.name FROM dfm_properties p JOIN files f ON f.id = p.file_id ' +
+    'WHERE p.name LIKE ''On%'' AND p.value_text = :a COLLATE NOCASE ORDER BY f.path, p.start_line LIMIT 1', [FName]);
+  try
+    if not Q.Eof then
+      Refuse(corPublishedMethod, '%s: %s:%d binds %s = %s; a streamed event handler keeps one signature', [FReq.Target,
+        ExtractFileName(Q.Fields[0].AsString), Q.Fields[1].AsInteger, Q.Fields[2].AsString, FName]);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The routines of the target's name an ancestor class declares: the new list must differ from them too. }
+procedure TOverloadPlanner.AddAncestorRoutines(pClassId: Int64);
+begin
+  var Q:= Query('SELECT s.id, s.qualified_name, COALESCE(s.signature, ''''), f.path, s.start_line FROM symbols s ' +
+    'JOIN files f ON f.id = s.file_id WHERE s.parent_id = :a AND s.name = :b COLLATE NOCASE AND s.kind IN (' +
+    CRoutineKinds + ') ORDER BY f.path, s.start_line', [pClassId, FName]);
+  try
+    while not Q.Eof do
+    begin
+      var M: TCoSetMember;
+      M.Id:= Q.Fields[0].AsLargeInt;
+      M.QName:= Q.Fields[1].AsString;
+      M.Path:= Q.Fields[3].AsString;
+      M.Line:= Q.Fields[4].AsInteger;
+      M.InSet:= False;
+      if not ParamsOfText(Q.Fields[2].AsString, M.Items) then
+        Refuse(corUnparsedSite, '%s (%s:%d): its parameter list cannot be read with certainty', [M.QName,
+          ExtractFileName(M.Path), M.Line]);
+      FSet:= FSet + [M];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Every interface the class implements (directly or through an ancestor the index holds) must not name the routine;
+  an implemented interface the index does not hold refuses, except the well-known RTL ones for other names. }
+procedure TOverloadPlanner.WalkHeritage(const pHeritage: string; pDepth: Integer; pIsInterface: Boolean);
+begin
+  if (pDepth > CMaxHeritageDepth) or (pHeritage = '') then Exit;
+  for var Raw in pHeritage.Split([',']) do
+  begin
+    var Name:= Trim(Raw);
+    var Lt:= Pos('<', Name);
+    if Lt > 0 then Name:= Trim(Copy(Name, 1, Lt - 1));
+    var Dot:= LastDelimiter('.', Name);
+    if Dot > 0 then Name:= Copy(Name, Dot + 1, MaxInt);
+    if Name = '' then Continue;
+    var Ids: TArray<Int64>:= nil;
+    var Kinds: TArray<string>:= nil;
+    var Heritages: TArray<string>:= nil;
+    var Q:= Query('SELECT id, kind, COALESCE(heritage, '''') FROM symbols WHERE name = :a COLLATE NOCASE ' +
+      'AND kind IN (''class'', ''interface'') ORDER BY id', [Name]);
+    try
+      while not Q.Eof do
+      begin
+        Ids:= Ids + [Q.Fields[0].AsLargeInt];
+        Kinds:= Kinds + [Q.Fields[1].AsString];
+        Heritages:= Heritages + [Q.Fields[2].AsString];
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+    if (Length(Ids) = 0) and (Length(Name) > 1) and (Name[1] = 'I') and CharInSet(Name[2], ['A'..'Z']) then
+    begin
+      if MatchText(Name, CWellKnownInterfaces) and not MatchText(FName, CWellKnownMembers) then Continue;
+      Refuse(corInterfaceMethod, '%s: its class implements %s, which the index does not hold; it may declare %s',
+        [FReq.Target, Name, FName]);
+    end;
+    for var I:= 0 to High(Ids) do
+      if Kinds[I] = 'interface' then
+      begin
+        var M:= Query('SELECT f.path, s.start_line FROM symbols s JOIN files f ON f.id = s.file_id WHERE ' +
+          's.parent_id = :a AND s.name = :b COLLATE NOCASE AND s.kind IN (' + CRoutineKinds + ') LIMIT 1', [Ids[I], FName]);
+        try
+          if not M.Eof then
+            Refuse(corInterfaceMethod, '%s: the interface %s its class implements declares %s (%s:%d)', [FReq.Target,
+              Name, FName, ExtractFileName(M.Fields[0].AsString), M.Fields[1].AsInteger]);
+        finally
+          M.Free;
+        end;
+        WalkHeritage(Heritages[I], pDepth + 1, True);
+      end
+      else if not pIsInterface then
+      begin
+        AddAncestorRoutines(Ids[I]);
+        WalkHeritage(Heritages[I], pDepth + 1, False);
+      end;
+  end;
+end;
+
+function TOverloadPlanner.ReadHeader(const pPath: string; pLine: Integer): TCoHeader;
+begin
+  Result:= Default(TCoHeader);
+  Result.Path:= pPath;
+  var Src:= Source(pPath);
+  var Where:= Format('%s:%d', [ExtractFileName(pPath), pLine]);
+  var I:= Src.OffsetOf(pLine, 1);
+  if I = 0 then Refuse(corUnparsedSite, '%s: no such line', [Where]);
+  var Stop:= Min(Length(Src.Masked), I + CHeaderScanChars);
+  var Next: Integer;
+  if not FindHeaderName(Src, I, Stop, FName, Result.NameStart, Result.NameEnd, Next) then
+    Refuse(corUnparsedSite, '%s: no header of %s found', [Where, FName]);
+  var After:= Next;
+  if Src.Masked[Next] = '(' then
+  begin
+    Result.Open:= Next;
+    Result.Close:= MatchParen(Src, Next);
+    if (Result.Close = 0) or not ParseParams(Src, Result.Open, Result.Close, Result.Items) then
+      Refuse(corUnparsedSite, '%s: the parameter list of %s cannot be read with certainty', [Where, FName]);
+    After:= SkipBlanks(Src, Result.Close + 1);
+  end;
+  var Semi:= FindTop(Src, After, Min(Length(Src.Masked), After + CHeaderScanChars), ';');
+  if Semi = 0 then Refuse(corUnparsedSite, '%s: the header of %s does not end', [Where, FName]);
+  if Src.Masked[After] = ':' then Result.ResultText:= ': ' + CleanSlice(Src, After + 1, Semi - 1);
+  ScanDirectives(Src, Semi, Result);
+end;
+
+procedure TOverloadPlanner.ReadHeaders;
+begin
+  if FTarget.ImplLine = 0 then
+    Refuse(corUnparsedSite, '%s has no implementation in the index to place the new one after', [FReq.Target]);
+  FDecl:= ReadHeader(FTarget.Path, FTarget.Line);
+  FImplOnly:= SameText(FTarget.ImplPath, FTarget.Path) and (FTarget.ImplLine = FTarget.Line);
+  if FImplOnly then
+  begin
+    FImpl:= FDecl;
+    Exit;
+  end;
+  FImpl:= ReadHeader(FTarget.ImplPath, FTarget.ImplLine);
+  var Where:= Format('%s:%d', [ExtractFileName(FTarget.ImplPath), FTarget.ImplLine]);
+  if (FImpl.Open = 0) and (Length(FDecl.Items) > 0) then
+    Refuse(corUnparsedSite, '%s: the implementation header omits the parameter list, which an overloaded routine must ' +
+      'repeat', [Where]);
+  if Length(FImpl.Items) <> Length(FDecl.Items) then
+    Refuse(corUnparsedSite, '%s: the implementation header lists %d parameters, the declaration %d', [Where,
+      Length(FImpl.Items), Length(FDecl.Items)]);
+end;
+
+{ The functions of that name the project index (and the library, when given) declare, by result type. }
+function TOverloadPlanner.ReturnTypes(const pFunc: string): TArray<string>;
+begin
+  Result:= nil;
+  var Conns: TArray<TFDConnection>:= [FConn];
+  if (FReq.LibraryStore <> nil) and (FReq.LibraryStore is TSQLiteSymbolStore) then
+    Conns:= Conns + [(FReq.LibraryStore as TSQLiteSymbolStore).GetConnection];
+  for var C in Conns do
+  begin
+    var Q:= OpenCsQuery(C, 'SELECT COALESCE(signature, '''') FROM symbols WHERE name = :a COLLATE NOCASE ' +
+      'AND kind IN (''function'', ''method'')', [pFunc]);
+    try
+      while not Q.Eof do
+      begin
+        var T:= ResultOfSignature(Q.Fields[0].AsString);
+        Result:= Result + [if T = '' then '(no result)' else T];
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
+{ The text the new body passes for the old parameter pIndex. pStrict: the argument provably has the old parameter's
+  exact type where the new parameter's type differs, so the call cannot resolve to the new routine. }
+function TOverloadPlanner.BodyArg(pIndex: Integer; out pStrict: Boolean): string;
+begin
+  pStrict:= False;
+  var P:= FDecl.Items[pIndex];
+  var NewType:= if pIndex < Length(FNew) then FNew[pIndex].TypeText else '';
+  var A:= Trim(FReq.Args[pIndex]);
+  if (A = '') and (NewIndex(P.Name) < 0) then
+    Refuse(corBadRequest, 'no value for parameter %s of %s: give an argument, or a new parameter of that name',
+      [P.Name, FReq.Target]);
+  if A = '' then A:= P.Name;
+  var NI:= NewIndex(A);
+  if MatchStr(P.Modifier, ['var', 'out']) and ((NI < 0) or not MatchStr(FNew[NI].Modifier, ['var', 'out']) or
+    (NormType(FNew[NI].TypeText) <> NormType(P.TypeText))) then
+    Refuse(corBadRequest, '%s parameter %s of %s takes only a new var / out parameter of type %s, not "%s"',
+      [P.Modifier, P.Name, FReq.Target, P.TypeText, A]);
+  if NI >= 0 then
+  begin
+    if NormType(FNew[NI].TypeText) <> NormType(P.TypeText) then
+      Refuse(corUnprovenConversion, 'parameter %s: %s is %s, the parameter is %s; type the conversion call', [P.Name,
+        FNew[NI].Name, FNew[NI].TypeText, P.TypeText]);
+    pStrict:= NormType(NewType) <> NormType(P.TypeText);
+    Exit(FNew[NI].Name);
+  end;
+  var Fam:= LiteralFamily(A);
+  if Fam <> '' then
+  begin
+    pStrict:= (Fam = TypeFamily(P.TypeText)) and (TypeFamily(NewType) <> '') and (TypeFamily(NewType) <> Fam);
+    Exit(A);
+  end;
+  if SameText(A, 'nil') or (A = '[]') or IsDottedIdent(A) then Exit(A);
+  var Src:= TMaskedSource.CreateFromText(A);
+  try
+    var Open:= Pos('(', Src.Masked);
+    var Fn:= Trim(Copy(A, 1, Open - 1));
+    if (Open = 0) or not IsDottedIdent(Fn) or (MatchParen(Src, Open) <> Length(A)) then
+      Refuse(corUnprovenConversion, 'parameter %s: "%s" is not a value, a new parameter or one call; the plan cannot ' +
+        'prove its type', [P.Name, A]);
+    var Bare:= Copy(Fn, LastDelimiter('.', Fn) + 1, MaxInt);
+    if NormType(Bare) <> NormType(P.TypeText) then
+    begin
+      var Types:= ReturnTypes(Bare);
+      if Length(Types) = 0 then
+        Refuse(corUnprovenConversion, 'parameter %s: %s is no function the index declares', [P.Name, Bare]);
+      for var T in Types do
+        if NormType(T) <> NormType(P.TypeText) then
+          Refuse(corUnprovenConversion, 'parameter %s: %s returns %s, the parameter is %s', [P.Name, Bare, T, P.TypeText]);
+    end;
+  finally
+    Src.Free;
+  end;
+  pStrict:= NormType(NewType) <> NormType(P.TypeText);
+  Result:= A;
+end;
+
+procedure TOverloadPlanner.ParseRequest;
+begin
+  if not ParamsOfText('(' + FReq.NewParams + ')', FNew) then
+    Refuse(corBadRequest, 'the new parameter list "%s" cannot be read', [FReq.NewParams]);
+  var Defaulted:= False;
+  for var I:= 0 to High(FNew) do
+  begin
+    if NewIndex(FNew[I].Name) <> I then Refuse(corBadRequest, 'the new parameter %s is named twice', [FNew[I].Name]);
+    if FNew[I].DefaultText <> '' then Defaulted:= True
+    else if Defaulted then
+      Refuse(corBadRequest, 'the new parameter %s follows a parameter with a default', [FNew[I].Name]);
+  end;
+  if Length(FReq.Args) <> Length(FDecl.Items) then
+    Refuse(corBadRequest, '%s has %d parameters; %d arguments given', [FReq.Target, Length(FDecl.Items), Length(FReq.Args)]);
+  SetLength(FBodyArgs, Length(FReq.Args));
+  FSelfSafe:= False;
+  for var I:= 0 to High(FReq.Args) do
+  begin
+    var Strict: Boolean;
+    FBodyArgs[I]:= BodyArg(I, Strict);
+    if Strict then FSelfSafe:= True;
+  end;
+end;
+
+{ The target and its siblings: same name, same class (or, for a unit-level routine, same unit). }
+procedure TOverloadPlanner.LoadSet;
+begin
+  var T: TCoSetMember;
+  T.Id:= FId;
+  T.QName:= FTarget.QName;
+  T.Path:= FTarget.Path;
+  T.Line:= FTarget.Line;
+  T.Items:= FDecl.Items;
+  T.InSet:= True;
+  FSet:= [T];
+  var Q:= Query('SELECT s.id, s.qualified_name, COALESCE(s.signature, ''''), f.path, s.start_line FROM symbols s ' +
+    'JOIN files f ON f.id = s.file_id WHERE s.name = :a COLLATE NOCASE AND s.id <> :b AND s.kind IN (' + CRoutineKinds +
+    ') AND ((:c <> 0 AND s.parent_id = :c) OR (:c = 0 AND s.parent_id IS NULL AND s.file_id = :d)) ' +
+    'ORDER BY f.path, s.start_line', [FName, FId, FTarget.ParentId, FTarget.FileId]);
+  try
+    while not Q.Eof do
+    begin
+      var M: TCoSetMember;
+      M.Id:= Q.Fields[0].AsLargeInt;
+      M.QName:= Q.Fields[1].AsString;
+      M.Path:= Q.Fields[3].AsString;
+      M.Line:= Q.Fields[4].AsInteger;
+      M.InSet:= True;
+      if not ParamsOfText(Q.Fields[2].AsString, M.Items) then
+        Refuse(corUnparsedSite, 'the overload %s (%s:%d) cannot be read with certainty', [M.QName,
+          ExtractFileName(M.Path), M.Line]);
+      FSet:= FSet + [M];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+procedure TOverloadPlanner.CheckCollision;
+begin
+  var Key:= ListKey(FNew);
+  for var M in FSet do
+    if ListKey(M.Items) = Key then
+      Refuse(corOverloadCollision, '%s: the new parameter list %s equals %s%s (%s:%d)', [FReq.Target, RenderList(FNew),
+        M.QName, RenderList(M.Items), ExtractFileName(M.Path), M.Line]);
+end;
+
+{ The new body calls the target with all its arguments; when the new routine accepts that many, one argument must
+  prove the call stays on the target, or the new routine would call itself. }
+procedure TOverloadPlanner.CheckSelfCall;
+begin
+  if Accepts(FNew, Length(FBodyArgs)) and not FSelfSafe then
+    Refuse(corAmbiguousCall, '%s: the new body''s call %s(%s) could resolve to the new overload itself; pass one ' +
+      'argument of the old parameter''s exact type where the new type differs', [FReq.Target, FName,
+      string.Join(CArgSep, FBodyArgs)]);
+end;
+
+function TOverloadPlanner.CollectSites: TArray<TCoSite>;
+begin
+  Result:= nil;
+  var Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for var MI:= 0 to High(FSet) do
+    begin
+      if not FSet[MI].InSet then Continue;
+      var Q:= Query('SELECT r.kind, r.file_id, f.path, r.start_line, r.start_col, r.end_col, ' +
+        'COALESCE(e.confidence, ''''), COALESCE(e.edge_kind, '''') FROM refs r JOIN files f ON f.id = r.file_id ' +
+        'LEFT JOIN call_edges e ON e.ref_id = r.id WHERE e.target_symbol_id = :a OR r.symbol_id = :a ' +
+        'ORDER BY f.path, r.start_line, r.start_col, r.kind', [FSet[MI].Id]);
+      try
+        var Others: TArray<TCoSite>:= nil;
+        var OtherKinds: TArray<string>:= nil;
+        while not Q.Eof do
+        begin
+          var S: TCoSite;
+          S.FileId:= Q.Fields[1].AsLargeInt;
+          S.Path:= Q.Fields[2].AsString;
+          S.Line:= Q.Fields[3].AsInteger;
+          S.Col:= Q.Fields[4].AsInteger;
+          S.EndCol:= Q.Fields[5].AsInteger;
+          S.Member:= MI;
+          var Where:= Format('%s:%d', [ExtractFileName(S.Path), S.Line]);
+          var Confidence:= Q.Fields[6].AsString;
+          if (Confidence <> '') and (Confidence <> 'certain') then
+            Refuse(corAmbiguousCall, '%s: the call of %s at %s is %s, not certain', [FReq.Target, FSet[MI].QName, Where,
+              Confidence]);
+          if Q.Fields[7].AsString = 'address' then
+            Refuse(corAmbiguousCall, '%s: the address of %s is taken at %s; with two overloads it is ambiguous',
+              [FReq.Target, FSet[MI].QName, Where]);
+          var Key:= Format('%d|%d|%d', [S.FileId, S.Line, S.Col]);
+          if Q.Fields[0].AsString = 'call' then
+          begin
+            if not Seen.ContainsKey(Key) then Result:= Result + [S];
+            Seen.AddOrSetValue(Key, True);
+          end
+          else
+          begin
+            Others:= Others + [S];
+            OtherKinds:= OtherKinds + [Q.Fields[0].AsString];
+          end;
+          Q.Next;
+        end;
+        { a non-call reference at the position of a call is the same token; any other is a use as a value }
+        for var I:= 0 to High(Others) do
+          if not Seen.ContainsKey(Format('%d|%d|%d', [Others[I].FileId, Others[I].Line, Others[I].Col])) then
+            Refuse(corAmbiguousCall, '%s: %s is used as a value (%s) at %s:%d; with two overloads it is ambiguous',
+              [FReq.Target, FSet[MI].QName, OtherKinds[I], ExtractFileName(Others[I].Path), Others[I].Line]);
+      finally
+        Q.Free;
+      end;
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
+{ The declared type of the variable, parameter, field or constant a reference at this position binds to; '' when
+  the index does not say. }
+function TOverloadPlanner.SymbolTypeAt(pFileId: Int64; pLine, pCol: Integer): string;
+begin
+  Result:= '';
+  var Q:= Query('SELECT COALESCE(s.signature, ''''), s.kind FROM refs r JOIN symbols s ON s.id = r.symbol_id ' +
+    'WHERE r.file_id = :a AND r.start_line = :b AND r.start_col = :c', [pFileId, pLine, pCol]);
+  try
+    if Q.Eof or not MatchStr(Q.Fields[1].AsString, ['var', 'local_var', 'param', 'field', 'const']) then Exit;
+    var Sig:= Q.Fields[0].AsString;
+    var Colon:= Pos(':', Sig);
+    if Colon > 0 then Sig:= Copy(Sig, Colon + 1, MaxInt);
+    var Stop:= Sig.IndexOfAny(['=', ';']);
+    if Stop >= 0 then Sig:= Copy(Sig, 1, Stop);
+    Result:= Trim(Sig);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ Does the argument prove the call stays on pOld: a variable the index types exactly as pOld (where pNew differs), or
+  a literal pNew's type cannot take? }
+function TOverloadPlanner.ArgStays(pSrc: TMaskedSource; const pSite: TCoSite; const pArg: TCoSpan;
+  const pOld, pNew: TCoParam): Boolean;
+begin
+  var Text:= CleanSlice(pSrc, pArg.First, pArg.Last);
+  if IsValidIdent(Text) then
+  begin
+    var At:= SkipBlanks(pSrc, pArg.First);
+    var L:= pSrc.LineOf(At);
+    var T:= SymbolTypeAt(pSite.FileId, L, At - pSrc.Starts[L] + 1);
+    Exit((T <> '') and (NormType(T) = NormType(pOld.TypeText)) and (NormType(pNew.TypeText) <> NormType(T)));
+  end;
+  var Fam:= LiteralFamily(Text);
+  Result:= (Fam <> '') and (Fam = TypeFamily(pOld.TypeText)) and (TypeFamily(pNew.TypeText) <> '') and
+    (TypeFamily(pNew.TypeText) <> Fam);
+end;
+
+procedure TOverloadPlanner.CheckSite(const pSite: TCoSite);
+begin
+  var Old:= FSet[pSite.Member];
+  var Where:= Format('%s:%d', [ExtractFileName(pSite.Path), pSite.Line]);
+  var Src:= Source(pSite.Path);
+  FReadFiles.AddOrSetValue(LowerCase(pSite.Path), pSite.Path);
+  var NameStart:= Src.OffsetOf(pSite.Line, pSite.Col);
+  var NameEnd:= Src.OffsetOf(pSite.Line, pSite.EndCol);
+  if not SameText(Copy(Src.Masked, NameStart, NameEnd - NameStart), FName) then
+    Refuse(corUnparsedSite, '%s: the call at %s is "%s"', [FReq.Target, Where, Trim(Copy(Src.Masked, NameStart,
+      NameEnd - NameStart))]);
+  var J:= SkipBlanks(Src, NameEnd);
+  if (J <= Length(Src.Masked)) and (Src.Masked[J] = '<') then
+    Refuse(corUnparsedSite, '%s: the call at %s names generic arguments', [FReq.Target, Where]);
+  var Args: TArray<TCoSpan>:= nil;
+  if (J <= Length(Src.Masked)) and (Src.Masked[J] = '(') then
+  begin
+    var Close:= MatchParen(Src, J);
+    if Close = 0 then Refuse(corUnparsedSite, '%s: the argument list at %s is not closed', [FReq.Target, Where]);
+    if CleanSlice(Src, J + 1, Close - 1) <> '' then Args:= SplitTop(Src, J + 1, Close - 1, ',');
+  end;
+  var K:= Length(Args);
+  if not Accepts(FNew, K) then Exit;
+  var Same:= True;
+  var Stays:= False;
+  for var I:= 0 to Min(K, Length(Old.Items)) - 1 do
+    if ParamKey(Old.Items[I]) <> ParamKey(FNew[I]) then
+    begin
+      Same:= False;
+      if ArgStays(Src, pSite, Args[I], Old.Items[I], FNew[I]) then Stays:= True;
+    end;
+  if Same then
+    Refuse(corAmbiguousCall, '%s: the call at %s passes %d argument(s), which the new overload %s takes with the same ' +
+      'types (E2251 ambiguous overloaded call)', [FReq.Target, Where, K, RenderList(FNew)]);
+  if not Stays then
+    Refuse(corAmbiguousCall, '%s: the call at %s passes %d argument(s) the new overload %s also takes; the plan ' +
+      'cannot prove it stays on %s%s', [FReq.Target, Where, K, RenderList(FNew), Old.QName, RenderList(Old.Items)]);
+end;
+
+{ An unresolved reference of the routine's name may be a call the index could not bind -- unless (library store
+  given) its file's uses closure is wholly known and does not reach the target's unit. }
+procedure TOverloadPlanner.CheckUnresolved;
+begin
+  var Q:= Query('SELECT r.file_id, f.path, r.start_line FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'WHERE r.symbol_id IS NULL AND r.name_text = :a COLLATE NOCASE AND r.kind IN (''call'', ''read'', ''member-access'') ' +
+    'AND NOT EXISTS (SELECT 1 FROM refs r2 JOIN call_edges e ON e.ref_id = r2.id WHERE r2.file_id = r.file_id ' +
+    'AND r2.start_line = r.start_line AND r2.start_col = r.start_col) ORDER BY f.path, r.start_line, r.start_col', [FName]);
+  try
+    while not Q.Eof do
+    begin
+      var Why:= 'no library store to prove its uses closure';
+      if FReq.LibraryStore <> nil then
+      begin
+        if FClosure = nil then FClosure:= TCsUnitClosure.Create(FStore, FReq.LibraryStore);
+        if not FClosure.MayReach(Q.Fields[0].AsLargeInt, [FTarget.FileId], Why) then
+        begin
+          Q.Next;
+          Continue;
+        end;
+      end;
+      Refuse(corAmbiguousCall, '%s: an unresolved reference %s at %s:%d may be a call the index could not bind (%s)',
+        [FReq.Target, FName, ExtractFileName(Q.Fields[1].AsString), Q.Fields[2].AsInteger, Why]);
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ One guarded edit replacing a whole line with pText (which may hold line breaks). }
+procedure TOverloadPlanner.AddLineEdit(pSrc: TMaskedSource; const pPath: string; pLine: Integer; const pText: string);
+begin
+  var E:= Default(TTextEdit);
+  E.FilePath:= pPath;
+  E.Kind:= tekReplaceLines;
+  E.Line:= pLine;
+  E.EndLine:= pLine;
+  E.Text:= pText;
+  E.ExpectText:= LineText(pSrc, pLine);
+  E.AtomGroup:= FGroup;
+  E.Owner:= FGroup;
+  FEdits.Add(E);
+end;
+
+{ The declaring header gains `overload;` (when it lacks it) and, for a separate declaration, the new declaration on
+  the next line; the new implementation follows the old one's `end;`. }
+procedure TOverloadPlanner.PlanEdits(const pBodyCall: string);
+begin
+  for var Path in [FDecl.Path, FImpl.Path] do
+    if not UnderRoots(Path) then
+      Refuse(corOutsideRoots, '%s: the header in %s lies outside the roots', [FReq.Target, ExtractFileName(Path)]);
+  var NewList:= if Length(FNew) = 0 then '' else RenderList(FNew);
+  var DSrc:= Source(FDecl.Path);
+  var DL:= DSrc.LineOf(FDecl.LastSemi);
+  var DText:= LineText(DSrc, DL);
+  if not FDecl.HasOverload then
+  begin
+    var Cut:= FDecl.LastSemi - DSrc.Starts[DL] + 1;
+    DText:= Copy(DText, 1, Cut) + ' overload;' + Copy(DText, Cut + 1, MaxInt);
+  end;
+  var ISrc:= Source(FImpl.Path);
+  var HL:= ISrc.LineOf(FImpl.NameStart);
+  var EL:= FTarget.ImplEnd;
+  var Where:= Format('%s:%d', [ExtractFileName(FImpl.Path), EL]);
+  if (EL <= ISrc.LineOf(FImpl.LastSemi)) or (EL >= Length(ISrc.Starts)) then
+    Refuse(corUnparsedSite, '%s: the implementation of %s sits on its header''s line', [Where, FName]);
+  if not SameText(Trim(Copy(ISrc.Masked, ISrc.Starts[EL], ISrc.LineEnd(EL) - ISrc.Starts[EL])), 'end;') then
+    Refuse(corUnparsedSite, '%s: the implementation of %s does not end on a line of its own ("end;")', [Where, FName]);
+  if not FImplOnly then
+  begin
+    var NL:= DSrc.LineOf(FDecl.NameStart);
+    DText:= DText + CCrLf + Copy(DSrc.Text, DSrc.Starts[NL], FDecl.NameStart - DSrc.Starts[NL]) + FName + NewList +
+      FDecl.ResultText + '; overload;';
+  end;
+  if DText <> LineText(DSrc, DL) then AddLineEdit(DSrc, FDecl.Path, DL, DText);
+  var HLine:= LineText(ISrc, HL);
+  var Indent:= Copy(HLine, 1, Length(HLine) - Length(TrimLeft(HLine)));
+  var Prefix:= Copy(ISrc.Text, ISrc.Starts[HL] + Length(Indent), FImpl.NameStart - ISrc.Starts[HL] - Length(Indent));
+  var Body:= Indent + CBodyIndent + (if FDecl.ResultText <> '' then 'Result := ' else '') + pBodyCall + ';';
+  AddLineEdit(ISrc, FImpl.Path, EL, LineText(ISrc, EL) + CCrLf + CCrLf + Indent + Prefix + FName + NewList +
+    FDecl.ResultText + ';' + (if FImplOnly then ' overload;' else '') + CCrLf + Indent + 'begin' + CCrLf + Body + CCrLf +
+    Indent + 'end;');
+end;
+
+{ Every file the plan edits or read a call from must be as the index saw it. }
+procedure TOverloadPlanner.CheckFresh;
+begin
+  for var E in FEdits do
+    FReadFiles.AddOrSetValue(LowerCase(E.FilePath), E.FilePath);
+  var Keys:= FReadFiles.Keys.ToArray;
+  TArray.Sort<string>(Keys);
+  for var K in Keys do
+    if not IsFileCurrent(FStore, FReadFiles[K]) then
+      Refuse(corStaleFile, '%s changed since it was indexed; reindex, then plan again', [ExtractFileName(FReadFiles[K])]);
+end;
+
+procedure TOverloadPlanner.Run(var pPlan: TCreateOverloadPlan);
+begin
+  if Trim(FReq.Target) = '' then Refuse(corBadRequest, 'no target routine given', []);
+  FindTarget;
+  CheckTarget;
+  ReadHeaders;
+  LoadSet;
+  if FTarget.ParentKind = 'class' then
+  begin
+    CheckPublished;
+    WalkHeritage(FTarget.ParentHeritage, 0, False);
+  end;
+  ParseRequest;
+  pPlan.Existing:= RenderList(FDecl.Items);
+  pPlan.NewList:= RenderList(FNew);
+  pPlan.BodyCall:= FName + (if Length(FBodyArgs) > 0 then '(' + string.Join(CArgSep, FBodyArgs) + ')' else '');
+  CheckCollision;
+  CheckSelfCall;
+  for var S in CollectSites do
+  begin
+    CheckSite(S);
+    var C: TCreateOverloadSite;
+    C.FilePath:= S.Path;
+    C.Line:= S.Line;
+    pPlan.CallSites:= pPlan.CallSites + [C];
+  end;
+  CheckUnresolved;
+  PlanEdits(pPlan.BodyCall);
+  CheckFresh;
+  FEdits.Sort(TComparer<TTextEdit>.Construct(
+    function(const pA, pB: TTextEdit): Integer
+    begin
+      Result:= CompareText(pA.FilePath, pB.FilePath);
+      if Result = 0 then Result:= pA.Line - pB.Line;
+    end));
+  pPlan.Edits:= FEdits.ToArray;
+end;
+
+function PlanCreateOverload(const pStore: ISymbolStore; const pRequest: TCreateOverloadRequest): TCreateOverloadPlan;
+begin
+  Result:= Default(TCreateOverloadPlan);
+  Result.Target:= pRequest.Target;
+  if (pStore = nil) or (pStore is not TSQLiteSymbolStore) then
+  begin
+    Result.Refusal:= corNoTarget;
+    Result.Reason:= 'no SQLite index';
+    Exit;
+  end;
+  var Planner:= TOverloadPlanner.Create(pStore, pRequest);
+  try
+    try
+      Planner.Run(Result);
+    except
+      on E: ECoRefused do
+      begin
+        Result.Refusal:= E.Why;
+        Result.Reason:= E.Message;
+        Result.Edits:= nil;
+        Result.CallSites:= nil;
+      end;
+    end;
+  finally
+    Planner.Free;
+  end;
+end;
+
+function RenderCreateOverloadPlan(const pPlan: TCreateOverloadPlan): string;
+begin
+  var Lines: TArray<string>:= ['create-overload ' + pPlan.Target];
+  if pPlan.Refused then
+    Lines:= Lines + [Format('refused: %s: %s', [CreateOverloadRefusalCode(pPlan.Refusal), pPlan.Reason])]
+  else
+  begin
+    Lines:= Lines + ['existing: ' + pPlan.Existing, 'new: ' + pPlan.NewList, 'body: ' + pPlan.BodyCall,
+      Format('call sites: %d', [Length(pPlan.CallSites)])];
+    for var E in pPlan.Edits do
+      if E.Kind = tekReplaceInLine then
+        Lines:= Lines + [Format('edit %s:%d:%d-%d "%s" -> "%s"', [ExtractFileName(E.FilePath), E.Line, E.Col, E.EndCol,
+          E.ExpectText, E.Text])]
+      else
+        Lines:= Lines + [Format('edit %s:%d-%d "%s" -> "%s"', [ExtractFileName(E.FilePath), E.Line, E.EndLine,
+          E.ExpectText, E.Text.Replace(CCrLf, '\n')])];
+  end;
+  Result:= string.Join(CCrLf, Lines);
+end;
+
+end.
