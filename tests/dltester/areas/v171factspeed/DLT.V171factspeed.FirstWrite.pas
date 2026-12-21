@@ -62,6 +62,12 @@ type
     [Test] procedure R2_RollbackDropsBoundRefs;
     /// <summary>R3: the include variant lands on the ref just written, bound or not.</summary>
     [Test] procedure R3_VariantTagsLastRef;
+    /// <summary>U1 (2.1): a rewrite of a file that has rows: a row whose routine keeps its id is updated in place, a row
+    /// that moves to another routine gets that routine's id, a new row is added -- the stored rows are the new ones.</summary>
+    [Test] procedure U1_RewriteMovesRowsBetweenRoutines;
+    /// <summary>A1 (2.1): GetTransitiveAncestors answers the same inside BeginAncestorBulk / EndAncestorBulk as outside:
+    /// a resolved chain, an unresolved leaf, and a class with no ancestor.</summary>
+    [Test] procedure A1_AncestorBulkSameAnswer;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -380,6 +386,121 @@ begin
     raise;
   end;
   Assert.AreEqual('a0|b2|c0', Scalar('SELECT group_concat(name_text || inc_variant, ''|'') FROM (SELECT * FROM refs ORDER BY id)'));
+end;
+
+procedure TDLV171FactSpeedTest.U1_RewriteMovesRowsBetweenRoutines;
+const
+  LINE_A = 10;
+  LINE_B = 20;
+
+  { One file with routines P0 and P1; one loop_facts row and one alias_events row per entry of pOwners (0 = P0,
+    1 = P1), with the line beside it. }
+  procedure Write(const pOwners, pLines: TArray<Integer>);
+  var
+    Tok: TFileTxToken;
+    F  : TExtFileFacts;
+    Ids: array[0..1] of Int64;
+  begin
+    Assert.AreEqual(Length(pOwners), Length(pLines), 'one line per row');
+    Tok:= FStore.OpenFileTx('v171u1.pas', 0, 'sha', 'delphi13');
+    try
+      for var I: Integer:= 0 to 1 do
+      begin
+        var S: TSymbol:= Default(TSymbol);
+        S.Kind         := skProcedure;
+        S.Name         := 'P' + IntToStr(I);
+        S.QualifiedName:= 'v171u1.P' + IntToStr(I);
+        S.ParentId     := -1;
+        S.StartLine    := I + 1;
+        S.EndLine      := I + 1;
+        S.StartCol     := 1;
+        Ids[I]:= FStore.UpsertSymbol(Tok, S);
+      end;
+      F:= Default(TExtFileFacts);
+      for var I: Integer:= 0 to High(pOwners) do  // dl:ok index-possibly-out-of-range@8b38 -- REVIEWED 2026-12-20 FACTSPEED2: equal lengths are asserted above the loop
+      begin
+        var Lp: TLoopFactRow:= Default(TLoopFactRow);
+        Lp.SymbolId := Ids[pOwners[I]];
+        Lp.Kind     := 'for';
+        Lp.StartLine:= pLines[I];
+        F.LoopFacts:= F.LoopFacts + [Lp];
+        var E: TAliasEventRow:= Default(TAliasEventRow);
+        E.SymbolId:= Ids[pOwners[I]];
+        E.EvKind  := 'free';
+        E.ViaKind := 'obj';
+        E.Line    := pLines[I];
+        F.AliasEvents:= F.AliasEvents + [E];
+      end;
+      FStore.PutExtFacts(Tok, F, nil);
+      FStore.CommitFileTx(Tok);
+    except
+      FStore.RollbackFileTx(Tok);
+      raise;
+    end;
+  end;
+
+  function Rows(const pTable, pLineCol: string): string;
+  begin
+    Result:= Scalar('SELECT group_concat(t.ordinal || '':'' || s.name || '':'' || t.' + pLineCol + ', ''|'') FROM ' +
+      '(SELECT * FROM ' + pTable + ' ORDER BY ordinal) t JOIN symbols s ON s.id = t.symbol_id');
+  end;
+
+begin
+  Write([0, 0], [LINE_A, LINE_A]);
+  Assert.AreEqual('0:P0:10|1:P0:10', Rows('loop_facts', 'start_line'), 'positive control: the first write');
+  Write([0, 1, 1], [LINE_B, LINE_A, LINE_B]);
+  Assert.AreEqual('0:P0:20|1:P1:10|2:P1:20', Rows('loop_facts', 'start_line'), 'loop_facts after the rewrite');
+  Assert.AreEqual('0:P0:20|1:P1:10|2:P1:20', Rows('alias_events', 'line'), 'alias_events after the rewrite');
+end;
+
+procedure TDLV171FactSpeedTest.A1_AncestorBulkSameAnswer;
+
+  function Text(const pAncs: TArray<TTypeAncestor>): string;
+  begin
+    Result:= '';
+    for var A: TTypeAncestor in pAncs do
+      Result:= Result + Format('%s/%s/%s/%d|', [A.Name, A.Kind, BoolToStr(A.Resolved, True), Ord(A.SymbolId > 0)]);  // dl:ok concat-in-loop -- REVIEWED 2026-12-20 FACTSPEED2: three ancestors at most
+  end;
+
+var
+  Ids: array[0..2] of Int64;
+  Tok: TFileTxToken;
+begin
+  Tok:= FStore.OpenFileTx('v171a1.pas', 0, 'sha', 'delphi13');
+  try
+    for var I: Integer:= 0 to 2 do
+    begin
+      var S: TSymbol:= Default(TSymbol);
+      S.Kind         := skClass;
+      S.Name         := 'TA' + IntToStr(I);
+      S.QualifiedName:= 'v171a1.TA' + IntToStr(I);
+      S.ParentId     := -1;
+      S.StartLine    := I + 1;
+      S.EndLine      := I + 1;
+      S.StartCol     := 1;
+      Ids[I]:= FStore.UpsertSymbol(Tok, S);
+    end;
+    FStore.CommitFileTx(Tok);
+  except
+    FStore.RollbackFileTx(Tok);
+    raise;
+  end;
+  { TA2 -> TA1 -> TA0 resolved, TA0 -> TObjectGone unresolved }
+  FObj.GetConnection.ExecSQL('INSERT INTO type_ancestors(symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id) ' +
+    'SELECT ?, 0, ''TA1'', ''class'', ?, file_id FROM symbols WHERE id = ?', [Ids[2], Ids[1], Ids[1]]);
+  FObj.GetConnection.ExecSQL('INSERT INTO type_ancestors(symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id) ' +
+    'SELECT ?, 0, ''TA0'', ''class'', ?, file_id FROM symbols WHERE id = ?', [Ids[1], Ids[0], Ids[0]]);
+  FObj.GetConnection.ExecSQL('INSERT INTO type_ancestors(symbol_id, ordinal, ancestor_name, ancestor_kind) VALUES (?, 0, ''TObjectGone'', ''class'')', [Ids[0]]);
+  var Outside: string:= Text(FStore.GetTransitiveAncestors(Ids[2])) + '#' + Text(FStore.GetTransitiveAncestors(Ids[0]));
+  Assert.AreEqual('TA1/class/True/1|TA0/class/True/1|TObjectGone/class/False/0|#TObjectGone/class/False/0|', Outside,
+    'positive control: the walk itself');
+  FStore.BeginAncestorBulk;
+  try
+    Assert.AreEqual(Outside, Text(FStore.GetTransitiveAncestors(Ids[2])) + '#' + Text(FStore.GetTransitiveAncestors(Ids[0])), 'inside the bulk');
+    Assert.AreEqual('', Text(FStore.GetTransitiveAncestors(High(Int64))), 'a symbol without rows');
+  finally
+    FStore.EndAncestorBulk;
+  end;
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;

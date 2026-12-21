@@ -299,7 +299,7 @@ type
       FHasFileFramework      : Integer      ; { 1.69 EXT169-STORE2 FWREC-2: -1 unprobed, 0 absent, 1 present -- see HasFileFramework }
       FHasDfmPasSymbol       : Integer      ;
       FHasClassRefQName      : Integer      ; { 1.69 CLASSREF-LIB: -1 unprobed, 0 absent, 1 present -- see HasClassRefQName } { 1.69 EXT169-STORE DFMOBJ-FIELD: -1 unprobed, 0 absent, 1 present -- see HasDfmPasSymbol }
-      FQExtFacts             : array[0..46] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@4b20 -- REVIEWED 2026-12-20 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 1.71 resize (plain inserts and probes)
+      FQExtFacts             : array[0..69] of TFDQuery; { 1.56 EXT-S / 1.61 EMIT: PutExtFacts statements, prepared on first use (ExtFactsSql) }  // dl:ok referenced-never-set@d355 -- REVIEWED 2026-12-20 FACTSPEED: FP -- the array ELEMENTS are assigned in PutExtFacts.Prepared (FQExtFacts[AIdx]:= Result); re-hashed after the 2.1 resize (plain inserts, probe, statements without FK columns)
       FQPutMustWrites        : TFDQuery     ; { 1.56 EXT-S (B5): symbol_facts.must_writes UPDATE, prepared on first use }
     FQInsSymbolFacts       : TFDQuery     ; { 1.63 F4: FQPutSymbolFacts' INSERT OR IGNORE twin, prepared on first use }
       FQInsSymbolDoc         : TFDQuery     ; { 1.65 X13: FQUpsertSymbolDoc's INSERT OR IGNORE twin, prepared on first use }
@@ -413,6 +413,8 @@ type
         call edge. The clear is DEFENSIVE: the sequence is reachable in code and
         was not reproduced as an observed wrong answer. }
       FLateAncCache: TDictionary<string, TSymbol>;
+      FAncRows               : TDictionary<Int64, TArray<TTypeAncestor>>; { 2.1 FACTSPEED: BeginAncestorBulk's copy of type_ancestors, symbol id -> direct rows by ordinal; nil = off }
+      FAncBulkDepth          : Integer      ;
       // Task 3c: ancestry-derived GUI-framework anchor (see
       // FrameworkAnchorForFile). Pure derivations of what is already in the
       // index -- no writes, so --no-write-back is unaffected.
@@ -526,6 +528,8 @@ type
       FClaims                : TObject;
       FQUpdateSymbol         : TFDQuery;
       FQUpdateSymbolPos      : TFDQuery; { 1.63 X1: positions-only rewrite of a claimed row, built by UpsertSymbol on first use }
+      FQUpdateSymbolPosNoFk  : TFDQuery     ; { 2.1 FACTSPEED: FQUpdateSymbolPos without impl_file_id, tried first }
+      FQUpdateSymbolNoFk     : TFDQuery     ; { 2.1 FACTSPEED: FQUpdateSymbol without file_id / parent_id, tried first }
       { Run counters for the calls-stage log line; cleared by ResetResolveScope. }
       FSymIdKept, FSymIdChanged, FSymIdAdded, FSymIdRemoved, FSymIdFiles: Integer;
       { 1.61 EMIT: in-place emit writes -- kept symbol rows rewritten / left alone, fact rows written
@@ -6244,6 +6248,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
+      /// <summary>Implements ISymbolStore.BeginAncestorBulk.</summary>
+      procedure BeginAncestorBulk;
+      /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
+      procedure EndAncestorBulk;
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -7773,6 +7781,10 @@ const
     at 8000 journalled pages against 1.2 us for the plain INSERT (two thirds of the facts phase). }
   EXT_PLAIN     = 23;
   EXT_PROBE     = 46;
+  { 2.1 FACTSPEED: EXT_NOFK + EXT_INS_x = the upsert whose DO UPDATE leaves out the foreign-key columns, for a row
+    whose stored foreign keys are the new ones (an update re-emits most rows under the same, reused symbol ids). The
+    rows whose foreign key changes keep EXT_INS_x (see TExtBatch.Route). }
+  EXT_NOFK      = 47;
   EXT_ASL_COLS  = 'file_id, ordinal, symbol_id, set_no, slot_kind, slot_name, slot_index, slot_sym, ref_kind, ' +
     'type_text, line, col';
   EXT_ASL_PARAMS = ':fid, :ord, :sid, :sn, :sk, :snm, :six, :ssy, :rfk, :tyt, :ln, :col';
@@ -7805,7 +7817,7 @@ const
 
 { INSERT .. ON CONFLICT(AKey) DO UPDATE SET <every other column> WHERE <any of them differs>: a row
   equal to the stored one matches the conflict, fails the WHERE and is not written (changes() = 0). }
-function ExtUpsertSql(const ATable, AKey, ACols, AParams: string): string;
+function ExtUpsertSql(const ATable, AKey, ACols, AParams: string; const AKeepOut: string = ''): string;
 var
   Keys: TArray<string>;
   Sets: string;
@@ -7816,7 +7828,7 @@ begin
   Diff:= '';
   for var C: string in ACols.Split([', ']) do
   begin
-    if MatchText(C, Keys) then Continue;
+    if MatchText(C, Keys) or MatchText(C, AKeepOut.Split([', '])) then Continue;
     Sets:= Sets + (if Sets = '' then '' else ', ') + C + ' = excluded.' + C;
     Diff:= Diff + (if Diff = '' then '' else ' OR ') + C + ' IS NOT excluded.' + C;
   end;
@@ -7825,8 +7837,36 @@ begin
 end;
 
 { The SQL of FQExtFacts[AIdx] (EXT_SEL_SYX .. EXT_INS_CAC). }
+{ The foreign-key columns of an EXT_INS_x statement that its DO UPDATE may change ('' = none). }
+function ExtFkCols(AIdx: Integer): string;
+begin
+  case AIdx of
+    EXT_INS_SYX                                                 : Result:= 'file_id';
+    EXT_INS_DFA, EXT_INS_LOOP, EXT_INS_CLA, EXT_INS_SE, EXT_INS_MSW, EXT_INS_AEV: Result:= 'symbol_id';
+    EXT_INS_ASL                                                 : Result:= 'symbol_id, slot_sym';
+    EXT_INS_ASM                                                 : Result:= 'symbol_id, via_symbol_id';
+  else
+    Result:= '';
+  end;
+end;
+
 function ExtFactsSql(AIdx: Integer): string;
 begin
+  if AIdx >= EXT_NOFK then
+  begin
+    { the EXT_INS_x text with the foreign-key columns left out of SET and of the difference test }
+    Result:= ExtFactsSql(AIdx - EXT_NOFK);
+    var Fks: string:= ExtFkCols(AIdx - EXT_NOFK);
+    if Fks = '' then Exit;
+    for var C: string in Fks.Split([', ']) do
+    begin
+      Result:= StringReplace(Result, ', ' + C + ' = excluded.' + C, '', []);
+      Result:= StringReplace(Result, 'SET ' + C + ' = excluded.' + C + ', ', 'SET ', []);
+      Result:= StringReplace(Result, ' OR ' + C + ' IS NOT excluded.' + C, '', []);
+      Result:= StringReplace(Result, 'WHERE ' + C + ' IS NOT excluded.' + C + ' OR ', 'WHERE ', []);
+    end;
+    Exit;
+  end;
   if (AIdx >= EXT_PLAIN) and (AIdx < EXT_PROBE) then
   begin
     Result:= ExtFactsSql(AIdx - EXT_PLAIN);
@@ -8174,6 +8214,7 @@ const
 function IsExtUpsert(AIdx: Integer): Boolean;
 begin
   if (AIdx >= EXT_PLAIN) and (AIdx < EXT_PROBE) then Exit(True);
+  if AIdx >= EXT_NOFK then Exit(True);
   Result:= AIdx in [EXT_INS_SYX, EXT_INS_DFA, EXT_INS_LOOP, EXT_INS_CLA, EXT_INS_SE, EXT_INS_MSW, EXT_INS_CAC,
     EXT_INS_ASL, EXT_INS_AEV, EXT_INS_ASM];
 end;
@@ -8185,14 +8226,20 @@ type
     order; a name out of order is still found, by name. }
   TExtBatch = record
   strict private
-    FQuery: TFDQuery;
-    FRow  : Integer;
-    FNext : Integer;
+    FQ   : array[0..1] of TFDQuery; { 0 = the main statement, 1 = the alternative (Route) }
+    FRows: array[0..1] of Integer ;
+    FCur : Integer;
+    FNext: Integer;
+    FOld : TDictionary<string, string>;
     function Param(const AName: string): TFDParam;
+    procedure FlushOne(AWhich: Integer);
   public
     Written: Int64; { rows inserted or updated }
     Same   : Int64; { rows equal to the stored one, left alone }
-    procedure Start(AQuery: TFDQuery);
+    procedure Start(AQuery: TFDQuery; AAlt: TFDQuery = nil; AOld: TDictionary<string, string> = nil);
+    { 2.1 FACTSPEED: the next row goes to the alternative statement when the stored row of AKey has other foreign
+      keys than AFks; otherwise to the main one. Call before the row's first value. }
+    procedure Route(const AKey, AFks: string);
     procedure Int(const AName: string; AValue: Int64);
     procedure OptInt(const AName: string; AValue: Int64); { NULL unless > 0: an optional symbol id }
     procedure Text(const AName, AValue: string);
@@ -8203,58 +8250,79 @@ type
 
 function TExtBatch.Param(const AName: string): TFDParam;
 begin
-  Result:= FQuery.Params[FNext];
-  if Result.Name <> AName then Result:= FQuery.ParamByName(AName);
-  FNext:= (FNext + 1) mod FQuery.Params.Count;
+  Result:= FQ[FCur].Params[FNext];
+  if Result.Name <> AName then Result:= FQ[FCur].ParamByName(AName);
+  FNext:= (FNext + 1) mod FQ[FCur].Params.Count;
 end;
 
-procedure TExtBatch.Start(AQuery: TFDQuery);
+procedure TExtBatch.Start(AQuery: TFDQuery; AAlt: TFDQuery; AOld: TDictionary<string, string>);
 begin
-  FQuery:= AQuery;
-  FRow  := 0;
-  FNext := 0;
+  FQ[0]   := AQuery;
+  FQ[1]   := AAlt;
+  FOld    := AOld;
+  FRows[0]:= 0;
+  FRows[1]:= 0;
+  FCur    := 0;
+  FNext   := 0;
+end;
+
+procedure TExtBatch.Route(const AKey, AFks: string);
+var
+  Stored: string;
+begin
+  FCur:= 0;
+  if (FQ[1] <> nil) and (FOld <> nil) and FOld.TryGetValue(AKey, Stored) and (Stored <> AFks) then FCur:= 1;
 end;
 
 procedure TExtBatch.Int(const AName: string; AValue: Int64);
 begin
-  Param(AName).AsLargeInts[FRow]:= AValue;
+  Param(AName).AsLargeInts[FRows[FCur]]:= AValue;
 end;
 
 procedure TExtBatch.OptInt(const AName: string; AValue: Int64);
 begin
-  if AValue > 0 then Int(AName, AValue) else Param(AName).Clear(FRow);
+  if AValue > 0 then Int(AName, AValue) else Param(AName).Clear(FRows[FCur]);
 end;
 
 procedure TExtBatch.Text(const AName, AValue: string);
 begin
-  Param(AName).AsWideStrings[FRow]:= AValue;
+  Param(AName).AsWideStrings[FRows[FCur]]:= AValue;
 end;
 
 procedure TExtBatch.OptText(const AName, AValue: string);
 begin
-  if AValue <> '' then Text(AName, AValue) else Param(AName).Clear(FRow);
+  if AValue <> '' then Text(AName, AValue) else Param(AName).Clear(FRows[FCur]);
 end;
 
 procedure TExtBatch.EndRow;
 begin
-  Inc(FRow);
+  Inc(FRows[FCur]);
   FNext:= 0;
-  if FRow = EXT_PUT_CHUNK then Flush;
+  if FRows[FCur] = EXT_PUT_CHUNK then FlushOne(FCur);
+  FCur:= 0;
+end;
+
+procedure TExtBatch.FlushOne(AWhich: Integer);
+begin
+  if FRows[AWhich] = 0 then Exit;  // dl:ok index-possibly-out-of-range@0aa7 -- REVIEWED 2026-12-20 FACTSPEED2: AWhich is 0 or 1 (FlushOne(FCur), FlushOne(0/1)); FCur is set only to 0 or 1
+  FQ[AWhich].Execute(FRows[AWhich]);
+  Inc(Written, FQ[AWhich].RowsAffected);
+  Inc(Same, FRows[AWhich] - FQ[AWhich].RowsAffected);
+  FRows[AWhich]:= 0;
 end;
 
 procedure TExtBatch.Flush;
 begin
-  if FRow = 0 then Exit;
-  FQuery.Execute(FRow);
-  Inc(Written, FQuery.RowsAffected);
-  Inc(Same, FRow - FQuery.RowsAffected);
-  FRow:= 0;
+  { the alternative's rows exist already (an update keeps their rowid), so their order against the main rows is free }
+  FlushOne(0);
+  FlushOne(1);
 end;
 procedure TSQLiteSymbolStore.PutExtFacts(const AToken: TFileTxToken; const AFacts: TExtFileFacts;
   const ASymbolIds: TDictionary<Integer, Int64>);
 var
   Batch  : TExtBatch;
   NoFacts: Boolean  ; { FileHasNoFacts, asked once }
+  OldFks : TDictionary<string, string>; { key -> stored foreign keys of the table being written; see StartRouted }
 
   function Prepared(AIdx: Integer): TFDQuery;
   var
@@ -8316,10 +8384,44 @@ var
     end;
   end;
 
-  { The insert of one ordinal-keyed table: ordinals are 0 .. n-1, so a file without rows cannot conflict. }
-  function InsertFor(AInsIdx: Integer): TFDQuery;
+  { 2.1 FACTSPEED: an update of a file that has rows: the upsert without foreign keys in DO UPDATE for every row,
+    the full one for the rows whose stored foreign keys differ (TExtBatch.Route). AKeyExpr / the foreign keys are read
+    as Route's caller writes them: key text, then the foreign-key values joined with '|', NULL as ''. }
+  procedure StartRouted(AInsIdx: Integer; const ATable, AKeyExpr: string);
+  var
+    FkExpr: string;
+    RQ    : TFDQuery;
   begin
-    Result:= Prepared(if NoFacts then EXT_PLAIN + AInsIdx else AInsIdx);
+    FkExpr:= '';
+    for var C: string in ExtFkCols(AInsIdx).Split([', ']) do
+      FkExpr:= FkExpr + (if FkExpr = '' then '' else ' || ''|'' || ') + 'coalesce(CAST(' + C + ' AS TEXT), '''')';
+    OldFks.Clear;
+    RQ:= TFDQuery.Create(nil);
+    try
+      RQ.Connection:= FConn;
+      RQ.SQL.Text  := 'SELECT CAST(' + AKeyExpr + ' AS TEXT), ' + FkExpr + ' FROM ' + ATable + ' WHERE file_id = :fid';
+      RQ.ParamByName('fid').AsLargeInt:= AToken.FileId;
+      RQ.Open;
+      while not RQ.Eof do
+      begin
+        OldFks.AddOrSetValue(RQ.Fields[0].AsString, RQ.Fields[1].AsString);
+        RQ.Next;
+      end;
+    finally
+      RQ.Free;
+    end;
+    Batch.Start(Prepared(EXT_NOFK + AInsIdx), Prepared(AInsIdx), OldFks);
+  end;
+
+  function Opt(AValue: Int64): string;
+  begin
+    Result:= if AValue > 0 then IntToStr(AValue) else '';
+  end;
+
+  { The insert of one ordinal-keyed table: ordinals are 0 .. n-1, so a file without rows cannot conflict. }
+  procedure StartFor(AInsIdx: Integer; const ATable: string);
+  begin
+    if NoFacts then Batch.Start(Prepared(EXT_PLAIN + AInsIdx)) else StartRouted(AInsIdx, ATable, 'ordinal');
   end;
 
   { True when two symbol_extras rows of the file name one stored symbol (the later must win: upsert). }
@@ -8399,9 +8501,11 @@ var
             VQ.Close;
           end;
         end;
-        Batch.Start(Prepared(if NoFacts and not StringPartsRepeat then EXT_PLAIN + EXT_INS_SE else EXT_INS_SE));
+        if NoFacts then Batch.Start(Prepared(if StringPartsRepeat then EXT_INS_SE else EXT_PLAIN + EXT_INS_SE))
+        else StartRouted(EXT_INS_SE, 'string_exprs', 'ordinal || '':'' || part_index');
         for var S: TStringExprPartRow in AFacts.StringExprs do
         begin
+          Batch.Route(IntToStr(S.Ordinal) + ':' + IntToStr(S.PartIndex), Opt(S.SymbolId));
           Batch.Int('fid', AToken.FileId);
           Batch.Int('ord', S.Ordinal);
           Batch.Int('pi', S.PartIndex);
@@ -8446,10 +8550,11 @@ var
   begin
     if Length(AFacts.MemberStringWrites) > 0 then
     begin
-      Batch.Start(InsertFor(EXT_INS_MSW));
+      StartFor(EXT_INS_MSW, 'member_string_writes');
       for J:= 0 to High(AFacts.MemberStringWrites) do
       begin
         var W: TMemberStringWriteRow:= AFacts.MemberStringWrites[J];
+        Batch.Route(IntToStr(J), Opt(W.SymbolId));
         Batch.Int('fid', AToken.FileId);
         Batch.Int('ord', J);
         Batch.OptInt('sid', W.SymbolId);
@@ -8530,10 +8635,11 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(InsertFor(EXT_INS_ASL));
+    StartFor(EXT_INS_ASL, 'alias_slots');
     for var S: TAliasSlotRow in AFacts.AliasSlots do
     begin
       if S.SymbolId <= 0 then Continue;
+      Batch.Route(IntToStr(N), IntToStr(S.SymbolId) + '|' + Opt(S.SlotSym));
       Batch.Int('fid', AToken.FileId);
       Batch.Int('ord', N);
       Batch.Int('sid', S.SymbolId);
@@ -8559,10 +8665,11 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(InsertFor(EXT_INS_AEV));
+    StartFor(EXT_INS_AEV, 'alias_events');
     for var E: TAliasEventRow in AFacts.AliasEvents do
     begin
       if E.SymbolId <= 0 then Continue;
+      Batch.Route(IntToStr(N), IntToStr(E.SymbolId));
       Batch.Int('fid', AToken.FileId);
       Batch.Int('ord', N);
       Batch.Int('sid', E.SymbolId);
@@ -8588,10 +8695,11 @@ var
     N: Integer;
   begin
     N:= 0;
-    Batch.Start(InsertFor(EXT_INS_ASM));
+    StartFor(EXT_INS_ASM, 'alias_summaries');
     for var M: TAliasSummaryRow in AFacts.AliasSummaries do
     begin
       if (M.SymbolId <= 0) or (M.Depth <> 0) then Continue;
+      Batch.Route(IntToStr(N), IntToStr(M.SymbolId) + '|' + Opt(M.ViaSymbolId));
       Batch.Int('fid', AToken.FileId);
       Batch.Int('ord', N);
       Batch.Int('sid', M.SymbolId);
@@ -8619,6 +8727,8 @@ begin
   var Mark: Int64:= TStopwatch.GetTimeStamp;
   Batch  := Default(TExtBatch);
   NoFacts:= FileHasNoFacts;
+  OldFks := TDictionary<string, string>.Create;
+  try
   OldSyx:= TDictionary<Int64, Boolean>.Create;
   try
     if not NoFacts then
@@ -8637,10 +8747,12 @@ begin
       end;
     end;
     { keyed on the symbol id, which belongs to one file: no old row of this file = nothing to conflict with }
-    Batch.Start(Prepared(if NoFacts and not ExtrasRepeatASymbol then EXT_PLAIN + EXT_INS_SYX else EXT_INS_SYX));
+    if NoFacts then Batch.Start(Prepared(if ExtrasRepeatASymbol then EXT_INS_SYX else EXT_PLAIN + EXT_INS_SYX))
+    else StartRouted(EXT_INS_SYX, 'symbol_extras', 'symbol_id');
     for var X in AFacts.SymbolExtras do
     begin
       if (ASymbolIds = nil) or not ASymbolIds.TryGetValue(X.SymbolIdx, Sid) then Continue;
+      Batch.Route(IntToStr(Sid), IntToStr(AToken.FileId));
       Batch.Int('sid', Sid);
       Batch.Int('fid', AToken.FileId);
       Batch.Int('nr', X.NoReturn);
@@ -8666,10 +8778,11 @@ begin
   end;
   if Length(AFacts.DsFieldAccesses) > 0 then
   begin
-    Batch.Start(InsertFor(EXT_INS_DFA));
+    StartFor(EXT_INS_DFA, 'ds_field_accesses');
     for I:= 0 to High(AFacts.DsFieldAccesses) do
     begin
       var A: TDsFieldAccessRow:= AFacts.DsFieldAccesses[I];
+      Batch.Route(IntToStr(I), IntToStr(A.SymbolId));
       Batch.Int('fid', AToken.FileId);
       Batch.Int('sid', A.SymbolId);
       Batch.Int('ord', I);
@@ -8700,10 +8813,11 @@ begin
   TrimTail(EXT_TRIM_DFA, Length(AFacts.DsFieldAccesses));
   if Length(AFacts.LoopFacts) > 0 then
   begin
-    Batch.Start(InsertFor(EXT_INS_LOOP));
+    StartFor(EXT_INS_LOOP, 'loop_facts');
     for I:= 0 to High(AFacts.LoopFacts) do
     begin
       var L: TLoopFactRow:= AFacts.LoopFacts[I];
+      Batch.Route(IntToStr(I), IntToStr(L.SymbolId));
       Batch.Int('fid', AToken.FileId);
       Batch.Int('sid', L.SymbolId);
       Batch.Int('ord', I);
@@ -8724,10 +8838,11 @@ begin
   TrimTail(EXT_TRIM_LOOP, Length(AFacts.LoopFacts));
   if Length(AFacts.CallLiteralArgs) > 0 then
   begin
-    Batch.Start(InsertFor(EXT_INS_CLA));
+    StartFor(EXT_INS_CLA, 'call_literal_args');
     for I:= 0 to High(AFacts.CallLiteralArgs) do
     begin
       var C: TCallLiteralArgRow:= AFacts.CallLiteralArgs[I];
+      Batch.Route(IntToStr(I), Opt(C.SymbolId));
       Batch.Int('fid', AToken.FileId);
       Batch.Int('ord', I);
       Batch.OptInt('sid', C.SymbolId);
@@ -8760,6 +8875,9 @@ begin
   end;
   Inc(FEmitExtWritten, Batch.Written);
   Inc(FEmitExtSame, Batch.Same);
+  finally
+    OldFks.Free;
+  end;
   AtomicIncrement(GPutExtFactsTicks, TStopwatch.GetTimeStamp - Mark);
 end;
 
@@ -11119,12 +11237,15 @@ begin
   FScopeTypeUsers.Free;
   FScopeReshaped.Free;
   FLateAncCache.Free;
+  FAncRows.Free;
   FQInsertFile.Free;
   FQUpsertFile.Free;
   FQFileStamp.Free;
   FQInsertSymbol.Free;
   FQUpdateSymbol.Free;
   FQUpdateSymbolPos.Free;
+  FQUpdateSymbolPosNoFk.Free;
+  FQUpdateSymbolNoFk.Free;
   FClaims.Free;
   FQInsertTrigram.Free;
   FQInsertRef.Free;
@@ -15262,7 +15383,24 @@ begin
           FQUpdateSymbolPos.ParamByName('isl').AsInteger := ASymbol.ImplStartLine;
           FQUpdateSymbolPos.ParamByName('iel').AsInteger := ASymbol.ImplEndLine;
           FQUpdateSymbolPos.ParamByName('id' ).AsLargeInt:= OldId;
-          FQUpdateSymbolPos.ExecSQL;
+          { 2.1 FACTSPEED: the same UPDATE without impl_file_id first, for the rows whose pairing it leaves as it is
+            (none, or no own body). A foreign-key column in SET gives the statement a savepoint of its own, whose
+            release walks the file's sub-journal: 470 us instead of 6 us a row on a big index. }
+          if FQUpdateSymbolPosNoFk = nil then
+          begin
+            FQUpdateSymbolPosNoFk:= TFDQuery.Create(nil);
+            FQUpdateSymbolPosNoFk.Connection:= FConn;
+            FQUpdateSymbolPosNoFk.SQL.Text:= 'UPDATE symbols SET start_line = :sl, start_col = :sc, end_line = :el, ' +
+              'end_col = :ec, ' +
+              'impl_start_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_start_line ELSE :isl END, ' +
+              'impl_end_line = CASE WHEN :isl = 0 AND impl_file_id IS NOT NULL THEN impl_end_line ELSE :iel END ' +
+              'WHERE id = :id AND (impl_file_id IS NULL OR :isl = 0)';
+          end;
+          for var PN: string in ['sl', 'sc', 'el', 'ec', 'isl', 'iel'] do
+            FQUpdateSymbolPosNoFk.ParamByName(PN).AsInteger:= FQUpdateSymbolPos.ParamByName(PN).AsInteger;
+          FQUpdateSymbolPosNoFk.ParamByName('id').AsLargeInt:= OldId;
+          FQUpdateSymbolPosNoFk.ExecSQL;
+          if FQUpdateSymbolPosNoFk.RowsAffected = 0 then FQUpdateSymbolPos.ExecSQL;
           Inc(FEmitSymWritten);
         end;
       end
@@ -15278,8 +15416,27 @@ begin
           NoteGoneSymbolNames('id = ' + IntToStr(OldId));
           if TableExists('symbol_names') then FConn.ExecSQL('INSERT OR IGNORE INTO symbol_names(name) VALUES (?)', [ASymbol.Name]);
         end;
-        FQUpdateSymbol.ExecSQL;
-        if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
+        { 2.1 FACTSPEED: the row keeps its file (claims are per file) and usually its parent: then the UPDATE without
+          those two foreign-key columns does it, with no statement savepoint (see FQUpdateSymbolPosNoFk) }
+        if FQUpdateSymbolNoFk = nil then
+        begin
+          FQUpdateSymbolNoFk:= TFDQuery.Create(nil);
+          FQUpdateSymbolNoFk.Connection:= FConn;
+          FQUpdateSymbolNoFk.SQL.Text:= StringReplace(StringReplace(FQUpdateSymbol.SQL.Text,
+            'UPDATE symbols SET file_id = :fid, parent_id = :pid, ', 'UPDATE symbols SET ', []),
+            'WHERE id = :id AND (', 'WHERE id = :id AND file_id IS :fid AND parent_id IS :pid AND (', []);
+          for var P: Integer:= 0 to FQUpdateSymbol.Params.Count - 1 do
+            FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name).DataType:= FQUpdateSymbol.Params[P].DataType;
+        end;
+        for var P: Integer:= 0 to FQUpdateSymbol.Params.Count - 1 do
+          FQUpdateSymbolNoFk.ParamByName(FQUpdateSymbol.Params[P].Name).Value:= FQUpdateSymbol.Params[P].Value;
+        FQUpdateSymbolNoFk.ExecSQL;
+        if FQUpdateSymbolNoFk.RowsAffected > 0 then Inc(FEmitSymWritten)
+        else
+        begin
+          FQUpdateSymbol.ExecSQL; { another parent, or nothing to write at all }
+          if FQUpdateSymbol.RowsAffected > 0 then Inc(FEmitSymWritten) else Inc(FEmitSymSame);
+        end;
       end;
       { inc_variant defaults to 0 on an insert and TagSymbolIncVariant sets it next. }
       if Claims.FOldIncNonZero.ContainsKey(OldId) then
@@ -15870,7 +16027,9 @@ begin
     Q.SQL.Add('    JOIN chain ON ta.symbol_id = chain.sid');
     Q.SQL.Add('   WHERE ta.ancestor_symbol_id IS NOT NULL');
     Q.SQL.Add(')');
-    Q.SQL.Add('SELECT DISTINCT s.name FROM symbols s JOIN chain ON s.parent_id = chain.sid');
+    { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
+      (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
+    Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
     Q.ParamByName('n').DataType:= ftString;
     Q.Prepare;
     for N in FScopeTypesAfter.Keys do
@@ -15964,7 +16123,9 @@ begin
     Q.SQL.Add('    JOIN chain ON ta.symbol_id = chain.sid');
     Q.SQL.Add('   WHERE ta.ancestor_symbol_id IS NOT NULL');
     Q.SQL.Add(')');
-    Q.SQL.Add('SELECT DISTINCT s.name FROM symbols s JOIN chain ON s.parent_id = chain.sid');
+    { 2.1 FACTSPEED: chain first. With `symbols s JOIN chain` SQLite walked the whole name index for the DISTINCT
+      (1.4 s a type on the 2.36 M-symbol library, 890 s of a 100-file update); now idx_symbols_parent per chain row. }
+    Q.SQL.Add('SELECT DISTINCT s.name FROM chain CROSS JOIN symbols s ON s.parent_id = chain.sid');
     Q.ParamByName('n').DataType:= ftString;
     Q.Prepare;
     for N in FScopeTypesBefore.Keys do
@@ -28319,6 +28480,64 @@ begin
   ResetResolveScope;
 end; // procedure
 
+{ The rows one GetTransitiveAncestors hop reads, exactly as that loop maps them (resolved / unresolved, no
+  ResolvedName), for every symbol at once. }
+procedure TSQLiteSymbolStore.BeginAncestorBulk;
+var
+  Q      : TFDQuery;
+  Grouped: TObjectDictionary<Int64, TList<TTypeAncestor>>;
+  L      : TList<TTypeAncestor>;
+begin
+  Inc(FAncBulkDepth);
+  if FAncRows <> nil then Exit;
+  Grouped:= TObjectDictionary<Int64, TList<TTypeAncestor>>.Create([doOwnsValues]);
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT symbol_id, ordinal, ancestor_name, ancestor_kind, ancestor_symbol_id, ancestor_file_id, ' +
+                   'ancestor_type_args FROM type_ancestors ORDER BY symbol_id, ordinal';
+    Q.Open;
+    var FSid : TField:= Q.FieldByName('symbol_id');
+    var FOrd : TField:= Q.FieldByName('ordinal');
+    var FName: TField:= Q.FieldByName('ancestor_name');
+    var FKind: TField:= Q.FieldByName('ancestor_kind');
+    var FAid : TField:= Q.FieldByName('ancestor_symbol_id');
+    var FAfid: TField:= Q.FieldByName('ancestor_file_id');
+    var FArgs: TField:= Q.FindField('ancestor_type_args');
+    while not Q.Eof do
+    begin
+      var A: TTypeAncestor;
+      A.Ordinal     := FOrd.AsInteger;
+      A.Name        := FName.AsString;
+      A.Kind        := FKind.AsString;
+      A.TypeArgs    := if FArgs <> nil then FArgs.AsString else '';
+      A.ResolvedName:= '';
+      A.Resolved    := not FAid.IsNull;
+      A.SymbolId    := if A.Resolved then FAid.AsLargeInt else 0;
+      A.FileId      := if A.Resolved then FAfid.AsLargeInt else 0;
+      var Sid: Int64:= FSid.AsLargeInt;
+      if not Grouped.TryGetValue(Sid, L) then
+      begin
+        L:= TList<TTypeAncestor>.Create;
+        Grouped.Add(Sid, L);
+      end;
+      L.Add(A);
+      Q.Next;
+    end;
+    FAncRows:= TDictionary<Int64, TArray<TTypeAncestor>>.Create(Grouped.Count);
+    for var P in Grouped do FAncRows.Add(P.Key, P.Value.ToArray);
+  finally
+    Q.Free;
+    Grouped.Free;
+  end;
+end;
+
+procedure TSQLiteSymbolStore.EndAncestorBulk;
+begin
+  if FAncBulkDepth > 0 then Dec(FAncBulkDepth);
+  if FAncBulkDepth = 0 then FreeAndNil(FAncRows);
+end;
+
 function TSQLiteSymbolStore.GetTransitiveAncestors(ASymbolId: Int64): TArray<TTypeAncestor>;
 { BFS over type_ancestors. Resolved edges are expanded (recurse into the
   ancestor's own edges). An edge the INDEX left unresolved is no longer an
@@ -28357,6 +28576,12 @@ begin
       var Cur:= Queue.Dequeue;
       var Direct: TArray<TTypeAncestor>;
       SetLength(Direct, 0);
+      if FAncRows <> nil then { 2.1 FACTSPEED: BeginAncestorBulk's copy -- the same rows the query below reads }
+      begin
+        if not FAncRows.TryGetValue(Cur, Direct) then Direct:= nil;
+      end
+      else
+      begin
       Q.ParamByName('sid').AsLargeInt:= Cur;
       Q.Open;
       while not Q.Eof do
@@ -28387,6 +28612,7 @@ begin
         Q.Next;
       end;
       Q.Close;
+      end;
       for var LItem in Direct do
       begin
         var A  : TTypeAncestor:= LItem;
