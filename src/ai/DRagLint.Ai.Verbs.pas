@@ -205,7 +205,7 @@ begin
   end;
   var Ctx:= Default(TAiDescribeContext);
   var Err: string;
-  Ctx.Settings:= LoadAiDescribeSettings(DragLintSettingsPath, Err);
+  Ctx.Settings:= LoadAiDescribeSettingsCached(DragLintSettingsPath, Err);
   if Err <> '' then
   begin
     Writeln(ErrOutput, 'describe: ' + Err);

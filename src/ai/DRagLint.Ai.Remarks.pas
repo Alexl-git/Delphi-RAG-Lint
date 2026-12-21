@@ -158,7 +158,7 @@ end;
 function AiRemarksRefusal: string;
 begin
   var Err: string;
-  var Settings:= LoadAiDescribeSettings(DragLintSettingsPath, Err);
+  var Settings:= LoadAiDescribeSettingsCached(DragLintSettingsPath, Err);
   if Err <> '' then
     Exit(Err);
   Result:= if AiDescribeDisabledByPolicy or not Settings.Enabled then AiDescribeRefusal(Settings) else '';

@@ -60,6 +60,8 @@ type
     MaxTokens  : Integer;
     /// <summary>Connect / response timeout in seconds.</summary>
     TimeoutSec : Integer;
+    /// <summary>Byte cap of the facts packet ask builds (aiDescribe.maxFactsBytes); default 131072 (128 KiB).</summary>
+    MaxFactsBytes: Integer;
   end;
 
   /// <summary>One HTTP request of the transport.</summary>
@@ -133,6 +135,25 @@ function DefaultAiDescribeSettings: TAiDescribeSettings;
 /// <returns>The settings, each missing key at its default.</returns>
 function LoadAiDescribeSettings(const pPath: string; out pError: string): TAiDescribeSettings;
 
+/// <summary>LoadAiDescribeSettings, parsed at most ONCE per process per path (every ask reads the cap, --describe reads the rest).</summary>
+/// <param name="pPath">The settings file.</param>
+/// <param name="pError">'' on success; otherwise what is wrong with the file (the defaults are returned). The error is cached with the settings.</param>
+/// <returns>The settings, each missing key at its default.</returns>
+/// <remarks>Not thread-safe; the verbs run on the main thread. A file edited mid-process is not re-read: use AiSettingsCacheReset.</remarks>
+function LoadAiDescribeSettingsCached(const pPath: string; out pError: string): TAiDescribeSettings;
+
+/// <summary>How many times LoadAiDescribeSettingsCached really parsed a file since the last reset (the counter the tests read).</summary>
+/// <returns>Parses done.</returns>
+function AiSettingsParseCount: Integer;
+
+/// <summary>Empties the per-process settings cache and zeroes the parse counter.</summary>
+procedure AiSettingsCacheReset;
+
+/// <summary>The one-line warning for a malformed settings.json, for verbs that do not otherwise need the aiDescribe section.</summary>
+/// <param name="pError">The error LoadAiDescribeSettings returned.</param>
+/// <returns>'' for an empty error; else 'warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): ' + the error.</returns>
+function AiSettingsWarning(const pError: string): string;
+
 /// <summary>Whether the organisation kill switch (DRAGLINT_AI_DESCRIBE=0) is set.</summary>
 /// <returns>True when the description layer is disabled by policy.</returns>
 function AiDescribeDisabledByPolicy: Boolean;
@@ -162,7 +183,7 @@ function PrivacyLeaks(const pBody: string): TArray<string>;
 /// <param name="pAnswer">The model's text.</param>
 /// <param name="pFactsJson">The packet it was written from.</param>
 /// <returns>Ok with the ASCII-folded text, or the reason it was rejected (empty, too long, no citation, unknown id,
-/// an uncited sentence that carries a number or a node name).</returns>
+/// an uncited sentence that carries a number or a node name, or a packet that is not schema dl-chart-facts/2).</returns>
 function ValidateDescription(const pAnswer, pFactsJson: string): TAiValidation;
 
 /// <summary>Reads the answer out of an OpenAI-compatible chat response.</summary>
@@ -231,6 +252,7 @@ begin
   Result.SendPaths:= aspRelative;
   Result.MaxTokens:= DEFAULT_MAX_TOKENS;
   Result.TimeoutSec:= DEFAULT_TIMEOUT_SEC;
+  Result.MaxFactsBytes:= FACTS_MAX_BYTES;
 end;
 
 function LoadAiDescribeSettings(const pPath: string; out pError: string): TAiDescribeSettings;
@@ -272,10 +294,55 @@ begin
         Result.SendPaths:= if SameText(S, 'basename') then aspBasename else if SameText(S, 'none') then aspNone else aspRelative;
       if Sec.TryGetValue<Integer>('maxTokens', N) and (N > 0) then Result.MaxTokens:= N;
       if Sec.TryGetValue<Integer>('timeoutSec', N) and (N > 0) then Result.TimeoutSec:= N;
+      if Sec.TryGetValue<Integer>('maxFactsBytes', N) and (N > 0) then Result.MaxFactsBytes:= N;
     end;
   finally
     Root.Free;
   end;
+end;
+
+type
+  TCachedSettings = record
+    Settings: TAiDescribeSettings;
+    Error   : string;
+  end;
+
+var
+  GSettingsCache: TDictionary<string, TCachedSettings>;
+  GParseCount   : Integer;
+
+function LoadAiDescribeSettingsCached(const pPath: string; out pError: string): TAiDescribeSettings;
+begin
+  if GSettingsCache = nil then
+    GSettingsCache:= TDictionary<string, TCachedSettings>.Create;
+  var Key:= if pPath = '' then '' else ExpandFileName(pPath);
+  var Hit: TCachedSettings;
+  if not GSettingsCache.TryGetValue(Key, Hit) then
+  begin
+    Hit.Settings:= LoadAiDescribeSettings(pPath, Hit.Error);
+    GSettingsCache.Add(Key, Hit);
+    Inc(GParseCount);
+  end;
+  pError:= Hit.Error;
+  Result:= Hit.Settings;
+end;
+
+function AiSettingsParseCount: Integer;
+begin
+  Result:= GParseCount;
+end;
+
+procedure AiSettingsCacheReset;
+begin
+  if GSettingsCache <> nil then
+    GSettingsCache.Clear;
+  GParseCount:= 0;
+end;
+
+function AiSettingsWarning(const pError: string): string;
+begin
+  Result:= if pError = '' then '' else
+    'warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): ' + pError;
 end;
 
 function AiDescribeDisabledByPolicy: Boolean;
@@ -440,6 +507,14 @@ begin
     var Root:= TJSONObject.ParseJSONValue(pFactsJson);
     try
       var Nodes: TJSONArray:= nil;
+      var Schema: string:= '';
+      if Root is TJSONObject then
+        (Root as TJSONObject).TryGetValue<string>('schema', Schema);
+      if Schema <> FACTS_SCHEMA then
+      begin
+        Result.Reason:= 'the facts packet is schema ''' + Schema + ''', not ' + FACTS_SCHEMA;
+        Exit;
+      end;
       if (Root is TJSONObject) and (Root as TJSONObject).TryGetValue<TJSONArray>('nodes', Nodes) then
         for var Item in Nodes do
           if Item is TJSONObject then
@@ -784,5 +859,11 @@ begin
   pOut(V.Text);
   Result:= AI_EXIT_OK;
 end;
+
+initialization
+  GParseCount:= 0;
+
+finalization
+  FreeAndNil(GSettingsCache);
 
 end.
