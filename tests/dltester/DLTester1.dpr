@@ -493,7 +493,8 @@ uses
   DLT.Area.V210introfix in 'areas\v210introfix\DLT.Area.V210introfix.pas',
   DLT.Area.V210f05 in 'areas\v210f05\DLT.Area.V210f05.pas',
   DragLint.Plugin.ChangeSignatureModel in '..\..\src\delphi-plugin\DragLint.Plugin.ChangeSignatureModel.pas',
-  DLT.Area.V210f12 in 'areas\v210f12\DLT.Area.V210f12.pas';
+  DLT.Area.V210f12 in 'areas\v210f12\DLT.Area.V210f12.pas',
+  DLT.Area.V210f26 in 'areas\v210f26\DLT.Area.V210f26.pas';
 
 const
   EXIT_FAILED = 1;

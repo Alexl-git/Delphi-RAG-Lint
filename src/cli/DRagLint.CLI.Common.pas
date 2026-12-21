@@ -295,6 +295,7 @@ type
     EiReparent   : Boolean; // extract-interface --reparent-interfaced
     EiNoRefCount : Boolean; // extract-interface --reparent-interfaced=norefcount
     EiRetype     : string ; // extract-interface --retype-consumer <Routine>.<param> (v151 REPARENT, P22)
+    EiOwnUnit    : string ; // extract-interface --own-unit <UnitName> (2.1 F26)
     LiDefer      : Boolean; // lazy-init --defer (lane 147 G3P)
     CsAdd        : string ; // change-signature --add "<decl>=<default>" (2.1 R05)
     CsRemove     : string ; // change-signature --remove <param>

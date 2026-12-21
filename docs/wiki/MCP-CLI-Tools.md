@@ -24,14 +24,14 @@ Eight more tools show what a refactoring would change and never change it. Each 
 |---|---|---|---|
 | `safe_delete` | Preview (never apply) deleting a symbol that has zero references | **`name`** | `safe-delete` |
 | `extract_method` | Preview pulling a statement run into a new method | **`in`**, **`from_line`**, **`to_line`**, **`name`** | `extract-method` |
-| `extract_interface` | Preview an interface extracted from a class | **`class`** or `classes`*, `members`, `name`, `reparent_interfaced`, `reparent_norefcount`, `retype_consumer`, `own_unit`* | `extract-interface` |
+| `extract_interface` | Preview an interface extracted from a class | **`class`** or **`classes`**, `members`, `name`, `reparent_interfaced`, `reparent_norefcount`, `retype_consumer`, `own_unit` | `extract-interface` |
 | `lazy_init` | Preview lazy initialisation of the fields of a unit | **`unit`** or **`all`**, `name`, `defer` | `lazy-init` |
 | `narrow_param` | Preview narrowing a parameter type | **`routine`** or **`all`**, `param`, `show_bound` | `narrow-param` |
 | `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
 | `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
 | `move_member` | Preview moving a routine, constant or type to another unit | **`name`**, **`to_unit`** | `move-member` |
 
-`extract_interface` accepts two options that are refused today: `classes` (several source classes) and `own_unit` (the interface in its own unit). A call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
+`extract_interface` passes `classes` (a comma list of several source classes, instead of `class`; needs `name`) as `--class TA,TB` and `own_unit` (the name of a new unit to hold the interface) as `--own-unit <UnitName>`; see [extract-interface](extract-interface). `class` and `classes` together are refused.
 
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.

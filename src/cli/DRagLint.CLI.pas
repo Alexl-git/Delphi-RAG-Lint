@@ -1687,6 +1687,11 @@ begin
       Inc(i);
       Result.EiRetype:= ParamStr(i);
     end
+    else if (A = '--own-unit') and (Result.Command = 'extract-interface') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.EiOwnUnit:= ParamStr(i);
+    end
     else if A = '--reparent-interfaced' then Result.EiReparent:= True
     else if A = '--reparent-interfaced=norefcount' then
     begin
@@ -17245,6 +17250,7 @@ begin
   Opts.NoRefCount  := AArgs.EiNoRefCount;
   Opts.RetypeConsumer:= AArgs.EiRetype;
   Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
+  Opts.OwnUnit     := AArgs.EiOwnUnit;
   Opts.Project     := AArgs.ProjectPath;
   Opts.Platform    := AArgs.CheckPlatform;
   Opts.RsVars      := AArgs.CycleRsVars;
