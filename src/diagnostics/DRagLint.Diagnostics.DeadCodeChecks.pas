@@ -1138,6 +1138,25 @@ var
     if Nm <> '' then AddrTaken.AddOrSetValue(Nm, True);
   end;
 
+  { True when the last name segment of an assignment lhs reads like an event
+    property or its backing field: On<Upper>... or FOn<Upper>... (case-SENSITIVE
+    on purpose, so `Font` / `Online` / `Onion` do not qualify). }
+  function LhsIsEventName(const ALhs: TTSNode): Boolean;
+  var
+    Seg: TTSNode;
+    S  : string ;
+  begin
+    Result:= False;
+    Seg:= ALhs;
+    if (not Seg.IsNull) and (Seg.NodeType = 'exprDot') then Seg:= Seg.ChildByField('rhs');
+    if Seg.IsNull or (Seg.NodeType <> 'identifier') then Exit;
+    S:= Trim(NodeStr(Seg));
+    if S.StartsWith('FOn') then S:= Copy(S, Length('FOn') + 1, MaxInt)
+    else if S.StartsWith('On') then S:= Copy(S, Length('On') + 1, MaxInt)
+    else Exit;
+    Result:= (S <> '') and CharInSet(S[1], ['A'..'Z']);
+  end;
+
   procedure CollectAddrTaken(const N: TTSNode);
   var
     I   : Integer;
@@ -1156,7 +1175,16 @@ var
     begin
       Node:= N.ChildByField('rhs');
       if (not Node.IsNull) and (Node.NodeType = 'identifier') then
-        NoteAddrTaken(Node);
+        NoteAddrTaken(Node)
+      { 2.1 N13 (FPORM-C): `Mem.OnUpdateRecord := Ctx.HandleUpdateRecord;` --
+        a QUALIFIED method reference handed to an event. Measured on ORM3
+        SERVER uGenericTableRoute.pas:286/582. Only when the lhs ends in an
+        event name (On<Upper> / FOn<Upper>): a qualified rhs on any other lhs is
+        an ordinary read (`N := List.Count`) and must not widen the bare-name
+        imprecision documented above. }
+      else if (not Node.IsNull) and (Node.NodeType = 'exprDot')
+              and LhsIsEventName(N.ChildByField('lhs')) then
+        NoteAddrTaken(Node.ChildByField('rhs'));
     end
     else if (N.NodeType = 'exprUnary') and (N.NamedChildCount > 0)
             and (N.NamedChild(0).NodeType = 'kAt') then
