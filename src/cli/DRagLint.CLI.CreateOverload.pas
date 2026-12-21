@@ -38,13 +38,6 @@ type
   /// <summary>Writes a plan's edits (the compile gate); True when they are written and, when gated, the project builds.</summary>
   TCreateOverloadApplyFunc = reference to function(const pEdits: TArray<TTextEdit>): Boolean;
 
-/// <summary>Splits a --body-args text into one value per parameter.</summary>
-/// <param name="pText">The text: values separated by commas; '' = no values.</param>
-/// <returns>The values, trimmed. A comma inside parentheses, brackets or a string literal does not separate, so
-/// `A,Abs(B, 2)` is two values. An empty entry stays (the new parameter of the same name): `,1` is two values.</returns>
-/// <remarks>Pure.</remarks>
-function SplitBodyArgs(const pText: string): TArray<string>;
-
 /// <summary>Runs `create-overload`: plans, prints the plan, its JSON or the preview, and with Apply writes it.</summary>
 /// <param name="pOpts">The command line.</param>
 /// <param name="pStore">The project index.</param>
@@ -67,6 +60,9 @@ const
   EXIT_PLAN_REFUSED = 2;
   VERB = 'create-overload';
 
+{ Splits a --body-args text into one value per parameter of the existing routine: values are trimmed; a comma inside parentheses,
+  brackets or a string literal does not separate (`A,Abs(B, 2)` is two values); an empty entry stays (the new parameter of the same
+  name: `,1` is two values); '' is no values. Pure. }
 function SplitBodyArgs(const pText: string): TArray<string>;
 begin
   Result:= nil;
