@@ -67,7 +67,7 @@ const
     '--target', '--verify-edits', '--verify-strict');
   // $KnownNoField of the runner: every flag that binds no TArgs field, named (the WHY lives in the runner).
   // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
-  KNOWN_NO_FIELD: TArray<string> = ['--max-dependants', '--stdin', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
+  KNOWN_NO_FIELD: TArray<string> = ['--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
     '--code-dir', '--server-dir', '--client-dir', '--save-form', '--datamodule', '--backup-name', '--event', '--from-column',
     '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',

@@ -1986,7 +1986,7 @@ begin
     else if (A = '--delphi-lsp-config') and (i < ParamCount) then Inc(i)
     { 1.70 LSPV-4: verify-edit's own flags; DRagLint.CLI.VerifyEdit reads them from ParamStr }
     else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
-    else if (A = '--stdin') and (Result.Command = 'verify-edit') then { read there }
+    else if (A = '--stdin') and (Result.Command = 'verify-edit') then Result.FromStdIn:= True
     else if (A = '--ddl') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: DRagLint.CLI.RepoSchema reads it from ParamStr
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
@@ -23523,6 +23523,35 @@ begin
   Result:= nil;
   Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run');
 end;
+
+/// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
+/// (rule, severity, file_path, start/end line and column, message).</summary>
+/// <param name="AFindings">The per-file findings gathered before the stand-down.</param>
+/// <returns>The array, formatted with an indent of 2.</returns>
+/// <remarks>Project-wide rules and the suppression pass did not run, which the stderr PARTIAL line says.</remarks>
+function PartialFindingsJson(const AFindings: TArray<TLintFinding>): string;
+begin
+  var JArr: TJSONArray:= TJSONArray.Create;
+  try
+    for var F: TLintFinding in AFindings do
+    begin
+      var JObj: TJSONObject:= TJSONObject.Create;
+      JArr.AddElement(JObj);
+      JObj.AddPair('rule', F.RuleId);
+      JObj.AddPair('severity', F.Severity);
+      JObj.AddPair('file_path', F.FilePath);
+      JObj.AddPair('start_line', TJSONNumber.Create(F.StartLine));
+      JObj.AddPair('start_col', TJSONNumber.Create(F.StartCol));
+      JObj.AddPair('end_line', TJSONNumber.Create(F.EndLine));
+      JObj.AddPair('end_col', TJSONNumber.Create(F.EndCol));
+      JObj.AddPair('message', F.Message);
+    end;
+    Result:= JArr.Format(2);
+  finally
+    JArr.Free;
+  end;
+end;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -24141,7 +24170,13 @@ begin
   if LintStoodAt >= 0 then
   begin
     Writeln(ErrOutput, Format('lint-all: stopped by a maintenance stand-down after %d of %d file(s) -- PARTIAL result (project-wide rules not run); re-run to complete.', [LintStoodAt, Length(FilePaths)]));
-    for F in Findings do Writeln(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
+    { v210 TAILS21B: --json / --format json|sarif kept printing the partial findings as TEXT lines here }
+    if SameText(AArgs.Format, 'sarif') then
+      EmitFindingsDoc(AArgs, DRagLint.Output.Sarif.TSarifWriter.ToJson(Findings, VERSION, SarifMetaLookup(AArgs.RulesDir)))
+    else if IsMachineReadableOutput(AArgs) then
+      EmitFindingsDoc(AArgs, PartialFindingsJson(Findings))
+    else
+      for F in Findings do Writeln(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
     Exit(CONTROL_EXIT_STOOD_DOWN);
   end;  { SESSION 25 B2 attribution -- see ScanAdd. Slots are listed in execution
     order and named for the routine that owns them, so a hot slot names the code
@@ -27007,7 +27042,13 @@ var
       if not LibOk then Result:= nil;
       Writeln(ErrOutput, 'drag-lint: note: cycles --plan reads class ancestry from ' +
         (if Result <> nil then LibPath else '(none: ' + LibPath + ' did not open)'));
-    end;
+    end
+    { v210 TAILS21B (N39): no library named anywhere used to say nothing, and recipe R3 then refused every group whose
+      hub reads an ancestor member, so the run fell back to the planner in silence }
+    else if (LibPath = '') and (Length(AArgs.LibraryDbs) = 0) then
+      Writeln(ErrOutput, 'drag-lint: note: cycles --plan reads no platform library (no drag-lint.json names one, ' +
+        'no --library-db): members a class inherits from a library ancestor stay unknown, so recipe R3 (hub surface) ' +
+        'refuses a group that reads one and the planner''s plan is used instead; pass --library-db <lib.sqlite>');
   end;
 
   { The symbols in A's INTERFACE section that are declared in unit B -- what forces the

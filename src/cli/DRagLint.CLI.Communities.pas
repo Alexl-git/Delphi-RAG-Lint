@@ -32,8 +32,9 @@ function ReportCommunities(const pDbPath: string): TCommunityResult;
 /// <summary>The community of each unit, for graph --communities: unit level, resolution 1.0, hubs kept.</summary>
 /// <param name="pDbPath">The project index.</param>
 /// <param name="pError">Out: why no map could be made; '' when it was.</param>
-/// <returns>Lower-case unit name -> community id, or nil with pError set. The caller owns it. A unit in no community (it links to
-/// nothing) is not in it.</returns>
+/// <returns>Lower-case full path of each unit -> community id, plus the lower-case unit name for a name only one unit has
+/// (two same-named units in two folders are looked up by path); nil with pError set. The caller owns it. A unit in no
+/// community (it links to nothing) is not in it.</returns>
 function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionary<string, Integer>;
 
 /// <summary>The number of cycle groups of units in an index, as the cycles verb counts them: the cycles question of
@@ -250,14 +251,54 @@ end;
 
 function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionary<string, Integer>;
 begin
+  { v210 TAILS21B (G02): keyed by the unit NAME only, two same-named units in two folders shared one key and the
+    last community won. The communities are now computed with the node key (path below the root) as the member name,
+    so each unit keeps its own; the map holds the lower-case full path of every member, and the lower-case name only
+    for a name that one unit has. The ids and the grouping are those of ReportCommunities: the name takes no part. }
   Result:= nil;
-  var R: TCommunityResult:= ReportCommunities(pDbPath);
+  var R: TCommunityResult;
+  var Model: TExplorerModel;
+  try
+    Model:= LoadExplorerModel(pDbPath);
+    var Edges: TArray<TCommunityEdge>;
+    var Nodes:= UnitNodes(Model, Edges);
+    for var I:= 0 to High(Nodes) do
+      Nodes[I].Name:= Nodes[I].Key;
+    R:= FindCommunities(Nodes, Edges, COMMUNITY_LEVEL_UNIT, COMMUNITY_RESOLUTION_ONE, False);
+  except
+    on E: Exception do
+    begin
+      pError:= E.Message;
+      Exit;
+    end;
+  end;
   pError:= if R.Computed then '' else R.Note;
   if not R.Computed then Exit;
-  Result:= TDictionary<string, Integer>.Create;
-  for var C: TCommunity in R.Communities do
-    for var Member: string in C.Members do
-      Result.AddOrSetValue(Member.ToLowerInvariant, C.Id);
+  var PathOf:= TDictionary<string, Integer>.Create; { RelPath -> unit index }
+  var NameCount:= TDictionary<string, Integer>.Create;
+  try
+    for var U:= 0 to High(Model.Units) do
+    begin
+      PathOf.AddOrSetValue(Model.Units[U].RelPath, U);
+      var Seen: Integer;
+      var Key:= Model.Units[U].Name.ToLowerInvariant;
+      if not NameCount.TryGetValue(Key, Seen) then Seen:= 0;
+      NameCount.AddOrSetValue(Key, Seen + 1);
+    end;
+    Result:= TDictionary<string, Integer>.Create;
+    for var C: TCommunity in R.Communities do
+      for var Member: string in C.Members do
+      begin
+        var U: Integer;
+        if not PathOf.TryGetValue(Member, U) then Continue;
+        if Model.Units[U].Path <> '' then Result.AddOrSetValue(Model.Units[U].Path.ToLowerInvariant, C.Id);
+        var Key:= Model.Units[U].Name.ToLowerInvariant;
+        if NameCount[Key] = 1 then Result.AddOrSetValue(Key, C.Id);
+      end;
+  finally
+    NameCount.Free;
+    PathOf.Free;
+  end;
 end;
 
 function ReportCycleGroups(const pDbPath: string): Integer;

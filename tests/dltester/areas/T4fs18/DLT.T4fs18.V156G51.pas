@@ -255,7 +255,8 @@ begin
     if TFile.Exists(Side) then
       Sj:= TH3.ParseJson(TFile.ReadAllText(Side, TEncoding.UTF8));
     try
-      FRec.Add('sidecar keeps all 5 records (nothing dropped)', (Sj <> nil) and TH3.Eq(TH3.StrOf(TH3.Get(Sj, 'schema')), 'coverage/1') and (TH3.ArrCount(TH3.Get(Sj, 'routines')) = 5));  // dl:ok magic-literal@8269 -- REVIEWED 2026-12-09 DTEST4F: the runner's own expected counts
+      { v210 TAILS21B: the sidecar is coverage/2 since N23 (359af57a5, line hits); coverage/1 is only still READ }
+      FRec.Add('sidecar keeps all 5 records (nothing dropped)', (Sj <> nil) and TH3.Eq(TH3.StrOf(TH3.Get(Sj, 'schema')), 'coverage/2') and (TH3.ArrCount(TH3.Get(Sj, 'routines')) = 5));  // dl:ok magic-literal@8269 -- REVIEWED 2026-12-09 DTEST4F: the runner's own expected counts
     finally
       Sj.Free;
     end;

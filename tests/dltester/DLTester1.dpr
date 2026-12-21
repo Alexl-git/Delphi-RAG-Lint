@@ -519,7 +519,8 @@ uses
   DLT.Area.V220tls in 'areas\v220tls\DLT.Area.V220tls.pas',
   DLT.Area.V210idxdiff in 'areas\v210idxdiff\DLT.Area.V210idxdiff.pas',
   DLT.Area.V210unwithfix in 'areas\v210unwithfix\DLT.Area.V210unwithfix.pas',
-  DragLint.Plugin.RefactorRun in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorRun.pas';
+  DragLint.Plugin.RefactorRun in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorRun.pas',
+  DLT.Area.V210tailsb in 'areas\v210tailsb\DLT.Area.V210tailsb.pas';
 
 const
   EXIT_FAILED = 1;

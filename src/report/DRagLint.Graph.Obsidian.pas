@@ -80,6 +80,11 @@ begin
   Result:= pName;
   for var i: Integer:= 1 to Length(Result) do
     if CharInSet(Result[i], ['<', '>', ':', '"', '/', '\', '|', '?', '*', '[', ']', '#', '^']) or (Result[i] < ' ') then Result[i]:= '_';
+  { v210 TAILS21B (G08): a unit named `index` wrote index.md and the root index then overwrote its note; a Windows
+    device name (con, nul, com1 ...) is no file name at all. Both get a trailing underscore, in the file and the links. }
+  if SameText(Result, 'index') or (Result <> '') and MatchText(Result.Split(['.'])[0], ['con', 'prn', 'aux', 'nul', 'com1', 'com2', 'com3', 'com4', 'com5',
+    'com6', 'com7', 'com8', 'com9', 'lpt1', 'lpt2', 'lpt3', 'lpt4', 'lpt5', 'lpt6', 'lpt7', 'lpt8', 'lpt9']) then
+    Result:= Result + '_';
 end;
 
 { One line of text: runs of white space become one blank. }
@@ -164,7 +169,11 @@ end;
 function TObsidianVault.CommunityOf(const pUnit: string): Integer;
 begin
   Result:= NO_COMMUNITY;
-  if (FCommunities = nil) or not FCommunities.TryGetValue(pUnit.ToLowerInvariant, Result) then Result:= NO_COMMUNITY;
+  if FCommunities = nil then Exit;
+  { v210 TAILS21B (G02): the note's own file first -- two units of one name in two folders are two keys of the map }
+  var Known: TUnitInfo;
+  if FUnits.TryGetValue(pUnit, Known) and (Known.Path <> '') and FCommunities.TryGetValue(Known.Path.ToLowerInvariant, Result) then Exit;
+  if not FCommunities.TryGetValue(pUnit.ToLowerInvariant, Result) then Result:= NO_COMMUNITY;
 end;
 
 function TObsidianVault.NoteText(const pUnit: string; pQuery: TFDQuery): string;

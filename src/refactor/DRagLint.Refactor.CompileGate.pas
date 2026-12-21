@@ -940,13 +940,15 @@ end;
   run says `cycles --fix: <pWhat> -- started` on stderr, then every CProgressLineMs `... -- <n> s ...`, and
   keeps the heartbeat step at `<pWhat> <n> s` (refreshed every CProgressTickMs), which is what the IDE's
   status strip shows. Main thread only, so a progress line never lands inside a document on stdout. }
-procedure ReportWaitProgress(const pWhat: string; pElapsedMs: UInt64; pLine: Boolean);
+procedure ReportWaitProgress(const pWhat: string; pElapsedMs: UInt64; pLine: Boolean; pTimeoutMs: Cardinal);
 begin
   var Secs:= pElapsedMs div CMsPerSec;
   BeatStep(Format('%s %d s', [pWhat, Secs]));
+  { v210 TAILS21B: the line said "no time limit" also under --build-timeout }
+  var Limit: string:= if pTimeoutMs = INFINITE then 'no time limit' else Format('time limit %d s', [pTimeoutMs div CMsPerSec]);
   if pLine then
-    Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (no time limit; Cancel, or drag-lint stop-now --db "%s", stops it)',
-      [pWhat, Secs, GProgressDb]));
+    Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (%s; Cancel, or drag-lint stop-now --db "%s", stops it)',
+      [pWhat, Secs, Limit, GProgressDb]));
 end;
 
 function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; out pTimedOut: Boolean;
@@ -996,7 +998,7 @@ begin
       var Deadline:= if pTimeoutMs = INFINITE then High(UInt64) else Started + pTimeoutMs;
       var NextLine:= Started + CProgressLineMs;
       Writeln(ErrOutput, GGateVerb, ': ', pWhat, ' -- started');
-      ReportWaitProgress(pWhat, 0, False);
+      ReportWaitProgress(pWhat, 0, False, pTimeoutMs);
       repeat
         var Tick:= GetTickCount64;
         var Left:= if Deadline = High(UInt64) then INFINITE else Cardinal(Max(Int64(Deadline) - Int64(Tick), 0));
@@ -1005,7 +1007,7 @@ begin
         begin
           { a progress tick, not the limit }
           Tick:= GetTickCount64;
-          ReportWaitProgress(pWhat, Tick - Started, Tick >= NextLine);
+          ReportWaitProgress(pWhat, Tick - Started, Tick >= NextLine, pTimeoutMs);
           if Tick >= NextLine then NextLine:= Tick + CProgressLineMs;
           Continue;
         end;

@@ -1005,7 +1005,7 @@ function RunVerifyEditVerb(const pArgs: TArgs): Integer;
 var
   Opts: TOptions;
 begin
-  var FromStdIn: Boolean:= FindCmdLineSwitch('-stdin', ['-'], True);
+  var FromStdIn: Boolean:= pArgs.FromStdIn;
   if FromStdIn = (pArgs.Target <> '') then
   begin
     Writeln(ErrOutput, 'ERROR: ', VERB, ': name one unit, or give --stdin and one unit per line');
