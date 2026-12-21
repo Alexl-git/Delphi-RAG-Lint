@@ -1,0 +1,12 @@
+# lint-project__read-never-assigned__run_read_never_assigned	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__read-never-assigned__run_read_never_assigned.ps1.log
+index exits 0	static+runtime	1	
+run 1: exactly 5 findings	static+runtime	1	
+<*> fires	static+runtime	5	
+message names the global	static+runtime	1	
+<*> stays silent	static+runtime	20	
+run 1b ON by default: plain lint-all gives the same 5	static+runtime	1	
+run 2 is not vacuous (lint-all returned findings)	static+runtime	1	
+run 2 --disable: no finding of the rule	static+runtime	1	
+fixture spells '<*>'	static+runtime	5	
+run 3: 5 triggers + 5 positive controls	static+runtime	1	
+run 3 <*> fires once its write is gone	static+runtime	5	

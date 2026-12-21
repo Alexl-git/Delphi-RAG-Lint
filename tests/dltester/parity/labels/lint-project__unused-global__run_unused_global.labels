@@ -1,0 +1,11 @@
+# lint-project__unused-global__run_unused_global	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__unused-global__run_unused_global.ps1.log
+index exits 0	static+runtime	1	
+run 1 is not vacuous (lint-all returned findings)	static+runtime	1	
+run 1 ON by default: exactly 8 findings	static+runtime	1	
+<*> fires	static+runtime	8	
+<*> stays silent	static+runtime	13	
+run 2 --rule: same 8 findings	static+runtime	1	
+run 2 --disable: no finding of the rule	static+runtime	1	
+fixture spells '<*>'	static+runtime	5	
+run 3 lone use removed -> <*> fires	static+runtime	5	
+run 3 still-used symbols stay silent	static+runtime	1	

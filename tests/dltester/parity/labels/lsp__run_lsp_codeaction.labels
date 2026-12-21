@@ -1,0 +1,8 @@
+# lsp__run_lsp_codeaction	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lsp__run_lsp_codeaction.ps1.log
+... compiles	static	1	SKIP-ARM not printed in the seed run
+LSP server executable exists	static+runtime	1	
+HandleCodeAction is wired in Run dispatch	static+runtime	1	
+codeActionProvider is enabled in Initialize	static+runtime	1	
+BuildCodeActions creates ChangesMap (URI->TextEdit[] structure)	static+runtime	1	
+ReviewMarker import present in Completion	static+runtime	1	
+TReviewMarkers.InsertInto is called	static+runtime	1	

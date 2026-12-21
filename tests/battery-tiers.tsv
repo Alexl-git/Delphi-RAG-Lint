@@ -184,26 +184,9 @@ tests/flowengine/run_flowengine_tests.ps1	release	default: fast (1.9 s)	1.9
 tests/lint-project/effect-rules/run_effect_rules.ps1	weekly	rule lintall: lint-all with extra rules, 22.9 s >= 15 s	22.9
 tests/lint-project/heavy-initialization/run_heavy_initialization.ps1	release	default: fast (16.3 s)	16.3
 tests/lint-project/lh-types/run_lh_types.ps1	release	default: fast (17.6 s)	17.6
-tests/lint-project/objleak-interproc/run_objleak_interproc.ps1	release	default: fast (2.9 s)	2.9
-tests/lint-project/parameter-type-too-wide/run_parameter_type_too_wide.ps1	release	default: fast (13.6 s)	13.6
-tests/lint-project/purity-rules/run_purity_rules.ps1	release	default: fast (14.8 s)	14.8
-tests/lint-project/read-never-assigned-typed/run_read_never_assigned_typed.ps1	release	default: fast (10.1 s)	10.1
-tests/lint-project/read-never-assigned/run_read_never_assigned.ps1	release	default: fast (15.4 s)	15.4
 tests/lint-project/ref-type-helpers/run_ref_type_helpers.ps1	release	default: fast (16.4 s)	16.4
-tests/lint-project/rtti-unavailable/run_rtti_unavailable.ps1	release	default: fast (9.1 s)	9.1
-tests/lint-project/t2-types/run_t2_types.ps1	release	default: fast (6.3 s)	6.3
-tests/lint-project/unused-enum-value/run_unused_enum_value.ps1	release	default: fast (12.4 s)	12.4
-tests/lint-project/unused-global/run_unused_global.ps1	release	default: fast (13.1 s)	13.1
-tests/lint-project/unused-private/run_unused_private.ps1	release	default: fast (8.6 s)	8.6
-tests/lint-store/run_store_tests.ps1	weekly	rule slow: 60.3 s >= 20 s	60.3
-tests/lint/run_doc_drift_exception_fps.ps1	release	default: fast (4.2 s)	4.2
 tests/lint/run_hover_parameter_facts.ps1	weekly	rule realdb: needs a real project or library DB	1.6
-tests/lint/run_lint_tests.ps1	release	override: PINNED release (owner 2026-12-08): the core rule tests must gate a release whatever their time (1849 s measured)	1849.5
-tests/lint/run_msp_split_arglist.ps1	weekly	rule slow: 126.4 s >= 20 s	126.4
-tests/lintconfig/run_lintconfig_tests.ps1	release	default: fast (2.1 s)	2.1
-tests/lintoutputparse/run_lintoutputparse_tests.ps1	release	default: fast (1.6 s)	1.6
 tests/lsp/run_lsp_codeaction_endtoend.ps1	release	default: fast (3.4 s)	3.4
-tests/lsp/run_lsp_codeaction.ps1	release	default: fast (0.9 s)	0.9
 tests/pipemod/firebird/run_fb_regen_profile.ps1	weekly	rule slow: 174.1 s >= 20 s	174.1
 tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1	weekly	rule slow: 600.1 s >= 20 s	600.1
 tests/plugin/run_about_freshness_states.ps1	release	default: fast (6.5 s)	6.5

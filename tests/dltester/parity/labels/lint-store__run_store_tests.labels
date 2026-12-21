@@ -1,0 +1,18 @@
+# lint-store__run_store_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-store__run_store_tests.ps1.log
+abstract-method	runtime	1	
+circular-uses	runtime	1	
+ck-fan-coupling	runtime	1	
+ck-instability	runtime	1	
+deep-inheritance	runtime	1	
+deep-inheritance-cycle	runtime	1	
+duplicate-code	runtime	1	
+feature-envy	runtime	1	
+high-coupling	runtime	1	
+high-response	runtime	1	
+low-cohesion	runtime	1	
+low-cohesion-nested	runtime	1	
+middle-man	runtime	1	
+record-method-call-def	runtime	1	
+repeated-type-switch	runtime	1	
+smoke-objleak	runtime	1	
+too-many-children	runtime	1	

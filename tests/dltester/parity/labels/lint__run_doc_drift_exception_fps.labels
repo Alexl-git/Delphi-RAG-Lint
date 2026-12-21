@@ -1,0 +1,14 @@
+# lint__run_doc_drift_exception_fps	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint__run_doc_drift_exception_fps.ps1.log
+SANITY index exits 0	static+runtime	1	
+SANITY/CONTROL-2 ExecSwallow (swallowing catch-all) still reports EDbErr	static+runtime	1	
+CONTROL-1 ExecNarrow (on EBar do raise; cref EBaz) still reported	static+runtime	1	
+CONTROL-3 TStage.RunGet (interface callee without contract) still reported	static+runtime	1	
+CONTROL-4 HandStale reported and NOT fixable	static+runtime	1	
+RED-1a ExecCatchAll (catch-all re-raise) no finding	static+runtime	1	
+RED-1b ExecBareExcept (bare except re-raise) no finding	static+runtime	1	
+RED-1c ExecNarrowSame (on EBar do raise; cref EBar) no finding	static+runtime	1	
+RED-2 TStage.Run (IStore.Put contract declares EInvalidOp) no finding	static+runtime	1	
+RED-3 AutoStale reported AND fixable	static+runtime	1	
+CONTROL-5 Deep3 (raise three hops down) accepted on its own body	static+runtime	1	
+RED-4 TopViaContract (bodied callee Deep3 documents EBaz; raise four hops down) no finding	static+runtime	1	
+CONTROL-6 TopNoContract (callee documents nothing, raises nothing) still reported	static+runtime	1	
