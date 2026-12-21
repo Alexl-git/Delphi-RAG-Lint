@@ -401,7 +401,7 @@ if ($badCr.Count -gt 0) {
   Write-Host '        ^ a stray #13 inside a line (or ending a file). A scripted edit that' -ForegroundColor Yellow
   Write-Host '          splits on LF and rejoins, or a CR-only paste, leaves one; the diff, dcc' -ForegroundColor Yellow
   Write-Host '          and a green battery do not show it. Positive control:' -ForegroundColor Yellow
-  Write-Host '          run_encoding_guard_barecr_control.ps1.' -ForegroundColor Yellow
+  Write-Host '          DLTester t220psfhelp EncodingGuardBareCr (run_encoding_guard_barecr_control.ps1 retired).' -ForegroundColor Yellow
 }
 
 Check 'no BOM in any source file' ($badBom.Count -eq 0) "($($badBom.Count) offender(s))"

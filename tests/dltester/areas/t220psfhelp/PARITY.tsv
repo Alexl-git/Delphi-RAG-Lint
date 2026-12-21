@@ -28,3 +28,27 @@ autotest__run_deployed_engine_stage_guard	F CONTROL: worktree with the build alr
 autotest__run_deployed_engine_stage_guard	G1 the build folder's drag-lint.json is NOT staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
 autotest__run_deployed_engine_stage_guard	G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
 autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	harvest lib present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Get-HelpVerbList sees a planted verb line and not a continuation	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Get-CaptionKey folds && and ...	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch accepts a doc prefix of a live caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch rejects an unrelated key	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	live captions harvested (>= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	a real caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	an invented caption is absent	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	a Reports catalog caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	a Cmd152 command-unit caption is present (Cmd.FixMarker)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	and they are not main-menu captions (-ExcludeDialogButtons)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	menu items assigned with .Caption := still are (control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: a TMenuItem caption stays a menu caption (positive control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: TButton (multi-var decl), TBitBtn (inline var) and TSpeedButton (.Create) captions are dialog buttons	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: and none of them is a menu caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	docs-sync no longer defines its own Get-CaptionKey	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	docs-sync dot-sources the lib	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	featuregen dump-live succeeds	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	both harvests are non-trivial (verbs >= 20, captions >= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	help verbs: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	menu captions: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
