@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.3.0 -- unreleased
+
+- Call resolution: a bare call to a routine marked `overload` is picked from the overloads of its own unit AND of the units it uses that are also marked `overload` (Delphi ranks them as one set) -- `IfThen(C, 'a', 'b')` beside an own `IfThen(Boolean, Boolean, Boolean)` now binds System.StrUtils.IfThen; a tie across units is marked ambiguous. A member reached through a library generic instance whose argument is the site's own type parameter (`TComparer<T>.Default.Compare` inside a generic class) binds the member of the generic declaration. Resolver version moves with the 2.3 bump; existing indexes need `index --resolve-only`.
+
 ## v2.2.0 -- unreleased
 
 - **lsp edges** (experimental): after `typefacts`, `index` binds the call sites its own resolver left unbound from the DelphiLSP answers (new last stage `lsp-edges`; column `call_edges.resolved_by`, added only with the first such edge). `query find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged `[lsp]` / `"resolved_by": "lsp"`; new flag `--dl-only` (MCP `dl_only`) answers from the DL edges alone. Without a typefacts sidecar nothing changes. Resolver version moves with the 2.2 bump; no re-parse.

@@ -3958,6 +3958,28 @@ type
     /// <param name="ARef">The parenless receiver ref (its file decides own unit and uses scope).</param>
     /// <param name="AMatches">The candidate set FindParenlessCandidates returned; not empty.</param>
     procedure AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
+    /// <summary>2.3 XRES23B X1: when every own-unit candidate in AMatches is marked `overload`, appends the used
+    /// units' interface `overload` routines of the name from ACands (Delphi ranks the overloads of several units as
+    /// one set); otherwise leaves AMatches untouched.</summary>
+    /// <param name="AMatches">The own unit's candidates (rung 1 of LookupUnitLevelRoutine); not empty. The own
+    /// ones stay first, so a tie in PickFromMatches keeps the own answer, marked ambiguous.</param>
+    /// <param name="ACands">Every routine of the name (FNameToRoutines).</param>
+    /// <param name="ACallFileId">The call's file: decides own unit and uses scope.</param>
+    /// <remarks>A routine without `overload` on either side is not merged: an own one hides the used units', a
+    /// used one does not join. A project copy's routine never joins beside the project's own (DropCopiesBesideOwn).</remarks>
+    /// <returns>True when a used unit's routine joined AMatches.</returns>
+    function AddUsedUnitOverloads(AMatches, ACands: TList<TSymbol>; ACallFileId: Int64): Boolean;
+    /// <summary>2.3 XRES23B X1: re-picks a bare call that rung 3 bound to an own-unit routine (the receiver typed
+    /// as the UNIT) from the merged cross-unit overload set, when a used unit's `overload` routine joins it.</summary>
+    /// <param name="ACallRef">The bare call.</param>
+    /// <param name="AArgCount">Arguments counted at the site.</param>
+    /// <param name="AArgsKnown">Whether AArgCount was counted.</param>
+    /// <param name="ATarget">In: rung 3's target. Out: the merged set's pick, when this returns True.</param>
+    /// <param name="AConfidence">In: rung 3's confidence. Out: the merged set's, when this returns True.</param>
+    /// <returns>True when the merged set answered; False when no used unit's routine joined or the set picked
+    /// nothing (ATarget and AConfidence untouched).</returns>
+    function MergedUnitOverloadPick(const ACallRef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
+      var ATarget: Int64; var AConfidence: string): Boolean;
     /// <summary>X2: True when ancestor AAncestor is an INTERFACE named in the
     /// heritage of AOwnerId and AOwnerId is not itself an interface.</summary>
     /// <param name="AOwnerId">The type whose ancestors are walked.</param>
@@ -9227,7 +9249,12 @@ begin
     for S in Cands do
       if DeclInRefUnit(S.FileId, ACallFileId) then Matches.Add(S);
     if Matches.Count > 0 then
+    begin
+      { 2.3 XRES23B X1: own `overload` routines do not hide the used units' `overload` routines of the name --
+        Delphi ranks them as ONE set (XrbPut(S) here beside XrbA.XrbPut(S, N)). Own first: a tie keeps it, ambiguous. }
+      AddUsedUnitOverloads(Matches, Cands, ACallFileId);
       Exit(PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence));
+    end;
 
     // RUNG 2 -- units this file USES. Only the INTERFACE section is reachable
     // from another unit; an implementation-section routine is private to its own
@@ -10691,6 +10718,44 @@ var
   Ignored: string;
 begin
   Result:= TypeOfFunctionResult(ARef, AName, Ignored);
+end;
+
+function TCallResolver.AddUsedUnitOverloads(AMatches, ACands: TList<TSymbol>; ACallFileId: Int64): Boolean;
+begin
+  Result:= False;
+  for var S: TSymbol in AMatches do
+    if not ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+  var OwnCount: Integer:= AMatches.Count;
+  for var S: TSymbol in ACands do
+    if not DeclInRefUnit(S.FileId, ACallFileId) and SameText(S.Section, 'interface')
+       and CandInScope(ACallFileId, S.FileId)
+       and ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then
+      AMatches.Add(S);
+  DropCopiesBesideOwn(AMatches, OwnCount);
+  Result:= AMatches.Count > OwnCount;
+end;
+
+function TCallResolver.MergedUnitOverloadPick(const ACallRef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
+  var ATarget: Int64; var AConfidence: string): Boolean;
+var
+  Cands: TList<TSymbol>;
+begin
+  Result:= False;
+  if not FNameToRoutines.TryGetValue(LowerCase(ACallRef.NameText), Cands) then Exit;
+  var Matches: TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    for var S: TSymbol in Cands do
+      if DeclInRefUnit(S.FileId, ACallRef.FileId) then Matches.Add(S);
+    if (Matches.Count = 0) or not AddUsedUnitOverloads(Matches, Cands, ACallRef.FileId) then Exit;
+    var Conf: string;
+    var Target: Int64:= PickFromMatches(Matches, AArgCount, AArgsKnown, Conf);
+    Result:= Target > 0;
+    if not Result then Exit;
+    ATarget    := Target;
+    AConfidence:= Conf;
+  finally
+    Matches.Free;
+  end;
 end;
 
 procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
@@ -15392,6 +15457,17 @@ var
     if AType.Contains('<') then AText.Args:= Copy(AType, Pos('<', AType), MaxInt);
   end;
 
+  { 2.3 XRES23B X8: a library generic INSTANCE whose arguments name the site's own type parameters
+    (`TComparer<T>.Default` -> IComparer<T>) is typed as its generic declaration; the bare parameter (`T`), a
+    dynamic array of it and a project type of the leaf's name stay untyped }
+  procedure TakeSiteGenericInstance(const AType: string);
+  begin
+    var Leaf: string:= NormalizeTypeLeaf(AType);
+    if AType.Contains('<') and not ScopeNamesGeneric(ACallRef.EnclosingSymbolId, LowerCase(Leaf))
+       and not SameText(Leaf, 'TArray') and not ProjectDeclaresTypeName(LowerCase(Leaf)) then
+      TakeLibraryText(AType);
+  end;
+
   { the LIBRARY owner's type text: a typed value's declared text, a library function's result (`GlobalContainer`),
     or a name that reads as a type (`TCollections.CreateList<T>`; AIsValue False); '' none }
   function LibraryOwner(out AOwnerFile: Int64; out AIsValue: Boolean): string;
@@ -15439,8 +15515,9 @@ begin
       AHandled  := True;
       AText.Text:= NormalizeTypeLeaf(StepText);
     end
-    else if StepText.Contains('<') and not StepText.StartsWith('^') and not NamesSiteGeneric(StepText) then
-      TakeLibraryText(StepText); { `MakeList<TOrder>` -> TList<TOrder>, a library generic instance }
+    else if StepText.Contains('<') and not StepText.StartsWith('^') then
+      if NamesSiteGeneric(StepText) then TakeSiteGenericInstance(StepText)
+      else TakeLibraryText(StepText); { `MakeList<TOrder>` -> TList<TOrder>, a library generic instance }
     Exit;
   end;
   var OwnerFile: Int64;
@@ -15453,7 +15530,12 @@ begin
   { an untypable step on a VALUE is untyped -- never the generic TYPE `Owner.Name<..>` kind 14 would read, unless
     the step itself reads as a nested type name (`TInner<T>`) }
   AHandled:= IsValue and not CastHeadReadsAsType(SegName);
-  if (Sub = '') or Sub.StartsWith('^') or NamesSiteGeneric(Sub) then Exit;
+  if (Sub = '') or Sub.StartsWith('^') then Exit;
+  if NamesSiteGeneric(Sub) then
+  begin
+    TakeSiteGenericInstance(Sub);
+    Exit;
+  end;
   var Id: Int64:= ResolveTypeNameToSymbol(Sub, ACallRef.FileId);
   if Substituted and (Id > 0) then
   begin
@@ -17509,6 +17591,10 @@ begin
   begin
     Target:= LookupMethodOnType(TypeId, ACallRef.NameText, ArgCount, ArgsKnown, Conf);
     if Target <= 0 then Target:= LookupMethodOnType(ReExportedType(TypeId), ACallRef.NameText, ArgCount, ArgsKnown, Conf);
+    { 2.3 XRES23B X1: a bare call in a plain routine types to the UNIT; its own `overload` routines join the used
+      units' (one set), as on rung 4 }
+    if (Target > 0) and (Rcv = '') and (SymbolById(TypeId).Kind in [skUnit, skProgram, skPackage]) then
+      MergedUnitOverloadPick(ACallRef, ArgCount, ArgsKnown, Target, Conf);
     if Target > 0 then
     begin
       Result.TargetSymbolId:= Target;

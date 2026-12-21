@@ -73,7 +73,7 @@ uses
   DLT.WorkDir;
 
 const
-  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-21 XRES23B: the platform library DB lives at this fixed machine path (as v220x8); read only
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-21 XRES23B: the platform library DB lives at this fixed machine path (as v220x8); read only
   MSG_LEN = 900;
   UNIT_B = 'XrbB.pas';
   UNIT_LIB = 'XrbLibCases.pas';
