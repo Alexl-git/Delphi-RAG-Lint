@@ -1,0 +1,30 @@
+{
+  "id": "mcp-god-nodes",
+  "title": "MCP god_nodes",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "MCP tool: the god nodes (routines or units with far more links than the rest) of the project",
+  "intro": "Ask an MCP client for god_nodes to see the routines, or with level unit the units, that most of the project depends on or that depend on most of it, most connected first, with fan-in, fan-out and role. The rows are those of report --json; the answer is capped at 200 rows and states how many were omitted.",
+  "wikiPage": "MCP-God-Nodes",
+  "surfaces": [
+    {
+      "type": "mcp",
+      "tool": "god_nodes"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Which routines does the rest of the project depend on most?",
+      "command": "drag-lint serve --db <index>  (then tools/call god_nodes {\"limit\":20})"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "alexanderl",
+    "build": "2.0.0"
+  }
+}

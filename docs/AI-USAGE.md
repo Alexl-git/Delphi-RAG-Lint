@@ -9,7 +9,7 @@
 drag-lint builds a **symbol-exact index** of your Delphi/Pascal code. Instead of your AI
 reading whole `.pas` files, it asks the index for the symbol or context it needs: AST-exact
 (no string-literal, comment or backup-copy noise) and far fewer tokens. The index is read
-through the **MCP tools** (28 of them) or the **command line**, never by opening the
+through the **MCP tools** (38 of them) or the **command line**, never by opening the
 `.sqlite` file: its layout changes between versions, the tools and verbs are the supported
 way in. Section 3 lists the tools, section 2 the command line in full.
 
@@ -28,6 +28,7 @@ way in. Section 3 lists the tools, section 2 the command line in full.
 > | What does `X` call | `find_callees` | `find-callees --name X` |
 > | What breaks if `X` changes | `get_impact`, `get_neighbors` | `impact --qname Unit.TType.X` |
 > | Call path from `A` to `B` | `shortest_path` | `call-path --from A --to B` |
+> | Hot spots (god nodes), the group of units a unit belongs to, graph size | `god_nodes`, `get_community`, `graph_stats` | `report --json`, `communities --json` |
 > | Understand or change `X` (use the qualified name) | `get_context_bundle` | `context --task "modify Unit.TType.X" --format markdown` |
 > | Members of a type / one body | `get_surface` / `get_slice` | `surface --qname ...` / `slice --qname ...` |
 > | What is in this file | `outline` | `outline --in F.pas` |

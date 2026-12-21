@@ -1,0 +1,30 @@
+{
+  "id": "mcp-graph-stats",
+  "title": "MCP graph_stats",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "MCP tool: the size of the project graph at a glance",
+  "intro": "Ask an MCP client for graph_stats to see how big the project graph is in one answer: own files, units, links, isolated units, communities, routines, call edges and the number of god nodes and god units.",
+  "wikiPage": "MCP-Graph-Stats",
+  "surfaces": [
+    {
+      "type": "mcp",
+      "tool": "graph_stats"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How big is the project graph?",
+      "command": "drag-lint serve --db <index>  (then tools/call graph_stats {})"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "alexanderl",
+    "build": "2.0.0"
+  }
+}

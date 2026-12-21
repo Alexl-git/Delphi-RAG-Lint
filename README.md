@@ -915,7 +915,7 @@ Or add it to your MCP config by hand (e.g. `~/.claude/claude_desktop_config.json
 
 28 tools are then available to Claude: `find_symbol`, `find_callers`,
 `get_symbol_doc`, `get_context_bundle`, `rename_symbol`, `run_compile_check`,
-and more (see [MCP tools](#mcp-tools-28) below).
+and more (see [MCP tools](#mcp-tools-38) below).
 
 ### Click-to-source links (draglint://)
 
@@ -1442,7 +1442,7 @@ A verb's usage line names the canonical flag only. Each alias is accepted wherev
 
 <!-- dl:registry:end flag-aliases -->
 
-### MCP tools (28)
+### MCP tools (38)
 
 Verified against `src\mcp\DRagLint.MCP.Server.pas` (`HandleToolsList`) -- this
 is the complete set the server registers; it does not expose `import_log`,
@@ -1461,6 +1461,9 @@ CLI-only verbs).
 | `get_impact` | Transitive blast radius of a symbol: callers/units affected, per depth level |
 | `get_neighbors` | Call-graph neighbourhood of a symbol within 1..3 hops (callers and callees), capped at 200 rows with the omitted count stated |
 | `shortest_path` | Fewest-hop call path from one routine to another (`from` / `to`, bare or qualified; `max_depth` 1..20, `calls_only`): the same path as `call-path --json`, `found` false with an empty path when none exists |
+| `god_nodes` | The god nodes: the routines (`level` unit: the units) whose degree is far above the rest, most connected first, with fan-in, fan-out and role; `limit` 1..200, `omitted` stated: the rows of `report --json` |
+| `get_community` | The community (group of units that use each other) holding a unit or one of its routines: label, folder, cohesion and members (at most 200, `omitted` stated); unknown name = `found` false and an empty list: the members of `communities --json` |
+| `graph_stats` | The project graph at a glance: own files, units, links, isolated units, communities, routines, call edges, god nodes and god units |
 | `get_exception_facts` | Which routine raises and handles which exception type, by routine (`target`) or by type (`name`): the JSON of `exception-facts --json` |
 | `get_implementors` | Interface report (`implementors/1`): who implements an interface, which method answers each interface method per class, and the member's call/use sites |
 | `get_wiring` | Spring4D DI edges (interface -> impl class + lifetime + resolve-sites) plus DFM event handlers for a form |
