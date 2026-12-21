@@ -468,6 +468,7 @@ managed:
   `library-Win64-D13.sqlite`: one library per platform AND compiler, `D13` =
   Studio 37.0; a legacy `library-<Platform>.sqlite` is still read until
   `drag-lint migrate-dbs --apply` renames it) straight from the registry.
+  Since 2.1 that section's `include` also lists `C:\Projects\JVCL` (JVCL units are in the library DB after the next rebuild; a directory scan of JVCL = 8524 files, 594k symbols, about 29 min on a loaded machine).
   Rebuild **only** that section - no need to touch the project indexes:
 
   ```
