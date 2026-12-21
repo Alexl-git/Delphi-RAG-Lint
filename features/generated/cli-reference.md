@@ -1801,6 +1801,7 @@ Described in:
 * [Connection and input security rules](../../docs/wiki/v210-connection-and-input-security.md)
 * [unused-parameter on stubs, duplicate-global-decl wording](../../docs/wiki/unused-parameter-stub-210.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
+* [Weak crypto and certificate-check taint rule](../../docs/wiki/v220-taint-weak-crypto.md)
 
 ### lint-project
 
