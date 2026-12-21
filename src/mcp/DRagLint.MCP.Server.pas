@@ -733,7 +733,8 @@ const
     + 'BEFORE grepping or reading whole files. Where is X: find_symbol. Who calls X: find_callers; what X calls: '
     + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
-    + 'unit: get_unit_usage. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
+    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper (plan only, they never write). If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1201,6 +1202,14 @@ begin
   Tools.AddElement(ToolDescriptor('index_status'));
   Tools.AddElement(ToolDescriptor('reindex'));
   Tools.AddElement(ToolDescriptor('change_signature'));
+  { 2.1 F13: plan-only refactoring tools (refactor-preview/1); they never apply. }
+  Tools.AddElement(ToolDescriptor('safe_delete'));
+  Tools.AddElement(ToolDescriptor('extract_method'));
+  Tools.AddElement(ToolDescriptor('extract_interface'));
+  Tools.AddElement(ToolDescriptor('lazy_init'));
+  Tools.AddElement(ToolDescriptor('narrow_param'));
+  Tools.AddElement(ToolDescriptor('unwith'));
+  Tools.AddElement(ToolDescriptor('create_enum_helper'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);

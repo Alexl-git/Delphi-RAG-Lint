@@ -1474,6 +1474,13 @@ CLI-only verbs).
 | `index_status` | Is the index up to date: the verdict, the changed-file count and the repair command: the JSON of `info --json` |
 | `reindex` | Writes the index, never a source file: an incremental run for one project; refuses another project's index and one that needs a rebuild |
 | `change_signature` | Plans adding, removing or reordering one parameter at the declaration, the implementation and every certain call site; plan only, never writes: the JSON of `change-signature --plan --json` |
+| `safe_delete` | Preview (never apply) deleting a symbol that has zero references (plan only, never applies); returns the refactor-preview/1 JSON of `safe-delete` (preview) |
+| `extract_method` | Preview pulling a statement run into a new method (plan only, never applies); returns the refactor-preview/1 JSON of `extract-method` (preview) |
+| `extract_interface` | Preview an interface extracted from a class (plan only, never applies); returns the refactor-preview/1 JSON of `extract-interface` (preview) |
+| `lazy_init` | Preview lazy initialisation of the fields of a unit (plan only, never applies); returns the refactor-preview/1 JSON of `lazy-init` (preview) |
+| `narrow_param` | Preview narrowing a parameter type (plan only, never applies); returns the refactor-preview/1 JSON of `narrow-param` (preview) |
+| `unwith` | Preview removing with blocks (plan only, never applies); returns the refactor-preview/1 JSON of `unwith` (preview) |
+| `create_enum_helper` | Preview a record helper for an enum (plan only, never applies); returns the refactor-preview/1 JSON of `create-enum-helper` (preview) |
 
 ### Lint rule pack (724 rules)
 
