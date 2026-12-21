@@ -48,7 +48,8 @@ function FbTypeEntries: TArray<TFbTypeEntry>;  // dl:ok unused-public-symbol@0d3
 /// <param name="pSubType">RDB$FIELD_SUB_TYPE; NULL is passed as 0.</param>
 /// <param name="pAccessor">The accessor; '' when the result is False.</param>
 /// <returns>False when the sub_type is not 0 or 1 or the key has no entry (TableTools
-/// raised in both cases).</returns>
+/// raised in both cases). Exception (v220 SCHEMANUM): the integer types 7 / 8 / 16 with sub_type
+/// 1 (NUMERIC) or 2 (DECIMAL) are scaled decimals and give True with accessor 'AsBCD'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
@@ -65,7 +66,8 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// <param name="pSubType">RDB$FIELD_SUB_TYPE; NULL is passed as 0.</param>
 /// <param name="pLength">RDB$FIELD_LENGTH; a CHAR(1) OCTETS (type 14, sub_type 1,
 /// length 1) maps to 'Byte' instead of 'TBytes'.</param>
-/// <param name="pVarType">The Delphi type; '' when the result is False.</param>
+/// <param name="pVarType">The Delphi type; '' when the result is False; 'TBCD' for NUMERIC / DECIMAL
+/// (types 7 / 8 / 16, sub_type 1 / 2).</param>
 /// <returns>False under the same conditions as TryFbFieldAccessor.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -134,7 +136,8 @@ begin
     Entry(FB_TYPE_BLOB + FB_SUBTYPE_ADD, 'AsString', 'TStringList')];
 end;
 
-{ Finds the entry for (pType, pSubType); False for any sub_type other than 0 / 1. }
+{ Finds the entry for (pType, pSubType); False for any sub_type other than 0 / 1, except that the integer types
+  7 / 8 / 16 with sub_type 1 (NUMERIC) or 2 (DECIMAL) are scaled decimals and map to the BCD entry. }
 function FindEntry(pType, pSubType: Integer; out pEntry: TFbTypeEntry): Boolean;
 var
   Key: Integer;
@@ -142,6 +145,11 @@ var
 begin
   Result := False;
   pEntry := Default(TFbTypeEntry);
+  if (pType in [FB_TYPE_SHORT, FB_TYPE_LONG, FB_TYPE_INT64]) and (pSubType in [1, 2]) then
+  begin
+    pEntry := Entry(pType + pSubType * FB_SUBTYPE_ADD, 'AsBCD', 'TBCD');
+    Exit(True);
+  end;
   if (pSubType <> 0) and (pSubType <> 1) then
     Exit;
   Key := if pSubType = 1 then pType + FB_SUBTYPE_ADD else pType;

@@ -301,8 +301,13 @@ begin
   Check('T3 CHAR(1) OCTETS is Byte', TryFbFieldVarType(14, 1, 1, vVar) and (vVar = 'Byte'), vVar);
   Check('T3b CHAR(2) OCTETS stays TBytes (control)',
     TryFbFieldVarType(14, 1, 2, vVar) and (vVar = 'TBytes'), vVar);
-  Check('T4 NUMERIC (8,1) has no entry', not TryFbFieldAccessor(8, 1, vAcc) and (vAcc = ''));
-  Check('T4b DECIMAL sub_type 2 has no entry', not TryFbFieldAccessor(16, 2, vAcc));
+  for vType in [7, 8, 16] do
+    for vSub := 1 to 2 do
+      Check(Format('T4 NUMERIC/DECIMAL type %d sub_type %d maps to AsBCD/TBCD', [vType, vSub]),
+        TryFbFieldAccessor(vType, vSub, vAcc) and TryFbFieldVarType(vType, vSub, 8, vVar) and
+        (vAcc = 'AsBCD') and (vVar = 'TBCD'), vAcc + '/' + vVar);
+  Check('T4b sub_type 3 on type 16 still has no entry (control)', not TryFbFieldAccessor(16, 3, vAcc));
+  Check('T4e NUMERIC does not widen the 20-key dictionary', Length(FbTypeEntries) = 20);
   Check('T4c unknown code 9 has no entry', not TryFbFieldVarType(9, 0, 4, vVar) and (vVar = ''));
   Check('T4d BLOB sub_type 2 has no entry', not TryFbFieldAccessor(261, 2, vAcc));
 end;
@@ -376,10 +381,11 @@ begin
       (FieldVal(vConn, 'ORDERS', 'QTY', 'DESTTABLE') = '') and
       (FieldVal(vConn, 'ORDERS', 'QTY', 'DOC_SUMMARY') = 'Summary here') and
       (BoolVal(vConn, 'ORDERS', 'QTY', 'ISCALCULATED') = 0));
-    Check('S8 NUMERIC column added without accessor, run not aborted',
-      (FieldVal(vConn, 'NUMERICS', 'AMOUNT', 'FIELD_AS_TYPE') = '<null>') and
+    Check('S8 NUMERIC column gets FIELD_AS_TYPE AsBCD and VAR_TYPE TBCD, no dictionary warning',
+      (FieldVal(vConn, 'NUMERICS', 'AMOUNT', 'FIELD_AS_TYPE') = 'AsBCD') and
+      (FieldVal(vConn, 'NUMERICS', 'AMOUNT', 'VAR_TYPE') = 'TBCD') and
       (FieldVal(vConn, 'NUMERICS', 'AMOUNT', 'FIELD_TYPE') = '8') and
-      HasPrefix(vRes.Warnings, 'NUMERICS.AMOUNT type=8 sub_type=1'),
+      not HasPrefix(vRes.Warnings, 'NUMERICS.AMOUNT'),
       string.Join(' | ', vRes.Warnings));
     Check('S9 diff lists every added row', (Length(vRes.Diff) >= vTotal) and
       HasLine(vRes.Diff, '+ FIELD ORDERS.ID'));

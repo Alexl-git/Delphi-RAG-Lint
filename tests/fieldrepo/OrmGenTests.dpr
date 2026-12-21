@@ -54,6 +54,7 @@ uses
   FireDAC.Comp.Client,
   DRagLint.FieldRepo.Schema in '..\..\src\sql\DRagLint.FieldRepo.Schema.pas',
   DRagLint.FieldRepo.FbImport in '..\..\src\sql\DRagLint.FieldRepo.FbImport.pas',
+  DRagLint.FieldRepo.FbTypes in '..\\..\\src\\sql\\DRagLint.FieldRepo.FbTypes.pas',
   DRagLint.FieldRepo.OrmGen in '..\..\src\sql\DRagLint.FieldRepo.OrmGen.pas',
   DRagLint.Lint.GeneratedCode in '..\..\src\lint\DRagLint.Lint.GeneratedCode.pas',
   DRagLint.Lint.ReviewMarker in '..\..\src\lint\DRagLint.Lint.ReviewMarker.pas',
@@ -2242,6 +2243,46 @@ begin
   end;
 end;
 
+{ v220 SCHEMANUM2: a NUMERIC / DECIMAL column (Firebird types 7 / 8 / 16 with sub_type 1 / 2) is seeded through
+  FbTypes.FindEntry as TBCD / AsBCD, and gen-orm then writes the BCD forms for it: the TBCD field, the
+  AsFMTBCD save line, the NullBcd default, the Data.FmtBcd unit and the WriteBcd / ReadBcd stream pair }
+procedure TestNumericColumn(pRepo: TFDConnection);  // dl:ok dpr-declares-routine@a1f0 -- REVIEWED 2026-12-21 v220 SCHEMANUM2: OrmGenTests is one console program whose test routines all live in the .dpr (the file's convention); a test beside them
+var
+  Gen: TOrmGenerator;
+  IntfLines, PasLines: TStringList;
+  Body: string;
+  Accessor, VarType: string;
+  Reg9: string;
+  RegionCount: Integer;
+  RowOk: Boolean;
+begin
+  RowOk:= TryFbFieldAccessor(16, 1, Accessor) and TryFbFieldVarType(16, 1, 0, VarType);
+  Check('NU1 INT64 / NUMERIC is TBCD / AsBCD', RowOk and (Accessor = 'AsBCD') and SameText(VarType, 'TBCD'), Accessor + ' ' + VarType);
+  if not RowOk then
+    Exit;
+  AddRow(pRepo, 'NUMFIX', 'ID', 'Int64', 'AsLargeInt', True, '');
+  AddRow(pRepo, 'NUMFIX', 'PRICE', VarType, Accessor, False, '');
+  Gen:= TOrmGenerator.Create(pRepo);
+  IntfLines:= TStringList.Create;
+  PasLines:= TStringList.Create;
+  try
+    Gen.GuidProvider:= FixedGuid;
+    Gen.GenerateNewTableObject('NUMFIX', IntfLines, PasLines);
+    Body:= PasLines.Text;
+    Check('NU2 field and property are declared TBCD', TRegEx.IsMatch(Body, '(?i)\bfPRICE\s*:\s*TBCD\s*;') and TRegEx.IsMatch(Body, '(?i)property PRICE\s*:\s*TBCD'), LineMatching(Body, '(?i)PRICE'));
+    Reg9:= RegionBody(Gen.UpdateRegions(Region('9', ''), 'NUMFIX', False, RegionCount), '9');
+    Check('NU3 region 9 save binds AsFMTBCD (not .Value / AsBCD)', Reg9.Contains('QRYSave.Params[1].AsFMTBCD:= Obj.PRICE ;'), Reg9);
+    Check('NU4 default is NullBcd', TRegEx.IsMatch(Body, '(?i)fPRICE\s*:=\s*NullBcd;'), LineMatching(Body, '(?i)fPRICE\s*:='));
+    Check('NU5 Data.FmtBcd is in uses', Body.Contains('Data.FmtBcd'), LineMatching(Body, '^uses'));
+    Check('NU6 stream pair uses StreamOut / StreamIn on the field', Body.Contains('StreamOut(Result, AStream, fPRICE);') and Body.Contains('StreamIn(Result, AStream, fPRICE);'), LineMatching(Body, '(?i)fPRICE'));
+  finally
+    PasLines.Free;
+    IntfLines.Free;
+    Gen.Free;
+    pRepo.ExecSQL('DELETE FROM DL_FIELDS_INFO WHERE TABLE_NAME = ''NUMFIX''');
+  end;
+end;
+
 { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): the ORM units are runtime units, linked statically into CLIENT and SERVER, and
   carry no Register. gen-orm plans ONE design-time unit uMicOrmRegister.PAS whose Register puts every Tmc<T> of the code
   folder on the palette, and the design-only package dclMicOrm.dpk that contains it and the ORM units (no runtime
@@ -2663,6 +2704,7 @@ begin
       TestV2Fields(vRepo);
       TestV2Bodies(vRepo);
       TestGenLintMarkers(vRepo);
+      TestNumericColumn(vRepo);
       TestDesignTimeSplit;
       TestThinServices(vRepo);
       TestBytesOutsideRegions(vRepo);
