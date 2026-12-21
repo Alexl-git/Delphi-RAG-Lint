@@ -31,6 +31,7 @@ type
     FDefaults: TArray<string>;
     FBuilding: Boolean;
     FOnChange: TNotifyEvent;
+    FFieldPrefix: string;
     procedure ClearFields;
     procedure AddField(pIndex: Integer; var pTop: Integer);
     function NewEditor(const pParam: TDLParam): TWinControl;
@@ -41,6 +42,12 @@ type
     function HelpHeader: string;
     procedure ApplyExclusive;
   public
+    /// <summary>Creates the form; the test names of its fields start with <c>prm</c>.</summary>
+    /// <param name="pOwner">Owner of the form.</param>
+    constructor Create(pOwner: TComponent); override;
+    /// <summary>The word before the "--flag" of each field's test name (<c>--test-names</c>); default <c>prm</c>.</summary>
+    /// <remarks>A driver finds a control by name, so two forms alive at once need two prefixes: the MCP tab sets <c>mcp</c>. Set before ShowForm.</remarks>
+    property FieldPrefix: string read FFieldPrefix write FFieldPrefix;
     /// <summary>Shows the help and the fields of a command; the previous fields go.</summary>
     /// <param name="pForm">The command.</param>
     /// <param name="pProject">The project bar's project: fills a needed --project.</param>
@@ -90,6 +97,12 @@ const
   PICK_WIDTH = 28;
   PICK_GAP = 4;
   PICKED_KINDS = [pkFile, pkFolder, pkDb];
+
+constructor TDLParamForm.Create(pOwner: TComponent);
+begin
+  inherited Create(pOwner);
+  FFieldPrefix := FIELD_PREFIX;
+end;
 
 procedure TDLParamForm.ShowForm(const pForm: TDLCommandForm; const pProject, pDb: string);
 var
@@ -193,7 +206,7 @@ begin
   Field.Hint := P.Arg + (if P.Repeatable then '  (several: separate with ;)' else '');
   Field.ShowHint := True;
   FFields[pIndex] := Field;
-  MarkForTest(Field, FIELD_PREFIX + (if P.Flag <> '' then P.Flag else pIndex.ToString));
+  MarkForTest(Field, FFieldPrefix + (if P.Flag <> '' then P.Flag else pIndex.ToString));
   if Field is TEdit then
   begin
     TEdit(Field).TextHint := P.Arg;

@@ -1,0 +1,25 @@
+{
+  "id": "dl-console-mcp-tab",
+  "title": "DL Console: MCP tools tab",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "2.2.0",
+  "summary": "Starts the engine's MCP server from the DL Console, lists its tools and calls one from a form",
+  "intro": "Read this when you want to see what an MCP tool answers for your project without an AI assistant. The MCP tools tab of dl-console.exe starts drag-lint serve for the open database, lists the tools, draws a form for the one you pick, calls it and shows the answer; Stop ends the server.",
+  "wikiPage": "dl-console-mcp-tab",
+  "surfaces": [
+    {
+      "type": "exe",
+      "name": "dl-console.exe",
+      "menu": "MCP tools"
+    }
+  ],
+  "audience": "human",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.1.0",
+    "surfaceHash": "48010085445d6ecbe44a975bad821a04b4983666d074ab8c506dc7bfcc3c363b"
+  }
+}
