@@ -40,8 +40,8 @@
     "version": "1.42.0-alpha"
   },
   "features/auto-uses-on-save.md": {
-    "hash": "5b2ea4672b9318c1906cb67cb886017a8a16d27d6490b10d2a870315be078d15",
-    "version": "1.70.0-alpha"
+    "hash": "13ae02742cac9b03b2eea821bfc443f2a409ee9958ce11ebc226f17d6e7c52e1",
+    "version": "2.0.1"
   },
   "features/autofix-wave.md": {
     "hash": "bc16dcf598456792134a292e612b2d965a5e1f76e9b0d033651ede5bde2bf4aa",
@@ -124,7 +124,7 @@
     "version": "2.0.1"
   },
   "features/communities.md": {
-    "hash": "16f369cb6f19989a6dea0f8626b68c8a998d7bd7aeff95ddfef1865d56098a0c",
+    "hash": "845148196c3d311cbaeb3d5f40ab29266008e1c339bfdc819bd0c8fd965f5fbd",
     "version": "2.0.1"
   },
   "features/compare.md": {
@@ -344,7 +344,7 @@
     "version": "2.0.1"
   },
   "features/dl-console.md": {
-    "hash": "b139949a60ab4c262f015deebdbe713d73ebbd3b5b0beab83e24843b2fc5eeb0",
+    "hash": "75a2891d72136772528dbac44f1e28f171c9e20d75ac50368db60987b69885a7",
     "version": "2.0.1"
   },
   "features/doc-comment-stub-symbol.md": {
@@ -456,7 +456,7 @@
     "version": "1.70.0-alpha"
   },
   "features/explorer.md": {
-    "hash": "0bbc66f944a3dcb8db98b3151795396ffa9aa73168b150d2e2d33d6393732d0b",
+    "hash": "e25a05274cfa6ab334aa3f70d5da1eb9fc4724162af326dea9e17f6e2d7d4473",
     "version": "2.0.1"
   },
   "features/export-enums-delphi-const.md": {
@@ -464,7 +464,7 @@
     "version": "2.0.1"
   },
   "features/export-graph-dot.md": {
-    "hash": "34ad6d05ffd6baa5e1770fb481776663741663e4c157d8c52749b05ce6925d6c",
+    "hash": "f2abbd834125dd252eb2cb77fd7f8d7771263ef204e0810ff5b4cb2ef0cf31f4",
     "version": "2.0.1"
   },
   "features/export-to-obsidian.md": {
@@ -812,7 +812,7 @@
     "version": "2.0.1"
   },
   "features/mcp-cli-tools.md": {
-    "hash": "dec2a173a0aa0229fa9d5b30cd5f850803bc87deed59ee0696d21ee054a4173c",
+    "hash": "78ddde5f221b35bc98fa4a2a6783952dbae52bca37aa1cf80a66c8bb88a1f166",
     "version": "2.0.1"
   },
   "features/mcp-config-writer.md": {
@@ -868,7 +868,7 @@
     "version": "2.0.1"
   },
   "features/move-member.md": {
-    "hash": "422d7cb9ddac97df4d8ac2e9b293b17f16a35fcf28b56ba117f6779969a15ad3",
+    "hash": "53a60e739b46fc01e3d2eb708706781d3d77144b1dee9aec26be169bdd377a7d",
     "version": "2.0.1"
   },
   "features/multi-project-rename.md": {
@@ -1680,8 +1680,8 @@
     "version": "1.70.0-alpha"
   },
   "features/vscode-extension.md": {
-    "hash": "796926bbc091979e04a1a5e2ea98b3b468ec26369827ff827c0dcfd7ca94da27",
-    "version": "1.70.0-alpha"
+    "hash": "f1c05c79d914743a8d95edaed04bec3ef13568e59ca0a21752871ada96ff3714",
+    "version": "2.0.1"
   },
   "features/warm-rule-cache.md": {
     "hash": "87b4291a2996305dc69440b76475c4184601e2ae3e447015b6ac5d1e648a39cb",

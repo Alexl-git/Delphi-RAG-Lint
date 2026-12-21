@@ -30,7 +30,7 @@ Eight more tools show what a refactoring would change and never change it. Each 
 | `narrow_param` | Preview narrowing a parameter type | **`routine`** or **`all`**, `param`, `show_bound` | `narrow-param` |
 | `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
 | `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
-| `move_member` | Preview moving a routine, constant or type to another unit | **`name`**, **`to_unit`** | `move-member` |
+| `move_member` | Preview moving a routine, constant or type to another unit, or a class member to another class | **`name`**, `to_unit` or `to_class`, `via`, `widen_visibility` | `move-member` |
 | `create_overload` | Preview an overload of a routine whose body calls the original | **`name`**, **`signature`**, `body_args` | `create-overload` |
 
 `extract_interface` passes `classes` (a comma list of several source classes, instead of `class`; needs `name`) as `--class TA,TB` and `own_unit` (the name of a new unit to hold the interface) as `--own-unit <UnitName>`; see [extract-interface](extract-interface). `class` and `classes` together are refused.

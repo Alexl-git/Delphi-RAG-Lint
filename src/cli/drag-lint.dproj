@@ -319,6 +319,7 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.TextScan.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.CreateOverload.pas"/>
         <DCCReference Include="DRagLint.CLI.CreateOverload.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.MoveClassMember.pas"/>
         <DCCReference Include="DRagLint.CLI.Bookmarks.pas"/>
         <DCCReference Include="DRagLint.CLI.UsesRecover.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.EnumHelper.pas"/>

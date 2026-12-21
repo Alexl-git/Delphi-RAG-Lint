@@ -2036,16 +2036,19 @@ Described in [Migrate saved reports](../../docs/wiki/migrate-reports.md).
 
 ### move-member
 
-Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason.
+Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason.
 
 ```text
-drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code
+drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code
 ```
 
 | Flag | Argument | Meaning | Default |
 | --- | --- | --- | --- |
 | `--name` | `<unit.Symbol>` |  |  |
 | `--to-unit` | `<Unit>` |  |  |
+| `--to-class` | `<Class>` |  |  |
+| `--via` | `<Field>` |  |  |
+| `--widen-visibility` |  |  |  |
 | `--plan` |  |  |  |
 | `--apply` |  |  |  |
 | `--preview-json` |  |  |  |
@@ -2060,7 +2063,7 @@ drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [-
 | `--build-timeout` | `<s>` |  |  |
 | `--library-db` | `<L>\|none` |  |  |
 
-Described in [Move a routine, constant or type to another unit](../../docs/wiki/move-member.md).
+Described in [Move a routine, constant, type or class member](../../docs/wiki/move-member.md).
 
 ### narrow-param
 

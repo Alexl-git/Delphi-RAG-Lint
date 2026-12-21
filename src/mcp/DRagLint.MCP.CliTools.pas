@@ -215,8 +215,9 @@ const
     (Name: T_MOVE_MEMBER; Verb: 'move-member'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "move this routine, constant or type to another unit". Previews moving one unit-level '
        + 'routine, const or type (name, as unit.Name) to another unit of the project (to_unit): its declaration and body move, '
-       + 'every unit that uses it gains the target in its uses clause. Refuses with a named code when it cannot prove the move '
-       + '(uses-cycle, name-clash, not-visible, ...). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
+       + 'every unit that uses it gains the target in its uses clause. A class member (field, method, property) moves to another class '
+       + '(to_class): up to an ancestor, or to the class of a field with a delegate left behind. Refuses with a named code when it cannot prove the move '
+       + '(uses-cycle, name-clash, not-visible, self-use, virtual-chain, ...). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
     (Name: T_CREATE_OVERLOAD; Verb: 'create-overload'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "add an overload of this routine". Previews a new overload of one routine (name) with the parameter list signature, whose body calls the existing routine with the values body_args. Refuses, with a named code, whenever the new overload could change what an existing call means or the routine is published, a message method, an interface method or external. Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
     (Name: T_EXTRACT_SUPER; Verb: 'extract-superclass'; Preview: True;
@@ -230,7 +231,7 @@ const
        + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.')
   );
 
-  ARGS: array[0..63] of TArgSpec = (
+  ARGS: array[0..66] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -298,8 +299,11 @@ const
     (Tool: T_ENUM_HELPER; Name: 'methods'; Switch: '--methods'; Kind: akText; Help: 'Comma list of helper methods to generate (optional)'),
     (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)'),
 
-    (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type to move (e.g. uShapes.Area)'),
-    (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: True; Help: 'The unit it moves to, by name (no path, no extension); a unit of the same project'),
+    (Tool: T_MOVE_MEMBER; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the unit-level routine, const or type (e.g. uShapes.Area), or of the class member (e.g. uShapes.TCircle.Area), to move'),
+    (Tool: T_MOVE_MEMBER; Name: 'to_unit'; Switch: '--to-unit'; Kind: akText; Required: False; Help: 'A unit-level symbol: the unit it moves to, by name (no path, no extension); a unit of the same project. Give to_unit or to_class'),
+    (Tool: T_MOVE_MEMBER; Name: 'to_class'; Switch: '--to-class'; Kind: akText; Required: False; Help: 'A class member: the class it moves to -- an ancestor (pull-up) or the type of a field (the member stays as a delegate)'),
+    (Tool: T_MOVE_MEMBER; Name: 'via'; Switch: '--via'; Kind: akText; Required: False; Help: 'With to_class, delegate mode: the field that holds the target class, when several fields have its type'),
+    (Tool: T_MOVE_MEMBER; Name: 'widen_visibility'; Switch: '--widen-visibility'; Kind: akFlag; Help: 'With to_class: a private or protected member that a user in another unit could no longer see is declared public in the target instead of refusing with visibility (optional)'),
     (Tool: T_CREATE_OVERLOAD; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the routine (e.g. Unit.TClass.Method); add /N when several overloads exist (N = parameter count)'),
     (Tool: T_CREATE_OVERLOAD; Name: 'signature'; Switch: '--signature'; Kind: akText; Required: True; Help: 'The new overload''s parameter list as declared, without parentheses (e.g. A: Integer)'),
     (Tool: T_CREATE_OVERLOAD; Name: 'body_args'; Switch: '--body-args'; Kind: akText; Help: 'The values the new body passes, one per parameter of the existing routine, comma separated; an empty entry = the new parameter of the same name (optional)'),

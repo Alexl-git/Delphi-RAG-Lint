@@ -31339,20 +31339,20 @@
     },
     {
       "id": "move-member",
-      "title": "Move a routine, constant or type to another unit",
+      "title": "Move a routine, constant, type or class member",
       "group": "refactoring",
       "owner": "ENGINE",
       "status": "shipped",
       "since": "2.1.0",
-      "summary": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason",
-      "intro": "Read this when a declaration sits in the wrong unit and you want it moved without breaking a uses clause. The verb plans the whole move from the index: the declaration goes to the target's interface, a routine body to its implementation, every unit that names the symbol gains the target in uses, no entry is removed. It refuses with a stable code when it cannot prove the move (uses cycle, name clash, hidden symbol, form reference). --apply goes through the compile gate.",
+      "summary": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
+      "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a member moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; the class may be in another unit, which gains the uses it needs. Callers are not edited. Refusals are named (uses cycle, name clash, self-use, visibility, virtual chain). --apply goes through the compile gate.",
       "wikiPage": "move-member",
       "surfaces": [
         {
           "type": "cli",
           "verb": "move-member",
           "example": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>",
-          "usage": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code",
+          "usage": "drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code",
           "flags": [
             {
               "name": "--name",
@@ -31361,6 +31361,17 @@
             {
               "name": "--to-unit",
               "arg": "<Unit>"
+            },
+            {
+              "name": "--to-class",
+              "arg": "<Class>"
+            },
+            {
+              "name": "--via",
+              "arg": "<Field>"
+            },
+            {
+              "name": "--widen-visibility"
             },
             {
               "name": "--plan"
@@ -31413,7 +31424,7 @@
         {
           "type": "ide-menu",
           "path": "drag-lint > Refactor > Move Member...",
-          "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
+          "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "For a class member (method, field, property) set Move to `to class` instead: pick the Target class (ancestors of its class, class types of its fields) and, if several fields have that type, the Via field", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
         },
         {
           "type": "mcp",
@@ -31429,14 +31440,22 @@
         {
           "ask": "How do I move a routine to another unit and keep the project building?",
           "command": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --apply --project <X.dproj> --db <db>"
+        },
+        {
+          "ask": "Can I pull this method up into the base class, or hand it to the class of a field?",
+          "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBar> --plan --db <db>"
+        },
+        {
+          "ask": "Can I pull a private method up into a base class that lives in another unit?",
+          "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBase> --widen-visibility --plan --db <db>"
         }
       ],
-      "notes": "2.1 F20 engine + F21 verb; guard areas v210f20 / v210f21",
+      "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); 2.2 F23C target class in another unit (--widen-visibility); guard areas v210f20 / v210f21 / v220f23 / v220f23c",
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.0.0",
-        "surfaceHash": "c467c0427378b01b2b20a4675dd596507077fa6980fb95e4d3494a6eca7a4cb6"
+        "surfaceHash": "2fcc4fbb4a2a30ced6341a484b271189a01b0d24f7f6bf3026d477cf58a0c858"
       }
     },
     {
@@ -34479,9 +34498,14 @@
       "status": "shipped",
       "since": "2.1.0",
       "summary": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
-      "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section.",
+      "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section. In the IDE and in VS Code (drag-lint: Show Communities) the groups open as a page or a text file; on the Project Explorer map the Communities choice colours each box by its group.",
       "wikiPage": "communities",
       "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Uses & Dependencies > Communities...",
+          "steps": ["Open the project", "Choose drag-lint > Uses & Dependencies > Communities...", "When the index is missing, choose whether to build it first", "The groups open as a page in the drag-lint Chart window (the default browser when that window is not available), written beside the index as Project.communities.html (Project = the index name)"]
+        },
         {
           "type": "cli",
           "verb": "communities",
@@ -34534,12 +34558,11 @@
           "command": "drag-lint communities --db <db> --level routine --json --output communities.json"
         }
       ],
-      "access": "cli-only",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "62326e128a14bfcbe272323afcc8727265851ea4e6c72d49399274b9d1a0a7c0"
+        "build": "2.0.1",
+        "surfaceHash": "d6bfdf37b71946100c0668d1dcd8fe015145748e481d3759ec09051d91f971bc"
       }
     },
     {
@@ -35241,13 +35264,18 @@
       "status": "shipped",
       "since": "0.6.0-alpha",
       "summary": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
-      "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
+      "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu, where Interactive Graph... shows the clickable page in the drag-lint Chart window (the default browser without it).",
       "wikiPage": "Export-Graph-DOT",
       "surfaces": [
         {
           "type": "ide-menu",
           "path": "drag-lint > Generate & Export > Export Graph (DOT)...",
           "steps": ["Choose drag-lint > Generate & Export > Export Graph (DOT)...", "Optionally give a root name substring", "The call/reference graph is exported in DOT format"]
+        },
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Generate & Export > Interactive Graph...",
+          "steps": ["Open the project", "Choose drag-lint > Generate & Export > Interactive Graph...", "When the index is missing, choose whether to build it first", "The clickable page (graph --format html --interactive) opens in the default browser; it is written beside the index as Project.graph.html (Project = the index name) and again when the index or the engine is newer"]
         },
         {
           "type": "cli",
@@ -35358,7 +35386,7 @@
         "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.0.1",
-        "surfaceHash": "2b78bd4a3b238694d9fab563056aeaebbe5e5e48439ab70011c45ab210cd5bbd"
+        "surfaceHash": "3e23e24440dce97083ef0aa4f2c046360a599cefac6542d8e4d1a3c41018ae42"
       }
     },
     {
@@ -36266,7 +36294,7 @@
       "status": "experimental",
       "since": "2.0.0",
       "summary": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source",
-      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage or changes. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
+      "intro": "Read this when a project is new to you. explorer writes one HTML file from the index: the units of the project in areas, their classes and routines with the calls between them, and a link to each source file. The map can be coloured by size, complexity, lint findings, test coverage or changes, or by community. It needs no server, no network and no Graphviz, and the same index and README give the same bytes. With --wiki it writes a folder of linked pages: an overview, a page for each area, the map, and a page for each unit and class.",
       "wikiPage": "explorer",
       "surfaces": [
         {
@@ -36331,9 +36359,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
+        "build": "2.0.1",
         "surfaceHash": "8c97099f3bfaf2e370ab647358da7a4e7249849c6b20e7b3db97defa6f6b7856"
       }
     },
@@ -38928,7 +38956,7 @@
       "status": "experimental",
       "since": "1.70.0-alpha",
       "summary": "Runs every drag-lint command from a stand-alone window, without the IDE plugin",
-      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) and do not want to type command lines. dl-console.exe opens a project, finds its index database, lists every command of the engine in use with one field per parameter, shows the exact command line, runs it while the window stays usable, and can cancel it.",
+      "intro": "Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) and do not want to type command lines. dl-console.exe opens a project, finds its index database, lists every command of the engine in use with one field per parameter, shows the exact command line, runs it while the window stays usable, and can cancel it. communities with --json lists its groups (id, size, cohesion, label); a graph run with --interactive and --output opens the page it wrote in the default browser.",
       "wikiPage": "dl-console",
       "surfaces": [
         {
@@ -38951,7 +38979,7 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
+        "build": "2.0.1",
         "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
       }
     },
@@ -40696,7 +40724,7 @@
       "status": "shipped",
       "since": "1.38.0-alpha",
       "summary": "VS Code extension commands, and Problems that follow files an agent edits on disk",
-      "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only).",
+      "intro": "Read this when the VS Code Problems panel looks stale or you want to know what each drag-lint command does. Pascal edits made on disk now re-lint on their own. Setting dragLint.engineStaleAction = auto swaps a stale engine in by itself once the editor has been idle for dragLint.engineUpdateIdleMinutes (default notify only). The command drag-lint: Open Interactive Graph writes the clickable graph page of the project (graph --format html --interactive) and opens it in the browser. drag-lint: Show Communities lists the groups of units.",
       "wikiPage": "vscode-extension",
       "surfaces": [
         {
@@ -40722,7 +40750,7 @@
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "2.0.0",
+        "build": "2.0.1",
         "surfaceHash": "6f0eec223c5fc9d7faf03d2bd474b15f5a1a8f5dd24889064b2a180b0d624cef"
       }
     },

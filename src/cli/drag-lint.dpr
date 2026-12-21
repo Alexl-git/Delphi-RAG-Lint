@@ -763,6 +763,7 @@ uses
   DRagLint.Refactor.TextScan in '..\refactor\DRagLint.Refactor.TextScan.pas',
   DRagLint.Refactor.CreateOverload in '..\refactor\DRagLint.Refactor.CreateOverload.pas',
   DRagLint.CLI.CreateOverload in 'DRagLint.CLI.CreateOverload.pas',
+  DRagLint.Refactor.MoveClassMember in '..\refactor\DRagLint.Refactor.MoveClassMember.pas',
   DRagLint.CLI.Bookmarks in 'DRagLint.CLI.Bookmarks.pas',
   DRagLint.CLI.UsesRecover in 'DRagLint.CLI.UsesRecover.pas',
   DRagLint.Refactor.NamingFix in '..\refactor\DRagLint.Refactor.NamingFix.pas',

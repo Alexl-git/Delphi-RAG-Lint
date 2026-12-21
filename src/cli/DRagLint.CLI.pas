@@ -1756,6 +1756,17 @@ begin
       Inc(i);
       Result.MmToUnit:= ParamStr(i);
     end
+    else if (A = '--to-class') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmToClass:= ParamStr(i);
+    end
+    else if (A = '--via') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmVia:= ParamStr(i);
+    end
+    else if (A = '--widen-visibility') and (Result.Command = 'move-member') then Result.MmWiden:= True
     else if A = '--fix-naming' then Result.FixNaming:= True
     else if (A = '--stand-in-for') and (i < ParamCount) then begin Inc(i); Result.StandInFor:= ParamStr(i); end
     else if A = '--project-rules' then Result.ProjectRules:= True
@@ -17088,7 +17099,8 @@ end;
 
 /// <summary>drag-lint move-member --name unit.Symbol --to-unit Unit (--plan | --apply [--project P] | --preview-json) --db D:
 /// moves one unit-level routine, const or type to another unit of the project, with the uses entries it needs (2.1 F21).</summary>
-/// <param name="AArgs">Parsed arguments: Name, MmToUnit, Plan / Apply / PreviewJson, ProjectPath, NoCompileGate, NoBackup, AsJson.</param>
+/// <param name="AArgs">Parsed arguments: Name, MmToUnit or MmToClass (+ MmVia), Plan / Apply / PreviewJson, ProjectPath,
+/// NoCompileGate, NoBackup, AsJson. --to-class (2.2 F23) moves a class member to another class instead.</param>
 /// <returns>0 planned or applied; 1 the compile gate refused the write (nothing changed); 2 a refused plan, a usage error,
 /// or --apply with no project to build and no --no-compile-gate.</returns>
 /// <remarks>--apply is gated like extract-method: by --project, else the database's own project, else the project that
@@ -17105,9 +17117,10 @@ begin
     Writeln(ErrOutput, 'ERROR: move-member needs exactly one of --plan, --apply and --preview-json');
     Exit(2);
   end;
-  if (AArgs.Name = '') or (AArgs.MmToUnit = '') then
+  if (AArgs.Name = '') or ((AArgs.MmToUnit = '') = (AArgs.MmToClass = '')) or
+    (((AArgs.MmVia <> '') or AArgs.MmWiden) and (AArgs.MmToClass = '')) then
   begin
-    Writeln(ErrOutput, 'Usage: drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json] [--no-backup] [--no-compile-gate]');
+    Writeln(ErrOutput, 'Usage: drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json] [--no-backup] [--no-compile-gate]');
     Exit(2);
   end;
   if not ExplicitDbsExist(AArgs, 'move-member') then Exit(2);
@@ -17118,6 +17131,9 @@ begin
   var Opts:= Default(TMoveMemberRunOptions);
   Opts.Name       := AArgs.Name;
   Opts.ToUnit     := AArgs.MmToUnit;
+  Opts.ToClass    := AArgs.MmToClass;
+  Opts.Via        := AArgs.MmVia;
+  Opts.Widen      := AArgs.MmWiden;
   Opts.Apply      := AArgs.Apply;
   Opts.PreviewJson:= AArgs.PreviewJson;
   Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');

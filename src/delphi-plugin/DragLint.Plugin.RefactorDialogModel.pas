@@ -60,6 +60,12 @@ type
     RowButtons: Boolean;
     /// <summary>Grid only: the rows present in Value cannot be edited (only the rows added later can).</summary>
     LockInitialRows: Boolean;
+    /// <summary>The value steers the dialog only: it never becomes a command-line argument (a mode switch).</summary>
+    NoArg: Boolean;
+    /// <summary>1-based index of the field that switches this one on; 0 = always on.</summary>
+    WhenField: Integer;
+    /// <summary>The value WhenField must hold (case-insensitive) for this field to count; ignored when WhenField = 0.</summary>
+    WhenValue: string;
     /// <summary>An edit field (no Items) with a caption, flag, value and required flag.</summary>
     /// <param name="pCaption">The label.</param>
     /// <param name="pFlag">The verb flag; '' = positional.</param>
@@ -215,6 +221,12 @@ function BuildPreviewCmdLine(const pSpec: TRefactorDialogSpec; const pValues: TA
 /// <param name="pValues">The current values.</param>
 /// <returns>'Fill in X first.' for an empty required field, else the Compose error, else ''.</returns>
 function ValuesError(const pSpec: TRefactorDialogSpec; const pValues: TArray<string>): string;
+/// <summary>Whether a field currently counts: its WhenField (if any) holds its WhenValue.</summary>
+/// <param name="pFields">The field specs.</param>
+/// <param name="pValues">The current values, one per field.</param>
+/// <param name="pIndex">0-based index of the field asked about.</param>
+/// <returns>True when the field is always on or its controlling field has the wanted value. An inactive field adds no argument and is never required.</returns>
+function RefactorFieldActive(const pFields: TArray<TRefactorField>; const pValues: TArray<string>; pIndex: Integer): Boolean;
 
 /// <summary>The first required field without a value.</summary>
 /// <param name="pFields">The field specs.</param>
@@ -339,12 +351,20 @@ begin
   pArgs:= pArgs + [pValue];
 end;
 
+function RefactorFieldActive(const pFields: TArray<TRefactorField>; const pValues: TArray<string>; pIndex: Integer): Boolean;
+begin
+  if (pIndex < 0) or (pIndex > High(pFields)) then Exit(False);
+  var W: Integer:= pFields[pIndex].WhenField;
+  Result:= (W = 0) or SameText(ValueAt(pValues, W - 1), pFields[pIndex].WhenValue);
+end;
+
 function RefactorArgs(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): TArray<string>;
 begin
   Result:= nil;
   for var I: Integer:= 0 to High(pFields) do
   begin
     var V: string:= ValueAt(pValues, I);
+    if pFields[I].NoArg or not RefactorFieldActive(pFields, pValues, I) then Continue;
     if pFields[I].Kind = rfkCheck then
     begin
       if (V <> '') <> pFields[I].Negate then Result:= Result + [pFields[I].Flag];
@@ -387,7 +407,8 @@ end;
 function MissingRequiredField(const pFields: TArray<TRefactorField>; const pValues: TArray<string>): string;
 begin
   for var I: Integer:= 0 to High(pFields) do
-    if pFields[I].Required and (Trim(ValueAt(pValues, I)) = '') then Exit(pFields[I].Caption);
+    if pFields[I].Required and (Trim(ValueAt(pValues, I)) = '') and RefactorFieldActive(pFields, pValues, I) then
+      Exit(pFields[I].Caption);
   Result:= '';
 end;
 

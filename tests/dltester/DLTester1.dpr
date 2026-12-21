@@ -540,7 +540,10 @@ uses
   DLT.Area.V210tailse in 'areas\v210tailse\DLT.Area.V210tailse.pas',
   DragLint.Plugin.GraphPages in '..\..\src\delphi-plugin\DragLint.Plugin.GraphPages.pas',
   DLT.Area.V220g14 in 'areas\v220g14\DLT.Area.V220g14.pas',
-  DLT.Area.V220g14b in 'areas\v220g14b\DLT.Area.V220g14b.pas';
+  DLT.Area.V220g14b in 'areas\v220g14b\DLT.Area.V220g14b.pas',
+  DLT.Area.V220f23 in 'areas\v220f23\DLT.Area.V220f23.pas',
+  DLT.Area.V220f23b in 'areas\v220f23b\DLT.Area.V220f23b.pas',
+  DLT.Area.V220f23c in 'areas\v220f23c\DLT.Area.V220f23c.pas';
 
 const
   EXIT_FAILED = 1;
