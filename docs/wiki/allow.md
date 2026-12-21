@@ -48,6 +48,13 @@ quoting, not from `allow`: an unquoted `--reason a, b` (or a PowerShell array in
 program as several arguments (`--reason a` and a stray `b`), and only the first becomes the reason. Pass one
 quoted string, from a PowerShell variable `$why = "REVIEWED 2026-12-21 kept, see X"` as `--reason $why`.
 
+A stray bare word after the file (the `b` above) is now named on stderr ("allow ignored the extra argument ...
+quote it") and the run carries on with the reason it did get, so a cut-off reason is no longer silent.
+
+On a marker SHARED by two rules the reason is one `; `-joined text. Allowing a rule again with a reason that EXTENDS
+an existing part (`a, b`, then `a, b, c`) replaces that part; a reason that extends nothing is appended after the
+neighbour's, as before. The same reason twice leaves the file untouched.
+
 ## What it needs
 
 No index required -- `allow` records the review directly against the given
