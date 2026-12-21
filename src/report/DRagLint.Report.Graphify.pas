@@ -15,7 +15,8 @@ interface
 uses
   System.Generics.Collections,
   FireDAC.Comp.Client,
-  DRagLint.Core.OutputEncoding;
+  DRagLint.Core.OutputEncoding,
+  DRagLint.Graph.DocLinks;
 
 type
   /// <summary>What a graphify export holds.</summary>
@@ -32,6 +33,9 @@ type
     NameFilter: string;
     /// <summary>True adds the fields and properties (symbol level only).</summary>
     WithMembers: Boolean;
+    /// <summary>graph --with-docs: documents outside the index, already resolved against the same index; nil = none.
+    /// The caller owns it; it is read during Create only.</summary>
+    Docs: TDocLinks;
   end;
 
   /// <summary>One loaded graphify export: read the index once, then write the document as often as needed.</summary>
@@ -111,6 +115,7 @@ type
       FUnresolvedCalls: Integer;
       FLibraryCalls: Integer;
       FSelfLinks: Integer;
+      FDocCounts: string;   { graph --with-docs: TDocLinks.CountsJson; '' = no documents asked }
     function NewId(const pText: string): string;
     function AddNode(const pNode: TNode): Integer;
     function ExternalNode(const pName, pKind: string): Integer;
@@ -134,6 +139,7 @@ type
     procedure LoadCalls(pQuery: TFDQuery);
     procedure LinkIndirect;
     procedure LoadDocuments(pConn: TFDConnection);
+    procedure LoadDocLinks;
     procedure SelectAndSort;
     function HeaderJson: string;
     class function NodeJson(const pNode: TNode): string; static;
@@ -201,6 +207,9 @@ const
   WORD_RESOLVED = 'resolved';
   WORD_NAME_ONLY = 'name-only';
   WORD_EXTERNAL = 'external';
+  WORD_QUALIFIED = 'qualified-name';
+  WORD_UNIQUE = 'unique-name';
+  CONTEXT_MENTIONS = 'mentions';
   { What marks a version-control root; in a git worktree .git is a file. }
   VCS_MARKERS: array[0..2] of string = ('.git', '.hg', '.svn');
   FILES_SQL = 'SELECT id, path, sha256, mtime_unix FROM files ORDER BY path COLLATE NOCASE, path';
@@ -357,6 +366,7 @@ begin
     LoadCalls(Query);
     LinkIndirect;
     LoadDocuments(Conn);
+    LoadDocLinks;
   finally
     Query.Free;
     Conn.Free;
@@ -754,6 +764,43 @@ begin
       SiteAt(Texts[Mention.FromIndex].Line, WORD_NAME_ONLY, gcInferred, Mention.Via));
 end;
 
+{ graph --with-docs: one document node per file, a section node per heading (symbol level only), and a references link
+  from the node to the entity it names: its own node, else its owner's or its file's. }
+procedure TGraphifyExport.LoadDocLinks;
+begin
+  if FOptions.Docs = nil then Exit;
+  FDocCounts:= FOptions.Docs.CountsJson;
+  var DocNode: TArray<Integer>;
+  SetLength(DocNode, FOptions.Docs.Nodes.Count);
+  for var i: Integer:= 0 to FOptions.Docs.Nodes.Count - 1 do
+  begin
+    var Doc: TDocNode:= FOptions.Docs.Nodes[i];
+    if (Doc.Parent >= 0) and (FOptions.Level = glUnit) then
+    begin
+      DocNode[i]:= DocNode[Doc.Parent];
+      Continue;
+    end;
+    var Node: TNode:= Default(TNode);
+    Node.Path:= RelativePath(Doc.FullPath);
+    Node.Id:= NewId(if Doc.Parent < 0 then Node.Path else Format('%s/l%d', [Node.Path, Doc.Line]));
+    Node.Caption:= ShortCaption(Doc.Title);
+    Node.QName:= Doc.Path + (if Doc.Line > 0 then '#L' + IntToStr(Doc.Line) else '');
+    Node.Kind:= 'doc-' + Doc.Kind;
+    Node.Line:= Doc.Line;
+    Node.IsDocument:= True;
+    DocNode[i]:= AddNode(Node);
+    if Doc.Parent >= 0 then AddLink(DocNode[Doc.Parent], DocNode[i], grContains, SiteAt(Doc.Line, WORD_CERTAIN));
+  end;
+  for var Link: TDocLink in FOptions.Docs.Links do
+  begin
+    var Target: Integer:= NodeOfSymbol(Link.SymbolId);
+    if Target < 0 then Target:= NodeOfFile(Link.FileId);
+    var Certain: Boolean:= Link.Confidence = dcCertain;
+    AddLink(DocNode[Link.FromNode], Target, grReferences, SiteAt(Link.Line, (if Certain then WORD_QUALIFIED else WORD_UNIQUE),
+      (if Certain then gcExtracted else gcInferred), CONTEXT_MENTIONS, Link.Weight));
+  end;
+end;
+
 { Applies the name filter, then fixes the order: nodes by id, links by the ids of their ends and the relation. }
 procedure TGraphifyExport.SelectAndSort;
 begin
@@ -813,6 +860,7 @@ begin
     '"AMBIGUOUS":"a call with more than one candidate; this is the one the index kept"},"dropped_kinds":[' +
     (if IsUnit then '"type","routine","enum_value",' else '') +
     (if FOptions.WithMembers and not IsUnit then '' else '"field","property",') + '"local_var","param","const","var"],' +
+    (if FDocCounts = '' then '' else '"doc_links":' + FDocCounts + ',') +
     Format('"no_link":{"unresolved_calls":%d,"library_calls":%d,"unresolved_uses":%d,"unresolved_ancestors":%d}}}',
     [FUnresolvedCalls, FLibraryCalls, FUnresolvedUses, FUnresolvedAncestors]);
 end;

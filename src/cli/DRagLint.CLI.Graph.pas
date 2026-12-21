@@ -11,7 +11,7 @@ uses
   DRagLint.CLI.Common;
 
 /// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphify; --level, --root, --members and --with-report belong to graphify.</param>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphify; --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
 /// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
@@ -101,7 +101,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks;
 
 // --- graph ------------------------------------------------------------------
 
@@ -205,6 +205,29 @@ begin
   end;
 end;
 
+{ graph --with-docs: the documents read and matched against the index, their summary on stderr; nil after an error line
+  (the caller exits 2 and writes no file). }
+function LoadDocLinks(const AArgs: TArgs): TDocLinks;
+begin
+  Result:= TDocLinks.Create;
+  try
+    Result.Scan(AArgs.GraphDocs);
+    Result.Resolve(AArgs.DbPath);
+  except
+    on E: EDocLinks do
+    begin
+      Writeln(ErrOutput, 'ERROR: graph ', E.Message);
+      FreeAndNil(Result);
+    end;
+    else
+    begin
+      Result.Free;
+      raise;
+    end;
+  end;
+  if Result <> nil then Writeln(ErrOutput, Result.Summary);
+end;
+
 { graph --format graphify. The report file is written beside the graph, so the two travel together. }
 function WriteGraphify(const AArgs: TArgs): Integer;
 const
@@ -228,12 +251,24 @@ begin
     StaleDbRefusesRun(AArgs, 'graph', AArgs.DbPath);
     Exit(2);
   end;
+  var Docs: TDocLinks:= nil;
+  if AArgs.GraphDocs <> '' then
+  begin
+    Docs:= LoadDocLinks(AArgs);
+    if Docs = nil then Exit(2);
+  end;
   var Options: TGraphifyOptions;
   Options.Level:= if SameText(AArgs.GraphLevel, 'unit') then glUnit else glSymbol;
   Options.Root:= AArgs.RootForm;
   Options.NameFilter:= AArgs.Name;
   Options.WithMembers:= AArgs.GraphMembers;
-  var Graph: TGraphifyExport:= TGraphifyExport.Create(AArgs.DbPath, Options);
+  Options.Docs:= Docs;
+  var Graph: TGraphifyExport;
+  try
+    Graph:= TGraphifyExport.Create(AArgs.DbPath, Options);
+  finally
+    Docs.Free;
+  end;
   try
     Writeln(ErrOutput, Graph.Summary);
     if AArgs.Output = '' then
@@ -316,6 +351,11 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
+  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify']) then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json or graphify');
+    Exit(2);
+  end;
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
   if not MatchText(Format, ['dot', 'mermaid', 'json', 'html']) then
   begin
@@ -372,7 +412,18 @@ begin
     begin
       { E-PARITY-GRAPHIFY: the Markdown text nodes and their by-name links ride along. }
       LoadGraphTextNodes(Conn, RootSubstr, TextNodes, TextEdges);
-      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges));
+      var DocJson: string:= '';
+      if AArgs.GraphDocs <> '' then
+      begin
+        var Docs: TDocLinks:= LoadDocLinks(AArgs);
+        if Docs = nil then Exit(2);
+        try
+          DocJson:= ',' + Docs.GraphJson;
+        finally
+          Docs.Free;
+        end;
+      end;
+      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson);
       if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges), Source);
     end;
 
