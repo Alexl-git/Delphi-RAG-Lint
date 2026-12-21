@@ -8,7 +8,7 @@ unit DLT.V220x6.ScopeTies;
 /// target `System.@intrinsic.Name`. (d) A parenless overloaded name used as a receiver (`X6Log.Info`) in a unit
 /// that declares its OWN `overload` procedures of the name: the used unit's zero-argument function joins the
 /// overload set and types the receiver.</summary>
-/// <remarks>Fixture tests\fixtures\v220x6. RED on the base (resolver 2.0.0 + X1 + X2): B1 B2 C1 C2 C3 D1.
+/// <remarks>Fixture tests\fixtures\v220x6. RED on the base (resolver 2.0.0 + X1 + X2): B1 B2 C1 C2 C3 D1 D2 (the base binds the read to the own procedure).
 /// Controls (green before and after): BC1 (no variable in scope: the later routine wins, certain), CC1 (a method
 /// of the class answers `Insert`), CC2 (an own-unit `Sqr` answers `Sqr`), DC1 (the own overload with the right
 /// arity binds). Negatives: BN1 (an unresolved unit after the variable's unit: undecided, the base answer
@@ -56,6 +56,8 @@ type
     [Test] procedure CN1UnknownAncestorStaysUnbound;
     /// <summary>D1 `X6Log.Info` in X6Base (own X6Log overloads): Info binds IX6Logger.Info, certain.</summary>
     [Test] procedure D1CrossUnitOverloadTypesReceiver;
+    /// <summary>D2 the receiver read X6Log itself binds X6Logging's zero-argument function, not the own procedure.</summary>
+    [Test] procedure D2ReceiverReadBindsUsedUnitFunction;
     /// <summary>DC1 CONTROL `X6Log('own', 1)` binds the own two-argument overload, certain.</summary>
     [Test] procedure DC1OwnOverloadStillBinds;
     /// <summary>DN1 NEGATIVE `X6Hide.Info`: the own X6Hide has no `overload`, so it hides X6Logging's.</summary>
@@ -175,8 +177,14 @@ end;
 
 procedure TDLV220x6ScopeTiesTest.D1CrossUnitOverloadTypesReceiver;
 begin
-  var E: string:= Site('X6Base.pas', 24, 'Info', 'member-access');
+  var E: string:= Site('X6Base.pas', 24, 'Info', 'call');
   Assert.IsTrue(E.EndsWith('|certain|X6Logging.IX6Logger.Info'), 'Info=' + E);
+end;
+
+procedure TDLV220x6ScopeTiesTest.D2ReceiverReadBindsUsedUnitFunction;
+begin
+  var E: string:= Site('X6Base.pas', 24, 'X6Log', 'read');
+  Assert.IsTrue(E = '-|-|X6Logging.X6Log|certain|X6Logging.X6Log', 'X6Log=' + E);
 end;
 
 procedure TDLV220x6ScopeTiesTest.DC1OwnOverloadStillBinds;
@@ -187,7 +195,7 @@ end;
 
 procedure TDLV220x6ScopeTiesTest.DN1NonOverloadOwnRoutineHides;
 begin
-  var E: string:= Site('X6Base.pas', 25, 'Info', 'member-access');
+  var E: string:= Site('X6Base.pas', 25, 'Info', 'call');
   Assert.IsTrue(E = '-|-|-|-|-', 'Info=' + E);
 end;
 

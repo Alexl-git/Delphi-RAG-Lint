@@ -2370,6 +2370,23 @@ type
     /// clause (or the file itself) names -- the compiler's rule for a unit-qualified identifier. The
     /// intrinsic catalogue holds only routines System.pas declares nowhere (no `Move`).</remarks>
     function BindCompilerName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.2 X6 (c): binds a BARE call (`Length(S)`, `Exit`) of a compiler intrinsic of the
+    /// SYSTEM_INTRINSICS catalogue that nothing in scope declares.</summary>
+    /// <param name="ACallRef">A bare 'call' ref every project rung and the library declined.</param>
+    /// <param name="ATypeId">The enclosing class ResolveOne typed for the bare call (0, or a unit / program).</param>
+    /// <param name="AEdge">ExternalTarget / ExternalKind are set when True.</param>
+    /// <returns>True when bound: EXTERNAL_KIND_INTRINSIC, INTRINSIC_SYSTEM_PREFIX + the catalogue spelling.</returns>
+    /// <remarks>Declines when the enclosing class has an ancestor the index does not hold or its chain declares
+    /// the name, when the own unit or a resolved used unit declares the name as anything, and when an unresolved
+    /// used unit outside the Embarcadero namespaces may declare it (UnresolvedMayDeclare).</remarks>
+    function BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.2 X6 (b): the procedural VARIABLE a bare call names when the LAST unit in uses order that
+    /// declares the name (Delphi: the later unit wins) declares it as a unit-level variable -- EurekaLog's
+    /// ELowLevel.FreeAndNil after System.SysUtils.</summary>
+    /// <param name="ACallRef">A bare 'call' ref no nearer scope (with, lexical, class, own unit value) answered.</param>
+    /// <returns>The variable's symbol id, or 0: the own unit declares a routine of the name, the latest declaring
+    /// unit declares a routine or type, or an unresolved used unit after it may declare the name.</returns>
+    function UsedUnitValueWinner(const ACallRef: TReference): Int64;
     /// <summary>1.61 EXT item 11: is ATypeText (a declared type as written) one the compiler
     /// enumerates itself -- `array ...`, `set of ...`, `TArray&lt;T&gt;`, a string type -- following
     /// project type aliases up to four hops, then library ones through the oracle?</summary>
@@ -3832,6 +3849,12 @@ type
     /// </remarks>
     function TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
       AParenless: Boolean = False): Int64; overload;
+    /// <summary>2.2 X6 (d): when every candidate in AMatches is an own-unit `overload` routine that a parenless
+    /// read cannot call, replaces them with the used units' interface `overload` routines of the name that can
+    /// (a zero-argument function); otherwise leaves AMatches untouched.</summary>
+    /// <param name="ARef">The parenless receiver ref (its file decides own unit and uses scope).</param>
+    /// <param name="AMatches">The candidate set FindParenlessCandidates returned; not empty.</param>
+    procedure AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
     /// <summary>X2: True when ancestor AAncestor is an INTERFACE named in the
     /// heritage of AOwnerId and AOwnerId is not itself an interface.</summary>
     /// <param name="AOwnerId">The type whose ancestors are walked.</param>
@@ -9919,6 +9942,24 @@ begin
   Result:= TypeOfFunctionResult(ARef, AName, Ignored);
 end;
 
+procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
+begin
+  for var S: TSymbol in AMatches do
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId)
+       or not ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+  var Cands: TList<TSymbol>;
+  if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
+  var Added: TArray<TSymbol>:= nil;
+  for var S: TSymbol in Cands do
+    if not DeclInRefUnit(S.FileId, ARef.FileId) and SameText(S.Section, 'interface')
+       and CandInScope(ARef.FileId, S.FileId) and IsParenlessCallable(S)
+       and ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then
+      Added:= Added + [S];
+  if Added = nil then Exit;
+  AMatches.Clear;
+  AMatches.AddRange(Added);
+end;
+
 function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
   AParenless: Boolean): Int64;
 var
@@ -9938,6 +9979,10 @@ begin
     if FindParenlessCandidates(Probe, '', Matches) <> '' then Exit;
     { 2.2 X1: a bare name read as a value calls only an overload that needs no argument; the procedures and the
       functions with a required parameter beside it are not candidates there. }
+    { 2.2 X6 (d): the own unit's `overload` procedures do not hide a used unit's `overload` set -- Delphi merges
+      overloads across units -- so with no zero-argument candidate here, the used units' join (EBaseClasses.ELog
+      beside ELogging.ELog: IEurekaLogger). }
+    if AParenless and (Matches.Count > 0) then AddCrossUnitParenlessOverloads(ARef, Matches);
     if AParenless and (Matches.Count > 1) then
     begin
       var Callable: Integer:= 0;
@@ -10497,6 +10542,9 @@ begin
           end;
       end;
     if (AReason = '') and not ByWith then AReason:= FindParenlessCandidates(ARef, Rcv, Matches);
+    { 2.2 X6 (d): own-unit `overload` procedures beside a used unit's zero-argument overload (EBaseClasses.ELog). }
+    if (AReason = '') and not ByWith and (Matches.Count > 0) and ParenlessIsReceiver(ARef, Lines) then
+      AddCrossUnitParenlessOverloads(ARef, Matches);
     { 2.2 X1: a name followed by `.` is a member-access RECEIVER -- a value, never a procedure value -- so only an
       overload a parenless read may call can be meant (`ELog.Category(..)`: 1 function + 23 procedures). }
     if (AReason = '') and (Matches.Count > 1) and ParenlessIsReceiver(ARef, Lines) then
@@ -16060,6 +16108,20 @@ begin
   // typing answered 0 (a receiver that TYPED is a value, and a routine missing
   // from its type must not be looked up in a unit instead) and unless the
   // receiver resolves to exactly one unit that nothing nearer shadows.
+  { 4-. 2.2 X6 (b): the latest unit in uses order that declares the name declares a procedural VARIABLE
+    (ELowLevel.FreeAndNil after System.SysUtils): the call goes through it -- identity only, like rung 1c''. }
+  if (Rcv = '') and SameText(ACallRef.Kind, REF_KIND_CALL) then
+  begin
+    Target:= UsedUnitValueWinner(ACallRef);
+    if Target > 0 then
+    begin
+      Result.ReceiverTypeSymbolId:= 0;
+      Result.TargetSymbolId      := Target;
+      Result.Confidence          := 'certain';
+      Result.ValueOnly           := True;
+      Exit;
+    end;
+  end;
   Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ACallRef.StartLine, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
   if Target > 0 then
   begin
@@ -16136,7 +16198,8 @@ begin
       FOracle.OwnUses:= nil;
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
-    else if not BindCompilerName(ACallRef, Rcv, Result) then { 2.2 X3 / X4: a namespace segment, a System intrinsic }
+    else if not BindCompilerName(ACallRef, Rcv, Result) { 2.2 X3 / X4: a namespace segment, a System intrinsic }
+            and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) then { 2.2 X6 (c): `Length(S)` }
       KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     { BindHead typed a head the project could not: that text is the fact now. }
@@ -16658,6 +16721,86 @@ begin
       AEdge.ExternalKind  := EXTERNAL_KIND_NAMESPACE;
       Exit(True);
     end;
+end;
+
+{ 2.2 X6 (c): an unresolved uses entry in an Embarcadero namespace (or its pre-XE2 bare name) re-declares no compiler
+  intrinsic; any other unresolved unit may. }
+function IsEmbarcaderoUnitName(const ALc: string): Boolean;
+const
+  PREFIXES: array[0..12] of string = ('system.', 'winapi.', 'vcl.', 'data.', 'firedac.', 'xml.', 'soap.', 'web.',
+    'rest.', 'fmx.', 'datasnap.', 'bde.', 'ibx.');
+  BARE: string = '|windows|messages|sysutils|classes|variants|graphics|controls|forms|dialogs|stdctrls|extctrls|' +
+    'comctrls|math|strutils|dateutils|types|typinfo|activex|comobj|shellapi|shlobj|registry|inifiles|syncobjs|' +
+    'contnrs|db|menus|buttons|grids|imglist|commctrl|richedit|multimon|wininet|zlib|sysconst|rtlconsts|uitypes|' +
+    'printers|clipbrd|jpeg|pngimage|mmsystem|winsock|winsock2|ansistrings|widestrings|character|ioutils|rtti|';
+begin
+  Result:= ContainsStr(BARE, '|' + ALc + '|');
+  for var P: string in PREFIXES do
+    Result:= Result or ALc.StartsWith(P);
+end;
+
+function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+begin
+  Result:= False;
+  if (AEdge.TargetSymbolId <> 0) or not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
+  var Name: string:= '';
+  for var N: string in SYSTEM_INTRINSICS do
+    if SameText(N, ACallRef.NameText) then Name:= N;
+  if Name = '' then Exit;
+  var Lc: string:= LowerCase(Name);
+  { an ancestor the index does not hold, or a member of the chain, may own the name }
+  if (ATypeId > 0) and not (SymbolById(ATypeId).Kind in [skUnit, skProgram, skPackage])
+     and ((FirstUnresolvedAncestorName(ATypeId) <> '') or ChainDeclaresName(ATypeId, Name)) then Exit;
+  var Host: Int64:= RefUnitFile(ACallRef.FileId);
+  if UnitDeclares(Host, Lc, True) then Exit;
+  for var Slot: TUsesSlot in UsesSlotsOf(Host) do
+  begin
+    var Declares: Boolean:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
+                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc);
+    if Declares then Exit;
+  end;
+  AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
+  AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
+  Result:= True;
+end;
+
+function TCallResolver.UsedUnitValueWinner(const ACallRef: TReference): Int64;
+var
+  Syms: TList<TSymbol>;
+begin
+  Result:= 0;
+  var Lc: string:= LowerCase(ACallRef.NameText);
+  if not FNameToUnitValues.TryGetValue(Lc, Syms) then Exit;
+  var Values: TArray<TSymbol>:= Syms.ToArray;
+  { rung 1 of LookupUnitLevelRoutine: an own-unit routine answers alone }
+  if FNameToRoutines.TryGetValue(Lc, Syms) then
+    for var S: TSymbol in Syms do
+      if DeclInRefUnit(S.FileId, ACallRef.FileId) then Exit;
+  var Host: Int64:= RefUnitFile(ACallRef.FileId);
+  var Line: Integer:= if Host <> ACallRef.FileId then MaxInt else ACallRef.StartLine;
+  if UnitDeclares(Host, Lc, True) then Exit; { an own-unit value or type is not this rung's }
+  var Slots: TArray<TUsesSlot>:= UsesSlotsOf(Host);
+  for var I: Integer:= High(Slots) downto 0 do
+  begin
+    if Slots[I].Line > Line then Continue; { the implementation uses, for a site above them }
+    if Slots[I].Target = 0 then
+    begin
+      if UnresolvedMayDeclare(Slots[I].Name, Lc) then Exit;
+      Continue;
+    end;
+    if not UnitDeclares(Slots[I].Target, Lc, True) then Continue;
+    { the latest declaring unit decides: one interface variable wins, a routine or type ends the search }
+    var Hits: Integer:= 0;
+    var Hit : Int64  := 0;
+    for var V: TSymbol in Values do
+      if (UnitFileOfDecl(V.FileId) = Slots[I].Target) and not SameText(V.Section, 'implementation') then
+      begin
+        Inc(Hits);
+        Hit:= V.Id;
+      end;
+    if (Hits = 1) and (SymbolById(Hit).Kind = skVarDecl) then Result:= Hit;
+    Exit;
+  end;
 end;
 
 function TCallResolver.ForInIntrinsicTarget(const ARef: TReference; const ARcv: string;
