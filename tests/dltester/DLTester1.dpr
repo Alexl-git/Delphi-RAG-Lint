@@ -526,6 +526,7 @@ uses
   DLT.Area.V210tailsb in 'areas\v210tailsb\DLT.Area.V210tailsb.pas',
   DLT.Area.V210tailsf in 'areas\v210tailsf\DLT.Area.V210tailsf.pas',
   DLT.Area.V210tailsd in 'areas\v210tailsd\DLT.Area.V210tailsd.pas',
+  DLT.Area.V220cyctag in 'areas\v220cyctag\DLT.Area.V220cyctag.pas',
   DLT.Area.V210tailsa in 'areas\v210tailsa\DLT.Area.V210tailsa.pas',
   DLT.V210tailsa.LintTails in 'areas\v210tailsa\DLT.V210tailsa.LintTails.pas',
   DLT.Area.V210tailsg in 'areas\v210tailsg\DLT.Area.V210tailsg.pas',

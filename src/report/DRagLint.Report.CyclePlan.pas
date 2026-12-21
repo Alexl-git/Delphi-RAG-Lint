@@ -41,6 +41,16 @@ const
   CCycleCountFmt = '%d circular unit group(s) found:';
   /// <summary>One group line: size, members joined by ' &lt;-&gt; ', tag.</summary>
   CCycleGroupFmt = '  [%d units] %s   %s';
+  /// <summary>2.2 CYCTAG: the heading `cycles` prints before the groups made only of conditional library copies.</summary>
+  CCycleCopyHeading = 'library-copy cycles (not fixable here):';
+  /// <summary>2.2 CYCTAG: the first line of a report that holds library-copy groups; the arguments are the project
+  /// and the copy-only group counts.</summary>
+  CCycleCountCopyFmt = '%d circular unit group(s) found (plus %d library-copy group(s)):';
+  /// <summary>2.2 CYCTAG2: the suffix `cycles --plan` puts on the heading of a copy-only group.</summary>
+  CCyclePlanCopyTag = '   (library-copy cycle -- not fixable here)';
+  /// <summary>2.2 CYCTAG2: the line `cycles --plan` prints under its introduction when the index holds copy-only groups;
+  /// the arguments are the project and the copy-only group counts.</summary>
+  CCyclePlanCountFmt = 'Groups: %d project cycle(s), %d library-copy cycle(s) (not fixable here).';
 
 type
   /// <summary>A read-through memo of the three store reads the `cycles` planners repeat per unit: the
@@ -694,6 +704,33 @@ function CycleSymbolsByExactName(const pGraph: TCycleGraph; const pStore: ISymbo
 /// </remarks>
 procedure FreeCycleGraph(var pGraph: TCycleGraph);
 
+/// <summary>The unit names of the conditional library copies an index holds (project_copies).</summary>
+/// <param name="pStore">The project index; read only.</param>
+/// <returns>One unit name (file name without extension, any case) per copy; empty when the index holds none.</returns>
+/// <remarks>2.2 CYCTAG: the same classification `cycles --fix` verification uses (SameCyclesOutputBesideCopies).</remarks>
+function CycleCopyUnits(const pStore: ISymbolStore): TArray<string>;
+
+/// <summary>True when every unit of a cycle group is a conditional library copy.</summary>
+/// <param name="pMembers">The group's unit stems.</param>
+/// <param name="pCopyUnits">CycleCopyUnits of the same index.</param>
+/// <returns>True for a non-empty group whose members are all named in pCopyUnits (any case).</returns>
+/// <remarks>Such a group is a cycle of the compiled closure that lives inside a library: no project edit can make or
+/// break it. A group with one project unit is NOT copy-only. Pure.</remarks>
+function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;
+
+/// <summary>The first line of the `cycles` listing.</summary>
+/// <param name="pProject">Number of project cycle groups.</param>
+/// <param name="pCopy">Number of copy-only groups.</param>
+/// <returns>CCycleCountFmt when pCopy is 0 (the pre-2.2 line, byte for byte), else CCycleCountCopyFmt.</returns>
+function CycleCountLine(pProject, pCopy: Integer): string;
+
+/// <summary>The count line of the `cycles --plan` playbook.</summary>
+/// <param name="pProject">Number of project cycle groups.</param>
+/// <param name="pCopy">Number of copy-only groups.</param>
+/// <returns>An empty string when pCopy is 0 (the playbook prints nothing extra, byte for byte as before 2.2), else
+/// CCyclePlanCountFmt.</returns>
+function PlanCountLine(pProject, pCopy: Integer): string;
+
 /// <summary>The circular unit groups of a graph: Tarjan's strongly-connected components of more
 /// than one unit.</summary>
 /// <param name="pGraph">A graph from BuildCycleGraph; read only.</param>
@@ -790,6 +827,30 @@ uses
 var
   GCtorWide: Boolean = False; { --ctor-wide; see SetCycleCtorWide }
   GPlanTiming: Integer = -1;  { lane 148 CY: 1 when DRAGLINT_CYCLE_TIMING=1; -1 = not read yet }
+
+function CycleCopyUnits(const pStore: ISymbolStore): TArray<string>;
+begin
+  Result:= nil;
+  for var Copied: TProjectCopyRow in pStore.GetProjectCopies do
+    Result:= Result + [ChangeFileExt(ExtractFileName(StringReplace(Copied.Path, '/', '\', [rfReplaceAll])), '')];
+end;
+
+function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;
+begin
+  Result:= (Length(pMembers) > 0) and (Length(pCopyUnits) > 0);
+  for var M: string in pMembers do
+    if IndexText(M, pCopyUnits) < 0 then Exit(False);
+end;
+
+function CycleCountLine(pProject, pCopy: Integer): string;
+begin
+  Result:= if pCopy = 0 then Format(CCycleCountFmt, [pProject]) else Format(CCycleCountCopyFmt, [pProject, pCopy]);
+end;
+
+function PlanCountLine(pProject, pCopy: Integer): string;
+begin
+  Result:= if pCopy = 0 then '' else Format(CCyclePlanCountFmt, [pProject, pCopy]);
+end;
 
 { Lane 148 CY (146 r4 #5, "plan ~6 min on Loader, not profiled"): an opt-in profile of the planner. With
   DRAGLINT_CYCLE_TIMING=1 in a console process, one stderr line `cycles plan timing: <stage> <ms> ms` per stage
@@ -1159,6 +1220,8 @@ type
     FInPartB    : Boolean;       // lane CYC3: Part B is being weighed on the graph predicted after Part A
     FFixProject : string;        // the project named in the Fix it commands; '' = placeholder
     FFixNoHubSurface: Boolean;   // the Fix it commands carry --no-hub-surface (the run asked for the planner)
+    FCopyUnits  : TArray<string>;   // 2.2 CYCTAG2: CycleCopyUnits of the index, read once by Run / RenderPlan
+    FCopyRead   : Boolean;
     FGroupHook  : TCycleGroupHook;  // hub-SCC P6 prep: a group it plans is skipped by Run; nil = none
     // loading + resolution
     procedure IndexAllFiles;
@@ -1396,6 +1459,7 @@ type
     /// <remarks>The detail sections still read the planner's per-cycle state,
     /// which BuildPlan left in place; hence the guard.</remarks>
     procedure RenderPlan(const pPlan: TCycleFixPlan);
+    function  IsCopyGroup(const pUnits: TArray<string>): Boolean;
     procedure Run;
     /// <summary>What the Fix it block (text) and fix object (JSON) say about one group.</summary>
     /// <param name="pPlan">The plan the LAST BuildPlan call returned.</param>
@@ -8437,8 +8501,17 @@ begin
     (string.Join(',', pPlan.Units) <> string.Join(',', FComp)) then
     raise EInvalidOpException.CreateFmt('RenderPlan: plan of cycle %d is not the planner''s current cycle',
       [pPlan.CycleIndex]);
-  EmitFmt('## Cycle %d: %s', [pPlan.CycleIndex, string.Join(' <-> ', pPlan.Units)]);
+  var CopyOnly:= IsCopyGroup(pPlan.Units);
+  EmitFmt('## Cycle %d: %s%s', [pPlan.CycleIndex, string.Join(' <-> ', pPlan.Units), (if CopyOnly then CCyclePlanCopyTag else '')]);
   Emit('');
+  if CopyOnly then
+  begin
+    { 2.2 CYCTAG2: every unit is a conditional library copy -- a cycle inside a library, no project edit breaks it }
+    Emit('Every unit of this group is a conditional library copy: the cycle lives inside a library, so no edit to the');
+    Emit('project can break it. No procedure is planned.');
+    Emit('');
+    Exit;
+  end;
   if pPlan.HasIntf then RenderIntfCycle(pPlan)
   else RenderImplCycle(pPlan);
   RenderFixIt(pPlan);
@@ -8484,9 +8557,27 @@ begin
   end;
 end;
 
+function TCyclePlanner.IsCopyGroup(const pUnits: TArray<string>): Boolean;
+begin
+  if not FCopyRead then
+  begin
+    FCopyUnits:= CycleCopyUnits(FStore);
+    FCopyRead := True;
+  end;
+  Result:= IsCopyOnlyGroup(pUnits, FCopyUnits);
+end;
+
 procedure TCyclePlanner.Run;
 begin
   RenderHeader;
+  var CopyGroups:= 0;
+  for var Comp: TArray<string> in FSccs do
+    if IsCopyGroup(Comp) then Inc(CopyGroups);
+  if CopyGroups > 0 then
+  begin
+    Emit(PlanCountLine(FSccs.Count - CopyGroups, CopyGroups));
+    Emit('');
+  end;
   if FSccs.Count = 0 then
   begin
     Emit('No circular unit dependencies. Nothing to do.');
