@@ -377,7 +377,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..121] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..122] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -416,6 +416,7 @@ const
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS_TRUST';          Purpose: 'purity stage: 1 = trust library summaries unsoundly (measurement-only arm)'),
     (Name: 'DRAGLINT_LIBRARY_POLL_MS';                Purpose: '--wait-library poll interval in ms (default 30000)'),
+    (Name: 'DRAGLINT_LINT_HEARTBEAT_SECS';            Purpose: 'lint <dir> progress line to stderr at most every N seconds (default 10; 0 = one line per file)'),
     (Name: 'DRAGLINT_LSP_REINDEX_EXE';                Purpose: 'test hook: the exe the LSP reindex runs'),
     (Name: 'DRAGLINT_LSP_TEST_MARK_INCOMPLETE';       Purpose: 'test hook: LSP marks its answer incomplete'),
     (Name: 'DRAGLINT_LSP_TEST_RAISE';                 Purpose: 'test hook: LSP raises inside a request'),
@@ -16774,6 +16775,26 @@ begin
     [ADone, ATotal, (if ATotal > 0 then (ADone * 100) div ATotal else 0), ACurrent]));
   Flush(ErrOutput);
 end; // procedure
+/// <summary>Does the index at ADb hold AFile? In a lint <dir> run (AProbes <> nil) the answer comes from one
+/// kept-open reader per DB, so a directory of N files opens each candidate DB once, not N times (LINTDIR2);
+/// a single-file run (AProbes = nil) keeps the one-shot DbContainsFile.</summary>
+/// <param name="AProbes">The run's probes keyed by lower-cased DB path; created on demand. nil = one-shot.</param>
+/// <param name="ADb">Full path of the candidate index.</param>
+/// <param name="AFile">Absolute path of the file asked about.</param>
+/// <returns>The same answer as DbContainsFile.</returns>
+/// <remarks>The caller owns AProbes and frees it (doOwnsValues) when the run ends.</remarks>
+function LintDirDbContains(AProbes: TObjectDictionary<string, TDbMembershipProbe>; const ADb, AFile: string): Boolean;
+begin
+  if AProbes = nil then Exit(DbContainsFile(ADb, AFile));
+  var Probe: TDbMembershipProbe;
+  if not AProbes.TryGetValue(LowerCase(ADb), Probe) then
+  begin
+    Probe:= TDbMembershipProbe.Create(ADb);
+    AProbes.Add(LowerCase(ADb), Probe);
+  end;
+  Result:= Probe.Contains(AFile);
+end; // function
+
 procedure TraceLintChecker(const AName: string);
 begin
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then
@@ -18174,6 +18195,8 @@ begin
       per file (a store open + a config read cost ~10 ms a file; N01 measured ~0.5 s/file on a
       5319-file directory). Single-file runs keep the one-shot path. }
     var DirStores   : TDictionary<string, ISymbolStore> := nil;
+    var DirProbes   : TObjectDictionary<string, TDbMembershipProbe> := nil;
+    var DirOpens0   : Integer                           := MembershipOpenCount;
     var DirConsumers: TArray<string>                    := nil;
     var DirConsumersDone: Boolean                       := False;
     var DirCfg      : TLintConfig;
@@ -18188,6 +18211,7 @@ begin
     if LintDirMode then
     begin
       DirStores := TDictionary<string, ISymbolStore>.Create;
+      DirProbes := TObjectDictionary<string, TDbMembershipProbe>.Create([doOwnsValues]);
       DirPending:= TObjectDictionary<string, TList<TLintFinding>>.Create([doOwnsValues]);
       DirOut    := TList<TLintFinding>.Create;
       for var PT: string in PerFileTargets do DirPending.AddOrSetValue(LowerCase(PT), TList<TLintFinding>.Create);
@@ -18269,14 +18293,14 @@ begin
       var FlowIdent: string := IfThen(StandInLogical <> '', StandInLogical, EffPath);
       var FlowAbs  : string := ExpandFileName(FlowIdent);
       var FlowDb   : string := '';
-      if TFile.Exists(AArgs.DbPath) and DbContainsFile(AArgs.DbPath, FlowAbs) then
+      if TFile.Exists(AArgs.DbPath) and LintDirDbContains(DirProbes, AArgs.DbPath, FlowAbs) then
         FlowDb:= AArgs.DbPath;
       if FlowDb = '' then
       begin
         if not (LintDirMode and DirConsumersDone) then
         begin DirConsumers:= ResolveConsumerDbs(AArgs); DirConsumersDone:= LintDirMode; end;
         for var FlowC: string in DirConsumers do
-          if TFile.Exists(FlowC) and DbContainsFile(FlowC, FlowAbs) then
+          if TFile.Exists(FlowC) and LintDirDbContains(DirProbes, FlowC, FlowAbs) then
           begin FlowDb:= FlowC; Break; end;
       end;
       if (FlowDb <> '') and TFile.Exists(FlowDb) then
@@ -18801,9 +18825,15 @@ begin
         Findings:= nil;
       end;
     end; // for PerFile
-    if LintDirMode then Findings:= DirOut.ToArray;
+    if LintDirMode then
+    begin
+      Findings:= DirOut.ToArray;
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+        Writeln(ErrOutput, Format('  [lint-dir] membership-db-opens %d (files %d)', [MembershipOpenCount - DirOpens0, DirTotal]));
+    end;
     finally
       EffPath:= LintRoot;
+      DirProbes.Free;
       DirStores.Free;
       DirPending.Free;
       DirOut.Free;

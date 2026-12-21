@@ -604,6 +604,8 @@ uses
   DLT.V220allowreason.Reason in 'areas\v220allowreason\DLT.V220allowreason.Reason.pas',
   DLT.Area.V220lintdirhb in 'areas\v220lintdirhb\DLT.Area.V220lintdirhb.pas',
   DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas',
+  DLT.Area.V230lintdir2 in 'areas\v230lintdir2\DLT.Area.V230lintdir2.pas',
+  DLT.V230lintdir2.DbOpens in 'areas\v230lintdir2\DLT.V230lintdir2.DbOpens.pas',
   DLT.Area.V220chsig in 'areas\v220chsig\DLT.Area.V220chsig.pas',
   DLT.Area.V220reflim in 'areas\v220reflim\DLT.Area.V220reflim.pas',
   DLT.Area.V220perf22a in 'areas\v220perf22a\DLT.Area.V220perf22a.pas',

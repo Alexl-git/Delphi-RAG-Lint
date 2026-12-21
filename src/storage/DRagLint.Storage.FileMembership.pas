@@ -404,6 +404,41 @@ function DbContainsFile(const ADbPath, AFilePath: string): Boolean;
 /// </remarks>
 function HeaderSaysWal(const APath: string): Boolean;
 
+type
+  /// <summary>DbContainsFile / DbMembership for MANY files against ONE database: opens the read-only reader once,
+  /// on the first question, and keeps it until the probe is freed (LINTDIR2: lint &lt;dir&gt; used to open the
+  /// index once per file).</summary>
+  /// <remarks>The answers are exactly those of DbMembership (same SQL, same NOCASE and 8.3 retries, same
+  /// dmUnknown on a rebuild in progress). A DB that cannot be opened answers dmUnknown for every file, with the
+  /// open error as the reason. Not thread-safe: one owner thread. The caller frees it; the reader is closed there.
+  /// A long-lived probe sees the index as it was when its reader last read: for a directory run, not a daemon.</remarks>
+  TDbMembershipProbe = class
+  strict private
+    FDbPath   : string;
+    FConn     : TFDConnection;
+    FOpenError: string;
+  public
+    /// <summary>Remembers the path; opens nothing yet.</summary>
+    /// <param name="ADbPath">Full path to a .sqlite index (may be missing: every answer is then dmUnknown).</param>
+    constructor Create(const ADbPath: string);
+    /// <summary>Closes the reader, if one was opened.</summary>
+    destructor Destroy; override;
+    /// <summary>As DbMembership, over the one shared reader.</summary>
+    /// <param name="AFilePath">Absolute path of the source file to look for.</param>
+    /// <param name="AReason">As DbMembership.</param>
+    /// <returns>dmMember, dmNotMember or dmUnknown, as DbMembership.</returns>
+    function Membership(const AFilePath: string; out AReason: string): TDbMembership;
+    /// <summary>As DbContainsFile, over the one shared reader.</summary>
+    /// <param name="AFilePath">Absolute path of the source file to look for.</param>
+    /// <returns>True only for dmMember.</returns>
+    function Contains(const AFilePath: string): Boolean;
+  end;
+
+/// <summary>How many read-only reader connections DbMembership, DbContainsFile and TDbMembershipProbe have opened
+/// in this process (LINTDIR2: the number a directory run is held to, one per DB).</summary>
+/// <returns>A monotonic count; thread-safe.</returns>
+function MembershipOpenCount: Integer;
+
 implementation
 
 uses
@@ -411,6 +446,7 @@ uses
   , System.SysUtils
   , System.Classes
   , System.IOUtils
+  , System.SyncObjs { TInterlocked: the reader-open counter }
   , FireDAC.Stan.Option { TFDTxIsolation: xiSnapshot }
   , FireDAC.Stan.Def
   , FireDAC.Stan.Param
@@ -729,6 +765,9 @@ end; // procedure
 const
   MEMBERSHIP_BUSY_TIMEOUT_MS = 2000; { a probe answers "no" sooner than a verb gives up }
 
+var
+  GMembershipOpens: Integer = 0; { process-wide interlocked counter of reader opens: the number a directory run is held to (LINTDIR2) }
+
 { B-23: True when schema_meta carries REBUILD_IN_PROGRESS_META_KEY = '1'. AQuery
   is a closed query on the probe's connection; it is left closed. A DB with no
   schema_meta (built before the stamp existed) answers False. }
@@ -760,7 +799,10 @@ begin
   SetString(Result, PChar(@Buf[0]), N);
 end;
 
-function DbMembership(const ADbPath, AFilePath: string; out AReason: string): TDbMembership;
+{ The probe behind DbMembership and TDbMembershipProbe. AShared = nil: opens, asks and closes its own connection
+  (the one-shot DbMembership). AShared <> nil: asks on that connected reader and leaves it open (LINTDIR2: one open
+  per DB for a whole lint <dir> run). }
+function MembershipCore(AShared: TFDConnection; const ADbPath, AFilePath: string; out AReason: string): TDbMembership;
 var
   Conn : TFDConnection;
   Q    : TFDQuery     ;
@@ -783,7 +825,8 @@ begin
   end;
 
   try
-    Conn:= TFDConnection.Create(nil);
+    Conn:= AShared;
+    if Conn = nil then Conn:= TFDConnection.Create(nil);
     try
       { A failed open here would be reported as a truthful-looking "file not in
         this DB", so the open mode matters. ConnectReadOnly opens read-write
@@ -799,7 +842,11 @@ begin
         query_only forbids writes per-connection without disturbing a
         concurrent LSP/indexer; and the busy timeout is armed BEFORE the
         connect (see ArmBusyTimeout). }
-      ConnectReadOnly(Conn, ADbPath, MEMBERSHIP_BUSY_TIMEOUT_MS);
+      if AShared = nil then
+      begin
+        TInterlocked.Increment(GMembershipOpens);
+        ConnectReadOnly(Conn, ADbPath, MEMBERSHIP_BUSY_TIMEOUT_MS);
+      end;
 
       Q:= TFDQuery.Create(nil);
       try
@@ -863,8 +910,11 @@ begin
         Q.Free;
       end; // try
     finally
-      Conn.Close;
-      Conn.Free;
+      if AShared = nil then
+      begin
+        Conn.Close;
+        Conn.Free;
+      end;
     end; // try
   except
     { A DB that cannot be opened or has no files table cannot vouch for the file
@@ -876,6 +926,65 @@ begin
     end;
   end; // try
 end; // function
+
+function DbMembership(const ADbPath, AFilePath: string; out AReason: string): TDbMembership;
+begin
+  Result:= MembershipCore(nil, ADbPath, AFilePath, AReason);
+end;
+
+function MembershipOpenCount: Integer;
+begin
+  Result:= TInterlocked.CompareExchange(GMembershipOpens, 0, 0);
+end;
+
+constructor TDbMembershipProbe.Create(const ADbPath: string);
+begin
+  inherited Create;
+  FDbPath:= ADbPath;
+end;
+
+destructor TDbMembershipProbe.Destroy;
+begin
+  if FConn <> nil then
+  begin
+    FConn.Free; { Free closes the connection }
+  end;
+  inherited;
+end;
+
+function TDbMembershipProbe.Membership(const AFilePath: string; out AReason: string): TDbMembership;
+begin
+  AReason:= '';
+  if (FConn = nil) and (FOpenError = '') then
+  begin
+    if (FDbPath = '') or not TFile.Exists(FDbPath) then FOpenError:= 'db file not found'
+    else
+    try
+      FConn:= TFDConnection.Create(nil);
+      TInterlocked.Increment(GMembershipOpens);
+      ConnectReadOnly(FConn, FDbPath, MEMBERSHIP_BUSY_TIMEOUT_MS);
+    except
+      on E: Exception do
+      begin
+        FOpenError:= E.Message;
+        FreeAndNil(FConn);
+      end;
+    end; // try
+  end;
+  if FConn = nil then
+  begin
+    AReason:= FOpenError;
+    Exit(dmUnknown);
+  end;
+  Result:= MembershipCore(FConn, FDbPath, AFilePath, AReason);
+end;
+
+function TDbMembershipProbe.Contains(const AFilePath: string): Boolean;
+var
+  Reason: string;
+begin
+  Result:= Membership(AFilePath, Reason) = dmMember;
+end;
 
 function DbContainsFile(const ADbPath, AFilePath: string): Boolean;
 var
