@@ -1,0 +1,26 @@
+# autotest__run_v167_TT2	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+G1 read-dfm: the grid rows of tvX carry TABLE_NAME=@frmTt2.memX	static+runtime	1	
+G2 control: the row of tvQry (a query on ITEMS) keeps TABLE_NAME=ITEMS	static+runtime	1	
+G12 read-dfm: the row of tvL (memL, filled by CopyDataSet from qryItems) has the linked table ITEMS	static+runtime	1	
+G13 events (1.69): the OnGetDisplayText of a home column is stored; a table column's too (positive control)	static+runtime	1	
+G3a read-grid: tvX -> @frmTt2.memX, every column bound	static+runtime	1	
+G3b read-grid after read-dfm proposes no TABLE_NAME change	static+runtime	1	
+G3c read-grid --apply; a second read has nothing to do	static+runtime	1	
+G4 write-grid tvNew, no --table: the home; one column per field, each kind named; the aggregate note	static+runtime	1	
+G5 write-grid DBGrid1, no --table: the home; seven Columns items	static+runtime	1	
+G6 write-grid tvQry2, no --table, no stored column: ITEMS from the read-dfm resolver (a query with SQL only)	static+runtime	1	
+G7a --apply: 3 writes, each exit 0	static+runtime	1	
+G7b the bytes: TOTAL bound and read-only; calc, internal-calc, aggregate read-only in both grids	static+runtime	1	
+G7c the bytes: NAME captioned from DISPLAY_LABEL, editable; the lookup column has no editor of its own	static+runtime	1	
+G7d the unit declares the new columns	static+runtime	1	
+G7e the written files are 7-bit ASCII	static+runtime	1	
+G7f the written DFM loads (Delphi text reader)	static+runtime	1	
+G7g the written form compiles (dcc64 + DevExpress) and LOADS	static+runtime	1	
+G7h loaded: tvNew has 7 columns bound in repository order, TOTAL not editable, published	static+runtime	1	
+G7i loaded: DBGrid1 has 7 persistent columns, TOTAL read-only; tvQry2 2 columns; tvQry and tvX as before	static+runtime	1	
+G8a a second write-grid on tvNew has nothing to do	static+runtime	1	
+G8b read-grid of the written view: 7 columns on the home, none unbound	static+runtime	1	
+G9 control: repo check names no grid row of frmTt2	static+runtime	1	
+G10 control: schema 8 (no home): write-grid tvNew is the 1.66 usage error, exit 2	static+runtime	1	
+G11a control: --table wins over the home	static+runtime	1	
+G11b control: the stored columns of tvX give the home; 4 columns added	static+runtime	1	

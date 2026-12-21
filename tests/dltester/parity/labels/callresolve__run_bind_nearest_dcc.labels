@@ -1,0 +1,11 @@
+# callresolve__run_bind_nearest_dcc	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+P control: no such overload anywhere: compiled=False, expected=False (wrong argument type is refused, the harness can say no)	runtime	1	
+A no hiding: both base overloads reachable: compiled=True, expected=True (no level in between)	runtime	1	
+B kid without overload hides the base: compiled=False, expected=False (a level with no overload hides every deeper level)	runtime	1	
+C kid with overload lets the lookup go on: compiled=True, expected=True (a level with overload does not hide)	runtime	1	
+D override without overload: compiled=True, expected=True (an override with no overload directive does NOT hide the sibling overload)	runtime	1	
+E override with overload: compiled=True, expected=True (overload on the override keeps the sibling visible)	runtime	1	
+F reintroduce without overload hides: compiled=False, expected=False (reintroduce with no overload hides)	runtime	1	
+G override that renames its parameter: compiled=True, expected=True (149 RB2 item 6 (PB 146 b4): parameter NAMES take no part in override matching)	runtime	1	
+H control: override that changes the parameter TYPE: compiled=False, expected=False (the shape (modifier + type) is what matches, so a different type is refused)	runtime	1	
+R renamed-param override is the overridden twin: TBase ref dispatches to TKid.M (got 'KID')	runtime	1	

@@ -1,0 +1,32 @@
+# callresolve__run_find_callers_site_line	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+fixture control [{0}]: declaration line {1} is not the site line {2}	static	1	SKIP-ARM not printed in the seed run
+json [{0}]: exactly one {1} row for {2}	static	1	SKIP-ARM not printed in the seed run
+json [{0}]: line is the SITE ({1})	static	1	SKIP-ARM not printed in the seed run
+json [{0}]: caller_line is the caller's DECLARATION ({1})	static	1	SKIP-ARM not printed in the seed run
+text [{0}]: the row prints the SITE line, agreeing with json	static	1	SKIP-ARM not printed in the seed run
+fixture control [call]: declaration line 38 is not the site line 44	runtime	1	
+json [call]: exactly one CallIt row for Target (rows=uSiteLine.CallIt/certain//line=44)	runtime	1	
+json [call]: line is the SITE (44) (line=44 decl=38)	runtime	1	
+json [call]: caller_line is the caller's DECLARATION (38) (caller_line=38)	runtime	1	
+text [call]: the row prints the SITE line, agreeing with json (got: uSiteLine.Target:	runtime	1	
+fixture control [property]: declaration line 47 is not the site line 52	runtime	1	
+json [property]: exactly one ReadProp row for Count (rows=uSiteLine.ReadProp/certain/read/line=52)	runtime	1	
+json [property]: line is the SITE (52) (line=52 decl=47)	runtime	1	
+json [property]: caller_line is the caller's DECLARATION (47) (caller_line=47)	runtime	1	
+text [property]: the row prints the SITE line, agreeing with json (got: uSiteLine.TBox.Count:	runtime	1	
+fixture control [enum]: declaration line 56 is not the site line 61	runtime	1	
+json [enum]: exactly one UseEnum row for clGreenX (rows=uSiteLine.UseEnum/certain/read/line=61)	runtime	1	
+json [enum]: line is the SITE (61) (line=61 decl=56)	runtime	1	
+json [enum]: caller_line is the caller's DECLARATION (56) (caller_line=56)	runtime	1	
+text [enum]: the row prints the SITE line, agreeing with json (got: uSiteLine.TColourX.clGreenX:	runtime	1	
+fixture control [parenless]: declaration line 65 is not the site line 70	runtime	1	
+json [parenless]: exactly one UseParenless row for NextId (rows=uSiteLine.UseParenless/certain//line=70)	runtime	1	
+json [parenless]: line is the SITE (70) (line=70 decl=65)	runtime	1	
+json [parenless]: caller_line is the caller's DECLARATION (65) (caller_line=65)	runtime	1	
+text [parenless]: the row prints the SITE line, agreeing with json (got: uSiteLine.NextId:	runtime	1	
+fixture control [callback]: declaration line 74 is not the site line 77	runtime	1	
+json [callback]: exactly one PassCb row for Pred (rows=uSiteLine.PassCb/callback//line=77)	runtime	1	
+json [callback]: line is the SITE (77) (line=77 decl=74)	runtime	1	
+json [callback]: caller_line is the caller's DECLARATION (74) (caller_line=74)	runtime	1	
+text [callback]: the row prints the SITE line, agreeing with json (got: uSiteLine.PassCb (C:\TEMP\draglint_find_callers_site_line_44044\src\uSiteLine.pas:77) [callback]	runtime	1	
+run_find_callers_site_line	runtime	1	

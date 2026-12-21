@@ -1,0 +1,37 @@
+# callresolve__run_in_class_field_bind	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+the fixture indexed	static+runtime	1	
+{0} bare {1} binds {2} ({3}), mode read, no accessor, no call edge	static	1	SKIP-ARM not printed in the seed run
+{0} bare {1} under {2}: not bound to any field (esp. {3})	static	1	SKIP-ARM not printed in the seed run
+F-SHADOW-WITH bare FOwn inside with AOther binds the WITH member TIfOther.FOwn, not TIfLeaf.FOwn	static+runtime	1	
+F-SELF Self.FOwn binds TIfLeaf.FOwn, mode read	static+runtime	1	
+F-PROP bare P binds the PROPERTY TIfLeaf.P with its getter	static+runtime	1	
+F-WRITE bare FOwn:= N (a write) binds TIfLeaf.FOwn	static+runtime	1	
+H-METHOD P:= FHm, a METHOD of TMidH hides TBaseH.FHm: not bound to the field	static+runtime	1	
+H-CONST N:= FHc, a class CONST of TMidH hides TBaseH.FHc: not bound to the field	static+runtime	1	
+H-PROP FHp: the PROPERTY TMidH.FHp hides TBaseH.FHp and binds	static+runtime	1	
+H-OWN FHo: the OWN field TLeafH.FHo hides TBaseH.FHo and binds	static+runtime	1	
+H-GLOBAL GShadow: the own FIELD wins over a unit var of the name	static+runtime	1	
+H-INTF FIp: an implemented INTERFACE's property is not in the class scope: not bound to it	static+runtime	1	
+H-CLASSVAR FCv (a class var, kind var): no FIELD bind	static+runtime	1	
+H-AMBIG FAmb beyond an AMBIGUOUS (unresolved) ancestor TAmb: declines, never guesses	static+runtime	1	
+{0} {1} binds {2} (receiver type {3})	static	1	SKIP-ARM not printed in the seed run
+the `member-reads:` counters line is printed	static+runtime	1	
+it no longer carries a `field` decline reason (the reason is gone, not zero)	static+runtime	1	
+F-OWN bare FOwn binds uIfUse.TIfLeaf.FOwn (own class), mode read, no accessor, no call edge (read:sid=uIfUse.TIfLeaf.FOwn/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-GETTER bare FP binds uIfUse.TIfLeaf.FP (own class, inside a getter), mode read, no accessor, no call edge (read:sid=uIfUse.TIfLeaf.FP/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-ANC1 bare FMid binds uIfBase.TIfMiddle.FMid (parent, another unit), mode read, no accessor, no call edge (read:sid=uIfBase.TIfMiddle.FMid/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-ANC2 bare FBaseCount binds uIfBase.TIfBase.FBaseCount (grand-parent), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.FBaseCount/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-ANC-RCV bare tblFtrs binds uIfBase.TIfBase.tblFtrs (grand-parent component, receiver of tblFtrs.State), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.tblFtrs/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-ANC-CALL bare tblFtrs binds uIfBase.TIfBase.tblFtrs (grand-parent component, receiver of tblFtrs.Post), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.tblFtrs/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-ANC-WITH bare tblFtrs binds uIfBase.TIfBase.tblFtrs (grand-parent component, a with target), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.tblFtrs/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-NESTED bare FOwn binds uIfUse.TIfLeaf.FOwn (read from a nested routine), mode read, no accessor, no call edge (read:sid=uIfUse.TIfLeaf.FOwn/ma=read/rt=uIfUse.TIfLeaf/edges=0)	runtime	1	
+F-SHADOW-PARAM bare FOwn under a parameter: not bound to any field (esp. uIfUse.TIfLeaf.FOwn) (read:sid=uIfUse.TIfLeaf.UseParam.FOwn/ma=/rt=/edges=0)	runtime	1	
+F-SHADOW-LOCAL bare FMid under a local: not bound to any field (esp. uIfBase.TIfMiddle.FMid) (read:sid=uIfUse.TIfLeaf.UseLocal.FMid/ma=/rt=/edges=0)	runtime	1	
+F-NESTED bare FBaseCount under the OUTER routine's local: not bound to any field (esp. uIfBase.TIfBase.FBaseCount) (read:sid=uIfUse.TIfLeaf.UseNested.FBaseCount/ma=/rt=/edges=0)	runtime	1	
+F-UNRELATED bare FUnitLevel under an UNRELATED class's field (a unit var is meant): not bound to any field (esp. uIfUse.TIfOther.FUnitLevel) (read:sid=uIfUse.FUnitLevel/ma=read/rt=/edges=0)	runtime	1	
+H-NESTED FIn binds uIfHide.TOuterN.TInnerN.FIn (receiver type uIfHide.TOuterN.TInnerN) (read:sid=uIfHide.TOuterN.TInnerN.FIn/ma=read/rt=uIfHide.TOuterN.TInnerN/edges=0)	runtime	1	
+H-RECORD FA binds uIfHide.TRecR.FA (receiver type uIfHide.TRecR) (read:sid=uIfHide.TRecR.FA/ma=read/rt=uIfHide.TRecR/edges=0)	runtime	1	
+H-GENERIC FItem binds uIfHide.TBoxG.FItem (receiver type uIfHide.TBoxG) (read:sid=uIfHide.TBoxG.FItem/ma=read/rt=uIfHide.TBoxG/edges=0)	runtime	1	
+H-GENERIC-DESC FItem binds uIfHide.TBoxG.FItem (receiver type uIfHide.TIntBox) (read:sid=uIfHide.TBoxG.FItem/ma=read/rt=uIfHide.TIntBox/edges=0)	runtime	1	
+H-HELPER FHo binds uIfHide.TLeafH.FHo (receiver type uIfHide.TLeafHHelper) (read:sid=uIfHide.TLeafH.FHo/ma=read/rt=uIfHide.TLeafHHelper/edges=0)	runtime	1	
+run_in_class_field_bind	runtime	1	

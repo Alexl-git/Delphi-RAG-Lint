@@ -45,6 +45,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Field name.</param>
     /// <param name="pQName">Expected qualified name of the field.</param>
+    [Test]
     [TestCase('F-OWN own class', 'F-OWN,FOwn,uIfUse.TIfLeaf.FOwn')]
     [TestCase('F-GETTER own class, inside a getter', 'F-GETTER,FP,uIfUse.TIfLeaf.FP')]
     [TestCase('F-ANC1 parent, another unit', 'F-ANC1,FMid,uIfBase.TIfMiddle.FMid')]
@@ -57,6 +58,7 @@ type
     /// <summary>A nearer declaration SHADOWS the field: the ref exists and binds to no field.</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Name read.</param>
+    [Test]
     [TestCase('F-SHADOW-PARAM a parameter', 'F-SHADOW-PARAM,FOwn')]
     [TestCase('F-SHADOW-LOCAL a local', 'F-SHADOW-LOCAL,FMid')]
     [TestCase('F-NESTED the OUTER routine local', 'F-NESTED,FBaseCount')]
@@ -91,6 +93,7 @@ type
     /// <param name="pName">Field name.</param>
     /// <param name="pQName">Expected qualified name.</param>
     /// <param name="pType">Expected receiver type.</param>
+    [Test]
     [TestCase('H-NESTED', 'H-NESTED,FIn,uIfHide.TOuterN.TInnerN.FIn,uIfHide.TOuterN.TInnerN')]
     [TestCase('H-RECORD', 'H-RECORD,FA,uIfHide.TRecR.FA,uIfHide.TRecR')]
     [TestCase('H-GENERIC', 'H-GENERIC,FItem,uIfHide.TBoxG.FItem,uIfHide.TBoxG')]

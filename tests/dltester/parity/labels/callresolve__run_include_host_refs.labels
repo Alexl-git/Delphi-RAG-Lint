@@ -1,0 +1,22 @@
+# callresolve__run_include_host_refs	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+the includes produced refs	static+runtime	1	
+<*> -> <*> { <*> } else { 'unbound' })	static	1	SKIP-ARM not printed in the seed run
+single host: HostProc has its call edge	static+runtime	1	
+the include method body THost.Run is a symbol (lines 1-10)	static+runtime	1	
+single host: THost (method header qualifier) -> IncHostH.pas:9 (IncHostH.pas:9)	runtime	1	
+single host: THidden (local var type, implementation record of the host) -> IncHostH.pas:27 (IncHostH.pas:27)	runtime	1	
+single host: Helper (Self method call) -> IncHostH.pas:12 (IncHostH.pas:12)	runtime	1	
+single host: HostProc (host routine) -> IncHostH.pas:21 (IncHostH.pas:21)	runtime	1	
+single host: gHost (write) -> IncHostH.pas:19 (IncHostH.pas:19)	runtime	1	
+single host: cHost (read) -> IncHostH.pas:16 (IncHostH.pas:16)	runtime	1	
+single host: HostFn (parenless call) -> IncHostH.pas:22 (IncHostH.pas:22)	runtime	1	
+single host: cUsed (const of a unit the host uses) -> IncHostU.pas:9 (IncHostU.pas:9)	runtime	1	
+single host: R (local of the include method body) -> IncHostH_impl.inc:3 (IncHostH_impl.inc:3)	runtime	1	
+single host: UProc (routine of a unit the host uses) -> IncHostU.pas:5 (IncHostU.pas:5)	runtime	1	
+single host: THost (var type in a free routine) -> IncHostH.pas:9 (IncHostH.pas:9)	runtime	1	
+single host: THost (THost.Create receiver) -> IncHostH.pas:9 (IncHostH.pas:9)	runtime	1	
+two hosts agree: UProc -> IncHostU.pas:5 (IncHostU.pas:5)	runtime	1	
+control, two hosts disagree: Emit (each host has its own) -> unbound	runtime	1	
+control, two hosts disagree: Clash (MA own, MB from IncHostU) -> unbound	runtime	1	
+control, no host: HostProc -> unbound	runtime	1	
+control, no host: UProc -> unbound	runtime	1	
