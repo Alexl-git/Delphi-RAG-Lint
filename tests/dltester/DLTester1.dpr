@@ -604,7 +604,8 @@ uses
   DLT.V220perf22a.RaiseNameMemo in 'areas\v220perf22a\DLT.V220perf22a.RaiseNameMemo.pas',
   DLT.V220perf22a.RefQuery in 'areas\v220perf22a\DLT.V220perf22a.RefQuery.pas',
   DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas',
-  DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas';
+  DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
+  DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas';
 
 const
   EXIT_FAILED = 1;
