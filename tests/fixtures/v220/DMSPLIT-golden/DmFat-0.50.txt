@@ -1,0 +1,13 @@
+datamodule split plan: DmFat (TDmFat) threshold 0.50
+unit: uDmFat.pas
+core: conMain, qryLog, trnMain, updShared
+core code: LogIt
+part 1 DmFatPart1: dsCust, qryCountry, qryCust, qryCustCOUNTRY, qryCustNAME, qryCustOrders
+  consumers: UFRMCUST, UFRMREPORT
+  handlers: qryCustBeforePost
+  routines: OpenCustomer
+part 2 DmFatPart2: dsOrder, qryOrder, qryOrderItems
+  consumers: UFRMORDER, UFRMREPORT
+  handlers: qryOrderAfterOpen
+  routines: -
+result: ok
