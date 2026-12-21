@@ -1,0 +1,40 @@
+# projectchecks__run_projectchecks_tests	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+NormUnit dotted keeps last segment	runtime	1	
+NormUnit dotted .pas strips only source ext	runtime	1	
+NormUnit dotted name == its .pas file	runtime	1	
+NormUnit RTL namespaced -> last segment	runtime	1	
+NormUnit plain .pas	runtime	1	
+NormUnit bare ident	runtime	1	
+uses keeps uMain	runtime	1	
+uses keeps EMapWin32	runtime	1	
+uses keeps uStations	runtime	1	
+uses drops frmMAIN hint	runtime	1	
+uses drops frmStations hint	runtime	1	
+uses drops TfrmStations type	runtime	1	
+uses drops IFDEF directive	runtime	1	
+uses drops ENDIF directive	runtime	1	
+uses drops EUREKALOG token	runtime	1	
+uses start line is 2	runtime	1	
+strip keeps string literal	runtime	1	
+strip preserves length	runtime	1	
+strip removes brace body	runtime	1	
+strip removes line comment	runtime	1	
+strip keeps newline	runtime	1	
+ovctcmmn is unresolvable	runtime	1	
+ovctcmmn via = none	runtime	1	
+Bde.DBTables resolvable via library (win32)	runtime	1	
+Bde.DBTables via = library	runtime	1	
+WinTypes resolvable via alias	runtime	1	
+WinTypes via = alias	runtime	1	
+System.SysUtils resolvable via rtl-namespace or library	runtime	1	
+Vcl.Forms resolvable via rtl-namespace	runtime	1	
+Vcl.Forms via = rtl-namespace	runtime	1	
+TakeJob resolvable via project member	runtime	1	
+TakeJob via = project-member	runtime	1	
+IsStandardUnitAlias WinProcs	runtime	1	
+IsStandardUnitAlias DbiTypes	runtime	1	
+IsStandardUnitAlias not-a-unit	runtime	1	
+IsRtlNamespaceUnit System.Classes	runtime	1	
+IsRtlNamespaceUnit Winapi.Windows	runtime	1	
+IsRtlNamespaceUnit bare Forms	runtime	1	
+IsRtlNamespaceUnit not ovctcmmn	runtime	1	

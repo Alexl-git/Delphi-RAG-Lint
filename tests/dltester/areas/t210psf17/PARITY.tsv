@@ -1,0 +1,332 @@
+preprocess__run_index_include_defines	SANITY: all three fixtures were indexed	TDLMiscIndexIncludeDefinesTest.SanityAllIndexed	exe	check-for-check
+preprocess__run_index_include_defines	RED: viainc.pas parses (include {$DEFINE} reached the unit)	TDLMiscIndexIncludeDefinesTest.ViaincParses	exe	check-for-check
+preprocess__run_index_include_defines	RED: viainc.pas yields symbols (unit not lost)	TDLMiscIndexIncludeDefinesTest.ViaincHasSymbols	exe	check-for-check
+preprocess__run_index_include_defines	CONTROL+: inlinedef.pas still parses (inline define unaffected)	TDLMiscIndexIncludeDefinesTest.InlineDefControl	exe	check-for-check
+preprocess__run_index_include_defines	CONTROL-: noinc.pas STILL fails (no global seeding, no cross-file leak)	TDLMiscIndexIncludeDefinesTest.NoIncStillFails	exe	check-for-check
+preprocess__run_index_preprocess	DEFAULT: index run exited 0 (preprocess wired into the pipeline)	TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck	exe	check-for-check
+preprocess__run_index_preprocess	DEFAULT (per-config): WinOnlyProc IS present (active MSWINDOWS/WIN64 branch survives)	TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck	exe	check-for-check
+preprocess__run_index_preprocess	DEFAULT (per-config): PosixOnlyProc is ABSENT (inactive POSIX branch blanked, not indexed)	TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck	exe	check-for-check
+preprocess__run_index_preprocess	NO-PREPROC: index run exited 0	TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck	exe	check-for-check
+preprocess__run_index_preprocess	NO-PREPROC (all-branch): WinOnlyProc IS present	TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck	exe	check-for-check
+preprocess__run_index_preprocess	NO-PREPROC (all-branch): PosixOnlyProc IS present (raw parse indexes both branches -- old behaviour)	TDLT5cs1IndexPreprocessTest.T1IndexPreprocessCheck	exe	check-for-check
+preprocess__run_lexer	lexer emitted at least one chunk	TDLMiscLexerTest.EmitsChunks	exe	check-for-check
+preprocess__run_lexer	directive dir=ifdef present	TDLMiscLexerTest.IfdefPresent	exe	check-for-check
+preprocess__run_lexer	ifdef args=WIN64	TDLMiscLexerTest.IfdefArgs	exe	check-for-check
+preprocess__run_lexer	ifdef span = [31,45)	TDLMiscLexerTest.IfdefSpan	exe	check-for-check
+preprocess__run_lexer	ifdef line = 2 (0-based)	TDLMiscLexerTest.IfdefLine	exe	check-for-check
+preprocess__run_lexer	directive dir=else present	TDLMiscLexerTest.ElsePresent	exe	check-for-check
+preprocess__run_lexer	else span = [78,85)	TDLMiscLexerTest.ElseSpan	exe	check-for-check
+preprocess__run_lexer	else line = 4 (0-based)	TDLMiscLexerTest.ElseLine	exe	check-for-check
+preprocess__run_lexer	directive dir=endif present	TDLMiscLexerTest.EndifPresent	exe	check-for-check
+preprocess__run_lexer	endif span = [118,126)	TDLMiscLexerTest.EndifSpan	exe	check-for-check
+preprocess__run_lexer	endif line = 6 (0-based)	TDLMiscLexerTest.EndifLine	exe	check-for-check
+preprocess__run_lexer	text chunk [45,78) for Win64 const line	TDLMiscLexerTest.TextChunkWin64	exe	check-for-check
+preprocess__run_lexer	text chunk [85,118) for Other const line	TDLMiscLexerTest.TextChunkOther	exe	check-for-check
+preprocess__run_lexer	FULL RECONSTRUCTION: concatenated spans == whole file (no gaps/overlaps)	TDLMiscLexerTest.FullReconstruction	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT]	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: active branch line present (<*>)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: inactive 'Other' branch blanked (bytes 85..118 all space/LF)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: 'Other' text does NOT survive	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: {$IFDEF WIN64} directive blanked [31,45)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: {$ELSE} directive blanked [78,85)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	simple_ifdef: {$ENDIF} directive blanked [118,126)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	nested_if: Length(output) == Length(input)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	nested_if: outer-A active line present (OuterA)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	nested_if: inner-not-B active line present (InnerNotB)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	nested_if: inner-B line blanked (InnerB absent)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	nested_if: no-A line blanked (NoA absent)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	if_expr: Length(output) == Length(input)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	if_expr: {$IF} THEN branch active (Modern present)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_preprocess_core	if_expr: {$ELSE} branch blanked (Legacy absent)	TDLT5cs1PreprocessCoreTest.T1PreprocessCoreCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release CONTAINS win64 (platform builtin)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release CONTAINS mswindows (platform builtin)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release CONTAINS unicode (platform builtin)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release CONTAINS ver370 (platform builtin)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release CONTAINS release (Cfg_2 DCC_Define)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release CONTAINS custom_base (Base DCC_Define)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Release NOT debug (Cfg_1 not selected)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Debug CONTAINS debug (Cfg_1 DCC_Define)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Debug CONTAINS custom_base (Base DCC_Define)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win64/Debug NOT release (Cfg_2 not selected)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win32/Release CONTAINS win32 (platform builtin)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win32/Release CONTAINS cpux86 (platform builtin)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win32/Release NOT win64 (wrong-platform builtin absent)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	Win32/Release NOT cpu64bits (wrong-platform builtin absent)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Debug CONTAINS all_base (Base)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Debug CONTAINS plat64_only (Base_Win64)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Debug CONTAINS debug (Cfg_1)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Debug CONTAINS cfg1_w64 (Cfg_1_Win64)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Debug NOT plat32_only (Base_Win32 is other platform)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Debug NOT cfg2_w32 (Cfg_2_Win32 not selected)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win32/Release CONTAINS plat32_only (Base_Win32)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win32/Release CONTAINS cfg2_w32 (Cfg_2_Win32)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win32/Release NOT plat64_only (Base_Win64 is other platform)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win32/Release NOT cfg1_w64 (Cfg_1_Win64 not selected)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Release NOT cfg1_w64 (Debug platform group not selected)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	plat Win64/Release CONTAINS plat64_only (Base_Win64 is config-independent)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win64/Debug CONTAINS w64_only (Base_Win64 replaces)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win64/Debug CONTAINS debug (Cfg_1 appends, token first)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win64/Debug NOT base_a (replaced by Base_Win64)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win64/Debug CONTAINS win64 (builtins survive a replace)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win32/Debug CONTAINS base_a (no replace on Win32)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win32/Debug CONTAINS debug	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win32/Release CONTAINS only_r32 (Cfg_2_Win32 replaces)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win32/Release NOT release (replaced by Cfg_2_Win32)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win32/Release NOT base_a (replaced by Cfg_2_Win32)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win64/Release CONTAINS release (appends after replace)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	repl Win64/Release NOT base_a	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Debug CONTAINS debug (Debug is Cfg_2 here)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Debug NOT release (Cfg_1 is Release here)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Debug NOT rel_w64	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Release CONTAINS release + rel_w64	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Release NOT debug	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Profiling CONTAINS profiling + prof_w64 (Cfg_3, Cfg_3_Win64)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Profiling CONTAINS release + rel_w64 (parent Cfg_1 chain)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Profiling CONTAINS all_base	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Profiling NOT debug (not Cfg_2)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win32/Profiling NOT prof_w64 / rel_w64 (other platform)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Staging CONTAINS staging + all_base	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	cust Win64/Staging NOT release / debug (parent is Base)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts repl Win64/Debug NOT base_a (Base_Win64 replaces)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts repl Win64/Debug CONTAINS w64_only + debug	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts repl Win32/Release NOT release / base_a (Cfg_2_Win32 replaces)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts cust Win64/Debug cfg = Cfg_2 (swapped alias)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts cust Win64/Debug CONTAINS debug, NOT release	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts cust Win64/Profiling cfg = Cfg_3, config = Profiling	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts cust Win64/Profiling CONTAINS profiling + release (chain)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts cust: ALL_BASE source is Base	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	facts platform_groups: builtin win64 still reported	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	missing.dproj CONTAINS win64 (builtins still returned)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	missing.dproj CONTAINS unicode (builtins still returned)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	missing.dproj NOT custom_base (no .dproj parsed)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_profile	missing.dproj NOT release (no .dproj parsed)	TDLT5cs2ProfileTest.ProfileCheck	exe	check-for-check
+preprocess__run_tolerance	<*>: Length(out) == Length(in) [OFFSET-IDENTITY]	TDLT5cs2ToleranceTest.ToleranceCheck	exe	check-for-check
+preprocess__run_tolerance	<*>: byte-identical to frozen snapshot	TDLT5cs2ToleranceTest.ToleranceCheck	exe	check-for-check
+preprocess__run_tolerance	<*>: a ';' replacement actually happened	TDLT5cs2ToleranceTest.ToleranceCheck	exe	check-for-check
+preprocess__run_tolerance	<*>: negative case untouched	TDLT5cs2ToleranceTest.ToleranceCheck	exe	check-for-check
+preprocess__run_tolerance	opt-in: WITHOUT --tolerances the fixture passes through untouched	TDLT5cs2ToleranceTest.ToleranceCheck	exe	check-for-check
+query__run_syntax_count_verb	S1 --in --json exits 0	TDLMiscSyntaxCountTest.InJsonExitsZero	exe	check-for-check
+query__run_syntax_count_verb	S1 totals per feature (decoys excluded)	TDLMiscSyntaxCountTest.TotalsPerFeature	exe	check-for-check
+query__run_syntax_count_verb	S1 files_scanned=1, no parse errors	TDLMiscSyntaxCountTest.FilesScannedNoErrors	exe	check-for-check
+query__run_syntax_count_verb	S2 --feature keeps only the named totals	TDLMiscSyntaxCountTest.FeatureFilter	exe	check-for-check
+query__run_syntax_count_verb	S2 --hits: is-not at line 9	TDLMiscSyntaxCountTest.HitsLine	exe	check-for-check
+query__run_syntax_count_verb	S3 --db reads the index file list (same totals)	TDLMiscSyntaxCountTest.DbSameTotals	exe	check-for-check
+query__run_syntax_count_verb	S4 unknown --feature -> exit 2	TDLMiscSyntaxCountTest.UnknownFeatureExitsTwo	exe	check-for-check
+query__run_syntax_count_verb	S4 no --db and no --in -> exit 2	TDLMiscSyntaxCountTest.NoSourceExitsTwo	exe	check-for-check
+query__run_syntax_count_verb	S5 unknown flag -> exit 3, error[unknown-flag]	TDLMiscSyntaxCountTest.UnknownFlagExitsThree	exe	check-for-check
+query__run_syntax_count_verb	S6 text: is-not row with count 1 and Delphi 13	TDLMiscSyntaxCountTest.TextIsNotRow	exe	check-for-check
+query__run_syntax_count_verb	S6 text --per-file names the file	TDLMiscSyntaxCountTest.TextPerFile	exe	check-for-check
+refactor__run_rename_param	param dry-run renames Value->pValue	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	param dry-run hits multiple sites	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	apply without a project refuses [no-project]	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	... and writes nothing	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	apply renamed the param decl	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	apply renamed body uses	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	apply left the type Integer	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_param	apply did NOT touch interface line is acceptable either way	TDLT5cs1RenameParamTest.T1RenameParamCheck	exe	check-for-check
+refactor__run_rename_symbol	dry-run shows decl rename Foo->Bar	TDLT5cs1RenameSymbolTest.T1RenameSymbolCheck	exe	check-for-check
+refactor__run_rename_symbol	dry-run shows the caller site	TDLT5cs1RenameSymbolTest.T1RenameSymbolCheck	exe	check-for-check
+refactor__run_rename_symbol	json edit set non-empty	TDLT5cs1RenameSymbolTest.T1RenameSymbolCheck	exe	check-for-check
+refactor__run_rename_symbol	json edit has line/col/old/new	TDLT5cs1RenameSymbolTest.T1RenameSymbolCheck	exe	check-for-check
+refactor__run_rename_symbol	refuses reserved-word target	TDLT5cs1RenameSymbolTest.T1RenameSymbolCheck	exe	check-for-check
+refactor__run_safe_delete	refuses delete of a referenced symbol	TDLFixSafeDeleteTest.RefusesReferenced	exe	check-for-check
+refactor__run_safe_delete	dry-run proposes deleting NeverCalled	TDLFixSafeDeleteTest.DryRunProposesDelete	exe	check-for-check
+refactor__run_safe_delete	apply removed the NeverCalled implementation body	TDLFixSafeDeleteTest.ApplyRemovedBody	exe	check-for-check
+projectchecks__run_projectchecks_tests	NormUnit dotted keeps last segment	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	NormUnit dotted .pas strips only source ext	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	NormUnit dotted name == its .pas file	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	NormUnit RTL namespaced -> last segment	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	NormUnit plain .pas	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	NormUnit bare ident	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses keeps uMain	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses keeps EMapWin32	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses keeps uStations	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses drops frmMAIN hint	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses drops frmStations hint	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses drops TfrmStations type	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses drops IFDEF directive	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses drops ENDIF directive	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses drops EUREKALOG token	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	uses start line is 2	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	strip keeps string literal	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	strip preserves length	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	strip removes brace body	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	strip removes line comment	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	strip keeps newline	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	ovctcmmn is unresolvable	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	ovctcmmn via = none	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	Bde.DBTables resolvable via library (win32)	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	Bde.DBTables via = library	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	WinTypes resolvable via alias	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	WinTypes via = alias	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	System.SysUtils resolvable via rtl-namespace or library	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	Vcl.Forms resolvable via rtl-namespace	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	Vcl.Forms via = rtl-namespace	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	TakeJob resolvable via project member	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	TakeJob via = project-member	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsStandardUnitAlias WinProcs	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsStandardUnitAlias DbiTypes	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsStandardUnitAlias not-a-unit	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsRtlNamespaceUnit System.Classes	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsRtlNamespaceUnit Winapi.Windows	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsRtlNamespaceUnit bare Forms	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+projectchecks__run_projectchecks_tests	IsRtlNamespaceUnit not ovctcmmn	TDLT5cs2ProjectChecksTest.ProjectChecksCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	name if-expr	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	name multiline-string	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	since is-not = Delphi 13	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	parse all	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	parse empty = all	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	parse two, any case	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	parse bogus fails	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	scanned 1	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	no parse errors	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	if-expr = 3 (nested counts, IfThen does not)	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	is-not = 1 (not (X is T) does not)	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	not-in = 1 (not (a in S) does not)	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	inline-var = 5 (var section does not)	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	inline-const = 1	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	anon-method = 1	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	multiline-string = 1 ('''' does not)	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	one file row	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	hits = sum of totals	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	is-not hit line 10	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	filter: is-not only	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	filter: no hits when not asked	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	missing file tallied, not raised	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	json totals.if-expr = 3	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	json totals has only selected	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	json files_scanned = 1	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	json hits = 4	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+query__run_syntaxcount_unit_tests	json files[0].counts.not-in = 1	TDLT5cs2SyntaxCountTest.SyntaxCountCheck	none	check-for-check
+refactor__run_buildlocal_tests	renames the impl decl (line 5)	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	renames outer body use (line 11)	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	does NOT rename the type Integer	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	syncs interface forward decl (line 3)	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	shadowed nested occurrences excluded (<= 4 edits)	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	every edit OldName = Value	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	every edit NewName = pValue	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	genericDot: decl (line 5) renamed	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	genericDot: LHS use (line 7 col 3) renamed	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	genericDot member not renamed (exactly 2 edits)	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	IsReservedWord(begin) = True	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	IsReservedWord(end) = True	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	IsReservedWord(Foo) = False	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_buildlocal_tests	IsReservedWord(pValue) = False	TDLT5cs2BuildLocalTest.BuildLocalCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	spans-two-routines: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	spans-two-routines: reason mentions single routine	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	spans-two-routines: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	cuts-statement: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	cuts-statement: reason mentions whole statements	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	cuts-statement: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	goto-routine: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	goto-routine: reason mentions goto/asm	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	goto-routine: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	contains-exit: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	contains-exit: reason mentions Exit	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	contains-exit: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	escaping-break: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	escaping-break: reason mentions break escaping	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	escaping-break: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	crosses-nesting: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	crosses-nesting: reason mentions nesting levels	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	crosses-nesting: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	same-line-siblings: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	same-line-siblings: reason mentions shared line	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	same-line-siblings: nil edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	same-line-siblings: [7..8] also refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	safe-selection: no refuse (synthesizes)	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	safe-selection: non-empty edits	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-a: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-a: Inputs contains a	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-a: Inputs count = 1	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-a: OutputIdx = -1	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-a: Internals contains t	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-a: OutputIsInput = False	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-b: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-b: OutputIdx is sum	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-b: Inputs does not contain sum	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-b: OutputIsInput = False	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-b: Internals empty	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: OutputIdx is x	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: OutputIsInput = True	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: Inputs contains x	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: Inputs contains d	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: Inputs = [x, d] in first-use order	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-c: Internals empty	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-d: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-d: reason mentions 2 values escape	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-e: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-e: reason mentions unknown type	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-f: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-f: OutputIdx is t	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-f: OutputIsInput = False	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-f: Inputs = [a, c, b] in first-use order	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-f: t not an Input	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-f: Internals = [u]	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-g: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-g: OutputIdx = -1	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-g: Internals = [v]	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-g: Inputs = [c, a] in first-use order	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-h: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-h: reason mentions conditionally assigned	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-i: no refuse (optimistic try-finally must-def)	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-i: OutputIdx is v	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-i: OutputIsInput = False	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	classify-i: Inputs contains a	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-0out: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-0out: edited source matches	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-1out: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-1out: edited source matches	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-inout: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-inout: edited source matches	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-internal-move: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-internal-move: edited source matches	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-method: no refuse	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-method: edited source matches	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-collision: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-collision: reason mentions already exists	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-collision: source unchanged	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-no-private: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-no-private: reason mentions private section	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-no-private: source unchanged	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-multivar-split: refuses	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-multivar-split: reason mentions multi-variable	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_extractmethod_unit_tests	synth-multivar-split: source unchanged	TDLT5cs2ExtractMethodTest.ExtractMethodCheck	none	check-for-check
+refactor__run_textedit_tests	delete-lines removed bbb+ccc	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	insert-lines added NEW after aaa	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	insert-in-line made "uses A, X;"	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	multi-delete back-to-front kept l2+l4	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	CRLF preserved	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-in-line unguarded still applies (legacy caller unaffected)	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-in-line applies when ExpectText matches	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-in-line SKIPPED when ExpectText does not match	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-in-line REJECTED when Col is past end-of-line (no append)	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	one bad edit skipped does not block a good one	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	all-skipped file is NOT counted as touched	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	all-skipped file gets NO .bak	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	all-skipped file is byte-identical (LF endings survive)	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	applied file still gets a .bak holding the original	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	anchored insert applies when the declaration is still at ExpectLine	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	anchored insert SKIPPED when the declaration has moved off ExpectLine	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	anchored insert SKIPPED when ExpectLine landed in a COMMENT that names the symbol	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	anchored guard matches WHOLE WORDS -- Pinger does not satisfy Ping	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	a stale delete+insert PAIR is dropped together -- no half-applied repair	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	the same pair applies in FULL when the anchor holds (de-vacuator)	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	a DUPLICATED delete+insert pair is refused whole -- the declaration survives	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	overlapping delete ranges are refused -- file left as found	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	adjacent non-overlapping deletes still apply (de-vacuator)	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-lines swaps lines 2..3 for X,Y,Z when ExpectText holds	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-lines SKIPPED when the first line does not hold ExpectText	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-lines with Line = EndLine expands one line into two	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-lines + a replace-in-line below both land (back-to-front)	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	replace-lines overlapping a delete is refused whole -- file left as found	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: a cp1252-unfit char inside a literal becomes a #code	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: a cp1252 char (e-acute) stays; only the unfit one is coded	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: a brace comment is verbatim and its quote opens no literal	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: a // comment is verbatim to the line end, the next line is code	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: a (* *) comment is verbatim	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: an identifier char outside a literal is left for the caller to refuse	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: an escaped quote inside the literal is kept	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: a multi-line string is returned unchanged	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check
+refactor__run_textedit_tests	pascal-escape: pure ASCII text is unchanged	TDLT5cs2TextEditTest.TextEditCheck	none	check-for-check

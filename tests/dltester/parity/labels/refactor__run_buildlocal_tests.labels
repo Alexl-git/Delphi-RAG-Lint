@@ -1,0 +1,15 @@
+# refactor__run_buildlocal_tests	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+renames the impl decl (line 5)	runtime	1	
+renames outer body use (line 11)	runtime	1	
+does NOT rename the type Integer	runtime	1	
+syncs interface forward decl (line 3)	runtime	1	
+shadowed nested occurrences excluded (<= 4 edits)	runtime	1	
+every edit OldName = Value	runtime	1	
+every edit NewName = pValue	runtime	1	
+genericDot: decl (line 5) renamed	runtime	1	
+genericDot: LHS use (line 7 col 3) renamed	runtime	1	
+genericDot member not renamed (exactly 2 edits)	runtime	1	
+IsReservedWord(begin) = True	runtime	1	
+IsReservedWord(end) = True	runtime	1	
+IsReservedWord(Foo) = False	runtime	1	
+IsReservedWord(pValue) = False	runtime	1	
