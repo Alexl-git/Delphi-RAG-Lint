@@ -22291,8 +22291,8 @@ end;
 /// <remarks>Plan by default; --apply writes all files or none, through the compile gate unless --no-compile-gate
 /// (as extract-method). The planner refuses rather than guess: ambiguous callers, method-pointer use, a .dfm
 /// handler, an overload collision, an override or interface family, a caller outside the project, a parameter the
-/// body reads. Limits: comments inside a rewritten parameter or argument list are dropped, a multi-line call is
-/// joined onto its first line, and any unresolved reference carrying the routine's name refuses the plan.</remarks>
+/// body reads, a comment the rewrite would lose. Limits: a block comment inside a kept argument moves with it (any
+/// other comment in a rewritten list refuses), a multi-line call is joined onto its first line, and any unresolved reference carrying the routine's name refuses the plan.</remarks>
 function DoChangeSignature(const AArgs: TArgs): Integer;
 begin
   Result:= 2;

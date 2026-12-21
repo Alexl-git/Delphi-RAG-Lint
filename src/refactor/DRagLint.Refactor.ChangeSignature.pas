@@ -44,14 +44,18 @@ type
   /// csrFamilyMismatch: the family cannot take one positional change: a method resolution clause
   /// (`procedure I.M = Other`), a delegated (`implements`) answer, members with other parameter counts, or too many
   /// members. An added parameter whose name a member already uses (a parameter, or a declaration or reference in its
-  /// body) is csrBadRequest.
+  /// body) is csrBadRequest, and so is `Result` on a function and `Self` on a method (the implicit locals, E2004).
+  /// csrCommentInList: a comment the rewrite cannot keep -- any comment in a header's parameter list (the header is
+  /// rendered from its parameters), a `//` comment or a directive in a rewritten argument list, a comment on an
+  /// argument that is removed, or one between the routine name and its `(`. A block comment inside a kept argument
+  /// is not refused: it moves with that argument.
   /// Since R06 a virtual / override / abstract method or an interface method is planned as its whole family;
   /// csrOverrideFamily remains for message methods and csrInterfaceMethod for an interface the index cannot see.
   /// </remarks>
   TChangeSignatureRefusal = (csrNone, csrBadRequest, csrNoTarget, csrAmbiguousTarget, csrStaleFile, csrAmbiguousCaller,
     csrMethodPointer, csrDfmHandler, csrOverloadCollision, csrOverrideFamily, csrInterfaceMethod, csrExternal,
     csrCallerOutsideIndex, csrParamRead, csrArgumentHasCall, csrOmittedArgument, csrUnparsedSite,
-    csrFamilyOutsideIndex, csrFamilyMismatch);
+    csrFamilyOutsideIndex, csrFamilyMismatch, csrCommentInList);
 
   /// <summary>One change-signature request.</summary>
   /// <remarks>Fields an operation does not use are ignored. Default(TChangeSignatureRequest) plus Target and the
@@ -123,8 +127,9 @@ type
 /// <returns>The plan, or a refusal with its reason.</returns>
 /// <remarks>Only CERTAIN call edges are call sites. The plan covers the declaration header, the implementation
 /// header (left alone when it omits the parameter list and the routine had parameters) and every call site.
-/// Comments inside a rewritten parameter list or argument list are not kept; a call site whose argument list spans
-/// lines is rewritten onto its first line. Not thread-safe per store connection.</remarks>
+/// A block comment inside a kept argument moves with it (that argument's text is kept as written); every other
+/// comment in a rewritten list refuses with csrCommentInList, so none is dropped. A call site whose argument list
+/// spans lines is rewritten onto its first line. Not thread-safe per store connection.</remarks>
 function PlanChangeSignature(const pStore: ISymbolStore; const pRequest: TChangeSignatureRequest): TChangeSignaturePlan;
 
 /// <summary>The stable code of a refusal, e.g. 'method-pointer'.</summary>
@@ -175,6 +180,7 @@ type
     Open: Integer;        // offset of '('; 0 = the header has no parameter list
     Close: Integer;       // offset of the matching ')'
     Items: TArray<TParamItem>;
+    IsFunction: Boolean;  // a ':' (the result type) follows the parameter list or the name
   end;
 
   /// <summary>One certain call of the target.</summary>
@@ -239,10 +245,10 @@ type
     function BuildNew(const pOld: TArray<TParamItem>): TArray<TParamItem>;
     procedure CheckDefaultOrder(const pItems: TArray<TParamItem>);
     function Mapped(const pOld: TArray<TParamItem>; pWithDefault: Boolean): TArray<TParamItem>;
-    procedure CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>);
+    procedure CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>; pIsFunction: Boolean);
     procedure CheckRemoveRead(const pM: TCsMember; const pName: string);
     procedure CheckOverloads(const pM: TCsMember; const pNew: TArray<TParamItem>);
-    procedure CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>);
+    procedure CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; pIsFunction: Boolean);
     procedure CheckDfm;
     function CollectSites: TArray<TCallSite>;
     procedure CheckUnresolved;
@@ -250,6 +256,8 @@ type
     procedure PlanHeader(const pHeader: THeader; const pNew: TArray<TParamItem>; pOutside: TChangeSignatureRefusal);
     procedure PlanMember(const pM: TCsMember; const pDecl: THeader; const pNew: TArray<TParamItem>; pIsTarget: Boolean);
     function InFamilyBody(const pPath: string; pLine: Integer): Boolean;
+    procedure CheckSiteComments(pSrc: TMaskedSource; const pWhere: string; pNameEnd, pOpen, pClose: Integer;
+      const pArgs: TArray<TArgSpan>; const pUsed: TArray<Boolean>);
     procedure PlanSite(const pSite: TCallSite);
     procedure CheckFresh;
   public
@@ -280,7 +288,7 @@ const
   CCodes: array[TChangeSignatureRefusal] of string = ('none', 'bad-request', 'no-target', 'ambiguous-target',
     'stale-file', 'ambiguous-caller', 'method-pointer', 'dfm-handler', 'overload-collision', 'override-family',
     'interface-method', 'external', 'caller-outside-index', 'param-read', 'argument-has-call', 'omitted-argument',
-    'unparsed-site', 'family-outside-index', 'family-mismatch');
+    'unparsed-site', 'family-outside-index', 'family-mismatch', 'comment-in-list');
 begin
   Result:= CCodes[pRefusal];
 end;
@@ -422,6 +430,40 @@ begin
     I:= J;
   end;
   Result:= False;
+end;
+
+{ Is the character at pAt part of a comment (or a directive)? The mask blanks them; a real blank stays a blank. }
+function IsCommentAt(pSrc: TMaskedSource; pAt: Integer): Boolean;
+begin
+  Result:= (pSrc.Masked[pAt] = ' ') and not IsBlank(pSrc.Text[pAt]);
+end;
+
+{ Does pFirst..pLast hold a comment or a directive? }
+function HasComment(pSrc: TMaskedSource; pFirst, pLast: Integer): Boolean;
+begin
+  for var I:= pFirst to pLast do
+    if IsCommentAt(pSrc, I) then Exit(True);
+  Result:= False;
+end;
+
+{ Does pFirst..pLast hold a // comment or a directive ({$ or (*$)? Joined onto one line, a // comment would swallow
+  what follows it; a directive moved with an argument changes what compiles. A '//' or '{$' quoted inside a block
+  comment counts too (refusing it is safe). }
+function HasLineCommentOrDirective(pSrc: TMaskedSource; pFirst, pLast: Integer): Boolean;
+begin
+  for var I:= pFirst to pLast do
+    if IsCommentAt(pSrc, I) and (MatchStr(Copy(pSrc.Text, I, Length('//')), ['//', '{$']) or
+      (Copy(pSrc.Text, I, Length('(*$')) = '(*$')) then
+      Exit(True);
+  Result:= False;
+end;
+
+{ The text an argument is rewritten with: as written when it holds a comment (a block comment moves with it), else
+  cleaned (blank runs folded). }
+function ArgText(pSrc: TMaskedSource; const pArg: TTextSpan): string;
+begin
+  Result:= if HasComment(pSrc, pArg.First, pArg.Last) then Trim(Copy(pSrc.Text, pArg.First, pArg.Last - pArg.First + 1))
+    else CleanSlice(pSrc, pArg.First, pArg.Last);
 end;
 
 { ---- TSigPlanner -------------------------------------------------------------------------------------------------- }
@@ -686,12 +728,18 @@ begin
   if not FindHeaderName(Src, I, Min(Length(Src.Masked), I + CHeaderScanChars), FName, Result.NameStart,
     Result.NameEnd, Next) then
     Refuse(csrUnparsedSite, '%s:%d: no header of %s found', [ExtractFileName(pPath), pLine, FName]);
-  if Src.Masked[Next] <> '(' then Exit;
+  if Src.Masked[Next] <> '(' then
+  begin
+    Result.IsFunction:= Src.Masked[Next] = ':';
+    Exit;
+  end;
   Result.Open:= Next;
   Result.Close:= MatchParen(Src, Next);
   if (Result.Close = 0) or not ParseParams(Src, Result.Open, Result.Close, 0, Result.Items) then
     Refuse(csrUnparsedSite, '%s:%d: the parameter list of %s cannot be read with certainty',
       [ExtractFileName(pPath), pLine, FName]);
+  var After:= SkipBlanks(Src, Result.Close + 1);
+  Result.IsFunction:= (After <= Length(Src.Masked)) and (Src.Masked[After] = ':');
 end;
 
 { The new declaration list; fills FMap (new position -> old index, CAdded = the new parameter). }
@@ -785,14 +833,21 @@ begin
 end;
 
 { The added parameter's name must be new to every member: no parameter of that name (members name their parameters
-  differently), and no declaration or reference of that name in a body -- a new parameter would hide a field or global
-  the body reads, or clash with a local (E2004). }
-procedure TSigPlanner.CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>);
+  differently), no declaration or reference of that name in a body -- a new parameter would hide a field or global
+  the body reads, or clash with a local (E2004) -- and not an implicit local: Result of a function, Self of a method
+  (E2004 even when the body never names them). }
+procedure TSigPlanner.CheckAddedName(const pM: TCsMember; const pOld: TArray<TParamItem>; pIsFunction: Boolean);
 begin
   for var P in pOld do
     if SameText(P.Name, FAdded.Name) then
       Refuse(csrBadRequest, 'add: %s already has a parameter %s (%s:%d)', [pM.QName, P.Name, ExtractFileName(pM.Path),
         pM.Line]);
+  if pIsFunction and SameText(FAdded.Name, 'Result') then
+    Refuse(csrBadRequest, 'add: %s is a function (%s:%d); a parameter named Result redeclares its implicit result (E2004)',
+      [pM.QName, ExtractFileName(pM.Path), pM.Line]);
+  if (pM.ParentId <> 0) and SameText(FAdded.Name, 'Self') then
+    Refuse(csrBadRequest, 'add: %s is a method (%s:%d); a parameter named Self redeclares its implicit Self (E2004)',
+      [pM.QName, ExtractFileName(pM.Path), pM.Line]);
   if pM.ImplLine = 0 then Exit;
   var Q:= Query('SELECT s.start_line, s.kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE f.path = :a COLLATE NOCASE ' +
     'AND s.name = :b COLLATE NOCASE AND s.start_line BETWEEN :c AND :d AND s.kind <> ''param'' ' +
@@ -845,10 +900,10 @@ end;
 
 { The per-member checks of the change: default order, the added name, the removed parameter's reads (by pM's own name
   at the removed position), the overload collision. }
-procedure TSigPlanner.CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>);
+procedure TSigPlanner.CheckMemberChange(const pM: TCsMember; const pOld, pNew: TArray<TParamItem>; pIsFunction: Boolean);
 begin
   CheckDefaultOrder(pNew);
-  if FReq.Op = csoAdd then CheckAddedName(pM, pOld)
+  if FReq.Op = csoAdd then CheckAddedName(pM, pOld, pIsFunction)
   else if FReq.Op = csoRemove then
     for var I:= 0 to High(pOld) do
       if not TArray.Contains<Integer>(FMap, I) then CheckRemoveRead(pM, pOld[I].Name);
@@ -1034,6 +1089,10 @@ begin
   if not UnderRoots(pHeader.Path) then
     Refuse(pOutside, '%s: the header in %s lies outside the roots', [FReq.Target, ExtractFileName(pHeader.Path)]);
   var Src:= Source(pHeader.Path);
+  if (pHeader.Open > 0) and HasComment(Src, pHeader.Open, pHeader.Close) then
+    Refuse(csrCommentInList, '%s:%d: the parameter list of %s holds a comment, which a header rendered from its ' +
+      'parameters would lose; move the comment out of the list first', [ExtractFileName(pHeader.Path),
+      Src.LineOf(pHeader.Open), FName]);
   var NewList:= if Length(pNew) = 0 then '' else RenderList(pNew);
   if pHeader.Open > 0 then
     AddSpanEdit(Src, pHeader.Path, pHeader.Open, pHeader.Close + 1, NewList)
@@ -1075,6 +1134,20 @@ begin
   for var M in FFamily.Members do
     if (M.ImplLine > 0) and SameText(M.ImplPath, pPath) and InRange(pLine, M.ImplLine, M.ImplEnd) then Exit(True);
   Result:= False;
+end;
+
+{ A rewritten call keeps a block comment inside a kept argument (ArgText); it refuses every comment it would lose or
+  break: one between the name and '(', a // comment or a directive among the arguments (joined onto one line it would
+  swallow the rest of the call), a comment on an argument that is removed. }
+procedure TSigPlanner.CheckSiteComments(pSrc: TMaskedSource; const pWhere: string; pNameEnd, pOpen, pClose: Integer;
+  const pArgs: TArray<TArgSpan>; const pUsed: TArray<Boolean>);
+begin
+  if HasComment(pSrc, pNameEnd, pOpen - 1) or HasLineCommentOrDirective(pSrc, pOpen, pClose) then
+    Refuse(csrCommentInList, '%s: the call at %s holds a // comment or a directive in its argument list (or a comment ' +
+      'before it), which the rewritten call would lose or break', [FReq.Target, pWhere]);
+  for var I:= 0 to Min(High(pArgs), High(pUsed)) do
+    if not pUsed[I] and HasComment(pSrc, pArgs[I].First, pArgs[I].Last) then
+      Refuse(csrCommentInList, '%s: the argument removed at %s carries a comment', [FReq.Target, pWhere]);
 end;
 
 procedure TSigPlanner.PlanSite(const pSite: TCallSite);
@@ -1135,7 +1208,7 @@ begin
           Refuse(csrArgumentHasCall, '%s: at %s two arguments holding calls would swap evaluation order', [FReq.Target, Where]);
         LastCall:= From;
       end;
-      Values:= Values + [CleanSlice(Src, Args[From].First, Args[From].Last)];
+      Values:= Values + [ArgText(Src, Args[From])];
     end;
     if From <> Length(Values) - 1 then Changed:= True;
   end;
@@ -1147,6 +1220,7 @@ begin
       Changed:= True;
     end;
   if not Changed then Exit;
+  if HasParens then CheckSiteComments(Src, Where, NameEnd, J, Close, Args, Used);
   var Text:= Copy(Src.Text, NameStart, NameEnd - NameStart);
   if Length(Values) > 0 then Text:= Text + '(' + string.Join(CArgSep, Values) + ')'
   else if HasParens and (K = 0) then Text:= Text + '()';
@@ -1194,7 +1268,7 @@ begin
   for var I:= 0 to High(Members) do
   begin
     if I > 0 then News[I]:= Mapped(Decls[I].Items, True);
-    CheckMemberChange(Members[I], Decls[I].Items, News[I]);
+    CheckMemberChange(Members[I], Decls[I].Items, News[I], Decls[I].IsFunction);
   end;
   CheckDfm;
   var Sites:= CollectSites;

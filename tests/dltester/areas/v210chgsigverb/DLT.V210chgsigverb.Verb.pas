@@ -297,7 +297,7 @@ begin
   Assert.Contains(R.Out, 'drag-lint change-signature --name', R.Out);
   var V:= Verb(['--name', 'uCsLib.TCalc.Scale']);
   Assert.Contains(V.Out, '--order a,b,c', V.Out);
-  Assert.Contains(V.Out, 'comments inside a rewritten', V.Out);
+  Assert.Contains(V.Out, 'comment inside a rewritten', V.Out);
 end;
 
 initialization

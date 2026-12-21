@@ -50,15 +50,19 @@ file and line. It never guesses.
 | `param-read` | `--remove` of a parameter the body reads. |
 | `argument-has-call`, `omitted-argument`, `unparsed-site` | An argument holding a call would be dropped or reordered, a call omits a defaulted argument the new order needs, or a site cannot be read with certainty (generic call, bare `inherited`, attribute on a parameter, nested sites). |
 | `stale-file` | A file the plan edits changed since it was indexed: reindex and run again. |
-| `bad-request` | Unknown parameter, not a permutation, or a parameter without a default after defaulted ones. |
+| `bad-request` | Unknown parameter, not a permutation, a parameter without a default after defaulted ones, or an added parameter whose name a member already uses: a parameter, a local or any name its body reads, `Result` of a function, `Self` of a method. |
+| `family-mismatch` | The routine and an interface member are one family under two names (a method resolution clause `procedure IFoo.Bar = Baz`), a delegated (`implements`) answer, or members with other parameter counts. |
+| `comment-in-list` | A comment the rewrite would lose: any comment in a rewritten header's parameter list, a `//` comment or a directive in a rewritten argument list, a comment on an argument that is removed, or one between the routine name and its `(`. |
 
 ## Known limits
 
-* Comments inside a rewritten parameter list or argument list are dropped.
+* A block comment inside a kept argument moves with that argument (`Mix(1 (* a *), 2)` reordered is
+  `Mix(2, 1 (* a *))`); every other comment in a rewritten list refuses (`comment-in-list`) -- none is dropped.
 * A call whose arguments span several lines is rewritten onto its first line.
 * Any unresolved reference carrying the routine's name refuses the plan, so a
   common name on a large index can refuse a change that would have been safe.
-* Method resolution clauses (`procedure IFoo.Bar = Baz`) are not seen.
+* A routine that answers an interface member through a method resolution clause (`procedure IFoo.Bar = Baz`)
+  is refused (`family-mismatch`) from either end; such a family is not rewritten.
 
 ## Reaching it from an AI client
 

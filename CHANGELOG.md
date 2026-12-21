@@ -16,6 +16,12 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `repo read-origins` (new `repo` sub-verb): the schema rules now reach memory tables a class owns and a pipe or stream fills. It traces each fill in the project index and records it as DL_DATASET_ORIGINS rows under the home `@Class.Field` (dry run unless `--apply`, repository schema 12); `schema-type-mismatch` / `schema-precision-loss` / `schema-unknown-column` read a `FieldByName` of such a table as a column of the ONE table every fill names -- two tables, an SQL text or an unknown fill give no link, a field name never picks a table. A request built as `'TABLE=' + SOME_TABLE` is read through the unit constant (its value must be one plain name); a variable or a call stays unlinked.
 
 ## v2.1.0 -- 2026-12-21
+## v2.2.0 -- unreleased
+
+### Refactoring
+- `change-signature` no longer drops comments: a block comment inside a kept argument moves with that argument; any other comment in a rewritten parameter or argument list (a `//` comment or a directive in the arguments, a comment on a removed argument, any comment in a rewritten header) refuses with the new code `comment-in-list`. An added parameter named `Result` on a function or `Self` on a method refuses (`bad-request`; they are the implicit locals, E2004) even when the body never names them. Method resolution clauses stay refused (`family-mismatch`), now pinned at `--apply`.
+
+## v2.1.0 -- unreleased
 
 Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
 

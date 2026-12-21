@@ -595,7 +595,8 @@ uses
   DLT.Area.V220allowreason in 'areas\v220allowreason\DLT.Area.V220allowreason.pas',
   DLT.V220allowreason.Reason in 'areas\v220allowreason\DLT.V220allowreason.Reason.pas',
   DLT.Area.V220lintdirhb in 'areas\v220lintdirhb\DLT.Area.V220lintdirhb.pas',
-  DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas';
+  DLT.V220lintdirhb.Heartbeat in 'areas\v220lintdirhb\DLT.V220lintdirhb.Heartbeat.pas',
+  DLT.Area.V220chsig in 'areas\v220chsig\DLT.Area.V220chsig.pas';
 
 const
   EXIT_FAILED = 1;
