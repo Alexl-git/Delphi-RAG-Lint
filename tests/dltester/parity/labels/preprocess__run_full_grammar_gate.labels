@@ -1,0 +1,10 @@
+# preprocess__run_full_grammar_gate	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__preprocess__run_full_grammar_gate.ps1.log
+RAW: index run produced a parseable progress line with an error count	static+runtime	1	
+preprocess-file: exited 0	static+runtime	1	
+offset-identity: preprocessed byte length == raw byte length	static+runtime	1	
+PREPROCESSED: index run produced a parseable progress line with an error count	static+runtime	1	
+GATE: preprocessed errors ({0}) <= raw errors ({1})	static	1	SKIP-ARM not printed in the seed run
+GATE: preprocessed errors <= raw errors	static	1	SKIP-ARM not printed in the seed run
+PER-CONFIG: PosixOnlyProc is ABSENT from the preprocessed index (inactive branch blanked)	static+runtime	1	
+PER-CONFIG: WinOnlyProc IS present in the preprocessed index (active branch survives)	static+runtime	1	
+GATE: preprocessed errors (0) <= raw errors (0)	runtime	1	

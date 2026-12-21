@@ -1,0 +1,102 @@
+plugin__run_rename_preview_refusals	1a empty output has no refusals	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	1b a clean dry run has no refusals	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	1c a reach note is not a refusal	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	2a positive control: two refusal notes count two	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	2b LF-only output counts too	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3a typeat: the bare object resolves	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3b typeat: a banner BEFORE the object is ignored	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3c typeat: a note AFTER the object is ignored	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3d typeat: the token comes back with it	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_rename_preview_refusals	3e typeat: no JSON answers empty	TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	exe	check-for-check
+plugin__run_reports_text	runner exit code 0	TDLT5cs4ReportGlueTests.ReasonStripsPrefix	exe	check-for-check
+plugin__run_usages_lsp_transport	the engine answers initialize	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the engine answers draglint/usages	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	parity: each bucket has the row count `usages --json` gives	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the fixture is not vacuous: FValue has a declaration, a read and a write	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	positive control: the comparer sees a doctored reply	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	UsagesQueryTests compiles	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the pure reader passes, real envelope included	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the form asks the server before it spawns	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	it asks for draglint/usages	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	a late notice or an unreadable reply falls back to the CLI	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	a supersede cancels the request	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	closing cancels the request	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the destructor cancels the request	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the form never spawns a server	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	a sent request arms the watchdog	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	an orphaned request falls back to the CLI	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	the Editor hands over the existing client, no spawn	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	1 parameters	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	2a a usages result is read	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	2b the document is the result object	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	3a an error reply is not usages	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	3b its text is empty	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	3c no result	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	3d another shape	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	3e a result that is not an object	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	3f nil	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	4a subset	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	4b equal set, blanks skipped	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	4c a foreign DB	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	4d an empty query	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	4e only blanks	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	4f a server with no DB	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	6a the asked client, alive: still waiting	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	6b another client now: orphaned	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	6c no client now: orphaned	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	6d the asked client, dead: orphaned	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	6e nothing in flight: never orphaned	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	5a a real envelope is read	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_usages_lsp_transport	5b it names the symbol	TDLT5cs4UsagesLspTransportTest.T5cs4UsagesLspTransportCheck	exe	check-for-check
+plugin__run_v152_HBIDE_menu	entry: ide-menu path	TDLT5cs4V152HbideMenuTest.T5cs4V152HbideMenuCheck	exe	check-for-check
+plugin__run_v152_HBIDE_menu	entry: ide-context caption	TDLT5cs4V152HbideMenuTest.T5cs4V152HbideMenuCheck	exe	check-for-check
+plugin__run_v152_HBIDE_menu	live: title	TDLT5cs4V152HbideMenuTest.T5cs4V152HbideMenuCheck	exe	check-for-check
+plugin__run_v152_HBIDE_menu	live: use line at the caret	TDLT5cs4V152HbideMenuTest.T5cs4V152HbideMenuCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	7 units in .dpk contains and .dproj	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	Editor.pas: one BuildCmd152Menu call	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	Editor.pas: 117 menu-building lines identical to 7833a66b7	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	headless build leaves out ToolsAPI units: DragLint.Plugin.Cmd.DisableRule, DragLint.Plugin.Cmd.FixMarker, DragLint.Plugin.Cmd.ExtractConst	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	disable-rule registered by IDE-only unit DragLint.Plugin.Cmd.DisableRule (not in the headless table)	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	extract-constant registered by IDE-only unit DragLint.Plugin.Cmd.ExtractConst (not in the headless table)	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	fix-marker registered by IDE-only unit DragLint.Plugin.Cmd.FixMarker (not in the headless table)	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_PLUGFRAME_cmdtable	every row hidden (or listed in -EnabledIds)	TDLT5cs4V152PlugframeCmdtableTest.T5cs4V152PlugframeCmdtableCheck	exe	check-for-check
+plugin__run_v152_TTIDE_menu	entry registers 6 ide-menu paths	TDLT5cs4V152TtideMenuTest.T5cs4V152TtideMenuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	H0 the headless check builds	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	H1 checks (<*>)	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	S1 dpk contains FormApply	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	S2 dpk contains FormApplyOta	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	S3 dproj references both	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	S4 ApplySelection found	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	S5 ApplyPlanInProcess is called before RunCliAsync	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_FR2MENU	S6 in-process only for write-dfm	TDLT5cs4V161Fr2menuTest.T5cs4V161Fr2menuCheck	exe	check-for-check
+plugin__run_v161_TTOTA	M0 the tests build	TDLT5cs4V161TtotaTest.T5cs4V161TtotaCheck	exe	check-for-check
+plugin__run_v161_TTOTA	M1 tests (<*>), none skipped	TDLT5cs4V161TtotaTest.T5cs4V161TtotaCheck	exe	check-for-check
+plugin__run_v161_TTOTA	S1 the designer comes from INTAFormEditor.FormDesigner	TDLT5cs4V161TtotaTest.T5cs4V161TtotaCheck	exe	check-for-check
+plugin__run_v161_TTOTA	S2 IDesigner.Modified marks the module	TDLT5cs4V161TtotaTest.T5cs4V161TtotaCheck	exe	check-for-check
+plugin__run_v161_TTOTA	S3 no Data.DB in either unit (the package does not require dbrtl)	TDLT5cs4V161TtotaTest.T5cs4V161TtotaCheck	exe	check-for-check
+preprocess__run_closure_preprocess	DEFAULT: selftest closure exited 0 (preprocess wired into the closure)	TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck	exe	auto 1.00
+preprocess__run_closure_preprocess	DEFAULT (per-config): Win64Only.pas IS discovered (active WIN64 branch survives)	TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck	exe	auto 1.00
+preprocess__run_closure_preprocess	DEFAULT (per-config): PosixOnly.pas is NOT discovered (inactive POSIX branch blanked)	TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck	exe	auto 1.00
+preprocess__run_closure_preprocess	NO-PREPROC: selftest closure exited 0	TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck	exe	auto 1.00
+preprocess__run_closure_preprocess	NO-PREPROC (all-branch): Win64Only.pas IS discovered	TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck	exe	auto 1.00
+preprocess__run_closure_preprocess	NO-PREPROC (all-branch): PosixOnly.pas IS discovered (raw all-branch scan -- old behaviour)	TDLT5cs1ClosurePreprocessTest.T1ClosurePreprocessCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	RAW: index run produced a parseable progress line with an error count	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	preprocess-file: exited 0	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	offset-identity: preprocessed byte length == raw byte length	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	PREPROCESSED: index run produced a parseable progress line with an error count	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	GATE: preprocessed errors ({0}) <= raw errors ({1})	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	check-for-check
+preprocess__run_full_grammar_gate	GATE: preprocessed errors <= raw errors	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	PER-CONFIG: PosixOnlyProc is ABSENT from the preprocessed index (inactive branch blanked)	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	PER-CONFIG: WinOnlyProc IS present in the preprocessed index (active branch survives)	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	auto 1.00
+preprocess__run_full_grammar_gate	GATE: preprocessed errors (0) <= raw errors (0)	TDLT5cs1FullGrammarGateTest.T1FullGrammarGateCheck	exe	check-for-check
+preprocess__run_include_sites	one site reported (got <*>)	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	check-for-check
+preprocess__run_include_sites	site depth 0, line 7, col 3 (got <*>,<*>,<*>)	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 0.82
+preprocess__run_include_sites	site path is live.inc (got '<*>')	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 0.71
+preprocess__run_include_sites	inactive-branch dead.inc gives no site	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00
+preprocess__run_include_sites	site byte count = child output (<*> vs <*>)	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 0.76
+preprocess__run_include_sites	site MD5 = MD5 of the child output	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00
+preprocess__run_include_sites	positive control: HOST_FLAG changes the site MD5	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00
+preprocess__run_include_sites	with HOST_FLAG the site MD5 = that child output	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00
+preprocess__run_include_sites	plain run keeps offset identity	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00
+preprocess__run_include_sites	plain run has no site lines	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00
+preprocess__run_include_sites	--include-mode off reports no site	TDLT5cs1IncludeSitesTest.T1IncludeSitesCheck	exe	auto 1.00

@@ -1,0 +1,11 @@
+# plugin__run_rename_preview_refusals	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__plugin__run_rename_preview_refusals.ps1.log
+1a empty output has no refusals	runtime	1	
+1b a clean dry run has no refusals	runtime	1	
+1c a reach note is not a refusal	runtime	1	
+2a positive control: two refusal notes count two	runtime	1	
+2b LF-only output counts too	runtime	1	
+3a typeat: the bare object resolves	runtime	1	
+3b typeat: a banner BEFORE the object is ignored	runtime	1	
+3c typeat: a note AFTER the object is ignored	runtime	1	
+3d typeat: the token comes back with it	runtime	1	
+3e typeat: no JSON answers empty	runtime	1	
