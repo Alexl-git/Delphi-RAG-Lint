@@ -1643,12 +1643,14 @@ var
   Prev : string;
   Parts: TArray<string>;
   I    : Integer;
+  IndexRx: TRegEx;
 begin
   { innermost index first, until none is left: 'a[b[0]].c' -> 'a[b].c' -> 'a.c' }
+  IndexRx:= TRegEx.Create('\[[^\[\]]*\]');
   S:= ARecv;
   repeat
     Prev:= S;
-    S:= TRegEx.Replace(S, '\[[^\[\]]*\]', '');
+    S:= IndexRx.Replace(S, '');
   until S = Prev;
   Parts:= S.Split(['.']);
   ABase:= if Length(Parts) > 0 then Trim(Parts[0]) else '';
@@ -1849,21 +1851,25 @@ var
   Names : TArray<string>;
   Sink  : string;
   Gate  : string;
+  GuardRx : TRegEx;
+  AssignRx: TRegEx;
 begin
   Result:= False;
+  GuardRx:= TRegEx.Create(EXISTS_GUARD_RX, [roIgnoreCase]);
+  AssignRx:= TRegEx.Create(ASSIGN_LHS_RX);
   Lines:= LinesOf(STORE_PROJECT, X.FileId);
   if (X.ImplStartLine <= 0) or (ARow.DstLine < X.ImplStartLine) or (ARow.DstLine > Length(Lines)) then Exit;
   Code:= CodeOnly(Lines, X.ImplStartLine - 1, ARow.DstLine - 1);
   Last:= High(Code);
   if Last < 0 then Exit;
-  Sink:= TRegEx.Replace(Code[Last], EXISTS_GUARD_RX, '', [roIgnoreCase]);
+  Sink:= GuardRx.Replace(Code[Last], '');
   for I:= 0 to Last do
-    for G in TRegEx.Matches(Code[I], EXISTS_GUARD_RX, [roIgnoreCase]) do
+    for G in GuardRx.Matches(Code[I]) do
     begin
       Names:= [G.Groups[1].Value];
       for J:= I + 1 to Last - 1 do
       begin
-        A:= TRegEx.Match(Code[J], ASSIGN_LHS_RX);
+        A:= AssignRx.Match(Code[J]);
         Gate:= '\b(' + string.Join('|', Names) + ')\b';
         if A.Success and TRegEx.IsMatch(Copy(Code[J], A.Length + 1, MaxInt), Gate, [roIgnoreCase]) then
           Names:= Names + [A.Groups[1].Value];
