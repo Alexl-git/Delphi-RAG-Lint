@@ -11,7 +11,7 @@ uses
   DRagLint.CLI.Common;
 
 /// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphify; --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify; --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
 /// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML;
 
 // --- graph ------------------------------------------------------------------
 
@@ -316,6 +316,7 @@ var
   Source     : TTextSource   ;
   Rows       : TStringList   ; { the edges of json / html / mermaid, one per row }
   Dot        : TDotGraph     ;
+  GraphMl    : TGraphMlWriter; { graphml: units and links, written at the end }
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
   TextNodes  : TArray<TGraphTextNode>;
   TextEdges  : TArray<TGraphTextEdge>;
@@ -338,6 +339,7 @@ var
 begin
   Rows:= nil;
   Dot:= nil;
+  GraphMl:= nil;
   Backed:= nil;
   if AArgs.DbPath = '' then
   begin
@@ -356,9 +358,9 @@ begin
     Exit(2);
   end;
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
-  if not MatchText(Format, ['dot', 'mermaid', 'json', 'html']) then
+  if not MatchText(Format, ['dot', 'mermaid', 'json', 'html', 'graphml']) then
   begin
-    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphify (got "', Format, '")');
+    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphml|graphify (got "', Format, '")');
     Exit(2);
   end;
   if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport then
@@ -379,7 +381,8 @@ begin
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
 
-    if Format <> 'dot' then Rows:= TStringList.Create
+    if Format = 'graphml' then GraphMl:= TGraphMlWriter.Create
+    else if Format <> 'dot' then Rows:= TStringList.Create
     else Dot:= TDotGraph.Create('DragLintDeps'); { 1.69 SHOW-GRAPH: shared writer, one node per unit, "xN" = reference count }
 
     while not Q.Eof do
@@ -392,6 +395,12 @@ begin
 
       var Word: string:= if Backed.ContainsKey(Q.FieldByName('from_id').AsString + '>' + Q.FieldByName('to_id').AsString) then 'certain' else 'name-only';
       if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
+      else if Format = 'graphml' then
+      begin
+        var Inferred: Boolean;
+        var Score: Double:= DotEdgeConfidence(Word, Inferred);
+        GraphMl.AddLink(FromUnit, FromPath, ToUnit, ToPath, Weight, DotProvenanceName(Inferred), FormatFloat('0.00', Score, TFormatSettings.Invariant));
+      end
       else if Format = 'mermaid' then Rows.Add(System.SysUtils.Format('  %s --|%d|--> %s', [SanitizeId(FromUnit), Weight, SanitizeId(ToUnit)]))
       else
       begin
@@ -407,6 +416,7 @@ begin
 
     if Format = 'dot' then Source:= Dot.RenderTo
     else if Format = 'mermaid' then Source:= GraphMermaidSource(Rows)
+    else if Format = 'graphml' then Source:= GraphMl.Source()
     else
     begin
       { E-PARITY-GRAPHIFY: the Markdown text nodes and their by-name links ride along. }
@@ -437,6 +447,7 @@ begin
   finally
     Backed.Free;
     Dot.Free;
+    GraphMl.Free;
     Rows.Free;
     Q.Free;
     Conn.Free;

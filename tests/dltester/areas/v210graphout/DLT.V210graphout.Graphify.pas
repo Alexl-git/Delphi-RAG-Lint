@@ -389,7 +389,7 @@ begin
   Refused(['--format', 'graphify', '--with-report'], 'needs --output');
   Refused(['--format', 'json', '--level', 'unit'], 'need --format graphify');
   Refused(['--format', 'json', '--with-report'], 'need --format graphify');
-  Refused(['--format', 'gexf'], 'dot|mermaid|json|html|graphify');
+  Refused(['--format', 'gexf'], 'dot|mermaid|json|html|graphml|graphify');
 end;
 
 procedure TDLV210GraphifyTest.OtherFormatsSayWhatBacksAnEdge;

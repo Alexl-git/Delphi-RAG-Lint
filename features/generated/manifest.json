@@ -14487,7 +14487,7 @@
         {
           "type": "cli",
           "verb": "graph",
-          "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
+          "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
           "flags": [
             {
               "name": "--db",
@@ -14524,7 +14524,7 @@
             }
           ],
           "helpOrder": 33,
-          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
+          "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
         }
       ],
       "audience": "both",
@@ -14545,6 +14545,10 @@
         {
           "ask": "How do I give an AI client my whole project as one graph file?",
           "command": "drag-lint graph --db <db> --format graphify --output graph.json --with-report"
+        },
+        {
+          "ask": "How do I open the unit graph in Gephi, yEd or Cytoscape?",
+          "command": "drag-lint graph --db <db> --format graphml --output graph.graphml"
         },
         {
           "ask": "How do I root the graph at one name?",
