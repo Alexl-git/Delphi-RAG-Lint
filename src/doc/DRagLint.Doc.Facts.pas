@@ -2162,8 +2162,10 @@ type
   TRaiseNameKindFunc = reference to function(const AName: string): TRaiseNameKind;
 
   /// <summary>The declared result type of the routine named AName, or '' when the index
-  /// does not show ONE such type (no function of that name, or two that disagree).</summary>
-  TRaiseFactoryClassFunc = reference to function(const AName: string): string;
+  /// does not show ONE such type (no function of that name, or two that disagree). AOwner is the
+  /// class a dotted call names (`raise TFoo.MakeError(..)` asks (TFoo, MakeError)); '' for a bare
+  /// unit-level call.</summary>
+  TRaiseFactoryClassFunc = reference to function(const AOwner, AName: string): string;
 
   TBodyScanState = record
     InBrace    : Integer; { brace-comment depth }
@@ -2571,6 +2573,7 @@ end;
     raise Self.FErr;                       -> ''        (was: Self)
     raise Exception(AcquireExceptionObject) -> Exception (a cast; unchanged)
     raise MakeError(42);                   -> ''        (was: MakeError)
+    raise TFoo.MakeError(42);              -> the result class MakeError declares (2.1; was: TFoo)
     raise E;   with `on E: EConvertError`  -> EConvertError (was: E)
     raise Err; no binding                  -> ''        (was: Err)
 
@@ -2615,7 +2618,17 @@ begin
   if Length(Segs) >= 2 then
   begin
     { ...and with no paren the chain ends in a field, so it is a variable. }
-    if Parenthesised then Result:= Segs[High(Segs) - 1];
+    if Parenthesised then
+    begin
+      Result:= Segs[High(Segs) - 1];
+      { 2.1 TAILS21H: a class-method FACTORY (TFoo.MakeError(..)) raises its declared result class,
+        not TFoo; a constructor answers '' from the resolver and keeps the owner as before. }
+      if Assigned(AScan.FactoryClass) then
+      begin
+        var Made: string:= AScan.FactoryClass(Result, Segs[High(Segs)]);
+        if Made <> '' then Result:= Made;
+      end;
+    end;
     Exit;
   end;
   if Parenthesised then
@@ -2623,7 +2636,7 @@ begin
     if not (Assigned(AScan.NameKind) and (AScan.NameKind(Segs[0]) = rnkRoutine)) then
       Result:= Segs[0]
     else if Assigned(AScan.FactoryClass) then
-      Result:= AScan.FactoryClass(Segs[0]); { 2.1 TAILS21A: the class the factory returns }
+      Result:= AScan.FactoryClass('', Segs[0]); { 2.1 TAILS21A: the class the factory returns }
     Exit;
   end;
   for var B:= High(AScan.HandlerVars) downto 0 do
@@ -4172,18 +4185,20 @@ end;
 
 { 2.1 TAILS21A (D06): the class a factory routine returns, for `raise F(..)` once
   MakeRaiseNameKindResolver has called F a routine. Every function named AName in
-  the index must declare the SAME result type (ParseReturnType of its signature);
+  the index must declare the SAME result type (ParseReturnType of its signature; for a dotted
+  `raise TFoo.MakeError(..)` only the routines declared in TFoo count);
   none, a procedure among them, or two that disagree answer '' -- absence over a
   wrong cref, as ResolveRaiseClass's '' arms. }
 function MakeRaiseFactoryClassResolver(const AStore: ISymbolStore): TRaiseFactoryClassFunc;
 begin
   if AStore = nil then Exit(nil);
   Result:=
-    function(const AName: string): string
+    function(const AOwner, AName: string): string
     begin
       Result:= '';
       for var S in AStore.FindSymbolsByExactName(AName) do
-        if S.Kind in [skProcedure, skFunction, skMethod] then
+        if (S.Kind in [skProcedure, skFunction, skMethod])
+          and ((AOwner = '') or S.QualifiedName.EndsWith('.' + AOwner + '.' + AName, True)) then
         begin
           var Ret: string:= ParseReturnType(S.Signature);
           if Ret = '' then Exit('');
