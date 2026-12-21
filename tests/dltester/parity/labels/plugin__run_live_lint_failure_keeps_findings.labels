@@ -1,0 +1,7 @@
+# plugin__run_live_lint_failure_keeps_findings	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_live_lint_failure_keeps_findings.ps1.log
+F1 a per-thread failure mark is declared	static+runtime	1	
+F1 the LintExit < 0 branch sets it	static+runtime	1	
+F2 runner thread located	static+runtime	1	
+F2 the mark is cleared before AggregateDiagnostics	static+runtime	1	
+F2 the mark is read into a captured local after it	static+runtime	1	
+F3 the publish is guarded by the failed run	static+runtime	1	

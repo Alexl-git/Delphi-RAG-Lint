@@ -1,0 +1,6 @@
+# plugin__run_lsp_exe_resolver_wiring	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_lsp_exe_resolver_wiring.ps1.log
+the server-spawn block was located in Editor.pas	static+runtime	1	
+1. ExePath:= DragLintExe precedes the private win64 lookup	static+runtime	1	
+2. the private lookup is only an else-fallback of the resolver	static+runtime	1	
+3. the shared resolver reads the Settings override before the dll-win64 sibling	static+runtime	1	
+4. positive control: with the resolver line removed the test reports it absent	static+runtime	1	
