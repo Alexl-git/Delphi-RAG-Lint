@@ -8,7 +8,6 @@ unit DRagLint.CLI.CreateOverload;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Interfaces,
   DRagLint.Refactor.TextEdit;
 
@@ -52,7 +51,7 @@ function RunCreateOverload(const pOpts: TCreateOverloadRunOptions; const pStore,
 implementation
 
 uses
-  System.JSON, System.Generics.Collections,
+  System.SysUtils, System.JSON, System.Generics.Collections,
   DRagLint.Refactor.CreateOverload, DRagLint.Refactor.Preview;
 
 const

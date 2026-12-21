@@ -14,7 +14,7 @@ unit DRagLint.Refactor.ExtractSuperclass;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
+  DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 type
   /// <summary>Why a plan was refused; xsrNone = planned.</summary>
@@ -99,7 +99,7 @@ function RenderExtractSuperclassPlan(const pPlan: TExtractSuperclassPlan): strin
 implementation
 
 uses
-  System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
+  System.SysUtils, System.Classes, System.StrUtils, System.Math, System.IOUtils, System.RegularExpressions, System.Variants,
   System.Generics.Collections, System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
@@ -213,7 +213,7 @@ begin
 end;
 
 { Stops the plan with a refusal. }
-procedure Refuse(pWhy: TExtractSuperclassRefusal; const pFmt: string; const pArgs: array of const);
+procedure Refuse(pWhy: TExtractSuperclassRefusal; const pFmt: string; const pArgs: array of const); noreturn;
 begin
   raise EXsRefused.Create(pWhy, Format(pFmt, pArgs));
 end;

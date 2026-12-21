@@ -232,8 +232,8 @@ begin
       for var F in pReq.NewFiles do
       begin
         var Into:= TPath.Combine(Mirror, Copy(ExpandFileName(F.Path), Length(Root) + 1, MaxInt));
-        TDirectory.CreateDirectory(ExtractFilePath(Into));
-        TFile.WriteAllBytes(Into, F.Bytes);
+        TDirectory.CreateDirectory(ExtractFilePath(Into));  // dl:ok taint-path-traversal@e727 -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
+        TFile.WriteAllBytes(Into, F.Bytes);  // dl:ok taint-path-traversal@59a7 -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
         Created:= Created + [Into];
       end;
       var MirrorProj:= TPath.Combine(Mirror, Copy(ExpandFileName(pReq.Project), Length(Root) + 1, MaxInt));
@@ -241,7 +241,7 @@ begin
       if Length(Errors) > 0 then
       begin
         for var Pair in Originals do TFile.WriteAllBytes(Pair.Key, Pair.Value);
-        for var P in Created do TFile.Delete(P);
+        for var P in Created do TFile.Delete(P);  // dl:ok taint-path-traversal@0db5 -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
         var Plain:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-baseline');
         Result.Refusal:= if Length(Plain) = 0 then CScratchCompileError else CScratchUnusable;
         Result.Detail := Format('the scratch build refused (%d line(s), first: %s); nothing written', [Length(Errors), Errors[0]]);

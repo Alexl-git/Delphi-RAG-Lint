@@ -40,7 +40,7 @@ function WritePrReport(const pRun: TTeamExportRun; const pOptions: TPrReportOpti
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.Types,
+  System.SysUtils, System.Classes, System.IOUtils,
   DRagLint.Report.TeamBundle, DRagLint.Site.PrReport, DRagLint.Query.Vcs;
 
 const

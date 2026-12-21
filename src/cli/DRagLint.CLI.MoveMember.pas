@@ -9,7 +9,6 @@ unit DRagLint.CLI.MoveMember;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 const
@@ -57,7 +56,7 @@ function RunMoveMember(const pStore: ISymbolStore; const pOpts: TMoveMemberRunOp
 implementation
 
 uses
-  System.JSON,
+  System.SysUtils, System.JSON,
   DRagLint.Refactor.MoveMember, DRagLint.Refactor.Preview;
 
 const

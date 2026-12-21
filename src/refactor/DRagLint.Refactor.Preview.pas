@@ -605,11 +605,13 @@ end;
 
 /// <summary>The text form of a binary .dfm (ObjectResourceToText for the resource format, else ObjectBinaryToText).</summary>
 function DfmBinaryText(const pBytes: TBytes): string;
+const
+  RES_FIRST = $FF;
 begin
   var InS:= TBytesStream.Create(pBytes);
   var OutS:= TBytesStream.Create;
   try
-    if pBytes[0] = $FF then ObjectResourceToText(InS, OutS) else ObjectBinaryToText(InS, OutS);
+    if pBytes[0] = RES_FIRST then ObjectResourceToText(InS, OutS) else ObjectBinaryToText(InS, OutS);
     Result:= TEncoding.UTF8.GetString(OutS.Bytes, 0, OutS.Size);
   finally
     OutS.Free;
@@ -638,7 +640,7 @@ begin
     pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('%s does not exist', [pPath]));
     Exit;
   end;
-  var OldText:= PreviewTextOf(pPath, TFile.ReadAllBytes(pPath), OldEnc);  // dl:ok taint-path-traversal@1dee -- pPath is the file a refactor verb rewrites (from its own plan / the index), read only to diff it; the chain via TStudioEnv registry roots is the index's provenance, not user input
+  var OldText:= PreviewTextOf(pPath, TFile.ReadAllBytes(pPath), OldEnc);  // dl:ok taint-path-traversal@26fc -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
   var NewText:= PreviewTextOf(pPath, pNewBytes, NewEnc);
   AddFile(pPreview, pPath, if NewEnc = PREVIEW_ENCODING_BINARY_DFM then NewEnc else OldEnc, OldText, NewText);
 end;

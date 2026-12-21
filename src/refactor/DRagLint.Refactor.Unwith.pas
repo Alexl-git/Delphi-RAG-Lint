@@ -1907,9 +1907,7 @@ begin
         copied DB's row for the file is re-pointed at it, so the re-index re-emits the SAME file_id from the copy. }
       var Proved:= pPlan;
       Proved.FilePath:= CopySourceFor(pPlan, Dir);
-      if not RepointFileRow(AfterDb, pPlan.FilePath, Proved.FilePath) then
-        pDetail:= Format('%s: %s is not in the index %s', [CUwProofUnavailable, ExtractFileName(pPlan.FilePath), pDb])
-      else
+      if RepointFileRow(AfterDb, pPlan.FilePath, Proved.FilePath) then
       begin
         var TimedOut: Boolean;
         var Code:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"%s', [ParamStr(0), Proved.FilePath, AfterDb, LibraryArg(pLibDb)]),
@@ -1924,7 +1922,9 @@ begin
             pDetail:= Format('%s: %d of %d ref(s) bind elsewhere after the rewrite, first: %s',
               [CUwRebindAfter, Length(Rebinds), Points, Rebinds[0]]);
         end;
-      end;
+      end
+      else
+        pDetail:= Format('%s: %s is not in the index %s', [CUwProofUnavailable, ExtractFileName(pPlan.FilePath), pDb]);
     except
       on E: ECompileGateCancelled do pDetail:= CUwProofUnavailable + ': cancelled';
       on E: Exception do pDetail:= CUwProofUnavailable + ': ' + E.ClassName + ': ' + E.Message;

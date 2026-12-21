@@ -15,7 +15,7 @@ unit DRagLint.Refactor.ChangeSignature.Family;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections,
+  System.Generics.Collections,
   FireDAC.Comp.Client,
   DRagLint.Core.Interfaces;
 
@@ -140,7 +140,7 @@ function GatherCsFamily(const pStore, pLibrary: ISymbolStore; pTargetId: Int64):
 implementation
 
 uses
-  System.Variants, System.StrUtils, System.Generics.Defaults,
+  System.SysUtils, System.Variants, System.StrUtils, System.Generics.Defaults,
   DRagLint.Storage.SQLite, DRagLint.Query.Implementors;
 
 const

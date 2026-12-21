@@ -82,7 +82,7 @@ function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string
 /// <param name="pNew">Receives the edited text (pText when pVar is created already).</param>
 /// <returns>False when the .dpr has no Application.CreateForm line (nothing to follow; the caller refuses).</returns>
 /// <remarks>Pure. The new line takes the indent of the line it follows. Comments and strings are masked.</remarks>
-function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;  // dl:ok unused-public-symbol@50a0 -- REVIEWED 2026-12-21 v210 INTLINT: public so the DLTester area DLT.V220d07.Model can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>Adds pUnit to the uses clause of the section that holds line pLine (CompileGate.AddToUses: first entry; a
 /// unit section without a clause gets one).</summary>

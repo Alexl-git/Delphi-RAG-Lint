@@ -37,7 +37,7 @@ procedure GroupUnits(var pModel: TExplorerModel);
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.Math, System.Character, System.Generics.Collections, System.Generics.Defaults,
+  System.SysUtils, System.Classes, System.Math, System.Character, System.Generics.Collections, System.Generics.Defaults, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   DRagLint.Graph.Community;
 
 const
@@ -179,7 +179,7 @@ begin
       Linked[Link.ToUnit].TryAdd(Link.FromUnit, True);
     end;
     for var U:= 0 to High(FHub) do
-      FHub[U]:= IsCommunityHub(Linked[U].Count, Length(FModel.Units));
+      FHub[U]:= IsCommunityHub(Linked[U].Count, Length(FModel.Units));  // dl:ok argument-narrows@d031 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
   finally
     Linked.Free;
   end;

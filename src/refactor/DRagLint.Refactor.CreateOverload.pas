@@ -15,7 +15,7 @@ unit DRagLint.Refactor.CreateOverload;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
+  DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 type
   /// <summary>Why a create-overload plan was refused; corNone = planned.</summary>
@@ -122,7 +122,7 @@ function RenderCreateOverloadPlan(const pPlan: TCreateOverloadPlan): string;
 implementation
 
 uses
-  System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
+  System.SysUtils, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
@@ -272,7 +272,7 @@ begin
 end;
 
 { Stops the plan with a refusal. }
-procedure Refuse(pWhy: TCreateOverloadRefusal; const pFmt: string; const pArgs: array of const);
+procedure Refuse(pWhy: TCreateOverloadRefusal; const pFmt: string; const pArgs: array of const); noreturn;
 begin
   raise ECoRefused.Create(pWhy, Format(pFmt, pArgs));
 end;
@@ -467,7 +467,7 @@ end;
 
 { The first identifier pName in pFrom..pStop followed by '(', ';' or ':' (a routine header's name); pNext = the
   offset of that character. }
-function FindHeaderName(pSrc: TMaskedSource; pFrom, pStop: Integer; const pName: string;
+function FindHeaderName(pSrc: TMaskedSource; pFrom, pStop: Integer; const pName: string;  // dl:ok duplicate-code@0764 -- REVIEWED 2026-12-21 v210 INTLINT: the same planner shape as the sibling Refactor.ChangeSignature planner (also flagged there); a shared unit across the two planners is its own refactor, out of scope for a lint pass
   out pNameStart, pNameEnd, pNext: Integer): Boolean;
 begin
   pNameStart:= 0;
@@ -582,7 +582,7 @@ begin
   Result:= -1;
 end;
 
-procedure TOverloadPlanner.FindTarget;
+procedure TOverloadPlanner.FindTarget;  // dl:ok duplicate-code@282c -- REVIEWED 2026-12-21 v210 INTLINT: the same planner shape as the sibling Refactor.ChangeSignature planner (also flagged there); a shared unit across the two planners is its own refactor, out of scope for a lint pass
 begin
   var QName:= FReq.Target;
   var Arity:= -1;

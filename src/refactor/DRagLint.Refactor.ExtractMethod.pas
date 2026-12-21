@@ -1336,9 +1336,8 @@ begin
 
     { ----- Internals = Defs minus Inputs minus the Output var, verified
       unused outside the run ----- }
-    for I:= 0 to Defs.Count - 1 do
+    for Idx in Defs do
     begin
-      Idx:= Defs[I];
       if Idx = Result.OutputIdx then Continue;
       if Inputs.IndexOf(Idx) >= 0 then Continue;
       if VarUsedOutsideRun(ASel.Proc, ASel, ASrc, AVars, Idx) then
@@ -1671,9 +1670,8 @@ begin
     for I:= 0 to High(ACV.Internals) do ToMove.Add(ACV.Internals[I]);
     CollectDeclVars(ASel.Proc);
 
-    for I:= 0 to DeclVarsList.Count - 1 do
+    for DV in DeclVarsList do
     begin
-      DV:= DeclVarsList[I];
       KwVar:= Default(TTSNode);
       AnyKept:= False;
       AnyDeleted:= False;

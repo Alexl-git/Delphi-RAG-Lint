@@ -56,7 +56,7 @@ type
     /// <param name="pConn">An open read-only connection to the index, for the classes and the summary of each unit.</param>
     /// <returns>The number of unit notes written.</returns>
     /// <exception cref="EInOutError">Raised when a file cannot be written.</exception>
-    function WriteTo(const pDir: string; pConn: TFDConnection): Integer;
+    function WriteTo(const pDir: string; pConn: TFDConnection): Integer;  // dl:ok doc-drift@896c -- REVIEWED 2026-12-21 v210 INTLINT: the EInOutError comes from TFile.WriteAllText inside the note writers; the check does not follow the RTL call
     /// <summary>Number of [[links]] in the "Uses" sections, i.e. the number of distinct unit edges.</summary>
     /// <returns>The link count; 0 before WriteTo.</returns>
     function LinkCount: Integer;

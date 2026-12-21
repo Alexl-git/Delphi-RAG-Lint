@@ -17,7 +17,7 @@ unit DRagLint.MCP.CliTools;
 interface
 
 uses
-  System.SysUtils
+  System.SysUtils // dl:unit System.SysUtils accepted -- MSecsPerSec is the time-unit const that travels with the TDateTime / TStopwatch arithmetic this unit does
   , System.JSON
   ;
 
@@ -71,13 +71,13 @@ function CliToolSchema(const pTool: string): string;
 /// at most 500) and stops at about 100,000 characters; Note says how many rows were left out.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
-/// <para>Calls: Copy, Default, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim</para>
+/// <para>Calls: Copy, Default, DRagLint.MCP.CliTools.ArgsError, DRagLint.MCP.CliTools.Bounded, DRagLint.MCP.CliTools.LimitOf, DRagLint.MCP.CliTools.RunPreview, DRagLint.MCP.CliTools.RunReindex, DRagLint.MCP.CliTools.RunVerb, DRagLint.MCP.CliTools.SpecOf, DRagLint.MCP.CliTools.VerbLine, System.SysUtils.Format/2, System.SysUtils.Trim</para>
 /// <para>Returns: Default(TCliToolAnswer)</para>
 /// <seealso cref="DRagLint.MCP.CliTools.ArgsError"/>
 /// <seealso cref="DRagLint.MCP.CliTools.Bounded"/>
 /// <seealso cref="DRagLint.MCP.CliTools.LimitOf"/>
+/// <seealso cref="DRagLint.MCP.CliTools.RunPreview"/>
 /// <seealso cref="DRagLint.MCP.CliTools.RunReindex"/>
-/// <seealso cref="DRagLint.MCP.CliTools.RunVerb"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;

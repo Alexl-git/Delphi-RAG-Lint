@@ -9,7 +9,6 @@ unit DRagLint.CLI.ChangeSignature;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Refactor.ChangeSignature;
 
 type
@@ -48,7 +47,7 @@ function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Bo
 implementation
 
 uses
-  System.Classes, System.JSON;
+  System.SysUtils, System.Classes, System.JSON;
 
 function SplitList(const pText: string): TArray<string>;
 begin

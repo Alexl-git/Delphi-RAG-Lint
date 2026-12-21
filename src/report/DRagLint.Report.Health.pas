@@ -616,7 +616,7 @@ begin
         PairCalls.AddOrSetValue(Key, ValueOf(PairCalls, Key) + 1);
       end;
     end;
-    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31
+    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31  // dl:ok nativeint-truncation@2789 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
 
     { god nodes }
     for I:= 0 to High(pInput.Nodes) do
@@ -720,7 +720,7 @@ begin
       R.Path, R.Line]).AppendLine;
     Inc(Shown);
   end;
-  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);
+  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);  // dl:ok nativeint-truncation@cb30 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
 end;
 
 type
@@ -954,7 +954,7 @@ begin
           B.Weight, B.FromName, B.ToName, B.FromPath]).AppendLine;
         Inc(Shown);
       end;
-      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count) + Cross, Cap);
+      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count) + Cross, Cap);  // dl:ok nativeint-truncation@1acc -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     end;
     if pReport.Communities.Computed then
     begin

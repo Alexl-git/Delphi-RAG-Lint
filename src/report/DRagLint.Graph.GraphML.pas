@@ -53,11 +53,6 @@ type
     function Source: TTextSource;
   end;
 
-/// <summary>Escapes text for an XML attribute or element value.</summary>
-/// <param name="pText">Any text.</param>
-/// <returns>pText with &amp;, &lt;, &gt;, double and single quotes as entities; control characters become spaces.</returns>
-function GraphMlEscape(const pText: string): string;
-
 implementation
 
 uses

@@ -514,7 +514,7 @@ type
 implementation
 
 uses
-  DRagLint.V156.TAINTEXC  // dl:ok circular-uses@6213 -- REVIEWED LINTFIX-B 2026-11-27: implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
+  DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.JSON
   , System.IOUtils

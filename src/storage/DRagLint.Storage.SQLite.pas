@@ -27962,7 +27962,7 @@ begin
       the stream below would have read exactly the same files, so this costs no
       extra I/O -- it only moves the read earlier. }
     StaleIds:= TList<Int64>.Create;
-    try
+    try  // dl:ok nested-try-depth@621b -- REVIEWED 2026-12-21 v210 INTLINT: the levels guard distinct resources (the resolve transaction, the stale-probe query, the id list); the pass is one all-or-nothing transaction, so no inner level can move to its own routine without splitting it
       QStale.Connection:= FConn;
       QStale.SQL.Text  := 'SELECT DISTINCT file_id FROM refs WHERE ' +
         '(' + CallSiteRefKindSql('refs') + ' OR refs.kind IN (''member-access'', ''' + REF_KIND_PROP_SPEC + ''', ''' + REF_KIND_REC_FIELD + ''', ''' + REF_KIND_INDEX_ACCESS + ''', ''' + REF_KIND_EXPORT + '''))';
@@ -27989,7 +27989,7 @@ begin
             SB.Append(StaleIds[I]);
             { 2.1 IDXDIFF2: name the first STALE_NAME_CAP withheld files in the log line }
             if I < STALE_NAME_CAP then
-              StaleNames:= StaleNames + (if I > 0 then ', ' else '') + ExtractFileName(GetFilePath(StaleIds[I]));
+              StaleNames:= StaleNames + (if I > 0 then ', ' else '') + ExtractFileName(GetFilePath(StaleIds[I]));  // dl:ok query-in-loop@5c75 -- REVIEWED 2026-12-21 v210 INTLINT: GetFilePath runs only for the first STALE_NAME_CAP (10) withheld files, to name them in the log line; a set query for at most 10 names costs more code than it saves
           end;
           if StaleIds.Count > STALE_NAME_CAP then
             StaleNames:= StaleNames + Format(' (+%d more)', [StaleIds.Count - STALE_NAME_CAP]);

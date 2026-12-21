@@ -672,9 +672,9 @@ begin
       begin
         var Triple:= T as TJSONArray;
         var R: TCoverageRange;
-        R.First:= Triple.Items[0].GetValue<Integer>;
-        R.Last:= Triple.Items[1].GetValue<Integer>;
-        R.Covered:= Triple.Items[2].GetValue<Integer> <> 0;
+        R.First:= Triple[0].GetValue<Integer>;
+        R.Last:= Triple[1].GetValue<Integer>;
+        R.Covered:= Triple[2].GetValue<Integer> <> 0;
         Item.Ranges:= Item.Ranges + [R];
       end;
     pData.Files:= pData.Files + [Item];

@@ -200,18 +200,18 @@ type
     /// findings on identical-text lines in the same (rule,file) disambiguate.</summary>
     /// <param name="AFindings"><!-- drag-lint:auto type -->const TArray&lt;TLintFinding&gt;</param>
     /// <returns><!-- drag-lint:auto -->TArray&lt;string&gt; -- Observed:
-    /// FingerprintsWith(AFindings, False).</returns>
+    /// FingerprintsWith(AFindings, LineTextsOf(AFindings), False).</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.Filter (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.Fingerprint (DRagLint.Lint.Baseline.pas), DRagLint.Lint.Baseline.TBaseline.Write (DRagLint.Lint.Baseline.pas)</para>
-    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith</para>
+    /// <para>Called from: DRagLint.Lint.Baseline.TBaseline.Fingerprint (DRagLint.Lint.Baseline.pas)</para>
+    /// <para>Calls: DRagLint.Lint.Baseline.TBaseline.FingerprintsWith, DRagLint.Lint.Baseline.TBaseline.LineTextsOf</para>
     /// <para>Pure</para>
     /// <para>Directives: static</para>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LineTextsOf"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Fingerprint"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function FingerprintsOf(const AFindings: TArray<TLintFinding>): TArray<string>; static;
@@ -228,7 +228,7 @@ type
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.Filter"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintOf"/>
     /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.FingerprintsWith"/>
-    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.LegacyNormPath"/>
+    /// <seealso cref="DRagLint.Lint.Baseline.TBaseline.KeptIndexes"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Fingerprint(const AFinding: TLintFinding): string; static;
