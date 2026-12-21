@@ -77,6 +77,18 @@ members, most used first. `--limit` caps both the groups and the members of each
 communities are what the code says belongs together, so the two views can disagree on purpose. An index without own
 units says `communities: not computed (...)` and the rest of the report stands. `--format dot` leaves the section out.
 
+With communities the report also carries (all absent when they are not computed):
+
+* **Header line** `graph: nodes N, edges E, communities C, library excluded L` after the "excluded" line: own units, linked unit
+  pairs, communities, and library files left out (JSON `stats`).
+* **cross-community**, a third kind of surprising connection beside against-flow and rare-link: two communities joined by
+  exactly one link whose weight is at most 2 (a uses entry, no certain call). The row names both communities, the two
+  units (in key order, the link has no direction here) and the first unit's file. JSON rows add `from_community` and
+  `to_community`; `pair_calls` holds the link weight. Two links between the same pair of communities are not "the only
+  link": no row.
+* **isolated units**: own units no own unit uses and that use no own unit. Not dead code -- the project file may name
+  them. Capped by `--limit` like the other sections, with the "omitted" line (JSON `isolated{total, omitted, rows}`).
+
 ## Measured (1.69, copies of the real DBs)
 
 | DB | own files | routines | edges | god nodes (threshold) | god units (threshold) | surprising |
@@ -103,11 +115,16 @@ rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` acces
                   "rows": [ { "reason", "from_cluster", "to_cluster", "caller", "callee", "path", "line",
                               "pair_calls", "reverse_calls" } ] },
   "communities": [ { "id", "size", "cohesion", "inside", "outside", "label", "folder", "omitted",
-                     "members": [ ] } ] }
+                     "members": [ ] } ],
+  "stats":    { "nodes", "edges", "communities", "library_excluded" },
+  "isolated": { "total", "omitted", "rows": [ "unit name" ] } }
 ```
+
+`communities`, `stats` and `isolated` are present only when the communities are computed; `surprising` rows may then
+also have reason `cross-community`.
 
 ## See also
 
 [overview](Overview-first-turn) (the first-turn index summary), [cycles](Circular-Uses-Report-cycles-fix-plan), [arch-diagram](arch-diagram),
 [Show as Graph](Show-as-Graph). Source: `src\report\DRagLint.Report.Health.pas` (metrics),
-`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester areas `v169chartreport`, `v210community` (the communities section).
+`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester areas `v169chartreport`, `v210community` (the communities section), `v210g03` (header, cross-community, isolated).
