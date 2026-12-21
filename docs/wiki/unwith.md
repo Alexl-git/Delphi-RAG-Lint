@@ -91,3 +91,19 @@ A **class** target needs its ancestors (`TObject` at least), so the fix-all run 
 `--library-db`, or with none the manifest's platform library, opened once per run and named by one stderr NOTE.
 `--library-db none` declines every class target with `unresolved-ancestor`; record targets are still fixed. Without
 `--apply` nothing is written; `--apply` writes through the compile gate. Covered by the regression tests.
+
+## From the IDE: drag-lint > Refactor > Remove with Statement... (2.1)
+
+The command opens the shared refactor dialog on `unwith --db <project index> --project <active .dproj>`. Fields:
+
+| Field | Becomes | Prefilled |
+|---|---|---|
+| File | `--in <file>` | the unit in the top editor; empty = every with of the project |
+| Line | `--line <n>` | the caret line, only when it holds a `with`; empty = every with in the file |
+| Library index | `--library-db <db>` | the platform library the plugin already uses; empty = the engine default |
+
+**Preview** runs the same command with `--preview-json` and lists, per file, the hunks `--apply` would write
+(or the refusal, e.g. `rebind-after`). **Apply** is enabled only for a non-refused preview of the *current* field
+values and runs the preview's own `apply_cmd` through the compile gate, then reloads the changed editors. A unit
+with unsaved changes is refused (nothing is saved for you). The command is also in the editor context menu under
+drag-lint > Refactor. The caret-line and field logic is covered by DLTester area `v210f11`.

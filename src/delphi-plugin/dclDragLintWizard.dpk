@@ -169,6 +169,8 @@ contains
   DragLint.Plugin.RefactorDialogModel in 'DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in 'DragLint.Plugin.RefactorDialog.pas',
   DragLint.Plugin.RefactorDialogIde in 'DragLint.Plugin.RefactorDialogIde.pas',
+  DragLint.Plugin.UnwithSpec in 'DragLint.Plugin.UnwithSpec.pas',
+  DragLint.Plugin.Cmd.Unwith in 'DragLint.Plugin.Cmd.Unwith.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.
