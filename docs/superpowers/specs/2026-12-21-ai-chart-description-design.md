@@ -49,7 +49,7 @@ console with no AI client. MCP sampling is not built, and neither is the `2026-0
 (Q2 moot). The agent-writes fallback (a tool that hands the facts to the calling agent) is
 PARKED until a user asks for it (Q3); for now the MCP side exposes DL facts only (section 6).
 
-## 3. The facts packet (`dl-chart-facts/1`)
+## 3. The facts packet (`dl-chart-facts/2`)
 
 Built from the SAME in-memory chart model that writes `graph.dot`, in the same run, so the
 picture and the packet cannot drift. Written to the bundle as `facts.json` on EVERY `ask` run
@@ -57,7 +57,7 @@ from 2.2 slice 1 (feature on or off; owner Q8 = yes; it is deterministic and use
 
 ```json
 {
-  "schema": "dl-chart-facts/1",
+  "schema": "dl-chart-facts/2",
   "question": "change-impact",
   "target": { "id": "n0", "qname": "DRagLint.Preprocess.Profile.ProfileFromDproj" },
   "engine": "2.2.0",
@@ -84,7 +84,7 @@ Rules:
 * `certainty`/`grade`: `resolved` or `by-name` (the chart's solid vs dashed).
 * `file` is RELATIVE to the project folder, forward slashes. Never an absolute path, a DB path,
   a user or machine name (privacy, section 7).
-* Caps: at most 300 nodes and 64 KiB; beyond that the packet keeps the target, hop-1 rows and
+* Caps: at most 300 nodes and 128 KiB (owner 2026-12-21; was 64 KiB; `aiDescribe.maxFactsBytes` overrides); beyond that the packet keeps the target, hop-1 rows and
   the counts, and adds a `notes` line saying what it dropped. Never silent.
 * A refused question (`refusal` set) produces a packet but is never described.
 * `round-trip` (a text trace, not a graph) maps each trace step to a node and each hop to an edge.
@@ -183,7 +183,8 @@ Settings, `%APPDATA%\drag-lint\settings.json` (the file the chart pipeline alrea
   "allowRemote": false,
   "sendPaths": "relative",
   "maxTokens": 400,
-  "timeoutSec": 120
+  "timeoutSec": 120,
+  "maxFactsBytes": 131072        // byte cap of facts.json; beyond it the nearest rows are kept and a notes line says so
 }                                (comments above are for this page only; the file is plain JSON)
 ```
 With `enabled:true` and no reachable endpoint, `ask --describe` fails with a reason (exit 1); it never falls back to another path.

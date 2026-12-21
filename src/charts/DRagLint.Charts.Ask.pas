@@ -875,6 +875,7 @@ begin
   FactsIn.Cap:= pArgs.Cap;
   FactsIn.Nodes:= pNodes;
   FactsIn.DbPath:= pArgs.DbPath;
+  FactsIn.MaxBytes:= StrToIntDef(pArgs.Command.Get('FactsMaxBytes'), 0);
   var Proj:= pArgs.Command.Get('Project');
   var InArg:= pArgs.Command.Get('In');
   if Proj <> '' then

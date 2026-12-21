@@ -67,6 +67,7 @@ const
   DOT_ENV = 'DRAGLINT_DOT';
   BUNDLE_PREFIX = 'BUNDLE ';
   BIG_NODES = 350;
+  OLD_CAP_BYTES = 65536;
   SHA256_HEX_CHARS = 64;
   SKIP = 'SKIP: Graphviz dot.exe not found (DLT.DotExe)';
 
@@ -217,11 +218,18 @@ begin
     Inp.Target:= 'U1.R';
     Inp.DotText:= Dot.ToString;
     var F:= BuildFactsJson(Inp);
-    Assert.Contains(F, '"counts": {"nodes": 350, "edges": 349, "shown": 150, "hidden": 200, "zones": 1}');
+    Assert.Contains(F, '"counts": {"nodes": 350, "edges": 349, "shown": 300, "hidden": 50, "zones": 1}');
     Assert.Contains(F, '"target": {"id": "n0", "qname": "U1.R"}');
-    // /2 rows are longer (zone, certainty): 300 rows no longer fit 64 KiB, so the byte cap halves the list to 150 and says so
-    Assert.Contains(F, '200 more node(s) not listed');
-    Assert.IsTrue(Length(F) <= FACTS_MAX_BYTES, 'packet over 64 KiB');
+    // /2 rows are longer (zone, certainty): 300 rows did not fit the old 64 KiB cap (it halved the list to 150). Owner 2026-12-21 raised the cap to 128 KiB, so the 300-node cap binds again: 300 shown, 50 hidden
+    Assert.Contains(F, '50 more node(s) not listed');
+    Assert.IsTrue(Length(F) <= FACTS_MAX_BYTES, 'packet over the default cap');
+    // control: the old 64 KiB cap still halves the list (the cap is a parameter, not a decoration)
+    Inp.MaxBytes:= OLD_CAP_BYTES;
+    var Small:= BuildFactsJson(Inp);
+    Assert.Contains(Small, '"shown": 150, "hidden": 200');
+    Assert.Contains(Small, '65536 bytes');
+    Assert.IsTrue(Length(Small) <= OLD_CAP_BYTES, 'packet over the overridden cap');
+    Inp.MaxBytes:= 0;
     // control: a small chart is not capped
     Inp.DotText:= '';
     Assert.Contains(BuildFactsJson(Inp), '"hidden": 0');
