@@ -311,6 +311,7 @@ uses
   DRagLint.V210.ThreadCode in '..\lint\v210\DRagLint.V210.ThreadCode.pas',
   DRagLint.V210.ThreadRules in '..\lint\v210\DRagLint.V210.ThreadRules.pas',
   DRagLint.V210.LockRules in '..\lint\v210\DRagLint.V210.LockRules.pas',
+  DRagLint.V210.SecretFiles in '..\lint\v210\DRagLint.V210.SecretFiles.pas',
   DRagLint.V171.HeldFlow in '..\lint\v171\DRagLint.V171.HeldFlow.pas',
   DRagLint.V171.LocalTime in '..\lint\v171\DRagLint.V171.LocalTime.pas',
   DRagLint.V171.RuleRes in '..\lint\v171\DRagLint.V171.RuleRes.pas',

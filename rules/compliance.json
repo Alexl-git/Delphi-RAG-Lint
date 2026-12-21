@@ -549,6 +549,8 @@
   "schema-unknown-column": {},
   "secret-in-config-file": {"cwe": ["CWE-798"]},
   "secret-literal-value": {"cwe": ["CWE-798"]},
+  "secret-read-not-decrypted": {"cwe": ["CWE-798"]},
+  "secret-value-in-config-file": {"cwe": ["CWE-798"]},
   "seeded-csprng": {"cwe": ["CWE-336", "CWE-337"]},
   "self-as-interface-in-constructor": {"cwe": ["CWE-416"], "weak": ["CWE-416"]},
   "self-assignment": {"cwe": ["CWE-1164"], "weak": ["CWE-1164"]},
