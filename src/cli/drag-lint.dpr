@@ -512,6 +512,7 @@ uses
   DRagLint.Explorer.Script in '..\explorer\DRagLint.Explorer.Script.pas',
   DRagLint.Explorer.Page in '..\explorer\DRagLint.Explorer.Page.pas',
   DRagLint.CLI.Coverage in 'DRagLint.CLI.Coverage.pas', { v156 G51 }
+  DRagLint.CLI.Tests in 'DRagLint.CLI.Tests.pas', { v210 N20 }
   DRagLint.Charts.Q.Risk in '..\charts\DRagLint.Charts.Q.Risk.pas', { v156 G51 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',
   DRagLint.CLI.HappensBefore in 'DRagLint.CLI.HappensBefore.pas',
@@ -699,6 +700,7 @@ uses
   DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
   DRagLint.Report.Graphify in '..\report\DRagLint.Report.Graphify.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
+  DRagLint.Report.TestResults in '..\report\DRagLint.Report.TestResults.pas',
   DRagLint.Report.FormsReach in '..\report\DRagLint.Report.FormsReach.pas',
   DRagLint.Report.UntangleCatalog in '..\report\DRagLint.Report.UntangleCatalog.pas',
   DRagLint.Analysis.Liveness in '..\analysis\DRagLint.Analysis.Liveness.pas',

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<test-results name="DLTester1.exe" total="2" errors="0" failures="0" not-run="0" date="2026-12-21" time="12:00:00">
+  <test-suite type="Assembly" name="DLTester1.exe" executed="True" result="Success" success="True" time="0.1">
+    <results>
+      <test-suite type="Fixture" name="DLT.Calc.TCalcTests" executed="True" result="Success" success="True" time="0.1">
+        <results>
+          <test-case name="DLT.Calc.TCalcTests.AddWorks" executed="True" result="Success" success="True" time="0.010" />
+          <test-case name="DLT.Calc.TCalcTests.DivideByZero" executed="True" result="Success" success="True" time="0.020" />
+        </results>
+      </test-suite>
+    </results>
+  </test-suite>
+</test-results>

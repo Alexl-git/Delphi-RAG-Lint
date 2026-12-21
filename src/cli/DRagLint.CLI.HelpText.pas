@@ -655,6 +655,17 @@ begin
   Writeln('                               units[{status added|removed|changed, name, file, numbers}], units_unchanged.');
   Writeln('                               Exit 0 = answered; 1 = history file unreadable / not writable; 2 = no --db, missing or unreadable index,');
   Writeln('                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag.');
+  Writeln('  drag-lint import-tests       --in <results.xml> [--in <results.xml> ...] --db <db> [--json]');
+  Writeln('                               reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, or JUnit; the root element decides, any other root is refused by name)');
+  Writeln('                               and matches every test to a [Test] method of the index (unit + class + method; a data-driven case matches its method and stays its own row).');
+  Writeln('                               Keeps the last import in <db>.tests.json and adds one summary line (date, counts, failed names) to <db>.tests.jsonl; the index is not written.');
+  Writeln('                               Machine name, user name and working folder of the file are never kept. Tests that match no method are listed.');
+  Writeln('                               Exit 0 = imported; 1 = a file could not be written; 2 = usage, a missing file, an unknown root element or an unreadable index; 3 = unknown flag.');
+  Writeln('  drag-lint tests              --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]');
+  Writeln('                               the last import-tests of this index: counts, then every test with outcome, seconds and the file:line of its method.');
+  Writeln('                               --failed lists the failed and errored tests with their messages; --slowest lists the N slowest; --not-run lists the [Test] methods');
+  Writeln('                               of the index that no imported result covers (a test unit nobody registered). --fail-on-failed exits 1 when a test failed or errored.');
+  Writeln('                               Reads only <db>.tests.json (and the index for --not-run). Exit 0 = answered; 1 = --fail-on-failed and a failure; 2 = usage or no import yet; 3 = unknown flag.');
   Writeln('  drag-lint repo copy-grid      --dfm <file.dfm> [--unit <file.pas>] (--from <view> --to <view> [--event <name> [--from-column <col> [--to-column <col>]]] | --list [--from <view>]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--dry-run] [--json]   (copies the events of a grid view, its columns and their events to another view of the SAME form, between table / banded table / card / layout views, or with --event ONE event; a new column is declared in the unit; every byte outside a change stays, the new text is checked by the Delphi reader first, each changed file gets a backup; what cannot be settled is BLOCKED, what needs a look is unchecked; --list shows the views and, with --from, their events; the repository is not opened; no --apply = dry run; a --select ' +
     'file needs the # plan line of its dry run; exit 1 view / event / write failure or a changed plan, 2 usage)');
   Writeln('  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm3 also the implementation units, refused with exit 1 when --client-dir is in \COMMON\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)');
@@ -2073,6 +2084,25 @@ begin
     Writeln('                               units[{status added|removed|changed, name, file, numbers}], units_unchanged.');
     Writeln('                               Exit 0 = answered; 1 = history file unreadable / not writable; 2 = no --db, missing or unreadable index,');
     Writeln('                               unknown --level, --save/--trend with --in, --trend with fewer than two snapshots; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'import-tests' then
+  begin
+    Writeln('  drag-lint import-tests       --in <results.xml> [--in <results.xml> ...] --db <db> [--json]');
+    Writeln('                               reads the result file of a test run (NUnit 2 as DUnitX writes it, NUnit 3, or JUnit; the root element decides, any other root is refused by name)');
+    Writeln('                               and matches every test to a [Test] method of the index (unit + class + method; a data-driven case matches its method and stays its own row).');
+    Writeln('                               Keeps the last import in <db>.tests.json and adds one summary line (date, counts, failed names) to <db>.tests.jsonl; the index is not written.');
+    Writeln('                               Machine name, user name and working folder of the file are never kept. Tests that match no method are listed.');
+    Writeln('                               Exit 0 = imported; 1 = a file could not be written; 2 = usage, a missing file, an unknown root element or an unreadable index; 3 = unknown flag.');
+    Exit;
+  end;
+  if pVerb = 'tests' then
+  begin
+    Writeln('  drag-lint tests              --db <db> [--failed] [--slowest <N>] [--not-run] [--fail-on-failed] [--json]');
+    Writeln('                               the last import-tests of this index: counts, then every test with outcome, seconds and the file:line of its method.');
+    Writeln('                               --failed lists the failed and errored tests with their messages; --slowest lists the N slowest; --not-run lists the [Test] methods');
+    Writeln('                               of the index that no imported result covers (a test unit nobody registered). --fail-on-failed exits 1 when a test failed or errored.');
+    Writeln('                               Reads only <db>.tests.json (and the index for --not-run). Exit 0 = answered; 1 = --fail-on-failed and a failure; 2 = usage or no import yet; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'sbom' then

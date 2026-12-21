@@ -687,6 +687,7 @@
         <DCCReference Include="..\explorer\DRagLint.Explorer.Script.pas"/>
         <DCCReference Include="..\explorer\DRagLint.Explorer.Page.pas"/>
         <DCCReference Include="DRagLint.CLI.Coverage.pas"/>
+        <DCCReference Include="DRagLint.CLI.Tests.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.Q.Risk.pas"/>
         <DCCReference Include="DRagLint.CLI.Sbom.pas"/>
         <DCCReference Include="DRagLint.CLI.HappensBefore.pas"/>
@@ -800,6 +801,7 @@
         <DCCReference Include="..\report\DRagLint.Report.HealthStore.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Graphify.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.Overview.pas"/>
+        <DCCReference Include="..\report\DRagLint.Report.TestResults.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.FormsReach.pas"/>
         <DCCReference Include="..\report\DRagLint.Report.UntangleCatalog.pas"/>
         <DCCReference Include="..\report\DRagLint.Convert.PropTree.pas"/>

@@ -128,7 +128,7 @@ const
 
   { Commands whose plain run writes although their usage line does not show it (no --dry-run, no needed --output). }
   WRITING: TArray<string> = ['compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
-    'import-log', 'index', 'link-orm', 'lsp', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
+    'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
     'repo init', 'repo restore', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
     'workspace index'];
 
@@ -143,7 +143,7 @@ const
     'query regions', 'query type-usage', 'query typecat', 'query unit-usage', 'repo backup list', 'repo check', 'repo check-const', 'repo describe',
     'repo enum-candidates', 'repo enum-gen', 'repo fib-readers', 'repo field-usage', 'repo gen-memtable', 'repo info', 'repo lookup-source',
     'repo paths', 'repo regen-verify', 'repo verify-preserve', 'report', 'resolve-dbs', 'reverse-calltree', 'rules', 'sbom', 'schema',
-    'settings get', 'settings list', 'slice', 'sql', 'surface', 'syntax-count', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'verify-edit', 'wiki', 'wiring',
+    'settings get', 'settings list', 'slice', 'sql', 'surface', 'syntax-count', 'tests', 'todos', 'top', 'typeat', 'usages', 'uses-audit', 'verify-edit', 'wiki', 'wiring',
     'workspace status'];
 
   { Modifiers the help writes into a '|' list although they combine with their neighbours ([--apply|--json|--no-backup]). }

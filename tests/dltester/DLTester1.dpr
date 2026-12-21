@@ -418,7 +418,9 @@ uses
   DLT.Area.V210fpormc13 in 'areas\v210fpormc13\DLT.Area.V210fpormc13.pas',
   DLT.Area.V210sonar16 in 'areas\v210sonar16\DLT.Area.V210sonar16.pas',
   DLT.Area.V210n17 in 'areas\v210n17\DLT.Area.V210n17.pas',
-  DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas';
+  DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas',
+  DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
+  DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas';
 
 const
   EXIT_FAILED = 1;
