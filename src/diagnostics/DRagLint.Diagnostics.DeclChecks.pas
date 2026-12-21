@@ -444,6 +444,9 @@ begin
   for I:= 0 to N.NamedChildCount - 1 do
   begin
     C:= N.NamedChild(I);
+    { N31 F7: `[Weak] FStore: ISymbolStore;` -- the attribute comes before the names; skip it, a
+      field it hides was reported as unused and the method made static (E2124) }
+    if C.NodeType = 'rttiAttributes' then Continue;
     if C.NodeType <> 'identifier' then Break;
     AInfo.Members.AddOrSetValue(LowerText(C), True);
     AInfo.Fields.AddOrSetValue(LowerText(C), True);

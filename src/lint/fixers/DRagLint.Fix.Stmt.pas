@@ -1432,6 +1432,54 @@ begin
   ATaken.Add(Result);
 end;
 
+{ the outermost while / for / repeat loops of a routine body, in source order; a nested routine or
+  lambda is its own scope and is not entered }
+procedure CollectOuterLoops(const N: TTSNode; var AOut: TArray<TTSNode>);
+var
+  I: Integer;
+begin
+  for I:= 0 to N.NamedChildCount - 1 do
+    if MatchStr(N.NamedChild(I).NodeType, ['while', 'for', 'repeat']) then AOut:= AOut + [N.NamedChild(I)]
+    else if not MatchStr(N.NamedChild(I).NodeType, ['defProc', 'lambda']) then CollectOuterLoops(N.NamedChild(I), AOut);
+end;
+
+{ N31 F6: every finding of one pass is fixed from the same text, so two loops of one routine over the
+  same field both named their cache `LIdField` (E2004). The names the loops ABOVE ALoop take, in source
+  order, are put in ATaken first; ALoop then numbers on from them (`LIdField2`). Deterministic: each
+  loop's names depend only on the loops above it. }
+procedure ReserveEarlierLoopNames(const AFx: TFx; const ADefProc, ALoop: TTSNode; ATaken: TStrings);
+var
+  Loops, Calls: TArray<TTSNode>;
+  L, C, Args  : TTSNode        ;
+  Seen        : TStringList    ;
+  Key         : string         ;
+begin
+  Loops:= nil;
+  CollectOuterLoops(ADefProc, Loops);
+  Seen:= TStringList.Create;
+  try
+    for L in Loops do
+    begin
+      if L.StartByte >= ALoop.StartByte then Break;
+      Seen.Clear;
+      Calls:= nil;
+      CollectFieldByName(AFx, L, Calls);
+      for C in Calls do
+      begin
+        Args:= C.ChildByField('args');
+        if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'literalString') then Continue;
+        Key:= LowerCase(AFx.Txt(C.ChildByField('entity').ChildByField('lhs')) + '|' + AFx.Txt(Args.NamedChild(0)));
+        if Seen.IndexOf(Key) >= 0 then Continue;
+        Seen.Add(Key);
+        Key:= AFx.Txt(Args.NamedChild(0));
+        FieldVarName(Copy(Key, 2, Length(Key) - 2), AFx.Txt(ADefProc), ATaken);
+      end;
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
 { field-by-name-in-loop: hoist every `Q.FieldByName('x')` of the loop the rule
   reports (the OUTERMOST while / for / repeat) into `var LXField := ...;`
   above it. All or nothing: the rule reports the loop once, so a partial
@@ -1452,6 +1500,7 @@ var
   Key, Nm    : string         ;
   Body, Rx   : string         ;
   NameOf     : TArray<string> ;
+  KeyName    : TArray<string> ;
 begin
   Result:= nil;
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
@@ -1474,8 +1523,10 @@ begin
   Taken:= TStringList.Create;
   try
     Taken.CaseSensitive:= False;
+    ReserveEarlierLoopNames(Fx, DefProc, Loop, Taken);
     Decls := nil;
     NameOf:= nil;
+    KeyName:= nil;
     for C in Calls do
     begin
       QT:= Fx.Txt(C.ChildByField('entity').ChildByField('lhs'));
@@ -1495,9 +1546,10 @@ begin
       begin
         Nm:= FieldVarName(Copy(Lit, 2, Length(Lit) - 2), Fx.Txt(DefProc), Taken);
         Keys.Add(Key);
+        KeyName:= KeyName + [Nm];
         Decls:= Decls + [Fx.Indent(Row(Loop)) + 'var ' + Nm + ' := ' + Fx.Txt(C) + ';'];
       end
-      else Nm:= Taken[I];
+      else Nm:= KeyName[I];
       NameOf:= NameOf + [Nm];
     end;
     Rows:= nil;
