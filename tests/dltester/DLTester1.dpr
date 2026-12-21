@@ -383,6 +383,7 @@ uses
   DLT.Area.V200ruleres in 'areas\v200ruleres\DLT.Area.V200ruleres.pas',
   DLT.Area.V210mcptools in 'areas\v210mcptools\DLT.Area.V210mcptools.pas',
   DLT.Area.V200genowned in 'areas\v200genowned\DLT.Area.V200genowned.pas',
+  DLT.Area.V220x5 in 'areas\v220x5\DLT.Area.V220x5.pas',
   DLT.Area.V171factspeed in 'areas\v171factspeed\DLT.Area.V171factspeed.pas',
   DLT.Area.V210graphout in 'areas\v210graphout\DLT.Area.V210graphout.pas',
   DLT.Area.V210rulemod in 'areas\v210rulemod\DLT.Area.V210rulemod.pas',
