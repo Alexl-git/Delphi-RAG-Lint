@@ -25,3 +25,4 @@ TWIN	run_encoding_guard_ps51_parity.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common
 TWIN	run_engine_companions_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_deployed_engine_stage_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_docs_surface_harvest_lib.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
+TWIN	run_exe_start_hint_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit

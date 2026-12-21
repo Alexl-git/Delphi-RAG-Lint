@@ -11,6 +11,7 @@ uses
   DLT.T220psfhelp.EncodingGuardBareCr,
   DLT.T220psfhelp.EngineCompanionsGuard,
   DLT.T220psfhelp.DeployedEngineStageGuard,
-  DLT.T220psfhelp.DocsSurfaceHarvestLib;
+  DLT.T220psfhelp.DocsSurfaceHarvestLib,
+  DLT.T220psfhelp.ExeStartHintGuard;
 
 end.

@@ -1914,3 +1914,4 @@ autotest__run_encoding_guard_ps51_parity	9f368dd9c	PASS	PASS	exe
 autotest__run_engine_companions_guard	9f368dd9c	PASS	PASS	exe
 autotest__run_deployed_engine_stage_guard	9f368dd9c	PASS	PASS	exe
 autotest__run_docs_surface_harvest_lib	68dff1853	PASS	PASS	exe
+autotest__run_exe_start_hint_guard	bc4de9f92	PASS	PASS	exe
