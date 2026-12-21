@@ -3,11 +3,10 @@ unit DragLint.Plugin.Cmd.EnumHelper;
 { 2.1 command, row F04: Enum Record Helper in the shared refactor dialog (fields -> Preview -> Apply).
 
   Registered in the 1.52 command table (DragLint.Plugin.Cmd152) by the initialization section below, flat under
-  drag-lint > Refactor like every other refactoring; DragLint.Plugin.Editor is not edited. The dialog never saves
+  drag-lint > Refactor like every other refactoring. The dialog never saves
   anything: an Apply on a target with unsaved changes is refused (1.70 rule), so this command has no Save All.
-  The old Editor.pas item (InvokeCreateEnumHelper, which calls DLSaveAllIfApply) stays until row F07 retires it; until
-  then this command is registered hidden -- F07 sets ENUM_HELPER_VISIBLE to True and removes the old item in the same
-  commit, so the menu never holds two captions. }
+  Row F07 retired the old Editor.pas item (InvokeCreateEnumHelper, which called DLSaveAllIfApply) and made this command
+  visible in the same commit, so the menu never holds two captions. }
 
 interface
 
@@ -28,8 +27,8 @@ uses
 
 const
   COMMAND_ID = 'create-enum-helper';
-  { F07 flips this when it removes the old Editor.pas item. }
-  ENUM_HELPER_VISIBLE = False;
+  { Row F07 made this visible when it removed the old Editor.pas item. }
+  ENUM_HELPER_VISIBLE = True;
   PREFILL_TIMEOUT_MS = 15000;
 
 { The qualified name of the identifier at the caret: one `query --name <id> --exact --json` off the main thread,
@@ -92,7 +91,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F04';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Safe Delete Symbol...';
+  Command.AfterCaption:= 'Convert Public Field to Property at Cursor';
   Command.Caption:= 'Enum Record Helper (symbol)...';
   Command.Visible:= ENUM_HELPER_VISIBLE;
   Command.Click:= InvokeEnumHelper;
