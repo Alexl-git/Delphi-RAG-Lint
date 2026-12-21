@@ -169,3 +169,43 @@ autotest__run_exe_freshness	src\cli\Win64\Debug\drag-lint.exe is not older than 
 autotest__run_exe_freshness	third_party\dll-win64\drag-lint.exe is not older than the newest source file	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	src\cli\Win64\Debug\drag-lint.exe exists (canonical build output)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
 autotest__run_exe_freshness	third_party\dll-win64\drag-lint.exe exists (canonical build output)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	full folder passes	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	exe alone FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	message names tree-sitter and sqlite3	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	full copy minus tree-sitter DLLs FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	missing exe FAILS	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	-RequireConfig: folder without drag-lint.json FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	-RequireConfig: folder with drag-lint.json passes	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	Assert-EngineCompanions -RequireConfig: exits non-zero without the config	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	exe alone: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	no tree-sitter: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	full copy: exit 0 and continues	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	returns the copied exe path	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	copies DLLs, tool exes, castlib	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	copies rules\	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	skips *.bak*	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	copy passes the companion check	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 default copy runs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 default copy has NO drag-lint.json (the planted manifest stays behind)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 ... and still has the exe + companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 positive control: -IncludeManifest <a manifest the caller wrote> puts THAT file beside the copy	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 -IncludeManifest naming the SOURCE folder's own drag-lint.json is refused	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 -IncludeManifest naming a third_party\dll-win*\drag-lint.json is refused	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	SEM_FAILCRITICALERRORS set	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	SEM_NOOPENFILEERRORBOX set	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	stage-engine exit 0	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	stale drag-lint-config.exe refreshed	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	newer deployed drag_lint_graph.exe NOT downgraded	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	drag-lint.exe itself staged	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	stale drag-lint-config.exe refreshed from src\config\Win64\<Config> by default (no -ToolsSourceDir)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	build_draglint_win64.bat stages the engine through stage-engine.ps1 (tool refresh rides on it)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	scanner flags a synthetic exe-alone copy (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	scanner accepts exe + dll copy	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	no script copies drag-lint.exe without DLLs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	prepare_battery asserts companions + has -KeepDeployedExe	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	run_docs_sync_guard validates -Exe companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\HermeticEngine.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\DefaultEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\FreshEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\EngineCompanions.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00

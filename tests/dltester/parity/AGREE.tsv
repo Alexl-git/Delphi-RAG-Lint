@@ -1917,3 +1917,4 @@ autotest__run_docs_surface_harvest_lib	68dff1853	PASS	PASS	exe
 autotest__run_exe_start_hint_guard	bc4de9f92	PASS	PASS	exe
 autotest__run_engine_hold	de81182e4	PASS	PASS	exe
 autotest__run_exe_freshness	dcbdfb04c	PASS	PASS	exe
+autotest__run_engine_companion_dlls_guard	3a779651f	PASS	PASS	exe
