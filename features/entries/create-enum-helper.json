@@ -64,7 +64,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Enum Record Helper (symbol)...",
-      "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Refactor > Enum Record Helper (symbol)...", "Confirm the qualified name, then choose Yes to write the helper or No for a dry-run preview; the Structure form right-click Create helper class always writes"]
+      "steps": ["Put the caret on the enum type in the editor (the name box is prefilled from the caret)", "Choose drag-lint > Refactor > Enum Record Helper (symbol)...", "Check the qualified name, the methods and the ToString style in the dialog", "Choose Preview to see the helper as a diff", "Choose Apply to write it (Apply is off until the preview matches the fields; an unsaved unit must be saved first); the Structure form right-click Create helper class always writes"]
     }
   ],
   "audience": "both",
@@ -80,9 +80,9 @@
   ],
   "notes": "issued by the plugin from TDragLintStructureForm.CreateEnumHelperClick (DragLint.Plugin.StructureForm.pas) and InvokeCreateEnumHelper (DragLint.Plugin.Editor.pas)",
   "verified": {
-    "date": "2026-12-15",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
+    "build": "2.0.0",
     "surfaceHash": "888105ed6fe2ef74e796350a1b23e18b411dd413411dcb5052a637a2e85e0ff8"
   }
 }
