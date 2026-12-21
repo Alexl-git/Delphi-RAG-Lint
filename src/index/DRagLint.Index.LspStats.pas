@@ -99,7 +99,7 @@ const
 /// inside a with block), inline-var (receiver declared by an inline var / for var), intrinsic (compiler routine, no
 /// receiver), chain (receiver is a call result or a dotted path), else other. Checked in that order.</returns>
 /// <remarks>Deterministic and heuristic: a lexical class for grouping, not a type judgement.</remarks>
-function ClassifyLspSite(const pLines: TArray<string>; pLine, pCol: Integer; const pName: string): TLspSiteKind;
+function ClassifyLspSite(const pLines: TArray<string>; pLine, pCol: Integer; const pName: string): TLspSiteKind;  // dl:ok unused-public-symbol@2b61 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220lspstats.Report can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>Compares the stored DelphiLSP facts with the DL index.</summary>
 /// <param name="pConn">The index connection (read only here).</param>
