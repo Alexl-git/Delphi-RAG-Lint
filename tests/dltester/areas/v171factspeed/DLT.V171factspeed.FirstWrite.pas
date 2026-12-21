@@ -77,6 +77,9 @@ type
     /// two classes down and whose calls pass binds that property issues no per-hop type_ancestors query (was 8:
     /// 3 prop-types, 5 calls).</summary>
     [Test] procedure A2_LinkStagesWalkInBulk;
+    /// <summary>H1 (2.1 FACTSPEED3): the helpers stage reads only the symbols named like a helper's target (one row
+    /// here, among a dozen symbols), and still binds the helper to its record.</summary>
+    [Test] procedure H1_HelpersReadTargetNamesOnly;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -562,6 +565,30 @@ begin
   Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
   Assert.Contains(Res.StdOut, '1 bare re-publication(s), 1 filled', 'positive control: prop-types climbed to TPt0');
   Assert.AreEqual(Int64(0), TSQLiteSymbolStore.AncestorHopQueries - Before, 'per-hop type_ancestors queries during the index');
+end;
+
+procedure TDLV171FactSpeedTest.H1_HelpersReadTargetNamesOnly;
+const
+  HL_UNIT = 'unit uHl;'#13#10'interface'#13#10'type'#13#10'  TPt3 = record X, Y, Z: Integer; end;'#13#10 +
+    '  TOther = class'#13#10'    FA, FB: Integer;'#13#10'    procedure Run;'#13#10'  end;'#13#10 +
+    '  TPt3Helper = record helper for TPt3'#13#10'    function Sum: Integer;'#13#10'  end;'#13#10 +
+    'implementation'#13#10'procedure TOther.Run;'#13#10'begin'#13#10'end;'#13#10 +
+    'function TPt3Helper.Sum: Integer;'#13#10'begin'#13#10'  Result:= X + Y + Z;'#13#10'end;'#13#10'end.'#13#10;
+var
+  Src, Db: string;
+begin
+  Src:= TPath.Combine(FDir, 'hl');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uHl.pas'), HL_UNIT, TEncoding.ANSI);
+  Db:= TPath.Combine(FDir, 'hl.sqlite');
+  var Before: Int64:= TSQLiteSymbolStore.HelperCandidateRows;
+  Assert.AreEqual(0, TDLEngine.Run(['index', Src, '--db', Db, '--library-db', 'none'], FDir).ExitCode, 'index exits 0');
+  var Read: Int64:= TSQLiteSymbolStore.HelperCandidateRows - Before;
+  var Obj: TSQLiteSymbolStore:= TSQLiteSymbolStore.Create(Db);
+  var Store: ISymbolStore:= Obj;
+  Assert.AreEqual('TPt3', VarToStrDef(Obj.GetConnection.ExecSQLScalar(
+    'SELECT s.name FROM type_helpers h JOIN symbols s ON s.id = h.target_symbol_id'), ''), 'positive control: the helper is bound');
+  Assert.AreEqual(Int64(1), Read, 'candidate rows read by the helpers stage');
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;
