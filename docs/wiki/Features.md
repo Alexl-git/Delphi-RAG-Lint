@@ -606,6 +606,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [Lookup layer SDK (interface, fake, conformance suite)](lookup-layer-sdk) | `sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1` |  |
 | [Maintenance](Maintenance) | procedure: `docs\wiki\Maintenance.md` |  |
 | [manifest where / migrate (installed layout v2)](installed-layout-v2) | `manifest where`; `manifest migrate` |  |
+| [Memory tables: record which table fills them](repo-read-origins) | `repo read-origins` |  |
 | [Open Plugin Log](Open-Plugin-Log) | About window: Open Plugin Log |  |
 | [Per-table ALTER from the field repository](repo-alter-table) | `repo alter-table` |  |
 | [Project settings](project-settings) | `settings list`; `settings get`; `settings set`; `settings unset`; `settings`; procedure: `docs\wiki\project-settings.md` |  |
