@@ -13,8 +13,30 @@ unit DRagLint.CLI.TypeFacts;
 interface
 
 uses
+    DRagLint.CLI.Common
+  ;
+
+/// <summary>CLI entry of `typefacts`: reads the verb's own flags from ParamStr.</summary>
+/// <param name="pArgs">The parsed common arguments.</param>
+/// <returns>The exit code of RunTypeFacts; 2 for a usage error.</returns>
+function RunTypeFactsVerb(const pArgs: TArgs): Integer;
+
+implementation
+
+uses
     System.SysUtils
-  , DRagLint.CLI.Common
+  , System.Classes
+  , System.Generics.Collections
+  , System.Generics.Defaults
+  , System.IOUtils
+  , System.JSON
+  , System.RegularExpressions
+  , System.Diagnostics
+  , DRagLint.Charts.Index
+  , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- ResolveDelphiLspPath and LSP_BITS_32 / LSP_BITS_64, as verify-index
+  , DRagLint.LSP.VerifyClient
+  , DRagLint.LSP.TypeFacts
+  , DRagLint.LSP.TypeFactsStore
   ;
 
 type
@@ -89,51 +111,6 @@ type
     /// <summary>DelphiLSP restarts.</summary>
     Restarts: Integer;
   end;
-
-/// <summary>The site SELECT of a site class.</summary>
-/// <param name="pSites">The class.</param>
-/// <returns>SQL returning path, line, col, name ordered by path, line, col.</returns>
-/// <remarks>tsDoubtful is the population of the 2.0 recount (call / member-access refs with a receiver text and no
-/// symbol, no external target, no receiver type, no ref_types row on the receiver, no call edge, no member access).</remarks>
-function TypeFactsSiteSql(pSites: TTypeFactsSites): string;
-
-/// <summary>The project member files: the .dproj's DCCReference units and main source, or the .dpr and its `in` units.</summary>
-/// <param name="pProject">A .dproj or .dpr.</param>
-/// <returns>Full paths, lower case.</returns>
-function ProjectMemberFiles(const pProject: string): TArray<string>;
-
-/// <summary>The summary line of a run.</summary>
-/// <param name="pState">COMPLETE, INCOMPLETE, NOT CHECKED or DRY RUN.</param>
-/// <param name="pCounts">The counts.</param>
-/// <returns>typefacts: STATE sites=.. asked=.. answered=.. null=.. error=.. skipped=.. cached=.. stale=.. unasked=..</returns>
-function TypeFactsSummary(const pState: string; const pCounts: TTypeFactsCounts): string;
-
-/// <summary>Runs a typefacts collection.</summary>
-/// <param name="pOpts">The options.</param>
-/// <returns>0 complete, 2 not checked, 3 incomplete.</returns>
-function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;
-
-/// <summary>CLI entry of `typefacts`: reads the verb's own flags from ParamStr.</summary>
-/// <param name="pArgs">The parsed common arguments.</param>
-/// <returns>The exit code of RunTypeFacts; 2 for a usage error.</returns>
-function RunTypeFactsVerb(const pArgs: TArgs): Integer;
-
-implementation
-
-uses
-    System.Classes
-  , System.Generics.Collections
-  , System.Generics.Defaults
-  , System.IOUtils
-  , System.JSON
-  , System.RegularExpressions
-  , System.Diagnostics
-  , DRagLint.Charts.Index
-  , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- ResolveDelphiLspPath and LSP_BITS_32 / LSP_BITS_64, as verify-index
-  , DRagLint.LSP.VerifyClient
-  , DRagLint.LSP.TypeFacts
-  , DRagLint.LSP.TypeFactsStore
-  ;
 
 const
   EXIT_NOT_CHECKED = 2;
@@ -216,7 +193,7 @@ end;
 
 type
   { One collection run: the session, the sidecar and the counters. }
-  TTypeFactsRun = class
+  TTypeFactsRun = class  // dl:ok high-response@72b3 -- REVIEWED 2026-12-21 LSPS01: one collection run (sidecar, one DelphiLSP session, counters); the response set is that single protocol script
   strict private
     FOpts     : TTypeFactsOptions;
     FStore    : TTypeFactsStore;
@@ -235,7 +212,7 @@ type
     function IsValid(const pFact: TTypeFact): Boolean;
     function StartClient: string;
     function NextTimeout: Integer;
-    function HoverParams(const pUri: string; const pSite: TSite): TJSONObject;
+    class function HoverParams(const pUri: string; const pSite: TSite): TJSONObject; static;
     procedure Opened(const pUri, pText: string);
     procedure Closed(const pUri: string);
     procedure Take(var pFact: TTypeFact; pRes: TJSONValue; const pErr: string; pOk: Boolean);
@@ -294,9 +271,9 @@ end;
   Error outcomes are never valid (they are asked again). }
 function TTypeFactsRun.IsValid(const pFact: TTypeFact): Boolean;
 begin
-  Result:= (pFact.Outcome <> tfoError) and (pFact.FileHash = HashOf(pFact.FilePath)) and
-    (pFact.SettingsHash = FSettHash) and (pFact.LspVersion = FLspVer) and
-    ((pFact.DeclPath = '') or (pFact.DeclHash = HashOf(pFact.DeclPath)));
+  var SameSession: Boolean:= (pFact.SettingsHash = FSettHash) and (pFact.LspVersion = FLspVer);
+  var SameFiles: Boolean:= (pFact.FileHash = HashOf(pFact.FilePath)) and ((pFact.DeclPath = '') or (pFact.DeclHash = HashOf(pFact.DeclPath)));
+  Result:= (pFact.Outcome <> tfoError) and SameSession and SameFiles;
 end;
 
 function TTypeFactsRun.StartClient: string;
@@ -312,7 +289,7 @@ begin
   Result:= if FFirst then FOpts.FirstTimeoutMs else FOpts.TimeoutMs;
 end;
 
-function TTypeFactsRun.HoverParams(const pUri: string; const pSite: TSite): TJSONObject;
+class function TTypeFactsRun.HoverParams(const pUri: string; const pSite: TSite): TJSONObject;
 var
   Doc   : TJSONObject;
   PosObj: TJSONObject;
@@ -422,7 +399,7 @@ begin
     Next:= 0;
     while (Next <= High(pSites)) or (Pending.Count > 0) do
     begin
-      while (Next <= High(pSites)) and (Pending.Count < FOpts.InFlight) and not FBudgetHit do
+      while (Next <= High(pSites)) and (Pending.Count < FOpts.InFlight) and not FBudgetHit do  // dl:ok loop-control-flag@c48e -- REVIEWED 2026-12-21 LSPS01: FBudgetHit is run state read by Collect and the exit code after this loop, not a loop-local flag
       begin
         if FWatch.ElapsedMilliseconds > Int64(FOpts.BudgetS) * MS_PER_S then
         begin
@@ -441,12 +418,12 @@ begin
       if Pending.Count = 0 then Break;
       Ok:= FClient.AwaitAny(NextTimeout, Id, Res, Err);
       try
-        if Ok and Pending.ContainsKey(Id) then
+        var Slot: Integer;
+        if Ok and Pending.TryGetValue(Id, Slot) then
         begin
           FFirst:= False;
-          var K: Integer:= Pending[Id];
           Pending.Remove(Id);
-          Take(Facts[K], Res, Err, Res <> nil);
+          Take(Facts[Slot], Res, Err, Res <> nil);
         end
         else if not Ok then
         begin
@@ -459,7 +436,7 @@ begin
           if Counts.Restarts > Before then Opened(Uri, pText);   { a new DelphiLSP has not seen the file }
         end;
       finally
-        Res.Free;
+        FreeAndNil(Res);
       end;
     end;
   finally
@@ -475,7 +452,7 @@ begin
         try
           ParseDefinitionReply(Res, Facts[i]);
         finally
-          Res.Free;
+          FreeAndNil(Res);
         end;
       end;
   if (FClient <> nil) and not FLost then Closed(Uri);
@@ -539,7 +516,7 @@ begin
       Continue;
     end;
     try
-      Text:= TFile.ReadAllText(Path);
+      Text:= TFile.ReadAllText(Path);  // dl:ok taint-path-traversal@27ed -- REVIEWED 2026-12-21 LSPS01: Path is a project member file listed by the index the user named (read-only, never written); no untrusted input picks it
       Lines:= Text.Replace(#13, '').Split([#10]);
     except
       on Exception do Lines:= nil;
@@ -651,7 +628,7 @@ begin
   end;
 end;
 
-function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;
+function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;  // dl:ok too-many-exit-points@1871 -- REVIEWED 2026-12-21 LSPS01: a guard chain, one Exit per distinct NOT CHECKED reason (index, project, settings file, settings object, executable, sidecar, start)
 var
   Opts : TTypeFactsOptions;
   Sites: TArray<TSite>;

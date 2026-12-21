@@ -187,7 +187,7 @@ end;
 
 procedure TTypeFactsStore.Clear;
 begin
-  FConn.ExecSQL('DELETE FROM type_facts');
+  FConn.ExecSQL('DELETE FROM type_facts');  // dl:ok sql-update-delete-without-where@9f14 -- REVIEWED 2026-12-21 LSPS01: --rebuild empties the whole sidecar on purpose
 end;
 
 function TTypeFactsStore.Count: Integer;

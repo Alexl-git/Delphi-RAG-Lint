@@ -623,8 +623,7 @@ begin
       else if Assigned(FOnNotification) then FOnNotification(Obj.GetValue<string>('method'), Obj.GetValue('params'));
       Exit;
     end;
-    if (IdVal = nil) or (IdVal is not TJSONNumber) then Exit;
-    if (pAwaitId <> AWAIT_ANY) and (TJSONNumber(IdVal).AsInt <> pAwaitId) then Exit;
+    if (IdVal = nil) or (IdVal is not TJSONNumber) or ((pAwaitId <> AWAIT_ANY) and (TJSONNumber(IdVal).AsInt <> pAwaitId)) then Exit;
     FLastResponseId:= TJSONNumber(IdVal).AsInt;
     ErrVal:= Obj.GetValue('error');
     if ErrVal <> nil then
