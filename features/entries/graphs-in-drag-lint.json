@@ -1,0 +1,41 @@
+{
+  "id": "graphs-in-drag-lint",
+  "title": "Graphs in drag-lint",
+  "group": "graphs-reports",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "One page for every graph surface (formats, communities, interactive page, report, Obsidian, explorer, MCP tools), each with a real example",
+  "intro": "Read this to pick the right graph. It lists dot, mermaid, json, html, graphify, graphml, cypher and obsidian output of the graph verb, --communities, --interactive, the communities verb, the report sections, the god_nodes, get_community and graph_stats MCP tools and the explorer, with one output of each from the same small project, and says how graph --format obsidian differs from export obsidian.",
+  "wikiPage": "Graphs-in-drag-lint",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "docs\\wiki\\Graphs-in-drag-lint.md"
+    }
+  ],
+  "audience": "both",
+  "aliases": ["cypher", "god nodes", "graph.json", "graphify", "graphml", "obsidian vault"],
+  "related": ["codebase-health-report", "communities", "explorer", "export-graph-dot", "export-to-obsidian", "mcp-get-community", "mcp-god-nodes"],
+  "questions": [
+    {
+      "ask": "Which graph format do I use for Gephi, Neo4j or an AI client?",
+      "command": "drag-lint graph --db <db> --format graphml --output graph.graphml"
+    },
+    {
+      "ask": "Can I click through my project's units, coloured by group?",
+      "command": "drag-lint graph --db <db> --format html --interactive --output graph.html"
+    },
+    {
+      "ask": "How do I get my units as an Obsidian vault?",
+      "command": "drag-lint graph --db <db> --format obsidian --output <dir>"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.1",
+    "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+  }
+}

@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.6.0-alpha",
-  "summary": "Exports the call/reference graph as DOT, Mermaid, JSON, HTML (also an interactive page), graphify graph.json for AI clients, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
+  "summary": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
   "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
   "wikiPage": "Export-Graph-DOT",
   "surfaces": [
@@ -114,7 +114,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "690ec4555021973a188c8d10379ac690f2594619fe75146910ee8d4b252482d9"
+    "build": "2.0.1",
+    "surfaceHash": "2b78bd4a3b238694d9fab563056aeaebbe5e5e48439ab70011c45ab210cd5bbd"
   }
 }
