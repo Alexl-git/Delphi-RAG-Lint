@@ -7856,6 +7856,12 @@ begin
       try
         for var CF in CondScope do { a copy is in this project's scope (1.67 COND-SEL) }
           ClosureSet.AddOrSetValue(LowerCase(CF), True);
+        { 2.1 TAILS21D: --resolve-only and one-file runs skip the cond-select stage, so CondScope
+          holds no copy; the stored copies are still this project's scope. Without this the copies
+          were reported here with "pass --rebuild to drop them" and stamped as out of closure. }
+        if AArgs.ResolveOnly or OneFile.Applies then
+          for var StoredCopy: TProjectCopyRow in Store.GetProjectCopies do
+            ClosureSet.AddOrSetValue(LowerCase(StoredCopy.Path), True);
         var Outside: TArray<string>:= nil;
         for var Stamp in Store.GetAllFileStamps do
           if not ClosureSet.ContainsKey(LowerCase(Stamp.Path)) then
