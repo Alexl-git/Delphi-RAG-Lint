@@ -13,7 +13,7 @@ unit DRagLint.CLI.Communities;
 interface
 
 uses
-  DRagLint.Graph.Community;
+  DRagLint.Graph.Community;  // dl:ok uses-global-census@3cf2 -- REVIEWED 2026-12-21 G01: level names and the resolution unit that the community unit owns; nothing to move
 
 /// <summary>Runs `drag-lint communities ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = written; 1 = the index cannot be read or the file cannot be written; 2 = usage error, no index, or an index
@@ -30,7 +30,7 @@ function ReportCommunities(const pDbPath: string): TCommunityResult;
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Types, DRagLint.Explorer.Store;
+  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
 
 const
   CVerb = 'communities';
