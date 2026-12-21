@@ -88,7 +88,7 @@ begin
   Command.Id:= COMMAND_ID;
   Command.OwnerLane:= 'F03';
   Command.ParentPath:= 'Refactor';
-  Command.AfterCaption:= 'Rename Symbol...';
+  Command.AfterCaption:= 'Move Member...';
   Command.Caption:= SAFE_DELETE_CAPTION;
   Command.Visible:= True;
   Command.Click:= InvokeSafeDelete;

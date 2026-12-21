@@ -72,6 +72,11 @@
       ]
     },
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Move Member...",
+      "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
+    },
+    {
       "type": "mcp",
       "tool": "move_member"
     }
@@ -89,9 +94,9 @@
   ],
   "notes": "2.1 F20 engine + F21 verb; guard areas v210f20 / v210f21",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "3d5547a8a154d4fdd0a9b43eee24a3d9efd4beabe01223981b91f8fc5e033987"
+    "surfaceHash": "c467c0427378b01b2b20a4675dd596507077fa6980fb95e4d3494a6eca7a4cb6"
   }
 }
