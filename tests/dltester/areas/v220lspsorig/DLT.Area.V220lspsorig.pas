@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220lspsorig.MemberOrigin;
+  DLT.V220lspsorig.MemberOrigin;  // dl:ok unused-unit-in-uses@6b63 -- REVIEWED 2026-12-21 LZ22-8: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

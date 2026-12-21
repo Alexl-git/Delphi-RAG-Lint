@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220r20gui.McpTab;
+  DLT.V220r20gui.McpTab;  // dl:ok unused-unit-in-uses@b463 -- REVIEWED 2026-12-21 LZ22-8: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

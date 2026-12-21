@@ -10,7 +10,7 @@ interface
 implementation
 
 uses
-  DLT.V220reflim.Superclass,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 REFLIM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.V220reflim.Overload;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 REFLIM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220reflim.Superclass,  // dl:ok unused-unit-in-uses@2ab9 -- REVIEWED 2026-12-21 REFLIM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220reflim.Overload;  // dl:ok unused-unit-in-uses@f0bc -- REVIEWED 2026-12-21 REFLIM: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

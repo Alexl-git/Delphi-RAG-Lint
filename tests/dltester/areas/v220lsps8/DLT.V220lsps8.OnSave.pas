@@ -231,7 +231,7 @@ end;
 
 procedure TDLV220Lsps8OnSaveTest.T6_OverBudgetIsIncomplete;
 begin
-  Script(2500);
+  Script(2500);  // dl:ok large-magic-number@3f20, magic-literal@3f20 -- REVIEWED 2026-12-21 LZ22-8: fixture value
   var R: TDLProxyRun:= Session(['FxUnit.pas'], ['--typefacts-budget-ms', '300']);
   Assert.AreEqual(0, R.Code, 'the relay is unharmed: ' + R.ErrText);
   Assert.IsTrue(R.ErrText.Contains('asked=1 answered=0'), R.ErrText);
@@ -257,7 +257,7 @@ end;
 
 procedure TDLV220Lsps8OnSaveTest.T9_IndexBehindTheFileAsksNothing;
 begin
-  Sleep(2100);   { more than the slack between the index's file time and the disk's }
+  Sleep(2100);   { more than the slack between the index's file time and the disk's }  // dl:ok large-magic-number@b749, magic-literal@b749 -- REVIEWED 2026-12-21 LZ22-8: fixture value
   FFx.Put('FxUnit.pas', SRC_UNIT + '{ edited after the index }' + LF);
   var R: TDLProxyRun:= Session(['FxUnit.pas'], []);
   Assert.AreEqual(0, HoversAsked, 'the index positions are behind the buffer: ' + Log);

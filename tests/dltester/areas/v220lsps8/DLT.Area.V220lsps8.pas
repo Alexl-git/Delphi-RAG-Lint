@@ -10,6 +10,6 @@ interface
 implementation
 
 uses
-  DLT.V220lsps8.OnSave;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 LSPS8: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220lsps8.OnSave;  // dl:ok unused-unit-in-uses@9c4d -- REVIEWED 2026-12-21 LSPS8: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
