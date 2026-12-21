@@ -851,7 +851,7 @@ begin
   Writeln('                               transactions and update objects that several atoms name stay in the original module (core). Output:');
   Writeln('                               per part its components, event handlers, routines and the consumers to rewrite, then the core and');
   Writeln('                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a');
-  Writeln('                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is');
+  Writeln('                               component of another part, with its line), inherited-module, has-descendants (a class descends from the module class), not-a-datamodule. A refused plan is');
   Writeln('                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,');
   Writeln('                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).');
   Writeln('                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,');
@@ -2351,7 +2351,7 @@ begin
     Writeln('                               transactions and update objects that several atoms name stay in the original module (core). Output:');
     Writeln('                               per part its components, event handlers, routines and the consumers to rewrite, then the core and');
     Writeln('                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a');
-    Writeln('                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is');
+    Writeln('                               component of another part, with its line), inherited-module, has-descendants (a class descends from the module class), not-a-datamodule. A refused plan is');
     Writeln('                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,');
     Writeln('                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).');
     Writeln('                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,');

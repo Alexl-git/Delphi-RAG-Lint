@@ -26,7 +26,7 @@ unit DRagLint.Refactor.DmSplit;  // dl:ok unit-used-by-no-unit@3855 -- REVIEWED 
     code        an event handler goes with the component it serves; a routine of the module's unit goes with the
                 one part whose components it names (none: core). Core components may be named from anywhere.
 
-  Refusals (code, subject): not-a-datamodule (module), inherited-module (module), single-part (module: fewer than
+  Refusals (code, subject): not-a-datamodule (module), inherited-module (module), has-descendants (module: another class descends from the module's class), single-part (module: fewer than
   two parts), shared-handler (handler serving components of two parts, core included), cross-part-code (routine
   naming a component of a part that is not its own home). A plan with a refusal still lists its parts, so the
   reader sees why; Ok is False.
@@ -46,6 +46,8 @@ const
   DMSPLIT_REFUSE_NOT_DATAMODULE = 'not-a-datamodule';
   /// <summary>Refusal: the module's .dfm root is an inherited (or inline) object -- slice 1 splits base modules only.</summary>
   DMSPLIT_REFUSE_INHERITED = 'inherited-module';
+  /// <summary>Refusal: another class in the index descends from the module's class -- a consumer of a descendant instance (DmSub.qryB) is invisible to the module's consumer signature, so moving a component out of the base would break it. The subject is the module; the message lists the descendant classes.</summary>
+  DMSPLIT_REFUSE_DESCENDANTS = 'has-descendants';
   /// <summary>Refusal: the clustering gives fewer than two parts -- nothing to split.</summary>
   DMSPLIT_REFUSE_SINGLE_PART = 'single-part';
   /// <summary>Refusal: one event handler serves components of two parts (the core counts as a part).</summary>
@@ -99,6 +101,8 @@ type
     IsDataModule: Boolean;
     /// <summary>True when the .dfm root is written `inherited` or `inline`.</summary>
     IsInherited: Boolean;
+    /// <summary>Classes in the index whose ancestor is the module's class (TDmSub), sorted; empty when none.</summary>
+    Descendants: TArray<string>;
     /// <summary>Every component below the root.</summary>
     Components: TArray<TDmSplitComponent>;
     /// <summary>Routines of the unit that name at least one component.</summary>
@@ -658,6 +662,12 @@ begin
       'modules only');
     Exit(FPlan);
   end;
+  if Length(FIn.Descendants) > 0 then
+  begin
+    Refuse(DMSPLIT_REFUSE_DESCENDANTS, FIn.Module, 0, FIn.ModuleClass + ' has descendant class(es) ' +
+      string.Join(', ', FIn.Descendants) + '; their consumers are not seen by the plan, so a split could break them');
+    Exit(FPlan);
+  end;
   FComps:= Copy(FIn.Components);
   TArray.Sort<TDmSplitComponent>(FComps, TComparer<TDmSplitComponent>.Construct(
     function(const pLeft, pRight: TDmSplitComponent): Integer
@@ -726,6 +736,20 @@ begin
   try
     for var R: TIndexRow in Rows do
       if SameText(R.S('k'), ROOT_INHERITED) or SameText(R.S('k'), ROOT_INLINE) then Result:= True;
+  finally
+    Rows.Free;
+  end;
+end;
+
+{ The classes whose type_ancestors row names the module's class (bare or unit-qualified), sorted, each once. }
+function DescendantsOf(pIndex: TChartsIndex; const pClass: string): TArray<string>;
+begin
+  Result:= nil;
+  var Rows: TObjectList<TIndexRow>:= pIndex.Query('SELECT DISTINCT s.name AS n FROM type_ancestors ta JOIN symbols s ON s.id = ta.symbol_id ' +
+    'WHERE ta.ancestor_name = ' + QuotedStr(pClass) + ' COLLATE NOCASE OR ta.ancestor_name LIKE ' + QuotedStr('%.' + pClass) +
+    ' ORDER BY s.name');
+  try
+    for var R: TIndexRow in Rows do AddUnique(Result, R.S('n'));
   finally
     Rows.Free;
   end;
@@ -811,6 +835,7 @@ begin
   Result.IsDataModule:= pReport.Kind = dmkDataModule;
   if pReport.Kind = dmkCode then Exit;
   Result.IsInherited:= RootIsInherited(pIndex, pReport.Dfm.FileId);
+  Result.Descendants:= DescendantsOf(pIndex, pReport.Dfm.RootClass);
   var Own: string:= StemOf(pReport.Dfm.Path);
   var Source: TArray<TDmComponent>:= pReport.Components;
   SetLength(Result.Components, Length(Source));
