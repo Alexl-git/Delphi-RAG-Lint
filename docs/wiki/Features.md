@@ -350,6 +350,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [--verify-edits: compile check before a rename or fix is written](verify-before-write) | `rename`; `lint` |  |
 | [Allow this message](Allow-this-message) | Structure form: Allow this message; `allow` |  |
 | [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
+| [change-signature](change-signature) | `change-signature`; `mcp change_signature` |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | `extract-interface` |  |

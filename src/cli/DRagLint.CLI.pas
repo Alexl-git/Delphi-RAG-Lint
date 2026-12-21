@@ -21642,6 +21642,12 @@ begin
   if not ChangeSignatureRequestOf(AArgs, Request) then Exit;
   var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
   if not Ok then Exit;
+  var LibPath:= if Length(AArgs.LibraryDbs) > 0 then AArgs.LibraryDbs[0] else ResolveLibraryDb(AArgs);
+  if (LibPath <> '') and TFile.Exists(LibPath) then
+  begin
+    var LibOk: Boolean;
+    Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
+  end;
   var Plan:= PlanChangeSignature(Store, Request);
   var Touched: Integer;
   if Plan.Refused then
