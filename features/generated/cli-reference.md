@@ -230,6 +230,35 @@ drag-lint callgraph --qname <X> [--direction callers|callees] [--depth N] [--cal
 
 Described in [callgraph](../../docs/wiki/callgraph.md).
 
+### change-signature
+
+Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site.
+
+```text
+drag-lint change-signature --name <QName[/N]> (--add "<decl>=<default>" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--name` | `<QName[/N]>` |  |  |
+| `--add` | `"<decl>=<default>"` |  |  |
+| `--position` | `<N>` |  |  |
+| `--keep-default` |  |  |  |
+| `--remove` | `<param>` |  |  |
+| `--order` | `a,b,c` |  |  |
+| `--db` | `<db>` |  |  |
+| `--plan` |  |  |  |
+| `--apply` |  |  |  |
+| `--json` |  |  |  |
+| `--no-backup` |  |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--platform` | `<p>` |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
+
+Described in [change-signature](../../docs/wiki/change-signature.md).
+
 ### check-ast
 
 Runs drag-lint's AST-level checks against a file.

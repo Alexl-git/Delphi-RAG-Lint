@@ -968,7 +968,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 140 (+ 724 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
-| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 25 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
+| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
 | [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 40 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 8 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
@@ -1268,6 +1268,7 @@ warning and hint counts of both builds, every error line, and the warnings / hin
 | `rename ... --apply --verify-edits`, `lint <f> --fix --apply --verify-edits` | DelphiLSP checks the new texts and the units that depend on them in memory before anything is written. A new compile error: nothing written, file and line shown, exit 1. Old errors do not stop it. Not verifiable (no `.delphilsp.json`, no answer): said, and written as before | `--verify-strict` (an edit not fully verified is not written, exit 2), `--timeout-ms`, `--max-dependants`, `--delphi-lsp-config` |
 | `find-unit --name <X> --in <file> --apply` | Add the declaring unit to `uses` (gated by default) | `--project`, `--no-compile-gate`, `--rsvars`, `--build-timeout` |
 | [`safe-delete`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/safe-delete) `--name <q> --db <db>` | Delete a symbol iff it has zero references +
+| [`change-signature`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/change-signature) `--name <q> (--add "<decl>=<default>" [--position N] [--keep-default] \| --remove <p> \| --order a,b,c) --db <db>` | Add, remove or reorder one parameter at the declaration, the implementation and every certain call site; a plan by default, `--apply` is gated and all-or-nothing; refuses (exit 2, with a code) instead of guessing |
 
 | [`extract-method`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/extract-method) `--in <f> --from-line --to-line --name <n>` | Pull a statement run into a new method | `--apply` |
 | [`unwith`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/unwith) `--db <db> [--in <f> [--line <n>]] --plan` | Remove `with` blocks, proved binding by binding; every refusal named | `--apply --project` |
@@ -1471,6 +1472,7 @@ CLI-only verbs).
 | `find_callees` | What a routine calls, one row per call site; `calls_only`, `limit`: the JSON of `find-callees --json` |
 | `index_status` | Is the index up to date: the verdict, the changed-file count and the repair command: the JSON of `info --json` |
 | `reindex` | Writes the index, never a source file: an incremental run for one project; refuses another project's index and one that needs a rebuild |
+| `change_signature` | Plans adding, removing or reordering one parameter at the declaration, the implementation and every certain call site; plan only, never writes: the JSON of `change-signature --plan --json` |
 
 ### Lint rule pack (724 rules)
 
