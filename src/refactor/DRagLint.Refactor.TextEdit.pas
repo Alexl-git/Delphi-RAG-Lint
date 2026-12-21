@@ -1977,7 +1977,11 @@ begin
       E.Text:= '';
       Edits.Add(E);
     end;
-    if (Sym.StartLine > 0) and (Sym.EndLine >= Sym.StartLine) then
+    { 2.1 F01B: a routine with no interface declaration has Sym.Start..End on its own implementation; a second
+      delete over those lines overlaps the first and the applier refuses the whole file. }
+    var DeclInsideImpl: Boolean:= (Edits.Count > 0) and SameText(Edits[0].FilePath, Path)
+      and (Sym.StartLine <= Edits[0].EndLine) and (Sym.EndLine >= Edits[0].Line);
+    if (Sym.StartLine > 0) and (Sym.EndLine >= Sym.StartLine) and not DeclInsideImpl then
     begin
       E.FilePath:= Path;
       E.Kind:= tekDeleteLines;

@@ -41,6 +41,8 @@ const
   PREVIEW_CONTEXT_LINES = 3;
   /// <summary>Refusal code: an edit's anchor no longer matches the file on disk (reindex and re-run).</summary>
   PREVIEW_REFUSE_STALE_FILE = 'stale-file';
+  /// <summary>Refused: the verb's --apply builds a project (compile gate) and the command named none (--project missing).</summary>
+  PREVIEW_REFUSE_NO_PROJECT = 'no-project';
   /// <summary>Refusal code: the new text holds characters the file's encoding (ansi) cannot store.</summary>
   PREVIEW_REFUSE_ENCODING_MISFIT = 'encoding-misfit';
   /// <summary>Refusal code: the plan's edits overlap (an engine defect); apply would refuse the file whole.</summary>
@@ -186,6 +188,14 @@ function PreviewApplyCmdOfProcess: string;
 /// <returns>pPreview.ExitCode.</returns>
 /// <remarks>Not thread-safe (stdout).</remarks>
 function EmitPreview(const pPreview: TRefactorPreview): Integer;
+
+/// <summary>Prints the refused preview of a verb whose --apply needs --project when the typed command named none, so the
+/// document's apply_cmd never points at an --apply that refuses (2.1 F01B).</summary>
+/// <param name="pVerb">The verb.</param>
+/// <param name="pTarget">What it acts on.</param>
+/// <returns>PREVIEW_EXIT_REFUSED.</returns>
+/// <remarks>Code PREVIEW_REFUSE_NO_PROJECT. Not thread-safe (stdout).</remarks>
+function EmitNoProjectPreview(const pVerb, pTarget: string): Integer;
 
 implementation
 
@@ -613,6 +623,13 @@ function EmitPreview(const pPreview: TRefactorPreview): Integer;
 begin
   Writeln(pPreview.ToJson);
   Result:= pPreview.ExitCode;
+end;
+
+function EmitNoProjectPreview(const pVerb, pTarget: string): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(pVerb, pTarget, PreviewApplyCmdOfProcess);
+  P.Refuse(PREVIEW_REFUSE_NO_PROJECT, pVerb + ' --apply builds a project through the compile gate: name it with --project <X.dproj> and ask again');
+  Result:= EmitPreview(P);
 end;
 
 end.

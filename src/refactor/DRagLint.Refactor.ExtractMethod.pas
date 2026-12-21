@@ -1552,9 +1552,8 @@ end;
 /// <summary>Semicolon-separated parameter list from AVars for the given
 /// var-table AIndices, in order, COALESCING consecutive parameters that share
 /// an identical declared type into one `n1, n2: Type` group (idiomatic Delphi,
-/// e.g. `a, b: Integer`). Names are the (lowercased) var-table names; Delphi
-/// is case-insensitive, so a synthesized parameter/argument named `x` binds
-/// the caller's `X` identically. Types come from TRoutineVar.TypeText (already
+/// e.g. `a, b: Integer`). Names are the var-table Display spellings (the
+/// caller's own case, so a variable `Total` stays `Total` in the new parameter list). Types come from TRoutineVar.TypeText (already
 /// validated non-empty by ClassifyVars).</summary>
 function ParamListText(AVars: TRoutineVarTable; const AIndices: TArray<Integer>): string;
 var
@@ -1575,7 +1574,7 @@ begin
     end;
     if Names = '' then GroupType:= V.TypeText
     else Names:= Names + ', ';  // dl:ok concat-in-loop@7285 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
-    Names:= Names + V.Name;  // dl:ok concat-in-loop@f071 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
+    Names:= Names + V.Display;  // dl:ok concat-in-loop@f071 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
   end;
   if Names <> '' then
   begin
@@ -1593,7 +1592,7 @@ begin
   for I:= 0 to High(AIndices) do
   begin
     if I > 0 then Result:= Result + ', ';  // dl:ok concat-in-loop@5a3c -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
-    Result:= Result + AVars.Get(AIndices[I]).Name;  // dl:ok concat-in-loop@a605 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
+    Result:= Result + AVars.Get(AIndices[I]).Display;  // dl:ok concat-in-loop@a605 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
   end;
 end;
 
@@ -1786,7 +1785,7 @@ var
   var LV: TRoutineVar;
   begin
     LV:= Vars.Get(AIdx);
-    ProcText:= ProcText + '  ' + LV.Name + ': ' + LV.TypeText + ';' + CRLF;
+    ProcText:= ProcText + '  ' + LV.Display + ': ' + LV.TypeText + ';' + CRLF;
   end;
 
 begin
@@ -1862,7 +1861,7 @@ begin
     if IsFunc then
     begin
       V:= Vars.Get(CV.OutputIdx);
-      OutName:= V.Name;
+      OutName:= V.Display;
       OutType:= V.TypeText;
     end;
 

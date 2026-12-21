@@ -409,6 +409,8 @@ uses
   DLT.Area.V210refprev in 'areas\v210refprev\DLT.Area.V210refprev.pas',
   DLT.V210refprev.Model in 'areas\v210refprev\DLT.V210refprev.Model.pas',
   DLT.V210refprev.Verbs in 'areas\v210refprev\DLT.V210refprev.Verbs.pas',
+  DLT.Area.V210refprev2 in 'areas\v210refprev2\DLT.Area.V210refprev2.pas',
+  DLT.V210refprev2.Verbs in 'areas\v210refprev2\DLT.V210refprev2.Verbs.pas',
   DLT.Area.V171lintspeed in 'areas\v171lintspeed\DLT.Area.V171lintspeed.pas',
   DLT.Area.T210c18 in 'areas\t210c18\DLT.Area.T210c18.pas',
   DLT.Area.V210stamphash in 'areas\v210stamphash\DLT.Area.V210stamphash.pas',
