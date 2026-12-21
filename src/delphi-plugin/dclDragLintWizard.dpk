@@ -87,6 +87,8 @@ contains
   DragLint.Plugin.BookmarksCore in 'DragLint.Plugin.BookmarksCore.pas',
   DragLint.Plugin.Bookmarks in 'DragLint.Plugin.Bookmarks.pas',
   DragLint.Plugin.SymbolSearchForm in 'DragLint.Plugin.SymbolSearchForm.pas',
+  DragLint.Plugin.CommandSearch in 'DragLint.Plugin.CommandSearch.pas',
+  DragLint.Plugin.CommandSearchForm in 'DragLint.Plugin.CommandSearchForm.pas',
   DRagLint.Workspace.Config in '..\workspace\DRagLint.Workspace.Config.pas',
   DragLint.Plugin.HoverTracker in 'DragLint.Plugin.HoverTracker.pas',
   DragLint.Plugin.AutoComplete in 'DragLint.Plugin.AutoComplete.pas',
