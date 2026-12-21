@@ -38,6 +38,10 @@ function WikiOutputPaths: TArray<string>;
 /// block is replaced, also when pWriter's root is elsewhere.</remarks>
 procedure BuildWiki(const pRepo: string; const pWriter: TOutputWriter; const pEngine: string = '');
 
+/// <summary>The one-line rule-count bullet of the Quick-Start page's rule-count block.</summary>
+/// <param name="pTotal">The live total of "rules --json" (summary.total).</param>
+/// <returns>A markdown bullet ending in CRLF, so the block body needs no further newline.</returns>
+function QuickStartRuleCountLine(pTotal: Integer): string;
 /// <summary>Replaces the body of a dl:registry marked block (Update-MarkedBlock).</summary>
 /// <param name="pText">Whole file text.</param>
 /// <param name="pName">Block name; markers are &lt;!-- dl:registry:begin NAME --&gt; and &lt;!-- dl:registry:end NAME --&gt;.</param>
@@ -1297,6 +1301,10 @@ begin
     'README.md', 'docs\AI-USAGE.md', 'features\generated\manifest.json'];
 end;
 
+function QuickStartRuleCountLine(pTotal: Integer): string;
+begin
+  Result := Format('* It checks your code with **%d lint rules**.', [pTotal]) + CRLF;
+end;
 function UpdateMarkedBlock(const pText, pName, pBody: string): string;
 var
   lBegin, lEnd: string;
@@ -1318,7 +1326,7 @@ var
   lFmt: TSiteFormat;
   lHelp: TLiveHelp;
   lReg: TRegistry;
-  lUsage, lReadme: string;
+  lUsage, lReadme, lQuick: string;
   lAliases: TArray<TFlagAlias>;
 begin
   lEngine := ResolveEngine(pRepo, pEngine);
@@ -1338,7 +1346,11 @@ begin
       lReadme := UpdateMarkedBlock(lReadme, 'flag-aliases', FlagAliasesMarkdown(lAliases, False));
       lUsage := UpdateMarkedBlock(lUsage, 'flag-aliases', FlagAliasesMarkdown(lAliases, False));
     end;
-    pWriter.Put('README.md', lReadme, 'README.md feature-summary + flag-aliases blocks');
+    { Quick-Start's rule count is a generated block; a root without that page (a test fixture) has none. }
+    lQuick := TPath.Combine(pRepo, 'docs\wiki\Quick-Start.md');
+    if TFile.Exists(lQuick) then
+      pWriter.Put('docs\wiki\Quick-Start.md', UpdateMarkedBlock(ReadAsciiStrict(lQuick), 'rule-count',
+        QuickStartRuleCountLine(StrToIntDef(Str(RuleSummary(lM), 'total'), 0))), 'docs\wiki\Quick-Start.md rule-count block');    pWriter.Put('README.md', lReadme, 'README.md feature-summary + flag-aliases blocks');
     pWriter.Put('docs\AI-USAGE.md', lUsage, 'docs\AI-USAGE.md agent-verbs + flag-aliases blocks');
     pWriter.Put('features\generated\manifest.json', RenderManifest(lM), 'features\generated\manifest.json');
   finally
