@@ -732,8 +732,10 @@ begin
 end;
 
 { The routines of the module's unit whose body references a component: refs grouped by enclosing routine; the line is
-  the implementation's (the declaration's for a routine with no separate body). }
-function RoutinesOf(pIndex: TChartsIndex; pUnitFileId: Integer; const pComps: TArray<TDmSplitComponent>): TArray<TDmSplitRoutine>;
+  the implementation's (the declaration's for a routine with no separate body). A ref that resolves to a field of
+  another class (FrmOther.qryB beside the module's own qryB) is not a reference to the component. }
+function RoutinesOf(pIndex: TChartsIndex; pUnitFileId: Integer; const pModuleClass: string;
+  const pComps: TArray<TDmSplitComponent>): TArray<TDmSplitRoutine>;
 begin
   Result:= nil;
   if (pUnitFileId <= 0) or (Length(pComps) = 0) then Exit;
@@ -749,6 +751,8 @@ begin
       'COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS ln, ' +
       'UPPER(r.name_text) AS t FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE r.file_id = ' +
       IntToStr(pUnitFileId) + ' AND UPPER(r.name_text) IN (' + TChartsIndex.SqlInList(Names) + ') ' +
+      'AND NOT EXISTS (SELECT 1 FROM symbols t JOIN symbols c ON c.id = t.parent_id WHERE t.id = r.symbol_id AND ' +
+      't.kind = ''field'' AND UPPER(c.name) <> ''' + TChartsIndex.SqlText(UpperCase(pModuleClass)) + ''') ' +
       'GROUP BY s.id, UPPER(r.name_text) ORDER BY ln, s.id, UPPER(r.name_text)');
     try
       var LastId: Integer:= -1;
@@ -831,7 +835,7 @@ begin
       for var O: Integer:= 0 to High(Result.Components) do
         if (O <> T) and SameText(Result.Components[O].Name, B.ObjectName) then
           AddUnique(Result.Components[O].Links, Source[T].Obj.Name);
-  Result.Routines:= RoutinesOf(pIndex, pReport.UnitFileId, Result.Components);
+  Result.Routines:= RoutinesOf(pIndex, pReport.UnitFileId, pReport.Dfm.RootClass, Result.Components);
   LoadCallers(pIndex, pReport.Dfm.RootName, Own, Result.Routines);
 end;
 
