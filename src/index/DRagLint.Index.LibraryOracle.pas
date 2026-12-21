@@ -102,6 +102,7 @@ type
         for a direct hit, the alias's name for a target reached through an alias. SpelledAs
         compares this, so the exact-spelling tier is the set the exact-case lookup returned. }
       Spelling: string;
+      HelpsId : Int64;          // 2.3 XRES23H: a HELPER's helped type as its store resolved it (0 = known by name only)
     end;
     { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
       cross stores only through a project copy (the overlay store, SetShadow). }
@@ -954,7 +955,14 @@ type
     /// </remarks>
     function Count(const AResult, AReason: string): string;
   public
-    /// <param name="AStores">The open extra stores; the oracle does not own them.</param>
+    /// <summary>2.3 XRES23H: True when the library unit AUnit (as a uses clause names it) declares a UNIT-LEVEL type
+    /// named ALeaf -- a nested type of the same name does not count (it is not in scope by its bare name).</summary>
+    /// <param name="AUnit">A uses-clause entry, lower case or not (`system.generics.collections`).</param>
+    /// <param name="ALeaf">The bare type name (`TArray`).</param>
+    /// <returns>True when a unit-level class, interface, record, enum or alias of the name is in that unit.</returns>
+    /// <remarks>The resolver walks a site's uses backwards with it to learn which unit's type a name the project also
+    /// declares names at the site (Delphi: the unit used last wins).</remarks>
+    function UnitDeclaresType(const AUnit, ALeaf: string): Boolean;    /// <param name="AStores">The open extra stores; the oracle does not own them.</param>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.CallGraph.DoFindCallees (DRagLint.CLI.CallGraph.pas), DRagLint.CLI.DoContext (DRagLint.CLI.pas), DRagLint.Index.CallResolver.TCallResolver.Create (DRagLint.Index.CallResolver.pas), DRagLint.Lint.OpaqueToAnalysis.TOpaqueScan.Create (DRagLint.Lint.OpaqueToAnalysis.pas), DRagLint.MCP.Server.TMCPServer.DispatchToolsCall (DRagLint.MCP.Server.pas)</para>
@@ -2280,6 +2288,7 @@ begin
       C.FileId  := S.FileId;
       C.Kind    := S.Kind;
       C.Sig     := S.Signature;
+      C.HelpsId := H.TargetSymbolId;
       Result:= Result + [C];
     end;
   end;
@@ -2839,7 +2848,12 @@ begin
   AResult:= '';
   AReason:= '';
   if ACand.Name = '' then Exit(False);
-  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(ACand.Name), AVisible);
+  { 2.3 XRES23H: a helper whose store resolved the type it helps helps THAT type only -- ArrayHelper.TArrayHelper
+    helps System.Generics.Collections.TArray, never Spring.TArray of the same name. }
+  var Seen: TArray<TLibCand>:= [];
+  for var H: TLibCand in VisibleOf(HelperCands(ACand.Name), AVisible) do
+    if (H.HelpsId = 0) or (H.Store <> ACand.Store) or (TArray.IndexOf<Int64>(ACand.Ids, H.HelpsId) >= 0) then
+      Seen:= Seen + [H];
   var Declares: Integer:= -1;
   for var I: Integer:= 0 to High(Seen) do
     for var Id: Int64 in Seen[I].Ids do
@@ -2855,6 +2869,13 @@ begin
   Result := True;
 end;
 
+function TLibraryOracle.UnitDeclaresType(const AUnit, ALeaf: string): Boolean;
+begin
+  Result:= False;
+  if (AUnit = '') or (ALeaf = '') then Exit;
+  for var C: TLibCand in Cached(FTypes, ALeaf, TYPE_KINDS, True) + Cached(FWideTypes, ALeaf, WIDE_TYPE_KINDS, False) do
+    if NamesUnit(C.UnitStem, LowerCase(AUnit)) and SameText(C.QName, C.UnitStem + '.' + C.Name) then Exit(True);
+end;
 function TLibraryOracle.Count(const AResult, AReason: string): string;
 begin
   Result   := AResult;
@@ -2938,6 +2959,9 @@ begin
   AReason     := '';
   ATypeText   := '';
   FLastLocalId:= 0;
+  { 2.3 XRES23H: DeclUses, when set, is the SITE's uses for the head's own pick (rung 2) -- not the scope type's. }
+  var HeadDecl: TArray<string>:= FDeclUses;
+  FDeclUses:= nil;
   if Length(FStores) = 0 then Exit(Count('', R_NO_STORE));
   Segs   := AChain.Split(['.']);
   Head   := Trim(Segs[0]);
@@ -2972,6 +2996,7 @@ begin
   if SeenType or (Length(SeenValues) = 0) then
   begin
     { 2. The head IS a library type: `TEncoding.UTF8`, `TStringList.Create`. }
+    FDeclUses:= HeadDecl;
     if PickType(Head, Visible, C, Why) then Exit(Count(Finish(C.Name), AReason));
     if Why = R_AMBIGUOUS then Exit(Count('', R_AMBIGUOUS));
     Result:= SimpleTypeHelper(AChain, AMember, AKind, Visible, SeenValues, ATypeText, AReason); { 2a. 2.2 X11 }
