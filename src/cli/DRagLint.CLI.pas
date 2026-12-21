@@ -17881,7 +17881,7 @@ begin
         QUIET for the non-fix path, and that gate is load-bearing: a non-quiet
         open prints an index-schema warning to STDOUT, and under `--format sarif`
         that line lands inside the document and stops it parsing
-        (tests/ergonomics/run_pipeline_tests.ps1 pins it). }
+        (the DLTester twin t5bs1, DLT.T5bs1.PipelineTests, pins it). }
       Store:= nil;
       if AArgs.Fix and (AArgs.DbPath <> '') and TFile.Exists(AArgs.DbPath) then
       begin
@@ -18637,7 +18637,7 @@ begin
     STDOUT when the index schema is behind ("index schema vN < vM: run ..."). On a
     plain `lint --db <older-db> --format sarif` that line lands inside the SARIF
     document and it stops being parseable JSON -- caught by
-    tests/ergonomics/run_pipeline_tests.ps1 ("sarif parses" / "sarif version
+    the DLTester twin t5bs1 ("sarif parses" / "sarif version
     2.1.0") when this was first written without the gate. }
   { The store was OPENED HERE and USED 425 LINES EARLIER. See OpenLintStore, which
     now runs before the walk. This site is deliberately left as a no-op comment

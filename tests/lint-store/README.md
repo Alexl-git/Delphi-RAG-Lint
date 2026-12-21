@@ -34,9 +34,11 @@ not named in `expected.txt` (assert only what the case is about).
 
 ## Run
 
+The cases run in the DLTester area `t3s8` (DLT.T3s8.StoreTests, one test per case directory;
+run_store_tests.ps1 was retired in 2.1).
+
 ```
-pwsh -File tests\lint-store\run_store_tests.ps1
-pwsh -File tests\lint-store\run_store_tests.ps1 -Filter abstract-*
+pwsh -File tests\dltester\run_dltester.ps1 -Include t3s8
 ```
 
 Keep fixture cases **tiny** -- `lint-all` over a large index takes minutes; a
