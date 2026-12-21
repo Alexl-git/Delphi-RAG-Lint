@@ -14,6 +14,7 @@ line are the supported ways to read it.
 | `find_callees` | What does X call? | **`qname`** or **`name`**, `calls_only`, `limit` | `find-callees` |
 | `index_status` | Is the index up to date? | none | `info` |
 | `reindex` | Bring the index up to date | **`project`**, `dry_run` | `index --project` |
+| `change_signature` | What must change to add, remove or reorder a parameter? (plan only) | **`name`**, `add` or `remove` or `order`, `position`, `keep_default` | `change-signature --plan` |
 
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.

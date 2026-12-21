@@ -242,6 +242,8 @@ uses
   , DRagLint.Refactor   .DeadCode
   , DRagLint.Refactor   .TestStub
   , DRagLint.Refactor   .ExtractMethod
+  , DRagLint.Refactor   .ChangeSignature  { 2.1 R05: change-signature }
+  , DRagLint.CLI.ChangeSignature
   , DRagLint.CLI.Unwith
   , DRagLint.Query.ExceptionFacts
   , DRagLint.Query.UsageScope { 1.52 FUSCOPE: usages --scope }
@@ -1682,6 +1684,22 @@ begin
       Result.EiNoRefCount:= True;
     end
     else if A = '--defer' then Result.LiDefer:= True
+    else if (A = '--add') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsAdd:= ParamStr(i);
+    end
+    else if (A = '--remove') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsRemove:= ParamStr(i);
+    end
+    else if (A = '--position') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsPosition:= ParamStr(i);
+    end
+    else if A = '--keep-default' then Result.CsKeepDefault:= True
     else if (A = '--routine') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1929,7 +1947,11 @@ begin
     else if (A = '--kinds') and (i < ParamCount) then Inc(i) // repo describe: ditto
     else if (A = '--fields') and (i < ParamCount) then Inc(i) { v156 FUSAGE: repo field-usage reads it from ParamStr }
     { repo alter-table (1.54): DRagLint.CLI.RepoAlter reads these from ParamStr }
-    else if (A = '--order') and (i < ParamCount) then Inc(i)
+    else if (A = '--order') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsOrder:= ParamStr(i);
+    end
     else if (A = '--hook') and (i < ParamCount) then Inc(i)
     { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup); --form is the FR3-CLI arm above }
     else if A = '--tables' then { repo lookup-source: flag }
@@ -21612,6 +21634,84 @@ begin
   Result:= 0;
 end; // function
 
+{ change-signature: the flags as a planner request; False after the usage / database error is written (exit 2). }
+function ChangeSignatureRequestOf(const AArgs: TArgs; out ARequest: TChangeSignatureRequest): Boolean;
+begin
+  var Flags:= Default(TChangeSignatureFlags);
+  Flags.Name       := AArgs.Name;
+  Flags.Add        := AArgs.CsAdd;
+  Flags.Remove     := AArgs.CsRemove;
+  Flags.Order      := AArgs.CsOrder;
+  Flags.Position   := AArgs.CsPosition;
+  Flags.KeepDefault:= AArgs.CsKeepDefault;
+  var Anchor:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
+  var Usage:= BuildChangeSignatureRequest(Flags, TOwnRoots.Load(Anchor).Roots, ARequest);
+  Result:= False;
+  if AArgs.Apply and AArgs.Plan then Writeln(ErrOutput, 'ERROR: change-signature takes --plan or --apply, not both')
+  else if ExplicitDbsExist(AArgs, 'change-signature') and not NoDbResolved(AArgs.DbPath, 'change-signature') then
+  begin
+    Result:= Usage = '';
+    if not Result then
+    begin
+      Writeln(ErrOutput, 'ERROR: ' + Usage);
+      WriteVerbHelp('change-signature');
+    end;
+  end;
+end;
+
+{ change-signature: a plan that was not applied, as text or one JSON document. }
+procedure PrintChangeSignaturePlan(const APlan: TChangeSignaturePlan; AJson: Boolean);
+begin
+  if AJson then Writeln(ChangeSignaturePlanJson(APlan, False))
+  else
+  begin
+    Writeln(RenderChangeSignaturePlan(APlan));
+    Writeln(Format('Plan: %s %s -- %d edit(s) in %d call site(s). Pass --apply to write.',
+      [APlan.Target, APlan.After, Length(APlan.Edits), Length(APlan.CallSites)]));
+  end;
+end;
+
+/// <summary>drag-lint change-signature --name &lt;QName[/N]&gt; (--add "&lt;decl&gt;=&lt;default&gt;" | --remove &lt;param&gt; |
+/// --order a,b,c) --db &lt;db&gt; [--plan | --apply] [--position N] [--keep-default] [--project &lt;X.dproj&gt;] [--json]
+/// [--no-backup] [--no-compile-gate]: adds, removes or reorders one parameter of a routine, its declaration, its
+/// implementation header and every certain call site (2.1 R05).</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>0 planned (or applied); 1 the gate rolled the write back; 2 a usage error, a missing or stale DB, a
+/// refusal (stderr: REFUSED (code): reason) or no project to build under --apply.</returns>
+/// <remarks>Plan by default; --apply writes all files or none, through the compile gate unless --no-compile-gate
+/// (as extract-method). The planner refuses rather than guess: ambiguous callers, method-pointer use, a .dfm
+/// handler, an overload collision, an override or interface family, a caller outside the project, a parameter the
+/// body reads. Limits: comments inside a rewritten parameter or argument list are dropped, a multi-line call is
+/// joined onto its first line, and any unresolved reference carrying the routine's name refuses the plan.</remarks>
+function DoChangeSignature(const AArgs: TArgs): Integer;
+begin
+  Result:= 2;
+  var Request: TChangeSignatureRequest;
+  var Ok: Boolean;
+  var Json:= AArgs.AsJson or SameText(AArgs.Format, 'json');
+  if not ChangeSignatureRequestOf(AArgs, Request) then Exit;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit;
+  var Plan:= PlanChangeSignature(Store, Request);
+  var Touched: Integer;
+  if Plan.Refused then
+  begin
+    Writeln(ErrOutput, Format('REFUSED (%s): %s', [ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason]));
+    if Json then Writeln(ChangeSignaturePlanJson(Plan, False));
+  end
+  else if not AArgs.Apply then
+  begin
+    PrintChangeSignaturePlan(Plan, Json);
+    Result:= 0;
+  end
+  else if WriteFixerEdits(Plan.Edits, 'change-signature', AArgs, Plan.Edits[0].FilePath, {pBaselineMayFail=}False, Touched, Result) then
+  begin
+    if Json then Writeln(ChangeSignaturePlanJson(Plan, True))
+    else Writeln(Format('Applied: %s now %s (%d file).', [Plan.Target, Plan.After, Touched]));
+    Result:= 0;
+  end;
+end; // function
+
 /// <summary>drag-lint exception-facts (--target R | --name T) --db D [--json]: which routine raises and
 /// handles which exception type, one row per site. Spec 2026-11-06-raise-handle-type-facts, 3.3.</summary>
 /// <param name="AArgs">Parsed CLI args.</param>
@@ -33145,6 +33245,7 @@ begin
     else if Args.Command = 'find-unit'         then Result:= DoFindUnit        (Args)
     else if Args.Command = 'safe-delete'       then Result:= DoSafeDelete      (Args)
     else if Args.Command = 'extract-method'    then Result:= DoExtractMethod   (Args)
+    else if Args.Command = 'change-signature'  then Result:= DoChangeSignature (Args)
     else if Args.Command = 'unwith'            then Result:= DoUnwith          (Args)
     else if Args.Command = 'find-deadcode'     then Result:= DoFindDeadCode    (Args)
     else if Args.Command = 'compile-check'     then Result:= DoCompileCheck    (Args)
