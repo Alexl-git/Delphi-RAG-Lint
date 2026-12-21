@@ -1,0 +1,13 @@
+# lint-project__rtti-unavailable__run_rtti_unavailable	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__rtti-unavailable__run_rtti_unavailable.ps1.log
+project index exits 0	static+runtime	1	
+library index exits 0	static+runtime	1	
+CONTROL the fixture names expectations	static+runtime	1	
+RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	static+runtime	1	
+RUN 1 the clean unit stays silent	static+runtime	1	
+RUN 1 the enum message names the E2134 consequence	static+runtime	1	
+RUN 1 the DefineProperties case says so	static+runtime	1	
+RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is info, not a warning	static+runtime	1	
+RUN 2 plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the RUN 1 findings	static+runtime	1	
+RUN 3 --enable turns it on (same findings as --rule)	static+runtime	1	
+RUN 4 lint <file> --rule: the same findings	static+runtime	1	
+RUN 5 with the library: the LIBONLY record property fires too, TViaLib stays silent	static+runtime	1	

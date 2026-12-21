@@ -1,0 +1,4 @@
+# lint__run_msp_split_arglist	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint__run_msp_split_arglist.ps1.log
+no finding inside the wrapped CreateProcess call	static+runtime	1	
+assignment packing on line 11 fires	static+runtime	1	
+call packing on line 12 fires	static+runtime	1	

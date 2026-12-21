@@ -1,0 +1,2 @@
+# lint-project__purity-rules__run_purity_rules	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__purity-rules__run_purity_rules.ps1.log
+discarded-effect-free-result ON / query-name-with-effect OFF by default (run 1), --disable honoured (run 3), correct on --enable (run 2), line-wrap and witness-join controls hold	runtime	1	

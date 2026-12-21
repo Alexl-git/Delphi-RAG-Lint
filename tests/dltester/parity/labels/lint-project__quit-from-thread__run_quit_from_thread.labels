@@ -1,0 +1,11 @@
+# lint-project__quit-from-thread__run_quit_from_thread	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__quit-from-thread__run_quit_from_thread.ps1.log
+<*> fires on exactly the TRIGGER-QF lines	static+runtime	1	
+the fixture has triggers and controls	static+runtime	1	
+the message names the entry and the call	static+runtime	1	
+a never-constructed thread class: labelled and a hint	static+runtime	1	
+a constructed thread class: a warning, no label	static+runtime	1	
+a plain lint-all: the rule ships OFF	static+runtime	1	
+--disable keeps it off	static+runtime	1	
+a project TThread and TTask are not the RTL ones (no library): nothing fires	static+runtime	1	
+the control DB really has no ref_types	static+runtime	1	
+no ref_types table: the rule answers nothing	static+runtime	1	

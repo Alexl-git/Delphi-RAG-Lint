@@ -410,6 +410,7 @@ uses
   DLT.Area.T210c18 in 'areas\t210c18\DLT.Area.T210c18.pas',
   DLT.Area.V210stamphash in 'areas\v210stamphash\DLT.Area.V210stamphash.pas',
   DLT.Area.T210c19 in 'areas\t210c19\DLT.Area.T210c19.pas',
+  DLT.Area.T210psf14 in 'areas\t210psf14\DLT.Area.T210psf14.pas',
   DLT.Area.V210lintspeed2 in 'areas\v210lintspeed2\DLT.Area.V210lintspeed2.pas',
   DLT.Area.V171parsplit in 'areas\v171parsplit\DLT.Area.V171parsplit.pas',
   DLT.Area.V210parwalk in 'areas\v210parwalk\DLT.Area.V210parwalk.pas',

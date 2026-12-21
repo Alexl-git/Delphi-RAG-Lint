@@ -1,0 +1,86 @@
+# lintconfig__run_lintconfig_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lintconfig__run_lintconfig_tests.ps1.log
+IR1 config A keeps its own list (trimmed, lower-cased)	runtime	1	
+IR2 config B (no key) loaded AFTER A gets the default, not A's list	runtime	1	
+IR3 config A is unchanged by loading B	runtime	1	
+IR4 no config at all: default cx,dx	runtime	1	
+severity remap object-leak->error	runtime	1	
+severity passthrough for unmapped	runtime	1	
+disabled magic-number dropped	runtime	1	
+non-disabled kept	runtime	1	
+off-by-default + in enabled -> kept	runtime	1	
+off-by-default + NOT enabled -> dropped	runtime	1	
+threshold override too-many-parameters=3	runtime	1	
+threshold default when unset	runtime	1	
+profile ci adds deep-nesting to disabled	runtime	1	
+profile REPLACES top-level disabled list wholesale	runtime	1	
+profile INHERITS top-level severity (map field, per-key)	runtime	1	
+profile INHERITS top-level thresholds (map field, per-key)	runtime	1	
+AddEnabled re-includes off-by-default	runtime	1	
+empty config keeps everything	runtime	1	
+empty config default threshold	runtime	1	
+empty config severity passthrough	runtime	1	
+naming default class prefix T	runtime	1	
+naming default field prefix F	runtime	1	
+naming default param prefix p (preferred)	runtime	1	
+naming default param prefixes p,A	runtime	1	
+naming default param_hungarian allowed	runtime	1	
+naming default method PascalCase	runtime	1	
+naming param prefix disabled (empty)	runtime	1	
+naming legacy empty param_prefix empties the accepted list	runtime	1	
+naming field prefix overridden	runtime	1	
+naming class prefix still default	runtime	1	
+naming default keyword_case lowercase	runtime	1	
+naming default min_identifier_len 3	runtime	1	
+naming default short_identifier_check off	runtime	1	
+naming default hungarian_prefixes nonempty	runtime	1	
+naming keyword_case overridden empty	runtime	1	
+naming min_identifier_len overridden 5	runtime	1	
+naming short_identifier_check overridden true	runtime	1	
+naming hungarian_prefixes overridden len 2	runtime	1	
+naming hungarian_prefixes first foo	runtime	1	
+autofix redundant-cast is IsAutoFix=True	runtime	1	
+autofix self-assignment is IsAutoFix=False	runtime	1	
+autofix rule not in EnabledIds	runtime	1	
+enabling autofix rule keeps IsAutoFix true	runtime	1	
+enabling a rule does not add it to autofix	runtime	1	
+disabling an autofix rule keeps IsAutoFix true (independent)	runtime	1	
+AddAutoFix adds without removing prior	runtime	1	
+AddAutoFix adds new id	runtime	1	
+AutoFixIds length 2	runtime	1	
+serialized json drops the retired autofix key	runtime	1	
+serialized json contains autofix_off key	runtime	1	
+serialized json contains the brake rule id	runtime	1	
+serialized json does not leak the autofix-only id	runtime	1	
+reload after round-trip: autofix_off redundant-cast kept	runtime	1	
+reload after round-trip: unrelated rule not autofix_off	runtime	1	
+reload after round-trip: retired autofix list is gone	runtime	1	
+I1 ifdef_allow loaded	runtime	1	
+I1 ifdef_allow survives an unrelated save	runtime	1	
+I1b a key the writer does not own survives too	runtime	1	
+I2 edited ifdef_allow is written	runtime	1	
+I3 cleared ifdef_allow stays cleared	runtime	1	
+L5a written file is strict 7-bit ASCII	runtime	1	
+L5b non-ASCII written as \u escape	runtime	1	
+L5c three values round-trip	runtime	1	
+L5d Latin-1 value round-trips exactly	runtime	1	
+L5e CJK value round-trips exactly	runtime	1	
+L5f surrogate pair round-trips exactly	runtime	1	
+TC1 top-level target_compiler loaded	runtime	1	
+TC2 a profile overrides it	runtime	1	
+TC3 a profile that does not name it inherits the top level	runtime	1	
+TC4 absent key = empty	runtime	1	
+TC5 target_compiler survives an unrelated writer save	runtime	1	
+TC6 ... and so does the profile override	runtime	1	
+O1 override still disables the rule	runtime	1	
+O1b top-level disabled still disables	runtime	1	
+O1c an unrelated rule is kept	runtime	1	
+O2 save writes the override id once (in rule_overrides), not again in "disabled"	runtime	1	
+O2b reload: "disabled" holds only the top-level id	runtime	1	
+O2c reload: the override block survives, entry intact	runtime	1	
+O2d reload: the rule is still disabled by the override	runtime	1	
+O3 revert reports it removed the entry	runtime	1	
+O3b after revert the rule runs again	runtime	1	
+O3c the other override stays	runtime	1	
+O3d top-level disabled untouched by the revert	runtime	1	
+O4 reverting an id with no override reports False	runtime	1	
+O5 reverting the last entry drops the block	runtime	1	

@@ -1,0 +1,40 @@
+# lintoutputparse__run_lintoutputparse_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lintoutputparse__run_lintoutputparse_tests.ps1.log
+GOOD parses	runtime	1	
+GOOD line=147	runtime	1	
+GOOD col=9	runtime	1	
+GOOD tag=info	runtime	1	
+GOOD rest starts with rule	runtime	1	
+SPLICED still parses	runtime	1	
+SPLICED line=147 (not 1)	runtime	1	
+SPLICED col=9	runtime	1	
+BRACKETY parses past the note bracket	runtime	1	
+BRACKETY line=12	runtime	1	
+BRACKETY tag=warning	runtime	1	
+a genuine line-1 finding still parses	runtime	1	
+and reports line 1	runtime	1	
+NOTE rejected	runtime	1	
+and leaves L=0	runtime	1	
+SUMMARY rejected	runtime	1	
+DEFAULTS rejected	runtime	1	
+TAILWORD rejected	runtime	1	
+NOCOLON rejected	runtime	1	
+BADNUM rejected	runtime	1	
+BADCOL rejected	runtime	1	
+BADCOL leaves L=0 (no half-set out-param)	runtime	1	
+UNCLOSED rejected	runtime	1	
+empty rejected	runtime	1	
+counts every parseable finding, not just the posted ones	runtime	1	
+respects the cap	runtime	1	
+the RARE rule survives a cap smaller than the noise (the actual bug)	runtime	1	
+so does the error	runtime	1	
+every distinct rule got a row	runtime	1	
+worst severity is presented first	runtime	1	
+no row is posted twice	runtime	1	
+positive control: a cap above the total returns everything	runtime	1	
+positive control: unparseable lines are still rejected	runtime	1	
+error -> 1	runtime	1	
+warning -> 2	runtime	1	
+warn -> 2	runtime	1	
+info -> 3	runtime	1	
+hint -> 4	runtime	1	
+unknown -> 3 (info, the least alarming)	runtime	1	

@@ -1,0 +1,2 @@
+# lint-project__unused-private__run_unused_private	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__unused-private__run_unused_private.ps1.log
+unused-private + unused-unit-in-uses (impl + interface section) + property-accessor guard	runtime	1	
