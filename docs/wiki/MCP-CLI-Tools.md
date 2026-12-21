@@ -17,7 +17,7 @@ line are the supported ways to read it.
 
 ## Plan-only refactoring tools
 
-Seven more tools show what a refactoring would change and never change it. Each runs its verb with `--preview-json` and returns one `refactor-preview/1` document: the files and unified hunks, `apply_cmd` (the command line that applies it, to be run by the user), or `refused` with a named code. They take no `apply`, `plan` or `project` argument: passing one is refused with `-32602`, and no source file is written.
+Eight more tools show what a refactoring would change and never change it. Each runs its verb with `--preview-json` and returns one `refactor-preview/1` document: the files and unified hunks, `apply_cmd` (the command line that applies it, to be run by the user), or `refused` with a named code. They take no `apply`, `plan` or `project` argument: passing one is refused with `-32602`, and no source file is written.
 
 | Tool | Question | Arguments (required in bold) | Command line |
 |---|---|---|---|
@@ -28,8 +28,9 @@ Seven more tools show what a refactoring would change and never change it. Each 
 | `narrow_param` | Preview narrowing a parameter type | **`routine`** or **`all`**, `param`, `show_bound` | `narrow-param` |
 | `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
 | `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
+| `create_overload` | Preview an overload of a routine whose body calls the original | **`name`**, **`signature`**, `body_args` | `create-overload` |
 
-`extract_interface` already carries the options of the coming multi-class extraction: `classes` (several source classes) and `own_unit` (the interface in its own unit). Until they ship, a call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
+`extract_interface` already carries the options of the later multi-class extraction: `classes` (several source classes) and `own_unit` (the interface in its own unit). Until they ship, a call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
 
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.
@@ -45,7 +46,7 @@ unit is already used, rows were left out.
   not contain a double quote.
 
 ## Reading and writing
-Thirteen of the tools only read. `find_unit` returns the edit and never applies it. `reindex` writes the index
+Fourteen of the tools only read. `find_unit` returns the edit and never applies it. `reindex` writes the index
 and never a source file. It runs only when called, parses only the files that changed, and refuses:
 
 * an index that belongs to another project, or that is not a project index;

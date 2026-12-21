@@ -64,6 +64,10 @@
     {
       "type": "mcp",
       "tool": "create_enum_helper"
+    },
+    {
+      "type": "mcp",
+      "tool": "create_overload"
     }
   ],
   "audience": "both",
@@ -82,6 +86,6 @@
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "428c24c04bc22c1f510d940925a8cf28dec866ad56ceca9f06370db38cd01d66"
+    "surfaceHash": "642e9a4d4f05d8b35caaaa38e323ead8f1d9c304729352c006aaf972cd3ee884"
   }
 }

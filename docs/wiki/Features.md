@@ -351,6 +351,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Allow this message](Allow-this-message) | Structure form: Allow this message; `allow` |  |
 | [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
+| [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload` |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
@@ -527,7 +528,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |
 | [MCP server](Register-MCP-Server) | `mcp find_symbol`; `mcp find_usages`; `mcp find_callers`; `mcp lint`; `mcp get_symbol_doc`; `mcp find_by_doc_tag`; `mcp find_undocumented`; `mcp get_impact`; `mcp get_neighbors`; `mcp shortest_path`; `mcp get_implementors`; `mcp get_wiring`; `mcp get_surface`; `mcp get_slice`; `mcp get_context_bundle`; `mcp get_type_at_position`; `mcp rename_symbol`; `mcp run_ast_checks`; `mcp run_compile_check` |  |
 | [MCP shortest_path](MCP-Shortest-Path) | `mcp shortest_path` |  |
-| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex` |  |
+| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload` |  |
 | [Output encoding (--output-encoding)](output-encoding) | `sql` |  |
 | [project-context](project-context) | `project-context` |  |
 | [Register the MCP server (Claude Code, VS Code, Cursor)](Register-MCP-Server) | `mcp-config` |  |

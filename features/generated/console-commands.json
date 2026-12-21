@@ -11247,6 +11247,111 @@
       ]
     },
     {
+      "verb": "create-overload",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "create-overload",
+      "title": "Create Overload: a second routine of the same name whose body calls the original",
+      "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
+      "wikiPage": "create-overload",
+      "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]",
+      "summary": "see wiki page: create-overload",
+      "params": [
+        {
+          "name": "--name",
+          "arg": "<QName[/N]>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--signature",
+          "arg": "\"<parameter list>\"",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--body-args",
+          "arg": "\"<a,b>\"",
+          "kind": "value"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>|none",
+          "kind": "db"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--apply", "--project"],
+            ["--preview-json"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "extract-interface",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",

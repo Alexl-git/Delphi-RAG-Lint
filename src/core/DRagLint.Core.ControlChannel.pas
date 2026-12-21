@@ -989,7 +989,7 @@ begin
     the long one-shot runs `index` and `lint-all`. }
   if GInProcessHost then Exit(False); { 1.66 TAILS166-D: a stand-down Halt would end the host }
   Result:= MatchText(ACommand, ['lsp', 'cycles', 'index', 'lint-all', 'warm-rule-cache',
-    'narrow-param', 'redundant-cast', 'create-enum-helper', 'extract-interface', 'lazy-init', 'repo gen-param-array',
+    'narrow-param', 'redundant-cast', 'create-enum-helper', 'extract-interface', 'lazy-init', 'create-overload', 'repo gen-param-array',
     'extract-method',  { 1.52 BK-GATE B21 }
     'unwith', 'find-unit', 'safe-delete',  { 1.62 OWED-FIX: their gated --apply writes }
     'lint --fix',      { 1.61 GATE: the gated lint --fix --apply write }

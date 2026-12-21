@@ -1,0 +1,89 @@
+{
+  "id": "create-overload",
+  "title": "Create Overload: a second routine of the same name whose body calls the original",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
+  "intro": "Read this when a routine needs a shorter form with the common values filled in, or a form that takes another type, and every existing call must keep its meaning. The plan names each edit; a call that would turn ambiguous or silently move to the new overload refuses the whole change, and --apply builds the project before and after.",
+  "wikiPage": "create-overload",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "create-overload",
+      "example": "drag-lint create-overload --name Calc.TCalc.Grow --signature \"A: Integer\" --body-args \"A,1\" --plan --db <db>",
+      "usage": "drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<QName[/N]>"
+        },
+        {
+          "name": "--signature",
+          "arg": "<parameter list>"
+        },
+        {
+          "name": "--body-args",
+          "arg": "<a,b>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--plan"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--preview-json"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--no-compile-gate"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "help": ["  drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]   - add an overload of a routine whose body calls the original: plan by default, every refusal a named code (exit 2), --preview-json prints refactor-preview/1, --apply through the compile gate (baseline build, write under backups, build again, rollback on failure)"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
+      "command": "drag-lint create-overload --name <Unit.TClass.Method> --signature \"<new parameter list>\" --body-args \"<values>\" --plan --db <db>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "4410907e5a4884fc2ba0000347128285b60e8d610a1eb141f0b3e8b67839c8f4"
+  }
+}

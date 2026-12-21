@@ -893,6 +893,8 @@ begin
   Writeln('       see wiki page: Create-helper-class');
   Writeln('  drag-lint create-enum-helper --qname <TEnum> --db <db> --apply [--project <X.dproj> | --no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-backup]');
   Writeln('       see wiki page: fixer-compile-gate');
+  Writeln('  drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]');
+  Writeln('       see wiki page: create-overload');
   Writeln('  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]');
   Writeln('       see wiki page: extract-interface');
   Writeln('  drag-lint gain [--since yyyy-mm-dd] [--json]');

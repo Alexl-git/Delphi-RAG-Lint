@@ -144,7 +144,7 @@ uses
   System.Classes, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
-  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
 
 const
   CRoutineKinds = '''method'',''function'',''procedure'',''constructor'',''destructor''';
@@ -156,7 +156,6 @@ const
   CCrLf             = #13#10;
   CNoGroup          = -1;
   CAdded            = -1;     // Map entry of the added parameter
-  CMaskString       = #1;     // TMaskedSource's mark for a string literal character (RedundantCast's CMaskString)
 
 type
   /// <summary>One parameter as declared.</summary>
@@ -188,10 +187,7 @@ type
   end;
 
   /// <summary>One argument of a call: offsets of its first and last character.</summary>
-  TArgSpan = record
-    First: Integer;
-    Last: Integer;
-  end;
+  TArgSpan = TTextSpan;
 
   /// <summary>The span an edit occupies, for the overlap check.</summary>
   TEditSpan = record
@@ -297,105 +293,6 @@ begin
 end;
 
 { ---- text helpers ------------------------------------------------------------------------------------------------- }
-
-function IsIdentChar(pC: Char): Boolean;
-begin
-  Result:= CharInSet(pC, ['A'..'Z', 'a'..'z', '0'..'9', '_']);
-end;
-
-function IsBlank(pC: Char): Boolean;
-begin
-  Result:= CharInSet(pC, [' ', #9, #10, #13]);
-end;
-
-function SkipBlanks(pSrc: TMaskedSource; pAt: Integer): Integer;
-begin
-  Result:= pAt;
-  while (Result <= Length(pSrc.Masked)) and IsBlank(pSrc.Masked[Result]) do Inc(Result);
-end;
-
-{ The offset of the ')' matching the '(' at pOpen, nesting () and []; 0 when there is none. }
-function MatchParen(pSrc: TMaskedSource; pOpen: Integer): Integer;
-begin
-  var Depth:= 0;
-  for var I:= pOpen to Length(pSrc.Masked) do
-    case pSrc.Masked[I] of
-      '(', '[': Inc(Depth);
-      ')', ']':
-        begin
-          Dec(Depth);
-          if Depth = 0 then Exit(if pSrc.Masked[I] = ')' then I else 0);
-        end;
-    end;
-  Result:= 0;
-end;
-
-{ pFirst..pLast with comments dropped and every run of blanks outside a string literal folded into one space. }
-function CleanSlice(pSrc: TMaskedSource; pFirst, pLast: Integer): string;
-begin
-  var SB:= TStringBuilder.Create;
-  try
-    var Pending:= False;
-    for var I:= pFirst to pLast do
-    begin
-      var M:= pSrc.Masked[I];
-      if M = CMaskString then
-        SB.Append(pSrc.Text[I])
-      else if IsBlank(M) then
-        Pending:= SB.Length > 0
-      else
-      begin
-        if Pending then SB.Append(' ');
-        Pending:= False;
-        SB.Append(M);
-      end;
-    end;
-    Result:= SB.ToString;
-  finally
-    SB.Free;
-  end;
-end;
-
-{ Top-level separators pSep in pFirst..pLast (outside () and []); returns the pieces as spans, empty pieces kept. }
-function SplitTop(pSrc: TMaskedSource; pFirst, pLast: Integer; pSep: Char): TArray<TArgSpan>;
-begin
-  Result:= nil;
-  var Depth:= 0;
-  var Start:= pFirst;
-  for var I:= pFirst to pLast do
-  begin
-    var C:= pSrc.Masked[I];
-    if CharInSet(C, ['(', '[']) then Inc(Depth)
-    else if CharInSet(C, [')', ']']) then Dec(Depth)
-    else if (C = pSep) and (Depth = 0) then
-    begin
-      var S: TArgSpan;
-      S.First:= Start;
-      S.Last:= I - 1;
-      Result:= Result + [S];
-      Start:= I + 1;
-    end;
-  end;
-  var S: TArgSpan;
-  S.First:= Start;
-  S.Last:= pLast;
-  Result:= Result + [S];
-end;
-
-{ The offset of the first top-level pChar in pFirst..pLast, or 0; ':' never matches the ':' of ':='. }
-function FindTop(pSrc: TMaskedSource; pFirst, pLast: Integer; pChar: Char): Integer;
-begin
-  var Depth:= 0;
-  for var I:= pFirst to pLast do
-  begin
-    var C:= pSrc.Masked[I];
-    if CharInSet(C, ['(', '[']) then Inc(Depth)
-    else if CharInSet(C, [')', ']']) then Dec(Depth)
-    else if (C = pChar) and (Depth = 0) and not ((C = ':') and (I < pLast) and (pSrc.Masked[I + 1] = '=')) then
-      Exit(I);
-  end;
-  Result:= 0;
-end;
 
 { The items of the parameter list between pOpen '(' and pClose ')'. False when a group cannot be read with certainty
   (an attribute, a name that is not an identifier). }
@@ -525,13 +422,6 @@ begin
     I:= J;
   end;
   Result:= False;
-end;
-
-function HasWord(const pText, pWord: string): Boolean;
-begin
-  Result:= False;
-  for var W in LowerCase(pText).Split([' ', ';', ',', #9]) do
-    if W = pWord then Exit(True);
 end;
 
 { ---- TSigPlanner -------------------------------------------------------------------------------------------------- }

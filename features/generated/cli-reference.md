@@ -448,6 +448,34 @@ Described in:
 * [Create helper class](../../docs/wiki/Create-helper-class.md)
 * [extract-method and create-enum-helper through the compile gate by default](../../docs/wiki/fixer-compile-gate.md)
 
+### create-overload
+
+Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate.
+
+```text
+drag-lint create-overload --name <QName[/N]> --signature "<parameter list>" [--body-args "<a,b>"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--name` | `<QName[/N]>` |  |  |
+| `--signature` | `<parameter list>` |  |  |
+| `--body-args` | `<a,b>` |  |  |
+| `--db` | `<db>` |  |  |
+| `--plan` |  |  |  |
+| `--apply` |  |  |  |
+| `--preview-json` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
+| `--platform` | `<p>` |  |  |
+| `--rsvars` | `<bat>` |  |  |
+| `--build-timeout` | `<s>` |  |  |
+| `--library-db` | `<db>` |  |  |
+| `--no-compile-gate` |  |  |  |
+| `--no-backup` |  |  |  |
+| `--json` |  |  |  |
+
+Described in [Create Overload: a second routine of the same name whose body calls the original](../../docs/wiki/create-overload.md).
+
 ### cycles
 
 Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them.

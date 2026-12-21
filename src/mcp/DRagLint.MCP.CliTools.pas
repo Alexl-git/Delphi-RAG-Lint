@@ -1,8 +1,8 @@
 unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
-  find_callees, index_status and reindex, and seven plan-only refactoring tools (safe_delete, extract_method,
-  extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) that return refactor-preview/1.
+  find_callees, index_status and reindex, and eight plan-only refactoring tools (safe_delete, extract_method,
+  extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
   verb's own --json document. That is deliberate: the verbs write to the console, and a second
@@ -131,6 +131,7 @@ const
   T_NARROW_PARAM = 'narrow_param'  ;
   T_UNWITH       = 'unwith'        ;
   T_ENUM_HELPER  = 'create_enum_helper';
+  T_CREATE_OVERLOAD = 'create_overload';
 
   { The extract_interface options F26 will honour; until it merges they are refused by name. }
   A_CLASSES  = 'classes'  ;
@@ -146,7 +147,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..13] of TToolSpec = (
+  TOOLS: array[0..14] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -202,10 +203,12 @@ const
        + 'To apply, run the apply_cmd on the command line.'),
     (Name: T_ENUM_HELPER; Verb: 'create-enum-helper'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "generate a helper for this enum". Previews a Byte-family record helper for one '
-       + 'enum type (qname). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
+       + 'enum type (qname). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
+    (Name: T_CREATE_OVERLOAD; Verb: 'create-overload'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "add an overload of this routine". Previews a new overload of one routine (name) with the parameter list signature, whose body calls the existing routine with the values body_args. Refuses, with a named code, whenever the new overload could change what an existing call means or the routine is published, a message method, an interface method or external. Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..47] of TArgSpec = (
+  ARGS: array[0..50] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -265,7 +268,11 @@ const
 
     (Tool: T_ENUM_HELPER; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'The qualified name of the enum type'),
     (Tool: T_ENUM_HELPER; Name: 'methods'; Switch: '--methods'; Kind: akText; Help: 'Comma list of helper methods to generate (optional)'),
-    (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)')
+    (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)'),
+
+    (Tool: T_CREATE_OVERLOAD; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the routine (e.g. Unit.TClass.Method); add /N when several overloads exist (N = parameter count)'),
+    (Tool: T_CREATE_OVERLOAD; Name: 'signature'; Switch: '--signature'; Kind: akText; Required: True; Help: 'The new overload''s parameter list as declared, without parentheses (e.g. A: Integer)'),
+    (Tool: T_CREATE_OVERLOAD; Name: 'body_args'; Switch: '--body-args'; Kind: akText; Help: 'The values the new body passes, one per parameter of the existing routine, comma separated; an empty entry = the new parameter of the same name (optional)')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }
@@ -444,7 +451,7 @@ begin
       for var S: string in pServed do
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
-  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER]) then Dbs:= Copy(Dbs, 0, 1);
+  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD]) then Dbs:= Copy(Dbs, 0, 1);
   if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do

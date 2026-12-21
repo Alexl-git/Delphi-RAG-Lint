@@ -968,7 +968,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
 | [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 140 (+ 724 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
-| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 25 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
+| [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
 | [Graphs and reports](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#graphs-and-reports) | 40 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#graphs-and-reports) |
 | [Diagrams and charts](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#diagrams-and-charts) | 8 (+ 46 questions) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#diagrams-and-charts) |
@@ -1271,6 +1271,7 @@ warning and hint counts of both builds, every error line, and the warnings / hin
 
 | [`extract-method`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/extract-method) `--in <f> --from-line --to-line --name <n>` | Pull a statement run into a new method | `--apply` |
 | [`unwith`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/unwith) `--db <db> [--in <f> [--line <n>]] --plan` | Remove `with` blocks, proved binding by binding; every refusal named | `--apply --project` |
+| [`create-overload`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/create-overload) `--db <db> --name <QName[/N]> --signature "<params>" [--body-args "<a,b>"] --plan` | Add an overload of a routine whose body calls the original; every refusal a named code | `--apply --project`, `--preview-json` |
 | [`narrow-param`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/narrow-param) `--routine <QName> [--param <name>] --plan --db <db>` | Retype a class-typed parameter to the deepest ancestor its uses need; every refusal named | `--all`, `--apply --project`, `--show-bound` (each member binding with its reason); without `--project` the index's own project bounds the plan |
 | [`extract-interface`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/extract-interface) `--class <name> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] --plan --db <db>` | Declare an interface from the members of a class the project uses and add it to the class: plan by default, `--apply` through a scratch build and the compile gate; after a re-index, `--retype-consumer` retypes one parameter to it when the class never counts references |
 | [`lazy-init`](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/lazy-init) `(--unit <name> | --all) --plan --db <db>` | First phase of moving heavy initialization: names the heavy statements and globals; `--apply` moves the body verbatim into a run-once routine, through a scratch build and the compile gate; `--defer` (one `--unit`) moves the call to the first use |
@@ -1478,6 +1479,7 @@ CLI-only verbs).
 | `narrow_param` | Preview narrowing a parameter type (plan only, never applies); returns the refactor-preview/1 JSON of `narrow-param` (preview) |
 | `unwith` | Preview removing with blocks (plan only, never applies); returns the refactor-preview/1 JSON of `unwith` (preview) |
 | `create_enum_helper` | Preview a record helper for an enum (plan only, never applies); returns the refactor-preview/1 JSON of `create-enum-helper` (preview) |
+| `create_overload` | Preview an overload of a routine whose body calls the original (plan only, never applies); returns the refactor-preview/1 JSON of `create-overload` (preview) |
 
 ### Lint rule pack (724 rules)
 
