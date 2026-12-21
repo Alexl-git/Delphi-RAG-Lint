@@ -437,6 +437,41 @@ type
   TArgShape = (asUnknown, asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit,
     asNilLit, asSetLit, asIntVar, asFloatVar, asStrVar, asCharVar, asBoolVar);
 
+  /// <summary>2.2 EXPRTYPE: what the expression typer made of one call argument -- not typed, an integer, a
+  /// float, a Boolean value (a typed Boolean variable / field / Result; never an expression).</summary>
+  TNumArgKind = (nkNone, nkInt, nkFloat, nkBool);
+
+  /// <summary>2.2 EXPRTYPE: the numeric type of one call ARGUMENT expression, as far as the resolver's small
+  /// expression typer reads it (TCallResolver.NumArgType) -- what Delphi's overload ranking for ordinal and float
+  /// parameters needs.</summary>
+  /// <remarks>
+  /// Kind nkNone = not typed (any doubt). For nkInt either Lit (an integer literal: LitNeg and LitMag are its
+  /// sign and magnitude) or the range Lo..Hi of a built-in integer type (Integer for a sum of Integer-range
+  /// operands, Int64 when one is an Int64). For nkFloat, FloatRank is 1 Single, 2 Double, 3 Extended, or 0 for a
+  /// float of no known type (a real constant, a `/`, a sum with a float operand). A plain value record.
+  /// </remarks>
+  TNumArgType = record
+    /// <summary>Not typed, integer or float.</summary>
+    Kind     : TNumArgKind;
+    /// <summary>nkInt: True for an integer literal (LitNeg / LitMag), False for a typed value (Lo / Hi).</summary>
+    Lit      : Boolean;
+    /// <summary>nkInt literal: a negative value.</summary>
+    LitNeg   : Boolean;
+    /// <summary>nkInt literal: the magnitude.</summary>
+    LitMag   : UInt64;
+    /// <summary>nkInt value: the lowest value of its type.</summary>
+    Lo       : Int64;
+    /// <summary>nkInt value: the highest value of its type.</summary>
+    Hi       : UInt64;
+    /// <summary>nkFloat: 1 Single, 2 Double, 3 Extended, 0 unknown.</summary>
+    FloatRank: Integer;
+    /// <summary>nkInt value: the type's entry in the resolver's integer table (Integer for a sum of Integer-range
+    /// operands); -1 for a literal or any other argument. A parameter of the same entry is an exact match.</summary>
+    Idx      : Integer;
+    /// <summary>A VARIABLE (a local, parameter, field, element or Result) -- what a var / out parameter needs.</summary>
+    IsVar    : Boolean;
+  end;
+
   /// <summary>Item 4 (resolver 1.16.0-alpha, spec 2026-10-28-untypable-receivers
   /// s.4.1): the receiver's declared type as TEXT, as far as the ladder reached
   /// it -- whether or not that type has a symbol in this index.</summary>
@@ -730,6 +765,8 @@ type
     // X9 (1.63): per argument, the type SYMBOL id TypeReceiverCore gave it (0 =
     // no symbol in this index); filled with FSiteArgTypes.
     FSiteArgTypeIds : TArray<Int64>;
+    // 2.2 EXPRTYPE: per argument of the same site, its source text (LexCallArguments); filled with FSiteShapes.
+    FSiteArgTexts   : TArray<string>;
     FSiteShapesState: Integer;
     // Per-run counters of the bare member-read pass.
     FMemberReadStats: TMemberReadStats;
@@ -2782,6 +2819,45 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NarrowByExactArgTypes(AFit: TList<TSymbol>; AArgCount: Integer);
+    /// <summary>2.2 EXPRTYPE: the numeric type of one argument expression -- an integer literal (decimal, or hex up
+    /// to High(Integer)), a real constant, a typed local / parameter / field / function result (VariableArgShape),
+    /// a cast to a built-in integer or float type, Length / SizeOf (Integer) and Round / Trunc (Int64), brackets,
+    /// unary + / -, and + - * div mod / over such operands; the enclosing function's Result. A variable of the plain
+    /// Boolean type is nkBool (its exact overload beats a Variant; nothing numeric takes it).</summary>
+    /// <param name="AArg">The argument text as LexCallArguments returns it.</param>
+    /// <param name="ADepth">Recursion depth; 0 at the top.</param>
+    /// <returns>The type; Kind nkNone for anything else (shl / shr / and / or / xor / not, comparisons, a
+    /// string, a pointer, a named type, NativeInt, Currency, Real, a Cardinal / UInt64 operand of an
+    /// operator, an all-literal operator expression).</returns>
+    /// <remarks>Delphi's rules as modelled: an operator over operands whose types all fit Integer yields
+    /// Integer; with an Int64 operand (or a literal past Integer) Int64; `/` and any float operand a float of
+    /// no known type. Doubt is nkNone, never a guess.</remarks>
+    function NumArgType(const AArg: string; ADepth: Integer): TNumArgType;
+    /// <summary>2.2 EXPRTYPE: the type of ONE operand of NumArgType (no top-level operator): a signed operand, a
+    /// bracketed expression, an integer / hex / real literal, Result, a typed designator, a cast or a fixed-type
+    /// intrinsic.</summary>
+    /// <param name="S">The trimmed operand text.</param>
+    /// <param name="ADepth">Recursion depth, passed on to NumArgType.</param>
+    /// <returns>The type; Kind nkNone for anything else.</returns>
+    function NumOperandType(const S: string; ADepth: Integer): TNumArgType;
+    /// <summary>2.2 EXPRTYPE: Delphi's overload ranking for ORDINAL and FLOAT parameters -- among same-arity
+    /// candidates that differ only where every argument is typed (NumArgType), keeps the one whose parameter
+    /// type is the argument's own type, or else has the smallest range that holds the argument, at every such
+    /// position. An untyped var / out parameter takes any typed variable; a typed one only its own type.</summary>
+    /// <param name="AFit">Candidates left by the shape and exact-type narrowing; narrowed to one or left
+    /// unchanged.</param>
+    /// <param name="AArgCount">The arity the site was decided on.</param>
+    /// <remarks>
+    /// A candidate whose parameter is a string, char, Boolean or open array (or an integer for a float
+    /// argument) cannot take the argument and is dropped; one whose integer range does not hold it ranks below
+    /// any that does; a float parameter ranks above every integer one and a Variant above all. The winner must
+    /// be at least as good as every other holding candidate at EVERY differing position. Declines (AFit
+    /// unchanged) on an untyped argument, a var / out, named, pointer, untyped or NativeInt parameter, two
+    /// integer ranges neither of which holds the other (Integer vs Cardinal for a Byte), different float types
+    /// for a float of unknown type, or an integer argument with only float candidates. Call after
+    /// SiteArgShapes has read the site.
+    /// </remarks>
+    procedure NarrowByNumericRanking(AFit: TList<TSymbol>; AArgCount: Integer);
     /// <summary>rb5-ovl: the argument shapes of the site ResolveOne is on, read
     /// once per site with LexCallArguments.</summary>
     /// <param name="AArgCount">The count arity was decided on.</param>
@@ -7773,6 +7849,7 @@ begin
     SetLength(FSiteShapes, Length(Args));
     SetLength(FSiteArgTypes, Length(Args));
     SetLength(FSiteArgTypeIds, Length(Args));
+    FSiteArgTexts:= Args;
     for var i:= 0 to High(Args) do
     begin
       FSiteShapes[i]    := ArgShapeOfText(Args[i]);
@@ -7904,6 +7981,7 @@ begin
   end;
   PreferStringOverloads(AFit, Shapes, AArgCount); { 2.2 X2 }
   NarrowByExactArgTypes(AFit, AArgCount);
+  NarrowByNumericRanking(AFit, AArgCount); { 2.2 EXPRTYPE }
 end;
 
 // The type half of one ParamTypeKey group (`modifier:type` -> `type`).
@@ -7986,6 +8064,621 @@ begin
   finally
     Keep.Free;
   end;
+end;
+
+const
+  { 2.2 EXPRTYPE: the built-in integer types (Windows), comma-delimited names, with the bounds below. One entry is
+    one type: Integer, Longint, Int32 and FixedInt are one type on Windows, Cardinal, LongWord, UInt32, DWORD and
+    FixedUInt another. NativeInt / NativeUInt (NUM_NATIVE and up) are the target's width: their bounds are the
+    range they have on EVERY target (Integer / Cardinal), and they rank only by exact identity. }
+  NUM_INT_NAMES: array[0..9] of string = (
+    ',shortint,int8,', ',byte,uint8,', ',smallint,int16,', ',word,uint16,',
+    ',integer,longint,int32,fixedint,', ',cardinal,longword,uint32,dword,fixeduint,', ',int64,', ',uint64,',
+    ',nativeint,', ',nativeuint,');
+  NUM_INT_LO: array[0..9] of Int64 = (Low(ShortInt), 0, Low(SmallInt), 0, Low(Integer), 0, Low(Int64), 0,
+    Low(Integer), 0);
+  NUM_INT_HI: array[0..9] of UInt64 = (High(ShortInt), High(Byte), High(SmallInt), High(Word), High(Integer),
+    High(Cardinal), High(Int64), High(UInt64), High(Integer), High(Cardinal));
+  NUM_INTEGER   = 4; { index of Integer in NUM_INT_NAMES }
+  NUM_INT64     = 6; { index of Int64 }
+  NUM_NATIVE    = 8; { first target-width entry }
+  NUM_MAX_DEPTH = 8;
+  { 2.2 EXPRTYPE: the type key NarrowByNumericRanking gives a named parameter type no number is ever passed to. }
+  NUM_NEVER_KEY = '@never';
+
+{ 2.2 EXPRTYPE: the NUM_INT_NAMES index of a type key ('system.integer' -> 4), -1 for any other type. }
+function NumIntIndex(const AKey: string): Integer;
+begin
+  var Leaf: string:= ',' + TypeKeyLeaf(LowerCase(AKey)) + ',';
+  for var i:= Low(NUM_INT_NAMES) to High(NUM_INT_NAMES) do
+    if NUM_INT_NAMES[i].Contains(Leaf) then Exit(i);
+  Result:= -1;
+end;
+
+{ 2.2 EXPRTYPE: 1 Single, 2 Double, 3 Extended, 0 any other type (Real, Currency, Comp, Real48 are not ranked). }
+function NumFloatRank(const AKey: string): Integer;
+begin
+  Result:= IndexStr(TypeKeyLeaf(LowerCase(AKey)), ['single', 'double', 'extended']) + 1;
+end;
+
+function NumNone: TNumArgType;
+begin
+  Result    := Default(TNumArgType);
+  Result.Idx:= -1;
+end;
+
+function NumOfIntIndex(AIndex: Integer): TNumArgType;
+begin
+  Result     := NumNone;
+  if not InRange(AIndex, Low(NUM_INT_LO), High(NUM_INT_LO)) then Exit;
+  Result.Kind:= nkInt;
+  Result.Idx := AIndex;
+  Result.Lo  := NUM_INT_LO[AIndex];
+  Result.Hi  := NUM_INT_HI[AIndex];
+end;
+
+function NumFloat(ARank: Integer): TNumArgType;
+begin
+  Result          := NumNone;
+  Result.Kind     := nkFloat;
+  Result.FloatRank:= ARank;
+end;
+
+function NumLiteral(AMagnitude: UInt64): TNumArgType;
+begin
+  Result       := NumNone;
+  Result.Kind  := nkInt;
+  Result.Lit   := True;
+  Result.LitMag:= AMagnitude;
+end;
+
+{ 2.2 EXPRTYPE: does the integer argument AArg (a literal or a typed value) fit the range ALo..AHi? }
+function NumIntFits(const AArg: TNumArgType; ALo: Int64; AHi: UInt64): Boolean;
+begin
+  if not AArg.Lit then Exit((AArg.Lo >= ALo) and (AArg.Hi <= AHi));
+  if not AArg.LitNeg then Exit(AArg.LitMag <= AHi);
+  { -LitMag >= ALo  <=>  LitMag - 1 <= -(ALo + 1), computed without overflow }
+  Result:= (ALo < 0) and (AArg.LitMag - 1 <= UInt64(-(ALo + 1)));
+end;
+
+{ 2.2 EXPRTYPE: the result type of + - * div mod over integer / float operands: Integer when every integer operand
+  fits Integer (Byte + Byte is an Integer), Int64 when one is an Int64 or a literal past Integer, a float of no
+  known type when one is a float. nkNone when an operand is untyped, a Cardinal / UInt64 / NativeInt value
+  (mixed-sign and target-width promotion are not modelled), or every operand is a literal (constant folding is
+  not modelled). }
+function NumCombine(const AOps: TArray<TNumArgType>): TNumArgType;
+var
+  AllLit, AnyFloat, AnyBig: Boolean;
+begin
+  AllLit  := True;
+  AnyFloat:= False;
+  AnyBig  := False;
+  for var Op: TNumArgType in AOps do
+  begin
+    if (Op.Kind in [nkNone, nkBool]) or (Op.Idx >= NUM_NATIVE) then Exit(NumNone);
+    if Op.Kind = nkFloat then AnyFloat:= True
+    else if not NumIntFits(Op, Low(Integer), High(Integer)) then
+    begin
+      if not ((Op.Lit and NumIntFits(Op, Low(Int64), High(Int64))) or (Op.Idx = NUM_INT64)) then Exit(NumNone);
+      AnyBig:= True;
+    end;
+    AllLit:= AllLit and (Op.Kind = nkInt) and Op.Lit;
+  end;
+  Result:=
+    if AllLit then NumNone
+    else if AnyFloat then NumFloat(0)
+    else if AnyBig then NumOfIntIndex(NUM_INT64)
+    else NumOfIntIndex(NUM_INTEGER);
+end;
+
+{ 2.2 EXPRTYPE: AText is `Head( ... )` with the bracket opened after Head closing at the last character; AHead is
+  the dotted name before it, AInner the text between. }
+function SplitCallText(const AText: string; out AHead, AInner: string): Boolean;
+var
+  Open, Depth: Integer;
+begin
+  Result:= False;
+  AHead := '';
+  AInner:= '';
+  Open  := Pos('(', AText);
+  if (Open < 2) or (AText[Length(AText)] <> ')') then Exit;
+  AHead:= Trim(Copy(AText, 1, Open - 1));
+  if not TRegEx.IsMatch(AHead, '^[A-Za-z_][A-Za-z0-9_.]*$') then Exit;
+  Depth:= 0;
+  for var i:= Open to Length(AText) do
+  begin
+    if AText[i] = '(' then Inc(Depth)
+    else if AText[i] = ')' then
+    begin
+      Dec(Depth);
+      if (Depth = 0) and (i < Length(AText)) then Exit;
+    end;
+  end;
+  AInner:= Copy(AText, Open + 1, Length(AText) - Open - 1);
+  Result:= Depth = 0;
+end;
+
+{ 2.2 EXPRTYPE: the numeric (or plain Boolean) type of a declared type text ('Integer', 'System.Double'); nkNone for
+  any other. }
+function NumOfTypeKey(const AKey: string): TNumArgType;
+begin
+  var Idx: Integer:= NumIntIndex(AKey);
+  if SameText(TypeKeyLeaf(LowerCase(AKey)), 'boolean') then
+  begin
+    Result     := NumNone;
+    Result.Kind:= nkBool;
+    Exit;
+  end;
+  Result:=
+    if Idx >= 0 then NumOfIntIndex(Idx)
+    else if NumFloatRank(AKey) > 0 then NumFloat(NumFloatRank(AKey))
+    else NumNone;
+end;
+
+const
+  { 2.2 EXPRTYPE: the words that make an argument expression something the typer does not model. }
+  NUM_BAD_WORDS: array[0..8] of string = ('or', 'xor', 'and', 'shl', 'shr', 'not', 'in', 'is', 'as');
+
+{ 2.2 EXPRTYPE: the end of the number literal that starts at AStart (digits, a fraction, an exponent). }
+function NumLiteralEnd(const S: string; AStart: Integer): Integer;
+begin
+  Result:= AStart;
+  while (Result <= Length(S)) and CharInSet(S[Result], ['0'..'9', '.']) do Inc(Result);
+  if (Result < Length(S)) and CharInSet(S[Result], ['e', 'E']) then
+  begin
+    Inc(Result);
+    if (Result <= Length(S)) and CharInSet(S[Result], ['+', '-']) then Inc(Result);
+    while (Result <= Length(S)) and CharInSet(S[Result], ['0'..'9']) do Inc(Result);
+  end;
+end;
+
+{ 2.2 EXPRTYPE: one character at bracket depth 0 of ScanNumOperators -- a number, a word, an operator or a blank.
+  ANext is where the scan goes on; an operator joins ACuts.AddCuts / AddOps (`+` `-`) or MulCuts / MulOps (`*` `/`
+  div mod). False for what the typer does not model: a NUM_BAD_WORDS word, `*` / `/` with no operand before it,
+  `= < > @ ^ # :` and the rest. }
+type
+  { 2.2 EXPRTYPE: the operators ScanNumOperators found, per level: positions and spellings. }
+  TNumCuts = record
+    AddCuts, MulCuts: TArray<Integer>;
+    AddOps, MulOps  : TArray<string>;
+  end;
+
+function ScanTopLevelChar(const S: string; I: Integer; out ANext: Integer; var APrevOperand: Boolean;
+  var ACuts: TNumCuts): Boolean;
+begin
+  Result:= True;
+  ANext := I + 1;
+  var C: Char:= S[I];
+  if CharInSet(C, ['0'..'9']) and not APrevOperand then
+  begin
+    ANext       := NumLiteralEnd(S, I);
+    APrevOperand:= True;
+  end
+  else if C = '$' then
+  begin
+    while (ANext <= Length(S)) and CharInSet(S[ANext], ['0'..'9', 'a'..'f', 'A'..'F']) do Inc(ANext);
+    APrevOperand:= True;
+  end
+  else if IsIdentStart(C) then
+  begin
+    while (ANext <= Length(S)) and (IsIdentPart(S[ANext]) or (S[ANext] = '.')) do Inc(ANext);
+    var W: string:= LowerCase(Copy(S, I, ANext - I));
+    var IsOp: Boolean:= APrevOperand and MatchStr(W, ['div', 'mod']);
+    Result:= not MatchStr(W, NUM_BAD_WORDS);
+    if IsOp then
+    begin
+      ACuts.MulCuts:= ACuts.MulCuts + [I];
+      ACuts.MulOps := ACuts.MulOps + [W];
+    end;
+    APrevOperand:= not IsOp;
+  end
+  else if CharInSet(C, ['+', '-']) then
+  begin
+    if APrevOperand then { else a unary sign }
+    begin
+      ACuts.AddCuts:= ACuts.AddCuts + [I];
+      ACuts.AddOps := ACuts.AddOps + [C];
+    end;
+    APrevOperand:= False;
+  end
+  else if CharInSet(C, ['*', '/']) then
+  begin
+    Result  := APrevOperand;
+    ACuts.MulCuts:= ACuts.MulCuts + [I];
+    ACuts.MulOps := ACuts.MulOps + [C];
+    APrevOperand:= False;
+  end
+  else Result:= CharInSet(C, [' ', #9, #13, #10]);
+end;
+
+{ 2.2 EXPRTYPE: the top-level operators of S (bracket depth 0, quoted text skipped): ACuts / AOps hold the loosest
+  level present -- the additive `+` / `-` when there is one, else `*` `/` div mod; both empty for one operand.
+  False for anything the typer does not model (ScanTopLevelChar), a string operand at depth 0, unbalanced
+  brackets. }
+function ScanNumOperators(const S: string; out ACuts: TArray<Integer>; out AOps: TArray<string>): Boolean;
+var
+  Found         : TNumCuts;
+  I, Next, Depth: Integer;
+  PrevOperand     : Boolean;
+begin
+  Result     := True;
+  Found      := Default(TNumCuts);
+  Depth      := 0;
+  PrevOperand:= False;
+  I          := 1;
+  while Result and (I <= Length(S)) do
+  begin
+    Next:= I + 1;
+    case S[I] of
+      '''':      begin
+                   Result:= Depth > 0; { a string operand }
+                   while (Next <= Length(S)) and (S[Next] <> '''') do Inc(Next);
+                   Inc(Next);
+                 end;
+      '(', '[':  begin
+                   Inc(Depth);
+                   PrevOperand:= False;
+                 end;
+      ')', ']':  begin
+                   Dec(Depth);
+                   PrevOperand:= True;
+                 end;
+    else
+      if Depth = 0 then Result:= ScanTopLevelChar(S, I, Next, PrevOperand, Found);
+    end;
+    I:= Next;
+  end;
+  Result:= Result and (Depth = 0);
+  ACuts := if Found.AddCuts <> nil then Found.AddCuts else Found.MulCuts;
+  AOps  := if Found.AddCuts <> nil then Found.AddOps else Found.MulOps;
+end;
+
+{ 2.2 EXPRTYPE: the type of `-X` / `+X`: a literal keeps its value (negated), an integer value promotes like an
+  operand of + (-B is an Integer, -J an Int64), a float stays a float of no known type, a Boolean is nothing. }
+function NumSigned(const AOperand: TNumArgType; ANegate: Boolean): TNumArgType;
+begin
+  Result:= AOperand;
+  if (AOperand.Kind = nkInt) and AOperand.Lit then
+    Result.LitNeg:= if ANegate then (not AOperand.LitNeg) and (AOperand.LitMag > 0) else AOperand.LitNeg
+  else if AOperand.Kind = nkInt then Result:= NumCombine([AOperand, NumOfIntIndex(NUM_INTEGER)])
+  else if AOperand.Kind = nkFloat then Result:= NumFloat(0)
+  else Result:= NumNone;
+end;
+
+{ 2.2 EXPRTYPE: `Head(...)` the designator typing did not read -- a cast to a built-in numeric or Boolean type, or
+  an intrinsic of a fixed result type (Length / SizeOf Integer, Round / Trunc Int64). }
+function NumOfCallHead(const AHead: string): TNumArgType;
+begin
+  Result:= NumOfTypeKey(AHead);
+  if Result.Kind <> nkNone then Exit;
+  if MatchText(AHead, ['Length', 'SizeOf']) then Result:= NumOfIntIndex(NUM_INTEGER)
+  else if MatchText(AHead, ['Round', 'Trunc']) then Result:= NumOfIntIndex(NUM_INT64);
+end;
+
+function TCallResolver.NumOperandType(const S: string; ADepth: Integer): TNumArgType;
+var
+  Head, Inner, Key: string;
+  Mag             : UInt64;
+  TypeId          : Int64;
+  Declined        : Boolean;
+begin
+  Result:= NumNone;
+  if CharInSet(S[1], ['+', '-']) then Result:= NumSigned(NumArgType(Copy(S, 2, MaxInt), ADepth + 1), S[1] = '-')
+  else if (S[1] = '(') and SplitCallText('X' + S, Head, Inner) then Result:= NumArgType(Inner, ADepth + 1)
+  else if TRegEx.IsMatch(S, '^\d+$') then
+  begin
+    if TryStrToUInt64(S, Mag) then Result:= NumLiteral(Mag);
+  end
+  else if TRegEx.IsMatch(S, '^\$[0-9A-Fa-f]+$') then
+  begin
+    { a hex constant past High(Integer) is typed by rules this does not model }
+    if TryStrToUInt64(S, Mag) and (Mag <= UInt64(High(Integer))) then Result:= NumLiteral(Mag);
+  end
+  else if ArgShapeOfText(S) = asFloatLit then Result:= NumFloat(0)
+  else if SameText(S, 'Result') then
+  begin
+    { the enclosing function's own result variable }
+    Key:= ResultTypeAt(FSiteRef, Declined);
+    if not Declined then Result:= NumOfTypeKey(StringReplace(Key, ' ', '', [rfReplaceAll]));
+    Result.IsVar:= Result.Kind <> nkNone;
+  end
+  else
+  begin
+    Key:= '';
+    if IsDesignatorArg(S) then VariableArgShape(S, Key, TypeId);
+    if Key <> '' then
+    begin
+      Result:= NumOfTypeKey(Key);
+      { a variable, a field or an element -- `F(X)` is a call or a cast and is never one }
+      Result.IsVar:= (Result.Kind <> nkNone) and not S.EndsWith(')');
+    end
+    else if SplitCallText(S, Head, Inner) and not Head.Contains('.') then Result:= NumOfCallHead(Head);
+  end;
+end;
+
+function TCallResolver.NumArgType(const AArg: string; ADepth: Integer): TNumArgType;
+var
+  Cuts    : TArray<Integer>;
+  Ops     : TArray<string>;
+  Operands: TArray<TNumArgType>;
+  P       : Integer;
+begin
+  Result:= NumNone;
+  var S: string:= Trim(AArg);
+  if (S = '') or (ADepth > NUM_MAX_DEPTH) or not ScanNumOperators(S, Cuts, Ops) then Exit;
+  if Cuts = nil then Exit(NumOperandType(S, ADepth));
+  if Length(Ops) <> Length(Cuts) then Exit; { ScanNumOperators adds them in pairs }
+  P:= 1;
+  for var K:= 0 to High(Cuts) do
+  begin
+    Operands:= Operands + [NumArgType(Copy(S, P, Cuts[K] - P), ADepth + 1)];
+    P       := Cuts[K] + Length(Ops[K]);
+  end;
+  Operands:= Operands + [NumArgType(Copy(S, P, MaxInt), ADepth + 1)];
+  Result:= NumCombine(Operands);
+  if (Result.Kind = nkInt) and MatchStr('/', Ops) then Result:= NumFloat(0); { `/` is a real division }
+end;
+
+type
+  { 2.2 EXPRTYPE: what one parameter is to a numeric argument. npExact is the argument's own type; npUntypedVar an
+    untyped var / out parameter taking a variable; npDoubt declines the whole narrowing. }
+  TNumParamClass = (npInt, npFloat, npVariant, npExact, npUntypedVar, npNever, npDoubt);
+
+  { 2.2 EXPRTYPE: one candidate's parameter at one differing position. }
+  TNumParam = record
+    Cls   : TNumParamClass;
+    Lo    : Int64;
+    Hi    : UInt64;
+    Rank  : Integer;
+    Native: Boolean; { NativeInt / NativeUInt: its range depends on the target }
+    Holds : Boolean; { the parameter's type holds the argument }
+  end;
+
+{ 2.2 EXPRTYPE: a dynamic array type key (TBytes, TCharArray, TArray<..>): never a number, never a numeric variable. }
+function NumIsKnownArray(const ATypeKey: string): Boolean;
+begin
+  Result:= StartsStr('tarray<', ATypeKey) or MatchStr(TypeKeyLeaf(ATypeKey), ['tbytes', 'tchararray']);
+end;
+
+{ 2.2 EXPRTYPE: is the parameter type ATypeKey (entry AIdx / float rank ARank) the argument's own type? Never for a
+  literal; a Boolean argument only for the plain Boolean type. }
+function NumIsExact(const AArg: TNumArgType; const ATypeKey: string; AIdx, ARank: Integer): Boolean;
+begin
+  var IntExact  : Boolean:= (AArg.Kind = nkInt) and (AIdx >= 0) and (AIdx = AArg.Idx);
+  var FloatExact: Boolean:= (AArg.Kind = nkFloat) and (ARank > 0) and (ARank = AArg.FloatRank);
+  var BoolExact : Boolean:= (AArg.Kind = nkBool) and (TypeKeyLeaf(ATypeKey) = 'boolean');
+  Result:= not AArg.Lit and (IntExact or FloatExact or BoolExact);
+end;
+
+{ 2.2 EXPRTYPE: a var / out parameter takes a VARIABLE of its exact type; an untyped one any variable. A known
+  other type (a built-in number, string, char, Boolean, array, pointer, Variant, a NUM_NEVER_KEY type) never; a
+  named type of unknown shape, or an argument that is no variable, is doubt. }
+function NumVarParamOf(const ATypeKey: string; const AArg: TNumArgType): TNumParam;
+begin
+  Result    := Default(TNumParam);
+  Result.Cls:= npDoubt;
+  if not AArg.IsVar then Exit;
+  var Idx : Integer:= NumIntIndex(ATypeKey);
+  var Rank: Integer:= NumFloatRank(ATypeKey);
+  var Known: Boolean:= (Idx >= 0) or (Rank > 0) or (ATypeKey = NUM_NEVER_KEY) or NumIsKnownArray(ATypeKey)
+    or (ParamFamily(ATypeKey) in [pfString, pfChar, pfBool, pfOpenArray, pfPChar, pfPointer, pfVariant]);
+  if NumIsExact(AArg, ATypeKey, Idx, Rank) then Result.Cls:= npExact
+  else if ATypeKey = '' then Result.Cls:= npUntypedVar
+  else if Known then Result.Cls:= npNever;
+  Result.Holds:= Result.Cls in [npExact, npUntypedVar];
+end;
+
+{ 2.2 EXPRTYPE: classifies one ParamTypeKey group (`modifier:type`, a named type already mapped by
+  NarrowByNumericRanking) against a numeric or Boolean argument. }
+function NumParamOf(const AParamKey: string; const AArg: TNumArgType): TNumParam;
+begin
+  Result    := Default(TNumParam);
+  Result.Cls:= npDoubt;
+  var Colon   : Integer:= Pos(':', AParamKey);
+  var Modifier: string := Copy(AParamKey, 1, Colon - 1);
+  var TypeKey : string := Copy(AParamKey, Colon + 1, MaxInt);
+  if Colon = 0 then Exit;
+  if MatchStr(Modifier, ['var', 'out']) then Exit(NumVarParamOf(TypeKey, AArg));
+  if (Modifier <> '') and (Modifier <> 'const') then Exit; { constref: not modelled }
+  var Idx : Integer:= NumIntIndex(TypeKey);
+  var Rank: Integer:= NumFloatRank(TypeKey);
+  if NumIsExact(AArg, TypeKey, Idx, Rank) then
+  begin
+    Result.Cls  := npExact;
+    Result.Holds:= True;
+  end
+  else if (Idx >= 0) and (AArg.Kind = nkInt) then
+  begin
+    Result.Cls   := npInt;
+    Result.Lo    := NUM_INT_LO[Idx];
+    Result.Hi    := NUM_INT_HI[Idx];
+    Result.Native:= Idx >= NUM_NATIVE;
+    Result.Holds := NumIntFits(AArg, Result.Lo, Result.Hi);
+  end
+  else if (Rank > 0) and (AArg.Kind <> nkBool) then
+  begin
+    Result.Cls  := npFloat;
+    Result.Rank := Rank;
+    Result.Holds:= (AArg.Kind = nkInt) or (AArg.FloatRank <= Rank);
+  end
+  { a float or Boolean for an integer, a Boolean for a float; a class, interface, enum, plain record or array }
+  else if (Idx >= 0) or (Rank > 0) or (TypeKey = NUM_NEVER_KEY) or NumIsKnownArray(TypeKey) then Result.Cls:= npNever
+  else
+    case ParamFamily(TypeKey) of
+      pfVariant: begin
+                   Result.Cls  := npVariant;
+                   Result.Holds:= True;
+                 end;
+      pfString, pfChar, pfOpenArray, pfPChar, pfPointer: Result.Cls:= npNever;
+      pfBool: if AArg.Kind <> nkBool then Result.Cls:= npNever; { ByteBool / WordBool / LongBool for a Boolean: doubt }
+    end;
+end;
+
+{ 2.2 EXPRTYPE: two integer parameters: W's range inside D's. A NativeInt is at least Integer wide on every target:
+  a range strictly inside its guaranteed one is smaller everywhere; an EQUAL one (Longint vs NativeInt on Win32)
+  only for a literal, which Delphi types Integer. A NativeInt W is never known to be better. }
+function NumIntAtLeastAsGood(const W, D: TNumParam; ALiteral: Boolean): Boolean;
+begin
+  var Within: Boolean:= (W.Lo >= D.Lo) and (W.Hi <= D.Hi);
+  var Strict: Boolean:= (W.Lo > D.Lo) or (W.Hi < D.Hi);
+  Result:=
+    if W.Native then False
+    else if D.Native then Within and (Strict or ALiteral)
+    else Within;
+end;
+
+{ 2.2 EXPRTYPE: is parameter W at least as good as parameter D for the argument (both hold it)? The argument's own
+  type first; a typed var before an untyped one; then integer ranges by containment (NumIntAtLeastAsGood); any
+  integer before a float before a Variant for an integer argument; floats by rank for a float of known type -- for
+  a float of unknown type, or an integer argument between two floats, only an equal rank. }
+function NumAtLeastAsGood(const W, D: TNumParam; const AArg: TNumArgType): Boolean;
+begin
+  Result:=
+    if W.Cls = npExact then True
+    else if D.Cls = npExact then False
+    else if (W.Cls = npUntypedVar) or (D.Cls = npUntypedVar) then W.Cls = D.Cls
+    else if D.Cls = npVariant then True
+    else if W.Cls = npVariant then False
+    else if (W.Cls = npInt) and (D.Cls = npInt) then NumIntAtLeastAsGood(W, D, AArg.Lit)
+    else if W.Cls = npInt then True
+    else if D.Cls = npInt then False
+    else if (AArg.Kind = nkFloat) and (AArg.FloatRank > 0) then W.Rank <= D.Rank
+    else W.Rank = D.Rank;
+end;
+
+procedure TCallResolver.NarrowByNumericRanking(AFit: TList<TSymbol>; AArgCount: Integer);
+var
+  Params: TArray<TArray<string>>;
+  Cls   : TArray<TArray<TNumParam>>;
+  Args  : TArray<TNumArgType>;
+  Diff  : TArray<Boolean>;
+  Live  : TArray<Boolean>;
+
+  // A NAMED parameter type as far as the ranking can place it: a class, interface or enum -- or a record that
+  // declares no `Implicit` operator -- never takes a number (NUM_NEVER_KEY); TDateTime / TDate / TTime are
+  // Doubles; anything else (an alias, a subrange, a record with operators, a type the index does not hold) stays
+  // as it is, which NumParamOf reads as doubt.
+  function MappedKey(const AParamKey: string; AFile: Int64): string;
+  begin
+    Result:= AParamKey;
+    var Colon  : Integer:= Pos(':', AParamKey);
+    var TypeKey: string := Copy(AParamKey, Colon + 1, MaxInt);
+    var Prefix : string := Copy(AParamKey, 1, Colon);
+    var Leaf   : string := TypeKeyLeaf(TypeKey);
+    if (Colon = 0) or (TypeKey = '') or (ParamFamily(TypeKey) <> pfOther) or NumIsKnownArray(TypeKey) then Exit;
+    if MatchStr(Leaf, ['tdatetime', 'tdate', 'ttime']) then Exit(Prefix + 'double');
+    if Leaf = 'tobject' then Exit(Prefix + NUM_NEVER_KEY); { System.pas is often not indexed }
+    var Id: Int64:= ResolveTypeNameToSymbol(TypeKey, AFile);
+    if Id <= 0 then Exit;
+    var Kind : TSymbolKind:= SymbolById(Id).Kind;
+    var Never: Boolean    := Kind in [skClass, skInterface, skEnum, skRecord];
+    var Kids : TList<TSymbol>:= if Kind = skRecord then ChildrenOf(Id) else nil;
+    if Kids <> nil then
+      for var K: TSymbol in Kids do
+        if SameText(K.Name, 'Implicit') then Never:= False;
+    if Never then Result:= Prefix + NUM_NEVER_KEY;
+  end;
+
+  // Params / Diff / Args: the candidates' parameter groups, the positions where they differ, the arguments there
+  // typed. False when a signature does not align with its arity, nothing differs, or a differing argument is
+  // untyped.
+  function ReadSite: Boolean;
+  var
+    Lo, Hi: Integer;
+  begin
+    Result:= False;
+    SetLength(Params, AFit.Count);
+    for var C:= 0 to AFit.Count - 1 do
+    begin
+      Params[C]:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      if not SignatureArityRange(AFit[C].Signature, Lo, Hi) or (Length(Params[C]) <> Hi) or (AArgCount > Hi) then Exit;
+    end;
+    SetLength(Diff, AArgCount);
+    SetLength(Args, AArgCount);
+    for var I:= 0 to AArgCount - 1 do
+    begin
+      for var C:= 1 to AFit.Count - 1 do
+        Diff[I]:= Diff[I] or (Params[C][I] <> Params[0][I]);
+      if Diff[I] then Args[I]:= NumArgType(FSiteArgTexts[I], 0);
+      if Diff[I] and (Args[I].Kind = nkNone) then Exit;
+      Result:= Result or Diff[I];
+    end;
+  end;
+
+  // Cls / Live: each candidate's parameter at each differing position; a candidate that cannot take an argument
+  // is not live, one whose type does not hold it ranks last. False on doubt.
+  function Classify: Boolean;
+  begin
+    Result:= True;
+    SetLength(Cls, Length(Params));
+    SetLength(Live, Length(Params));
+    for var C:= 0 to High(Params) do
+    begin
+      SetLength(Cls[C], AArgCount);
+      Live[C]:= True;
+      for var I:= 0 to AArgCount - 1 do
+        if Diff[I] then
+        begin
+          Cls[C][I]:= NumParamOf(MappedKey(Params[C][I], AFit[C].FileId), Args[I]);
+          Result   := Result and (Cls[C][I].Cls <> npDoubt);
+          Live[C]  := Live[C] and (Cls[C][I].Cls <> npNever);
+        end;
+    end;
+  end;
+
+  // A live candidate whose type holds the argument at every differing position.
+  function Holding(C: Integer): Boolean;
+  begin
+    Result:= Live[C];
+    for var I:= 0 to AArgCount - 1 do
+      if Diff[I] then Result:= Result and Cls[C][I].Holds;
+  end;
+
+  // An integer argument that only floats hold (the int-to-float pick), or a NativeInt argument no candidate takes
+  // as it is (its range is the target's): not modelled.
+  function Undecidable: Boolean;
+  begin
+    Result:= False;
+    for var I:= 0 to AArgCount - 1 do
+      if Diff[I] and (Args[I].Kind = nkInt) then
+      begin
+        var AnyInt  : Boolean:= False;
+        var AnyExact: Boolean:= False;
+        for var C:= 0 to High(Cls) do
+          if Holding(C) then
+          begin
+            AnyInt  := AnyInt or (Cls[C][I].Cls in [npInt, npExact, npUntypedVar]);
+            AnyExact:= AnyExact or (Cls[C][I].Cls = npExact);
+          end;
+        Result:= Result or not AnyInt or ((Args[I].Idx >= NUM_NATIVE) and not AnyExact);
+      end;
+  end;
+
+  // The one holding candidate at least as good as every other holding one at every differing position; -1 for
+  // none or a tie.
+  function Winner: Integer;
+  begin
+    Result:= -1;
+    for var W:= 0 to High(Cls) do
+    begin
+      var Best: Boolean:= Holding(W);
+      for var D:= 0 to High(Cls) do
+        if Best and (D <> W) and Holding(D) then
+          for var I:= 0 to AArgCount - 1 do
+            Best:= Best and (not Diff[I] or NumAtLeastAsGood(Cls[W][I], Cls[D][I], Args[I]));
+      if Best and (Result >= 0) then Exit(-1); { two candidates equally good: a tie }
+      if Best then Result:= W;
+    end;
+  end;
+
+begin
+  if (AFit.Count < 2) or (FSiteShapesState <> 1) or (Length(FSiteArgTexts) <> AArgCount) then Exit;
+  if not ReadSite or not Classify or Undecidable then Exit;
+  var W: Integer:= Winner;
+  if W < 0 then Exit;
+  var Keep: TSymbol:= AFit[W];
+  AFit.Clear;
+  AFit.Add(Keep);
 end;
 
 // A signature with its white space removed: what two declarations of one method

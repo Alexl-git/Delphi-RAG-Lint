@@ -1420,4 +1420,6 @@
 # superseded (bump): 2.0.0|fa29fb07ccf1f85334f1041fdf2bc9ed4518de41115d5769059eda56d63dfc39
 #   2026-12-21 INT21h G15B: Index.Manifest gains settings.rationaleMask (graph render-time only; no extraction input) -- hash-only
 # superseded (same version, re-pinned without a bump): 2.1.0|1583e89e1a231da9a52ca0e3006a0fbe425898dae35ace2877ce0e5ec44dc9a1
-2.1.0|a3ff5296c2f07bb59785dce80768d3615be08c0d8e1bcdfa63e9f147df4ea71b
+#   2026-12-21 INT21h: resolver group X8 / X7 / EXPRTYPE + DRAGLINT_RESOLVER_VERSION 2.1.0 in Core.Model -- resolve-pass code only, no parse/emit change; hash-only
+# superseded (same version, re-pinned without a bump): 2.1.0|a3ff5296c2f07bb59785dce80768d3615be08c0d8e1bcdfa63e9f147df4ea71b
+2.1.0|ed54cea32ecc4cef39545774c68c2d98dec6d11c6e52177c34b2b0ef78a53a5f

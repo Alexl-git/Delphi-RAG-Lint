@@ -1,7 +1,7 @@
 {
   "product": "2.0.1",
   "extractor": "2.1.0",
-  "resolver": "2.0.0",
+  "resolver": "2.1.0",
   "schema": 30,
   "groups": [
     {
