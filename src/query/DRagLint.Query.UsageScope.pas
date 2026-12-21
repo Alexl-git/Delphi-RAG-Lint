@@ -303,7 +303,7 @@ begin
       var D: TSymbol:= AStore.GetSymbolById(R.SymbolId);
       if D.Id > 0 then Exit(DeclBinding(AIdent, D));
     end;
-    if R.ExternalTarget <> '' then
+    if (R.ExternalTarget <> '') and not SameText(R.ExternalKind, EXTERNAL_KIND_INTRINSIC) then { 2.2 EXTRNREAD: an intrinsic's synthetic target names no symbol to scope by (a namespace's dotted name does: usages counts every spelling) }
     begin
       Result.Bound:= True;
       Result.QName:= R.ExternalTarget;
