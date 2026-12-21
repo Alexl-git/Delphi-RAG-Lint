@@ -1,0 +1,11 @@
+# callresolve__run_bare_call_own_uses	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+V library index built	static+runtime	1	
+V app index built	static+runtime	1	
+V the sites were read (<*>.Count))	static	1	SKIP-ARM not printed in the seed run
+A1 uOwn <*> -> System.SysUtils.<*> although the .dpr uses ELeaks (got '<*>')	static+runtime	3	
+A2 uBoth IntToStr -> ELeaks.IntToStr: System.SysUtils and ELeaks are both in ITS uses, the last listed wins (got '<*>')	static+runtime	1	
+A3 CONTROL uFall LeakOnly still binds ELeaks.LeakOnly through the program-wide fallback (got '<*>')	static+runtime	1	
+A4 CONTROL uOwn Format -> System.SysUtils.Format (got '<*>')	static+runtime	1	
+A5 uTyped B.Go (B: TBox; uses Lib.Box, the .dpr uses ELeaks which also declares TBox) -> Lib.Box.TBox.Go (got '<*>')	static+runtime	1	
+A6 CONTROL uOwn NoSuchRoutine169 (declared in no visible unit) stays unbound (got '<*>')	static+runtime	1	
+V the sites were read (7)	runtime	1	

@@ -73,7 +73,9 @@ type
       FEdgeIndex: TDictionary<string, Integer>;
       FSites: TDictionary<string, Boolean>;
       FUnits: TList<string>;
+      FLegendTitle: string;
       FClusters: TList<TDotCluster>;
+      FNotes: TList<TArray<string>>; { id, text, target }
     function EnsureNode(const pId: string): Integer;
     function EnsureEdge(const pFrom, pTo: string): Integer;
     function UnitColour(const pUnit: string): string;
@@ -109,6 +111,11 @@ type
     /// <param name="pWeight">The count; drawn as "xN" when two or more, and as the Graphviz weight.</param>
     /// <param name="pConfidence">The index confidence word (DotEdgeConfidence); '' = extracted.</param>
     procedure AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer; const pConfidence: string = '');
+    /// <summary>2.2 (G15): a rationale note drawn as a light-yellow note box with a dotted line to the node it explains.</summary>
+    /// <param name="pId">A node ID of its own, unique in the graph.</param>
+    /// <param name="pText">The note text; cut for the box, whole in the tooltip.</param>
+    /// <param name="pTarget">The ID of the node the note explains; a note whose target is no node of the graph is not drawn.</param>
+    procedure AddNote(const pId, pText, pTarget: string);
     /// <summary>Adds every edge of a call tree (RCallTree): caller -> callee, sites counted per edge.</summary>
     /// <param name="pRoot">The tree root; it becomes the graph root when none is set.</param>
     /// <param name="pCalleeTree">True for a forward (callees) tree: the arrow runs parent -> child; False for a
@@ -118,6 +125,9 @@ type
     /// <param name="pCaption">The cluster label.</param>
     /// <param name="pIds">The member node IDs (added when missing).</param>
     procedure AddCluster(const pCaption: string; const pIds: TArray<string>);
+    /// <summary>The word before the colour swatches of the legend; 'Units' unless the node "units" are something else (graph
+    /// --communities names a swatch per community).</summary>
+    property LegendTitle: string read FLegendTitle write FLegendTitle;
     /// <summary>The DOT text: header comment, graph defaults, nodes, clusters, edges, legend.</summary>
     /// <returns>The whole document, LF-free CRLF lines (sLineBreak).</returns>
     function Render: string;
@@ -222,6 +232,16 @@ begin
   Result:= '"' + DotEscape(pText) + '"';
 end;
 
+const
+  NOTE_BOX_MAX = 60;
+  NOTE_ELLIPSIS = '...';
+
+{ The text of a note box: the first NOTE_BOX_MAX characters. }
+function DotShortNote(const pText: string): string;
+begin
+  Result:= if Length(pText) > NOTE_BOX_MAX then Copy(pText, 1, NOTE_BOX_MAX - Length(NOTE_ELLIPSIS)) + NOTE_ELLIPSIS else pText;
+end;
+
 function DotShortLabel(const pId, pUnit: string): string;
 begin
   Result:= pId;
@@ -259,11 +279,14 @@ begin
   FEdgeIndex:= TDictionary<string, Integer>.Create;
   FSites:= TDictionary<string, Boolean>.Create;
   FUnits:= TList<string>.Create;
+  FLegendTitle:= 'Units';
   FClusters:= TList<TDotCluster>.Create;
+  FNotes:= TList<TArray<string>>.Create;
 end;
 
 destructor TDotGraph.Destroy;
 begin
+  FNotes.Free;
   FClusters.Free;
   FUnits.Free;
   FSites.Free;
@@ -352,6 +375,11 @@ begin
   if not Inferred then E.Extracted:= True;
   if Score > E.Score then E.Score:= Score;
   FEdges[Ix]:= E;
+end;
+
+procedure TDotGraph.AddNote(const pId, pText, pTarget: string);
+begin
+  FNotes.Add([pId, pText, pTarget]);
 end;
 
 procedure TDotGraph.AddWeightedEdge(const pFrom, pTo: string; pWeight: Integer; const pConfidence: string);
@@ -515,6 +543,14 @@ begin
       Sb.AppendLine('  }');
     end;
     for E in FEdges do EmitEdge(E);
+    for var Note: TArray<string> in FNotes do
+      if FNodeIndex.ContainsKey(Note[2]) then
+      begin
+        Sb.Append('  ').Append(DotQuote('note:' + Note[0])).Append(' [shape=note, style=filled, fillcolor="#FFF8C4", fontsize=9, label=')
+          .Append(DotQuote(DotShortNote(Note[1]))).Append(', tooltip=').Append(DotQuote(Note[1])).AppendLine('];');
+        Sb.Append('  ').Append(DotQuote('note:' + Note[0])).Append(' -> ').Append(DotQuote(Note[2]))
+          .AppendLine(' [style=dotted, arrowhead=none, color="#C9A800"];');
+      end;
     AnyInferred:= False;
     for E in FEdges do AnyInferred:= AnyInferred or not E.Extracted;
     if (FUnits.Count >= LEGEND_MIN_UNITS) or AnyInferred then
@@ -525,7 +561,7 @@ begin
       Sb.Append('  label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="3" CELLPADDING="3"><TR>');
       if FUnits.Count >= LEGEND_MIN_UNITS then
       begin
-        Sb.Append('<TD BORDER="0">Units:</TD>');
+        Sb.Append('<TD BORDER="0">' + HtmlEscape(FLegendTitle) + ':</TD>');
         for var UnitName in FUnits do
           Sb.AppendFormat('<TD BGCOLOR="%s">%s</TD>', [UnitColour(UnitName), HtmlEscape(UnitName)]);
       end;

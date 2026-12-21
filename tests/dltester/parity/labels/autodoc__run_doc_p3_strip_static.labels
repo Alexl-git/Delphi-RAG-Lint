@@ -1,0 +1,16 @@
+# autodoc__run_doc_p3_strip_static	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_strip_static.ps1.log
+Scenario A: index exits 0	static+runtime	1	
+Scenario A: dry-run exits 0	static+runtime	1	
+Scenario A: dry-run reports the exact counts (4 tags, 2 blocks)	static+runtime	1	
+Scenario A: strip --apply exits 0	static+runtime	1	
+Scenario A: whole-file strip result is byte-identical to the hand-computed expected text	static+runtime	1	
+Scenario B: index exits 0	static+runtime	1	
+Scenario B: --qname --strip --apply exits 0	static+runtime	1	
+Scenario B: reports the exact counts (2 tags, 0 blocks -- GapDoc only)	static+runtime	1	
+Scenario B: GapDoc's marked <summary> line is gone	static+runtime	1	
+Scenario B: GapDoc's marked <param> line is gone	static+runtime	1	
+Scenario B: GapDoc decl survives (scope did not delete the declaration itself)	static+runtime	1	
+Scenario B: an UNRELATED region (FenceOnly's fence) is completely untouched	static+runtime	1	
+Scenario B: LegacyParam's legacy AUTO_PARAM line is completely untouched	static+runtime	1	
+Scenario B: MultiLineReturns' two-line marked tag is completely untouched	static+runtime	1	
+Scenario C: --strip + --stubs exits 2	static+runtime	1	

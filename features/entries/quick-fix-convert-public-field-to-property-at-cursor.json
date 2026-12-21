@@ -12,7 +12,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Convert Public Field to Property at Cursor",
-      "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Refactor > Convert Public Field to Property at Cursor", "The field is rewritten as a property"]
+      "steps": ["Put the caret on the public field declaration in the class", "Choose drag-lint > Refactor > Convert Public Field to Property at Cursor", "The dialog shows the rewrite as one diff hunk: the field line becomes FName plus a read/write property Name; nothing is changed yet", "Press Apply to write it into the editor buffer (one undo step), or Close to leave the buffer as it was"]
     }
   ],
   "audience": "both",
@@ -28,9 +28,9 @@
   ],
   "notes": "seed: moved from Uses & Dependencies to the root menu on 2026-09-07; the page title still says Quick-Fix; seed: since unknown",
   "verified": {
-    "date": "2026-12-15",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
+    "build": "2.0.0",
     "surfaceHash": "b2ee2018711d87bd363d2508c710ba18b1f6e5ac67782f7990ae202fabfba04e"
   }
 }

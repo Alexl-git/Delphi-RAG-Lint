@@ -272,7 +272,7 @@ begin
     '  FROM symbols s JOIN files f ON f.id = s.file_id' + sLineBreak +
     ' WHERE UPPER(f.path) = UPPER(''' + TChartsIndex.SqlText(Pas) + ''')' + sLineBreak +
     '   AND UPPER(s.name) = UPPER(''' + TChartsIndex.SqlText(pHandler) + ''')' + sLineBreak +
-    '   AND s.impl_start_line IS NOT NULL' + sLineBreak +
+    '   AND s.impl_start_line > 0' + sLineBreak +
     ' LIMIT 1');
   try
     if Rows.Count > 0 then

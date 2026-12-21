@@ -1,0 +1,6 @@
+# autofix__run_fix_risky_tag	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+off-by-one-count finding present	static+runtime	1	
+off-by-one-count fixable=true	static+runtime	1	
+off-by-one-count risky=true	static+runtime	1	
+redundant-not-not risky=false	static+runtime	1	
+text dry-run notes [risky	static+runtime	1	

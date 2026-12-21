@@ -1,0 +1,48 @@
+# autodoc__run_doc_fact_terminator	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+apply 1 exits 0 (Zed.Types.pas)	static+runtime	1	
+R1 Echo.Client.pas without a reindex is REFUSED (exit 1)	static+runtime	1	
+R1 the refusal names the changed callee file Zed.Types.pas	static+runtime	1	
+R1 the refused run wrote nothing	static+runtime	1	
+apply 1 exits 0 (Echo.Client.pas, after the reindex)	static+runtime	1	
+all five fixture blocks were written	static+runtime	1	
+C1 TRep Used by: is canonical on apply 1 (declaration before Echo.Client.Note)	static+runtime	1	
+C2 TMode Used by: is canonical on apply 1	static+runtime	1	
+C4 CONTROL: TRep Used in units: still names both units	static+runtime	1	
+C4 CONTROL: TRep Used by: still has exactly 3 entries (declaration, Note, Probe)	static+runtime	1	
+C8 CONTROL: TWide truncated list is still W1..W5 (+4 more: W6, Note, Wide, declaration)	static+runtime	1	
+A3 CONTROL: TInner fence still carries all four standalone <seealso> lines	static+runtime	1	
+A3 CONTROL: TInner Used by: still names Create, Ping and Pong	static+runtime	1	
+A3 CONTROL: TInner Used in units: line is exactly Zed.Types	static+runtime	1	
+D9 the human prose line is byte-identical after apply 1	static+runtime	1	
+D10 no fact line in Gamma's fence contains a backtick	static+runtime	1	
+D10 Gamma's fence Called from: names exactly the real caller	static+runtime	1	
+D11 CONTROL: Gamma's hand-written <summary> survives byte-identical	static+runtime	1	
+D11 CONTROL: exactly one AUTO_BEGIN/AUTO_END pair was added to Gamma	static+runtime	1	
+A1/C3 Zed.Types.pas is BYTE-IDENTICAL after a reindexed second apply	static+runtime	1	
+A1/C3 Echo.Client.pas is BYTE-IDENTICAL after a reindexed second apply	static+runtime	1	
+A1 the second apply reports nothing to document for Zed.Types.pas	static+runtime	1	
+A2 no <seealso> is swallowed inside TInner's <para> after apply 2	static+runtime	1	
+A2 TInner Used in units: does not duplicate the unit name	static+runtime	1	
+DECAY SANITY: no ref anywhere still names TInner, TRep or TMode	static+runtime	1	
+B5 decayed NESTED type is removed	static+runtime	1	
+B5 decayed RECORD is removed	static+runtime	1	
+B6 CONTROL: decayed ENUM is removed (the reap path is alive)	static+runtime	1	
+B7 doc-drift REPORTS the phantom block on the nested type	static+runtime	1	
+B7 doc-drift calls the nested phantom block fixable	static+runtime	1	
+B7 doc-drift calls the record phantom block fixable	static+runtime	1	
+B5 after the apply, TInner's block is GONE	static+runtime	1	
+B5 after the apply, TRep's block is GONE	static+runtime	1	
+B6 CONTROL: after the apply, TMode's block is GONE	static+runtime	1	
+B7 the checker agrees after the apply: no stale-block finding for TRep	static+runtime	1	
+SEED SANITY: the corrupted shape really is in the file	static+runtime	1	
+A4 doc-drift calls a corrupted block FIXABLE	static+runtime	1	
+A4 the apply REPAIRS the corrupted block	static+runtime	1	
+A4 the repaired line is exactly Used in units: Zed.Types	static+runtime	1	
+A4 the checker is quiet after the repair	static+runtime	1	
+SEED SANITY: the foreign entry really is in the file	static+runtime	1	
+B8 CONTROL: a PLAUSIBLE foreign entry is still preserved	static+runtime	1	
+B8b CONTROL: an OVERLOAD-disambiguated foreign entry survives	static+runtime	1	
+B8b CONTROL: an escaped GENERIC foreign entry survives	static+runtime	1	
+SEED SANITY: the junk line really is inside the fence	static+runtime	1	
+D12 the junk entry is DROPPED, not preserved as a foreign entry	static+runtime	1	
+D12 and the file is at a fixed point on the next apply	static+runtime	1	

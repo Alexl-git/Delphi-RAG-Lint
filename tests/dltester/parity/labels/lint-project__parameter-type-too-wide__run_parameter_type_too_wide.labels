@@ -1,0 +1,9 @@
+# lint-project__parameter-type-too-wide__run_parameter_type_too_wide	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__parameter-type-too-wide__run_parameter_type_too_wide.ps1.log
+C0 control: the fixture holds NARROW and non-NARROW routines	static+runtime	1	
+RUN 1 exactly the NARROW lines fire	static+runtime	1	
+RUN 1 no REFUSE / NONE line fires	static+runtime	1	
+RUN 1 the message names parameter and narrower type	static+runtime	1	
+RUN 2 plain lint-all: the rule ships ON (1.52, ruling B7) -- exactly the NARROW lines	static+runtime	1	
+C1 control: the victim is a declaration line	static+runtime	1	
+RUN 3 a body that needs TLeaf: only its finding goes	static+runtime	1	
+RUN 3 body of the victim found	static	1	SKIP-ARM not printed in the seed run

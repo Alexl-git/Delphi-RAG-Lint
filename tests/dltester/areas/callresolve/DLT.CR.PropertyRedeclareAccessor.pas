@@ -38,6 +38,7 @@ type
     /// <param name="pMember">Expected bound member.</param>
     /// <param name="pMode">Expected access mode.</param>
     /// <param name="pAccessor">Expected accessor qualified name, '-' for none.</param>
+    [Test]
     [TestCase('REDECLARED read echoes the ancestor getter', 'RedRead,uProp.TMid.Val,read,uProp.TBase.GetVal')]
     [TestCase('REDECLARED write echoes the ancestor setter', 'RedWrite,uProp.TMid.Val,write,uProp.TBase.SetVal')]
     [TestCase('REDECLARED two levels up', 'RedTwice,uProp.TLeaf.Val,read,uProp.TBase.GetVal')]

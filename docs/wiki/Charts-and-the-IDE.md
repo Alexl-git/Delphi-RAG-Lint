@@ -145,6 +145,7 @@ One folder per answer under `%TEMP%\drag-lint-reports` (change the root with
 | `graph.dot`, `graph.plain` | Graphviz input and layout geometry | -- |
 | `trace.dlgraph` | -- | the trace itself (Form A text) |
 | `meta.json` | index fingerprint, every count, and the command that regenerates the folder | same |
+| `facts.json` | the chart as data (`dl-chart-facts/2`: nodes, zones, per-node certainty, edges with call-site line, file:line, counts; deterministic, relative paths only) | same |
 | `xref.txt` | a DocInsight `<remarks>` block that points a unit at this folder | same |
 
 ## Viewing it

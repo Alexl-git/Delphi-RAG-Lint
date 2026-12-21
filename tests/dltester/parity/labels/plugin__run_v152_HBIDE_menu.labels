@@ -1,0 +1,5 @@
+# plugin__run_v152_HBIDE_menu	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__plugin__run_v152_HBIDE_menu.ps1.log
+entry: ide-menu path	runtime	1	
+entry: ide-context caption	runtime	1	
+live: title	runtime	1	
+live: use line at the caret	runtime	1	

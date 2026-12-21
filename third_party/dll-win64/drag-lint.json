@@ -310,7 +310,8 @@
         "db": "C:\\Projects\\.drag-lint\\library-{platform}-{compiler}.sqlite",
         "source": "registry-libraries",
         "include": [
-          "C:\\Program Files (x86)\\Embarcadero\\Studio\\37.0\\source\\ToolsAPI"
+          "C:\\Program Files (x86)\\Embarcadero\\Studio\\37.0\\source\\ToolsAPI",
+          "C:\\Projects\\JVCL"
         ],
         "platforms": [
           "Win32",

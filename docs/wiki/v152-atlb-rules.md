@@ -1,4 +1,4 @@
-# member-could-be-private and the refused component-create rule (lane ATLB, 1.52)
+# member-could-be-private and the refused component-create rule (ATLB, 1.52)
 
 ## member-could-be-private (hint, project-wide, default OFF)
 

@@ -1,0 +1,10 @@
+# autodoc__run_doc_returns_merge	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_returns_merge.ps1.log
+apply #1: exit 0	static+runtime	1	
+Pick(Integer) has an Overload line	static+runtime	1	
+Pick(string) has an Overload line	static+runtime	1	
+no spurious self Calls: Pick	static+runtime	1	
+Doubler keeps its hand-written <returns>	static+runtime	1	
+Doubler gains a managed Returns: fact line	static+runtime	1	
+Flag has Observed cases in the <returns> tag	static+runtime	1	
+Flag has NO separate Returns: fact line	static+runtime	1	
+IDEMPOTENT: file bytes identical after run 2 vs run 1	static+runtime	1	

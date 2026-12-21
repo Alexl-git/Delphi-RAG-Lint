@@ -1,0 +1,11 @@
+autotest__run_cwd_stray_file_guard	CONTROL: a runner that writes into its cwd is flagged	THygCwdStrayTests.PlantedCwdLeakIsFlagged	exe	check-for-check
+autotest__run_cwd_stray_file_guard	CONTROL: a clean runner is not flagged	THygCwdStrayTests.PlantedCwdLeakIsFlagged	exe	check-for-check
+autotest__run_battery_skipverified_guard	positive control: -List without the switch lists both planted runners	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	default run prints no skipped-by-twin line	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	-SkipVerified exits 0	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	-SkipVerified drops the runner named by an absolute path	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	-SkipVerified drops the runner named by a relative path	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	-SkipVerified keeps every other runner	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	-SkipVerified prints how many it skipped (2)	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	-SkipVerified reports the listed runner it could not find (1)	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check
+autotest__run_battery_skipverified_guard	a missing -SkipVerified file is an error (exit 2), never a silent full run	TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	exe	check-for-check

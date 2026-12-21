@@ -13,15 +13,12 @@ object DLConsoleForm: TDLConsoleForm
   Font.Name = 'Segoe UI'
   Font.Style = []
   Position = poScreenCenter
+  KeyPreview = True
+  Menu = mnuMain
   OnCreate = FormCreate
+  OnShortCut = FormShortCut
   OnDestroy = FormDestroy
   TextHeight = 15
-  object splCommands: TSplitter
-    Left = 340
-    Top = 122
-    Width = 5
-    Height = 536
-  end
   inline ProjectBar: TDLProjectBar
     Left = 0
     Top = 0
@@ -30,45 +27,80 @@ object DLConsoleForm: TDLConsoleForm
     Align = alTop
     TabOrder = 0
   end
-  inline CommandList: TDLCommandList
+  inline SearchBox: TDLSearchBox
     Left = 0
     Top = 122
-    Width = 340
-    Height = 536
-    Align = alLeft
+    Width = 1064
+    Height = 28
+    Align = alTop
     TabOrder = 1
   end
-  object pnlWork: TPanel
-    Left = 345
-    Top = 122
-    Width = 719
-    Height = 536
+  object pcMain: TPageControl
+    Left = 0
+    Top = 150
+    Width = 1064
+    Height = 508
+    ActivePage = tsCommands
     Align = alClient
-    BevelOuter = bvNone
     TabOrder = 2
-    object splParams: TSplitter
-      Left = 0
-      Top = 270
-      Width = 719
-      Height = 5
-      Cursor = crVSplit
-      Align = alTop
+    OnChange = pcMainChange
+    object tsCommands: TTabSheet
+      Caption = 'Commands'
+      object splCommands: TSplitter
+        Left = 340
+        Top = 0
+        Width = 5
+        Height = 506
+      end
+      inline CommandList: TDLCommandList
+        Left = 0
+        Top = 0
+        Width = 340
+        Height = 506
+        Align = alLeft
+        TabOrder = 0
+      end
+      object pnlWork: TPanel
+        Left = 345
+        Top = 0
+        Width = 711
+        Height = 506
+        Align = alClient
+        BevelOuter = bvNone
+        TabOrder = 1
+        object splParams: TSplitter
+          Left = 0
+          Top = 270
+          Width = 711
+          Height = 5
+          Cursor = crVSplit
+          Align = alTop
+        end
+        inline ParamForm: TDLParamForm
+          Left = 0
+          Top = 0
+          Width = 711
+          Height = 270
+          Align = alTop
+          TabOrder = 0
+        end
+        inline RunPanel: TDLRunPanel
+          Left = 0
+          Top = 275
+          Width = 711
+          Height = 231
+          Align = alClient
+          TabOrder = 1
+        end
+      end
     end
-    inline ParamForm: TDLParamForm
-      Left = 0
-      Top = 0
-      Width = 719
-      Height = 270
-      Align = alTop
-      TabOrder = 0
+    object tsSettings: TTabSheet
+      Caption = 'Settings'
+      ImageIndex = 1
     end
-    inline RunPanel: TDLRunPanel
-      Left = 0
-      Top = 275
-      Width = 719
-      Height = 291
-      Align = alClient
-      TabOrder = 1
+    object tsMcp: TTabSheet
+      Caption = 'MCP tools'
+      ImageIndex = 2
     end
   end
   object lblStatus: TStaticText
@@ -81,6 +113,23 @@ object DLConsoleForm: TDLConsoleForm
     BorderStyle = sbsSunken
     ShowAccelChar = False
     TabOrder = 3
+  end
+  object mnuMain: TMainMenu
+    Left = 520
+    Top = 480
+    object mniOptions: TMenuItem
+      Caption = '&Options'
+      object mniAskBeforeWrites: TMenuItem
+        AutoCheck = True
+        Caption = '&Ask before a command that changes files'
+        Checked = True
+        OnClick = mniAskBeforeWritesClick
+      end
+      object mniSettings: TMenuItem
+        Caption = '&Settings...'
+        OnClick = mniSettingsClick
+      end
+    end
   end
   object tmrPoll: TTimer
     Interval = 100

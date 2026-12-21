@@ -1,0 +1,16 @@
+# autodoc__run_doc_p2_fields	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+Bump has a managed block (AUTO_BEGIN)	static+runtime	1	
+Bump Reads is exactly {FName}	static+runtime	1	
+Bump Writes is exactly {FCount}	static+runtime	1	
+AddN has a managed block (AUTO_BEGIN)	static+runtime	1	
+AddN Reads is exactly {FCount}	static+runtime	1	
+AddN Writes is exactly {FCount}	static+runtime	1	
+TouchMany has a managed block (AUTO_BEGIN)	static+runtime	1	
+TouchMany has NO Reads segment (empty side omitted, not rendered empty)	static+runtime	1	
+TouchMany has a Writes segment	static+runtime	1	
+TouchMany Writes is 8 comma-joined names + ' (+1 more)'	static+runtime	1	
+TouchMany Writes shows 8 DISTINCT FA..FH names	static+runtime	1	
+TouchMany Writes does NOT include FCount (9th occurrence, dropped by the cap)	static+runtime	1	
+idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	

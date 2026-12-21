@@ -25,6 +25,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('index exits 0', 'c01')]
     [TestCase('hover (pre-document) exits 0', 'c02')]
     [TestCase('hover (pre-document) shows a Complexity: line', 'c03')]

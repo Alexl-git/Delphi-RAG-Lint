@@ -81,7 +81,7 @@ implementation
 
 uses
   System.SysUtils
-  , System.Classes
+  , System.Classes // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   , System.StrUtils
   , TreeSitter
   , FireDAC.Stan.Param

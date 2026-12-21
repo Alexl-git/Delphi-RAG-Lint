@@ -1,0 +1,11 @@
+# plugin__run_rename_preview_refusals	static+runtime labels; the retired runner's check labels; seed: the 2.1 R10 AGREE run
+1a empty output has no refusals	static+runtime	1	
+1b a clean dry run has no refusals	static+runtime	1	
+1c a reach note is not a refusal	static+runtime	1	
+2a positive control: two refusal notes count two	static+runtime	1	
+2b LF-only output counts too	static+runtime	1	
+3a typeat: the bare object resolves	static+runtime	1	
+3b typeat: a banner BEFORE the object is ignored	static+runtime	1	
+3c typeat: a note AFTER the object is ignored	static+runtime	1	
+3d typeat: the token comes back with it	static+runtime	1	
+3e typeat: no JSON answers empty	static+runtime	1	

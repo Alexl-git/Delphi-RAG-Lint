@@ -1,0 +1,6 @@
+# lint-project__t2-types__run_t2_types	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__t2-types__run_t2_types.ps1.log
+the control DB really has no ref_types	static+runtime	1	
+<*> has a trigger and a control in the fixture	static+runtime	1	
+<*> with the index fires exactly on the TRIGGER lines	static+runtime	1	
+<*> with ref_types dropped answers as today	static+runtime	1	
+<*> with no index answers as today	static+runtime	1	

@@ -820,6 +820,9 @@ type
       /// 1.68 (ORM3S-16): a captured local read inside an anonymous method after the try counts as acted on
       /// (unless the lambda declares its own variable of that name); an EMPTY handler around nothing but
       /// best-effort teardown (Close / Free / FreeAndNil / := nil / := False) is reported as a hint, not a warning.
+      /// 2.1 N10: `FreeAndNil(Result)` or `FreeAndNil(<var/out parameter>)` counts as the Result/parameter
+      /// assignment above (the caller receives nil); an `on [E:] X do;` clause with no statement runs no
+      /// code, so with an explanatory comment it is the documented deliberate swallow and is not reported.
       /// <!-- drag-lint:auto BEGIN -->
       /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
       /// <para>Calls: AddDeclaredNames, AddValueArgs, CollectAssignedNames, CollectHandlingAssignTargets, CollectOwnLocals, Copy, Default, Delete, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckSwallowedExcept.Visit, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+26 more)</para>
@@ -1091,7 +1094,7 @@ implementation
 uses
   TreeSitterLib,
   DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }
-  DRagLint.V220.TypedRules, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
+  DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,  // dl:ok circular-uses@0099 -- REVIEWED 2026-12-15 v169 INT-ROLL7 (moved from Parser.Delphi13, the cycle is reported here since 1.69): implementation-section uses, compiles; the edge to cut is Parser.Delphi13 -> Doc.SymbolFacts (HarvestJoinedSqlTexts, HarvestNameRefArgs), an extractor-surface refactor, not a freeze-day edit
   System.Math,
   DRagLint.Lint.RefTypeRules; { RefStaticTypeAt: index fact F1 for redundant-cast and unsafe-typecast-without-is }
@@ -1960,6 +1963,9 @@ end; // begin
 
 class function TAstChecker.BuildUnusedLocalFixEdits(const AFile: string;
   const AFindings: TArray<TLintFinding>; out AFixedCount: Integer): TArray<TTextEdit>;
+type
+  { how a dead declaration shares its rows, see SharedRowCut }
+  TSharedRow = (srcAlone, srcShared, srcMultiRow);
 var
   Src     : TBytes                        ;
   PF      : TParsedFile                   ;
@@ -2080,6 +2086,53 @@ var
     E2.EndLine:= ARow2;
     ASection.Add(E2);
   end;
+  { The text after node N on its last row, past an optional ';' and blanks:
+    that is free when it is empty or a comment (deleting the row loses no code). }
+  function TailIsFree(const N: TTSNode): Boolean;
+  var
+    After: string ;
+    P    : Integer;
+  begin
+    After:= SrcRow(Integer(N.EndPoint.Row) + 1);
+    P:= TAstParseCache.CharCol(AFile, N.EndPoint);
+    while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
+    if (P <= Length(After)) and (After[P] = ';') then Inc(P);
+    After:= Trim(Copy(After, P, MaxInt));
+    Result:= (After = '') or After.StartsWith('//') or After.StartsWith('{') or After.StartsWith('(*');
+  end;
+
+  { How a dead declaration ADV sits on its rows: alone (delete the rows),
+    sharing a single row with other code (AEdit cuts the declaration, its ';'
+    and the blanks after it out of the row), or sharing rows it spans (no
+    safe edit). }
+  function SharedRowCut(const ADV: TTSNode; out AEdit: TTextEdit): TSharedRow;
+  var
+    Line1: string ;
+    After: string ;
+    SC   : Integer;
+    EC   : Integer;
+    P    : Integer;
+  begin
+    AEdit:= Default(TTextEdit);
+    Line1:= SrcRow(Integer(ADV.StartPoint.Row) + 1);
+    SC   := TAstParseCache.CharCol(AFile, ADV.StartPoint);
+    if (Trim(Copy(Line1, 1, SC - 1)) = '') and TailIsFree(ADV) then Exit(srcAlone);
+    if ADV.StartPoint.Row <> ADV.EndPoint.Row then Exit(srcMultiRow);
+    EC   := TAstParseCache.CharCol(AFile, ADV.EndPoint);
+    After:= Line1;
+    P    := EC;
+    while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
+    if (P <= Length(After)) and (After[P] = ';') then Inc(P);
+    while (P <= Length(After)) and CharInSet(After[P], [' ', #9]) do Inc(P);
+    AEdit.FilePath:= AFile;
+    AEdit.Kind    := tekReplaceInLine;
+    AEdit.Line    := Integer(ADV.StartPoint.Row) + 1;
+    AEdit.Col     := SC;
+    AEdit.EndCol  := P;
+    AEdit.Text    := '';
+    Result:= srcShared;
+  end;
+
   { One routine's own var sections. Mirrors CheckUnusedLocals: only declVars
     that are DIRECT children of the defProc, so a nested routine's sections are
     handled when the walk reaches that routine. }
@@ -2104,6 +2157,7 @@ var
     Keep      : string           ;
     KwLine    : Integer          ;
     Covered   : Boolean          ;
+    InLineCut : Boolean          ;
   begin
     for I:= 0 to ADefProc.NamedChildCount - 1 do
     begin
@@ -2116,6 +2170,7 @@ var
         KwVar     := Default(TTSNode);
         AnyKept   := False;
         AnyDeleted:= False;
+        InLineCut := False;
 
         for J:= 0 to DeclVars.NamedChildCount - 1 do
         begin
@@ -2150,9 +2205,24 @@ var
 
           if FlagCount = Length(Names) then
           begin
-            { every name here is dead -> the whole declaration goes }
-            AddDeleteKeepingDlComment(Section, Integer(DV.StartPoint.Row) + 1,
-              Integer(DV.EndPoint.Row) + 1, TAstParseCache.CharCol(AFile, DV.EndPoint) - 1);
+            { every name here is dead -> the whole declaration goes. A row it
+              shares with other code (`var I: Integer; N: Integer;`, or the
+              `var` keyword) loses only the declaration (v210 N30, F4) }
+            case SharedRowCut(DV, E) of
+              srcShared:
+                begin
+                  Section.Add(E);
+                  InLineCut:= True;
+                end;
+              srcMultiRow:
+                begin
+                  AnyKept:= True;
+                  Continue;
+                end;
+            else
+              AddDeleteKeepingDlComment(Section, Integer(DV.StartPoint.Row) + 1,
+                Integer(DV.EndPoint.Row) + 1, TAstParseCache.CharCol(AFile, DV.EndPoint) - 1);
+            end;
             Inc(SectFixed, FlagCount);
             AnyDeleted:= True;
             Continue;
@@ -2192,7 +2262,20 @@ var
           'var' before 'begin' is a compile error. If the keyword cannot be
           found, DROP this section's deletions: emitting them would be exactly
           the breakage this guard exists to prevent. }
-        if AnyDeleted and (not AnyKept) then
+        if AnyDeleted and (not AnyKept) and InLineCut then
+        begin
+          { the section is dead, but a row of it was cut, not deleted: drop the
+            cuts and delete the rows from the keyword to the last declaration
+            in one go -- only when nothing else shares those rows }
+          Section.Clear;
+          if KwVar.IsNull or (Trim(Copy(SrcRow(Integer(KwVar.StartPoint.Row) + 1), 1,
+            TAstParseCache.CharCol(AFile, KwVar.StartPoint) - 1)) <> '') or (not TailIsFree(DeclVars)) then
+            SectFixed:= 0
+          else
+            AddDeleteKeepingDlComment(Section, Integer(KwVar.StartPoint.Row) + 1, Integer(DeclVars.EndPoint.Row) + 1,
+              TAstParseCache.CharCol(AFile, DeclVars.EndPoint) - 1);
+        end
+        else if AnyDeleted and (not AnyKept) then
         begin
           if KwVar.IsNull then
           begin
@@ -9045,6 +9128,20 @@ var
     Result:= (I <= Length(S)) and (S[I] = '(');
   end;
 
+  { True when the call N is FreeAndNil whose single argument is a bare identifier listed in
+    AHandled (the routine's Result or a var/out parameter). }
+  function IsFreeAndNilOf(const N: TTSNode; const AHandled: TStrings): Boolean;
+  var
+    Ent, Args: TTSNode;
+  begin
+    Result:= False;
+    Ent:= N.ChildByField('entity');
+    if Ent.IsNull or (not SameText(Trim(NodeStr(Ent)), 'FreeAndNil')) then Exit;
+    Args:= N.ChildByField('args');
+    if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'identifier') then Exit;
+    Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
+  end;
+
   function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@59b6 -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I  : Integer;
@@ -9139,6 +9236,11 @@ var
         only in a function, so accepting it cannot loosen the procedure case --
         a bare `exit;` carries no status and is deliberately NOT matched here. }
       if (N.NodeType = 'exprCall') and StartsWithExitCall(T) then Exit(True);
+      { 2.1 N10 (FPORM-C, ORM3 GAGEFRM2.PAS:241): `FreeAndNil(Result)` / `FreeAndNil(AOut)` IS
+        "free it, then assign nil" -- the caller receives nil, the same status `Result := nil`
+        hands it above. Only when the argument is one of AHandled; a field or a plain local
+        still fires. }
+      if (N.NodeType = 'exprCall') and IsFreeAndNilOf(N, AHandled) then Exit(True);
     end;
     for I:= 0 to N.ChildCount - 1 do
       if HandlesException(N.Child(I), AHandled) then Exit(True);
@@ -9453,6 +9555,30 @@ var
     end;
   end;
 
+  { 2.1 N10: True when AHandler is an `on [E:] X do` clause with no statement after `do`. An
+    explanatory comment inside it sets ADocumented. }
+  function IsEmptyOnHandler(const AHandler: TTSNode; var ADocumented: Boolean): Boolean;
+  var
+    J     : Integer;
+    K     : TTSNode;
+    SeenDo: Boolean;
+    Doc   : Boolean;
+  begin
+    Result:= False;
+    if AHandler.NodeType <> 'exceptionHandler' then Exit;
+    SeenDo:= False;
+    Doc   := False;
+    for J:= 0 to AHandler.ChildCount - 1 do
+    begin
+      K:= AHandler.Child(J);
+      if K.NodeType = 'comment' then Doc:= Doc or IsExplanatoryComment(K)
+      else if K.NodeType = 'kDo' then SeenDo:= True
+      else if SeenDo and K.IsNamed then Exit;
+    end;
+    Result:= SeenDo;
+    if Result and Doc then ADocumented:= True;
+  end;
+
   procedure Visit(const N: TTSNode);
   var
     I        : Integer ;
@@ -9510,7 +9636,9 @@ var
             begin
               if IsExplanatoryComment(C) then Documented:= True;
             end
-            else
+            { 2.1 N10: `on E: X do;` runs no code -- it keeps CommentsOnly, so a documented one
+              is the owner-ruled deliberate swallow below (ORM3 uDIContainerConfig.pas:429). }
+            else if not IsEmptyOnHandler(C, Documented) then
             begin
               CommentsOnly:= False;
               if HandlesException(C, HandledNames) then Handled:= True;

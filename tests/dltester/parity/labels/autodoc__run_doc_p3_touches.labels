@@ -1,0 +1,21 @@
+# autodoc__run_doc_p3_touches	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_touches.ps1.log
+index exits 0	static+runtime	1	
+apply exits 0	static+runtime	1	
+de-vacuator: ReadConfig got a doc block	static+runtime	1	
+de-vacuator: RunTxn got a doc block	static+runtime	1	
+de-vacuator: AddUp got a doc block	static+runtime	1	
+1. ReadConfig renders "Touches: file system"	static+runtime	1	
+1. and claims neither registry nor network	static+runtime	1	
+2. RunTxn renders "Transaction: starts, commits"	static+runtime	1	
+3. AddUp renders the Effect-free (proven) line	static+runtime	1	
+3b. AddUp does NOT render the retired Pure line	static+runtime	1	
+3. AddUp has no Touches: line	static+runtime	1	
+3. AddUp has no Transaction: line	static+runtime	1	
+4. ReadConfig is NOT effect-free (it touches the file system)	static+runtime	1	
+4. RunTxn is NOT effect-free (it drives a transaction)	static+runtime	1	
+5. symbol_facts.touches for ReadConfig is exactly "file system|"	static+runtime	1	
+5. symbol_facts.touches for RunTxn is exactly "|starts, commits"	static+runtime	1	
+5. symbol_facts.touches for AddUp is empty or NULL	static+runtime	1	
+6. a second apply after a reindex is byte-identical	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	

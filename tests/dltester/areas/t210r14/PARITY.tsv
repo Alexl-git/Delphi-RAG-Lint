@@ -1,0 +1,160 @@
+plugin__run_diag_asked_reset_wiring	the reset procedure is declared in the notifier unit	TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	exe	check-for-check
+plugin__run_diag_asked_reset_wiring	the reset has an implementation	TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	exe	check-for-check
+plugin__run_diag_asked_reset_wiring	the reset actually clears GDiagAskedFor	TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	exe	check-for-check
+plugin__run_diag_asked_reset_wiring	the client-construction block was located in Editor.pas	TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	exe	check-for-check
+plugin__run_diag_asked_reset_wiring	the reset is called BEFORE a new LSP client is constructed	TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	exe	check-for-check
+plugin__run_diag_asked_reset_wiring	POSITIVE CONTROL: removing the call makes this guard fail	TDLT5cs1DiagAskedResetWiringTest.T1DiagAskedResetWiringCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	TDragLintDiagProducer is declared	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	Update takes a producer	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	the LSP handler publishes as dlpLsp	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	the live runner publishes as dlpLive	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	the two producers use DIFFERENT tags	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	FLspByFile is declared	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	FLspByFile is created	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	FLspByFile is freed	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	FLspByFile is cleared by Clear	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	Update writes the LSP overlay when asked	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	GetForFile located	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	it consults the LSP overlay	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	it decides on ContainsKey	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	it does NOT gate the live set on a count	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_diag_producer_overlays	the compiler overlay is still unioned in	TDLT5cs1DiagProducerOverlaysTest.T1DiagProducerOverlaysCheck	exe	check-for-check
+plugin__run_live_lint_failure_keeps_findings	F1 a per-thread failure mark is declared	TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	exe	check-for-check
+plugin__run_live_lint_failure_keeps_findings	F1 the LintExit < 0 branch sets it	TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	exe	check-for-check
+plugin__run_live_lint_failure_keeps_findings	F2 runner thread located	TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	exe	check-for-check
+plugin__run_live_lint_failure_keeps_findings	F2 the mark is cleared before AggregateDiagnostics	TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	exe	check-for-check
+plugin__run_live_lint_failure_keeps_findings	F2 the mark is read into a captured local after it	TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	exe	check-for-check
+plugin__run_live_lint_failure_keeps_findings	F3 the publish is guarded by the failed run	TDLT5cs1LiveLintFailureKeepsFindingsTest.T1LiveLintFailureKeepsFindingsCheck	exe	check-for-check
+plugin__run_lsp_exe_resolver_wiring	the server-spawn block was located in Editor.pas	TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck	exe	check-for-check
+plugin__run_lsp_exe_resolver_wiring	1. ExePath:= DragLintExe precedes the private win64 lookup	TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck	exe	check-for-check
+plugin__run_lsp_exe_resolver_wiring	2. the private lookup is only an else-fallback of the resolver	TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck	exe	check-for-check
+plugin__run_lsp_exe_resolver_wiring	3. the shared resolver reads the Settings override before the dll-win64 sibling	TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck	exe	check-for-check
+plugin__run_lsp_exe_resolver_wiring	4. positive control: with the resolver line removed the test reports it absent	TDLT5cs1LspExeResolverWiringTest.T1LspExeResolverWiringCheck	exe	check-for-check
+plugin__run_usages_form_buckets	the engine answered with array buckets	TDLT5cs1UsagesFormBucketsTest.T1UsagesFormBucketsCheck	exe	check-for-check
+plugin__run_usages_form_buckets	ParseUsagesGrouped found	TDLT5cs1UsagesFormBucketsTest.T1UsagesFormBucketsCheck	exe	check-for-check
+plugin__run_usages_form_buckets	every bucket the engine returns is rendered	TDLT5cs1UsagesFormBucketsTest.T1UsagesFormBucketsCheck	exe	check-for-check
+plugin__run_usages_form_buckets	positive control: an unrendered bucket is reported	TDLT5cs1UsagesFormBucketsTest.T1UsagesFormBucketsCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	P0 the command table declares EditorParent	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	C1 the unit is in the .dpk and the .dproj	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	C2 four rows, captions in menu order	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	C3 the ids sort in menu order (the table sorts by Id)	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	C4 main menu: under drag-lint > Find Usages; editor: drag-lint > Find Usages	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	C5 the four clicks ask the panel in symbol / project / group / everywhere	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	E1 the editor menu nests an EditorParent row (own category + .Items)	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	E2 the registry path names the editor submenu	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	F1 the panel has the four-scope combo	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	F2 the dock tab's width switch is the scope switch	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	F3 the CLI query passes --scope and the caret	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	F4 the LSP query is scoped	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_v152_FUSCOPE_menu	F5 Find Usages from the menu / Ctrl+Alt+F binds at the caret	TDLT5cs1V152FuscopeMenuTest.T1V152FuscopeMenuCheck	exe	check-for-check
+plugin__run_procrun_timeout	1a quick child exits 0	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	1b quick child output intact	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	2a big-output child exits 0	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	2b every line arrives	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	2c last line intact	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	3a silent child returns within timeout + 2 s	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	3b timeout reported distinctly	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	3c output names the timeout	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	3d direct child is gone	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	3e grandchild was observed	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	3f grandchild (tree) is gone	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	4a chatty child runs past the stall budget to its own exit 0	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	4b every reply is kept	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	4c no timeout notice	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	5a silent sleeper past a short stall budget returns within it + 2 s	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	5b sleeper reports the timeout	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	5c the notice names the stall	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	5d control: same sleeper under a long deadline exits 0	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	5e control: no timeout notice	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	6a big write exits 0	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	6b every byte arrives	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	6c not throttled by the poll slice	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	7a CPU-busy silent child runs past the stall budget to its own exit code	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_procrun_timeout	7b no timeout notice	TDLT5cs3ProcrunTimeoutTest.T5cs3ProcrunTimeoutCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	harness finished within 30 s	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	H1 every console check passed	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W1 the package builds HoverNote (dpk + dproj)	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W2 the old text is gone from both hover paths; both take the empty-answer text from HoverNote	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W3 the dwell never reads the caret: no EditView.Position in OnTick (control: the caret-panel link still does)	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W4 the cell comes from the editor UNDER THE POINTER (its own state and view), not from the painter globals	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W5 no cell = no question: the tick exits on a cell that is not text before any request	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W6 an empty answer is remembered, held per tick, and dropped by a re-dwell	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W7 an empty answer is never cached under FLastLspKey	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W8 the queue counts finished index jobs and names the running kind	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W9 the strip composes both texts and lays them out by HoverNote	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W10 the dwell telemetry names source, pointer, grid and token	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W11 the announce names the asked token (no caret announce left in the dwell)	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	W12 an engine error is not reported as not indexed	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T1 keyword at column 0	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T2 identifier	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T3 blank row	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T4 word in a block comment	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T5 second row of a block comment	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T6 the SAME name in code is an identifier	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T7 reserved type word	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T8 directive word	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T9 two-character operator	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T10 word in a string with a doubled quote	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T11 operator after the string	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T12 character constant	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T13 hex number	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T14 real number	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T15 line comment	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T16 blank inside a comment	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T17 compiler directive	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T18 range start is one digit	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T19 range operator	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T20 escaped keyword is an identifier	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T21 word in a multi-line string	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T22 code after a multi-line string	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T23 past the end of the line	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T24 past the end of the file	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T25 last character of the file	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T26 the span is the identifier	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T27 the blank past a line starts at its end and has no end	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T28 a caret just after a name is on that name	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T29 control: the POINTER just after it is on the parenthesis	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	T30 empty source	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N1 identifier	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N2 keyword	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N3 comment	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N4 string	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N5 number	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N6 operator	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N7 blank row	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N8 past end of line	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N9 past end of file	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N10 directive	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N11 announce names the asked token	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N12 announce of a blank	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	N13 a very long token is cut	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C1 gutter: left of the code	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C2 first pixel of the code is column 0	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C3 last pixel of a cell	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C4 column 9	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C5 scrolled 20 columns to the right	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C6 no char width: no cell	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	C7 no left column: no cell	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M1 nothing remembered	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M2 the same token is not asked again	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M3 control: the next token IS asked	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M4 control: another row IS asked	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M5 control: another file IS asked	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M6 an index job finished: asked again	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M7 re-dwell: asked again	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	M8 past the end of the file is one place	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S1 idle, no note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S2 idle, note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S3 index job + note: both	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S4 index job, no note: as before	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S5 other job + note: both	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S6 index job, unknown percent + note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S7 unknown percent, no note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S8 heartbeat + note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	S9 heartbeat, no note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	L1 wide: note, progress, depth and bar all at full width	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	L2 the progress is NEXT TO the note	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	L3 narrower: the note is cut first, the progress and the bar are whole	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	L4 narrow: no note, no bar, the progress text is whole	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	L5 100..1200 px: progress always shown, never covered, whole while a cut note is shown	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check
+plugin__run_v1541_HOVERNOTE	L6 idle: no progress, no bar, the note whole	TDLT5cs4V1541HovernoteTest.T5cs4V1541HovernoteCheck	exe	check-for-check

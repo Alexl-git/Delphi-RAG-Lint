@@ -1,0 +1,5 @@
+# plugin__run_usages_form_buckets	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_usages_form_buckets.ps1.log
+the engine answered with array buckets	static+runtime	1	
+ParseUsagesGrouped found	static+runtime	1	
+every bucket the engine returns is rendered	static+runtime	1	
+positive control: an unrendered bucket is reported	static+runtime	1	

@@ -31,6 +31,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>The case program compiles exactly when dcc is expected to accept it.</summary>
     /// <param name="pId">Case letter (P, A..H).</param>
+    [Test]
     [TestCase('P control: no such overload anywhere (wrong argument type is refused)', 'P')]
     [TestCase('A no hiding: both base overloads reachable', 'A')]
     [TestCase('B kid without overload hides the base', 'B')]

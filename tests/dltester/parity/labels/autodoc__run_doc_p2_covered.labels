@@ -1,0 +1,13 @@
+# autodoc__run_doc_p2_covered	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+Target decl found	static+runtime	1	
+Target has a managed block (AUTO_BEGIN)	static+runtime	1	
+Target has a Covered by: line	static+runtime	1	
+Covered by is exactly {coveredtest.TTargetTests.TestTarget, coveredfixture.TLegacyCase.CheckTarget}	static+runtime	1	
+Covered by does NOT include the non-test caller UseTargetDirectly	static+runtime	1	
+Covered by does NOT include ScanHelper -- a non-test helper inside a *Test-named unit (B10)	static+runtime	1	
+UseTargetDirectly decl found	static+runtime	1	
+UseTargetDirectly has a managed block (via its own Calls: fact)	static+runtime	1	
+UseTargetDirectly has NO Covered by line (nothing calls it)	static+runtime	1	
+idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	

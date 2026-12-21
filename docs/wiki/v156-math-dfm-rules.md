@@ -1,4 +1,4 @@
-# Single-precision Math calls and form-file smells (lanes G32 and DFM-R, 1.56)
+# Single-precision Math calls and form-file smells (G32 and DFM-R, 1.56)
 
 Three rules, all OFF by default: name them with `--rule` or enable them in the lint config.
 

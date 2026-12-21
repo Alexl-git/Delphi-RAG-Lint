@@ -1,0 +1,63 @@
+# preprocess__run_profile	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+Win64/Release CONTAINS win64 (platform builtin)	static+runtime	1	
+Win64/Release CONTAINS mswindows (platform builtin)	static+runtime	1	
+Win64/Release CONTAINS unicode (platform builtin)	static+runtime	1	
+Win64/Release CONTAINS ver370 (platform builtin)	static+runtime	1	
+Win64/Release CONTAINS release (Cfg_2 DCC_Define)	static+runtime	1	
+Win64/Release CONTAINS custom_base (Base DCC_Define)	static+runtime	1	
+Win64/Release NOT debug (Cfg_1 not selected)	static+runtime	1	
+Win64/Debug CONTAINS debug (Cfg_1 DCC_Define)	static+runtime	1	
+Win64/Debug CONTAINS custom_base (Base DCC_Define)	static+runtime	1	
+Win64/Debug NOT release (Cfg_2 not selected)	static+runtime	1	
+Win32/Release CONTAINS win32 (platform builtin)	static+runtime	1	
+Win32/Release CONTAINS cpux86 (platform builtin)	static+runtime	1	
+Win32/Release NOT win64 (wrong-platform builtin absent)	static+runtime	1	
+Win32/Release NOT cpu64bits (wrong-platform builtin absent)	static+runtime	1	
+plat Win64/Debug CONTAINS all_base (Base)	static+runtime	1	
+plat Win64/Debug CONTAINS plat64_only (Base_Win64)	static+runtime	1	
+plat Win64/Debug CONTAINS debug (Cfg_1)	static+runtime	1	
+plat Win64/Debug CONTAINS cfg1_w64 (Cfg_1_Win64)	static+runtime	1	
+plat Win64/Debug NOT plat32_only (Base_Win32 is other platform)	static+runtime	1	
+plat Win64/Debug NOT cfg2_w32 (Cfg_2_Win32 not selected)	static+runtime	1	
+plat Win32/Release CONTAINS plat32_only (Base_Win32)	static+runtime	1	
+plat Win32/Release CONTAINS cfg2_w32 (Cfg_2_Win32)	static+runtime	1	
+plat Win32/Release NOT plat64_only (Base_Win64 is other platform)	static+runtime	1	
+plat Win32/Release NOT cfg1_w64 (Cfg_1_Win64 not selected)	static+runtime	1	
+plat Win64/Release NOT cfg1_w64 (Debug platform group not selected)	static+runtime	1	
+plat Win64/Release CONTAINS plat64_only (Base_Win64 is config-independent)	static+runtime	1	
+repl Win64/Debug CONTAINS w64_only (Base_Win64 replaces)	static+runtime	1	
+repl Win64/Debug CONTAINS debug (Cfg_1 appends, token first)	static+runtime	1	
+repl Win64/Debug NOT base_a (replaced by Base_Win64)	static+runtime	1	
+repl Win64/Debug CONTAINS win64 (builtins survive a replace)	static+runtime	1	
+repl Win32/Debug CONTAINS base_a (no replace on Win32)	static+runtime	1	
+repl Win32/Debug CONTAINS debug	static+runtime	1	
+repl Win32/Release CONTAINS only_r32 (Cfg_2_Win32 replaces)	static+runtime	1	
+repl Win32/Release NOT release (replaced by Cfg_2_Win32)	static+runtime	1	
+repl Win32/Release NOT base_a (replaced by Cfg_2_Win32)	static+runtime	1	
+repl Win64/Release CONTAINS release (appends after replace)	static+runtime	1	
+repl Win64/Release NOT base_a	static+runtime	1	
+cust Win64/Debug CONTAINS debug (Debug is Cfg_2 here)	static+runtime	1	
+cust Win64/Debug NOT release (Cfg_1 is Release here)	static+runtime	1	
+cust Win64/Debug NOT rel_w64	static+runtime	1	
+cust Win64/Release CONTAINS release + rel_w64	static+runtime	1	
+cust Win64/Release NOT debug	static+runtime	1	
+cust Win64/Profiling CONTAINS profiling + prof_w64 (Cfg_3, Cfg_3_Win64)	static+runtime	1	
+cust Win64/Profiling CONTAINS release + rel_w64 (parent Cfg_1 chain)	static+runtime	1	
+cust Win64/Profiling CONTAINS all_base	static+runtime	1	
+cust Win64/Profiling NOT debug (not Cfg_2)	static+runtime	1	
+cust Win32/Profiling NOT prof_w64 / rel_w64 (other platform)	static+runtime	1	
+cust Win64/Staging CONTAINS staging + all_base	static+runtime	1	
+cust Win64/Staging NOT release / debug (parent is Base)	static+runtime	1	
+facts repl Win64/Debug NOT base_a (Base_Win64 replaces)	static+runtime	1	
+facts repl Win64/Debug CONTAINS w64_only + debug	static+runtime	1	
+facts repl Win32/Release NOT release / base_a (Cfg_2_Win32 replaces)	static+runtime	1	
+facts cust Win64/Debug cfg = Cfg_2 (swapped alias)	static+runtime	1	
+facts cust Win64/Debug CONTAINS debug, NOT release	static+runtime	1	
+facts cust Win64/Profiling cfg = Cfg_3, config = Profiling	static+runtime	1	
+facts cust Win64/Profiling CONTAINS profiling + release (chain)	static+runtime	1	
+facts cust: ALL_BASE source is Base	static+runtime	1	
+facts platform_groups: builtin win64 still reported	static+runtime	1	
+missing.dproj CONTAINS win64 (builtins still returned)	static+runtime	1	
+missing.dproj CONTAINS unicode (builtins still returned)	static+runtime	1	
+missing.dproj NOT custom_base (no .dproj parsed)	static+runtime	1	
+missing.dproj NOT release (no .dproj parsed)	static+runtime	1	

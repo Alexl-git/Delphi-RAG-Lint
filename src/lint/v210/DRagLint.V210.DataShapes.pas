@@ -40,14 +40,14 @@ implementation
 uses
   System.SysUtils
   , DRagLint.Diagnostics.ParseCache
-  , DRagLint.V210.BugShape.Support
+  , DRagLint.V210.BugShape.Support // dl:unit DRagLint.V210.BugShape.Support accepted -- the shared category / severity consts of this rule family are declared once there
   , DRagLint.V210.RecordFacts
-  , DRagLint.V210.BooleanEval
-  , DRagLint.V210.ExceptionFlow
-  , DRagLint.V210.KeyRules
-  , DRagLint.V210.RecordBytes
-  , DRagLint.V210.OwningCopy
-  , DRagLint.V210.HidesRtl
+  , DRagLint.V210.BooleanEval // dl:unit DRagLint.V210.BooleanEval accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.ExceptionFlow // dl:unit DRagLint.V210.ExceptionFlow accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.KeyRules // dl:unit DRagLint.V210.KeyRules accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.RecordBytes // dl:unit DRagLint.V210.RecordBytes accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.OwningCopy // dl:unit DRagLint.V210.OwningCopy accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.HidesRtl // dl:unit DRagLint.V210.HidesRtl accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 type

@@ -574,7 +574,9 @@ type
     /// </remarks>
     function ApplySeverity(const ARuleId, ADefault: string): string;
     /// <summary>Keep policy for a finding's rule. Dropped if disabled; an
-    /// off-by-default rule (ADefaultDisabled) is dropped unless re-enabled.</summary>
+    /// off-by-default rule (ADefaultDisabled) is dropped unless re-enabled.
+    /// redundant-begin-end is dropped while missing-begin-end is kept: the two
+    /// ask for opposite styles, and the opt-in one wins.</summary>
     /// <param name="ARuleId"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ADefaultDisabled"><!-- drag-lint:auto type -->Boolean</param>
     /// <returns><!-- drag-lint:auto -->Boolean -- Observed: True.</returns>
@@ -1128,6 +1130,8 @@ const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
   TYPE_PREFIX_MSG_TAIL = '" prefix';
   TYPE_PREFIX_GAP_MARK = 'is in neither the project nor the library index';
+  RULE_MISSING_BEGIN_END   = 'missing-begin-end';   { the opt-in style rule ShouldKeep lets win }
+  RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end'; { its default-on opposite }
 
 function TypePrefixFindingMessage(const AKindWord, AName, APrefix: string): string;
 begin
@@ -1615,6 +1619,11 @@ function TLintConfig.ShouldKeep(const ARuleId: string; ADefaultDisabled: Boolean
 begin
   if Contains(FDisabled, ARuleId) or Contains(FOvDisabled, ARuleId) then Exit(False);
   if ADefaultDisabled and (not Contains(FEnabled, ARuleId)) and (not Contains(FOvEnabled, ARuleId)) then Exit(False);
+  { 2.1 TAILS21A (N32): missing-begin-end (OFF by default) and redundant-begin-end
+    (ON) ask for opposite styles of the same one-statement body, so with both on
+    no source is clean and --fix undoes itself on the next run. Switching the
+    OFF rule on is the deliberate style choice, so it wins. }
+  if SameText(ARuleId, RULE_REDUNDANT_BEGIN_END) and ShouldKeep(RULE_MISSING_BEGIN_END, True) then Exit(False);
   Result:= True;
 end;
 

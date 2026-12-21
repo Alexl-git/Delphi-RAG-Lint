@@ -1,0 +1,28 @@
+# lint-project__cycle-edge-in-include__run_cycle_edge_in_include	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+control (inline): 0 findings	static+runtime	1	
+control (outside): 0 findings	static+runtime	1	
+control d: --disable = 0	static+runtime	1	
+control e: the dl:ok on the {$I} line suppresses the finding	static+runtime	1	
+control e: the marker is neither unused nor stale	static+runtime	1	
+control e: the same pair WITHOUT the marker fires (the marker is what silenced it)	static+runtime	1	
+CONTROL fire: circular-uses sees the 3 groups	static+runtime	1	
+CONTROL inline: a uses cycle exists (circular-uses fires)	static+runtime	1	
+CONTROL outside: a uses cycle exists (circular-uses fires)	static+runtime	1	
+D: anchored at the {$I} line of the host	static+runtime	1	
+D: exactly 1 finding on IncDA.pas	static+runtime	1	
+D: members and fields are not listed	static+runtime	1	
+D: names the symbol, its kind, the include line and the user	static+runtime	1	
+fire: all hints	static+runtime	1	
+fire: exactly 4 findings (U + D + 2 for the shared include)	static+runtime	1	
+index fire exits 0	static+runtime	1	
+index inline exits 0	static+runtime	1	
+index marked exits 0	static+runtime	1	
+index outside exits 0	static+runtime	1	
+lint <file> --rule: the same U finding	static+runtime	1	
+plain lint-all: the rule ships ON	static+runtime	1	
+S: shared include = 1 finding per host	static+runtime	1	
+S: the message adds "also included by" the other host	static+runtime	1	
+U: anchored at the {$I} line of the host	static+runtime	1	
+U: exactly 1 finding on IncUA.pas	static+runtime	1	
+U: names host, target, include and the group	static+runtime	1	
+U: says drag-lint never edits an include and points at cycles --plan	static+runtime	1	

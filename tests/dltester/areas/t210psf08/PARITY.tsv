@@ -1,0 +1,17 @@
+autotest__run_stale_compile_error_guard	StaleCompileHarness.dpr builds (Win64 Debug)	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	harness ran to completion	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	the error was really seeded	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	OLD: the stale F2613 SURVIVED (the guard discriminates)	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	NEW: the stale F2613 is GONE after a zero-error build	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	CONTROL: another file WARNING survives the drop	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	CONTROL: OLD kept that warning too (so the case is comparable)	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_stale_compile_error_guard	CONTROL: live-lint findings are untouched	TDLT4e8StaleCompileErrorGuardTest.TT4e8StaleCompileErrorGuardCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g1 setup: B.sqlite does not exist	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g3 --plan: exit 0, the also: line names B, nothing written	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g1 B breaks after, A alone passes: [compile-error] naming B, exit 1	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g1 rolled back: sources byte-identical	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g2 apply: exit 0	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g2 renamed in uShared and uA	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g2 the gate built both projects, naming B	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g2 a note says B has no index	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label
+autotest__run_v1523_RENAME_GATE_sibling	g4 control: a unit only A compiles: renamed, exit 0, one project, B not named	TDLT4e10V1523RenameGateSiblingTest.TT4e10RenameGateCheck	exe	check id = label

@@ -1,0 +1,11 @@
+# autotest__run_v156_GCPP	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v156_GCPP.ps1.log
+P0 the model runner builds	static+runtime	1	
+P1 the model cases all pass	static+runtime	1	
+E0 engine present	static	1	SKIP-ARM not printed in the seed run
+E1 --list --json of the engine: the model reads the three views	static+runtime	1	
+E2 --list --from V --json: the model reads the events, view and column ones	static+runtime	1	
+E3 the dry run --json of the engine: the model reads the plan and writes its --select file	static+runtime	1	
+E4 the --select run writes exactly the form the model planned: new columns in the DFM, a backup beside it	static+runtime	1	
+E5 the written form COMPILES with DevExpress	static+runtime	1	
+E6 the written form LOADS: the copied column exists on the banded view	static+runtime	1	
+E7 one column event (the model's --from-column): a plan the model reads (the column already exists in the target)	static+runtime	1	

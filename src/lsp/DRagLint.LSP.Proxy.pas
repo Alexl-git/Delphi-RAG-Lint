@@ -35,6 +35,7 @@ interface
 uses
     Winapi.Windows
   , DRagLint.Core.ControlChannel { TControlChannel: the stand-down channel `stop-now` reaches (v165 LSP-B) }
+  , DRagLint.LSP.Proxy.Facts { TProxyFactsOptions: type facts on save (2.2 LSPS8) }
   ;
 
 type
@@ -168,6 +169,11 @@ type
     /// code 0 -- the kill-on-close job then reaps DelphiLSP, and every store the
     /// merge engine opened closes with the process.</remarks>
     ControlChannel: TControlChannel;
+    /// <summary>2.2 --typefacts-on-save: on every didSave the proxy asks its own DelphiLSP (hover, one request in flight)
+    /// for the saved unit's doubtful sites and writes the answers to the type-facts sidecar. A zeroed record (FactsPath '')
+    /// is off: nothing is constructed and every frame takes the shipped path.</summary>
+    /// <remarks>See TProxyFactsCollector. A failure of the collection never costs the client a frame.</remarks>
+    TypeFacts: TProxyFactsOptions;
   end;
 
 const
@@ -249,6 +255,7 @@ uses
   , System.JSON
   , DRagLint.Core.JobObject
   , DRagLint.Core.StudioEnv { TStudioEnv: the ONLY source of a RAD Studio path }
+  , DRagLint.LSP.TypeFacts { TextHash: the settings key of a stored fact }
   , DRagLint.LSP.Proxy.Settings { TProxySettingsFeed: the project settings DelphiLSP gets from us }
   , DRagLint.LSP.Proxy.Merge { TFrameInterceptor, TProxyMergeEngine -- implementation-only: Merge's interface uses this unit }  // dl:ok circular-uses@5b36 -- implementation-only cycle forced by the P0 contract: Merge's interface takes TLspProxyOptions from this unit, this unit installs TProxyMergeEngine from Merge's implementation uses; it compiles
   ;
@@ -272,6 +279,15 @@ var
   { 1.70: nil without AOptions.ProjectSettings. Assigned once by RunLspProxy before the pumps
     start; used on the C>S pump only. Not freed while a pump may be inside it, like the merge engine. }
   GSettingsFeed: TProxySettingsFeed = nil;
+  { 2.2 LSPS8: nil unless AOptions.TypeFacts is set. Assigned once by RunLspProxy before the pumps start, never freed
+    (the pumps are unjoined daemons). }
+  GFacts: TProxyFactsCollector = nil;
+  { 2.2 LSPS8: serialises whole-frame writes to DelphiLSP's stdin while GFacts is set: the C>S pump and the facts worker
+    both write there. GChildOpen goes False (under it) right before the C>S pump closes the pipe. }
+  GChildLock: TRTLCriticalSection;
+  GChildOpen: Boolean = True;
+  { how long the C>S pump lets an unfinished save finish at the client's EOF }
+  GFactsDrainMs: Cardinal = 0;
   { Test seam (DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS): widens the S>C window
     between the interceptor's answer and the write, where the publish race
     lived. 0 outside the guards. }
@@ -633,12 +649,25 @@ begin
   end;
 end;
 
+{ 2.2 LSPS8: a write to DelphiLSP's stdin while the facts collector may write too: whole writes, one at a time,
+  and none once the C>S pump has closed the pipe (the handle number could be reused). }
+function WriteToChild(ADst: THandle; const ABuf: TBytes; AStart, ACount: Integer): Boolean;
+begin
+  EnterCriticalSection(GChildLock);
+  try
+    Result:= GChildOpen and WriteAll(ADst, ABuf, AStart, ACount);
+  finally
+    LeaveCriticalSection(GChildLock);
+  end;
+end;
+
 { A5 fix M1: a pass-through write (bytes outside a whole frame) on the S>C
   side takes GClientLock too while an interceptor is set, so a proxy-answered
   reply can never land inside them. The plain relay (no interceptor) and the
   C>S side write directly, as before. }
 function WritePassThrough(ADst: THandle; const ABuf: TBytes; ACount: Integer; const ADir: string): Boolean;
 begin
+  if (ADir = 'C>S') and Assigned(GFacts) then Exit(WriteToChild(ADst, ABuf, 0, ACount));
   if not (Assigned(GInterceptor) or GLockClientWrites) or (ADir = 'C>S') then Exit(WriteAll(ADst, ABuf, 0, ACount));
   EnterCriticalSection(GClientLock);
   try
@@ -715,6 +744,50 @@ begin
   Result:= WriteAll(ADst, Frame, 0, Length(Frame));
 end;
 
+{ The settings DelphiLSP has for a saved file, as a hash (the typefacts sidecar's key part); '' when the proxy
+  feeds none or none is usable. Runs on the C>S pump, the only thread GSettingsFeed allows. }
+function SettingsHashFor(const AFile: string): string;
+var
+  Why: string;
+  Cfg: TProxyProjectConfig;
+begin
+  Result:= '';
+  if GSettingsFeed = nil then Exit;
+  try
+    Cfg:= GSettingsFeed.ConfigFor(AFile, Why);
+    if (Cfg <> nil) and (Cfg.Settings <> '') then Result:= TextHash(Cfg.Settings);
+  except
+    on Exception do Result:= '';   // dl:ok try-except-swallowed -- fail open: an unreadable settings file only costs the cache key
+  end;
+end;
+
+{ 2.2 LSPS8: after a client frame was forwarded, a didSave queues its unit for the type-facts worker. Cheap for
+  every other frame (one byte scan). }
+procedure ObserveSave(const ABuf: TBytes; AStart, ALen: Integer);
+begin
+  GFacts.Saved(ABuf, AStart, ALen,
+    function(AFile: string): string
+    begin
+      Result:= SettingsHashFor(AFile);
+    end);
+end;
+{ The traced write of one complete frame: through the interceptor when one is set, else the plain relay. }
+function ForwardFrame(ADst: THandle; const ABuf: TBytes; ATotal: Integer; const ADir: string): Boolean;
+begin
+  if (ADir = 'C>S') and not FeedSettings(ADst, ABuf, ATotal) then Exit(False);
+  { Traced HERE, on the complete frame, and BEFORE the write -- the recorded
+    bytes are exactly the bytes forwarded. With no interceptor this is the
+    shipped relay path, unchanged. }
+  if Assigned(GInterceptor) then
+    Result:= ForwardIntercepted(ADst, ABuf, ATotal, ADir)
+  else
+  begin
+    TraceFrame(ADir, ABuf, ATotal);
+    { v165 LSP-B: = WriteAll, locked only while a stand-down watcher may write }
+    Result:= WritePassThrough(ADst, ABuf, ATotal, ADir);
+  end;
+end;
+
 function DrainFramed(ADst: THandle; var ABuf: TBytes; var ALen: Integer;
   const ADir: string): Boolean;
 var
@@ -783,21 +856,25 @@ begin
        IsShutdownRequest(ABuf, HeaderEnd + Length(CRLF_CRLF), BodyLen) then
       TInterlocked.Exchange(GShutdownSeen, 1);
 
-    if (ADir = 'C>S') and not FeedSettings(ADst, ABuf, Total) then Exit(False);
-
-    { Traced HERE, on the complete frame, and BEFORE the write -- the recorded
-      bytes are exactly the bytes forwarded. With no interceptor this is the
-      shipped relay path, unchanged. }
-    if Assigned(GInterceptor) then
+    { 2.2 LSPS8: a reply to a request of the type-facts collector is its own, never the client's. }
+    if (ADir = 'S>C') and Assigned(GFacts) and GFacts.TakeReply(ABuf, HeaderEnd + Length(CRLF_CRLF), BodyLen) then
     begin
-      if not ForwardIntercepted(ADst, ABuf, Total, ADir) then Exit(False);
-    end
-    else
-    begin
-      TraceFrame(ADir, ABuf, Total);
-      { v165 LSP-B: = WriteAll, locked only while a stand-down watcher may write }
-      if not WritePassThrough(ADst, ABuf, Total, ADir) then Exit(False);
+      Consume(Total);
+      Continue;
     end;
+
+    if (ADir = 'C>S') and Assigned(GFacts) then
+    begin
+      { the facts worker writes to the same pipe: one whole frame at a time }
+      EnterCriticalSection(GChildLock);
+      try
+        if not ForwardFrame(ADst, ABuf, Total, ADir) then Exit(False);
+      finally
+        LeaveCriticalSection(GChildLock);
+      end;
+      ObserveSave(ABuf, HeaderEnd + Length(CRLF_CRLF), BodyLen);
+    end
+    else if not ForwardFrame(ADst, ABuf, Total, ADir) then Exit(False);
     Consume(Total);
   end;
 end;
@@ -853,6 +930,19 @@ begin
       { Owned handles are closed HERE rather than by the caller, because the caller
         cannot know when this thread stopped touching them. The destination close
         is what forwards end-of-stream to the child -- on an exception too. }
+      { 2.2 LSPS8: a save still being asked about finishes (bounded) before DelphiLSP's stdin closes; after this
+        no frame of the facts worker is written, whatever the handle is reused for. }
+      if (FDir = 'C>S') and Assigned(GFacts) then
+      begin
+        GFacts.WaitIdle(GFactsDrainMs);
+        EnterCriticalSection(GChildLock);
+        try
+          GChildOpen:= False;
+        finally
+          LeaveCriticalSection(GChildLock);
+        end;
+        GFacts.Detach;
+      end;
       if FCloseDst and (FDst <> 0) then CloseHandle(FDst);
       if FCloseSrc and (FSrc <> 0) then CloseHandle(FSrc);
     end;
@@ -993,6 +1083,8 @@ begin
   GFinisher   := nil;
   GSettingsFeed:= nil;
   TInterlocked.Exchange(GShutdownSeen, 0);
+  GFacts:= nil;
+  GChildOpen:= True;
   MergeEngine := nil;
   Exe:= ResolveDelphiLspPath(AOptions.DelphiLspExe, AOptions.DelphiLspBits);
   if Exe = '' then
@@ -1150,6 +1242,18 @@ begin
     exactly when someone is reading the log to find out what went wrong. }
   { ChildInWr and ChildErrRd now belong to those threads, which close them; the
     main thread must not touch either again. ChildOutRd stays ours. }
+  if (AOptions.TypeFacts.FactsPath <> '') and Assigned(AOptions.TypeFacts.Sites) then
+  begin
+    var FactsOpts: TProxyFactsOptions:= AOptions.TypeFacts;
+    var ToChild: THandle:= ChildInWr;
+    FactsOpts.LspVersion:= LspIdentity(Exe);
+    GFactsDrainMs:= FactsDrainMs(FactsOpts);
+    GFacts:= TProxyFactsCollector.Create(FactsOpts,
+      function(const AFrame: TBytes): Boolean
+      begin
+        Result:= WriteToChild(ToChild, AFrame, 0, Length(AFrame));
+      end);  // dl:ok object-leak -- deliberate: unjoined daemon pumps may still be inside the collector at return; lives until process exit
+  end;
   TPumpThread.Create(GetStdHandle(STD_INPUT_HANDLE), ChildInWr , False, True , True , 'C>S');
   TPumpThread.Create(ChildErrRd, GetStdHandle(STD_ERROR_HANDLE), True , False, False);
   WatchQuit:= TEvent.Create(nil, {ManualReset=}True, False, '');
@@ -1164,6 +1268,7 @@ begin
       language server that has exited is not coming back, and waiting on the
       client's stdin instead would hang until the IDE happened to type. }
     PumpFramed(ChildOutRd, GetStdHandle(STD_OUTPUT_HANDLE), 'S>C');
+    if GFacts <> nil then StdErrLine(GFacts.Summary);   { counted, on stderr only: never in the JSON-RPC stream }
     { A5: a request the proxy took is owed exactly one reply; let the worker
       write the ones still being computed before the session ends. }
     if MergeEngine <> nil then MergeEngine.WaitForAnswers(CHILD_REAP_TIMEOUT_MS);
@@ -1214,9 +1319,11 @@ end;
 initialization
   InitializeCriticalSection(GTraceLock);
   InitializeCriticalSection(GClientLock);
+  InitializeCriticalSection(GChildLock);
 
 finalization
   DeleteCriticalSection(GClientLock);
+  DeleteCriticalSection(GChildLock);
   DeleteCriticalSection(GTraceLock);
 
 end.

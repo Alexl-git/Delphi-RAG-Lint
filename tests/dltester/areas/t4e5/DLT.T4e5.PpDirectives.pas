@@ -35,6 +35,7 @@ uses
   System.SysUtils,
   System.StrUtils,
   System.IOUtils,
+  System.DateUtils,
   System.JSON,
   System.Masks,
   Winapi.Windows,
@@ -142,6 +143,11 @@ begin
       'procedure X;', 'begin', '  {$IFDEF NOWHERED} {$ENDIF}', 'end;', '', 'end.']));
     Fx.Put('app\U2.pas', TT5.L(['unit U2;', '', 'interface', '', 'implementation', '', 'end.']));
     Fx.Put('app\Defs.inc', '{$DEFINE INCDEF}' + #10);
+    { 2.1 STAMPHASH: a file indexed inside the second of its write time gets an unsettled stamp, and the
+      table readers rightly scan such a file (its rows may not match the disk). Written a minute ago, the
+      fixture looks like any file a user indexes, so the table path is what the run takes. }
+    for var Src: string in TDirectory.GetFiles(Fx.P('app')) do
+      System.IOUtils.TFile.SetLastWriteTime(Src, IncMinute(Now, -1));
     var Proj: string:= Fx.P('app\P.dproj');
     var Db: string:= Fx.P('p.sqlite');
     TT5.Both(Fx, ['index', '--project', Proj, '--db', Db]);

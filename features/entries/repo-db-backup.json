@@ -72,10 +72,15 @@
       "command": "drag-lint repo backup purge --keep 3"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-26",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
-    "surfaceHash": "9bbdf57ce772311852bfdd8688e80bee40f0cd97ab228f13a4ac235af7bdfd1d"
+    "build": "2.0.0",
+    "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
   }
 }

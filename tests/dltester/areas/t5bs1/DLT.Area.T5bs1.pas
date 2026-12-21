@@ -9,6 +9,8 @@ implementation
 
 uses
   DLT.T5bs1.ThresholdTest,
+  DLT.T5bs1.ExitCodeTests,
+  DLT.T5bs1.ChartsTests,
   DLT.T5bs1.AssertSideEffect,
   DLT.T5bs1.AstF1Operands,
   DLT.T5bs1.DatamoduleFormGlobal,

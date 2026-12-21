@@ -1,4 +1,5 @@
 unit DLT.T5bs2.ParameterTypeTooWide;
+// positive-control: parameter-type-too-wide
 
 /// <summary>Twin of run_parameter_type_too_wide.ps1: the parameter-type-too-wide project rule reports exactly the NARROW routines of the narrowparam fixture, ships ON, and follows the proof (a body that needs the declared type loses its finding).</summary>
 /// <remarks>One test per Check of the runner. The engine is SPAWNED (TT3.Go); the fixture tests\fixtures\refactor\narrowparam is copied into the scratch folder. Category t5bs2.</remarks>

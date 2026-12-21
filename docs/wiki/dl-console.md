@@ -22,6 +22,8 @@ src\tools\dl-console\Win64\Debug\dl-console.exe --engine <folder>\drag-lint.exe 
 | `--project <file>` | open this `.dproj`, `.dpr` or `.dpk` at once |
 | `--engine <drag-lint.exe>` | use this engine; a path that does not exist is an error, never replaced by another engine |
 | `--test-names` | mark every control with a window property for GUI tests |
+| `--open-with "<command>"` | the editor a double-clicked result row opens, with `{file}` and `{line}`, e.g. `--open-with "code -g {file}:{line}"`; without it the file opens with its Windows program (no line) |
+| `--open-log <file>` | for GUI tests: a double-clicked row appends `file:line` to this file and starts nothing |
 
 Without `--engine` the console looks for `drag-lint.exe` in its own folder, then in the sibling
 folder `dll-win64`. It never searches `PATH`: an old engine found there would answer, and wrongly.
@@ -41,8 +43,17 @@ When none is found, the window lists the paths it tried and **Run** stays off.
 5. **Run**. The answer appears while the engine works; the status line shows the time and, at the end,
    the exit code. **Cancel** ends the engine and every process it started, and so does closing the window.
 
-A command that changes files (`--apply`, `--fix --apply`, ...) changes them from here too: the
-console runs the line as it is shown and asks nothing.
+A command that changes files (`--apply`, `--fix --apply`, ...) asks first: **This command changes files. Run?**, with the exact
+line, the buttons **Run** and **Cancel** (Cancel is the default; Cancel starts nothing and writes nothing) and a box **Always run
+without asking**. Tick the box and press Run, and the console never asks again; the yes is kept in the console's state file
+(`%LOCALAPPDATA%\DragLint\console-history.json`). Take it back any time with **Options > Ask before a command that
+changes files** (ticked = the console asks). A command that only reads never asks.
+
+The **Settings** tab (also **Options > Settings...**) holds the same switch, ticked = asks, and the IDE plugin's four option pages (General, Indexer, Linter, Editor). The pages read and write the plugin's own settings, so a value saved in the console is the value the IDE plugin uses, and the other way round; **Save plugin settings** writes them, **Reload** reads them again. Unticking the switch there is the permanent yes; ticking it takes it back.
+
+The engine's output is shown as UTF-8: add `--output-encoding utf8` to a command to see non-ASCII text (the default output is ASCII).
+
+A `communities ... --json` answer is shown as a list (id, size, cohesion, label). After a `graph ... --interactive --output <file>` run that ended with exit 0 the console opens the file in the default browser.
 
 ## Where the commands come from
 
@@ -54,6 +65,26 @@ a value becomes a check box. A parameter that may repeat takes several values se
 `index <path>` gets no database filled in, on purpose: indexing a folder into a project's database
 widens that database, and only a rebuild undoes it.
 
+## Error reports
+
+When the console meets an error it does not handle itself, it writes a bug report with the full call stack
+(unit, routine and line of every frame) and shows a dialog with the details. Nothing is sent anywhere: the
+report stays on your machine.
+
+- Where: `%LOCALAPPDATA%\drag-lint\logs\dl-console-<yyyymmdd>.el`, one file per day (every error of that day is
+  appended). Start the console with `--error-log-dir <folder>` to put it elsewhere.
+- What to send: that `.el` file, with one line on what you clicked. It is plain text; it also holds machine
+  facts (Windows version, memory, screen), so read it first if that matters to you.
+- The dialog offers to copy the report to the clipboard.
+
+For scripted runs `--test-names` turns the dialog off: the report is written and the console ends with exit
+code 3, so a test never leaves a window open. `--test-raise` raises a deliberate error once the window is up,
+to check that reports work.
+
+Building it: `build\build_dl_console.bat` compiles, then runs the EurekaLog post-processor (`ecc32
+--el_alter_exe`, options in `src\tools\dl-console\dl-console.eof`) and checks the result
+(`build\check_eurekalog_exe.ps1`). An exe that missed that step is deleted: it would show a modal
+"no EurekaLog options on board" box instead of starting.
 ## Limits
 
 - One command at a time.

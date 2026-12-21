@@ -1,0 +1,2 @@
+CONTROL: a runner that writes into its cwd is flagged	static+runtime	1	
+CONTROL: a clean runner is not flagged	static+runtime	1	

@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('apply: reports extended', 'c01')]
     [TestCase('preserved: hand summary "Real prose." verbatim', 'c02')]
     [TestCase('preserved: hand param "Real param desc." verbatim (no AUTO_MARK)', 'c03')]

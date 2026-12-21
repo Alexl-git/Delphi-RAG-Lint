@@ -1,0 +1,4 @@
+# PSF06 (2.1) -- tests\autotest fieldrepo runners retired into the T4e1 twins that already existed; proof rows (PARITY / RED / TWINNED) live here, AGREE in parity\AGREE.tsv
+run_fieldrepo_csv.ps1	TWINNED	DLT.T4e1.FieldrepoCsv DELETED 2.1 PSF06 (exe-mode AGREE PASS/PASS, same engine, runner 11 inner PASS lines; RED: build script renamed away, twin failed 3 of 3, runner failed at its build check)
+run_fieldrepo_paramarray.ps1	TWINNED	DLT.T4e1.FieldrepoParamarray DELETED 2.1 PSF06 (exe-mode AGREE PASS/PASS, same engine, runner 74 inner PASS lines; RED: build script renamed away, twin failed 5 of 5, runner failed at its build check)
+run_fieldrepo_seed.ps1	TWINNED	DLT.T4e1.FieldrepoSeed DELETED 2.1 PSF06 (exe-mode AGREE PASS/PASS, same engine, runner 89 inner PASS lines; RED: build script renamed away, twin failed 5 of 5, runner failed at its build check)

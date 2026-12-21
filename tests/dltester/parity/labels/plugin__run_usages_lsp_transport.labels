@@ -1,0 +1,40 @@
+# plugin__run_usages_lsp_transport	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__plugin__run_usages_lsp_transport.ps1.log
+the engine answers initialize	static+runtime	1	
+the engine answers draglint/usages	static+runtime	1	
+parity: each bucket has the row count `usages --json` gives	static+runtime	1	
+the fixture is not vacuous: FValue has a declaration, a read and a write	static+runtime	1	
+positive control: the comparer sees a doctored reply	static+runtime	1	
+UsagesQueryTests compiles	static+runtime	1	
+the pure reader passes, real envelope included	static+runtime	1	
+the form asks the server before it spawns	static+runtime	1	
+it asks for draglint/usages	static+runtime	1	
+a late notice or an unreadable reply falls back to the CLI	static+runtime	1	
+a supersede cancels the request	static+runtime	1	
+closing cancels the request	static+runtime	1	
+the destructor cancels the request	static+runtime	1	
+the form never spawns a server	static+runtime	1	
+a sent request arms the watchdog	static+runtime	1	
+an orphaned request falls back to the CLI	static+runtime	1	
+the Editor hands over the existing client, no spawn	static+runtime	1	
+1 parameters	runtime	1	
+2a a usages result is read	runtime	1	
+2b the document is the result object	runtime	1	
+3a an error reply is not usages	runtime	1	
+3b its text is empty	runtime	1	
+3c no result	runtime	1	
+3d another shape	runtime	1	
+3e a result that is not an object	runtime	1	
+3f nil	runtime	1	
+4a subset	runtime	1	
+4b equal set, blanks skipped	runtime	1	
+4c a foreign DB	runtime	1	
+4d an empty query	runtime	1	
+4e only blanks	runtime	1	
+4f a server with no DB	runtime	1	
+6a the asked client, alive: still waiting	runtime	1	
+6b another client now: orphaned	runtime	1	
+6c no client now: orphaned	runtime	1	
+6d the asked client, dead: orphaned	runtime	1	
+6e nothing in flight: never orphaned	runtime	1	
+5a a real envelope is read	runtime	1	
+5b it names the symbol	runtime	1	

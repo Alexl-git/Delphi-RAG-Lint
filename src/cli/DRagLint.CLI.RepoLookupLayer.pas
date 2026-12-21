@@ -100,6 +100,7 @@ begin
   Result.ServerDir:= CommandLineValue('--server-dir');
   Result.Impl:= LowerCase(CommandLineValue('--impl'));
   Result.Impl:= if Result.Impl = '' then 'none' else Result.Impl;
+  if Result.Impl = 'orm3' then Result.Impl:= 'orm'; { the old spelling stays accepted }
   Result.Tables:= CommandLineValue('--table').Split([','], TStringSplitOptions.ExcludeEmpty);
 end;
 

@@ -1061,6 +1061,34 @@ function SourceFilesRead: TArray<string>;
 /// <remarks>Not thread-safe, as ResetSourceFilesRead.</remarks>
 procedure NoteSourceFilesRead(const APaths: TArray<string>);
 
+/// <summary>Opens a facts run memo on this thread (2.2 PERF22A): until EndFactsRunMemo the raise miners'
+/// name lookups (is `raise F(..)` a cast or a factory call, and which class does a factory return) read each
+/// name from a store once and keep what they need of the answer, and Build's class-relation reads (a method's
+/// parent, its ancestors, siblings and descendant classes) are read once per store and class.</summary>
+/// <remarks>The store must not change while the memo is open; TDocDrift.BeginRunMemo opens it for one
+/// doc-drift run, where the index is read-only. Without an open memo every lookup reads the store, as before.
+/// Per thread; a second Begin drops what the first kept.</remarks>
+procedure BeginFactsRunMemo;
+
+/// <summary>Closes the facts run memo of this thread and frees what it kept; harmless when none is open.</summary>
+procedure EndFactsRunMemo;
+
+/// <summary>Store reads made by the raise miners' name lookups on this thread since ResetRaiseNameLookups
+/// (a test seam, 2.2 PERF22A).</summary>
+/// <returns>The number of FindSymbolsByExactName calls the two raise-name resolvers issued.</returns>
+function RaiseNameLookups: Integer;  // dl:ok unused-public-symbol@f224 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+
+/// <summary>Sets RaiseNameLookups of this thread back to zero.</summary>
+procedure ResetRaiseNameLookups;  // dl:ok unused-public-symbol@a568 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+
+/// <summary>Store reads made by Build's class-relation group (parent, ancestors, siblings, descendant names and
+/// their symbols) on this thread since ResetClassRelationReads (a test seam, 2.2 PERF22A).</summary>
+/// <returns>The number of those reads that went to a store, not to the facts run memo.</returns>
+function ClassRelationReads: Integer;  // dl:ok unused-public-symbol@0f73 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+
+/// <summary>Sets ClassRelationReads of this thread back to zero.</summary>
+procedure ResetClassRelationReads;  // dl:ok unused-public-symbol@c50b -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+
 /// <summary>True when pSym is the signature-less `external` completion clause of a routine declared in
 /// full just before it (`function InitializeAcl; external advapi32 name 'InitializeAcl';`).</summary>
 /// <param name="pSym">An indexed symbol; any kind.</param>
@@ -2161,6 +2189,12 @@ type
   /// <summary>Answers <see cref="TRaiseNameKind"/> for one bare name.</summary>
   TRaiseNameKindFunc = reference to function(const AName: string): TRaiseNameKind;
 
+  /// <summary>The declared result type of the routine named AName, or '' when the index
+  /// does not show ONE such type (no function of that name, or two that disagree). AOwner is the
+  /// class a dotted call names (`raise TFoo.MakeError(..)` asks (TFoo, MakeError)); '' for a bare
+  /// unit-level call.</summary>
+  TRaiseFactoryClassFunc = reference to function(const AOwner, AName: string): string;
+
   TBodyScanState = record
     InBrace    : Integer; { brace-comment depth }
     InStarParen: Boolean; { star-paren comment  }
@@ -2200,6 +2234,10 @@ type
       shared scan) means "cannot ask", which keeps the historical cast reading
       -- see ResolveRaiseClass for why unknown must NOT become silence. }
     NameKind: TRaiseNameKindFunc;
+    { 2.1 TAILS21A (D06): for a name NameKind calls a routine, the class that routine
+      returns -- `raise RefusalOf(42)` with `function RefusalOf(..): EDfmWriteRefusal`
+      raises an EDfmWriteRefusal. nil, or '' from it, keeps the historical silence. }
+    FactoryClass: TRaiseFactoryClassFunc;
   end;
 
 function IsCallSkipWord(const AWord: string): Boolean;
@@ -2563,6 +2601,7 @@ end;
     raise Self.FErr;                       -> ''        (was: Self)
     raise Exception(AcquireExceptionObject) -> Exception (a cast; unchanged)
     raise MakeError(42);                   -> ''        (was: MakeError)
+    raise TFoo.MakeError(42);              -> the result class MakeError declares (2.1; was: TFoo)
     raise E;   with `on E: EConvertError`  -> EConvertError (was: E)
     raise Err; no binding                  -> ''        (was: Err)
 
@@ -2607,13 +2646,25 @@ begin
   if Length(Segs) >= 2 then
   begin
     { ...and with no paren the chain ends in a field, so it is a variable. }
-    if Parenthesised then Result:= Segs[High(Segs) - 1];
+    if Parenthesised then
+    begin
+      Result:= Segs[High(Segs) - 1];
+      { 2.1 TAILS21H: a class-method FACTORY (TFoo.MakeError(..)) raises its declared result class,
+        not TFoo; a constructor answers '' from the resolver and keeps the owner as before. }
+      if Assigned(AScan.FactoryClass) then
+      begin
+        var Made: string:= AScan.FactoryClass(Result, Segs[High(Segs)]);
+        if Made <> '' then Result:= Made;
+      end;
+    end;
     Exit;
   end;
   if Parenthesised then
   begin
     if not (Assigned(AScan.NameKind) and (AScan.NameKind(Segs[0]) = rnkRoutine)) then
-      Result:= Segs[0];
+      Result:= Segs[0]
+    else if Assigned(AScan.FactoryClass) then
+      Result:= AScan.FactoryClass('', Segs[0]); { 2.1 TAILS21A: the class the factory returns }
     Exit;
   end;
   for var B:= High(AScan.HandlerVars) downto 0 do
@@ -4141,22 +4192,234 @@ end;
   A TYPE WINS OVER A ROUTINE when a name is both, because the cast reading is
   the one that yields a usable cref. FindSymbolsByExactName, not a kind-filtered
   query, so one call answers both halves. }
+threadvar
+  GRaiseNameLookups: Integer; { RaiseNameLookups }
+  GClassRelationReads: Integer; { ClassRelationReads }
+
+function ClassRelationReads: Integer;
+begin
+  Result:= GClassRelationReads;
+end;
+
+procedure ResetClassRelationReads;
+begin
+  GClassRelationReads:= 0;
+end;
+
+function RaiseNameLookups: Integer;
+begin
+  Result:= GRaiseNameLookups;
+end;
+
+procedure ResetRaiseNameLookups;
+begin
+  GRaiseNameLookups:= 0;
+end;
+
+{ 2.2 PERF22A: what the two resolvers below need of FindSymbolsByExactName(AName) -- whether a type and a
+  routine carry the name, and the routines themselves in store order. `raise EFoo.Create(..)` asks for every
+  routine named Create, once per raise: on this repo's own lint-all a third of the doc-drift phase. Inside a
+  run memo each name is read from a store once; the answers are derived from the same rows in the same order,
+  so they are the answers a fresh read gives. }
+type
+  TRaiseNameEntry = record
+    HasType   : Boolean        ;
+    HasRoutine: Boolean        ;
+    Routines  : TArray<TSymbol>; { the procedure / function / method rows, store order }
+  end;
+
+  TFactsRunMemo = class
+  public
+    Stores: TList<ISymbolStore>                    ; { keeps them alive; the position is their key part }
+    Names : TDictionary<string, TRaiseNameEntry>   ;
+    { 2.2 PERF22A: the class-relation reads of Build's cheap fact group, asked again for every method of a class }
+    Syms     : TDictionary<string, TSymbol>              ;
+    Ancestors: TDictionary<string, TArray<TTypeAncestor>>;
+    Children : TDictionary<string, TArray<TSymbol>>      ;
+    DescNames: TDictionary<string, TArray<string>>       ;
+    Exact    : TDictionary<string, TArray<TSymbol>>      ;
+    function Key(const AStore: ISymbolStore; const AWhat: string): string;
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+threadvar
+  GFactsMemo: TFactsRunMemo;
+
+constructor TFactsRunMemo.Create;
+begin
+  inherited Create;
+  Stores:= TList<ISymbolStore>.Create;
+  Names := TDictionary<string, TRaiseNameEntry>.Create;
+  Syms     := TDictionary<string, TSymbol>.Create;
+  Ancestors:= TDictionary<string, TArray<TTypeAncestor>>.Create;
+  Children := TDictionary<string, TArray<TSymbol>>.Create;
+  DescNames:= TDictionary<string, TArray<string>>.Create;
+  Exact    := TDictionary<string, TArray<TSymbol>>.Create;
+end;
+
+destructor TFactsRunMemo.Destroy;
+begin
+  Exact.Free;
+  DescNames.Free;
+  Children.Free;
+  Ancestors.Free;
+  Syms.Free;
+  Names.Free;
+  Stores.Free;
+  inherited Destroy;
+end;
+
+{ AWhat of AStore as a memo key: the store's position in Stores, then AWhat as written. }
+function TFactsRunMemo.Key(const AStore: ISymbolStore; const AWhat: string): string;
+begin
+  var N: NativeInt:= Stores.IndexOf(AStore);
+  if N < 0 then N:= Stores.Add(AStore);
+  Result:= IntToStr(N) + '|' + AWhat;
+end;
+
+{ 2.2 PERF22A: the store reads of Build's cheap fact group (Overrides / Implements / Overridden by / Overload k
+  of n). They ask about the method's PARENT and its relatives, so every method of one class asked the same
+  questions again. Inside a facts run memo each answer is read once per store; the arrays handed out are the
+  kept ones and the callers below only read them. Outside a memo each call reads the store, as before. }
+function MemoSymbolById(const AStore: ISymbolStore; AId: Int64): TSymbol;
+begin
+  if GFactsMemo = nil then
+  begin
+    Inc(GClassRelationReads);
+    Exit(AStore.GetSymbolById(AId));
+  end;
+  var K: string:= GFactsMemo.Key(AStore, IntToStr(AId));
+  if GFactsMemo.Syms.TryGetValue(K, Result) then Exit;
+  Inc(GClassRelationReads);
+  Result:= AStore.GetSymbolById(AId);
+  GFactsMemo.Syms.Add(K, Result);
+end;
+
+function MemoTransitiveAncestors(const AStore: ISymbolStore; AId: Int64): TArray<TTypeAncestor>;
+begin
+  if GFactsMemo = nil then
+  begin
+    Inc(GClassRelationReads);
+    Exit(AStore.GetTransitiveAncestors(AId));
+  end;
+  var K: string:= GFactsMemo.Key(AStore, IntToStr(AId));
+  if GFactsMemo.Ancestors.TryGetValue(K, Result) then Exit;
+  Inc(GClassRelationReads);
+  Result:= AStore.GetTransitiveAncestors(AId);
+  GFactsMemo.Ancestors.Add(K, Result);
+end;
+
+function MemoAllChildSymbols(const AStore: ISymbolStore; AId: Int64): TArray<TSymbol>;
+begin
+  if GFactsMemo = nil then
+  begin
+    Inc(GClassRelationReads);
+    Exit(AStore.FindAllChildSymbols(AId));
+  end;
+  var K: string:= GFactsMemo.Key(AStore, IntToStr(AId));
+  if GFactsMemo.Children.TryGetValue(K, Result) then Exit;
+  Inc(GClassRelationReads);
+  Result:= AStore.FindAllChildSymbols(AId);
+  GFactsMemo.Children.Add(K, Result);
+end;
+
+function MemoDescendantNames(const AStore: ISymbolStore; const AName: string): TArray<string>;
+begin
+  if GFactsMemo = nil then
+  begin
+    Inc(GClassRelationReads);
+    Exit(AStore.FindDescendantNames(AName));
+  end;
+  var K: string:= GFactsMemo.Key(AStore, AName);
+  if GFactsMemo.DescNames.TryGetValue(K, Result) then Exit;
+  Inc(GClassRelationReads);
+  Result:= AStore.FindDescendantNames(AName);
+  GFactsMemo.DescNames.Add(K, Result);
+end;
+
+function MemoSymbolsByExactName(const AStore: ISymbolStore; const AName: string): TArray<TSymbol>;
+begin
+  if GFactsMemo = nil then
+  begin
+    Inc(GClassRelationReads);
+    Exit(AStore.FindSymbolsByExactName(AName));
+  end;
+  var K: string:= GFactsMemo.Key(AStore, AName);
+  if GFactsMemo.Exact.TryGetValue(K, Result) then Exit;
+  Inc(GClassRelationReads);
+  Result:= AStore.FindSymbolsByExactName(AName);
+  GFactsMemo.Exact.Add(K, Result);
+end;
+
+procedure BeginFactsRunMemo;
+begin
+  EndFactsRunMemo;
+  GFactsMemo:= TFactsRunMemo.Create;
+end;
+
+procedure EndFactsRunMemo;
+begin
+  var Memo: TFactsRunMemo:= GFactsMemo;
+  GFactsMemo:= nil;
+  Memo.Free;
+end;
+
+{ FindSymbolsByExactName(AName) reduced to what the raise resolvers below read; counted (RaiseNameLookups),
+  and kept per store and name while a facts run memo is open. The key is the name as written: a lookup
+  spelled in another case is read once more, never answered from a different spelling. }
+function RaiseNameEntry(const AStore: ISymbolStore; const AName: string): TRaiseNameEntry;
+begin
+  var Key: string:= '';
+  if GFactsMemo <> nil then
+  begin
+    Key:= GFactsMemo.Key(AStore, AName);
+    if GFactsMemo.Names.TryGetValue(Key, Result) then Exit;
+  end;
+  Result:= Default(TRaiseNameEntry);
+  Inc(GRaiseNameLookups);
+  for var S: TSymbol in AStore.FindSymbolsByExactName(AName) do
+    if S.Kind in [skClass, skInterface, skRecord, skTypeAlias] then Result.HasType:= True
+    else if S.Kind in [skProcedure, skFunction, skMethod] then
+    begin
+      Result.HasRoutine:= True;
+      Result.Routines  := Result.Routines + [S];
+    end;
+  if Key <> '' then GFactsMemo.Names.Add(Key, Result);
+end;
+
 function MakeRaiseNameKindResolver(const AStore: ISymbolStore): TRaiseNameKindFunc;
 begin
   if AStore = nil then Exit(nil);
   Result:=
     function(const AName: string): TRaiseNameKind
-    var
-      SawRoutine: Boolean;
     begin
-      Result    := rnkUnknown;
-      SawRoutine:= False;
-      for var S in AStore.FindSymbolsByExactName(AName) do
-      begin
-        if S.Kind in [skClass, skInterface, skRecord, skTypeAlias] then Exit(rnkType);
-        if S.Kind in [skProcedure, skFunction, skMethod] then SawRoutine:= True;
-      end;
-      if SawRoutine then Result:= rnkRoutine;
+      var E: TRaiseNameEntry:= RaiseNameEntry(AStore, AName);
+      Result:= if E.HasType then rnkType else if E.HasRoutine then rnkRoutine else rnkUnknown;
+    end;
+end;
+
+{ 2.1 TAILS21A (D06): the class a factory routine returns, for `raise F(..)` once
+  MakeRaiseNameKindResolver has called F a routine. Every function named AName in
+  the index must declare the SAME result type (ParseReturnType of its signature; for a dotted
+  `raise TFoo.MakeError(..)` only the routines declared in TFoo count);
+  none, a procedure among them, or two that disagree answer '' -- absence over a
+  wrong cref, as ResolveRaiseClass's '' arms. }
+function MakeRaiseFactoryClassResolver(const AStore: ISymbolStore): TRaiseFactoryClassFunc;
+begin
+  if AStore = nil then Exit(nil);
+  Result:=
+    function(const AOwner, AName: string): string
+    begin
+      Result:= '';
+      for var S in RaiseNameEntry(AStore, AName).Routines do { the procedure / function / method rows only }
+        if (AOwner = '') or S.QualifiedName.EndsWith('.' + AOwner + '.' + AName, True) then
+        begin
+          var Ret: string:= ParseReturnType(S.Signature);
+          if Ret = '' then Exit('');
+          if Result = '' then Result:= Ret
+          else if not SameText(Result, Ret) then Exit('');
+        end;
     end;
 end;
 
@@ -4176,6 +4439,7 @@ begin
     var Src2: TArray<string>:= SourceLines(AStore.GetFilePath(ASym.FileId)); { memoised; nil on any read error }
     var RaiseState: TBodyScanState:= Default(TBodyScanState); { see TBodyScanState }
     RaiseState.NameKind:= MakeRaiseNameKindResolver(AStore);  { cast vs factory call }
+    RaiseState.FactoryClass:= MakeRaiseFactoryClassResolver(AStore); { what a factory call returns }
     for var Ln2:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src2)) do
       CollectRaiseClass(Src2[Ln2 - 1], RaiseSet, RaiseState);
     Result:= RaiseSet.ToStringArray;
@@ -4197,6 +4461,7 @@ begin
     var State: TRaiseDetailState:= Default(TRaiseDetailState);
     State.Pending:= -1; { Default() would leave 0, which names a real entry }
     State.Scan.NameKind:= MakeRaiseNameKindResolver(AStore); { as MineRaises -- the two must agree }
+    State.Scan.FactoryClass:= MakeRaiseFactoryClassResolver(AStore);
     for var Ln:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src)) do
       CollectRaiseDetail(Src[Ln - 1], Acc, State);
     Result:= Acc.ToArray;
@@ -4222,6 +4487,7 @@ begin
     var Src: TArray<string>:= SourceLines(AStore.GetFilePath(ASym.FileId)); { memoised; nil on any read error }
     var State: THandlersScanState:= Default(THandlersScanState);
     State.Scan.NameKind:= MakeRaiseNameKindResolver(AStore); { as the raise miners -- `raise X(..)` must resolve alike }
+    State.Scan.FactoryClass:= MakeRaiseFactoryClassResolver(AStore);
     for var Ln:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src)) do
       CollectHandlers(Src[Ln - 1], Acc, State);
     { A handler still open at the last line is a body the scanner lost track
@@ -4641,7 +4907,7 @@ begin
   end;
 end;
 
-class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@22f2, cyclomatic-complexity@6862, method-too-long@9b4a, too-many-parameters@2a0c -- SLZ-S07: cognitive-complexity measured 165 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 96 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 1090 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 11 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity
+class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@22f2, cyclomatic-complexity@6862, method-too-long@96e2, too-many-parameters@2a0c -- REVIEWED 2026-12-21 v210 INTLINT (SLZ-S07, SELFLINT2): pre-existing shape; one flat dispatch over the rule/fact kinds, splitting adds no clarity
   const AHandles: TDocHandlesOptions;
   AIncludeSeeAlso: Boolean; AIncludeSince: Boolean; const ABaseDir: string;
   const AExtraStores: TArray<ISymbolStore>; AMaxReturnCases: Integer; AMaxCallers: Integer;
@@ -5574,7 +5840,7 @@ begin
   // just harmless.
   if (ASym.Kind in [skMethod, skConstructor, skDestructor, skFunction, skProcedure]) and (ASym.ParentId > 0) then
   begin
-    var ParentSym: TSymbol:= AStore.GetSymbolById(ASym.ParentId);
+    var ParentSym: TSymbol:= MemoSymbolById(AStore, ASym.ParentId); { 2.2 PERF22A: run-memoised }
     if ParentSym.Id > 0 then
     begin
       // Overrides / Implements: walk the parent's TRANSITIVE ancestor closure
@@ -5587,7 +5853,7 @@ begin
       // interface would also match here -- accepted as a documented heuristic
       // for this cheap fact group, not a verified interface-implementation
       // proof).
-      var Ancestors: TArray<TTypeAncestor>:= AStore.GetTransitiveAncestors(ParentSym.Id);
+      var Ancestors: TArray<TTypeAncestor>:= MemoTransitiveAncestors(AStore, ParentSym.Id);
       for var Anc in Ancestors do
       begin
         if not (Anc.Resolved and (Anc.SymbolId > 0)) then Continue;
@@ -5615,12 +5881,12 @@ begin
       // the true distinct count (mirrors CalledFrom's cap discipline).
       if ParentSym.Kind = skClass then
       begin
-        var DescNames: TArray<string>:= AStore.FindDescendantNames(ParentSym.Name);
+        var DescNames: TArray<string>:= MemoDescendantNames(AStore, ParentSym.Name);
         var OB: TStringList:= TStringList.Create;
         try
           for var DName in DescNames do
           begin
-            var Cands: TArray<TSymbol>:= AStore.FindSymbolsByExactName(DName);
+            var Cands: TArray<TSymbol>:= MemoSymbolsByExactName(AStore, DName);
             for var Cand in Cands do
             begin
               if Cand.Kind <> skClass then Continue;
@@ -5649,7 +5915,7 @@ begin
     // position within that same-named subset is its ordinal; the subset size
     // is the count. A lone (non-overloaded) method yields Count <= 1 (never
     // rendered -- RenderFactsBlock requires > 1).
-    var Siblings: TArray<TSymbol>:= AStore.FindAllChildSymbols(ASym.ParentId);
+    var Siblings: TArray<TSymbol>:= MemoAllChildSymbols(AStore, ASym.ParentId);
     var SameName: TList<TSymbol>:= TList<TSymbol>.Create;
     try
       for var Sib in Siblings do
@@ -5862,8 +6128,9 @@ begin
   // Cyclomatic/BodyLoc/ReadsFields/WritesFields/DfmEvent above (already the
   // final display CSVs, computed at index time by DRagLint.Doc.SymbolFacts.
   // TSymbolFactsAnalyzer.Analyze/AnalyzeSqlTables).
-  Result.SqlReads := SFacts.SqlReads;
-  Result.SqlWrites:= SFacts.SqlWrites;
+  // 2.1 N29: the index stores every table now; the doc line keeps the cap of 8.
+  Result.SqlReads := SqlTablesDisplay(SFacts.SqlReads);
+  Result.SqlWrites:= SqlTablesDisplay(SFacts.SqlWrites);
   // v(ADP2 T8): returned-object ownership -- same raw-passthrough contract
   // as Cyclomatic/BodyLoc/ReadsFields/WritesFields/DfmEvent/SqlReads/
   // SqlWrites above (already the final stored word, computed at index time

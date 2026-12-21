@@ -208,6 +208,7 @@ uses
   Winapi.Windows, System.Classes, System.IOUtils, System.StrUtils, System.Character, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.RegularExpressions, DRagLint.Charts.Text
   , DRagLint.Charts.Viewer // dl:unit DRagLint.Charts.Viewer accepted -- the viewer css/js/version consts are one versioned source that HTML_TEMPLATE inlines; Ask reads all three
+  , DRagLint.Charts.Facts // dl:unit DRagLint.Charts.Facts accepted -- the facts.json packet of the chart this bundle holds is built from the same graph.dot and viewer nodes written here
   , DRagLint.Charts.Tools // dl:unit DRagLint.Charts.Tools accepted -- the clone-guard override's variable name travels with the guard (CloneDb) that reads it
   ;
 
@@ -410,7 +411,7 @@ begin
   for var N in ['Depth', 'Cap', 'SurfaceCap', 'MaxRows'] do
     if pCmd.Has(N) then
       Keep(N, pCmd.Get(N));
-  for var N in ['Control', 'Mode', 'Since', 'MinSupport'] do
+  for var N in ['Control', 'Mode', 'Since', 'MinSupport', 'CoverageDb'] do
     if pCmd.Get(N) <> '' then
       Keep(N, pCmd.Get(N));
   Result:= 'COMMAND ' + BuildCommandLine(Shown);
@@ -625,6 +626,8 @@ begin
     Result:= Result + ' --since ' + pArgs.Command.Get('Since');
   if pArgs.Command.Get('MinSupport') <> '' then
     Result:= Result + ' --min-support ' + pArgs.Command.Get('MinSupport');
+  if pArgs.Command.Get('CoverageDb') <> '' then { v210 N21 }
+    Result:= Result + ' --coverage-db "' + pArgs.Command.Get('CoverageDb') + '"';
 end;
 
 { which index(es) answered (Ask-Report fix round 1, M-1): the project index, then any other the question read }
@@ -645,7 +648,7 @@ begin
 end;
 
 function MetaJson(const pArgs: TQuestionArgs; const pChart: TChartResult; const pLeftLabel, pRightLabel,
-  pGenerated, pRegenerate, pNodesJson: string): string;
+  pGenerated, pRegenerate, pNodesJson, pFactsText: string): string;
 const
   IND = '  ';
   IND2 = '    ';
@@ -672,6 +675,7 @@ begin
     SB.Append(JsonPair(IND, 'clickTargets', IntToStr(pChart.ClickTargets), False));
     SB.Append(JsonPair(IND, 'allClickable', if pChart.AllClickable then 'true' else 'false', False));
     SB.Append(JsonPair(IND, 'regenerate', PsJsonString(pRegenerate), False));
+    SB.Append(JsonPair(IND, 'facts', '{ "file": "' + FACTS_JSON + '", "schema": "' + FACTS_SCHEMA + '", "sha256": "' + FactsSha256(pFactsText) + '" }', False));
     if Length(pChart.Fields) = 0 then
       SB.Append(IND).Append('"emitter": {}').Append(CRLF)
     else
@@ -858,9 +862,34 @@ begin
   end;
 end;
 
+{ facts.json: the dl-chart-facts/2 packet of the chart this bundle holds (owner Q8: in EVERY bundle). Built from the
+  graph.dot just written, so the picture and the packet cannot drift; deterministic, ASCII, no absolute path. }
+function WriteFacts(const pArgs: TQuestionArgs; const pDir: string; const pNodes: TArray<TViewerNode>): string;
+begin
+  var FactsIn:= Default(TFactsInput);
+  FactsIn.Question:= pArgs.Question;
+  FactsIn.Target:= pArgs.Target;
+  FactsIn.EngineVersion:= pArgs.EngineVersion;
+  FactsIn.Fingerprint:= IndexFingerprint(pArgs.DbPath);
+  FactsIn.Depth:= pArgs.Depth;
+  FactsIn.Cap:= pArgs.Cap;
+  FactsIn.Nodes:= pNodes;
+  FactsIn.DbPath:= pArgs.DbPath;
+  var Proj:= pArgs.Command.Get('Project');
+  var InArg:= pArgs.Command.Get('In');
+  if Proj <> '' then
+    FactsIn.ProjectDir:= ExtractFileDir(ExpandFileName(Proj))
+  else if InArg <> '' then
+    FactsIn.ProjectDir:= if TDirectory.Exists(InArg) then ExpandFileName(InArg) else ExtractFileDir(ExpandFileName(InArg));
+  var DotPath:= TPath.Combine(pDir, GRAPH_DOT);
+  if TFile.Exists(DotPath) then
+    FactsIn.DotText:= TFile.ReadAllText(DotPath, TEncoding.UTF8);
+  Result:= BuildFactsJson(FactsIn);
+  TFile.WriteAllBytes(TPath.Combine(pDir, FACTS_JSON), TEncoding.ASCII.GetBytes(Result));
+end;
+
 function AskChartQuestion(const pArgs: TQuestionArgs): TAskAnswer;
-var
-  Emitter: TChartEmitter;
+var  Emitter: TChartEmitter;
   Chart  : TChartResult;
   LeftLabel, RightLabel: string;
 begin
@@ -900,8 +929,9 @@ begin
   var Nodes:= if TFile.Exists(SvgPath) then SvgLinkNodes(TFile.ReadAllText(SvgPath, TEncoding.UTF8)) else nil;
   { the index the emitter read: GuardedDb returns this same path once the emitter accepted it }
   ResolveViewerNodes(Nodes, pArgs.DbPath, pArgs.Question, pArgs.Target);
+  var FactsText:= WriteFacts(pArgs, Dir, Nodes);
   TFile.WriteAllText(TPath.Combine(Dir, META_JSON), MetaJson(pArgs, Chart, LeftLabel, RightLabel, Generated, Regenerate,
-    ViewerNodesJson(Nodes, '    ', CRLF)),
+    ViewerNodesJson(Nodes, '    ', CRLF), FactsText),
     TEncoding.ASCII);
   if not IsText and not TFile.Exists(SvgPath) then
     raise EChartsQuestion.CreateFmt('%s drew no chart: %s is missing', [pArgs.Question, SvgPath]);

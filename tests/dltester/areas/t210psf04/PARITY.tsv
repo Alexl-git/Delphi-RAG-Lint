@@ -1,0 +1,137 @@
+autodoc__run_docrules_catalog	rules --json has a rules array	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	missing-doc present	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-drift present	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	missing-doc source=builtin	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	missing-doc category=documentation	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	missing-doc default_enabled=false (OFF)	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	missing-doc fixable=true (single-fix)	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-drift source=builtin	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-drift category=documentation	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-drift default_enabled=true (ON)	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-drift fixable=true	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-no-description present	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-no-description source=builtin	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-no-description category=documentation	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-no-description default_enabled=true	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-no-description default_severity=warning	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-no-description fixable=false	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-not-in-signature present	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-not-in-signature source=builtin	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-not-in-signature category=documentation	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-not-in-signature default_enabled=true	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	doc-param-not-in-signature default_severity=error	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	built-in rule count = 569 (118 + doc-orphan-block + stat-gated-destructive + global-only-uses-edge + duplicate-global-decl + uses-global-census + with-hides-outer-symbol + review-marker-malformed + hardcoded-absolute-path + dfm-property-not-declared + dependent-project-not-recompiled + discarded-effect-free-result + query-name-with-effect + enum-read-inside-with + assert-with-side-effect + ifdef-undefined-symbol + review-marker-placeholder-hash + review-marker-reason-unreviewed + cycle-participant-unit + confusable-identifier + line-too-long + enum-bare-read-scoped + platform-divergent-define + enum-ordinal-persisted + 49 gaps-wave built-ins + ancestor-not-in-project + 6 wave-3 rules + 87 wave-v151 built-ins + 12 net v152 built-ins (1.52 INT12: OWNGATED -1 by-value-arg-before-assignment, ATTRRULES +1 debug-display-placeholder + 2 net v153 FR-LINT built-ins: schema-maxlen-drift, schema-length-bound + 2 v154 SQL: sql-param-mismatch, query-in-loop + 6 v154 EXPR + 7 v154 DFM + 8 v154 FLOW + 3 v154 SCHEMA + 19 v156 (18 new + fresh-instance-as-argument from .scm) + 19 v164 (7 DI, 6 repo DFM, 2 repo lookup, form-no-ui-path, used-as-enum, 2 Sonar) + 27 v165 (11 flow/thread/enum/sql, 4 DI, 9 repo, const-group-enum, secret-literal-value, setfocus-in-formcreate) + 17 v166 (8 RC-E, 8 R4, variant-record-punning))); got 569	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autodoc__run_docrules_catalog	exactly 9 documentation-category built-ins (1.52 DOCPOL: +doc-placeholder, +doc-malformed-summary; 1.61 DOCDRIFT: +doc-engine-refresh; 1.68 SCAGAPS: +param-name-mismatch); got 9	TDLT5as4DocrulesCatalogTest.Check	exe	check-for-check
+autofix__run_fix_fixtures	<*>: has <*>.fixed.pas	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	<*>: --fix --apply applied >= 1 row	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	<*>: result is byte-identical to <*>.fixed.pas	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	<*>: second run is a no-op ('autofix: no fixable findings')	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	<*>: second run left the bytes unchanged	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	<*>: '<*>' fires on the fixed file exactly <*> time(s) (got <*>)	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	<*>: <*>.fixed.pas compiles (dcc64)	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_fixtures	filter '<*>' matched at least one case	TDLFixFixturesTest.FixCase	exe	check-for-check
+autofix__run_fix_project	preview: summary reports 2 fixable finding(s)	TDLFixProjectTest.PreviewSummary	exe	check-for-check
+autofix__run_fix_project	preview: dry-run names unita.pas	TDLFixProjectTest.PreviewNamesA	exe	check-for-check
+autofix__run_fix_project	preview: dry-run names unitb.pas	TDLFixProjectTest.PreviewNamesB	exe	check-for-check
+autofix__run_fix_project	preview: dry-run mentions replace on L7 (parens)	TDLFixProjectTest.PreviewReplace	exe	check-for-check
+autofix__run_fix_project	preview: dry-run mentions delete lines 7..7 (self-assign)	TDLFixProjectTest.PreviewDelete	exe	check-for-check
+autofix__run_fix_project	preview: unita.pas NOT modified on disk	TDLFixProjectTest.PreviewAUntouched	exe	check-for-check
+autofix__run_fix_project	preview: unitb.pas NOT modified on disk	TDLFixProjectTest.PreviewBUntouched	exe	check-for-check
+autofix__run_fix_project	preview: NO .bak for unita	TDLFixProjectTest.PreviewNoBakA	exe	check-for-check
+autofix__run_fix_project	preview: NO .bak for unitb	TDLFixProjectTest.PreviewNoBakB	exe	check-for-check
+autofix__run_fix_project	json: parses as a 2-element array	TDLFixProjectTest.JsonTwoElements	exe	check-for-check
+autofix__run_fix_project	json: unita object present (rule=redundant-parentheses)	TDLFixProjectTest.JsonARule	exe	check-for-check
+autofix__run_fix_project	json: unitb object present (rule=self-assignment)	TDLFixProjectTest.JsonBRule	exe	check-for-check
+autofix__run_fix_project	json: unita fixable=true / applied=false / preview=true	TDLFixProjectTest.JsonAFlags	exe	check-for-check
+autofix__run_fix_project	json: unitb fixable=true / applied=false / preview=true	TDLFixProjectTest.JsonBFlags	exe	check-for-check
+autofix__run_fix_project	json: unita.pas NOT modified on disk	TDLFixProjectTest.JsonAUntouched	exe	check-for-check
+autofix__run_fix_project	json: unitb.pas NOT modified on disk	TDLFixProjectTest.JsonBUntouched	exe	check-for-check
+autofix__run_fix_project	apply: summary reports applied 2 edit(s) across 2 file(s)	TDLFixProjectTest.ApplySummary	exe	check-for-check
+autofix__run_fix_project	apply: unita line 7 parens stripped (" X := (A + B);")	TDLFixProjectTest.ApplyAParens	exe	check-for-check
+autofix__run_fix_project	apply: unita no "((A + B))" survives	TDLFixProjectTest.ApplyANoDoubleParens	exe	check-for-check
+autofix__run_fix_project	apply: unitb self-assignment line removed (no "Y := Y;" survives)	TDLFixProjectTest.ApplyBSelfAssignmentGone	exe	check-for-check
+autofix__run_fix_project	apply: unitb line count shrank by 1 (10 lines -> 9)	TDLFixProjectTest.ApplyBLineCount	exe	check-for-check
+autofix__run_fix_project	apply: .bak written beside unita	TDLFixProjectTest.ApplyBakA	exe	check-for-check
+autofix__run_fix_project	apply: .bak written beside unitb	TDLFixProjectTest.ApplyBakB	exe	check-for-check
+autofix__run_fix_project	apply: unita.bak holds the ORIGINAL "((A + B))"	TDLFixProjectTest.ApplyBakAOriginal	exe	check-for-check
+autofix__run_fix_project	apply: unitb.bak holds the ORIGINAL "Y := Y;"	TDLFixProjectTest.ApplyBakBOriginal	exe	check-for-check
+autofix__run_fix_risky_tag	off-by-one-count finding present	TDLFixRiskyTagTest.RiskyFindingPresent	exe	check-for-check
+autofix__run_fix_risky_tag	off-by-one-count fixable=true	TDLFixRiskyTagTest.RiskyFixable	exe	check-for-check
+autofix__run_fix_risky_tag	off-by-one-count risky=true	TDLFixRiskyTagTest.RiskyFlag	exe	check-for-check
+autofix__run_fix_risky_tag	redundant-not-not risky=false	TDLFixRiskyTagTest.SafeNotRisky	exe	check-for-check
+autofix__run_fix_risky_tag	text dry-run notes [risky	TDLFixRiskyTagTest.TextDryRunNotesRisky	exe	check-for-check
+autofix__run_fix_single	<*> preview: JSON parses as a non-empty array	TDLFixSingleTest.PreviewNonEmptyArray	exe	check-for-check
+autofix__run_fix_single	<*> preview: targeted finding present (rule=redundant-parentheses)	TDLFixSingleTest.PreviewFindingPresent	exe	check-for-check
+autofix__run_fix_single	<*> preview: line = 7	TDLFixSingleTest.PreviewLine	exe	check-for-check
+autofix__run_fix_single	<*> preview: fixable = true	TDLFixSingleTest.PreviewFixable	exe	check-for-check
+autofix__run_fix_single	<*> preview: applied = false	TDLFixSingleTest.PreviewNotApplied	exe	check-for-check
+autofix__run_fix_single	<*> preview: preview = true	TDLFixSingleTest.PreviewFlag	exe	check-for-check
+autofix__run_fix_single	<*> preview: JSON array has exactly the targeted finding (count=1)	TDLFixSingleTest.PreviewExactlyOne	exe	check-for-check
+autofix__run_fix_single	<*> preview: file NOT modified on disk	TDLFixSingleTest.PreviewFileUntouched	exe	check-for-check
+autofix__run_fix_single	<*> preview: NO .bak written	TDLFixSingleTest.PreviewNoBak	exe	check-for-check
+autofix__run_fix_single	<*> apply: targeted finding present	TDLFixSingleTest.ApplyFindingPresent	exe	check-for-check
+autofix__run_fix_single	<*> apply: applied = true	TDLFixSingleTest.ApplyFlags	exe	check-for-check
+autofix__run_fix_single	<*> apply: preview = false	TDLFixSingleTest.ApplyFlags	exe	check-for-check
+autofix__run_fix_single	<*> apply: line 7 parens stripped (" X := (A + B);")	TDLFixSingleTest.ApplyLine7	exe	check-for-check
+autofix__run_fix_single	<*> apply: .bak written	TDLFixSingleTest.ApplyBakWritten	exe	check-for-check
+autofix__run_fix_single	<*> apply: .bak holds the ORIGINAL ((A + B))	TDLFixSingleTest.ApplyBakOriginal	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: index exits 0	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: db built	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: shifted file has ` else` at the stale reference line 25	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: file differs from the original only in letter case (no corruption)	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: no identifier glued onto the '<*>' keyword	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: `if not Err then` still intact	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: bare `else` line still intact	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: `end.` still intact	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: glyActive still present at both sites (any casing)	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: the stale-position skip is reported	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_stale_index_guard	stale-guard: exit code 0	TDLT5as4FixStaleIndexGuardTest.Check	exe	check-for-check
+autofix__run_fix_unit	preview: summary reports 2 fixable finding(s)	TDLFixUnitTest.PreviewSummary	exe	check-for-check
+autofix__run_fix_unit	preview: dry-run mentions delete lines 8..8	TDLFixUnitTest.PreviewDelete	exe	check-for-check
+autofix__run_fix_unit	preview: dry-run mentions replace on L7	TDLFixUnitTest.PreviewReplace	exe	check-for-check
+autofix__run_fix_unit	preview: file NOT modified on disk	TDLFixUnitTest.PreviewFileUntouched	exe	check-for-check
+autofix__run_fix_unit	preview: NO .bak written	TDLFixUnitTest.PreviewNoBak	exe	check-for-check
+autofix__run_fix_unit	apply: summary reports applied 2 edit(s) across 1 file(s)	TDLFixUnitTest.ApplySummary	exe	check-for-check
+autofix__run_fix_unit	apply: line 7 parens stripped (" X := (A + B);")	TDLFixUnitTest.ApplyParensStripped	exe	check-for-check
+autofix__run_fix_unit	apply: self-assignment line removed (no "X := X;" survives)	TDLFixUnitTest.ApplySelfAssignmentRemoved	exe	check-for-check
+autofix__run_fix_unit	apply: file line count shrank by 1 (11 lines -> 10)	TDLFixUnitTest.ApplyLineCount	exe	check-for-check
+autofix__run_fix_unit	apply: .bak written	TDLFixUnitTest.ApplyBakWritten	exe	check-for-check
+autofix__run_fix_unit	apply: .bak holds the ORIGINAL "((A + B))"	TDLFixUnitTest.BakHasParens	exe	check-for-check
+autofix__run_fix_unit	apply: .bak holds the ORIGINAL "X := X;"	TDLFixUnitTest.BakHasSelfAssignment	exe	check-for-check
+autofix__run_fixable_catalog	self-assignment fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	redundant-parentheses fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	redundant-cast fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	redundant-not-not fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	redundant-as-tobject fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	boolean-comparison-true fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	reserved-word-casing fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	redundant-assigned-free fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	off-by-one-count fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	doc-drift fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	missing-doc fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	method-pascalcase fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	local-var-casing fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	const-casing fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	field-name-prefix fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	param-name-prefix fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	type-name-prefix fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	nil-comparison fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	uppercase-compare fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	uppercase-compare-always-false fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	uppercase-compare-always-false severity=error	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	unused-local fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	cyclomatic-complexity fixable=false	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	local-field-prefix fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	raise-bare-exception fixable=true	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	every id in fixable-ids.txt is fixable (missing: <*>)	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	no fixable rule is absent from fixable-ids.txt (extra: <*>)	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_fixable_catalog	fixable-ids.txt has no duplicate ids	TDLT5as4FixableCatalogTest.Check	exe	check-for-check
+autofix__run_v151_wid_scm_fixers	empty-finally	TDLFixV151WidScmTest.FixerOutput	exe	check-for-check
+autofix__run_v151_wid_scm_fixers	format-string-not-formatted	TDLFixV151WidScmTest.FixerOutput	exe	check-for-check
+autofix__run_v151_wid_scm_fixers	shared-marker-legacy-shape	TDLFixV151WidScmTest.FixerOutput	exe	check-for-check
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	<*>: rule fires before the fix (<*> > <*>)	TDLT5as5FixOldFixersTest.FixOldCheck	exe	check-for-check
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	<*>: --fix --compile-gate exit 0	TDLT5as5FixOldFixersTest.FixOldCheck	exe	check-for-check
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	<*>: written bytes = FoUnit.expected.pas	TDLT5as5FixOldFixersTest.FixOldCheck	exe	check-for-check
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	<*>: the written project builds	TDLT5as5FixOldFixersTest.FixOldCheck	exe	check-for-check
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	<*>: <*> finding(s) left (expected <*>)	TDLT5as5FixOldFixersTest.FixOldCheck	exe	check-for-check
+autofix__v151-FIX-OLD__run_v151_FIX-OLD_fixers	at least one case found	TDLT5as5FixOldFixersTest.FixOldCheck	exe	check-for-check

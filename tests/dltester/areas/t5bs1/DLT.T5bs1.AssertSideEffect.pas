@@ -1,4 +1,5 @@
 unit DLT.T5bs1.AssertSideEffect;
+// positive-control: assert-with-side-effect
 
 /// <summary>Twin of tests\lint-project\assert-side-effect\run_assert_side_effect.ps1: the assert-with-side-effect project rule is OFF by default and, enabled, fires on exactly the five TRIGGER lines (with callee and witness in the message) and on none of the nine CONTROL lines.</summary>
 /// <remarks>10 checks -> 10 tests (the runner's c0, c0b, c1..c7 with c5b). Fixture uAssertFx.pas is copied into a scratch folder (the runner indexed its own folder and wrote the DB beside it); line numbers are read from the TRIGGER-n / CONTROL-n markers. Spawned engine; two lint-all runs. Category t5bs1.</remarks>

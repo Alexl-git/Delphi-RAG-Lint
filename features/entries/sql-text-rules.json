@@ -13,14 +13,85 @@
       "type": "cli",
       "verb": "lint",
       "example": "drag-lint lint script.sql --rule sql-null-comparison",
-      "usage": "drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)"
+      "usage": "drag-lint lint <file.sql> [--rule <id>] (runs the SQL text rules on a script; on a .pas file they read its strings and the form beside it)",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I lint a .sql script for NULL tests, INSERT mistakes and LIKE wildcards?",
+      "command": "drag-lint lint <file.sql>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
   }
 }

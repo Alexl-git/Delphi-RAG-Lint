@@ -26,3 +26,5 @@ drag-lint export obsidian --db C:\Projects\MyApp\_D-RAG\MyApp.sqlite --output-di
 ```
 This would write `MyApp`'s indexed symbols as markdown pages into
 `C:\Projects\MyApp-wiki` and open the folder afterward.
+
+See [Graphs in drag-lint](Graphs-in-drag-lint) for every graph surface on one page, and for how `graph --format obsidian` differs from `export obsidian`.

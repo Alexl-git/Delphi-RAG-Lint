@@ -8,7 +8,7 @@ unit DragLint.Plugin.LintOptionsFrame;
 
   Design notes:
   - All controls are built dynamically in the constructor (no .dfm).
-  - The ONLY ToolsAPI dependency is GetActiveProjDir (isolated function).
+  - No ToolsAPI: GetActiveProjDir asks DLHostContext (R18), so the DL Console hosts this frame too.
   - ReloadCatalogAndConfig and Save are the two public operations.
   - A tri-state category checkbox (cbChecked/cbUnchecked/cbGrayed) lets the
     user enable or disable an entire rule group with one click.
@@ -768,7 +768,7 @@ uses
   , Vcl.Samples.Spin
   , Vcl.Dialogs
   , Vcl.Graphics
-  , ToolsAPI
+  , DragLint.Plugin.HostContext { R18: GetActiveProjDir }
 
   , DragLint.Plugin.Settings
   , DragLint.Plugin.UnsavedPolicy
@@ -936,25 +936,12 @@ begin
 end;
 
 { ============================================================
-  Helper: active project directory (ONLY ToolsAPI dependency)
+  Helper: active project directory (from the host: IDE or DL Console)
   ============================================================ }
 
 function GetActiveProjDir: string;
-var
-  MS: IOTAModuleServices;
-  PG: IOTAProjectGroup  ;
-  PR: IOTAProject       ;
 begin
-  Result:= '';
-  try
-    if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
-    if MS = nil then Exit;
-    PG:= MS.MainProjectGroup; if PG = nil then Exit;
-    PR:= PG.ActiveProject;    if PR = nil then Exit;
-    Result:= ExtractFilePath(PR.FileName);
-  except
-    Result:= '';
-  end;
+  Result:= DLHostContext.ActiveProjectDir;
 end;
 
 { ============================================================

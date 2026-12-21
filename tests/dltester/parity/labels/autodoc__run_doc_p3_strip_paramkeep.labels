@@ -1,0 +1,9 @@
+# autodoc__run_doc_p3_strip_paramkeep	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_strip_paramkeep.ps1.log
+index exits 0	static+runtime	1	
+dry-run --strip exits 0	static+runtime	1	
+4. dry-run reports the exact counts (1 tag, 0 blocks)	static+runtime	1	
+strip --apply exits 0	static+runtime	1	
+1. marked <summary> SURVIVES with the developer's typed text (D-4; apply and strip agree)	static+runtime	1	
+2. marked <returns> is REMOVED	static+runtime	1	
+3. marked <param> SURVIVES completely untouched (marker AND typed text intact)	static+runtime	1	
+5. second strip --apply is a no-op (byte-identical)	static+runtime	1	

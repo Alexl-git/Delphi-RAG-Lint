@@ -1,7 +1,7 @@
 TDLT4cs1BatteryHeartbeatGuardTest.T1HeartbeatCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 30 cases failed; first: 
 TDLT4cs1BatteryLogcountGuardTest.T1LogcountCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 4 cases failed; first: 
 TDLT4cs1BatteryPrepareGuardTest.T1PrepareCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 4 cases failed; first: 
-TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 5 cases failed; first: 
+TDLT4cs1BatteryPwsh7GuardTest.T1Pwsh7Check	tests\run_battery.ps1 with the PS5 refusal exiting 3 instead of 2	twin failed 1 of 5 (PS5: battery refuses, exit 2); runner failed the same 1 (exit 1)
 TDLT4cs1BatteryStderrGuardTest.T1StderrCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 8 cases failed; first: 
 TDLT4cs1BatteryTempGrowthGuardTest.T1TempGrowthCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 3 cases failed; first: 
 TDLT4cs1BatteryTimeoutBudgetGuardTest.T1TimeoutBudgetCheck	engine replaced by a stub (stub-engine.exe: prints the host name, exits 0, no index / sql output)	0 of 4 cases failed; first: 

@@ -1,0 +1,54 @@
+TDLD2P3TouchesTest.AddUpEffectFree	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.AddUpGotBlock	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.AddUpNoRetiredPure	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.AddUpNoTouches	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.AddUpNoTransaction	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.ApplyExitsZero	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.EncodingAscii	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.EncodingCrlf	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.IndexExitsZero	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.ReadConfigGotBlock	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.ReadConfigNoRegistryNoNetwork	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.ReadConfigNotEffectFree	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.ReadConfigTouchesFileSystem	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 1 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLD2P3TouchesTest.RunTxnGotBlock	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.RunTxnNotEffectFree	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.RunTxnTransaction	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.SecondApplyByteIdentical	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.StoredAddUpEmpty	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.StoredReadConfig	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3TouchesTest.StoredRunTxn	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.AncestryGotBlock	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.AncestryHasLine	mutant m3: Core.Model DOC_ALLOW_GAP 1->0, Regions.pas returns Obs prefixed X, residual guard forced, 'Overload %d of' -> 'off', 'UI thread only' -> 'Thread UI only'	twin failed 1 check(s) of this test under m3 (runner counterpart failed the same on the same engine)
+TDLD2P3UiTest.AncestryNamesFDerived	mutant m3: Core.Model DOC_ALLOW_GAP 1->0, Regions.pas returns Obs prefixed X, residual guard forced, 'Overload %d of' -> 'off', 'UI thread only' -> 'Thread UI only'	twin failed 1 check(s) of this test under m3 (runner counterpart failed the same on the same engine)
+TDLD2P3UiTest.ApplyExitsZero	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.EncodingAscii	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.EncodingCrlf	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.IndexExitsZero	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.NonUiFieldNeverNamed	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.NoThreadSafeClaim	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.NoUiGotBlock	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.NoUiHasNoLine	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.PreconditionAncestryType	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.PreconditionCuratedType	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.SecondApplyByteIdentical	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.StoredNoUiEmpty	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.StoredUiNonEmpty	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.TouchesUiGotBlock	engine replaced by a stub (no documenter)	twin failed 1 check(s) under the stub engine
+TDLD2P3UiTest.TouchesUiHasLine	mutant m3: Core.Model DOC_ALLOW_GAP 1->0, Regions.pas returns Obs prefixed X, residual guard forced, 'Overload %d of' -> 'off', 'UI thread only' -> 'Thread UI only'	twin failed 1 check(s) of this test under m3 (runner counterpart failed the same on the same engine)
+TDLD2P3UiTest.TouchesUiNamesFPanel	mutant m3: Core.Model DOC_ALLOW_GAP 1->0, Regions.pas returns Obs prefixed X, residual guard forced, 'Overload %d of' -> 'off', 'UI thread only' -> 'Thread UI only'	twin failed 1 check(s) of this test under m3 (runner counterpart failed the same on the same engine)
+TDLT5as3ProjectTagsTest.ProjectTagCheck	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 32 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as3ReturnsMergeTest.Check	mutant m3: Core.Model DOC_ALLOW_GAP 1->0, Regions.pas returns Obs prefixed X, residual guard forced, 'Overload %d of' -> 'off', 'UI thread only' -> 'Thread UI only'	twin failed 2 check(s) of this test under m3 (runner counterpart failed the same on the same engine)
+TDLT5as3StripParamkeepTest.Check	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 2 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as3StripStaticTest.Check	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 2 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	mutant m3: Core.Model DOC_ALLOW_GAP 1->0, Regions.pas returns Obs prefixed X, residual guard forced, 'Overload %d of' -> 'off', 'UI thread only' -> 'Thread UI only'	twin failed 9 check(s) of this test under m3 (runner counterpart failed the same on the same engine)
+TDLT5as3SummaryOnlyTest.Check	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 1 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 3 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as3ValuetagCallerTest.Check	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 1 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as3WiringTest.Check	mutant m2: CLI.pas action 'unchanged', Regions.pas 'Owns returned: ' 'UI thread only -- touches ' 'Registered as: ' 'Calls: ' DOC_WRAP_COLS 100->400 exception tag, DocRules.pas rule id doc-param-no-description (X suffix)	twin failed 2 check(s) of this test under m2 (runner counterpart failed the same on the same engine)
+TDLT5as3WrapTest.Check	mutant m2: CLI.pas action 'unchanged', Regions.pas 'Owns returned: ' 'UI thread only -- touches ' 'Registered as: ' 'Calls: ' DOC_WRAP_COLS 100->400 exception tag, DocRules.pas rule id doc-param-no-description (X suffix)	twin failed 1 check(s) of this test under m2 (runner counterpart failed the same on the same engine)
+TDLT5as4DocStaleParamTest.Check	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 1 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as4DocUnmarkedBlockTest.Check	mutant m2: CLI.pas action 'unchanged', Regions.pas 'Owns returned: ' 'UI thread only -- touches ' 'Registered as: ' 'Calls: ' DOC_WRAP_COLS 100->400 exception tag, DocRules.pas rule id doc-param-no-description (X suffix)	twin failed 1 check(s) of this test under m2 (runner counterpart failed the same on the same engine)
+TDLT5as4DocXmlEscapeTest.Check	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 2 check(s) of this test under m1 (runner counterpart failed the same on the same engine)
+TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	mutant m2: CLI.pas action 'unchanged', Regions.pas 'Owns returned: ' 'UI thread only -- touches ' 'Registered as: ' 'Calls: ' DOC_WRAP_COLS 100->400 exception tag, DocRules.pas rule id doc-param-no-description (X suffix)	twin failed 1 check(s) of this test under m2 (runner counterpart failed the same on the same engine)
+TDLT5as5StackedRegionTest.StackedRegionCheck	mutant m1: Regions.pas literals 'Recursive' 'Touches: ' '<since>' '<seealso' 'Called from: ' '&amp;' + Strip.pas '</returns>' each suffixed X	twin failed 2 check(s) of this test under m1 (runner counterpart failed the same on the same engine)

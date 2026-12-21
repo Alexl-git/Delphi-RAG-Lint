@@ -33,6 +33,23 @@ build): `REFUSED (compile-error)` and every dcc error line on stderr, every file
 
 Without `--project` (or with one that is not an existing `.dproj`) nothing builds, as before.
 
+## One file that does not compile (2.1)
+
+When a fix pass rewrites SEVERAL files and build 2 fails only on some of them, the gate does not refuse the whole pass:
+it rolls back, leaves out the edits of every rewritten file that a build 2 error line names, and retries ONCE with the
+rest. Each left-out file gets one stderr line, and the summary counts it:
+
+```
+LEFT OUT (compile-error): lint --fix: C:\src\FgC.pas: FgC.pas(16): E2010 Incompatible types: 'Integer' and 'Char'
+compile gate: retry without 1 file(s): 6 edit(s) left
+autofix: applied 6 edit(s) across 2 file(s), 1 edit(s) in 1 file(s) left out (compile error)
+```
+
+Exit 0 when the retry builds; with `--json` the findings of a left-out file say `"applied": false`. The pass is still
+refused, exit 1, as before, when no error line names a rewritten file (a file broken only through ANOTHER file's edit),
+when every rewritten file is named, or when the retry fails too (`REFUSED (...) ... (retry without the left-out file(s))`).
+A pass that builds costs the usual two builds; a retry adds two more.
+
 A **naming rename** (the casing and prefix fixes, which rewrite a declaration and every use) is gated even with
 `--no-compile-gate`; stderr says
 `naming renames are written through the compile gate of <X.dproj> even with --no-compile-gate`. Guard: `tests\autotest\run_naming_fix_gate.ps1`.

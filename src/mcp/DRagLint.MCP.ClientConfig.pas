@@ -48,7 +48,7 @@ type
     DbPath    : string;
     /// <summary>Take our entry out instead of adding or updating it.</summary>
     Remove    : Boolean;
-    /// <summary>Report the action with a would- prefix and write nothing.</summary>
+    /// <summary>Report the action as would-add, would-update or would-remove and write nothing.</summary>
     DryRun    : Boolean;
     /// <summary>A client that is not installed is skipped, not refused.</summary>
     AllMode   : Boolean;
@@ -66,7 +66,7 @@ type
     Target  : string;
     /// <summary>The file read (and written).</summary>
     Path    : string;
-    /// <summary>added|updated|unchanged|removed|absent (would- prefixed on a dry run), skipped, or refused.</summary>
+    /// <summary>added|updated|unchanged|removed|absent, or would-add|would-update|would-remove on a dry run, skipped, or refused.</summary>
     Action  : string;
     /// <summary>The backup written; '' when none (no file before, no write, or a dry run). Kept on a refusal that
     /// comes after the backup was taken (the copy exists).</summary>
@@ -84,7 +84,7 @@ type
 
 /// <summary>Adds, updates or removes the drag-lint MCP server entry in one client's config file.</summary>
 /// <param name="pRequest">Which client, which file, which entry and whether to write.</param>
-/// <returns>Action added|updated|unchanged|removed|absent|skipped (would- prefixed on a dry run); ExitCode 0 on
+/// <returns>Action added|updated|unchanged|removed|absent|skipped, or would-add|would-update|would-remove on a dry run; ExitCode 0 on
 /// any of those, 1 refused (Error set: not ours, not valid JSON, holds comments or trailing commas, the top level
 /// or the container not an object, changed / deleted / appeared while running), 2 setup (the named client is not
 /// installed, --db or the engine missing, an invalid name).</returns>
@@ -484,6 +484,19 @@ begin
     and SameArgs(Obj.GetValue('args'), pArgs);
 end;
 
+{ INTROFIX: what a dry run reports -- the verb in the form that was NOT done ("would-add", never "would-added");
+  unchanged and absent are true on a dry run too, so they stay as they are. }
+function DryRunAction(const pVerb: string; pDryRun: Boolean): string;
+const
+  DONE : array[0..2] of string = ('added', 'updated', 'removed');
+  WOULD: array[0..2] of string = ('would-add', 'would-update', 'would-remove');
+begin
+  Result:= pVerb;
+  if pDryRun then
+    for var I:= Low(DONE) to High(DONE) do
+      if pVerb = DONE[I] then Result:= WOULD[I];
+end;
+
 function CommandOf(pNode: TJSONValue): string;
 begin
   Result:= '';
@@ -670,11 +683,11 @@ begin
     else
       Verb:= 'updated';
 
-    var Prefix:= if pRequest.DryRun then 'would-' else '';
+    var Shown:= DryRunAction(Verb, pRequest.DryRun);
     if (Verb = 'unchanged') or (Verb = 'absent') then
     begin
       pResult.After:= if Verb = 'absent' then NONE_TEXT else pResult.Before;
-      pResult.Action:= Prefix + Verb;
+      pResult.Action:= Shown;
       Exit;
     end;
 
@@ -707,7 +720,7 @@ begin
     end;
 
     var Text:= ConfigText(Cfg.Root, Cfg.NewLine);
-    pResult.Action:= Prefix + Verb;
+    pResult.Action:= Shown;
     if pRequest.DryRun then Exit;
     WriteConfig(Path, Text, Cfg, pResult);
   finally

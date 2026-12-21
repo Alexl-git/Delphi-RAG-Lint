@@ -1,0 +1,3 @@
+# plugin__run_convert_selection_editor_wiring	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+wiring: Register call, package, registry captions	static+runtime	1	
+positive control: the guard fails with the Register call removed	static+runtime	1	

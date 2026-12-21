@@ -1,0 +1,287 @@
+autotest__run_v167_TT2	G1 read-dfm: the grid rows of tvX carry TABLE_NAME=@frmTt2.memX	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G2 control: the row of tvQry (a query on ITEMS) keeps TABLE_NAME=ITEMS	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G12 read-dfm: the row of tvL (memL, filled by CopyDataSet from qryItems) has the linked table ITEMS	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G13 events (1.69): the OnGetDisplayText of a home column is stored; a table column's too (positive control)	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G3a read-grid: tvX -> @frmTt2.memX, every column bound	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G3b read-grid after read-dfm proposes no TABLE_NAME change	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G3c read-grid --apply; a second read has nothing to do	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G4 write-grid tvNew, no --table: the home; one column per field, each kind named; the aggregate note	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G5 write-grid DBGrid1, no --table: the home; seven Columns items	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G6 write-grid tvQry2, no --table, no stored column: ITEMS from the read-dfm resolver (a query with SQL only)	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7a --apply: 3 writes, each exit 0	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7b the bytes: TOTAL bound and read-only; calc, internal-calc, aggregate read-only in both grids	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7c the bytes: NAME captioned from DISPLAY_LABEL, editable; the lookup column has no editor of its own	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7d the unit declares the new columns	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7e the written files are 7-bit ASCII	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7f the written DFM loads (Delphi text reader)	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7g the written form compiles (dcc64 + DevExpress) and LOADS	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7h loaded: tvNew has 7 columns bound in repository order, TOTAL not editable, published	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G7i loaded: DBGrid1 has 7 persistent columns, TOTAL read-only; tvQry2 2 columns; tvQry and tvX as before	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G8a a second write-grid on tvNew has nothing to do	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G8b read-grid of the written view: 7 columns on the home, none unbound	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G9 control: repo check names no grid row of frmTt2	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G10 control: schema 8 (no home): write-grid tvNew is the 1.66 usage error, exit 2	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G11a control: --table wins over the home	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_v167_TT2	G11b control: the stored columns of tvX give the home; 4 columns added	TDLT4e10V167Tt2Test.TT4e10Tt2Check	exe	check-for-check
+autotest__run_verify_index_tests	T1 null -> 0 locations	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T1b nil -> 0 locations	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T2 single Location	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T3 Location[] of 2 in order	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T4 LocationLink uses targetSelectionRange	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T4b LocationLink falls back to targetRange	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T5 empty array -> 0 locations	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T6 same file (case + ..\ segment), line in decl range -> match	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T7 line = ImplLine -> match	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T8 same file, line outside both -> mismatch	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T9 other file, same line -> mismatch	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T10 two locations, second matches -> match	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T10b no locations -> empty	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T11 name at column -> ""	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T11 name moved -> moved	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T11 non-ASCII before col -> non-ascii	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T11 non-ASCII after the name -> ""	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T12 rate = 3/183	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T12b rate 0 when match+mismatch = 0	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T13 summary line	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T14 mismatch row line	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T15 json keys	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+autotest__run_verify_index_tests	T16 sampling SQL	TDLT4e10VerifyIndexTestsTest.TT4e10VerifyIndexCheck	exe	check-for-check
+callresolve__run_bare_call_own_uses	V library index built	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	V app index built	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	V the sites were read (<*>.Count))	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	A1 uOwn <*> -> System.SysUtils.<*> although the .dpr uses ELeaks (got '<*>')	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	A2 uBoth IntToStr -> ELeaks.IntToStr: System.SysUtils and ELeaks are both in ITS uses, the last listed wins (got '<*>')	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	A3 CONTROL uFall LeakOnly still binds ELeaks.LeakOnly through the program-wide fallback (got '<*>')	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	A4 CONTROL uOwn Format -> System.SysUtils.Format (got '<*>')	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	A5 uTyped B.Go (B: TBox; uses Lib.Box, the .dpr uses ELeaks which also declares TBox) -> Lib.Box.TBox.Go (got '<*>')	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	A6 CONTROL uOwn NoSuchRoutine169 (declared in no visible unit) stays unbound (got '<*>')	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_call_own_uses	V the sites were read (7)	TDLT5as4BareCallOwnUsesTest.Check	exe	check-for-check
+callresolve__run_bare_free_no_parent	V the fixture index was built	TDLT5as5BareFreeNoParentTest.BareFreeCheck	exe	check-for-check
+callresolve__run_bare_free_no_parent	{0} Free -> System.TObject.Free ({1})	TDLT5as5BareFreeNoParentTest.BareFreeCheck	exe	check-for-check
+callresolve__run_bare_free_no_parent	N1 Free in a RECORD method has no TObject root -> no external target	TDLT5as5BareFreeNoParentTest.BareFreeCheck	exe	check-for-check
+callresolve__run_bare_free_no_parent	B1 Free -> System.TObject.Free (bare, no written parent) rows=1 et=System.TObject.Free sid=	TDLT5as5BareFreeNoParentTest.BareFreeCheck	exe	check-for-check
+callresolve__run_bare_free_no_parent	B2 Free -> System.TObject.Free (bare, class(TObject) control) rows=1 et=System.TObject.Free sid=	TDLT5as5BareFreeNoParentTest.BareFreeCheck	exe	check-for-check
+callresolve__run_bare_free_no_parent	B3 Free -> System.TObject.Free (typed receiver control) rows=1 et=System.TObject.Free sid=	TDLT5as5BareFreeNoParentTest.BareFreeCheck	exe	check-for-check
+callresolve__run_bind_nearest_dcc	P control: no such overload anywhere: compiled=False, expected=False (wrong argument type is refused, the harness can say no)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	A no hiding: both base overloads reachable: compiled=True, expected=True (no level in between)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	B kid without overload hides the base: compiled=False, expected=False (a level with no overload hides every deeper level)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	C kid with overload lets the lookup go on: compiled=True, expected=True (a level with overload does not hide)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	D override without overload: compiled=True, expected=True (an override with no overload directive does NOT hide the sibling overload)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	E override with overload: compiled=True, expected=True (overload on the override keeps the sibling visible)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	F reintroduce without overload hides: compiled=False, expected=False (reintroduce with no overload hides)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	G override that renames its parameter: compiled=True, expected=True (149 RB2 item 6 (PB 146 b4): parameter NAMES take no part in override matching)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	H control: override that changes the parameter TYPE: compiled=False, expected=False (the shape (modifier + type) is what matches, so a different type is refused)	TDLCrBindNearestDccTest.CaseCompiles	exe	check-for-check
+callresolve__run_bind_nearest_dcc	R renamed-param override is the overridden twin: TBase ref dispatches to TKid.M (got 'KID')	TDLCrBindNearestDccTest.RenamedParamOverrideDispatches	exe	check-for-check
+callresolve__run_callsite_kind_universe	index exits 0	TDLCrCallsiteKindUniverseTest.IndexExitsZero	exe	check-for-check
+callresolve__run_callsite_kind_universe	index reported no parse errors	TDLCrCallsiteKindUniverseTest.IndexReportedNoParseErrors	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls exits 0	TDLCrCallsiteKindUniverseTest.AmbiguousCallsExitsZero	exe	check-for-check
+callresolve__run_callsite_kind_universe	CONTROL: ambiguous-calls produced the expected positive row (absence below is meaningful)	TDLCrCallsiteKindUniverseTest.ControlAmbiguousCallsPositiveRow	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls: exactly 1 row for the file (one row per unresolved SITE)	TDLCrCallsiteKindUniverseTest.AmbiguousCallsExactlyOneRow	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls: the row is CallsUnknown (untypable receiver)	TDLCrCallsiteKindUniverseTest.AmbiguousCallsRowIsCallsUnknown	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls: CallsUnknown counted ONCE, not once per ref kind	TDLCrCallsiteKindUniverseTest.AmbiguousCallsCountedOnce	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls: EXCLUDES ReadsProperty (property read, name collides with a routine)	TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesPropertyRead	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls: EXCLUDES CallsFire (resolved certain -- no phantom second row)	TDLCrCallsiteKindUniverseTest.AmbiguousCallsExcludesResolved	exe	check-for-check
+callresolve__run_callsite_kind_universe	ambiguous-calls: EXCLUDES ParenlessExpr (DISCLOSED: no call ref is emitted for the shape)	TDLCrCallsiteKindUniverseTest.AmbiguousCallsRowIsCallsUnknown	exe	check-for-check
+callresolve__run_callsite_kind_universe	CONTROL: document --qname <*> resolved and exited 0	TDLCrCallsiteKindUniverseTest.ControlDocumentResolved	exe	check-for-check
+callresolve__run_callsite_kind_universe	Called-from(TProbe.Fire): line present	TDLCrCallsiteKindUniverseTest.FireLinePresent	exe	check-for-check
+callresolve__run_callsite_kind_universe	Called-from(TProbe.Fire): CallsFire present and PLAIN (resolved certain)	TDLCrCallsiteKindUniverseTest.FireCallsFirePlain	exe	check-for-check
+callresolve__run_callsite_kind_universe	Called-from(TProbe.Fire): CallsUnknown present WITH trailing ? (untypable receiver)	TDLCrCallsiteKindUniverseTest.FireLinePresent	exe	check-for-check
+callresolve__run_callsite_kind_universe	AGREEMENT: CallsFire appears ONCE -- not also as an unverified twin	TDLCrCallsiteKindUniverseTest.AgreementCallsFireOnce	exe	check-for-check
+callresolve__run_callsite_kind_universe	AGREEMENT: CallsUnknown appears ONCE -- not once per ref kind	TDLCrCallsiteKindUniverseTest.AgreementCallsFireOnce	exe	check-for-check
+callresolve__run_callsite_kind_universe	Called-from(Count): no Called-from line at all (its only name-match is a PROPERTY read)	TDLCrCallsiteKindUniverseTest.CountHasNoCalledFromLine	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a {0} still lists its references (never a call target, but the fact must not be lost)	TDLCrCallsiteKindUniverseTest.BoundaryListsReferences	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a {0} does NOT say Called from: (v(ADP3 T4) relabel)	TDLCrCallsiteKindUniverseTest.BoundaryDoesNotSayCalledFrom	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: the class also still gets its proper Used in units: fact	TDLCrCallsiteKindUniverseTest.BoundaryClassKeepsUnitsFact	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: the enum gets NO Used in units: fact (that gate must not widen as a side effect)	TDLCrCallsiteKindUniverseTest.BoundaryEnumHasNoUnitsFact	exe	check-for-check
+callresolve__run_callsite_kind_universe	Called-from(TProbe.Make): INCLUDES ParenlessExpr (gap CLOSED -- paren-less calls are first-class)	TDLCrCallsiteKindUniverseTest.AmbiguousCallsRowIsCallsUnknown	exe	check-for-check
+callresolve__run_callsite_kind_universe	CONTROL: the paren-less call site was located in fixture CODE (not its header comment)	TDLCrCallsiteKindUniverseTest.ControlParenlessSiteLocated	exe	check-for-check
+callresolve__run_callsite_kind_universe	query find-callers exits 0	TDLCrCallsiteKindUniverseTest.FindCallersExitsZero	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUND on the disclosed gap: kind-blind `query find-callers --name Make` STILL finds ParenlessExpr	TDLCrCallsiteKindUniverseTest.FindCallersFindsParenlessExpr	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a CLASS still lists its references (never a call target, but the fact must not be lost)	TDLCrCallsiteKindUniverseTest.BoundaryListsReferences	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a CLASS does NOT say Called from: (v(ADP3 T4) relabel)	TDLCrCallsiteKindUniverseTest.BoundaryDoesNotSayCalledFrom	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a ENUM still lists its references (never a call target, but the fact must not be lost)	TDLCrCallsiteKindUniverseTest.BoundaryListsReferences	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a ENUM does NOT say Called from: (v(ADP3 T4) relabel)	TDLCrCallsiteKindUniverseTest.BoundaryDoesNotSayCalledFrom	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a ALIAS still lists its references (never a call target, but the fact must not be lost)	TDLCrCallsiteKindUniverseTest.BoundaryListsReferences	exe	check-for-check
+callresolve__run_callsite_kind_universe	BOUNDARY: a ALIAS does NOT say Called from: (v(ADP3 T4) relabel)	TDLCrCallsiteKindUniverseTest.BoundaryDoesNotSayCalledFrom	exe	check-for-check
+callresolve__run_chain_stepped_no_type_fallback	V index built	TDLCrChainSteppedNoTypeFallbackTest.IndexBuiltThreeSites	exe	check-for-check
+callresolve__run_chain_stepped_no_type_fallback	V the three Run sites were read (<*>.Count))	TDLCrChainSteppedNoTypeFallbackTest.IndexBuiltThreeSites	exe	check-for-check
+callresolve__run_chain_stepped_no_type_fallback	A1 FW.Lost.Run is NOT bound to the type Lost (got '<*> <*>')	TDLCrChainSteppedNoTypeFallbackTest.A1LostChainNotBoundToType	exe	check-for-check
+callresolve__run_chain_stepped_no_type_fallback	A2 CONTROL uK7.Lost.Run (unit-qualified type) -> certain uK7.Lost.Run (got '<*> <*>')	TDLCrChainSteppedNoTypeFallbackTest.A2UnitQualifiedCertain	exe	check-for-check
+callresolve__run_chain_stepped_no_type_fallback	A3 CONTROL FW.Me.Run (typed member) -> certain uK7.TWorker.Run (got '<*> <*>')	TDLCrChainSteppedNoTypeFallbackTest.A3TypedMemberCertain	exe	check-for-check
+callresolve__run_chain_stepped_no_type_fallback	V the three Run sites were read (3)	TDLCrChainSteppedNoTypeFallbackTest.IndexBuiltThreeSites	exe	check-for-check
+callresolve__run_crossdb_external_target	library index built	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	app index built (control run)	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	CONTROL: without --library-db, external_target is EMPTY	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	app index built (cross-DB run)	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	the library db is reported as opened	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	RESOLVED BY NAME: external_target = xdb_lib.TJsonThing.Create	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	FP-CONSERVATIVE: a type no index declares gets NO external_target	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_crossdb_external_target	no ref carries BOTH a local edge and an external_target	TDLT5as4CrossdbExternalTargetTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	index exits 0	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	index reported no parse errors	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0} ({1}:{2}) is one {5} ref of {3}, BOUND to {4}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0}: {1} lists {2}:{3} (caller {4})	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0}: mode = write	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0}: no mode=write row outside the fixture's write sites	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0}: FFlag lists {1}:{2} (caller {3}) with mode = read	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	fixture health: W2 owns a member_accesses row (so the member arm lists it and the trap is armed)	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W2 is listed exactly ONCE	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0}: every (file, line) appears once ({1} rows)	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	{0}: {1} lists {2}:{3} with mode = read	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	all {0} rows carry mode read|write	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W1 (uFlag.pas:21) is one write ref of FFlag, BOUND to uFlag.TThing.FFlag {"qn":"uFlag.TThing.FFlag"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W2 (uFlag.pas:33) is one member-access ref of FFlag, BOUND to uFlag.TThing.FFlag {"qn":"uFlag.TThing.FFlag"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W3 (uFlag.pas:29) is one write ref of GCount, BOUND to uFlag.GCount {"qn":"uFlag.GCount"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W4 (uUser.pas:8) is one write ref of GCount, BOUND to uFlag.GCount {"qn":"uFlag.GCount"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W1: FFlag lists uFlag.pas:21 (caller uFlag.TThing.SetIt) [{"caller_qname":"uFlag.Reset","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":33,"caller_line":16,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.GetSelf","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":25,"caller_line":10,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.SetIt","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":21,"caller_line":9,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":9,"caller_line":4,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}]	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W1: mode = write {"caller_qname":"uFlag.TThing.SetIt","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":21,"caller_line":9,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W2: FFlag lists uFlag.pas:33 (caller uFlag.Reset) [{"caller_qname":"uFlag.Reset","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":33,"caller_line":16,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.GetSelf","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":25,"caller_line":10,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.SetIt","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":21,"caller_line":9,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":9,"caller_line":4,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}]	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W2: mode = write {"caller_qname":"uFlag.Reset","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":33,"caller_line":16,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W3: GCount lists uFlag.pas:29 (caller uFlag.Bump) [{"caller_qname":"uFlag.Bump","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.GCount","line":29,"caller_line":15,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.GCount","line":8,"caller_line":4,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}]	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W3: mode = write {"caller_qname":"uFlag.Bump","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.GCount","line":29,"caller_line":15,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W4: GCount lists uUser.pas:8 (caller uUser.UseAll) [{"caller_qname":"uFlag.Bump","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.GCount","line":29,"caller_line":15,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.GCount","line":8,"caller_line":4,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}]	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	W4: mode = write {"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.GCount","line":8,"caller_line":4,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	FFlag: no mode=write row outside the fixture's write sites	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	GCount: no mode=write row outside the fixture's write sites	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	R1: FFlag lists uFlag.pas:25 (caller uFlag.TThing.GetSelf) with mode = read [{"caller_qname":"uFlag.Reset","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":33,"caller_line":16,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.GetSelf","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":25,"caller_line":10,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.SetIt","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":21,"caller_line":9,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":9,"caller_line":4,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}]	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	R2: FFlag lists uUser.pas:9 (caller uUser.UseAll) with mode = read [{"caller_qname":"uFlag.Reset","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":33,"caller_line":16,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.GetSelf","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":25,"caller_line":10,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uFlag.TThing.SetIt","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":21,"caller_line":9,"mode":"write","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"},{"caller_qname":"uUser.UseAll","file":"uUser.pas","confidence":"certain","target_qname":"uFlag.TThing.FFlag","line":9,"caller_line":4,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uUser.pas","resolution":"exact"}]	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	FFlag: every (file, line) appears once (4 rows) dups=	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	GCount: every (file, line) appears once (2 rows) dups=	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	kTwo: every (file, line) appears once (1 rows) dups=	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	kOne: every (file, line) appears once (1 rows) dups=	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	E1: kTwo lists uFlag.pas:39 with mode = read {"caller_qname":"uFlag.Kinds","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TKind.kTwo","line":39,"caller_line":17,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	E2: kOne lists uFlag.pas:40 with mode = read {"caller_qname":"uFlag.Kinds","file":"uFlag.pas","confidence":"certain","target_qname":"uFlag.TKind.kOne","line":40,"caller_line":17,"mode":"read","path":"C:\\TEMP\\draglint_find_callers_bound_writes-31764\\uFlag.pas","resolution":"exact"}	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_reports_bound_writes	all 8 rows carry mode read|write	TDLT5as4FindCallersBoundWritesTest.Check	exe	check-for-check
+callresolve__run_find_callers_site_line	fixture control [{0}]: declaration line {1} is not the site line {2}	TDLCrFindCallersSiteLineTest.FixtureControl	exe	check-for-check
+callresolve__run_find_callers_site_line	json [{0}]: exactly one {1} row for {2}	TDLCrFindCallersSiteLineTest.JsonOneRow	exe	check-for-check
+callresolve__run_find_callers_site_line	json [{0}]: line is the SITE ({1})	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [{0}]: caller_line is the caller's DECLARATION ({1})	TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	exe	check-for-check
+callresolve__run_find_callers_site_line	text [{0}]: the row prints the SITE line, agreeing with json	TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	exe	check-for-check
+callresolve__run_find_callers_site_line	fixture control [call]: declaration line 38 is not the site line 44	TDLCrFindCallersSiteLineTest.FixtureControl	exe	check-for-check
+callresolve__run_find_callers_site_line	json [call]: exactly one CallIt row for Target (rows=uSiteLine.CallIt/certain//line=44)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [call]: line is the SITE (44) (line=44 decl=38)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [call]: caller_line is the caller's DECLARATION (38) (caller_line=38)	TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	exe	check-for-check
+callresolve__run_find_callers_site_line	text [call]: the row prints the SITE line, agreeing with json (got: uSiteLine.Target:	TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	exe	check-for-check
+callresolve__run_find_callers_site_line	fixture control [property]: declaration line 47 is not the site line 52	TDLCrFindCallersSiteLineTest.FixtureControl	exe	check-for-check
+callresolve__run_find_callers_site_line	json [property]: exactly one ReadProp row for Count (rows=uSiteLine.ReadProp/certain/read/line=52)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [property]: line is the SITE (52) (line=52 decl=47)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [property]: caller_line is the caller's DECLARATION (47) (caller_line=47)	TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	exe	check-for-check
+callresolve__run_find_callers_site_line	text [property]: the row prints the SITE line, agreeing with json (got: uSiteLine.TBox.Count:	TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	exe	check-for-check
+callresolve__run_find_callers_site_line	fixture control [enum]: declaration line 56 is not the site line 61	TDLCrFindCallersSiteLineTest.FixtureControl	exe	check-for-check
+callresolve__run_find_callers_site_line	json [enum]: exactly one UseEnum row for clGreenX (rows=uSiteLine.UseEnum/certain/read/line=61)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [enum]: line is the SITE (61) (line=61 decl=56)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [enum]: caller_line is the caller's DECLARATION (56) (caller_line=56)	TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	exe	check-for-check
+callresolve__run_find_callers_site_line	text [enum]: the row prints the SITE line, agreeing with json (got: uSiteLine.TColourX.clGreenX:	TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	exe	check-for-check
+callresolve__run_find_callers_site_line	fixture control [parenless]: declaration line 65 is not the site line 70	TDLCrFindCallersSiteLineTest.FixtureControl	exe	check-for-check
+callresolve__run_find_callers_site_line	json [parenless]: exactly one UseParenless row for NextId (rows=uSiteLine.UseParenless/certain//line=70)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [parenless]: line is the SITE (70) (line=70 decl=65)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [parenless]: caller_line is the caller's DECLARATION (65) (caller_line=65)	TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	exe	check-for-check
+callresolve__run_find_callers_site_line	text [parenless]: the row prints the SITE line, agreeing with json (got: uSiteLine.NextId:	TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	exe	check-for-check
+callresolve__run_find_callers_site_line	fixture control [callback]: declaration line 74 is not the site line 77	TDLCrFindCallersSiteLineTest.FixtureControl	exe	check-for-check
+callresolve__run_find_callers_site_line	json [callback]: exactly one PassCb row for Pred (rows=uSiteLine.PassCb/callback//line=77)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [callback]: line is the SITE (77) (line=77 decl=74)	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_find_callers_site_line	json [callback]: caller_line is the caller's DECLARATION (74) (caller_line=74)	TDLCrFindCallersSiteLineTest.JsonCallerLineIsDecl	exe	check-for-check
+callresolve__run_find_callers_site_line	text [callback]: the row prints the SITE line, agreeing with json (got: uSiteLine.PassCb (C:\TEMP\draglint_find_callers_site_line_44044\src\uSiteLine.pas:77) [callback]	TDLCrFindCallersSiteLineTest.TextPrintsSiteLine	exe	check-for-check
+callresolve__run_find_callers_site_line	run_find_callers_site_line	TDLCrFindCallersSiteLineTest.JsonLineIsSite	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	V the fixture index was built	TDLCrGlobalReceiverForwardBindTest.IndexWasBuilt	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	R1 spoke X := GH.F1 binds uHub.TH.F1 with a member_accesses row	TDLCrGlobalReceiverForwardBindTest.R1SpokeReadBinds	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	R2 spoke GH.M binds uHub.TH.M with one call edge	TDLCrGlobalReceiverForwardBindTest.R2SpokeCallBinds	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	R3 hub unit GH.F1 := 1 binds uHub.TH.F1	TDLCrGlobalReceiverForwardBindTest.R1SpokeReadBinds	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	C1 control GK.F1 (no forward decl) binds uHub.TK.F1	TDLCrGlobalReceiverForwardBindTest.C1ControlBinds	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	{0} F1 stays unbound: {1}	TDLCrGlobalReceiverForwardBindTest.N1UnindexedTypeUnbound	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	N1 F1 stays unbound: GU has an unindexed type rows=1 sq= mq=	TDLCrGlobalReceiverForwardBindTest.N1UnindexedTypeUnbound	exe	check-for-check
+callresolve__run_global_receiver_forward_bind	N2 F1 stays unbound: TD has two FULL declarations rows=1 sq= mq=	TDLCrGlobalReceiverForwardBindTest.N2TwoFullDeclsUnbound	exe	check-for-check
+callresolve__run_in_class_field_bind	the fixture indexed	TDLCrInClassFieldBindTest.FixtureIndexed	exe	check-for-check
+callresolve__run_in_class_field_bind	{0} bare {1} binds {2} ({3}), mode read, no accessor, no call edge	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	{0} bare {1} under {2}: not bound to any field (esp. {3})	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-SHADOW-WITH bare FOwn inside with AOther binds the WITH member TIfOther.FOwn, not TIfLeaf.FOwn	TDLCrInClassFieldBindTest.ShadowWithBindsWithMember	exe	check-for-check
+callresolve__run_in_class_field_bind	F-SELF Self.FOwn binds TIfLeaf.FOwn, mode read	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-PROP bare P binds the PROPERTY TIfLeaf.P with its getter	TDLCrInClassFieldBindTest.ShadowWithBindsWithMember	exe	check-for-check
+callresolve__run_in_class_field_bind	F-WRITE bare FOwn:= N (a write) binds TIfLeaf.FOwn	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-METHOD P:= FHm, a METHOD of TMidH hides TBaseH.FHm: not bound to the field	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-CONST N:= FHc, a class CONST of TMidH hides TBaseH.FHc: not bound to the field	TDLCrInClassFieldBindTest.HideByClassConst	exe	check-for-check
+callresolve__run_in_class_field_bind	H-PROP FHp: the PROPERTY TMidH.FHp hides TBaseH.FHp and binds	TDLCrInClassFieldBindTest.ControlPropertyBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-OWN FHo: the OWN field TLeafH.FHo hides TBaseH.FHo and binds	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-GLOBAL GShadow: the own FIELD wins over a unit var of the name	TDLCrInClassFieldBindTest.OwnFieldBeatsUnitVar	exe	check-for-check
+callresolve__run_in_class_field_bind	H-INTF FIp: an implemented INTERFACE's property is not in the class scope: not bound to it	TDLCrInClassFieldBindTest.InterfacePropertyNotInClassScope	exe	check-for-check
+callresolve__run_in_class_field_bind	H-CLASSVAR FCv (a class var, kind var): no FIELD bind	TDLCrInClassFieldBindTest.ClassVarNoFieldBind	exe	check-for-check
+callresolve__run_in_class_field_bind	H-AMBIG FAmb beyond an AMBIGUOUS (unresolved) ancestor TAmb: declines, never guesses	TDLCrInClassFieldBindTest.AmbiguousAncestorDeclines	exe	check-for-check
+callresolve__run_in_class_field_bind	{0} {1} binds {2} (receiver type {3})	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	the `member-reads:` counters line is printed	TDLCrInClassFieldBindTest.LogHasMemberReadsLine	exe	check-for-check
+callresolve__run_in_class_field_bind	it no longer carries a `field` decline reason (the reason is gone, not zero)	TDLCrInClassFieldBindTest.LogHasNoFieldDeclineReason	exe	check-for-check
+callresolve__run_in_class_field_bind	F-OWN bare FOwn binds uIfUse.TIfLeaf.FOwn (own class), mode read, no accessor, no call edge (read:sid=uIfUse.TIfLeaf.FOwn/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-GETTER bare FP binds uIfUse.TIfLeaf.FP (own class, inside a getter), mode read, no accessor, no call edge (read:sid=uIfUse.TIfLeaf.FP/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-ANC1 bare FMid binds uIfBase.TIfMiddle.FMid (parent, another unit), mode read, no accessor, no call edge (read:sid=uIfBase.TIfMiddle.FMid/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-ANC2 bare FBaseCount binds uIfBase.TIfBase.FBaseCount (grand-parent), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.FBaseCount/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-ANC-RCV bare tblFtrs binds uIfBase.TIfBase.tblFtrs (grand-parent component, receiver of tblFtrs.State), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.tblFtrs/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-ANC-CALL bare tblFtrs binds uIfBase.TIfBase.tblFtrs (grand-parent component, receiver of tblFtrs.Post), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.tblFtrs/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-ANC-WITH bare tblFtrs binds uIfBase.TIfBase.tblFtrs (grand-parent component, a with target), mode read, no accessor, no call edge (read:sid=uIfBase.TIfBase.tblFtrs/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-NESTED bare FOwn binds uIfUse.TIfLeaf.FOwn (read from a nested routine), mode read, no accessor, no call edge (read:sid=uIfUse.TIfLeaf.FOwn/ma=read/rt=uIfUse.TIfLeaf/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-SHADOW-PARAM bare FOwn under a parameter: not bound to any field (esp. uIfUse.TIfLeaf.FOwn) (read:sid=uIfUse.TIfLeaf.UseParam.FOwn/ma=/rt=/edges=0)	TDLCrInClassFieldBindTest.ShadowBindsNoField	exe	check-for-check
+callresolve__run_in_class_field_bind	F-SHADOW-LOCAL bare FMid under a local: not bound to any field (esp. uIfBase.TIfMiddle.FMid) (read:sid=uIfUse.TIfLeaf.UseLocal.FMid/ma=/rt=/edges=0)	TDLCrInClassFieldBindTest.ShadowBindsNoField	exe	check-for-check
+callresolve__run_in_class_field_bind	F-NESTED bare FBaseCount under the OUTER routine's local: not bound to any field (esp. uIfBase.TIfBase.FBaseCount) (read:sid=uIfUse.TIfLeaf.UseNested.FBaseCount/ma=/rt=/edges=0)	TDLCrInClassFieldBindTest.BareFieldReadBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	F-UNRELATED bare FUnitLevel under an UNRELATED class's field (a unit var is meant): not bound to any field (esp. uIfUse.TIfOther.FUnitLevel) (read:sid=uIfUse.FUnitLevel/ma=read/rt=/edges=0)	TDLCrInClassFieldBindTest.ShadowBindsNoField	exe	check-for-check
+callresolve__run_in_class_field_bind	H-NESTED FIn binds uIfHide.TOuterN.TInnerN.FIn (receiver type uIfHide.TOuterN.TInnerN) (read:sid=uIfHide.TOuterN.TInnerN.FIn/ma=read/rt=uIfHide.TOuterN.TInnerN/edges=0)	TDLCrInClassFieldBindTest.EdgeShapeBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-RECORD FA binds uIfHide.TRecR.FA (receiver type uIfHide.TRecR) (read:sid=uIfHide.TRecR.FA/ma=read/rt=uIfHide.TRecR/edges=0)	TDLCrInClassFieldBindTest.EdgeShapeBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-GENERIC FItem binds uIfHide.TBoxG.FItem (receiver type uIfHide.TBoxG) (read:sid=uIfHide.TBoxG.FItem/ma=read/rt=uIfHide.TBoxG/edges=0)	TDLCrInClassFieldBindTest.EdgeShapeBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-GENERIC-DESC FItem binds uIfHide.TBoxG.FItem (receiver type uIfHide.TIntBox) (read:sid=uIfHide.TBoxG.FItem/ma=read/rt=uIfHide.TIntBox/edges=0)	TDLCrInClassFieldBindTest.EdgeShapeBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	H-HELPER FHo binds uIfHide.TLeafH.FHo (receiver type uIfHide.TLeafHHelper) (read:sid=uIfHide.TLeafH.FHo/ma=read/rt=uIfHide.TLeafHHelper/edges=0)	TDLCrInClassFieldBindTest.EdgeShapeBinds	exe	check-for-check
+callresolve__run_in_class_field_bind	run_in_class_field_bind	TDLCrInClassFieldBindTest.ClassVarNoFieldBind	exe	check-for-check
+callresolve__run_include_host_refs	the includes produced refs	TDLCrIncludeHostRefsTest.IncludesProducedRefs	exe	check-for-check
+callresolve__run_include_host_refs	<*> -> <*> { <*> } else { 'unbound' })	TDLCrIncludeHostRefsTest.IncludesProducedRefs	exe	fixture-level
+callresolve__run_include_host_refs	single host: HostProc has its call edge	TDLCrIncludeHostRefsTest.HostProcHasCallEdge	exe	check-for-check
+callresolve__run_include_host_refs	the include method body THost.Run is a symbol (lines 1-10)	TDLCrIncludeHostRefsTest.IncludeMethodBodyIsSymbol	exe	check-for-check
+callresolve__run_include_host_refs	single host: THost (method header qualifier) -> IncHostH.pas:9 (IncHostH.pas:9)	TDLCrIncludeHostRefsTest.HostTypeQualifier	exe	check-for-check
+callresolve__run_include_host_refs	single host: THidden (local var type, implementation record of the host) -> IncHostH.pas:27 (IncHostH.pas:27)	TDLCrIncludeHostRefsTest.HostTypeQualifier	exe	check-for-check
+callresolve__run_include_host_refs	single host: Helper (Self method call) -> IncHostH.pas:12 (IncHostH.pas:12)	TDLCrIncludeHostRefsTest.SelfMethodCall	exe	check-for-check
+callresolve__run_include_host_refs	single host: HostProc (host routine) -> IncHostH.pas:21 (IncHostH.pas:21)	TDLCrIncludeHostRefsTest.HostRoutineCall	exe	check-for-check
+callresolve__run_include_host_refs	single host: gHost (write) -> IncHostH.pas:19 (IncHostH.pas:19)	TDLCrIncludeHostRefsTest.HostGlobalWrite	exe	check-for-check
+callresolve__run_include_host_refs	single host: cHost (read) -> IncHostH.pas:16 (IncHostH.pas:16)	TDLCrIncludeHostRefsTest.HostConstRead	exe	check-for-check
+callresolve__run_include_host_refs	single host: HostFn (parenless call) -> IncHostH.pas:22 (IncHostH.pas:22)	TDLCrIncludeHostRefsTest.HostRoutineCall	exe	check-for-check
+callresolve__run_include_host_refs	single host: cUsed (const of a unit the host uses) -> IncHostU.pas:9 (IncHostU.pas:9)	TDLCrIncludeHostRefsTest.HostConstRead	exe	check-for-check
+callresolve__run_include_host_refs	single host: R (local of the include method body) -> IncHostH_impl.inc:3 (IncHostH_impl.inc:3)	TDLCrIncludeHostRefsTest.IncludeMethodBodyIsSymbol	exe	check-for-check
+callresolve__run_include_host_refs	single host: UProc (routine of a unit the host uses) -> IncHostU.pas:5 (IncHostU.pas:5)	TDLCrIncludeHostRefsTest.HostRoutineCall	exe	check-for-check
+callresolve__run_include_host_refs	single host: THost (var type in a free routine) -> IncHostH.pas:9 (IncHostH.pas:9)	TDLCrIncludeHostRefsTest.HostTypeInFreeRoutine	exe	check-for-check
+callresolve__run_include_host_refs	single host: THost (THost.Create receiver) -> IncHostH.pas:9 (IncHostH.pas:9)	TDLCrIncludeHostRefsTest.HostCreateReceiver	exe	check-for-check
+callresolve__run_include_host_refs	two hosts agree: UProc -> IncHostU.pas:5 (IncHostU.pas:5)	TDLCrIncludeHostRefsTest.TwoHostsAgree	exe	check-for-check
+callresolve__run_include_host_refs	control, two hosts disagree: Emit (each host has its own) -> unbound	TDLCrIncludeHostRefsTest.TwoHostsDisagreeEmit	exe	check-for-check
+callresolve__run_include_host_refs	control, two hosts disagree: Clash (MA own, MB from IncHostU) -> unbound	TDLCrIncludeHostRefsTest.TwoHostsDisagreeClash	exe	check-for-check
+callresolve__run_include_host_refs	control, no host: HostProc -> unbound	TDLCrIncludeHostRefsTest.NoHostHostProc	exe	check-for-check
+callresolve__run_include_host_refs	control, no host: UProc -> unbound	TDLCrIncludeHostRefsTest.NoHostHostProc	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	V index built	TDLCrInterfaceDispatchAttributionTest.IndexBuilt	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	V the seven sites were read (<*>.Count))	TDLCrInterfaceDispatchAttributionTest.SevenSitesRead	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	V six interface-shaped sites (<*>)	TDLCrInterfaceDispatchAttributionTest.SixInterfaceSites	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	TDLCrInterfaceDispatchAttributionTest.A1Local	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	TDLCrInterfaceDispatchAttributionTest.A1Param	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	TDLCrInterfaceDispatchAttributionTest.A1Field	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	TDLCrInterfaceDispatchAttributionTest.A1DerivedInterfaceField	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	TDLCrInterfaceDispatchAttributionTest.A1FunctionResult	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 <*> (line <*>) -> certain uRB5.ICopy.TransferFile, refs.symbol_id set (got '<*> <*> sid=<*>')	TDLCrInterfaceDispatchAttributionTest.A1WithStatement	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A2 <*> derived dispatch = interface (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A2Local	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A2 <*> derived dispatch = interface (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A2Param	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A2 <*> derived dispatch = interface (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A2Field	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A2 <*> derived dispatch = interface (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A2DerivedInterfaceField	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A2 <*> derived dispatch = interface (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A2FunctionResult	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A2 <*> derived dispatch = interface (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A2WithStatement	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A1 no interface-shaped site has an edge to an implementor	TDLCrInterfaceDispatchAttributionTest.SixInterfaceSites	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A3 implementors are a dispatch_edges query: TAlpha + TBeta, implements (got '<*>')	TDLCrInterfaceDispatchAttributionTest.A1NoEdgeToImplementors	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	A4 POSITIVE CONTROL A.TransferFile (A: TAlpha) -> certain uRB5.TAlpha.TransferFile, dispatch class (got '<*> <*> <*>')	TDLCrInterfaceDispatchAttributionTest.A4ClassSiteControl	exe	check-for-check
+callresolve__run_interface_dispatch_attribution	V the seven sites were read (7)	TDLCrInterfaceDispatchAttributionTest.SevenSitesRead	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	index exits 0	TDLCrInterfaceDispatchConsumersTest.IndexExitsZero	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC1 <*> has '<*>: 8 site(s)'	TDLCrInterfaceDispatchConsumersTest.Fc1ViaHeader	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC1 <*> via sites are the 8 interface-typed lines	TDLCrInterfaceDispatchConsumersTest.Fc1ViaSites	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC2 TImplCopy direct rows = the 4 class-typed lines	TDLCrInterfaceDispatchConsumersTest.Fc2DirectRowsAreClassTyped	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC2 control: no class-typed line is in the via block	TDLCrInterfaceDispatchConsumersTest.Fc2NoClassTypedLineInVia	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC2 TOtherCopy direct = the shadowed site only	TDLCrInterfaceDispatchConsumersTest.Fc2OtherDirectIsShadowSiteOnly	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC3 json: 16 via rows (8 per implementor)	TDLCrInterfaceDispatchConsumersTest.Fc3JsonSixteenViaRows	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC3 json: every via row names the interface method, kind interface	TDLCrInterfaceDispatchConsumersTest.Fc3JsonViaNamesInterface	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	FC3 json: no row to the interface itself carries via	TDLCrInterfaceDispatchConsumersTest.Fc3JsonViaNamesInterface	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	IM1 impact on the interface method lists both implementors	TDLCrInterfaceDispatchConsumersTest.Im1ImpactListsImplementors	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	IM2 impact on an implementor: via interface dispatch, 8 site(s)	TDLCrInterfaceDispatchConsumersTest.Im2ImpactImplementorVia	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	IM1 json carries an implementors array	TDLCrInterfaceDispatchConsumersTest.Im1JsonHasImplementors	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX1 context has the via section	TDLCrInterfaceDispatchConsumersTest.Cx1ContextHasViaSection	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX1 via section = the 8 interface-typed lines	TDLCrInterfaceDispatchConsumersTest.Cx1ViaSectionIsInterfaceLines	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX1 control: no class-typed line in the via section	TDLCrInterfaceDispatchConsumersTest.Cx1NoClassTypedLineInViaSection	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CX2 default cap (5): header still reports the true 8 site(s)	TDLCrInterfaceDispatchConsumersTest.Cx2DefaultCapHeaderTrueCount	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CP1 interface-typed caller reaches the implementor	TDLCrInterfaceDispatchConsumersTest.Cp1CallPathReachesImplementor	exe	check-for-check
+callresolve__run_interface_dispatch_consumers	CP2 control: class-typed caller does NOT reach the other implementor	TDLCrInterfaceDispatchConsumersTest.Cp2ClassTypedDoesNotReach	exe	check-for-check

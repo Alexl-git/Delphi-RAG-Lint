@@ -1,0 +1,14 @@
+datamodule split plan: DmShared (TDmShared) threshold 0.50
+unit: uDmShared.pas
+core: conS
+core code: -
+part 1 DmSharedPart1: qryA
+  consumers: UFRMCUST
+  handlers: -
+  routines: -
+part 2 DmSharedPart2: qryB
+  consumers: UFRMORDER
+  handlers: -
+  routines: -
+refusal shared-handler: SharedAfterOpen -- serves qryA (part 1), qryB (part 2)
+result: refused (1)

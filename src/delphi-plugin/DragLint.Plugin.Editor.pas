@@ -27,7 +27,7 @@ const (* v0.40.1: hardcoded version; build stamp resolved at runtime from the
      loaded BPL's file modtime (see PluginBuildTag). Compiler intrinsics
      like the dollar-I DATE/TIME macros emit unquoted strings in Delphi 13
      and don't fit in a const expression. *)
-  PLUGIN_VERSION = 'v2.0.0';
+  PLUGIN_VERSION = 'v2.1.0';
 
   { Stamp every user-visible plugin dialog with the version + the actual
   build time of the BPL the IDE has loaded so the user can verify at a
@@ -615,6 +615,9 @@ procedure InvokeFindUsages  (Sender: TObject);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 procedure InvokeSymbolSearch(Sender: TObject);
+/// <summary>2.1 N49: opens the Find Command popup (menu items and engine verbs from console-commands.json beside the engine); Enter on a menu row clicks that item, on a verb row opens dl-console.exe.</summary>
+/// <param name="Sender">Menu item or nil (hotkey).</param>
+procedure InvokeFindCommand(Sender: TObject);
 /// <param name="Sender"><!-- drag-lint:auto type -->TObject</param>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
@@ -797,6 +800,8 @@ uses
   , DRagLint.Core.ThreadJoin       { v1.62 SHUTDOWN-AV: abandon trace + teardown summary } // dl:unit DRagLint.Core.ThreadJoin accepted -- GThreadJoinTrace is the unit's one host hook, set here beside GGhostTextTrace
   , DragLint.Plugin.SaveNotifier
   , DragLint.Plugin.LiveDiagnostics
+  , DragLint.Plugin.GhostDfm       { GHOST-1: the overlay manifest (pure) }
+  , DragLint.Plugin.GhostDfmOta    { GHOST-1: an open form editor as IGhostFormSource }
   , { PLAN-lint-tree P3/P5: the interface-change fan-out. FanOut does NOT use
       Editor, so this arrow only goes one way. }
     DragLint.Plugin.FanOut
@@ -808,16 +813,22 @@ uses
   , DragLint.Plugin.ProcRun
   , DragLint.Plugin.ApplyReload
   , DragLint.Plugin.ModuleReload
+  , DragLint.Plugin.RefactorDialogModel
+  , DragLint.Plugin.RefactorDialog
+  , DragLint.Plugin.FieldToPropertyModel  // dl:ok uses-global-census@ae11 -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
   , DragLint.Plugin.CliAsync
   , DragLint.Plugin.SymbolRow
   , DragLint.Plugin.JobQueue
   , DragLint.Plugin.ExeResolver
+  , DragLint.Plugin.CommandSearch
+  , DragLint.Plugin.CommandSearchForm
   , DragLint.Plugin.ReportProgress
   , DragLint.Plugin.Theme
   , DragLint.Plugin.Reports
   , DragLint.Plugin.ReportText  // dl:unit DragLint.Plugin.ReportText accepted -- the command builders of Find Unit, Ancestors and Type at Cursor live there beside their parsers, with no ToolsAPI, so a console test pins them
   , DragLint.Plugin.Cmd152
   , DragLint.Plugin.ExplorerPage
+  , DragLint.Plugin.GraphPages
   , DragLint.Plugin.IndexJob
   , DragLint.Plugin.EditorLocalMenu
   , DragLint.Plugin.ConvertLaunch
@@ -3591,15 +3602,15 @@ begin
   ExePath:= DLExe64;
 
   CreateOwnedAnonymousThread(
-    procedure var CmdLine, Output: string; ExitCode, nErr, nWarn,
-    nHint: Integer; Parsed: Boolean; begin nErr:= 0; nWarn:= 0; nHint:= 0; Parsed:= False; try CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
+    procedure var CmdLine, Output: string; ExitCode, NErr, NWarn,
+    NHint: Integer; Parsed: Boolean; begin NErr:= 0; NWarn:= 0; nHint:= 0; Parsed:= False; try CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,  // dl:ok multiple-statements-per-line@a0e7 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
             AProjFile]); DebugLog('CompileDiagnose(async): START '
       + CmdLine); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('CompileDiagnose(async): exit=%d outLen=%d', [ExitCode,
-              Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, nErr, nWarn, nHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,
-                True), nErr, nWarn, nHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
+              Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}False); DebugLog(Format('CompileDiagnose(async): parsed=%s E=%d W=%d H=%d', [BoolToStr(Parsed,  // dl:ok multiple-statements-per-line@3053 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+                True), NErr, NWarn, NHint])); except on E: Exception do DebugLog('CompileDiagnose(async): EXC '
       + E.Message); end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then ShowMessage(Format( 'drag-lint Compile & Diagnose complete.'#13#10  // dl:ok empty-except@7d2a, try-except-swallowed@7d2a, multiple-statements-per-line@7d2a -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
-      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [nErr, nWarn,
-                  nHint])) else ShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
+      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'See the drag-lint Diagnostics pane.', [NErr, NWarn,
+                  NHint])) else ShowMessage('drag-lint Compile & Diagnose: no parseable compiler '
       + 'output (build-configuration or msbuild error).'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
   ).Start;
 end; // procedure
@@ -3994,61 +4005,65 @@ end; // function
   edit several units and switch between them, the compile sees ALL the unsaved
   content at once -- not just the active tab. Returns the overlay count;
   AManifestPath = '' when none. ATempFiles lists every temp (incl. the manifest)
-  to delete afterwards. MUST be called on the main thread (OTAPI access). }
+  to delete afterwards. MUST be called on the main thread (OTAPI access).
+  GHOST-1 (2.2): with DRAGLINT_GHOST_DFM=1 a module whose form designer is
+  MODIFIED (IOTAEditor.Modified on its IOTAFormEditor) also adds its .dfm text
+  plus its owning .pas; the rules live in DragLint.Plugin.GhostDfm. Any failure
+  on a form degrades to the .pas-only overlay. }
 function CollectUnsavedOverlays(out AManifestPath: string; out ATempFiles: TArray<string>): Integer;
 var
-  MS          : IOTAModuleServices;
-  M           : Integer           ;
-  FE          : Integer           ;
-  Modu        : IOTAModule        ;
-  Src         : IOTASourceEditor  ;
-  Path        : string            ;
-  BufText     : string            ;
-  Tmp         : string            ;
-  ManifestText: string            ;
-  BufBytes    : TBytes            ;
-  DiskBytes   : TBytes            ;
-  Temps       : TList<string>     ;
+  MS       : IOTAModuleServices   ;
+  M        : Integer              ;
+  LFileIdx : Integer              ;
+  Modu     : IOTAModule           ;
+  Src      : IOTASourceEditor     ;
+  FormEd   : IOTAFormEditor       ;
+  Path     : string               ;
+  PasPath  : string               ;
+  BufText  : string               ;
+  BufBytes : TBytes               ;
+  DiskBytes: TBytes               ;
+  Overlays : TGhostOverlayManifest;
+  WithDfm  : Boolean              ;
 begin
   Result:= 0; AManifestPath:= ''; SetLength(ATempFiles, 0);
   if not Supports(BorlandIDEServices, IOTAModuleServices, MS) then Exit;
-  ManifestText:= '';
-  Temps:= TList<string>.Create;
+  WithDfm:= GhostDfmEnabled;
+  Overlays:= TGhostOverlayManifest.Create;
   try
     for M:= 0 to MS.ModuleCount - 1 do
     begin
       Modu:= MS.Modules[M];
       if Modu = nil then Continue;
-      { the byte-diff below is the real 'is this unsaved?' test -- no IOTAModule
-        Modified flag needed (and it isn't exposed on this interface version). }
-      for FE:= 0 to Modu.GetModuleFileCount - 1 do
+      PasPath:= '';
+      FormEd:= nil;
+      { the byte-diff below is the real 'is this unsaved?' test for a .pas -- no
+        IOTAModule Modified flag needed (and it isn't exposed on this interface version). }
+      for LFileIdx:= 0 to Modu.GetModuleFileCount - 1 do
       begin
-        if not Supports(Modu.GetModuleFileEditor(FE), IOTASourceEditor, Src) then Continue;
+        { a form editor is not a source editor: keep it and go on }
+        if WithDfm and (FormEd = nil) and Supports(Modu.GetModuleFileEditor(LFileIdx), IOTAFormEditor, FormEd) then Continue;
+        if not Supports(Modu.GetModuleFileEditor(LFileIdx), IOTASourceEditor, Src) then Continue;
         Path:= Src.FileName;
         if (not SameText(ExtractFileExt(Path), '.pas')) or (not FileExists(Path)) then Continue;
+        PasPath:= Path;
         BufText:= ReadSourceEditorText(Src);
         if BufText = '' then Continue;
         BufBytes:= TEncoding.ANSI.GetBytes(BufText);
         { skip if this .pas buffer equals disk (e.g. only the form/.dfm changed) }
         try DiskBytes:= TFile.ReadAllBytes(Path); except SetLength(DiskBytes, 0); end;
         if (Length(BufBytes) = Length(DiskBytes)) and ((Length(BufBytes) = 0) or CompareMem(@BufBytes[0], @DiskBytes[0], Length(BufBytes))) then Continue;
-        Tmp:= TPath.Combine(TPath.GetTempPath, Format('draglint-ov-%d-%d.pas', [GetTickCount, Temps.Count]));
-        try TFile.WriteAllBytes(Tmp, BufBytes); except Continue; end;
-        Temps.Add(Tmp);
-        ManifestText:= ManifestText + Path + #9 + Tmp + sLineBreak;
-        Inc(Result);
+        Overlays.AddPas(Path, BufBytes);
       end; // for
+      if WithDfm and (FormEd <> nil) and (PasPath <> '') then
+        Overlays.AddForm(TOtaGhostFormSource.Create(FormEd, PasPath));
     end; // for
-    if Result > 0 then
-    begin
-      AManifestPath:= TPath.Combine(TPath.GetTempPath, Format('draglint-ov-manifest-%d.txt', [GetTickCount]));
-      try TFile.WriteAllText(AManifestPath, ManifestText, TEncoding.ASCII);
-      except AManifestPath:= ''; end;
-      if AManifestPath <> '' then Temps.Add(AManifestPath);
-    end;
-    ATempFiles:= Temps.ToArray;
+    Result:= Overlays.Stage(TPath.GetTempPath, IntToStr(GetTickCount), AManifestPath, ATempFiles);
+    if WithDfm then
+      DebugLog(Format('GhostDfm: %d overlay(s), %d form(s) modified, %d form read failure(s)',
+        [Result, Overlays.DfmCount, Overlays.FormFailures]));
   finally
-    Temps.Free;
+    Overlays.Free;
   end; // try
 end; // function
 
@@ -4068,7 +4083,7 @@ var
   Plat     : string        ;
   Manifest : string        ;
   Temps    : TArray<string>;
-  nOverlays: Integer       ;
+  NOverlays: Integer       ;
 begin
   Result  := True; { 'consumed' on no-op; only 'busy' returns False to retry }
   ProjFile:= GetActiveProjectFile;
@@ -4077,7 +4092,7 @@ begin
 
   { snapshot every unsaved unit (main thread, OTAPI) BEFORE taking the guard;
     0 overlays -> a plain compile of the saved project below. }
-  nOverlays:= CollectUnsavedOverlays(Manifest, Temps);
+  NOverlays:= CollectUnsavedOverlays(Manifest, Temps);
 
   if AtomicCmpExchange(GProjectBuildBusy, 1, 0) <> 0 then
   begin
@@ -4090,16 +4105,16 @@ begin
   Plat:= GetActiveProjectPlatform;
 
   CreateOwnedAnonymousThread(
-    procedure var CmdLine, Output: string; ExitCode, nErr, nWarn,
-    nHint: Integer; Parsed: Boolean; begin nErr:= 0; nWarn:= 0; nHint:= 0; Parsed:= False; try if nOverlays > 0 then CmdLine:= Format('"%s" ghost-check "%s" --overlays "%s" --platform %s --format json',
+    procedure var CmdLine, Output: string; ExitCode, NErr, NWarn,
+    NHint: Integer; Parsed: Boolean; begin NErr:= 0; NWarn:= 0; nHint:= 0; Parsed:= False; try if NOverlays > 0 then CmdLine:= Format('"%s" ghost-check "%s" --overlays "%s" --platform %s --format json',  // dl:ok multiple-statements-per-line@68c6 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
           [ExePath, ProjFile, Manifest, Plat]) else { nothing unsaved -> a plain compile of the saved project (same errors,
             no overlay) so startup / tab-switch triggers still show diagnostics. } CmdLine:= Format('"%s" compile-check "%s" --format json', [ExePath,
-            ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [nOverlays,
-              CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, nErr, nWarn, nHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '
-      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if nOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@1c1c, try-except-swallowed@1c1c, multiple-statements-per-line@1c1c -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
-      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [nOverlays, nErr, nWarn,
-                    nHint])) else ShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [nErr, nWarn,
-                    nHint])); end else ShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
+            ProjFile]); DebugLog(Format('Compile(state): %d overlay(s) START %s', [NOverlays,
+              CmdLine])); ExitCode:= RunAndCaptureStdout(CmdLine, Output, 600000); DebugLog(Format('Compile(state): exit=%d outLen=%d', [ExitCode, Length(Output)])); if ExitCode <> 2 then Parsed:= ParseAndPushCompileOutput(Output, NErr, NWarn, NHint, {APushOverlay=}True); except on E: Exception do DebugLog('Compile(state): EXC '  // dl:ok large-magic-number@ee5a, multiple-statements-per-line@ee5a, magic-literal@ee5a -- legacy dense one-liner (600000 ms capture timeout); only touched by the local-var-casing rename; legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+      + E.Message); end; for var T in Temps do try TFile.Delete(T); except end; QueueOwned(procedure begin try RepaintActiveView; except end; { v0.48: tell the dock watch timer to jump to the Diagnostics section. } if Parsed then DragLint.Plugin.StructureForm.GScrollStructureToDiagPending:= True; if AInteractive then begin if Parsed then begin if NOverlays > 0 then ShowMessage(Format('drag-lint compile (%d unsaved unit(s)):'#13#10  // dl:ok empty-except@1c1c, try-except-swallowed@1c1c, multiple-statements-per-line@1c1c -- legacy collapsed line (pre-1.63); a queued repaint / temp delete must never raise into the IDE main-thread queue; SHUT2 only renamed Queue to QueueOwned
+      + '%d error(s), %d warning(s), %d hint(s).'#13#10 + 'Your files on disk were not changed.', [NOverlays, NErr, NWarn,
+                    NHint])) else ShowMessage(Format('drag-lint compile (saved project):'#13#10 + '%d error(s), %d warning(s), %d hint(s).', [NErr, NWarn,
+                    NHint])); end else ShowMessage('drag-lint compile: no parseable compiler output.'); end; end); AtomicExchange(GProjectBuildBusy, 0); end
   ).Start;
 end; // function
 
@@ -4440,6 +4455,60 @@ begin
       still surfaces a meaningful error. }
     ShowFindUsages(SymName, ExePath, '');
 end; // procedure
+
+{ 2.1 N49: Find Command. The popup (VCL only, DragLint.Plugin.CommandSearchForm) picks a row; this runner acts on it
+  after the popup closed. A menu row clicks the menu item by its path (False = the item is not in this build); a verb
+  row opens dl-console.exe beside the engine (the console has no --command switch yet). }
+type
+  TFindCommandRunner = class
+  public
+    procedure Run(const pCommand: TDLCatalogCommand);
+  end;
+
+procedure TFindCommandRunner.Run(const pCommand: TDLCatalogCommand);
+var
+  LExe    : string;
+  LConsole: string;
+  LMenu   : TMainMenu;
+begin
+  if pCommand.Kind = ckMenu then
+  begin
+    LMenu:= (BorlandIDEServices as INTAServices).MainMenu;
+    if (LMenu = nil) or (not RunMenuPath(LMenu.Items, pCommand.Path)) then
+      ShowMessage('"' + pCommand.Caption + '" is not in this build.');
+    Exit;
+  end;
+  LExe:= DLExe64;
+  LConsole:= ExtractFilePath(LExe) + 'dl-console.exe';
+  if FileExists(LConsole) then
+    ShellExecute(0, 'open', PChar(LConsole), PChar('--engine "' + LExe + '"'), nil, SW_SHOWNORMAL)  // dl:ok unsafe-shellexecute@e900 -- parameters are the engine path from DLExe64 (the plugin's own config / IDE install path) and a console beside it; no user-typed text reaches the command line
+  else
+    ShowMessage('dl-console.exe not found beside the engine (' + LConsole + ').');
+end;
+
+procedure InvokeFindCommand(Sender: TObject);
+var
+  LExe    : string;
+  LCatalog: string;
+  LCmds   : TArray<TDLCatalogCommand>;
+  LRunner : TFindCommandRunner;
+begin
+  LExe:= DLExe64;
+  if not DLEngineFound(LExe) then Exit;
+  LCatalog:= ExtractFilePath(LExe) + 'console-commands.json';
+  LCmds:= LoadCatalog(LCatalog);
+  if Length(LCmds) = 0 then
+  begin
+    ShowMessage('Find Command: no command catalogue at ' + LCatalog);
+    Exit;
+  end;
+  LRunner:= TFindCommandRunner.Create;
+  try
+    ShowCommandSearch(LCmds, LRunner.Run);
+  finally
+    LRunner.Free;
+  end;
+end;
 
 { v0.33: Symbol Search }
 procedure InvokeSymbolSearch(Sender: TObject);
@@ -5894,6 +5963,113 @@ begin
     end);
 end;
 
+{ ---- 2.2 Interactive Graph and Communities ---- }
+
+const
+  INTERACTIVE_GRAPH_TITLE = 'Interactive Graph';
+  COMMUNITIES_TITLE = 'Communities';
+
+/// <summary>Shows a written graph page in the drag-lint Chart window (a WebView2 tab); without the Chart window it opens in the default browser.</summary>
+/// <param name="APage">Full path of the HTML page.</param>
+/// <param name="ATitle">The tab title.</param>
+/// <remarks>Main thread only. The Chart window is the embedded host the Project Explorer uses; its absence (no host exe, no WebView2) is not an error.</remarks>
+procedure ShowGraphPage(const APage, ATitle: string);
+const
+  SHELL_ERROR_MAX = 32; { ShellExecute: a result up to 32 is an error }
+begin
+  if ChartPanelAvailable then ShowChartBundle(APage, ATitle, ctmNew, '')
+  else if ShellExecute(0, 'open', PChar(APage), nil, nil, SW_SHOWNORMAL) <= SHELL_ERROR_MAX then
+    ShowMessage('drag-lint: the browser did not open. The page is ' + APage);
+end;
+
+/// <summary>Checks project, index and engine for the 2.2 graph items.</summary>
+/// <returns>True when all three exist; else a message was shown (or the build of the index was offered) and False is returned.</returns>
+function ResolveGraphTarget(const AItem: string; out AProj, ADb: string): Boolean;
+begin
+  Result:= False;
+  AProj:= GetActiveProjectFile;
+  if AProj = '' then
+  begin
+    ShowMessage('drag-lint: ' + AItem + ' shows the active project. Open a project first.');
+    Exit;
+  end;
+  ADb:= ResolvePrimaryIndexDb;
+  if ADb = '' then
+  begin
+    ShowMessage('drag-lint: no index location was found for ' + AProj + '.');
+    Exit;
+  end;
+  if not FileExists(DLExe64) then
+  begin
+    ShowMessage('drag-lint: drag-lint.exe was not found.');
+    Exit;
+  end;
+  if not FileExists(ADb) then
+  begin
+    OfferExplorerIndex(ExtractFileName(AProj) + ' has no index yet, so there is nothing to show.' + sLineBreak + sLineBreak +
+      'Build it now, in the background? This can take some minutes. Choose ' + AItem + ' again when it has finished.', AProj, ADb, [mbYes, mbNo]);
+    Exit;
+  end;
+  Result:= True;
+end;
+
+/// <summary>Generate &amp; Export &gt; Interactive Graph...: the project's units as one clickable page in the Chart window (the default browser without it).</summary>
+/// <remarks>Main thread only; the engine runs in the background. The page stands beside the index and is written again when the
+/// index or the engine is newer. Written under a temporary name so a cancelled run leaves no half page.</remarks>
+procedure InvokeInteractiveGraph(Sender: TObject);
+var
+  Proj, Db: string;
+begin
+  if not ResolveGraphTarget(INTERACTIVE_GRAPH_TITLE, Proj, Db) then Exit;
+  var Page: string:= InteractiveGraphPagePath(Db);
+  if IsExplorerPageCurrent(Page, Db, DLExe64) then
+  begin
+    ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE);
+    Exit;
+  end;
+  var Part: string:= Page + '.tmp';
+  var Cmd: string:= InteractiveGraphCmdLine(DLExe64, Db, Part);
+  DLT('menu', 'interactive graph: ' + Cmd);
+  RunGraphStage(INTERACTIVE_GRAPH_TITLE + ' -- writing the page', Cmd, Db,
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      if AExit <> 0 then ShowMessage('drag-lint: no Interactive Graph page was written.' + sLineBreak + GraphFailureMessage('graph', AExit, AOut))
+      else if MoveFileEx(PChar(Part), PChar(Page), MOVEFILE_REPLACE_EXISTING) then ShowGraphPage(Page, INTERACTIVE_GRAPH_TITLE)
+      else ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + SysErrorMessage(GetLastError));
+    end, 'drag-lint ' + INTERACTIVE_GRAPH_TITLE);
+end;
+
+/// <summary>Uses &amp; Dependencies &gt; Communities...: the groups of units that use each other, as a page in the Chart window (the default browser without it).</summary>
+/// <remarks>Main thread only; runs the communities verb on the active project's index and wraps its text in a page beside the index.</remarks>
+procedure InvokeCommunities(Sender: TObject);
+var
+  Proj, Db: string;
+begin
+  if not ResolveGraphTarget(COMMUNITIES_TITLE, Proj, Db) then Exit;
+  var Cmd: string:= CommunitiesCmdLine(DLExe64, Db);
+  DLT('menu', 'communities: ' + Cmd);
+  RunGraphStage(COMMUNITIES_TITLE + ' -- finding the groups', Cmd, Db,
+    procedure(AExit: Integer; const AOut: string)
+    begin
+      if AExit <> 0 then
+      begin
+        ShowMessage('drag-lint: no Communities page was written.' + sLineBreak + GraphFailureMessage('communities', AExit, AOut));
+        Exit;
+      end;
+      var Page: string:= CommunitiesPagePath(Db);
+      try
+        TFile.WriteAllText(Page, CommunitiesPageHtml(AOut, ChangeFileExt(ExtractFileName(Proj), '')), TEncoding.ASCII);
+      except
+        on E: Exception do
+        begin
+          ShowMessage('drag-lint: the page could not be written to ' + Page + sLineBreak + E.Message);
+          Exit;
+        end;
+      end;
+      ShowGraphPage(Page, COMMUNITIES_TITLE);
+    end, 'drag-lint ' + COMMUNITIES_TITLE);
+end;
+
 /// <summary>Builds the butterfly call graph for AQName against ADb: reverse-calltree
 /// --format json twice (callers, then --direction callees), each under the progress
 /// window with Cancel (1.52 B39), then shows both slices in the dock's Call Graph tab via
@@ -6348,16 +6524,16 @@ end;
   is not specified in USES list" -- the unit is the SECOND single-quoted token. }
 function DLExtractInlineHintUnit(const AMsg: string): string;
 var
-  q1a, q1b, q2a, q2b: Integer;
+  Q1a, Q1b, Q2a, Q2b: Integer;
 begin
   Result:= '';
   { only act on the H2443 shape to avoid mis-parsing unrelated quoted messages }
   if (Pos('H2443', AMsg) = 0) and (Pos('not been expanded', LowerCase(AMsg)) = 0) then Exit;
-  q1a:= Pos('''', AMsg);                       if q1a = 0 then Exit;
-  q1b:= PosEx('''', AMsg, q1a + 1);            if q1b = 0 then Exit;
-  q2a:= PosEx('''', AMsg, q1b + 1);            if q2a = 0 then Exit;
-  q2b:= PosEx('''', AMsg, q2a + 1);            if q2b = 0 then Exit;
-  Result:= Trim(Copy(AMsg, q2a + 1, q2b - q2a - 1));
+  Q1a:= Pos('''', AMsg);                       if Q1a = 0 then Exit;  // dl:ok multiple-statements-per-line@300c -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Q1b:= PosEx('''', AMsg, Q1a + 1);            if Q1b = 0 then Exit;  // dl:ok multiple-statements-per-line@3e3c -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Q2a:= PosEx('''', AMsg, Q1b + 1);            if Q2a = 0 then Exit;  // dl:ok multiple-statements-per-line@63b2 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Q2b:= PosEx('''', AMsg, Q2a + 1);            if Q2b = 0 then Exit;  // dl:ok multiple-statements-per-line@d371 -- legacy dense one-liner; only touched by the local-var-casing rename, reformatting it is outside this lint cleanup
+  Result:= Trim(Copy(AMsg, Q2a + 1, Q2b - Q2a - 1));
 end;
 
 { Quick-fix for compiler hint H2443 ("inline function not expanded because unit U
@@ -6445,7 +6621,8 @@ end;
 /// field. "Name: TType;" becomes "FName: TType;" + "property Name: TType read
 /// FName write FName;". Same-named property means NO call sites need editing --
 /// existing reads/writes transparently route through it. Undoable (single editor
-/// write). Conservative: only a lone "Name: TType;" is converted; multi-name
+/// write, shown first as a one-hunk preview in the shared refactor dialog; Cancel leaves the buffer untouched).
+/// Conservative: only a lone "Name: TType;" is converted; multi-name
 /// lists, inline array/record types, or already-property lines are refused with a
 /// message. The backing FName stays in the current section -- move it to a
 /// 'private'/'strict private' block if you want the field hidden too.</summary>
@@ -6481,24 +6658,41 @@ begin
       'array/record types are not auto-converted.)');
     Exit;
   end;
-  NewText:=
-    Format('%sF%s: %s;', [Indent, Name, Typ]) + sLineBreak +
-    Format('%sproperty %s: %s read F%s write F%s;', [Indent, Name, Typ, Name, Name]);
+  NewText:= FieldToPropertyText(Indent, Name, Typ);
 
-  EPos:= EV.Position;
-  { replace the whole caret line: go to col 1, select to end of line, overwrite }
-  EPos.Move(Row0 + 1, 1);
-  EPos.MoveEOL;
-  { column count of the original line (may include trailing spaces) }
-  var EndCol: Integer:= EPos.Column;
-  EPos.Move(Row0 + 1, 1);
-  EPos.Delete(EndCol - 1);          { remove the old field text, keep the line }
-  EPos.InsertText(NewText);
-  DLT('field2prop', Format('%s: %s -> property (F%s)', [Name, Typ, Name]));
-  ShowMessage(Format('drag-lint: converted "%s" to a property backed by F%s.'#13#10 +
-    '(Move F%s into a private/strict-private section to fully hide it.)', [Name, Name, Name]));
+  { Preview first (owner Q4: IDE-only, preview only in the shared dialog). The runner answers the preview from the
+    model and, for the apply sentinel, writes the buffer: Cancel/Close never touches it. The dialog's Apply is what
+    makes the single undoable editor write below. }
+  var PreviewJson: string:= FieldToPropertyPreviewJson(FileName, Row0 + 1, RawLn, NewText);
+  var Spec: TRefactorDialogSpec:= Default(TRefactorDialogSpec);
+  Spec.Title:= 'drag-lint: Convert Field to Property';
+  Spec.What:= 'Convert Field to Property';
+  Spec.Verb:= 'field-to-property';
+  var Row: Integer:= Row0;
+  var View: IOTAEditView:= EV;
+  ShowSharedRefactorDialog(Spec,
+    procedure(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone)
+    begin
+      if pCmdLine <> FIELD_TO_PROPERTY_APPLY_CMD then
+      begin
+        pDone(0, PreviewJson);
+        Exit;
+      end;
+      var EPos: IOTAEditPosition:= View.Position;
+      { replace the whole caret line: go to col 1, select to end of line, overwrite }
+      EPos.Move(Row + 1, 1);
+      EPos.MoveEOL;
+      { column count of the original line (may include trailing spaces) }
+      var EndCol: Integer:= EPos.Column;
+      EPos.Move(Row + 1, 1);
+      EPos.Delete(EndCol - 1);          { remove the old field text, keep the line }
+      EPos.InsertText(NewText);
+      DLT('field2prop', Format('%s: %s -> property (F%s)', [Name, Typ, Name]));
+      pDone(0, 'converted "' + Name + '" to a property backed by F' + Name +
+        '. Move F' + Name + ' into a private/strict-private section to fully hide it.');
+    end,
+    nil, nil, nil);
 end;
-
 { Modal single-choice picker built at runtime (no .dfm -- avoids the design-time
   EResNotFound trap). Shows AItems in a listbox; returns the chosen 0-based index
   or -1 if cancelled. Double-click or OK confirms. Used by Go-to-Definition when a
@@ -7363,28 +7557,6 @@ begin
     'drag-lint-find-unit.txt');
 end;
 
-/// <summary>Deletes a symbol only when the index shows zero references
-/// (safe-delete); preview by default, apply on explicit confirmation.</summary>
-procedure InvokeSafeDelete(Sender: TObject);
-var
-  Db: string;
-begin
-  if not DLNeedDb(Db) then Exit;
-  DLQNamePrefillThen(Db,
-    procedure(ADefault: string)
-    var
-      Q: string;
-      Apply: Boolean;
-    begin
-      if not DLAskQNameFrom(ADefault, Q) then Exit;
-      if not DLAskApply('Delete "' + Q + '" if and only if it has no references?', Apply) then Exit;
-      DLSaveAllIfApply(Apply);
-      DLRunReport(Format('safe-delete --name "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
-        'drag-lint-safe-delete.txt');
-    end);
-end;
-
-
 /// <summary>Opens the Extract Method dialog for the current selection. The
 /// implementation lives in DragLint.Plugin.Keyboard (it needs the key-binding
 /// reload path); Keyboard registers it in DLExtractMethodHandler on load.</summary>
@@ -7393,28 +7565,6 @@ begin
   if Assigned(DLExtractMethodHandler) then DLExtractMethodHandler
   else ShowMessage('drag-lint: Extract Method is not available (keystroke module not loaded).');
 end;
-
-/// <summary>Generates a Byte-family record helper for an enum type
-/// (create-enum-helper); preview by default.</summary>
-procedure InvokeCreateEnumHelper(Sender: TObject);
-var
-  Db: string;
-begin
-  if not DLNeedDb(Db) then Exit;
-  DLQNamePrefillThen(Db,
-    procedure(ADefault: string)
-    var
-      Q: string;
-      Apply: Boolean;
-    begin
-      if not DLAskQNameFrom(ADefault, Q) then Exit;
-      if not DLAskApply('Generate a record helper for enum "' + Q + '"?', Apply) then Exit;
-      DLSaveAllIfApply(Apply);
-      DLRunReport(Format('create-enum-helper --qname "%s"%s --db "%s"', [Q, DLApplyArg(Apply), Db]),
-        'drag-lint-enum-helper.txt');
-    end);
-end;
-
 
 /// <summary>Lists the record/class helpers that target a type (helpers-of).</summary>
 procedure InvokeHelpersOf(Sender: TObject);
@@ -7970,6 +8120,7 @@ begin
   AddWrappedItem(RootMenu, 'Show Signature Help'        , InvokeSignatureHelp   );
   AddWrappedItem(RootMenu, 'Find Usages...'             , InvokeFindUsages      );
   AddWrappedItem(RootMenu, 'Symbol Search...'           , InvokeSymbolSearch    );
+  AddWrappedItem(RootMenu, 'Find Command...'           , InvokeFindCommand     );
   AddWrappedItem(RootMenu, 'Show Structure'             , InvokeShowStructure   );
   { 1.69 Refactor submenu (CLIIDE-3, owner 2026-12-15): the four refactorings that stood directly on the root menu,
     plus Enum Record Helper (was Generate && Export), Helpers of Type (was Inspect Symbol) and Allow a Finding (was
@@ -7979,10 +8130,8 @@ begin
   SubRefactor.Caption:= 'Refactor';
   RootMenu.Add(SubRefactor);
   AddWrappedItem(SubRefactor, 'Rename Symbol...'        , InvokeRename          );
-  AddWrappedItem(SubRefactor, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
   AddWrappedItem(SubRefactor, 'Extract Method (selection)... (Ctrl+Alt+M)', InvokeExtractMethodMenu);
-  AddWrappedItem(SubRefactor, 'Safe Delete Symbol...'   , InvokeSafeDelete      );
-  AddWrappedItem(SubRefactor, 'Enum Record Helper (symbol)...', InvokeCreateEnumHelper);
+  AddWrappedItem(SubRefactor, 'Convert Public Field to Property at Cursor', InvokeConvertFieldToProperty);
   AddWrappedItem(SubRefactor, 'Helpers of Type...'      , InvokeHelpersOf       );
   AddWrappedItem(SubRefactor, 'Allow a Finding on This Line...', InvokeAllowFinding);
   AddWrappedItem(RootMenu, 'Format with YADF'           , InvokeFormatYadf      );
@@ -8011,6 +8160,7 @@ begin
     second Reverse Call Tree entry merged into the first; see
     InvokeReverseCallTreeChoose. }
   AddWrappedItem(SubUses, 'Uses && Deps Tab -- review && apply fixes...'               , InvokeUsesDepsTab     );
+  AddWrappedItem(SubUses, 'Communities...'                                              , InvokeCommunities     );
   AddSeparator(SubUses);
   AddSectionHeader(SubUses, 'This unit / at the cursor');
   AddWrappedItem(SubUses, 'Uses Audit -- interface->impl moves + unused...'            , InvokeUsesAudit       );
@@ -8107,6 +8257,7 @@ begin
   AddWrappedItem(SubGen, 'Export Graph (DOT)...'         , InvokeExportGraphDot);
   AddWrappedItem(SubGen, 'Show Graph (unit dependencies)...', InvokeExportGraphAsGraph); { 1.69 SHOW-GRAPH }
   AddWrappedItem(SubGen, 'Project Explorer...'           , InvokeProjectExplorer);
+  AddWrappedItem(SubGen, 'Interactive Graph...'          , InvokeInteractiveGraph);
   AddWrappedItem(SubGen, 'Export to Obsidian...'         , InvokeExportObsidian);
 
   { C12 plugin half: hands the designer's selection to ConvRulesEditor. No existing item

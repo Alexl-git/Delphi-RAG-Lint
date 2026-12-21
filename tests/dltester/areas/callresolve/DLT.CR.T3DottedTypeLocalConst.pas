@@ -37,6 +37,7 @@ type
     /// <param name="pKind">Ref kind.</param>
     /// <param name="pName">Ref name.</param>
     /// <param name="pWant">Expected qualified name, 'NULL' for an unbound ref.</param>
+    [Test]
     [TestCase('D1', 'V: uT3Types.TT3Runner,uT3Types.TT3Runner,type_use,TT3Runner,uT3Types.TT3Runner')]
     [TestCase('D2', 'Y: uT3Use.TT3Runner,uT3Use.TT3Runner,type_use,TT3Runner,uT3Use.TT3Runner')]
     [TestCase('L1', 'CLocal.Alpha,CLocal.Alpha,member-access,Alpha,uT3Types.TT3Rec.Alpha')]

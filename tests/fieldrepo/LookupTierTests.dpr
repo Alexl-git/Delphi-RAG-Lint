@@ -112,6 +112,9 @@ begin
   Check('K13 a clean file has no warnings', Length(S.Warnings) = 0, Joined(S.Warnings));
   S:= ParseLookupSettings('{"fieldrepo": {"lookup": {"tier": "3"}}}');
   Check('K14 tier as a string "3" = 3', S.Tier = 3, IntToStr(S.Tier));
+  S:= ParseLookupSettings('{"fieldrepo": {"lookup": {"layer": {"impl": "orm"}}}}');
+  Check('K15 layer.impl orm = orm3 (alias)', S.LayerImpl = 'orm3', S.LayerImpl);
+  Check('K16 layer.impl orm: no warning', Length(S.Warnings) = 0, Joined(S.Warnings));
 end;
 
 procedure TestRemovedKeys;

@@ -30,6 +30,8 @@ const deferredhover = require('./lib/deferredhover');
 const disablerule = require('./lib/disablerule');
 const projectsettings = require('./lib/projectsettings');
 const explorer = require('./lib/explorer');
+const graphpage = require('./lib/graphpage');
+const communities = require('./lib/communities');
 
 // Set once in activate(). restartServer() and updateEngineNow() both need the
 // extension context to locate the private engine copy, and neither is called
@@ -806,7 +808,17 @@ async function projectSettings() {
 // would look like a small project).
 const EXPLORER_MAX_OUTPUT = 64 * 1024 * 1024;
 
-async function openProjectExplorer() {
+async function openProjectExplorer() { return openPage('Project Explorer', explorer.openExplorer); }
+
+// 2.2: the interactive graph page; the same flow (project, index, page, browser) with another engine verb.
+async function openInteractiveGraph() { return openPage('Interactive Graph', graphpage.openInteractiveGraph); }
+
+// 2.2: the communities text; the same flow, the answer opens as a text document, not in the browser.
+async function showCommunities() {
+  return openPage('Communities', communities.showCommunities, async (file) => { await window.showTextDocument(await workspace.openTextDocument(Uri.file(file))); return true; });
+}
+
+async function openPage(title, openFlow, openFile) {
   const ed = window.activeTextEditor;
   const project = explorer.projectFrom(lastCtx && lastCtx.project, workspace.getConfiguration('dragLint').get('project'), ed && ed.document.fileName);
   if (!project) { window.showWarningMessage('drag-lint: no project -- run "drag-lint: Select Project" first.'); return; }
@@ -824,12 +836,12 @@ async function openProjectExplorer() {
       token.onCancellationRequested(() => { cancelled = true; child.kill(); });
     }));
   try {
-    await explorer.openExplorer({ project, exe, run,
+    await openFlow({ project, exe, run,
       ask: async (text, buttons) => (cancelled ? undefined : window.showWarningMessage('drag-lint: ' + text, ...buttons)),
       fail: (text) => { if (!cancelled) window.showErrorMessage('drag-lint: ' + text); },
-      open: async (file) => cancelled || env.openExternal(Uri.file(file)) });
+      open: async (file) => cancelled || (openFile ? openFile(file) : env.openExternal(Uri.file(file))) });
   } catch (e) {
-    window.showErrorMessage('drag-lint: Project Explorer failed: ' + e.message);
+    window.showErrorMessage('drag-lint: ' + title + ' failed: ' + e.message);
   }
 }
 
@@ -1022,6 +1034,8 @@ function activate(context) {
   context.subscriptions.push(commands.registerCommand('dragLint.selectProject', selectProject));
   context.subscriptions.push(commands.registerCommand('dragLint.projectSettings', projectSettings));
   context.subscriptions.push(commands.registerCommand('dragLint.openProjectExplorer', openProjectExplorer));
+  context.subscriptions.push(commands.registerCommand('dragLint.openInteractiveGraph', openInteractiveGraph));
+  context.subscriptions.push(commands.registerCommand('dragLint.showCommunities', showCommunities));
 
   const exe = resolveExe();
   log('language server exe: ' + exe);

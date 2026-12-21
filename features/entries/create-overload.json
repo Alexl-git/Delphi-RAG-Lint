@@ -1,0 +1,101 @@
+{
+  "id": "create-overload",
+  "title": "Create Overload: a second routine of the same name whose body calls the original",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
+  "intro": "Read this when a routine needs a shorter form with the common values filled in, or a form that takes another type, and every existing call must keep its meaning. The plan names each edit; a call that would turn ambiguous or silently move to the new overload refuses the whole change, and --apply builds the project before and after.",
+  "wikiPage": "create-overload",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "create-overload",
+      "example": "drag-lint create-overload --name Calc.TCalc.Grow --signature \"A: Integer\" --body-args \"A,1\" --plan --db <db>",
+      "usage": "drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<QName[/N]>"
+        },
+        {
+          "name": "--signature",
+          "arg": "<parameter list>"
+        },
+        {
+          "name": "--body-args",
+          "arg": "<a,b>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--plan"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--preview-json"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--no-compile-gate"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--json"
+        }
+      ],
+      "help": ["  drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]   - add an overload of a routine whose body calls the original: plan by default, every refusal a named code (exit 2), --preview-json prints refactor-preview/1, --apply through the compile gate (baseline build, write under backups, build again, rollback on failure)"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Create Overload...",
+      "steps": ["Put the caret on the routine name in the editor", "Choose drag-lint > Refactor > Create Overload...; the dialog opens with the qualified name filled in (add /N for one of an overload set)", "Type the new parameter list, for example A: Integer, and optionally the arguments the new body passes to the original, for example A,1", "Press Preview: you see the new declaration, its implementation and the overload; added to the original, or the refusal that names why", "Press Apply (enabled only after a preview of the current values; it builds the active project before and after); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Create Overload...",
+      "steps": ["Put the caret on the routine name", "Right-click in the editor, open the drag-lint submenu and choose Create Overload...", "Fill the parameter list, press Preview, then Apply"]
+    }
+  ],
+  "audience": "both",
+  "pitfalls": ["With the platform library (--library-db) the walk over ancestors and implemented interfaces goes on in the library for a type the project index does not hold: a library ancestor routine of the same parameter list refuses (overload-collision), a library interface that declares the routine refuses (interface-method). Without a library an implemented interface the project index does not hold refuses, and an ancestor class it does not hold is not checked"],
+  "questions": [
+    {
+      "ask": "How do I add a shorter or differently typed form of a routine without breaking its callers?",
+      "command": "drag-lint create-overload --name <Unit.TClass.Method> --signature \"<new parameter list>\" --body-args \"<values>\" --plan --db <db>"
+    }
+  ],
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.1",
+    "surfaceHash": "5db9341e425dea1f0a8e1b77a5b58d491b7e0cea2bf866fcfe13f637e1e64de6"
+  }
+}

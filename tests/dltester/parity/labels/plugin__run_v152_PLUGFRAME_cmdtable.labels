@@ -1,0 +1,9 @@
+# plugin__run_v152_PLUGFRAME_cmdtable	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__plugin__run_v152_PLUGFRAME_cmdtable.ps1.log
+7 units in .dpk contains and .dproj	runtime	1	
+Editor.pas: one BuildCmd152Menu call	runtime	1	
+Editor.pas: 117 menu-building lines identical to 7833a66b7	runtime	1	
+headless build leaves out ToolsAPI units: DragLint.Plugin.Cmd.DisableRule, DragLint.Plugin.Cmd.FixMarker, DragLint.Plugin.Cmd.ExtractConst	runtime	1	
+disable-rule registered by IDE-only unit DragLint.Plugin.Cmd.DisableRule (not in the headless table)	runtime	1	
+extract-constant registered by IDE-only unit DragLint.Plugin.Cmd.ExtractConst (not in the headless table)	runtime	1	
+fix-marker registered by IDE-only unit DragLint.Plugin.Cmd.FixMarker (not in the headless table)	runtime	1	
+every row hidden (or listed in -EnabledIds)	runtime	1	

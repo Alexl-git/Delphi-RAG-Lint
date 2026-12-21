@@ -59,7 +59,99 @@
     {
       "type": "cli",
       "verb": "ask",
-      "example": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
+      "example": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>",
+      "usage": "drag-lint ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]",
+      "flags": [
+        {
+          "name": "--target",
+          "arg": "<T>"
+        },
+        {
+          "name": "--project",
+          "arg": "<P.dproj>"
+        },
+        {
+          "name": "--in",
+          "arg": "<U.pas>"
+        },
+        {
+          "name": "--db",
+          "arg": "<idx>"
+        },
+        {
+          "name": "--to",
+          "arg": "<B>"
+        },
+        {
+          "name": "--server-db",
+          "arg": "<idx>"
+        },
+        {
+          "name": "--sql-db",
+          "arg": "<idx>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<idx>",
+          "summary": "the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index)."
+        },
+        {
+          "name": "--depth",
+          "arg": "N"
+        },
+        {
+          "name": "--cap",
+          "arg": "N"
+        },
+        {
+          "name": "--surface-cap",
+          "arg": "N"
+        },
+        {
+          "name": "--control",
+          "arg": "<C>"
+        },
+        {
+          "name": "--mode",
+          "summary": "write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;"
+        },
+        {
+          "name": "--max-rows",
+          "arg": "N"
+        },
+        {
+          "name": "--since",
+          "arg": "<rev|YYYY-MM-DD>"
+        },
+        {
+          "name": "--min-support",
+          "arg": "N"
+        },
+        {
+          "name": "--out-root",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--pairs-file",
+          "arg": "<f.json>"
+        },
+        {
+          "name": "--allow-stale"
+        },
+        {
+          "name": "--plain"
+        },
+        {
+          "name": "--open"
+        },
+        {
+          "name": "--resolve-only"
+        },
+        {
+          "name": "--question",
+          "arg": "<id>"
+        }
+      ]
     }
   ],
   "audience": "both",
@@ -81,10 +173,15 @@
       "command": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-05",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.66.0-alpha",
-    "surfaceHash": "f48a0c14dc4e803eab3206003f81d05321035f26358b79763933c0935d1c34a7"
+    "build": "2.0.0",
+    "surfaceHash": "fc4e8d5947edfcce638f93693c5d55bb098a9f07ea619b1d1e76ab4bacc1d431"
   }
 }

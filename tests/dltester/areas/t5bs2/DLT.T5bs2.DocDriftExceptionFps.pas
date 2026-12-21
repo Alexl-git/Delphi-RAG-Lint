@@ -1,7 +1,7 @@
 unit DLT.T5bs2.DocDriftExceptionFps;
 
 /// <summary>Twin of tests\lint\run_doc_drift_exception_fps.ps1: doc-drift ddExceptionNotRaised accepts a re-raise, an interface contract and a bodied callee's contract as evidence (RED-*), still reports the controls, and marks only an engine-written stale tag as fixable.</summary>
-/// <remarks>The fixture unit xfp.pas is the runner's own inline here-string, read from the runner at run time (one source of truth). One test per Check of the runner. The engine is SPAWNED (TT3.Go). Category t5bs2.</remarks>
+/// <remarks>The fixture unit xfp.pas is the retired runner's here-string, kept as tests\lint\doc-drift-exception-fps\xfp.pas. One test per Check of the runner. The engine is SPAWNED (TT3.Go). Category t5bs2.</remarks>
 
 interface
 
@@ -45,24 +45,10 @@ type
     Fixable: Boolean;
   end;
 
-/// <summary>The lines between "$body = @'" and "'@" of the runner, CRLF-joined.</summary>
+/// <summary>The fixture unit xfp.pas, CRLF-joined (the PowerShell runner that held it as a here-string was retired in 2.1; the text now lives in tests\lint\doc-drift-exception-fps).</summary>
 function RunnerFixture: string;
 begin
-  var Ls: TArray<string>:= TFile.ReadAllLines(TDLPaths.Repo('tests\lint\run_doc_drift_exception_fps.ps1'));
-  var Sb: TStringBuilder:= TStringBuilder.Create;
-  try
-    var Inside: Boolean:= False;
-    for var L: string in Ls do
-      if not Inside then
-        Inside:= L.Trim = '$body = @'''
-      else if L = '''@' then
-        Break
-      else
-        Sb.Append(L).Append(#13#10);
-    Result:= Sb.ToString;
-  finally
-    Sb.Free;
-  end;
+  Result:= string.Join(#13#10, TFile.ReadAllLines(TDLPaths.Repo('tests\lint\doc-drift-exception-fps\xfp.pas'))) + #13#10;
 end;
 
 function Drift(pFx: TC4Fx; const pDb, pQName: string): TArray<TDriftRow>;

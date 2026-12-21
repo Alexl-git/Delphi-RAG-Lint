@@ -1,0 +1,2 @@
+# lint-project__managed-class__run_managed_class	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+managed-class (store resolves I-prefixed class -> precise used-before the heuristic missed)	static+runtime	1	

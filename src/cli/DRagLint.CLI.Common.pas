@@ -12,7 +12,7 @@ interface
 
 uses
   System.SysUtils, System.Generics.Collections, System.JSON,
-  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Core.OutputEncoding, DRagLint.Index.Manifest, DRagLint.Index.Plan,
+  DRagLint.Core.Model, DRagLint.Core.Interfaces, DRagLint.Core.OutputEncoding, DRagLint.Index.Manifest, DRagLint.Index.Plan, // dl:unit DRagLint.Core.Model accepted -- the product / resolver version and the home dir are single-source consts of Core.Model
   DRagLint.CLI.TeamExport;
 
 type
@@ -203,6 +203,7 @@ type
     WiringCoverage: Boolean; // v8: --coverage for the wiring command
     ContextLines  : Integer; // v0.17: find-callers --context N
     Resolved      : Boolean; // v14 (D5 T8): find-callers --resolved (precise callers via call_edges)
+    DlOnly        : Boolean; // 2.2 LSPS7P: --dl-only -- read verbs answer from DL edges alone (lsp edges hidden)
     CallsOnly     : Boolean; // 1.68 READ168 (GitHub #24): --calls-only -- find-callees / callgraph / call-path / reverse-calltree / butterfly skip ADDRESS edges
     UsagesRw      : Boolean; // usages --rw: the users of a member split into readers and writers
     ReceiverType  : string ; // 1.65 ORMQ165 (T14): find-callers --receiver-type <mask>
@@ -289,12 +290,22 @@ type
     NpRoutine    : string ; // narrow-param --routine <QName>
     NpParam      : string ; // narrow-param --param <name>
     NpShowBound  : Boolean; // narrow-param --show-bound
+    MmToUnit     : string ; // move-member --to-unit <UnitName>
+    MmToClass    : string ; // move-member --to-class <Class> (2.2 F23: a class member to another class)
+    MmVia        : string ; // move-member --via <Field> (delegate mode: the field that holds the target class)
+    MmWiden      : Boolean; // move-member --widen-visibility (2.2 F23C: a member another unit could not see becomes public)
     EiClass      : string ; // extract-interface --class <name>
     EiMembers    : string ; // extract-interface --members <a,b>
     EiReparent   : Boolean; // extract-interface --reparent-interfaced
     EiNoRefCount : Boolean; // extract-interface --reparent-interfaced=norefcount
     EiRetype     : string ; // extract-interface --retype-consumer <Routine>.<param> (v151 REPARENT, P22)
+    EiOwnUnit    : string ; // extract-interface --own-unit <UnitName> (2.1 F26)
     LiDefer      : Boolean; // lazy-init --defer (lane 147 G3P)
+    CsAdd        : string ; // change-signature --add "<decl>=<default>" (2.1 R05)
+    CsRemove     : string ; // change-signature --remove <param>
+    CsOrder      : string ; // change-signature --order a,b,c
+    CsPosition   : string ; // change-signature --position <N> (with --add)
+    CsKeepDefault: Boolean; // change-signature --keep-default (with --add)
     FixNaming    : Boolean; // --fix-naming (batch --fix: explicit consent to the opt-in naming fixes)
     { --stand-in-for <realpath>: analyse THIS file's text, but answer as though
       it were <realpath>. The IDE lints an unsaved buffer by writing a snapshot
@@ -326,7 +337,15 @@ type
     GraphLevel: string; // graph --format graphify: --level unit|symbol ('' = symbol)
     GraphMembers: Boolean; // graph --format graphify: --members (fields and properties too)
     GraphReport: Boolean; // graph --format graphify: --with-report (GRAPH_REPORT.md beside --output)
+    GraphRationale: string; // graph: --rationale on|none (2.2 G15; '' = on: rationale notes in every format)
+    GraphNoMask: Boolean; // graph: --no-rationale-mask (note text kept as written; default masks secret-looking tokens)
+    GraphRationaleMax: string; // graph: --rationale-max N (2.2 G15B; '' = the default cap, 0 = no cap)
     GraphDocs: string; // graph --format json|graphify: --with-docs <dir|file|glob> (documents outside the index, R01)
+    GraphCommunities: Boolean; // graph: --communities (the Louvain community of each unit on every node)
+    GraphInteractive: Boolean; // graph --format html: --interactive (one-page interactive unit graph, G10)
+    GraphNodeLimit: string; // graph --interactive: --node-limit N (raw; '' = the default)
+    GraphCommunityScope: string; // graph --interactive: --community <id> (raw; '' = all)
+    GraphSymbolBudget: string; // graph --interactive: --symbol-budget <KB> (raw; '' = the default; 0 = no drill-down, G12)
     UnprovedOut: string; // forms-csv: --unproved <f.csv> (FORMS-REACH-1: the UNPROVED list with reasons)
     RegistryDir: string; // menu-drift: --registry <features dir>
     // library-drift / selftest drift
@@ -391,6 +410,8 @@ type
     LspNoExceptionFacts: Boolean; // --no-exception-facts (D1, wave 148: the Raises: hover line + exception lens are ON by default)
     LspMergeBudgetMs   : Integer; // --merge-budget-ms <n>
     LspMergeBudgetSet  : Boolean; // False = LSP_MERGE_BUDGET_DEFAULT_MS
+    LspTypeFactsOnSave : Boolean; // --typefacts-on-save (2.2 LSPS8; OFF by default)
+    LspTypeFactsBudgetMs: Integer; // --typefacts-budget-ms <n>: the budget of one save, 0 = 2000
     ResolveOnly : Boolean; // index --resolve-only: re-derive edges, skip the walk
     StallExitMin: Integer; // index --stall-exit-min: minutes without progress before the run gives up; 0 = warn only
     WaitLibraryMin : Integer; // index --wait-library <minutes>: poll a not-ready platform library, then continue
@@ -409,6 +430,7 @@ type
     GhostUnit  : string; // --unit <real .pas to overlay | convert-apply target .pas>
     ConvertUnits: TArray<string>; // every --unit in order (convert-apply batch mode, C13 b2); GhostUnit is the last
     GhostBuffer: string; // --buffer <temp file holding the buffer>
+    FromStdIn  : Boolean; // verify-edit --stdin (v210 TAILS21B: was read with FindCmdLineSwitch from the process command line)
     // AutoDocument (whole-unit batch): --unit <file.pas> for the `document`
     // command means "document every public decl in this unit". It shares the
     // --unit flag with ghost-check's GhostUnit, so it is parsed into a DISTINCT
@@ -450,6 +472,7 @@ type
     // the owner's deferral of the purity migration to one explicit run.
     // Consumed by DoDocument / DoDocumentAll via TSharedFacts.MigrateLegacyPure.
     DocMigratePure: Boolean; // document [...] --migrate-pure
+    DocDescribeBundle: string; // v220 AIDESC3: document --qname X --describe-in-remarks <bundle> (DRagLint.Ai.Remarks)
     // doc-forget (2026-09-23): the project-tag reaping command. --project <Name>
     // is shared with the other verbs' ProjectPath field (the verb reads it as a
     // TAG name, not a path); these four are its own.
@@ -462,6 +485,9 @@ type
     // document --qname is never filtered). Off by default (filter ON).
     // Consumed via TDocBatchOptions.IncludeAccessors.
     DocIncludeAccessors: Boolean; // document [...] --include-accessors
+    // 2.2 DOCREFRESH: --only-stale refreshes existing managed facts blocks in place and writes nothing
+    // else (TDocBatchOptions.OnlyStale). Batch forms only (--unit / --project / document-all).
+    DocOnlyStale: Boolean; // document [...] --only-stale
     // ADP1: --reindex (CLI equivalent of IDE menu self-freshening) self-brackets
     // document --project --apply with index: index -> document --apply -> index.
     // INCREMENTAL index auto-detects stale/absent, reindex after document fixes
@@ -601,6 +627,13 @@ type
     Team        : TTeamExportOptions; // team-export: --revision --branch --commit-time --author --no-messages (DRagLint.CLI.TeamExport)
     PrBase      : string ; // --base <rev>  (pr-report: the revision the change is measured against)
     PrPrevious  : string ; // --previous <bundle.zip>  (pr-report: the team-export bundle of the base revision; '' = none)
+    PrMinCoverage: string ; // --min-new-coverage <pct>  (pr-report: the least coverage of the changed lines; '' = not checked)
+    // refactor-preview (2.1 F01)
+    PreviewJson : Boolean; // --preview-json  (refactor verbs: print refactor-preview/1, write nothing; DRagLint.Refactor.Preview)
+    // create-overload (2.1 F15)
+    CoSignature : string ; // create-overload --signature <param list> (the new overload's parameters; '' = none)
+    CoSigGiven  : Boolean; // create-overload: --signature was on the command line
+    CoBodyArgs  : string ; // create-overload --body-args <a,b> (one value per OLD parameter; empty entry = the new parameter of the same name)
   end; // record
 
   /// <summary>The post-apply refresh of the unit's project index (C9,
@@ -622,6 +655,7 @@ type
     Project: string;
     Reason : string;
     Ms     : Int64;
+    LibraryDbs: TArray<string>; { v210 TAILS21B: every --library-db the verb received, forwarded to the child index }
   end;
 
 { Declared up here because the MANIFEST index path uses them well before the
@@ -831,6 +865,11 @@ function OversizeSkippedFor(const AStore: ISymbolStore; const AFile: string): st
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OpenReadOnlyStore(const ADbPath: string; out AOk: Boolean; AQuiet: Boolean = False): ISymbolStore;
+
+var
+  /// <summary>2.2 LSPS7P: --dl-only of the current run. ParseArgs sets it (False on every parse, so an in-process
+  /// host's next run starts clean); OpenReadOnlyStore then hides every lsp edge from the store's readers.</summary>
+  GDlOnlyRead: Boolean = False;  // dl:ok mutable-global-variable@9537 -- REVIEWED 2026-12-21 LSPS7P: the run's --dl-only reaches OpenReadOnlyStore (100+ callers) without a parameter on each; one writer (ParseArgs), reset on every parse so an in-process host never carries it
 
 /// <summary>Takes `&lt;db&gt;.indexing.lock` for ADbPath: one index run per database, refused at the start (Gitea drag-lint#17).</summary>
 /// <param name="ADbPath">The database an index run writes.</param>
@@ -1134,6 +1173,7 @@ procedure RefreshProjectIndex(var ARx: TUsesReindex);
 /// <param name="AProjectFile">The .dproj to index.</param>
 /// <param name="ADbPath">Its project index.</param>
 /// <param name="AVerb">The caller named in the failure line.</param>
+/// <param name="ALibraryDbs">v210 TAILS21F: every --library-db the calling verb received; each is forwarded to the child index (nil: none, the child resolves its own).</param>
 /// <returns>True when the child exited 0; on failure the reason goes to stderr.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto -->The multi-project rename's reindex callback (RefreshOwner's AReindex): an
@@ -1148,7 +1188,7 @@ procedure RefreshProjectIndex(var ARx: TUsesReindex);
 /// <seealso cref="DRagLint.CLI.Common.RefreshProjectIndex"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string = 'rename'): Boolean;
+function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string = 'rename'; const ALibraryDbs: TArray<string> = nil): Boolean;
 
 const
   { Milliseconds per second: proptree / convert progress, the shutdown and ide-release waits, the child re-index. }
@@ -1439,7 +1479,7 @@ end;
 // AQuiet suppresses the schema-behind line. That line goes to STDOUT, and on a
 // machine-readable run (`lint --format sarif|json`) it lands INSIDE the document
 // and stops it parsing -- the hazard that gates the --fix store in DoLint, and
-// that tests/ergonomics/run_pipeline_tests.ps1 pins. A caller that opens a store
+// that the DLTester twin t5bs1 (DLT.T5bs1.PipelineTests) pins. A caller that opens a store
 // merely to sharpen an analysis (rather than because the user asked for the
 // index) has no business printing anything, so it passes True and simply gets
 // AOk=False when the schema is behind.
@@ -1856,6 +1896,8 @@ begin
     Advisory only: no finding, no exit code, no stdout. The ruling's open
     questions -- refuse vs warn vs auto-reindex, and whether the gate lives here
     or per-command -- stay open, and a warning cannot pre-empt them. }
+  { 2.2 LSPS7P: --dl-only -- the caller readers of this store ignore every lsp edge (TSQLiteSymbolStore.DlOnly). }
+  if GDlOnlyRead then (Result as TSQLiteSymbolStore).DlOnly:= True;
   if AOk then NoteIndexFreshnessOnce(Result, ADbPath);
   NoteIndexRunInProgressOnce(ADbPath);
   if AOk then NoteIndexIncompleteOnce(Result, ADbPath);
@@ -2240,6 +2282,12 @@ var
   Watch   : TStopwatch;
 begin
   Cmd:= Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), ARx.Project, ARx.Db]);
+  { v210 TAILS21B (UNWITHFIX): without the verb's --library-db the child re-index kept the bindings of the last library run
+    and only warned; none given = the child resolves the same manifest library as the verb did }
+  var LibArgs: TArray<string>;
+  SetLength(LibArgs, Length(ARx.LibraryDbs));
+  for var I:= 0 to High(ARx.LibraryDbs) do LibArgs[I]:= Format(' --library-db "%s"', [ARx.LibraryDbs[I]]);
+  Cmd:= Cmd + string.Join('', LibArgs);
   FillChar(SI, SizeOf(SI), 0);
   SI.cb         := SizeOf(SI);
   SI.dwFlags    := STARTF_USESHOWWINDOW;
@@ -2291,13 +2339,14 @@ end;
   DoIndex writes its progress to STDOUT, which is the lint run's output (and,
   under --json, a JSON document). True when the child exited 0; on failure its
   reason goes to stderr and RefreshOwner reports the owner unverified. }
-function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string): Boolean;
+function ReindexOwnerProject(const AProjectFile, ADbPath: string; const AVerb: string; const ALibraryDbs: TArray<string>): Boolean;
 var
   Rx: TUsesReindex;
 begin
   Rx        := Default(TUsesReindex);
   Rx.Project:= AProjectFile;
   Rx.Db     := ADbPath;
+  Rx.LibraryDbs:= ALibraryDbs;
   RefreshProjectIndex(Rx);
   Result:= Rx.Status = 'done';
   { 149 IC: AVerb names the caller -- the auto-create path printed 'rename:' too (148 IX). }

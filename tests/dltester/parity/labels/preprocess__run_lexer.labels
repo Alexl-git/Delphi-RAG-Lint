@@ -1,0 +1,15 @@
+# preprocess__run_lexer	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+lexer emitted at least one chunk	static+runtime	1	
+directive dir=ifdef present	static+runtime	1	
+ifdef args=WIN64	static+runtime	1	
+ifdef span = [31,45)	static+runtime	1	
+ifdef line = 2 (0-based)	static+runtime	1	
+directive dir=else present	static+runtime	1	
+else span = [78,85)	static+runtime	1	
+else line = 4 (0-based)	static+runtime	1	
+directive dir=endif present	static+runtime	1	
+endif span = [118,126)	static+runtime	1	
+endif line = 6 (0-based)	static+runtime	1	
+text chunk [45,78) for Win64 const line	static+runtime	1	
+text chunk [85,118) for Other const line	static+runtime	1	
+FULL RECONSTRUCTION: concatenated spans == whole file (no gaps/overlaps)	static+runtime	1	

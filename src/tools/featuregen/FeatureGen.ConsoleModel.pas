@@ -16,6 +16,7 @@ unit FeatureGen.ConsoleModel;
   Keys beyond that contract, which the loader ignores today:
     groups[]    id, title, order
     verbs[]     groupId, entry, title, about (the entry's one-line summary), wikiPage, writes, exclusive[]
+    menus[]     path (full ide-menu path), group, groupId, entry, title, about -- read by the command search (v210 N49)
     exclusive[] required, alternatives[][] -- parameter names (the flag, or the arg of a positional); the FIRST name of
                 each alternative excludes the first names of the others, the rest are fields of that alternative.
   A false or empty member is left out, except name. }
@@ -127,15 +128,15 @@ const
   WRITE_FLAGS: TArray<string> = [FLAG_APPLY, '--replace', '--in-place', '--discard', '--save', '--update-doc'];
 
   { Commands whose plain run writes although their usage line does not show it (no --dry-run, no needed --output). }
-  WRITING: TArray<string> = ['compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
+  WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
     'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
     'repo init', 'repo restore', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
     'workspace index'];
 
   { Commands that only read: they answer, or write the one report the user names with --output. }
-  READ_ONLY: TArray<string> = ['ambiguous-calls', 'arch-diagram', 'ask', 'ask round-trip', 'bench-context', 'bookmarks', 'butterfly', 'call-path',
-    'callgraph', 'check-ast', 'check-init', 'check-unit', 'compare', 'context', 'convert-scaffold', 'convert-validate', 'cycles', 'data list',
-    'data modules', 'data probe', 'datamodule list', 'datamodule report', 'deps-report', 'diff', 'doc-drift', 'dump-call-edges', 'dump-refs',
+  READ_ONLY: TArray<string> = ['ai-credential status', 'ambiguous-calls', 'arch-diagram', 'ask', 'ask round-trip', 'bench-context', 'bookmarks', 'butterfly', 'call-path',
+    'callgraph', 'check-ast', 'check-init', 'check-unit', 'communities', 'compare', 'context', 'convert-scaffold', 'convert-validate', 'coverage', 'cycles', 'data list',
+    'data modules', 'data probe', 'datamodule list', 'datamodule report', 'datamodule split', 'deps-report', 'diff', 'doc-drift', 'dump-call-edges', 'dump-refs',
     'exception-facts', 'explain', 'explorer', 'explorer', 'export enums', 'find-callees', 'find-deadcode', 'forms-csv', 'gain', 'generate-docs', 'generate-test',
     'graph', 'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'library-drift', 'lint', 'lint-all', 'lint-project', 'lint-tree',
     'manifest where', 'map-report', 'menu-drift', 'menu-tree', 'metrics', 'outline', 'overview', 'pp-profile', 'preprocess-file', 'project-facts',
@@ -790,6 +791,22 @@ begin
     lRoot.AddPair('verbs', lCommands);
     for var lCmd: TConsoleCommand in ConsoleCommands(pReg) do
       lCommands.AddElement(CommandJson(pReg, lCmd));
+    { v210 N49: every IDE menu item, full path, for the command search (DragLint.Plugin.CommandSearch). }
+    lCommands := TJSONArray.Create;
+    lRoot.AddPair('menus', lCommands);
+    for var lEntry: TFeatureEntry in pReg.Entries do
+      for var lSurface: TSurface in lEntry.Surfaces do
+        if (lSurface.Kind = 'ide-menu') and (lSurface.Path <> '') then
+        begin
+          lRow := TJSONObject.Create;
+          lCommands.AddElement(lRow);
+          lRow.AddPair('path', lSurface.Path);
+          PutText(lRow, 'group', lEntry.GroupTitle);
+          PutText(lRow, 'groupId', lEntry.Group);
+          PutText(lRow, 'entry', lEntry.Id);
+          PutText(lRow, 'title', lEntry.Title);
+          PutText(lRow, 'about', lEntry.Summary);
+        end;
     Result := CanonicalJson(lRoot, nil);
   finally
     lRoot.Free;

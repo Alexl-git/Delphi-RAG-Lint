@@ -12,19 +12,72 @@
     {
       "type": "cli",
       "verb": "rules",
-      "example": "drag-lint rules --json"
+      "example": "drag-lint rules --json",
+      "usage": "drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)",
+      "flags": [
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--category",
+          "arg": "<name>"
+        },
+        {
+          "name": "--standard"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "explain",
-      "example": "drag-lint explain method-order"
+      "example": "drag-lint explain method-order",
+      "usage": "drag-lint explain <rule-id> [--json|--format json] [--rules-dir <dir>] (what one lint rule means, why it matters, bad / good example, default, fixable, and how to suppress it; an unknown id lists the nearest ids and exits 2)",
+      "flags": [
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which rule defaults changed in 1.68?",
+      "command": "drag-lint rules"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-10",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.67.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "b40e6f9931881921b58dc272dd16e4394b8237085893e3e56ce282ec1125376b"
   }
 }

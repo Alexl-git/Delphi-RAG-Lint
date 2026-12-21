@@ -44,6 +44,16 @@ A narrow type outside the unit's scope adds its unit to the section's uses claus
 
 Without `--project` the plan is bounded by the project the index belongs to (the parent of its `_D-RAG` folder): a unit outside it, such as a library unit the compile closure pulled in, is refused `outside-roots` and left out of the plan. `--show-bound` adds, per parameter that reached the member proof, one line (JSON: a `bound` array) per member: the class on the chain that declares it first and why that class was chosen, including whether the index's own binding of the call agrees.
 
+## In the IDE (2.1)
+
+drag-lint > Refactor > Narrow Parameter Type... (also in the code editor right-click menu, drag-lint submenu) opens the shared refactor dialog.
+With the caret on a routine name it asks: Yes = that routine, No = every routine of the project (`--all`). For one routine the dialog
+lists the parameters the plan can narrow in a combo; "all parameters" (empty) adds no `--param`. **Preview** runs the verb with
+`--preview-json` and lists the files and hunks it would write; **Apply** runs the preview's own apply command, so it writes exactly
+what the preview showed. Editing a field after Preview disables Apply until the next Preview. Apply builds the project, so it needs an
+active project (`--project`): without one the command says so and opens nothing. A file with unsaved changes in the editor refuses Apply;
+the dialog never saves for you. The open files reload after Apply; the compile gate rolls everything back on a build error.
+
 ## See also
 
 [Remove redundant casts](redundant-cast-fix), same gate. Guard: `tests\dltester\areas\t4e8\DLT.T4e8.RefactNarrowParam.pas`.

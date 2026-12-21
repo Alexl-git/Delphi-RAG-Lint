@@ -1,0 +1,24 @@
+# autotest__run_verify_index_tests	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+T1 null -> 0 locations	runtime	1	
+T1b nil -> 0 locations	runtime	1	
+T2 single Location	runtime	1	
+T3 Location[] of 2 in order	runtime	1	
+T4 LocationLink uses targetSelectionRange	runtime	1	
+T4b LocationLink falls back to targetRange	runtime	1	
+T5 empty array -> 0 locations	runtime	1	
+T6 same file (case + ..\ segment), line in decl range -> match	runtime	1	
+T7 line = ImplLine -> match	runtime	1	
+T8 same file, line outside both -> mismatch	runtime	1	
+T9 other file, same line -> mismatch	runtime	1	
+T10 two locations, second matches -> match	runtime	1	
+T10b no locations -> empty	runtime	1	
+T11 name at column -> ""	runtime	1	
+T11 name moved -> moved	runtime	1	
+T11 non-ASCII before col -> non-ascii	runtime	1	
+T11 non-ASCII after the name -> ""	runtime	1	
+T12 rate = 3/183	runtime	1	
+T12b rate 0 when match+mismatch = 0	runtime	1	
+T13 summary line	runtime	1	
+T14 mismatch row line	runtime	1	
+T15 json keys	runtime	1	
+T16 sampling SQL	runtime	1	

@@ -31,12 +31,15 @@ implementation
 uses
   System.SysUtils, System.Classes, System.Generics.Collections, System.RegularExpressions,
   DRagLint.Charts.Question, DRagLint.Charts.Index, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.Sql, DRagLint.Charts.PsSort;
+  DRagLint.Charts.Sql, DRagLint.Charts.PsSort, DRagLint.Charts.TestShow, DRagLint.CLI.Tests;
 
 const
   TEST_BORDER = '#0F766E';
   TEST_FILL = '#E2F1EF';
   TEST_HDR = '#0F766E';
+  { v210 N21: a fixture with a failed or errored test in the last import-tests }
+  FAILED_BORDER = '#B91C1C';
+  FAILED_FILL = '#FBEAEA';
   NONE_BORDER = '#9AA3AF';
   NONE_FILL = '#F3F4F6';
   NONE_HDR = '#6B7280';
@@ -113,6 +116,8 @@ begin
   var TestIds:= TDictionary<Integer, Boolean>.Create;
   var Dist:= TDictionary<Integer, Integer>.Create;
   var Hits:= TDictionary<Integer, Integer>.Create;
+  var ImportedAt: string;
+  var Outcomes:= LoadTestOutcomes(pArgs.DbPath, ImportedAt); { v210 N21: nil without an import: nothing is marked }
   try
     { ---- 1-2. a TEST index, and its test methods ---- }
     LoadTestMethods(Index, TestIds);
@@ -290,12 +295,23 @@ begin
           var Top:= TRanked<TCoveringTest>.TopRanked(Ft, pArgs.Cap, function(pT: TCoveringTest): Integer
             begin Result:= pT.Hop; end);
           var Cells: TArray<TDotRow>:= [];
+          var Cluster:= Style;
           for var T in Top.Shown do
           begin
             Inc(Anchored);
+            var Outcome:= '';
+            if Outcomes <> nil then
+              Outcomes.TryGetValue(TestOutcomeKey(T.Fixture, T.Name), Outcome);
+            var Mark:= OutcomeNote(Outcome, ImportedAt);
+            if (Outcome = 'failed') or (Outcome = 'error') then
+            begin
+              Cluster.Border:= FAILED_BORDER;
+              Cluster.Hdr:= FAILED_BORDER;
+              Cluster.Fill:= FAILED_FILL;
+            end;
             Cells:= Cells + [TDotRow.Anchored(T.Name, T.Line, RowHref(T.Path, T.Line),
               Format('%s -- reaches the selection in %d hop(s)', [T.Q, T.Hop]),
-              Format('%d hop%s', [T.Hop, if T.Hop <> 1 then 's' else '']))];
+              Format('%d hop%s', [T.Hop, if T.Hop <> 1 then 's' else ''])  + (if Mark <> '' then ', ' + Mark else ''))];
           end;
           var Dt:= DisclosureText(Top.HiddenRows, 0, 'tests');
           if Dt <> '' then
@@ -304,7 +320,7 @@ begin
           Inc(Clusters);
           var Nid:= 'n' + IntToStr(NodeId);
           AddRowCluster(Sb, 'cluster_fx_' + IntToStr(NodeId), Nid, Fx,
-            Format('%d test%s', [Length(Ft), if Length(Ft) <> 1 then 's' else '']), Cells, Style);
+            Format('%d test%s', [Length(Ft), if Length(Ft) <> 1 then 's' else '']), Cells, Cluster);
           Sb.AppendLine(Format('  %s -> %s:p1 [color="%s"];', [Nid, FNid, TEST_BORDER]));
         end;
       end;
@@ -326,6 +342,7 @@ begin
       TMetaField.Int('Clusters', Clusters), TMetaField.Int('ClickTargets', Result.Layout.Anchors),
       TMetaField.Int('Expected', Anchored), TMetaField.Bool('AllClickable', Result.AllClickable)];
   finally
+    Outcomes.Free;
     Hits.Free;
     Dist.Free;
     TestIds.Free;

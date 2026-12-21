@@ -1,0 +1,6 @@
+# lint-project__finalization-after-dependency__run_finalization_after_dependency	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+RUN 1 exactly the TRIGGER line fires	static+runtime	1	
+RUN 1 it fires in uFadSecond, on GFirst	static+runtime	1	
+RUN 2 plain lint-all: the rule ships ON	static+runtime	1	
+RUN 3 the other .dpr order: uFadFirst now fires on GSecond	static+runtime	1	
+RUN 3 the other .dpr order: uFadSecond is silent	static+runtime	1	

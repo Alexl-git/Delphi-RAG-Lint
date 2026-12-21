@@ -41,6 +41,11 @@ const
   CCycleCountFmt = '%d circular unit group(s) found:';
   /// <summary>One group line: size, members joined by ' &lt;-&gt; ', tag.</summary>
   CCycleGroupFmt = '  [%d units] %s   %s';
+  /// <summary>2.2 CYCTAG: the heading `cycles` prints before the groups made only of conditional library copies.</summary>
+  CCycleCopyHeading = 'library-copy cycles (not fixable here):';
+  /// <summary>2.2 CYCTAG: the first line of a report that holds library-copy groups; the arguments are the project
+  /// and the copy-only group counts.</summary>
+  CCycleCountCopyFmt = '%d circular unit group(s) found (plus %d library-copy group(s)):';
 
 type
   /// <summary>A read-through memo of the three store reads the `cycles` planners repeat per unit: the
@@ -694,6 +699,26 @@ function CycleSymbolsByExactName(const pGraph: TCycleGraph; const pStore: ISymbo
 /// </remarks>
 procedure FreeCycleGraph(var pGraph: TCycleGraph);
 
+/// <summary>The unit names of the conditional library copies an index holds (project_copies).</summary>
+/// <param name="pStore">The project index; read only.</param>
+/// <returns>One unit name (file name without extension, any case) per copy; empty when the index holds none.</returns>
+/// <remarks>2.2 CYCTAG: the same classification `cycles --fix` verification uses (SameCyclesOutputBesideCopies).</remarks>
+function CycleCopyUnits(const pStore: ISymbolStore): TArray<string>;
+
+/// <summary>True when every unit of a cycle group is a conditional library copy.</summary>
+/// <param name="pMembers">The group's unit stems.</param>
+/// <param name="pCopyUnits">CycleCopyUnits of the same index.</param>
+/// <returns>True for a non-empty group whose members are all named in pCopyUnits (any case).</returns>
+/// <remarks>Such a group is a cycle of the compiled closure that lives inside a library: no project edit can make or
+/// break it. A group with one project unit is NOT copy-only. Pure.</remarks>
+function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;
+
+/// <summary>The first line of the `cycles` listing.</summary>
+/// <param name="pProject">Number of project cycle groups.</param>
+/// <param name="pCopy">Number of copy-only groups.</param>
+/// <returns>CCycleCountFmt when pCopy is 0 (the pre-2.2 line, byte for byte), else CCycleCountCopyFmt.</returns>
+function CycleCountLine(pProject, pCopy: Integer): string;
+
 /// <summary>The circular unit groups of a graph: Tarjan's strongly-connected components of more
 /// than one unit.</summary>
 /// <param name="pGraph">A graph from BuildCycleGraph; read only.</param>
@@ -790,6 +815,25 @@ uses
 var
   GCtorWide: Boolean = False; { --ctor-wide; see SetCycleCtorWide }
   GPlanTiming: Integer = -1;  { lane 148 CY: 1 when DRAGLINT_CYCLE_TIMING=1; -1 = not read yet }
+
+function CycleCopyUnits(const pStore: ISymbolStore): TArray<string>;
+begin
+  Result:= nil;
+  for var Copied: TProjectCopyRow in pStore.GetProjectCopies do
+    Result:= Result + [ChangeFileExt(ExtractFileName(StringReplace(Copied.Path, '/', '\', [rfReplaceAll])), '')];
+end;
+
+function IsCopyOnlyGroup(const pMembers, pCopyUnits: TArray<string>): Boolean;
+begin
+  Result:= (Length(pMembers) > 0) and (Length(pCopyUnits) > 0);
+  for var M: string in pMembers do
+    if IndexText(M, pCopyUnits) < 0 then Exit(False);
+end;
+
+function CycleCountLine(pProject, pCopy: Integer): string;
+begin
+  Result:= if pCopy = 0 then Format(CCycleCountFmt, [pProject]) else Format(CCycleCountCopyFmt, [pProject, pCopy]);
+end;
 
 { Lane 148 CY (146 r4 #5, "plan ~6 min on Loader, not profiled"): an opt-in profile of the planner. With
   DRAGLINT_CYCLE_TIMING=1 in a console process, one stderr line `cycles plan timing: <stage> <ms> ms` per stage
@@ -5959,9 +6003,19 @@ begin
             [A, N.Owner.Name, N.Owner.Kind.ToText, NeedSite(F, N), DeclSite(N)]);
         end;
         if Seen.Count = 0 then
-          EmitFmt('- `%s` interface uses `%s` but the index could not resolve the symbol (likely a ' +
-            '`set` type). **Open `%s` and find what its interface uses from `%s` by hand.**',
-            [A, B, ExtractFileName(F.Path), B]);
+        begin
+          { INTROFIX: the uses decision (step 2, and cycles --fix) already knows when nothing from B is used here }
+          var Unused:= False;
+          for var D in FDecisions do
+            if (D.Fid = F.Fid) and (D.PartnerStem = B) and (D.Sect = scIntf) and (D.Verdict = uvRemove) then Unused:= True;
+          if Unused then
+            EmitFmt('- `%s` interface uses `%s`, but nothing from it is used there: the uses entry is unused ' +
+              '(step 2 removes it).', [A, B])
+          else
+            EmitFmt('- `%s` interface uses `%s` but the index could not resolve the symbol (likely a ' +
+              '`set` type). **Open `%s` and find what its interface uses from `%s` by hand.**',
+              [A, B, ExtractFileName(F.Path), B]);
+        end;
       end;
   finally
     Seen.Free;

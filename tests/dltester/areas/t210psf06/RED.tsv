@@ -1,0 +1,3 @@
+TDLT4e1FieldrepoCsvTest.TT4e1FieldrepoCsvCheck	build\_build_fieldrepo_csv_tests_local.bat renamed away (the runner has no engine, so a stub cannot fail it)	red: 3 of 3 twin checks red; runner exit 1 (build script missing)
+TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck	build\_build_fieldrepo_paramarray_tests_local.bat renamed away (the runner has no engine, so a stub cannot fail it)	red: 5 of 5 twin checks red; runner exit 1 (build script missing)
+TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck	build\_build_fieldrepo_seed_tests_local.bat renamed away (the runner has no engine, so a stub cannot fail it)	red: 5 of 5 twin checks red; runner exit 1 (build script missing)

@@ -14,15 +14,17 @@ uses
 
 /// <summary>Reads the own units of a project, their classes and the links between them.</summary>
 /// <param name="pDbPath">The project index, full path; opened read-only.</param>
-/// <returns>A model with Project, Root, Fingerprint, LeftOut, Units, Links, Code and Facts filled; Units[].Area is EXPLORER_NONE and Areas,
+/// <returns>A model with Project (the project's .dproj / .dpr base name, the index's project_tag; the database's file name only when
+/// the index holds no tag), Root, Fingerprint, LeftOut, Units, Links, Code and Facts filled; Units[].Area is EXPLORER_NONE and Areas,
 /// Maps and Tour are empty.</returns>
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
 /// <remarks>
-/// Own code = the units the .dpr / .dpk names, and every other indexed unit below a folder that holds one of them, so also a unit
-/// that only the .dproj names. A folder above the program file counts without its subfolders: next to the project there can be
-/// other people's code. Library and vendored folders (InLibraryFolder) are never own. The index does not say what the .dproj
-/// names: a unit that only the .dproj names and that stands in a folder without any other own unit is left out.
+/// Own code = the units the .dpr / .dpk or the .dproj names (the .dproj list is stored by the indexer, project_settings setting
+/// DCCReference), and every other indexed unit below a folder that holds one of them. A folder above the program file counts
+/// without its subfolders: next to the project there can be other people's code. Library and vendored folders (InLibraryFolder)
+/// are never own. An index written before 2.1 has no .dproj list: there a unit that only the .dproj names counts only when it
+/// stands below the folder of another own unit.
 /// A link needs a uses entry with a resolved target or a call of confidence 'certain'; a shared method name is no link.
 /// WiredEvents counts every event of the form's .dfm, not only those of its root object. Tables of the database itself
 /// (RDB$.., MON$.., SQLITE_..) are no tables of the project. DecisionPoints is the stored cyclomatic number less one. A table counts once for a routine that reads and writes it.
@@ -47,6 +49,10 @@ const
   UNIT_KINDS = '''unit'', ''program'', ''library'', ''package''';
   SQL_INDEXED = 'SELECT MAX(parsed_at) AS t FROM files';
   SQL_FINGERPRINT = 'SELECT value FROM schema_meta WHERE key = ''indexer_fingerprint''';
+  SQL_PROJECT_TAG = 'SELECT value FROM schema_meta WHERE key = ''project_tag''';
+  { 2.1 N28: the units the .dproj names, as the indexer stored them on the .dpr / .dpk (full paths) }
+  SQL_DPROJ_MEMBERS = 'SELECT f.id AS fid FROM project_settings p JOIN files f ON LOWER(f.path) = LOWER(p.value) ' +
+    'WHERE p.setting = ''DCCReference''';
   SQL_UNITS = 'SELECT f.id AS fid, f.path AS path, s.name AS name, s.qualified_name AS qname, s.start_line AS line, ' +
     's.end_line AS last, f.form_file_id AS form, s.kind AS kind FROM symbols s JOIN files f ON f.id = s.file_id WHERE s.kind IN (' + UNIT_KINDS + ') ORDER BY f.path, s.start_line';
   SQL_USES = 'SELECT file_id AS src, target_file_id AS dst, COUNT(*) AS n, MIN(start_line) AS line FROM unit_uses ' +
@@ -82,11 +88,12 @@ const
   SQL_EVENTS = 'SELECT file_id AS form, COUNT(*) AS n FROM refs WHERE kind = ''event-binding'' GROUP BY file_id';
   SQL_TABLES = 'SELECT s.file_id AS fid, f.sql_reads AS r, f.sql_writes AS w FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id ' +
     'WHERE f.sql_reads IS NOT NULL OR f.sql_writes IS NOT NULL';
-  SQL_ROUTINES = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
+  SQL_ROUTINES = 'SELECT s.file_id AS fid, s.qualified_name AS qname, COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS line, ' +
     'f.cyclomatic AS n FROM symbol_facts f JOIN symbols s ON s.id = f.symbol_id JOIN files p ON p.id = s.file_id ' +
     'WHERE f.cyclomatic > 1 ORDER BY f.cyclomatic DESC, s.qualified_name, p.path, line';
-  { all routines with their own numbers; their order is made in code }
-  SQL_CODE = 'SELECT s.id AS id, s.file_id AS fid, s.qualified_name AS qname, s.start_line AS decl, COALESCE(s.impl_start_line, s.start_line) AS line, ' +
+  { all routines with their own numbers; their order is made in code. v210 TAILS21B (G12): impl_start_line is 0, not NULL,
+    for a routine without a body here (an interface method) and for initialization / finalization: NULLIF, or line 0 }
+  SQL_CODE = 'SELECT s.id AS id, s.file_id AS fid, s.qualified_name AS qname, s.start_line AS decl, COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS line, ' +
     'f.body_loc AS loc, f.cyclomatic AS n FROM symbols s LEFT JOIN symbol_facts f ON f.symbol_id = s.id WHERE s.kind IN (''method'', ' +
     '''function'', ''procedure'', ''constructor'', ''destructor'', ''operator'', ''initialization'', ''finalization'')';
   SQL_CODE_CALLS = 'SELECT DISTINCT r.enclosing_symbol_id AS src, e.target_symbol_id AS dst FROM call_edges e JOIN refs r ON r.id = e.ref_id ' +
@@ -548,6 +555,11 @@ begin
       begin
         Members.AddOrSetValue(pRow.I('fid'), True);
       end);
+    Each(SQL_DPROJ_MEMBERS,
+      procedure(pRow: TIndexRow)
+      begin
+        Members.AddOrSetValue(pRow.I('fid'), True);
+      end);
     Each(SQL_UNITS,
       procedure(pRow: TIndexRow)
       begin
@@ -999,7 +1011,7 @@ begin
         var U: Integer;
         if not FFiles.TryGetValue(pRow.I('fid'), U) then
           Exit;
-        { a fact names at most eight tables and ends with (+N more) }
+        { since 2.1 a fact names every table; an older index names eight and ends with (+N more) }
         var Names:= TRegEx.Replace(pRow.S('r') + ',' + pRow.S('w'), '\(\+\d+ more\)', '').Split([',']);
         for var I:= 0 to High(Names) do
         begin
@@ -1152,6 +1164,14 @@ end;
 
 procedure TModelReader.Fill(var pModel: TExplorerModel);
 begin
+  { INTROFIX: the project is named after its .dproj / .dpr (the index's project_tag), not after the database file }
+  var Tag:= '';
+  Each(SQL_PROJECT_TAG,
+    procedure(pRow: TIndexRow)
+    begin
+      Tag:= Trim(pRow.S('value'));
+    end);
+  if Tag <> '' then pModel.Project:= Tag;
   var Fingerprint:= '';
   Each(SQL_FINGERPRINT,
     procedure(pRow: TIndexRow)

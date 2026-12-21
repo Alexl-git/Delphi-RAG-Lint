@@ -3,7 +3,7 @@
   shipped in ONE layout, at the right bitness, and never where the retired 32-bit engine lived.
 
   The layout (engine discovery, SPEC-PIPEMOD 5.6, looks exactly here):
-    <engine dir>\modules\dl-data-<kind>.exe        PE32+ (x64): firebird, csv
+    <engine dir>\modules\dl-data-<kind>.exe        PE32+ (x64): firebird, csv, excel
     <engine dir>\modules\x86\dl-data-paradox.exe   PE32  (x86): BDE is 32-bit
   dl-data-fake.exe is TEST-ONLY and is never staged, packed or installed.
   third_party\dll-win32\ and third_party\dll\ win bare-name resolution ahead of dll-win64\ (the stale-Win32-engine
@@ -65,14 +65,14 @@ function New-Layout([string]$Name, [hashtable]$Files) {
 if ($haveFns -and $samplesOk) {
   [void][IO.Directory]::CreateDirectory($Scratch)
   try {
-    $good = @{ 'modules\dl-data-firebird.exe' = $x64; 'modules\dl-data-csv.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x86 }
+    $good = @{ 'modules\dl-data-firebird.exe' = $x64; 'modules\dl-data-csv.exe' = $x64; 'modules\dl-data-excel.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x86 }
     $g = New-Layout 'good' $good
     $p = @(Test-PipeModLayout -EngineDir $g -RequireAll)
     Check 'negative control: the good layout has no problem' ($p.Count -eq 0) ($p -join '; ')
-    $b = New-Layout 'x86-in-modules' @{ 'modules\dl-data-firebird.exe' = $x86; 'modules\dl-data-csv.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x86 }
+    $b = New-Layout 'x86-in-modules' @{ 'modules\dl-data-firebird.exe' = $x86; 'modules\dl-data-csv.exe' = $x64; 'modules\dl-data-excel.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x86 }
     $p = @(Test-PipeModLayout -EngineDir $b -RequireAll)
     Check 'positive control: a 32-bit image in modules\ fires' (($p -join ' ') -match 'dl-data-firebird\.exe') ($p -join '; ')
-    $b = New-Layout 'x64-in-x86' @{ 'modules\dl-data-firebird.exe' = $x64; 'modules\dl-data-csv.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x64 }
+    $b = New-Layout 'x64-in-x86' @{ 'modules\dl-data-firebird.exe' = $x64; 'modules\dl-data-csv.exe' = $x64; 'modules\dl-data-excel.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x64 }
     $p = @(Test-PipeModLayout -EngineDir $b -RequireAll)
     Check 'positive control: a 64-bit image in modules\x86\ fires' (($p -join ' ') -match 'dl-data-paradox\.exe') ($p -join '; ')
     $b = New-Layout 'fake-staged' ($good + @{ 'modules\dl-data-fake.exe' = $x64 })
@@ -84,6 +84,9 @@ if ($haveFns -and $samplesOk) {
     $b = New-Layout 'missing' @{ 'modules\dl-data-firebird.exe' = $x64; 'modules\dl-data-csv.exe' = $x64 }
     $p = @(Test-PipeModLayout -EngineDir $b -RequireAll)
     Check 'positive control: -RequireAll names a missing shipped module' (($p -join ' ') -match 'dl-data-paradox\.exe') ($p -join '; ')
+    $b = New-Layout 'no-excel' @{ 'modules\dl-data-firebird.exe' = $x64; 'modules\dl-data-csv.exe' = $x64; 'modules\x86\dl-data-paradox.exe' = $x86 }
+    $p = @(Test-PipeModLayout -EngineDir $b -RequireAll)
+    Check 'positive control: -RequireAll names a missing excel module' (($p -join ' ') -match 'dl-data-excel\.exe') ($p -join '; ')
     $p = @(Test-PipeModLayout -EngineDir $b)
     Check 'negative control: without -RequireAll a partial layout is not a problem' ($p.Count -eq 0) ($p -join '; ')
     $b = New-Layout 'deep' ($good + @{ 'modules\x86\old\dl-data-csv.exe' = $x86 })
@@ -103,9 +106,9 @@ if ($haveFns -and $samplesOk) {
     $copied = @()
     $err = ''
     try { $copied = @(Copy-PipeModules -EngineDir $g -Stage $stg) } catch { $err = $_.Exception.Message }
-    $same = ($copied.Count -eq 3) -and -not @($copied | Where-Object {
+    $same = ($copied.Count -eq 4) -and -not @($copied | Where-Object {
       (Get-FileHash -LiteralPath (Join-Path $g $_)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $stg $_)).Hash }).Count
-    Check 'Copy-PipeModules packs the 3 shipped modules byte-identical' $same ("copied=" + ($copied -join ',') + " $err")
+    Check 'Copy-PipeModules packs the 4 shipped modules byte-identical' $same ("copied=" + ($copied -join ',') + " $err")
     $stgFake = Join-Path $Scratch 'stage-fake'
     $b = New-Layout 'fake-pack' ($good + @{ 'modules\dl-data-fake.exe' = $x64 })
     $err = ''
@@ -122,10 +125,10 @@ if ($haveFns -and $samplesOk) {
 # ---- B: wiring -----------------------------------------------------------------------------------------------------
 Write-Host '-- B wiring' -ForegroundColor Cyan
 $shipped = if ($haveFns) { @(Get-PipeModShipped) } else { @() }
-Check 'the shipped set is firebird Win64, csv Win64, paradox Win32' ((($shipped | ForEach-Object { "$($_.Kind):$($_.Platform)" }) -join ',') -eq 'firebird:Win64,csv:Win64,paradox:Win32')
+Check 'the shipped set is firebird Win64, csv Win64, excel Win64, paradox Win32' ((($shipped | ForEach-Object { "$($_.Kind):$($_.Platform)" }) -join ',') -eq 'firebird:Win64,csv:Win64,excel:Win64,paradox:Win32')
 $all = Read-Text (Join-Path $Repo 'build\build_pipemod_all.bat')
 $built = @([regex]::Matches($all, '(?im)^\s*call\s+"%PM_HERE%_build_pipemod_local\.bat"\s+(\w+)\s+(Win32|Win64)') | ForEach-Object { "$($_.Groups[1].Value):$($_.Groups[2].Value)" })
-Check 'build_pipemod_all.bat builds exactly the shipped set' (($built -join ',') -eq 'firebird:Win64,csv:Win64,paradox:Win32') ($built -join ',')
+Check 'build_pipemod_all.bat builds exactly the shipped set' (($built -join ',') -eq 'firebird:Win64,csv:Win64,excel:Win64,paradox:Win32') ($built -join ',')
 Check 'build_pipemod_all.bat never builds or stages the fake' ($all -ne '' -and $all -notmatch '(?im)^\s*(call|pwsh|copy)\b.*fake')
 Check 'build_pipemod_all.bat stages through stage-pipemod.ps1' ($all -match '(?im)^\s*pwsh\s.*stage-pipemod\.ps1')
 $stage = Read-Text (Join-Path $Repo 'build\stage-pipemod.ps1')

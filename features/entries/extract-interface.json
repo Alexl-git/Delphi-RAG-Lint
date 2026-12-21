@@ -6,18 +6,32 @@
   "status": "shipped",
   "since": "1.50.0-alpha",
   "summary": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate",
-  "intro": "Read this when a class needs an interface and you want it to hold what its callers actually use, not every public method. The default prints the plan, the very text it would write; --apply builds a scratch copy with the change first, then builds the project before and after and rolls back on any error. No consumer is retyped, so no lifetime changes.",
+  "intro": "Read this when a class needs an interface holding what its callers actually use, or several classes need one interface for what they have in common. The default prints the plan, the very text it would write; `--own-unit <UnitName>` puts the interface in a new unit the project registers. --apply builds a scratch copy with the change first, then builds the project before and after and rolls back on any error. No consumer is retyped, so no lifetime changes.",
   "wikiPage": "extract-interface",
   "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Extract Interface...",
+      "steps": ["Open the unit and put the caret in the class", "Choose drag-lint > Refactor > Extract Interface...", "In the class list tick one or more classes (the caret class is pre-ticked) and press OK", "In the dialog untick members to leave out, optionally tick Own unit, press Preview and read the diff, then press Apply", "Apply needs the active project; without one only Preview works"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Extract Interface...",
+      "steps": ["Put the caret in a class", "Right-click in the editor, open the drag-lint submenu and choose Extract Interface...", "Pick the classes and use the dialog as described under Refactor > Extract Interface..."]
+    },
     {
       "type": "cli",
       "verb": "extract-interface",
       "example": "drag-lint extract-interface --class <name> --plan --db <db>",
-      "usage": "drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "flags": [
         {
+          "name": "--preview-json"
+        },
+        {
           "name": "--class",
-          "arg": "<name>"
+          "arg": "<name>[,<name>...]"
         },
         {
           "name": "--members",
@@ -26,6 +40,10 @@
         {
           "name": "--name",
           "arg": "<IFoo>"
+        },
+        {
+          "name": "--own-unit",
+          "arg": "<UnitName>"
         },
         {
           "name": "--reparent-interfaced[=norefcount]"
@@ -75,14 +93,29 @@
           "arg": "json"
         }
       ],
-      "help": ["  drag-lint extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class: plan by default, every refusal named, --apply through a scratch build and the compile gate"]
+      "help": ["  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class (several classes: the members they have in common, added to each; --own-unit: the interface in a new unit the project registers): plan by default, every refusal named, --apply through a scratch build and the compile gate"]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I extract an interface from the members of a class that its callers use?",
+      "command": "drag-lint extract-interface --class <name>"
+    },
+    {
+      "ask": "How do I see the plan before anything is written?",
+      "command": "drag-lint extract-interface --class <name>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
-    "surfaceHash": "4ad9edae89b45df697219294293408755b5619b9531ad80e44179a9e14bcfe28"
+    "build": "2.0.0",
+    "surfaceHash": "25915aa63bb197f753247cb58cc2022d950820a53bb3791065f7433d7684ab25"
   }
 }

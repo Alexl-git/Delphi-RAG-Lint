@@ -55,9 +55,9 @@ uses
   , DRagLint.V200.SqlShape
   , DRagLint.V200.SqlSource
   , DRagLint.V210.SqlScript
-  , DRagLint.V210.SqlQuery
-  , DRagLint.V210.SqlPsql
-  , DRagLint.V210.SqlDdl
+  , DRagLint.V210.SqlQuery // dl:unit DRagLint.V210.SqlQuery accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.SqlPsql // dl:unit DRagLint.V210.SqlPsql accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.SqlDdl // dl:unit DRagLint.V210.SqlDdl accepted -- rule ids are declared beside their checks; this unit registers those rules
   ;
 
 const

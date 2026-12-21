@@ -1,0 +1,9 @@
+# autodoc__run_doc_xml_escape	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_xml_escape.ps1.log
+apply #1: exit 0	static+runtime	1	
+has managed facts block (AUTO_BEGIN)	static+runtime	1	
+message is XML-escaped in managed block	static+runtime	1	
+raw unescaped message NOT in generated doc lines	static+runtime	1	
+hand-written summary preserved	static+runtime	1	
+hand-written remarks prose preserved	static+runtime	1	
+generated ///-doc comments are well-formed XML	static+runtime	1	
+IDEMPOTENT: file bytes identical after run 2 vs run 1	static+runtime	1	

@@ -1308,7 +1308,10 @@ begin
     begin
       pSink.Skip('order-by', 'the kind lacks the order-by capability');
       VRequest := PmDefaultRead(FFixture.KeyedTable);
+      { a kind without keys (Excel) is refused on its first column: the refusal is the skeleton's, whatever the column }
       VRequest.OrderBy := VSpec.Key;
+      if VRequest.OrderBy = nil then
+        VRequest.OrderBy := TArray<string>.Create(VSpec.Columns[0].Name);
       VRead := VClient.Read(VRequest);
       pSink.Add('order-by.refused-without-cap', VRead.ErrorCode = E_UNSUPPORTED, 'got ' + VRead.ErrorCode + ' ' +
         VRead.Failure + ' (want E_UNSUPPORTED)');

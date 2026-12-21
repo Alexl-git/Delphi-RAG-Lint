@@ -1,0 +1,315 @@
+callresolve__run_forin_element_bind	IndexBuilt	TDLCrForinElementBindTest.IndexBuilt	exe	check-for-check
+callresolve__run_forin_element_bind	C1 the written-type control	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F1 local TArray<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F2 open array parameter	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F3 parameter, begin..end body	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F4 alias of TArray<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F4B alias of an alias	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F4C alias of array of T	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F5 static array	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F5B alias of a static array	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F6 own field	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F7 inherited field	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F8 the one visible unit var	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F8B the NF12 var from a plain routine: NF12 is not a dead var	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F9 TArray<TArray<T>>: the inner loop reads the outer's type	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F12 a chain through the element type	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F13 an outer routine's local	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F14 own non-indexed property	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F15 sibling loops, each its own X	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F15B	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	NF10	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I1 a local	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I1B a subscript holding a call and a comma inside its parens	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I2 a field	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I3 an open array parameter	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I4 an alias, then a chain	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I5 a static array	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I6 the one visible unit var	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	I7 X is itself an array: a for-in over it reads on	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	NI9 two subscript groups (1.70: the chain is typed)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	NI5 two subscripts in one group (2.0: one subscript per dimension)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L1 TList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L2 TObjectList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L3 Spring's IList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L4 TList<TList<T>>: the inner loop reads the outer's type	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L5 an alias of TList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L6 L[i] over TList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L7 OL[i] over TObjectList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L8 IL[i] over IList<T>	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	L9 a field	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	NL4 D['a'] over TDictionary<K,TFoo> gives the VALUE type (1.52 9de010441, ValueElementTypeText)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	A1 an identifier	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	A2 a call with a comma in its arguments	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	A3 a parenthesised value, a unit-qualified type	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	A4 a subscripted value	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	NA5	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R1 var U := F(x), then for-in over U	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R2 var U := OwnMethod(x)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R2B for-in over OwnMethod(x)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R3 var U := A.B(x)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R4 for-in over F(x)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R5 for-in over A.B(x)	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R6 a TList<T> result	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R6B and its subscript	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R7 a result of an alias type	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R8 for-in over A.Field	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R9 for-in over A.Property	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R10 var U := A.Field	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	R11 for-in over A.ListField	TDLCrForinElementBindTest.Binds	exe	check-for-check
+callresolve__run_forin_element_bind	F10 an element type outside the project	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	F11 an element type outside the project	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	I8 an element type outside the project	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	I9 an element type outside the project	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	R12 an element type outside the project	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	NF14 a method of the class shadows the unit var: its own element type, which has no Bar	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	NI4 a member after the subscript: TInner, which has no Bar (1.70)	TDLCrForinElementBindTest.TextOnly	exe	check-for-check
+callresolve__run_forin_element_bind	NF1 TArray<T> of the class's generic T (uUse.T exists)	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF2 TArray<K> of the method's generic K (uUse.K exists)	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF3 FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF4 a generic class, not an array	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF5 array of array: the element is no plain type name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF6 a multi-dimensional array	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF7 array of const	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF8 a with target declares the collection's name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF9 a self reference, which must also terminate	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF11 the element name means another type at the loop than at the alias	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF12 a library ancestor may declare the name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF13 a local const shadows the unit var	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF15 a used unit declares a routine of the name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF16 for var I := 0 to n is no for-in	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF16B an array constructor is not a bare identifier	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF16C a selector is not a bare identifier	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF17 an untyped collection local	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NF19 a string is no array	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NI2 a string subscript	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NI3 a default property of a generic class	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NI6 the element is itself array of T	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NI7 a dereference after the subscript	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NI8 an operator after the subscript	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NI10 a self reference	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NL1 a project type of a library list's name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NL2 a dictionary enumerates pairs	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NL3 a queue is not modelled	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NL5 TList<T> in a unit that does not use the library unit	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NL6 TList<T> of the class's generic T (uGen.T exists)	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NL7 TList<T> inherited from TGenBox<TFoo>, substitution not modelled	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NA1 an operator before the cast: `as` binds to its right operand only	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NA2 two casts	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NA3 a member after the parenthesised cast	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NA4 a cast to the class's generic T (uGen.T exists)	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NA6 `is` is no cast	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NA7 a `not` before the cast	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR1 an overloaded routine: the other overload is another element	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR2 TArray<T> of a generic class, substitution not modelled	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR2B a bare call to the same, inside the generic class (uGen.T exists)	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR3 inherited from TGenBox<TFoo>, bare	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR3B inherited from TGenBox<TFoo>, through a receiver	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR3C a field inherited from TGenBox<TFoo>, through a receiver	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR4 two visible routines of the name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR5 the element name means another type at the local than at the routine	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR5B the same, read directly	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR6 a parameter of the name called as a value	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR7 a with target declares the routine's name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_forin_element_bind	NR8 a library ancestor may declare the routine's name	TDLCrForinElementBindTest.Declines	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 1: index exits 0	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 1: index reported no parse errors	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 2: DoWork: exactly 1 resolved caller	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 2: DoWork: the caller is uEnumUse.UseIt	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 2: DoWork: certain	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 7: 0 enum values in call_edges.target_symbol_id	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 7: enum values in member_accesses are mode read, no accessor, on refs.symbol_id	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 7: bound enum values DO own a member_accesses row (149 RB2 item 4)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 8: fixture health: the DB carries the expected enum values (fence has something to look for)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 8: ambiguous-calls actually ran (exit 0) -- an empty result must not pass by default	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 8: ambiguous-calls returned parseable JSON	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 8: ambiguous-calls names NO fixture enum value	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 8: run_callsite_kind_universe.ps1 PASS when invoked from this guard	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A1 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A1 binds to its enum value	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A2 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A2 binds to its enum value	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A3 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A3 binds to its enum value	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A4 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A4 binds to its enum value	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A5 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 3: A5 binds to its enum value	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 4: B1: scOne is one member-access ref	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 4: B1: receiver_text is the TYPE TScoped	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 4: B1: binds to uEnumDecl.TScoped.scOne	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 4: B2: cmdLoad is one member-access ref	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 4: B2: receiver_text is the UNIT uEnumDecl	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 4: B2: binds to uEnumDecl.TCmd.cmdLoad	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 5: pvHidden: one read ref inside uEnumDecl DoWork	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 5: pvHidden: binds to uEnumDecl.TPriv.pvHidden	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N1 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N1 binds to the shadowing LOCAL, never the enum value (D13)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N2 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N2 binds to the shadowing value, never the enum value (B-28)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N3 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N3 binds to the shadowing value, never the enum value (B-28)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N4 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N4 symbol_id IS NULL	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N5 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N5 symbol_id IS NULL	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N6 is one ref of its name	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: N6 symbol_id IS NULL	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: no write ref anywhere is bound to an enum value (spec N1: write is never an enum candidate)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 6: the enum-values line counts the unit-receiver declines (N5 local, N6 with)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: Shape B: qualified bound (B1, B2)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 14: the resolver/store reconciliation line is present and is NOT the WARNING form	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdLoad: one resolved row per bound site	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdLoad: caller set is exactly {uEnumUse.UseIt, uEnumBoth.Both}	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdLoad: uEnumUse.UseIt owns one row per bound site (A1, A3, B2)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdLoad: uEnumBoth.Both owns one row per bound site (A5)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdLoad: every row confidence=certain	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdLoad: every row mode=read (R-A)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdDelta: exactly 1 resolved row (A2 only -- N4 declined under R2)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdDelta: that row is uEnumUse.UseIt -> uEnumDecl.TCmd.cmdDelta	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdDelta: uEnumBoth.Both is NEVER reported	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 9: cmdOther: exactly 1 resolved row, uEnumBoth.Both -> uEnumDecl2.TOther.cmdOther	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 10: cmdLoad has a "Used by:" line at all	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 10: cmdLoad "Used by:" names uEnumUse.UseIt EXACTLY once, never twice (the task-6 double-listing risk)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 10: cmdLoad "Used by:" carries no " ?" unverified marker	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: baseline written	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: buffer really dropped cmdLoad from TCmd	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: lint-tree returned JSON	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: removing cmdLoad reports one stale reference per BOUND site (A1, A3, B2, A5)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: the ORDINAL SHIFT is reported too: cmdDelta (1 -> 0) at its one bound site A2	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: nothing else leaked in: every finding is rule stale-interface-reference and is one of those two classes	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: the lint-tree JSON still HAS a not_reportable key (the fence that stops the next assertion passing vacuously)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 11: enum_value is no longer in not_reportable	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 13: fixture B indexes clean	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 13: fixture B really holds TWO cmdLoad enum_value rows (the library-twin shape)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 13: the twins share qualified_name AND (start_line, end_line)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 13: MECHANISM: the index output carries an "enum-values:" stage line	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 13: MECHANISM (pinned, R12): "enum-values:" reports collapsed = 0 -- rule 0 measured inert; non-zero = re-evaluate rule 0, not a regression	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 13: OUTCOME: A1 in project B binds to uEnumDecl.TCmd.cmdLoad despite the duplicate	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 12: incremental index exits 0	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_enum_value_refs_bind	check 12: A4 is STILL bound: cmdOther is untouched by the edit	TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	V the VCL fixture index was built	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	Q1  S.Add (uses Classes, one candidate): System.Classes.TStringList.Add (positive control)	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	F1  F.Show (uses Forms, namespace Vcl): Vcl.Forms.TCustomForm.Show	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	F2  Application.ProcessMessages: Vcl.Forms.TApplication.ProcessMessages	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	S1  .dproj namespaces removed after the index, --resolve-only: F.Show still Vcl.Forms (stored DCC_Namespace fact)	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_bare_namespace_unit_bind	N1  no DCC_Namespace: F.Show stays unbound (negative control -- the tie is real)	TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	exe	check-for-check
+callresolve__run_write_refs_bind	W-FIELD-SETTER	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OUTER-LOCAL	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-LOCAL	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-PARAM	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OWN-FIELD	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-ANCESTOR-FIELD	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-PROPERTY	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-CLASS-VAR	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-SHADOW-LOCAL	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-USED-UNIT	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OWN-UNIT-IFACE	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OWN-UNIT-IMPL	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-WITH-MEMBER	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-WITH-FALLTHROUGH	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-AFTER-WITH	TDLCrWriteRefsBindTest.Check1WriteBinds	exe	check-for-check
+callresolve__run_write_refs_bind	NEG-AMBIGUOUS	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
+callresolve__run_write_refs_bind	NEG-NOT-FOUND	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
+callresolve__run_write_refs_bind	NEG-WITH-UNDECIDED	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
+callresolve__run_write_refs_bind	NEG-RESULT	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
+callresolve__run_write_refs_bind	NEG-OWN-NAME	TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	exe	check-for-check
+callresolve__run_write_refs_bind	Check3aNoNonMemberRows	TDLCrWriteRefsBindTest.Check3aNoNonMemberRows	exe	check-for-check
+callresolve__run_write_refs_bind	Check3bMemberWritesOwnRow	TDLCrWriteRefsBindTest.Check3bMemberWritesOwnRow	exe	check-for-check
+callresolve__run_write_refs_bind	Check4LogLinePinsCounters	TDLCrWriteRefsBindTest.Check4LogLinePinsCounters	exe	check-for-check
+callresolve__run_write_refs_bind	Check5ReindexWasScoped	TDLCrWriteRefsBindTest.Check5ReindexWasScoped	exe	check-for-check
+callresolve__run_write_refs_bind	Check5UsedUnitNowAmbiguous	TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous	exe	check-for-check
+callresolve__run_write_refs_bind	W-FIELD-SETTER	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OUTER-LOCAL	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-LOCAL	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-PARAM	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OWN-FIELD	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-ANCESTOR-FIELD	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-PROPERTY	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-CLASS-VAR	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-SHADOW-LOCAL	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OWN-UNIT-IFACE	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-OWN-UNIT-IMPL	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-WITH-MEMBER	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-WITH-FALLTHROUGH	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_write_refs_bind	W-AFTER-WITH	TDLCrWriteRefsBindTest.Check5WriteStillBinds	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	V the fixture index was built	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	C1  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R1  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R2  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R3  Bar binds uDefs.TKid.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R4  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R5  Ping binds uDefs.TInner.Ping	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R6  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R7  Put binds uDefs.TBox.Put	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R8  Ping binds uDefs.TInner.Ping	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R9  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R10  Base binds uDefs.TBase.Base	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	S1  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	S2  Ping binds uDefs.TInner.Ping	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	S3  Bar binds uDefs.TFoo.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	S4  Ping binds uDefs.TInner.Ping	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N2 a cast after the chain types X as the cast: no edge, type text IThing	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R11 a type the project does not declare: no edge, its NAME is recorded	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	R8N TFac.Create is a class FUNCTION: X is a TInner, never a TFac	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N1 two used units declare TAmb: the last-used unit wins -> uAmb2.TAmb.Bar	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N3  Bar stays unbound: a call around the constructor	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N4  Bar stays unbound: a for-in var is the element type	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N5  Bar stays unbound: a self reference is not a type	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N6  Bar stays unbound: a local value shadows the type of the name	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N7  Bar stays unbound: a member the chain does not declare	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N8  Add stays unbound: an unknown head that does not read as a type name	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N9  Bar stays unbound: overloads that disagree on the return type	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N10  Mk stays unbound: a self reference, which must also terminate	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N11  Bar stays unbound: a generic parameter is not a type name	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N12  Bar stays unbound: a procedure yields nothing	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N13  Bar stays unbound: the return type is ambiguous where the local reads it	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_inline_var_ctor_bind	N14  Bar stays unbound: a local value shadows the routine of the name	TDLT5as4InlineVarCtorBindTest.Check	exe	check-for-check
+callresolve__run_parenless_call_bind	Check1StatementCallIsBound	TDLCrParenlessCallBindTest.Check1StatementCallIsBound	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-ASSERT	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-ASSIGN	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-ARG	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-ARG-SPLIT	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-NESTED	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-METHOD	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	POS-SELF	TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	exe	check-for-check
+callresolve__run_parenless_call_bind	Check3NoTwinOnStatementCall	TDLCrParenlessCallBindTest.Check3NoTwinOnStatementCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-LOCAL	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCTYPED-VAR	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCVAR	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-ADDR	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG-SPLIT	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG-QUAL	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG-FUNC	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PARAMS	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-OVERLOAD	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-WITH	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-FIELD	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROPGETTER	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROPERTY	TDLCrParenlessCallBindTest.Check4NotBoundAsCall	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCVAR	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-ADDR	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG-SPLIT	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG-QUAL	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROCARG-FUNC	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PARAMS	TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	exe	check-for-check
+callresolve__run_parenless_call_bind	Check4cOverloadStaysUnbound	TDLCrParenlessCallBindTest.Check4cOverloadStaysUnbound	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-WITH	TDLCrParenlessCallBindTest.Check4bReadBindsMember	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-FIELD	TDLCrParenlessCallBindTest.Check4bReadBindsMember	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROPERTY	TDLCrParenlessCallBindTest.Check4bReadBindsMember	exe	check-for-check
+callresolve__run_parenless_call_bind	NEG-PROPGETTER	TDLCrParenlessCallBindTest.Check4bReadBindsMember	exe	check-for-check
+callresolve__run_parenless_call_bind	Check5IndexLogCounters	TDLCrParenlessCallBindTest.Check5IndexLogCounters	exe	check-for-check
+callresolve__run_parenless_call_bind	Check7ConsumerReach	TDLCrParenlessCallBindTest.Check7ConsumerReach	exe	check-for-check
+callresolve__run_parenless_call_bind	Check6ScopedReindexUnbinds	TDLCrParenlessCallBindTest.Check6ScopedReindexUnbinds	exe	check-for-check

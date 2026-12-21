@@ -1,0 +1,53 @@
+# autodoc__run_doc_p3_tagoccurrence	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_tagoccurrence.ps1.log
+FIXTURE: all 12 doc blocks were located	static+runtime	1	
+FIXTURE (a): the <returns> really is NESTED inside <deprecated> (one line, one span)	static+runtime	1	
+FIXTURE (a): the <remarks> really is NESTED inside <example>	static+runtime	1	
+FIXTURE (b): TwoSinceTags really carries TWO standalone <since> tags	static+runtime	1	
+FIXTURE (b): TwoSummaryTags really carries TWO standalone <summary> tags	static+runtime	1	
+FIXTURE (b): TwoReturnsTags really carries TWO standalone <returns> tags	static+runtime	1	
+FIXTURE (b): TwoSinceAndTwoSummary really carries a surplus of TWO DIFFERENT tags	static+runtime	1	
+FIXTURE (b): both TwoRemarks shapes really carry TWO standalone <remarks> tags	static+runtime	1	
+FIXTURE F: the control summary really has a tag nested INSIDE its own prose	static+runtime	1	
+FIXTURE G: the control really has prose on its own line and an EMPTY <summary>	static+runtime	1	
+cycle <*> : index exits 0	static+runtime	3	
+cycle <*> : document --unit --apply exits 0	static+runtime	3	
+cycle <*> : --json payload is non-empty and carries an edits count	static+runtime	3	
+IDEMPOTENT: whole-file md5 is a fixed point from cycle 1 (c1 == c2 == c3)	static+runtime	1	
+IDEMPOTENT: cycle 2 reports ZERO edits (not merely identical bytes)	static+runtime	1	
+IDEMPOTENT: cycle 3 reports ZERO edits	static+runtime	1	
+IDEMPOTENT: <*> block is byte-identical across all 3 cycles	static+runtime	12	
+A1: the nested <returns> survives verbatim inside <deprecated>	static+runtime	1	
+A2: "nested returns text" appears EXACTLY ONCE -- never lifted out as a standalone sibling	static+runtime	1	
+A3: the standalone <returns> is the ENGINE's, marked, refilled from the mined case	static+runtime	1	
+A4: no 'Returns:' fact line beside the marked tag (IncludeReturns is False for an engine-owned returns)	static+runtime	1	
+B1: the nested <remarks> survives verbatim inside <example>	static+runtime	1	
+B2: "nested remarks" appears EXACTLY ONCE -- never duplicated into the engine's own remarks prose	static+runtime	1	
+B3: the engine's <remarks> opens straight onto the fence (no author prose line adopted)	static+runtime	1	
+C1: BOTH <since> tags survive (register D11)	static+runtime	1	
+C2: each <since> appears exactly once -- carried through, not duplicated	static+runtime	1	
+D1: BOTH <summary> tags survive (same class as D11, different tag)	static+runtime	1	
+D2: each <summary> appears exactly once	static+runtime	1	
+E1: BOTH <returns> tags survive	static+runtime	1	
+E2: each <returns> appears exactly once	static+runtime	1	
+E3: the mined case still goes to the managed 'Returns:' fact line (the first tag is hand-written)	static+runtime	1	
+E''1: all FOUR tags survive when TWO different tags each have a surplus	static+runtime	1	
+E''2: each of the four appears exactly once	static+runtime	1	
+E''3: all four tags stay in the order the AUTHOR wrote them	static+runtime	1	
+E'1 (<*>): the FIRST <remarks> survives	static+runtime	2	
+E'2 (<*>) REVERSED by v210 DOCAPPLY (was PINNED LOSS): the SURPLUS <remarks> now survives -- twin check E-2	static+runtime	2	
+E'3 (<*>): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)	static+runtime	2	
+F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled	static+runtime	1	
+F2: no standalone <exception> was fabricated from the nested one (exactly one <exception)	static+runtime	1	
+G1: the leading prose is still adopted into the <summary> (the parser fallback still fires)	static+runtime	1	
+G2: prose is adopted even on the FILTERED-VIEW path, with a whitespace <summary> body	static+runtime	1	
+G3: ...and the exotic tag that put it on that path is still there	static+runtime	1	
+H1: the plain, fully-documented shape is emitted EXACTLY as expected (no churn)	static+runtime	1	
+every byte written back is 7-bit ASCII	static+runtime	1	
+pre-strip index exits 0	static+runtime	1	
+strip --apply exits 0	static+runtime	1	
+ROUND-TRIP: <*> returns to EXACTLY what the author wrote	static+runtime	8	
+ROUND-TRIP (pinned pre-existing): <*> does NOT round-trip -- the parser fallback adopted the prose into the tag	static+runtime	2	
+ROUND-TRIP (pinned pre-existing): ...and what <*> leaves is the ADOPTED summary, nothing lost	static+runtime	2	
+ROUND-TRIP (pinned loss): <*> does NOT round-trip -- its surplus <remarks> was never carried through	static+runtime	2	
+ROUND-TRIP (pinned loss): <*> keeps the FIRST <remarks> and only that	static+runtime	2	
+ROUND-TRIP: not one drag-lint marker survives the strip	static+runtime	1	

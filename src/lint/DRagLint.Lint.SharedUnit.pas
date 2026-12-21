@@ -40,7 +40,8 @@ interface
 type
   /// <summary>Reads and writes the `dl:shared` unit marker.</summary>
   /// <remarks>
-  /// Stateless; every entry point re-reads the file. All text handling
+  /// Stateless; every entry point re-reads the file, except IsShared inside a run memo
+  /// (BeginRunMemo, 2.1 N27), which reads each unit once. All text handling
   /// is 7-bit ASCII and the file's original line endings are preserved -- only
   /// the single marker line is ever rewritten.
   /// <!-- drag-lint:auto BEGIN -->
@@ -73,6 +74,16 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function IsShared(const AUnitPath: string): Boolean;
+
+    /// <summary>Starts keeping IsShared's answer per unit path on the calling thread, for one sweep
+    /// over many declarations (2.1 N27: doc-drift read the whole unit once per declaration).</summary>
+    /// <remarks>Pair with EndRunMemo in a finally. Only while no unit is rewritten: a kept answer is
+    /// not read again. Another thread, and every other entry point, still reads the file. Opening a
+    /// memo drops an open one.</remarks>
+    class procedure BeginRunMemo; static;
+
+    /// <summary>Drops what BeginRunMemo kept; does nothing without one.</summary>
+    class procedure EndRunMemo; static;
 
     /// <summary>The project names listed on the marker, in written order.</summary>
     /// <param name="AUnitPath">Path to a `.pas` file.</param>
@@ -190,6 +201,7 @@ type
 implementation
 
 uses
+  System.Classes, { 2.1 N27: TThread -- the thread an IsShared run memo belongs to }
   DRagLint.Core.Encoding, System.SysUtils
   , System.IOUtils
   , System.Generics.Collections
@@ -405,9 +417,31 @@ begin
   Result:= ScanHeader(AText, swMarkInComment) > 0;
 end;
 
+{ The open IsShared memo (TSharedUnit.BeginRunMemo): its thread (0 = none) and the answers by lower-case path. }
+var
+  GSharedRunThread: TThreadID;
+  GSharedRunKept  : TDictionary<string, Boolean>;
+
 class function TSharedUnit.IsShared(const AUnitPath: string): Boolean;
 begin
+  var InRun: Boolean:= (GSharedRunKept <> nil) and (GSharedRunThread = TThread.CurrentThread.ThreadID);
+  var Key: string:= if InRun then LowerCase(AUnitPath) else '';
+  if InRun and GSharedRunKept.TryGetValue(Key, Result) then Exit;
   Result:= IsSharedText(ReadUnitText(AUnitPath));
+  if InRun then GSharedRunKept.Add(Key, Result);
+end;
+
+class procedure TSharedUnit.BeginRunMemo;
+begin
+  EndRunMemo;
+  GSharedRunKept  := TDictionary<string, Boolean>.Create;
+  GSharedRunThread:= TThread.CurrentThread.ThreadID;
+end;
+
+class procedure TSharedUnit.EndRunMemo;
+begin
+  GSharedRunThread:= 0;
+  FreeAndNil(GSharedRunKept);
 end;
 
 class function TSharedUnit.ProjectsOfText(const AText: string): TArray<string>;

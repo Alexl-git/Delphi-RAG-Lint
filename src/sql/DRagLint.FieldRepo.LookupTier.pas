@@ -72,7 +72,7 @@ type
     /// <summary>fieldrepo.lookup.local.module: root name of the data module that receives generated lookup sources;
     /// '' = not set.</summary>
     LocalModule: string;
-    /// <summary>fieldrepo.lookup.layer.impl: 'none' (default) or 'orm3'.</summary>
+    /// <summary>fieldrepo.lookup.layer.impl: 'none' (default) or 'orm3' ('orm' is read as 'orm3').</summary>
     LayerImpl: string;
     /// <summary>fieldrepo.lookup.layer.tables: tables added to the preload list.</summary>
     LayerTables: TArray<string>;
@@ -280,12 +280,16 @@ begin
   end;
 end;
 
+const
+  LOOKUP_IMPL_ORM_ALIAS = 'orm'; { accepted spelling of LOOKUP_IMPL_ORM3 }
+
 procedure ReadLayer(pLayer: TJSONObject; var pSettings: TLookupSettings);
 var
   Removed: string;
 begin
-  pSettings.LayerImpl:= ReadChoice(pLayer, 'impl', 'layer.impl', LOOKUP_IMPL_NONE, [LOOKUP_IMPL_NONE, LOOKUP_IMPL_ORM3],
+  pSettings.LayerImpl:= ReadChoice(pLayer, 'impl', 'layer.impl', LOOKUP_IMPL_NONE, [LOOKUP_IMPL_NONE, LOOKUP_IMPL_ORM3, LOOKUP_IMPL_ORM_ALIAS],
     pSettings);
+  if pSettings.LayerImpl = LOOKUP_IMPL_ORM_ALIAS then pSettings.LayerImpl:= LOOKUP_IMPL_ORM3;  { 'orm' = 'orm3' (INTROFIX item 5) }
   pSettings.LayerTables:= ReadList(pLayer, 'tables', 'layer.tables', nil, pSettings);
   pSettings.LayerTablesExclude:= ReadList(pLayer, 'tables_exclude', 'layer.tables_exclude', nil, pSettings);
   for Removed in REMOVED_KEYS do

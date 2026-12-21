@@ -48,7 +48,7 @@ uses
 
 const
   // RECORDED BASELINE of the runner ($BaselineCells / $BaselineVerbs).
-  BASELINE_CELLS = 100;
+  BASELINE_CELLS = 99;  // v210 INT21h: 102 -> 99 once --preview-json is exempt (the 3 'owed' cells were phantoms, see EXEMPT)
   BASELINE_VERBS = 23;
   MIN_VERBS = 50;
   MIN_FLAGS = 100;
@@ -63,15 +63,17 @@ const
   // ['rename', 'lint']) at the parse); the map does not model a parse-time verb guard, so it charges them to every verb that
   // shares the lint routine (lint-all, lint-project, check-ast), where the parser never sets them. Both are on lint's and
   // rename's --help lines.
-  EXEMPT: array[0..8] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
-    '--target', '--verify-edits', '--verify-strict');
+  // 2.1 INT21h: --preview-json is accepted ONLY for the refactor verbs (MatchText(Result.Command, PREVIEW_JSON_VERBS) at the
+  // parse); the map charges it to check-ast / lint-all / lint-project, which share a routine reading Args.PreviewJson but never get it.
+  EXEMPT: array[0..9] of string = ('--expr', '--from-block', '--selftest-fts5', '--selftest-schema', '--use-ignore', '--dir',
+    '--target', '--verify-edits', '--verify-strict', '--preview-json');
   // $KnownNoField of the runner: every flag that binds no TArgs field, named (the WHY lives in the runner).
   // 1.70 INT-170: --max-dependants and --stdin are parsed by verify-edit itself (DRagLint.CLI.VerifyEdit), not into TArgs.
-  KNOWN_NO_FIELD: TArray<string> = ['--sites', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--stdin', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
+  KNOWN_NO_FIELD: TArray<string> = ['--sites', '--budget-s', '--in-flight', '--facts', '--max-dependants', '--case-sensitive', '--clientProcessId', '--manifest', '--output-encoding',
     '--stdio', '--ctor-wide', '--prepare-queries', '--dfm', '--project-dfms', '--table', '--step-size', '--progress-form',
     '--code-dir', '--server-dir', '--client-dir', '--save-form', '--datamodule', '--backup-name', '--event', '--from-column',
     '--to-column', '--fields', '--per-field', '--property', '--only-status', '--include-agree', '--absent-votes', '--links', '--overwrite-edited', '--stats', '--unit-file', '--dataset',
-    '--order', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',
+    '--workers', '--hook', '--safe-path', '--backup-dir', '--verify', '--keep', '--ddl', '--select', '--local', '--sample',
     '--seed', '--warmup-ms', '--delphi-lsp-config', '--columns', '--field', '--form', '--impl', '--kinds', '--tables',
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
     '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest',
@@ -91,6 +93,14 @@ begin
 end;
 
 /// Get-VerbGap of the runner.
+{ The gap rows as 'verb: flags; ...', so a grown gap names what lost its help line. }
+function GapRowsText(const pGap: TGap): string;
+begin
+  Result:= '';
+  for var R: TPair<string, string> in pGap.Rows do
+    Result:= Result + R.Key + ': ' + R.Value + '; ';
+end;
+
 function VerbGap(pVerbFlags: TT4gSetMap; pBlocks: TT4gSetMap; pHelpSet, pGlobal: TT4gStrSet; const pExempt: array of string;
   pAliasOf: TDictionary<string, string>): TGap;
 begin
@@ -481,7 +491,7 @@ begin
       FRec.Add('gap has not grown past the recorded baseline (cells)', Gap.Missing <= BASELINE_CELLS,
         Format('%d > %d', [Gap.Missing, BASELINE_CELLS]));
       FRec.Add('gap has not grown past the recorded baseline (verbs)', Length(Gap.Rows) <= BASELINE_VERBS,
-        Format('%d > %d', [Length(Gap.Rows), BASELINE_VERBS]));
+        Format('%d > %d', [Length(Gap.Rows), BASELINE_VERBS]) + ' -- ' + GapRowsText(Gap));
     finally
       GlobalFlags.Free;
       AliasOf.Free;

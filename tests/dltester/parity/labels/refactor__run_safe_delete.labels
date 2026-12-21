@@ -1,0 +1,4 @@
+# refactor__run_safe_delete	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+refuses delete of a referenced symbol	runtime	1	
+dry-run proposes deleting NeverCalled	runtime	1	
+apply removed the NeverCalled implementation body	runtime	1	

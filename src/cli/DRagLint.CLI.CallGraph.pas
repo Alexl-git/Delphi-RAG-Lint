@@ -145,6 +145,15 @@ function DoAmbiguousCalls(const AArgs: TArgs): Integer;
 /// </remarks>
 function DoCallPath(const AArgs: TArgs): Integer;
 
+/// <summary>2.1 G09: drag-lint call-path --from UnitA --to UnitB --uses [--max-depth N] [--json] --db PATH -- the
+/// shortest chain of `uses` entries from unit A to unit B (why does A depend on B): one line per hop with the
+/// section (interface or implementation) and the file:line of the entry; at equal length an interface entry wins.</summary>
+/// <param name="AArgs">Parsed CLI args; CallFrom is unit A, RenameTo (--to) is unit B, MaxDepth the cap (default 20),
+/// AsJson selects {found, hops[{from,to,section,file,line}]}.</param>
+/// <returns>0 when a chain was printed (or A is B); 1 when no chain exists within the cap; 2 on a usage error, a
+/// missing or unreadable db, or a unit that is not in the index.</returns>
+/// <remarks>Only units whose file is in the index are nodes; a library unit is not an endpoint of a project DB.</remarks>
+function DoUsesPath(const AArgs: TArgs): Integer;
 /// <summary>v14 (D5 T11): drag-lint callgraph --qname X [--direction
 /// callers|callees] [--depth N] [--json] --db PATH -- prints the N-deep
 /// resolved call tree rooted at X, over the resolved call_edges. --direction
@@ -256,7 +265,7 @@ uses
   System.Generics.Collections, System.SyncObjs, Data.DB, FireDAC.Comp.Client, FireDAC.Stan.Async,
   FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Index.LibraryOracle, DRagLint.Core.Interfaces,
   DRagLint.Report.RCallTree, DRagLint.Query.Callers, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Query.CallPath;
+  DRagLint.Query.CallPath, DRagLint.Query.UsesPath; // dl:unit DRagLint.Query.CallPath accepted -- the call-path default depth belongs to the query unit that walks it
 
 /// <summary>One Mermaid flowchart edge of a call tree (1.69 CHART-CONF, GDK-3): a solid arrow for an EXTRACTED
 /// edge, a dotted arrow labelled "inferred N" for an INFERRED one (DotEdgeConfidence).</summary>
@@ -731,6 +740,66 @@ begin
   finally
     QNames.Free;
   end; // try
+end; // function
+
+function DoUsesPath(const AArgs: TArgs): Integer;
+const
+  SECTION_TEXT: array[TUnitUseSection] of string = ('interface', 'implementation', 'program', 'package');
+var
+  Store : ISymbolStore;
+  Hops  : TArray<TUsesHop>;
+  FromId: Int64;
+  ToId  : Int64;
+  RoOk  : Boolean;
+begin
+  Result:= 2;
+  if (AArgs.CallFrom = '') or (AArgs.RenameTo = '') then
+    Writeln('Usage: drag-lint call-path --from UnitA --to UnitB --uses [--max-depth N] [--json] --db PATH')
+  else if not FileExists(AArgs.DbPath) then
+    Writeln(Format('Database not found: %s', [AArgs.DbPath]))
+  else
+  begin
+    Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
+    if RoOk then
+    begin
+      FromId:= ResolveUsesUnit(Store, AArgs.CallFrom);
+      ToId  := ResolveUsesUnit(Store, AArgs.RenameTo);
+      if FromId = 0 then ReportNotFound(AArgs, Format('unit not found in the index: %s', [AArgs.CallFrom]))
+      else if ToId = 0 then ReportNotFound(AArgs, Format('unit not found in the index: %s', [AArgs.RenameTo]))
+      else
+      begin
+        var Found: Boolean:= FindShortestUsesPath(Store, FromId, ToId, AArgs.MaxDepth, Hops);
+        Result:= if Found then 0 else 1;
+        if AArgs.AsJson then
+        begin
+          var JOut:= TJSONObject.Create;
+          try
+            JOut.AddPair('found', TJSONBool.Create(Found));
+            var JArr:= TJSONArray.Create;
+            for var H: TUsesHop in Hops do
+            begin
+              var JHop:= TJSONObject.Create;
+              JHop.AddPair('from', H.FromUnit);
+              JHop.AddPair('to', H.ToUnit);
+              JHop.AddPair('section', SECTION_TEXT[H.Section]);
+              JHop.AddPair('file', H.FilePath);
+              JHop.AddPair('line', TJSONNumber.Create(H.Line));
+              JArr.AddElement(JHop);
+            end;
+            JOut.AddPair('hops', JArr);
+            Writeln(JOut.Format(2));
+          finally JOut.Free; end;
+        end
+        else if not Found then
+          Writeln(Format('no path from %s to %s (uses chain, within max-depth %d)', [AArgs.CallFrom, AArgs.RenameTo,
+            if AArgs.MaxDepth <= 0 then CALL_PATH_DEFAULT_DEPTH else AArgs.MaxDepth]))
+        else if Length(Hops) = 0 then Writeln(Format('%s is %s (0 hops)', [AArgs.CallFrom, AArgs.RenameTo]))
+        else
+          for var H: TUsesHop in Hops do
+            Writeln(Format('%s -> %s  (%s, %s:%d)', [H.FromUnit, H.ToUnit, SECTION_TEXT[H.Section], H.FilePath, H.Line]));
+      end;
+    end;
+  end;
 end; // function
 /// <summary>v14 (D5 T11): renders one node of the callgraph text tree (indented
 /// 2 spaces per level) and recurses to --depth in the chosen direction. Cycle

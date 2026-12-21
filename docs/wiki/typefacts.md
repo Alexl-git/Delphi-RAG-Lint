@@ -17,7 +17,9 @@ drag-lint typefacts --project <x.dproj> --db <db> --sites all --max-sites 2000  
 Only units of the project itself: the `.dproj`'s `DCCReference` units and main source, or the `.dpr` and its `in`
 units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and
 `member-access` references that have a receiver and no symbol, no external target, no receiver type, no receiver type
-row, no call edge and no member access in the index. `--sites all` takes every name reference of the project units and exists to measure DelphiLSP, not for daily use. `--sites rules` (2.2) takes the places the typed rules judge, found in each member unit's parse tree: a `FieldByName` / `FindField` in a `with` body, a variable read through an `As<Type>` accessor after being assigned from one (schema rules); the last name of every `with` target, the operand of every `TName(x)` cast and both sides of a `:=` that is not a bare local; the operands, `Format` arguments, `Ord` / `ParamByName` values and `Free` receivers the index cannot type. A site is asked exactly where a rule judges it.
+row, no call edge and no member access in the index. `--sites rules` adds the positions the typed rules read (below):
+the last name of every `with` target, of the operand of every `TName(x)` shaped cast and of both sides of a `:=` that is not a
+bare local. It also takes the places the typed schema rules judge (2.2): a `FieldByName` / `FindField` in a `with` body and a variable that is read through an `As<Type>` accessor after being assigned from one -- the same collector the rules use, so a site is asked exactly where it is judged (see `nullable-read-as-value`). `--sites all` takes every name reference of the project units and exists to measure DelphiLSP, not for daily use.
 
 Per file: one `textDocument/didOpen`, a `textDocument/hover` per site in line order, a `textDocument/definition` only
 when the hover carries no declaration link, then `didClose`. One DelphiLSP per run, started from the project's
@@ -59,7 +61,7 @@ on its own stderr at shutdown after a long session; the answers already stored a
 ## Typed rules that read the facts (2.2, opt-in)
 
 The typed rules (the full list, the sites each one asks and what a fact adds are on the page [typed-rules](typed-rules)) read
-this sidecar. Nothing changes until `typefacts` has run; a rule is silent where a fact is missing, stale (the site file, the
-declaring file, the DelphiLSP settings or the DelphiLSP executable changed since the answer), a null or error answer, or has no
-type. `lint-all` says how much of the sidecar it could use in one stderr line (`typed rules: N facts, S stale, M sites without a
-fact`). Community Edition: untested (owner question Q4). Default on or off (Q6): opt-in by running `typefacts`.
+this sidecar. Nothing changes until `typefacts` has run; a rule is silent where a fact is missing, stale (the site file or the
+declaring file changed since the answer), a null or error answer, or has no type. `lint-all` says how much of the sidecar the
+schema rules could use in one stderr line (`typed rules: N facts, S stale, M sites without a fact`). Community Edition: untested
+(owner question Q4). Default on or off (Q6): opt-in by running `typefacts`.

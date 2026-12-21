@@ -68,6 +68,34 @@ folder pair A -> B with n call edges A -> B and r call edges B -> A:
 Rows: against-flow first (largest r first), then rare links (largest folder sizes first); ties by folder, caller,
 callee. A pair between a folder and its own subfolder is never a rare link (nesting is a relation).
 
+## Communities (2.1)
+
+The last section lists the groups of own units that use and call each other -- the same result as
+[communities](communities) at unit level, resolution 1.0, hubs kept: id, size, cohesion (the share of the group's
+link weight that stays inside it), a label (the most used member's unit and the folder all members share) and the
+members, most used first. `--limit` caps both the groups and the members of each. Folders are where the files sit;
+communities are what the code says belongs together, so the two views can disagree on purpose. An index without own
+units says `communities: not computed (...)` and the rest of the report stands. `--format dot` leaves the section out.
+
+With communities the report also carries (all absent when they are not computed):
+
+* **Header line** `graph: nodes N, edges E, communities C, library excluded L` after the "excluded" line: own units, linked unit
+  pairs, communities, and library files left out (JSON `stats`).
+* **cross-community**, a third kind of surprising connection beside against-flow and rare-link: two communities joined by
+  exactly one link whose weight is at most 2 (a uses entry, no certain call). The row names both communities, the two
+  units (in key order, the link has no direction here) and the first unit's file. JSON rows add `from_community` and
+  `to_community`; `pair_calls` holds the link weight. Two links between the same pair of communities are not "the only
+  link": no row.
+* **questions to ask next** and **key paths** (G04, no AI): drag-lint command lines built from what the report found, each
+  one read-only and runnable as written (`--db` names this index): `ask butterfly --target <god node>` for the top 3 god
+  nodes; `call-path --from A --to B --max-depth 8` for each surprising pair (folder kinds first, then cross-community;
+  capped by `--limit`); `cycles --plan` when the units form a cycle; `ask architecture --target <unit>` for the biggest
+  community. A section is left out when it has no row. The key paths are the first two surprising pairs as a path: a
+  surprise is a direct link, so each is one hop (a call, or a uses link between two communities); the `call-path` line
+  asks the index the same. JSON: `next_questions[{kind, command, why}]`, `key_paths[{from, to, via, hops, path[]}]`.
+* **isolated units**: own units no own unit uses and that use no own unit. Not dead code -- the project file may name
+  them. Capped by `--limit` like the other sections, with the "omitted" line (JSON `isolated{total, omitted, rows}`).
+
 ## Measured (1.69, copies of the real DBs)
 
 | DB | own files | routines | edges | god nodes (threshold) | god units (threshold) | surprising |
@@ -78,7 +106,7 @@ callee. A pair between a folder and its own subfolder is never a rare link (nest
 Read against the code: the client's top surprise is `COMMON -> CLIENT (14 / 3214)` -- a start-up routine of the
 shared code calls nine client routines, and a cache unit calls the pipe client's command method: shared code calling
 up into its client. Its top god node is the pipe connection's `Connected` getter (600 callers, widely-used). drag-lint's top god node
-is `DRagLint.V151.Dispatch.BuildLanes` (352 callees, orchestrator: the lint lane table). Without the third_party
+is `DRagLint.V151.Dispatch.BuildLanes` (352 callees, orchestrator: the lint rule-group table). Without the third_party
 rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` accessors.
 
 ## JSON (`report/1`)
@@ -92,11 +120,20 @@ rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` acces
   "god_units": { same shape },
   "surprising": { "total", "omitted",
                   "rows": [ { "reason", "from_cluster", "to_cluster", "caller", "callee", "path", "line",
-                              "pair_calls", "reverse_calls" } ] } }
+                              "pair_calls", "reverse_calls" } ] },
+  "communities": [ { "id", "size", "cohesion", "inside", "outside", "label", "folder", "omitted",
+                     "members": [ ] } ],
+  "stats":    { "nodes", "edges", "communities", "library_excluded" },
+  "isolated": { "total", "omitted", "rows": [ "unit name" ] },
+  "next_questions": [ { "kind", "command", "why" } ],
+  "key_paths": [ { "from", "to", "via", "hops", "path": [ ] } ] }
 ```
+
+`communities`, `stats`, `isolated`, `next_questions` and `key_paths` are present only when the communities are computed (the last two also need a row); `surprising` rows may then
+also have reason `cross-community`.
 
 ## See also
 
 [overview](Overview-first-turn) (the first-turn index summary), [cycles](Circular-Uses-Report-cycles-fix-plan), [arch-diagram](arch-diagram),
 [Show as Graph](Show-as-Graph). Source: `src\report\DRagLint.Report.Health.pas` (metrics),
-`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester area `v169chartreport`.
+`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester areas `v169chartreport`, `v210community` (the communities section), `v210g03` (header, cross-community, isolated), `v210g04` (questions, key paths).

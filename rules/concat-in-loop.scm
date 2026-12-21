@@ -94,3 +94,53 @@
  (#not-match? @rhs_operand "^\\[")
  (#not-reset-in-loop? @warn)
  (#not-declared-numeric? @id))
+
+; CHAINS (2.1 TAILS21H): `S := S + A + B` parses LEFT-associative, ((S + A) + B), so the
+; outer exprBinary's lhs is `S + A`, not the identifier S, and the pattern above never
+; matched it -- most real build-ups in loops are chains of three or more operands. The two
+; patterns below walk the left spine two and three levels down (three to four operands;
+; a longer chain is rare). EVERY operator on the spine must be `+` (`S + A - B` is not a
+; string) and EVERY right operand gets the same literal / array exclusions as the
+; two-operand form, so `N := N + 1 + K` stays silent exactly as `N := N + 1` does. The
+; declared-numeric and reset-in-loop predicates read the assigned name and are unchanged.
+; PREPEND (`S := A + S`) is deliberately NOT matched: it is as quadratic, but
+; `Total := Delta + Total` cannot be told from it without a type and the rule's contract is
+; the append shape its message names.
+((assignment
+  lhs: (identifier) @id
+  rhs: (exprBinary
+    lhs: (exprBinary
+      lhs: (identifier) @lhs_id
+      operator: (kAdd)
+      rhs: (_) @rhs_operand)
+    operator: (kAdd)
+    rhs: (_) @rhs_operand2)) @warn
+ (#eq? @id @lhs_id)
+ (#not-match? @rhs_operand "^[0-9$]")
+ (#not-match? @rhs_operand "^\\[")
+ (#not-match? @rhs_operand2 "^[0-9$]")
+ (#not-match? @rhs_operand2 "^\\[")
+ (#not-reset-in-loop? @warn)
+ (#not-declared-numeric? @id))
+
+((assignment
+  lhs: (identifier) @id
+  rhs: (exprBinary
+    lhs: (exprBinary
+      lhs: (exprBinary
+        lhs: (identifier) @lhs_id
+        operator: (kAdd)
+        rhs: (_) @rhs_operand)
+      operator: (kAdd)
+      rhs: (_) @rhs_operand2)
+    operator: (kAdd)
+    rhs: (_) @rhs_operand3)) @warn
+ (#eq? @id @lhs_id)
+ (#not-match? @rhs_operand "^[0-9$]")
+ (#not-match? @rhs_operand "^\\[")
+ (#not-match? @rhs_operand2 "^[0-9$]")
+ (#not-match? @rhs_operand2 "^\\[")
+ (#not-match? @rhs_operand3 "^[0-9$]")
+ (#not-match? @rhs_operand3 "^\\[")
+ (#not-reset-in-loop? @warn)
+ (#not-declared-numeric? @id))

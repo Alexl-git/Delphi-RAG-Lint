@@ -1,0 +1,800 @@
+lint-project__objleak-interproc__run_objleak_interproc	objleak-interproc (leak via non-owning at 12; clean via owning at 19)	TDLT5bs2ObjleakInterprocTest.T1ObjleakInterprocCheck	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	<*> fires on exactly the TRIGGER-QF lines	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	the fixture has triggers and controls	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	the message names the entry and the call	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a never-constructed thread class: labelled and a hint	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a constructed thread class: a warning, no label	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a plain lint-all: the rule ships OFF	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	--disable keeps it off	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a project TThread and TTask are not the RTL ones (no library): nothing fires	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	the control DB really has no ref_types	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	no ref_types table: the rule answers nothing	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint__run_doc_drift_exception_fps	SANITY index exits 0	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	SANITY/CONTROL-2 ExecSwallow (swallowing catch-all) still reports EDbErr	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	CONTROL-1 ExecNarrow (on EBar do raise; cref EBaz) still reported	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	CONTROL-3 TStage.RunGet (interface callee without contract) still reported	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	CONTROL-4 HandStale reported and NOT fixable	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	RED-1a ExecCatchAll (catch-all re-raise) no finding	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	RED-1b ExecBareExcept (bare except re-raise) no finding	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	RED-1c ExecNarrowSame (on EBar do raise; cref EBar) no finding	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	RED-2 TStage.Run (IStore.Put contract declares EInvalidOp) no finding	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	RED-3 AutoStale reported AND fixable	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	CONTROL-5 Deep3 (raise three hops down) accepted on its own body	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	RED-4 TopViaContract (bodied callee Deep3 documents EBaz; raise four hops down) no finding	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint__run_doc_drift_exception_fps	CONTROL-6 TopNoContract (callee documents nothing, raises nothing) still reported	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	C0 control: the fixture holds NARROW and non-NARROW routines	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	RUN 1 exactly the NARROW lines fire	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	RUN 1 no REFUSE / NONE line fires	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	RUN 1 the message names parameter and narrower type	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	RUN 2 plain lint-all: the rule ships ON (1.52, ruling B7) -- exactly the NARROW lines	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	C1 control: the victim is a declaration line	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	RUN 3 a body that needs TLeaf: only its finding goes	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__parameter-type-too-wide__run_parameter_type_too_wide	RUN 3 body of the victim found	TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	exe	check-for-check
+lint-project__unused-private__run_unused_private	unused-private + unused-unit-in-uses (impl + interface section) + property-accessor guard	TDLT5bs2UnusedPrivateTest.T1UnusedPrivateCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	IR1 config A keeps its own list (trimmed, lower-cased)	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	IR2 config B (no key) loaded AFTER A gets the default, not A's list	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	IR3 config A is unchanged by loading B	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	IR4 no config at all: default cx,dx	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	severity remap object-leak->error	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	severity passthrough for unmapped	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	disabled magic-number dropped	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	non-disabled kept	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	off-by-default + in enabled -> kept	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	off-by-default + NOT enabled -> dropped	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	threshold override too-many-parameters=3	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	threshold default when unset	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	profile ci adds deep-nesting to disabled	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	profile REPLACES top-level disabled list wholesale	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	profile INHERITS top-level severity (map field, per-key)	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	profile INHERITS top-level thresholds (map field, per-key)	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	AddEnabled re-includes off-by-default	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	empty config keeps everything	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	empty config default threshold	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	empty config severity passthrough	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default class prefix T	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default field prefix F	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default param prefix p (preferred)	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default param prefixes p,A	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default param_hungarian allowed	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default method PascalCase	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming param prefix disabled (empty)	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming legacy empty param_prefix empties the accepted list	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming field prefix overridden	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming class prefix still default	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default keyword_case lowercase	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default min_identifier_len 3	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default short_identifier_check off	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming default hungarian_prefixes nonempty	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming keyword_case overridden empty	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming min_identifier_len overridden 5	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming short_identifier_check overridden true	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming hungarian_prefixes overridden len 2	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	naming hungarian_prefixes first foo	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	autofix redundant-cast is IsAutoFix=True	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	autofix self-assignment is IsAutoFix=False	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	autofix rule not in EnabledIds	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	enabling autofix rule keeps IsAutoFix true	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	enabling a rule does not add it to autofix	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	disabling an autofix rule keeps IsAutoFix true (independent)	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	AddAutoFix adds without removing prior	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	AddAutoFix adds new id	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	AutoFixIds length 2	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	serialized json drops the retired autofix key	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	serialized json contains autofix_off key	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	serialized json contains the brake rule id	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	serialized json does not leak the autofix-only id	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	reload after round-trip: autofix_off redundant-cast kept	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	reload after round-trip: unrelated rule not autofix_off	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	reload after round-trip: retired autofix list is gone	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	I1 ifdef_allow loaded	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	I1 ifdef_allow survives an unrelated save	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	I1b a key the writer does not own survives too	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	I2 edited ifdef_allow is written	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	I3 cleared ifdef_allow stays cleared	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	L5a written file is strict 7-bit ASCII	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	L5b non-ASCII written as \u escape	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	L5c three values round-trip	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	L5d Latin-1 value round-trips exactly	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	L5e CJK value round-trips exactly	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	L5f surrogate pair round-trips exactly	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	TC1 top-level target_compiler loaded	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	TC2 a profile overrides it	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	TC3 a profile that does not name it inherits the top level	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	TC4 absent key = empty	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	TC5 target_compiler survives an unrelated writer save	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	TC6 ... and so does the profile override	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O1 override still disables the rule	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O1b top-level disabled still disables	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O1c an unrelated rule is kept	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O2 save writes the override id once (in rule_overrides), not again in "disabled"	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O2b reload: "disabled" holds only the top-level id	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O2c reload: the override block survives, entry intact	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O2d reload: the rule is still disabled by the override	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O3 revert reports it removed the entry	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O3b after revert the rule runs again	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O3c the other override stays	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O3d top-level disabled untouched by the revert	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O4 reverting an id with no override reports False	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lintconfig__run_lintconfig_tests	O5 reverting the last entry drops the block	TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	exe	check-for-check
+lsp__run_lsp_codeaction	... compiles	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	LSP server executable exists	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	HandleCodeAction is wired in Run dispatch	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	codeActionProvider is enabled in Initialize	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	BuildCodeActions creates ChangesMap (URI->TextEdit[] structure)	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	ReviewMarker import present in Completion	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lsp__run_lsp_codeaction	TReviewMarkers.InsertInto is called	TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	exe	check-for-check
+lint-store__run_store_tests	abstract-method	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	circular-uses	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	ck-fan-coupling	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	ck-instability	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	deep-inheritance	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	deep-inheritance-cycle	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	duplicate-code	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	feature-envy	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	high-coupling	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	high-response	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	low-cohesion	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	low-cohesion-nested	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	middle-man	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	record-method-call-def	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	repeated-type-switch	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	smoke-objleak	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint-store__run_store_tests	too-many-children	TDLT3s8StoreTestsTest.T1StoreCase	exe	check-for-check
+lint__run_lint_tests	address-of-local-returned.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	anonymous-thread-not-started.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	application-terminate-in-library.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	approx-constant.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	architecture-contract-content.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	asm-without-win64-variant-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	asm-without-win64-variant-x86only.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	asm-without-win64-variant.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	assert-call.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	bad-bit-mask.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	bare-except-reraise.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	bare-except.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	begin-end-pair-not-in-finally.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	blocking-call-in-main-thread-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	blocking-call-in-main-thread.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	boolean-assign-if.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	boolean-comparison-true.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	boolean-expression-complexity.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	boolean-flag-parameter.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	boolean-result-returned-directly.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	case-same-branches.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	case-with-too-few-branches.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	cast-before-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	char-count-as-bytes-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	char-count-as-bytes.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	char-to-pchar-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	char-to-pchar.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	checks-disabled-directive.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	classname-string-compare-v151.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	classname-string-compare.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	cleartext-credential-storage.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	cleartext-transport.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	closure-captures-loop-local.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	code-after-exit.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	cognitive-complexity.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	collapsible-if.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	collection-modified-in-loop.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	commented-out-code-docexample.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	commented-out-code.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	compare-result-equals-literal.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	comparison-same-operands.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	compiler-magic-comments.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-default-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-fixed-pixels.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-hardcoded-color.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-missing-free-notification.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-palette-icon-none.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-palette-icon.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	component-setter-without-invalidate.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	concat-in-loop.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	consecutive-declaration-section-nested-ctl.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	consecutive-declaration-section-nested.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	const-casing.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	constant-condition.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	constant-index-out-of-range.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	constructor-call-on-instance.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	contains-before-remove.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	contract-unit-declares-class-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	contract-unit-declares-class.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	control-fixed-bounds.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	control-flow-in-finally.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	copy-paste-assignment.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	create-inside-try.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	createprocess-readonly-commandline-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	createprocess-readonly-commandline.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	criticalsection-not-released.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ctor-dtor-name.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	cyclomatic-complexity.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dataset-edit-without-post.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dataset-loop-without-next.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dataset-open-without-close.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	deep-nesting-else-if-chain.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	deep-nesting.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	default-encoding-io-explicit.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	default-encoding-io.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	default-parameter.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	delimited-text-without-strict.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	deprecated-rtl-function-v151.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	deprecated-rtl-function.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	destructor-not-nil-safe.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	destructor-without-override.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-circular-datasource.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-control-field-type-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-duplicate-binding.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-master-without-fields.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-required-field-without-control-grid.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-required-field-without-control.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dictionary-get-without-check-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dictionary-get-without-check.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-dfm-property.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-method-except.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-method-noconfig.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-method.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-name-except.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-name.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-type-except.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-type.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	division-by-zero-const-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	division-by-zero-const.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	division-by-zero-literal.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dll-export-unsafe.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	double-dictionary-lookup.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	double-free-member.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	double-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	drag-lint-live-99999.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dunitx-test-without-assert-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dunitx-test-without-assert-multiline-ctl.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dunitx-test-without-assert-multiline.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dunitx-test-without-assert.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	duplicate-code-boilerplate.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	duplicate-code-end-anchor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	duplicate-code-none.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	duplicate-code.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	duplicate-exception-handler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	duplicate-interface-guid.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	else-after-exit-chain.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	else-after-exit.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-argument-list.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-case-branch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-conditional.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-declaration-section.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-except.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-finally.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-loop-body.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	empty-on-handler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	enum-ordinal-cast.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	equals-without-gethashcode.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	event-call-without-assigned.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	exception-constructed-but-not-raised.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	exception-escapes-thread-inline-var.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	exception-escapes-thread.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	exception-text-in-response.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	exhaustive-enum-case.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	explicit-bitwise-not.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	explicit-tobject-inheritance.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-by-name-in-loop.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-created-not-freed.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-free-without-nil.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-name-prefix-devexpress.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-name-prefix-lowercase-f.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-name-prefix-published.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-name-prefix-visibility.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-name-prefix.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	field-ownership-unclear.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	file-exists-toctou.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	filename-compare-case.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	fillchar-args-swapped.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	firedac-open-execsql-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	first-char-address-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	first-char-address.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	fixed-random-seed.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	float-equality-comparison.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	float-equality-datetime.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	float-equality-string-fp.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	float-equality-zero-sentinel.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	flow-out-args.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	for-bound-modified-in-body.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-field-type-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-field-without-object.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-object-without-field.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-resource-missing-ok.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-resource-missing.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	format-argument-count.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	format-specifier-type-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	format-string-not-formatted.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	free-of-owned-item.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	free-of-parameter.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	free-then-nil-to-freeandnil.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	freeandnil-on-interface.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	freeonterminate-then-wait-nil.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	freeonterminate-then-wait.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	function-result-ignored.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	function-result-not-set.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	function-result-record.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	gettickcount-wraparound.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	global-form-variable-nonform.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	global-form-variable.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	global-formatsettings-modified.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	grouped-declaration.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	guid-on-generic-interface.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	halt-in-library-program.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	halt-in-library.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	handle-leak-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	handle-leak.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hanging-handler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-absolute-path.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-connection-string.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-credential-const.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-credential-v151.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-credential.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-ip-address.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-string-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-string-excl.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-string-rules-s.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-string-v163-excl.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-string-v163-pos.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hardcoded-string.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hides-ancestor-virtual-component-ctor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hides-ancestor-virtual.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hungarian-on.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hungarian-short.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	identical-then-else.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	identifier-case-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	identity-op.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ifthen-both-branches.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ifthen-to-if-expression.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ignored-must-use-result.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	implicit-package-import-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	implicit-package-import.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	index-loop-to-for-in.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	index-possibly-out-of-range-fp53.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	index-possibly-out-of-range-slz.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	index-possibly-out-of-range.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	indexof-result-unchecked.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	infinite-loop-no-exit.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	inherited_bare.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	inherited-bare-v1511.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	inherited-called-twice.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	inline-assembly.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	inline-declaration-explicit-type.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	inline-on-large-routine.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	insecure-temp-file.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	integer-division-to-float.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	interface-holder-of-non-refcounted-freed-while-held.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	interface-object-mixing-supports-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	interface-object-mixing-supports.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	interface-object-mixing.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	interface-without-guid.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	interfaced-object-nil-leak.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	invalid-regex-literal.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	is-not-operator.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	is-prefix-not-boolean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	kdf-low-iterations.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-magic-number-const.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-magic-number-exempt.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-magic-number-v151.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-magic-number-v1511.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-magic-number-v1511b.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-magic-number-v152.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	large-stack-local.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	legacy-initialization-section-empty.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	legacy-initialization-section-good.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	legacy-initialization-section.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	legacy-object-type.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	legacy-stack-queue.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	legacy-tlist.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	length-zero-compare-array.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	length-zero-compare-inline-scope.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	length-zero-compare.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loadlibrary-relative-name.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	local-field-prefix-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	local-field-prefix-tfield.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	local-naming-split.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	local-shadows-field.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	local-var-casing.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	locale-sensitive-conversion-v151.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	locale-sensitive-conversion.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	locale-sensitive-log-sink.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-condition-invariant.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-control-flag-fixpoint.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-control-flag.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-executes-at-most-once.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-off-by-one.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-var-after-loop.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	loop-var-too-narrow.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	lossy-cast.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	magic-literal-labels.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	magic-literal-v152.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	magic-literal.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	managed-type-raw-memory-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	managed-type-raw-memory.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	manual-inrange.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	manual-rounding.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	message-chain.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	method-could-be-static-attr.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	method-could-be-static.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	method-order.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	method-pascalcase-accessor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	method-pascalcase-ide-handler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	method-pascalcase.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	misleading-indentation.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	mismatched-alloc-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-begin-end.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-begin-update-v152.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-begin-update.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-const-param-intf.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-const-param.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-inherited-ctor-delegating.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-inherited-hooks-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-inherited-hooks.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-inherited-record.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	missing-inherited.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	mixed-case-hex.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	money-as-float-dbrad.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	money-as-float.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	mpa_TLB.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	multiple-statements-per-line.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	mutable-global-variable-program.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	mutable-global-variable-sections.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	mutable-global-variable.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	nativeint-truncation.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	needless-exit.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	network-client-without-timeout.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	nil-check-after-dereference.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	nil-comparison.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	nil-returning-call-dereferenced.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	nonminimal-bool.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	not-assigned-interface.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	not-comparison-precedence.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	not-in-precedence.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	now-for-elapsed-time.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	null-compare.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	object-leak-discarded-create.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	object-leak-owning-adder.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	object-leak-refcounted.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	object-leak.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	off-by-one-count.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ota-notifier-not-removed-plain.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ota-notifier-not-removed.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	out-param-not-set.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	outputdebugstring.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	overflow-before-widening.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	overwrite-before-read-member.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	overwrite-before-read-value-param.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	overwrite-before-read.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	parallel-for-shared-write.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	param-name-mismatch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	param-name-prefix-v160.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	param-name-prefix.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	parameter-type-too-wide.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pascal-style-result.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	path-concat-without-delimiter.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	path-traversal.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pchar-arithmetic-name-fp.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pchar-arithmetic.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pchar-of-temporary-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pchar-of-temporary.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pnp-on.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pos-arguments-swapped.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	pos-for-contains.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	prefer-case.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	processmessages-in-handler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	processmessages-in-loop.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	property-accessor-name.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	property-references-itself.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	public-field-impl-section.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	public-field.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	public-writable-field.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	queue-nil-in-package-plain.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	queue-nil-in-package.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	raise-bare-exception.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	raise-in-destructor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	raise-in-finally.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	raw-memory-leak-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	raw-memory-leak.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-as-tobject-ctor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-as-tobject-interface.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-as-tobject.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-assigned-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-begin-end.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-cast.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-continue-exit.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-not-not.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	redundant-parentheses.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	referenced-never-set-guards.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	referenced-never-set-published.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	referenced-never-set-result-factory.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	referenced-never-set.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	registry-hklm-write.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	repeated-else-if-condition.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	repeated-else-if-implied-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	repeated-else-if-implied.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	reraise-loses-stack.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	reserved-word-casing.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	reserved-word-identifier-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	reserved-word-identifier.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	review-marker-malformed-unknown-id.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	rtti-unavailable.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	rwc-off.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	self-as-interface-in-constructor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	self-assignment.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	self-free-in-event-handler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	separate-query-from-modifier.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	setlength-in-loop.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	shared-marker-legacy-shape.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	shift-count-out-of-range.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sizeof-managed-type.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sizeof-pointer-assumption.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sleep-in-vcl.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	split-variable.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sql-injection-concat-ident.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sql-injection-concat-prose.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sql-injection-concat.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sql-select-star.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sql-update-delete-without-where-v151.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	sql-update-delete-without-where.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	stream-buffer-after-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	stream-read-result-ignored.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	string-equality-comparison.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	string-equality-nonalpha.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	string-equality-nonstring.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	string-equality-numeric.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	string-if-chain.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	string-index-base.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	stringlist-objects-leak.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	stringlist-unsorted.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	suboptimal-math.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	superfluous-semicolon.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	suppression.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	swap-without-temp.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	synchronize-in-destructor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	syntax-error-ifend.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	tab-character.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	task-exception-unobserved.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	thread-loop-without-terminated.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	thread-unsafe-increment.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	thread-use-after-free-on-terminate.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	threadvar-managed.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	tls-verification-disabled-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	tls-verification-disabled.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	todo-comment-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	todo-comment.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	too-many-bool-fields.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	too-many-exit-points.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	too-many-parameters.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	trailing-whitespace.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	transaction-without-rollback.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	trivial-accessor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	try-except-swallowed.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	type-alias-not-distinct.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	type-name-prefix.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	type-name-suffix.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ui-access-in-thread-dialogs-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ui-access-in-thread-dialogs.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ui-access-in-thread.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ui-call-in-console-or-service-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ui-call-in-console-or-service.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	ui-call-in-service.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unchecked-conversion.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unconditional-recursion.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unconnected-control.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	undocumented-check-suppression.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unit-name-matches-file.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unit-too-large.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unitnamematch.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unneeded-forward-declaration.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unprotected-object-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unreadable-literal.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unrelated-class-cast.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unsafe-shellexecute.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unsafe-string-api-ansi-call-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unsafe-string-api-ansi-call.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unsafe-string-api.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unsafe-typecast-without-is.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unsigned-compare-always-true.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-loop-variable.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-parameter-callconv.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-parameter-eventhandler.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-parameter-external.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-parameter-intf.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-parameter-override.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unused-parameter.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	uppercase-compare.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	use-after-free.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	use-last-element.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-api-fill.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-capture.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-fp-controls.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-fp-shapes.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-inline-if-shadow.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-member-write.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-on-e-inline-var.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-out-param.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment-witness-guards.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-assignment.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	used-before-foreach-var.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	useless-format.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v151-exc-handlers.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v151-exc-inherited.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v161_fporm3b_bare_except_cond.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v161_fporm3b_swallowed.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v161_fporm3b_trivial_accessor_intf.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v162_fporm3c_leak.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v162_fporm3c_obr_inferred_nil.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v163_revmisc_bare_except_hidden.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v166_fp166_dataset_reuse.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v166_fp166_unused_param_dfm.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-default-parameter.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-forward_TLB.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-forward-tlbheader.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-inherited-order.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-manual-rounding.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-negated-condition-with-else.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-prefer-case.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-redundant-begin-end.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-todo-comment.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-fpf3-undocumented-check-suppression.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	v167-tails167-prefer-case-var.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	virtual-method-in-constructor.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	wait-while-holding-lock.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	waitfor-result-ignored.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	weak-cipher-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	weak-cipher.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	weak-hash-for-secret.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	weak-random-for-security.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	win64-pointer-cast.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	with-multiple-items.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	write-only-local-value-param.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	write-only-local.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	write-only-property.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	writeln-in-gui-app-clean.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	writeln-in-gui-app.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	wrong-size-memory-op.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	xml-external-entities-enabled.pas	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-broken.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-circular-datasource.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-control-field-type-mismatch.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-duplicate-binding.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-hardcoded-credential.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-master-without-fields.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-required-field-without-control-grid.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-required-field-without-control.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	dfm-valid.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	disallowed-dfm-property.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-field-type-mismatch.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-field-without-object.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-object-without-field.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-resource-missing-ok.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	form-resource-missing.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	global-form-variable-nonform.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	global-form-variable.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	hanging-handler.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	self-free-in-event-handler.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint__run_lint_tests	unconnected-control.dfm	TDLLintFixturesTest.Fixture	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	project index exits 0	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	library index exits 0	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	CONTROL the fixture names expectations	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 1 the clean unit stays silent	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 1 the enum message names the E2134 consequence	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 1 the DefineProperties case says so	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is info, not a warning	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 2 plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the RUN 1 findings	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 3 --enable turns it on (same findings as --rule)	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 4 lint <file> --rule: the same findings	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__rtti-unavailable__run_rtti_unavailable	RUN 5 with the library: the LIBONLY record property fires too, TViaLib stays silent	TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	exe	check-for-check
+lint-project__purity-rules__run_purity_rules	discarded-effect-free-result ON / query-name-with-effect OFF by default (run 1), --disable honoured (run 3), correct on --enable (run 2), line-wrap and witness-join controls hold	TDLT5bs2PurityRulesTest.T1PurityRulesCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	GOOD parses	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	GOOD line=147	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	GOOD col=9	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	GOOD tag=info	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	GOOD rest starts with rule	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	SPLICED still parses	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	SPLICED line=147 (not 1)	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	SPLICED col=9	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	BRACKETY parses past the note bracket	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	BRACKETY line=12	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	BRACKETY tag=warning	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	a genuine line-1 finding still parses	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	and reports line 1	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	NOTE rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	and leaves L=0	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	SUMMARY rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	DEFAULTS rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	TAILWORD rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	NOCOLON rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	BADNUM rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	BADCOL rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	BADCOL leaves L=0 (no half-set out-param)	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	UNCLOSED rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	empty rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	counts every parseable finding, not just the posted ones	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	respects the cap	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	the RARE rule survives a cap smaller than the noise (the actual bug)	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	so does the error	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	every distinct rule got a row	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	worst severity is presented first	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	no row is posted twice	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	positive control: a cap above the total returns everything	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	positive control: unparseable lines are still rejected	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	error -> 1	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	warning -> 2	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	warn -> 2	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	info -> 3	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	hint -> 4	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lintoutputparse__run_lintoutputparse_tests	unknown -> 3 (info, the least alarming)	TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	exe	check-for-check
+lint-project__t2-types__run_t2_types	the control DB really has no ref_types	TDLT210psf14T2TypesTest.T1T2TypesCheck	exe	check-for-check
+lint-project__t2-types__run_t2_types	<*> has a trigger and a control in the fixture	TDLT210psf14T2TypesTest.T1T2TypesCheck	exe	check-for-check
+lint-project__t2-types__run_t2_types	<*> with the index fires exactly on the TRIGGER lines	TDLT210psf14T2TypesTest.T1T2TypesCheck	exe	check-for-check
+lint-project__t2-types__run_t2_types	<*> with ref_types dropped answers as today	TDLT210psf14T2TypesTest.T1T2TypesCheck	exe	check-for-check
+lint-project__t2-types__run_t2_types	<*> with no index answers as today	TDLT210psf14T2TypesTest.T1T2TypesCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	index exits 0	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	run 1 is not vacuous (lint-all returned findings)	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	run 1 ON by default: exactly 8 findings	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	<*> fires	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	<*> stays silent	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	run 2 --rule: same 8 findings	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	run 2 --disable: no finding of the rule	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	fixture spells '<*>'	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	run 3 lone use removed -> <*> fires	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__unused-global__run_unused_global	run 3 still-used symbols stay silent	TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	index exits 0	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	run 1: exactly 5 findings	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	<*> fires	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	message names the global	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	<*> stays silent	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	run 1b ON by default: plain lint-all gives the same 5	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	run 2 is not vacuous (lint-all returned findings)	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	run 2 --disable: no finding of the rule	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	fixture spells '<*>'	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	run 3: 5 triggers + 5 positive controls	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__read-never-assigned__run_read_never_assigned	run 3 <*> fires once its write is gone	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	<*> fires on exactly the TRIGGER-UIT lines	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	the fixture has triggers and controls	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a call hop prints the whole path and the witness	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a hop into another unit names the witness file	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a direct finding names the type and the root	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	no ancestry in the library: only the Application and Screen globals answer	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a project TControl and TTask are not the VCL ones	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a never-constructed thread class: labelled and a hint	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a constructed thread class: a warning, no label	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a plain lint-all: the rule ships ON	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	--disable switches it off	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	--enable switches it on	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	lint <file> --rule answers that file only	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	the control DB really has no ref_types	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	no ref_types table (an index older than 1.44): the rule answers nothing	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	index exits 0	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 1 is not vacuous (lint-all returned findings)	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 1 ON by default: exactly 3 findings	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	<*> fires	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	message names the type and value	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	<*> stays silent	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	type-level marker is NOT reported unused	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	positive control: a type marker with nothing to suppress IS reported unused	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	unhashed type marker: exactly one no-@hash hint, on the type line	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 2 --rule: same 3 findings	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 2 --disable: no finding of the rule	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	fixture spells the Low/High loop	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	fixture spells the type marker	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 3 Low/High removed -> TIterated.itB fires	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 3 type marker removed -> tmUnusedA fires	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 3 type marker removed -> tmUnusedB fires	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__unused-enum-value__run_unused_enum_value	run 3 fillers stay silent without any marker	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	index exits 0	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	run 1: exactly one finding	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	TRIGGER-UNRELATED fires	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	CONTROL-RELATIVE stays silent	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	CONTROL-UNKNOWNTYPE stays silent	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	run 2 is not vacuous	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	run 2 --disable: no finding of the rule	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	the control DB really has no ref_receivers	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint-project__read-never-assigned-typed__run_read_never_assigned_typed	run 3 no ref_receivers (older index): the old name-only logic, TRIGGER-UNRELATED silent	TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	exe	check-for-check
+lint__run_msp_split_arglist	no finding inside the wrapped CreateProcess call	TDLMiscMspSplitArglistTest.NoFindingInSplitArgList	exe	check-for-check
+lint__run_msp_split_arglist	assignment packing on line 11 fires	TDLMiscMspSplitArglistTest.AssignmentPackingFires	exe	check-for-check
+lint__run_msp_split_arglist	call packing on line 12 fires	TDLMiscMspSplitArglistTest.CallPackingFires	exe	check-for-check

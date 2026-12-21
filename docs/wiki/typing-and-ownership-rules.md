@@ -1,4 +1,4 @@
-# Typing and ownership lint rules (lane TYP, 1.51)
+# Typing and ownership lint rules (TYP, 1.51)
 
 Five rules about class casts, interface reference counting during construction and who frees a field.
 They read one unit's parse tree; `unrelated-class-cast` and `self-as-interface-in-constructor` also use

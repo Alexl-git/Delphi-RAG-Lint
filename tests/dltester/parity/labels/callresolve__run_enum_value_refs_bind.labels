@@ -1,0 +1,85 @@
+check 1: index exits 0	static+runtime	1	
+check 1: index reported no parse errors	static+runtime	1	
+check 2: DoWork: exactly 1 resolved caller	static+runtime	1	
+check 2: DoWork: the caller is uEnumUse.UseIt	static+runtime	1	
+check 2: DoWork: certain	static+runtime	1	
+check 7: 0 enum values in call_edges.target_symbol_id	static+runtime	1	
+check 7: enum values in member_accesses are mode read, no accessor, on refs.symbol_id	static+runtime	1	
+check 7: bound enum values DO own a member_accesses row (149 RB2 item 4)	static+runtime	1	
+check 8: fixture health: the DB carries the expected enum values (fence has something to look for)	static+runtime	1	
+check 8: ambiguous-calls actually ran (exit 0) -- an empty result must not pass by default	static+runtime	1	
+check 8: ambiguous-calls returned parseable JSON	static+runtime	1	
+check 8: ambiguous-calls names NO fixture enum value	static+runtime	1	
+check 8: run_callsite_kind_universe.ps1 PASS when invoked from this guard	static+runtime	1	
+check 3: A1 is one ref of its name	static+runtime	1	
+check 3: A1 binds to its enum value	static+runtime	1	
+check 3: A2 is one ref of its name	static+runtime	1	
+check 3: A2 binds to its enum value	static+runtime	1	
+check 3: A3 is one ref of its name	static+runtime	1	
+check 3: A3 binds to its enum value	static+runtime	1	
+check 3: A4 is one ref of its name	static+runtime	1	
+check 3: A4 binds to its enum value	static+runtime	1	
+check 3: A5 is one ref of its name	static+runtime	1	
+check 3: A5 binds to its enum value	static+runtime	1	
+check 4: B1: scOne is one member-access ref	static+runtime	1	
+check 4: B1: receiver_text is the TYPE TScoped	static+runtime	1	
+check 4: B1: binds to uEnumDecl.TScoped.scOne	static+runtime	1	
+check 4: B2: cmdLoad is one member-access ref	static+runtime	1	
+check 4: B2: receiver_text is the UNIT uEnumDecl	static+runtime	1	
+check 4: B2: binds to uEnumDecl.TCmd.cmdLoad	static+runtime	1	
+check 5: pvHidden: one read ref inside uEnumDecl DoWork	static+runtime	1	
+check 5: pvHidden: binds to uEnumDecl.TPriv.pvHidden	static+runtime	1	
+check 6: N1 is one ref of its name	static+runtime	1	
+check 6: N1 binds to the shadowing LOCAL, never the enum value (D13)	static+runtime	1	
+check 6: N2 is one ref of its name	static+runtime	1	
+check 6: N2 binds to the shadowing value, never the enum value (B-28)	static+runtime	1	
+check 6: N3 is one ref of its name	static+runtime	1	
+check 6: N3 binds to the shadowing value, never the enum value (B-28)	static+runtime	1	
+check 6: N4 is one ref of its name	static+runtime	1	
+check 6: N4 symbol_id IS NULL	static+runtime	1	
+check 6: N5 is one ref of its name	static+runtime	1	
+check 6: N5 symbol_id IS NULL	static+runtime	1	
+check 6: N6 is one ref of its name	static+runtime	1	
+check 6: N6 symbol_id IS NULL	static+runtime	1	
+check 6: no write ref anywhere is bound to an enum value (spec N1: write is never an enum candidate)	static+runtime	1	
+check 6: the enum-values line counts the unit-receiver declines (N5 local, N6 with)	static+runtime	1	
+check 14: the UNMUTATED fixture-A index printed exactly one "enum-values:" counter line	static+runtime	1	
+check 14: Shape A: bare reads bound (A1-A5 + pvHidden; N2/N3/N4 decline)	static+runtime	1	
+check 14: Shape B: qualified bound (B1, B2)	static+runtime	1	
+check 14: R1: not-visible = 0 -- every candidate name in fixture A has a reachable declaration	static+runtime	1	
+check 14: R2: ambiguous = 1 -- N4 only (uEnumBoth sees TCmd.cmdDelta and TOther.cmdDelta)	static+runtime	1	
+check 14: R3: shadowed = 2 -- N2 (local, R3a) and N3 (unit const, R3c)	static+runtime	1	
+check 14: the printed counters reconcile: bound + not-visible + ambiguous + shadowed = candidates	static+runtime	1	
+check 14: the resolver/store reconciliation line is present and is NOT the WARNING form	static+runtime	1	
+check 9: cmdLoad: one resolved row per bound site	static+runtime	1	
+check 9: cmdLoad: caller set is exactly {uEnumUse.UseIt, uEnumBoth.Both}	static+runtime	1	
+check 9: cmdLoad: uEnumUse.UseIt owns one row per bound site (A1, A3, B2)	static+runtime	1	
+check 9: cmdLoad: uEnumBoth.Both owns one row per bound site (A5)	static+runtime	1	
+check 9: cmdLoad: every row confidence=certain	static+runtime	1	
+check 9: cmdLoad: every row mode=read (R-A)	static+runtime	1	
+check 9: cmdDelta: exactly 1 resolved row (A2 only -- N4 declined under R2)	static+runtime	1	
+check 9: cmdDelta: that row is uEnumUse.UseIt -> uEnumDecl.TCmd.cmdDelta	static+runtime	1	
+check 9: cmdDelta: uEnumBoth.Both is NEVER reported	static+runtime	1	
+check 9: cmdOther: exactly 1 resolved row, uEnumBoth.Both -> uEnumDecl2.TOther.cmdOther	static+runtime	1	
+check 10: cmdLoad has a "Used by:" line at all	static+runtime	1	
+check 10: cmdLoad "Used by:" names uEnumUse.UseIt EXACTLY once, never twice (the task-6 double-listing risk)	static+runtime	1	
+check 10: cmdLoad "Used by:" carries no " ?" unverified marker	static+runtime	1	
+check 11: baseline written	static+runtime	1	
+check 11: buffer really dropped cmdLoad from TCmd	static+runtime	1	
+check 11: lint-tree returned JSON	static+runtime	1	
+check 11: removing cmdLoad reports one stale reference per BOUND site (A1, A3, B2, A5)	static+runtime	1	
+check 11: the ORDINAL SHIFT is reported too: cmdDelta (1 -> 0) at its one bound site A2	static+runtime	1	
+check 11: nothing else leaked in: every finding is rule stale-interface-reference and is one of those two classes	static+runtime	1	
+check 11: the lint-tree JSON still HAS a not_reportable key (the fence that stops the next assertion passing vacuously)	static+runtime	1	
+check 11: enum_value is no longer in not_reportable	static+runtime	1	
+check 13: fixture B indexes clean	static+runtime	1	
+check 13: fixture B really holds TWO cmdLoad enum_value rows (the library-twin shape)	static+runtime	1	
+check 13: the twins share qualified_name AND (start_line, end_line)	static+runtime	1	
+check 13: MECHANISM: the index output carries an "enum-values:" stage line	static+runtime	1	
+check 13: MECHANISM (pinned, R12): "enum-values:" reports collapsed = 0 -- rule 0 measured inert; non-zero = re-evaluate rule 0, not a regression	static+runtime	1	
+check 13: OUTCOME: A1 in project B binds to uEnumDecl.TCmd.cmdLoad despite the duplicate	static+runtime	1	
+check 12: incremental index exits 0	static+runtime	1	
+check 12: the calls stage ran SCOPED (a WHOLE-DB pass would mask the trap)	static+runtime	1	
+check 12: A5 is now NULL: uEnumDecl2 interface const cmdLoad shadows it (R3c)	static+runtime	1	
+check 12: A1 is STILL bound: it is nulled by the scoped universe and re-binds (uEnumUse cannot see uEnumDecl2)	static+runtime	1	
+check 12: A4 is STILL bound: cmdOther is untouched by the edit	static+runtime	1	

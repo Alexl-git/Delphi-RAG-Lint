@@ -1,0 +1,14 @@
+# autodoc__run_doc_seealso	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_seealso.ps1.log
+apply (--no-seealso): exit 0	static+runtime	1	
+apply #1 (--seealso): exit 0	static+runtime	1	
+DoA (--no-seealso) has NO seealso line	static+runtime	1	
+DoA (--no-seealso) still has managed block	static+runtime	1	
+DoA decl + doc-comment found	static+runtime	1	
+DoA has managed facts block	static+runtime	1	
+DoA seealso cref DoB present	static+runtime	1	
+DoA seealso cref DoC present	static+runtime	1	
+idempotent: file byte-identical on 2nd --seealso run	static+runtime	1	
+no ?-tagged cref	static+runtime	1	
+seealso count <= 5 (SEEALSO_CAP)	static+runtime	1	
+seealso count is exactly 2 (DoB,DoC)	static+runtime	1	
+seealso order is sorted (DoB before DoC)	static+runtime	1	

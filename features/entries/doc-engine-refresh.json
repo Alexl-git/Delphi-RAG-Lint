@@ -12,7 +12,7 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it)",
+      "usage": "drag-lint lint-all --db <db> [--rule doc-engine-refresh] [--fix --apply --fix-rule doc-engine-refresh] (documentation rule, ON, info: a managed facts block or marked <summary> is behind the index; --fix regenerates it; with --rule or --fix-rule only a declaration whose fixable doc drift all belongs to the named rule(s) is repaired, any other is left alone and named on stderr)",
       "flags": [
         {
           "name": "--db",
@@ -45,10 +45,15 @@
       "command": "drag-lint lint <file.pas> --db <db> --rule doc-engine-refresh --fix --apply"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-30",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.61.0-alpha",
-    "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+    "build": "2.0.1",
+    "surfaceHash": "3e0bd8b74f1e845d45f9aa2fa034393f89df260d2347da7ec012cd2b42e9ab1f"
   }
 }

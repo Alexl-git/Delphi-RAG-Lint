@@ -40,7 +40,7 @@
         }
       ],
       "helpOrder": 142,
-      "help": ["  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)"]
+      "help": ["  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members), a graph header line (nodes, edges, communities, library excluded), cross-community links (the only link between two communities, weight <= 2) as a third kind of surprise, the isolated units (no own unit uses them, they use none), questions to ask next (drag-lint commands that run as written: ask butterfly on the top 3 god nodes, call-path per surprising pair, cycles --plan, ask architecture on the biggest community) and the key paths of the top 2 surprising pairs; --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)"]
     }
   ],
   "audience": "both",
@@ -60,10 +60,15 @@
     }
   ],
   "notes": "1.69 lane CHART-REPORT (GDK-2, GRAPHIFY-4, PL-GDK; INBOX-gdk-graphify-context4d idea 2). Metrics defined on the wiki page; tests DLTester area v169chartreport.",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-13",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
-    "surfaceHash": "e63fc21965373360a4690e73636135178a9a80e1cd2e7aea40176df79a430e45"
+    "build": "2.0.0",
+    "surfaceHash": "3764776b1ac24d4e3f7f7fd1c020df5590cf3db764658210fff18dd847ae668a"
   }
 }

@@ -2527,11 +2527,10 @@ end;
 // exactly like JoinCappedDisplay already does for ReadsFields/WritesFields/
 // CoveredBy.
 
-// SQL_TABLE_CAP: display cap for the SQL reads/writes fact -- mirrors
-// FIELD_RW_CAP's convention (a dedicated const per fact group, not shared)
-// at the SAME value (8): the task brief's own "(e.g. 8)" suggestion.
-const
-  SQL_TABLE_CAP = 8;
+// 2.1 N29: the SQL reads/writes fact is stored UNCAPPED (it was capped at 8 with
+// ' (+N more)', so a table count read from the index came out too low); the
+// doc / hover / purity lines cap it at render time with
+// DRagLint.Core.Model.SqlTablesDisplay.
 
 // Whole-word SQL clause keywords that can legitimately follow a table
 // reference in a FROM/JOIN/UPDATE/INSERT-INTO clause -- used by
@@ -3798,9 +3797,9 @@ begin
   end;
 end;
 
-// ADP2 T7: fills ASqlReadsCsv/ASqlWritesCsv (capped, display-ready CSV
-// strings -- the SAME JoinCappedDisplay format ReadsFields/WritesFields/
-// CoveredBy already use) for one routine: table names mined from SQL
+// ADP2 T7: fills ASqlReadsCsv/ASqlWritesCsv (', '-joined CSV strings -- the
+// SAME JoinCappedDisplay format ReadsFields/WritesFields/CoveredBy already
+// use, but since 2.1 N29 with NO cap) for one routine: table names mined from SQL
 // string literals built in its OWN body. ABody is the SAME defProc.body
 // node Analyze already matched for Cyclomatic/AnalyzeReadsWrites -- no
 // second AST scan; ASrc is the file's own byte buffer from TAstParseCache
@@ -3808,8 +3807,8 @@ end;
 //
 // Deduped + SORTED (TStringList Sorted/CaseInsensitive/dupIgnore, mirroring
 // ComputeCoveredBy's Names list) for deterministic output regardless of
-// literal encounter order or which run found a table first, then capped at
-// SQL_TABLE_CAP via JoinCappedDisplay. '' for both when ABody is null (no
+// literal encounter order or which run found a table first, then joined
+// whole via JoinCappedDisplay (cap = MaxInt). '' for both when ABody is null (no
 // matching defProc -- same "absence over a wrong fact" contract Cyclomatic/
 // ReadsFields already follow) or the routine simply builds no recognizable
 // SQL at all.
@@ -3842,8 +3841,8 @@ begin
     try
       ReadsList.AddRange(ReadSet.ToStringArray);
       WritesList.AddRange(WriteSet.ToStringArray);
-      ASqlReadsCsv := JoinCappedDisplay(ReadsList, SQL_TABLE_CAP);
-      ASqlWritesCsv:= JoinCappedDisplay(WritesList, SQL_TABLE_CAP);
+      ASqlReadsCsv := JoinCappedDisplay(ReadsList, MaxInt);   { 2.1 N29: every table; SqlTablesDisplay caps for display }
+      ASqlWritesCsv:= JoinCappedDisplay(WritesList, MaxInt);
     finally
       WritesList.Free;
       ReadsList.Free;

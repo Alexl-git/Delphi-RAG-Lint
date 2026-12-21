@@ -1,0 +1,102 @@
+{
+  "id": "extract-superclass",
+  "title": "extract-superclass",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate",
+  "intro": "Read this when several members of a class belong in a base class of their own. It plans guarded text edits (the base in front of the class, the members moved, the class inheriting it); generic, nested and helper classes work too, and --base-unit puts the base and the pulled bodies in a new unit. --plan prints the edits, --preview-json prints refactor-preview/1, --apply writes through the compile gate. A pull-up that would not compile is refused with a named code and exit 2.",
+  "wikiPage": "extract-superclass",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "extract-superclass",
+      "example": "drag-lint extract-superclass --class <unit.TFoo> --name TFooBase --members A,B --plan --db <db>",
+      "usage": "drag-lint extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "flags": [
+        {
+          "name": "--class",
+          "arg": "<unit.TFoo>"
+        },
+        {
+          "name": "--name",
+          "arg": "<TBase>"
+        },
+        {
+          "name": "--members",
+          "arg": "<a,b,c>"
+        },
+        {
+          "name": "--plan"
+        },
+        {
+          "name": "--preview-json"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--base-unit",
+          "arg": "<Unit>"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--no-compile-gate"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format",
+          "arg": "json"
+        }
+      ]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Extract Superclass...",
+      "steps": ["Open the unit and put the caret on the class name", "Choose drag-lint > Refactor > Extract Superclass...", "Check the Class and Base class fields, tick the Members to pull up, press Preview and read the diff", "Press Apply (it needs the active project and a saved unit) and the editor reloads the changed file"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Extract Superclass...",
+      "steps": ["Put the caret on a class name", "Right-click in the editor, open the drag-lint submenu and choose Extract Superclass...", "Use the dialog as described under Refactor > Extract Superclass..."]
+    },
+    {
+      "type": "mcp",
+      "tool": "extract_superclass"
+    }
+  ],
+  "audience": "both",
+  "pitfalls": ["Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a unit name that exists (base-unit-exists); TBase into an EXISTING unit is not offered", "Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass plans the same-unit form only"],
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.1",
+    "surfaceHash": "5ad4d8b78e47d50345c5a5f55c83ea330912984e711f9cd2165deb9fb2c4ea32"
+  }
+}

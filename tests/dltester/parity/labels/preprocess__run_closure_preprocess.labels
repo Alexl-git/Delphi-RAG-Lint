@@ -1,0 +1,7 @@
+# preprocess__run_closure_preprocess	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF16\scratch\seed\tests__preprocess__run_closure_preprocess.ps1.log
+DEFAULT: selftest closure exited 0 (preprocess wired into the closure)	static+runtime	1	
+DEFAULT (per-config): Win64Only.pas IS discovered (active WIN64 branch survives)	static+runtime	1	
+DEFAULT (per-config): PosixOnly.pas is NOT discovered (inactive POSIX branch blanked)	static+runtime	1	
+NO-PREPROC: selftest closure exited 0	static+runtime	1	
+NO-PREPROC (all-branch): Win64Only.pas IS discovered	static+runtime	1	
+NO-PREPROC (all-branch): PosixOnly.pas IS discovered (raw all-branch scan -- old behaviour)	static+runtime	1	

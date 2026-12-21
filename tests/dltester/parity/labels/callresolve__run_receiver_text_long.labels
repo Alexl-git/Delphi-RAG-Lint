@@ -1,0 +1,19 @@
+index exits 0	static+runtime	1	
+fixture statements located	static+runtime	1	
+the 12-link chain is longer than the old 512 cap	static+runtime	1	
+R1 12-link .MCall: receiver_text is the whole chain	static+runtime	1	
+R1 12-link .MCall: not bound to uRlG.MCall	static+runtime	1	
+R2 12-link .MLen: receiver_text recorded	static+runtime	1	
+R2 12-link .MLen: not bound to uRlG.MLen	static+runtime	1	
+R3 12-link [1]: index-access ref carries the chain	static+runtime	1	
+R4 80-link .MLen past the cap: receiver_text is the (?) sentinel	static+runtime	1	
+R4 80-link .MLen: not bound to uRlG.MLen	static+runtime	1	
+R5 chain ending in .Replace(..).MCall: receiver_text is the whole chain	static+runtime	1	
+R6 typed long chain: receiver_text is the whole chain	static+runtime	1	
+R6 typed long chain: Foo binds uRlN.TNode.Foo (ref + edge)	static+runtime	1	
+PC1 bare N := MLen -> uRlG.MLen	static+runtime	1	
+PC2 short chain receiver_text is S.Replace('a','b')	static+runtime	1	
+PC2 short chain head check	static+runtime	1	
+R7 the iterable fits the cap, <iterable>.GetEnumerator() does not	static+runtime	1	
+R7 three implied for-in refs found	static+runtime	1	
+R7 one cap: GetEnumerator, MoveNext and Current all carry the (?) sentinel	static+runtime	1	

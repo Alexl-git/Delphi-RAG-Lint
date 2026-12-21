@@ -11,18 +11,122 @@
   "surfaces": [
     {
       "type": "cli",
-      "verb": "index"
+      "verb": "index",
+      "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--watch"
+        },
+        {
+          "name": "--interval",
+          "arg": "N"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>",
+          "summary": "consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library."
+        },
+        {
+          "name": "--wait-library",
+          "arg": "<min>"
+        },
+        {
+          "name": "--require-library"
+        },
+        {
+          "name": "--stall-exit-min",
+          "arg": "<min>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--max-file-kb",
+          "arg": "N"
+        },
+        {
+          "name": "--no-use-ignore"
+        },
+        {
+          "name": "--no-sql-ms"
+        },
+        {
+          "name": "--deep"
+        },
+        {
+          "name": "--shallow"
+        },
+        {
+          "name": "--exclude"
+        },
+        {
+          "name": "--exclude-under"
+        },
+        {
+          "name": "--include-only"
+        }
+      ]
     },
     {
       "type": "cli",
-      "verb": "reconcile-project"
+      "verb": "reconcile-project",
+      "usage": "drag-lint reconcile-project <App.dpr|.dproj> [--apply] [--to project|library] [--only <unit,...>] [--db <db>] [--full] [--json] [--config <path>] [--build-config <Release|Debug|name>] [--no-preprocess] - sync project member list; flag stale used units. --only restricts MISSING (and therefore --apply) to a reviewed selection, so a dry run with --only previews exactly what --apply would write. --json carries `applied` (the OUTCOME, false when --apply had nothing to write) plus `backups` and `edited` when --apply is passed. MISSING = used units neither listed nor in the library (registry library path or the manifest library section's include); each is judged by the project's own roots: project unit (fix --apply) or third-party (fix --apply --to library, which adds its folder to that include in --config or the exe-dir drag-lint.json, .bak first). --json items carry owner, suggestedFix and folder",
+      "flags": [
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--to"
+        },
+        {
+          "name": "--only",
+          "arg": "<unit,...>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--full"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--config",
+          "arg": "<path>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<Release|Debug|name>"
+        },
+        {
+          "name": "--no-preprocess"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How does drag-lint find the library path of the Delphi a project targets?",
+      "command": "drag-lint index <path>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "4e8ca8f787dd1aeb7226136e582ceddf8385d4aeabccde89f819efbf12bbc563"
+    "build": "2.0.0",
+    "surfaceHash": "d087c7ef13251389e63ce1a9ee501fb8f39ea87495f144955fa8bc85de9fdd80"
   }
 }

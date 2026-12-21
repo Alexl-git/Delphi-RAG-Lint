@@ -1,7 +1,7 @@
 unit DLT.T3s3.X3ExprArgs;
 
-/// <summary>Twin of run_v163_X3_expr_args.ps1. 1.63 EXT163-RES row X3 (G-79 residual, Q163-5 = A): the overload pick of a call whose argument is an EXPRESSION with a knowable type (TWriter.WriteB overloads Byte / Integer / string): `W.WriteB(fX.ToByte)` and `W.WriteB(S.Trim)` are certain, `W.WriteB(a + b)` stays ambiguous.</summary>
-/// <remarks>Same 5 checks as the runner (positive controls 58 and 61, X3 57 and 59, negative 60 -> 5 tests). Fixture tests\fixtures\v163\x3-expr-args is copied into a scratch folder and indexed by a SPAWNED engine; the call edges come from `sql --json`. Category t3s3.</remarks>
+/// <summary>Twin of run_v163_X3_expr_args.ps1. 1.63 EXT163-RES row X3 (G-79 residual, Q163-5 = A): the overload pick of a call whose argument is an EXPRESSION with a knowable type (TWriter.WriteB overloads Byte / Integer / string): `W.WriteB(fX.ToByte)` and `W.WriteB(S.Trim)` are certain; since 2.1 EXPRTYPE `W.WriteB(a + b)` (a, b: Integer) is certain on the Integer overload too, as the compiler picks it (until 2.1 it stayed ambiguous).</summary>
+/// <remarks>Same 5 checks as the runner (positive controls 58 and 61, X3 57 and 59, EXPRTYPE 60 -> 5 tests). Fixture tests\fixtures\v163\x3-expr-args is copied into a scratch folder and indexed by a SPAWNED engine; the call edges come from `sql --json`. Category t3s3.</remarks>
 
 interface
 
@@ -54,7 +54,7 @@ begin
     FRec.Add('positive control 61 WriteB(bVar) -> Byte certain', AtLine(R, 61) = 'certain (const A: Byte)', AtLine(R, 61));  // dl:ok large-magic-number@028d, magic-literal@028d -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('X3 57 WriteB(fX.ToByte) -> Byte certain', AtLine(R, 57) = 'certain (const A: Byte)', AtLine(R, 57));  // dl:ok large-magic-number@6eb5, magic-literal@6eb5 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
     FRec.Add('X3 59 WriteB(S.Trim) -> string certain', AtLine(R, 59) = 'certain (const A: string)', AtLine(R, 59));  // dl:ok large-magic-number@e643, magic-literal@e643 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-    FRec.Add('negative 60 WriteB(a + b) stays ambiguous', StartsText('ambiguous', AtLine(R, 60)), AtLine(R, 60));  // dl:ok magic-literal@b5fb -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+    FRec.Add('EXPRTYPE 60 WriteB(a + b) -> Integer certain', AtLine(R, 60) = 'certain (const A: Integer)', AtLine(R, 60));  // dl:ok magic-literal@b5fb -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
   finally
     Fx.Free;
   end;
@@ -72,7 +72,7 @@ end;
 
 initialization
   TC4Registry.Add('T1X3ExprArgsCheck', ['positive control 58 WriteB(GetB) -> Byte certain', 'positive control 61 WriteB(bVar) -> Byte certain',
-    'X3 57 WriteB(fX.ToByte) -> Byte certain', 'X3 59 WriteB(S.Trim) -> string certain', 'negative 60 WriteB(a + b) stays ambiguous']);
+    'X3 57 WriteB(fX.ToByte) -> Byte certain', 'X3 59 WriteB(S.Trim) -> string certain', 'EXPRTYPE 60 WriteB(a + b) -> Integer certain']);
   TDUnitX.RegisterTestFixture(TDLT3s3X3ExprArgsTest);
 
 end.

@@ -1,0 +1,2 @@
+THygCwdStrayTests.PlantedCwdLeakIsFlagged	the guard lister (runner: Get-ChildItem of the cwd; twin: Strays directory listing) filtered to match nothing	twin failed 1 of 2 (the planted-leak control); runner failed the same control (exit 1)
+TDLT4cs1BatterySkipVerifiedGuardTest.T1SkipVerifiedCheck	tests\run_battery.ps1 with the -SkipVerified filter keeping the listed runners	twin failed 4 of 9 (absolute path, relative path, keeps-every-other, count); runner failed the same 4 (exit 1)

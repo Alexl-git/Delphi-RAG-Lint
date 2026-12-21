@@ -63,6 +63,17 @@ function RecentProjects(const pJson: string): TArray<string>;
 /// <summary>Saves an output as text.</summary>
 /// <param name="pFile">The target file; an existing file is replaced.</param>
 /// <param name="pText">The output as the window shows it.</param>
+/// <summary>Whether the user said "Always run without asking" before a command that changes files.</summary>
+/// <param name="pJson">The state.</param>
+/// <returns>True only when the state holds a JSON true for it; nothing, damage or any other value asks.</returns>
+function AlwaysRunWrites(const pJson: string): Boolean;
+
+/// <summary>Remembers, or revokes, the permanent yes to a command that changes files.</summary>
+/// <param name="pJson">The state so far.</param>
+/// <param name="pOn">True = never ask again; False = ask again (the revoke).</param>
+/// <returns>The new state; every other entry is kept.</returns>
+function SetAlwaysRunWrites(const pJson: string; pOn: Boolean): string;
+
 procedure SaveOutput(const pFile, pText: string);
 
 implementation
@@ -77,6 +88,7 @@ const
   KEY_LAST = 'last';
   KEY_PROJECTS = 'projects';
   KEY_RECENT = 'recent';
+  KEY_ALWAYS_WRITES = 'alwaysRunWrites';
 
 function HistoryFile: string;
 begin
@@ -250,6 +262,34 @@ begin
   try
     if not State.TryGetValue<string>(KEY_LAST, Result) then
       Result := '';
+  finally
+    State.Free;
+  end;
+end;
+
+function AlwaysRunWrites(const pJson: string): Boolean;
+var
+  State: TJSONObject;
+  Found: TJSONValue;
+begin
+  State := StateOf(pJson);
+  try
+    Found := MemberOf(State, KEY_ALWAYS_WRITES);
+    Result := Found is TJSONTrue;
+  finally
+    State.Free;
+  end;
+end;
+
+function SetAlwaysRunWrites(const pJson: string; pOn: Boolean): string;
+var
+  State: TJSONObject;
+begin
+  State := StateOf(pJson);
+  try
+    State.RemovePair(KEY_ALWAYS_WRITES).Free;
+    State.AddPair(KEY_ALWAYS_WRITES, TJSONBool.Create(pOn));
+    Result := State.ToJSON;
   finally
     State.Free;
   end;

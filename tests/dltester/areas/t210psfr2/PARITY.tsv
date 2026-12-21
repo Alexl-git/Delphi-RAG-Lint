@@ -1,0 +1,11 @@
+# PSFR2 (2.1) -- remaining PS runners retired into twins that already existed; proof rows (PARITY / RED / TWINNED) live here, AGREE in parity\AGREE.tsv
+autotest__run_featuregen_tests	the test runner builds (gated dcc)	TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck	exe	check-for-check
+autotest__run_featuregen_tests	the test exe exists	TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck	exe	check-for-check
+autotest__run_featuregen_tests	no unexpected SKIP line	TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck	exe	check-for-check
+autotest__run_featuregen_tests	a summary line (the runner did not crash)	TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck	exe	check-for-check
+autotest__run_featuregen_tests	exit 0 and fail=0	TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_golden	OrmGenTests builds (gated dcc)	TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_golden	the test exe exists	TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_golden	ORMGEN UNIT: SUMMARY fail=0 and exit 0	TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_golden	ORMGEN DRIFT CONTROL: unlisted and stale drift both fail	TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	exe	check-for-check
+autotest__run_fieldrepo_ormgen_golden	ORMGEN GOLDEN: text outside the DB-RAD regions unchanged (or SKIP without a connection / ORM3)	TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	exe	check-for-check

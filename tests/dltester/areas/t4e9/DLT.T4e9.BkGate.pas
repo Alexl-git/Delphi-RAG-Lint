@@ -151,10 +151,12 @@ begin
   var Fx: TT4e9Fx:= TT4e9Fx.Create('t4e9bkgate');
   try
     try
-      var Rf: string:= TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(PLUGIN_SRC), 'DragLint.Plugin.RefactorForm.pas'));
+      var Rf: string:= TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(PLUGIN_SRC), 'DragLint.Plugin.RefactorRun.pas'));
       var M: TMatch:= TRegEx.Match(Rf, 'REFACTOR_APPLY_STALL_MS\s*=\s*(\d+)', [roIgnoreCase]);
       FRec.Add(C_B20A, M.Success and (StrToInt(M.Groups[1].Value) > STALL_MIN_MS), M.Value);
-      FRec.Add(C_B20B, C4Cnt(Rf, 'end, REFACTOR_APPLY_STALL_MS\)') = 2, 'count ' + C4Cnt(Rf, 'end, REFACTOR_APPLY_STALL_MS\)').ToString);
+      { 2.1 F05: both dialogs are the shared TRefactorDialog; its one Apply run takes the long budget }
+      var Rd: string:= TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(PLUGIN_SRC), 'DragLint.Plugin.RefactorDialog.pas'));
+      FRec.Add(C_B20B, C4Cnt(Rd, 'else REFACTOR_APPLY_STALL_MS\)') = 1, 'count ' + C4Cnt(Rd, 'else REFACTOR_APPLY_STALL_MS\)').ToString);
       Randomize;
       var PingHost: string:= Format('127.%d.%d.%d', [2 + Random(248), 2 + Random(248), 2 + Random(248)]);  // dl:ok magic-literal@77f5, large-magic-number@77f5 -- REVIEWED 2026-12-08 DTEST4E-LINT: test expectation value (count, size, limit or code page) of the checked runner scenario
       try

@@ -10,15 +10,22 @@ interface
 uses
   System.Classes,
   System.SysUtils,
+  Winapi.Messages,
   System.Generics.Collections,
+  Vcl.ComCtrls,
   Vcl.Controls,
   Vcl.ExtCtrls,
   Vcl.Forms,
+  Vcl.Menus,
   Vcl.StdCtrls,
   DRagLint.Console.Model,
+  DRagLint.Console.SettingsTab,
+  DRagLint.Console.McpTab,
   DRagLint.Console.Runner,
   DRagLint.Console.ProjectBar,
   DRagLint.Console.CommandList,
+  DRagLint.Console.SearchBox,
+  DragLint.Plugin.CommandSearch,
   DRagLint.Console.ParamForm,
   DRagLint.Console.RunPanel;
 
@@ -49,6 +56,7 @@ type
   TDLConsoleForm = class(TForm)
     splCommands: TSplitter;
     ProjectBar: TDLProjectBar;
+    SearchBox: TDLSearchBox;
     CommandList: TDLCommandList;
     pnlWork: TPanel;
     splParams: TSplitter;
@@ -56,20 +64,43 @@ type
     RunPanel: TDLRunPanel;
     lblStatus: TStaticText;
     tmrPoll: TTimer;
-    /// <summary>Reads the command line switches and looks for the engine.</summary>
+    pcMain: TPageControl;
+    tsCommands: TTabSheet;
+    tsSettings: TTabSheet;
+    tsMcp: TTabSheet;
+    mnuMain: TMainMenu;
+    mniOptions: TMenuItem;
+    mniAskBeforeWrites: TMenuItem;
+    mniSettings: TMenuItem;
+    /// <summary>Options > Settings: shows the Settings tab.</summary>
+    /// <param name="Sender">The menu item.</param>
+    procedure mniSettingsClick(Sender: TObject);
+    /// <summary>Re-reads the plugin's settings when the Settings tab is shown, so a change made in the IDE since shows.</summary>
+    /// <param name="Sender">The page control.</param>
+    procedure pcMainChange(Sender: TObject);
+    /// <summary>Options > Ask before a command that changes files: unticking it is the permanent yes, ticking it revokes that yes.</summary>
+    /// <param name="Sender">The menu item (it has already changed its tick).</param>
+    procedure mniAskBeforeWritesClick(Sender: TObject);
+    /// <summary>Reads the command line switches, registers the console as the option frames' host and looks for the engine.</summary>
     /// <param name="Sender">The form.</param>
     procedure FormCreate(Sender: TObject);
-    /// <summary>Ends every engine question this window started.</summary>
+    /// <summary>Ends every engine question this window started and withdraws the option frames' host.</summary>
     /// <param name="Sender">The form.</param>
     procedure FormDestroy(Sender: TObject);
     /// <summary>Moves answers of the small engine questions into the window.</summary>
     /// <param name="Sender">The timer.</param>
     procedure tmrPollTimer(Sender: TObject);
+    /// <summary>Ctrl+K and Ctrl+F put the cursor in the command search box.</summary>
+    /// <param name="pMsg">The key message.</param>
+    /// <param name="pHandled">Set when the key was taken.</param>
+    procedure FormShortCut(var pMsg: TWMKey; var pHandled: Boolean);
   strict private
     FEngineHint: string;
     FEngine: string;
     FTestNames: Boolean;
     FStateFile: string;
+    FSettingsTab: TDLSettingsTab;
+    FMcpTab: TDLMcpTab;
     FState: string;
     FCommandsFile: string;
     FSaveTo: string;
@@ -89,7 +120,12 @@ type
     procedure CommandPicked(pSender: TObject; pIndex: Integer);
     procedure FieldsChanged(pSender: TObject);
     procedure ShowCommand;
+    procedure LoadSearch;
+    procedure SearchRun(pSender: TObject; const pCommand: TDLCatalogCommand);
     procedure RunStatus(const pText: string);
+    procedure ShowAlwaysRunWrites(pOn: Boolean);
+    procedure SettingsAskChanged(pSender: TObject);
+    procedure RememberAlwaysRunWrites(pSender: TObject);
   end;
 
 var
@@ -107,7 +143,10 @@ uses
   DRagLint.Console.Engine,
   DRagLint.Console.Help,
   DRagLint.Console.History,
-  DRagLint.Console.Ui;
+  DRagLint.Console.HostContext,
+  DRagLint.Console.OpenAt,
+  DRagLint.Console.Ui,
+  DragLint.Plugin.HostContext;
 
 const
   SWITCH_ENGINE = '--engine';
@@ -117,6 +156,8 @@ const
   SWITCH_SAVE_TO = '--save-to';
   SWITCH_COMMANDS = '--commands';
   SWITCH_URL_LOG = '--url-log';
+  SWITCH_OPEN_LOG = '--open-log';
+  SWITCH_OPEN_WITH = '--open-with';
   PROP_MAIN = 'MainForm';
 
 { TDLQuestion }
@@ -147,19 +188,35 @@ end;
 procedure TDLConsoleForm.FormCreate(Sender: TObject);
 begin
   FQuestions := TObjectList<TDLQuestion>.Create(True);
+  { R18: the plugin's option frames see the project in the project bar as the active project }
+  DLSetHostContext(TDLConsoleHostContext.Create(function: string begin Result := ProjectBar.Project; end));
+  ReadSwitches;
+  SetTestNames(FTestNames);
+  FSettingsTab := TDLSettingsTab.CreateIn(tsSettings);
+  FSettingsTab.Align := alClient;
+  FSettingsTab.LoadFromStore;
+  FSettingsTab.OnAskChanged := SettingsAskChanged;
+  FMcpTab := TDLMcpTab.CreateIn(tsMcp);
+  FMcpTab.Align := alClient;
   ProjectBar.OnOpenProject := ProjectOpenRequested;
   ProjectBar.OnDbChange := DbChanged;
   ProjectBar.OnReloadEngine := ReloadEngine;
   CommandList.OnPick := CommandPicked;
+  SearchBox.Attach(CommandList);
+  SearchBox.OnRun := SearchRun;
   ParamForm.OnChange := FieldsChanged;
   RunPanel.OnStatus := RunStatus;
   RunPanel.OnCommandRun := CommandRun;
-  ReadSwitches;
+  RunPanel.OnAlwaysRunChanged := RememberAlwaysRunWrites;
   LoadState;
+  ShowAlwaysRunWrites(AlwaysRunWrites(FState));
   RunPanel.SaveTarget := FSaveTo;
-  SetTestNames(FTestNames);
   if FTestNames then
+  begin
     MarkTree(Self);
+    FSettingsTab.MarkPages;
+    FMcpTab.MarkForTests;
+  end;
   LoadEngine;
   if ProjectBar.Project <> '' then
     OpenProject;
@@ -170,6 +227,7 @@ end;
 procedure TDLConsoleForm.FormDestroy(Sender: TObject);
 begin
   tmrPoll.Enabled := False;
+  DLSetHostContext(nil); { the host's getter reads ProjectBar, which goes with this form }
   FreeAndNil(FQuestions);
 end;
 
@@ -191,7 +249,11 @@ begin
     else if SameText(ParamStr(I - 1), SWITCH_COMMANDS) then
       FCommandsFile := ParamStr(I)
     else if SameText(ParamStr(I - 1), SWITCH_URL_LOG) then
-      SetUrlLog(ParamStr(I));
+      SetUrlLog(ParamStr(I))
+    else if SameText(ParamStr(I - 1), SWITCH_OPEN_LOG) then
+      SetOpenLog(ParamStr(I))
+    else if SameText(ParamStr(I - 1), SWITCH_OPEN_WITH) then
+      SetOpenCommand(ParamStr(I));
 end;
 
 { What the window remembers: the file of --state, else the user's own; a test run (--test-names) without --state keeps nothing,
@@ -220,6 +282,48 @@ begin
   end;
 end;
 
+{ The permanent yes to a command that changes files lives in the state file, beside the history. It is shown by the
+  Options item (ticked = the console asks) and obeyed by the run panel. A console without a state file (a test run)
+  keeps it for the session only. }
+procedure TDLConsoleForm.ShowAlwaysRunWrites(pOn: Boolean);
+begin
+  RunPanel.AlwaysRunWrites := pOn;
+  mniAskBeforeWrites.Checked := not pOn;
+  FSettingsTab.AskBeforeWrites := not pOn;
+  if FStateFile <> '' then
+  begin
+    FState := SetAlwaysRunWrites(FState, pOn);
+    SaveState;
+  end;
+end;
+
+procedure TDLConsoleForm.RememberAlwaysRunWrites(pSender: TObject);
+begin
+  ShowAlwaysRunWrites(RunPanel.AlwaysRunWrites);
+end;
+
+procedure TDLConsoleForm.SettingsAskChanged(pSender: TObject);
+begin
+  ShowAlwaysRunWrites(not FSettingsTab.AskBeforeWrites);
+end;
+
+procedure TDLConsoleForm.mniSettingsClick(Sender: TObject);
+begin
+  pcMain.ActivePage := tsSettings;
+  pcMainChange(pcMain);
+end;
+
+procedure TDLConsoleForm.pcMainChange(Sender: TObject);
+begin
+  if pcMain.ActivePage = tsSettings then
+    FSettingsTab.LoadFromStore;
+end;
+
+procedure TDLConsoleForm.mniAskBeforeWritesClick(Sender: TObject);
+begin
+  ShowAlwaysRunWrites(not mniAskBeforeWrites.Checked);
+end;
+
 procedure TDLConsoleForm.RememberProject(const pProject: string);
 begin
   if FStateFile = '' then
@@ -246,6 +350,7 @@ var
 begin
   FEngine := LocateEngine(FEngineHint, TPath.GetDirectoryName(ParamStr(0)), Tried);
   RunPanel.Engine := FEngine;
+  FMcpTab.Configure(FEngine, ProjectBar.Db);
   if FEngine = '' then
     ProjectBar.EngineText := 'engine not found; tried: ' + string.Join('; ', Tried)
   else
@@ -262,13 +367,17 @@ begin
       { console-commands.json beside the engine, else the engine's own --help }
       FForms := if FCommandsFile <> '' then ParseCommandsJson(TFile.ReadAllText(FCommandsFile)) else LoadForms(FEngine, '');
       if FForms <> nil then
-        CommandList.SetForms(FForms)
+      begin
+        CommandList.SetForms(FForms);
+        LoadSearch;
+      end
       else
         Ask('--help',
           procedure(pExit: Integer; pText: string)
           begin
             FForms := LoadForms(FEngine, pText);
             CommandList.SetForms(FForms);
+            LoadSearch;
             if FForms = nil then
               lblStatus.Caption := Format('the engine printed no command list (exit %d)', [pExit]);
           end);
@@ -330,6 +439,7 @@ end;
 procedure TDLConsoleForm.DbChanged(pSender: TObject);
 begin
   ParamForm.RefreshDefaults(ProjectBar.Project, ProjectBar.Db);
+  FMcpTab.Configure(FEngine, ProjectBar.Db);
 end;
 
 procedure TDLConsoleForm.CommandPicked(pSender: TObject; pIndex: Integer);
@@ -367,6 +477,40 @@ begin
       FQuestions.Remove(Question)
     else
       Inc(I);
+  end;
+end;
+
+{ The search catalogue: console-commands.json (verbs and IDE menu items), else the commands the list holds. }
+procedure TDLConsoleForm.LoadSearch;
+begin
+  SearchBox.SetCatalog(LoadCatalog(if FCommandsFile <> '' then FCommandsFile else CommandsFileFor(FEngine)), FForms);
+end;
+
+{ Enter on a verb picks it in the command list, as a click there does; a menu item belongs to the IDE. }
+procedure TDLConsoleForm.SearchRun(pSender: TObject; const pCommand: TDLCatalogCommand);
+var
+  I: Integer;
+begin
+  if pCommand.Kind = ckMenu then
+  begin
+    lblStatus.Caption := 'IDE only: ' + pCommand.Path;
+    Exit;
+  end;
+  for I := 0 to High(FForms) do
+    if SameText(FForms[I].Words, pCommand.Path) then
+    begin
+      CommandList.SelectForm(I);
+      Exit;
+    end;
+  lblStatus.Caption := 'not in this engine: ' + pCommand.Path;
+end;
+
+procedure TDLConsoleForm.FormShortCut(var pMsg: TWMKey; var pHandled: Boolean);
+begin
+  if ((pMsg.CharCode = Ord('K')) or (pMsg.CharCode = Ord('F'))) and (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) >= 0) then
+  begin
+    SearchBox.FocusBox;
+    pHandled := True;
   end;
 end;
 

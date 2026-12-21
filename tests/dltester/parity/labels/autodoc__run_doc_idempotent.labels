@@ -1,0 +1,7 @@
+# autodoc__run_doc_idempotent	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_idempotent.ps1.log
+IDEMPOTENT: file bytes identical after run 2 vs run 1	static+runtime	1	
+run1: action = created	static+runtime	1	
+run1: applied = true	static+runtime	1	
+run2: action = unchanged	static+runtime	1	
+run2: applied = false	static+runtime	1	
+run2: edits = 0	static+runtime	1	

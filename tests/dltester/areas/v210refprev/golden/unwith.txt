@@ -1,0 +1,15 @@
+file RpUnit.pas ansi crlf
+@@ -36,11 +36,8 @@
+   Total:= 0;
+   Total:= Total + 1;
+   Total:= Total + 2;
+-  with P do
+-  begin
+-    X:= Total;
+-    Y:= RpOldName(X);
+-  end;
++  P.X:= Total;
++  P.Y:= RpOldName(P.X);
+   Writeln(P.X + P.Y);
+ end;
+ 

@@ -55,7 +55,11 @@ begin
   end;
   for var S: string in XcPlanReport(AFinding.FilePath, Plan) do
     Writeln(ErrOutput, S);
-  if not Plan.Ok then Exit;
+  if not Plan.Ok then
+  begin
+    NoteFixRefusal(Plan.Refusal); { 2.1 F01B: the refactor-preview/1 of lint --fix says why }
+    Exit;
+  end;
   GPlanned.Add(LowerCase(AFinding.FilePath) + '|' + Plan.Literal);
   GPlanned.Add('name|' + LowerCase(AFinding.FilePath) + '|' + LowerCase(Plan.Name));
   Result:= XcPlanEdits(AFinding.FilePath, Plan);

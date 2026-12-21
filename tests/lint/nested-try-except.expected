@@ -1,0 +1,4 @@
+# the inner try..except of Nested (10) fires; Flat (22) and the try..finally inside a try..except (32) must not
+nested-try-except 10
+!nested-try-except 22
+!nested-try-except 32

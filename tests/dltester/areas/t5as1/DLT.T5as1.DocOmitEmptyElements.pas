@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('no empty summary anywhere', 'c01')]
     [TestCase('no empty returns anywhere', 'c02')]
     [TestCase('no TODO placeholder was substituted for an omitted element', 'c03')]

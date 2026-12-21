@@ -1,0 +1,10 @@
+# autotest__run_v1523_RENAME_GATE_sibling	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF08/scratch/seed\tests__autotest__run_v1523_RENAME_GATE_sibling.ps1.log
+g1 setup: B.sqlite does not exist	static+runtime	1	
+g3 --plan: exit 0, the also: line names B, nothing written	static+runtime	1	
+g1 B breaks after, A alone passes: [compile-error] naming B, exit 1	static+runtime	1	
+g1 rolled back: sources byte-identical	static+runtime	1	
+g2 apply: exit 0	static+runtime	1	
+g2 renamed in uShared and uA	static+runtime	1	
+g2 the gate built both projects, naming B	static+runtime	1	
+g2 a note says B has no index	static+runtime	1	
+g4 control: a unit only A compiles: renamed, exit 0, one project, B not named	static+runtime	1	

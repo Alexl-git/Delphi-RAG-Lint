@@ -16,7 +16,8 @@ unit DRagLint.Report.Health;
 interface
 
 uses
-  System.Generics.Collections;
+  System.Generics.Collections,
+  DRagLint.Graph.Community;
 
 const
   /// <summary>Rows each section shows when --limit is not given.</summary>
@@ -43,6 +44,27 @@ const
   REASON_AGAINST_FLOW = 'against-flow';
   /// <summary>Surprise reason: two sizeable, unrelated folders touch at one or two call sites only.</summary>
   REASON_RARE_LINK = 'rare-link';
+  /// <summary>Surprise reason: the only link between two communities (DRagLint.Graph.Community), light enough to be a bridge.</summary>
+  REASON_CROSS_COMMUNITY = 'cross-community';
+  /// <summary>Pairs of surprising connections that get a call-path question and a key path: the first two of the list
+  /// get a key path.</summary>
+  KEY_PATH_TOP = 2;
+  /// <summary>The hop cap of a key path and of the call-path question lines.</summary>
+  KEY_PATH_MAX_DEPTH = 8;
+  /// <summary>God nodes that get a butterfly question.</summary>
+  NEXT_BUTTERFLY_TOP = 3;
+  /// <summary>Question kind: `ask butterfly` on a god node.</summary>
+  NEXT_KIND_BUTTERFLY = 'butterfly';
+  /// <summary>Question kind: `call-path` between the two ends of a surprising connection.</summary>
+  NEXT_KIND_CALL_PATH = 'call-path';
+  /// <summary>Question kind: `cycles --plan` when the units form a cycle.</summary>
+  NEXT_KIND_CYCLES = 'cycles';
+  /// <summary>Question kind: `ask architecture` on the biggest community.</summary>
+  NEXT_KIND_ARCHITECTURE = 'architecture';
+  /// <summary>Key path step: a call edge.</summary>
+  VIA_CALL = 'call';
+  /// <summary>Key path step: a uses link between two units.</summary>
+  VIA_USES = 'uses';
 
 type
   /// <summary>One routine of the project's own code (a call-graph node).</summary>
@@ -168,6 +190,30 @@ type
     Surprising: Boolean;
   end;
 
+  /// <summary>One "question to ask next": a drag-lint command line that runs as written.</summary>
+  THealthNextStep = record
+    /// <summary>NEXT_KIND_BUTTERFLY, NEXT_KIND_CALL_PATH, NEXT_KIND_CYCLES or NEXT_KIND_ARCHITECTURE.</summary>
+    Kind: string;
+    /// <summary>The command line, starting with drag-lint; --db names the index when the report knows it.</summary>
+    Command: string;
+    /// <summary>Why the report suggests it.</summary>
+    Why: string;
+  end;
+
+  /// <summary>The key path of one surprising pair.</summary>
+  THealthKeyPath = record
+    /// <summary>The first end (the caller, or the first unit in key order).</summary>
+    FromName: string;
+    /// <summary>The second end.</summary>
+    ToName: string;
+    /// <summary>VIA_CALL or VIA_USES.</summary>
+    Via: string;
+    /// <summary>Links on the path.</summary>
+    Hops: Integer;
+    /// <summary>The names on the path, FromName first.</summary>
+    Path: TArray<string>;
+  end;
+
   /// <summary>The analysed health report. Owns its lists.</summary>
   /// <remarks>
   /// Every list is sorted deterministically (see AnalyzeHealth); not thread-safe.
@@ -191,6 +237,9 @@ type
     FRoot: string;
     FNodeThreshold: THealthThreshold;
     FUnitThreshold: THealthThreshold;
+    FCommunities: TCommunityResult;
+    FDbPath: string;
+    FCycleGroups: Integer;
   public
     /// <summary>The input's counts, copied.</summary>
     property Excluded: THealthExcluded read FExcluded write FExcluded;
@@ -208,6 +257,12 @@ type
     property NodeThreshold: THealthThreshold read FNodeThreshold write FNodeThreshold;
     /// <summary>The unit-level threshold.</summary>
     property UnitThreshold: THealthThreshold read FUnitThreshold write FUnitThreshold;
+    /// <summary>The unit communities (DRagLint.Graph.Community) the caller found; Computed = False leaves the section out.</summary>
+    property Communities: TCommunityResult read FCommunities write FCommunities;
+    /// <summary>The index the report was made from; names --db in the questions. '' leaves --db out.</summary>
+    property DbPath: string read FDbPath write FDbPath;
+    /// <summary>Cycle groups of units (the cycles verb); the caller counts them. 0 = no cycles question.</summary>
+    property CycleGroups: Integer read FCycleGroups write FCycleGroups;
     /// <summary>Constructor: creates the report with empty lists.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
@@ -265,9 +320,12 @@ function HealthRole(pFanIn, pFanOut: Integer): string;  // dl:ok unused-public-s
 /// </remarks>
 function AnalyzeHealth(const pInput: THealthInput): THealthReport;
 
-/// <summary>The report as text: scope, excluded, god nodes, god units, surprising connections.</summary>
+/// <summary>The report as text: scope, excluded, god nodes, god units, surprising connections, and, when the caller set
+/// computed communities, the graph header line, the cross-community kind of surprise, the communities and the isolated
+/// units.</summary>
 /// <param name="pReport">The analysed report.</param>
-/// <param name="pTop">Rows per section; below 1 = HEALTH_DEFAULT_TOP. A cut section says how many it omitted.</param>
+/// <param name="pTop">Rows per section (communities, and members per community); below 1 = HEALTH_DEFAULT_TOP. A cut section
+/// says how many it omitted.</param>
 /// <returns>The text, CRLF lines.</returns>
 function HealthToText(const pReport: THealthReport; pTop: Integer): string;
 
@@ -277,7 +335,11 @@ function HealthToText(const pReport: THealthReport; pTop: Integer): string;
 /// <returns>{schema, scope{own_files,routines,edges,rule,root}, excluded{library_files,library_routines,
 /// calls_into_library,external_calls}, god_nodes{threshold,mean,sd,connected,total,omitted,rows[{name,unit,path,
 /// line,fan_in,fan_out,degree,role}]}, god_units{...same}, surprising{total,omitted,rows[{reason,from_cluster,
-/// to_cluster,caller,callee,path,line,pair_calls,reverse_calls}]}}.</returns>
+/// to_cluster,caller,callee,path,line,pair_calls,reverse_calls}]}, communities[{id,size,cohesion,inside,outside,label,folder,
+/// omitted,members[]}], stats{nodes,edges,communities,library_excluded}, isolated{total,omitted,rows[unit names]} (all three only
+/// when the caller set computed communities; capped by pTop as the text). With communities, surprising rows also hold the
+/// cross-community kind (caller/callee = the two units, from_cluster/to_cluster = community labels, pair_calls = link
+/// weight, plus from_community/to_community).</returns>
 function HealthToJson(const pReport: THealthReport; pTop: Integer): string;
 
 /// <summary>The folder map as Graphviz DOT through the shared report DOT writer (DRagLint.Report.DotGraph).</summary>
@@ -554,7 +616,7 @@ begin
         PairCalls.AddOrSetValue(Key, ValueOf(PairCalls, Key) + 1);
       end;
     end;
-    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31  // dl:ok nativeint-truncation@2789 -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
+    Rep.Edges:= Integer(Edges.Count); // an in-memory list, far below 2^31  // dl:ok nativeint-truncation@2789 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
 
     { god nodes }
     for I:= 0 to High(pInput.Nodes) do
@@ -609,6 +671,18 @@ begin
   end;
 end;
 
+/// <summary>The cross-community surprises of a report: the bridges of its computed communities.</summary>
+function CrossCount(const pReport: THealthReport): Integer;
+begin
+  Result:= if pReport.Communities.Computed then Length(pReport.Communities.Bridges) else 0;
+end;
+
+/// <summary>The label of a community by id, for a surprise row.</summary>
+function CommunityLabel(const pReport: THealthReport; pId: Integer): string;
+begin
+  Result:= pReport.Communities.Communities[pId].Caption;
+end;
+
 /// <summary>The cap of a section: pTop, or the default below 1.</summary>
 function TopOf(pTop: Integer): Integer;
 begin
@@ -646,14 +720,192 @@ begin
       R.Path, R.Line]).AppendLine;
     Inc(Shown);
   end;
-  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);  // dl:ok nativeint-truncation@cb30 -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
+  AppendCap(pSb, Shown, Integer(pRows.Count), pCap);  // dl:ok nativeint-truncation@cb30 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+end;
+
+type
+  { the two ends of one surprising pair, in report order }
+  THealthPairEnds = record
+    FromName, ToName, Via, Reason: string;
+  end;
+
+function NewEnds(const pFrom, pTo, pVia, pReason: string): THealthPairEnds;
+begin
+  Result.FromName:= pFrom;
+  Result.ToName:= pTo;
+  Result.Via:= pVia;
+  Result.Reason:= pReason;
+end;
+
+function NewStep(const pKind, pCommand, pWhy: string): THealthNextStep;
+begin
+  Result.Kind:= pKind;
+  Result.Command:= pCommand;
+  Result.Why:= pWhy;
+end;
+
+function NewKeyPath(const pFrom, pTo, pVia: string; pHops: Integer; const pPath: TArray<string>): THealthKeyPath;
+begin
+  Result.FromName:= pFrom;
+  Result.ToName:= pTo;
+  Result.Via:= pVia;
+  Result.Hops:= pHops;
+  Result.Path:= pPath;
+end;
+
+{ the surprising pairs: folder kinds first (the order of the list), then the bridges between communities }
+function PairEnds(const pReport: THealthReport): TArray<THealthPairEnds>;
+begin
+  Result:= nil;
+  for var S in pReport.Surprises do
+    Result:= Result + [NewEnds(S.Caller, S.Callee, VIA_CALL, S.Reason)];
+  for var B in pReport.Communities.Bridges do
+    Result:= Result + [NewEnds(B.FromName, B.ToName, VIA_USES, REASON_CROSS_COMMUNITY)];
+end;
+
+{ a path or name as one word of a command line }
+function CommandWord(const pText: string): string;
+begin
+  Result:= if (pText = '') or (pText.IndexOfAny([' ', '"']) >= 0) then '"' + pText.Replace('"', '''') + '"' else pText;
+end;
+
+/// <summary>The "questions to ask next" of a report: drag-lint commands, in this order: `ask butterfly` on the top
+/// NEXT_BUTTERFLY_TOP god nodes, `call-path` for each surprising pair (folder kinds first, then cross-community),
+/// `cycles --plan` when CycleGroups &gt; 0, `ask architecture` on the most used unit of the biggest community.</summary>
+/// <param name="pReport">The analysed report.</param>
+/// <param name="pTop">Call-path questions; below 1 = HEALTH_DEFAULT_TOP.</param>
+/// <returns>The questions; empty unless the report has computed communities and at least one thing to ask. Derived from
+/// the report only (no AI, no database access); every command is read-only.</returns>
+function HealthNextSteps(const pReport: THealthReport; pTop: Integer): TArray<THealthNextStep>;
+begin
+  Result:= nil;
+  if not pReport.Communities.Computed then
+    Exit;
+  var Db:= if pReport.DbPath = '' then '' else ' --db ' + CommandWord(pReport.DbPath);
+  for var I:= 0 to Min(NEXT_BUTTERFLY_TOP, pReport.GodNodes.Count) - 1 do
+  begin
+    var G:= pReport.GodNodes[I];
+    Result:= Result + [NewStep(NEXT_KIND_BUTTERFLY, 'drag-lint ask butterfly --target ' +
+      CommandWord(G.Name) + Db, Format('god node %s: degree %d, role %s', [G.Name, G.FanIn + G.FanOut, G.Role]))];
+  end;
+  var Pairs:= PairEnds(pReport);
+  for var I:= 0 to Min(TopOf(pTop), Length(Pairs)) - 1 do
+    Result:= Result + [NewStep(NEXT_KIND_CALL_PATH, Format('drag-lint call-path --from %s --to %s ' +
+      '--max-depth %d', [CommandWord(Pairs[I].FromName), CommandWord(Pairs[I].ToName), KEY_PATH_MAX_DEPTH]) + Db,
+      Format('%s: %s -- %s', [Pairs[I].Reason, Pairs[I].FromName, Pairs[I].ToName]))];
+  if pReport.CycleGroups > 0 then
+    Result:= Result + [NewStep(NEXT_KIND_CYCLES, 'drag-lint cycles --plan' + Db,
+      Format('%d cycle group(s) of units', [pReport.CycleGroups]))];
+  if pReport.Communities.Communities <> nil then
+  begin
+    var Biggest:= pReport.Communities.Communities[0];
+    Result:= Result + [NewStep(NEXT_KIND_ARCHITECTURE, 'drag-lint ask architecture --target ' +
+      CommandWord(Biggest.Members[0]) + Db, Format('the biggest community: %d members, %s', [Biggest.Size,
+      Biggest.Caption]))];
+  end;
+end;
+
+/// <summary>The key paths of a report: one per each of the first KEY_PATH_TOP surprising pairs (folder kinds first, then
+/// cross-community).</summary>
+/// <param name="pReport">The analysed report.</param>
+/// <returns>A surprise is a direct link, so its path is one hop (VIA_CALL for a call edge, VIA_USES for a link between
+/// two communities); the `call-path` question with --max-depth KEY_PATH_MAX_DEPTH asks the index the same. Empty unless
+/// the report has computed communities and a surprising pair.</returns>
+function HealthKeyPaths(const pReport: THealthReport): TArray<THealthKeyPath>;
+begin
+  Result:= nil;
+  if not pReport.Communities.Computed then
+    Exit;
+  var Pairs:= PairEnds(pReport);
+  for var I:= 0 to Min(KEY_PATH_TOP, Length(Pairs)) - 1 do
+    Result:= Result + [NewKeyPath(Pairs[I].FromName, Pairs[I].ToName, Pairs[I].Via, 1,
+      [Pairs[I].FromName, Pairs[I].ToName])];
+end;
+
+/// <summary>Appends the questions and the key paths, each section only when it has a row.</summary>
+procedure AppendNextText(const pSb: TStringBuilder; const pReport: THealthReport; pCap: Integer);
+begin
+  var Steps:= HealthNextSteps(pReport, pCap);
+  if Steps <> nil then
+  begin
+    pSb.AppendLine;
+    pSb.AppendLine('questions to ask next (drag-lint commands, read-only; each runs as written):');
+    for var S in Steps do
+      pSb.Append('  ').AppendLine(S.Command);
+  end;
+  var Paths:= HealthKeyPaths(pReport);
+  if Paths <> nil then
+  begin
+    pSb.AppendLine;
+    pSb.AppendFormat('key paths (the top %d surprising pairs, at most %d hops):', [KEY_PATH_TOP, KEY_PATH_MAX_DEPTH]).AppendLine;
+    for var P in Paths do
+    begin
+      var Unit_:= if P.Hops = 1 then 'hop' else 'hops';
+      pSb.AppendFormat('  %s  (%d %s, %s)', [string.Join(' -> ', P.Path), P.Hops, Unit_, P.Via]).AppendLine;
+    end;
+  end;
+end;
+
+/// <summary>Adds next_questions and key_paths to the report document, each only when it has a row.</summary>
+procedure AddNextJson(const pRoot: TJSONObject; const pReport: THealthReport; pCap: Integer);
+begin
+  var Steps:= HealthNextSteps(pReport, pCap);
+  if Steps <> nil then
+  begin
+    var Arr:= TJSONArray.Create;
+    pRoot.AddPair('next_questions', Arr);
+    for var S in Steps do
+    begin
+      var Row:= TJSONObject.Create;
+      Arr.AddElement(Row);
+      Row.AddPair('kind', S.Kind);
+      Row.AddPair('command', S.Command);
+      Row.AddPair('why', S.Why);
+    end;
+  end;
+  var Paths:= HealthKeyPaths(pReport);
+  if Paths <> nil then
+  begin
+    var Arr:= TJSONArray.Create;
+    pRoot.AddPair('key_paths', Arr);
+    for var P in Paths do
+    begin
+      var Row:= TJSONObject.Create;
+      Arr.AddElement(Row);
+      Row.AddPair('from', P.FromName);
+      Row.AddPair('to', P.ToName);
+      Row.AddPair('via', P.Via);
+      Row.AddPair('hops', TJSONNumber.Create(P.Hops));
+      var Names:= TJSONArray.Create;
+      Row.AddPair('path', Names);
+      for var N in P.Path do
+        Names.Add(N);
+    end;
+  end;
+end;
+
+/// <summary>Appends the isolated units: own units no own unit uses and that use no own unit.</summary>
+procedure AppendIsolated(const pSb: TStringBuilder; const pCommunities: TCommunityResult; pCap: Integer);
+begin
+  var Names:= pCommunities.IsolatedNames;
+  pSb.AppendFormat('isolated units: %d (no own unit uses them and they use none; not dead code, the project file may name them)',
+    [Length(Names)]).AppendLine;
+  if Names = nil then
+  begin
+    pSb.AppendLine('  (none)');
+    Exit;
+  end;
+  var Shown:= Min(pCap, Length(Names));
+  pSb.Append('  ').Append(string.Join(', ', Copy(Names, 0, Shown))).AppendLine;
+  AppendCap(pSb, Shown, Length(Names), pCap);
 end;
 
 function HealthToText(const pReport: THealthReport; pTop: Integer): string;
 var
   Sb: TStringBuilder;
-  Cap, Shown, Against: Integer;
+  Cap, Shown, Against, Cross, I: Integer;
   S: THealthSurprise;
+  B: TCommunityBridge;
 begin
   Cap:= TopOf(pTop);
   Sb:= TStringBuilder.Create;
@@ -664,6 +916,9 @@ begin
     Sb.AppendFormat('excluded (library stubs, never nodes or edges): %d library files, %d routines in them, ' +
       '%d calls into them, %d call sites to unindexed externals (RTL/VCL)', [pReport.Excluded.LibraryFiles,
       pReport.Excluded.LibraryRoutines, pReport.Excluded.CallsIntoLibrary, pReport.Excluded.ExternalCalls]).AppendLine;
+    if pReport.Communities.Computed then
+      Sb.AppendFormat('graph: nodes %d, edges %d, communities %d, library excluded %d', [pReport.Communities.Nodes,
+        pReport.Communities.Links, Length(pReport.Communities.Communities), pReport.Excluded.LibraryFiles]).AppendLine;
     Sb.AppendLine;
     AppendGods(Sb, 'god nodes', 'routines', pReport.GodNodes, pReport.NodeThreshold, Cap);
     Sb.AppendLine;
@@ -672,9 +927,13 @@ begin
     Against:= 0;
     for S in pReport.Surprises do
       if S.Reason = REASON_AGAINST_FLOW then Inc(Against);
-    Sb.AppendFormat('surprising connections: %d (%d %s, %d %s)', [pReport.Surprises.Count, Against,
-      REASON_AGAINST_FLOW, pReport.Surprises.Count - Against, REASON_RARE_LINK]).AppendLine;
-    if pReport.Surprises.Count = 0 then Sb.AppendLine('  (none)')
+    Cross:= CrossCount(pReport);
+    Sb.AppendFormat('surprising connections: %d (%d %s, %d %s', [pReport.Surprises.Count + Cross, Against,
+      REASON_AGAINST_FLOW, pReport.Surprises.Count - Against, REASON_RARE_LINK]);
+    if pReport.Communities.Computed then
+      Sb.AppendFormat(', %d %s', [Cross, REASON_CROSS_COMMUNITY]);
+    Sb.AppendLine(')');
+    if pReport.Surprises.Count + Cross = 0 then Sb.AppendLine('  (none)')
     else
     begin
       Sb.AppendLine('  reason        from -> to  (calls this way / the other way)  caller -> callee  (file:line)');
@@ -686,7 +945,29 @@ begin
           S.PairCalls, S.ReverseCalls, S.Caller, S.Callee, S.Path, S.Line]).AppendLine;
         Inc(Shown);
       end;
-      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count), Cap);  // dl:ok nativeint-truncation@02dd -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
+      for I:= 0 to Cross - 1 do
+      begin
+        if Shown >= Cap then Break;
+        B:= pReport.Communities.Bridges[I];
+        Sb.AppendFormat('  %-12s  #%d %s -> #%d %s  (link weight %d)  %s -- %s  (%s:1)', [REASON_CROSS_COMMUNITY,
+          B.FromCommunity, CommunityLabel(pReport, B.FromCommunity), B.ToCommunity, CommunityLabel(pReport, B.ToCommunity),
+          B.Weight, B.FromName, B.ToName, B.FromPath]).AppendLine;
+        Inc(Shown);
+      end;
+      AppendCap(Sb, Shown, Integer(pReport.Surprises.Count) + Cross, Cap);  // dl:ok nativeint-truncation@1acc -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+    end;
+    if pReport.Communities.Computed then
+    begin
+      Sb.AppendLine;
+      AppendCommunitiesText(Sb, pReport.Communities, Cap, Cap);
+      Sb.AppendLine;
+      AppendIsolated(Sb, pReport.Communities, Cap);
+      AppendNextText(Sb, pReport, Cap);
+    end
+    else if pReport.Communities.Note <> '' then
+    begin
+      Sb.AppendLine;
+      Sb.AppendLine('communities: not computed (' + pReport.Communities.Note + ')');
     end;
     Result:= Sb.ToString;
   finally
@@ -755,8 +1036,8 @@ begin
     Root.AddPair('god_units', GodsToJson(pReport.GodUnits, pReport.UnitThreshold, Cap));
     Obj:= TJSONObject.Create;
     Root.AddPair('surprising', Obj);
-    Obj.AddPair('total', TJSONNumber.Create(pReport.Surprises.Count));
-    Obj.AddPair('omitted', TJSONNumber.Create(Max(0, pReport.Surprises.Count - Cap)));
+    Obj.AddPair('total', TJSONNumber.Create(pReport.Surprises.Count + CrossCount(pReport)));
+    Obj.AddPair('omitted', TJSONNumber.Create(Max(0, pReport.Surprises.Count + CrossCount(pReport) - Cap)));
     Arr:= TJSONArray.Create;
     Obj.AddPair('rows', Arr);
     for I:= 0 to Min(pReport.Surprises.Count, Cap) - 1 do
@@ -773,6 +1054,43 @@ begin
       Row.AddPair('pair_calls', TJSONNumber.Create(S.PairCalls));
       Row.AddPair('reverse_calls', TJSONNumber.Create(S.ReverseCalls));
       Arr.AddElement(Row);
+    end;
+    for I:= Min(pReport.Surprises.Count, Cap) to Min(pReport.Surprises.Count + CrossCount(pReport), Cap) - 1 do
+    begin
+      var B:= pReport.Communities.Bridges[I - pReport.Surprises.Count];
+      Row:= TJSONObject.Create;
+      Row.AddPair('reason', REASON_CROSS_COMMUNITY);
+      Row.AddPair('from_cluster', CommunityLabel(pReport, B.FromCommunity));
+      Row.AddPair('to_cluster', CommunityLabel(pReport, B.ToCommunity));
+      Row.AddPair('caller', B.FromName);
+      Row.AddPair('callee', B.ToName);
+      Row.AddPair('path', B.FromPath);
+      Row.AddPair('line', TJSONNumber.Create(1));
+      Row.AddPair('pair_calls', TJSONNumber.Create(B.Weight));
+      Row.AddPair('reverse_calls', TJSONNumber.Create(0));
+      Row.AddPair('from_community', TJSONNumber.Create(B.FromCommunity));
+      Row.AddPair('to_community', TJSONNumber.Create(B.ToCommunity));
+      Arr.AddElement(Row);
+    end;
+    if pReport.Communities.Computed then
+    begin
+      Root.AddPair('communities', CommunitiesToJsonArray(pReport.Communities, Cap, Cap));
+      Obj:= TJSONObject.Create;
+      Root.AddPair('stats', Obj);
+      Obj.AddPair('nodes', TJSONNumber.Create(pReport.Communities.Nodes));
+      Obj.AddPair('edges', TJSONNumber.Create(pReport.Communities.Links));
+      Obj.AddPair('communities', TJSONNumber.Create(Length(pReport.Communities.Communities)));
+      Obj.AddPair('library_excluded', TJSONNumber.Create(pReport.Excluded.LibraryFiles));
+      Obj:= TJSONObject.Create;
+      Root.AddPair('isolated', Obj);
+      var Names:= pReport.Communities.IsolatedNames;
+      Obj.AddPair('total', TJSONNumber.Create(Length(Names)));
+      Obj.AddPair('omitted', TJSONNumber.Create(Max(0, Length(Names) - Cap)));
+      Arr:= TJSONArray.Create;
+      Obj.AddPair('rows', Arr);
+      for I:= 0 to Min(Length(Names), Cap) - 1 do
+        Arr.Add(Names[I]);
+      AddNextJson(Root, pReport, Cap);
     end;
     Result:= Root.Format(2) + sLineBreak;
   finally

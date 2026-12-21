@@ -57,6 +57,18 @@ const
   /// on read. Human-facing surfaces call StripForDisplay, never this constant
   /// directly, to hide it (see that function's own comment).
   AUTO_MARK  = '<!-- drag-lint:auto -->';
+  /// <summary>The label that starts every AI-written line in a doc block (2.2 AI description layer).</summary>
+  /// <remarks>Written only by `document --describe-in-remarks` (DRagLint.Ai.Remarks), one per line:
+  /// `/// AI-written (&lt;model&gt;, &lt;date&gt;, facts &lt;sha12&gt;): ...`, inside an AI_DESC_OPEN..AI_DESC_CLOSE element.
+  /// It is NOT an ownership marker: the lines carry no AUTO_MARK and sit outside the AUTO_BEGIN..AUTO_END fence, so
+  /// under THE PROVENANCE CONTRACT they are hand text -- MergeComment carries the unmodeled element byte-for-byte and
+  /// `document --strip` leaves it. Deliberately not a superstring of AUTO_MARK, so no consumer of the marker adopts
+  /// them. Pinned by DLTester area v220aidesc3 (spec test 5a).</remarks>
+  AI_LABEL   = 'AI-written (';
+  /// <summary>The opening tag of the element holding AI-written lines; not a DocInsight tag, so tooltips skip it.</summary>
+  AI_DESC_OPEN  = '<ai-description>';
+  /// <summary>The closing tag of the element holding AI-written lines.</summary>
+  AI_DESC_CLOSE = '</ai-description>';
   // v(PHASE C, B8): the column budget for ENGINE-OWNED /// prose, prefix
   // included. 100 is what YADF's hand-written comments already use and what the
   // review asked generated text to match; the point of the fix is that a
@@ -1084,6 +1096,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function StripForDisplay(const S: string): string;
+    /// <summary>How many standalone &lt;remarks&gt; elements of a doc block carry hand-written text.</summary>
+    /// <param name="ARawBlock">The raw /// block (TParsedDoc.RawBlock).</param>
+    /// <returns>The count of &lt;remarks&gt; elements, not nested inside another preserved container, whose body
+    /// still holds text once the managed fence, engine markers and /// prefixes are removed.</returns>
+    /// <remarks>MergeComment keeps ONE &lt;remarks&gt; body (ParseXmlDoc reads it with a singular match), so a block
+    /// for which this returns 2 or more cannot be rewritten without deleting hand-written text: MergeComment then
+    /// leaves the region alone and BuildForSymbol says so on stderr. Pure; thread-safe.</remarks>
+    class function CountAuthorRemarks(const ARawBlock: string): Integer;
   end;
 
 /// <summary>Splits one managed-block fact line into the physical lines the
@@ -2356,6 +2376,37 @@ begin
   ResDropSurplusOccurrences(S);
   ResRetractToFixpoint(S);
   Result:= ResEmitCarried(S, AAccountedRaw, AResidualLines);
+end;
+
+// v210 DOCAPPLY: a second hand-written <remarks> was accounted by the residual
+// mask (IsRetractableSurplusContainer excludes <remarks>) and never re-emitted,
+// so `document --apply` deleted it. Counting them lets MergeComment refuse the
+// region instead. Nested look-alikes are stripped first (BuildStandaloneFor's
+// rule); a fenced engine <remarks> with no prose of its own does not count.
+class function TDocRegions.CountAuthorRemarks(const ARawBlock: string): Integer;
+var
+  Text: string ;
+  Tag : string ;
+  M   : TMatch ;
+  Body: string ;
+  RxTag, RxPrefix, RxMarker: TRegEx;
+begin
+  Result:= 0;
+  if not ContainsText(ARawBlock, '<remarks') then Exit;
+  Text:= ARawBlock;
+  for Tag in PRESERVED_VERBATIM_CONTAINERS do
+    if not SameText(Tag, 'remarks') then Text:= TDocBlockScanner.StripElement(Text, Tag);
+  RxTag   := TRegEx.Create('</?remarks(?:\s[^>]*)?>', [roIgnoreCase]);
+  RxPrefix:= TRegEx.Create('(?m)^\s*///');
+  RxMarker:= TRegEx.Create('<!--\s*drag-lint[\s\S]*?-->', [roIgnoreCase]);
+  for M in TRegEx.Matches(Text, ContainerLoosePattern('remarks'), [roIgnoreCase]) do
+  begin
+    Body:= RxTag.Replace(M.Value, '');
+    Body:= RxPrefix.Replace(Body, '');
+    Body:= TDocBlockScanner.StripManagedBlock(Body);
+    Body:= RxMarker.Replace(Body, '');
+    if Trim(Body) <> '' then Inc(Result);
+  end;
 end;
 
 class function TDocMarkers.IsManagedText(const S: string): Boolean;
@@ -5144,6 +5195,9 @@ begin
     // is the same fail-closed posture RegionFullyEngineOwned and StripRegion
     // already take, which SplitResidualLines' comment cites as precedent.
     if HasMalformedManagedFence(C.AExisting.RawBlock) then Exit('');
+    // v210 DOCAPPLY: two hand-written <remarks> -- the emitter keeps one body,
+    // so any rewrite deletes the other. Same fail-closed landing as above.
+    if TDocRegions.CountAuthorRemarks(C.AExisting.RawBlock) > 1 then Exit('');
 
     McResolveEffective(C);
     McClassifyStandalone(C);

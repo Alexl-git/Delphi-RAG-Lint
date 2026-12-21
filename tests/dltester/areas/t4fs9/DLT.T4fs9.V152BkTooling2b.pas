@@ -1,7 +1,12 @@
 unit DLT.T4fs9.V152BkTooling2b;
 
 /// <summary>Twin of run_v152_BK-TOOLING2B.ps1 (lane BK-TOOLING2B, 1.52): M the manifest writer round-trip (settings.ignoreLocalConfig survives register-project --apply, manifest migrate --apply and migrate-dbs --apply; each path is checked for the KEY in the written text and for its EFFECT, with M0 as the positive control that an engine without the key DOES load the CWD defaults), P no ADVANCED runner under tests\autotest has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (with a positive-control fixture and a behavioural control under Windows PowerShell 5 -File), X run_exception_unit_writer.ps1 is green on this engine.</summary>
-/// <remarks>Twin of run_v152_BK-TOOLING2B.ps1. 15 checks, 1:1 with the runner (M0-M8, the P1 control and the two P1 checks, the P2 control and P2, X1). The runner's PowerShell AST scan (Parser.ParseFile + ParamBlock) is ported natively: the script's own param block is found after comments, using lines and attribute lists, its parameters are split at top-level commas, a script is ADVANCED with a CmdletBinding attribute or a [Parameter] attribute on any parameter, and a default is flagged when its text names PSScriptRoot, MyInvocation or PSCommandPath. The P2 control and P2 spawn powershell.exe -File on the two fixture scripts and X1 spawns pwsh on run_exception_unit_writer.ps1 against the private engine, as the runner does. The engine copies (exe, dll, castlib, rules) live in the scratch folder; APPDATA, LOCALAPPDATA, DRAGLINT_LAYOUT and DRAGLINT_MANIFEST are set for the whole fixture and restored at its end. No real database. Category t4fs9.</remarks>
+/// <remarks>Twin of run_v152_BK-TOOLING2B.ps1. 14 checks, 1:1 with the runner (M0-M8, the P1 control and the two P1 checks, the P2 control and P2; X1 retired in 2.1 with
+/// run_exception_unit_writer.ps1, covered by TDLT4fs1ExceptionUnitWriterTest). The runner's PowerShell AST scan (Parser.ParseFile + ParamBlock) is ported natively: the script's own param block is
+/// found after comments, using lines and attribute lists, its parameters are split at top-level commas, a script is ADVANCED with a CmdletBinding attribute or a [Parameter] attribute on any
+/// parameter, and a default is flagged when its text names PSScriptRoot, MyInvocation or PSCommandPath. The P2 control and P2 spawn powershell.exe -File on the two fixture scripts and X1 spawns pwsh
+/// on run_exception_unit_writer.ps1 against the private engine, as the runner does. The engine copies (exe, dll, castlib, rules) live in the scratch folder; APPDATA, LOCALAPPDATA, DRAGLINT_LAYOUT and
+/// DRAGLINT_MANIFEST are set for the whole fixture and restored at its end. No real database. Category t4fs9.</remarks>
 
 interface
 
@@ -42,7 +47,6 @@ uses
 
 const
   SpawnMs = 300000;
-  ExcWriterMs = 900000;
   SavedVars: array[0..3] of string = ('APPDATA', 'LOCALAPPDATA', 'DRAGLINT_LAYOUT', 'DRAGLINT_MANIFEST');
 
 type
@@ -69,7 +73,6 @@ type
     procedure PartM;
     procedure PartMigrateDbs;
     procedure PartP;
-    procedure PartX;
   public
     /// <summary>Makes the script over the recorder and the scratch folder.</summary>
     /// <param name="pRec">The recorder the checks are added to.</param>
@@ -426,17 +429,6 @@ begin
   FRec.Add('P2 the new shape under powershell -File gets the repo', Rx(NewRun.Both, TRegEx.Escape('REPO=[' + Want + ']')), NewRun.Both.Trim);
 end;
 
-procedure TToolingScript.PartX;
-begin
-  // ---- X: exception unit writer
-  var Xo: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_exception_unit_writer.ps1'), '-Exe', FExe, '-WorkDir', FFx.P('excw')], FCwd, ExcWriterMs);
-  var Xf: string:= '';
-  for var L: string in Xo.Both.Replace(#13#10, #10).Split([#10]) do
-    if Rx(L, '\[FAIL\]') then
-      Xf:= Xf + (if Xf = '' then '' else ' | ') + L;
-  FRec.Add('X1 run_exception_unit_writer.ps1 passes on this engine', Xo.ExitCode = 0, 'exit=' + IntToStr(Xo.ExitCode) + ' ' + Xf);
-end;
-
 procedure TToolingScript.Execute;
 begin
   FExe:= TT3.Exe;
@@ -451,7 +443,7 @@ begin
   PartM;
   PartMigrateDbs;
   PartP;
-  PartX;
+  { X1 retired 2.1 INT21d: run_exception_unit_writer.ps1 was deleted in 2.1 CONV4; its 53 checks live in TDLT4fs1ExceptionUnitWriterTest }
 end;
 
 procedure TDLT4fs9V152BkTooling2bTest.SetupFixture;
@@ -493,8 +485,7 @@ initialization
     'P1 CONTROL a fixture with $PSScriptRoot-derived -Exe and -RulesDir defaults inside param() is flagged',
     'P1 no advanced runner has ANY default (-Exe, -RulesDir, -Repo, ...) derived from the script path inside param()',
     'P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)',
-    'P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)', 'P2 the new shape under powershell -File gets the repo',
-    'X1 run_exception_unit_writer.ps1 passes on this engine']);
+    'P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)', 'P2 the new shape under powershell -File gets the repo']);
   TDUnitX.RegisterTestFixture(TDLT4fs9V152BkTooling2bTest);
 
 end.

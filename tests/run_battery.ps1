@@ -239,7 +239,7 @@ param(
   # 1.67 TWINVERIFY: opt-in. A file of runner paths (one per line, absolute or repo-relative, '#' comments) whose
   # Delphi twin was proven GREEN beside a GREEN runner on the same engine (VERIFIED.txt). Those runners are left
   # out and the count is printed; the DLTester run covers them. Default '' = unchanged. A missing file = exit 2.
-  # Guard: tests\autotest\run_battery_skipverified_guard.ps1.
+  # Guard: DLTester twin DLT.T4cs1.BatterySkipVerifiedGuard (retired runner run_battery_skipverified_guard.ps1).
   [string]$SkipVerified = '',
 
   # 1.68 BATTSPLIT: which tier to run. The tier of every runner is DATA in tests\battery-tiers.tsv (runner, tier,
@@ -411,7 +411,7 @@ if ($tierActive) {
     $k = (RelPath $_.FullName).ToLowerInvariant()
     if (-not $tierOf.ContainsKey($k)) { $script:tierUnlisted += (RelPath $_.FullName); $true } else { $tierOf[$k] -eq $Tier } })
   $tierSkipped = $before - $kept.Count
-  # Wording: not "skipped N runner" -- run_battery_skipverified_guard owns that phrase for the -SkipVerified line.
+  # Wording: not "skipped N runner" -- the DLT.T4cs1.BatterySkipVerifiedGuard twin owns that phrase for the -SkipVerified line.
   $tierLines = @(("  -Tier {0} : runners skipped by tier = {1} (the other tier in tests\battery-tiers.tsv)" -f $Tier, $tierSkipped))
   foreach ($u in $tierUnlisted) {
     $tierLines += ("  WARNING: {0} has no tier in tests\battery-tiers.tsv -- it runs in every tier; classify it: pwsh -File tests\autotest\battery_tiers_build.ps1 -AddMissing" -f $u)

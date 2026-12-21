@@ -1,0 +1,30 @@
+# autodoc__run_doc_p3_callerline	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+<*> FORMAT: dump-call-edges still emits exactly ref_id|target_qname|confidence (3 fields)	static+runtime	2	
+A	static	1	SKIP-ARM not printed in the seed run
+A PRECONDITION: the index holds exactly ONE certain call edge into <*>	static+runtime	2	
+A PRECONDITION: A's index holds NO unresolved call site (the control lists are uniformly CERTAIN, not merely unmarked)	static+runtime	1	
+A PRECONDITION: the index holds NO call edge into TPoint2 (its list is uniformly UNCERTAIN, not merely unmarked)	static+runtime	1	
+A: <*> resolved to an interface declaration line	static+runtime	3	
+A CONTROL: exactly ONE "Used by:" line in the applied file	static+runtime	1	
+A CONTROL: exactly TWO "Called from:" lines in the applied file	static+runtime	1	
+A LABEL: TPoint2 (a RECORD) renders "Used by:"	static+runtime	1	
+A LABEL: TPoint2 does NOT render "Called from:"	static+runtime	1	
+A LABEL: <*> (a FUNCTION) renders "Called from:"	static+runtime	2	
+A LABEL: <*> does NOT render "Used by:"	static+runtime	2	
+A MARKER: the whole applied file carries ZERO " ?" markers	static+runtime	1	
+A MARKER: TPoint2 uniformly-UNCERTAIN list has 3 entries and no marker	static+runtime	1	
+A MARKER: <*>'s uniformly-CERTAIN list still renders plain (unchanged)	static+runtime	2	
+A MARKER: <*>'s single entry is the callerline.OriginSum edge the PRECONDITION asserted certain	static+runtime	2	
+A IDEMPOTENT: a second --apply after a reindex is byte-identical	static+runtime	1	
+A: every emitted /// line is 7-bit ASCII	static+runtime	1	
+B	static	1	SKIP-ARM not printed in the seed run
+B PRECONDITION: the index holds exactly ONE certain call edge into Ping	static+runtime	1	
+B PRECONDITION: the cross-unit site FarCaller is UNRESOLVED in the index	static+runtime	1	
+B PRECONDITION: NearCaller is NOT in the unresolved set (so the two halves really differ)	static+runtime	1	
+B: a reference line was rendered for Ping	static+runtime	1	
+B LABEL: Ping (a PROCEDURE) renders "Called from:"	static+runtime	1	
+B: the mixed list renders exactly TWO entries	static+runtime	1	
+B MARKER: exactly ONE of the two entries carries " ?"	static+runtime	1	
+B MARKER: the UNVERIFIED entry (FarCaller) carries " ?"	static+runtime	1	
+B MARKER: the CERTAIN entry (NearCaller) does NOT carry " ?"	static+runtime	1	
+B ORDER: the certain entry is rendered FIRST (ordering unchanged)	static+runtime	1	

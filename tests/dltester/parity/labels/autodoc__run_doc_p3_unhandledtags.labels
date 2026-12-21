@@ -1,0 +1,20 @@
+# autodoc__run_doc_p3_unhandledtags	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_unhandledtags.ps1.log
+1. apply reports edits=4 for the whole unit (TWO decls repaired x delete+insert) {"unit":"C:\\TEMP\\draglint_docp3unhandledtags_56996\\unhandledtags.pas","declCount":3,"docCount":2,"edits":4,"applied":true,"accessorsSkipped":0,"refused":0}	static+runtime	1	
+2. HasException's doc-comment span is byte-identical to before the apply	static+runtime	1	
+3. FIXTURE: exactly one <value> line before the apply	static+runtime	1	
+3. HasValueTag FIXED (T7): the decl now carries a harvested <summary> where it previously had none	static+runtime	1	
+3. HasValueTag: exactly ONE <value> tag (preserved, not duplicated)	static+runtime	1	
+3. HasValueTag: the hand-written <value> line is BYTE-IDENTICAL after the repair (the guard's real job) before=[/// <value>Hand-written; must survive.</value>] after=[/// <value>Hand-written; must survive.</value>]	static+runtime	1	
+4. <deprecated/> survives verbatim	static+runtime	1	
+4. <example> survives verbatim	static+runtime	1	
+4. <seealso> survives verbatim	static+runtime	1	
+4. <since> survives verbatim	static+runtime	1	
+4. fixed emission order: deprecated -> example -> seealso -> since	static+runtime	1	
+4. HasSinceSeeAlsoExampleDeprecated decl + doc-comment found	static+runtime	1	
+4. the now-empty, now-redundant <remarks></remarks> is correctly gone (omit-when-empty)	static+runtime	1	
+5. hand-written <exception> survives verbatim	static+runtime	1	
+5. hand-written <value> survives verbatim (unmodeled tag type)	static+runtime	1	
+5. the paired marked-empty <returns> is correctly GONE (T3 omit-when-empty: engine-owned and empty)	static+runtime	1	
+6. idempotent: file byte-identical on a 2nd --stubs --apply cycle	static+runtime	1	
+document --unit --stubs --apply exits 0	static+runtime	1	
+index exits 0	static+runtime	1	

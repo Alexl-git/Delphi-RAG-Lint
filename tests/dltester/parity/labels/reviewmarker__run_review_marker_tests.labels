@@ -1,0 +1,137 @@
+# reviewmarker__run_review_marker_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__reviewmarker__run_review_marker_tests.ps1.log
+hash is 4 chars	runtime	1	
+hash is lowercase hex	runtime	1	
+1 case+space insensitive	runtime	1	
+2 real edit changes hash	runtime	1	
+3 comments excluded	runtime	1	
+3b block comment excluded	runtime	1	
+4 literal case is significant	runtime	1	
+4b literal doubled-quote survives	runtime	1	
+directive is code, not comment	runtime	1	
+5 one marker parsed	runtime	1	
+5 rule id	runtime	1	
+5 hash	runtime	1	
+5 reason	runtime	1	
+6 two markers parsed	runtime	1	
+6 second rule id	runtime	1	
+6 second hash	runtime	1	
+6 reason shared	runtime	1	
+7 hashless marker parsed	runtime	1	
+7 rule id	runtime	1	
+7 hash empty	runtime	1	
+8 no marker	runtime	1	
+8b empty line	runtime	1	
+9 marker inside a literal is not a marker	runtime	1	
+marker tag is case-insensitive	runtime	1	
+10 colon form yields exactly one marker	runtime	1	
+10 rule id stops at the colon	runtime	1	
+10 hash empty	runtime	1	
+10 reason keeps its comma	runtime	1	
+10b colon after hash yields one marker	runtime	1	
+10b rule id	runtime	1	
+10b hash survives	runtime	1	
+10b reason	runtime	1	
+10c two rules parsed	runtime	1	
+10c first rule	runtime	1	
+10c second rule	runtime	1	
+10c reason shared	runtime	1	
+10d dash-first yields one marker	runtime	1	
+10d rule id	runtime	1	
+10d colon stays in the reason	runtime	1	
+10e colon-first yields one marker	runtime	1	
+10e rule id	runtime	1	
+10e dash stays in the reason	runtime	1	
+10f two // dl:ok comments yield two markers	runtime	1	
+10f first rule id	runtime	1	
+10f first hash	runtime	1	
+10f first reason ends at the second tag	runtime	1	
+10f second rule id	runtime	1	
+10f second reason	runtime	1	
+10g three entries across two comments	runtime	1	
+10g first reason empty	runtime	1	
+10g third rule id	runtime	1	
+10g third reason	runtime	1	
+10h prose dl:ok is not a second marker	runtime	1	
+10h prose reason kept whole	runtime	1	
+10i both dl:ok comments kept	runtime	1	
+10i untouched comment byte for byte	runtime	1	
+10i merged entries	runtime	1	
+10i refreshed hash	runtime	1	
+10i reasons stay with their own rule	runtime	1	
+insert produces one marker	runtime	1	
+inserted hash matches the line	runtime	1	
+inserted rule id	runtime	1	
+inserted reason	runtime	1	
+insert preserves the code	runtime	1	
+insert leaves indentation	runtime	1	
+10 merge gives two markers	runtime	1	
+10 still exactly one dl:ok comment	runtime	1	
+10 original reason preserved	runtime	1	
+re-marking same rule is idempotent	runtime	1	
+11 no trailing whitespace	runtime	1	
+11 pure 7-bit ASCII	runtime	1	
+hash stable across insertion	runtime	1	
+12 precondition: marker is stale	runtime	1	
+12 re-allow refreshes the hash	runtime	1	
+12 re-allow does not duplicate the rule	runtime	1	
+12 re-allow still one dl:ok comment	runtime	1	
+12 re-allow preserves the reason	runtime	1	
+12 re-allow keeps the code	runtime	1	
+12 re-allow keeps indentation	runtime	1	
+12 re-allow stays 7-bit ASCII	runtime	1	
+12 re-allow leaves no trailing space	runtime	1	
+13 matching re-allow is a byte no-op	runtime	1	
+14 precondition: two stale markers	runtime	1	
+14 both markers survive the refresh	runtime	1	
+14 clicked rule is refreshed	runtime	1	
+14 neighbour keeps its stale hash	runtime	1	
+14 neighbour is still reported stale	runtime	1	
+15 hashless marker gains a hash	runtime	1	
+P1 all-zero is a placeholder	runtime	1	
+P1b any run of zeros is a placeholder	runtime	1	
+P2 a computed-looking hash is not a placeholder	runtime	1	
+P3 empty is not a placeholder (that is the hashless case)	runtime	1	
+P4 4 lowercase hex is well formed	runtime	1	
+P4b 0000 is well formed (placeholder is a separate test)	runtime	1	
+P5 xxxx is malformed	runtime	1	
+P5b three chars is malformed	runtime	1	
+P5c five chars is malformed	runtime	1	
+P5d <hash> is malformed	runtime	1	
+P6 empty is not malformed (hashless is reported elsewhere)	runtime	1	
+P7 a marker in a brace comment is found	runtime	1	
+P7 rule id	runtime	1	
+P7 hash	runtime	1	
+P7b Parse still ignores it (not a live marker)	runtime	1	
+P8 no tag, no markers	runtime	1	
+P9 a tag inside a string literal is not embedded	runtime	1	
+P9b a doubled quote does not end the literal early	runtime	1	
+P9c code, then a brace comment carrying the tag, is embedded	runtime	1	
+P10 continuation line of a block comment, apostrophe in prose	runtime	1	
+P11 block state at line start	runtime	1	
+P10b the same line read from code state is not a comment	runtime	1	
+R1 no stamp -> missing	runtime	1	
+R1b lowercase prose is not a stamp	runtime	1	
+R2 recent stamp -> current	runtime	1	
+R2 stamp date returned	runtime	1	
+R2b stamp anywhere in the reason	runtime	1	
+R3 exactly at the limit is current	runtime	1	
+R3b one day past the limit is expired	runtime	1	
+R4 a future stamp is reported	runtime	1	
+R5 an impossible date is malformed	runtime	1	
+R5b keyword with no date is malformed	runtime	1	
+R6 max age 0 means presence only	runtime	1	
+R7 stamp edit leaves HashLine unchanged	runtime	1	
+R7b stamp edit leaves HashWindow unchanged	runtime	1	
+L3a matching re-allow keeps the stamp (byte no-op)	runtime	1	
+L3b re-hash refreshes the hash	runtime	1	
+L3c re-hash DROPS the old REVIEWED stamp	runtime	1	
+L3d re-hash keeps the rest of the reason	runtime	1	
+L3e stamp dropped mid-reason leaves no double space	runtime	1	
+A1 declaration change under an attribute line makes the hash differ	runtime	1	
+A2 no longer the single-line hash	runtime	1	
+A3 reindent / comment / stamp keep the hash	runtime	1	
+A4 a run of attribute lines is covered up to the declaration	runtime	1	
+A5 the second attribute line is covered too	runtime	1	
+A6 the window stops after the declaration (+ control)	runtime	1	
+A7 control: a statement anchor is still HashLine	runtime	1	
+A8 control: a bracketed line that is not attribute-only ([1]+[2];) stays a line hash	runtime	1	

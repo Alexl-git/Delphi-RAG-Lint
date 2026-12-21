@@ -1,4 +1,4 @@
-# Memory and string-pointer lint rules (lane MEM, 1.51)
+# Memory and string-pointer lint rules (MEM, 1.51)
 
 Eight new rules and one widened rule that read one file's parse tree. Declared types come from the
 source; record and interface types declared in another unit are looked up in the project / library

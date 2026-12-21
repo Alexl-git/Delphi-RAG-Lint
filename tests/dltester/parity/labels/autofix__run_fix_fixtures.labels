@@ -1,0 +1,9 @@
+# autofix__run_fix_fixtures	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+<*>: has <*>.fixed.pas	static	1	
+<*>: --fix --apply applied >= 1 row	static	1	
+<*>: result is byte-identical to <*>.fixed.pas	static	1	
+<*>: second run is a no-op ('autofix: no fixable findings')	static	1	
+<*>: second run left the bytes unchanged	static	1	
+<*>: '<*>' fires on the fixed file exactly <*> time(s) (got <*>)	static	1	
+<*>: <*>.fixed.pas compiles (dcc64)	static	1	
+filter '<*>' matched at least one case	static	1	

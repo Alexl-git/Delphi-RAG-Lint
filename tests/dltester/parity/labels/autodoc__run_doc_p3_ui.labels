@@ -1,0 +1,20 @@
+# autodoc__run_doc_p3_ui	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_ui.ps1.log
+index exits 0	static+runtime	1	
+PRECONDITION: FPanel is typed with a CURATED name (direct arm)	static+runtime	1	
+PRECONDITION: FDerived is typed TMyPanel, which is NOT a curated name (ancestry arm)	static+runtime	1	
+apply exits 0	static+runtime	1	
+de-vacuator: TouchesUi got a doc block	static+runtime	1	
+de-vacuator: TouchesUiByAncestry got a doc block	static+runtime	1	
+de-vacuator: NoUi got a doc block (so a missing UI line is a real absence)	static+runtime	1	
+1. TouchesUi renders a "UI thread only" line	static+runtime	1	
+1. that line names FPanel	static+runtime	1	
+2. TouchesUiByAncestry renders a "UI thread only" line (ANCESTRY arm)	static+runtime	1	
+2. that line names FDerived	static+runtime	1	
+3. NoUi has NO "UI thread only" line	static+runtime	1	
+3. and the non-UI field FCount is never named as a UI touch	static+runtime	1	
+4. no doc text anywhere claims "thread-safe" or "thread safe"	static+runtime	1	
+5. symbol_facts.ui_affinity is non-empty for TouchesUi	static+runtime	1	
+5. symbol_facts.ui_affinity is empty or NULL for NoUi	static+runtime	1	
+6. a second apply after a reindex is byte-identical	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	

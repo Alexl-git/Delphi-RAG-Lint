@@ -1,0 +1,38 @@
+# refactor__run_textedit_tests	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+delete-lines removed bbb+ccc	runtime	1	
+insert-lines added NEW after aaa	runtime	1	
+insert-in-line made "uses A, X;"	runtime	1	
+multi-delete back-to-front kept l2+l4	runtime	1	
+CRLF preserved	runtime	1	
+replace-in-line unguarded still applies (legacy caller unaffected)	runtime	1	
+replace-in-line applies when ExpectText matches	runtime	1	
+replace-in-line SKIPPED when ExpectText does not match	runtime	1	
+replace-in-line REJECTED when Col is past end-of-line (no append)	runtime	1	
+one bad edit skipped does not block a good one	runtime	1	
+all-skipped file is NOT counted as touched	runtime	1	
+all-skipped file gets NO .bak	runtime	1	
+all-skipped file is byte-identical (LF endings survive)	runtime	1	
+applied file still gets a .bak holding the original	runtime	1	
+anchored insert applies when the declaration is still at ExpectLine	runtime	1	
+anchored insert SKIPPED when the declaration has moved off ExpectLine	runtime	1	
+anchored insert SKIPPED when ExpectLine landed in a COMMENT that names the symbol	runtime	1	
+anchored guard matches WHOLE WORDS -- Pinger does not satisfy Ping	runtime	1	
+a stale delete+insert PAIR is dropped together -- no half-applied repair	runtime	1	
+the same pair applies in FULL when the anchor holds (de-vacuator)	runtime	1	
+a DUPLICATED delete+insert pair is refused whole -- the declaration survives	runtime	1	
+overlapping delete ranges are refused -- file left as found	runtime	1	
+adjacent non-overlapping deletes still apply (de-vacuator)	runtime	1	
+replace-lines swaps lines 2..3 for X,Y,Z when ExpectText holds	runtime	1	
+replace-lines SKIPPED when the first line does not hold ExpectText	runtime	1	
+replace-lines with Line = EndLine expands one line into two	runtime	1	
+replace-lines + a replace-in-line below both land (back-to-front)	runtime	1	
+replace-lines overlapping a delete is refused whole -- file left as found	runtime	1	
+pascal-escape: a cp1252-unfit char inside a literal becomes a #code	runtime	1	
+pascal-escape: a cp1252 char (e-acute) stays; only the unfit one is coded	runtime	1	
+pascal-escape: a brace comment is verbatim and its quote opens no literal	runtime	1	
+pascal-escape: a // comment is verbatim to the line end, the next line is code	runtime	1	
+pascal-escape: a (* *) comment is verbatim	runtime	1	
+pascal-escape: an identifier char outside a literal is left for the caller to refuse	runtime	1	
+pascal-escape: an escaped quote inside the literal is kept	runtime	1	
+pascal-escape: a multi-line string is returned unchanged	runtime	1	
+pascal-escape: pure ASCII text is unchanged	runtime	1	

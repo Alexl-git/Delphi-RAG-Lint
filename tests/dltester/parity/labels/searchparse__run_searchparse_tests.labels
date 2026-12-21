@@ -1,0 +1,36 @@
+# searchparse__run_searchparse_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__searchparse__run_searchparse_tests.ps1.log
+name: 2 rows	runtime	1	
+name: row0 category	runtime	1	
+name: row0 ColA	runtime	1	
+name: row0 ColB kind	runtime	1	
+name: row0 line	runtime	1	
+name: row0 file	runtime	1	
+text: 1 row	runtime	1	
+text: category	runtime	1	
+text: ColA text	runtime	1	
+text: ColB source	runtime	1	
+text: line	runtime	1	
+usages: 2 rows (1 decl + 1 call)	runtime	1	
+usages: has Decl	runtime	1	
+usages: has Call line 2023	runtime	1	
+kind: function is Method	runtime	1	
+kind: class is NOT Method	runtime	1	
+kind: field is Field/Var	runtime	1	
+kind: Any matches anything	runtime	1	
+kind: empty matches anything	runtime	1	
+scope: index 0 = symbol	runtime	1	
+scope: index 1 = project	runtime	1	
+scope: index 2 = group	runtime	1	
+scope: index 3 = everywhere	runtime	1	
+scope: -1 falls back to project	runtime	1	
+scope: 9 falls back to project	runtime	1	
+scope args: project	runtime	1	
+scope args: symbol	runtime	1	
+scope args: everywhere	runtime	1	
+scope args: group names the group file	runtime	1	
+scope args: group without a file has no --group	runtime	1	
+location: full path and line	runtime	1	
+location: not navigable is empty	runtime	1	
+scope note: read from the answer	runtime	1	
+scope note: absent is empty	runtime	1	
+scope note: not JSON is empty	runtime	1	

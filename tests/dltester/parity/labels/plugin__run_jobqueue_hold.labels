@@ -1,0 +1,13 @@
+# plugin__run_jobqueue_hold	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+1 positive control: a job runs when nothing is held	static+runtime	1	
+2a the job did NOT run while the engine was held	static+runtime	1	
+2b the job is still pending, and nothing is running	static+runtime	1	
+3 the deferred job runs once the hold is released	static+runtime	1	
+3b it ran exactly once	static+runtime	1	
+4a three jobs with one key collapse to one while held	static+runtime	1	
+4b exactly one of them ran, and it is the LAST enqueued	static+runtime	1	
+5 deferred jobs keep their order	static+runtime	1	
+7a the deferral was reported exactly once	static+runtime	1	
+7b the message names the job and its key	static+runtime	1	
+6a shutdown returns promptly even with a job deferred	static+runtime	1	
+6b the deferred job never ran	static+runtime	1	

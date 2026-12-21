@@ -62,7 +62,7 @@ uses
   DLT.Engine,
   DRagLint.LSP.TypeFacts,
   DRagLint.LSP.TypeFactsStore,
-  DRagLint.V220.TypedRules;
+  DRagLint.V220.TypeOnlyFacts;
 
 const
   FIXTURES = 'tests\fixtures\v220\lsps4';

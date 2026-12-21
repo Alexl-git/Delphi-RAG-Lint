@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('setup: project index built', 'c01')]
     [TestCase('setup: fact blocks written', 'c02')]
     [TestCase('FIXTURE: Target block carries a (+1 more) window', 'c03')]

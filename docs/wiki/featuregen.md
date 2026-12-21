@@ -17,7 +17,7 @@ Tests read the live engine from the environment variable `FEATUREGEN_TEST_ENGINE
 
 Every verb takes `--repo <dir>` (default: found above the current directory) and the ones that
 read the live surface take `--engine <drag-lint.exe>` (default
-`third_party\dll-win64\drag-lint.exe`). In a lane worktree there is no deployed exe: pass `--engine <worktree>\src\cli\Win64\Debug\drag-lint.exe` (the tree's own build) on every `build` / `check` run, or set `DRAGLINT_EXE` for `tools\featuregen-gate.ps1` (it picks that file, else the deployed exe, else the tree's own Debug build). Another engine's harvest rewrites `site-pages.json` and the help pages (churn), so never build with a foreign engine. `featuregen --help` is the full list. `featuregen` is not on PATH: call `src\tools\featuregen\featuregen.exe` from the repo root.
+`third_party\dll-win64\drag-lint.exe`). In a separate worktree there is no deployed exe: pass `--engine <worktree>\src\cli\Win64\Debug\drag-lint.exe` (the tree's own build) on every `build` / `check` run, or set `DRAGLINT_EXE` for `tools\featuregen-gate.ps1` (it picks that file, else the deployed exe, else the tree's own Debug build). Another engine's harvest rewrites `site-pages.json` and the help pages (churn), so never build with a foreign engine. `featuregen --help` is the full list. `featuregen` is not on PATH: call `src\tools\featuregen\featuregen.exe` from the repo root.
 
 | Verb | What it does |
 |---|---|
@@ -50,7 +50,7 @@ path -- never a pass.
 
 `check --level full` also judges the PROSE a reader sees -- each entry's text and its wiki page --
 against the product, so a renamed flag, a moved log or a promise that shipped cannot sit on a
-page unnoticed (lane ki-docscheck; found by the ki-help pass: `-OutRoot` for `--out-root`, a log
+page unnoticed (ki-docscheck; found by the ki-help pass: `-OutRoot` for `--out-root`, a log
 path without `logs\`, "Planned" for a shipped verb). They live in `FeatureGen.DocsCheck.pas` and
 run from `CheckProse`, because that routine already walks every entry text and wiki page beside
 the harvested engine `--help`. Findings print as `C: C<n> <id>: ...`.
@@ -62,7 +62,7 @@ the harvested engine `--help`. Findings print as `C: C<n> <id>: ...`.
 | C3 | "Planned", "until then", "not yet" or "coming" (whole words, any case) in the prose of an entry whose status is `shipped`. |
 | C4 | A NOTE, never a failure: `docs-stale:` lists shipped entries verified before the newest commit that touched their verb's source (the unit named after the verb, e.g. `DRagLint.Charts.Ask.pas` for `ask`, or `sources` in `docs-check.json`). Needs `git` on PATH and a git checkout. |
 
-Public names (check A, every level): entry text (every string but a surface path, so usage, flags and help lines too) and every hand-written page under `docs\wiki` must not name an internal project, a lane id or a lane path. The forbidden shapes and the allowed real CLI tokens (`--impl orm3`, `--hook micronite`) are data in `features\public-names.json`; an allow row without a `why` is a failure. Test: `Names.*` in `FeatureGenTests.dpr`.
+Public names (check A, every level): entry text (every string but a surface path, so usage, flags and help lines too) and every hand-written page under `docs\wiki` must not name an internal project, a work-stream id or a work-stream path. The forbidden shapes and the allowed real CLI tokens (`--hook micronite`) are data in `features\public-names.json`; an allow row without a `why` is a failure. Test: `Names.*` in `FeatureGenTests.dpr`.
 
 Waiving an intentional example: a row in `features\docs-check.json`,
 `{ "check": "C1", "where": "<entry id, or wiki page stem for page text>", "token": "--flag", "why": "<reason>" }`
@@ -95,7 +95,7 @@ length follows the verb count.
 
 Seeding: `featuregen import-help --blocks` reads the live `--help`, claims each usage line for one entry (an entry
 whose id is the verb, or `verb-sub`, wins over a feature entry that merely runs the verb; a usage line already
-claimed gives the second entry NO block) and writes `help` / `helpOrder`. It forgets earlier blocks first, so it
+claimed gives the second entry NO block; a surface that held a block before the run is served before all of those, so a re-run keeps each block with its owner) and writes `help` / `helpOrder`. It forgets earlier blocks first, so it
 is repeatable. Only public entries (not `internal` / `planned` / removed) take blocks. Guard:
 `FeatureGenTests` pins the claim order, and the frozen fixture
 `src\tools\featuregen\tests\fixtures\help-verb-reference-1.33.0.txt` is checked by Help.FrozenBannerPreserved: every line of it must still appear, in order, in featuregen's own verb-reference render (insertions are allowed; no exe is read).

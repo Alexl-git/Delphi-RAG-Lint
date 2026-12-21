@@ -2,8 +2,9 @@ unit DRagLint.LSP.TypeFactsStore;
 
 { 2.2 LSPS01 (slice S1, spec section 4): the typefacts SIDECAR, a SQLite file beside the index
   (`<project folder>\_D-RAG\<base>.typefacts.sqlite`). The index is never opened for writing here: a DelphiLSP run takes
-  minutes and must not hold the lock the indexer and the IDE plugin need. No index schema change, no extractor bump;
-  the resolve pass does not read this file. }
+  minutes and must not hold the lock the indexer and the IDE plugin need. No index schema change, no extractor bump.
+  2.2 LSPS7P (S7): the index's last stage, lsp-edges (DRagLint.Index.LspEdges), reads it to bind the sites the DL
+  resolver left unbound; the DL resolve pass itself still never reads it. }
 
 interface
 
@@ -29,6 +30,7 @@ type
     FFind: TFDQuery;
     FPut : TFDQuery;
     procedure CreateSchema;
+    class procedure ReadRow(const pQ: TFDQuery; out pFact: TTypeFact); static;
   public
     /// <summary>Opens (creates when absent) the sidecar.</summary>
     /// <param name="pPath">The .typefacts.sqlite file; its folder must exist.</param>
@@ -43,6 +45,10 @@ type
     /// <param name="pFact">The fact when found.</param>
     /// <returns>True when a row exists, valid or stale.</returns>
     function Find(const pPath: string; pLine, pCol: Integer; out pFact: TTypeFact): Boolean;
+    /// <summary>2.2 LSPS7P: every fact that can bind a call -- outcome answered, with a declaration path and line --
+    /// in key order (file, line, col). Freshness is the caller's check (spec 3.3).</summary>
+    /// <returns>The facts; empty when there are none.</returns>
+    function AnsweredWithDecl: TArray<TTypeFact>;
     /// <summary>Every stored fact of one site file (2.2 LSPS4: a rule reads a whole file's facts once).</summary>
     /// <param name="pPath">Site file (compared case-insensitively).</param>
     /// <returns>The rows, valid or stale, in line / column order; empty when none.</returns>
@@ -151,26 +157,54 @@ begin
   FFind.Open;
   try
     Result:= not FFind.Eof;
-    if not Result then Exit;
-    pFact.FilePath    := FFind.FieldByName('file_path').AsString;
-    pFact.FileHash    := FFind.FieldByName('file_hash').AsString;
-    pFact.Line        := FFind.FieldByName('line').AsInteger;
-    pFact.Col         := FFind.FieldByName('col').AsInteger;
-    pFact.Name        := FFind.FieldByName('name').AsString;
-    pFact.Signature   := FFind.FieldByName('signature').AsString;
-    pFact.DeclKind    := FFind.FieldByName('decl_kind').AsString;
-    pFact.LspTypeText := FFind.FieldByName('lsp_type_text').AsString;
-    pFact.OwnerQName  := FFind.FieldByName('owner_qname').AsString;
-    pFact.MemberName  := FFind.FieldByName('member_name').AsString;
-    pFact.DeclPath    := FFind.FieldByName('decl_path').AsString;
-    pFact.DeclLine    := FFind.FieldByName('decl_line').AsInteger;
-    pFact.DeclHash    := FFind.FieldByName('decl_hash').AsString;
-    pFact.SettingsHash:= FFind.FieldByName('settings_hash').AsString;
-    pFact.LspVersion  := FFind.FieldByName('lsp_version').AsString;
-    pFact.Outcome     := OutcomeOf(FFind.FieldByName('outcome').AsString);
-    pFact.Detail      := FFind.FieldByName('detail').AsString;
+    if Result then ReadRow(FFind, pFact);
   finally
     FFind.Close;
+  end;
+end;
+
+class procedure TTypeFactsStore.ReadRow(const pQ: TFDQuery; out pFact: TTypeFact);
+begin
+  pFact:= Default(TTypeFact);
+  pFact.FilePath    := pQ.FieldByName('file_path').AsString;
+  pFact.FileHash    := pQ.FieldByName('file_hash').AsString;
+  pFact.Line        := pQ.FieldByName('line').AsInteger;
+  pFact.Col         := pQ.FieldByName('col').AsInteger;
+  pFact.Name        := pQ.FieldByName('name').AsString;
+  pFact.Signature   := pQ.FieldByName('signature').AsString;
+  pFact.DeclKind    := pQ.FieldByName('decl_kind').AsString;
+  pFact.LspTypeText := pQ.FieldByName('lsp_type_text').AsString;
+  pFact.OwnerQName  := pQ.FieldByName('owner_qname').AsString;
+  pFact.MemberName  := pQ.FieldByName('member_name').AsString;
+  pFact.DeclPath    := pQ.FieldByName('decl_path').AsString;
+  pFact.DeclLine    := pQ.FieldByName('decl_line').AsInteger;
+  pFact.DeclHash    := pQ.FieldByName('decl_hash').AsString;
+  pFact.SettingsHash:= pQ.FieldByName('settings_hash').AsString;
+  pFact.LspVersion  := pQ.FieldByName('lsp_version').AsString;
+  pFact.Outcome     := OutcomeOf(pQ.FieldByName('outcome').AsString);
+  pFact.Detail      := pQ.FieldByName('detail').AsString;
+end;
+
+function TTypeFactsStore.AnsweredWithDecl: TArray<TTypeFact>;
+var
+  Q: TFDQuery;
+  F: TTypeFact;
+begin
+  Result:= nil;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT ' + COLS + ' FROM type_facts WHERE outcome = ''answered'' AND COALESCE(decl_path, '''') <> '''' ' +
+      'AND decl_line > 0 ORDER BY file_path, line, col';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      ReadRow(Q, F);
+      Result:= Result + [F];
+      Q.Next;
+    end;
+  finally
+    Q.Free;
   end;
 end;
 

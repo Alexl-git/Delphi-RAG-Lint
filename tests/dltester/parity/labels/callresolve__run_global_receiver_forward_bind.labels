@@ -1,0 +1,9 @@
+# callresolve__run_global_receiver_forward_bind	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+V the fixture index was built	static+runtime	1	
+R1 spoke X := GH.F1 binds uHub.TH.F1 with a member_accesses row	static+runtime	1	
+R2 spoke GH.M binds uHub.TH.M with one call edge	static+runtime	1	
+R3 hub unit GH.F1 := 1 binds uHub.TH.F1	static+runtime	1	
+C1 control GK.F1 (no forward decl) binds uHub.TK.F1	static+runtime	1	
+{0} F1 stays unbound: {1}	static	1	SKIP-ARM not printed in the seed run
+N1 F1 stays unbound: GU has an unindexed type rows=1 sq= mq=	runtime	1	
+N2 F1 stays unbound: TD has two FULL declarations rows=1 sq= mq=	runtime	1	

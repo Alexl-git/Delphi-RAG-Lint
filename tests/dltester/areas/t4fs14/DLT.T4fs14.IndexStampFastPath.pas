@@ -53,6 +53,16 @@ begin
     Result:= TJSONArray(TJSONObject(pOwner).GetValue('rows'));
 end;
 
+{ The byte count a files.size cell records. 2.1 STAMPHASH stores a size read inside the write time's
+  second ("unsettled") as -(size + 1) so the next run hashes the file; the fixture is indexed right after
+  it is written, so either form can appear. -1 when the cell is not a number. }
+function DecodedSize(const pCell: string): Int64;
+begin
+  var V: Int64;
+  if not TryStrToInt64(pCell, V) then Exit(-1);
+  Result:= if V < 0 then -V - 1 else V;
+end;
+
 { Q 'sizes': the number of files rows whose size is missing or differs from the file on disk, with the BAD= lines. }
 function SizesReport(pFx: TC4Fx; const pDb: string): string;
 begin
@@ -66,7 +76,7 @@ begin
       begin
         var Path: string:= TJSONArray(R).Items[0].Value;
         var SizeV: TJSONValue:= TJSONArray(R).Items[1];
-        if (SizeV is TJSONNull) or not TFile.Exists(Path) or (StrToInt64Def(SizeV.Value, -1) <> TFile.GetSize(Path)) then
+        if (SizeV is TJSONNull) or not TFile.Exists(Path) or (DecodedSize(SizeV.Value) <> TFile.GetSize(Path)) then
         begin
           Inc(Bad);
           Lines:= Lines + 'BAD=' + ExtractFileName(Path) + ' ' + (if SizeV is TJSONNull then 'None' else SizeV.Value) + #10;
@@ -98,7 +108,7 @@ begin
     var Rows: TJSONArray:= RowsOf(TT14.Sql(pFx, pDb, 'SELECT size FROM files WHERE path LIKE ''%uTwo.pas'''), Owner);
     var V: string:= '';
     if (Rows <> nil) and (Rows.Count > 0) and (TJSONArray(Rows.Items[0]).Items[0] is not TJSONNull) then
-      V:= TJSONArray(Rows.Items[0]).Items[0].Value;
+      V:= IntToStr(DecodedSize(TJSONArray(Rows.Items[0]).Items[0].Value));
     Result:= 'SIZE2=' + V + #10;
   finally
     Owner.Free;

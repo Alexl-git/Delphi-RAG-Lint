@@ -25,6 +25,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('fixture indexed', 'c00')]
     [TestCase('1 NoDocDelegates gets an EBoom tag attributed to its callee', 'c01')]
     [TestCase('2a HelperRaise still carries its OWN message, unattributed', 'c02')]

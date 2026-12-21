@@ -1,0 +1,13 @@
+check 1 {0}: exactly one certain edge to {1}	static	1	SKIP-ARM not printed in the seed run
+check 2 POS-OVERLOAD: arity picks the (A, B) overload	static+runtime	1	
+check 3 SHADOW-TYPED: the local of type TLocal wins -> TLocal.DoIt	static+runtime	1	
+check 4 {0}: no edge and no refs.symbol_id	static	1	SKIP-ARM not printed in the seed run
+check 1 POS-CALL: exactly one certain edge to Qual.Lib.DoIt (tq=Qual.Lib.DoIt conf=certain kind=call sid=2)	runtime	1	
+check 1 POS-FUNC: exactly one certain edge to Qual.Lib.Twice (tq=Qual.Lib.Twice conf=certain kind=call sid=4)	runtime	1	
+check 1 POS-PARENLESS: exactly one certain edge to Qual.Lib.Ready (tq=Qual.Lib.Ready conf=certain kind=member-access sid=6)	runtime	1	
+check 1 POS-OVERLOAD: exactly one certain edge to Qual.Lib.Over (tq=Qual.Lib.Over conf=certain kind=call sid=9)	runtime	1	
+check 1 POS-OWN-UNIT: exactly one certain edge to uQualUse.Helper (tq=uQualUse.Helper conf=certain kind=call sid=34)	runtime	1	
+check 1 POS-SIMPLE-UNIT: exactly one certain edge to uQualHelp.DoIt (tq=uQualHelp.DoIt conf=certain kind=call sid=17)	runtime	1	
+check 4 NEG-MISSING: no edge and no refs.symbol_id (edges=0 bound=0)	runtime	1	
+check 4 NEG-SHADOW-UNTYPED: no edge and no refs.symbol_id (edges=0 bound=0)	runtime	1	
+check 4 NEG-WITH-UNDECIDED: no edge and no refs.symbol_id (edges=0 bound=0)	runtime	1	

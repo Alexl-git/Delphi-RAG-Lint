@@ -49,8 +49,7 @@ knows the type and says no.
 | `enum-ord-out-of-domain` (new) | OFF | `FieldByName('COL').AsInteger := Ord(X)` where X is an enumeration other than the column's `ENUMTYPE` in the field repository; an integer literal outside the enumeration's values needs no fact |
 | `param-type-mismatch` (new) | OFF | the value's type when a float or a wider integer goes into `ParamByName('P').AsInteger`; the SQL half (`COL = :P` with a date column and `AsInteger`) needs no fact |
 
-Two candidates are not rules: `string-length-overflow` was dropped because no live site reaches a sized VARCHAR column (the 5 sites
-on the ORM3 CLIENT copy hit memory tables with no table link), and the Spring4D `Implements<IFoo>` check is the shipped
+Two candidates are not rules: `string-length-overflow` was dropped because no live site reaches a sized VARCHAR column (the 5 sites measured in a large client project hit memory tables with no table link), and the Spring4D `Implements<IFoo>` check is the shipped
 `di-impl-not-implementing`, which types the generic chain from the index and needs no fact.
 
 ## When a fact counts
@@ -88,7 +87,7 @@ the fact for the plain class (reports). Before this fixture the fallback was unr
 ## Limits
 
 * Experimental: the sites, the counts and the sidecar layout may still change; run `typefacts` again after a DelphiLSP update.
-* No live measurement on the ORM3 projects yet (needs DelphiLSP on a project copy); every typed path is opt-in and the rules that were
+* No live measurement on a large project yet (needs DelphiLSP on a project copy); every typed path is opt-in and the rules that were
   OFF stay OFF until a measured true-positive rate says otherwise.
 * The coverage line counts the lookups of the three schema rules and of `format-specifier-type-mismatch`, `float-equality-comparison`, `interface-object-mixing`, `enum-ord-out-of-domain` and `param-type-mismatch`; the lookups of `with-hides-outer-symbol`, `unsafe-typecast-without-is` and `assignment-narrows` are not in it yet. A plain `lint-all` on a project without a sidecar prints nothing extra.
 

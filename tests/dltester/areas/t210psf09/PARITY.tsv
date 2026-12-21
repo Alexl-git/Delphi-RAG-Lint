@@ -1,0 +1,221 @@
+autotest__run_v156_GCPM	F1 control: the fixture form loads; the banded view has 1 column, no band, no draw handler; the card view is empty	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F2 table view -> banded table view is written: DFM and unit, a backup of each	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F3 the written form compiles and loads; the view has its band and the view events	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F4 the new columns: class, field, band 0, editor, published, and the copied handler RUNS on them	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F5 the column that was there has the source handler now (the unchecked update was chosen by `all`)	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F6 the source view is as before	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F7 a second copy has nothing to do and writes nothing	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPM	F8 table view -> card view: written, compiles, loads; rows with class, field, editor and handlers	TDLT4e2V156GcpmTest.T4e2V156GcpmCheck	exe	check-for-check
+autotest__run_v156_GCPP	P0 the model runner builds	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	P1 the model cases all pass	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E0 engine present	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E1 --list --json of the engine: the model reads the three views	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E2 --list --from V --json: the model reads the events, view and column ones	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E3 the dry run --json of the engine: the model reads the plan and writes its --select file	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E4 the --select run writes exactly the form the model planned: new columns in the DFM, a backup beside it	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E5 the written form COMPILES with DevExpress	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E6 the written form LOADS: the copied column exists on the banded view	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCPP	E7 one column event (the model's --from-column): a plan the model reads (the column already exists in the target)	TDLT4e3V156GcppTest.T4e3V156GcppCheck	exe	check-for-check
+autotest__run_v156_GCR2	U0 the unit tests build	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	U1 unit tests (<*>)	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	U1 unit tests	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X0 the read runs	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X1 a memory table copied from a module of a subfolder gets its table	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X2 a lookup into the module of the subfolder gets its table	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X4a two DFMs of the used unit: unresolved, warned, not picked	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X4b a module whose unit the form does not use is not looked for	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X4c a used unit without a DFM	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X4d a folder whose name starts with __ is not searched (no second dmMod)	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X5 links summary	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X3 a form below the project file finds the module in a sibling folder	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X4e without a project file above it a form does not look into a sibling folder	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	X4f ... but it does look into its own subfolders	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I0 the read runs	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I1 an inherited dataset has the ancestor's table and fields	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I1b ... and no "its own properties are in the ancestor's DFM" for it	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I2 the SQL the descendant states wins	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I3 the calc body comes from the ancestor's unit	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I4a the event of an ancestor's field is read from the ancestor's unit	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I4b the event of an own field is read from the own unit	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I4c no handler is reported missing	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I5a an own dataset of the inherited module is read as before	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I6 what was followed is a warning	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	I5b an inherited module without an ancestor stays unresolved, with the reason	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	D1 a dry run writes no byte	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	S1 the index has no dataset class list of its own	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	S2 the index resolves through SourceOf and FieldSource of read-dfm	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_GCR2	S3 run_v156_CONI.ps1 passes, I7 included (exit=<*>, fails=<*>)	TDLT4e3V156Gcr2Test.T4e3V156Gcr2Check	exe	check-for-check
+autotest__run_v156_SBOM2	<*> SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	<*> SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	<*> SCHEMA valid against the vendored CycloneDX 1.6 schema	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	setup: project fixture indexed	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	setup: library fixture indexed	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	map: detailed segment list present, names AppMain / SharedUnit / SbomApp	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M exit 0	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M stdout parses as JSON	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M the six components are all still there (nothing dropped)	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M metadata names the map file and says MAP input was read	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M application: linked = yes, its three units linked, none not linked	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M RTL: partial; System + SysInit linked, System.FixRtl NOT linked	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M Spring4D: linked = no, its unit listed as not linked, component kept	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M Acme directory and the sourceless units: linked = no	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M units the MAP names that no indexed source reaches are listed (System.SysUtils); closure units are not	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M stderr NOTE counts the not-linked units	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M the document still says what the MAP cannot see (compositions incomplete)	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M1 setup: the lines of M=SharedUnit were removed	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M1 exit 0, parses	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M1 SharedUnit flips to not linked, the application to partial	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M2 exit 0, parses	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M2 an extra M=AcmeGrid segment flips the Acme directory to partial	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M3 no --map: exit 0, no linked / notLinkedUnit property anywhere	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M4 a MAP that does not exist: exit 1, named, no document	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M4 a MAP without the detailed segment list: exit 1, says so, no document	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	M4 --map without a value: usage, exit 2	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B exit 0	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B stdout parses as JSON	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B metadata names the profile	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B SBOM creator: metadata.authors name + email	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B application: SHA-512, version, filename / executable / archive / structured	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B application licence is unfilled with a reason, none invented	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B RTL: supplier, version and licence filled from the catalogue, so NOT in the unfilled list	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B RTL: no deployable file of its own: filename and hash are unfilled with the reason	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B Acme (no catalogue row): no supplier object invented, supplier / version / licence unfilled	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B the unfilled count in the metadata equals the unfilled properties in the document	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B stderr summarises the unfilled fields	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B --map still applies together with --bsi	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B1 exit 0, parses	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B1 without --exe the application has no hash, and says why	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B1 without --app-version no version is invented	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B2 without --creator the SBOM creator is unfilled, metadata.authors is absent	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B5 a --exe without an MZ header: filename and hash filled, executable / archive / structured NOT claimed	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B3 the plain document (no --bsi) has no bsi properties, and keeps the "unknown supplier" component	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B4 --creator without a value: usage, exit 2	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B4 --creator-email that is not an address: exit 2, named, no document	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_SBOM2	B6 github/bitbucket purls are lowercase (purl spec: type, namespace and name)	TDLT4e10V156Sbom2Test.TT4e10Sbom2Check	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: dry run MOVES AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: dry run MOVES AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: dry run MOVES AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: dry run MOVES AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: no skip line for AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: no skip line for AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: no skip line for AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: no skip line for AppMain	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: --apply reports 1 move	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: --apply reports 1 move	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: --apply reports 1 move	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: --apply reports 1 move	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: AppMain is gone from the interface and present in the implementation uses	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: AppMain is gone from the interface and present in the implementation uses	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: AppMain is gone from the interface and present in the implementation uses	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: AppMain is gone from the interface and present in the implementation uses	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the written file is CRLF, 7-bit	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the written file is CRLF, 7-bit	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the written file is CRLF, 7-bit	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the written file is CRLF, 7-bit	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the copy BUILDS with dcc64 (Shop.exe written)	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the copy BUILDS with dcc64 (Shop.exe written)	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the copy BUILDS with dcc64 (Shop.exe written)	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the copy BUILDS with dcc64 (Shop.exe written)	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the built Shop.exe runs	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the built Shop.exe runs	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the built Shop.exe runs	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	<*>: the built Shop.exe runs	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	N: CONTROL the edited copy builds as it stands (AppMain in the interface)	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	N: the move is skipped	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	N: the reason is the VERIFY half, with the compiler code	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	N: the reason is not the entry shape	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	N: --apply left Orders.pas byte-identical	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	S: a commented entry line is skipped as "not a clean entry"	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	S: and is not reported as a failed verify	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_USESFIX	S: --apply left Orders.pas byte-identical	TDLT4e10V156UsesFixTest.TT4e10UsesFixCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	the tranche-2 scaffold holds: 31 units in dpr + dproj, 3 verbs, 2 flags, 2 lint-all calls, 17 chart questions ()	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: the unbroken copy passes	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one dproj entry removed' makes the guard FAIL with dproj:DRagLint.Query.Vcs (dproj:DRagLint.Query.Vcs)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one dpr entry removed' makes the guard FAIL with dpr:DRagLint.CLI.Sbom (dpr:DRagLint.CLI.Sbom)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one stub file deleted' makes the guard FAIL with file:DRagLint.FieldRepo.Lineage (file:DRagLint.FieldRepo.Lineage)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one stub renamed inside' makes the guard FAIL with unit-name:DRagLint.Charts.Q.Sequence (unit-name:DRagLint.Charts.Q.Sequence)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one verb dispatch line removed' makes the guard FAIL with cli-dispatch:metrics x0 (cli-dispatch:metrics x0)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one verb out of the self-parsing list' makes the guard FAIL with cli-selfparsing:sbom (cli-selfparsing:sbom)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one verb unit out of the uses clause' makes the guard FAIL with cli-uses:HappensBefore (cli-uses:HappensBefore)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one verb function renamed' makes the guard FAIL with verb-function:RunMetricsVerb (verb-function:RunMetricsVerb)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'the --changed-since arm removed' makes the guard FAIL with cli-flag-arm:--changed-since (cli-flag-arm:--changed-since)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'the --place arm fills nothing' makes the guard FAIL with cli-flag-arm:--place (cli-flag-arm:--place)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one TArgs field removed' makes the guard FAIL with targs-field:ChangedSince (targs-field:ChangedSince)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'the lint-all pre-check call removed' makes the guard FAIL with lintall-call:CheckChangedSince (lintall-call:CheckChangedSince)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'the lint-all filter call removed' makes the guard FAIL with lintall-call:KeepFindingsChangedSince (lintall-call:KeepFindingsChangedSince)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'one chart question row removed' makes the guard FAIL with question-row:control-flow (question-row:control-flow)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v156_w2frame_guard	control: 'QuestionIds no longer reads the rows' makes the guard FAIL with question-reader:QuestionIds (question-reader:QuestionIds)	TDLT2n1W2frameGuardTest.O2W2frameCheck	exe	check-for-check
+autotest__run_v160_FRAME_gridmodel	runner exit code 0	TDLT4e1V160FrameGridmodelTest.TT4e1V160FrameGridmodelCheck	exe	check-for-check
+autotest__run_v160_FRREAD_gridread	runner exit code 0	TDLT4e1V160FrreadGridreadTest.TT4e1V160FrreadGridreadCheck	exe	check-for-check
+autotest__run_v161_FRAME2_schema	runner exit code 0	TDLT4e1V161Frame2SchemaTest.TT4e1V161Frame2SchemaCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C0 the schema-7 repository of the fixture rows is made	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C1 dry run: exit 0, the plan line, 5 changes / 2 blocked, the QTY handler, the PRICE remark, the dry-run line, no file changed	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C2 --json: one object; verb, mode dry-run, the same plan, layout, 3 handlers, 5 changes, not written	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C3 no --to: exit 2, nothing written	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C4 a view the form does not have: exit 1	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C5 a component that is no grid view: exit 1	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C6 a --select file without the plan line: exit 2, no file changed	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C7 a --select file naming a blocked id: exit 2, no file changed	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C8 --dry-run wins over --apply	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C9 --apply: 3 applied, the DFM and the unit written, a backup of each beside it	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C10 the banded view by --select all: layout DBBanded, mode select, 1 applied (OnGetCellHint), written	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C11 a second run adds nothing: only the 2 blocked changes, the new handlers reported as assigned, no file changed	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C12 a repository that does not exist: exit 1	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	C13 the layout view: layout DBLayout, both items, 2 applied, OnCustomDrawCell generated	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F1 control: the fixture form loads; QTY has no handler, PRICE its hand-written one	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F2 the form the CLI wrote compiles and loads	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F3 QTY: the generated OnGetDisplayText RUNS (x -> <x>), OnCustomDrawCell assigned	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F4 NOTE: the generated OnGetDataText RUNS (abc -> ABC); the blocked OnFooBar left nothing	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F5 PRICE keeps its hand-written handler; ID (two bodies, blocked) has none	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F6 the banded column: the generated OnGetCellHint RUNS	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v161_FR2EVENTS	F7 the layout view: QTY OnCustomDrawCell assigned, NOTE's generated OnGetDataText RUNS (abc -> ABC)	TDLT4e3V161Fr2eventsTest.T4e3V161Fr2eventsCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	U1 the unit tests pass (SUMMARY fail=0, exit 0)	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	U2 the 27 FDGP cases ran and passed (PM1-PM14, FD1-FD13)	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C0 the repository of the FDGP fixture rows is made	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C1 dry run, no --table: the table from DescribeKey, the FDGP class, 7 TFDGPGridColumn inserts (the stored PRICE column first), none blocked, nothing written	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C2 --json: class TFDGPGridTableView, table ORDERS, 8 columns, the text column has its handler, not written	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C3 a unit without System.Variants: the two handler columns are blocked naming it, the 5 others are not	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C4 --apply: 7 applied, the DFM and the unit written, a backup of each beside it	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C5 the written unit: TFDGPGridColumn fields, the macros in the provider dialect, no macro left	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	C6 a second write has nothing to do	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	F1 control: the fixture form loads; 1 FDGP column, 2 records attached, no handler ran	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	F2 the form the CLI wrote compiles and loads: 8 columns	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	F3 the existing column is as before (class, field, caption, width, editor)	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	F4 the new columns: TFDGPGridColumn, field, caption, width, the stored editor (DL_GRID_COLUMNS row of fvOrders), published	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	F5 the unbound columns: no field, their generated handlers are assigned	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v163_FR3WRITE	F6 the generated OnGetDisplayText RUNS on the provider rows: NOTE/QTY of row 1 (n/12), the Null branch of row 2 (-)	TDLT4e3V163Fr3writeTest.T4e3V163Fr3writeCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	driver builds (dcc64)	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	ask who-writes exits 0	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	meta.json nodes[] present	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: driver ran to quit	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: ready arrives (v1)	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: a row click is exactly one open message with that row's file + line	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: and no draglint:// navigation reached the host	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: recentre posts the row's qualified name and question from nodes[]	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: three probes answered	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: host tab list draws two tabs	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: nodes[] count equals the page's draglint link count	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: resize <*> re-fits the chart inside the view	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: resize <*> re-fits the chart inside the view	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: resize <*> leaves no page scrollbar	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: resize <*> leaves no page scrollbar	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: the two sizes give two different views	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: tab click posts tab b	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	A: close click posts close b	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	B: bridge off -- no message, the click reaches the host as draglint://	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	C: POSITIVE CONTROL -- the open check fails on a page whose open post is cut	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: five probes answered	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: opens in Fit width, labels at or above the floor	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: a tall chart grows DOWN: vertical scroll in the view, none sideways, none on the page	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: the wheel scrolls down and does not zoom	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: Ctrl+wheel zooms	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: Fit whole shows the whole chart, nothing to scroll	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	E: Fit width again	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	F: a chart wider than the view at the floor stops AT the floor and scrolls sideways (fallback)	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	D: architecture bundle written	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	D: largest chart opens in Fit width with labels at or above the floor	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	D: largest chart loads under 2 s	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	D: 60 pan/zoom frames, worst under 50 ms	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	Z: the work folder is gone after the run (no TEMP leak)	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	D: no -BigDb: largest-chart load / frame timing	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check
+autotest__run_v158_viewer_driver	run_v158_viewer_driver	TDLT4e10V158ViewerDriverTest.TT4e10ViewerDriverCheck	exe	check-for-check

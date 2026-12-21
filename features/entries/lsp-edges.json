@@ -1,0 +1,41 @@
+{
+  "id": "lsp-edges",
+  "title": "Call edges from DelphiLSP facts",
+  "group": "compiler",
+  "owner": "ENGINE",
+  "status": "experimental",
+  "since": "2.2.0",
+  "summary": "index binds the call sites its own resolver left unbound from the DelphiLSP answers typefacts stored, tagged [lsp]; --dl-only gives the reproducible answer",
+  "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context and the MCP tools include those edges, tagged [lsp] / resolved_by lsp; --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
+  "wikiPage": "lsp-edges",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "docs\\wiki\\lsp-edges.md"
+    }
+  ],
+  "audience": "both",
+  "related": ["query-find-callers", "typefacts"],
+  "questions": [
+    {
+      "ask": "Who calls X, including the calls only the compiler can bind?",
+      "command": "drag-lint query find-callers --name X --resolved --db <db>"
+    },
+    {
+      "ask": "Who calls X, the same answer on every machine?",
+      "command": "drag-lint query find-callers --name X --resolved --dl-only --db <db>"
+    }
+  ],
+  "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible.",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.1",
+    "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+  }
+}

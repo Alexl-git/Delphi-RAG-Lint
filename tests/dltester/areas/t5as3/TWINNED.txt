@@ -1,0 +1,3 @@
+DTEST5A (1.67) -- DLTester twins, area t5as3
+run_doc_p3_residual_lines.ps1 -> DLT.T5as3.ResidualLines   (137 tests, check-for-check)   DELETED 2.1 R09 (exe-mode AGREE PASS/PASS, same engine; RED: engine replaced by stub-engine.exe (prints FATAL, exits 3): twin fails 51 of 137 tests, the runner under the same stub fails 51 of 137 checks; the rest are absence / no-edit checks a dead engine satisfies)
+run_doc_project_tags.ps1 -> DLT.T5as3.ProjectTags   (64 tests, check-for-check)   DELETED 2.1 R09 (exe-mode AGREE PASS/PASS, same engine; RED: engine replaced by stub-engine.exe (prints FATAL, exits 3): twin fails 64 of 64 tests, the runner under the same stub fails 31 of 62 checks; the rest are absence / no-edit checks a dead engine satisfies)

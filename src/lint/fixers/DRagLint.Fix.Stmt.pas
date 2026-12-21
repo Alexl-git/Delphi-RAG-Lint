@@ -1432,6 +1432,54 @@ begin
   ATaken.Add(Result);
 end;
 
+{ the outermost while / for / repeat loops of a routine body, in source order; a nested routine or
+  lambda is its own scope and is not entered }
+procedure CollectOuterLoops(const N: TTSNode; var AOut: TArray<TTSNode>);
+var
+  I: Integer;
+begin
+  for I:= 0 to N.NamedChildCount - 1 do
+    if MatchStr(N.NamedChild(I).NodeType, ['while', 'for', 'repeat']) then AOut:= AOut + [N.NamedChild(I)]
+    else if not MatchStr(N.NamedChild(I).NodeType, ['defProc', 'lambda']) then CollectOuterLoops(N.NamedChild(I), AOut);
+end;
+
+{ N31 F6: every finding of one pass is fixed from the same text, so two loops of one routine over the
+  same field both named their cache `LIdField` (E2004). The names the loops ABOVE ALoop take, in source
+  order, are put in ATaken first; ALoop then numbers on from them (`LIdField2`). Deterministic: each
+  loop's names depend only on the loops above it. }
+procedure ReserveEarlierLoopNames(const AFx: TFx; const ADefProc, ALoop: TTSNode; ATaken: TStrings);
+var
+  Loops, Calls: TArray<TTSNode>;
+  L, C, Args  : TTSNode        ;
+  Seen        : TStringList    ;
+  Key         : string         ;
+begin
+  Loops:= nil;
+  CollectOuterLoops(ADefProc, Loops);
+  Seen:= TStringList.Create;
+  try
+    for L in Loops do
+    begin
+      if L.StartByte >= ALoop.StartByte then Break;
+      Seen.Clear;
+      Calls:= nil;
+      CollectFieldByName(AFx, L, Calls);
+      for C in Calls do
+      begin
+        Args:= C.ChildByField('args');
+        if Args.IsNull or (Args.NamedChildCount <> 1) or (Args.NamedChild(0).NodeType <> 'literalString') then Continue;
+        Key:= LowerCase(AFx.Txt(C.ChildByField('entity').ChildByField('lhs')) + '|' + AFx.Txt(Args.NamedChild(0)));
+        if Seen.IndexOf(Key) >= 0 then Continue;
+        Seen.Add(Key);
+        Key:= AFx.Txt(Args.NamedChild(0));
+        FieldVarName(Copy(Key, 2, Length(Key) - 2), AFx.Txt(ADefProc), ATaken);
+      end;
+    end;
+  finally
+    Seen.Free;
+  end;
+end;
+
 { field-by-name-in-loop: hoist every `Q.FieldByName('x')` of the loop the rule
   reports (the OUTERMOST while / for / repeat) into `var LXField := ...;`
   above it. All or nothing: the rule reports the loop once, so a partial
@@ -1452,6 +1500,7 @@ var
   Key, Nm    : string         ;
   Body, Rx   : string         ;
   NameOf     : TArray<string> ;
+  KeyName    : TArray<string> ;
 begin
   Result:= nil;
   if not OpenFx(AFinding.FilePath, ALines, Fx) then Exit;
@@ -1474,8 +1523,10 @@ begin
   Taken:= TStringList.Create;
   try
     Taken.CaseSensitive:= False;
+    ReserveEarlierLoopNames(Fx, DefProc, Loop, Taken);
     Decls := nil;
     NameOf:= nil;
+    KeyName:= nil;
     for C in Calls do
     begin
       QT:= Fx.Txt(C.ChildByField('entity').ChildByField('lhs'));
@@ -1495,9 +1546,10 @@ begin
       begin
         Nm:= FieldVarName(Copy(Lit, 2, Length(Lit) - 2), Fx.Txt(DefProc), Taken);
         Keys.Add(Key);
+        KeyName:= KeyName + [Nm];
         Decls:= Decls + [Fx.Indent(Row(Loop)) + 'var ' + Nm + ' := ' + Fx.Txt(C) + ';'];
       end
-      else Nm:= Taken[I];
+      else Nm:= KeyName[I];
       NameOf:= NameOf + [Nm];
     end;
     Rows:= nil;
@@ -1612,6 +1664,71 @@ end;
 
 { index-loop-to-for-in: the edits that drop a routine-local loop variable the
   rewritten loop ALoop was the only user of }
+{ index-loop-to-for-in (v210 N30, F5): the statement-level inline
+  `var AName: T;` of ADefProc's own body (a nested routine or anonymous method
+  is not searched) that declares AName alone, or a null node }
+function InlineVarDecl(const AFx: TFx; const N: TTSNode; const AName: string): TTSNode;
+var
+  I       : Integer;
+  C, Ty   : TTSNode;
+  Ids     : Integer;
+  Hit     : Boolean;
+begin
+  Result:= Default(TTSNode);
+  if N.IsNull then Exit;
+  if N.NodeType = 'varDef' then
+  begin
+    Ty:= N.ChildByField('type');
+    if Ty.IsNull then Exit;
+    Ids:= 0;
+    Hit:= False;
+    for I:= 0 to N.NamedChildCount - 1 do
+    begin
+      C:= N.NamedChild(I);
+      if (C.NodeType <> 'identifier') or (C.StartByte >= Ty.StartByte) then Continue;
+      Inc(Ids);
+      if SameText(AFx.Txt(C), AName) then Hit:= True;
+    end;
+    if Hit and (Ids = 1) then Result:= N;
+    Exit;
+  end;
+  for I:= 0 to N.NamedChildCount - 1 do
+  begin
+    C:= N.NamedChild(I);
+    if (C.NodeType = 'defProc') or (C.NodeType = 'lambda') then Continue;
+    Result:= InlineVarDecl(AFx, C, AName);
+    if not Result.IsNull then Exit;
+  end;
+end;
+
+{ index-loop-to-for-in (v210 N30, F5): the edit that deletes the inline
+  declaration ADecl of AVarName when the rewritten loop ALoop was its only
+  user and the declaration is alone on its row, else none }
+function InlineVarDeclEdits(const AFx: TFx; const ADefProc, ADecl, ALoop: TTSNode; const AVarName: string): TArray<TTextEdit>;
+var
+  O   : TTSNode        ;
+  Occ : TArray<TTSNode>;
+  Rest: string         ;
+  E   : TTextEdit      ;
+begin
+  Result:= nil;
+  if Row(ADecl) <> ERow(ADecl) then Exit;
+  Occ:= nil;
+  CollectIdents(AFx, ADefProc, AVarName, Occ);
+  for O in Occ do
+    if ((O.StartByte < ADecl.StartByte) or (O.EndByte > ADecl.EndByte))
+       and ((O.StartByte < ALoop.StartByte) or (O.EndByte > ALoop.EndByte)) then Exit;
+  { the row holds the declaration and its ';' only }
+  Rest:= Trim(AFx.Line(Row(ADecl)));
+  if not SameText(Rest, Trim(AFx.Txt(ADecl))) and not SameText(Rest, Trim(AFx.Txt(ADecl)) + ';') then Exit;
+  E:= Default(TTextEdit);
+  E.FilePath:= AFx.Path;
+  E.Kind    := tekDeleteLines;
+  E.Line    := Row(ADecl) + 1;
+  E.EndLine := Row(ADecl) + 1;
+  Result:= [E];
+end;
+
 function LoopVarDeclEdits(const AFx: TFx; const ADefProc, ALoop: TTSNode; const AVarName: string): TArray<TTextEdit>;
 var
   Decl, O: TTSNode        ;
@@ -1620,7 +1737,12 @@ var
 begin
   Result:= nil;
   Decl:= LocalDecl(AFx, ADefProc, AVarName);
-  if Decl.IsNull then Exit;
+  if Decl.IsNull then
+  begin
+    Decl:= InlineVarDecl(AFx, ADefProc, AVarName);
+    if not Decl.IsNull then Result:= InlineVarDeclEdits(AFx, ADefProc, Decl, ALoop, AVarName);
+    Exit;
+  end;
   Occ:= nil;
   CollectIdents(AFx, ADefProc, AVarName, Occ);
   for O in Occ do
@@ -1629,12 +1751,63 @@ begin
   Result:= TAstChecker.BuildUnusedLocalFixEdits(AFx.Path, [UnusedLocalAt(AFx, Decl)], Fixed);
 end;
 
+const
+  { TCollection descendants of the RTL / VCL / DB / FireDAC: their for-in enumerator (TCollectionEnumerator) yields
+    TCollectionItem, not the default Items[] property's type, so `P:= LItem` or `Use(LItem)` no longer compiles }
+  COLLECTION_TYPES: array[0..14] of string = ('tcollection', 'townedcollection', 'tfdparams', 'tparams', 'tparameters',
+    'tfdmacros', 'tfielddefs', 'tindexdefs', 'tstatuspanels', 'tlistcolumns', 'theadersections', 'tfdindexes',
+    'tfdaggregates', 'tcoolbands', 'tdbgridcolumns');
+  { the members that hold one of those collections (TFDQuery.Params, TDataSet.FieldDefs, TListView.Columns, ...) }
+  COLLECTION_MEMBERS: array[0..10] of string = ('params', 'parameters', 'macros', 'fielddefs', 'indexdefs', 'panels',
+    'columns', 'sections', 'bands', 'aggregates', 'indexes');
+
+{ index-loop-to-for-in (v210 N30, F3): is the Count-form collection AColl a
+  TCollection descendant -- by its declared type when the name is a local /
+  parameter / field this file declares, else by the member name a dotted path
+  ends in? A type named *Collection counts too. }
+function IsCollectionTyped(const AFx: TFx; const AFor: TTSNode; const AColl: string): Boolean;
+var
+  Ty, Last: string ;
+  Dot     : Integer;
+begin
+  Ty:= LowerCase(Trim(DeclTypeOf(AFx.Path, Row(AFor) + 1, AColl)));
+  if (Ty <> '') and (MatchStr(Ty, COLLECTION_TYPES) or Ty.EndsWith('collection')) then Exit(True);
+  Dot:= AColl.LastDelimiter('.');
+  if Dot < 0 then Exit(False);
+  Last:= LowerCase(Copy(AColl, Dot + 2, MaxInt));
+  Result:= MatchStr(Last, COLLECTION_MEMBERS);
+end;
+
+{ index-loop-to-for-in (v210 N30B, D2): is the loop variable name LItem unusable for the loop ALoop of ADefProc? Any
+  mention of LItem is a clash EXCEPT one inside an earlier `for var LItem in` loop that does not enclose ALoop: sibling
+  loops each scope their own inline variable, so a routine whose first loop was already rewritten (the fix pass that
+  follows a deferred edit) still gets its second loop rewritten }
+function ItemNameTaken(const AFx: TFx; const ADefProc, ALoop: TTSNode): Boolean;
+var
+  Occ: TArray<TTSNode>;
+  O  : TTSNode        ;
+  F  : TTSNode        ;
+  Re : TRegEx         ;
+begin
+  Result:= False;
+  Occ:= nil;
+  Re:= TRegEx.Create('^for\s+var\s+LItem\b', [roIgnoreCase]);
+  CollectIdents(AFx, ADefProc, 'LItem', Occ);
+  for O in Occ do
+  begin
+    F:= Ancestor(O, 'foreach');
+    if F.IsNull or (not Re.IsMatch(AFx.Txt(F)))
+       or ((F.StartByte <= ALoop.StartByte) and (ALoop.EndByte <= F.EndByte)) then Exit(True);
+  end;
+end;
+
 { index-loop-to-for-in: `for I := 0 to High(A) | Length(A) - 1 | L.Count - 1 do`
   whose body reads I ONLY as `A[I]` / `L.Items[I]` -> `for var LItem in A do`
   with every such read replaced by LItem. A read that may be a write declines
   (see ElementRead; a call argument is allowed for a class collection and a
   const array parameter only), as do a string (1-based) or unknown-typed
-  array, nested loops and a routine that already has an LItem. A
+  array, nested loops and a routine that already uses LItem other than as the variable of an earlier sibling
+  for-in loop (v210 N30B, D2). A
   routine-local I used nowhere else is removed through the unused-local fixer. }
 function FixIndexLoopToForIn(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6ebc -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
 var
@@ -1654,9 +1827,10 @@ begin
   if N.IsNull or (not IndexLoopHeader(Fx, N, V, IsInl, Coll, ArrForm)) then Exit;
   Body   := N.ChildByField('body');
   DefProc:= Ancestor(N, 'defProc');
-  if Body.IsNull or DefProc.IsNull or WordIn(Fx.Txt(DefProc), 'LItem') then Exit;
+  if Body.IsNull or DefProc.IsNull or ItemNameTaken(Fx, DefProc, N) then Exit;
   if HasDescendant(Body, 'for') or HasDescendant(Body, 'foreach') then Exit;
   AllowArg:= not ArrForm;
+  if (not ArrForm) and IsCollectionTyped(Fx, N, Coll) then Exit;
   if ArrForm then
   begin
     if not LowerCase(DeclTypeOf(Fx.Path, Row(N) + 1, Coll)).Contains('array') then Exit;

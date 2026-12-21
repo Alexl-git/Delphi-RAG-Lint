@@ -1,0 +1,14 @@
+# autofix__run_fix_unused_local	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autofix__run_fix_unused_local.ps1.log
+unused-local: dead variable 'D1' removed	static+runtime	1	
+unused-local: dead variable 'D2' removed	static+runtime	1	
+unused-local: dead variable 'D3' removed	static+runtime	1	
+unused-local: dead variable 'Dead1' removed	static+runtime	1	
+unused-local: dead variable 'Dead2' removed	static+runtime	1	
+unused-local: dead variable 'DeadHead' removed	static+runtime	1	
+unused-local: dead variable 'DeadTail' removed	static+runtime	1	
+unused-local: fixed file matches .expected	static+runtime	1	
+unused-local: live variable 'Kept1' still declared	static+runtime	1	
+unused-local: live variable 'Kept2' still declared	static+runtime	1	
+unused-local: live variable 'Live' still declared	static+runtime	1	
+unused-local: live variable 'Survivor' still declared	static+runtime	1	
+unused-local: no orphaned var before begin	static+runtime	1	

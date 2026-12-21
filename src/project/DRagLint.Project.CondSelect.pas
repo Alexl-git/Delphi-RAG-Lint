@@ -165,13 +165,12 @@ uses
   FireDAC.Comp.Client,
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
-  DRagLint.Core.FileTime,
   DRagLint.Preprocess,
   DRagLint.Preprocess.Profile,
   DRagLint.Storage.SQLite;
 
 const
-  STAMP_VERSION   = 'cs1';       // bump when the stamp's inputs change meaning
+  STAMP_VERSION   = 'cs2';       // bump when the stamp's inputs change meaning (cs2, 2.2 COPYSEL: content shas, search path)
   NOTE_COPIES_MIN = 300;         // spec 2.3 step 6: above this, name the top symbols
   NOTE_TOP_N      = 3;
   SAMPLE_MAX      = 3;
@@ -218,7 +217,6 @@ type
     Id      : Int64 ;
     Path    : string;
     Sha     : string;
-    ParsedAt: Int64 ;
   end;
 
   // The selection as computed (or reused) before anything is written.
@@ -626,7 +624,7 @@ end;
 
 function LibUnitOf(ALib: TLibDb; AId: Int64): TLibUnit;
 const
-  FILE_ROW = 'SELECT path, sha256, parsed_at FROM files WHERE id = :id';
+  FILE_ROW = 'SELECT path, sha256 FROM files WHERE id = :id';
 var
   Q: TFDQuery;
 begin
@@ -642,7 +640,6 @@ begin
     if Q.IsEmpty then Exit;
     Result.Path    := Q.Fields[0].AsString;
     Result.Sha     := Q.Fields[1].AsString;
-    Result.ParsedAt:= Q.Fields[2].AsLargeInt;
   finally
     Q.Free;
   end;
@@ -677,23 +674,57 @@ begin
   end;
 end;
 
+// The sha256 the library stored for APath (files.sha256), when the library indexed the file
+// itself; False when it has no files row for it (an include outside every library root).
+function LibraryShaOf(ALib: TLibDb; const APath: string; out ASha: string): Boolean;
+const
+  SHA_OF = 'SELECT sha256 FROM files WHERE path = :p COLLATE NOCASE';
+var
+  Q: TFDQuery;
+begin
+  ASha:= '';
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= ALib.Conn;
+    Q.SQL.Text:= SHA_OF;
+    Q.ParamByName('p').AsWideString:= APath;
+    Q.Open;
+    Result:= not Q.IsEmpty;
+    if Result then ASha:= Q.Fields[0].AsString;
+  finally
+    Q.Free;
+  end;
+end;
+
 // Section 2.2 + REQUESTS (COND-EXT): the library's fingerprint is comparable only
 // while the unit's bytes AND every include its library parse read are unchanged.
+// 2.2 COPYSEL: decided by CONTENT, never by file times (owner 2026-12-21): the unit's
+// bytes against files.sha256, each include's bytes against the library's files row
+// for it. An include the library holds no row for has no stored content to compare;
+// it counts as current (a copy of a unit is indexed from its current bytes anyway).
+// Was: any include newer than files.parsed_at -> 'stale' -> not copied, so a tool that
+// only touched the includes (a build, a copy, a checkout) changed the copy set.
 function LibraryUnitIsCurrent(const AUnit: TLibUnit): Boolean;
+var
+  LibSha: string;
 begin
   if (AUnit.Path = '') or not TFile.Exists(AUnit.Path) then Exit(False);
   if not SameText(IndexerSha(AUnit.Path), AUnit.Sha) then Exit(False);
   for var Inc_: string in LibraryIncludesOf(AUnit) do
-    if (not TFile.Exists(Inc_)) or (FileMTimeUnix(Inc_) > AUnit.ParsedAt) then Exit(False);
+  begin
+    if not TFile.Exists(Inc_) then Exit(False);
+    if LibraryShaOf(AUnit.Lib, Inc_, LibSha) and not SameText(IndexerSha(Inc_), LibSha) then Exit(False);
+  end;
   Result:= True;
 end;
 
-// The stamp's per-candidate limb: the bytes the comparison depends on, by stat.
+// The stamp's per-candidate limb: the bytes the comparison depends on, by CONTENT
+// (2.2 COPYSEL: a touched file must not change the stamp, an edited one must).
 function CandidateStampLimb(const AUnit: TLibUnit): string;
 begin
-  Result:= LowerCase(AUnit.Path) + '@' + IntToStr(FileMTimeUnix(AUnit.Path)) + '/' + AUnit.Sha;
+  Result:= LowerCase(AUnit.Path) + '@' + (if TFile.Exists(AUnit.Path) then IndexerSha(AUnit.Path) else '-') + '/' + AUnit.Sha;
   for var Inc_: string in LibraryIncludesOf(AUnit) do
-    Result:= Result + '+' + LowerCase(Inc_) + '@' + IntToStr(FileMTimeUnix(Inc_));
+    Result:= Result + '+' + LowerCase(Inc_) + '@' + (if TFile.Exists(Inc_) then IndexerSha(Inc_) else '-');
 end;
 
 function PlatformOfFingerprint(const AFingerprint: string): string;
@@ -780,7 +811,17 @@ begin
   Result.CopiedAtUnix:= DateTimeToUnix(Now, False);
 end;
 
-// Section 2.3 steps 2-4 (or the stored selection when the stamp matches, 2.5).
+{ 2.1 IDXDIFF: the stored stamp names the selection AND the number of project_copies rows it wrote.
+  Those rows go with their files rows (ON DELETE CASCADE): `--rebuild` clears every file, eviction and
+  prune drop single ones, while the stamp in schema_meta stays. Reusing the stamp then reused an
+  EMPTY selection -- a rebuild over an existing index said "copies=0 (unchanged since the last run)"
+  where a fresh path selects 9. With the count in the stamp, a lost row forces the comparison. }
+function StoredCopyStamp(const AStamp: string; ACount: Integer): string;
+begin
+  Result:= if AStamp = '' then '' else AStamp + '/' + IntToStr(ACount);
+end;
+
+// Section 2.3 steps 2-4 (or the stored selection when the stamp and the stored row count match, 2.5).
 function SelectCopies(AProj: TFDConnection; const AProjStore: ISymbolStore; const ALibs: TObjectList<TLibDb>;
   const ABuild: TActiveBuild; const ADelta, ASearchPaths: TArray<string>;
   const APrev: TArray<TProjectCopyRow>): TSelection;
@@ -798,7 +839,8 @@ begin
   StampSrc:= TStringBuilder.Create;
   try
     StampSrc.Append(STAMP_VERSION).Append('|').Append(ABuild.Digest).Append('|').Append(LowerCase(ABuild.Platform))
-      .Append('|').Append(string.Join(';', ADelta)).Append('|').Append(string.Join(';', Seeds));
+      .Append('|').Append(string.Join(';', ADelta)).Append('|').Append(string.Join(';', Seeds))
+      .Append('|').Append(LowerCase(string.Join(';', ASearchPaths))); // 2.2 COPYSEL: the copies' includes resolve on it
     for var Lib: TLibDb in ALibs do
     begin
       StampSrc.Append('|').Append(LowerCase(Lib.Path)).Append('#').Append(Lib.Store.GetMetaValue('indexer_fingerprint'))
@@ -819,7 +861,7 @@ begin
     Result.Candidates:= Cands.Count;
     for var U: TLibUnit in Cands do StampSrc.Append('|').Append(CandidateStampLimb(U));
     Result.Stamp:= THashSHA1.GetHashString(StampSrc.ToString);
-    if Result.Stamp = AProjStore.GetMetaValue(COND_SELECT_STAMP_KEY) then
+    if StoredCopyStamp(Result.Stamp, Length(APrev)) = AProjStore.GetMetaValue(COND_SELECT_STAMP_KEY) then
     begin
       Result.Reused:= True;
       for var R: TProjectCopyRow in APrev do
@@ -1157,7 +1199,7 @@ begin
     if (Result.Seed.Path <> '') and not Result.Seed.Loaded then
       Result.Seed.Clear:= (Length(Rows) = Length(Sel.Rows)) and ProjectNamesClear(AStore, Libs, Result.CopyPaths);
     AStore.PutProjectCopies(Rows);
-    AStore.SetMetaValue(COND_SELECT_STAMP_KEY, Sel.Stamp);
+    AStore.SetMetaValue(COND_SELECT_STAMP_KEY, StoredCopyStamp(Sel.Stamp, Length(Rows)));
     Result.SetChanged:= not SamePathSet(Prev, Rows);
 
     if Reason <> '' then

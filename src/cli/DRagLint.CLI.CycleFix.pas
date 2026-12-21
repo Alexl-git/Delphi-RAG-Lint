@@ -159,6 +159,18 @@ function WriteAll(const pView: TCyclePlanView; const pProjectDir, pShadowDir: st
 /// </remarks>
 function SameCyclesOutput(const pPredicted, pActual: string): Boolean;  // dl:ok unused-public-symbol@7cdf -- REVIEWED 2026-12-16 v1691 INT: public for DLTester DLT.V1691cycapply.Engine, which calls it directly
 
+/// <summary>SameCyclesOutput after dropping, from BOTH outputs, every group whose units are all conditional
+/// library copies (the count line is recomputed; no group left = the no-cycle line).</summary>
+/// <param name="pPredicted">The plan's prediction.</param>
+/// <param name="pActual">What `cycles` printed on the re-indexed DB.</param>
+/// <param name="pCopyUnits">Unit names of the DB's conditional library copies (project_copies), any case.</param>
+/// <returns>True when the outputs are equal once the copy-only groups are gone.</returns>
+/// <remarks>Pure. A copy-only group is a cycle inside a library: a fix writes project files only, so it can
+/// neither make nor break one, and a re-index that resolves against the library may add copies the predicted
+/// index did not hold (2.1 TAILS21D, N39 run 1: 9 Indy/DevExpress/Spring groups made a correct fix "not
+/// verified"). A group with one project unit still counts.</remarks>
+function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const pCopyUnits: TArray<string>): Boolean;  // dl:ok unused-public-symbol@25af -- REVIEWED 2026-12-21 TAILS21D: public for DLTester DLT.V210tailsd.CycleVerifyCopies, which calls it directly (as SameCyclesOutput)
+
 /// <summary>Runs `cycles --fix` (dry run, or --apply) and prints the result to stdout.</summary>
 /// <param name="pOpts">The flags.</param>
 /// <param name="pStore">Open index of the project; read only (a child process re-indexes it after --apply).</param>
@@ -1130,6 +1142,37 @@ begin
   Result:= Normalized(pPredicted) = Normalized(pActual);
 end;
 
+function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const pCopyUnits: TArray<string>): Boolean;
+
+  // pText without its copy-only group lines; the count / no-cycle / hint lines rebuilt for what is left.
+  function WithoutCopyGroups(const pText: string): string;
+  begin
+    var CountRe: TRegEx:= TRegEx.Create('^\d+ circular unit group\(s\) found( \(plus \d+ library-copy group\(s\)\))?:$');
+    var GroupRe: TRegEx:= TRegEx.Create('^\s*\[\d+ units\]\s+(?<units>.+?)\s{2,}\(.*$');
+    var SepRe  : TRegEx:= TRegEx.Create('\s*<->\s*');
+    var Others: TArray<string>:= nil;
+    var Groups: TArray<string>:= nil;
+    for var L in CyclesLines(pText) do
+    begin
+      if SameText(Trim(L), CCycleNone) or SameText(TrimRight(L), TrimRight(CCycleEdgesHint)) or
+         SameText(Trim(L), CCycleCopyHeading) or CountRe.IsMatch(L) then Continue;
+      var M:= GroupRe.Match(L);
+      if not M.Success then
+      begin
+        Others:= Others + [L];
+        Continue;
+      end;
+      if not IsCopyOnlyGroup(SepRe.Split(M.Groups['units'].Value), pCopyUnits) then Groups:= Groups + [L];
+    end;
+    if Length(Groups) = 0 then Others:= Others + [CCycleNone]
+    else Others:= Others + [Format(CCycleCountFmt, [Length(Groups)])] + Groups + [CCycleEdgesHint];
+    Result:= string.Join(#10, Others);
+  end;
+
+begin
+  Result:= SameCyclesOutput(WithoutCopyGroups(pPredicted), WithoutCopyGroups(pActual));
+end;
+
 // The target guard of the child re-index: '' when pOpts.Db is the project DB that indexes the plan's
 // files (pProject receives --project, the file the re-index must be given), else why not.
 function ReindexTargetProblem(const pView: TCyclePlanView; const pOpts: TCycleFixOptions; const pStore: ISymbolStore;
@@ -1255,7 +1298,9 @@ begin
     Result.Reason:= '`cycles` on the re-indexed DB printed nothing' + CiteScratch(OutFile, ' (see %s)');
     Exit;
   end;
-  Result.Verified:= SameCyclesOutput(pView.Predicted, Result.Actual);
+  { 2.1 TAILS21D: the copies as the re-index left them (a re-index against the library may add copies the
+    predicted DB did not hold); their copy-only groups are a library's cycles, not the fix's }
+  Result.Verified:= SameCyclesOutputBesideCopies(pView.Predicted, Result.Actual, CycleCopyUnits(pStore));
   Result.Reason  := if Result.Verified then '' else 'the cycles output differs from the prediction';
 end;
 

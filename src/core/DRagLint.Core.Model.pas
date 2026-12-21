@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.0.0';
+  DRAGLINT_VERSION = '2.1.0';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -364,7 +364,11 @@ const
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, before the 1.70 release; resolver only, no schema change): R1 -- SystemDeclOf
     collapses a System class's forward + full declaration (TObject casts bind again) and a cast binds a type whose unit
     an UNRESOLVED uses entry names ('uses Classes' -> System.Classes.TComponent). }
-  DRAGLINT_EXTRACTOR_VERSION = '2.0.0';
+  { 2.1.0 -> 2.2.0 (2026-12-21, COPYSEL22; the 2.2 merger folds every 2.2 lane into ONE bump): which library units
+    cond-select copies into a project index is decided by content only -- a library unit is current when its bytes and
+    its includes' bytes match the library's files.sha256 rows (was: any include newer than parsed_at), and the
+    selection stamp hashes bytes and the search path, not mtimes. Every project index re-selects its copies once. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.2.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -671,7 +675,12 @@ const
     EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, riding the 1.70.1 extractor bump): R1 forward + full System declaration is one
     type (SystemDeclOf); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit). }
-  DRAGLINT_RESOLVER_VERSION = '2.0.0';
+  { 2.1.0 -> 2.2.0 (2026-12-21, INT22, ONE bump for the 2.2 resolver group, riding the COPYSEL22 extractor bump):
+    R22B X9 pointer deref (inline record after ^, library pointer pointee, second ^ in a library chain); R22C same-result
+    overload chain steps, project-helper tails, Low/High/Copy intrinsic results, N44 inline var typing; R22D bare
+    inherited First/Last of a library generic list ancestor; R22E X11 simple-type helpers (LibraryOracle.SimpleTypeHelper);
+    LSPS7P call_edges.resolved_by + lsp-edges stage; PERF22B fast-row loads (rows identical). }
+  DRAGLINT_RESOLVER_VERSION = '2.2.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -1342,6 +1351,10 @@ type
     /// ambiguous call_edges row; external = refs.external_target is set; name-only = none of
     /// those, the row matched by NAME alone.</remarks>
     Resolution: string;
+    /// <summary>2.2 LSPS7P: call_edges.resolved_by of the site's edge -- '' for a DL edge or no edge,
+    /// RESOLVED_BY_LSP when the edge was bound from a DelphiLSP type fact.</summary>
+    /// <remarks>Filled by FindCallersByName (so also FindCallersByNameWithContext) when the column exists.</remarks>
+    ResolvedBy: string;
   end;
 
   /// <summary>v14 (D5): one resolved call-site edge, written by the
@@ -1564,6 +1577,9 @@ type
     /// <remarks>Filled by FindResolvedCallers' call_edges arm; '' on an index written before 1.68
     /// (no edge_kind column). A consumer that means "calls" skips a non-empty value.</remarks>
     EdgeKind         : string;
+    /// <summary>2.2 LSPS7P: call_edges.resolved_by -- '' for a DL edge (and on every non-call_edges arm),
+    /// RESOLVED_BY_LSP for an edge bound from a DelphiLSP type fact.</summary>
+    ResolvedBy       : string;
   end;
 
   /// <summary>One property access that ran a METHOD accessor (getter or
@@ -3673,6 +3689,9 @@ type
     CallerCount: Integer       ;
     UnitCount  : Integer       ;
     Categories : TArray<string>;
+    /// <summary>2.2 LSPS7P: how many of CallerCount this depth reaches through lsp edges ONLY (edges bound from a
+    /// DelphiLSP type fact; a caller a DL edge also reaches is not counted); 0 with --dl-only and on an index without facts. Text adds [lsp: N], JSON lsp_callers, when set.</summary>
+    LspCallerCount: Integer;
   end;
 
   /// <remarks>
@@ -3812,6 +3831,8 @@ type
     /// <summary>Qualified name of the interface method this site reaches the
     /// bundle's target THROUGH (RB-5 P1); empty for a direct caller.</summary>
     Via        : string ;
+    /// <summary>2.2 LSPS7P: RESOLVED_BY_LSP when the site's edge was bound from a DelphiLSP type fact; '' otherwise.</summary>
+    ResolvedBy : string ;
   end;
 
   /// <summary>Sites reaching a bundle target through one interface method.</summary>
@@ -4341,6 +4362,12 @@ const
   /// <summary>See RESOLUTION_EXACT.</summary>
   RESOLUTION_NAME_ONLY = 'name-only';
 
+  /// <summary>2.2 LSPS7P: call_edges.resolved_by of an edge bound from a DelphiLSP type fact. A DL edge
+  /// leaves the column NULL (read back as '').</summary>
+  RESOLVED_BY_LSP = 'lsp';
+  /// <summary>The text-output tag of a row whose edge is RESOLVED_BY_LSP (leading blank included).</summary>
+  LSP_EDGE_TAG = ' [lsp]';
+
   /// <summary>refs.external_kind of a call through an event property or procedural field:
   /// external_target names the PROPERTY / field; the routine behind it is chosen at run time,
   /// so it is never a routine edge (owner ruling 2026-11-08, E-RECV-UNDECIDABLE D10).</summary>
@@ -4348,6 +4375,15 @@ const
   /// <summary>refs.external_kind of a compiler intrinsic call (`TBytes.Create(1, 2)`):
   /// external_target is a synthetic built-in name that no index declares (D08).</summary>
   EXTERNAL_KIND_INTRINSIC = 'intrinsic';
+  /// <summary>refs.external_kind of a member-access that is a NAMESPACE SEGMENT of a dotted unit name
+  /// (`Lib` in `X2.Lib.Strs.F`, `AnsiStrings` in `System.AnsiStrings.StrComp`): no member of anything.
+  /// external_target is the dotted name up to and including the segment -- a unit or a namespace prefix
+  /// of one the file's uses clause names (2.2 X3).</summary>
+  EXTERNAL_KIND_NAMESPACE = 'namespace';
+  /// <summary>The synthetic built-in target prefix of a compiler intrinsic written with the `System.`
+  /// qualifier (`System.Length`, `System.FillChar`): followed by the intrinsic's name. A NAME, never a
+  /// symbol row -- the compiler declares these routines nowhere (2.2 X4).</summary>
+  INTRINSIC_SYSTEM_PREFIX = 'System.@intrinsic.';
   /// <summary>The synthetic built-in target of a dynamic-array constructor call. A NAME, never
   /// a symbol row: dead-code / unused-symbol rules see no declaration to judge, and the `@`
   /// keeps it from matching any real qualified name.</summary>
@@ -4547,6 +4583,18 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
+
+const
+  /// <summary>2.1 N29: names a doc or hover line shows of a routine's SQL table list before ' (+N more)'.</summary>
+  SQL_TABLE_DISPLAY_CAP = 8;
+
+/// <summary>2.1 N29: the display form of a stored SQL table list (TSymbolFacts.SqlReads / SqlWrites). The index stores
+/// every table, ', '-separated; a doc, hover or purity line shows the first SQL_TABLE_DISPLAY_CAP of them and
+/// ' (+N more)'.</summary>
+/// <param name="ACsv">The stored list, names separated by ', '; '' for none.</param>
+/// <returns>ACsv itself when it names at most SQL_TABLE_DISPLAY_CAP tables, else the first ones and ' (+N more)'.</returns>
+/// <remarks>Pure. A table name never holds a comma, so splitting on ', ' (the stored separator) is exact.</remarks>
+function SqlTablesDisplay(const ACsv: string): string;
 
 /// <summary>1.68 READ168 (GitHub #24): the SQL predicate a reader that means "calls" adds over
 /// the call_edges alias AAlias -- `(<alias>.edge_kind IS NULL)` -- so a site that only takes a
@@ -5423,6 +5471,15 @@ end;
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+end;
+
+function SqlTablesDisplay(const ACsv: string): string;
+begin
+  var Parts: TArray<string>:= ACsv.Split([', ']);
+  if Length(Parts) <= SQL_TABLE_DISPLAY_CAP then
+    Exit(ACsv);
+  Result:= string.Join(', ', Copy(Parts, 0, SQL_TABLE_DISPLAY_CAP)) +
+    Format(' (+%d more)', [Length(Parts) - SQL_TABLE_DISPLAY_CAP]);
 end;
 
 function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;

@@ -1,0 +1,8 @@
+# lint-project__datamodule-form-global__run_datamodule_form_global	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+RUN 1 exactly the TRIGGER lines fire in the data module	static+runtime	1	
+RUN 1 nothing fires outside the data module (CONTROL-NOTMODULE)	static+runtime	1	
+RUN 1 the message counts both references of MainForm	static+runtime	1	
+RUN 1 without the library: that form is unknown and silent	static+runtime	1	
+RUN 2 plain lint-all: the rule ships ON (1.52) and fires the RUN 1 lines	static+runtime	1	
+RUN 3 no TDataModule in the unit: the same reads are silent	static+runtime	1	
+RUN 4 with the library: the form on a library base class fires	static+runtime	1	

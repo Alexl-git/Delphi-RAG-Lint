@@ -1257,7 +1257,7 @@ begin
     Sb.Free;
   end;
 end;
-class function TDocumenter.BuildForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@c9ac, method-too-long@241c, too-many-exit-points@4df8, too-many-parameters@4df8 -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 35 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 590 lines (max 250; 565 before 1.70 SMALLROWS added the one-pass doc fixpoint re-render), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 10 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 10 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 call, ReconcileWiring (Q21); deferral stands
+class function TDocumenter.BuildForSymbol(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cyclomatic-complexity@c9ac, method-too-long@ce5c, too-many-exit-points@de8c, too-many-parameters@4df8 -- REVIEWED 2026-11-22 SLZ-S07: cyclomatic-complexity measured cyclomatic complexity 35 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 599 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-exit-points measured 11 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 10 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 call, ReconcileWiring (Q21); deferral stands; REVIEWED 2026-12-20 v210 DOCAPPLY: +1 guard (two hand <remarks>)
   const AHandles: TDocHandlesOptions;
   AIncludeSeeAlso: Boolean; AIncludeSince: Boolean; const ABaseDir: string;
   const AExtraStores: TArray<ISymbolStore>; AMaxReturnCases: Integer; AMaxCallers: Integer;
@@ -1337,6 +1337,15 @@ begin
         Exit;
       end;
       Existing:= TDocCommentParser.Dispatch(Region);
+      // v210 DOCAPPLY: the merge keeps one <remarks> body; MergeComment leaves
+      // such a region alone (CountAuthorRemarks) -- say so instead of silently.
+      if TDocRegions.CountAuthorRemarks(Existing.RawBlock) > 1 then
+      begin
+        Writeln(ErrOutput, Format('doc: skipped %s at %s:%d -- its doc block holds more than one hand-written <remarks>; ' +
+          'merge them into one <remarks> to document it', [ASym.QualifiedName, ExtractFileName(Path), ASym.StartLine]));
+        Result.Action:= daUnchanged;
+        Exit;
+      end;
     end;
   finally
     Regions.Free;

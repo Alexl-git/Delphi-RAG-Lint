@@ -1,0 +1,1744 @@
+ai-credential clear [ai-chart-description]|--endpoint
+ai-credential clear [ai-chart-description]|--integration
+ai-credential set [ai-chart-description]|--endpoint
+ai-credential set [ai-chart-description]|--integration
+ai-credential status [ai-chart-description]|--endpoint
+ai-credential status [ai-chart-description]|--integration
+allow [allow]|--apply
+allow [allow]|--config
+allow [allow]|--disable
+allow [allow]|--enable
+allow [allow]|--fix-line
+allow [allow]|--fix-rule
+allow [allow]|--profile
+allow [allow]|--reason
+allow [allow]|--rules-dir
+allow [allow]|--stand-in-for
+allow [allow]|<file>
+ambiguous-calls [ambiguous-calls]|--db
+ambiguous-calls [ambiguous-calls]|--in
+ambiguous-calls [ambiguous-calls]|--json
+ambiguous-calls [ambiguous-calls]|--qname
+arch-diagram [arch-diagram]|--db
+arch-diagram [arch-diagram]|--json
+arch-diagram [arch-diagram]|--output
+ask [ask]|--db
+ask [ask]|--in
+ask [ask]|--project
+ask [ask]|--server-db
+ask [ask]|--target
+ask [ask]|--to
+ask [ask]|<question>
+ask round-trip [round-trip-data-flow]|--mode
+ask round-trip [round-trip-data-flow]|--target
+bench-context [bench-context]|--db
+bench-context [bench-context]|--n
+bookmarks [bookmarks]|--format
+bookmarks [bookmarks]|--in
+bookmarks [bookmarks]|--json
+bookmarks [bookmarks]|--name
+bookmarks-restore [bookmarks]|--apply
+bookmarks-restore [bookmarks]|--format
+bookmarks-restore [bookmarks]|--from
+bookmarks-restore [bookmarks]|--json
+bookmarks-strip [bookmarks]|--apply
+bookmarks-strip [bookmarks]|--format
+bookmarks-strip [bookmarks]|--in
+bookmarks-strip [bookmarks]|--json
+bookmarks-strip [bookmarks]|--name
+bookmarks-strip [bookmarks]|--output
+butterfly [butterfly]|--calls-only
+butterfly [butterfly]|--db
+butterfly [butterfly]|--depth
+butterfly [butterfly]|--format
+butterfly [butterfly]|--json
+butterfly [butterfly]|--output
+butterfly [butterfly]|--qname
+butterfly [butterfly]|--render
+call-path [call-path]|--calls-only
+call-path [call-path]|--db
+call-path [call-path]|--from
+call-path [call-path]|--json
+call-path [call-path]|--max-depth
+call-path [call-path]|--to
+call-path [call-path]|--uses
+callgraph [callgraph]|--calls-only
+callgraph [callgraph]|--db
+callgraph [callgraph]|--depth
+callgraph [callgraph]|--direction
+callgraph [callgraph]|--format
+callgraph [callgraph]|--json
+callgraph [callgraph]|--qname
+change-signature [change-signature]|--add
+change-signature [change-signature]|--apply
+change-signature [change-signature]|--build-timeout
+change-signature [change-signature]|--db
+change-signature [change-signature]|--format
+change-signature [change-signature]|--json
+change-signature [change-signature]|--keep-default
+change-signature [change-signature]|--library-db
+change-signature [change-signature]|--name
+change-signature [change-signature]|--no-backup
+change-signature [change-signature]|--no-compile-gate
+change-signature [change-signature]|--order
+change-signature [change-signature]|--plan
+change-signature [change-signature]|--platform
+change-signature [change-signature]|--position
+change-signature [change-signature]|--preview-json
+change-signature [change-signature]|--project
+change-signature [change-signature]|--remove
+change-signature [change-signature]|--rsvars
+check-ast [run-ast-checks]|--db
+check-ast [run-ast-checks]|--format
+check-ast [run-ast-checks]|--json
+check-ast [run-ast-checks]|--library-db
+check-ast [run-ast-checks]|--output
+check-ast [run-ast-checks]|--profile
+check-ast [run-ast-checks]|--rule
+check-ast [run-ast-checks]|<file>
+check-init [check-init]|--at
+check-init [check-init]|--db
+check-init [check-init]|--explain
+check-init [check-init]|--format
+check-init [check-init]|--json
+check-init [check-init]|--max-routines
+check-init [check-init]|--max-seconds
+check-init [check-init]|--qname
+check-init [check-init]|<QName>
+check-unit [add-missing-units-to-uses-whole-unit]|--db
+check-unit [add-missing-units-to-uses-whole-unit]|--format
+check-unit [add-missing-units-to-uses-whole-unit]|--platform
+check-unit [add-missing-units-to-uses-whole-unit]|--project
+check-unit [add-missing-units-to-uses-whole-unit]|--resolve-uses
+check-unit [add-missing-units-to-uses-whole-unit]|--shadow
+check-unit [add-missing-units-to-uses-whole-unit]|<unit.pas>
+communities [communities]|--db
+communities [communities]|--exclude-hubs
+communities [communities]|--json
+communities [communities]|--level
+communities [communities]|--limit
+communities [communities]|--output
+communities [communities]|--resolution
+communities [communities]|--stability
+compare [compare]|--auto
+compare [compare]|--in
+compare [compare]|--json
+compare [compare]|--line
+compare [compare]|--old
+compare [compare]|--open
+compare [compare]|--output
+compare [compare]|--project
+compare [compare]|--question
+compare [compare]|--save
+compare [compare]|--show
+compare [compare]|--target
+compare [compare]|--update-doc
+compile-check [compile-check]|--db
+compile-check [compile-check]|--format
+compile-check [compile-check]|--project
+compile-check [compile-check]|<target.dproj|.pas>
+context [context]|--db
+context [context]|--format
+context [context]|--full-surface
+context [context]|--library-db
+context [context]|--no-docs
+context [context]|--task
+convert-apply [convert-apply-migrate]|--apply
+convert-apply [convert-apply-migrate]|--castlib
+convert-apply [convert-apply-migrate]|--db
+convert-apply [convert-apply-migrate]|--format
+convert-apply [convert-apply-migrate]|--json
+convert-apply [convert-apply-migrate]|--no-backup
+convert-apply [convert-apply-migrate]|--no-reconcile-uses
+convert-apply [convert-apply-migrate]|--no-reindex
+convert-apply [convert-apply-migrate]|--no-warn-unlinked
+convert-apply [convert-apply-migrate]|--old-platform-db
+convert-apply [convert-apply-migrate]|--only
+convert-apply [convert-apply-migrate]|--rules
+convert-apply [convert-apply-migrate]|--unit
+convert-apply [convert-apply]|--apply
+convert-apply [convert-apply]|--castlib
+convert-apply [convert-apply]|--db
+convert-apply [convert-apply]|--format
+convert-apply [convert-apply]|--glyph-stitch
+convert-apply [convert-apply]|--json
+convert-apply [convert-apply]|--no-backup
+convert-apply [convert-apply]|--no-reconcile-uses
+convert-apply [convert-apply]|--no-reindex
+convert-apply [convert-apply]|--no-warn-unlinked
+convert-apply [convert-apply]|--old-platform-db
+convert-apply [convert-apply]|--only
+convert-apply [convert-apply]|--only-type
+convert-apply [convert-apply]|--progress
+convert-apply [convert-apply]|--raise-encoding
+convert-apply [convert-apply]|--rules
+convert-apply [convert-apply]|--unit
+convert-scaffold [convert-scaffold]|--db
+convert-scaffold [convert-scaffold]|--depth
+convert-scaffold [convert-scaffold]|--from
+convert-scaffold [convert-scaffold]|--output
+convert-scaffold [convert-scaffold]|--progress-interval
+convert-scaffold [convert-scaffold]|--rules
+convert-scaffold [convert-scaffold]|--surface
+convert-scaffold [convert-scaffold]|--to
+convert-validate [convert-validate]|--db
+convert-validate [convert-validate]|--from
+convert-validate [convert-validate]|--glyph-stitch
+convert-validate [convert-validate]|--print-parsed
+convert-validate [convert-validate]|--rules
+convert-validate [convert-validate]|--to
+coverage [coverage]|--by
+coverage [coverage]|--changed-since
+coverage [coverage]|--db
+coverage [coverage]|--fail-under
+coverage [coverage]|--json
+coverage [coverage]|--under
+create-enum-helper [create-enum-helper]|--apply
+create-enum-helper [create-enum-helper]|--build-timeout
+create-enum-helper [create-enum-helper]|--db
+create-enum-helper [create-enum-helper]|--json
+create-enum-helper [create-enum-helper]|--methods
+create-enum-helper [create-enum-helper]|--no-backup
+create-enum-helper [create-enum-helper]|--no-compile-gate
+create-enum-helper [create-enum-helper]|--platform
+create-enum-helper [create-enum-helper]|--preview-json
+create-enum-helper [create-enum-helper]|--project
+create-enum-helper [create-enum-helper]|--qname
+create-enum-helper [create-enum-helper]|--rsvars
+create-enum-helper [create-enum-helper]|--tostring
+create-enum-helper [create-helper-class]|--apply
+create-enum-helper [create-helper-class]|--db
+create-enum-helper [create-helper-class]|--json
+create-enum-helper [create-helper-class]|--methods
+create-enum-helper [create-helper-class]|--no-backup
+create-enum-helper [create-helper-class]|--qname
+create-enum-helper [create-helper-class]|--tostring
+create-enum-helper [v152-fixer-compile-gate]|--apply
+create-enum-helper [v152-fixer-compile-gate]|--build-timeout
+create-enum-helper [v152-fixer-compile-gate]|--db
+create-enum-helper [v152-fixer-compile-gate]|--no-backup
+create-enum-helper [v152-fixer-compile-gate]|--no-compile-gate
+create-enum-helper [v152-fixer-compile-gate]|--platform
+create-enum-helper [v152-fixer-compile-gate]|--project
+create-enum-helper [v152-fixer-compile-gate]|--qname
+create-enum-helper [v152-fixer-compile-gate]|--rsvars
+create-overload [create-overload]|--apply
+create-overload [create-overload]|--body-args
+create-overload [create-overload]|--build-timeout
+create-overload [create-overload]|--db
+create-overload [create-overload]|--format
+create-overload [create-overload]|--json
+create-overload [create-overload]|--library-db
+create-overload [create-overload]|--name
+create-overload [create-overload]|--no-backup
+create-overload [create-overload]|--no-compile-gate
+create-overload [create-overload]|--plan
+create-overload [create-overload]|--platform
+create-overload [create-overload]|--preview-json
+create-overload [create-overload]|--project
+create-overload [create-overload]|--rsvars
+create-overload [create-overload]|--signature
+cycles [circular-uses-report-cycles-fix-plan]|--apply
+cycles [circular-uses-report-cycles-fix-plan]|--build-timeout
+cycles [circular-uses-report-cycles-fix-plan]|--causes
+cycles [circular-uses-report-cycles-fix-plan]|--ctor-wide
+cycles [circular-uses-report-cycles-fix-plan]|--cycle
+cycles [circular-uses-report-cycles-fix-plan]|--db
+cycles [circular-uses-report-cycles-fix-plan]|--edges
+cycles [circular-uses-report-cycles-fix-plan]|--f2047
+cycles [circular-uses-report-cycles-fix-plan]|--fix
+cycles [circular-uses-report-cycles-fix-plan]|--format
+cycles [circular-uses-report-cycles-fix-plan]|--hub
+cycles [circular-uses-report-cycles-fix-plan]|--hub-surface
+cycles [circular-uses-report-cycles-fix-plan]|--library-db
+cycles [circular-uses-report-cycles-fix-plan]|--no-backup
+cycles [circular-uses-report-cycles-fix-plan]|--no-compile
+cycles [circular-uses-report-cycles-fix-plan]|--no-hub-surface
+cycles [circular-uses-report-cycles-fix-plan]|--no-reindex
+cycles [circular-uses-report-cycles-fix-plan]|--output
+cycles [circular-uses-report-cycles-fix-plan]|--part
+cycles [circular-uses-report-cycles-fix-plan]|--plan
+cycles [circular-uses-report-cycles-fix-plan]|--platform
+cycles [circular-uses-report-cycles-fix-plan]|--project
+cycles [circular-uses-report-cycles-fix-plan]|--render
+cycles [circular-uses-report-cycles-fix-plan]|--rsvars
+cycles [circular-uses-report-cycles-fix-plan]|--rules-dir
+cycles [circular-uses-report-cycles-fix-plan]|--shadow-out
+cycles [circular-uses-report-cycles-fix-plan]|--stall-exit-min
+cycles [circular-uses-report-cycles-fix-plan]|--unit
+data discard [data-modules]|--job-dir
+data discard [data-modules]|--json
+data export [data-modules]|--conn-env
+data export [data-modules]|--conn-file
+data export [data-modules]|--kind
+data export [data-modules]|--password-stdin
+data export [data-modules]|--table
+data list [data-modules]|--conn-env
+data list [data-modules]|--conn-file
+data list [data-modules]|--describe
+data list [data-modules]|--json
+data list [data-modules]|--kind
+data list [data-modules]|--password-stdin
+data modules [data-modules]|--json
+data probe [data-modules]|--json
+data probe [data-modules]|--kind
+data resume [data-modules]|--conn-env
+data resume [data-modules]|--conn-file
+data resume [data-modules]|--job-dir
+data resume [data-modules]|--json
+data resume [data-modules]|--password-stdin
+datamodule list [datamodule-report]|--all
+datamodule list [datamodule-report]|--db
+datamodule list [datamodule-report]|--json
+datamodule list [datamodule-report]|--project
+datamodule report [datamodule-report]|--db
+datamodule report [datamodule-report]|--json
+datamodule report [datamodule-report]|--project
+datamodule report [datamodule-report]|<module>
+datamodule split [datamodule-split]|--db
+datamodule split [datamodule-split]|--format
+datamodule split [datamodule-split]|--json
+datamodule split [datamodule-split]|--name
+datamodule split [datamodule-split]|--plan
+datamodule split [datamodule-split]|--project
+datamodule split [datamodule-split]|--threshold
+datamodule split [datamodule-split]|<module>
+deps-report [deps-report]|--all-sources
+deps-report [deps-report]|--db
+deps-report [deps-report]|--depth
+deps-report [deps-report]|--edges
+deps-report [deps-report]|--format
+deps-report [deps-report]|--name
+deps-report [deps-report]|--output
+describe [ai-chart-description]|--bundle
+describe [ai-chart-description]|--dry-run
+diff [diff]|--db
+diff [diff]|--json
+doc-drift [doc-drift]|--db
+doc-drift [doc-drift]|--json
+doc-drift [doc-drift]|--qname
+doc-forget [doc-forget]|--apply
+doc-forget [doc-forget]|--list-tags
+doc-forget [doc-forget]|--no-backup
+doc-forget [doc-forget]|--project
+doc-forget [doc-forget]|--rename
+doc-forget [doc-forget]|--scope
+doc-forget [doc-forget]|--untagged
+document [auto-document-whole-project]|--apply
+document [auto-document-whole-project]|--db
+document [auto-document-whole-project]|--document-third-party
+document [auto-document-whole-project]|--format
+document [auto-document-whole-project]|--include-accessors
+document [auto-document-whole-project]|--json
+document [auto-document-whole-project]|--migrate-pure
+document [auto-document-whole-project]|--no-backup
+document [auto-document-whole-project]|--profile
+document [auto-document-whole-project]|--project
+document [auto-document-whole-project]|--qname
+document [auto-document-whole-project]|--reindex
+document [auto-document-whole-project]|--stubs
+document [auto-document-whole-project]|--unit
+document [document-all]|--apply
+document [document-all]|--db
+document [document-all]|--no-backup
+document [document-all]|--strip
+document [document-all]|--unit
+document-all [document-all]|--apply
+document-all [document-all]|--db
+document-all [document-all]|--document-third-party
+document-all [document-all]|--format
+document-all [document-all]|--include-accessors
+document-all [document-all]|--json
+document-all [document-all]|--migrate-pure
+document-all [document-all]|--no-backup
+document-all [document-all]|--profile
+document-all [document-all]|--stubs
+dump-call-edges [dump-call-edges]|--db
+dump-refs [dump-refs]|--db
+dump-refs [dump-refs]|<file>
+exception-facts [exception-facts]|--db
+exception-facts [exception-facts]|--json
+exception-facts [exception-facts]|--name
+exception-facts [exception-facts]|--target
+exceptions-sync [exceptions-sync]|--apply
+exceptions-sync [exceptions-sync]|--config
+exceptions-sync [exceptions-sync]|--db
+exceptions-sync [exceptions-sync]|--json
+exceptions-sync [exceptions-sync]|--profile
+explain [explain]|--format
+explain [explain]|--json
+explain [explain]|--rules-dir
+explain [explain]|<rule-id>
+explorer [explorer]|--changes-since
+explorer [explorer]|--db
+explorer [explorer]|--findings
+explorer [explorer]|--json
+explorer [explorer]|--no-source-links
+explorer [explorer]|--output
+explorer [explorer]|--project
+export enums [export-enums-delphi-const]|--db
+export enums [export-enums-delphi-const]|--format
+export enums [export-enums-delphi-const]|--output
+export obsidian [export-to-obsidian]|--db
+export obsidian [export-to-obsidian]|--open
+export obsidian [export-to-obsidian]|--output-dir
+extract-interface [extract-interface]|--apply
+extract-interface [extract-interface]|--build-timeout
+extract-interface [extract-interface]|--class
+extract-interface [extract-interface]|--db
+extract-interface [extract-interface]|--format
+extract-interface [extract-interface]|--json
+extract-interface [extract-interface]|--library-db
+extract-interface [extract-interface]|--members
+extract-interface [extract-interface]|--name
+extract-interface [extract-interface]|--no-backup
+extract-interface [extract-interface]|--no-compile
+extract-interface [extract-interface]|--own-unit
+extract-interface [extract-interface]|--plan
+extract-interface [extract-interface]|--platform
+extract-interface [extract-interface]|--preview-json
+extract-interface [extract-interface]|--project
+extract-interface [extract-interface]|--reparent-interfaced
+extract-interface [extract-interface]|--retype-consumer
+extract-interface [extract-interface]|--rsvars
+extract-method [extract-method]|--apply
+extract-method [extract-method]|--build-timeout
+extract-method [extract-method]|--from-line
+extract-method [extract-method]|--in
+extract-method [extract-method]|--json
+extract-method [extract-method]|--name
+extract-method [extract-method]|--no-backup
+extract-method [extract-method]|--no-compile-gate
+extract-method [extract-method]|--platform
+extract-method [extract-method]|--preview-json
+extract-method [extract-method]|--project
+extract-method [extract-method]|--rsvars
+extract-method [extract-method]|--to-line
+extract-superclass [extract-superclass]|--apply
+extract-superclass [extract-superclass]|--build-timeout
+extract-superclass [extract-superclass]|--class
+extract-superclass [extract-superclass]|--db
+extract-superclass [extract-superclass]|--format
+extract-superclass [extract-superclass]|--json
+extract-superclass [extract-superclass]|--members
+extract-superclass [extract-superclass]|--name
+extract-superclass [extract-superclass]|--no-backup
+extract-superclass [extract-superclass]|--no-compile-gate
+extract-superclass [extract-superclass]|--plan
+extract-superclass [extract-superclass]|--platform
+extract-superclass [extract-superclass]|--preview-json
+extract-superclass [extract-superclass]|--project
+extract-superclass [extract-superclass]|--rsvars
+fb-snapshot [fb-snapshot]|--connection
+fb-snapshot [fb-snapshot]|--db
+find-callees [find-callees]|--calls-only
+find-callees [find-callees]|--db
+find-callees [find-callees]|--json
+find-callees [find-callees]|--library-db
+find-callees [find-callees]|--name
+find-callees [find-callees]|--qname
+find-deadcode [find-dead-code]|--db
+find-deadcode [find-dead-code]|--include-private
+find-deadcode [find-dead-code]|--kind
+find-unit [find-unit]|--apply
+find-unit [find-unit]|--build-timeout
+find-unit [find-unit]|--db
+find-unit [find-unit]|--in
+find-unit [find-unit]|--json
+find-unit [find-unit]|--name
+find-unit [find-unit]|--no-backup
+find-unit [find-unit]|--no-compile-gate
+find-unit [find-unit]|--place
+find-unit [find-unit]|--project
+find-unit [find-unit]|--quiet
+find-unit [find-unit]|--rsvars
+format [format-whole-project-with-yadf]|--diff
+format [format-whole-project-with-yadf]|--dry-run
+format [format-whole-project-with-yadf]|--yadf-path
+format [format-whole-project-with-yadf]|<file>
+forms-csv [generate-test-helper-csv]|--db
+forms-csv [generate-test-helper-csv]|--output
+forms-csv [generate-test-helper-csv]|--project
+forms-csv [generate-test-helper-csv]|--root
+forms-csv [generate-test-helper-csv]|--unproved
+gain [gain-usage-log]|--json
+gain [gain-usage-log]|--since
+generate-docs [doc-comment-stub-symbol]|--db
+generate-docs [doc-comment-stub-symbol]|--format
+generate-docs [doc-comment-stub-symbol]|--qname
+generate-test [unit-test-stub-symbol]|--db
+generate-test [unit-test-stub-symbol]|--framework
+generate-test [unit-test-stub-symbol]|--qname
+ghost-check [ghost-check]|--buffer
+ghost-check [ghost-check]|--format
+ghost-check [ghost-check]|--in-place
+ghost-check [ghost-check]|--overlays
+ghost-check [ghost-check]|--platform
+ghost-check [ghost-check]|--unit
+ghost-check [ghost-check]|<dproj>
+ghost-recover [ghost-recover]|<dproj>
+glyph-vacuum [glyph-vacuum]|--append
+glyph-vacuum [glyph-vacuum]|--db
+glyph-vacuum [glyph-vacuum]|--output
+glyph-vacuum [glyph-vacuum]|--root
+graph [export-graph-dot]|--db
+graph [export-graph-dot]|--format
+graph [export-graph-dot]|--name
+graph [export-graph-dot]|--output
+graph [export-graph-dot]|--render
+happens-before [happens-before]|--a
+happens-before [happens-before]|--b
+happens-before [happens-before]|--db
+happens-before [happens-before]|--json
+happens-before [happens-before]|--max-routines
+happens-before [happens-before]|--max-seconds
+happens-before [happens-before]|--preset
+helpers-of [helpers-of]|--db
+helpers-of [helpers-of]|--json
+helpers-of [helpers-of]|<T>
+hover [conditional-index]|--format
+hover [conditional-index]|--project
+hover [conditional-index]|--qname
+hover [hover-at-cursor]|--db
+hover [hover-at-cursor]|--format
+hover [hover-at-cursor]|--line
+hover [hover-at-cursor]|--qname
+ide-release [ide-release]|--all
+ide-release [ide-release]|--json
+ide-release [ide-release]|--owner
+ide-release [ide-release]|--resume
+ide-release [ide-release]|--seconds
+ide-release [ide-release]|--status
+impact [impact-blast-radius-symbol]|--config
+impact [impact-blast-radius-symbol]|--db
+impact [impact-blast-radius-symbol]|--depth
+impact [impact-blast-radius-symbol]|--platform
+impact [impact-blast-radius-symbol]|--qname
+implementors [interface-implementors]|--db
+implementors [interface-implementors]|--format
+implementors [interface-implementors]|--include-library
+implementors [interface-implementors]|--json
+implementors [interface-implementors]|--library-db
+implementors [interface-implementors]|--max-sites
+implementors [interface-implementors]|--output
+implementors [interface-implementors]|--render
+implementors [interface-implementors]|--target
+implementors [interface-implementors]|--uses
+import-log [import-build-log]|--db
+import-log [import-build-log]|<logfile>
+import-tests [test-results]|--db
+import-tests [test-results]|--in
+import-tests [test-results]|--json
+index [auto-document-whole-project]|--all
+index [auto-document-whole-project]|--build-config
+index [auto-document-whole-project]|--config
+index [auto-document-whole-project]|--db
+index [auto-document-whole-project]|--dry-run
+index [auto-document-whole-project]|--interval
+index [auto-document-whole-project]|--jobs
+index [auto-document-whole-project]|--json
+index [auto-document-whole-project]|--no-preprocess
+index [auto-document-whole-project]|--only
+index [auto-document-whole-project]|--platform
+index [auto-document-whole-project]|--project
+index [auto-document-whole-project]|--rebuild
+index [auto-document-whole-project]|--recompile
+index [auto-document-whole-project]|--require-library
+index [auto-document-whole-project]|--rule-cache-warm
+index [auto-document-whole-project]|--scan-libraries-all
+index [auto-document-whole-project]|--scan-libraries-win
+index [auto-document-whole-project]|--stall-exit-min
+index [auto-document-whole-project]|--target-compiler
+index [auto-document-whole-project]|--wait-library
+index [auto-document-whole-project]|--watch
+index [auto-document-whole-project]|<path>
+index [conditional-index]|--library-db
+index [conditional-index]|--project
+index [format-whole-project-with-yadf]|--db
+index [format-whole-project-with-yadf]|--interval
+index [format-whole-project-with-yadf]|--library-db
+index [format-whole-project-with-yadf]|--watch
+index [format-whole-project-with-yadf]|<path>
+index [index-build-config]|--build-config
+index [index-build-config]|--db
+index [index-build-config]|--project
+index [index-workers]|--all
+index [index-workers]|--db
+index [index-workers]|--project
+index [index-workers]|--workers
+index [index-workers]|<folder>
+index [library-fresh-rebuild]|--all
+index [library-fresh-rebuild]|--config
+index [library-fresh-rebuild]|--dry-run
+index [library-fresh-rebuild]|--no-keep
+index [library-fresh-rebuild]|--only
+index [library-fresh-rebuild]|--platform
+index [library-fresh-rebuild]|--progress-sec
+index [library-fresh-rebuild]|--rebuild
+index [library-fresh-rebuild]|--sequential
+index [lsp]|--all
+index [lsp]|--db
+index [lsp]|--project
+index [lsp]|--resolve-only
+index [lsp]|<dir>
+index [rebuild-index-for-this-project]|--db
+index [rebuild-index-for-this-project]|--dry-run
+index [rebuild-index-for-this-project]|--interval
+index [rebuild-index-for-this-project]|--project
+index [rebuild-index-for-this-project]|--rebuild
+index [rebuild-index-for-this-project]|--recompile
+index [rebuild-index-for-this-project]|--require-library
+index [rebuild-index-for-this-project]|--rule-cache-warm
+index [rebuild-index-for-this-project]|--stall-exit-min
+index [rebuild-index-for-this-project]|--target-compiler
+index [rebuild-index-for-this-project]|--wait-library
+index [rebuild-index-for-this-project]|--watch
+index [rescan-this-unit]|--db
+index [rescan-this-unit]|--dry-run
+index [rescan-this-unit]|--interval
+index [rescan-this-unit]|--project
+index [rescan-this-unit]|--rebuild
+index [rescan-this-unit]|--recompile
+index [rescan-this-unit]|--watch
+index [v152-per-rule-budget]|--db
+index [v152-per-rule-budget]|--project
+info [info]|--db
+info [info]|--json
+init [init-wiring]|--appdata-dir
+init [init-wiring]|--dry-run
+init [init-wiring]|--home-dir
+init [init-wiring]|--project
+lazy-init [lazy-init]|--all
+lazy-init [lazy-init]|--apply
+lazy-init [lazy-init]|--build-timeout
+lazy-init [lazy-init]|--db
+lazy-init [lazy-init]|--defer
+lazy-init [lazy-init]|--format
+lazy-init [lazy-init]|--json
+lazy-init [lazy-init]|--library-db
+lazy-init [lazy-init]|--name
+lazy-init [lazy-init]|--no-backup
+lazy-init [lazy-init]|--no-compile
+lazy-init [lazy-init]|--plan
+lazy-init [lazy-init]|--platform
+lazy-init [lazy-init]|--preview-json
+lazy-init [lazy-init]|--project
+lazy-init [lazy-init]|--rsvars
+lazy-init [lazy-init]|--unit
+library-drift [library-drift-check]|--config
+library-drift [library-drift-check]|--json
+library-drift [library-drift-check]|--platform
+link-orm [link-orm]|--db
+lint [copy-all-diagnostics]|--apply
+lint [copy-all-diagnostics]|--build-config
+lint [copy-all-diagnostics]|--disable
+lint [copy-all-diagnostics]|--fix
+lint [copy-all-diagnostics]|--fix-line
+lint [copy-all-diagnostics]|--fix-rule
+lint [copy-all-diagnostics]|--in
+lint [copy-all-diagnostics]|--json
+lint [copy-all-diagnostics]|--labels
+lint [copy-all-diagnostics]|--library-db
+lint [copy-all-diagnostics]|--no-backup
+lint [copy-all-diagnostics]|--no-budget
+lint [copy-all-diagnostics]|--no-preprocess
+lint [copy-all-diagnostics]|--profile
+lint [copy-all-diagnostics]|--project
+lint [copy-all-diagnostics]|--rule
+lint [copy-all-diagnostics]|--rules-dir
+lint [copy-all-diagnostics]|--target-compiler
+lint [copy-all-diagnostics]|<path>
+lint [copy-diagnostics-current-file]|--disable
+lint [copy-diagnostics-current-file]|--json
+lint [copy-diagnostics-current-file]|--labels
+lint [copy-diagnostics-current-file]|--library-db
+lint [copy-diagnostics-current-file]|--no-preprocess
+lint [copy-diagnostics-current-file]|--rule
+lint [copy-diagnostics-current-file]|--rules-dir
+lint [copy-diagnostics-current-file]|<path>
+lint [lint-fix-compile-gate]|--apply
+lint [lint-fix-compile-gate]|--build-timeout
+lint [lint-fix-compile-gate]|--compile-gate
+lint [lint-fix-compile-gate]|--db
+lint [lint-fix-compile-gate]|--fix
+lint [lint-fix-compile-gate]|--fix-line
+lint [lint-fix-compile-gate]|--fix-rule
+lint [lint-fix-compile-gate]|--in
+lint [lint-fix-compile-gate]|--no-backup
+lint [lint-fix-compile-gate]|--no-compile-gate
+lint [lint-fix-compile-gate]|--platform
+lint [lint-fix-compile-gate]|--project
+lint [lint-fix-compile-gate]|--rsvars
+lint [redundant-cast-fix]|--apply
+lint [redundant-cast-fix]|--build-timeout
+lint [redundant-cast-fix]|--db
+lint [redundant-cast-fix]|--fix
+lint [redundant-cast-fix]|--fix-line
+lint [redundant-cast-fix]|--fix-rule
+lint [redundant-cast-fix]|--format
+lint [redundant-cast-fix]|--in
+lint [redundant-cast-fix]|--library-db
+lint [redundant-cast-fix]|--no-backup
+lint [redundant-cast-fix]|--no-compile
+lint [redundant-cast-fix]|--platform
+lint [redundant-cast-fix]|--project
+lint [redundant-cast-fix]|--rsvars
+lint [sql-text-rules]|--rule
+lint [sql-text-rules]|<file.sql>
+lint [unwith]|--apply
+lint [unwith]|--build-timeout
+lint [unwith]|--db
+lint [unwith]|--fix
+lint [unwith]|--fix-line
+lint [unwith]|--fix-rule
+lint [unwith]|--in
+lint [unwith]|--json
+lint [unwith]|--library-db
+lint [unwith]|--no-backup
+lint [unwith]|--platform
+lint [unwith]|--project
+lint [unwith]|--rsvars
+lint [v152-attrrules]|--db
+lint [v152-attrrules]|--rule
+lint [v152-attrrules]|<file>
+lint [v152-extract-constant]|--apply
+lint [v152-extract-constant]|--col
+lint [v152-extract-constant]|--db
+lint [v152-extract-constant]|--enable
+lint [v152-extract-constant]|--fix
+lint [v152-extract-constant]|--fix-line
+lint [v152-extract-constant]|--fix-rule
+lint [v152-extract-constant]|--in
+lint [v152-extract-constant]|--name
+lint [v152-extract-constant]|--preview-json
+lint [v152-extract-constant]|--project
+lint [v152-index-possibly-out-of-range]|--apply
+lint [v152-index-possibly-out-of-range]|--fix
+lint [v152-index-possibly-out-of-range]|--fix-rule
+lint [v152-index-possibly-out-of-range]|--rule
+lint [v152-index-possibly-out-of-range]|<file.pas>
+lint [v152-per-rule-budget]|--config
+lint [v152-per-rule-budget]|--no-budget
+lint [v152-per-rule-budget]|<file.pas>
+lint [v152-ptw]|--apply
+lint [v152-ptw]|--compile-gate
+lint [v152-ptw]|--db
+lint [v152-ptw]|--fix
+lint [v152-ptw]|--fix-line
+lint [v152-ptw]|--fix-rule
+lint [v152-ptw]|--library-db
+lint [v152-ptw]|--no-backup
+lint [v152-ptw]|--no-compile-gate
+lint [v152-ptw]|--project
+lint [v152-ptw]|--rule
+lint [v152-ptw]|<unit.pas>
+lint [verify-before-write]|--apply
+lint [verify-before-write]|--db
+lint [verify-before-write]|--delphi-lsp
+lint [verify-before-write]|--delphi-lsp-bits
+lint [verify-before-write]|--delphi-lsp-config
+lint [verify-before-write]|--fix
+lint [verify-before-write]|--max-dependants
+lint [verify-before-write]|--project
+lint [verify-before-write]|--timeout-ms
+lint [verify-before-write]|--trace
+lint [verify-before-write]|--verify-edits
+lint [verify-before-write]|--verify-strict
+lint [verify-before-write]|<unit.pas>
+lint-all [doc-engine-refresh]|--apply
+lint-all [doc-engine-refresh]|--db
+lint-all [doc-engine-refresh]|--fix
+lint-all [doc-engine-refresh]|--fix-rule
+lint-all [doc-engine-refresh]|--rule
+lint-all [fix-all-in-project]|--build-config
+lint-all [fix-all-in-project]|--changed-since
+lint-all [fix-all-in-project]|--counterpart-db
+lint-all [fix-all-in-project]|--db
+lint-all [fix-all-in-project]|--disable
+lint-all [fix-all-in-project]|--json
+lint-all [fix-all-in-project]|--labels
+lint-all [fix-all-in-project]|--library-db
+lint-all [fix-all-in-project]|--lint-third-party
+lint-all [fix-all-in-project]|--no-budget
+lint-all [fix-all-in-project]|--no-preprocess
+lint-all [fix-all-in-project]|--profile
+lint-all [fix-all-in-project]|--shared-db
+lint-all [fix-all-in-project]|--target-compiler
+lint-all [lint-changed-since]|--changed-since
+lint-all [lint-changed-since]|--db
+lint-all [run-lint-all-full-report]|--changed-since
+lint-all [run-lint-all-full-report]|--db
+lint-all [run-lint-all-full-report]|--disable
+lint-all [run-lint-all-full-report]|--json
+lint-all [run-lint-all-full-report]|--labels
+lint-all [run-lint-all-full-report]|--library-db
+lint-all [run-lint-all-full-report]|--lint-third-party
+lint-all [run-lint-all-full-report]|--no-budget
+lint-all [run-lint-all-full-report]|--no-preprocess
+lint-all [run-lint-all-full-report]|--no-stand-down
+lint-all [run-lint-all-full-report]|--output
+lint-all [run-lint-all-full-report]|--project
+lint-all [run-lint-all-full-report]|--quiet
+lint-all [run-lint-all-full-report]|--rule
+lint-all [run-lint-all-full-report]|--shared-db
+lint-all [run-lint-all-full-report]|--target-compiler
+lint-all [v152-atlb-rules]|--db
+lint-all [v152-atlb-rules]|--rule
+lint-all [v152-docpol]|--db
+lint-all [v152-docpol]|--rule
+lint-all [v152-per-rule-budget]|--db
+lint-all [v152-per-rule-budget]|--no-budget
+lint-all [v152-proj2]|--db
+lint-all [v152-proj2]|--project
+lint-all [v152-proj2]|--rule
+lint-all [v169-sonar-4]|--counterpart-db
+lint-all [v169-sonar-4]|--db
+lint-project [lint-project]|--db
+lint-project [lint-project]|--json
+lint-project [lint-project]|--layers
+lint-project [lint-project]|--library-db
+lint-project [lint-project]|--output
+lint-project [lint-project]|--profile
+lint-project [lint-project]|--rule
+lint-tree [lint-tree]|--buffer
+lint-tree [lint-tree]|--db
+lint-tree [lint-tree]|--project
+lint-tree [lint-tree]|--unit
+lsp [editor-exception-facts]|--db
+lsp [editor-exception-facts]|--no-exception-facts
+lsp [lsp-full-rules]|--db
+lsp [lsp-full-rules]|--full-rules
+lsp [lsp-full-rules]|--no-preprocess
+lsp [lsp-proxy-merge]|--delphi-lsp
+lsp [lsp-proxy-merge]|--delphi-lsp-bits
+lsp [lsp-proxy-merge]|--merge-budget-ms
+lsp [lsp-proxy-merge]|--merge-completion
+lsp [lsp-proxy-merge]|--merge-definition
+lsp [lsp-proxy-merge]|--merge-diagnostics
+lsp [lsp-proxy-merge]|--merge-hover
+lsp [lsp-proxy-merge]|--merge-navigation
+lsp [lsp-proxy-merge]|--no-project-settings
+lsp [lsp-proxy-merge]|--proxy
+lsp [lsp-proxy-merge]|--trace
+lsp [lsp]|--clientProcessId
+lsp [lsp]|--db
+lsp [lsp]|--parent-pid
+lsp [lsp]|--stdio
+lsp [lsp]|--target-compiler
+manifest migrate [installed-layout-v2]|--apply
+manifest migrate [installed-layout-v2]|--dry-run
+manifest migrate [installed-layout-v2]|--json
+manifest where [installed-layout-v2]|--json
+manifest where [installed-layout-v2]|--manifest
+map-report [map-report]|--json
+map-report [map-report]|--map
+map-report [map-report]|--top
+mcp-config [mcp-config-writer]|--all
+mcp-config [mcp-config-writer]|--claude-code
+mcp-config [mcp-config-writer]|--config-path
+mcp-config [mcp-config-writer]|--cursor
+mcp-config [mcp-config-writer]|--db
+mcp-config [mcp-config-writer]|--dry-run
+mcp-config [mcp-config-writer]|--engine
+mcp-config [mcp-config-writer]|--json
+mcp-config [mcp-config-writer]|--name
+mcp-config [mcp-config-writer]|--remove
+mcp-config [mcp-config-writer]|--vscode
+menu-drift [menu-tree]|--db
+menu-drift [menu-tree]|--format
+menu-drift [menu-tree]|--json
+menu-drift [menu-tree]|--output
+menu-drift [menu-tree]|--project
+menu-drift [menu-tree]|--registry
+menu-drift [menu-tree]|--with-dfm
+menu-tree [menu-tree]|--db
+menu-tree [menu-tree]|--format
+menu-tree [menu-tree]|--json
+menu-tree [menu-tree]|--output
+menu-tree [menu-tree]|--project
+menu-tree [menu-tree]|--root
+menu-tree [menu-tree]|--with-dfm
+metrics [metrics]|--db
+metrics [metrics]|--duplication
+metrics [metrics]|--halstead
+metrics [metrics]|--in
+metrics [metrics]|--json
+metrics [metrics]|--level
+metrics [metrics]|--save
+metrics [metrics]|--top
+migrate-dbs [conditional-index]|--apply
+migrate-dbs [migrate-dbs]|--apply
+migrate-dbs [migrate-dbs]|--config
+migrate-reports [migrate-reports]|--dry-run
+migrate-reports [migrate-reports]|--json
+migrate-reports [migrate-reports]|--project
+migrate-reports [migrate-reports]|<file-or-folder>
+move-member [move-member]|--apply
+move-member [move-member]|--build-timeout
+move-member [move-member]|--db
+move-member [move-member]|--format
+move-member [move-member]|--json
+move-member [move-member]|--library-db
+move-member [move-member]|--name
+move-member [move-member]|--no-backup
+move-member [move-member]|--no-compile-gate
+move-member [move-member]|--plan
+move-member [move-member]|--platform
+move-member [move-member]|--preview-json
+move-member [move-member]|--project
+move-member [move-member]|--rsvars
+move-member [move-member]|--to-class
+move-member [move-member]|--to-unit
+move-member [move-member]|--via
+move-member [move-member]|--widen-visibility
+narrow-param [narrow-param]|--all
+narrow-param [narrow-param]|--apply
+narrow-param [narrow-param]|--build-timeout
+narrow-param [narrow-param]|--db
+narrow-param [narrow-param]|--format
+narrow-param [narrow-param]|--json
+narrow-param [narrow-param]|--library-db
+narrow-param [narrow-param]|--no-backup
+narrow-param [narrow-param]|--no-compile
+narrow-param [narrow-param]|--param
+narrow-param [narrow-param]|--plan
+narrow-param [narrow-param]|--platform
+narrow-param [narrow-param]|--preview-json
+narrow-param [narrow-param]|--project
+narrow-param [narrow-param]|--routine
+narrow-param [narrow-param]|--rsvars
+narrow-param [narrow-param]|--show-bound
+outline [outline]|--db
+outline [outline]|--format
+outline [outline]|--in
+outline [outline]|--json
+outline [outline]|--kind
+outline [outline]|--limit
+outline [outline]|--no-locals
+overview [overview-first-turn]|--db
+overview [overview-first-turn]|--json
+overview [overview-first-turn]|--max-rows
+pp-profile [pp-profile]|--config
+pp-profile [pp-profile]|--db
+pp-profile [pp-profile]|--dproj
+pp-profile [pp-profile]|--in
+pp-profile [pp-profile]|--platform
+pr-report [pr-report]|--base
+pr-report [pr-report]|--db
+pr-report [pr-report]|--output
+pr-report [pr-report]|--previous
+pr-report [pr-report]|--project
+preprocess-file [preprocess-file]|--define
+preprocess-file [preprocess-file]|--in
+preprocess-file [preprocess-file]|--include-mode
+preprocess-file [preprocess-file]|--include-sites
+preprocess-file [preprocess-file]|--no-near-search
+preprocess-file [preprocess-file]|--numeric
+preprocess-file [preprocess-file]|--tolerances
+project-context [project-context]|--check
+project-context [project-context]|--config
+project-context [project-context]|--json
+project-context [project-context]|--output
+project-context [project-context]|--platform
+project-context [project-context]|--project
+project-facts [project-facts]|--config
+project-facts [project-facts]|--db
+project-facts [project-facts]|--dproj
+project-facts [project-facts]|--json
+project-facts [project-facts]|--platform
+proptree [proptree]|--db
+proptree [proptree]|--depth
+proptree [proptree]|--format
+proptree [proptree]|--json
+proptree [proptree]|--min-visibility
+proptree [proptree]|--no-to-persistent
+proptree [proptree]|--no-write-back
+proptree [proptree]|--progress-interval
+proptree [proptree]|--qname
+proptree [proptree]|--refs-as-leaves
+proptree [proptree]|--rules
+protocol register [protocol-handler]|--dry-run
+protocol register [protocol-handler]|--force
+protocol register [protocol-handler]|--handler
+protocol status [protocol-handler]|--json
+protocol unregister [protocol-handler]|--dry-run
+protocol unregister [protocol-handler]|--force
+purge-locals [purge-locals]|--db
+purge-locals [purge-locals]|--json
+query [caption-concepts]|--concept
+query [caption-concepts]|--db
+query [caption-concepts]|--json
+query [caption-concepts]|--kind
+query [caption-concepts]|--limit
+query [caption-concepts]|--links
+query [caption-concepts]|--place
+query [query-find-callers]|--all
+query [query-find-callers]|--db
+query [query-find-callers]|--json
+query [query-find-callers]|--kind
+query [query-find-callers]|--public
+query [query-kind-all]|--any-order
+query [query-kind-all]|--case-sensitive
+query [query-kind-all]|--db
+query [query-kind-all]|--exact
+query [query-kind-all]|--json
+query [query-kind-all]|--kind
+query [query-kind-all]|--limit
+query [query-kind-all]|--name
+query [query-kind-all]|--place
+query [query-kind-all]|--qname
+query [query-kind-all]|--substring
+query [query-kind-all]|--text
+query [query-name-like]|--case-sensitive
+query [query-name-like]|--db
+query [query-name-like]|--exact
+query [query-name-like]|--json
+query [query-name-like]|--name
+query [query-name-like]|--no-create
+query [query-name-like]|--project
+query [query-text-near]|--db
+query [query-text-near]|--hops
+query [query-text-near]|--hops-uses
+query [query-text-near]|--json
+query [query-text-near]|--near
+query [query-text-near]|--near-boost
+query [query-text-near]|--text
+query [schema]|--db
+query [schema]|--json
+query [schema]|--kind
+query [schema]|--limit
+query [schema]|--name-like
+query ancestors [query-ancestors]|--db
+query ancestors [query-ancestors]|--json
+query ancestors [query-ancestors]|--name
+query ancestors [query-ancestors]|--of
+query descendants [query-descendants]|--db
+query descendants [query-descendants]|--json
+query descendants [query-descendants]|--of
+query find [find-undocumented-public]|--db
+query find [find-undocumented-public]|--decl-contains
+query find [find-undocumented-public]|--doc-contains
+query find [find-undocumented-public]|--doc-tag
+query find [find-undocumented-public]|--kind
+query find [find-undocumented-public]|--name
+query find [find-undocumented-public]|--no-docs
+query find [find-undocumented-public]|--public
+query find [find-undocumented-public]|--unit
+query find-callers [query-find-callers]|--context
+query find-callers [query-find-callers]|--db
+query find-callers [query-find-callers]|--json
+query find-callers [query-find-callers]|--name
+query find-callers [query-find-callers]|--qname
+query find-callers [query-find-callers]|--receiver-type
+query find-callers [query-find-callers]|--resolved
+query hints [compiler-hints]|--db
+query hints [compiler-hints]|--name
+query hints [compiler-hints]|--rule
+query implementors [interface-implementors]|--db
+query implementors [interface-implementors]|--target
+query regions [query-find-callers]|--db
+query regions [query-find-callers]|--in
+query regions [query-find-callers]|--list
+query regions [query-find-callers]|--region
+query type-usage [query-type-usage]|--db
+query type-usage [query-type-usage]|--in
+query type-usage [query-type-usage]|--json
+query type-usage [query-type-usage]|--names
+query type-usage [query-type-usage]|--names-file
+query typecat [query-typecat]|--db
+query typecat [query-typecat]|--json
+query typecat [query-typecat]|--name
+query unit-usage [query-unit-usage]|--db
+query unit-usage [query-unit-usage]|--in
+query unit-usage [query-unit-usage]|--json
+query unit-usage [query-unit-usage]|--limit
+query unit-usage [query-unit-usage]|--unit
+reconcile-project [reconcile-project-members-dpr-dproj]|--apply
+reconcile-project [reconcile-project-members-dpr-dproj]|--build-config
+reconcile-project [reconcile-project-members-dpr-dproj]|--config
+reconcile-project [reconcile-project-members-dpr-dproj]|--db
+reconcile-project [reconcile-project-members-dpr-dproj]|--full
+reconcile-project [reconcile-project-members-dpr-dproj]|--json
+reconcile-project [reconcile-project-members-dpr-dproj]|--no-preprocess
+reconcile-project [reconcile-project-members-dpr-dproj]|--only
+reconcile-project [reconcile-project-members-dpr-dproj]|--to
+reconcile-project [reconcile-project-members-dpr-dproj]|<App.dpr|.dproj>
+refresh-findings [full-compile-sweep]|--db
+refresh-findings [full-compile-sweep]|--full
+refresh-findings [full-compile-sweep]|--json
+refresh-findings [full-compile-sweep]|--project
+register-project [register-project]|--apply
+register-project [register-project]|--json
+register-project [register-project]|--name
+register-project [register-project]|<file.dproj>
+rename [rename-symbol]|--apply
+rename [rename-symbol]|--build-timeout
+rename [rename-symbol]|--col
+rename [rename-symbol]|--db
+rename [rename-symbol]|--dry-run
+rename [rename-symbol]|--in
+rename [rename-symbol]|--json
+rename [rename-symbol]|--kind
+rename [rename-symbol]|--library-db
+rename [rename-symbol]|--line
+rename [rename-symbol]|--name
+rename [rename-symbol]|--no-backup
+rename [rename-symbol]|--no-compile
+rename [rename-symbol]|--plan
+rename [rename-symbol]|--platform
+rename [rename-symbol]|--preview-json
+rename [rename-symbol]|--project
+rename [rename-symbol]|--qname
+rename [rename-symbol]|--rsvars
+rename [rename-symbol]|--to
+rename [verify-before-write]|--apply
+rename [verify-before-write]|--delphi-lsp
+rename [verify-before-write]|--delphi-lsp-bits
+rename [verify-before-write]|--delphi-lsp-config
+rename [verify-before-write]|--max-dependants
+rename [verify-before-write]|--timeout-ms
+rename [verify-before-write]|--trace
+rename [verify-before-write]|--verify-edits
+rename [verify-before-write]|--verify-strict
+repo adopt-regions [repo-adopt-regions]|--apply
+repo adopt-regions [repo-adopt-regions]|--client-dir
+repo adopt-regions [repo-adopt-regions]|--code-dir
+repo adopt-regions [repo-adopt-regions]|--include-edited
+repo adopt-regions [repo-adopt-regions]|--json
+repo adopt-regions [repo-adopt-regions]|--no-backup
+repo adopt-regions [repo-adopt-regions]|--no-manifest
+repo adopt-regions [repo-adopt-regions]|--project
+repo adopt-regions [repo-adopt-regions]|--repo
+repo adopt-regions [repo-adopt-regions]|--run-dir
+repo adopt-regions [repo-adopt-regions]|--server-dir
+repo adopt-regions [repo-adopt-regions]|--table
+repo alter-table [repo-alter-table-bytetag]|--in
+repo alter-table [repo-alter-table-bytetag]|--map
+repo alter-table [repo-alter-table-bytetag]|--output
+repo alter-table [repo-alter-table-bytetag]|--select
+repo alter-table [repo-alter-table-bytetag]|--to-bytetag
+repo alter-table [repo-alter-table]|--apply
+repo alter-table [repo-alter-table]|--backup-dir
+repo alter-table [repo-alter-table]|--backup-name
+repo alter-table [repo-alter-table]|--client-dir
+repo alter-table [repo-alter-table]|--code-dir
+repo alter-table [repo-alter-table]|--connection
+repo alter-table [repo-alter-table]|--direction
+repo alter-table [repo-alter-table]|--dry-run
+repo alter-table [repo-alter-table]|--hook
+repo alter-table [repo-alter-table]|--in
+repo alter-table [repo-alter-table]|--json
+repo alter-table [repo-alter-table]|--map
+repo alter-table [repo-alter-table]|--order
+repo alter-table [repo-alter-table]|--output
+repo alter-table [repo-alter-table]|--project
+repo alter-table [repo-alter-table]|--rename
+repo alter-table [repo-alter-table]|--repo
+repo alter-table [repo-alter-table]|--safe-path
+repo alter-table [repo-alter-table]|--select
+repo alter-table [repo-alter-table]|--server-dir
+repo alter-table [repo-alter-table]|--table
+repo alter-table [repo-alter-table]|--to-bytetag
+repo alter-table [repo-alter-table]|--verify
+repo backup [field-repository]|--format
+repo backup [field-repository]|--output
+repo backup [field-repository]|--project
+repo backup [field-repository]|--repo
+repo backup [repo-backup-formats]|--format
+repo backup [repo-backup-formats]|--output
+repo backup [repo-backup-formats]|--project
+repo backup [repo-backup-formats]|--repo
+repo backup [repo-db-backup]|--backup-dir
+repo backup [repo-db-backup]|--backup-name
+repo backup [repo-db-backup]|--connection
+repo backup [repo-db-backup]|--json
+repo backup [repo-db-backup]|--project
+repo backup [repo-db-backup]|--table
+repo backup [repo-db-backup]|--verify
+repo backup list [repo-db-backup]|--connection
+repo backup list [repo-db-backup]|--json
+repo backup purge [repo-db-backup]|--apply
+repo backup purge [repo-db-backup]|--connection
+repo backup purge [repo-db-backup]|--dry-run
+repo backup purge [repo-db-backup]|--json
+repo backup purge [repo-db-backup]|--keep
+repo check [field-repository]|--dfm
+repo check [field-repository]|--json
+repo check [field-repository]|--project
+repo check [field-repository]|--repo
+repo check-const [field-repository]|--project
+repo check-const [field-repository]|--repo
+repo check-const [field-repository]|--unit-file
+repo copy-grid [repo-copy-grid]|--apply
+repo copy-grid [repo-copy-grid]|--dfm
+repo copy-grid [repo-copy-grid]|--dry-run
+repo copy-grid [repo-copy-grid]|--event
+repo copy-grid [repo-copy-grid]|--from
+repo copy-grid [repo-copy-grid]|--from-column
+repo copy-grid [repo-copy-grid]|--json
+repo copy-grid [repo-copy-grid]|--list
+repo copy-grid [repo-copy-grid]|--project
+repo copy-grid [repo-copy-grid]|--repo
+repo copy-grid [repo-copy-grid]|--select
+repo copy-grid [repo-copy-grid]|--to
+repo copy-grid [repo-copy-grid]|--to-column
+repo copy-grid [repo-copy-grid]|--unit
+repo describe [fieldrepo-describe]|--form
+repo describe [fieldrepo-describe]|--json
+repo describe [fieldrepo-describe]|--kinds
+repo describe [fieldrepo-describe]|--project
+repo describe [fieldrepo-describe]|--repo
+repo describe [fieldrepo-describe]|--table
+repo describe [fieldrepo-describe]|--view
+repo enum-candidates [enum-candidates]|--connection
+repo enum-candidates [enum-candidates]|--db
+repo enum-candidates [enum-candidates]|--fields
+repo enum-candidates [enum-candidates]|--json
+repo enum-candidates [enum-candidates]|--output
+repo enum-candidates [enum-candidates]|--project
+repo enum-candidates [enum-candidates]|--repo
+repo enum-gen [enum-gen]|--connection
+repo enum-gen [enum-gen]|--db
+repo enum-gen [enum-gen]|--fields
+repo enum-gen [enum-gen]|--in
+repo enum-gen [enum-gen]|--legacy
+repo enum-gen [enum-gen]|--output
+repo enum-gen [enum-gen]|--project
+repo enum-gen [enum-gen]|--repo
+repo fib-readers [repo-fib-readers]|--all
+repo fib-readers [repo-fib-readers]|--db
+repo fib-readers [repo-fib-readers]|--json
+repo fib-readers [repo-fib-readers]|--output
+repo fib-readers [repo-fib-readers]|--project
+repo field-usage [repo-field-usage]|--db
+repo field-usage [repo-field-usage]|--fields
+repo field-usage [repo-field-usage]|--json
+repo field-usage [repo-field-usage]|--project
+repo gen-calc [field-repository-calc-gen]|--apply
+repo gen-calc [field-repository-calc-gen]|--dataset
+repo gen-calc [field-repository-calc-gen]|--dfm
+repo gen-calc [field-repository-calc-gen]|--dry-run
+repo gen-calc [field-repository-calc-gen]|--json
+repo gen-calc [field-repository-calc-gen]|--project
+repo gen-calc [field-repository-calc-gen]|--repo
+repo gen-calc [field-repository-calc-gen]|--select
+repo gen-calc [field-repository-calc-gen]|--unit
+repo gen-const [field-repository]|--datamodule
+repo gen-const [field-repository]|--dry-run
+repo gen-const [field-repository]|--output
+repo gen-const [field-repository]|--project
+repo gen-const [field-repository]|--repo
+repo gen-const [field-repository]|--table
+repo gen-const [field-repository]|--unit
+repo gen-dataservice [field-repository]|--apply
+repo gen-dataservice [field-repository]|--client-dir
+repo gen-dataservice [field-repository]|--code-dir
+repo gen-dataservice [field-repository]|--db
+repo gen-dataservice [field-repository]|--json
+repo gen-dataservice [field-repository]|--library-db
+repo gen-dataservice [field-repository]|--no-backup
+repo gen-dataservice [field-repository]|--no-manifest
+repo gen-dataservice [field-repository]|--project
+repo gen-dataservice [field-repository]|--repo
+repo gen-dataservice [field-repository]|--run-dir
+repo gen-dataservice [field-repository]|--save-form
+repo gen-dataservice [field-repository]|--server-dir
+repo gen-dataservice [field-repository]|--table
+repo gen-events [repo-gen-events]|--apply
+repo gen-events [repo-gen-events]|--dfm
+repo gen-events [repo-gen-events]|--dry-run
+repo gen-events [repo-gen-events]|--from
+repo gen-events [repo-gen-events]|--json
+repo gen-events [repo-gen-events]|--project
+repo gen-events [repo-gen-events]|--repo
+repo gen-events [repo-gen-events]|--select
+repo gen-events [repo-gen-events]|--table
+repo gen-events [repo-gen-events]|--to
+repo gen-events [repo-gen-events]|--unit
+repo gen-fib-consumer [repo-gen-fib-consumer]|--datamodule
+repo gen-fib-consumer [repo-gen-fib-consumer]|--mode
+repo gen-fib-consumer [repo-gen-fib-consumer]|--output
+repo gen-fib-consumer [repo-gen-fib-consumer]|--project
+repo gen-fib-consumer [repo-gen-fib-consumer]|--repo
+repo gen-fib-consumer [repo-gen-fib-consumer]|--table
+repo gen-fib-consumer [repo-gen-fib-consumer]|--unit
+repo gen-handlers [field-repository-handlers]|--apply
+repo gen-handlers [field-repository-handlers]|--dataset
+repo gen-handlers [field-repository-handlers]|--dfm
+repo gen-handlers [field-repository-handlers]|--dry-run
+repo gen-handlers [field-repository-handlers]|--json
+repo gen-handlers [field-repository-handlers]|--project
+repo gen-handlers [field-repository-handlers]|--repo
+repo gen-lookup-layer [repo-gen-lookup-layer]|--apply
+repo gen-lookup-layer [repo-gen-lookup-layer]|--client-dir
+repo gen-lookup-layer [repo-gen-lookup-layer]|--impl
+repo gen-lookup-layer [repo-gen-lookup-layer]|--json
+repo gen-lookup-layer [repo-gen-lookup-layer]|--no-backup
+repo gen-lookup-layer [repo-gen-lookup-layer]|--project
+repo gen-lookup-layer [repo-gen-lookup-layer]|--repo
+repo gen-lookup-layer [repo-gen-lookup-layer]|--server-dir
+repo gen-lookup-layer [repo-gen-lookup-layer]|--table
+repo gen-maxlen [field-repository-handlers]|--apply
+repo gen-maxlen [field-repository-handlers]|--code-dir
+repo gen-maxlen [field-repository-handlers]|--dry-run
+repo gen-maxlen [field-repository-handlers]|--json
+repo gen-maxlen [field-repository-handlers]|--project
+repo gen-maxlen [field-repository-handlers]|--repo
+repo gen-maxlen [field-repository-handlers]|--table
+repo gen-memtable [field-repository]|--in
+repo gen-memtable [field-repository]|--name
+repo gen-memtable [field-repository]|--output
+repo gen-orm [field-repository]|--apply
+repo gen-orm [field-repository]|--code-dir
+repo gen-orm [field-repository]|--db
+repo gen-orm [field-repository]|--json
+repo gen-orm [field-repository]|--library-db
+repo gen-orm [field-repository]|--no-backup
+repo gen-orm [field-repository]|--no-manifest
+repo gen-orm [field-repository]|--project
+repo gen-orm [field-repository]|--repo
+repo gen-orm [field-repository]|--run-dir
+repo gen-orm [field-repository]|--table
+repo gen-orm-tests [field-repository]|--apply
+repo gen-orm-tests [field-repository]|--no-backup
+repo gen-orm-tests [field-repository]|--project
+repo gen-orm-tests [field-repository]|--repo
+repo gen-orm-tests [field-repository]|--table
+repo gen-orm-tests [field-repository]|--tests-dir
+repo gen-param-array [field-repository]|--all
+repo gen-param-array [field-repository]|--apply
+repo gen-param-array [field-repository]|--build-timeout
+repo gen-param-array [field-repository]|--dfm
+repo gen-param-array [field-repository]|--in
+repo gen-param-array [field-repository]|--json
+repo gen-param-array [field-repository]|--no-backup
+repo gen-param-array [field-repository]|--only
+repo gen-param-array [field-repository]|--plan
+repo gen-param-array [field-repository]|--platform
+repo gen-param-array [field-repository]|--prepare-queries
+repo gen-param-array [field-repository]|--progress-form
+repo gen-param-array [field-repository]|--project
+repo gen-param-array [field-repository]|--query
+repo gen-param-array [field-repository]|--rsvars
+repo gen-param-array [field-repository]|--step-size
+repo gen-param-array [field-repository]|--table
+repo gen-wiki [wikigen-gen-wiki]|--db
+repo gen-wiki [wikigen-gen-wiki]|--dry-run
+repo gen-wiki [wikigen-gen-wiki]|--json
+repo gen-wiki [wikigen-gen-wiki]|--output
+repo gen-wiki [wikigen-gen-wiki]|--per-field
+repo gen-wiki [wikigen-gen-wiki]|--project
+repo gen-wiki [wikigen-gen-wiki]|--repo
+repo gen-wiki [wikigen-gen-wiki]|--table
+repo import-fb [field-repository]|--connection
+repo import-fb [field-repository]|--project
+repo import-fb [field-repository]|--replace
+repo import-fb [field-repository]|--repo
+repo info [field-repository]|--format
+repo info [field-repository]|--json
+repo info [field-repository]|--project
+repo info [field-repository]|--repo
+repo init [field-repository]|--project
+repo init [field-repository]|--repo
+repo lookup-source [repo-lookup-source]|--db
+repo lookup-source [repo-lookup-source]|--explain
+repo lookup-source [repo-lookup-source]|--fail-on
+repo lookup-source [repo-lookup-source]|--field
+repo lookup-source [repo-lookup-source]|--form
+repo lookup-source [repo-lookup-source]|--json
+repo lookup-source [repo-lookup-source]|--project
+repo lookup-source [repo-lookup-source]|--repo
+repo lookup-source [repo-lookup-source]|--server-unit
+repo lookup-source [repo-lookup-source]|--table
+repo lookup-source [repo-lookup-source]|--tables
+repo migrate [field-repository]|--apply
+repo migrate [field-repository]|--project
+repo migrate [field-repository]|--repo
+repo paths [field-repository]|--depth
+repo paths [field-repository]|--from
+repo paths [field-repository]|--json
+repo paths [field-repository]|--project
+repo paths [field-repository]|--repo
+repo paths [field-repository]|--stats
+repo paths [field-repository]|--to
+repo read-dfm [field-repository]|--apply
+repo read-dfm [field-repository]|--dataset
+repo read-dfm [field-repository]|--db
+repo read-dfm [field-repository]|--dfm
+repo read-dfm [field-repository]|--direction
+repo read-dfm [field-repository]|--dry-run
+repo read-dfm [field-repository]|--json
+repo read-dfm [field-repository]|--project
+repo read-dfm [field-repository]|--project-dfms
+repo read-dfm [field-repository]|--repo
+repo read-dfm [field-repository]|--select
+repo read-grid [repo-read-grid]|--apply
+repo read-grid [repo-read-grid]|--dfm
+repo read-grid [repo-read-grid]|--dry-run
+repo read-grid [repo-read-grid]|--from
+repo read-grid [repo-read-grid]|--json
+repo read-grid [repo-read-grid]|--project
+repo read-grid [repo-read-grid]|--repo
+repo read-grid [repo-read-grid]|--select
+repo read-grid [repo-read-grid]|--unit
+repo reconcile [tt-recon-reconcile]|--absent-votes
+repo reconcile [tt-recon-reconcile]|--apply
+repo reconcile [tt-recon-reconcile]|--db
+repo reconcile [tt-recon-reconcile]|--dfm
+repo reconcile [tt-recon-reconcile]|--include-agree
+repo reconcile [tt-recon-reconcile]|--json
+repo reconcile [tt-recon-reconcile]|--only-status
+repo reconcile [tt-recon-reconcile]|--project
+repo reconcile [tt-recon-reconcile]|--project-dfms
+repo reconcile [tt-recon-reconcile]|--property
+repo reconcile [tt-recon-reconcile]|--repo
+repo reconcile [tt-recon-reconcile]|--select
+repo reconcile [tt-recon-reconcile]|--table
+repo refresh-schema [field-repository]|--apply
+repo refresh-schema [field-repository]|--connection
+repo refresh-schema [field-repository]|--ddl
+repo refresh-schema [field-repository]|--json
+repo refresh-schema [field-repository]|--project
+repo refresh-schema [field-repository]|--repo
+repo refresh-schema [field-repository]|--select
+repo regen-build [repo-regen-db]|--apply
+repo regen-build [repo-regen-db]|--discard
+repo regen-build [repo-regen-db]|--json
+repo regen-build [repo-regen-db]|--plan-dir
+repo regen-build [repo-regen-db]|--seed-dir
+repo regen-build [repo-regen-db]|--source
+repo regen-build [repo-regen-db]|--target
+repo regen-build [repo-regen-db]|--via-modules
+repo regen-plan [repo-regen-db]|--json
+repo regen-plan [repo-regen-db]|--output
+repo regen-plan [repo-regen-db]|--project
+repo regen-plan [repo-regen-db]|--repo
+repo regen-plan [repo-regen-db]|--seed-dir
+repo regen-plan [repo-regen-db]|--select
+repo regen-plan [repo-regen-db]|--source
+repo regen-verify [repo-regen-db]|--backup-manifest
+repo regen-verify [repo-regen-db]|--for-swap
+repo regen-verify [repo-regen-db]|--json
+repo regen-verify [repo-regen-db]|--plan-dir
+repo regen-verify [repo-regen-db]|--source
+repo regen-verify [repo-regen-db]|--target
+repo renumber-regions [field-repository-handlers]|--apply
+repo renumber-regions [field-repository-handlers]|--code-dir
+repo renumber-regions [field-repository-handlers]|--dry-run
+repo renumber-regions [field-repository-handlers]|--in
+repo renumber-regions [field-repository-handlers]|--json
+repo renumber-regions [field-repository-handlers]|--project
+repo renumber-regions [field-repository-handlers]|--repo
+repo restore [field-repository]|--format
+repo restore [field-repository]|--in
+repo restore [field-repository]|--project
+repo restore [field-repository]|--replace
+repo restore [field-repository]|--repo
+repo restore [repo-verify-preserve]|--apply
+repo restore [repo-verify-preserve]|--json
+repo restore [repo-verify-preserve]|--project
+repo restore [repo-verify-preserve]|--repo
+repo restore [repo-verify-preserve]|--run
+repo restore [repo-verify-preserve]|--run-dir
+repo seed-fb [field-repository]|--apply
+repo seed-fb [field-repository]|--connection
+repo seed-fb [field-repository]|--ddl
+repo seed-fb [field-repository]|--json
+repo seed-fb [field-repository]|--project
+repo seed-fb [field-repository]|--repo
+repo seed-fb [field-repository]|--select
+repo update-orm [field-repository]|--apply
+repo update-orm [field-repository]|--client-dir
+repo update-orm [field-repository]|--code-dir
+repo update-orm [field-repository]|--db
+repo update-orm [field-repository]|--json
+repo update-orm [field-repository]|--library-db
+repo update-orm [field-repository]|--no-backup
+repo update-orm [field-repository]|--no-manifest
+repo update-orm [field-repository]|--overwrite-edited
+repo update-orm [field-repository]|--project
+repo update-orm [field-repository]|--repo
+repo update-orm [field-repository]|--run-dir
+repo update-orm [field-repository]|--save-form
+repo update-orm [field-repository]|--server-dir
+repo update-orm [field-repository]|--table
+repo upgrade-orm-headers [field-repository]|--apply
+repo upgrade-orm-headers [field-repository]|--code-dir
+repo upgrade-orm-headers [field-repository]|--db
+repo upgrade-orm-headers [field-repository]|--fix-callers
+repo upgrade-orm-headers [field-repository]|--json
+repo upgrade-orm-headers [field-repository]|--no-backup
+repo upgrade-orm-headers [field-repository]|--no-manifest
+repo upgrade-orm-headers [field-repository]|--project
+repo upgrade-orm-headers [field-repository]|--repo
+repo upgrade-orm-headers [field-repository]|--run-dir
+repo upgrade-orm-headers [field-repository]|--table
+repo verify-preserve [repo-verify-preserve]|--after
+repo verify-preserve [repo-verify-preserve]|--before
+repo verify-preserve [repo-verify-preserve]|--json
+repo verify-preserve [repo-verify-preserve]|--project
+repo verify-preserve [repo-verify-preserve]|--repo
+repo verify-preserve [repo-verify-preserve]|--run
+repo verify-preserve [repo-verify-preserve]|--run-dir
+repo write-dfm [repo-write-dfm]|--apply
+repo write-dfm [repo-write-dfm]|--dataset
+repo write-dfm [repo-write-dfm]|--dfm
+repo write-dfm [repo-write-dfm]|--direction
+repo write-dfm [repo-write-dfm]|--dry-run
+repo write-dfm [repo-write-dfm]|--json
+repo write-dfm [repo-write-dfm]|--names
+repo write-dfm [repo-write-dfm]|--project
+repo write-dfm [repo-write-dfm]|--repo
+repo write-dfm [repo-write-dfm]|--select
+repo write-grid [repo-write-grid]|--apply
+repo write-grid [repo-write-grid]|--columns
+repo write-grid [repo-write-grid]|--dfm
+repo write-grid [repo-write-grid]|--dry-run
+repo write-grid [repo-write-grid]|--json
+repo write-grid [repo-write-grid]|--project
+repo write-grid [repo-write-grid]|--repo
+repo write-grid [repo-write-grid]|--select
+repo write-grid [repo-write-grid]|--table
+repo write-grid [repo-write-grid]|--to
+repo write-grid [repo-write-grid]|--unit
+report [codebase-health-report]|--db
+report [codebase-health-report]|--format
+report [codebase-health-report]|--json
+report [codebase-health-report]|--limit
+report [codebase-health-report]|--output
+report [codebase-health-report]|--render
+resolve-dbs [conditional-index]|--platform
+resolve-dbs [show-resolved-dbs-debug]|--config
+resolve-dbs [show-resolved-dbs-debug]|--in
+resolve-dbs [show-resolved-dbs-debug]|--json
+resolve-dbs [show-resolved-dbs-debug]|--platform
+resolve-dbs [show-resolved-dbs-debug]|--project
+resolve-dbs [show-resolved-dbs-debug]|--repo
+reverse-calltree [call-graph-butterfly]|--calls-only
+reverse-calltree [call-graph-butterfly]|--db
+reverse-calltree [call-graph-butterfly]|--depth
+reverse-calltree [call-graph-butterfly]|--direction
+reverse-calltree [call-graph-butterfly]|--format
+reverse-calltree [call-graph-butterfly]|--json
+reverse-calltree [call-graph-butterfly]|--output
+reverse-calltree [call-graph-butterfly]|--qname
+reverse-calltree [call-graph-butterfly]|--render
+rules [drag-lint-project-rules]|--category
+rules [drag-lint-project-rules]|--json
+rules [drag-lint-project-rules]|--project
+rules [drag-lint-project-rules]|--rule
+rules [drag-lint-project-rules]|--rules-dir
+rules [drag-lint-project-rules]|--standard
+rules [drag-lint-project-rules]|--target-compiler
+rules disable [v152-disable-rule]|--config
+rules disable [v152-disable-rule]|--format
+rules disable [v152-disable-rule]|--in
+rules disable [v152-disable-rule]|--json
+rules disable [v152-disable-rule]|--line
+rules disable [v152-disable-rule]|--project
+rules disable [v152-disable-rule]|--reason
+rules disable [v152-disable-rule]|--rule
+rules disable [v152-disable-rule]|--scope
+rules enable [v152-disable-rule]|--config
+rules enable [v152-disable-rule]|--format
+rules enable [v152-disable-rule]|--in
+rules enable [v152-disable-rule]|--json
+rules enable [v152-disable-rule]|--line
+rules enable [v152-disable-rule]|--project
+rules enable [v152-disable-rule]|--reason
+rules enable [v152-disable-rule]|--rule
+rules enable [v152-disable-rule]|--scope
+safe-delete [safe-delete]|--apply
+safe-delete [safe-delete]|--build-timeout
+safe-delete [safe-delete]|--db
+safe-delete [safe-delete]|--json
+safe-delete [safe-delete]|--name
+safe-delete [safe-delete]|--no-backup
+safe-delete [safe-delete]|--no-compile-gate
+safe-delete [safe-delete]|--preview-json
+safe-delete [safe-delete]|--project
+safe-delete [safe-delete]|--rsvars
+sbom [sbom]|--app-version
+sbom [sbom]|--exe
+sbom [sbom]|--output
+sbom [sbom]|--project
+schema [schema]|--db
+schema [schema]|--format
+schema [schema]|--json
+schema [schema]|--output
+serve [serve]|--db
+serve [serve]|--json
+settings get [project-settings]|--db
+settings get [project-settings]|--format
+settings get [project-settings]|--in
+settings get [project-settings]|--json
+settings get [project-settings]|--local
+settings get [project-settings]|--project
+settings get [project-settings]|<key>
+settings get [project-settings]|<value>
+settings list [project-settings]|--db
+settings list [project-settings]|--format
+settings list [project-settings]|--in
+settings list [project-settings]|--json
+settings list [project-settings]|--local
+settings list [project-settings]|--project
+settings list [project-settings]|<key>
+settings list [project-settings]|<value>
+settings set [project-settings]|--db
+settings set [project-settings]|--format
+settings set [project-settings]|--in
+settings set [project-settings]|--json
+settings set [project-settings]|--local
+settings set [project-settings]|--project
+settings set [project-settings]|<key>
+settings set [project-settings]|<value>
+settings unset [project-settings]|--db
+settings unset [project-settings]|--format
+settings unset [project-settings]|--in
+settings unset [project-settings]|--json
+settings unset [project-settings]|--local
+settings unset [project-settings]|--project
+settings unset [project-settings]|<key>
+settings unset [project-settings]|<value>
+shared-unit [shared-unit]|--add-project
+shared-unit [shared-unit]|--apply
+shared-unit [shared-unit]|--in
+shared-unit [shared-unit]|--json
+site [site]|--db
+site [site]|--full
+site [site]|--max-pages
+site [site]|--output
+site [site]|--project
+slice [symbol-slice]|--db
+slice [symbol-slice]|--format
+slice [symbol-slice]|--qname
+sql [sql]|--db
+sql [sql]|--format
+sql [sql]|--in
+sql [sql]|--json
+sql [sql]|--limit
+sql [sql]|--output
+sql [sql]|--query
+sql [sql]|--timeout-ms
+stop-now [shutdown]|--db
+stop-now [shutdown]|--dry-run
+stop-now [shutdown]|--force
+stop-now [shutdown]|--wait
+surface [class-surface]|--all-visibility
+surface [class-surface]|--db
+surface [class-surface]|--format
+surface [class-surface]|--include-impl
+surface [class-surface]|--qname
+syntax-count [syntax-count]|--db
+syntax-count [syntax-count]|--feature
+syntax-count [syntax-count]|--hits
+syntax-count [syntax-count]|--in
+syntax-count [syntax-count]|--json
+syntax-count [syntax-count]|--per-file
+team-export [team-export]|--commit-time
+team-export [team-export]|--db
+team-export [team-export]|--output
+team-export [team-export]|--project
+team-export [team-export]|--revision
+team-site [team-site]|--output
+team-site [team-site]|--store
+tests [test-results]|--db
+tests [test-results]|--fail-on-failed
+tests [test-results]|--failed
+tests [test-results]|--json
+tests [test-results]|--not-run
+tests [test-results]|--slowest
+todos [scan-todos-fixmes]|--json
+todos [scan-todos-fixmes]|<path>
+top [top-symbols-fan-in]|--by
+top [top-symbols-fan-in]|--db
+top [top-symbols-fan-in]|--json
+top [top-symbols-fan-in]|--limit
+typeat [type-at-cursor]|--db
+typeat [type-at-cursor]|--format
+typeat [type-at-cursor]|<file>:<line>:<col>
+unwith [unwith]|--apply
+unwith [unwith]|--build-config
+unwith [unwith]|--build-timeout
+unwith [unwith]|--db
+unwith [unwith]|--exclude-under
+unwith [unwith]|--format
+unwith [unwith]|--in
+unwith [unwith]|--json
+unwith [unwith]|--library-db
+unwith [unwith]|--line
+unwith [unwith]|--no-backup
+unwith [unwith]|--no-preprocess
+unwith [unwith]|--plan
+unwith [unwith]|--platform
+unwith [unwith]|--preview-json
+unwith [unwith]|--project
+unwith [unwith]|--rsvars
+usages [find-usages-context]|--db
+usages [find-usages-context]|--depth
+usages [find-usages-context]|--format
+usages [find-usages-context]|--json
+usages [find-usages-context]|--name
+usages [find-usages-context]|--width
+usages [usages]|--col
+usages [usages]|--db
+usages [usages]|--depth
+usages [usages]|--format
+usages [usages]|--group
+usages [usages]|--in
+usages [usages]|--json
+usages [usages]|--library-db
+usages [usages]|--limit
+usages [usages]|--line
+usages [usages]|--name
+usages [usages]|--no-create
+usages [usages]|--width
+uses-audit [uses-audit-interface-impl-moves-unused-this-unit]|--db
+uses-audit [uses-audit-interface-impl-moves-unused-this-unit]|--format
+uses-audit [uses-audit-interface-impl-moves-unused-this-unit]|<unit.pas>
+uses-fix [fix-it]|--apply
+uses-fix [fix-it]|--db
+uses-fix [fix-it]|--format
+uses-fix [fix-it]|--only
+uses-fix [fix-it]|--platform
+uses-fix [fix-it]|--project
+uses-fix [fix-it]|--remove-unused
+uses-fix [fix-it]|<unit.pas>
+uses-recover [uses-recover]|--db
+uses-recover [uses-recover]|--hpp-dir
+uses-recover [uses-recover]|--json
+uses-recover [uses-recover]|--library-db
+uses-report [uses-report-csv]|--all-sources
+uses-report [uses-report-csv]|--db
+uses-report [uses-report-csv]|--depth
+uses-report [uses-report-csv]|--include-external
+uses-report [uses-report-csv]|--name
+uses-report [uses-report-csv]|--output
+verify-edit [verify-edit]|--buffer
+verify-edit [verify-edit]|--db
+verify-edit [verify-edit]|--delphi-lsp
+verify-edit [verify-edit]|--delphi-lsp-bits
+verify-edit [verify-edit]|--delphi-lsp-config
+verify-edit [verify-edit]|--format
+verify-edit [verify-edit]|--json
+verify-edit [verify-edit]|--max-dependants
+verify-edit [verify-edit]|--project
+verify-edit [verify-edit]|--stdin
+verify-edit [verify-edit]|--timeout-ms
+verify-edit [verify-edit]|--trace
+verify-edit [verify-edit]|<unit.pas>
+warm-rule-cache [warm-rule-cache]|--db
+warm-rule-cache [warm-rule-cache]|--library-db
+wiki [wiki]|--check
+wiki [wiki]|--db
+wiki [wiki]|--json
+wiki [wiki]|--list
+wiki [wiki]|--term
+wiring [show-wiring-spring4d-di-dfm-events]|--coverage
+wiring [show-wiring-spring4d-di-dfm-events]|--db
+wiring [show-wiring-spring4d-di-dfm-events]|--format
+wiring [show-wiring-spring4d-di-dfm-events]|--qname
+workspace add [workspace-add]|--config
+workspace add [workspace-add]|<projfile>
+workspace index [workspace-index]|--config
+workspace status [workspace-status]|--config

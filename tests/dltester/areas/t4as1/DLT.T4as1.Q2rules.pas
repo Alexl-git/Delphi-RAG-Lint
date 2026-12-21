@@ -1,4 +1,6 @@
 unit DLT.T4as1.Q2rules;
+// positive-control: speculative-generality
+// positive-control: data-clump
 
 /// <summary>Twin of run_q2rules.ps1 (v162 Q2RULES): the data-clump (G-58) and speculative-generality (G-59) project rules fire on exactly the `// EXPECT` lines of their positive fixtures, stay silent on the negative ones, honour --rule / --enable / the default, and lint-all prints the G-52 estimated-repair-time line.</summary>
 /// <remarks>Same 22 checks as the runner (4 index exits; per rule CONTROL, RUN 1, severity, RUN 2, RUN 3, RUN 4 = 12; 2 MSG; RUN 5 x2, RUN 6, RUN 7 -> 22 tests). The fixtures are read in place from tests\lint-project\q2rules (copied to a scratch folder before indexing, as the runner does); the engine is the HERMETIC copy, SPAWNED. Category t4as1.</remarks>

@@ -1,4 +1,5 @@
 unit DLT.T5bs1.FinalizationAfterDependency;
+// positive-control: finalization-after-dependency
 
 /// <summary>Twin of tests\lint-project\finalization-after-dependency\run_finalization_after_dependency.ps1: a finalization section that reaches a global an earlier-finalized unit tears down fires on exactly the TRIGGER line of uFadSecond (guarded read and untouched variable silent), ships ON, and flips to uFadFirst when the .dpr lists uFadSecond first.</summary>
 /// <remarks>5 Checks -> 5 tests. .pas and .dpr fixtures are copied to two scratch folders (a, b); the .dpr reorder is a rewrite of the scratch copy. Spawned engine. Category t5bs1.</remarks>

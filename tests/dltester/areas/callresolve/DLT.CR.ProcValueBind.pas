@@ -35,6 +35,7 @@ type
     /// <param name="pTag">Brace-comment tag of the fixture line.</param>
     /// <param name="pName">Ref name.</param>
     /// <param name="pTarget">Expected qualified name.</param>
+    [Test]
     [TestCase('PV1', 'PV1,Touch,uPv.TPvPort.Touch')]
     [TestCase('PV2', 'PV2,Touch,uPv.TPvPort.Touch')]
     [TestCase('PV3', 'PV3,Ping,uPv.TPvUser.Ping')]
@@ -44,6 +45,7 @@ type
     /// <summary>NOEDGE: the value read has no CALL edge (edge_kind NULL); its one edge is 'address' (1.68).</summary>
     /// <param name="pTag">Brace-comment tag of the fixture line.</param>
     /// <param name="pName">Ref name.</param>
+    [Test]
     [TestCase('PV1', 'PV1,Touch')]
     [TestCase('PV2', 'PV2,Touch')]
     [TestCase('PV3', 'PV3,Ping')]

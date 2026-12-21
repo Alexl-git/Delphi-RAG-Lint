@@ -1279,6 +1279,57 @@ begin
     TDirectory.Delete(lRepo, True);
   end;
 end;
+/// <summary>A surface that owned a frozen block keeps it on a re-seed, even when a later entry (alphabetical order,
+/// or one named after the verb) names the same verb; before the fix the later entry took the block and the loser
+/// surfaced as a duplicate usage line in the generated reference.</summary>
+procedure TestSeedHelpBlocksKeepsOwner;
+const
+  ENTRY_OWNER = '{ "id": "z-owner", "surfaces": [ { "type": "cli", "verb": "alpha", "helpOrder": 1, "help": [ "  drag-lint alpha --old" ] } ] }';
+  ENTRY_LATER = '{ "id": "a-other", "surfaces": [ { "type": "cli", "verb": "alpha" } ] }';
+  HELP_TEXT = 'Usage:'#10'  drag-lint alpha --x'#10'      alpha detail';
+var
+  lRepo, lEntries: string;
+  lHelp: TLiveHelp;
+  lOwner, lLater: TJSONObject;
+
+  function Surf(pObj: TJSONObject): TJSONObject;
+  begin
+    Result := (pObj.GetValue('surfaces') as TJSONArray).Items[0] as TJSONObject;
+  end;
+
+  function Load(const pName: string): TJSONObject;
+  begin
+    Result := TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(lEntries, pName), TEncoding.ASCII)) as TJSONObject;
+  end;
+
+begin
+  lRepo := TPath.Combine(TPath.GetTempPath, 'fg-seedowner-' + TGuid.NewGuid.ToString);
+  lEntries := TPath.Combine(lRepo, 'features\entries');
+  TDirectory.CreateDirectory(lEntries);
+  TDirectory.CreateDirectory(TPath.Combine(lRepo, 'features\schema'));
+  TFile.Copy(TPath.Combine(MiniDir, 'features\schema\entry.schema.json'), TPath.Combine(lRepo, 'features\schema\entry.schema.json'));
+  TFile.WriteAllText(TPath.Combine(lEntries, 'a-other.json'), ENTRY_LATER, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(lEntries, 'z-owner.json'), ENTRY_OWNER, TEncoding.ASCII);
+  lHelp := TLiveHelp.Create;
+  try
+    lHelp.LoadFromText(HELP_TEXT);
+    SeedHelpBlocks(lRepo, lHelp, False, nil);
+    lOwner := Load('z-owner.json');
+    lLater := Load('a-other.json');
+    try
+      Check('Seed.PriorOwnerKeepsItsBlock',
+        (Surf(lOwner).GetValue('help') is TJSONArray) and (TJSONArray(Surf(lOwner).GetValue('help')).Count = 2), Surf(lOwner).ToJSON);
+      Check('Seed.LaterEntryGetsNoBlock', Surf(lLater).GetValue('help') = nil, Surf(lLater).ToJSON);
+    finally
+      lOwner.Free;
+      lLater.Free;
+    end;
+  finally
+    lHelp.Free;
+    TDirectory.Delete(lRepo, True);
+  end;
+end;
+
 procedure TestEntryTextGuardV2;
 var
   lRepo, lMsg, lPath, lTxt: string;
@@ -4302,6 +4353,7 @@ begin
     TestCliV2;
     TestImport;
     TestSeedHelpBlocks;
+    TestSeedHelpBlocksKeepsOwner;
     TestEntryTextGuardV2;
     TestUndocumentedVerbs;
     TestResolveEngine;

@@ -140,15 +140,21 @@ const
     'function step(v,limits){if(v===null)return"n";const i=limits.findIndex(n=>v<=n);return i<0?limits.length:i;}' + LF +
     'function swatch(k){return el("span","sw q"+k);}' + LF +
     'function unitsOf(b){return [].concat(...b.areas.map(a=>A[a].units));}' + LF +
+    '/* communities: an area made by the split of a folder by uses and calls (its id starts with #) is one group; a box takes the group of its first such area */' + LF +
+    'const comm=$("comm"),GROUPS=A.map((a,i)=>a.id.indexOf("#")>=0?i:-1).filter(i=>i>=0);' + LF +
+    'function groupOf(b){const k=b.areas.map(a=>GROUPS.indexOf(a)).find(i=>i>=0);return k===undefined?-1:k;}' + LF +
     'function paintBoxes(svg,m){' + LF +
     '  const x=MEASURES[colour.value];' + LF +
     '  svg.querySelectorAll(".box").forEach(g=>{' + LF +
     '    const note=g.querySelector(".note");if(note.dataset.old===undefined)note.dataset.old=note.textContent;' + LF +
-    '    g.classList.remove("q0","q1","q2","q3","q4","qn");note.textContent=note.dataset.old;if(!x)return;' + LF +
+    '    g.classList.remove("q0","q1","q2","q3","q4","qn","cn",...GROUPS.map((n,i)=>"c"+i));note.textContent=note.dataset.old;' + LF +
+    '    if(comm.checked){const k=groupOf(m.boxes[+g.dataset.b]);g.classList.add(k<0?"cn":"c"+k%8);note.textContent=k<0?"folder":"group "+(k+1);return;}' + LF +
+    '    if(!x)return;' + LF +
     '    const r=x.of(unitsOf(m.boxes[+g.dataset.b]));g.classList.add("q"+step(r[0],x.area));note.textContent=r[2]||r[1];' + LF +
     '  });' + LF +
     '}' + LF +
     'function showLegend(){' + LF +
+    '  if(comm.checked){legend.hidden=false;legend.replaceChildren(el("b","","Communities"),...[...Array(Math.min(GROUPS.length,8)).keys()].map(i=>put(el("span"),el("span","sw c"+i),"group "+(i+1)+(GROUPS.length>8&&i===7?" and more":""))),put(el("span"),put(el("span","sw cn"),""),"folder, not split"));return;}' + LF +
     '  const x=MEASURES[colour.value];legend.hidden=!x;if(!x)return;' + LF +
     '  legend.replaceChildren(el("b","",x.head),...x.label(x.area).map((t,i)=>put(el("span"),swatch(i),t)));' + LF +
     '}' + LF +
@@ -164,16 +170,21 @@ const
     '  else out.push(el("h3","","Routines with most decision points"),list(routines().all.slice().sort((a,b)=>b.points-a.points||a.at-b.at).slice(0,5),r=>put(el("li"),el("span","n",big(r.points)),link(fullName(r),codeRef(r.at)),el("small","muted"," "+U[r.unit].name)),5));' + LF +
     '  return out;' + LF +
     '}' + LF +
-    'colour.onchange=()=>{' + LF +
-    '  const bare=location.hash.slice(1).split("&").filter(p=>p&&!p.startsWith("colour="));if(colour.value)bare.push("colour="+colour.value);' + LF +
+    'function recolour(){' + LF +
+    '  const bare=location.hash.slice(1).split("&").filter(p=>p&&!p.startsWith("colour=")&&p!=="communities");if(colour.value)bare.push("colour="+colour.value);if(comm.checked)bare.push("communities");' + LF +
     '  try{history.replaceState(null,"","#"+bare.join("&"));}catch(e){}' + LF +
     '  showLegend();paintBoxes(svgOf(),MAPS[now.at]);if(picked&&picked.box!==undefined)pickBox(picked.box);else unpick();' + LF +
-    '};' + LF +
+    '}' + LF +
+    'colour.onchange=()=>{comm.checked=false;recolour();};' + LF +
+    'comm.onchange=()=>{if(comm.checked)colour.value="";recolour();};' + LF +
     '' + LF +
     '/* ---- state ---- */' + LF +
     'let now={kind:"",at:0},lastStep=0,picked=null,first=true,wanted=null;' + LF +
     '' + LF +
     'function setPanel(nodes){panel.hidden=false;panel.replaceChildren(...nodes.filter(n=>n));panel.scrollTop=0;}' + LF +
+    '/* the wiki page of an area, unit or class, when the page was written for a wiki */' + LF +
+    'const WL=(()=>{const e=$("wiki-links");return e?JSON.parse(e.textContent):{};})();' + LF +
+    'function wiki(key){return WL[key]?put(el("div","act"),link("Read in the wiki",WL[key],"btn")):null;}' + LF +
     'function showGuide(){panel.hidden=false;panel.replaceChildren(...aboutColour(),...(colour.value?[]:guide));panel.scrollTop=0;}' + LF +
     'function title(text,kind){const h=el("h2","",text);return put(el("div"),h,el("p","muted",kind));}' + LF +
     'function sumOf(list,f){return list.reduce((n,x)=>n+f(x),0);}' + LF +
@@ -304,7 +315,7 @@ const
     '  },LISTED));' + LF +
     '  view.replaceChildren(put(el("div","cols"),areaSide("Used by",areaUsers[a],"No other area uses it."),mid,areaSide("Uses",areaUses[a],"It uses no other area.")));' + LF +
     '  setPanel([title(x.name,"Area, "+num(x.units.length,"unit")+", "+num(classes,"class","classes")),' + LF +
-    '    put(el("div","act"),link("Show on the map",mapRef(homeMap[a]),"btn")),' + LF +
+    '    put(el("div","act"),link("Show on the map",mapRef(homeMap[a]),"btn")),wiki("area="+x.id),' + LF +
     '    ...facts(x.units),el("h3","","Folder"),el("p","name",x.folder==="."?"The top folder":x.folder),' + LF +
     '    el("h3","","Why is this an area?"),el("p","name",x.rule)]);' + LF +
     '  panel.querySelector(".act a").onclick=()=>{wanted=homeBox[a];};' + LF +
@@ -329,7 +340,7 @@ const
     '  if(free.length)put(mid,el("h3","","Routines outside these classes ("+free.length+")"),list(free,r=>codeRow(r.at,r.name),SIDE));' + LF +
     '  view.replaceChildren(put(el("div","cols"),unitSide("Used by",users[u],l=>l.from,"No unit of this project uses it."),mid,unitSide("Uses",uses[u],l=>l.to,"It uses no other unit of this project.")));' + LF +
     '  setPanel([title(x.name,"Unit, used by "+x.users+", uses "+sumOf(uses[u],l=>l.uses?1:0)),summary(x)||el("p","muted","No summary in the source."),' + LF +
-    '    put(el("div","act"),source(u,x.line,"Open the source","btn main")),...facts([u]),el("h3","","Area"),put(el("p"),areaLink(x.area)),el("h3","","File"),el("p","name",x.id),el("h3","","Charts"),' + LF +
+    '    put(el("div","act"),source(u,x.line,"Open the source","btn main")),wiki("unit="+x.id),...facts([u]),el("h3","","Area"),put(el("p"),areaLink(x.area)),el("h3","","File"),el("p","name",x.id),el("h3","","Charts"),' + LF +
     '    charts(x.name,[["deps","Dependencies of this unit"]])||el("p","muted","None for this name.")]);' + LF +
     '}' + LF +
     '' + LF +
@@ -350,7 +361,7 @@ const
     '  if(mine.length)mid.append(list(mine,r=>codeRow(r.at,r.name),LISTED));' + LF +
     '  view.replaceChildren(put(el("div","cols"),ownerSide("Called from",ends("callers"),"No certain call from outside."),mid,ownerSide("Calls",ends("calls"),"It calls nothing else of this project.")));' + LF +
     '  setPanel([title(c.name,(c.kind==="interface"?"Interface":"Class")+", "+num(c.members,"member")),summary(c)||el("p","muted","No DocInsight summary in the source."),' + LF +
-    '    put(el("div","act"),source(u,c.line,"Open the source","btn main")),el("h3","","Unit"),put(el("p"),link(x.name,unitRef(u))),el("p","muted name",x.id+", line "+c.line),el("h3","","About the calls"),el("p","muted",CERTAIN),el("h3","","Charts"),' + LF +
+    '    put(el("div","act"),source(u,c.line,"Open the source","btn main")),wiki("unit="+x.id+"&class="+c.name),el("h3","","Unit"),put(el("p"),link(x.name,unitRef(u))),el("p","muted name",x.id+", line "+c.line),el("h3","","About the calls"),el("p","muted",CERTAIN),el("h3","","Charts"),' + LF +
     '    charts(x.name+"."+c.name,[["class-surface","What it offers"],["hierarchy","Ancestors and descendants"],["class-diagram","Class diagram"]])||el("p","muted","None for this name.")]);' + LF +
     '}' + LF +
     'function callSide(head,ends,none){' + LF +
@@ -387,6 +398,7 @@ const
     'function read(){' + LF +
     '  const p={};location.hash.slice(1).split("&").forEach(x=>{const i=x.indexOf("=");if(i>0)try{p[x.slice(0,i)]=decodeURIComponent(x.slice(i+1));}catch(e){}});' + LF +
     '  if(p.colour!==undefined&&MEASURES[p.colour]&&Array.from(colour.options).some(o=>o.value===p.colour))colour.value=p.colour;' + LF +
+    '  comm.checked=location.hash.slice(1).split("&").includes("communities");' + LF +
     '  if(p.unit!==undefined&&unitOf.has(p.unit)){' + LF +
     '    const at=unitOf.get(p.unit),cls=U[at].classes.find(c=>c.name===p.class);' + LF +
     '    return{kind:"unit",at,cls,code:p.routine===undefined?undefined:routines().of[at].find(r=>r.key===p.routine&&r.cls===(cls||null))};' + LF +

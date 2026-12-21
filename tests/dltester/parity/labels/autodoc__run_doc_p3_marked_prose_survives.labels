@@ -1,0 +1,17 @@
+# autodoc__run_doc_p3_marked_prose_survives	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_marked_prose_survives.ps1.log
+1. authored prose SURVIVES --apply (the 53-word deletion is fixed)	static+runtime	1	
+1. it survives as this declaration's own <summary>	static+runtime	1	
+1. the whole authored sentence survives, not just a fragment	static+runtime	1	
+2. the summary is PRESENT and its AUTO_MARK is DROPPED (ownership moved to the human)	static+runtime	1	
+3. POSITIVE CONTROL: the engine still wrote its facts for the SAME decl in the SAME run	static+runtime	1	
+3. POSITIVE CONTROL: those facts are real (Calls: names Helper)	static+runtime	1	
+4. ...and comes back marked AUTO_SUM -- the legacy bare marker MIGRATES, not freezes	static+runtime	1	
+4. ...and is no longer under the ambiguous bare AUTO_MARK	static+runtime	1	
+4. ...and the stale engine text is GONE (the refill really happened)	static+runtime	1	
+4. a REFILLABLE marked summary is refreshed from the harvest	static+runtime	1	
+5. idempotent: byte-identical after reindex + 2nd apply	static+runtime	1	
+5. the authored prose is still there after the SECOND apply	static+runtime	1	
+document --unit --apply #1 exits 0	static+runtime	1	
+index exits 0	static+runtime	1	
+NothingToHarvest decl found	static+runtime	1	
+Refreshable decl found	static+runtime	1	

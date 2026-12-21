@@ -1,0 +1,9 @@
+# autodoc__run_doc_extend	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+apply: reports extended	static+runtime	1	
+preserved: hand summary "Real prose." verbatim	static+runtime	1	
+preserved: hand param "Real param desc." verbatim (no AUTO_MARK)	static+runtime	1	
+v(PHASE A3, D-3): ADDED -- <param name="Y"> gets an engine-marked tag with an empty body	static+runtime	1	
+multi-line prose: "/// First remark line." survives on its own line	static+runtime	1	
+multi-line prose: "/// Second remark line." survives on its own line	static+runtime	1	
+inserted: managed facts block with Called from: doc_extend.UseCompute	static+runtime	1	
+structure: exactly one <remarks> open tag (prose + facts share one block)	static+runtime	1	

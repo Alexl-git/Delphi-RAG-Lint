@@ -5,15 +5,15 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "1.62.0-alpha",
-  "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm3 its implementation units) into a client folder; dry run by default, backup on --apply",
-  "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm3 adds the implementation units but refuses a client folder inside COMMON\\OBJECTS.",
+  "summary": "Writes DLLookupLayerIntf.pas (and with --impl orm its implementation units) into a client folder; dry run by default, backup on --apply",
+  "intro": "Read this when a client needs the repository-driven lookup layer. `drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder>` prints the unit it would write; --apply writes DLLookupLayerIntf.pas with a backup (--no-backup skips it). --impl orm adds the implementation units but refuses a client folder inside COMMON\\OBJECTS.",
   "wikiPage": "repo-gen-lookup-layer",
   "surfaces": [
     {
       "type": "cli",
       "verb": "repo",
       "sub": "gen-lookup-layer",
-      "usage": "drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]",
+      "usage": "drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]",
       "flags": [
         {
           "name": "--repo",
@@ -33,7 +33,7 @@
         },
         {
           "name": "--impl",
-          "arg": "none|orm3"
+          "arg": "none|orm"
         },
         {
           "name": "--table",
@@ -50,7 +50,7 @@
         }
       ],
       "helpOrder": 125,
-      "help": ["  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm3 also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)"]
+      "help": ["  drag-lint repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]   (writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)"]
     }
   ],
   "audience": "both",
@@ -61,13 +61,18 @@
     },
     {
       "ask": "How do I also generate the lookup implementation units?",
-      "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm3 --apply"
+      "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm --apply"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-01",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.62.0-alpha",
-    "surfaceHash": "9f4edfd8b50e575d50b01f06c346aa48ebcc701c4261122d5ce581368bbce9f2"
+    "build": "2.0.0",
+    "surfaceHash": "ba0e5083f017255123e3bab63be800a8ea4e9fd82469330028be1a67d0ceb80c"
   }
 }

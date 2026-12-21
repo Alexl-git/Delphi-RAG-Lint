@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('apply #1: exit 0', 'c01')]
     [TestCase('Pick(Integer) has an Overload line', 'c02')]
     [TestCase('Pick(string) has an Overload line', 'c03')]

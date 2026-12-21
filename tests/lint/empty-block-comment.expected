@@ -1,0 +1,4 @@
+# the empty { } (9) and (* *) (11) fire; the { a real comment } (13) must not
+empty-block-comment 9
+empty-block-comment 11
+!empty-block-comment 13

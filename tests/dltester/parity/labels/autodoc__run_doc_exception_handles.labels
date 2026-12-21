@@ -1,0 +1,28 @@
+# autodoc__run_doc_exception_handles	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+fixture indexed	static+runtime	1	
+dialog: `on E: EConvertError do ShowMessage(..)` -> EConvertError (dialog: ShowMessage)	static+runtime	1	
+swallowed: a handler that only logs -> EFOpenError (swallowed)	static+runtime	1	
+re-raise: a bare `raise;` in the handler -> Exception (re-raise)	static+runtime	1	
+re-raise: `raise E` through the handler variable -> EInOutError (re-raise)	static+runtime	1	
+empty: a bare `except end` is an implicit catch-all -> Exception (empty)	static+runtime	1	
+empty: `on E: EAbort do ;` -> EAbort (empty)	static+runtime	1	
+else clause counts as `on Exception`, and keeps its own disposition	static+runtime	1	
+raises: a handler raising a DIFFERENT class -> EAlpha (raises EZulu)	static+runtime	1	
+dialog witness keeps the dotted source spelling: Application.MessageBox	static+runtime	1	
+a handler binding WRAPPED across lines (`on E:` / `EConvertError do`) is still seen	static+runtime	1	
+an `else` that belongs to an `if` inside the handler is NOT an except-else	static+runtime	1	
+a routine with no try..except gets NO Catches: line (fabrication control)	static+runtime	1	
+a try..finally contributes nothing	static+runtime	1	
+a handler inside { }, //, (* *) or a string literal is NOT reported	static+runtime	1	
+entries are ordered by class name, case-insensitive, NOT source order	static+runtime	1	
+two handlers of one class with one disposition are ONE entry	static+runtime	1	
+ten handlers are capped at the default 8 with a VISIBLE (+2 more)	static+runtime	1	
+the cap keeps the FIRST eight by name (EThree and ETwo are the ones dropped)	static+runtime	1	
+the DFM event-wiring line is still there: Handles: Button1.OnClick	static+runtime	1	
+and the handler fact is beside it: Catches: Exception (dialog: ShowMessage)	static+runtime	1	
+apply #1 wrote a Catches: line into the unit	static+runtime	1	
+apply #2 after a reindex is byte-identical (a non-convergent fact is definitely wrong)	static+runtime	1	
+dialog_routines: [] is the OFF switch -- the dialog handler becomes (swallowed)	static+runtime	1	
+a custom list replaces the built-in one -- Log becomes the dialog witness	static+runtime	1	
+the match is case-insensitive and the witness keeps the SOURCE spelling	static+runtime	1	
+max_handles: 3 caps at three with (+7 more)	static+runtime	1	

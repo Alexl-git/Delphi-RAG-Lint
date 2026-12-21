@@ -379,7 +379,7 @@ var
   begin
     if (Root <> '') and ContainsStr(LowerCase(ATarget), Root) then Keep:= True;
     Edge.FromId:= Node.Id;
-    Edge.FromIndex:= Nodes.Count; { where Collect puts the node }
+    Edge.FromIndex:= Nodes.Count; { where Collect puts the node }  // dl:ok assignment-narrows@fa96 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     Edge.ToPath:= ATarget;
     Edge.ToUnit:= ChangeFileExt(ExtractFileName(ATarget), '');
     Edge.Name  := AName;

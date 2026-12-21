@@ -1,4 +1,4 @@
-# Form file rules: tab order, accelerators, shortcuts, actions, hints (lane DFM, 1.54)
+# Form file rules: tab order, accelerators, shortcuts, actions, hints (DFM, 1.54)
 
 Seven checks over the text form file (.dfm) of a unit, and a shipped default for `disallowed-dfm-property`. They run in `lint`
 (on the unit, with its sibling .dfm) and in `lint-all`, in the IDE and in VS Code. A binary form file keeps every check silent.

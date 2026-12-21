@@ -12,12 +12,84 @@
     {
       "type": "cli",
       "verb": "rules",
-      "sub": "disable"
+      "sub": "disable",
+      "usage": "drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)",
+      "flags": [
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--scope",
+          "arg": "line|unit|project"
+        },
+        {
+          "name": "--in",
+          "arg": "<F>"
+        },
+        {
+          "name": "--line",
+          "arg": "<N>"
+        },
+        {
+          "name": "--reason"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--config",
+          "arg": "<drag-lint-lint.json>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "rules",
-      "sub": "enable"
+      "sub": "enable",
+      "usage": "drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason \"<text>\" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)",
+      "flags": [
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--scope",
+          "arg": "line|unit|project"
+        },
+        {
+          "name": "--in",
+          "arg": "<F>"
+        },
+        {
+          "name": "--line",
+          "arg": "<N>"
+        },
+        {
+          "name": "--reason"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--config",
+          "arg": "<drag-lint-lint.json>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
@@ -90,9 +162,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-17",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "ee74bfd4bee5146e02c67338d68de51d94da8cc682b39aa1f3ea6d3177107c33"
+    "build": "2.0.0",
+    "surfaceHash": "715d487d70e13fbecfc2040619e2c6fc2597bf2bcc08f3da95d0ae42e9401fbc"
   }
 }

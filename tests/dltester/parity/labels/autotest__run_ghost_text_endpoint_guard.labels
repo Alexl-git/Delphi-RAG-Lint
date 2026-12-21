@@ -1,0 +1,23 @@
+GhostTextHarness.dpr builds (Win64)	runtime	1	
+the server reports it did not start	runtime	1	
+B3.1 the port is not reachable	runtime	1	
+the server came up	runtime	1	
+HTTP 200	runtime	2	
+B3.2 the body is valid JSON	runtime	1	
+B3.2 it carries a `response` member (Ollama shape)	runtime	1	
+B3.2 it is marked done	runtime	1	
+positive control: a recognised context produces a completion	runtime	1	
+B3.3 the body is valid JSON	runtime	1	
+B3.3 it carries choices[0].text (OpenAI shape)	runtime	1	
+the same completion is served on both shapes	runtime	1	
+B3.4 empty completion for: 	runtime	4	
+B3.5 the port is NOT reachable on any non-loopback address	runtime	1	
+an unserved path returns 404	runtime	1	
+the harness process exits (Stop did not hang)	runtime	1	
+the harness reported a teardown time	runtime	1	
+Stop() returned in under 2000 ms	runtime	1	
+positive control: that harness had actually been LISTENING	runtime	1	
+the port is released after Stop	runtime	1	
+the harness exits with a client mid-request	runtime	1	
+positive control: that harness really was serving	runtime	1	
+Stop() with a client mid-request returns in under 500 ms	runtime	1	

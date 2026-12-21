@@ -1,0 +1,5 @@
+index exits 0	static+runtime	1	
+<*> the value read <*> binds <*>	static+runtime	5	
+<*> NOEDGE the value read <*> has no CALL edge -- its one edge is 'address' (1.68)	static+runtime	5	
+PC1 POSITIVE CONTROL `N := Answer` is still a parenless CALL (bound, 1 call edge)	static+runtime	1	
+PC2 POSITIVE CONTROL the statement `Ping;` still calls TPvUser.Ping	static+runtime	1	

@@ -1128,6 +1128,25 @@ end;
 { 1-based position of the first `//` in AText that is followed (after optional
   blanks) by a `dl:ok` tag, or 0. Parse uses it to split a line that carries
   more than one `// dl:ok` comment. }
+{ ALLOWREASON (2.2): the shared-marker reason (`; `-joined, one segment per reviewer) meets a new --reason. When the new text
+  EXTENDS a segment already there (starts with it and carries on at a word boundary: `a, b` then `a, b, c`), that segment is
+  replaced, so the old text is not printed twice. Every other segment stays verbatim, and a reason that extends nothing is
+  appended (INT-W2b: a neighbour rule's review is never dropped). The new text contains the replaced one, so nothing is lost. }
+function ExtendOrAppendReason(const AReason, ANewReason: string): string;
+var
+  Segs: TArray<string>;
+begin
+  Segs:= AReason.Split(['; ']);
+  for var K: Integer:= 0 to High(Segs) do
+    if (Segs[K] <> '') and ANewReason.StartsWith(Segs[K]) and
+       ((Length(ANewReason) = Length(Segs[K])) or CharInSet(ANewReason[Length(Segs[K]) + 1], [',', ';', ' ', '.', ':'])) then
+    begin
+      Segs[K]:= ANewReason;
+      Exit(string.Join('; ', Segs));
+    end;
+  Result:= AReason + '; ' + ANewReason;
+end;
+
 function NextLineCommentTag(const AText: string): Integer;
 var
   Lower: string;
@@ -1538,7 +1557,7 @@ begin
   else if AReplaceReason then
   begin
     if Reason = '' then Reason:= Trim(AReason)
-    else if not Reason.Contains(Trim(AReason)) then Reason:= Reason + '; ' + Trim(AReason);
+    else if not Reason.Contains(Trim(AReason)) then Reason:= ExtendOrAppendReason(Reason, Trim(AReason));
   end
   else if Refreshed then Reason:= StripReviewStamp(Reason);
   if Trim(Reason) <> '' then Body:= Body + ' ' + REVIEW_REASON_SEP + ' ' + Trim(Reason);

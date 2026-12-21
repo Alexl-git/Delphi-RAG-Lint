@@ -1,0 +1,32 @@
+# callresolve__run_callsite_kind_universe	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+index exits 0	static+runtime	1	
+index reported no parse errors	static+runtime	1	
+ambiguous-calls exits 0	static+runtime	1	
+CONTROL: ambiguous-calls produced the expected positive row (absence below is meaningful)	static+runtime	1	
+ambiguous-calls: exactly 1 row for the file (one row per unresolved SITE)	static+runtime	1	
+ambiguous-calls: the row is CallsUnknown (untypable receiver)	static+runtime	1	
+ambiguous-calls: CallsUnknown counted ONCE, not once per ref kind	static+runtime	1	
+ambiguous-calls: EXCLUDES ReadsProperty (property read, name collides with a routine)	static+runtime	1	
+ambiguous-calls: EXCLUDES CallsFire (resolved certain -- no phantom second row)	static+runtime	1	
+ambiguous-calls: EXCLUDES ParenlessExpr (DISCLOSED: no call ref is emitted for the shape)	static+runtime	1	
+CONTROL: document --qname <*> resolved and exited 0	static+runtime	8	
+Called-from(TProbe.Fire): line present	static+runtime	1	
+Called-from(TProbe.Fire): CallsFire present and PLAIN (resolved certain)	static+runtime	1	
+Called-from(TProbe.Fire): CallsUnknown present WITH trailing ? (untypable receiver)	static+runtime	1	
+AGREEMENT: CallsFire appears ONCE -- not also as an unverified twin	static+runtime	1	
+AGREEMENT: CallsUnknown appears ONCE -- not once per ref kind	static+runtime	1	
+Called-from(Count): no Called-from line at all (its only name-match is a PROPERTY read)	static+runtime	1	
+BOUNDARY: a {0} still lists its references (never a call target, but the fact must not be lost)	static	1	SKIP-ARM not printed in the seed run
+BOUNDARY: a {0} does NOT say Called from: (v(ADP3 T4) relabel)	static	1	SKIP-ARM not printed in the seed run
+BOUNDARY: the class also still gets its proper Used in units: fact	static+runtime	1	
+BOUNDARY: the enum gets NO Used in units: fact (that gate must not widen as a side effect)	static+runtime	1	
+Called-from(TProbe.Make): INCLUDES ParenlessExpr (gap CLOSED -- paren-less calls are first-class)	static+runtime	1	
+CONTROL: the paren-less call site was located in fixture CODE (not its header comment)	static+runtime	1	
+query find-callers exits 0	static+runtime	1	
+BOUND on the disclosed gap: kind-blind `query find-callers --name Make` STILL finds ParenlessExpr	static+runtime	1	
+BOUNDARY: a CLASS still lists its references (never a call target, but the fact must not be lost)	runtime	1	
+BOUNDARY: a CLASS does NOT say Called from: (v(ADP3 T4) relabel)	runtime	1	
+BOUNDARY: a ENUM still lists its references (never a call target, but the fact must not be lost)	runtime	1	
+BOUNDARY: a ENUM does NOT say Called from: (v(ADP3 T4) relabel)	runtime	1	
+BOUNDARY: a ALIAS still lists its references (never a call target, but the fact must not be lost)	runtime	1	
+BOUNDARY: a ALIAS does NOT say Called from: (v(ADP3 T4) relabel)	runtime	1	

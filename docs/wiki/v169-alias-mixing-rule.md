@@ -78,3 +78,22 @@ have **0** candidate alias sets even before the reference-count check (no set ha
 reference). Precision is therefore not measured yet: the rule stays OFF until real hits exist to sample.
 
 Re-measured after a later 1.69 fix (recv events kept, Self `escapes`): fresh DL and client copies, still **0** findings.
+
+## Measured again on 2.0 (2026-12-20) -- stays OFF
+
+Copies of four project indexes parsed by the 2.0.0 engine, linted with the Win64 library copy
+(`lint-all --db <copy> --library-db <lib copy> --rule interface-object-mixing-across-routines,interface-object-mixing`):
+
+| index | files scanned | alias slots | alias events | findings | TRUE | FALSE |
+|---|---|---|---|---|---|---|
+| client of a large client/server app | 593 | 42,543 | 62,455 | 0 | 0 | 0 |
+| server of the same app | 483 | 38,741 | 67,258 | 0 | 0 | 0 |
+| a small IDE expert | 10 | 7,590 | 11,217 | 0 | 0 | 0 |
+| drag-lint itself | 759 | 62,249 | 121,956 | 0 | 0 | 0 |
+
+The same-routine slice `interface-object-mixing` also reports 0 on all four. The rule does fire on its fixture
+(3 findings), so the silence is the code, not a dead rule. Only 10 candidate alias sets (a free and an interface
+reference in one set) exist in the client and server, all in third-party units, and none is a reference-counted
+class (for example a `TMemoryStream` merged with an earlier cast of the same variable -- the flow-insensitive limit
+above). The default rule is TRUE rate >= 80 % on >= 20 findings; with 0 findings there is no rate, so the rule
+stays OFF. Opt in per run with `--rule interface-object-mixing-across-routines`.

@@ -1,4 +1,5 @@
 unit DLT.T5bs1.CycleEdgeInInclude;
+// positive-control: cycle-edge-in-include
 
 /// <summary>Twin of tests\lint-project\cycle-edge-in-include\run_cycle_edge_in_include.ps1: cycle-edge-in-include (hint) reports the {$I} line of a host whose include carries a uses-cycle edge (U) or a symbol the other unit uses (D), one finding per host of a shared include, ships ON, honours --disable and a dl:ok on the {$I} line, and stays silent for inline and outside cycles.</summary>
 /// <remarks>28 Checks -> 28 tests (the runner's conditional U / D checks fail when their finding is missing). Scenario folders are copied to scratch; the runner's HermeticEngine is TT3's hermetic copy (no drag-lint.json); every lint-all passes --library-db none as the runner does. Spawned engine. Category t5bs1.</remarks>

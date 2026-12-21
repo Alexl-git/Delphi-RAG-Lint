@@ -1,0 +1,21 @@
+# lint-project__ast-f1-operands__run_ast_f1_operands	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R12 AGREE run
+the control DB really has no ref_types	static+runtime	1	
+the fixture DB has the ref_types table	static+runtime	1	
+<*> fires on exactly the TRIGGER-<*> lines	static+runtime	8	
+<*> has a trigger and a control in the fixture	static+runtime	8	
+no ref_types table: <*> answers no TRIGGER line	static+runtime	8	
+no index: <*> answers no TRIGGER line	static+runtime	7	
+today's logic stands <*>: TODAY-FLOAT still fires	static+runtime	3	
+concat-in-loop with the table: only the TRIGGER-CONCAT lines remain	static+runtime	1	
+concat-in-loop has a trigger and a control in the fixture	static+runtime	1	
+concat-in-loop without the table: today, the CONTROL-CONCAT lines are reported too	static+runtime	1	
+dataset-open with the table: only the TRIGGER-DSOPEN lines	static+runtime	1	
+dataset-open has a trigger and a control in the fixture	static+runtime	1	
+dataset-open without the table: today, the CONTROL lines are reported too	static+runtime	1	
+dataset-open without an index: today, the CONTROL lines are reported too	static+runtime	1	
+interface-object-mixing with the table: only the TRIGGER-MIX line	static+runtime	1	
+interface-object-mixing has a trigger and a control in the fixture	static+runtime	1	
+interface-object-mixing without the table: today, the CONTROL line is reported too	static+runtime	1	
+mutable-global-variable with the index: only the TRIGGER-GLOB lines	static+runtime	1	
+mutable-global-variable has a trigger and a control in the fixture	static+runtime	1	
+mutable-global-variable with no section attribution (enclosing_symbol_id NULL): today, the CONTROL line is reported too	static+runtime	1	

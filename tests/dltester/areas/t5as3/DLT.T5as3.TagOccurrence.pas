@@ -57,7 +57,7 @@ function IdRound(const pK: string): string; begin Result:= 'ROUND-TRIP: ' + pK +
 /// <summary>The shapes that do not round-trip.</summary>
 function NoRoundTrip(const pK: string): Boolean;
 begin
-  Result:= (pK = 'PrefixProseEmptySummary') or (pK = 'PrefixProseBlankSummaryExotic') or (pK = 'TwoRemarksNoFacts') or (pK = 'TwoRemarksWithFacts');
+  Result:= (pK = 'PrefixProseEmptySummary') or (pK = 'PrefixProseBlankSummaryExotic');
 end;
 
 /// <summary>Every check id in runner order.</summary>
@@ -93,8 +93,8 @@ begin
     'E-2-1: all FOUR tags survive when TWO different tags each have a surplus', 'E-2-2: each of the four appears exactly once',
     'E-2-3: all four tags stay in the order the AUTHOR wrote them'];
   for var K: string in ['TwoRemarksNoFacts', 'TwoRemarksWithFacts'] do
-    Result:= Result + ['E-1 (' + K + '): the FIRST <remarks> survives', 'E-2 (' + K + ') PINNED LOSS: the SURPLUS <remarks> is still dropped',
-      'E-3 (' + K + '): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)'];
+    Result:= Result + ['E-1 (' + K + '): the FIRST <remarks> survives', 'E-2 (' + K + '): the SURPLUS <remarks> survives (v210 DOCAPPLY: the block is left alone)',
+      'E-3 (' + K + '): the block is byte-identical to what the author wrote (nothing duplicated, nothing dropped)'];
   Result:= Result + ['F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled',
     'F2: no standalone <exception> was fabricated from the nested one (exactly one <exception)',
     'G1: the leading prose is still adopted into the <summary> (the parser fallback still fires)',
@@ -106,8 +106,6 @@ begin
     if not NoRoundTrip(K) then Result:= Result + [IdRound(K)];
   for var K: string in ['PrefixProseEmptySummary', 'PrefixProseBlankSummaryExotic'] do
     Result:= Result + ['ROUND-TRIP (pinned pre-existing): ' + K + ' does NOT round-trip', 'ROUND-TRIP (pinned pre-existing): ...and what ' + K + ' leaves is the ADOPTED summary, nothing lost'];
-  for var K: string in ['TwoRemarksNoFacts', 'TwoRemarksWithFacts'] do
-    Result:= Result + ['ROUND-TRIP (pinned loss): ' + K + ' does NOT round-trip', 'ROUND-TRIP (pinned loss): ' + K + ' keeps the FIRST <remarks> and only that'];
   Result:= Result + ['ROUND-TRIP: not one drag-lint marker survives the strip'];
 end;
 
@@ -239,8 +237,8 @@ begin
     begin
       var Blk: string:= After[K];
       FRec.Add('E-1 (' + K + '): the FIRST <remarks> survives', Lit(Blk, 'First remarks.'), Blk);
-      FRec.Add('E-2 (' + K + ') PINNED LOSS: the SURPLUS <remarks> is still dropped', not Lit(Blk, 'Second remarks the author also wrote.'), Blk);
-      FRec.Add('E-3 (' + K + '): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)', CountOf(Blk, '<remarks>') = 1, Blk);
+      FRec.Add('E-2 (' + K + '): the SURPLUS <remarks> survives (v210 DOCAPPLY: the block is left alone)', Lit(Blk, 'Second remarks the author also wrote.'), Blk);
+      FRec.Add('E-3 (' + K + '): the block is byte-identical to what the author wrote (nothing duplicated, nothing dropped)', Blk = Pristine[K], Blk);
     end;
     var F: string:= After['NestedTagsInSummary'];
     FRec.Add('F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled', Lit(F, '<summary>Body with an inline <exception cref="EIn">inline desc</exception> tail.</summary>'), F);
@@ -279,11 +277,6 @@ begin
         else '/// <summary>Leading prose beside an exotic tag.</summary>' + #10 + '/// <since>3.0</since>';
       FRec.Add('ROUND-TRIP (pinned pre-existing): ' + K + ' does NOT round-trip', Stripped[K] <> Pristine[K], 'stripped=[' + Stripped[K] + ']');
       FRec.Add('ROUND-TRIP (pinned pre-existing): ...and what ' + K + ' leaves is the ADOPTED summary, nothing lost', Stripped[K] = Want, 'stripped=[' + Stripped[K] + ']');
-    end;
-    for var K: string in ['TwoRemarksNoFacts', 'TwoRemarksWithFacts'] do
-    begin
-      FRec.Add('ROUND-TRIP (pinned loss): ' + K + ' does NOT round-trip', Stripped[K] <> Pristine[K], 'stripped=[' + Stripped[K] + ']');
-      FRec.Add('ROUND-TRIP (pinned loss): ' + K + ' keeps the FIRST <remarks> and only that', Stripped[K] = '/// <remarks>' + #10 + '/// First remarks.' + #10 + '/// </remarks>', 'stripped=[' + Stripped[K] + ']');
     end;
     var Still: Integer:= 0;
     for var L: string in SLines do

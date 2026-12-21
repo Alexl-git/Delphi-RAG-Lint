@@ -1,0 +1,12 @@
+HoverSignatureHarness.dpr builds (Win64 Debug)	runtime	1	
+harness ran to completion	runtime	1	
+PROP: the new composer shows ": Boolean"	runtime	1	
+PROP: the OLD composer did NOT (the guard discriminates)	runtime	1	
+PROPEV: a non-trivial property type survives verbatim	runtime	1	
+FIELD: a field shows its type too	runtime	1	
+FIELD: the OLD composer did NOT	runtime	1	
+FUNC: a routine is byte-identical to before	runtime	1	
+FUNC: the parameter list is NOT pasted where the return type goes	runtime	1	
+ENUMVAL: still renders " = 0", not ": 0"	runtime	1	
+ENUMVAL: byte-identical to before	runtime	1	
+BARE: a symbol with nothing to add is unchanged	runtime	1	

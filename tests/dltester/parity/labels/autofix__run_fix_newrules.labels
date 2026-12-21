@@ -1,0 +1,11 @@
+# autofix__run_fix_newrules	static+runtime labels; the retired runner's check labels; seed: the 2.1 R13 AGREE run
+<*>: targeted finding present	static+runtime	10	
+<*>: applied=true	static+runtime	10	
+<*>: line <*> => '<*>' (got '<*>')	static+runtime	10	
+redundant_not_not.pas	static	1	SKIP-ARM not printed in the seed run
+redundant_as_tobject.pas	static	1	SKIP-ARM not printed in the seed run
+boolean_comparison.pas	static	1	SKIP-ARM not printed in the seed run
+reserved_word_casing.pas	static	1	SKIP-ARM not printed in the seed run
+redundant_assigned_free.pas	static	1	SKIP-ARM not printed in the seed run
+off_by_one.pas	static	1	SKIP-ARM not printed in the seed run
+[assigned-free] line 18 (Authenticated) untouched	static+runtime	1	

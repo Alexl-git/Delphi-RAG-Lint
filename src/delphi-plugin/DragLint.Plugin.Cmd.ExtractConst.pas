@@ -7,9 +7,11 @@ unit DragLint.Plugin.Cmd.ExtractConst;
   below; DragLint.Plugin.Editor is not edited. The command asks to save the unit when it has unsaved
   changes (the engine edits the file on disk; 1.70: no silent Save All), asks the engine for the PLAN of the literal under the caret -- a preview of the
   on-demand rule extract-constant: `lint --in <file> --db <db> --enable extract-constant --fix
-  --fix-rule extract-constant --fix-line <n> --col <c>` -- and shows a name prompt pre-filled with
-  the engine's proposal. OK runs the same command with --name <ident> --apply. Same engine call as
-  the CLI, so the two produce the same bytes. Manual only: there is no "all literals" variant. }
+  --fix-rule extract-constant --fix-line <n> --col <c>` -- and opens the shared refactor dialog (2.1 F06)
+  with the name field pre-filled from the engine's proposal. Preview runs the same command with
+  --name <ident> --preview-json and lists every replaced occurrence as a hunk; Apply runs the preview's
+  apply_cmd (--name <ident> --apply). Same engine call as the CLI, so the two produce the same bytes.
+  Manual only: there is no "all literals" variant. }
 
 interface
 
@@ -18,15 +20,15 @@ implementation
 uses
   System.SysUtils,
   System.Classes,
-  System.RegularExpressions,
   Vcl.Dialogs,
   ToolsAPI,
   DragLint.Plugin.Cmd152,
-  DragLint.Plugin.ApplyReload,
   DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.Editor,
+  DragLint.Plugin.RefactorDialogIde,
+  DragLint.Plugin.ExtractConstSpec,
   DRagLint.Core.ThreadJoin;
 
 const
@@ -35,8 +37,6 @@ const
   PLAN_TIMEOUT_MS = 60000;
   { The engine's answer is shown in a dialog, so only its head. }
   OUTPUT_SHOW_MAX = 1200;
-  { The engine's plan line: `extract-constant: name <Name> = <literal> (...)`. }
-  PLAN_NAME_PATTERN = 'extract-constant: name (\S+) = ';
 
 { The caret's file, 1-based line and 1-based column in the top editor; False when no editor is open. }
 function CaretAt(out pFileName: string; out pLine, pCol: Integer): Boolean;
@@ -57,13 +57,11 @@ begin
   Result:= pFileName <> '';
 end;
 
-{ The engine command for the plan (pName = '', pApply False) or the applied extraction. }
-function ExtractCommandLine(const pExe, pFileName, pDb, pName: string; pLine, pCol: Integer; pApply: Boolean): string;
+{ The engine command for the plan of the literal at the caret. }
+function PlanCommandLine(const pExe, pFileName, pDb: string; pLine, pCol: Integer): string;
 begin
   Result:= Format('"%s" lint --in "%s" --db "%s" --enable %s --fix --fix-rule %s --fix-line %d --col %d',
     [pExe, pFileName, pDb, COMMAND_ID, COMMAND_ID, pLine, pCol]);
-  if pName <> '' then Result:= Result + ' --name "' + pName + '"';
-  if pApply then Result:= Result + ' --apply';
 end;
 
 { Runs pCmd off the main thread and hands its output to pDone back on the main thread
@@ -116,34 +114,17 @@ begin
     ShowMessage('drag-lint: Extract Constant not run -- ' + ExtractFileName(FileName) + ' has unsaved changes.');
     Exit;
   end;
-  RunThen(ExtractCommandLine(Exe, FileName, Db, '', Line, Col, False),
+  RunThen(PlanCommandLine(Exe, FileName, Db, Line, Col),
     procedure(pPlan: string)
     begin
-      var M: TMatch:= TRegEx.Match(pPlan, PLAN_NAME_PATTERN);
-      if not M.Success then
+      var Name: string:= ExtractConstPlanName(pPlan);
+      if Name = '' then
       begin
         ShowMessage(Copy(pPlan, 1, OUTPUT_SHOW_MAX));
         Exit;
       end;
-      var Name: string:= M.Groups[1].Value;
-      if not InputQuery('drag-lint: Extract Constant',
-        'Constant name (every occurrence of the literal in the unit is replaced):', Name) then Exit;
-      Name:= Trim(Name);
-      if Name = '' then Exit;
-      { typed into while the plan ran: the apply would rewrite the file under the editor }
-      var Unsaved: string:= UnsavedTargetRefusal('Extract Constant', [FileName], BufferIsModified);
-      if Unsaved <> '' then
-      begin
-        ShowMessage('drag-lint: ' + Unsaved);
-        Exit;
-      end;
-      var Before: TDiskStamps:= OpenFileStamps([FileName]);
-      RunThen(ExtractCommandLine(Exe, FileName, Db, Name, Line, Col, True),
-        procedure(pResult: string)
-        begin
-          ReloadAfterRun(Before);
-          ShowMessage(Copy(pResult, 1, OUTPUT_SHOW_MAX));
-        end);
+      { Preview, Apply, the unsaved-buffer refusal and the reload belong to the shared dialog (F02) }
+      ShowIdeRefactorDialog(ExtractConstDialogSpec(Exe, FileName, Db, Line, Col, Name));
     end);
 end;
 

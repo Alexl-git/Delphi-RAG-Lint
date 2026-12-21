@@ -66,7 +66,7 @@ const
   C8B = 'check 8: ambiguous-calls actually ran (exit 0) -- an empty result must not pass by default';
   C8C = 'check 8: ambiguous-calls returned parseable JSON';
   C8D = 'check 8: ambiguous-calls names NO fixture enum value';
-  C8E = 'check 8: run_callsite_kind_universe.ps1 PASS when invoked from this guard';
+  C8E = 'check 8: run_callsite_kind_universe.ps1 PASS when invoked from this guard';  // id kept for the parity labels; now pins the twin's presence
   C4A = 'check 4: B1: scOne is one member-access ref';
   C4B = 'check 4: B1: receiver_text is the TYPE TScoped';
   C4C = 'check 4: B1: binds to uEnumDecl.TScoped.scOne';
@@ -457,9 +457,10 @@ begin
     if TRegEx.IsMatch(Ac.StdOut, '\b' + TRegEx.Escape(Names.Cell(I, 'name')) + '\b', [roIgnoreCase]) then
       Hits:= Hits + (if Hits <> '' then ',' else '') + Names.Cell(I, 'name');
   FRec.Add(C8D, Hits = '', 'hits=' + Hits + ' raw=' + Ac.StdOut);
-  var Uni: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File',
-    TDLPaths.Repo('tests\callresolve\run_callsite_kind_universe.ps1'), '-Exe', TDLPaths.EngineExe], FCwd, 600000);  // dl:ok large-magic-number@59c2 -- REVIEWED 2026-12-07 DTEST5A: literal copied from the runner check so the twin reads 1:1 with its runner
-  FRec.Add(C8E, Uni.ExitCode = 0, 'exit=' + IntToStr(Uni.ExitCode) + ' ' + Uni.Both);
+  // run_callsite_kind_universe.ps1 was retired (2.1 PSFR3) into DLT.CR.CallsiteKindUniverse (area callresolve), which runs the same
+  // engine-calls-only checks as its own tests; this check now pins that the twin is still in the tree.
+  var Twin: string:= TDLPaths.Repo('tests\dltester\areas\callresolve\DLT.CR.CallsiteKindUniverse.pas');
+  FRec.Add(C8E, TFile.Exists(Twin), 'twin missing: ' + Twin);
 end;
 
 procedure THarness.PartBinds;

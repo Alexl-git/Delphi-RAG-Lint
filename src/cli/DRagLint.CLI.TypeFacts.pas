@@ -14,12 +14,21 @@ interface
 
 uses
     DRagLint.CLI.Common
+  , DRagLint.LSP.Proxy.Facts
   ;
 
 /// <summary>CLI entry of `typefacts`: reads the verb's own flags from ParamStr.</summary>
 /// <param name="pArgs">The parsed common arguments.</param>
 /// <returns>The exit code of RunTypeFacts; 2 for a usage error.</returns>
 function RunTypeFactsVerb(const pArgs: TArgs): Integer;
+
+/// <summary>2.2 LSPS8: the proxy's type-facts-on-save options for `lsp --proxy --typefacts-on-save`.</summary>
+/// <param name="pArgs">The parsed arguments: the first --db is the project index the doubtful sites are read from.</param>
+/// <param name="pWhy">Why the feature is off; '' when it is on.</param>
+/// <returns>The options; a zeroed record (FactsPath '') when there is no usable index.</returns>
+/// <remarks>The sidecar is --facts <file>, else the index's own (TypeFactsPathFor). The site source reads the index per save
+/// and answers nothing while the index is older than the file on disk (its positions would not match the buffer).</remarks>
+function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsOptions;
 
 implementation
 
@@ -32,6 +41,7 @@ uses
   , System.JSON
   , System.RegularExpressions
   , System.Diagnostics
+  , System.DateUtils
   , DRagLint.Charts.Index
   , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- ResolveDelphiLspPath and LSP_BITS_32 / LSP_BITS_64, as verify-index
   , DRagLint.LSP.VerifyClient
@@ -39,7 +49,7 @@ uses
   , DRagLint.LSP.TypeFactsStore
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.V220.TypedFacts
-  , DRagLint.V220.TypedRules
+  , DRagLint.V220.TypeOnlyFacts
   , DRagLint.V220.TypedRules2
   ;
 
@@ -119,6 +129,7 @@ type
 
 const
   EXIT_NOT_CHECKED = 2;
+  INDEX_SLACK_S = 2;   { seconds the index's file time may trail the disk's before a unit counts as not yet re-indexed }
   EXIT_INCOMPLETE  = 3;
   DEFAULT_BUDGET_S = 300;
   DEFAULT_TIMEOUT  = 5000;
@@ -141,7 +152,16 @@ type
 
 { ---- pure ------------------------------------------------------------------------------- }
 
-function TypeFactsSiteSql(pSites: TTypeFactsSites): string;
+function TypeFactsSiteSqlAll(pSites: TTypeFactsSites): string; forward;
+
+function TypeFactsSiteSql(pSites: TTypeFactsSites; const pOnlyPath: string = ''): string;
+begin
+  Result:= TypeFactsSiteSqlAll(pSites);
+  if pOnlyPath <> '' then
+    Result:= Result.Replace('WHERE r.inc_variant = 0 AND', 'WHERE r.inc_variant = 0 AND f.path = ''' + pOnlyPath.Replace('''', '''''') + ''' COLLATE NOCASE AND');
+end;
+
+function TypeFactsSiteSqlAll(pSites: TTypeFactsSites): string;
 begin
   if pSites = tsAll then
     Exit('SELECT f.path AS path, r.start_line AS line, r.start_col AS col, MIN(r.name_text) AS name ' +
@@ -417,10 +437,20 @@ begin
         begin
           Pending.Add(Id, Next);
           Inc(Counts.Asked);
+          Inc(Next);
+        end
+        else if FClient.Alive then
+        begin
+          Take(Facts[Next], nil, Err, False);
+          Inc(Next);
         end
         else
-          Take(Facts[Next], nil, Err, False);
-        Inc(Next);
+        begin
+          { the server is gone: restart once and ask this site again; a second loss stops the run (INCOMPLETE) }
+          var Gone: Integer:= Counts.Restarts;
+          if not Recover then Break;
+          if Counts.Restarts > Gone then Opened(Uri, pText);
+        end;
       end;
       if Pending.Count = 0 then Break;
       Ok:= FClient.AwaitAny(NextTimeout, Id, Res, Err);
@@ -589,21 +619,47 @@ begin
           S.Name:= T2.Name;
           if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
         end;
-        { 2.2 LSPS4: with-targets, cast operands and assignment sides of with-hides-outer-symbol, unsafe-typecast-without-is, assignment-narrows }
-        var PF: TParsedFile:= TAstParseCache.Get(M);
-        if (PF.Tree <> nil) and (PF.Src <> nil) then
-          for var R: TTypedRuleSite in TypedRuleSites(M, PF.Src, PF.Tree.RootNode) do
-          begin
-            S.Path:= M;
-            S.Line:= R.Line;
-            S.Col:= R.Col;
-            S.Name:= R.Name;
-            if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
-          end;
       finally
         Seen.Free;
       end;
     end;
+end;
+
+{ 2.2 LSPS4: the doubtful sites plus the positions the typed rules read, from the parse tree of each member unit. A file keeps the
+  path form the index rows used; a position already asked is not added twice. }
+function AddRuleSites(const pSites: TArray<TSite>; const pMembers: TArray<string>): TArray<TSite>;
+var
+  Seen : TDictionary<string, Boolean>;
+  Forms: TDictionary<string, string>;
+  S    : TSite;
+begin
+  Result:= pSites;
+  Seen:= TDictionary<string, Boolean>.Create;
+  Forms:= TDictionary<string, string>.Create;
+  try
+    for var X in pSites do
+    begin
+      Seen.AddOrSetValue(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True);
+      Forms.TryAdd(X.Path.ToLower, X.Path);
+    end;
+    for var M in pMembers do
+    begin
+      if not (TFile.Exists(M) and (SameText(ExtractFileExt(M), '.pas') or SameText(ExtractFileExt(M), '.dpr'))) then Continue;
+      var PF: TParsedFile:= TAstParseCache.Get(M);
+      if (PF.Tree = nil) or (PF.Src = nil) then Continue;
+      for var R: TTypedRuleSite in TypedRuleSites(M, PF.Src, PF.Tree.RootNode) do
+      begin
+        S.Path:= if Forms.ContainsKey(M.ToLower) then Forms[M.ToLower] else M;
+        S.Line:= R.Line;
+        S.Col:= R.Col;
+        S.Name:= R.Name;
+        if Seen.TryAdd(Format('%s|%d|%d', [M.ToLower, S.Line, S.Col]), True) then Result:= Result + [S];
+      end;
+    end;
+  finally
+    Forms.Free;
+    Seen.Free;
+  end;
 end;
 
 function LoadSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
@@ -614,7 +670,6 @@ var
   S      : TSite;
 begin
   Result:= nil;
-  if pOpts.Sites = tsRules then Exit(RuleSites(pOpts));
   Members:= TDictionary<string, Boolean>.Create;
   Idx:= TChartsIndex.Create(pOpts.DbPath);
   try
@@ -633,6 +688,19 @@ begin
       end;
     finally
       Rows.Free;
+    end;
+    if pOpts.Sites = tsRules then
+    begin
+      { INT22: --sites rules = the doubtful sites + the typed rule positions (LSPS4) + the schema rule sites (LSPS3 / LSPS5) }
+      Result:= AddRuleSites(Result, Members2);
+      var Have: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+      try
+        for var X in Result do Have.AddOrSetValue(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True);
+        for var X in RuleSites(pOpts) do
+          if Have.TryAdd(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True) then Result:= Result + [X];
+      finally
+        Have.Free;
+      end;
     end;
   finally
     Idx.Free;
@@ -798,6 +866,67 @@ begin
     on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));
   end;
   Result:= RunTypeFacts(Opts);
+end;
+
+{ ---- the proxy's save collection --------------------------------------------------------- }
+
+{ The doubtful sites of one saved unit, read from the index; none while the index is older than the file. }
+function SitesOfSavedUnit(const pDb, pPath: string): TArray<TLspFactSite>;
+var
+  Idx : TChartsIndex;
+  Rows: TObjectList<TIndexRow>;
+  Site: TLspFactSite;
+begin
+  Result:= nil;
+  Idx:= TChartsIndex.Create(pDb);
+  try
+    Rows:= Idx.Query('SELECT mtime_unix AS m FROM files WHERE path = ''' + pPath.Replace('''', '''''') + ''' COLLATE NOCASE');
+    try
+      if (Rows.Count = 0) or (DateTimeToUnix(TFile.GetLastWriteTimeUtc(pPath), True) > Rows[0].I('m') + INDEX_SLACK_S) then Exit;
+    finally
+      Rows.Free;
+    end;
+    Rows:= Idx.Query(TypeFactsSiteSql(tsDoubtful, pPath));
+    try
+      for var R in Rows do
+      begin
+        Site.Line:= R.I('line');
+        Site.Col:= R.I('col');
+        Site.Name:= R.S('name');
+        Result:= Result + [Site];
+      end;
+    finally
+      Rows.Free;
+    end;
+  finally
+    Idx.Free;
+  end;
+end;
+
+function MakeTypeFactsOnSave(const pArgs: TArgs; out pWhy: string): TProxyFactsOptions;
+var
+  Db: string;
+begin
+  Result:= Default(TProxyFactsOptions);
+  pWhy:= '';
+  if Length(pArgs.DbPaths) = 0 then
+  begin
+    pWhy:= 'give the project index with --db <file>';
+    Exit;
+  end;
+  Db:= ExpandFileName(pArgs.DbPaths[0]);
+  if not TFile.Exists(Db) then
+  begin
+    pWhy:= 'index not found: ' + Db;
+    Exit;
+  end;
+  if not FlagValue('--facts', Result.FactsPath) then Result.FactsPath:= TypeFactsPathFor(Db);
+  Result.BudgetMs:= pArgs.LspTypeFactsBudgetMs;
+  Result.Sites:=
+    function(const pPath: string): TArray<TLspFactSite>
+    begin
+      Result:= SitesOfSavedUnit(Db, pPath);
+    end;
 end;
 
 end.

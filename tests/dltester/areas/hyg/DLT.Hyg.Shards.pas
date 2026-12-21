@@ -119,6 +119,10 @@ begin
   TDLTemp.EnsureDir(TPath.Combine(Here, 'areas\fake'));
   TDLTemp.EnsureDir(TPath.Combine(Here, 'Win64\Debug'));
   TFile.Copy(TDLPaths.Repo('tests\dltester\run_dltester.ps1'), TPath.Combine(Here, 'run_dltester.ps1'));
+  { v210 TAILS21E: with -Exe the runner dot-sources tests\autotest\lib\HermeticEngine.ps1 (TEMPISO 1.70); without it in
+    the scratch tree the "with rules\ the shards start" control died on a missing script, not on the rules check }
+  TDLTemp.EnsureDir(TPath.Combine(Result, 'tests\autotest\lib'));
+  TFile.Copy(TDLPaths.Repo('tests\autotest\lib\HermeticEngine.ps1'), TPath.Combine(Result, 'tests\autotest\lib\HermeticEngine.ps1'));
   var Src: string:= 'unit DLT.Fake;'#13#10'interface'#13#10'type'#13#10;
   for var C: string in pCategories do
     Src:= Src + '  [Category(''' + C + ''')] TFake' + C + ' = class end;'#13#10;

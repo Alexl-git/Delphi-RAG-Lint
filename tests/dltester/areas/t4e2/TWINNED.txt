@@ -1,5 +1,5 @@
 # runner<TAB>twin unit<TAB>tests (DTEST4E slice 2 t4e2)
-run_featuregen_tests.ps1	DLT.T4e2.FeaturegenTests	5
+run_featuregen_tests.ps1	DLT.T4e2.FeaturegenTests	5 DELETED 2.1 PSFR2 (exe-mode AGREE PASS/PASS; RED: frozen help fixture reverted, runner and twin both fail Help.FrozenBannerPreserved)
 run_fieldrepo_editor.ps1	DLT.T4e2.FieldrepoEditor	15
 run_fieldrepo_fbconn.ps1	DLT.T4e2.FieldrepoFbconn	5
 run_fieldrepo_lookup_layer.ps1	DLT.T4e2.FieldrepoLookupLayer	16

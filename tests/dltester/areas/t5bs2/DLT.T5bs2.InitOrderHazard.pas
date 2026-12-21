@@ -1,4 +1,5 @@
 unit DLT.T5bs2.InitOrderHazard;
+// positive-control: init-order-hazard
 
 /// <summary>Twin of run_init_order_hazard.ps1: the init-order-hazard project rule: the computed .dpr order decides (RUN 1..4).</summary>
 /// <remarks>One test per Check of the runner. The engine is SPAWNED (TT3.Go); the fixtures stay in the runner folder (read via TDLPaths.Repo). Category t5bs2.</remarks>

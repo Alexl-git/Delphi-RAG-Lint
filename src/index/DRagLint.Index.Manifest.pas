@@ -67,6 +67,8 @@ type
     /// <summary>1.70: settings.studio -- the library Studio (BDS key) for every project; '' = not set.
     /// Carried so a Save does not drop it.</summary>
     Studio: string;
+    /// <summary>2.2 (G15B): settings.rationaleMask -- False writes the text of `graph` rationale notes as it is in the source; True (the default) masks secret-looking tokens. The flag --no-rationale-mask has the same effect for one run.</summary>
+    RationaleMask: Boolean;
     /// <summary>Returns a record with all fields set to their documented defaults.</summary>
     /// <returns><!-- drag-lint:auto -->TIndexSettings -- Observed:
     /// Default(TIndexSettings).</returns>
@@ -160,7 +162,7 @@ type
   /// <para>Used by: declaration (DRagLint.Index.Manifest.pas), DRagLint.CLI.DoManifest (DRagLint.CLI.pas), DRagLint.Index.Manifest.TManifestIO.Load (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseText (DRagLint.Index.Manifest.pas), DRagLint.Index.Manifest.TManifestIO.ParseTextEx (DRagLint.Index.Manifest.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies, skIndexes );
+  TSettingsKeySet = set of ( skCurrentProjectsIndexing, skDefaultPlatform, skSizeGuardMB, skEnginePath, skMaxJobs, skMaxParseFileKB, skMaxReturnCases, skMaxCallers, skAccessorTrivialMaxLines, skComplexityMin, skDialogRoutines, skMaxHandles, skConditionalCopies, skRationaleMask, skIndexes );
 
   /// <summary>Describes one named index section within the manifest.</summary>
   /// <remarks>
@@ -312,7 +314,8 @@ type
   /// (docs\superpowers\specs\2026-11-06-installed-layout-v2.md). It only answers paths:
   /// it creates, moves and renames nothing.</summary>
   /// <remarks>
-  /// The layout is OFF unless DRAGLINT_LAYOUT=v2. The explicit manifest
+  /// The layout is ON by default since 2.1 (phase 5); DRAGLINT_LAYOUT=v1, or any value other
+  /// than v2, keeps the flat v1 layout. The explicit manifest
   /// (DRAGLINT_MANIFEST, set by --manifest) is honoured in BOTH layouts: an explicit request
   /// that was silently ignored would load the real manifest, the failure it exists to stop.
   /// <!-- drag-lint:auto BEGIN -->
@@ -330,15 +333,18 @@ type
         LAYOUT_ENV = 'DRAGLINT_LAYOUT';
         /// <summary>The only DRAGLINT_LAYOUT value that turns the layout on (case-insensitive).</summary>
         LAYOUT_V2 = 'v2';
-        /// <summary>The DRAGLINT_LAYOUT value that keeps the flat v1 layout: the way back once
-        /// the default flips (phase 5).</summary>
+        /// <summary>The DRAGLINT_LAYOUT value that keeps the flat v1 layout: the way back now
+        /// that the default has flipped (phase 5, 2.1).</summary>
         LAYOUT_V1 = 'v1';
         /// <summary>The layout when DRAGLINT_LAYOUT is unset. The phase-5 flip is this one
-        /// constant; it stays False until the VM test and the owner's go.</summary>
-        DEFAULT_LAYOUT_V2 = False;
+        /// constant: True since 2.1 (owner ruling 2026-12-20).</summary>
+        DEFAULT_LAYOUT_V2 = True;
+        /// <summary>Environment variable that silences the migrate note (any value). Load sets
+        /// it after printing, so spawned children (index --all --jobs) do not repeat it.</summary>
+        MIGRATE_NOTED_ENV = 'DRAGLINT_MIGRATE_NOTED';
 
       /// <summary>True when this process runs with the v2 layout switched on.</summary>
-      /// <returns>DRAGLINT_LAYOUT=v2: True. Unset: DEFAULT_LAYOUT_V2 (False). Any other value,
+      /// <returns>Unset: DEFAULT_LAYOUT_V2 (True). DRAGLINT_LAYOUT=v2: True. Any other value,
       /// v1 included: False.</returns>
       /// <remarks>
       /// <!-- drag-lint:auto BEGIN -->
@@ -535,6 +541,20 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function OriginName(pOrigin: TManifestOrigin): string; static;
+
+      /// <summary>True when a v2 engine still reads the flat v1 manifest beside the exe: an
+      /// upgrade whose `manifest migrate --apply` has not run yet.</summary>
+      /// <param name="pEngineDir">The engine exe folder.</param>
+      /// <returns>True only when the layout is v2, no explicit manifest is set, %APPDATA% is
+      /// set and holds no drag-lint\drag-lint.json, the exe-side drag-lint.json exists and it
+      /// is not "isolated": true. Read-only.</returns>
+      class function MigrationPending(const pEngineDir: string): Boolean; static;
+
+      /// <summary>The one-line stderr note for MigrationPending.</summary>
+      /// <param name="pExeManifest">Full path of the exe-side drag-lint.json.</param>
+      /// <returns>'drag-lint: note: ...' naming the file, the migrate command and the
+      /// DRAGLINT_LAYOUT=v1 way back; it says nothing was moved.</returns>
+      class function MigrationNote(const pExeManifest: string): string; static;
   end;
 
   /// <summary>Load, parse, validate and save drag-lint index manifests.</summary>
@@ -1242,7 +1262,8 @@ function GetManifestNumber(const AParent: TJSONObject; const AKey, AParentPath: 
 implementation
 
 uses
-  DRagLint.Core.JsonFile   { WriteJsonFileAtomic -- pretty, no BOM, atomic }
+  Winapi.Windows           { SetEnvironmentVariable -- the migrate note's once-per-process-tree flag }
+  , DRagLint.Core.JsonFile   { WriteJsonFileAtomic -- pretty, no BOM, atomic }
   ;
 
 { ---------------------------------------------------------------------- }
@@ -1461,6 +1482,7 @@ begin
   Result.EnginePath             := 'auto';
   Result.MaxJobs                := 0;
   Result.MaxParseFileKB         := 2048;
+  Result.RationaleMask           := True;
 end;
 
 { ---------------------------------------------------------------------- }
@@ -1589,6 +1611,12 @@ begin
       { 1.70: flags the engine reads from the file itself; kept in the model so Save round-trips them. }
       V:= JSettings.GetValue('ignoreLocalConfig');
       Result.Settings.IgnoreLocalConfig:= (V is TJSONBool) and TJSONBool(V).AsBoolean;
+      V:= JSettings.GetValue('rationaleMask');
+      if V is TJSONBool then
+      begin
+        Result.Settings.RationaleMask:= TJSONBool(V).AsBoolean;
+        Include(ASettingsKeys, skRationaleMask);
+      end;
       V:= JSettings.GetValue('studio');
       if (V <> nil) and (Trim(V.Value) <> '') then Result.Settings.Studio:= Trim(V.Value);
     end; // if
@@ -1869,6 +1897,21 @@ begin
   end;
 end;
 
+class function TInstalledLayout.MigrationPending(const pEngineDir: string): Boolean;
+begin
+  if not Enabled or (GetEnvironmentVariable(MANIFEST_ENV) <> '') then Exit(False);
+  var Roaming:= AppDataManifestFor(GetEnvironmentVariable('APPDATA'));
+  Result:= (Roaming <> '') and not TFile.Exists(Roaming) and (pEngineDir <> '') and
+    TFile.Exists(TPath.Combine(pEngineDir, 'drag-lint.json')) and not ExeDirIsolated(pEngineDir);
+end;
+
+class function TInstalledLayout.MigrationNote(const pExeManifest: string): string;
+begin
+  Result:= 'drag-lint: note: installed layout v2 is the default since 2.1, but the manifest still sits beside the engine (' +
+    pExeManifest + '). Run "drag-lint manifest migrate --apply" once to move it to %APPDATA%\drag-lint (every DB stays ' +
+    'where it is), or set DRAGLINT_LAYOUT=v1 to keep the old layout. Nothing was moved.';
+end;
+
 { ---------------------------------------------------------------------- }
 {  TManifestIO.Load                                                        }
 { ---------------------------------------------------------------------- }
@@ -1969,6 +2012,14 @@ begin
     except
       on E: Exception do NoteLoadError(GlobalPath, E.Message);
     end;
+    { 2.1 N40: v2 is the default; an un-migrated exe-side manifest gets one note per process
+      tree, on a console only (the IDE plugin loads this too). Nothing is moved. }
+    if IsConsole and (Located.Origin = moExeDir) and (GetEnvironmentVariable(TInstalledLayout.MIGRATE_NOTED_ENV) = '') and
+      TInstalledLayout.MigrationPending(AEngineDir) and FirstLoadWarning('migrate-note') then
+    begin
+      Writeln(ErrOutput, TInstalledLayout.MigrationNote(GlobalPath));
+      SetEnvironmentVariable(PChar(TInstalledLayout.MIGRATE_NOTED_ENV), '1');
+    end;
   end
   else if Located.Origin = moExplicit then
     NoteLoadError(GlobalPath, 'the explicit manifest (' + TInstalledLayout.MANIFEST_ENV + ' or --manifest) does not exist');
@@ -2015,6 +2066,7 @@ begin
     if skCurrentProjectsIndexing in LocalKeys then Result.Settings.CurrentProjectsIndexing:= LocalManifest.Settings.CurrentProjectsIndexing;
     if skMaxParseFileKB          in LocalKeys then Result.Settings.MaxParseFileKB         := LocalManifest.Settings.MaxParseFileKB;
     if skConditionalCopies       in LocalKeys then Result.Settings.ConditionalCopies      := LocalManifest.Settings.ConditionalCopies;
+    if skRationaleMask           in LocalKeys then Result.Settings.RationaleMask          := LocalManifest.Settings.RationaleMask;
     // Docs.* merges PER FIELD (like every Settings.* line above), not as one
     // whole-record copy: a local .drag-lint.json that overrides ONLY
     // max_callers (say) must not silently reset max_return_cases back to
@@ -2182,6 +2234,7 @@ begin
     JSettings.AddPair('conditionalCopies', AManifest.Settings.ConditionalCopies);
   if AManifest.Settings.IgnoreLocalConfig then JSettings.AddPair('ignoreLocalConfig', TJSONBool.Create(True));
   if AManifest.Settings.Studio <> '' then JSettings.AddPair('studio', AManifest.Settings.Studio);
+  if not AManifest.Settings.RationaleMask then JSettings.AddPair('rationaleMask', TJSONBool.Create(False));
 
   { docs }
   var JDocs:= TJSONObject.Create;

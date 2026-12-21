@@ -984,11 +984,25 @@ begin
   end;
 end;
 
+{ The table and column behind a field site: the table the dataset states (SQL text or TableName), else (2.2 LSPSORIG) the
+  one table the field repository records as the origin of a memory table the class owns -- the DL_DATASET_ORIGINS rows
+  of `@Class.Field` that repo read-origins traced; never a table picked by field name. }
+function SiteColumn(const AFacts: ISchemaFacts; var AItem: TFieldSite): Boolean;
+var
+  Reason: string;
+begin
+  if SpeaksDatabase(AItem.Data.DataClass) and TSqlTextScan.ColumnOf(AItem.Data, AItem.Site.Text, AItem.Table, AItem.Column, Reason) then
+    Exit(True);
+  AItem.Table:= if (AItem.Data.Scope = ssMember) and (AItem.Data.OwnerClass <> '') then
+    AFacts.OriginTable(AItem.Data.OwnerClass, AItem.Data.Name) else '';
+  AItem.Column:= UpperCase(AItem.Site.Text);
+  Result:= AItem.Table <> '';
+end;
+
 function CheckSites(const ACtx: TV151FileCtx; const AScan: TSqlTextScan; const AFacts: ISchemaFacts): TArray<TLintFinding>;
 var
   Item  : TFieldSite;
   Fact  : TSchemaColumn;
-  Reason: string;
   Data  : TSqlDataset;
   Site  : TSqlSite;
   Names, Types, Precise, Nulls: Boolean;
@@ -1005,8 +1019,7 @@ begin
     begin
       Item.Data:= Data;
       Item.Site:= Site;
-      if (Site.Kind <> sskField) or (not Site.Known) or (not SpeaksDatabase(Data.DataClass)) or
-         (not AScan.ColumnOf(Item.Data, Item.Site.Text, Item.Table, Item.Column, Reason)) or (not AFacts.KnowsTable(Item.Table)) then
+      if (Site.Kind <> sskField) or (not Site.Known) or (not SiteColumn(AFacts, Item)) or (not AFacts.KnowsTable(Item.Table)) then
         Continue;
       if AFacts.FindColumn(Item.Table, Item.Column, Fact) then
       begin

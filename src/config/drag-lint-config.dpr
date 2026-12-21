@@ -20,7 +20,11 @@ uses
   Config.EngineRunner in 'Config.EngineRunner.pas';
 
 begin
-  if FindCmdLineSwitch('version') or (ParamStr(1) = '--version') then
+  { v210 TAILS21B: FindCmdLineSwitch('version') strips ONE dash, so it never matched --version after the first argument }
+  var AskVersion: Boolean:= False;
+  for var I: Integer:= 1 to ParamCount do
+    if SameText(ParamStr(I), '--version') or SameText(ParamStr(I), '-version') or SameText(ParamStr(I), '/version') then AskVersion:= True;
+  if AskVersion then
   begin
     AllocConsole;
     Writeln('drag-lint-config ' + DRAGLINT_VERSION);

@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('apply: reports extended', 'c1')]
     [TestCase('managed "Old" param DROPPED (not in signature)', 'c2')]
     [TestCase('hand-typed "Gone" param KEPT with "param no longer exists" flag', 'c3')]

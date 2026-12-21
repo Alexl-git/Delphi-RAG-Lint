@@ -1323,6 +1323,14 @@ $explorerFlags = @($(if ($explorerSpan -and $explorerSpan.Success) { [regex]::Ma
 Check 'check 9: the explorer verb''s own flag table was read' ($explorerFlags.Count -ge 5) `
   "only $($explorerFlags.Count) flag(s) read from EXPLORER_FLAG_NAMES in $explorerSrcPath -- was the table renamed or moved?"
 foreach ($f in $explorerFlags) { [void]$accepted.Add($f) }
+# `communities` likewise, from COMMUNITY_FLAG_NAMES of DRagLint.CLI.Communities (2.1 G01); same control.
+$communitiesSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Communities.pas'
+$communitiesSpan = $(if (Test-Path -LiteralPath $communitiesSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($communitiesSrcPath), "(?s)COMMUNITY_FLAG_NAMES\s*:\s*array\[TCommunityFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$communitiesFlags = @($(if ($communitiesSpan -and $communitiesSpan.Success) { [regex]::Matches($communitiesSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the communities verb''s own flag table was read' ($communitiesFlags.Count -ge 5) `
+  "only $($communitiesFlags.Count) flag(s) read from COMMUNITY_FLAG_NAMES in $communitiesSrcPath -- was the table renamed or moved?"
+foreach ($f in $communitiesFlags) { [void]$accepted.Add($f) }
 # `import-tests` and `tests` likewise, from IMPORT_TESTS_FLAG_NAMES / TESTS_FLAG_NAMES of DRagLint.CLI.Tests (2.1 N20); same control.
 $testsSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.Tests.pas'
 $testsSrcText = $(if (Test-Path -LiteralPath $testsSrcPath) { [IO.File]::ReadAllText($testsSrcPath) } else { '' })
@@ -1333,6 +1341,24 @@ $testsFlags = @($(if ($testsSpan.Success) { [regex]::Matches($testsSpan.Groups[1
 Check 'check 9: the import-tests and tests flag tables were read' (($impTestsFlags.Count -ge 4) -and ($testsFlags.Count -ge 6)) `
   "read $($impTestsFlags.Count) / $($testsFlags.Count) flag(s) from IMPORT_TESTS_FLAG_NAMES / TESTS_FLAG_NAMES in $testsSrcPath -- were the tables renamed or moved?"
 foreach ($f in ($impTestsFlags + $testsFlags)) { [void]$accepted.Add($f) }
+# `coverage` likewise, from VERB_FLAG_NAMES of DRagLint.CLI.CoverageVerb (2.1 N24); same control.
+$covVerbSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.CoverageVerb.pas'
+$covVerbSpan = $(if (Test-Path -LiteralPath $covVerbSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($covVerbSrcPath), "(?s)VERB_FLAG_NAMES\s*:\s*array\[TCoverageVerbFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$covVerbFlags = @($(if ($covVerbSpan -and $covVerbSpan.Success) { [regex]::Matches($covVerbSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the coverage verb''s own flag table was read' ($covVerbFlags.Count -ge 5) `
+  "only $($covVerbFlags.Count) flag(s) read from VERB_FLAG_NAMES in $covVerbSrcPath -- was the table renamed or moved?"
+foreach ($f in $covVerbFlags) { [void]$accepted.Add($f) }
+# `describe` and `ai-credential` (2.2 AIDESC2), from DESCRIBE_FLAG_NAMES / AI_CREDENTIAL_FLAG_NAMES of DRagLint.Ai.Verbs; same control.
+$aiVerbsSrcPath = Join-Path $Repo 'src\ai\DRagLint.Ai.Verbs.pas'
+$aiVerbsText = $(if (Test-Path -LiteralPath $aiVerbsSrcPath) { [IO.File]::ReadAllText($aiVerbsSrcPath) } else { '' })
+$describeSpan = [regex]::Match($aiVerbsText, "(?s)DESCRIBE_FLAG_NAMES\s*:\s*array\[[^\]]*\]\s*of\s*string\s*=\s*\((.*?)\);")
+$describeFlags = @($(if ($describeSpan.Success) { [regex]::Matches($describeSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+$aiCredSpan = [regex]::Match($aiVerbsText, "(?s)AI_CREDENTIAL_FLAG_NAMES\s*:\s*array\[[^\]]*\]\s*of\s*string\s*=\s*\((.*?)\);")
+$aiCredFlags = @($(if ($aiCredSpan.Success) { [regex]::Matches($aiCredSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the describe and ai-credential flag tables were read' (($describeFlags.Count -ge 3) -and ($aiCredFlags.Count -ge 2)) `
+  "read $($describeFlags.Count) / $($aiCredFlags.Count) flag(s) from DESCRIBE_FLAG_NAMES / AI_CREDENTIAL_FLAG_NAMES in $aiVerbsSrcPath -- were the tables renamed or moved?"
+foreach ($f in ($describeFlags + $aiCredFlags)) { [void]$accepted.Add($f) }
 # `team-site` likewise, from TEAM_SITE_FLAG_NAMES of DRagLint.CLI.TeamSite; same control.
 $teamSiteSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.TeamSite.pas'
 $teamSiteSpan = $(if (Test-Path -LiteralPath $teamSiteSrcPath) {
@@ -1350,6 +1376,14 @@ $dataFlags = @($(if ($dataSpan -and $dataSpan.Success) { [regex]::Matches($dataS
 Check 'check 9: the data verb''s own flag table was read' ($dataFlags.Count -ge 10) `
   "only $($dataFlags.Count) flag(s) read from DATA_FLAG_NAMES in $dataSrcPath -- was the table renamed or moved?"
 foreach ($f in $dataFlags) { [void]$accepted.Add($f) }
+# `datamodule` likewise, from DM_FLAG_NAMES of DRagLint.CLI.DataModule (1.67 DATAMOD-1, split --plan 2.2 D05); same control.
+$dmSrcPath = Join-Path $Repo 'src\cli\DRagLint.CLI.DataModule.pas'
+$dmSpan = $(if (Test-Path -LiteralPath $dmSrcPath) {
+  [regex]::Match([IO.File]::ReadAllText($dmSrcPath), "(?s)DM_FLAG_NAMES\s*:\s*array\[TDmFlag\]\s*of\s*string\s*=\s*\((.*?)\);") })
+$dmFlags = @($(if ($dmSpan -and $dmSpan.Success) { [regex]::Matches($dmSpan.Groups[1].Value, "'($FlagRx)'") | ForEach-Object { $_.Groups[1].Value } }))
+Check 'check 9: the datamodule verb''s own flag table was read' ($dmFlags.Count -ge 8) `
+  "only $($dmFlags.Count) flag(s) read from DM_FLAG_NAMES in $dmSrcPath -- was the table renamed or moved?"
+foreach ($f in $dmFlags) { [void]$accepted.Add($f) }
 
 $helpSet = Get-FlagSet $helpText $FlagRx
 
@@ -1437,7 +1471,7 @@ $CrossCuttingFlags = [ordered]@{
   '--help'            = 'every verb; the banner says so once'
   '--output-encoding' = 'every verb; documented in the global section of --help (entry output-encoding)'
 }
-$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'import-tests' = $impTestsFlags; 'tests' = $testsFlags; 'team-site' = $teamSiteFlags; 'data' = $dataFlags }
+$selfParsing = [ordered]@{ 'ask' = $askFlags; 'protocol' = $protoFlags; 'mcp-config' = $mcpCfgFlags; 'syntax-count' = $scFlags; 'uses-recover' = $urFlags; 'metrics' = $metFlags; 'sbom' = $sbFlags; 'map-report' = $mrFlags; 'happens-before' = $hbFlags; 'site' = $siteFlags; 'explorer' = $explorerFlags; 'communities' = $communitiesFlags; 'import-tests' = $impTestsFlags; 'tests' = $testsFlags; 'coverage' = $covVerbFlags; 'team-site' = $teamSiteFlags; 'describe' = $describeFlags; 'ai-credential' = $aiCredFlags; 'data' = $dataFlags; 'datamodule' = $dmFlags }
 $f1v = New-Object System.Collections.Generic.List[string]
 # An alias is listed once, in the generated "Flag aliases:" section (docs\CLI-FLAG-ALIASES.md rule 3), so a verb table may carry it without its own help line.
 $f1vAliases = @((Get-Content -LiteralPath (Join-Path $Repo 'features\flag-aliases.json') -Raw | ConvertFrom-Json | ForEach-Object { $_ }).aliases | ForEach-Object { @($_.aliases) })

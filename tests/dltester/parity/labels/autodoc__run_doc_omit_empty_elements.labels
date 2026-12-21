@@ -1,0 +1,12 @@
+# autodoc__run_doc_omit_empty_elements	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_omit_empty_elements.ps1.log
+a hand-written summary with real prose survives verbatim	static+runtime	1	
+a param that HAS a description is not reported	static+runtime	1	
+a param the SOURCE describes gets a tag WITH its text D-4's meaning half	static+runtime	1	
+a param with a genuinely empty body is reported at WARNING severities: warning	static+runtime	1	
+Frozen's unmarked empty <summary> is gone unmarked = treated as hand-written; an EMPTY one has nothing to preserve	static+runtime	1	
+its undescribed neighbour AOther STILL gets a tag (structure mirrors the signature) the documenter reflects the code; the linter is what reports the missing description	static+runtime	1	
+no "has no <param> tag" drift -- the documenter wrote every tag documenter and linter converge; this is the trap ruling D-3 was created to close	static+runtime	1	
+no empty <returns></returns> anywhere	static+runtime	1	
+no empty <summary></summary> anywhere	static+runtime	1	
+no TODO placeholder was substituted for an omitted element the ruling forbids the placeholder as well as the blank	static+runtime	1	
+once settled, further index+apply passes are byte-identical	static+runtime	1	

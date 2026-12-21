@@ -71,7 +71,7 @@ uses
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.Lint.RefTypeRules
   , DRagLint.LSP.TypeFacts
-  , DRagLint.V220.TypedRules
+  , DRagLint.V220.TypeOnlyFacts
   ;
 
 const

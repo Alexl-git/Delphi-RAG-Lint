@@ -44,10 +44,15 @@
       "command": "drag-lint repo alter-table --to-bytetag --in c.json --map \"ORDERS.STATUS\" --select all,drop-old-column:ORDERS.STATUS --output plan"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-03",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "8c3f9b6640b2130715e7d54305752b4016dbb6090bf75533cd0858a3e2bc6ca4"
+    "build": "2.0.0",
+    "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
   }
 }

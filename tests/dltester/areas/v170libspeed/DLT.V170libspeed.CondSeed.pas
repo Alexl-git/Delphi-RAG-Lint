@@ -65,7 +65,9 @@ const
   RegEnv   = 'DRAGLINT_TEST_BDS_REGISTRY';
   FromSeed = 'cond-seed: the copies'' rows come from';
   { every table a copy has rows in, the derived ones included; files without its two clocks }
-  Dumps: array[0..24] of string = ('SELECT id, path, mtime_unix, sha256, language, size, framework FROM files ORDER BY id',
+  { v210 TAILS21B: files.size holds -(size + 1) for a stamp taken in the second the file was written (2.1 STAMPHASH, an
+    'unsettled' stamp); which of two runs sees it depends on the clock, so the dump decodes it (S6 flaked 955 vs -956). }
+  Dumps: array[0..24] of string = ('SELECT id, path, mtime_unix, sha256, language, CASE WHEN size < 0 THEN -size - 1 ELSE size END AS size, framework FROM files ORDER BY id',
     'SELECT * FROM symbols ORDER BY id', 'SELECT * FROM refs ORDER BY id', 'SELECT * FROM call_edges ORDER BY ref_id',
     'SELECT * FROM member_accesses ORDER BY ref_id', 'SELECT * FROM ref_types ORDER BY ref_id',
     'SELECT * FROM ref_receivers ORDER BY ref_id', 'SELECT * FROM symbol_facts ORDER BY symbol_id',

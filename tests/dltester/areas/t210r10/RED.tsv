@@ -1,0 +1,6 @@
+TDLT5cs4RenamePreviewRefusalsTest.T5cs4RenamePreviewRefusalsCheck	src\delphi-plugin\DragLint.Plugin.RefactorForm.pas with REFUSED_TAG = 'refusedX ['(DLRenamePreviewRefusals matches nothing)	failed 2 of 10 (2a, 2b); runner failed the same 2 (exit 1)
+TDLT5cs3IndexJobTest.T5cs3IndexJobCheck	src\delphi-plugin\DragLint.Plugin.IndexJob.pas with the project index command line index --projectX	failed 1 of 50 (1c); runner failed the same 1 (exit 1)
+TDLT5cs3PluginReferenceDbTest.T5cs3PluginReferenceDbCheck	src\delphi-plugin\DragLint.Plugin.ReferenceDb.pas with INI_SUBPATH + 'x' in PluginIniPath	failed 1 of 21 (1a); runner failed 1a and its exit check (exit 1)
+TDLT5cs3ProcrunCancelTest.T5cs3ProcrunCancelCheck	src\delphi-plugin\DragLint.Plugin.ProcRun.pas with KillProcess answering KillTree(..) and False	failed 1 of 18 (3a); runner failed the same 1 (exit 1)
+TDLT5cs1DraglintexeGuardedTest.T1DraglintexeGuardedCheck	src\delphi-plugin\DragLint.Plugin.UsagesForm.pas with one version literal v1.9.9	failed 1 of 8 (UsagesForm.pas version literals); runner failed the same 1 (exit 1)
+TDLT5cs1PluginBoundedWaitsTest.T1PluginBoundedWaitsCheck	src\delphi-plugin\DragLint.Plugin.Editor.pas with a planted WaitForSingleObject(H, INFINITE) line	failed 1 of 4 (the Editor.pas scan); runner failed the same 1 (exit 1)

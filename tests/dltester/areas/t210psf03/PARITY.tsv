@@ -1,0 +1,325 @@
+autodoc__run_doc_p3_strip_paramkeep	index exits 0	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	dry-run --strip exits 0	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	4. dry-run reports the exact counts (1 tag, 0 blocks)	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	strip --apply exits 0	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	1. marked <summary> SURVIVES with the developer's typed text (D-4; apply and strip agree)	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	2. marked <returns> is REMOVED	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	3. marked <param> SURVIVES completely untouched (marker AND typed text intact)	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_paramkeep	5. second strip --apply is a no-op (byte-identical)	TDLT5as3StripParamkeepTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario A: index exits 0	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario A: dry-run exits 0	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario A: dry-run reports the exact counts (4 tags, 2 blocks)	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario A: strip --apply exits 0	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario A: whole-file strip result is byte-identical to the hand-computed expected text	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: index exits 0	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: --qname --strip --apply exits 0	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: reports the exact counts (2 tags, 0 blocks -- GapDoc only)	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: GapDoc's marked <summary> line is gone	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: GapDoc's marked <param> line is gone	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: GapDoc decl survives (scope did not delete the declaration itself)	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: an UNRELATED region (FenceOnly's fence) is completely untouched	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: LegacyParam's legacy AUTO_PARAM line is completely untouched	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario B: MultiLineReturns' two-line marked tag is completely untouched	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_static	Scenario C: --strip + --stubs exits 2	TDLT5as3StripStaticTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	<*>: index exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE: all five interface declarations are found	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 1: Beta is declared on the line DIRECTLY after Alpha	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 1: Alpha carries a /// block; Beta carries NONE	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 1: Alpha's block ENDS on line BetaLine-2, i.e. inside Beta's tolerated window	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 1: the intervening line (BetaLine-1) is NOT blank -- it is Alpha's declaration	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 2: exactly ONE blank line sits between Gamma's /// block and its declaration	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 3: TWO blank lines sit between Epsilon's /// block and its declaration	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 4: exactly ONE intervening line sits between Zeta's /// block and its declaration	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 4: that intervening line is NOT blank	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	PREMISE SHAPE 4: that intervening line is NOT a declaration -- it is an ordinary // comment	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A: query --name Beta exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A PREMISE: strip_wrongsymbol.Beta resolves to exactly ONE row	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A: document --qname Beta --strip --apply exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CRITICAL: --qname Beta --strip reports ZERO removals (Beta has no doc block of its own)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CRITICAL: --qname Beta --strip reports applied:false (nothing was written)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CRITICAL: the file is BYTE-IDENTICAL to the pristine fixture -- Alpha's block was NOT deleted	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CRITICAL: Alpha's marked <summary> survives	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CRITICAL: Alpha's AUTO_BEGIN..AUTO_END facts fence survives	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CRITICAL: both declarations survive intact	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CONTROL: document --qname Alpha --strip --apply exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CONTROL: --qname Alpha --strip reports 1 tag, 1 block, 1 edit -- so Beta's zeros were a REJECTION, not an unstrippable block	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CONTROL: --qname Alpha --strip reports applied:true	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CONTROL: Alpha's block is now GONE	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CONTROL: both declarations still survive after the real strip	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	A CONTROL: rule 5 leaves no stray blank -- exactly one blank line between `interface` and Alpha's declaration	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B: document --qname Gamma --strip --apply exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B CRITICAL: the one-blank-line gap is STILL stripped (1 tag, 0 blocks, 1 edit)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B CRITICAL: applied:true -- the gapped block was actually written away	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B CRITICAL: Gamma's marked <summary> is GONE	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B: Gamma's declaration survives	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B: the blank line that formed the gap still sits directly above Gamma's declaration	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B (pinned, pre-existing): a gapped block between two blanks leaves the two blanks adjacent -- rule 5 removes /// lines only, it does not coalesce blanks	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B: Alpha's block is UNTOUCHED (scoped strip does not leak backwards)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B: Epsilon's block is UNTOUCHED (scoped strip does not leak forwards)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B IDEMPOTENT: re-index before the second strip exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B IDEMPOTENT: the second strip --apply itself exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	B IDEMPOTENT: a second --qname Gamma --strip --apply is byte-identical	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	C: document --qname Epsilon --strip --apply exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	C: a TWO-blank-line gap is rejected -- zero removals (the window is one line, and stays one line)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	C: the file is BYTE-IDENTICAL to pristine	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	C: Epsilon's block is still present	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	D: document --unit --strip --apply exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	D PREMISE: all four blocks ARE engine-owned -- the windowless path removes 4 tags and 1 block	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	D PREMISE: no drag-lint:auto marker survives anywhere in the file	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	D PREMISE: all five declarations survive the whole-file strip	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E: document --qname Zeta --strip --apply exits 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E CRITICAL: an ordinary-comment gap IS stripped (1 tag, 0 blocks, 1 edit) -- matching what --apply claims	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E CRITICAL: applied:true	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E CRITICAL: Zeta's marked <summary> is GONE	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E: Zeta's declaration survives	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E CRITICAL: the ordinary // comment in the gap SURVIVES untouched (it is author content, not part of the region)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E: Alpha's block is UNTOUCHED	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	E: Gamma's and Epsilon's blocks are UNTOUCHED	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F: both dry runs for <*> exit 0	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F: <*> -- apply reports either extended or created (not a third state)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F: <*> -- strip output actually CARRIES a tagsRemoved field (not read by absence)	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F AGREEMENT [<*>, <*>]: apply and strip reach the SAME verdict	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F DIRECTION [<*>, <*>]: that shared verdict is '<*>{'attributed'}else{'NOT attributed'})'	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F: all ten probes were dry runs -- the fixture copy is byte-identical to the original	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	ENCODING: <*> stays 7-bit ASCII, CRLF, no BOM	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F DIRECTION [Alpha, no gap (block ends directly above the decl)]: that shared verdict is 'attributed' applyClaims=True expected=True apply={"qname":"strip_wrongsymbol.Alpha","file":"C:\\TEMP\\draglint_docp3stripwrong_f_20236\\strip_wrongsymbol.pas","line":36,"action":"extended","edits":2,"applied":false}	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F DIRECTION [Beta, another DECLARATION in the gap]: that shared verdict is 'NOT attributed' applyClaims=False expected=False apply={"qname":"strip_wrongsymbol.Beta","file":"C:\\TEMP\\draglint_docp3stripwrong_f_20236\\strip_wrongsymbol.pas","line":37,"action":"created","edits":1,"applied":false}	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F DIRECTION [Gamma, ONE BLANK line in the gap]: that shared verdict is 'attributed' applyClaims=True expected=True apply={"qname":"strip_wrongsymbol.Gamma","file":"C:\\TEMP\\draglint_docp3stripwrong_f_20236\\strip_wrongsymbol.pas","line":41,"action":"extended","edits":2,"applied":false}	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F DIRECTION [Epsilon, TWO blank lines (outside the window)]: that shared verdict is 'NOT attributed' applyClaims=False expected=False apply={"qname":"strip_wrongsymbol.Epsilon","file":"C:\\TEMP\\draglint_docp3stripwrong_f_20236\\strip_wrongsymbol.pas","line":46,"action":"created","edits":1,"applied":false}	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_wrongsymbol	F DIRECTION [Zeta, an ordinary // COMMENT in the gap]: that shared verdict is 'attributed' applyClaims=True expected=True apply={"qname":"strip_wrongsymbol.Zeta","file":"C:\\TEMP\\draglint_docp3stripwrong_f_20236\\strip_wrongsymbol.pas","line":50,"action":"extended","edits":2,"applied":false}	TDLT5as3StripWrongsymbolTest.WrongSymbolCheck	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	index exits 0	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	document --qname --apply exits 0	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	1. action = extended (repair path, NOT a fresh second insert)	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	Echo3 decl found	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	1. no duplicate <summary> tag in Echo3's block	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	1. exactly one <returns> tag in Echo3's block (no duplicate block)	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	2. the empty hand-written <summary> is removed	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	3. managed <returns> present with the mined Observed case	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	3. facts block present with Called from:	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	4. second apply reports edits=0	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	4. second apply reports applied=false	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_summaryonly	4. idempotent: file byte-identical after reindex + 2nd apply	TDLT5as3SummaryOnlyTest.Check	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE: all 12 doc blocks were located	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (a): the <returns> really is NESTED inside <deprecated> (one line, one span)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (a): the <remarks> really is NESTED inside <example>	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (b): TwoSinceTags really carries TWO standalone <since> tags	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (b): TwoSummaryTags really carries TWO standalone <summary> tags	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (b): TwoReturnsTags really carries TWO standalone <returns> tags	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (b): TwoSinceAndTwoSummary really carries a surplus of TWO DIFFERENT tags	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE (b): both TwoRemarks shapes really carry TWO standalone <remarks> tags	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE F: the control summary really has a tag nested INSIDE its own prose	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	FIXTURE G: the control really has prose on its own line and an EMPTY <summary>	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	cycle <*> : index exits 0	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	cycle <*> : document --unit --apply exits 0	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	cycle <*> : --json payload is non-empty and carries an edits count	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	IDEMPOTENT: whole-file md5 is a fixed point from cycle 1 (c1 == c2 == c3)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	IDEMPOTENT: cycle 2 reports ZERO edits (not merely identical bytes)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	IDEMPOTENT: cycle 3 reports ZERO edits	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	IDEMPOTENT: <*> block is byte-identical across all 3 cycles	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	A1: the nested <returns> survives verbatim inside <deprecated>	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	A2: "nested returns text" appears EXACTLY ONCE -- never lifted out as a standalone sibling	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	A3: the standalone <returns> is the ENGINE's, marked, refilled from the mined case	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	A4: no 'Returns:' fact line beside the marked tag (IncludeReturns is False for an engine-owned returns)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	B1: the nested <remarks> survives verbatim inside <example>	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	B2: "nested remarks" appears EXACTLY ONCE -- never duplicated into the engine's own remarks prose	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	B3: the engine's <remarks> opens straight onto the fence (no author prose line adopted)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	C1: BOTH <since> tags survive (register D11)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	C2: each <since> appears exactly once -- carried through, not duplicated	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	D1: BOTH <summary> tags survive (same class as D11, different tag)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	D2: each <summary> appears exactly once	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E1: BOTH <returns> tags survive	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E2: each <returns> appears exactly once	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E3: the mined case still goes to the managed 'Returns:' fact line (the first tag is hand-written)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E''1: all FOUR tags survive when TWO different tags each have a surplus	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E''2: each of the four appears exactly once	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E''3: all four tags stay in the order the AUTHOR wrote them	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E'1 (<*>): the FIRST <remarks> survives	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E'2 (<*>) REVERSED by v210 DOCAPPLY (was PINNED LOSS): the SURPLUS <remarks> now survives -- twin check E-2	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E'3 (<*>): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	F2: no standalone <exception> was fabricated from the nested one (exactly one <exception)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	G1: the leading prose is still adopted into the <summary> (the parser fallback still fires)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	G2: prose is adopted even on the FILTERED-VIEW path, with a whitespace <summary> body	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	G3: ...and the exotic tag that put it on that path is still there	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	H1: the plain, fully-documented shape is emitted EXACTLY as expected (no churn)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	every byte written back is 7-bit ASCII	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	pre-strip index exits 0	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	strip --apply exits 0	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	ROUND-TRIP: <*> returns to EXACTLY what the author wrote	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	ROUND-TRIP (pinned pre-existing): <*> does NOT round-trip -- the parser fallback adopted the prose into the tag	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	ROUND-TRIP (pinned pre-existing): ...and what <*> leaves is the ADOPTED summary, nothing lost	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	ROUND-TRIP (pinned loss): <*> does NOT round-trip -- its surplus <remarks> was never carried through	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	ROUND-TRIP (pinned loss): <*> keeps the FIRST <remarks> and only that	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	ROUND-TRIP: not one drag-lint marker survives the strip	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_touches	index exits 0	TDLD2P3TouchesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_touches	apply exits 0	TDLD2P3TouchesTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_touches	de-vacuator: ReadConfig got a doc block	TDLD2P3TouchesTest.ReadConfigGotBlock	exe	check-for-check
+autodoc__run_doc_p3_touches	de-vacuator: RunTxn got a doc block	TDLD2P3TouchesTest.RunTxnGotBlock	exe	check-for-check
+autodoc__run_doc_p3_touches	de-vacuator: AddUp got a doc block	TDLD2P3TouchesTest.AddUpGotBlock	exe	check-for-check
+autodoc__run_doc_p3_touches	1. ReadConfig renders "Touches: file system"	TDLD2P3TouchesTest.ReadConfigTouchesFileSystem	exe	check-for-check
+autodoc__run_doc_p3_touches	1. and claims neither registry nor network	TDLD2P3TouchesTest.ReadConfigNoRegistryNoNetwork	exe	check-for-check
+autodoc__run_doc_p3_touches	2. RunTxn renders "Transaction: starts, commits"	TDLD2P3TouchesTest.RunTxnTransaction	exe	check-for-check
+autodoc__run_doc_p3_touches	3. AddUp renders the Effect-free (proven) line	TDLD2P3TouchesTest.AddUpEffectFree	exe	check-for-check
+autodoc__run_doc_p3_touches	3b. AddUp does NOT render the retired Pure line	TDLD2P3TouchesTest.AddUpNoRetiredPure	exe	check-for-check
+autodoc__run_doc_p3_touches	3. AddUp has no Touches: line	TDLD2P3TouchesTest.AddUpNoTouches	exe	check-for-check
+autodoc__run_doc_p3_touches	3. AddUp has no Transaction: line	TDLD2P3TouchesTest.AddUpNoTransaction	exe	check-for-check
+autodoc__run_doc_p3_touches	4. ReadConfig is NOT effect-free (it touches the file system)	TDLD2P3TouchesTest.ReadConfigNotEffectFree	exe	check-for-check
+autodoc__run_doc_p3_touches	4. RunTxn is NOT effect-free (it drives a transaction)	TDLD2P3TouchesTest.RunTxnNotEffectFree	exe	check-for-check
+autodoc__run_doc_p3_touches	5. symbol_facts.touches for ReadConfig is exactly "file system|"	TDLD2P3TouchesTest.StoredReadConfig	exe	check-for-check
+autodoc__run_doc_p3_touches	5. symbol_facts.touches for RunTxn is exactly "|starts, commits"	TDLD2P3TouchesTest.StoredRunTxn	exe	check-for-check
+autodoc__run_doc_p3_touches	5. symbol_facts.touches for AddUp is empty or NULL	TDLD2P3TouchesTest.StoredAddUpEmpty	exe	check-for-check
+autodoc__run_doc_p3_touches	6. a second apply after a reindex is byte-identical	TDLD2P3TouchesTest.SecondApplyByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_touches	ENCODING: the applied file is strict 7-bit ASCII	TDLD2P3TouchesTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_touches	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLD2P3TouchesTest.EncodingCrlf	exe	check-for-check
+autodoc__run_doc_p3_ui	index exits 0	TDLD2P3UiTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_ui	PRECONDITION: FPanel is typed with a CURATED name (direct arm)	TDLD2P3UiTest.PreconditionCuratedType	exe	check-for-check
+autodoc__run_doc_p3_ui	PRECONDITION: FDerived is typed TMyPanel, which is NOT a curated name (ancestry arm)	TDLD2P3UiTest.PreconditionAncestryType	exe	check-for-check
+autodoc__run_doc_p3_ui	apply exits 0	TDLD2P3UiTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_ui	de-vacuator: TouchesUi got a doc block	TDLD2P3UiTest.TouchesUiGotBlock	exe	check-for-check
+autodoc__run_doc_p3_ui	de-vacuator: TouchesUiByAncestry got a doc block	TDLD2P3UiTest.AncestryGotBlock	exe	check-for-check
+autodoc__run_doc_p3_ui	de-vacuator: NoUi got a doc block (so a missing UI line is a real absence)	TDLD2P3UiTest.NoUiGotBlock	exe	check-for-check
+autodoc__run_doc_p3_ui	1. TouchesUi renders a "UI thread only" line	TDLD2P3UiTest.TouchesUiHasLine	exe	check-for-check
+autodoc__run_doc_p3_ui	1. that line names FPanel	TDLD2P3UiTest.TouchesUiNamesFPanel	exe	check-for-check
+autodoc__run_doc_p3_ui	2. TouchesUiByAncestry renders a "UI thread only" line (ANCESTRY arm)	TDLD2P3UiTest.AncestryHasLine	exe	check-for-check
+autodoc__run_doc_p3_ui	2. that line names FDerived	TDLD2P3UiTest.AncestryNamesFDerived	exe	check-for-check
+autodoc__run_doc_p3_ui	3. NoUi has NO "UI thread only" line	TDLD2P3UiTest.NoUiHasNoLine	exe	check-for-check
+autodoc__run_doc_p3_ui	3. and the non-UI field FCount is never named as a UI touch	TDLD2P3UiTest.NonUiFieldNeverNamed	exe	check-for-check
+autodoc__run_doc_p3_ui	4. no doc text anywhere claims "thread-safe" or "thread safe"	TDLD2P3UiTest.NoThreadSafeClaim	exe	check-for-check
+autodoc__run_doc_p3_ui	5. symbol_facts.ui_affinity is non-empty for TouchesUi	TDLD2P3UiTest.StoredUiNonEmpty	exe	check-for-check
+autodoc__run_doc_p3_ui	5. symbol_facts.ui_affinity is empty or NULL for NoUi	TDLD2P3UiTest.StoredNoUiEmpty	exe	check-for-check
+autodoc__run_doc_p3_ui	6. a second apply after a reindex is byte-identical	TDLD2P3UiTest.SecondApplyByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_ui	ENCODING: the applied file is strict 7-bit ASCII	TDLD2P3UiTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_ui	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLD2P3UiTest.EncodingCrlf	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	index exits 0	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	apply exits 0	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	1. action = extended (the repair branch runs on the FIRST apply -- pinned so a branch flip in EITHER direction is visible)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	1. edits = 2 (delete+insert pair -- was 1, a single additive insert, pre-Task-3c)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	2. hand-written <value> survives VERBATIM on its own line (v(ADP3 T3f) residual carry-through; was pinned as "is GONE" between Task 3c and Task 3f)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	2. ...and EXACTLY once (carried through, never duplicated -- the failure mode a naive verbatim re-emit has)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	3. hand-written <example> still survives verbatim (Task 3b/3c repair-path support for <example> unaffected)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	4. a NEW facts block with Called from: is present (Merged was genuinely computed, not an early-exit no-op)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	5. second apply cycle: action = unchanged (a stable fixed point)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_valuetag_caller	5. second apply cycle: file byte-identical (the carried-through line is not re-appended)	TDLT5as3ValuetagCallerTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	index exits 0	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	1. PRECONDITION: the DI extractor produced a di_bindings row for the fixture shape	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	apply exits 0	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	2. de-vacuator: TFolderService got a doc block	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	2. TFolderService renders "Registered as: IFolderService (singleton)"	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	3. TUnregistered has NO "Registered as:" line	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	4. a second apply after a reindex is byte-identical	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	5. TFolderService renders a "Dataset:" line from the seeded orm_links row	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	5. it names the relation and its leading columns, in position order	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	5. the DI half is still rendered alongside it	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	ENCODING: the applied file is strict 7-bit ASCII	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wiring	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLT5as3WiringTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	index exits 0	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	document --apply #1 exits 0	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	no breakable /// line exceeds <*> chars	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	every harvested word survives the wrap	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	the hand-written <summary> is still exactly ONE line	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	the hand-written <summary> still exceeds the wrap width (untouched)	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_p3_wrap	idempotent: byte-identical after reindex + 2nd apply	TDLT5as3WrapTest.Check	exe	check-for-check
+autodoc__run_doc_project_tags	setup: ProjA's index does NOT hold uB	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: ProjB's index does NOT hold uA	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: the legacy block is in place	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: the unit is NOT marked dl:shared (participation is derived)	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: document --apply ran	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: ProjB's caller SURVIVES (the ENG-4 loss)	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: an entry in a unit no index holds survives, untagged	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: the list is WHOLE -- no (+N more) window	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: uA.A<*> is present and tagged [ProjA]	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: exactly eight entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: a PRIVATE unit carries no tag	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	A: the checker agrees -- no drift after A's write	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	B: its own legacy entry is now tagged [ProjB]	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	B: [ProjA]uA.A<*> is left as it stands	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	B: the unclaimed legacy entry survives	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	CONVERGED: no drift under Proj<*>	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	CONVERGED: a second Proj<*> run is byte-identical	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	setup: uB has left ProjB's index	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: B's tagged entry for a unit it no longer holds is gone	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: B's new caller is recorded	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: A's entries untouched	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP CONTROL: the UNTAGGED unseen entry is still preserved	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	REAP: A's next run does not touch B's entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --list-tags counts ProjA x6	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --list-tags counts ProjB x1	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --list-tags counts the untagged leftover	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET dry run reports six removals	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET dry run writes nothing	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --rename renames in place	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --untagged drops the unclaimed leftover	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET --project removes the tag case-insensitively; emptied entries go	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET the fence is the scope -- prose is untouched	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FORGET with no operation is a usage error	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED setup: the legacy Covered-by line is in place	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 1: B renders its test tagged [ProjB]	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 1: the untagged legacy test entry survives B's render	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 2: A (which cannot see the test) keeps B's entry	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 2: A keeps the legacy entry	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED CONVERGED: no drift under Proj<*>	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED CONVERGED: a second Proj<*> run is byte-identical	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 3: B reaps its own entry for the deleted test	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	COVERED 3 CONTROL: the untagged legacy entry is still preserved	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME setup: A's six callers carry [ProjA] again	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME setup: ProjA indexed into a DB NOT named after it	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: doc-drift through that DB sees no drift on [ProjA]'s entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: lint --rule doc-drift through that DB reports 0 drift	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: document --apply through that DB leaves the block byte-identical	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	NAME: no entry is ever tagged with the DB file name	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FALLBACK setup: the copy has no project_tag row	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_project_tags	FALLBACK: with no stored tag the DB base name tags the entries	TDLT5as3ProjectTagsTest.ProjectTagCheck	exe	check-for-check
+autodoc__run_doc_returns_merge	apply #1: exit 0	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	Pick(Integer) has an Overload line	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	Pick(string) has an Overload line	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	no spurious self Calls: Pick	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	Doubler keeps its hand-written <returns>	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	Doubler gains a managed Returns: fact line	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	Flag has Observed cases in the <returns> tag	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	Flag has NO separate Returns: fact line	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_merge	IDEMPOTENT: file bytes identical after run 2 vs run 1	TDLT5as3ReturnsMergeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_owner_order	fresh index exits 0	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	document --apply exits 0	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	Value has a doc block at all (the apply ran)	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	Value (record return) carries NO Owns returned line	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	POSITIVE CONTROL: Thing (class return) carries Owns returned: borrowed	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	incremental reindex exits 0	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	doc-drift after incremental reindex is 0 (got <*>)	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_returns_owner_order	document after incremental reindex proposes no edit	TDLT5as5ReturnsOwnerOrderTest.OwnerOrderCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the FIRST block's authored summary survives	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the FIRST block's authored remark survives	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the SECOND block's authored summary survives	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the SECOND block's authored remark survives	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	and the engine STILL writes its facts for this declaration	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the ordinary merge wants to write	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the ordinary merge preserves authored prose	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stacked_region_preserves_prose	the ordinary merge writes the fact	TDLT5as5StackedRegionTest.StackedRegionCheck	exe	check-for-check
+autodoc__run_doc_stale_param	apply: reports extended	TDLT5as4DocStaleParamTest.Check	exe	check-for-check
+autodoc__run_doc_stale_param	managed "Old" param DROPPED (not in signature)	TDLT5as4DocStaleParamTest.Check	exe	check-for-check
+autodoc__run_doc_stale_param	hand-typed "Gone" param KEPT with "param no longer exists" flag	TDLT5as4DocStaleParamTest.Check	exe	check-for-check
+autodoc__run_doc_stale_param	real param "X" preserved (hand desc "The kept param.")	TDLT5as4DocStaleParamTest.Check	exe	check-for-check
+autodoc__run_doc_stale_param	facts block inserted (Called from: doc_stale_param.UseHandle)	TDLT5as4DocStaleParamTest.Check	exe	check-for-check
+autodoc__run_doc_stale_param	no "TODO" text anywhere in the output (legacy sentinel on "Old" was dropped, not re-emitted)	TDLT5as4DocStaleParamTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	index exits 0	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	document --apply exits 0	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	CONTROL: the engine ADDED its mined <exception cref="EOther"> (repair path ran)	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	CONTROL: the engine ADDED a facts fence	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	CONTROL: the file changed at all	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	hand-written line survives EXACTLY:	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	hand-written lines keep their original relative order	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	BASICSF shape: line survives EXACTLY:	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	BASICSF shape: the re-raise is documented as cref="Exception", not "E"	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	the author's spelling <param name="Count"> is NOT re-spelled to COunt	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	no hand-written tag gained an engine marker	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	IDEMPOTENT: reindex + a second --apply is byte-identical	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	document --strip --apply exits 0	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	INVERSE: strip(apply(original)) holds exactly the original lines, byte for byte (order aside)	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_unmarked_block_byte_identical	INVERSE: the canonical-order block is restored byte-identical AND in order	TDLT5as4DocUnmarkedBlockTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	apply #1: exit 0	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	has managed facts block (AUTO_BEGIN)	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	message is XML-escaped in managed block	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	raw unescaped message NOT in generated doc lines	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	hand-written summary preserved	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	hand-written remarks prose preserved	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	generated ///-doc comments are well-formed XML	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check
+autodoc__run_doc_xml_escape	IDEMPOTENT: file bytes identical after run 2 vs run 1	TDLT5as4DocXmlEscapeTest.Check	exe	check-for-check

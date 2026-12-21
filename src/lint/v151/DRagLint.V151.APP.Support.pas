@@ -1190,6 +1190,19 @@ begin
     AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
       'Certificate verification is switched off by this assignment -- the server certificate is no longer checked.',
       M.Index + 1, M.Index + 1 + M.Length));
+  // 2.2 TLSRULE: libcurl through System.Curl -- curl_easy_setopt(h, CURLOPT_SSL_VERIFYPEER | CURLOPT_SSL_VERIFYHOST, 0).
+  for M in TRegEx.Matches(ASrc.Masked, '\bcurl_easy_setopt\s*\(\s*[^;,()]+,\s*CURLOPT_SSL_VERIFY(?:PEER|HOST)\s*,\s*(?:0|False)\s*\)', [roIgnoreCase]) do
+    AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
+      'libcurl is told not to verify the server certificate or host name -- the connection is no longer authenticated.',
+      M.Index + 1, M.Index + 1 + M.Length));
+  // 2.2 TLSRULE: the same unconditional handler written as an anonymous method (it is not in Routines).
+  for M in TRegEx.Matches(ASrc.Masked,
+    '\b(?:procedure|function)\s*\([^()]*(?:cert|x509)[^()]*\)\s*(?::\s*Boolean)?\s*;?\s*begin\s*' +
+    '(?:(?:' + ACCEPT_LHS + ')\s*:=\s*True\s*;\s*|Exit\s*\(\s*True\s*\)\s*;\s*)*' +
+    '(?:(?:' + ACCEPT_LHS + ')\s*:=\s*True|Exit\s*\(\s*True\s*\))\s*;?\s*end\b', [roIgnoreCase]) do
+    AOut.Add(MakeFinding(ASrc, APath, RULE_TLS_VERIFY_OFF, 'warning',
+      'This anonymous certificate verification handler accepts every certificate unconditionally -- it makes the TLS check a no-op.',
+      M.Index + 1, M.Index + 1 + M.Length));
   // Structural scan over the parsed routines: a handler is a procedure/function whose header names a certificate
   // and whose whole body only returns True (Result / Accepted / ... / the routine's own name := True, Exit(True);
   // the last statement may omit its semicolon). A file that never says cert/verif/x509/ssl/tls/peer cannot hold one.

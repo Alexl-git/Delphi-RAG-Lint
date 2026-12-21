@@ -1,0 +1,14 @@
+# lint-project__ref-type-rules__run_ref_type_rules	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R12 AGREE run
+<*> fires on exactly the TRIGGER-<*> lines	static+runtime	8	
+<*> has a trigger and a control in the fixture	static+runtime	8	
+a plain lint-all: is-never-true stays OFF	static+runtime	1	
+rules --json: is-never-true is default_enabled false	static+runtime	1	
+the parser records sealed on the class symbol	static+runtime	1	
+absolute: its target is one local, not a second one of the alias type	static+runtime	1	
+and nothing on an open class	static+runtime	1	
+a plain lint-all: unsafe-typecast-without-is stays OFF	static+runtime	1	
+a plain lint-all: <*> ships ON	static+runtime	6	
+lint <file> with an index: <*> fires	static+runtime	6	
+the control DB really has no ref_types	static+runtime	1	
+no ref_types table (an index older than 1.44): is-always-true answers nothing	static+runtime	1	
+no ref_types table: is-never-true answers nothing	static+runtime	1	

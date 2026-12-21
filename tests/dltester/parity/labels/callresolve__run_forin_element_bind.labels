@@ -1,0 +1,115 @@
+IndexBuilt	static+runtime	1	
+C1 the written-type control	static+runtime	1	
+F1 local TArray<T>	static+runtime	1	
+F2 open array parameter	static+runtime	1	
+F3 parameter, begin..end body	static+runtime	1	
+F4 alias of TArray<T>	static+runtime	1	
+F4B alias of an alias	static+runtime	1	
+F4C alias of array of T	static+runtime	1	
+F5 static array	static+runtime	1	
+F5B alias of a static array	static+runtime	1	
+F6 own field	static+runtime	1	
+F7 inherited field	static+runtime	1	
+F8 the one visible unit var	static+runtime	1	
+F8B the NF12 var from a plain routine: NF12 is not a dead var	static+runtime	1	
+F9 TArray<TArray<T>>: the inner loop reads the outer's type	static+runtime	1	
+F12 a chain through the element type	static+runtime	1	
+F13 an outer routine's local	static+runtime	1	
+F14 own non-indexed property	static+runtime	1	
+F15 sibling loops, each its own X	static+runtime	1	
+F15B	static+runtime	1	
+NF10	static+runtime	1	
+I1 a local	static+runtime	1	
+I1B a subscript holding a call and a comma inside its parens	static+runtime	1	
+I2 a field	static+runtime	1	
+I3 an open array parameter	static+runtime	1	
+I4 an alias, then a chain	static+runtime	1	
+I5 a static array	static+runtime	1	
+I6 the one visible unit var	static+runtime	1	
+I7 X is itself an array: a for-in over it reads on	static+runtime	1	
+NI9 two subscript groups (1.70: the chain is typed)	static+runtime	1	
+NI5 two subscripts in one group (2.0: one subscript per dimension)	static+runtime	1	
+L1 TList<T>	static+runtime	1	
+L2 TObjectList<T>	static+runtime	1	
+L3 Spring's IList<T>	static+runtime	1	
+L4 TList<TList<T>>: the inner loop reads the outer's type	static+runtime	1	
+L5 an alias of TList<T>	static+runtime	1	
+L6 L[i] over TList<T>	static+runtime	1	
+L7 OL[i] over TObjectList<T>	static+runtime	1	
+L8 IL[i] over IList<T>	static+runtime	1	
+L9 a field	static+runtime	1	
+NL4 D['a'] over TDictionary<K,TFoo> gives the VALUE type (1.52 9de010441, ValueElementTypeText)	static+runtime	1	
+A1 an identifier	static+runtime	1	
+A2 a call with a comma in its arguments	static+runtime	1	
+A3 a parenthesised value, a unit-qualified type	static+runtime	1	
+A4 a subscripted value	static+runtime	1	
+NA5	static+runtime	1	
+R1 var U := F(x), then for-in over U	static+runtime	1	
+R2 var U := OwnMethod(x)	static+runtime	1	
+R2B for-in over OwnMethod(x)	static+runtime	1	
+R3 var U := A.B(x)	static+runtime	1	
+R4 for-in over F(x)	static+runtime	1	
+R5 for-in over A.B(x)	static+runtime	1	
+R6 a TList<T> result	static+runtime	1	
+R6B and its subscript	static+runtime	1	
+R7 a result of an alias type	static+runtime	1	
+R8 for-in over A.Field	static+runtime	1	
+R9 for-in over A.Property	static+runtime	1	
+R10 var U := A.Field	static+runtime	1	
+R11 for-in over A.ListField	static+runtime	1	
+F10 an element type outside the project	static+runtime	1	
+F11 an element type outside the project	static+runtime	1	
+I8 an element type outside the project	static+runtime	1	
+I9 an element type outside the project	static+runtime	1	
+R12 an element type outside the project	static+runtime	1	
+NF14 a method of the class shadows the unit var: its own element type, which has no Bar	static+runtime	1	
+NI1 an indexed property: its signature IS the element, an array without a Bar (1.70)	static+runtime	1	
+NI4 a member after the subscript: TInner, which has no Bar (1.70)	static+runtime	1	
+NF1 TArray<T> of the class's generic T (uUse.T exists)	static+runtime	1	
+NF2 TArray<K> of the method's generic K (uUse.K exists)	static+runtime	1	
+NF3 FItems: TArray<T> inherited from TBox<TFoo>, substitution not modelled	static+runtime	1	
+NF4 a generic class, not an array	static+runtime	1	
+NF5 array of array: the element is no plain type name	static+runtime	1	
+NF6 a multi-dimensional array	static+runtime	1	
+NF7 array of const	static+runtime	1	
+NF8 a with target declares the collection's name	static+runtime	1	
+NF9 a self reference, which must also terminate	static+runtime	1	
+NF11 the element name means another type at the loop than at the alias	static+runtime	1	
+NF12 a library ancestor may declare the name	static+runtime	1	
+NF13 a local const shadows the unit var	static+runtime	1	
+NF15 a used unit declares a routine of the name	static+runtime	1	
+NF16 for var I := 0 to n is no for-in	static+runtime	1	
+NF16B an array constructor is not a bare identifier	static+runtime	1	
+NF16C a selector is not a bare identifier	static+runtime	1	
+NF17 an untyped collection local	static+runtime	1	
+NF19 a string is no array	static+runtime	1	
+NI2 a string subscript	static+runtime	1	
+NI3 a default property of a generic class	static+runtime	1	
+NI6 the element is itself array of T	static+runtime	1	
+NI7 a dereference after the subscript	static+runtime	1	
+NI8 an operator after the subscript	static+runtime	1	
+NI10 a self reference	static+runtime	1	
+NL1 a project type of a library list's name	static+runtime	1	
+NL2 a dictionary enumerates pairs	static+runtime	1	
+NL3 a queue is not modelled	static+runtime	1	
+NL5 TList<T> in a unit that does not use the library unit	static+runtime	1	
+NL6 TList<T> of the class's generic T (uGen.T exists)	static+runtime	1	
+NL7 TList<T> inherited from TGenBox<TFoo>, substitution not modelled	static+runtime	1	
+NA1 an operator before the cast: `as` binds to its right operand only	static+runtime	1	
+NA2 two casts	static+runtime	1	
+NA3 a member after the parenthesised cast	static+runtime	1	
+NA4 a cast to the class's generic T (uGen.T exists)	static+runtime	1	
+NA6 `is` is no cast	static+runtime	1	
+NA7 a `not` before the cast	static+runtime	1	
+NR1 an overloaded routine: the other overload is another element	static+runtime	1	
+NR2 TArray<T> of a generic class, substitution not modelled	static+runtime	1	
+NR2B a bare call to the same, inside the generic class (uGen.T exists)	static+runtime	1	
+NR3 inherited from TGenBox<TFoo>, bare	static+runtime	1	
+NR3B inherited from TGenBox<TFoo>, through a receiver	static+runtime	1	
+NR3C a field inherited from TGenBox<TFoo>, through a receiver	static+runtime	1	
+NR4 two visible routines of the name	static+runtime	1	
+NR5 the element name means another type at the local than at the routine	static+runtime	1	
+NR5B the same, read directly	static+runtime	1	
+NR6 a parameter of the name called as a value	static+runtime	1	
+NR7 a with target declares the routine's name	static+runtime	1	
+NR8 a library ancestor may declare the routine's name	static+runtime	1	

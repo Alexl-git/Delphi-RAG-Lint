@@ -189,6 +189,29 @@ type
     function Encode(const AText: string): TBytes;
   end;
 
+  /// <summary>One file of an edit set applied in memory (TTextEditApplier.ApplyInMemory, 2.1 F01).</summary>
+  /// <remarks>
+  /// Exists = False: the file is missing (Apply skips it; the edits for it are not counted as skipped).
+  /// Applied = 0: no edit changed the file; Apply leaves it alone, NewText = OldText. Otherwise Fmt.Encode(NewText)
+  /// are the exact bytes Apply writes. Value type; Fmt.Encoding is an RTL singleton, never freed.
+  /// </remarks>
+  TTextEditFileResult = record
+    /// <summary>The path under its first spelling in the plan (Apply groups case-insensitively).</summary>
+    Path: string;
+    /// <summary>False when the file does not exist.</summary>
+    Exists: Boolean;
+    /// <summary>How the file is stored; the write keeps it.</summary>
+    Fmt: TTextFileFormat;
+    /// <summary>The file's bytes as read (the .bak content).</summary>
+    OldBytes: TBytes;
+    /// <summary>The decoded current text.</summary>
+    OldText: string;
+    /// <summary>The text Apply writes (OldText when Applied = 0).</summary>
+    NewText: string;
+    /// <summary>The number of edits that changed the file.</summary>
+    Applied: Integer;
+  end;
+
   /// <remarks>
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: [drag-lint]DRagLint.CLI.ApplyDocEditsGuarded (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.ConvertApply.DoConvertApply.PerformApplyWrites (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.ConvertApply.DoConvertApply.RunUnit (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.ConvertApply.EncodingGuardReason (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.ConvertApply.RefuseUnapplicablePlan (DRagLint.CLI.ConvertApply.pas), [drag-lint]DRagLint.CLI.CycleFix.StageShadow (DRagLint.CLI.CycleFix.pas), [drag-lint]DRagLint.CLI.DoCreateEnumHelper (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocument (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentStripQName (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoDocumentUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoExtractMethod (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoFindUnit (DRagLint.CLI.pas), [drag-lint]DRagLint.CLI.DoSafeDelete (DRagLint.CLI.pas),
@@ -339,6 +362,19 @@ type
     /// </remarks>
     class function Apply(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean;
       out ASkippedEdits: Integer): Integer; overload;
+    /// <summary>The whole of Apply except the writes: every file of the edit set read, decoded and edited in memory
+    /// (2.1 F01, the refactor-preview/1 source).</summary>
+    /// <param name="AEdits">The edit set.</param>
+    /// <param name="AQuiet">True suppresses the overlapping-delete note on stderr (a preview is not a refusal).</param>
+    /// <param name="ASkippedEdits">Out: the edits the pre-write validation dropped, counted as Apply counts them.</param>
+    /// <returns>One entry per distinct file (case-insensitive), in Apply's write order.</returns>
+    /// <exception cref="EEncodingError">A file's bytes do not decode.</exception>
+    /// <remarks>
+    /// Apply writes Fmt.Encode(NewText) of every entry with Applied &gt; 0 and nothing else, so a preview built from
+    /// this result is the apply byte for byte, by construction. Reads files; writes nothing.
+    /// </remarks>
+    class function ApplyInMemory(const AEdits: TArray<TTextEdit>; AQuiet: Boolean;
+      out ASkippedEdits: Integer): TArray<TTextEditFileResult>;
     /// <summary>Human-readable preview of the edit set.</summary>
     /// <param name="AEdits"><!-- drag-lint:auto type -->const TArray&lt;TTextEdit&gt;</param>
     /// <returns><!-- drag-lint:auto -->string -- Observed: SB.ToString.</returns>
@@ -529,7 +565,9 @@ type
     /// of AQName, but ONLY when it has zero references. Reference check uses
     /// FindCallersByName(short name) -- FindReferencesTo is unreliable (refs.
     /// symbol_id is NULL in the index). Returns empty + ARefuseReason when the
-    /// symbol is referenced or not found.</summary>
+    /// symbol is referenced or not found. Every delete is anchored (its first
+    /// line must still name the symbol) and both share one atom group, so an
+    /// index older than the file makes the applier refuse them together (2.1).</summary>
     /// <param name="AStore"><!-- drag-lint:auto type -->const ISymbolStore</param>
     /// <param name="AQName"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ARefuseReason"><!-- drag-lint:auto type -->out string</param>
@@ -1446,6 +1484,83 @@ end;
   construction, the text Apply writes. AApplied is the number of edits that
   changed the lines (0 = Apply leaves the file alone). AQuiet suppresses the
   overlapping-delete note on stderr (a preview is not a refusal). }
+{ v210 N30B (D1): the first word of a code line (letters and digits only), lower case; '' for a blank line }
+function FirstWordOf(const ALine: string): string;
+var
+  Q: Integer;
+  T: string ;
+begin
+  T:= TrimLeft(ALine);
+  Q:= 1;
+  while (Q <= Length(T)) and CharInSet(T[Q], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(Q);
+  Result:= LowerCase(Copy(T, 1, Q - 1));
+end;
+
+{ v210 N30B (D1): two separate fixes that each remove one declaration of one routine var section (a converted loop's
+  counter, an unused local) leave a `var` header with nothing under it, which Delphi rejects (E2029). After the edits
+  of a file are applied this drops every line that is only `var` and is followed, past blank lines, by `begin` or
+  `asm`: a unit-level `var` is never followed by those, so no valid code is touched.
+  v210 TAILS21E: the same holds before a nested routine or a const / type / var / label / resourcestring section
+  (E2029 Identifier expected). Only a class body may hold a bare `var` there legally, so a bare `var` followed by one
+  of those is dropped only when the file as found (AOriginal) did not already have it. }
+const
+  AFTER_EMPTY_VAR: array[0..1] of string = ('begin', 'asm');
+  AFTER_EMPTY_VAR_SECTION: array[0..9] of string = ('procedure', 'function', 'constructor', 'destructor', 'const',
+    'type', 'var', 'threadvar', 'label', 'resourcestring');
+
+{ v210 TAILS21E: a bare `var` line's neighbourhood -- the previous and the next non-blank line, trimmed, lower case --
+  which survives edits elsewhere in the file; '' when line AIndex is not a bare `var` }
+function BareVarKey(ALines: TStrings; AIndex: Integer): string;
+var
+  P, N: Integer;
+begin
+  Result:= '';
+  if not SameText(Trim(ALines[AIndex]), 'var') then Exit;
+  P:= AIndex - 1;
+  while (P >= 0) and (Trim(ALines[P]) = '') do Dec(P);
+  N:= AIndex + 1;
+  while (N < ALines.Count) and (Trim(ALines[N]) = '') do Inc(N);
+  Result:= LowerCase((if P >= 0 then Trim(ALines[P]) else '') + #1 + (if N < ALines.Count then Trim(ALines[N]) else ''));
+end;
+
+procedure DropEmptyVarHeaders(ALines: TStringList; const AOriginal: string);
+var
+  I, J, K: Integer;
+  Next: string;
+  Orig, PreBare: TStringList;
+begin
+  PreBare:= TStringList.Create;
+  try
+    Orig:= TStringList.Create;
+    try
+      Orig.Text:= AOriginal;
+      for I:= 0 to Orig.Count - 1 do
+        if BareVarKey(Orig, I) <> '' then PreBare.Add(BareVarKey(Orig, I));
+    finally
+      Orig.Free;
+    end;
+    I:= ALines.Count - 2;
+    while I >= 0 do
+    begin
+      if SameText(Trim(ALines[I]), 'var') then
+      begin
+        J:= I + 1;
+        while (J < ALines.Count) and (Trim(ALines[J]) = '') do Inc(J);
+        Next:= if J < ALines.Count then FirstWordOf(ALines[J]) else '';
+        if MatchText(Next, AFTER_EMPTY_VAR) then ALines.Delete(I)
+        else if MatchText(Next, AFTER_EMPTY_VAR_SECTION) then
+        begin
+          K:= PreBare.IndexOf(BareVarKey(ALines, I));
+          if K >= 0 then PreBare.Delete(K)
+          else ALines.Delete(I);
+        end;
+      end;
+      Dec(I);
+    end;
+  finally
+    PreBare.Free;
+  end;
+end;
 class function TTextEditApplier.ApplyGroup(const AFilePath, AContent: string; AGroup: TList<TTextEdit>;
   AQuiet: Boolean; var ASkippedEdits: Integer; out AApplied: Integer): string;
 var
@@ -1550,6 +1665,7 @@ begin
     end;
     AApplied:= AppliedInFile;
     if AppliedInFile = 0 then Exit;
+    DropEmptyVarHeaders(Lines, Content);
     { re-join in the file's own line-break style (F8: CRLF unless it was LF-only),
       preserve a trailing newline if the original had one }
     var LB: string:= TTextFileFormat.LineBreakOf(Content);
@@ -1590,18 +1706,37 @@ end;
 class function TTextEditApplier.Apply(const AEdits: TArray<TTextEdit>; AWriteBackups: Boolean;
   out ASkippedEdits: Integer): Integer;
 var
+  Touched: Integer;
+begin
+  Touched:= 0;
+  { 2.1 F01: the edits are applied in memory by ApplyInMemory -- the very routine
+    --preview-json reports from -- and only written here. }
+  for var R: TTextEditFileResult in ApplyInMemory(AEdits, False, ASkippedEdits) do
+  begin
+    { Nothing survived validation for this file: leave it exactly as found --
+      no backup, no rewrite, not counted. The re-serialization is NOT
+      byte-preserving (TStringList + one line-break style), so writing here
+      would edit a file on behalf of zero applied edits. }
+    if (not R.Exists) or (R.Applied = 0) then Continue;
+    { The .bak waits until something changed; OldBytes holds the original. }
+    if AWriteBackups then TFile.WriteAllBytes(R.Path + '.bak', R.OldBytes);
+    FailWriteForTests(Touched + 1, R.Path);
+    TFile.WriteAllBytes(R.Path, R.Fmt.Encode(R.NewText));
+    Inc(Touched);
+  end;
+  Result:= Touched;
+end;
+
+class function TTextEditApplier.ApplyInMemory(const AEdits: TArray<TTextEdit>; AQuiet: Boolean;
+  out ASkippedEdits: Integer): TArray<TTextEditFileResult>;
+var
   FileMap : TDictionary<string, TList<TTextEdit>>;
   E       : TTextEdit;
   Group   : TList<TTextEdit>;
   Pair    : TPair<string, TList<TTextEdit>>;
-  RawBytes: TBytes;
-  Fmt     : TTextFileFormat;
-  OldText : string;
-  NewText : string;
-  Touched : Integer;
-  AppliedInFile: Integer;
+  R       : TTextEditFileResult;
 begin
-  Touched:= 0;
+  Result:= nil;
   ASkippedEdits:= 0;
   { Ruling 13: group by path CASE-INSENSITIVELY. Two owners of a shared unit
     store it as BASICS.PAS and Basics.pas; as two groups the second re-read the
@@ -1619,31 +1754,23 @@ begin
 
     for Pair in FileMap do
     begin
-      if not TFile.Exists(Pair.Key) then Continue;
-      RawBytes:= TFile.ReadAllBytes(Pair.Key);
-      { The .bak used to be written before a single edit had been evaluated --
-        so a file whose every edit the guard rejected still got a backup, was
-        still rewritten, and still counted as touched. RawBytes holds the
-        original, so the backup waits until something changed. }
-      { F8: decode by the file's BOM (none = ANSI, as before) and write back in
-        the same encoding, BOM included. }
-      Fmt:= TTextFileFormat.Decode(RawBytes, OldText);
-      NewText:= ApplyGroup(Pair.Key, OldText, Pair.Value, False, ASkippedEdits, AppliedInFile);
-      { Nothing survived validation for this file: leave it exactly as found --
-        no backup, no rewrite, not counted. The re-serialization is NOT
-        byte-preserving (TStringList + one line-break style), so writing here
-        would edit a file on behalf of zero applied edits. }
-      if AppliedInFile = 0 then Continue;
-      if AWriteBackups then TFile.WriteAllBytes(Pair.Key + '.bak', RawBytes);
-      FailWriteForTests(Touched + 1, Pair.Key);
-      TFile.WriteAllBytes(Pair.Key, Fmt.Encode(NewText));
-      Inc(Touched);
+      R:= Default(TTextEditFileResult);
+      R.Path  := Pair.Key;
+      R.Exists:= TFile.Exists(Pair.Key);
+      if R.Exists then
+      begin
+        R.OldBytes:= TFile.ReadAllBytes(Pair.Key);
+        { F8: decode by the file's BOM (none = ANSI, as before); the writer
+          encodes back in the same encoding, BOM included. }
+        R.Fmt    := TTextFileFormat.Decode(R.OldBytes, R.OldText);
+        R.NewText:= ApplyGroup(Pair.Key, R.OldText, Pair.Value, AQuiet, ASkippedEdits, R.Applied);
+      end;
+      Result:= Result + [R];
     end;
   finally
     for Pair in FileMap do Pair.Value.Free;
     FileMap.Free;
   end;
-  Result:= Touched;
 end;
 
 class function TTextEditApplier.RenderDryRun(const AEdits: TArray<TTextEdit>): string;
@@ -1928,9 +2055,18 @@ begin
       E.EndLine:= Sym.ImplEndLine;
       E.Col:= 0;
       E.Text:= '';
+      { 2.1 TAILS21D: the indexed first line must still declare the symbol, or the index is older than the file
+        and the delete would remove whatever moved onto these lines; one atom, so neither delete runs alone }
+      E.ExpectLine:= Sym.ImplStartLine;
+      E.ExpectText:= Short;
+      E.AtomGroup := 'safe-delete:' + AQName;
       Edits.Add(E);
     end;
-    if (Sym.StartLine > 0) and (Sym.EndLine >= Sym.StartLine) then
+    { 2.1 F01B: a routine with no interface declaration has Sym.Start..End on its own implementation; a second
+      delete over those lines overlaps the first and the applier refuses the whole file. }
+    var DeclInsideImpl: Boolean:= (Edits.Count > 0) and SameText(Edits[0].FilePath, Path)
+      and (Sym.StartLine <= Edits[0].EndLine) and (Sym.EndLine >= Edits[0].Line);
+    if (Sym.StartLine > 0) and (Sym.EndLine >= Sym.StartLine) and not DeclInsideImpl then
     begin
       E.FilePath:= Path;
       E.Kind:= tekDeleteLines;
@@ -1938,6 +2074,9 @@ begin
       E.EndLine:= Sym.EndLine;
       E.Col:= 0;
       E.Text:= '';
+      E.ExpectLine:= Sym.StartLine; { 2.1 TAILS21D: the same anchor guard as the body }
+      E.ExpectText:= Short;
+      E.AtomGroup := 'safe-delete:' + AQName;
       Edits.Add(E);
     end;
     Result:= Edits.ToArray;

@@ -1,9 +1,23 @@
-# Installed layout v2 (phases 1-2)
+# Installed layout v2 (the default since 2.1)
 
 The installed layout v2 moves user data out of the program folder: the manifest to
-`%APPDATA%\drag-lint`, logs and library DBs to `%LOCALAPPDATA%\drag-lint`. **Phase 1 only resolves
-paths; phase 2 adds the one-time `manifest migrate`.** It is off by default, and nothing is moved
-until you run `manifest migrate --apply` with the switch on.
+`%APPDATA%\drag-lint`, logs and library DBs to `%LOCALAPPDATA%\drag-lint`. **It is the default since 2.1;**
+`DRAGLINT_LAYOUT=v1` (or any value other than `v2`) keeps the old flat layout beside the exe. The engine
+moves nothing by itself: an existing `drag-lint.json` beside the exe keeps answering until you run
+`manifest migrate --apply` once.
+
+## After an upgrade: the migrate note
+
+A 2.1 engine that still reads `drag-lint.json` beside the exe (no `%APPDATA%\drag-lint\drag-lint.json` yet,
+no explicit manifest, not an `"isolated": true` copy) prints one line on stderr per run:
+
+```n drag-lint: note: installed layout v2 is the default since 2.1, but the manifest still sits beside the engine
+ (<path>). Run "drag-lint manifest migrate --apply" once ... Nothing was moved.
+```
+
+`manifest where` shows the same as a `migrate: pending` line (JSON `migrationPending: true`). Run
+`drag-lint manifest migrate --apply` once and the note stops; or set `DRAGLINT_LAYOUT=v1` to keep the flat layout;
+or set `DRAGLINT_MIGRATE_NOTED=1` to silence only the note. The setup runs the migration itself on an upgrade.
 
 
 ## See what this engine resolves
@@ -21,7 +35,7 @@ folder. It exits 0 even when the file does not exist.
 1. **Explicit:** `--manifest <path>` (any verb that uses the shared flags), then `DRAGLINT_MANIFEST`.
    Honoured in both layouts. A missing file is reported and answers with no sections: it never falls
    through to another manifest. The flag reaches spawned index children.
-2. **`%APPDATA%\drag-lint\drag-lint.json`**, only with `DRAGLINT_LAYOUT=v2` and only if the file exists.
+2. **`%APPDATA%\drag-lint\drag-lint.json`**, in layout v2 (the default; not with `DRAGLINT_LAYOUT=v1`) and only if the file exists.
 3. **`drag-lint.json` beside the exe.**
 
 `--config <file>` still names one file for one verb and bypasses the lookup. Relative paths resolve against the folder
@@ -59,8 +73,8 @@ drag-lint manifest migrate [--apply] [--json]
 ```
 
 Without `--apply` it only plans: it names the exe-side file, the roaming target and the name the old
-file would get, and touches nothing (allowed with the switch off). With `--apply` and
-`DRAGLINT_LAYOUT=v2` it writes `%APPDATA%\drag-lint\drag-lint.json` and then RENAMES the exe-side file
+file would get, and touches nothing (allowed in either layout). With `--apply` in layout v2 (the
+default; refused with `DRAGLINT_LAYOUT=v1`) it writes `%APPDATA%\drag-lint\drag-lint.json` and then RENAMES the exe-side file
 to `drag-lint.json.migrated-<yyyy-mm-dd>` (`-2`, `-3` when that name is taken). It never deletes and
 never overwrites.
 
@@ -68,25 +82,25 @@ Every DB stays where it was: the written `outDir` is absolute (the exe folder wh
 every relative section `include` becomes absolute against the exe folder. Every other key is kept.
 
 Exit codes: 0 migrated, would migrate, or nothing to migrate; 2 refused (the roaming file exists,
-`--apply` with the switch off, an explicit manifest in effect, `%APPDATA%` unset); 1 failed. The
+`--apply` with `DRAGLINT_LAYOUT=v1`, an explicit manifest in effect, `%APPDATA%` unset); 1 failed. The
 BPL-side copy is not touched (the plugin moves in phase 3).
 
-## With `DRAGLINT_LAYOUT=v2`
+## In layout v2 (the default)
 
 - `register-project` and the manifest-rewriting verbs write the file the lookup answered. When no
   manifest exists anywhere, `register-project --apply` creates `%APPDATA%\drag-lint\drag-lint.json`.
 - `%NAME%` references in `outDir` expand (an unset name, a lone `%` and `%%` stay literal). With the
-  switch off `outDir` is literal, as before.
+  flat layout (`v1`) `outDir` is literal, as before.
 - A manifest read from `%APPDATA%\drag-lint` with no `outDir` puts DBs in
   `%LOCALAPPDATA%\drag-lint\library`; any other manifest with no `outDir` keeps them beside itself.
 - The fatal log goes to `%LOCALAPPDATA%\drag-lint\logs`.
-- `DRAGLINT_LAYOUT=v1` (or any value other than `v2`) is the flat layout; it stays the way back
-  after the default flips.
+- `DRAGLINT_LAYOUT=v1` (or any value other than `v2`) is the flat layout: the way back.
 
-Do not set the switch on a machine with the IDE plugin yet. The plugin still reads the manifest
-beside the BPL or exe, so the two would disagree.
+The IDE plugin asks the same resolver (phase 3), so plugin and engine read the same file in either layout.
 
-## Not in this phase
+## Setup
 
-The plugin lookups (phase 3) and the installer changes (phase 4, behind the `LAYOUT_V2` build
-define, off) come later. A VM test is owed before the default can change (phase 5).
+The setup installs layout v2 by default: a fresh install puts the starter manifest in `%APPDATA%\drag-lint`; an
+upgrade from a flat install runs `manifest migrate --apply` for the installing user. `Build-Installer.ps1 -LayoutV1`
+builds the old flat setup. A clean-VM check of install, migrate and `--target-compiler 5` is the owner's step
+(`installer\VM-TEST-CHECKLIST.md` section L).

@@ -5,8 +5,8 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "2.1.0",
-  "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status and reindex",
-  "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
+  "summary": "MCP tools: which unit to add, text search, outline, unit usage, callees, index status, reindex and plan-only refactoring previews",
+  "intro": "An assistant connected over MCP can ask which unit to add to uses, where a message, caption or SQL text comes from, what a file contains, who uses a unit, what a routine calls and whether the index is up to date, and can bring the index up to date. Seven more tools (safe_delete, extract_method, extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) show what a refactoring would change as a refactor-preview/1 document and never apply it. Each tool returns the JSON of its command-line verb, bounded, so nobody has to open the index file.",
   "wikiPage": "MCP-CLI-Tools",
   "surfaces": [
     {
@@ -36,6 +36,38 @@
     {
       "type": "mcp",
       "tool": "reindex"
+    },
+    {
+      "type": "mcp",
+      "tool": "safe_delete"
+    },
+    {
+      "type": "mcp",
+      "tool": "extract_method"
+    },
+    {
+      "type": "mcp",
+      "tool": "extract_interface"
+    },
+    {
+      "type": "mcp",
+      "tool": "lazy_init"
+    },
+    {
+      "type": "mcp",
+      "tool": "narrow_param"
+    },
+    {
+      "type": "mcp",
+      "tool": "unwith"
+    },
+    {
+      "type": "mcp",
+      "tool": "create_enum_helper"
+    },
+    {
+      "type": "mcp",
+      "tool": "create_overload"
     }
   ],
   "audience": "both",
@@ -53,7 +85,7 @@
   "verified": {
     "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
-    "surfaceHash": "82088510d1923d2b9e3ef374470a169679bfa6320cb8233b7bd0676ce1b0bd9b"
+    "build": "2.0.0",
+    "surfaceHash": "642e9a4d4f05d8b35caaaa38e323ead8f1d9c304729352c006aaf972cd3ee884"
   }
 }

@@ -1,0 +1,26 @@
+# autofix__run_fix_project	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+preview: summary reports 2 fixable finding(s)	static+runtime	1	
+preview: dry-run names unita.pas	static+runtime	1	
+preview: dry-run names unitb.pas	static+runtime	1	
+preview: dry-run mentions replace on L7 (parens)	static+runtime	1	
+preview: dry-run mentions delete lines 7..7 (self-assign)	static+runtime	1	
+preview: unita.pas NOT modified on disk	static+runtime	1	
+preview: unitb.pas NOT modified on disk	static+runtime	1	
+preview: NO .bak for unita	static+runtime	1	
+preview: NO .bak for unitb	static+runtime	1	
+json: parses as a 2-element array	static+runtime	1	
+json: unita object present (rule=redundant-parentheses)	static+runtime	1	
+json: unitb object present (rule=self-assignment)	static+runtime	1	
+json: unita fixable=true / applied=false / preview=true	static+runtime	1	
+json: unitb fixable=true / applied=false / preview=true	static+runtime	1	
+json: unita.pas NOT modified on disk	static+runtime	1	
+json: unitb.pas NOT modified on disk	static+runtime	1	
+apply: summary reports applied 2 edit(s) across 2 file(s)	static+runtime	1	
+apply: unita line 7 parens stripped (" X := (A + B);")	static+runtime	1	
+apply: unita no "((A + B))" survives	static+runtime	1	
+apply: unitb self-assignment line removed (no "Y := Y;" survives)	static+runtime	1	
+apply: unitb line count shrank by 1 (10 lines -> 9)	static+runtime	1	
+apply: .bak written beside unita	static+runtime	1	
+apply: .bak written beside unitb	static+runtime	1	
+apply: unita.bak holds the ORIGINAL "((A + B))"	static+runtime	1	
+apply: unitb.bak holds the ORIGINAL "Y := Y;"	static+runtime	1	

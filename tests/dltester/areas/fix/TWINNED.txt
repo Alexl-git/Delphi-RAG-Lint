@@ -35,4 +35,4 @@ NOT ON THE LANE LIST (left alone): autofix run_fix_newrules, run_fix_stale_index
 NOTES
 run_fix_fixtures: -Compile switch (off by default) not twinned; the idempotence re-run and re-lint run on the same path (the fresh-path copy was removed by 1.66 INPROC).
 run_fix_declines / run_fix_fixtures: one DUnitX test case per case (TestCaseProvider), the runner checks of a case are asserted in order inside the case.
-run_find_unit: the old last check ($LASTEXITCODE -ne $null) can never fail; the twin asserts no exception escaped the verb.
+run_find_unit: the old vacuous last check ($LASTEXITCODE -ne $null) is gone; the twin asserts the runner's two real checks (already-used message + exit 0; unresolved message + exit 1). Retired 2.1 PSFR4.

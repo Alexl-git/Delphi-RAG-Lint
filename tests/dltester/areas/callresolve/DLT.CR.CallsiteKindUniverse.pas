@@ -60,6 +60,7 @@ type
     [Test] procedure AmbiguousCallsExcludesParenlessExpr;
     /// <summary>CONTROL: document --qname resolved and exited 0 (a miss would make every "no line" assertion vacuous).</summary>
     /// <param name="pQName">Qualified name documented.</param>
+    [Test]
     [TestCase('TProbe.Fire', 'callsitekind.TProbe.Fire')]
     [TestCase('Count', 'callsitekind.Count')]
     [TestCase('TProbe class boundary', 'callsitekind.TProbe')]
@@ -83,12 +84,14 @@ type
     [Test] procedure CountHasNoCalledFromLine;
     /// <summary>BOUNDARY: a CLASS / ENUM / ALIAS still lists its references under "Used by:".</summary>
     /// <param name="pQName">Qualified name documented.</param>
+    [Test]
     [TestCase('CLASS', 'callsitekind.TProbe')]
     [TestCase('ENUM', 'callsitekind.TProbeKind')]
     [TestCase('ALIAS', 'callsitekind.TProbeAlias')]
     procedure BoundaryListsReferences(const pQName: string);
     /// <summary>BOUNDARY: a CLASS / ENUM / ALIAS does NOT say Called from: (v(ADP3 T4) relabel).</summary>
     /// <param name="pQName">Qualified name documented.</param>
+    [Test]
     [TestCase('CLASS', 'callsitekind.TProbe')]
     [TestCase('ENUM', 'callsitekind.TProbeKind')]
     [TestCase('ALIAS', 'callsitekind.TProbeAlias')]

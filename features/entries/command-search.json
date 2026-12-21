@@ -1,0 +1,23 @@
+{
+  "id": "command-search",
+  "title": "Command Search",
+  "group": "maintenance",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "One box that finds every command and menu item by substring, initials (abc) or wildcard (*a*b*c*); a matched group shows as a tree",
+  "intro": "Read this when you know what you want to do but not which menu or verb does it. Type part of a name, its initials, or a wildcard pattern; every matching command appears, and a matched group (say refactoring) lists all of its commands.",
+  "wikiPage": "Command-Search",
+  "surfaces": [
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Find Command..."
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "alexanderl",
+    "build": "2.0.0"
+  }
+}
