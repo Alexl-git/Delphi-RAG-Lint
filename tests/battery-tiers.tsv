@@ -191,22 +191,13 @@ tests/pipemod/firebird/run_fb_regen_profile.ps1	weekly	rule slow: 174.1 s >= 20 
 tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1	weekly	rule slow: 600.1 s >= 20 s	600.1
 tests/plugin/run_about_freshness_states.ps1	release	default: fast (6.5 s)	6.5
 tests/plugin/run_ancestry_name_collision.ps1	release	default: fast (6.9 s)	6.9
-tests/plugin/run_bookmarks_core.ps1	release	default: fast (1.1 s)	1.1
 tests/plugin/run_cli_async.ps1	weekly	rule slow: 25.7 s >= 20 s	25.7
 tests/plugin/run_codelens_cache_lru.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_codelens_exceptions.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_convert_request_writer.ps1	release	default: fast (2.8 s)	2.8
-tests/plugin/run_convert_selection_editor_wiring.ps1	release	default: fast (0.7 s)	0.7
-tests/plugin/run_fanout_state.ps1	release	default: fast (1.4 s)	1.4
-tests/plugin/run_jobqueue_db_hold.ps1	release	default: fast (3.7 s)	3.7
-tests/plugin/run_jobqueue_hold.ps1	weekly	rule slow: 29.6 s >= 20 s	29.6
-tests/plugin/run_lsp_nonblocking.ps1	weekly	rule slow: 27.3 s >= 20 s	27.3
 tests/plugin/run_plugin_fix_command.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_plugin_manifest_layout_v2.ps1	release	default: fast (2.1 s)	2.1
-tests/plugin/run_procrun_empty_exe.ps1	release	default: fast (1.9 s)	1.9
-tests/plugin/run_procrun_heartbeat.ps1	release	default: fast (18.2 s)	18.2
 tests/plugin/run_procrun_jobs.ps1	release	default: fast (4.5 s)	4.5
-tests/plugin/run_procrun_standdown.ps1	release	default: fast (17.4 s)	17.4
 tests/plugin/run_reports_text.ps1	release	default: fast (1.9 s)	1.9
 tests/plugin/run_surface_split.ps1	release	default: fast (1.2 s)	1.2
 tests/plugin/run_unsaved_policy.ps1	release	default: fast (1.4 s)	1.4

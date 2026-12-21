@@ -1,0 +1,118 @@
+# plugin__run_lsp_nonblocking	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+H1 PopulateOnce (spawn fallback, slow engine) returns at once	static+runtime	1	
+H2 ... the late labels are stored when the slow children finish	static+runtime	1	
+H3 ... with the parsed caller count	static+runtime	1	
+H4 ... AOnStored ran once; a second call while in flight started no second pass	static+runtime	1	
+J1 JsonDocStart: a document alone starts at 1	static+runtime	1	
+J2 JsonDocStart: stderr place notes before the document are skipped	static+runtime	1	
+J3 JsonDocStart: an object document	static+runtime	1	
+J4 JsonDocStart: no document -> 0 (a bracket inside a note line is not one)	static+runtime	1	
+K1 RefreshSymbolsAsync (slow engine) returns at once and starts a fetch	static+runtime	1	
+K2 ... a second call while in flight stacks no second engine run	static+runtime	1	
+K3 ... the late outline reaches the LATEST callback	static+runtime	1	
+K4 ... once, with the parsed symbol; the replaced callback never runs	static+runtime	1	
+K5 ... and is cached	static+runtime	1	
+K6 a cache freed mid-fetch gets no callback (and no access violation)	static+runtime	1	
+K7 StopStructureFetches (package unload) drops the queued answer: no callback after it	static+runtime	1	
+R1 RunRefactorCliAsync (slow engine) returns at once	static+runtime	1	
+R2 ... the late answer is delivered once, with exit code and output	static+runtime	1	
+R3 a HUNG child is stopped by the stall budget and reported (timed-out exit), not waited on for good	static+runtime	1	
+G1 anchor X span = text left + column * char width	static+runtime	1	
+G2 same window, inside the token, on the line -> show	static+runtime	1	
+G3 the first pixel of the token shows	static+runtime	1	
+G4 the first pixel AFTER the token does not	static+runtime	1	
+G5 one pixel before the token does not	static+runtime	1	
+G6 another window (Project Manager) -> discard	static+runtime	1	
+G7 window under the cursor 0 -> discard	static+runtime	1	
+G8 Y = centre + 9 (inside 0.6 line heights) shows	static+runtime	1	
+G9 Y = centre - 9 shows	static+runtime	1	
+G10 Y = centre + 10 (next line) -> discard	static+runtime	1	
+G11 Y = centre - 10 (previous line) -> discard	static+runtime	1	
+G12 window is checked before geometry	static+runtime	1	
+G13 no anchor -> discard	static+runtime	1	
+G14 scrolled: same pixels, another row -> discard	static+runtime	1	
+G15 edited: same row, column left the token -> discard	static+runtime	1	
+G16 the last column of the token shows	static+runtime	1	
+G17 the column just after the token does not	static+runtime	1	
+G18 pointer no longer maps to a cell -> discard	static+runtime	1	
+G19 anchor records the row and the column span	static+runtime	1	
+G20a a fresh anchor has no row (fallback)	static+runtime	1	
+G20 a fallback anchor (row unknown) skips the cell rule	static+runtime	1	
+S1 middle of an identifier	static+runtime	1	
+S2 first char	static+runtime	1	
+S3 last char	static+runtime	1	
+S4 whitespace is no identifier	static+runtime	1	
+S5 punctuation is no identifier	static+runtime	1	
+S6 a dotted name splits at the dot	static+runtime	1	
+S7 past the end of the line	static+runtime	1	
+S8 negative column	static+runtime	1	
+S9 underscore and digits belong to the identifier	static+runtime	1	
+T1 resolved qname + token	static+runtime	1	
+T2 leading stderr noise before the JSON is ignored	static+runtime	1	
+T3 token without resolved gives empty qname but keeps the token	static+runtime	1	
+T4 empty rename_target	static+runtime	1	
+T5 not JSON	static+runtime	1	
+T6 malformed JSON	static+runtime	1	
+T7 empty output	static+runtime	1	
+T8 rename cmdline without --in	static+runtime	1	
+T9 rename cmdline with --in, apply, no backup	static+runtime	1	
+B1 a sync Request whose frame could not be sent returns nil	static+runtime	1	
+B2 ... and leaves nothing outstanding	static+runtime	1	
+B3 ... so the client is neither busy nor stuck afterwards	static+runtime	1	
+W1 50 Enqueue calls into an unread pipe return (no block)	static+runtime	1	
+W2 the queue is bounded: frames beyond capacity are dropped, not waited for	static+runtime	1	
+W3 WriteStalledMs reports the writer blocked in the full pipe	static+runtime	1	
+W4 Destroy returns while the writer is blocked in WriteFile	static+runtime	1	
+W5 three didChange for one document coalesce into one waiting frame	static+runtime	1	
+W6 a different key and an unkeyed frame queue separately	static+runtime	1	
+C1 RequestAsync returns an id at once	static+runtime	1	
+C2 the answer is delivered to the callback with its id and lrsResult	static+runtime	1	
+C3 ... on the main thread	static+runtime	1	
+C4 a superseded (cancelled) hover never reaches its callback, though the engine answered it	static+runtime	1	
+C5 the request that superseded it does	static+runtime	1	
+C6 the engine was sent $/cancelRequest for the superseded id	static+runtime	1	
+C7 a request cancelled while its answer is already queued is still dropped	static+runtime	1	
+C8 an idle client is neither busy nor stuck	static+runtime	1	
+C9 an unanswered request times out to lrsTimeout	static+runtime	1	
+C10 ... and the engine is NOT sent $/cancelRequest for it	static+runtime	1	
+C11 IsBusy while the engine still owes that answer	static+runtime	1	
+C12 IsStuck once the engine has been silent past StuckAfterMs	static+runtime	1	
+HB1 an engine silent on stdio for 2.5x StuckAfterMs whose status ADVANCES is not stuck	static+runtime	1	
+HB2 EngineBeatText shows its last status	static+runtime	1	
+HB3 an engine that keeps answering with a FROZEN status is stuck after StuckAfterMs	static+runtime	1	
+L1 a late answer reaches the callback after the lrsTimeout notice (timeout, then result)	static+runtime	1	
+L2 ... carrying the engine's answer	static+runtime	1	
+L3 ... and the engine was never told to cancel it	static+runtime	1	
+L4 nothing is owed once it answered	static+runtime	1	
+L5 a request superseded after its notice never sees its late answer	static+runtime	1	
+B7 PREMISE the background request is still outstanding	static+runtime	1	
+B8 an old outstanding BACKGROUND request does not make the client busy (hover still asks)	static+runtime	1	
+B9 CONTROL an old outstanding foreground request does	static+runtime	1	
+C13 80 x 64 KB notifications return while the engine reads nothing	static+runtime	1	
+C14 IsBusy sees the stdin writer stalled	static+runtime	1	
+C15 Stop returns while the writer is blocked on the full pipe	static+runtime	1	
+T1 Free of a client whose engine is deaf returns inside the stop budget	static+runtime	1	
+T2 Free of a client whose engine is dead returns inside the stop budget	static+runtime	1	
+W1 Editor: no synchronous Client.Request on the main thread	static+runtime	1	
+W1 HoverTracker: no synchronous Client.Request on the main thread	static+runtime	1	
+W1 CodeLensCache: no synchronous Client.Request on the main thread	static+runtime	1	
+W2 Editor: the engine handshake is InitializeAsync, not the blocking Initialize	static+runtime	1	
+W3 HoverTracker: the dwell sends ONE async hover bundle (no serial QueryHoverText / spawn fallback)	static+runtime	1	
+W4 HoverTracker: superseded hovers are cancelled	static+runtime	1	
+W5 HoverTracker: the popup is gated (DLHoverGate) on WindowFromPoint at show time	static+runtime	1	
+W6 HoverTracker: an engine-busy client gets no new hover and says so	static+runtime	1	
+W7 the watchdog restarts a stuck engine through EnsureLspClient	static+runtime	1	
+W8 didChange is coalesced per document	static+runtime	1	
+W9 HoverTracker: a late hover keeps its in-flight slot, so the answer is still shown (bundle + text)	static+runtime	1	
+W10 Editor: a late callerCounts keeps its slot and merges the counts when they arrive	static+runtime	1	
+W11 LspClient: a late initialize does not fail the handshake (ADone only on the answer)	static+runtime	1	
+W12 Editor: no "timed out -- engine busy" note survives; late answers are announced as late	static+runtime	1	
+W13 the watchdog also covers an engine hung in its handshake (dlsStarting)	static+runtime	1	
+W14 Editor: a late definition only jumps while the caret is still where it was asked	static+runtime	1	
+W15 StructureForm: the outline is fetched async (RefreshSymbolsAsync), never by the blocking GetSymbolsForFile	static+runtime	1	
+W16 CodeLensCache: the spawn fallback runs on a worker and each child is stall-bounded (no raw ReadFile loop)	static+runtime	1	
+W17 EditViewNotifier: a late code-lens answer repaints the gutter	static+runtime	1	
+W19 RefactorForm: preview + apply of both dialogs run the CLI off the main thread (no ReadFile / WaitForSingleObject left)	static+runtime	1	
+W20 RefactorForm: neither dialog can close while a run is in flight (the answer is shown, never dropped)	static+runtime	1	
+W18 JobQueue: no INFINITE wait; the idle loop waits in bounded slices (WORKER_IDLE_RECHECK_MS)	static+runtime	1	
+W18 LspWriteQueue: no INFINITE wait; the idle loop waits in bounded slices (WRITER_IDLE_RECHECK_MS)	static+runtime	1	

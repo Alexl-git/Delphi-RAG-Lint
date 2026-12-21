@@ -1810,3 +1810,12 @@ lint-project__ui-thread-typed__run_ui_thread_typed	3899eb40a	PASS	PASS	exe
 lsp__run_lsp_codeaction	3899eb40a	PASS	PASS	exe
 lintconfig__run_lintconfig_tests	3899eb40a	PASS	PASS	exe
 lintoutputparse__run_lintoutputparse_tests	3899eb40a	PASS	PASS	exe
+plugin__run_convert_selection_editor_wiring	3899eb40a	PASS	PASS	exe
+plugin__run_fanout_state	3899eb40a	PASS	PASS	exe
+plugin__run_jobqueue_db_hold	3899eb40a	PASS	PASS	exe
+plugin__run_jobqueue_hold	3899eb40a	PASS	PASS	exe
+plugin__run_lsp_nonblocking	3899eb40a	PASS	PASS	exe
+plugin__run_procrun_empty_exe	3899eb40a	PASS	PASS	exe
+plugin__run_procrun_heartbeat	3899eb40a	PASS	PASS	exe
+plugin__run_procrun_standdown	3899eb40a	PASS	PASS	exe
+plugin__run_bookmarks_core	3899eb40a	PASS	PASS	exe
