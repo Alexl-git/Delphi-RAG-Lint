@@ -123,7 +123,7 @@ begin
   Command.OwnerLane:= 'F10';
   Command.ParentPath:= 'Refactor';
   Command.AfterCaption:= 'Safe Delete Symbol...';
-  Command.Caption:= COMMAND_WHAT + '...';
+  Command.Caption:= 'Narrow Parameter Type...';  { a literal: the menu-caption harvest of the docs-sync / registry guards reads it }
   Command.Visible:= True;
   Command.Click:= InvokeNarrowParam;
   Command.Surfaces:= [csMainMenu, csEditorContext];

@@ -123,8 +123,8 @@
     {
       "type": "ide-context",
       "host": "Editor",
-      "caption": "drag-lint > Refactor > Remove with Statement...",
-      "steps": ["Right-click a with statement in the code editor", "Open the drag-lint > Refactor submenu and choose Remove with Statement...", "Preview, then Apply"]
+      "caption": "drag-lint > Remove with Statement...",
+      "steps": ["Right-click a with statement in the code editor", "Open the drag-lint submenu and choose Remove with Statement...", "Preview, then Apply"]
     }
   ],
   "audience": "both",

@@ -12,13 +12,13 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Narrow Parameter Type...",
-      "steps": ["Put the caret on a routine name and choose drag-lint > Refactor > Narrow Parameter Type... (also in the code editor right-click menu, drag-lint submenu)", "Answer Yes for this routine or No for every routine of the project", "Pick the parameter (or all parameters) and press Preview: the files and hunks the change would write are listed, nothing is written", "Press Apply: the engine builds the project before and after and rolls back on any error; the open files reload"]
+      "steps": ["Put the caret on a routine name and choose drag-lint > Refactor > Narrow Parameter Type...; the item is also on the drag-lint submenu of the code editor right-click menu", "Answer Yes for this routine or No for every routine of the project", "Pick the parameter (or all parameters) and press Preview: the files and hunks the change would write are listed, nothing is written", "Press Apply: the engine builds the project before and after and rolls back on any error; the open files reload"]
     },
     {
       "type": "ide-context",
-      "host": "Code editor",
-      "caption": "drag-lint > Refactor > Narrow Parameter Type...",
-      "steps": ["Right-click an identifier in the code editor", "Choose drag-lint > Refactor > Narrow Parameter Type...", "Preview, then Apply in the dialog"]
+      "host": "Editor",
+      "caption": "drag-lint > Narrow Parameter Type...",
+      "steps": ["Right-click an identifier in the code editor", "Choose drag-lint > Narrow Parameter Type...", "Preview, then Apply in the dialog"]
     },
     {
       "type": "cli",

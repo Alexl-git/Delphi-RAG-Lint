@@ -7,7 +7,7 @@ program dl_console;
   %LOCALAPPDATA%\DragLint\console-history.json; a --test-names run without --state keeps nothing).
   --save-to <file>, --commands <file>, --url-log <file>: for scripted tests (Save output without a dialog, a command list
   instead of the one beside the engine, addresses of the "?" buttons written to a file instead of opening a browser).
-  --open-with "<cmd {file} {line}>" is the editor a double click on a row of a --json list opens (default: the shells open verb, no line);
+  --open-with "<cmd FILE LINE>" (FILE and LINE written as placeholders in curly braces) is the editor a double click on a row of a --json list opens (default: the shells open verb, no line);
   --open-log <file> appends file:line there instead (GUI tests).
   --test-names marks every control with the window property 'dl:<name>' for the GUI tests; it also turns the EurekaLog
   error dialog off (the report is written, the process ends with exit code 3).
@@ -15,7 +15,8 @@ program dl_console;
   --error-log-dir <dir>. --test-raise raises a deliberate exception once the window is up (the error report test).
   Built by build\build_dl_console.bat: msbuild, then ecc32 --el_alter_exe injects dl-console.eof; without that step the exe
   does not start.
-  dl-console-app.res is checked in (manifest: themed controls, per-monitor DPI, and the version info = DRAGLINT_VERSION); it is\r\n  rewritten from dl-console-app.rc by build\make_console_res.ps1 on every build_dl_console.bat run.
+  dl-console-app.res is checked in (manifest: themed controls, per-monitor DPI, and the version info = DRAGLINT_VERSION); it is
+  rewritten from dl-console-app.rc by build\make_console_res.ps1 on every build_dl_console.bat run.
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses

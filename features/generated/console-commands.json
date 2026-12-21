@@ -4391,7 +4391,7 @@
       "title": "change-signature",
       "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
       "wikiPage": "change-signature",
-      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.",
       "params": [
         {
@@ -4448,6 +4448,10 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--json",
           "kind": "switch"
         },
@@ -4493,7 +4497,8 @@
         {
           "alternatives": [
             ["--plan"],
-            ["--apply"]
+            ["--apply"],
+            ["--preview-json"]
           ]
         }
       ]
@@ -6826,10 +6831,10 @@
       "groupId": "maintenance",
       "entry": "installed-layout-v2",
       "title": "manifest where / migrate (installed layout v2)",
-      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default",
+      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Layout v2 is the default since 2.1",
       "wikiPage": "installed-layout-v2",
       "usage": "manifest where [--manifest <path>] [--json]",
-      "summary": "(read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. Creates, moves and renames nothing)",
+      "summary": "(read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then (layout v2, the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off) the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. JSON key migrationPending (text: a migrate: line) is true while a v2 engine still reads the exe-side file. Creates, moves and renames nothing)",
       "params": [
         {
           "name": "--manifest",
@@ -6848,10 +6853,10 @@
       "groupId": "maintenance",
       "entry": "installed-layout-v2",
       "title": "manifest where / migrate (installed layout v2)",
-      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default",
+      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Layout v2 is the default since 2.1",
       "wikiPage": "installed-layout-v2",
       "usage": "manifest migrate [--apply] [--dry-run] [--json]",
-      "summary": "(one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply and DRAGLINT_LAYOUT=v2 writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites. Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
+      "summary": "(one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note per run until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
       "params": [
         {
           "name": "--apply",
@@ -9107,7 +9112,7 @@
       "about": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
       "wikiPage": "repo-lookup-source",
       "usage": "repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]",
-      "summary": "(which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the server cache unit of the --impl orm3 lookup layer whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)",
+      "summary": "(which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the server cache unit of the --impl orm lookup layer whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)",
       "params": [
         {
           "name": "--table",
@@ -9586,10 +9591,10 @@
       "groupId": "maintenance",
       "entry": "repo-gen-lookup-layer",
       "title": "Generate the lookup layer interface unit from the field repository",
-      "about": "Writes DLLookupLayerIntf.pas (and with --impl orm3 its implementation units) into a client folder; dry run by default, backup on --apply",
+      "about": "Writes DLLookupLayerIntf.pas (and with --impl orm its implementation units) into a client folder; dry run by default, backup on --apply",
       "wikiPage": "repo-gen-lookup-layer",
-      "usage": "repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]",
-      "summary": "(writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm3 also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)",
+      "usage": "repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]",
+      "summary": "(writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)",
       "params": [
         {
           "name": "--repo",
@@ -9618,9 +9623,9 @@
         },
         {
           "name": "--impl",
-          "arg": "none|orm3",
+          "arg": "none|orm",
           "kind": "enum",
-          "values": ["none", "orm3"]
+          "values": ["none", "orm"]
         },
         {
           "name": "--table",
@@ -10762,7 +10767,7 @@
       "about": "Summarises the health of a project's own code: god nodes, god units and surprising cross-folder connections, library stubs excluded",
       "wikiPage": "report",
       "usage": "report --db <file.sqlite> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]",
-      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
+      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
       "params": [
         {
           "name": "--db",
@@ -10794,6 +10799,54 @@
           "name": "--render",
           "arg": "<folder>",
           "kind": "path-dir"
+        }
+      ]
+    },
+    {
+      "verb": "communities",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "communities",
+      "title": "communities",
+      "about": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
+      "wikiPage": "communities",
+      "usage": "communities --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]",
+      "summary": "groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;\nlibrary excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);\nthe project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):\nhigher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),\nsize, cohesion (weight inside / all weight that touches it), label (most used member's unit + the folder all members share),\nmembers (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted\nas isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.\nExit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--level",
+          "arg": "unit|routine",
+          "kind": "enum",
+          "values": ["unit", "routine"]
+        },
+        {
+          "name": "--resolution",
+          "arg": "<r>",
+          "kind": "value"
+        },
+        {
+          "name": "--exclude-hubs",
+          "kind": "switch"
+        },
+        {
+          "name": "--limit",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "kind": "path-file"
         }
       ]
     },
@@ -12154,7 +12207,7 @@
       "groupId": "refactoring",
       "entry": "lint-fix-compile-gate",
       "title": "Lint --fix through the compile gate",
-      "about": "lint --fix --apply --project X.dproj goes through the compile gate (1.51); since 1.66 build 2 must prove it compiled every rewritten unit, else REFUSED",
+      "about": "lint --fix --apply --project X.dproj writes through the compile gate; build 2 must prove every rewritten unit (1.66); 2.1 retries without a file that fails",
       "wikiPage": "lint-fix-compile-gate",
       "usage": "lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]",
       "summary": "see wiki page: lint-fix-compile-gate",
@@ -13186,6 +13239,117 @@
           "name": "--apply",
           "kind": "switch",
           "writes": true
+        }
+      ]
+    },
+    {
+      "verb": "move-member",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "move-member",
+      "title": "Move a routine, constant or type to another unit",
+      "about": "Moves one unit-level routine, constant or type to another unit of the project and adds the uses entries every user needs, or refuses with a named reason",
+      "wikiPage": "move-member",
+      "usage": "move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
+      "summary": "- move one unit-level routine, const or type to another unit of the project, with the uses entries it needs; refuses with a named code\nsee wiki page: move-member",
+      "params": [
+        {
+          "name": "--name",
+          "arg": "<unit.Symbol>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--to-unit",
+          "arg": "<Unit>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<L>|none",
+          "kind": "db"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--apply", "--project"],
+            ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
         }
       ]
     },
@@ -14251,6 +14415,14 @@
       "about": "Prints an N-deep resolved call tree for a symbol, in either direction"
     },
     {
+      "path": "drag-lint > Refactor > Change Signature...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "change-signature",
+      "title": "change-signature",
+      "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site"
+    },
+    {
       "path": "drag-lint > Reports",
       "group": "Diagrams and charts",
       "groupId": "diagrams-charts",
@@ -14497,6 +14669,14 @@
       "entry": "export-to-obsidian",
       "title": "Export to Obsidian",
       "about": "Uses export obsidian to write the indexed project out as a set of Obsidian vault markdown pages"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Interface...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-interface",
+      "title": "Extract an interface from the members used (scratch + compile gate)",
+      "about": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate"
     },
     {
       "path": "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)",
@@ -14801,6 +14981,14 @@
       "entry": "impact-blast-radius-symbol",
       "title": "Impact / Blast Radius (symbol)",
       "about": "Reports what would be affected if a chosen symbol changes -- the set of code to retest"
+    },
+    {
+      "path": "drag-lint > Refactor > Lazy Initialization...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "lazy-init",
+      "title": "Prepare heavy initialization for lazy loading (first phase)",
+      "about": "Names what an initialization section does; --apply moves its body verbatim into a run-once routine, through a scratch build and the compile gate"
     },
     {
       "path": "drag-lint > Index & Maintenance > Library Drift Check...",

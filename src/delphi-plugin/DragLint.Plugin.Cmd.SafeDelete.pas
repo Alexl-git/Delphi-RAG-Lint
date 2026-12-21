@@ -89,7 +89,7 @@ begin
   Command.OwnerLane:= 'F03';
   Command.ParentPath:= 'Refactor';
   Command.AfterCaption:= 'Rename Symbol...';
-  Command.Caption:= SAFE_DELETE_CAPTION;
+  Command.Caption:= 'Safe Delete Symbol...';  { = SAFE_DELETE_CAPTION, written out: the menu-caption harvest of the guards reads literals }
   Command.Visible:= True;
   Command.Click:= InvokeSafeDelete;
   Command.Surfaces:= [csMainMenu];

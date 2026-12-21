@@ -46,7 +46,7 @@ decrypted two routines later is never reported (a miss, not a false alarm). Writ
 
 ## Measured (2026-12-20)
 
-1754 configuration files (ORM3 52, drag-lint 1702 including test fixtures) and 8 candidate sources: 4 findings, all four
-real plain-text values (test fixtures); a first run had 10 findings, 6 of them a doc-check `"token": "planned"` field --
-fixed by the `Token` word / space rule above. ORM3 beside its sources: 0 findings in 44 files, 0 reads. Fewer than 20
+1754 configuration files (a large application 52, drag-lint 1702 including test fixtures) and 8 candidate sources: 4 findings, all four
+real plain-text values (test fixtures); a first run had 10 findings, 6 of them a doc-check status field --
+fixed by the `Token` word / space rule above. The large application beside its sources: 0 findings in 44 files, 0 reads. Fewer than 20
 findings exist to judge, so the owner's ship-ON bar (TRUE rate >= 80 % on >= 20 findings) cannot be met: both rules stay OFF.

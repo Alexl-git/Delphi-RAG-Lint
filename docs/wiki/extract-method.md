@@ -38,7 +38,7 @@ This would pull lines 120-135 of `Unit1.pas` into a new method named
 
 ## In the IDE (2.1)
 
-Select the statements, then `drag-lint > Refactor > Extract Method (selection)...` (Ctrl+Alt+M). The dialog is the shared
+Select the statements, then drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M). The dialog is the shared
 refactoring dialog: it names the selection (file and lines), asks for the `Method name` and offers the backup box. **Preview**
 runs `extract-method ... --preview-json` and shows the unit's change hunks (the new method and the call that replaces the
 selected lines); **Apply** runs the preview's own `--apply` line and the editor reloads the file from disk. Editing the name
