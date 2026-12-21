@@ -192,7 +192,7 @@ type
   end;
 
   /// <summary>One planning run. Owns the source cache; reads the index through one connection.</summary>
-  TSigPlanner = class
+  TSigPlanner = class  // dl:ok god-class@5bcf, high-response@5bcf -- REVIEWED 2026-12-20 R04: one planning run (index reads, header/call parsing, edit building) sharing one source cache and one refusal path; the same shape as TNarrowPlanner -- splitting it spreads one proof over several classes
   strict private
     FStore: ISymbolStore;
     FConn: TFDConnection;
@@ -220,13 +220,11 @@ type
     { the change }
     FMap: TArray<Integer>;
     FAdded: TParamItem;
-    procedure Refuse(pWhy: TChangeSignatureRefusal; const pFmt: string; const pArgs: array of const);
     function Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
     function Source(const pPath: string): TMaskedSource;
     function UnderRoots(const pPath: string): Boolean;
     function CallKeys(pFileId: Int64): TList<Int64>;
     function IsBoundCallAt(pFileId: Int64; pLine, pCol: Integer): Boolean;
-    function KeyAt(pSrc: TMaskedSource; pOffset: Integer): Int64;
     function ArgHasCall(pSrc: TMaskedSource; pFileId: Int64; const pArg: TArgSpan): Boolean;
     procedure FindTarget;
     procedure CheckFamily;
@@ -253,6 +251,12 @@ constructor ECsRefused.Create(pWhy: TChangeSignatureRefusal; const pReason: stri
 begin
   inherited Create(pReason);
   Why:= pWhy;
+end;
+
+{ Stops the plan with a refusal. }
+procedure Refuse(pWhy: TChangeSignatureRefusal; const pFmt: string; const pArgs: array of const);
+begin
+  raise ECsRefused.Create(pWhy, Format(pFmt, pArgs));
 end;
 
 function TChangeSignaturePlan.Refused: Boolean;
@@ -469,12 +473,43 @@ end;
   are one passing class, var / out another. }
 function OverloadKey(const pItems: TArray<TParamItem>): string;
 begin
-  Result:= '';
+  var Parts: TArray<string>:= nil;
   for var P in pItems do
+    Parts:= Parts + [(if MatchStr(P.Modifier, ['var', 'out']) then 'ref' else 'val') + ':' +
+      LowerCase(P.TypeText.Replace(' ', ''))];
+  Result:= string.Join(';', Parts);
+end;
+
+{ The first identifier pName in pFrom..pStop followed by '(', ';' or ':' (a routine header's name); pNext = the
+  offset of that character. }
+function FindHeaderName(pSrc: TMaskedSource; pFrom, pStop: Integer; const pName: string;
+  out pNameStart, pNameEnd, pNext: Integer): Boolean;
+begin
+  pNameStart:= 0;
+  pNameEnd:= 0;
+  pNext:= 0;
+  var I:= pFrom;
+  while I <= pStop do
   begin
-    var Pass:= if MatchStr(P.Modifier, ['var', 'out']) then 'ref' else 'val';
-    Result:= Result + Pass + ':' + LowerCase(P.TypeText.Replace(' ', '')) + ';';
+    if not IsIdentChar(pSrc.Masked[I]) or ((I > 1) and IsIdentChar(pSrc.Masked[I - 1])) then
+    begin
+      Inc(I);
+      Continue;
+    end;
+    var J:= I;
+    while (J <= Length(pSrc.Masked)) and IsIdentChar(pSrc.Masked[J]) do Inc(J);
+    var K:= SkipBlanks(pSrc, J);
+    if SameText(Copy(pSrc.Masked, I, J - I), pName) and (K <= Length(pSrc.Masked)) and
+      CharInSet(pSrc.Masked[K], ['(', ';', ':']) then
+    begin
+      pNameStart:= I;
+      pNameEnd:= J;
+      pNext:= K;
+      Exit(True);
+    end;
+    I:= J;
   end;
+  Result:= False;
 end;
 
 function HasWord(const pText, pWord: string): Boolean;
@@ -510,10 +545,6 @@ begin
   inherited Destroy;
 end;
 
-procedure TSigPlanner.Refuse(pWhy: TChangeSignatureRefusal; const pFmt: string; const pArgs: array of const);
-begin
-  raise ECsRefused.Create(pWhy, Format(pFmt, pArgs));
-end;
 
 { An open query; params are :a, :b, ... in order. The caller frees it. }
 function TSigPlanner.Query(const pSql: string; const pArgs: array of Variant): TFDQuery;
@@ -524,7 +555,7 @@ begin
     Result.SQL.Text:= pSql;
     for var I:= 0 to High(pArgs) do
       Result.ParamByName(Chr(Ord('a') + I)).Value:= pArgs[I];
-    Result.Open;
+    Result.Open;  // dl:ok dataset-open-without-close@f8d5 -- REVIEWED 2026-12-20 R04: a query factory -- every caller frees the returned query in its own finally (Free closes it); the except frees it when Open raises
   except
     Result.Free;
     raise;
@@ -555,7 +586,7 @@ begin
   Result:= (Int64(pLine) shl CColBits) or pCol;
 end;
 
-function TSigPlanner.KeyAt(pSrc: TMaskedSource; pOffset: Integer): Int64;
+function KeyAt(pSrc: TMaskedSource; pOffset: Integer): Int64;
 begin
   var L:= pSrc.LineOf(pOffset);
   Result:= PosKey(L, pOffset - pSrc.Starts[L] + 1);
@@ -609,7 +640,7 @@ begin
   var Lo:= KeyAt(pSrc, pArg.First);
   var Hi:= KeyAt(pSrc, pArg.Last);
   for var K in CallKeys(pFileId) do
-    if (K >= Lo) and (K <= Hi) then Exit(True);
+    if InRange(K, Lo, Hi) then Exit(True);
   Result:= False;
 end;
 
@@ -634,13 +665,13 @@ begin
     [QName]);
   try
     var Found:= 0;
-    var Lines:= '';
+    var Lines: TArray<string>:= nil;
     while not Q.Eof do
     begin
       if (Arity < 0) or (Q.Fields[12].AsInteger = Arity) then
       begin
         Inc(Found);
-        Lines:= Lines + Format(' %s:%d', [ExtractFileName(Q.Fields[7].AsString), Q.Fields[8].AsInteger]);
+        Lines:= Lines + [Format('%s:%d', [ExtractFileName(Q.Fields[7].AsString), Q.Fields[8].AsInteger])];
         FId:= Q.Fields[0].AsLargeInt;
         FName:= Q.Fields[1].AsString;
         FParentId:= Q.Fields[2].AsLargeInt;
@@ -660,7 +691,7 @@ begin
     if Found = 0 then Refuse(csrNoTarget, '%s: no routine of that name in the index', [FReq.Target]);
     if Found > 1 then
       Refuse(csrAmbiguousTarget, '%s: %d routines carry that name (%s); add /N, N = the parameter count',
-        [FReq.Target, Found, Trim(Lines)]);
+        [FReq.Target, Found, string.Join(' ', Lines)]);
   finally
     Q.Free;
   end;
@@ -670,6 +701,7 @@ end;
 function WellKnownInterfaceMembers(const pName: string; out pMembers: TArray<string>): Boolean;
 begin
   Result:= True;
+  pMembers:= nil;
   if MatchText(pName, ['IInterface', 'IUnknown']) then pMembers:= ['QueryInterface', '_AddRef', '_Release']
   else if SameText(pName, 'IDispatch') then
     pMembers:= ['QueryInterface', '_AddRef', '_Release', 'GetTypeInfoCount', 'GetTypeInfo', 'GetIDsOfNames', 'Invoke']
@@ -750,37 +782,16 @@ begin
   var Src:= Source(pPath);
   var I:= Src.OffsetOf(pLine, 1);
   if I = 0 then Refuse(csrUnparsedSite, '%s:%d: no such line', [ExtractFileName(pPath), pLine]);
-  var Stop:= Min(Length(Src.Masked), I + CHeaderScanChars);
-  while I <= Stop do
-  begin
-    if IsIdentChar(Src.Masked[I]) and ((I = 1) or not IsIdentChar(Src.Masked[I - 1])) then
-    begin
-      var J:= I;
-      while (J <= Length(Src.Masked)) and IsIdentChar(Src.Masked[J]) do Inc(J);
-      if SameText(Copy(Src.Masked, I, J - I), FName) then
-      begin
-        var K:= SkipBlanks(Src, J);
-        if (K <= Length(Src.Masked)) and CharInSet(Src.Masked[K], ['(', ';', ':']) then
-        begin
-          Result.NameStart:= I;
-          Result.NameEnd:= J;
-          if Src.Masked[K] = '(' then
-          begin
-            Result.Open:= K;
-            Result.Close:= MatchParen(Src, K);
-            if (Result.Close = 0) or not ParseParams(Src, Result.Open, Result.Close, 0, Result.Items) then
-              Refuse(csrUnparsedSite, '%s:%d: the parameter list of %s cannot be read with certainty',
-                [ExtractFileName(pPath), pLine, FName]);
-          end;
-          Exit;
-        end;
-      end;
-      I:= J;
-    end
-    else
-      Inc(I);
-  end;
-  Refuse(csrUnparsedSite, '%s:%d: no header of %s found', [ExtractFileName(pPath), pLine, FName]);
+  var Next: Integer;
+  if not FindHeaderName(Src, I, Min(Length(Src.Masked), I + CHeaderScanChars), FName, Result.NameStart,
+    Result.NameEnd, Next) then
+    Refuse(csrUnparsedSite, '%s:%d: no header of %s found', [ExtractFileName(pPath), pLine, FName]);
+  if Src.Masked[Next] <> '(' then Exit;
+  Result.Open:= Next;
+  Result.Close:= MatchParen(Src, Next);
+  if (Result.Close = 0) or not ParseParams(Src, Result.Open, Result.Close, 0, Result.Items) then
+    Refuse(csrUnparsedSite, '%s:%d: the parameter list of %s cannot be read with certainty',
+      [ExtractFileName(pPath), pLine, FName]);
 end;
 
 { The new declaration list; fills FMap (new position -> old index, CAdded = the new parameter). }
@@ -1081,9 +1092,8 @@ begin
   var LastCall:= -1;
   var Used: TArray<Boolean>;
   SetLength(Used, K);
-  for var N:= 0 to High(FMap) do
+  for var From in FMap do
   begin
-    var From:= FMap[N];
     if (From <> CAdded) and (From >= K) then
     begin
       Omitted:= True;

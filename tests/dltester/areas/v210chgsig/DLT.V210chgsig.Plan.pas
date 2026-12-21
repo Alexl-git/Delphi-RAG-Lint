@@ -23,7 +23,6 @@ type
     FFx: TT4e7Fx;
     FStore: ISymbolStore;
     function Plan(const pReq: TChangeSignatureRequest): TChangeSignaturePlan;
-    function AddReq(const pTarget: string): TChangeSignatureRequest;
     function Applied(const pPlan: TChangeSignaturePlan; const pUnit: string): string;
     procedure ExpectRefused(const pReq: TChangeSignatureRequest; pWhy: TChangeSignatureRefusal);
     procedure ExpectPlanned(const pReq: TChangeSignatureRequest);
@@ -207,7 +206,8 @@ begin
   Result:= PlanChangeSignature(FStore, pReq);
 end;
 
-function TDLV210chgsigPlanTest.AddReq(const pTarget: string): TChangeSignatureRequest;
+{ An add of pFactor: Integer (value 1) to pTarget. }
+function AddReq(const pTarget: string): TChangeSignatureRequest;
 begin
   Result:= Default(TChangeSignatureRequest);
   Result.Target:= pTarget;
