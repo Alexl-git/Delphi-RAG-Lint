@@ -644,6 +644,8 @@ uses
   DRagLint.Refactor.VerbShape in '..\refactor\DRagLint.Refactor.VerbShape.pas',
   DRagLint.Refactor.Preview in '..\refactor\DRagLint.Refactor.Preview.pas',
   DRagLint.Refactor.ExtractInterface in '..\refactor\DRagLint.Refactor.ExtractInterface.pas',
+  DRagLint.Refactor.ExtractSuperclass in '..\refactor\DRagLint.Refactor.ExtractSuperclass.pas',
+  DRagLint.CLI.ExtractSuperclass in 'DRagLint.CLI.ExtractSuperclass.pas',
   DRagLint.Refactor.LazyInit in '..\refactor\DRagLint.Refactor.LazyInit.pas',
   DRagLint.Refactor.DocStub in '..\refactor\DRagLint.Refactor.DocStub.pas',
   DRagLint.Refactor.DeadCode in '..\refactor\DRagLint.Refactor.DeadCode.pas',

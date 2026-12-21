@@ -243,6 +243,7 @@ uses
   , DRagLint.Refactor   .TestStub
   , DRagLint.Refactor   .ExtractMethod
   , DRagLint.CLI.Unwith
+  , DRagLint.CLI.ExtractSuperclass   { 2.1 F18: extract-superclass }
   , DRagLint.Query.ExceptionFacts
   , DRagLint.Query.UsageScope { 1.52 FUSCOPE: usages --scope }
   , DRagLint.Refactor.CompileGate
@@ -695,6 +696,7 @@ end;
 // these helpers that are defined later in the file.
 procedure SizeGuardCheck(const ADbPath: string; ASizeGuardMB: Integer; AForce32: Boolean); forward;
 function DoUnwith(const AArgs: TArgs): Integer; forward;
+function DoExtractSuperclass(const AArgs: TArgs): Integer; forward;
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil; ABaselineMayFail: Boolean = False): Boolean; forward;
 function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>; forward;
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string); forward;
@@ -998,7 +1000,7 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..7] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+  PREVIEW_JSON_VERBS: array[0..8] of string = ('extract-superclass', 'create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
     'extract-interface', 'lazy-init', 'narrow-param');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
@@ -1660,12 +1662,12 @@ begin
     // AutoFix Chunk 1 (Task 3): single-finding fix targeting (lint --fix)
     else if (A = '--fix-line') and (i < ParamCount) then begin Inc(i); Result.FixLine:= StrToIntDef(ParamStr(i), 0); end
     else if (A = '--fix-rule') and (i < ParamCount) then begin Inc(i); Result.FixRule:= ParamStr(i); end
-    else if (A = '--class') and (Result.Command = 'extract-interface') and (i < ParamCount) then
+    else if (A = '--class') and MatchText(Result.Command, ['extract-interface', 'extract-superclass']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.EiClass:= ParamStr(i);
     end
-    else if (A = '--members') and (Result.Command = 'extract-interface') and (i < ParamCount) then
+    else if (A = '--members') and MatchText(Result.Command, ['extract-interface', 'extract-superclass']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.EiMembers:= ParamStr(i);
@@ -17084,6 +17086,44 @@ begin
   if Opts.Apply then OpenGateStandDown('extract-interface', AArgs.DbPath);
   try
     Result:= RunExtractInterface(Store, RefactorLibraries(AArgs), Opts);
+  finally
+    CloseGateStandDown;
+  end;
+end;
+
+/// <summary>drag-lint extract-superclass --class C --name TBase --members a,b (--plan | --apply --project P | --preview-json)
+/// --db D [--no-backup] [--no-compile-gate] [--json]: pulls members of a class up into a new base class of the same unit.</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>RunExtractSuperclass's code; 2 on a usage error or a missing DB.</returns>
+/// <remarks>Opens the DB read-only; an --apply run listens for a stand-down (shutdown / Cancel) while the gate builds.</remarks>
+function DoExtractSuperclass(const AArgs: TArgs): Integer;
+begin
+  var Opts:= Default(TExtractSuperclassRunOptions);
+  Opts.ClassRef     := AArgs.EiClass;
+  Opts.BaseName     := AArgs.Name;
+  Opts.Members      := AArgs.EiMembers;
+  Opts.Apply        := AArgs.Apply;
+  Opts.PreviewJson  := AArgs.PreviewJson;
+  Opts.Project      := AArgs.ProjectPath;
+  Opts.Platform     := AArgs.CheckPlatform;
+  Opts.RsVars       := AArgs.CycleRsVars;
+  Opts.BuildTimeout := AArgs.CycleBuildTimeout;
+  Opts.NoBackup     := AArgs.NoBackup;
+  Opts.NoCompileGate:= AArgs.NoCompileGate;
+  Opts.Json         := AArgs.AsJson or SameText(AArgs.Format, 'json') or AArgs.PreviewJson;
+  if Ord(AArgs.Apply) + Ord(AArgs.Plan) + Ord(AArgs.PreviewJson) <> 1 then
+  begin
+    Writeln(ErrOutput, 'ERROR: extract-superclass needs exactly one of --plan, --apply and --preview-json');
+    Exit(2);
+  end;
+  if not ExplicitDbsExist(AArgs, 'extract-superclass') then Exit(2);
+  if NoDbResolved(AArgs.DbPath, 'extract-superclass') then Exit(2);
+  var Ok: Boolean;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit(2);
+  if Opts.Apply and not Opts.NoCompileGate then OpenGateStandDown('extract-superclass', AArgs.DbPath);
+  try
+    Result:= RunExtractSuperclass(Store, Opts);
   finally
     CloseGateStandDown;
   end;
@@ -33161,6 +33201,7 @@ begin
     else if Args.Command = 'cycles'            then Result:= DoCycles          (Args)
     else if Args.Command = 'narrow-param'      then Result:= DoNarrowParam     (Args)
     else if Args.Command = 'extract-interface' then Result:= DoExtractInterface(Args)
+    else if Args.Command = 'extract-superclass' then Result:= DoExtractSuperclass(Args)
     else if Args.Command = 'lazy-init'         then Result:= DoLazyInit        (Args)
     else if Args.Command = 'uses-audit'        then Result:= DoUsesAudit       (Args)
     else if Args.Command = 'uses-fix'          then Result:= DoUsesFix         (Args)

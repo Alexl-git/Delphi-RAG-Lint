@@ -261,6 +261,8 @@
         <DCCReference Include="..\refactor\DRagLint.Refactor.VerbShape.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.Preview.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractInterface.pas"/>
+        <DCCReference Include="..\refactor\DRagLint.Refactor.ExtractSuperclass.pas"/>
+        <DCCReference Include="DRagLint.CLI.ExtractSuperclass.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.LazyInit.pas"/>
         <DCCReference Include="..\refactor\DRagLint.Refactor.DocStub.pas"/>
         <DCCReference Include="..\doc\DRagLint.Doc.GitSince.pas"/>
