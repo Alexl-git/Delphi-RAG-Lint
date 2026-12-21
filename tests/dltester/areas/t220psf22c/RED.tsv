@@ -1,2 +1,3 @@
 TDLT5bs1EffectRulesTest.T1EffectRulesCheck	stub engine (R13 stub): runner FAIL (exit 1), twin failed 5 of 5; runner prints one verdict so the twin splits it into 5 tests
 TDLT5bs1HeavyInitializationTest.T1HeavyInitializationCheck	stub engine (R13 stub): runner failed 8 of 14, twin the same 8
+TDLT5bs2LhTypesTest.T1LhTypesCheck	tests\lint-project\lh-types\uLhUse.pas with the TRIGGER-LH-NET marker renamed: twin failed 2 of 13 (the NET trigger-and-control check and the NET index check); runner failed the same 2 (exit 1)

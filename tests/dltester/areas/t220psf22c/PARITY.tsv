@@ -13,3 +13,16 @@ lint-project__heavy-initialization__run_heavy_initialization	RUN 4 a quiet libra
 lint-project__heavy-initialization__run_heavy_initialization	RUN 4 five findings in all	TDLT5bs1HeavyInitializationTest.T1HeavyInitializationCheck	exe	check-for-check
 lint-project__heavy-initialization__run_heavy_initialization	RUN 4 control: without the library index both stay silent	TDLT5bs1HeavyInitializationTest.T1HeavyInitializationCheck	exe	check-for-check
 lint-project__heavy-initialization__run_heavy_initialization	RUN 3 the section stops calling: the chain finding goes	TDLT5bs1HeavyInitializationTest.T1HeavyInitializationCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	the control DB really has no ref_types	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	exception-escapes-thread has a trigger and a control in the fixture	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	exception-escapes-thread with the index fires exactly on the TRIGGER lines	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	exception-escapes-thread with ref_types dropped answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	exception-escapes-thread with no index answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	network-client-without-timeout has a trigger and a control in the fixture	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	network-client-without-timeout with the index fires exactly on the TRIGGER lines	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	network-client-without-timeout with ref_types dropped answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	network-client-without-timeout with no index answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	wait-while-holding-lock has a trigger and a control in the fixture	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	wait-while-holding-lock with the index fires exactly on the TRIGGER lines	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	wait-while-holding-lock with ref_types dropped answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
+lint-project__lh-types__run_lh_types	wait-while-holding-lock with no index answers as today	TDLT5bs2LhTypesTest.T1LhTypesCheck	exe	check-for-check
