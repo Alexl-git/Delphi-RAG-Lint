@@ -11,7 +11,8 @@ interface
 uses
   DUnitX.TestFramework,
   DLT.T2c4.Common,
-  DLT.T4e7.Common;
+  DLT.T4e7.Common,
+  DLT.T4f.Common;
 
 type
   /// <summary>change-signature verb.</summary>
@@ -20,6 +21,9 @@ type
   TDLV210chgsigVerbTest = class
   strict private
     FFx: TT4e7Fx;
+    FRpc: TT4fRpcResult;
+    FUseBefore: string;
+    FUseAfter: string;
     function Verb(const pFlags: array of string): TC4Res;
   public
     /// <summary>Writes and indexes the fixture project once.</summary>
@@ -44,6 +48,13 @@ type
     [Test] procedure ApplyWritesEveryFile;
     /// <summary>--apply without --project and without a project the gate can find exits 2 and writes nothing.</summary>
     [Test] procedure ApplyWithoutProjectIsRefused;
+    /// <summary>The MCP tool change_signature is listed and returns the plan of --plan --json; the source stays as it was.</summary>
+    [Test] procedure McpToolPlansAndWritesNothing;
+    /// <summary>The MCP tool refuses two operations (-32602) and a refusal of the planner comes back with its code; it keeps serving.</summary>
+    [Test] procedure McpToolRefusals;
+    /// <summary>--apply through the compile gate: a project that builds before and after is written and says so; the same call with a
+    /// default that breaks a call site is rolled back (exit 1, REFUSED, every file as it was).</summary>
+    [Test] procedure GatedApplyBuildsOrRollsBack;
     /// <summary>--help lists the verb with its flags; a usage error prints the verb's own help with the known limits.</summary>
     [Test] procedure HelpListsTheVerb;
   end;
@@ -53,7 +64,10 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
-  System.JSON;
+  System.JSON,
+  System.Hash,
+  DLT.Paths,
+  DLT.T4e.Dcc;
 
 const
   CRLF = #13#10;
@@ -82,10 +96,28 @@ begin
   Assert.AreEqual(0, Ix.Code, 'index of the fixture project: ' + Ix.Out);
 end;
 
+function Rpc(pId: Integer; const pMethod, pParams: string): string;
+begin
+  Result:= Format('{"jsonrpc":"2.0","id":%d,"method":"%s","params":%s}', [pId, pMethod, pParams]);
+end;
+
+function ToolCall(pId: Integer; const pArgs: string): string;
+begin
+  Result:= Rpc(pId, 'tools/call', '{"name":"change_signature","arguments":' + pArgs + '}');
+end;
+
 procedure TDLV210chgsigVerbTest.SetupFixture;
 begin
   FFx:= TT4e7Fx.Create('v210chgsigverb');
   Fixture(FFx);
+  FUseBefore:= THashSHA2.GetHashStringFromFile(FFx.P('cs\uCsUse.pas'));
+  FRpc:= TT4fRpc.McpSession(TDLPaths.EngineExe, FFx.P(''), FFx.P('cs.sqlite'),
+    [Rpc(1, 'initialize', '{}'), Rpc(2, 'tools/list', '{}'),
+     ToolCall(3, '{"name":"uCsLib.TCalc.Scale","add":"pFactor: Integer=1"}'),
+     ToolCall(4, '{"name":"uCsLib.TCalc.Scale","add":"pFactor: Integer=1","remove":"A"}'),
+     ToolCall(5, '{"name":"uCsLib.TCalc.Mix","remove":"A"}'),
+     ToolCall(6, '{"name":"uCsLib.TCalc.Pair","order":"N,S"}')], [], 180000);
+  FUseAfter:= THashSHA2.GetHashStringFromFile(FFx.P('cs\uCsUse.pas'));
 end;
 
 procedure TDLV210chgsigVerbTest.TearDownFixture;
@@ -199,6 +231,61 @@ begin
       '--apply']);
     Assert.AreEqual(2, R.Code, R.Out);
     Assert.AreEqual(Before, TFile.ReadAllText(Fx.P('cs\uCsUse.pas')), 'a refused gate writes nothing');
+  finally
+    Fx.Free;
+  end;
+end;
+
+procedure TDLV210chgsigVerbTest.McpToolPlansAndWritesNothing;
+begin
+  var Listed:= False;
+  var Tools:= FRpc.ResultOf(2).GetValue<TJSONArray>('tools');
+  for var T in Tools do Listed:= Listed or (T.GetValue<string>('name') = 'change_signature');
+  Assert.IsTrue(Listed, 'tools/list offers change_signature');
+  var Doc:= TJSONObject.ParseJSONValue(FRpc.ResultOf(3).GetValue<TJSONArray>('content').Items[0].GetValue<string>('text'));
+  try
+    Assert.IsNotNull(Doc, 'the tool answers one JSON document');
+    Assert.AreEqual('change-signature/1', Doc.GetValue<string>('schema'));
+    Assert.IsFalse(Doc.GetValue<Boolean>('refused'));
+    Assert.AreEqual(3, Doc.GetValue<TJSONArray>('edits').Count);
+  finally
+    Doc.Free;
+  end;
+  Assert.AreEqual(FUseBefore, FUseAfter, 'a tool call never writes a source file');
+end;
+
+procedure TDLV210chgsigVerbTest.McpToolRefusals;
+begin
+  var E:= FRpc.ErrorOf(4);
+  Assert.IsNotNull(E, 'two operations are refused');
+  Assert.AreEqual(-32602, E.GetValue<Integer>('code', 0), E.ToJSON);
+  var R:= FRpc.ErrorOf(5);
+  Assert.IsNotNull(R, 'a refused plan is an error answer');
+  Assert.Contains(R.GetValue<string>('message', ''), 'param-read', R.ToJSON);
+  Assert.IsNull(FRpc.ErrorOf(6), 'the next call is served: ' + FRpc.ResultOf(6).ToJSON);
+end;
+
+procedure TDLV210chgsigVerbTest.GatedApplyBuildsOrRollsBack;
+const
+  SHOP: array[0..5] of string = ('Shop.dpr', 'Shop.dproj', 'AppMain.pas', 'Orders.pas', 'Stock.pas', 'Reports.pas');
+begin
+  if not TT4eDcc.Available then Assert.Pass('SKIP: no rsvars');
+  var Fx:= TT4e7Fx.Create('v210chgsigverb-gate');
+  try
+    for var F in SHOP do Fx.Put('shop\' + F, TFile.ReadAllText(TDLPaths.Repo('tests\cyclefix\shop\' + F), TEncoding.ASCII));
+    var Ix:= Fx.IndexProj(Fx.P('shop\Shop.dproj'), Fx.P('shop.sqlite'), ['--library-db', 'none']);
+    Assert.AreEqual(0, Ix.Code, Ix.Out);
+    var Orders:= TFile.ReadAllText(Fx.P('shop\Orders.pas'));
+    var Base: TArray<string>:= ['change-signature', '--db', Fx.P('shop.sqlite'), '--name', 'AppMain.TAppMain.Note', '--apply',
+      '--project', Fx.P('shop\Shop.dproj'), '--platform', 'win64'];
+    var Broken:= TT4eDcc.GatedRun(TDLPaths.EngineExe, Base + ['--add', 'pTag: Integer=''abc'''], Fx.P(''));
+    Assert.AreEqual(1, Broken.ExitCode, 'a rewrite that does not build is rolled back: ' + Broken.Both);
+    Assert.Contains(Broken.Both, 'REFUSED (compile-error)', Broken.Both);
+    Assert.AreEqual(Orders, TFile.ReadAllText(Fx.P('shop\Orders.pas')), 'rolled back: the call site is as it was');
+    var Good:= TT4eDcc.GatedRun(TDLPaths.EngineExe, Base + ['--add', 'pLevel: Integer=0'], Fx.P(''));
+    Assert.AreEqual(0, Good.ExitCode, Good.Both);
+    Assert.Contains(Good.Both, 'no new warnings or hints after the write', Good.Both);
+    Assert.Contains(TFile.ReadAllText(Fx.P('shop\Orders.pas')), ', 0);', 'the call site was rewritten');
   finally
     Fx.Free;
   end;
