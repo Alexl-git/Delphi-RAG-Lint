@@ -37,6 +37,7 @@ type
     /// <param name="pFrom">Enclosing routine.</param>
     /// <param name="pCallee">Called name.</param>
     /// <param name="pPattern">Regular expression over the target signature.</param>
+    [Test]
     [TestCase('DriveFloat Put(Double) for 1.5', 'DriveFloat,Put,A: Double')]
     [TestCase('DriveNegFloat Put(Double) for -2.5e3', 'DriveNegFloat,Put,A: Double')]
     [TestCase('DriveStr Put(string) for a string literal', 'DriveStr,Put,A: string')]
@@ -52,6 +53,7 @@ type
     /// <summary>The call site stays ambiguous.</summary>
     /// <param name="pFrom">Enclosing routine.</param>
     /// <param name="pCallee">Called name.</param>
+    [Test]
     [TestCase('DriveInt an integer literal fits Integer AND Double', 'DriveInt,Put')]
     [TestCase('DriveHex $FF fits Integer AND Double', 'DriveHex,Put')]
     [TestCase('DriveUnknown Ord(N) is an expression of unknown shape', 'DriveUnknown,Put')]

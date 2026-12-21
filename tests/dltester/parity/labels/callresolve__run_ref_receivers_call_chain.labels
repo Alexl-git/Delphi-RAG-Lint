@@ -1,0 +1,6 @@
+V the fixture index was built	static+runtime	1	
+C1 A.GetB(1).Count -> receiver ref GetB	static+runtime	1	
+C2 MakeA().GetB(2).Count -> receiver ref GetB	static+runtime	1	
+C3 A.GetB(Twice(3)).Count -> receiver ref GetB (nested parens)	static+runtime	1	
+B1 CONTROL MakeB().Count -> receiver ref MakeB (bare head)	static+runtime	1	
+N1 CONTROL A.GetB(4) -> receiver ref A (plain dotted)	static+runtime	1	

@@ -33,6 +33,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name.</param>
     /// <param name="pTarget">Expected qualified name.</param>
+    [Test]
     [TestCase('POS-CALL', 'POS-CALL,DoIt,Qual.Lib.DoIt')]
     [TestCase('POS-FUNC', 'POS-FUNC,Twice,Qual.Lib.Twice')]
     [TestCase('POS-PARENLESS', 'POS-PARENLESS,Ready,Qual.Lib.Ready')]
@@ -47,6 +48,7 @@ type
     /// <summary>check 4: no edge and no refs.symbol_id.</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name.</param>
+    [Test]
     [TestCase('NEG-MISSING', 'NEG-MISSING,Missing')]
     [TestCase('NEG-SHADOW-UNTYPED', 'NEG-SHADOW-UNTYPED,DoIt')]
     [TestCase('NEG-WITH-UNDECIDED', 'NEG-WITH-UNDECIDED,DoIt')]

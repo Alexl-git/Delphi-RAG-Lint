@@ -1,0 +1,15 @@
+absent: default 1 preserved	runtime	1	
+absent: default 0 preserved	runtime	1	
+none: errors -> 0	runtime	1	
+fail-on error: has error -> 1	runtime	1	
+fail-on error: only warning -> 0	runtime	1	
+fail-on warning: warning -> 1	runtime	1	
+fail-on warning: only info -> 0	runtime	1	
+fail-on info: info -> 1	runtime	1	
+fail-on info: empty -> 0	runtime	1	
+fail-on unknown: warning -> 1	runtime	1	
+survivors-derived default: all-suppressed raw findings -> 0 (fixed contract)	runtime	1	
+suppressed-only: bare run prints 0 finding(s)	runtime	1	
+suppressed-only: bare run exits 0	runtime	1	
+suppressed-only: --enable makes the rule fire	runtime	1	
+suppressed-only: --enable run exits 1	runtime	1	

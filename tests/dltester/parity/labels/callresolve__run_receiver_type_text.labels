@@ -1,0 +1,12 @@
+library index built	static+runtime	1	
+A: app index built	static+runtime	1	
+A: <*> receiver_type_text = '<*>'	static+runtime	12	
+A CONTROL: external_target NULL for ALL rows	static+runtime	1	
+A: stats line shows no-store	static+runtime	1	
+B: app index built with --library-db	static+runtime	1	
+B: <*> receiver_type_text = '<*>'	static+runtime	12	
+B: <*> external_target = '<*>'	static+runtime	12	
+B CONTROL: P2 is NOT TOtherLib.Add	static+runtime	1	
+B: local call_edges identical to part A (a library never changes a local edge)	static+runtime	1	
+B: --resolve-only twice is idempotent	static+runtime	1	
+B: schema_meta.external_stores names the library db	static+runtime	1	

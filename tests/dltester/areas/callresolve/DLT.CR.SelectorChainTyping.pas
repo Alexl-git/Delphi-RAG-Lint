@@ -36,6 +36,7 @@ type
     /// <param name="pKind">Ref kind.</param>
     /// <param name="pName">Ref name.</param>
     /// <param name="pTarget">Expected qualified name.</param>
+    [Test]
     [TestCase('S1 class-level var head (D12)', 'S1,member-access,V,uS.TItem.V')]
     [TestCase('S2 parameterless method hop in a selector chain', 'S2,member-access,V,uS.TItem.V')]
     [TestCase('S3 inherited TObject.Create hop in a chain', 'S3,call,Run,uS.TRunner.Run')]
@@ -47,6 +48,7 @@ type
     procedure Binds(const pMarker, pKind, pName, pTarget: string);
     /// <summary>V stays unbound (exactly one ref, no symbol).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
+    [Test]
     [TestCase('N1 GetP needs an argument', 'N1')]
     [TestCase('N2 Q has an unindexed type', 'N2')]
     procedure StaysUnbound(const pMarker: string);

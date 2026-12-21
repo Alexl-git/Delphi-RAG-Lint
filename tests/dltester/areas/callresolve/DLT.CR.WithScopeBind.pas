@@ -48,6 +48,7 @@ type
     /// <param name="pName">Call name.</param>
     /// <param name="pTarget">Expected edge target.</param>
     /// <param name="pReceiver">Expected receiver type.</param>
+    [Test]
     [TestCase('W-CALL-OBJ', 'W-CALL-OBJ,Execute,uWsLib.TWsObj.Execute,uWsLib.TWsObj')]
     [TestCase('W-CALL-REC', 'W-CALL-REC,Reset,uWsLib.TWsRec.Reset,uWsLib.TWsRec')]
     [TestCase('W-NESTED', 'W-NESTED,Execute,uWsLib.TWsOther.Execute,uWsLib.TWsOther')]
@@ -73,6 +74,7 @@ type
     /// <summary>An undecidable with target binds NOTHING (no edge, no symbol_id).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name.</param>
+    [Test]
     [TestCase('W-UNKNOWN', 'W-UNKNOWN,Execute')]
     [TestCase('W-INCOMPLETE', 'W-INCOMPLETE,Execute')]
     [TestCase('W-FREE', 'W-FREE,Free')]
@@ -87,6 +89,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Member name.</param>
     /// <param name="pTarget">Expected qualified name.</param>
+    [Test]
     [TestCase('SELF-FIELD', 'SELF-FIELD,FCountH,uWsUse.TWsHost.FCountH')]
     [TestCase('SELF-FIELD-LOCAL', 'SELF-FIELD-LOCAL,FCountH,uWsUse.TWsHost.FCountH')]
     [TestCase('SELF-PROP', 'SELF-PROP,TotalP,uWsUse.TWsHost.TotalP')]

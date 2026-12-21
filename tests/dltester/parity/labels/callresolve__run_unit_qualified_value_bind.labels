@@ -1,0 +1,26 @@
+check 1 {0}: the member-access binds to {1} (id {2}), no call edge	static	1	SKIP-ARM not printed in the seed run
+check 2 {0}: the ref exists and binds to no unit-level GLimit	static	1	SKIP-ARM not printed in the seed run
+check 3 POS-BARE-UNIT: the unshadowed bare write binds to Qual.Lib.GSole (reachability control)	static+runtime	1	
+check 3 NEG-BARE-SHADOW: the shadowed bare write binds to the LOCAL, not Qual.Lib.GSole	static+runtime	1	
+check 4 enum-values: 0 qualified bound (Shape B) -- a unit var is not an enum value	static+runtime	1	
+check 4 the enum reconciliation line is present and is NOT the WARNING form	static+runtime	1	
+check 4 unit-values: {0} unit-qualified var/const ref(s) bound, resolver and store agree	static	1	SKIP-ARM not printed in the seed run
+check 4 no "resolver counted ... but the store wrote" WARNING anywhere in the calls log	static+runtime	1	
+check 5 {0}: one member_accesses row, member = id {1}, mode {2}, no accessor	static	1	SKIP-ARM not printed in the seed run
+check 5 find-callers {0}: {1} (line {2}) is ONE row with mode {3}	static	1	SKIP-ARM not printed in the seed run
+check 1 MARK-READ: the member-access binds to Qual.Lib.GLimit (id 13), no call edge (refs=member-access:sid=13:edges=0)	runtime	1	
+check 1 MARK-CONST: the member-access binds to Qual.Lib.CMax (id 15), no call edge (refs=member-access:sid=15:edges=0)	runtime	1	
+check 1 MARK-WRITE: the member-access binds to Qual.Lib.GLimit (id 13), no call edge (refs=member-access:sid=13:edges=0)	runtime	1	
+check 1 MARK-SIMPLE-UNIT: the member-access binds to uQualHelp.GLimit (id 19), no call edge (refs=member-access:sid=19:edges=0)	runtime	1	
+check 2 NEG-VALUE-TYPED: the ref exists and binds to no unit-level GLimit (refs=member-access:sid=)	runtime	1	
+check 2 NEG-VALUE-UNTYPED: the ref exists and binds to no unit-level GLimit (refs=member-access:sid=)	runtime	1	
+check 2 NEG-VALUE-WITH: the ref exists and binds to no unit-level GLimit (refs=member-access:sid=)	runtime	1	
+check 4 unit-values: 4 unit-qualified var/const ref(s) bound, resolver and store agree (got=4 line=resolve: calls unit-values: 4 unit-qualified var/const ref(s) bound (resolver and store agree))	runtime	1	
+check 5 MARK-READ: one member_accesses row, member = id 13, mode read, no accessor (rows=mid=13:mode=read:aid=)	runtime	1	
+check 5 MARK-CONST: one member_accesses row, member = id 15, mode read, no accessor (rows=mid=15:mode=read:aid=)	runtime	1	
+check 5 MARK-WRITE: one member_accesses row, member = id 13, mode write, no accessor (rows=mid=13:mode=write:aid=)	runtime	1	
+check 5 MARK-SIMPLE-UNIT: one member_accesses row, member = id 19, mode write, no accessor (rows=mid=19:mode=write:aid=)	runtime	1	
+check 5 find-callers GLimit: MARK-READ (line 84) is ONE row with mode read (rows=mode=read)	runtime	1	
+check 5 find-callers GLimit: MARK-WRITE (line 86) is ONE row with mode write (rows=mode=write)	runtime	1	
+check 5 find-callers GLimit: MARK-SIMPLE-UNIT (line 87) is ONE row with mode write (rows=mode=write)	runtime	1	
+check 5 find-callers CMax: MARK-CONST (line 85) is ONE row with mode read (rows=mode=read)	runtime	1	
