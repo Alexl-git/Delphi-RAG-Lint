@@ -32,9 +32,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-05",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.66.0-alpha",
-    "surfaceHash": "366d9950a8158cc9950b315ec6257f360d3d965097f58401b15c5a352fef78d9"
+    "build": "2.0.0",
+    "surfaceHash": "fb1ec4196e6295bd8300a7e76f2c7295f35095718b64cd4a291f7bef113ef993"
   }
 }

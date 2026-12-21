@@ -60,9 +60,9 @@
   ],
   "notes": "No menu item of its own since 2026-09-07: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... asks where to render, and Yes picks the Messages window",
   "verified": {
-    "date": "2026-11-04",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.42.0-alpha",
-    "surfaceHash": "f0c43146110c09671391a2398597fe0399a47e6dcd0091621b523b3712d1c588"
+    "build": "2.0.0",
+    "surfaceHash": "61e790e8e0abbfad1052e78483ea0d958756d86f6309726878254cfdbf32faef"
   }
 }

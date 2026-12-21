@@ -121,10 +121,10 @@
     "build": "1.26.1-alpha"
   },
   "verified": {
-    "date": "2026-12-04",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "4b5d69bb9c0b1b57aeb62e26b7665118702eb075b91256f05084eba589991f7e"
+    "build": "2.0.0",
+    "surfaceHash": "9f7e7cfe39021788dae42e693ee7ff67150b37118629c0dcd21e15a01b256292"
   },
   "homeOrder": 44
 }

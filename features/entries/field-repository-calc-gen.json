@@ -67,9 +67,9 @@
   "audience": "both",
   "related": ["field-repository", "field-repository-handlers"],
   "verified": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
-    "surfaceHash": "5a13f3026cb86b9b212d545750a4aa8d5a0b3b456f342a46d703ebaee7fb64a2"
+    "build": "2.0.0",
+    "surfaceHash": "aca9f89a200b537fbb02784d8989b942648f0b81fefec529f244728e5d7f251a"
   }
 }

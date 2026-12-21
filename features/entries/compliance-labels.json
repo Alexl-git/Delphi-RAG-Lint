@@ -22,9 +22,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
-    "surfaceHash": "353d40258bb35f0d08f3caa8245ef1c8490f7b5ca8ac74f22ed15988efcb2c84"
+    "build": "2.0.0",
+    "surfaceHash": "1846e9bf1aa8cabcbab6feb256661e50a42a462bb08e70126e4e50dad17c4a25"
   }
 }

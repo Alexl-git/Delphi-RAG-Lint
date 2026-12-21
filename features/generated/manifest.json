@@ -229,10 +229,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "ba87542d2063f80b606095e3033705d8b7c82cbe47d0ad0bdbe6789a5c2433a8"
+        "build": "2.0.0",
+        "surfaceHash": "f14d003f3d0a641f81c1ec2c3d027ace828e7ba66d4d236018a32869ddd343bf"
       }
     },
     {
@@ -312,10 +312,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "739d0e8225245b45122a53e5a9641f91b2710fa81625cec5658fade0a131134a"
+        "build": "2.0.0",
+        "surfaceHash": "9b8008da7c40559a76846d628652ac47e6cb2057298ad4988ec0c117d3e38921"
       }
     },
     {
@@ -362,10 +362,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.53.1-alpha",
-        "surfaceHash": "ef7035a4a4af9b1f2e8b73f5c2b7d6fd883fabb9660dd0fdf8621cf18cfd0b2e"
+        "build": "2.0.0",
+        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
       }
     },
     {
@@ -497,10 +497,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "9de12b043e028490ff5f2e035d8731fb121c90055453531e1cac6cd3b862b0ff"
+        "build": "2.0.0",
+        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
       }
     },
     {
@@ -527,10 +527,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "081a201e58569266645b45a617accdfd5f2194fc680d09f7062a124ce7c3e8bc"
+        "build": "2.0.0",
+        "surfaceHash": "88e4ae6f75223e4516c17b7cae9c5a912ba3473e9d8251b09d72130feb1d6e0f"
       }
     },
     {
@@ -555,10 +555,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "4e8ca8f787dd1aeb7226136e582ceddf8385d4aeabccde89f819efbf12bbc563"
+        "build": "2.0.0",
+        "surfaceHash": "d087c7ef13251389e63ce1a9ee501fb8f39ea87495f144955fa8bc85de9fdd80"
       }
     },
     {
@@ -641,10 +641,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "8eba24cd68da577b824152e7ab06616349f1972968ea4e8d7e8b90bd1e0bd904"
+        "build": "2.0.0",
+        "surfaceHash": "fb8f4b34d6b024c448d6b6e597823e7b82069c3632244a4bb68ade22ef77a69b"
       }
     },
     {
@@ -695,10 +695,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-10-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.35.1-alpha",
-        "surfaceHash": "fbddd135d0b83191195de3f33fee93bc9fc38de47103ecfa150cacd2a99b14fd"
+        "build": "2.0.0",
+        "surfaceHash": "cf368d7fd0c945248a83ef5fa073337a0c9f247a443f4e96d5ffce854efa16b1"
       }
     },
     {
@@ -830,10 +830,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "36d4bcbc1cc6119c5dcbf85a64444a625b188ae1cb162d36857118dc1c548daf"
+        "build": "2.0.0",
+        "surfaceHash": "4a8cabdc28bdf98c6a69fc10e478def0135ecd3d699ab27e3043b82d93884e15"
       }
     },
     {
@@ -909,10 +909,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
-        "surfaceHash": "191ddf8d41a73b2906cac5de5364ea6f12b06a72fc86b46ff7ee75e9299feef5"
+        "build": "2.0.0",
+        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
       }
     },
     {
@@ -939,10 +939,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "eca8ed8a4adfae845a225cd724506909d5969c4e370a32b9a9c990efc53cc6fd"
+        "build": "2.0.0",
+        "surfaceHash": "3a17a34ac6001d589177167c1c48fcf79592c1d89ae75d6103126681921a5e9a"
       }
     },
     {
@@ -1019,10 +1019,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
-        "surfaceHash": "ef7035a4a4af9b1f2e8b73f5c2b7d6fd883fabb9660dd0fdf8621cf18cfd0b2e"
+        "build": "2.0.0",
+        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
       }
     },
     {
@@ -1160,10 +1160,10 @@
       "audience": "both",
       "related": ["maintenance"],
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.53.0-alpha",
-        "surfaceHash": "ef7035a4a4af9b1f2e8b73f5c2b7d6fd883fabb9660dd0fdf8621cf18cfd0b2e"
+        "build": "2.0.0",
+        "surfaceHash": "83d4cf800202f18ff68977fb3f1fade85e5d7cd925d2e25153c1073b7ee7107b"
       }
     },
     {
@@ -1307,10 +1307,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "86109acb83a18b5048858c4ce221e2cb2706486551e61a6480f0dbf4d2b087ca"
+        "build": "2.0.0",
+        "surfaceHash": "66059a7f32bad8412d4d3d55cbe1a089e9f33821d3e747a8682e3a2a9cb3d50d"
       }
     },
     {
@@ -1385,10 +1385,10 @@
       ],
       "notes": "Shipped 1.52 (lanes HBSKEL, HBSOLVER, HBFIELDS, HBEVORD, HBDOCS). HBFIX: receiver-unproven is produced (a read through another object), --max-seconds S wall-clock cap (default 60, 0 = off; MCP max_seconds, hover 5 s). Plan docs\\superpowers\\plans\\2026-11-17-happens-before-phase1.md; guard tests\\autotest\\run_check_init_surface.ps1",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "8ada1d337da6472ba00b52f94039bbc2a14733a4b5f80c179445488ad7976a67"
+        "build": "2.0.0",
+        "surfaceHash": "b7d43cd93bafbfd7a40d7f2bdbcd157e946d80eb13b8ccfcbc0526e6138e40a2"
       }
     },
     {
@@ -1877,10 +1877,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-21",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.33.0-alpha",
-        "surfaceHash": "0171c1cbf204531cd8b99084ae20f20d81abb59498852aad14d9374ed88bb955"
+        "build": "2.0.0",
+        "surfaceHash": "ab9c96b09c9a8bba091c1ff05df59f0d1a19c0fa30649e6ca3b5a5ca692cd9e3"
       }
     },
     {
@@ -1954,10 +1954,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-19",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "b598509e1f68d0b7a2f55e5ed8b6861c2e49f3a480d75600cfba87aeb4843990"
+        "build": "2.0.0",
+        "surfaceHash": "4aef741dbbf1705508547113f6deb33f09aa51a370b33817d5cd2ea66c84fe9d"
       }
     },
     {
@@ -2548,10 +2548,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "ed276bfefa42e463c873afb6a34f44264bf4359bcce32df3ba34bb8a396a588f"
+        "build": "2.0.0",
+        "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
       }
     },
     {
@@ -2622,10 +2622,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "c73edad718722a1a20cc1fcc44d128e1fe9acb6685d625d6c7a639627f8cafb9"
+        "build": "2.0.0",
+        "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
       }
     },
     {
@@ -2684,10 +2684,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-19",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "44ddd79955e24d7b50f135f1d52a7d014666495ac6dbe217ef6277db86684a59"
+        "build": "2.0.0",
+        "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
       }
     },
     {
@@ -2744,10 +2744,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.0-alpha",
-        "surfaceHash": "887c7fc73b88057ad6e63babcad3ef2022a549275592a888098565725c9878de"
+        "build": "2.0.0",
+        "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
       }
     },
     {
@@ -2809,10 +2809,10 @@
       ],
       "notes": "SQL built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored joined (string_literals kind 'sql-joined', source 'pas'); --kind sql-joined selects them, --source sql includes them, --kind literal gives the single-literal answer. A phrase inside one literal then returns 2 rows (literal + sql-joined). Since 1.67.0-alpha (needs the 1.67 re-parse).",
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "a122f7ec700783a420926549b93400971bb5f4f4b0f7c87d9014d5467b5aa622"
+        "build": "2.0.0",
+        "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
       }
     },
     {
@@ -3043,10 +3043,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "f0db563a61e7f7462e2e54018d11efc026eb03ae0fcbebcebf8f89c0c7a3972a"
+        "build": "2.0.0",
+        "surfaceHash": "5a46a3293e329dda5d4346960cc0db4eade744f45ed426d9a09fac94fe45e277"
       }
     },
     {
@@ -3377,10 +3377,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.0-alpha",
-        "surfaceHash": "d90c5ad136fd69266869616ed102138c13fe522763b702afafb342da26fecf09"
+        "build": "2.0.0",
+        "surfaceHash": "d340f219804d715151c45c2d870c1d39e55f1e8fb9e9d63d718d42e980549a2d"
       }
     },
     {
@@ -3647,10 +3647,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "6a7532e14f9815e76392c18b0c3054aee46814d6327ea372854f6c86d5300ed2"
+        "build": "2.0.0",
+        "surfaceHash": "7ecfdee23c341bbac4069d79bbd148d15df8d9821aea7aa32f19ce09f7fa1e85"
       }
     },
     {
@@ -3717,10 +3717,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-09",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "4c1a590d577158d254447a7a97d3fbd4c0daeebe1c419e11ad18c170b688817d"
+        "build": "2.0.0",
+        "surfaceHash": "4c1a593080462bd3cf246e56cd2cb187f43cc1cbac498d369ed21ce83eb7a0d7"
       }
     },
     {
@@ -3803,10 +3803,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "360982a878a600caf0f2ca7a214d6b7f0220a387e74cda05b94c066a804901d1"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -3838,10 +3838,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.1-alpha",
-        "surfaceHash": "a3027b1dc8125fc3bec7948f05c72a3efc669f5c9a44bf1eed5b46e36b477322"
+        "build": "2.0.0",
+        "surfaceHash": "f61f5ba7d087c3c16a601e6389286602f8477c4ce0601a4e1afea20e1c3bfd66"
       }
     },
     {
@@ -3879,10 +3879,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.3-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -3904,10 +3904,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -3934,10 +3934,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "e223167149cb7c42b79d517a02d23de717dc182503f6ab30e238568cc78b7f85"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -3979,10 +3979,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "36d2387a0abf8a7d32ec27af8027cedd5ba36af61fed98ecaae92f3aa8ac6359"
+        "build": "2.0.0",
+        "surfaceHash": "3c2bcc6b3d5db098c57f75754cb37117cdb700f68f92f93d5dbd0eb9fc8d6839"
       }
     },
     {
@@ -4003,10 +4003,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "b47eb66bf0cb814b73ab6883a63435ae8219a7ec857a578350c86dfa85120e65"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -4033,10 +4033,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "353d40258bb35f0d08f3caa8245ef1c8490f7b5ca8ac74f22ed15988efcb2c84"
+        "build": "2.0.0",
+        "surfaceHash": "1846e9bf1aa8cabcbab6feb256661e50a42a462bb08e70126e4e50dad17c4a25"
       }
     },
     {
@@ -4063,10 +4063,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "274839f13d00cd88a96a34c1f16b90d87bc39c6d2c163b291492016dc2ed6a12"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -4093,10 +4093,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "69a7059198282cad08502435b7faca58be3dd4ecf81e23122f8b310ab9c073d9"
+        "build": "2.0.0",
+        "surfaceHash": "a4735df705b1710a76c80315c356e4fc05614af001f28c3e98f930b1ddec28c3"
       }
     },
     {
@@ -4196,10 +4196,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.0-alpha",
-        "surfaceHash": "c423eab58a2cabac1bfdeb78558897e339443d9ecd252cb7b40b8c4e30e97e39"
+        "build": "2.0.0",
+        "surfaceHash": "27312fe7a3a89af8599b93ee489ec9afbd3802428dbbd73592a8d214d21fd318"
       }
     },
     {
@@ -4269,10 +4269,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "a234c102807878d126218a355964a33268943b4856996c23b9998d5a3c0caccd"
+        "build": "2.0.0",
+        "surfaceHash": "3a29193bded04cff5350aea3e3d7289589389ff2e489b35e0e66ae365e1a3d79"
       }
     },
     {
@@ -4331,10 +4331,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "40887d55eb5c04853d61b475ed60f4df608def0af1b40937d73ae0b9b06bf150"
+        "build": "2.0.0",
+        "surfaceHash": "a4735df705b1710a76c80315c356e4fc05614af001f28c3e98f930b1ddec28c3"
       }
     },
     {
@@ -4361,10 +4361,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "8cca4ce570cf61d7d4c5c447ea96cf8ac2122a27c4ea4a87727c3445d0522efa"
+        "build": "2.0.0",
+        "surfaceHash": "a4735df705b1710a76c80315c356e4fc05614af001f28c3e98f930b1ddec28c3"
       }
     },
     {
@@ -4389,10 +4389,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-12",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "fa5a03cb6f44b6c7294bed01e6ec5a009500e7fddf785d7381843c45862017a7"
+        "build": "2.0.0",
+        "surfaceHash": "a4735df705b1710a76c80315c356e4fc05614af001f28c3e98f930b1ddec28c3"
       }
     },
     {
@@ -4414,10 +4414,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -4439,10 +4439,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -4463,10 +4463,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "b47eb66bf0cb814b73ab6883a63435ae8219a7ec857a578350c86dfa85120e65"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -4503,10 +4503,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "366d9950a8158cc9950b315ec6257f360d3d965097f58401b15c5a352fef78d9"
+        "build": "2.0.0",
+        "surfaceHash": "fb1ec4196e6295bd8300a7e76f2c7295f35095718b64cd4a291f7bef113ef993"
       }
     },
     {
@@ -4533,10 +4533,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -4563,10 +4563,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "ad7fb6718b465b358bc30dd613bafa34ed171b0468cdd442d26aaffaba7df993"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -4588,10 +4588,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -4620,10 +4620,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "193c42e17a1b3087f2dfef535b008235f2f191fd65c20200d6f0b7ebabb7957c"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -4665,10 +4665,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "4531945dcc782db063508c4fb9dc0e07bc93e9b514ab60cb0bbb7bdc323b12f3"
+        "build": "2.0.0",
+        "surfaceHash": "0797881235cf3f851d200f7fd5ee7fd30f781fa0f485f6d85f2a257d3ee3df75"
       }
     },
     {
@@ -4776,10 +4776,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "c5d96a075ccf964cd4812531d9d2bff6a7522e9b948592911e6dda021762d594"
+        "build": "2.0.0",
+        "surfaceHash": "3e6e3bf7179b40c3140ed92b17784e8ae14f35deaeb0bd325568994b50a3ded2"
       }
     },
     {
@@ -4874,10 +4874,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "ee74bfd4bee5146e02c67338d68de51d94da8cc682b39aa1f3ea6d3177107c33"
+        "build": "2.0.0",
+        "surfaceHash": "715d487d70e13fbecfc2040619e2c6fc2597bf2bcc08f3da95d0ae42e9401fbc"
       }
     },
     {
@@ -4971,10 +4971,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "5efca92b9b4b603661cdf4bb84cdb3ee43edd50747d1726e07527bd4d605d0f9"
+        "build": "2.0.0",
+        "surfaceHash": "82e223729b604644d07e633713bd0f5ad1faa9e8e5b4f44b8a7f0a5fbf5c4d40"
       }
     },
     {
@@ -4996,10 +4996,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.43.0-alpha",
-        "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -5041,10 +5041,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-09",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
-        "surfaceHash": "e2c25f3c903f38f96f149443aa146694c89e8c2d1c0e11a1bab15a6a22b527dc"
+        "build": "2.0.0",
+        "surfaceHash": "0797881235cf3f851d200f7fd5ee7fd30f781fa0f485f6d85f2a257d3ee3df75"
       }
     },
     {
@@ -5066,10 +5066,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -5094,10 +5094,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "274839f13d00cd88a96a34c1f16b90d87bc39c6d2c163b291492016dc2ed6a12"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -5204,10 +5204,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "32782a37a7c3aeebf9b31f3885cfd677a2fdf05a3ce8b4cbf2918a1542bcf85e"
+        "build": "2.0.0",
+        "surfaceHash": "acdc4cb4e3bc2de65ef0defe5e9b4bfd85dcf2d7011de5636d6fb065754d5373"
       }
     },
     {
@@ -5230,10 +5230,10 @@
       "audience": "both",
       "related": ["lint-project", "v152-per-rule-budget"],
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.3-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -5256,10 +5256,10 @@
       "audience": "both",
       "related": ["v1523-one-file-lint-perf"],
       "verified": {
-        "date": "2026-12-09",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
-        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -5286,10 +5286,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+        "build": "2.0.0",
+        "surfaceHash": "69cfb9488e00a057c42912193671e75f41cd530fea481503203dac9ac7846977"
       }
     },
     {
@@ -5316,10 +5316,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+        "build": "2.0.0",
+        "surfaceHash": "69cfb9488e00a057c42912193671e75f41cd530fea481503203dac9ac7846977"
       }
     },
     {
@@ -5341,10 +5341,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-06",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.1-alpha",
-        "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -5435,10 +5435,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "7928f3ca42ba1955cf1caa0f01076c31d3c0d6c2c19972134f5823815ac0ba9a"
+        "build": "2.0.0",
+        "surfaceHash": "1b47a3667a8be55ef53fb50d00eccf77eefe48514977f71c2329851c557de155"
       }
     },
     {
@@ -5513,10 +5513,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "2da7bf0182f0946e7589bc7108a353a13c7b2c9048ab0dda4754bc021aed95da"
+        "build": "2.0.0",
+        "surfaceHash": "6c95d853e5e2614a8d98f09dd9a96deba78d216b22cc6d4d2b8947d34a22498b"
       }
     },
     {
@@ -5592,10 +5592,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "0f9ad08c69d85171e236b404bee95e7d51d78951cbc408e788d0f52f8c0f25a7"
+        "build": "2.0.0",
+        "surfaceHash": "6c95d853e5e2614a8d98f09dd9a96deba78d216b22cc6d4d2b8947d34a22498b"
       }
     },
     {
@@ -5703,10 +5703,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "38af3a8497455076283fdb3c217155ca98effd7ee44990ca6fecb9c3e9286835"
+        "build": "2.0.0",
+        "surfaceHash": "a262a2d4aa4a275bf7b64db87f1d222292a5935f76c5a86104eaf608533e2c5f"
       }
     },
     {
@@ -5731,10 +5731,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "274839f13d00cd88a96a34c1f16b90d87bc39c6d2c163b291492016dc2ed6a12"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -5755,10 +5755,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -5854,10 +5854,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "6c51d4e1b261538df4fe390fba9ba2391418498f7f1f6c66e4399161d62f3b0b"
+        "build": "2.0.0",
+        "surfaceHash": "4f7ea5622ac7c452134512db3635a4b0e8e0ada7bb61f271400e8ed483b77eb2"
       }
     },
     {
@@ -5970,10 +5970,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "60804e6714e32635768d09b27014567bb22ee6302f5794f4d63812b9437b04dd"
+        "build": "2.0.0",
+        "surfaceHash": "3b7ce0d6aff0b59a57aa021323eb69d6172536394663ff2afb916d42e82ae300"
       }
     },
     {
@@ -5995,10 +5995,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-06",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.1-alpha",
-        "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -6020,10 +6020,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-06",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.1-alpha",
-        "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -6045,10 +6045,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "360982a878a600caf0f2ca7a214d6b7f0220a387e74cda05b94c066a804901d1"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -6075,10 +6075,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-11",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "a2b3c2e4221d9938581b47011c8ea589da069ee3c009a9a83ef513fc78bf132a"
+        "build": "2.0.0",
+        "surfaceHash": "06e6cf822e52625cf8561090b8bdf3efeb91d2450c18e862ce0286c49f940128"
       }
     },
     {
@@ -6139,10 +6139,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-06",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.44.1-alpha",
-        "surfaceHash": "5372b9900e3a52313e7772981f1d9acbd3eb9c5dd9083b10a47dcce1f117dcf0"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -6164,10 +6164,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-13",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6189,10 +6189,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "360982a878a600caf0f2ca7a214d6b7f0220a387e74cda05b94c066a804901d1"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -6266,10 +6266,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "ff29775a55c4c30feab8dde90acdf1729e78a17b91380a8c3c2fb73986179f27"
+        "build": "2.0.0",
+        "surfaceHash": "80877fadb6d2348668db5d32da70a39030f85df5ff413f26ee62cc6b7c89a350"
       }
     },
     {
@@ -6298,10 +6298,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "787a5b2890b94af13b0c3d6fb3ce20e277f2d988c0501c9f4013aba39653b152"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -6323,10 +6323,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6353,10 +6353,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "1f11bc0e587967a79d1adc4ef9660bcdc11e7e491388fb782b513123babe87e9"
+        "build": "2.0.0",
+        "surfaceHash": "69cfb9488e00a057c42912193671e75f41cd530fea481503203dac9ac7846977"
       }
     },
     {
@@ -6378,10 +6378,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6403,10 +6403,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6483,10 +6483,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6508,10 +6508,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6533,10 +6533,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -6568,10 +6568,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "c64b3404080a52524931e776729b22b1e2683294f663e6e03895b52c13a944a5"
+        "build": "2.0.0",
+        "surfaceHash": "ce8f1cc53c26a6e70522890485d7d9608b1a98f9c480ec44be098a642ac19fc7"
       }
     },
     {
@@ -6733,10 +6733,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "cc21b48a0d02a7084112bf9c98d40bf1f85b47d449289eaecccaa546ed1298a8"
+        "build": "2.0.0",
+        "surfaceHash": "5b137603ae797ed8f7527c16486bbbd1af64a28e4d262f7472b08d6f8d5fc342"
       }
     },
     {
@@ -6829,10 +6829,10 @@
       "audience": "both",
       "related": ["autofix-wave", "di-container-rules", "lint-rules"],
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "94a555279fa627f92ca0ec6c3fc4bf94806722f56bb3fdefbe593d8d88637707"
+        "build": "2.0.0",
+        "surfaceHash": "1770bdc9d829892652ca720181efe2a1252966d9c5841d600cf3c8f2c55bd684"
       }
     },
     {
@@ -6934,10 +6934,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "ce91901786a199dbeaec1bbea86798b0d167399ee99a95e9b89938f5202e62e4"
+        "build": "2.0.0",
+        "surfaceHash": "2de5bb7af3b7e0ddc9d7636a35b2db4a6ae145cc14bf03bd00a9f8c04925a5a3"
       }
     },
     {
@@ -6964,10 +6964,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -7015,10 +7015,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "c86e88b99bad3d1352c6b7e19e7394f26a185b860c009bb97ac366379a830ab4"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7040,10 +7040,10 @@
       "audience": "both",
       "related": ["schema-lint", "v154-sql-rules"],
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7065,10 +7065,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -7090,10 +7090,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -7130,10 +7130,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.56.0-alpha",
-        "surfaceHash": "pending"
+        "build": "2.0.0",
+        "surfaceHash": "afd9d1657d2106022e26468ceeebd1765ce0cfc5dae647bb983d00f246eac567"
       }
     },
     {
@@ -7170,10 +7170,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "2e5d6a6f286ad0821bf948e53a48588a924001d2abbd87fb55fa49d84c3c2046"
+        "build": "2.0.0",
+        "surfaceHash": "3cd6406faf08b0845b97dce76a6e684a662e35237b6743b9520b6d5c7b3a2f52"
       }
     },
     {
@@ -7205,10 +7205,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "c64b3404080a52524931e776729b22b1e2683294f663e6e03895b52c13a944a5"
+        "build": "2.0.0",
+        "surfaceHash": "ce8f1cc53c26a6e70522890485d7d9608b1a98f9c480ec44be098a642ac19fc7"
       }
     },
     {
@@ -7277,10 +7277,10 @@
       },
       "family": "lint-rules",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "60804e6714e32635768d09b27014567bb22ee6302f5794f4d63812b9437b04dd"
+        "build": "2.0.0",
+        "surfaceHash": "3b7ce0d6aff0b59a57aa021323eb69d6172536394663ff2afb916d42e82ae300"
       }
     },
     {
@@ -7336,10 +7336,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-07",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.46.0-alpha",
-        "surfaceHash": "57ac0605dd9c1a6766891b42a7f064935bdd4743c4cab6b77c67a8b4a57385e6"
+        "build": "2.0.0",
+        "surfaceHash": "83f225682857f2c91e3b544e189484dfb02f13d516642e6485ab307131f77971"
       }
     },
     {
@@ -7417,10 +7417,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "8669b8cdce32045d3abe557243097a7bc4dd21a96f8c0bd8adc538419d4f755e"
+        "build": "2.0.0",
+        "surfaceHash": "721e077b60d3b9b5baaf1b6cd7f56fc07910090e4702c137c42428b6dec41a6b"
       }
     },
     {
@@ -7447,10 +7447,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -7472,10 +7472,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "5633f914b1bc613874c2983cee813bcfdf0401bb54476d1d55a417654c30dba5"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7507,10 +7507,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "96ac9a4531b4b92ccf811a15b5a9a074e346f4eca5ccbdbfb4641c1c6aa2f520"
+        "build": "2.0.0",
+        "surfaceHash": "ce8f1cc53c26a6e70522890485d7d9608b1a98f9c480ec44be098a642ac19fc7"
       }
     },
     {
@@ -7538,10 +7538,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "b47eb66bf0cb814b73ab6883a63435ae8219a7ec857a578350c86dfa85120e65"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7562,10 +7562,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "c86e88b99bad3d1352c6b7e19e7394f26a185b860c009bb97ac366379a830ab4"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7621,10 +7621,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -7676,10 +7676,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "c86e88b99bad3d1352c6b7e19e7394f26a185b860c009bb97ac366379a830ab4"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7701,10 +7701,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "360982a878a600caf0f2ca7a214d6b7f0220a387e74cda05b94c066a804901d1"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7751,10 +7751,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "b47eb66bf0cb814b73ab6883a63435ae8219a7ec857a578350c86dfa85120e65"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7814,10 +7814,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "a9f2e970840854267896dd1535c929a877a8a368528e641d44496181d885d0e1"
+        "build": "2.0.0",
+        "surfaceHash": "a4735df705b1710a76c80315c356e4fc05614af001f28c3e98f930b1ddec28c3"
       }
     },
     {
@@ -7863,10 +7863,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "64ada12f82122fda3d58a94be503c63f416b6084b863cc9b213ca279b3c6c49b"
+        "build": "2.0.0",
+        "surfaceHash": "53716bc28a54d55ef85f47dcaf46e49ff86f8922c1349356f3ddc6be8f357fa0"
       }
     },
     {
@@ -7889,10 +7889,10 @@
       "audience": "both",
       "related": ["lint-changed-since", "structure-new-only"],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "68095b8bc65bda2abc7b5723e2cbd084e3d450bb58d336223d7b518f1aafecd9"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -7914,10 +7914,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.39.2-alpha",
-        "surfaceHash": "360982a878a600caf0f2ca7a214d6b7f0220a387e74cda05b94c066a804901d1"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8000,10 +8000,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "160fb8d83b9f5df03772ba2b52121d12f9cd220ba36b7c214bbd7856a3a1b60c"
+        "build": "2.0.0",
+        "surfaceHash": "6debc9add42e33e34d4325274b24d6766104ed8ce2d31a7a2379e78b385b708d"
       }
     },
     {
@@ -8063,10 +8063,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "a20f810bbac78e63f0cab47d56e6cce5ffb7468a86ec6fe2a282ca4cf93a97f7"
+        "build": "2.0.0",
+        "surfaceHash": "e9b1704b4c9ac493d04cb1e0a19f4fd45173084d9e684917bcc57701c0377540"
       }
     },
     {
@@ -8145,10 +8145,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "274839f13d00cd88a96a34c1f16b90d87bc39c6d2c163b291492016dc2ed6a12"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -8170,10 +8170,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -8195,10 +8195,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
-        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8280,10 +8280,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-07",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.46.0-alpha",
-        "surfaceHash": "7573ae65ff4b3c53f2f697fe268a25c6e5c4c5902af932faba64694c4b838cbe"
+        "build": "2.0.0",
+        "surfaceHash": "6743511c5d02bd9fb2380c1b2971feeba60b556da4ed071f3cb970c09847c538"
       }
     },
     {
@@ -8417,10 +8417,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "1e5015a16a389f851b854286f48a585f71ec371a72a484298ccc00b70dca7af7"
+        "build": "2.0.0",
+        "surfaceHash": "94578ac29394ab35293592572622bfbe017cbe8bc1be037ca416216ca6d30e7e"
       }
     },
     {
@@ -8442,10 +8442,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8472,10 +8472,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-13",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "a2b3c2e4221d9938581b47011c8ea589da069ee3c009a9a83ef513fc78bf132a"
+        "build": "2.0.0",
+        "surfaceHash": "06e6cf822e52625cf8561090b8bdf3efeb91d2450c18e862ce0286c49f940128"
       }
     },
     {
@@ -8502,10 +8502,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -8591,10 +8591,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
-        "surfaceHash": "989ae4fd1b04ebdaf8fc76c3b29a8c41f765e242eb82dc9ea38117319d2295d2"
+        "build": "2.0.0",
+        "surfaceHash": "1241b587d0b7d6f66cfaa525069bc6d75e1772b1af9537d79a2eecac7bffff38"
       }
     },
     {
@@ -8616,10 +8616,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8651,10 +8651,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "c64b3404080a52524931e776729b22b1e2683294f663e6e03895b52c13a944a5"
+        "build": "2.0.0",
+        "surfaceHash": "ce8f1cc53c26a6e70522890485d7d9608b1a98f9c480ec44be098a642ac19fc7"
       }
     },
     {
@@ -8721,10 +8721,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "80ee02b01fd0e2244a783d3547db854e41f1177e5a8f648073eb007109215616"
+        "build": "2.0.0",
+        "surfaceHash": "cad7a1b05183ca4b97680c4a801d677c8c317e79205c3d4900bf150ee7c00848"
       }
     },
     {
@@ -8746,10 +8746,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "360982a878a600caf0f2ca7a214d6b7f0220a387e74cda05b94c066a804901d1"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8770,10 +8770,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -8795,10 +8795,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
-        "surfaceHash": "9e85405a4279a99ec550983683205e43ab7a51c2798b257f0287e0e8c787d1ef"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8878,10 +8878,10 @@
       "audience": "both",
       "related": ["autofix-wave", "compat-downgrade-fixes"],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "7be37aec9068efc99cc8a8069bb0b2a6cbe0b2af295f0c6a99e9014a3876feb7"
+        "build": "2.0.0",
+        "surfaceHash": "73b96e523bcf275cf0ca9b2c30805a1ccf6130374b24b7fe401667e58b9ee65f"
       }
     },
     {
@@ -8941,10 +8941,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-21",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
-        "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -8971,10 +8971,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -9002,10 +9002,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.54.0-alpha",
-        "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -9032,10 +9032,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "274839f13d00cd88a96a34c1f16b90d87bc39c6d2c163b291492016dc2ed6a12"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -9056,10 +9056,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -9086,10 +9086,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "d03f24caa2872454c1aa53eb27cf8f9fde832b363b09ab66a01c7d3f49e00b91"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -9300,10 +9300,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "c0ca6fd10b7341e045f4c8447318622d1622f9eef7027ea85dd110f1c4100bc1"
+        "build": "2.0.0",
+        "surfaceHash": "59e2fc4ae4c16ff19400a65feda31fcd67e00a711f94a6c14a9bd204d6ac06f1"
       }
     },
     {
@@ -9328,10 +9328,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "4cd8494f26078b818944a48e30ae21b811bc3d61b156974a04490a796c867192"
+        "build": "2.0.0",
+        "surfaceHash": "a4735df705b1710a76c80315c356e4fc05614af001f28c3e98f930b1ddec28c3"
       }
     },
     {
@@ -9363,10 +9363,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
-        "surfaceHash": "563d6196bbf11d9e058857f5620b69f23c822d22ea12b0326457de84c8a42b71"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -9451,10 +9451,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "1ee67550cae58543074ad48a0448c16efa329e318b8e6fa907fe29d9779960e9"
+        "build": "2.0.0",
+        "surfaceHash": "4156c79a814f8dc897f2c30d49c2e90331b1068c52eb3d91bf59ab0ed1cfc2c5"
       }
     },
     {
@@ -9475,10 +9475,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -9499,10 +9499,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-14",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.0-alpha",
-        "surfaceHash": "de319179f8b6b2ffbdba5a675a1f550133807d68a0339e632b8014cd5442cafc"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -9632,10 +9632,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "4f1b33ba85621e69b7d9f26164f6e0395d83d8c0a1c339d6d283cfaf7cf855cc"
+        "build": "2.0.0",
+        "surfaceHash": "3496cc23a3e541c58fc9b356b31ea03966f3d2ca79cf716f85a43321c5580729"
       }
     },
     {
@@ -9856,10 +9856,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
-        "surfaceHash": "264f656dd921eeadab888aee0f3c8a1f6afaa2b24e65f996e18c3a3b1ac310e3"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -9993,10 +9993,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "ac4838ac360a28ffef7cf43933580ae9ced66a7baf8a96d658e73bf1170938d7"
+        "build": "2.0.0",
+        "surfaceHash": "33e6791e007ab236807f37573329cfd40e01ce5b220571fc7bf2df48279d059d"
       }
     },
     {
@@ -10185,10 +10185,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "ff5d4373a045f82f9c96f5283a5102ad2255f57f6709969e5cb7e2f5fbd70209"
+        "build": "2.0.0",
+        "surfaceHash": "639e44c0ca6a8e33b152a9f3107f0aad730f47207e350f1c0c2ee5100cf649c3"
       }
     },
     {
@@ -10220,10 +10220,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "787a5b2890b94af13b0c3d6fb3ce20e277f2d988c0501c9f4013aba39653b152"
+        "build": "2.0.0",
+        "surfaceHash": "9bdbd79fbf37c56afe1a6490c251b34ea4aa9f084bdd4ce7210ce344306a59f7"
       }
     },
     {
@@ -10313,10 +10313,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "3c98eb50173c538cfb8819db70eb6da69c01c88d21d7c7bbdd53e3223b0aab69"
+        "build": "2.0.0",
+        "surfaceHash": "11098a0dd86d66b73b615b2d4cfde9cb06a79959c5b46d8916d92674e60dcb4f"
       }
     },
     {
@@ -10464,10 +10464,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.69.0-alpha",
-        "surfaceHash": "c8bd7a674792511644a94cfe62851d7f26daf5154a0aaf80b0c21aaee634820f"
+        "build": "2.0.0",
+        "surfaceHash": "a30ac2e784fb3baba5dbad2b0c55395702a1f02e77c22f2e8d7dffdb739811f0"
       }
     },
     {
@@ -10686,10 +10686,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-21",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.33.0-alpha",
-        "surfaceHash": "a17b830e6a8e025e2abad2940ce4e5ae2f7593c8d25740a8ca8fbba89a210c1a"
+        "build": "2.0.0",
+        "surfaceHash": "38e6149a4525103518bafcea2af5b5da82144179cb9f16372413062020fd137a"
       }
     },
     {
@@ -10924,10 +10924,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "088f3aef3c293272402b1c129fa50a3871440eb8cf583ce5573de4e8f3717144"
+        "build": "2.0.0",
+        "surfaceHash": "68b70c1cf978fce5e69ba2d902ab23f9f09bafcce159a31d6aab0af76def88a9"
       }
     },
     {
@@ -11222,10 +11222,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -11654,10 +11654,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
-        "surfaceHash": "f3d9fc9fe5ed09d8fbce71d2ba38a284de00a9f5e0e543ce31ff1626797258cb"
+        "build": "2.0.0",
+        "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
       }
     },
     {
@@ -11757,10 +11757,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "dd93025de6b320ea29f550a90f944fecf52db25153a40b349e9d7767c61bdc5d"
+        "build": "2.0.0",
+        "surfaceHash": "8c81f46b5cdb8878ab8374a923056482404010c55f2c97b1bdbefd0e9262aa80"
       }
     },
     {
@@ -12019,10 +12019,10 @@
       ],
       "notes": "lane 144 unwith; guard tests\\autotest\\run_unwith.ps1",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "8433300beda108050279e7ee108a80c70294d2a5b1d82fa7b1fa165f9551b425"
+        "build": "2.0.0",
+        "surfaceHash": "9ef730c63c6688102d9a89aa3da0682113270e2a1ec4d8f84f0db58ff364612a"
       }
     },
     {
@@ -12405,10 +12405,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "27e7c52529d2050bbe3288dc119c6c0708385bdf651a46a89ebafd2dd4be59f2"
+        "build": "2.0.0",
+        "surfaceHash": "02b29b339d6cac246647b2d3880574afcbabd7fa02740b45d159e33580f8f6cf"
       }
     },
     {
@@ -13565,10 +13565,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "646ea26eaf11f813317fa3e265f230d630c170a55a2a452b8ef96473d1969fe4"
+        "build": "2.0.0",
+        "surfaceHash": "aa970930d7afbec71ffca6ee880f913ae772e0aeaaf41c0fe56527cc909e9259"
       }
     },
     {
@@ -13634,10 +13634,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-28",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.36.0-alpha",
-        "surfaceHash": "c4f979c316bc5ebd1802da4c21a3955568e851ca16b4761ee5ac53c162a1ddf3"
+        "build": "2.0.0",
+        "surfaceHash": "7825451cf4f77ebf7236352c4987502347e0b087875c5147b5cdefe0cb6dbe6b"
       }
     },
     {
@@ -13703,10 +13703,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
-        "surfaceHash": "51333b0ebe764effa6e717fc9627eab58a49dd2e2a2794753ee6f78d3512f747"
+        "build": "2.0.0",
+        "surfaceHash": "1796a5977dee23c165ba5112a26677bcb2ed8b7d79e6a5493fb7ff7c4b650801"
       }
     },
     {
@@ -14224,10 +14224,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-17",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "c022f1d761fe0143d41e1a72cd0946cbaed676a1a81c429a97b4278d05233ca9"
+        "build": "2.0.0",
+        "surfaceHash": "ea52a9df99f0352805c94b328ca9fcda35b55a57d4c81633cd22b5bf0cef637d"
       }
     },
     {
@@ -14249,10 +14249,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-11-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.51.1-alpha",
-        "surfaceHash": "9c86d75bae90d9b13eaa47268bcc5495eff6ab2734473b8412d4ea00e0d0924c"
+        "build": "2.0.0",
+        "surfaceHash": "4d6bf56c7106f48f9b26f5a0508b486aec6c0c73d3f62e283f4972af6137820a"
       }
     },
     {
@@ -14339,10 +14339,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
-        "surfaceHash": "f48a0c14dc4e803eab3206003f81d05321035f26358b79763933c0935d1c34a7"
+        "build": "2.0.0",
+        "surfaceHash": "fc4e8d5947edfcce638f93693c5d55bb098a9f07ea619b1d1e76ab4bacc1d431"
       }
     },
     {
@@ -14762,10 +14762,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
-        "surfaceHash": "4ca152969c7138b41eba5456b2fdc1a7c520f12e74e2a663a979ff07a4c7b0b7"
+        "build": "2.0.0",
+        "surfaceHash": "c59fe0134fcf17daa7da37fdf0229350a73024ffc5c32db319b75a32906dda21"
       }
     },
     {
@@ -14983,10 +14983,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-09",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "1d822e8d141dd8a68e374366b03a7c28453e32ac0e303898e16a20f6cca903cc"
+        "build": "2.0.0",
+        "surfaceHash": "885b2c0c311f36cf6a683e94c1a7bf65361c2eb626f51ca7e0c5c5430e12a91f"
       }
     },
     {
@@ -15113,10 +15113,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
-        "surfaceHash": "14632153f021d92664f62da3f678a4934d2f906028c983d326145fc36a140031"
+        "build": "2.0.0",
+        "surfaceHash": "c59fe0134fcf17daa7da37fdf0229350a73024ffc5c32db319b75a32906dda21"
       }
     },
     {
@@ -15420,10 +15420,10 @@
       ],
       "notes": "No menu item of its own since 2026-09-07: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... asks where to render, and Yes picks the Messages window",
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "f0c43146110c09671391a2398597fe0399a47e6dcd0091621b523b3712d1c588"
+        "build": "2.0.0",
+        "surfaceHash": "61e790e8e0abbfad1052e78483ea0d958756d86f6309726878254cfdbf32faef"
       }
     },
     {
@@ -15491,10 +15491,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.42.0-alpha",
-        "surfaceHash": "e60cfc49531e1e410c6d70d085a50a63a0d1bf7da7f52284e63fa98c6343486e"
+        "build": "2.0.0",
+        "surfaceHash": "74c8ef86c970d1d877a476da522669a46437b3db03dc08502f5996eebc28cb81"
       }
     },
     {
@@ -15645,10 +15645,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-21",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.33.0-alpha",
-        "surfaceHash": "de83bded61f3f19135f10e7ade2d9a5730f32449aad80679b3bf95707caeab96"
+        "build": "2.0.0",
+        "surfaceHash": "67c8d6ed4cca5caee370cce89a01391a8b61b4c715eb7d34ebe085b694ac6792"
       }
     },
     {
@@ -15765,10 +15765,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "f8991ed70fba2bd25446c15b66688e472b5a748da0fcfa523bc7a1376ef5dd00"
+        "build": "2.0.0",
+        "surfaceHash": "524316cccf3f80b97cc8a8ec6394b1d8d814031aa923fb27fb16505f818b41d8"
       }
     },
     {
@@ -16481,10 +16481,10 @@
       ],
       "family": "chart-questions",
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "4b5d69bb9c0b1b57aeb62e26b7665118702eb075b91256f05084eba589991f7e"
+        "build": "2.0.0",
+        "surfaceHash": "9f7e7cfe39021788dae42e693ee7ff67150b37118629c0dcd21e15a01b256292"
       },
       "homeOrder": 44
     },
@@ -16681,10 +16681,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-21",
-        "by": "CHARTS",
-        "build": "1.33.0-alpha",
-        "surfaceHash": "18699c1e8e901671e898fbd04aa168ac184bf0dacb576a0a940fba54623eef41"
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "cfc371bfe6954799e2e9988e7dc02a9462c458f2764898b86a96ac374d8b82c4"
       }
     },
     {
@@ -17621,10 +17621,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.53.0-alpha",
-        "surfaceHash": "5fd258380950196939a5e77d666f95ccab96eb5486cffaee8411c68595d60bcc"
+        "build": "2.0.0",
+        "surfaceHash": "bf39c432adcd0d1dc6ec20c35858919b10f64b98c8d318805fbe5d648a94c784"
       }
     },
     {
@@ -17984,10 +17984,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-09",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
-        "surfaceHash": "77e6c3a6683aa71784b573cd45fb2849c3c8fb9b4183325fd370e848a5dd0f51"
+        "build": "2.0.0",
+        "surfaceHash": "302bfc8a5d479c2bcf2689a81486b30cc7cfebe7593e2ff08cd00167fdb3263b"
       }
     },
     {
@@ -18278,10 +18278,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.56.0-alpha",
-        "surfaceHash": "ef0ba6e61e926594bb7c2e1e71fa5a0ee7b2e766c5f2585ab1521461310875d7"
+        "build": "2.0.0",
+        "surfaceHash": "75084be492756d82309c90616702603c275a66ea74b356838874fe953f1044f9"
       }
     },
     {
@@ -18630,10 +18630,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "10022e84258187bc2c007e3f25e7d555f66920a2b2d6cbbdc39b8d081e7164a3"
+        "build": "2.0.0",
+        "surfaceHash": "760fe804631bcb8cb4769a0e9e11ad847086f400c0fbeec440082d7a0911cb78"
       }
     },
     {
@@ -19514,10 +19514,10 @@
         }
       ],
       "verified": {
-        "date": "2026-10-30",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.38.0-alpha",
-        "surfaceHash": "e5072ebe21a0d1d32611dc9892a6bcd5e28762a83912ef15d7b397b0d1e3f038"
+        "build": "2.0.0",
+        "surfaceHash": "6fc170e91c2e737a336a77a51598154b9e6b8b9ef8b7533cfacac0c5f49a3697"
       },
       "homeOrder": 60
     },
@@ -20500,10 +20500,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "13b49dc3e75bcfd4eed3328c49881e25930371fadc001142bf2de83a7a8e5b11"
+        "build": "2.0.0",
+        "surfaceHash": "31758f84e5d4ab873b40b6be8e8e1e94a2d79c9a5fd7ceb40159ab667756d142"
       }
     },
     {
@@ -20553,10 +20553,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "8c3f9b6640b2130715e7d54305752b4016dbb6090bf75533cd0858a3e2bc6ca4"
+        "build": "2.0.0",
+        "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
       }
     },
     {
@@ -20621,10 +20621,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.64.0-alpha",
-        "surfaceHash": "af6893c282414910f638438cc9ec90bf9dce8800389f3f51c887b8bbd6557bf2"
+        "build": "2.0.0",
+        "surfaceHash": "a9730ad2e9beca72408a6b8114627de018ae9310b92201fefea40645d1baa99c"
       }
     },
     {
@@ -20897,10 +20897,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "9ca5773792f253084a2ffd1c9d5706ab1da6a3b0cd9825502f0f949796dc7055"
+        "build": "2.0.0",
+        "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
       }
     },
     {
@@ -21021,10 +21021,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "520896b237c5aff4a31e2cabaca0f0ebbd6f932f5d46c936eb53cf86fe5cb48a"
+        "build": "2.0.0",
+        "surfaceHash": "cec76f13261e8f909f7d472d5bb4fb2fb2759d688c08914ad0a3a95108c76142"
       }
     },
     {
@@ -21232,10 +21232,10 @@
       "audience": "both",
       "related": ["field-repository", "field-repository-handlers"],
       "verified": {
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "5a13f3026cb86b9b212d545750a4aa8d5a0b3b456f342a46d703ebaee7fb64a2"
+        "build": "2.0.0",
+        "surfaceHash": "aca9f89a200b537fbb02784d8989b942648f0b81fefec529f244728e5d7f251a"
       }
     },
     {
@@ -21310,10 +21310,10 @@
       "audience": "both",
       "related": ["field-repository"],
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "4db3bbef6db4dcc00dd5e677a2235e4d64ea6ff16e426b3b3511f1fde004e73c"
+        "build": "2.0.0",
+        "surfaceHash": "9613dfa27ea680af1aa8e2bf9f7f63c905f303ae9c0ccb27b84179274851e589"
       }
     },
     {
@@ -21401,10 +21401,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "910a7e994873f3ffe88e3bbeea55f2b71a2b6bba80d414788320e51dc7e71821"
+        "build": "2.0.0",
+        "surfaceHash": "0de6c6271c414f3c6c7478dc3bd9a8bfd3191026cb0ed92331ad78b4c703fa0a"
       }
     },
     {
@@ -21791,10 +21791,10 @@
       ],
       "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "7011042cd4febc85e24717cc334f80294d665dc17d1feb0451ea0c49efe3b26e"
+        "build": "2.0.0",
+        "surfaceHash": "e896c63c0a52ef6e85101cfa103b83daee0cfcf2cdc87755003faf7a54ba6f63"
       }
     },
     {
@@ -21884,10 +21884,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-18",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "e03f5d209c9d84c935bd6ee3aaaf5bb3a0f25db81abb115b8b089639785cdf79"
+        "build": "2.0.0",
+        "surfaceHash": "cfe0fa145695d4648e37d30c046f2e1b0f75d4919e3c46df5cb7bbd21183743f"
       }
     },
     {
@@ -21957,10 +21957,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.62.0-alpha",
-        "surfaceHash": "9f4edfd8b50e575d50b01f06c346aa48ebcc701c4261122d5ce581368bbce9f2"
+        "build": "2.0.0",
+        "surfaceHash": "ba0e5083f017255123e3bab63be800a8ea4e9fd82469330028be1a67d0ceb80c"
       }
     },
     {
@@ -22159,10 +22159,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "5be63f4caea136034970aecd25a8f7e7adf1d99326d2d226a4487beec64bebf9"
+        "build": "2.0.0",
+        "surfaceHash": "cfe5a6609e5623962f7175f076e3d94e1543d9ff20f6e70cb92303f9f7252527"
       }
     },
     {
@@ -22448,10 +22448,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-03",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "8c3f9b6640b2130715e7d54305752b4016dbb6090bf75533cd0858a3e2bc6ca4"
+        "build": "2.0.0",
+        "surfaceHash": "34ddbf5f53cceb6df89a6acfc515be9f623783a4b0a42d34f4ca8648629d33a9"
       }
     },
     {
@@ -22573,10 +22573,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-16",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "5cf04314631f093a6235f20aab6410f3d356e5811108eb77898297de592a0f5f"
+        "build": "2.0.0",
+        "surfaceHash": "3ddb9bdcc8e613d5d67f2a827702f55e0a01fa5daa80d007403fe052ae2c8fc1"
       }
     },
     {
@@ -22658,10 +22658,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
-        "surfaceHash": "e01412d3f98e92ff8538d4f02fe4ff90e764f078eec692d704edd7d8af6eb1d7"
+        "build": "2.0.0",
+        "surfaceHash": "58fe0368e8319f08af1f50a3225c5a1fa47156a2c1d4b294892dc5a26984c12d"
       }
     },
     {
@@ -22742,10 +22742,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-12",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "26a62616e7d3eeaffa9a538f4d2df84bad39387f3fc14545ef2eb96ccb00854f"
+        "build": "2.0.0",
+        "surfaceHash": "36a92a754f4fb0036fcd2905c632bed1cb48ee9213065901f254d8efbac7f7e4"
       }
     },
     {
@@ -22966,10 +22966,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-13",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "fbc738c97842f5bc975e5b0cbbf7845535d226df8456a3a9ef2e68e19cd13225"
+        "build": "2.0.0",
+        "surfaceHash": "6c2ccd0fd808443d46b7319936f11a97b2a45d0acaaa772fdc31d0b747ef6593"
       }
     },
     {
@@ -23085,10 +23085,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "9bbdf57ce772311852bfdd8688e80bee40f0cd97ab228f13a4ac235af7bdfd1d"
+        "build": "2.0.0",
+        "surfaceHash": "b4b3310fa20f6ad672eead8918f90365606226cd7deb8e4158acf29f2af79d26"
       }
     },
     {
@@ -23211,10 +23211,10 @@
       ],
       "audience": "both",
       "verified": {
-        "date": "2026-12-02",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
-        "surfaceHash": "dfe0a1e13160c8fcc250b4695185cb4db0c251e0d74242b20d04c3b3fe0c1a26"
+        "build": "2.0.0",
+        "surfaceHash": "c13a73981361d8d0117ef8fb4ec955eb5f65c863aec37d6b122de7c364e31c57"
       }
     },
     {
@@ -23389,10 +23389,10 @@
         }
       ],
       "verified": {
-        "date": "2026-11-26",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
-        "surfaceHash": "8a252b87fe2b4ff63e81a933d9c2b4f678f120892232a418c925d5945d96145b"
+        "build": "2.0.0",
+        "surfaceHash": "95b3f436f9a176841f6da4d0882df3338e7ba363947c7a5ce654d33b2b2059b0"
       }
     },
     {
@@ -23443,10 +23443,10 @@
       "audience": "both",
       "notes": "VS Code on save: the LSP also offers the single-resolution fix as source.addMissingImports (see auto-uses-on-save); an ambiguous name stays quickfix-only",
       "verified": {
-        "date": "2026-11-07",
+        "date": "2026-12-21",
         "by": "ENGINE",
-        "build": "1.46.0-alpha",
-        "surfaceHash": "502901ba8d77de010de3d81853cd51f02265170a366f240a314e208047a56e53"
+        "build": "2.0.0",
+        "surfaceHash": "8310fca07feff682f8f61dcae6c008165e265e920a6e1270212146ae9ec22403"
       }
     }
   ],

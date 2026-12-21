@@ -41,9 +41,9 @@
   "audience": "both",
   "related": ["autofix-wave", "compat-downgrade-fixes"],
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "7be37aec9068efc99cc8a8069bb0b2a6cbe0b2af295f0c6a99e9014a3876feb7"
+    "build": "2.0.0",
+    "surfaceHash": "73b96e523bcf275cf0ca9b2c30805a1ccf6130374b24b7fe401667e58b9ee65f"
   }
 }
