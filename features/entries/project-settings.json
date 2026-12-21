@@ -12,22 +12,26 @@
     {
       "type": "cli",
       "verb": "settings",
-      "sub": "list"
+      "sub": "list",
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
     },
     {
       "type": "cli",
       "verb": "settings",
-      "sub": "get"
+      "sub": "get",
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
     },
     {
       "type": "cli",
       "verb": "settings",
-      "sub": "set"
+      "sub": "set",
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
     },
     {
       "type": "cli",
       "verb": "settings",
-      "sub": "unset"
+      "sub": "unset",
+      "usage": "drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\\drag-lint-project.json; --local = this machine only, _D-RAG\\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)"
     },
     {
       "type": "cli",
@@ -62,9 +66,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-26",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "51211977d794e6edf60b41b4660a128a02069cfdfd6d07770bbd61c688d59b4b"
   }
 }

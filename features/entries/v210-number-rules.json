@@ -12,14 +12,71 @@
     {
       "type": "cli",
       "verb": "lint",
-      "example": "drag-lint lint MyUnit.pas --rule overflow-test-after-arithmetic"
+      "example": "drag-lint lint MyUnit.pas --rule overflow-test-after-arithmetic",
+      "usage": "drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--db",
+          "arg": "<index.sqlite>"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project-rules"
+        },
+        {
+          "name": "--stand-in-for",
+          "arg": "<realpath>"
+        }
+      ]
     }
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "cc19ea2d308c674b2a2272aafb496a6f0c438af59165e4c9e717159dd6096186"
   }
 }

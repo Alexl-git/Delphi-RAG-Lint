@@ -13,25 +13,121 @@
       "type": "cli",
       "verb": "index",
       "example": "drag-lint index --project <X.dproj>",
-      "usage": "drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project's defines compile differently, copied per settings.conditionalCopies auto|on|off; auto = only when the project resolves against a library: libraryResolve or --library-db)"
+      "usage": "drag-lint index --project <X.dproj> [--library-db <lib.sqlite>]   (Done line ends copies=<n>|off|n/a: library units the project's defines compile differently, copied per settings.conditionalCopies auto|on|off; auto = only when the project resolves against a library: libraryResolve or --library-db)",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--watch"
+        },
+        {
+          "name": "--interval",
+          "arg": "N"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>",
+          "summary": "consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library."
+        },
+        {
+          "name": "--wait-library",
+          "arg": "<min>"
+        },
+        {
+          "name": "--require-library"
+        },
+        {
+          "name": "--stall-exit-min",
+          "arg": "<min>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--max-file-kb",
+          "arg": "N"
+        },
+        {
+          "name": "--no-use-ignore"
+        },
+        {
+          "name": "--no-sql-ms"
+        },
+        {
+          "name": "--deep"
+        },
+        {
+          "name": "--shallow"
+        },
+        {
+          "name": "--exclude"
+        },
+        {
+          "name": "--exclude-under"
+        },
+        {
+          "name": "--include-only"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "hover",
       "example": "drag-lint hover --qname <Unit.TFoo.Bar> --format md --db <A.sqlite> --db <B.sqlite>",
-      "usage": "drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)"
+      "usage": "drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexes that compile the unit differently: a Conditional code differs: line, then each build's notes under its project label; json project_notes, conditional_divergence)",
+      "flags": [
+        {
+          "name": "--qname",
+          "arg": "<Foo.Bar>"
+        },
+        {
+          "name": "--line",
+          "arg": "N"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--format"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "resolve-dbs",
       "example": "drag-lint resolve-dbs --platform win64",
-      "usage": "drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)"
+      "usage": "drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)",
+      "flags": [
+        {
+          "name": "--platform"
+        },
+        {
+          "name": "--config",
+          "arg": "<path>"
+        },
+        {
+          "name": "--json"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "migrate-dbs",
       "example": "drag-lint migrate-dbs --apply",
-      "usage": "drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)"
+      "usage": "drag-lint migrate-dbs [--apply]   (also renames a legacy library-<Platform>.sqlite to library-<Platform>-D13.sqlite: a rename, no re-parse)",
+      "flags": [
+        {
+          "name": "--config",
+          "arg": "<drag-lint.json>"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "mcp",

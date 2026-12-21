@@ -17,7 +17,40 @@
     {
       "type": "cli",
       "verb": "metrics",
-      "example": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json"
+      "example": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json",
+      "usage": "drag-lint metrics --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--level"
+        },
+        {
+          "name": "--in",
+          "arg": "<path prefix>"
+        },
+        {
+          "name": "--top",
+          "arg": "<n>"
+        },
+        {
+          "name": "--save"
+        },
+        {
+          "name": "--trend"
+        },
+        {
+          "name": "--halstead"
+        },
+        {
+          "name": "--duplication"
+        },
+        {
+          "name": "--json"
+        }
+      ]
     }
   ],
   "audience": "both",
