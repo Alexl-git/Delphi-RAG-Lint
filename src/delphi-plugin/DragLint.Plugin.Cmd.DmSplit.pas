@@ -112,6 +112,15 @@ begin
       Spec.FixedArgs:= ['split'];
       Spec.Fields:= DmSplitFields(Module, DM_SPLIT_DEFAULT_THRESHOLD, pInfo.Parts);
       Spec.Compose:= DmSplitCompose(Project, Db);
+      Spec.OnRefresh:= DmSplitRefresh(
+        procedure(const pModule: string; const pDone: TProc<TDmSplitPlanInfo>)
+        begin
+          PlanThen(Spec.ExePath, Db, pModule,
+            procedure(pNew: TDmSplitPlanInfo)
+            begin
+              pDone(pNew);
+            end);
+        end);
       if pInfo.Refusal <> '' then Spec.Notice:= pInfo.Refusal;
       ShowIdeRefactorDialog(Spec);
     end);

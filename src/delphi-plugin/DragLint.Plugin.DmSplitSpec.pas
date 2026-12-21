@@ -7,6 +7,7 @@ unit DragLint.Plugin.DmSplitSpec;
 interface
 
 uses
+  System.SysUtils,
   DragLint.Plugin.RefactorDialogModel;
 
 const
@@ -33,6 +34,11 @@ type
     Refusal: string;
   end;
 
+  /// <summary>Reads the plan JSON of one module (the engine call is the caller's; a stub in tests).</summary>
+  /// <param name="pModule">The module to plan.</param>
+  /// <param name="pDone">Receives the read plan (Read = False when the run failed); may run later, on the main thread.</param>
+  TDmSplitPlanRunner = reference to procedure(const pModule: string; const pDone: TProc<TDmSplitPlanInfo>);
+
 /// <summary>The fields of the dialog: Module (positional), Threshold (--threshold) and the Part combo (--part).</summary>
 /// <param name="pModule">The module to pre-fill ('' when the active file is not a form).</param>
 /// <param name="pThreshold">The threshold to pre-fill (DM_SPLIT_DEFAULT_THRESHOLD).</param>
@@ -56,22 +62,33 @@ function PartNumberOfRow(const pRow: string): Integer;  // dl:ok unused-public-s
 /// <returns>A TRefactorCompose over the field values of DmSplitFields (module, threshold, part).</returns>
 function DmSplitCompose(const pProject, pDb: string): TRefactorCompose;
 
+/// <summary>Builds the OnRefresh hook of the dialog: when the Module field changes the plan is run again for the new
+/// module, then the Part picker and the banner are refilled from it.</summary>
+/// <param name="pPlan">Runs datamodule split MODULE --plan --json (DragLint.Plugin.Cmd.DmSplit; a stub in tests).</param>
+/// <returns>A TRefactorRefresh: Part picker = the new plan's rows (empty when it has none or was not read), banner = its
+/// first refusal, else a line naming the module that has no plan.</returns>
+/// <remarks>The Part field is the third field (DmSplitFields); its pick is cleared, so the old preview goes stale.</remarks>
+function DmSplitRefresh(const pPlan: TDmSplitPlanRunner): TRefactorRefresh;
+
 implementation
 
 uses
-  System.SysUtils,
   System.JSON;
 
 const
   { Module, Threshold, Part (DmSplitFields) }
   FIELD_COUNT = 3;
+  { the Part combo }
+  PART_FIELD_INDEX = 2;
 
 function DmSplitFields(const pModule, pThreshold: string; const pParts: TArray<string>): TArray<TRefactorField>;
 begin
   var Part: TRefactorField:= TRefactorField.Edit('Part', '--part', '', True);
   Part.Kind:= rfkCombo;
   Part.Items:= pParts;
-  Result:= [TRefactorField.Edit('Module', '', pModule, True), TRefactorField.Edit('Threshold (0..1)', '--threshold',
+  var Module: TRefactorField:= TRefactorField.Edit('Module', '', pModule, True);
+  Module.RefreshOnChange:= True;
+  Result:= [Module, TRefactorField.Edit('Threshold (0..1)', '--threshold',
     pThreshold, False), Part];
 end;
 
@@ -110,6 +127,26 @@ begin
   finally
     Doc.Free;
   end;
+end;
+
+function DmSplitRefresh(const pPlan: TDmSplitPlanRunner): TRefactorRefresh;
+begin
+  Result:=
+    procedure(const pValues: TArray<string>; const pDone: TRefactorRefreshDone)
+    begin
+      var Module: string:= if Length(pValues) > 0 then pValues[0].Trim else '';
+      if Module = '' then
+      begin
+        pDone(PART_FIELD_INDEX, nil, 'Enter the module name.');
+        Exit;
+      end;
+      pPlan(Module,
+        procedure(pInfo: TDmSplitPlanInfo)
+        begin
+          pDone(PART_FIELD_INDEX, pInfo.Parts, if pInfo.Refusal <> '' then pInfo.Refusal
+            else if Length(pInfo.Parts) = 0 then 'No plan for "' + Module + '" in the project index.' else '');
+        end);
+    end;
 end;
 
 function DmSplitCompose(const pProject, pDb: string): TRefactorCompose;

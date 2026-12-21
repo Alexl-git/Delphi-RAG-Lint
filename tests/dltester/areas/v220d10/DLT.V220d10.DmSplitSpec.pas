@@ -22,6 +22,8 @@ type
     [Test] procedure PreviewLineIsTheSplitPartPreviewJsonCall;
     [Test] procedure FormPicksAPartAndPreviewsIt;
     [Test] procedure FormShowsARefusedPreviewAsBanner;
+    [Test] procedure ChangingTheModuleRerunsThePlanAndRefillsThePicker;
+    [Test] procedure ChangingTheModuleToOneWithoutAPlanEmptiesThePickerAndShowsTheRefusal;
   end;
 
 implementation
@@ -182,7 +184,71 @@ begin
     F.Free;
   end;
 end;
-initialization
-  TDUnitX.RegisterTestFixture(TDLV220D10DmSplitSpecTest);
+const
+  PLAN_OTHER = '{"module":"DmOther","ok":true,"parts":[{"index":1,"name":"OtherX","components":["x","y","z"]},' +
+    '{"index":2,"name":"OtherY","components":["w"]},{"index":3,"name":"OtherZ","components":["v"]}],"refusals":[]}';
+
+{ The plan stub: records the modules asked for and answers by name. }
+function PlanStub(var pAsked: TArray<string>): TDmSplitPlanRunner;
+begin
+  var Asked: ^TArray<string>:= @pAsked;
+  Result:=
+    procedure(const pModule: string; const pDone: TProc<TDmSplitPlanInfo>)
+    begin
+      Asked^:= Asked^ + [pModule];
+      if pModule = 'DmOther' then pDone(ReadSplitPlan(PLAN_OTHER))
+      else if pModule = 'DmFat' then pDone(ReadSplitPlan(PLAN_OK))
+      else pDone(ReadSplitPlan(''));
+    end;
+end;
+
+function IdleRunner: TRefactorRunner;
+begin
+  Result:=
+    procedure(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone)
+    begin
+      pDone(0, '');
+    end;
+end;
+
+procedure TDLV220D10DmSplitSpecTest.ChangingTheModuleRerunsThePlanAndRefillsThePicker;
+var
+  Asked: TArray<string>;
+begin
+  var Spec: TRefactorDialogSpec:= SplitSpec;
+  Spec.OnRefresh:= DmSplitRefresh(PlanStub(Asked));
+  var F: TRefactorDialog:= TRefactorDialog.CreateDialog(nil, Spec, IdleRunner(), nil);
+  try
+    F.SetFieldValue(2, '2: DmFatB (1 components)');
+    Assert.AreEqual<Integer>(0, Length(Asked), 'the picker alone does not re-run the plan');
+    F.SetFieldValue(0, 'DmOther');
+    Assert.AreEqual<Integer>(1, Length(Asked), 'a changed module runs the plan again');
+    Assert.AreEqual('DmOther', Asked[0]);
+    Assert.AreEqual<Integer>(3, Length(F.FieldItems(2)), 'the rows are the new plan''s');
+    Assert.AreEqual('1: OtherX (3 components)', F.FieldItems(2)[0]);
+    Assert.AreEqual('', F.FieldValues[2], 'the old pick is cleared');
+    Assert.IsFalse(F.BtnApply.Enabled);
+  finally
+    F.Free;
+  end;
+end;
+
+procedure TDLV220D10DmSplitSpecTest.ChangingTheModuleToOneWithoutAPlanEmptiesThePickerAndShowsTheRefusal;
+var
+  Asked: TArray<string>;
+begin
+  var Spec: TRefactorDialogSpec:= SplitSpec;
+  Spec.OnRefresh:= DmSplitRefresh(PlanStub(Asked));
+  var F: TRefactorDialog:= TRefactorDialog.CreateDialog(nil, Spec, IdleRunner(), nil);
+  try
+    F.SetFieldValue(0, 'Nope');
+    Assert.AreEqual<Integer>(0, Length(F.FieldItems(2)));
+    Assert.AreEqual('No plan for "Nope" in the project index.', F.BannerText);
+  finally
+    F.Free;
+  end;
+end;
+
+initialization  TDUnitX.RegisterTestFixture(TDLV220D10DmSplitSpecTest);
 
 end.
