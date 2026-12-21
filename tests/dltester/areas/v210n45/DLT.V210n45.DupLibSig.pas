@@ -36,13 +36,14 @@ uses
   DLT.T4as1.Common;
 
 const
-  IDS: array[0..5] of string = (
+  IDS: array[0..6] of string = (
     'S1: Frob (same signature as the library) is reported',
     'S2: Frob says "same signature" and "deliberate redeclare"',
     'S3: Gets (different signature) is reported',
     'S4: Gets says "different signature, hides LibUnitA.Gets"',
     'S5: Frob does not claim "different signature"; Gets does not claim "same signature"',
-    'S6: both keep the old tail "masks the library one"');
+    'S6: both keep the old tail "masks the library one"',
+    'S7: CProjOnly (single project global, no library twin, no project duplicate) is not reported');
 
 /// <summary>The message of the duplicate-global-decl finding that starts with pName ('' when none).</summary>
 function MsgOf(const pAll: TArray<TTwinFind>; const pName: string): string;
@@ -71,9 +72,8 @@ begin
       'implementation', '', 'procedure Frob;', 'begin', 'end;', '', 'function Gets(A: Integer): Integer;', 'begin', '  Result := A;', 'end;', '', 'end.']));
     Fx.Put('proj\UsesA.pas', TT4.Ln(['unit UsesA;', '', 'interface', '', 'uses', '  LibUnitA;', '', 'const', '  CMaxThings = 20;', '', 'procedure Frob;', 'procedure Gets;', '',
       'implementation', '', 'procedure Frob;', 'begin', 'end;', '', 'procedure Gets;', 'begin', 'end;', '', 'end.']));
-    { Two project units declaring CProjOnly: the rule returns before its library tier when the project has no duplicate at all. }
-    Fx.Put('proj\Dup1.pas', TT4.Ln(['unit Dup1;', '', 'interface', '', 'const', '  CProjOnly = 1;', '', 'implementation', '', 'end.']));
-    Fx.Put('proj\Dup2.pas', TT4.Ln(['unit Dup2;', '', 'interface', '', 'const', '  CProjOnly = 1;', '', 'implementation', '', 'end.']));
+    { No project-level duplicate at all: the library tier must still run. CProjOnly is the negative control (no library twin). }
+    Fx.Put('proj\Solo.pas', TT4.Ln(['unit Solo;', '', 'interface', '', 'const', '  CProjOnly = 1;', '', 'implementation', '', 'end.']));
     var LibDb: string:= Fx.P('library-fixture.sqlite');
     var PrjDb: string:= Fx.P('proj.sqlite');
     var Ok: Boolean:= (TT4.Go(Fx, ['index', Fx.P('lib'), '--db', LibDb]).ExitCode = 0) and (TT4.Go(Fx, ['index', Fx.P('proj'), '--db', PrjDb]).ExitCode = 0);
@@ -89,6 +89,7 @@ begin
     FRec.Add(IDS[3], Gets.Contains('different signature, hides LibUnitA.Gets'), Gets);
     FRec.Add(IDS[4], (not Frob.Contains('different signature')) and (not Gets.Contains('same signature')), Frob + ' // ' + Gets);
     FRec.Add(IDS[5], Frob.Contains('masks the library one') and Gets.Contains('masks the library one'), Frob + ' // ' + Gets);
+    FRec.Add(IDS[6], MsgOf(All, 'CProjOnly') = '', TTwinKit.Join(DupMsgs(All)));
   finally
     Fx.Free;
   end;
