@@ -1,0 +1,7 @@
+# preprocess__run_bom	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__preprocess__run_bom.ps1.log
+bom: input actually starts with EF BB BF (fixture sanity)	static+runtime	1	
+bom: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT]	static+runtime	1	
+bom: leading 3 BOM bytes blanked to spaces	static+runtime	1	
+bom: no BOM byte survives anywhere in output	static+runtime	1	
+bom: content after BOM intact (unit withbom;)	static+runtime	1	
+bom: content after BOM intact (const X = 1;)	static+runtime	1	

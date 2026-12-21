@@ -1,0 +1,114 @@
+preprocess__run_asm_quotes	asm_quotes: Length(output) == Length(input)	TDLMiscAsmQuotesTest.AsmQuotesLength	exe	auto 1.00
+preprocess__run_asm_quotes	asm_quotes: dquoted apostrophe does NOT swallow {$ENDIF} (var ok1 survives)	TDLMiscAsmQuotesTest.AsmQuotesEndifSurvives	exe	auto 1.00
+preprocess__run_asm_quotes	stray_quote: Length(output) == Length(input)	TDLMiscAsmQuotesTest.StrayQuoteLength	exe	auto 1.00
+preprocess__run_asm_quotes	stray_quote: stray quote is line-bounded (var ok3 survives)	TDLMiscAsmQuotesTest.StrayQuoteLineBounded	exe	auto 1.00
+preprocess__run_asm_quotes	dir_in_string: Length(output) == Length(input)	TDLMiscAsmQuotesTest.DirInStringLength	exe	auto 1.00
+preprocess__run_asm_quotes	dir_in_string: directive inside '...' still ignored (bad absent)	TDLMiscAsmQuotesTest.DirInStringBadAbsent	exe	auto 1.00
+preprocess__run_asm_quotes	dir_in_string: post-string code active (ok2 present)	TDLMiscAsmQuotesTest.DirInStringOkPresent	exe	auto 1.00
+preprocess__run_asm_quotes	dir_in_string: ORACLE-DIFF Pascal bytes === JS bytes	TDLMiscAsmQuotesTest.DirInStringOracle	exe	auto 0.86
+preprocess__run_bom	bom: leading 3 BOM bytes blanked to spaces	TDLMiscBomTest.LeadingBytesBlanked	exe	auto 1.00
+preprocess__run_bom	bom: no BOM byte survives anywhere in output	TDLMiscBomTest.NoBomByteSurvives	exe	auto 1.00
+preprocess__run_bom	bom: content after BOM intact (unit withbom;)	TDLMiscBomTest.ContentUnitIntact	exe	auto 1.00
+preprocess__run_bom	bom: content after BOM intact (const X = 1;)	TDLMiscBomTest.ContentConstIntact	exe	auto 1.00
+preprocess__run_bom	bom: input actually starts with EF BB BF (fixture sanity)	TDLMiscBomTest.FixtureSanity	exe	auto 0.78
+preprocess__run_bom	bom: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT]	TDLMiscBomTest.OffsetIdentity	exe	auto 0.71
+preprocess__run_include_modes	off vs defines-only: outputs DIFFER (mode selection is real)	TDLMiscIncludeModesTest.ModesDiffer	exe	auto 1.00
+preprocess__run_include_modes	nested defines-only: Nested = True PRESENT (inner.inc NESTED_OK propagated 2 levels up)	TDLMiscIncludeModesTest.NestedTruePresent	exe	auto 1.00
+preprocess__run_include_modes	defines-only: HasX = False line BLANKED (ELSE branch inactive)	TDLMiscIncludeModesTest.DefinesOnlyFalseLineBlanked	exe	auto 0.90
+preprocess__run_include_modes	defines-only: HasX = True line PRESENT (config.inc FEATURE_X propagated -> THEN branch)	TDLMiscIncludeModesTest.DefinesOnlyTrueLinePresent	exe	auto 0.85
+preprocess__run_include_modes	off: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	TDLMiscIncludeModesTest.OffOracle	exe	auto 0.83
+preprocess__run_include_modes	off: HasX = False line PRESENT (config.inc ignored -> FEATURE_X undefined -> ELSE branch)	TDLMiscIncludeModesTest.OffFalseLinePresent	exe	auto 0.69
+preprocess__run_include_resolve	resolve: --no-near-search does NOT find ../Common (var ok absent)	TDLMiscIncludeResolveTest.NoNearSearchStrict	exe	auto 0.91
+preprocess__run_include_resolve	resolve: nearest-first does NOT pick FAR copy (usedfar absent)	TDLMiscIncludeResolveTest.NearestSkipsFar	exe	auto 0.90
+preprocess__run_include_resolve	resolve: two levels up found (var ok2 survives)	TDLMiscIncludeResolveTest.TwoLevelsUpFound	exe	auto 0.89
+preprocess__run_include_resolve	resolve: parent subdir Common/ found (var ok survives)	TDLMiscIncludeResolveTest.ParentSubdirFound	exe	auto 0.88
+preprocess__run_include_resolve	resolve: nearest-first picks NEAR copy (usednear survives)	TDLMiscIncludeResolveTest.NearestPicksNear	exe	auto 0.88
+preprocess__run_include_resolve	resolve: unresolvable blanked 1:1 (Length invariant, no throw)	TDLMiscIncludeResolveTest.UnresolvableBlankedOneToOne	exe	auto 0.88
+preprocess__run_include_resolve	resolve: --no-near-search Length invariant	TDLMiscIncludeResolveTest.NoNearSearchLength	exe	auto 0.83
+preprocess__run_include_resolve	resolve: uses_eldefs Length invariant	TDLMiscIncludeResolveTest.EldefsLength	exe	auto 0.80
+preprocess__run_include_resolve	resolve: uses_defs Length invariant	TDLMiscIncludeResolveTest.DefsLength	exe	auto 0.80
+preprocess__run_include_resolve	resolve: shadow Length invariant	TDLMiscIncludeResolveTest.ShadowLength	exe	auto 0.75
+preprocess__run_oracle_corpus	<*>: Length(Pascal output) == Length(input) [OFFSET-IDENTITY INVARIANT]	TDLMiscOracleCorpusTest.OffsetIdentity	exe	auto 1.00
+preprocess__run_oracle_corpus	<*>: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	TDLMiscOracleCorpusTest.OracleDiff	exe	auto 1.00
+refactor__run_extract_method	dry-run preview mentions the new method name	TDLFixExtractMethodTest.DryRunMentionsName	exe	auto 1.00
+refactor__run_extract_method	json edit set non-empty	TDLFixExtractMethodTest.JsonNonEmpty	exe	auto 1.00
+refactor__run_extract_method	json edit has file/line/text fields	TDLFixExtractMethodTest.JsonFields	exe	auto 1.00
+refactor__run_extract_method	apply inserted the new method	TDLFixExtractMethodTest.ApplyInsertedMethod	exe	auto 1.00
+refactor__run_extract_method	apply replaced the run with a call	TDLFixExtractMethodTest.ApplyReplacedWithCall	exe	auto 1.00
+refactor__run_extract_method	apply without --no-backup writes a .bak	TDLFixExtractMethodTest.ApplyWritesBak	exe	auto 1.00
+refactor__run_extract_method	carried#1: refuses (nonzero exit)	TDLFixExtractMethodTest.ReadAfterRefusesExit	exe	auto 1.00
+refactor__run_extract_method	carried#1: reason says used outside the selection	TDLFixExtractMethodTest.ReadAfterReason	exe	auto 1.00
+refactor__run_extract_method	carried#2: orphan 'var' keyword removed from caller	TDLFixExtractMethodTest.MultiVarOrphanVarGone	exe	auto 1.00
+refactor__run_extract_method	carried#2: new method still declares t and u	TDLFixExtractMethodTest.MultiVarNewMethod	exe	auto 1.00
+refactor__run_extract_method	carried#2: caller body reduced to the call	TDLFixExtractMethodTest.MultiVarCallerCall	exe	auto 1.00
+refactor__run_extract_method	carried#2: apply result compiles (dcc64)	TDLFixExtractMethodTest.MultiVarCompiles	exe	auto 1.00
+refactor__run_extract_method	refuse: reason mentions single routine	TDLFixExtractMethodTest.RefuseReason	exe	auto 1.00
+refactor__run_extract_method	usage error: missing --from-line/--to-line/--name exits nonzero	TDLFixExtractMethodTest.UsageErrorExit	exe	auto 1.00
+reviewmarker__run_allow_command	baseline reports try-except-swallowed	TDLMiscAllowCommandTest.BaselineReports	exe	auto 1.00
+reviewmarker__run_allow_command	dry-run exits 0	TDLMiscAllowCommandTest.DryRunExitsZero	exe	auto 1.00
+reviewmarker__run_allow_command	dry-run previews the new line	TDLMiscAllowCommandTest.DryRunPreviews	exe	auto 1.00
+reviewmarker__run_allow_command	dry-run leaves the file byte-identical	TDLMiscAllowCommandTest.DryRunWritesNothing	exe	auto 1.00
+reviewmarker__run_allow_command	apply exits 0	TDLMiscAllowCommandTest.ApplyExitsZero	exe	auto 1.00
+reviewmarker__run_allow_command	apply records the rule	TDLMiscAllowCommandTest.ApplyRecordsRule	exe	auto 1.00
+reviewmarker__run_allow_command	apply clears the finding	TDLMiscAllowCommandTest.ApplyClearsFinding	exe	auto 1.00
+reviewmarker__run_allow_command	file stays 7-bit ASCII	TDLMiscAllowCommandTest.FileStaysAscii	exe	auto 1.00
+reviewmarker__run_allow_command	file keeps CRLF only	TDLMiscAllowCommandTest.FileKeepsCrlf	exe	auto 1.00
+reviewmarker__run_allow_command	file keeps its final newline	TDLMiscAllowCommandTest.FileKeepsFinalNewline	exe	auto 1.00
+reviewmarker__run_allow_command	apply leaves no trailing space	TDLMiscAllowCommandTest.ApplyNoTrailingSpace	exe	auto 1.00
+reviewmarker__run_allow_command	re-allow of a valid marker is a byte no-op	TDLMiscAllowCommandTest.ReallowIsNoop	exe	auto 1.00
+reviewmarker__run_allow_command	unknown rule id exits 2	TDLMiscAllowCommandTest.UnknownRuleExitsTwo	exe	auto 1.00
+reviewmarker__run_allow_command	review-marker-stale cannot be allowed	TDLMiscAllowCommandTest.StaleRuleRefused	exe	auto 1.00
+reviewmarker__run_allow_command	<*> cannot be allowed (exit 2, says why)	TDLMiscAllowCommandTest.MetaRuleRefused	exe	auto 1.00
+reviewmarker__run_allow_command	line past EOF exits 2	TDLMiscAllowCommandTest.LinePastEofExitsTwo	exe	auto 1.00
+reviewmarker__run_allow_command	missing --fix-line exits 2	TDLMiscAllowCommandTest.MissingFixLineExitsTwo	exe	auto 1.00
+reviewmarker__run_allow_command	no refusal touched the file	TDLMiscAllowCommandTest.NoRefusalTouchedFile	exe	auto 1.00
+reviewmarker__run_allow_command	two rules merge into one dl:ok comment	TDLMiscAllowCommandTest.TwoRulesMergeIntoOne	exe	auto 1.00
+reviewmarker__run_allow_command	edited line re-reports the finding	TDLMiscAllowCommandTest.EditedLineRereports	exe	auto 1.00
+reviewmarker__run_allow_command	stale re-allow rewrites the marker	TDLMiscAllowCommandTest.StaleReallowRewrites	exe	auto 1.00
+reviewmarker__run_allow_command	stale re-allow clears the finding	TDLMiscAllowCommandTest.StaleReallowClears	exe	auto 1.00
+reviewmarker__run_allow_command	stale re-allow keeps both rules	TDLMiscAllowCommandTest.StaleReallowKeepsBoth	exe	auto 1.00
+reviewmarker__run_allow_command	neighbour keeps its stale hash	TDLMiscAllowCommandTest.NeighbourKeepsHash	exe	auto 1.00
+reviewmarker__run_allow_command	L3 stale stamped re-allow exits 0	TDLMiscAllowCommandTest.L3ExitsZero	exe	auto 1.00
+reviewmarker__run_allow_command	L3 re-hash drops the old REVIEWED stamp	TDLMiscAllowCommandTest.L3DropsStamp	exe	auto 1.00
+reviewmarker__run_allow_command	L3 re-hash keeps the rest of the reason	TDLMiscAllowCommandTest.L3KeepsReason	exe	auto 1.00
+reviewmarker__run_allow_command	L3 the command says the stamp was dropped	TDLMiscAllowCommandTest.L3SaysDropped	exe	auto 1.00
+reviewmarker__run_allow_command	L3b control: ...and its marker was re-hashed	TDLMiscAllowCommandTest.UnstampedMarkerRehashed	exe	auto 1.00
+reviewmarker__run_allow_command	L3b control: stamp then text -> 'logged upstream' (got '<*>')	TDLMiscAllowCommandTest.StampThenTextControl	exe	auto 0.89
+reviewmarker__run_allow_command	L3b control: an unstamped reason is untouched (got '<*>')	TDLMiscAllowCommandTest.UnstampedReasonUntouched	exe	auto 0.86
+reviewmarker__run_allow_refuses_codeless_line	fixture lines located	TDLMiscAllowCodelessTest.FixtureLinesLocated	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1 allow on the /// line exits 0 (redirected, not refused)	TDLMiscAllowCodelessTest.DocLineExitsZero	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1 the doc comment line is byte-identical	TDLMiscAllowCodelessTest.DocLineUnchanged	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1 no dl:ok was written into any doc comment	TDLMiscAllowCodelessTest.NoMarkerInDocComment	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1 the marker is on the declaration the block documents	TDLMiscAllowCodelessTest.MarkerOnDeclaration	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1 the declaration hash is not the empty-string hash e3b0	TDLMiscAllowCodelessTest.DeclarationHashNotEmpty	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1 nothing else changed (line count)	TDLMiscAllowCodelessTest.LineCountUnchanged	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1b a trailing /// line is refused (non-zero exit)	TDLMiscAllowCodelessTest.TrailingDocRefused	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1b the file is byte-identical	TDLMiscAllowCodelessTest.TrailingDocFileUnchanged	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1b the refusal explains itself	TDLMiscAllowCodelessTest.TrailingDocExplains	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	1b no dl:ok was written into the doc comment	TDLMiscAllowCodelessTest.TrailingDocNoMarker	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	2 a blank line is refused	TDLMiscAllowCodelessTest.BlankLineRefused	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	2 the file is byte-identical	TDLMiscAllowCodelessTest.BlankLineFileUnchanged	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	3 POSITIVE CONTROL: a code line is accepted	TDLMiscAllowCodelessTest.CodeLineAccepted	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	3 the marker was written to the code line	TDLMiscAllowCodelessTest.CodeLineMarkerWritten	exe	auto 1.00
+reviewmarker__run_allow_refuses_codeless_line	3 the hash is not the empty-string hash e3b0	TDLMiscAllowCodelessTest.CodeLineHashNotEmpty	exe	auto 1.00
+preprocess__run_asm_quotes	asm_quotes: ORACLE-DIFF Pascal bytes === JS bytes	TDLMiscAsmQuotesTest.AsmQuotesOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_asm_quotes	stray_quote: ORACLE-DIFF Pascal bytes === JS bytes	TDLMiscAsmQuotesTest.StrayQuoteOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_asm_quotes	ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	TDLMiscAsmQuotesTest.AsmQuotesOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	defines-only: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT -- {$I} blanked, NO body splice]	TDLMiscIncludeModesTest.DefinesOnlyOffsetIdentity	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	defines-only: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	TDLMiscIncludeModesTest.DefinesOnlyOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	off: HasX = True line BLANKED (THEN branch inactive)	TDLMiscIncludeModesTest.OffTrueLineBlanked	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	off: Length(output) == Length(input) [offset-identity invariant]	TDLMiscIncludeModesTest.OffOffsetIdentity	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	nested defines-only: Nested = False BLANKED (ELSE inactive)	TDLMiscIncludeModesTest.NestedFalseBlanked	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	nested defines-only: Length(output) == Length(input) [offset-identity, no splice]	TDLMiscIncludeModesTest.NestedOffsetIdentity	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	nested defines-only: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	TDLMiscIncludeModesTest.NestedOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_modes	ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	TDLMiscIncludeModesTest.DefinesOnlyOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_resolve	resolve: uses_eldefs ORACLE-DIFF Pascal === JS	TDLMiscIncludeResolveTest.EldefsOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_resolve	resolve: uses_defs ORACLE-DIFF Pascal === JS	TDLMiscIncludeResolveTest.DefsOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_resolve	resolve: shadow nearest-first ORACLE-DIFF Pascal === JS	TDLMiscIncludeResolveTest.ShadowOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_resolve	resolve: unresolvable ORACLE-DIFF Pascal === JS	TDLMiscIncludeResolveTest.UnresolvableOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_include_resolve	ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	TDLMiscIncludeResolveTest.EldefsOracle	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+preprocess__run_oracle_corpus	ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	TDLMiscOracleCorpusTest.OracleDiff	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+refactor__run_extract_method	apply: no .bak written with --no-backup	TDLFixExtractMethodTest.ApplyNoBakWithNoBackup	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+refactor__run_extract_method	apply result compiles (dcc64)	TDLFixExtractMethodTest.ApplyCompiles	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+refactor__run_extract_method	refuse: nonzero exit	TDLFixExtractMethodTest.RefuseExit	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
+reviewmarker__run_allow_command	L3b <*> -> 'reason' (got '<*>')	TDLMiscAllowCommandTest.StampSeparatorDropped	exe	manual (twin test; oracle arms skip in both: the JS preprocessor is not in this checkout)
