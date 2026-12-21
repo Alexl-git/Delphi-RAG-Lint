@@ -1147,7 +1147,7 @@ function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const p
   // pText without its copy-only group lines; the count / no-cycle / hint lines rebuilt for what is left.
   function WithoutCopyGroups(const pText: string): string;
   begin
-    var CountRe: TRegEx:= TRegEx.Create('^\d+ circular unit group\(s\) found:$');
+    var CountRe: TRegEx:= TRegEx.Create('^\d+ circular unit group\(s\) found( \(plus \d+ library-copy group\(s\)\))?:$');
     var GroupRe: TRegEx:= TRegEx.Create('^\s*\[\d+ units\]\s+(?<units>.+?)\s{2,}\(.*$');
     var SepRe  : TRegEx:= TRegEx.Create('\s*<->\s*');
     var Others: TArray<string>:= nil;
@@ -1155,17 +1155,14 @@ function SameCyclesOutputBesideCopies(const pPredicted, pActual: string; const p
     for var L in CyclesLines(pText) do
     begin
       if SameText(Trim(L), CCycleNone) or SameText(TrimRight(L), TrimRight(CCycleEdgesHint)) or
-         CountRe.IsMatch(L) then Continue;
+         SameText(Trim(L), CCycleCopyHeading) or CountRe.IsMatch(L) then Continue;
       var M:= GroupRe.Match(L);
       if not M.Success then
       begin
         Others:= Others + [L];
         Continue;
       end;
-      var AllCopies:= True;
-      for var U in SepRe.Split(M.Groups['units'].Value) do
-        if IndexText(Trim(U), pCopyUnits) < 0 then AllCopies:= False;
-      if not AllCopies then Groups:= Groups + [L];
+      if not IsCopyOnlyGroup(SepRe.Split(M.Groups['units'].Value), pCopyUnits) then Groups:= Groups + [L];
     end;
     if Length(Groups) = 0 then Others:= Others + [CCycleNone]
     else Others:= Others + [Format(CCycleCountFmt, [Length(Groups)])] + Groups + [CCycleEdgesHint];
@@ -1303,10 +1300,7 @@ begin
   end;
   { 2.1 TAILS21D: the copies as the re-index left them (a re-index against the library may add copies the
     predicted DB did not hold); their copy-only groups are a library's cycles, not the fix's }
-  var CopyUnits: TArray<string>:= nil;
-  for var StoredCopy: TProjectCopyRow in pStore.GetProjectCopies do
-    CopyUnits:= CopyUnits + [ChangeFileExt(ExtractFileName(StoredCopy.Path), '')];
-  Result.Verified:= SameCyclesOutputBesideCopies(pView.Predicted, Result.Actual, CopyUnits);
+  Result.Verified:= SameCyclesOutputBesideCopies(pView.Predicted, Result.Actual, CycleCopyUnits(pStore));
   Result.Reason  := if Result.Verified then '' else 'the cycles output differs from the prediction';
 end;
 

@@ -38,6 +38,15 @@ the compiler rejects with F2047 (`--unit <stem>` limits it to one unit's cycle);
 `--format` selects `json` or `text` output. `--fix` makes the edits
 for you -- see [Fix it mechanically](#fix-it-mechanically-cycles---fix) below.
 
+**Library-copy cycles (2.2).** A cycle can exist only through conditional library copies (units the
+index copied into the project because the compiled closure uses them, e.g. an Indy or DevExpress unit pair). It is a real
+cycle of the closure, but it lives inside a library, so no project edit can break it. Plain `cycles` keeps such
+groups listed, after the project cycles, under the heading `library-copy cycles (not fixable here):`; the first line
+counts them apart (`1 circular unit group(s) found (plus 1 library-copy group(s)):`); `--format json` marks each
+with `copy_only: true` (the key is absent on a project cycle, and a project with no such group prints exactly what
+it printed before). A group with even one project unit is a project cycle. `--fix` verification already ignores
+these groups.
+
 ## What `--plan` gives you
 A mechanical procedure, written so that a reader with no project context can
 follow it literally:
