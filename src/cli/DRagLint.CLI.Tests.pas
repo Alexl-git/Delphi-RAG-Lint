@@ -14,6 +14,42 @@ unit DRagLint.CLI.Tests;
 
 interface
 
+uses
+  System.Generics.Collections;
+
+type
+  /// <summary>The totals of the last test-result import of an index (v210 N21: what ask risk and context show).</summary>
+  TTestsSummary = record
+    /// <summary>When the import ran, `yyyy-mm-ddThh:nn:ss`; empty when the sidecar names no time.</summary>
+    Imported: string;
+    /// <summary>Test results in the import.</summary>
+    Total: Integer;
+    /// <summary>Results that passed.</summary>
+    Passed: Integer;
+    /// <summary>Results that failed or errored.</summary>
+    Failed: Integer;
+  end;
+
+/// <summary>Reads the totals of the last import-tests of an index.</summary>
+/// <param name="pDbPath">The index file; the sidecar is `pDbPath + '.tests.json'`.</param>
+/// <param name="pSummary">The totals; defaulted when there is no import.</param>
+/// <returns>False when the index has no (readable) test-result import: nothing is shown then, never zeros.</returns>
+/// <remarks>Read-only.</remarks>
+function LoadTestsSummary(const pDbPath: string; out pSummary: TTestsSummary): Boolean;
+
+/// <summary>The key of one test in LoadTestOutcomes: fixture class and method, lower case.</summary>
+/// <param name="pFixture">The test class name, without unit.</param>
+/// <param name="pMethod">The method name.</param>
+/// <returns>`fixture|method`, lower case.</returns>
+function TestOutcomeKey(const pFixture, pMethod: string): string;
+
+/// <summary>Reads the outcome of every imported test, by TestOutcomeKey.</summary>
+/// <param name="pDbPath">The index file.</param>
+/// <param name="pImported">When the import ran; see TTestsSummary.Imported.</param>
+/// <returns>A new dictionary (the caller frees it) of `passed`, `failed`, `error` or `ignored`; a failed or errored case of a data-driven method wins over its passed ones. Nil when there is no import.</returns>
+/// <remarks>Read-only.</remarks>
+function LoadTestOutcomes(const pDbPath: string; out pImported: string): TDictionary<string, string>;
+
 /// <summary>Runs the `import-tests` verb from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = imported (unmatched tests are listed, not an error); 1 = a sidecar could not be written; 2 = usage error
 /// or refusal (no --in / --db, a missing file, an unknown root element, an unreadable index); 3 = an unknown flag.</returns>
@@ -30,7 +66,7 @@ implementation
 
 uses
   DRagLint.Report.TestResults,
-  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
+  System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Generics.Defaults,
   System.DateUtils,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verbs report an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.Charts.Index;
@@ -349,6 +385,30 @@ begin
   Result:= True;
 end;
 
+function TestOutcomeKey(const pFixture, pMethod: string): string;
+begin
+  Result:= (pFixture + '|' + pMethod).ToLowerInvariant;
+end;
+
+function LoadTestOutcomes(const pDbPath: string; out pImported: string): TDictionary<string, string>;
+begin
+  Result:= nil;
+  pImported:= '';
+  var Store: TTestsStore;
+  if not LoadStore(pDbPath, Store) then
+    Exit;
+  pImported:= Store.Imported;
+  Result:= TDictionary<string, string>.Create;
+  for var T in Store.Tests do
+  begin
+    var Key:= TestOutcomeKey(T.Row.Fixture, T.Row.Method);
+    var Name:= OutcomeName(T.Row.Outcome);
+    var Old: string;
+    if not Result.TryGetValue(Key, Old) or (IsBad(T.Row.Outcome) and (Old <> 'failed')) or ((Old = 'ignored') and (Name = 'passed')) then
+      Result.AddOrSetValue(Key, Name);
+  end;
+end;
+
 { ---- counts ---- }
 
 type
@@ -372,6 +432,20 @@ begin
     if T.Matched then
       Inc(Result.Matched);
   end;
+end;
+
+function LoadTestsSummary(const pDbPath: string; out pSummary: TTestsSummary): Boolean;
+begin
+  pSummary:= Default(TTestsSummary);
+  var Store: TTestsStore;
+  if not LoadStore(pDbPath, Store) then
+    Exit(False);
+  var Counts:= CountsOf(Store.Tests);
+  pSummary.Imported:= Store.Imported;
+  pSummary.Total:= Counts.Total;
+  pSummary.Passed:= Counts.Passed;
+  pSummary.Failed:= Counts.Failed + Counts.Errors;
+  Result:= True;
 end;
 
 function NamesOf(const pTests: TArray<TStoredTest>; pBadOnly: Boolean; pMatchedFilter: Integer): TArray<string>;

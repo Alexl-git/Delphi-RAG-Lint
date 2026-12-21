@@ -23,7 +23,7 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Generics.Collections, System.Generics.Defaults,
   System.Math, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Query.Metrics, DRagLint.CLI.Coverage;
+  DRagLint.Query.Metrics, DRagLint.CLI.Coverage, DRagLint.Charts.TestShow;
 
 const
   DEFAULT_CAP = 20;
@@ -80,7 +80,11 @@ function Emit(const pArgs: TQuestionArgs; const pOutDir: string): TChartResult;
 begin
   var Report:= LoadMetrics(pArgs.GuardedDb, DefaultMetricsOptions);
   var Cov: TCoverageData;
-  var Imported:= LoadCoverageSidecar(pArgs.DbPath, Cov);
+  var CovDb:= pArgs.Command.Get('CoverageDb'); { v210 N21: the test project's index holds the sidecars when --coverage-db names it }
+  CovDb:= if CovDb = '' then pArgs.DbPath else ExpandFileName(CovDb);
+  var Imported:= LoadCoverageSidecar(CovDb, Cov);
+  var CovDate:= CoverageSidecarDate(CovDb);
+  Imported:= Imported and (CovDate <> ''); { a number without its date is not shown }
   var Files: TArray<string>:= [];
   for var U in Report.Units do
     Files:= Files + [U.FilePath];
@@ -116,8 +120,12 @@ begin
   var Csv:= TStringBuilder.Create;
   try
     Sb.AppendLine('digraph risk {');
-    if not Imported then
-      Sb.AppendLine('  label="' + NO_COVERAGE_NOTE + '"; labelloc=t;');
+    var Heading:= if Imported then 'coverage imported ' + CovDate else NO_COVERAGE_NOTE;
+    var TestText:= LastTestResultText(CovDb);
+    if TestText <> '' then
+      Heading:= Heading + '; ' + TestText;
+    if (not Imported) or (TestText <> '') then
+      Sb.AppendLine('  label="' + Heading + '"; labelloc=t;');
     Sb.AppendLine('  rankdir=TB; bgcolor="transparent"; nodesep=0.1; ranksep=0.15;');
     Sb.AppendLine('  node [shape=box, style="rounded,filled", fontname="Consolas", fontsize=12];');
     Csv.AppendLine('rank,routine,file,line,cc,coverage,has_data,score');

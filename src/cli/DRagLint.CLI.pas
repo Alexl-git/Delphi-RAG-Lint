@@ -106,6 +106,7 @@ uses
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Tests { v210 N20: import-tests and tests verbs: own flags }
+  , DRagLint.Charts.TestShow { v210 N21: context's coverage / test-result line }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
@@ -18546,6 +18547,11 @@ begin
   if SameText(AArgs.Format, 'json') then Writeln(TContextBundler.RenderJson(Bundle))
   else if SameText(AArgs.Format, 'raw') then Writeln(TContextBundler.RenderRaw(Bundle))
   else Writeln(TContextBundler.RenderMarkdown(Bundle));
+  if not SameText(AArgs.Format, 'json') and not SameText(AArgs.Format, 'raw') then
+  begin { v210 N21: one dated line when coverage / test results were imported; nothing otherwise }
+    var TestLine:= ContextTestLine(ProjectDb, Bundle.QName);
+    if TestLine <> '' then Writeln(TestLine);
+  end;
   if UsageLogEnabled then
   begin
     var UsagePaths: TArray<string>:= nil;
