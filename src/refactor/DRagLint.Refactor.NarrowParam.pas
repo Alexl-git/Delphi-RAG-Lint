@@ -1476,6 +1476,7 @@ begin
     SayError(CVerb + ' --apply needs --project <X.dproj>: the compile gate builds it before and after the rewrite');
     Exit(CExitError);
   end;
+  if pOpts.PreviewJson and (pOpts.Project = '') then Exit(EmitNoProjectPreview(CVerb, if pOpts.All then '--all' else pOpts.Routine)); { 2.1 F01B }
   if pStore is not TSQLiteSymbolStore then
   begin
     SayError(CVerb + ' needs a SQLite index');

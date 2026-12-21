@@ -598,6 +598,7 @@ begin
   if pOpts.Defer and pOpts.All then Exit(Fail(CVerb + ' --defer takes one --unit, not --all'));
   if pOpts.Apply and pOpts.NoCompile then Exit(Fail(CVerb + ' --apply cannot take --no-compile: every applied rewrite is built'));
   if pOpts.Apply and (pOpts.Project = '') then Exit(Fail(CVerb + ' --apply needs --project <X.dproj>: the gates build it'));
+  if pOpts.PreviewJson and (pOpts.Project = '') then Exit(EmitNoProjectPreview(CVerb, pOpts.UnitName)); { 2.1 F01B }
   if pStore is not TSQLiteSymbolStore then Exit(Fail(CVerb + ' needs a SQLite index'));
   Result:= CExitOk;
   var Conn:= (pStore as TSQLiteSymbolStore).GetConnection;

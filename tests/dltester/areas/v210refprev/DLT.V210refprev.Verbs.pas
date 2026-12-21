@@ -177,7 +177,7 @@ end;
 procedure TDLV210RefPrevVerbsTest.UnwithGolden;
 begin
   CheckGolden('unwith', 'prev', ['unwith', '--in', TPath.Combine(FWork, 'prev\RpUnit.pas'), '--line', '39', '--db', 'p.sqlite',
-    '--library-db', 'none', '--preview-json']);
+    '--library-db', 'none', '--project', TPath.Combine(FWork, 'prev\RpProj.dproj'), '--preview-json']);
 end;
 
 procedure TDLV210RefPrevVerbsTest.RenameGolden;
@@ -193,19 +193,20 @@ end;
 
 procedure TDLV210RefPrevVerbsTest.LazyInitGolden;
 begin
-  CheckGolden('lazy-init', 'lazy', ['lazy-init', '--unit', 'LiHeavy', '--db', 'p.sqlite', '--library-db', 'none', '--preview-json']);
+  CheckGolden('lazy-init', 'lazy', ['lazy-init', '--unit', 'LiHeavy', '--db', 'p.sqlite', '--library-db', 'none', '--project',
+    TPath.Combine(FWork, 'lazy\LiProj.dproj'), '--preview-json']);
 end;
 
 procedure TDLV210RefPrevVerbsTest.ExtractInterfaceGolden;
 begin
   CheckGolden('extract-interface', 'iface', ['extract-interface', '--class', 'TEiWidget', '--db', 'p.sqlite', '--library-db', 'none',
-    '--preview-json']);
+    '--project', TPath.Combine(FWork, 'iface\EiProj.dproj'), '--preview-json']);
 end;
 
 procedure TDLV210RefPrevVerbsTest.NarrowParamGolden;
 begin
   CheckGolden('narrow-param', 'narrow', ['narrow-param', '--routine', 'NpUse.THost.ViaBase', '--db', 'p.sqlite', '--library-db',
-    'none', '--preview-json']);
+    'none', '--project', TPath.Combine(FWork, 'narrow\NarrowParam.dproj'), '--preview-json']);
 end;
 
 procedure TDLV210RefPrevVerbsTest.CheckByteEqual(const pName: string; const pPreviewArgs, pApplyArgs: array of string);

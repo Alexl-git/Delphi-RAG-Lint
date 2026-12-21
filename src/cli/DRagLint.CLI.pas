@@ -1011,8 +1011,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..10] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload');
+  PREVIEW_JSON_VERBS: array[0..11] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -1021,6 +1021,8 @@ const
   NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
     'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
   TEAM_EXPORT_VERB = 'team-export';
+  /// <summary>2.1 F01B: the one lint --fix rule whose plan --preview-json prints (refactor-preview/1); every other fix refuses the flag.</summary>
+  PREVIEW_LINT_FIX_RULE = 'extract-constant';
   PR_REPORT_VERB = 'pr-report';
   { The --json note row of the library rules a run could not do: a note, not a finding (no part in --fail-on, the baseline or the exit code). }
   LIBRARY_RULES_ROW = 'library-rules-not-run';
@@ -14557,6 +14559,31 @@ begin
   Result.AddPair('owasp', Arr(ALabels.Owasp));
 end;
 
+/// <summary>2.1 F01: prints the refactor-preview/1 of a TTextEdit plan (--preview-json) and writes nothing.</summary>
+/// <param name="AVerb">The verb.</param>
+/// <param name="ATarget">What it acts on.</param>
+/// <param name="AEdits">The plan --apply would hand to the applier / the gate.</param>
+/// <returns>The preview's exit code: 0, or 2 when refused.</returns>
+function EmitEditsPreview(const AVerb, ATarget: string; const AEdits: TArray<TTextEdit>): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
+  PreviewAddEdits(P, AEdits);
+  Result:= EmitPreview(P);
+end;
+
+/// <summary>2.1 F01: prints a refused refactor-preview/1 (the verb's own refusal) and writes nothing.</summary>
+/// <param name="AVerb">The verb.</param>
+/// <param name="ATarget">What it acts on.</param>
+/// <param name="ACode">The verb's refusal code.</param>
+/// <param name="AReason">One sentence.</param>
+/// <returns>2 (PREVIEW_EXIT_REFUSED).</returns>
+function EmitRefusedPreview(const AVerb, ATarget, ACode, AReason: string): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
+  P.Refuse(ACode, AReason);
+  Result:= EmitPreview(P);
+end;
+
 // 1.52 BK-VERIFY: the rename test seam (DRAGLINT_RENAME_TEST_UNGATED=1, every edit under C:\TEMP / %TEMP% / the
 // system temp folder) also lifts the B23 no-project refusal: the seam exists for the guards older than the gate,
 // whose fixtures have no .dproj and do not compile. Off the seam B23 is unchanged.
@@ -15322,6 +15349,15 @@ begin
     end
     else if AArgs.VerifyEdits and not AArgs.Apply then
       Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; without --apply nothing is written or checked.');
+    { 2.1 F01B: --preview-json -- refactor-preview/1 of the edits the --apply above would write (extract-constant only), or why none }
+    if AArgs.PreviewJson then
+    begin
+      var PreviewTarget: string:= PREVIEW_LINT_FIX_RULE + ' ' + AArgs.InFile + ':' + IntToStr(AArgs.FixLine);
+      if Length(Edits) > 0 then Exit(EmitEditsPreview('lint', PreviewTarget, Edits));
+      if Length(DeclinedOwners) > 0 then Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_REFUSE_STALE_FILE, DECLINE_STALE_REASON));
+      Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_LINT_FIX_RULE + '-refused',
+        if LastFixRefusal <> '' then LastFixRefusal else 'no literal to extract at that position'));
+    end;
     if AArgs.AsJson or SameText(AArgs.Format, 'json') then
     begin
       { Structured per-finding output so an AI orchestrator can drive fixes
@@ -17474,6 +17510,11 @@ var
 begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
+  if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint --preview-json needs --fix --fix-rule ' + PREVIEW_LINT_FIX_RULE + ' and no --apply (refactor-preview/1 is wired for that fix only)');
+    Exit(2);
+  end;
   if AArgs.VerifyEdits then
   begin
     if not AArgs.Fix then
@@ -21306,31 +21347,6 @@ begin
   Result:= True;
 end; // function
 
-/// <summary>2.1 F01: prints the refactor-preview/1 of a TTextEdit plan (--preview-json) and writes nothing.</summary>
-/// <param name="AVerb">The verb.</param>
-/// <param name="ATarget">What it acts on.</param>
-/// <param name="AEdits">The plan --apply would hand to the applier / the gate.</param>
-/// <returns>The preview's exit code: 0, or 2 when refused.</returns>
-function EmitEditsPreview(const AVerb, ATarget: string; const AEdits: TArray<TTextEdit>): Integer;
-begin
-  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
-  PreviewAddEdits(P, AEdits);
-  Result:= EmitPreview(P);
-end;
-
-/// <summary>2.1 F01: prints a refused refactor-preview/1 (the verb's own refusal) and writes nothing.</summary>
-/// <param name="AVerb">The verb.</param>
-/// <param name="ATarget">What it acts on.</param>
-/// <param name="ACode">The verb's refusal code.</param>
-/// <param name="AReason">One sentence.</param>
-/// <returns>2 (PREVIEW_EXIT_REFUSED).</returns>
-function EmitRefusedPreview(const AVerb, ATarget, ACode, AReason: string): Integer;
-begin
-  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
-  P.Refuse(ACode, AReason);
-  Result:= EmitPreview(P);
-end;
-
 /// <summary>drag-lint create-enum-helper --qname &lt;TEnum&gt; [--apply|--json|
 /// --no-backup] [--methods &lt;csv&gt;] [--tostring rtti|case] [--db PATH].
 /// Generates a Byte-family record helper for an enum type via
@@ -21583,17 +21599,28 @@ begin
     Exit(False);
   end;
   if Verdict = fgvUnbuilt then
+    ATouched:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup)
+  else
   begin
-    ATouched:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup);
-    Exit(True);
+    if AArgs.DbPath <> '' then OpenGateStandDown(AVerb, AArgs.DbPath);
+    try
+      Result:= ApplyEditsGated(AEdits, AVerb, GateArgs, ATouched, nil, ABaselineMayFail);
+    finally
+      CloseGateStandDown;
+    end;
+    if not Result then
+    begin
+      AExit:= 1;
+      Exit;
+    end;
   end;
-  if AArgs.DbPath <> '' then OpenGateStandDown(AVerb, AArgs.DbPath);
-  try
-    Result:= ApplyEditsGated(AEdits, AVerb, GateArgs, ATouched, nil, ABaselineMayFail);
-  finally
-    CloseGateStandDown;
+  { 2.1 F01B: the applier refuses a file whole (overlapping or stale edits) and answers 0 files; never report that as a write. }
+  Result:= ATouched > 0;
+  if not Result then
+  begin
+    Writeln(ErrOutput, Format('REFUSED (nothing-written): %s: no file was written -- the edits overlap or no longer match the files.', [AVerb]));
+    AExit:= 1;
   end;
-  if not Result then AExit:= 1;
 end;
 
 // v0.69 D2b: drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db>
@@ -22013,6 +22040,8 @@ begin
     Writeln(ErrOutput, 'ERROR: unwith --line needs --in');
     Exit(2);
   end;
+  if AArgs.PreviewJson and (AArgs.ProjectPath = '') then { 2.1 F01B: apply_cmd must be an --apply that can run }
+    Exit(EmitNoProjectPreview('unwith', if AArgs.InFile = '' then '(project)' else AArgs.InFile));
   if NoDbResolved(AArgs.DbPath, 'unwith') then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then
   begin
@@ -25268,6 +25297,28 @@ end;
 // v0.24: drag-lint rename --qname Foo.TBar.Baz --to NewName
 //   [--db PATH] [--dry-run] [--no-backup]
 // Resolves the symbol, proves every occurrence (RenameProof), then reports, or applies through the compile gate.
+/// <summary>2.1 F01B: a plain-text rename refusal: the message on stdout, exit 2 (the usage/refusal code).</summary>
+/// <param name="AMessage">The whole line.</param>
+/// <returns>2.</returns>
+function RenameTextRefusal(const AMessage: string): Integer;
+begin
+  Writeln(AMessage);
+  Result:= 2;
+end;
+
+/// <summary>2.1 F01B: a rename refusal that happens before the common tail (reserved word, include-file use, binary .dfm,
+/// name conflict): under --preview-json a refused refactor-preview/1 document, else ERROR: cannot rename -- reason.</summary>
+/// <param name="AArgs">Parsed CLI args (PreviewJson).</param>
+/// <param name="ATarget">The symbol being renamed.</param>
+/// <param name="ACode">The refusal code of the preview document.</param>
+/// <param name="AReason">One sentence.</param>
+/// <returns>2.</returns>
+function RenameRefusal(const AArgs: TArgs; const ATarget, ACode, AReason: string): Integer;
+begin
+  if AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', ATarget, ACode, AReason));
+  Result:= RenameTextRefusal('ERROR: cannot rename -- ' + AReason);
+end;
+
 function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@96b9, cyclomatic-complexity@d74f, cognitive-complexity@80cf -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch
 var
   Store: ISymbolStore;
@@ -25285,7 +25336,9 @@ begin
         Writeln('ERROR: rename --kind param needs --file --line --col --to');
         Exit   (2                                                          );
       end;
-      if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then begin Writeln(Format('ERROR: "%s" is a reserved word', [AArgs.RenameTo])); Exit(2); end;
+      if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then
+        Exit(if AArgs.PreviewJson then EmitRefusedPreview('rename', AArgs.RenameTo, 'reserved-word', Format('"%s" is a reserved word', [AArgs.RenameTo]))
+          else RenameTextRefusal(Format('ERROR: "%s" is a reserved word', [AArgs.RenameTo])));
       var LocalStore: ISymbolStore:= nil;
       if (AArgs.DbPath <> '') and FileExists(AArgs.DbPath) then
       begin
@@ -25331,22 +25384,13 @@ begin
       var KStore: ISymbolStore:= OpenReadOnlyStore(AArgs.DbPath, KOk);
       if not KOk then Exit(2);
       var Reason: string:= TRenameRefactoring.ConflictReason(KStore, QN, AArgs.RenameTo);
-      if Reason <> '' then
-      begin Writeln('ERROR: cannot rename -- ' + Reason); Exit(2); end;
+      if Reason <> '' then Exit(RenameRefusal(AArgs, QN, if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then 'reserved-word' else 'name-conflict', Reason));
       { stopgap until 1.22 emits include refs: refuse instead of a partial rename }
       Reason:= TRenameRefactoring.IncludeUseReason(KStore, QN);
-      if Reason <> '' then
-      begin
-        Writeln('ERROR: cannot rename -- ' + Reason);
-        Exit(2);
-      end;
+      if Reason <> '' then Exit(RenameRefusal(AArgs, QN, 'include-file-use', Reason));
       { rename spec 2.2: event bindings are rewritten in TEXT .dfm only }
       Reason:= TRenameRefactoring.BinaryDfmReason(KStore, QN);
-      if Reason <> '' then
-      begin
-        Writeln('ERROR: cannot rename -- ' + Reason);
-        Exit(2);
-      end;
+      if Reason <> '' then Exit(RenameRefusal(AArgs, QN, 'binary-dfm', Reason));
       { a ref that moved on disk after indexing is refused, never retargeted }
       Reason:= TRenameRefactoring.StaleEditReason(TRenameRefactoring.Build(KStore, QN, AArgs.RenameTo));
       if (Reason <> '') and AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', QN, PREVIEW_REFUSE_STALE_FILE, Reason)); { 2.1 F01 }
@@ -25391,17 +25435,9 @@ begin
   if not RoOk then Exit(2);
   { stopgap until 1.22 emits include refs: refuse instead of a partial rename }
   var IncReason: string:= TRenameRefactoring.IncludeUseReason(Store, AArgs.QName);
-  if IncReason <> '' then
-  begin
-    Writeln('ERROR: cannot rename -- ' + IncReason);
-    Exit(2);
-  end;
+  if IncReason <> '' then Exit(RenameRefusal(AArgs, AArgs.QName, 'include-file-use', IncReason));
   IncReason:= TRenameRefactoring.BinaryDfmReason(Store, AArgs.QName);
-  if IncReason <> '' then
-  begin
-    Writeln('ERROR: cannot rename -- ' + IncReason);
-    Exit(2);
-  end;
+  if IncReason <> '' then Exit(RenameRefusal(AArgs, AArgs.QName, 'binary-dfm', IncReason));
   IncReason:= TRenameRefactoring.StaleEditReason(TRenameRefactoring.Build(Store, AArgs.QName, AArgs.RenameTo));
   if (IncReason <> '') and AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', AArgs.QName, PREVIEW_REFUSE_STALE_FILE, IncReason)); { 2.1 F01 }
   if IncReason <> '' then

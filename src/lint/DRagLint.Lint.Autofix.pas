@@ -264,6 +264,16 @@ procedure RegisterFileFixer(const ARuleId: string; const AFixer: TFileFixer; ARi
 /// </remarks>
 procedure MarkFixManualOnly(const ARuleId: string);
 
+/// <summary>Records why a fixer declined to plan an edit, for a caller that must say it (the refactor-preview/1 of
+/// lint --fix, 2.1 F01B); the last call wins.</summary>
+/// <param name="AReason">One sentence.</param>
+/// <remarks>Process-wide and not thread-safe: a CLI run plans fixes on one thread.</remarks>
+procedure NoteFixRefusal(const AReason: string);
+
+/// <summary>The reason of the last NoteFixRefusal of this process.</summary>
+/// <returns>'' when no fixer declined.</returns>
+function LastFixRefusal: string;
+
 /// <summary>True when ARuleId's fix was marked with MarkFixManualOnly.</summary>
 /// <param name="ARuleId">The rule id; compared case-insensitively.</param>
 /// <returns>False for an unknown id.</returns>
@@ -650,6 +660,19 @@ var
 procedure MarkFixManualOnly(const ARuleId: string);
 begin
   if not MatchText(ARuleId, GManualOnlyFixes) then GManualOnlyFixes:= GManualOnlyFixes + [ARuleId];
+end;
+
+var
+  GLastFixRefusal: string;
+
+procedure NoteFixRefusal(const AReason: string);
+begin
+  GLastFixRefusal:= AReason;
+end;
+
+function LastFixRefusal: string;
+begin
+  Result:= GLastFixRefusal;
 end;
 
 function IsFixManualOnly(const ARuleId: string): Boolean;

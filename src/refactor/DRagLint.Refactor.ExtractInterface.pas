@@ -2398,6 +2398,7 @@ begin
     Exit(Fail(Format('%s --own-unit %s is not a unit name (an identifier, or dotted identifiers)', [CVerb, pOpts.OwnUnit])));
   if pOpts.Apply and pOpts.NoCompile then Exit(Fail(CVerb + ' --apply cannot take --no-compile: every applied rewrite is built'));
   if pOpts.Apply and (pOpts.Project = '') then Exit(Fail(CVerb + ' --apply needs --project <X.dproj>: the gates build it'));
+  if pOpts.PreviewJson and (pOpts.Project = '') then Exit(EmitNoProjectPreview(CVerb, pOpts.ClassRef)); { 2.1 F01B }
   if (pOpts.RetypeConsumer <> '') and ((pOpts.Members <> '') or pOpts.Reparent) then
     Exit(Fail(CVerb + ' --retype-consumer is a step of its own: extract (and reparent) first, re-index, then retype'));
   if (pOpts.RetypeConsumer <> '') and (Several or (pOpts.OwnUnit <> '')) then

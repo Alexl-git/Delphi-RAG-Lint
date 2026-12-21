@@ -497,7 +497,9 @@ uses
   DLT.Area.V210f26 in 'areas\v210f26\DLT.Area.V210f26.pas',
   DLT.Area.V210crovlverb in 'areas\v210crovlverb\DLT.Area.V210crovlverb.pas',
   DLT.Area.V210dprojmembers in 'areas\v210dprojmembers\DLT.Area.V210dprojmembers.pas',
-  DLT.Area.V210n29 in 'areas\v210n29\DLT.Area.V210n29.pas';
+  DLT.Area.V210n29 in 'areas\v210n29\DLT.Area.V210n29.pas',
+  DLT.Area.V210refprev2 in 'areas\v210refprev2\DLT.Area.V210refprev2.pas',
+  DLT.V210refprev2.Verbs in 'areas\v210refprev2\DLT.V210refprev2.Verbs.pas';
 
 const
   EXIT_FAILED = 1;

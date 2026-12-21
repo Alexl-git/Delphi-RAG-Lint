@@ -3,11 +3,11 @@ file RpUnit.pas ansi crlf
    Result:= pValue * 2;
  end;
  
-+function RpAdd(total: Integer): Integer;
++function RpAdd(Total: Integer): Integer;
 +begin
 +  Total:= Total + 1;
 +  Total:= Total + 2;
-+  Result := total;
++  Result := Total;
 +end;
 +
  procedure RpRun;
@@ -18,7 +18,7 @@ file RpUnit.pas ansi crlf
    Total:= 0;
 -  Total:= Total + 1;
 -  Total:= Total + 2;
-+  total := RpAdd(total);
++  Total := RpAdd(Total);
    with P do
    begin
      X:= Total;
