@@ -1,0 +1,1 @@
+TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck	x16 B8/B9: a code token appended to CallResolver.pas / inside PersistGlobalArgWrites (scratch copy)	native guard exit 1 (resolve surface vs baseline check red); the retired PS runner gave the same exit 1 in the same x16 cases (history)

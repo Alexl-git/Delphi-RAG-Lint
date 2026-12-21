@@ -1,0 +1,2 @@
+# PSF22E2 (2.2) -- runners retired onto existing twins; proof rows here, AGREE in parity\AGREE.tsv
+run_resolver_version_guard.ps1 -> TDLT4cs5ResolverVersionGuardTest.T1ResolverGuardCheck (7 runner labels; check-for-check) DELETED 2.2 PSF22E2 (exe-mode AGREE PASS/PASS; RED: see RED.tsv; callers moved to the native twin)

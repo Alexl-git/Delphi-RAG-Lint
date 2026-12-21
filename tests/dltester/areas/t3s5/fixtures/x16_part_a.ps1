@@ -12,9 +12,7 @@ function Get-NormBlock([string]$Guard) {
 function Say([string]$Id, [bool]$Ok) { Write-Output ('{0} {1}' -f $Id, $(if ($Ok) { 'PASS' } else { 'FAIL' })) }
 
 $blkE = Get-NormBlock 'run_extractor_version_guard.ps1'
-$blkR = Get-NormBlock 'run_resolver_version_guard.ps1'
 Say 'A0e' ($blkE.Length -gt 0)
-Say 'A0r' ($blkE.Length -gt 0 -and $blkE -eq $blkR)
 if ($blkE.Length -gt 0) {
   . ([scriptblock]::Create($blkE))
   $n = { param($s) ConvertTo-PascalCodeOnly $s }
@@ -32,4 +30,8 @@ if ($blkE.Length -gt 0) {
   Say 'A12' ((& $n "s:= '''`r`nabc // x`r`n''';") -ne (& $n "s:= '''`r`nabc // y`r`n''';"))
   Say 'A13' ((& $n "s:= '''`r`nabc { x }`r`n''';") -ne (& $n "s:= '''`r`nabc { y }`r`n''';"))
   Say 'A14' ((& $n "q:= '''';  // c") -eq (& $n "q:= '''';"))
+  # A0r (the resolver guard is native since 2.2): this extractor reducer on a corpus, input + output as base64, for the twin to compare with the native reducer.
+  $samples = @("a := 1; // note`r`nb := 2;", "a{x}b", "a (* x`r`n y *) b", "/// <summary>x</summary>`r`nprocedure P;", "{`$IFDEF X}a{`$ENDIF}", "(*`$I foo.inc*)", "s := '// not a comment';", "s := 'it''s'; // c", "a  :=`t1;", "s:= '''`r`nabc // x`r`n''';", "s:= '''`r`nabc { x }`r`n''';", "q:= '''';  // c")
+  $b64 = { param($s) [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string]$s)) }
+  for ($i = 0; $i -lt $samples.Count; $i++) { Write-Output ('S{0} {1} {2}' -f $i, (& $b64 $samples[$i]), (& $b64 (& $n $samples[$i]))) }
 }
