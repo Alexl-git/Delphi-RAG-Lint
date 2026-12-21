@@ -12,6 +12,7 @@ uses
   DLT.T220psfhelp.EngineCompanionsGuard,
   DLT.T220psfhelp.DeployedEngineStageGuard,
   DLT.T220psfhelp.DocsSurfaceHarvestLib,
-  DLT.T220psfhelp.ExeStartHintGuard;
+  DLT.T220psfhelp.ExeStartHintGuard,
+  DLT.T220psfhelp.EngineHoldGuard;
 
 end.

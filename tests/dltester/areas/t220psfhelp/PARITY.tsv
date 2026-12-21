@@ -106,3 +106,41 @@ autotest__run_exe_start_hint_guard	run_wiki_blocks is retired with frozen labels
 autotest__run_exe_start_hint_guard	run_with_hiding_rule is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	at least one listed guard still runs (all retired: delete this runner)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
 autotest__run_exe_start_hint_guard	helper: ordinary exit code gives no hint (negative control)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_engine_hold	with nothing set, --status reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	ide-release exits 0	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the hold is then observable	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and it reports a plausible remaining time	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the sentinel actually exists on disk	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	it is under %LOCALAPPDATA%, not %TEMP%	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	--resume exits 0	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and the hold is gone	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the sentinel file is removed too	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	clearing a hold that does not exist is a success	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an UNPARSEABLE sentinel reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an EMPTY sentinel reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an EXPIRED sentinel reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and the expired sentinel is tidied away	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	negative control: --status can still report TRUE	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an absurd --seconds is clamped to an hour, not honoured	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	runtime output does not claim a status tick	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	runtime output names the refusal and the killer	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the --help line for ide-release exists	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	--help does not claim a status tick	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	--help says the plugin will not respawn, and who does the killing	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	README.md: the ide-release description was found	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	README.md: does not overstate the verb as 'stop its/their children'	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	README.md: says the plugin will not respawn	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\AI-USAGE.md: the ide-release description was found	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\AI-USAGE.md: does not overstate the verb as 'stop its/their children'	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\AI-USAGE.md: says the plugin will not respawn	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\wiki\ide-release.md: the ide-release description was found	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\wiki\ide-release.md: does not overstate the verb as 'stop its/their children'	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\wiki\ide-release.md: says the plugin will not respawn	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	positive control: the OLD wording is rejected	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	positive control: text missing "respawn" is rejected	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	positive control: correct text still passes both	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the recovery script is present	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the recovery finished rather than hanging	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	it staged the file once the lock was released	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and it said the target was locked rather than failing silently	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	it did not try to launch a fresh file that is not an executable image	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
