@@ -10,6 +10,7 @@ implementation
 
 uses
   DLT.V210tailsd.ResolveOnlyScope,
-  DLT.V210tailsd.CycleVerifyCopies;
+  DLT.V210tailsd.CycleVerifyCopies,
+  DLT.V210tailsd.SafeDeleteStale;
 
 end.
