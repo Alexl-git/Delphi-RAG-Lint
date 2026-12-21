@@ -1,0 +1,37 @@
+# autodoc__run_doc_p3_idempotency_sweep	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R09 AGREE run
+SWEEP A: symbols enumerated from the index	static+runtime	1	
+SWEEP A: whole-file md5 is a FIXED POINT from cycle 2 (c2 == c3)	static+runtime	1	
+SWEEP A: whole-file md5 is a fixed point from cycle ONE (c1 == c2)	static+runtime	1	
+SWEEP A: cycle-3 apply reports no edits	static+runtime	1	
+SWEEP A: EVERY symbol block is a fixed point from cycle 2	static+runtime	1	
+SWEEP A: the set of symbols that settle at cycle 2 is EXACTLY the pinned set	static+runtime	1	
+SWEEP B: symbols enumerated from the index	static+runtime	1	
+SWEEP B: whole-file md5 is a FIXED POINT from cycle 2 (c2 == c3)	static+runtime	1	
+SWEEP B: cycle-2 apply reports no edits (the binding criterion: a 2nd apply is a zero-byte diff)	static+runtime	1	
+SWEEP B: cycle-3 apply reports no edits	static+runtime	1	
+SWEEP B: EVERY symbol block is a fixed point from cycle 2	static+runtime	1	
+SWEEP B: EVERY symbol block is a fixed point from cycle 1 (nothing settles late)	static+runtime	1	
+SWEEP C: symbols enumerated from the index	static+runtime	1	
+SWEEP C: EVERY symbol reaches a fixed point from cycle 2 under --qname-scoped apply	static+runtime	1	
+SWEEP C: <*> present in the sweep	static	1	SKIP-ARM not printed in the seed run
+SWEEP C CRITICAL: <*> reaches a fixed point (c2 == c3, no unbounded growth)	static+runtime	6	
+SWEEP C CRITICAL: <*> cycle-2 apply makes NO edit	static+runtime	6	
+SWEEP C BRANCH: <*> cycle-1 action is pinned (<*>)	static	1	SKIP-ARM not printed in the seed run
+SWEEP C CONTROL: <*> still converges at cycle 1 (repair branch, unperturbed)	static+runtime	2	
+SWEEP C BRANCH: <*> cycle-1 action is pinned (extended)	static+runtime	8	
+SWEEP C: ValuePlusEmptyRemarks present in the sweep	static	1	SKIP-ARM not printed in the seed run
+SWEEP C NON-DESTRUCTIVE: ValuePlusEmptyRemarks reaches a fixed point	static+runtime	1	
+SWEEP C NON-DESTRUCTIVE: the unmodeled hand-written <value> tag SURVIVES all 3 cycles	static+runtime	1	
+SWEEP C NON-DESTRUCTIVE: the <value> tag appears exactly once (not duplicated either)	static+runtime	1	
+SWEEP C: NoCommentAtAll present in the sweep	static	1	SKIP-ARM not printed in the seed run
+SWEEP C GUARD NOT OVER-BROAD: NoCommentAtAll GAINS a comment on cycle 1	static+runtime	1	
+SWEEP C GUARD NOT OVER-BROAD: ...and is then a fixed point from cycle 2	static+runtime	1	
+SWEEP C GUARD NOT OVER-BROAD: a real facts block was written for NoCommentAtAll	static+runtime	1	
+SWEEP C GUARD NOT OVER-BROAD: exactly ONE facts fence for NoCommentAtAll	static+runtime	1	
+SWEEP C: GappedEmptyRemarks present in the sweep	static	1	SKIP-ARM not printed in the seed run
+SWEEP C GAPPED: GappedEmptyRemarks reaches a fixed point	static+runtime	1	
+<*>: every emitted /// line is 7-bit ASCII	static+runtime	2	
+SWEEP D: <*> CONVERGES (md5 c2 == c3)	static+runtime	2	
+SWEEP D FIXED (T3h): <*> cycle 2 is IDENTICAL to cycle 1 -- the disclosed residue is gone	static+runtime	2	
+SWEEP D FIXED (T3h): <*> cycle-2 apply makes NO edit	static+runtime	2	
+SWEEP D FIXED (T3h): <*> --strip RESTORES the pristine bytes -- the round-trip holds	static+runtime	2	
