@@ -223,6 +223,8 @@
         </DCCReference>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractConst.pas"/>
         <DCCReference Include="DragLint.Plugin.SafeDeleteSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.PrefillQName.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorRun.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.SafeDelete.pas"/>
         <DCCReference Include="DragLint.Plugin.ExtractConstSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.MoveMemberSpec.pas"/>

@@ -114,12 +114,12 @@ begin
     lForm.Edit.SelStart:= Length(lForm.Edit.Text);
     lForm.Tree.Items[0].Selected:= True;
     lKey:= VK_RIGHT;
-    lForm.ProcessKey(lKey, []);
+    lForm.ProcessKey(lKey);
     Assert.IsTrue(lForm.Tree.Items[0].Expanded, 'Right opens the group');
     Assert.AreEqual(0, Integer(lKey), 'key consumed');
     lForm.Edit.SelStart:= 0;
     lKey:= VK_LEFT;
-    lForm.ProcessKey(lKey, []);
+    lForm.ProcessKey(lKey);
     Assert.IsFalse(lForm.Tree.Items[0].Expanded, 'Left closes the group');
   finally
     lForm.Free;
@@ -140,11 +140,11 @@ begin
     if lForm.Tree.Items[0].Data = nil then
     begin
       lKey:= VK_DOWN;
-      lForm.ProcessKey(lKey, []);
+      lForm.ProcessKey(lKey);
       Assert.IsNotNull(lForm.Tree.Selected.Data, 'Down reached a command row');
     end;
     lKey:= VK_RETURN;
-    lForm.ProcessKey(lKey, []);
+    lForm.ProcessKey(lKey);
     Assert.AreEqual('Find Callers', FPicked, 'Enter ran the selected row');
     Assert.AreEqual(Integer(mrOk), Integer(lForm.ModalResult));
   finally
@@ -164,7 +164,7 @@ begin
     lForm.ApplyFilter('refactoring');
     lForm.Tree.Items[0].Selected:= True;
     lKey:= VK_RETURN;
-    lForm.ProcessKey(lKey, []);
+    lForm.ProcessKey(lKey);
     Assert.AreEqual('', FPicked, 'group row: no run');
     Assert.IsTrue(lForm.Tree.Items[0].Expanded, 'group row toggled open');
   finally
@@ -182,12 +182,12 @@ begin
     lForm.Edit.Text:= 'rename';
     Assert.IsTrue(lForm.Tree.Items.Count > 0, 'typing filtered');
     lKey:= VK_ESCAPE;
-    lForm.ProcessKey(lKey, []);
+    lForm.ProcessKey(lKey);
     Assert.AreEqual('', lForm.Edit.Text, 'first Esc clears');
     Assert.AreEqual(0, lForm.Tree.Items.Count);
     Assert.AreEqual(Integer(mrNone), Integer(lForm.ModalResult), 'first Esc does not close');
     lKey:= VK_ESCAPE;
-    lForm.ProcessKey(lKey, []);
+    lForm.ProcessKey(lKey);
     Assert.AreEqual(Integer(mrCancel), Integer(lForm.ModalResult), 'second Esc closes');
   finally
     lForm.Free;

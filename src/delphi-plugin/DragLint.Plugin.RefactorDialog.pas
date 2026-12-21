@@ -160,7 +160,7 @@ implementation
 uses
   System.Math,
   Vcl.Graphics,
-  DragLint.Plugin.RefactorForm; // dl:unit DragLint.Plugin.RefactorForm accepted -- REFACTOR_STALL_MS / REFACTOR_APPLY_STALL_MS are the stall budgets of RunRefactorCliAsync, which this unit calls
+  DragLint.Plugin.RefactorRun;
 
 const
   FORM_WIDTH = 920;

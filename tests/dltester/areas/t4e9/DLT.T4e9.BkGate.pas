@@ -151,7 +151,7 @@ begin
   var Fx: TT4e9Fx:= TT4e9Fx.Create('t4e9bkgate');
   try
     try
-      var Rf: string:= TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(PLUGIN_SRC), 'DragLint.Plugin.RefactorForm.pas'));
+      var Rf: string:= TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(PLUGIN_SRC), 'DragLint.Plugin.RefactorRun.pas'));
       var M: TMatch:= TRegEx.Match(Rf, 'REFACTOR_APPLY_STALL_MS\s*=\s*(\d+)', [roIgnoreCase]);
       FRec.Add(C_B20A, M.Success and (StrToInt(M.Groups[1].Value) > STALL_MIN_MS), M.Value);
       { 2.1 F05: both dialogs are the shared TRefactorDialog; its one Apply run takes the long budget }

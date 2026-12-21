@@ -33,7 +33,7 @@ type
     [SetupFixture] procedure SetupFixture;
     /// <summary>Drops the work folder.</summary>
     [TearDownFixture] procedure TearDownFixture;
-    /// <summary>tools/list offers the seven plan tools with closed schemas and no apply, plan or project argument.</summary>
+    /// <summary>tools/list offers every tool of PLAN_TOOLS with closed schemas and no apply, plan or project argument.</summary>
     [Test] procedure ToolsList_HasThePlanTools;
     /// <summary>An apply argument is refused with -32602 on every plan tool.</summary>
     [Test] procedure ApplyArgument_IsRefused;

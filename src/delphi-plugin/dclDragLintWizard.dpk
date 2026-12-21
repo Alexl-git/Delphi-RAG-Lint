@@ -171,6 +171,8 @@ contains
   DragLint.Plugin.Cmd.FindUsagesScope in 'DragLint.Plugin.Cmd.FindUsagesScope.pas',
   DragLint.Plugin.Cmd.ExtractConst in 'DragLint.Plugin.Cmd.ExtractConst.pas',
   DragLint.Plugin.SafeDeleteSpec in 'DragLint.Plugin.SafeDeleteSpec.pas',
+  DragLint.Plugin.PrefillQName in 'DragLint.Plugin.PrefillQName.pas',
+  DragLint.Plugin.RefactorRun in 'DragLint.Plugin.RefactorRun.pas',
   DragLint.Plugin.Cmd.SafeDelete in 'DragLint.Plugin.Cmd.SafeDelete.pas',
   DragLint.Plugin.ExtractConstSpec in 'DragLint.Plugin.ExtractConstSpec.pas',
   DragLint.Plugin.MoveMemberSpec in 'DragLint.Plugin.MoveMemberSpec.pas',

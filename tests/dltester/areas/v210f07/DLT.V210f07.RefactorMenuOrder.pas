@@ -21,6 +21,8 @@ type
     [Test] procedure RefactorSubmenuFollowsOwnerOrder;
     /// <summary>The order check has teeth: an out-of-order caption list is refused (positive control of the comparison).</summary>
     [Test] procedure OrderCheckRejectsAWrongOrder;
+    /// <summary>Every Refactor command names its own AfterCaption: no two commands hang from the same item, so the order does not depend on registration order.</summary>
+    [Test] procedure RefactorAfterCaptionsAreAChain;
     /// <summary>The old Editor.pas Enum Helper handler and menu line are gone and the new command is visible.</summary>
     [Test] procedure OldEnumHelperItemRetiredAndNewOneVisible;
     /// <summary>No Editor.pas Refactor item calls the silent Save All (DLSaveAllIfApply in an Invoke of the old items).</summary>
@@ -164,6 +166,25 @@ begin
   var Got:= BuiltRefactorCaptions;
   Assert.AreEqual('', OrderComplaint(Got), string.Join(' | ', Got));
   Assert.IsTrue(Length(Got) >= 7, 'at least the seven items of this base: ' + string.Join(' | ', Got));
+end;
+
+/// Empty string when no AfterCaption occurs twice in pAnchors; else the first repeated one.
+function RepeatedAnchor(const pAnchors: TArray<string>): string;
+begin
+  Result:= '';
+  for var i:= 0 to High(pAnchors) do
+    for var j:= i + 1 to High(pAnchors) do
+      if (pAnchors[i] <> '') and (pAnchors[i] = pAnchors[j]) then Exit(pAnchors[i]);
+end;
+
+procedure TDLV210F07RefactorMenuOrderTest.RefactorAfterCaptionsAreAChain;
+begin
+  var Anchors: TArray<string>:= nil;
+  for var Row in RefactorRows do
+    Anchors:= Anchors + [Row.AfterCaption];
+  Assert.AreEqual('', RepeatedAnchor(Anchors), 'two Refactor commands share one AfterCaption');
+  Assert.IsTrue(Length(Anchors) >= 7, 'positive control: the Refactor rows were read');
+  Assert.AreEqual('Extract Constant', RepeatedAnchor(['Extract Constant', 'Rename', 'Extract Constant']));
 end;
 
 procedure TDLV210F07RefactorMenuOrderTest.OrderCheckRejectsAWrongOrder;
