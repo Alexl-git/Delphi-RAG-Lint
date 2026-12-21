@@ -1,7 +1,7 @@
 unit DLT.T3s2.FpTailFacts;
 
 /// <summary>Twin of run_v163_fp_tail_facts.ps1 (1.63 FP-TAIL163, the fact-based part, X6-1 refs.access_mode): global-formatsettings-modified also reports `Inc(FormatSettings.X)` (readwrite) and `TakeVar(FormatSettings.X)` (var argument) when the index carries access_mode, stays silent on reads, on `@FormatSettings.X` and on a LOCAL named FormatSettings; find-callers tags a member-access site [readwrite] / [var]; a pre-1.63 DB (built by an older engine) keeps the new arm silent.</summary>
-/// <remarks>Same checks as the runner (G SANITY, G1-G5, G5 CONTROL, C1-C3 = 10, plus P0 = 11 tests). P0 needs an engine OLDER than 1.63 (DRAGLINT_OLD_EXE resolved by tests\autotest\lib\OldEngineBelow.ps1, as the runner); without one the runner prints [SKIP] and so does the twin (Assert.Pass('SKIP...'), listed SKIP-ONLY in TWINNED.txt). The engine is the HERMETIC engine copy (the runner's Get-HermeticEngine), SPAWNED, with --library-db none as the runner; the 57-line unit fsw.pas is the runner's array of lines. Category t3s2.</remarks>
+/// <remarks>Same checks as the runner (G SANITY, G1-G5, G5 CONTROL, C1-C3 = 10, plus P0 = 11 tests). P0 needs an engine OLDER than 1.63 and, since 2.0 (UPGRADE20), expects lint-all to refuse that DB with the older-index sentence; it (DRAGLINT_OLD_EXE resolved by tests\autotest\lib\OldEngineBelow.ps1, as the runner); without one the runner prints [SKIP] and so does the twin (Assert.Pass('SKIP...'), listed SKIP-ONLY in TWINNED.txt). The engine is the HERMETIC engine copy (the runner's Get-HermeticEngine), SPAWNED, with --library-db none as the runner; the 57-line unit fsw.pas is the runner's array of lines. Category t3s2.</remarks>
 
 interface
 
@@ -43,7 +43,7 @@ uses
 
 const
   Rule = 'global-formatsettings-modified';
-  P0Id = 'P0: pre-1.63 DB (built by -OldExe): the fact arm is silent, the .scm arm still fires';
+  P0Id = 'P0: pre-1.63 DB (built by -OldExe): lint-all stops with the older-index sentence, exit 2 (2.0 UPGRADE20)';
   /// <summary>The runner's $pas array, line by line (lines 1-57).</summary>
   FswLines: array[0..56] of string = (
     'unit fsw;', '', 'interface', '', 'uses', '  System.SysUtils;', '',
@@ -109,8 +109,10 @@ begin
     begin
       var Db0: string:= Fx.P('fsw-old.sqlite');
       TDLProcess.Run(Old, ['index', Fx.P('src'), '--db', Db0, '--library-db', 'none'], Fx.P('src'), 600000);  // dl:ok large-magic-number@c2a0, magic-literal@c2a0 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
-      var Rows0: TArray<TTwinFind>:= TT3.Finds(Fx, ['lint-all', '--db', Db0, '--library-db', 'none'], True);
-      FRec.Add(P0Id, (TT3s2.CountAt(Rows0, Rule, 31) + TT3s2.CountAt(Rows0, Rule, 41) = 0) and (TT3s2.CountAt(Rows0, Rule, 36) >= 1), 'findings=' + IntToStr(Length(Rows0)));  // dl:ok large-magic-number@d1ac, magic-literal@d1ac -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
+      // 2.0 UPGRADE20 (f750a3742): an index without a table a rule lane reads (a pre-1.63 DB has no symbol_extras) stops lint-all with
+      // the older-index sentence and the index command, instead of the 1.63-1.70 degraded run (fact arm silent, .scm arm firing).
+      var R0: TDLProcResult:= TT3.Go(Fx, ['lint-all', '--db', Db0, '--library-db', 'none'], True);
+      FRec.Add(P0Id, (R0.ExitCode = 2) and R0.Both.Contains('this index was built by an older drag-lint'), 'exit=' + IntToStr(R0.ExitCode) + ' ' + R0.Both);  // dl:ok magic-literal -- REVIEWED 2026-12-20 v200: exit 2 = the documented stale-index refusal
     end;
   finally
     Fx.Free;

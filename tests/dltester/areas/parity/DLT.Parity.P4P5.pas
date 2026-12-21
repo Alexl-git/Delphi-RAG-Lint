@@ -36,6 +36,8 @@ type
     Spawns: Int64;
     /// <summary>Column 10: in-process engine runs during the test.</summary>
     InProc: Int64;
+    /// <summary>Column 6 is SKIP: the test did not run its checks (e.g. a missing archived engine), so it is no spawn evidence either way.</summary>
+    Skipped: Boolean;
   end;
 
   /// <summary>One string literal of a harness unit that names the PowerShell exe.</summary>
@@ -118,6 +120,7 @@ const
   RESULTS_MIN_COLS = 10;
   COL_RUNID = 1;
   COL_NAME = 4;
+  COL_STATUS = 5;
   COL_MSG = 7;
   COL_SPAWNS = 8;
   COL_INPROC = 9;
@@ -186,6 +189,7 @@ begin
       E.Name:= C[COL_NAME];
       E.Spawns:= StrToInt64Def(C[COL_SPAWNS], 0);
       E.InProc:= StrToInt64Def(C[COL_INPROC], 0);
+      E.Skipped:= SameText(C[COL_STATUS].Trim, 'SKIP');
       if not Newest.ContainsKey(E.Name) then Order.Add(E.Name);
       Newest.AddOrSetValue(E.Name, E);
     end;
@@ -223,19 +227,24 @@ begin
     end;
     var Seen: Integer:= 0;
     var Spawned: Int64:= 0;
+    var SkippedLines: Integer:= 0;
     for var E: TDLP4Line in pEvidence do
     begin
       if not TestMatches(E.Name, Row[PAR_TEST].Trim) then Continue;
-      Inc(Seen);
       Inc(Spawned, E.Spawns);
       if E.InProc > 0 then
         Result:= Result + [Format('P4 %s: %s ran the engine in-process %d time(s) in exe mode', [Who, E.Name, E.InProc])];
+      { 2.0: a SKIP line ran no checks (no archived engine, no real DB): it proves neither a spawn nor its absence }
+      if E.Skipped then
+        Inc(SkippedLines)
+      else
+        Inc(Seen);
     end;
     { A provider test (one [Test] with many cases) does its engine work once, in [SetupFixture]: the harness books it to the
       first case, so the spawn evidence is the SUM over the test's lines, not each case. }
     if (Seen > 0) and (Spawned <= 0) then
       Result:= Result + [Format('P4 %s: spawned no child in exe mode (engine_spawns=0 over %d line(s))', [Who, Seen])];
-    if Seen = 0 then
+    if (Seen = 0) and (SkippedLines = 0) then
       Result:= Result + [Format('P4 %s: no exe-mode results line', [Who])];
   end;
 end;
