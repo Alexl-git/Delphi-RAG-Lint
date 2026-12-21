@@ -63,13 +63,15 @@ them, and `DL:UNMASK` inside one comment keeps that comment as written. What exa
 it hangs on: [Graph Rationale Nodes](Graph-Rationale-Nodes.md).
 ## Documents outside the index: `--with-docs`
 
-The text layer above covers only what the index read: the `.md`, config, SQL and PDF files beside the project file. `--with-docs <dir|file|glob>` (with `--format json` or `graphify`) reads more documents at export time -- a `docs` tree elsewhere, a wiki checkout -- and links them to the units **and symbols** they name. Nothing is stored in the index.
+The text layer above covers only what the index read: the `.md`, config, SQL and PDF files beside the project file. `--with-docs <dir|file|glob>` (with `--format json`, `html`, `graphify` or `cypher`) reads more documents at export time -- a `docs` tree elsewhere, a wiki checkout -- and links them to the units **and symbols** they name. Nothing is stored in the index.
 
-* Read: `.md`, `.markdown`, `.txt`, in path order; a folder is searched with its subfolders, a glob (`docs\*.md`) in its folder and the subfolders. Other files, files over 4 MiB and files with a NUL byte are not read and are counted (`skipped_files`). Fenced code blocks are not read.
+* Read: `.md`, `.markdown`, `.txt`, `.sql`, `.ini`, `.json` and `.pdf`, in path order; a folder is searched with its subfolders, a glob (`docs\*.md`) in its folder and the subfolders. Other files, files over 4 MiB and files with a NUL byte are not read and are counted (`skipped_files`). Fenced code blocks are not read.
 * Nodes: one `document` per file, one `section` per Markdown heading (graphify: sections only at `--level symbol`).
 * A name links only when the index declares exactly one entity of that name (the overloads of one routine count as one): an exact qualified name (`MyUnit.TWidget.Run`, also in plain prose) links `certain` (graphify EXTRACTED); the only match of a backticked bare or partly qualified name (`TWidget`, `TWidget.Run()`) links `inferred` (graphify INFERRED). A backticked name with several candidates makes no link and is counted (`dropped_ambiguous`, names in `doc_dropped`); one nothing declares is counted as `unknown`. A dotted word in prose that is not a qualified name (`README.md`, `e.g.`) is ignored.
+* `.sql`, `.ini` and `.json` files have no backticks: every bare identifier (or dotted chain) is a mention and links `inferred` only when the index declares exactly one entity of that name, so a table or routine named in a `.sql` file links to its symbol. A bare word with several candidates or none is skipped silently (not counted). No sections, no fenced-block rule. A `.pdf` is one `document` node with the file name and its `/Title` (plain ASCII only); its text is never read and it links nothing.
+* html: the page gets a list of the documents, sections and their links (section `dl-docs`) beside the text layer; the JSON data block carries the same `doc_*` members as `--format json`.
 * json: `doc_nodes`, `doc_links` (from, to = the declaring file, unit, qname, kind, name, confidence, line, weight), `doc_counts`, `doc_dropped`. graphify: `document` nodes, `contains` document -> section, `references` (context `mentions`) node -> symbol, and `drag_lint.doc_links` counts in the header. stderr gets one summary line.
-* Other formats, and a path that does not exist, end with exit code 2 and write no file.
+* `dot`, `mermaid`, `graphml` and `obsidian`, and a path that does not exist, end with exit code 2 and write no file.
 
 ```text
 drag-lint graph --db app.sqlite --format graphify --with-docs ..\docs --output graph.json
