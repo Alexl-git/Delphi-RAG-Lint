@@ -11322,6 +11322,61 @@
       "verb": "index",
       "group": "Indexing",
       "groupId": "indexing",
+      "entry": "index-workers",
+      "title": "Index on several extraction threads",
+      "about": "Parses and extracts files on N worker threads while one writer stores them in walk order, so the index rows are those of a one-thread run",
+      "wikiPage": "index-workers",
+      "usage": "index <folder> | --project <file.dproj> | --all --db <file.sqlite> [--workers N]",
+      "summary": "see wiki page: index-workers",
+      "writes": true,
+      "params": [
+        {
+          "name": "",
+          "arg": "<folder>",
+          "kind": "path-dir",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<file.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--all",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--workers",
+          "arg": "N",
+          "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["<folder>"],
+            ["--project"],
+            ["--all"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "index",
+      "group": "Indexing",
+      "groupId": "indexing",
       "entry": "rebuild-index-for-this-project",
       "title": "Rebuild Index for This Project",
       "about": "Walks a project's .dproj compile closure and (re)builds its index",

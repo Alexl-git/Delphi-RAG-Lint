@@ -187,7 +187,7 @@ begin
       for var T: string in Tables do
       begin
         Cols.Clear;
-        Q.Open('SELECT name FROM pragma_table_info(''' + T + ''')');  // dl:ok query-in-loop -- REVIEWED 2026-12-20 PARWALK2: one column list per table of a scratch DB
+        Q.Open('SELECT name FROM pragma_table_info(''' + T + ''')');  // dl:ok query-in-loop@5ec1 -- REVIEWED 2026-12-20 PARWALK2: one column list per table of a scratch DB
         while not Q.Eof do
         begin
           if not ((T = 'files') and (Q.Fields[0].AsString = 'parsed_at')) then
@@ -277,7 +277,7 @@ begin
       FExit[I]:= R.ExitCode;
     end;
     SetEnv(ENV_JITTER, '');
-    for var I: Integer:= 1 to 3 do
+    for var I: Integer:= 1 to High(WORKER_COUNTS) do
       FDiff[I]:= CompareDbs(DbOf(0), DbOf(I));
     FBaseFiles:= FileRows(DbOf(0));
 

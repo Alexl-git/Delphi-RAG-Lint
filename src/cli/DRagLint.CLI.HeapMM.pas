@@ -33,6 +33,7 @@ const
   WORKERS_FLAG = '--workers';
   ENV_BUF_CHARS = 32;
   CPU_RESERVE  = 2; { TIndexer.SetWorkers keeps this many logical processors free }
+  DECIMAL_BASE = 10;
 
 var
   GHeap     : THandle;
@@ -43,9 +44,9 @@ begin
   Result:= GInstalled;
 end;
 
-function HeapGetMem(Size: NativeInt): Pointer;
+function HeapGetMem(ASize: NativeInt): Pointer;
 begin
-  Result:= HeapAlloc(GHeap, 0, Size);
+  Result:= HeapAlloc(GHeap, 0, ASize);
 end;
 
 function HeapFreeMem(P: Pointer): Integer;
@@ -53,14 +54,14 @@ begin
   Result:= if HeapFree(GHeap, 0, P) then 0 else 1;
 end;
 
-function HeapReallocMem(P: Pointer; Size: NativeInt): Pointer;
+function HeapReallocMem(P: Pointer; ASize: NativeInt): Pointer;
 begin
-  Result:= HeapReAlloc(GHeap, 0, P, Size);
+  Result:= HeapReAlloc(GHeap, 0, P, ASize);
 end;
 
-function HeapAllocMem(Size: NativeInt): Pointer;
+function HeapAllocMem(ASize: NativeInt): Pointer;
 begin
-  Result:= HeapAlloc(GHeap, HEAP_ZERO_MEMORY, Size);
+  Result:= HeapAlloc(GHeap, HEAP_ZERO_MEMORY, ASize);
 end;
 
 function HeapNoLeakRegistry(P: Pointer): Boolean;
@@ -76,7 +77,7 @@ begin
   while (P^ >= '0') and (P^ <= '9') do
   begin
     if Result < 0 then Result:= 0;
-    if Result < MaxInt div 10 then Result:= Result * 10 + (Ord(P^) - Ord('0'));
+    if Result < MaxInt div DECIMAL_BASE then Result:= Result * DECIMAL_BASE + (Ord(P^) - Ord('0'));
     Inc(P);
   end;
 end;
@@ -107,7 +108,7 @@ begin
   if P = nil then Exit;
   while P^ <> #0 do
   begin
-    if ((P = GetCommandLineW) or ((P - 1)^ = ' ') or ((P - 1)^ = #9)) and ArgIs(P, WORKERS_FLAG) then
+    if ((P = GetCommandLineW) or ((P - 1)^ = ' ') or ((P - 1)^ = #9)) and ArgIs(P, WORKERS_FLAG) then  // dl:ok pchar-arithmetic -- REVIEWED 2026-12-20 PARWALK2: the raw command line before the first allocation: no string type may be made yet; P > the buffer start is checked first
     begin
       Inc(P, Length(WORKERS_FLAG));
       while (P^ = ' ') or (P^ = #9) do Inc(P);

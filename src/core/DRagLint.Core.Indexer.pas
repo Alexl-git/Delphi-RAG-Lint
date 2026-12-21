@@ -1187,7 +1187,7 @@ var
   /// when another unit did, else "rtl").</summary>
   /// <remarks>Set once by the host at start (the CLI: "process heap" when DRagLint.CLI.HeapMM switched);
   /// read in this unit's finalization.</remarks>
-  GIndexMemoryManagerName: string;
+  GIndexMemoryManagerName: string;  // dl:ok mutable-global-variable -- REVIEWED 2026-12-20 PARWALK2: written once by the host before any index work, read in this unit's finalization; no thread writes it
 
 implementation
 
@@ -1214,6 +1214,9 @@ uses
 const
   BYTES_PER_KB = 1024; { GH #26: the size-skip warning and OversizeSkipped entries report whole KB }
   WORKER_QUEUE_SLOTS = 4096; { 2.1 PARWALK2: files handed to the workers but not taken yet }
+  XORSHIFT_A = 13; { 2.1 PARWALK2: Marsaglia's xorshift32 triple (the jitter seam's generator) }
+  XORSHIFT_B = 17;
+  XORSHIFT_C = 5;
   JITTER_SEED_STEP = 7919; { 2.1 PARWALK2: one jitter seed per worker (a prime; small, so no overflow check fires) }
 
 type
@@ -4240,9 +4243,9 @@ begin
       try
         if FJitterMs > 0 then
         begin
-          FSeed:= FSeed xor (FSeed shl 13);
-          FSeed:= FSeed xor (FSeed shr 17);
-          FSeed:= FSeed xor (FSeed shl 5);
+          FSeed:= FSeed xor (FSeed shl XORSHIFT_A);
+          FSeed:= FSeed xor (FSeed shr XORSHIFT_B);
+          FSeed:= FSeed xor (FSeed shl XORSHIFT_C);
           TThread.Sleep(FSeed mod Cardinal(FJitterMs + 1)); { test seam: workers finish out of walk order }
         end;
         if (FFailLeaf <> '') and SameText(ExtractFileName(P.Job.Path), FFailLeaf) then

@@ -80,6 +80,7 @@ Build and maintain the per-project and library indexes.
 | [Include-file indexing and IF evaluation](inc-indexing) | `index` |  |
 | [Index a project against its active build config](index-build-config) | `index` |  |
 | [Index DB schema reference](Index-DB-Schema) | `schema`; `sql` |  |
+| [Index on several extraction threads](index-workers) | `index` |  |
 | [Library bindings for bare reads, paren-less calls and function-result receivers](library-first-resolve) | `usages`; `index` |  |
 | [Library path of the project's Delphi](target-bds-library-path) | `index`; `reconcile-project` |  |
 | [migrate-dbs](migrate-dbs) | `migrate-dbs`; drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG... |  |
