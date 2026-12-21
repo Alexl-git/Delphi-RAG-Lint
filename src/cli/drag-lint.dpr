@@ -654,6 +654,7 @@ uses
   DRagLint.Refactor.RedundantCast in '..\refactor\DRagLint.Refactor.RedundantCast.pas',
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
   DRagLint.Refactor.ScratchGate in '..\refactor\DRagLint.Refactor.ScratchGate.pas',
+  DRagLint.Refactor.GateBaselineCache in '..\refactor\DRagLint.Refactor.GateBaselineCache.pas',
   DRagLint.Refactor.VerbShape in '..\refactor\DRagLint.Refactor.VerbShape.pas',
   DRagLint.Refactor.Preview in '..\refactor\DRagLint.Refactor.Preview.pas',
   DRagLint.Refactor.ExtractInterface in '..\refactor\DRagLint.Refactor.ExtractInterface.pas',

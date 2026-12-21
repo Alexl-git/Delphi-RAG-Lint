@@ -267,6 +267,9 @@ type
     RollbackFailed: Boolean;
     /// <summary>The baseline build.</summary>
     Baseline: TBuildOutcome;
+    /// <summary>2.2 FIXERGATE: True when build 1 was NOT run: the source tree is the one the last gated run's build 2 compiled clean
+    /// (GateBaselineCache), so its messages stand in for build 1; Baseline.Seconds is 0. The after-build always runs.</summary>
+    BaselineCached: Boolean;
     /// <summary>The after gate.</summary>
     After: TCompileAfterResult;
     /// <summary>What was written, and the backups.</summary>
@@ -745,7 +748,7 @@ implementation
 uses
   System.IOUtils, System.StrUtils, System.RegularExpressions, System.Diagnostics, System.Math,
   System.Generics.Collections,
-  DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;
+  DRagLint.Convert.Backup, DRagLint.Core.StudioEnv, DRagLint.Refactor.GateBaselineCache, DRagLint.Refactor.TextEdit, DRagLint.Diagnostics.CompileCheck;
 
 const
   CDefaultPlatform = 'win64';
@@ -1186,7 +1189,7 @@ function GateMessageReport(const pOutcome: TGateOutcome): TArray<string>;
 begin
   Result:= nil;
   if pOutcome.BeforeBuilt then
-    Build('build 1', 'before the write', pOutcome.BeforeMessages,
+    Build('build 1', if pOutcome.BaselineCached then 'before the write, reused: no source changed since the last gated build' else 'before the write', pOutcome.BeforeMessages,
       if pOutcome.AfterBuilt or pOutcome.Applied then nil else pOutcome.Baseline.Errors, Result);
   if pOutcome.AfterBuilt then
     Build('build 2', 'after the write', pOutcome.AfterMessages, if pOutcome.Applied then nil else pOutcome.After.Errors, Result);
@@ -1640,6 +1643,8 @@ begin
   GRsVars  := pReq.RsVars;
   var Dir:= IncludeTrailingPathDelimiter(pReq.LogDir);
   var AfterFailed:= 'the project';
+  var CacheFile:= '';  // the baseline cache entry file; '' = no cache for this run
+  var Print:= '';      // the source tree's fingerprint when the baseline was taken
   var Touched: TArray<string>:= nil;
   var Created: TArray<string>:= nil;
   var Wanted:= TDictionary<string, TBytes>.Create;
@@ -1672,7 +1677,15 @@ begin
         Outcome.Detail := 'the RAD Studio build environment was not found (' + BuildEnvBat + '): the compile gate cannot run; nothing written';
         Exit(Outcome);
       end;
-      Outcome.Baseline:= RunMsBuild(pReq.Project, pReq.Platform, Dir + 'baseline.log', 'baseline build');
+      { 2.2 FIXERGATE: build 1 is the last gated run's build 2 when no source file changed since (GateBaselineCache) }
+      CacheFile:= if Length(pReq.AlsoProjects) = 0 then GateCacheFile(pReq.Project, pReq.Platform) else '';
+      if CacheFile <> '' then Print:= GateTreeFingerprint(pReq.Project);
+      Outcome.BaselineCached:= (CacheFile <> '') and TryLoadGateBaseline(CacheFile, Print, Outcome.Baseline);
+      if not Outcome.BaselineCached then
+      begin
+        Outcome.Baseline:= RunMsBuild(pReq.Project, pReq.Platform, Dir + 'baseline.log', 'baseline build');
+        if CacheFile <> '' then StoreGateBaseline(CacheFile, Print, Outcome.Baseline);
+      end;
       Outcome.BeforeBuilt   := not Outcome.Baseline.TimedOut;
       Outcome.BeforeMessages:= Outcome.Baseline.Messages;
       if not Outcome.Baseline.Ok and (Outcome.Baseline.TimedOut or not pReq.BaselineMayFail) then
@@ -1780,6 +1793,14 @@ begin
     end;
     if ProofRefused(ProofLog) then Exit(Outcome);  // the build proof (GATE-A): did build 2 compile every rewritten file?
     Outcome.Applied:= True;
+    { the tree as it is now, proof lines out, was just built clean: the next gated run's build 1 }
+    if CacheFile <> '' then
+    begin
+      var Built:= Default(TBuildOutcome);
+      Built.Ok:= True;
+      Built.Messages:= Outcome.AfterMessages;
+      StoreGateBaseline(CacheFile, GateTreeFingerprint(pReq.Project), Built);
+    end;
     Outcome.NewMessages:= NewCompilerMessages(Outcome.BeforeMessages, Outcome.AfterMessages, Outcome.GoneMessages);
   finally
     Marks.Free;
