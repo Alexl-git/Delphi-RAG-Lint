@@ -7,6 +7,9 @@ unit DRagLint.Graph.DocLinks;
   names exactly one entity (one qualified name in one file): an exact qualified name is `certain`, a backticked bare or
   partly qualified name is `inferred`. A backticked name with several candidates is dropped and counted, one with none
   is counted as unknown; nothing is guessed. A prose chain that is not an exact qualified name is ignored.
+  2.2 (GRAPHDOCS3): .sql, .ini and .json files are read too, and a bare identifier in them links when the index declares
+  exactly one entity of that name (the words of such a file carry no backticks; an ambiguous or unknown word is not counted).
+  A .pdf is one document node, file name and /Title only; its text is never read.
   Design: docs\superpowers\specs\2026-12-21-graph-doc-links-design.md. }
 
 interface
@@ -45,6 +48,9 @@ type
     Name: string;
     /// <summary>True when it stood in backticks.</summary>
     Backticked: Boolean;
+    /// <summary>True for a bare word of a .sql, .ini or .json file: it links on a unique match and is never counted as
+    /// dropped or unknown.</summary>
+    Plain: Boolean;
   end;
 
   /// <summary>One document node -> one indexed entity.</summary>
@@ -107,14 +113,23 @@ type
     /// <param name="pSpec">A folder (searched with its subfolders), one file, or a folder\mask glob (the mask is
     /// applied in the folder and its subfolders).</param>
     /// <exception cref="EDocLinks">Raised when pSpec is neither an existing file, folder nor a glob in one.</exception>
-    /// <remarks>Only .md, .markdown and .txt are read; any other file, one over MAX_DOC_BYTES and one holding a NUL byte
-    /// is counted in Skipped. Files are read in path order.</remarks>
+    /// <remarks>Only .md, .markdown, .txt, .sql, .ini, .json and .pdf are read; any other file, one over MAX_DOC_BYTES and
+    /// a text file holding a NUL byte is counted in Skipped. A .pdf becomes one document node (file name, /Title when it
+    /// has a plain one) and nothing else. Files are read in path order.</remarks>
     procedure Scan(const pSpec: string);
     /// <summary>Adds one document from its text.</summary>
     /// <param name="pPath">Path shown in the output (relative, '/').</param>
     /// <param name="pFullPath">The file as read.</param>
     /// <param name="pText">The document text; Markdown headings make sections unless pPath ends in .txt.</param>
     procedure AddText(const pPath, pFullPath, pText: string);
+    /// <summary>Adds one document that has no readable text: a node with a title and no mentions.</summary>
+    /// <param name="pPath">Path shown in the output (relative, '/').</param>
+    /// <param name="pFullPath">The file as read.</param>
+    /// <param name="pTitle">The title shown; the file name when empty.</param>
+    procedure AddTitleOnly(const pPath, pFullPath, pTitle: string);
+    /// <summary>The text of the document layer of graph --format html.</summary>
+    /// <returns>One section with every document, section and link as a list, or '' when no document was read.</returns>
+    function HtmlLayer: string;
     /// <summary>Matches every mention against the index.</summary>
     /// <param name="pDbPath">An existing drag-lint index; opened read-only.</param>
     /// <remarks>Fills Links, Dropped, Unknown and DroppedNames. Call once.</remarks>
@@ -155,6 +170,7 @@ implementation
 
 uses
   System.Classes,
+  System.NetEncoding,
   System.IOUtils,
   System.StrUtils,
   System.Character,
@@ -165,7 +181,12 @@ uses
   DRagLint.Storage.FileMembership;
 
 const
-  DOC_EXTENSIONS: array[0..2] of string = ('.md', '.markdown', '.txt');
+  DOC_EXTENSIONS: array[0..6] of string = ('.md', '.markdown', '.txt', '.sql', '.ini', '.json', '.pdf');
+  MARKDOWN_EXTENSIONS: array[0..1] of string = ('.md', '.markdown');
+  PLAIN_EXTENSIONS: array[0..2] of string = ('.sql', '.ini', '.json');
+  PDF_EXTENSION = '.pdf';
+  PDF_TITLE_KEY = '/Title';
+  PDF_TITLE_MAX = 200;
   KIND_DOCUMENT = 'document';
   KIND_SECTION = 'section';
   FENCE = '```';
@@ -206,7 +227,7 @@ begin
 end;
 
 { The dotted chains of prose text: at least two identifiers joined by dots; a dot at the end (full stop) is not part. }
-procedure ProseChains(const pText: string; pOut: TList<TDocName>);
+procedure ProseChains(const pText: string; pOut: TList<TDocName>; pPlain: Boolean = False);
 begin
   var i: Integer:= 1;
   while i <= Length(pText) do
@@ -223,11 +244,11 @@ begin
         Inc(Stop);
         while (Stop <= Length(pText)) and IsIdentPart(pText[Stop]) do Inc(Stop);
       end;
-      if Dots > 0 then
+      if (Dots > 0) or pPlain then
       begin
-        var Name: TDocName;
+        var Name: TDocName:= Default(TDocName);
         Name.Name:= Copy(pText, Start, Stop - Start);
-        Name.Backticked:= False;
+        Name.Plain:= pPlain;
         pOut.Add(Name);
       end;
       i:= Stop;
@@ -257,7 +278,7 @@ begin
       if Span.EndsWith('()') then Span:= Span.Substring(0, Length(Span) - 2);
       if IsNameChain(Span) then
       begin
-        var Name: TDocName;
+        var Name: TDocName:= Default(TDocName);
         Name.Name:= Span;
         Name.Backticked:= True;
         Ticked.Add(Name);
@@ -271,6 +292,55 @@ begin
     Outside.Free;
     Prose.Free;
     Ticked.Free;
+  end;
+end;
+
+{ The bare words of a line of a .sql, .ini or .json file: identifiers and dotted chains, each one name. }
+function PlainNames(const pLine: string): TArray<TDocName>;
+begin
+  var Words: TList<TDocName>:= TList<TDocName>.Create;
+  try
+    ProseChains(pLine, Words, True);
+    Result:= Words.ToArray;
+  finally
+    Words.Free;
+  end;
+end;
+
+{ The title of a PDF: the literal string after the first /Title key, printable ASCII only, '' when there is none. }
+function PdfTitle(const pBytes: TBytes): string;
+begin
+  Result:= '';
+  var Text: string:= TEncoding.ANSI.GetString(pBytes);
+  var At: Integer:= Pos(PDF_TITLE_KEY, Text);
+  if At = 0 then Exit;
+  Inc(At, Length(PDF_TITLE_KEY));
+  while (At <= Length(Text)) and Text[At].IsWhiteSpace do Inc(At);
+  if (At > Length(Text)) or (Text[At] <> '(') then Exit;
+  Inc(At);
+  var Depth: Integer:= 1;
+  var Title: TStringBuilder:= TStringBuilder.Create;
+  try
+    while (At <= Length(Text)) and (Title.Length < PDF_TITLE_MAX) do
+    begin
+      var Ch: Char:= Text[At];
+      if (Ch = '\') and (At < Length(Text)) then
+      begin
+        Inc(At);
+        Ch:= Text[At];
+      end
+      else if Ch = '(' then Inc(Depth)
+      else if Ch = ')' then
+      begin
+        Dec(Depth);
+        if Depth = 0 then Break;
+      end;
+      if (Ch >= ' ') and (Ch <= '~') then Title.Append(Ch);
+      Inc(At);
+    end;
+    Result:= Title.ToString.Trim;
+  finally
+    Title.Free;
   end;
 end;
 
@@ -315,14 +385,16 @@ begin
   Doc.Parent:= -1;
   var DocAt: Integer:= FNodes.Add(Doc);
   Inc(FDocuments);
-  var WithSections: Boolean:= not SameText(ExtractFileExt(pPath), '.txt');
+  var Ext: string:= ExtractFileExt(pPath);
+  var WithSections: Boolean:= MatchText(Ext, MARKDOWN_EXTENSIONS);
+  var IsPlain: Boolean:= MatchText(Ext, PLAIN_EXTENSIONS);
   var Current: Integer:= DocAt;
   var InFence: Boolean:= False;
   var Lines: TArray<string>:= pText.Replace(#13, '').Split([#10]);
   for var i: Integer:= 0 to High(Lines) do
   begin
     var Line: string:= Lines[i];
-    if Line.TrimLeft.StartsWith(FENCE) then
+    if not IsPlain and Line.TrimLeft.StartsWith(FENCE) then
     begin
       InFence:= not InFence;
       Continue;
@@ -338,7 +410,7 @@ begin
       Section.Parent:= DocAt;
       Current:= FNodes.Add(Section);  // dl:ok assignment-narrows@d760 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     end;
-    for var Name: TDocName in DocNames(Line) do
+    for var Name: TDocName in (if IsPlain then PlainNames(Line) else DocNames(Line)) do
     begin
       var Mention: TMention;
       Mention.Node:= Current;
@@ -347,6 +419,18 @@ begin
       FMentions.Add(Mention);
     end;
   end;
+end;
+
+procedure TDocLinks.AddTitleOnly(const pPath, pFullPath, pTitle: string);
+begin
+  var Doc: TDocNode:= Default(TDocNode);
+  Doc.Path:= pPath;
+  Doc.FullPath:= pFullPath;
+  Doc.Kind:= KIND_DOCUMENT;
+  Doc.Title:= if pTitle <> '' then pTitle else ExtractFileName(pPath.Replace('/', PathDelim));
+  Doc.Parent:= -1;
+  FNodes.Add(Doc);
+  Inc(FDocuments);
 end;
 
 procedure TDocLinks.Scan(const pSpec: string);
@@ -387,6 +471,12 @@ begin
       Continue;
     end;
     var Bytes: TBytes:= TFile.ReadAllBytes(Full);
+    var Path: string:= (if Full.StartsWith(Base, True) then Full.Substring(Length(Base)) else Full).Replace(PathDelim, '/');
+    if SameText(ExtractFileExt(Full), PDF_EXTENSION) then
+    begin
+      AddTitleOnly(Path, Full, PdfTitle(Bytes));
+      Continue;
+    end;
     var Binary: Boolean:= False;
     for var B: Byte in Bytes do
       if B = 0 then
@@ -399,7 +489,6 @@ begin
       Inc(FSkipped);
       Continue;
     end;
-    var Path: string:= (if Full.StartsWith(Base, True) then Full.Substring(Length(Base)) else Full).Replace(PathDelim, '/');
     AddText(Path, Full, TEncoding.UTF8.GetString(Bytes).TrimLeft([BYTE_ORDER_MARK]));
   end;
 end;
@@ -447,7 +536,7 @@ begin
     Take(BY_QNAME_SQL, pName.Name, '', dcCertain, Result);
     if Result.Found then Exit;
   end;
-  if not pName.Backticked then Exit;
+  if not (pName.Backticked or pName.Plain) then Exit;
   var Chain: string:= if pName.Name.Contains('.') then pName.Name else '';
   Take(BY_NAME_SQL, pName.Name.Substring(pName.Name.LastIndexOf('.') + 1), Chain, dcInferred, Result);
 end;
@@ -482,14 +571,15 @@ begin
     Query.Connection:= Conn;
     for var Mention: TMention in FMentions do
     begin
-      var Key: string:= (if Mention.Name.Backticked then '`' else '') + Mention.Name.Name.ToLowerInvariant;
+      var Key: string:= (if Mention.Name.Backticked then '`' else if Mention.Name.Plain then '~' else '') + Mention.Name.Name.ToLowerInvariant;
       var Outcome: TOutcome;
       if not Seen.TryGetValue(Key, Outcome) then
       begin
         Outcome:= Lookup(Query, Mention.Name);
         Seen.Add(Key, Outcome);
       end;
-      if Outcome.Ambiguous then
+      if Outcome.Ambiguous and Mention.Name.Plain then Continue  { a bare word of a data file that names several: silent }
+      else if Outcome.Ambiguous then
       begin
         Inc(FDropped);
         if not FDroppedNames.Contains(Mention.Name.Name) then FDroppedNames.Add(Mention.Name.Name);
@@ -540,6 +630,36 @@ begin
     Result:= Result + '"doc_dropped":[' + Parts.Text + ']';
   finally
     Parts.Free;
+  end;
+end;
+
+function TDocLinks.HtmlLayer: string;
+begin
+  Result:= '';
+  if FNodes.Count = 0 then Exit;
+  var Sb: TStringBuilder:= TStringBuilder.Create;
+  try
+    Sb.AppendLine('<section class="dl-docs">');
+    Sb.Append('<h2>').Append(FDocuments).Append(' document(s), ').Append(FNodes.Count - FDocuments).Append(' section(s), ')
+      .Append(FLinks.Count).AppendLine(' link(s) to code</h2><ul>');
+    for var Index: Integer:= 0 to FNodes.Count - 1 do
+    begin
+      var Node: TDocNode:= FNodes[Index];
+      Sb.Append('<li><code>').Append(TNetEncoding.HTML.Encode(NodeId(Node))).Append('</code> ').Append(Node.Kind).Append(' ')
+        .Append(TNetEncoding.HTML.Encode(Node.Title));
+      var Sep: string:= ' &rarr; ';
+      for var Link: TDocLink in FLinks do
+        if Link.FromNode = Index then
+        begin
+          Sb.Append(Sep).Append(TNetEncoding.HTML.Encode(Link.QName + ' (' + Link.Name + ', ' + CONFIDENCE_WORDS[Link.Confidence] + ')'));
+          Sep:= ', ';
+        end;
+      Sb.AppendLine('</li>');
+    end;
+    Sb.AppendLine('</ul></section>');
+    Result:= Sb.ToString;
+  finally
+    Sb.Free;
   end;
 end;
 

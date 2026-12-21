@@ -464,7 +464,7 @@
     "version": "2.0.1"
   },
   "features/export-graph-dot.md": {
-    "hash": "f8eebad5ed6599105cfc29ab9febdeb215ba94cd29e5e4e1dca566abed727703",
+    "hash": "9ecb991a89b94f9d35b3985e95f375282e87e9220998217f02d7ac35be6356cc",
     "version": "2.0.1"
   },
   "features/export-to-obsidian.md": {
@@ -620,7 +620,7 @@
     "version": "1.55.0-alpha"
   },
   "features/graphs-in-drag-lint.md": {
-    "hash": "cff8866de95d715a97b2856328e2fc17c056a7da2a34b066e7bc5434c61e8d24",
+    "hash": "e8364c9c7220703667ef393418853fe3f9d9c7c58c4c01fae64c7eb6142e06d5",
     "version": "2.0.1"
   },
   "features/grid-column-editors.md": {

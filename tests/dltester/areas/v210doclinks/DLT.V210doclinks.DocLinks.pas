@@ -38,6 +38,12 @@ type
     [Test] procedure GraphVerbCarriesTheLinks;
     /// <summary>--with-docs on dot, or on a folder that does not exist, ends with exit code 2 and no file.</summary>
     [Test] procedure WrongUsageIsRefused;
+    /// <summary>A .sql, .ini and .json file link to the one symbol each bare name matches; ambiguous and unknown words are silent.</summary>
+    [Test] procedure PlainFilesLinkBareNames;
+    /// <summary>A .pdf is one node: file name and /Title, no text, no link.</summary>
+    [Test] procedure PdfIsNameAndTitleOnly;
+    /// <summary>graph --format html --with-docs draws the document layer, the same bytes twice.</summary>
+    [Test] procedure HtmlDrawsTheDocuments;
   end;
 
 implementation
@@ -155,11 +161,54 @@ begin
   FFx.Put('docs\notes.md', NOTE);
   var R: TC4Res:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'dot', '--with-docs', FFx.P('docs'), '--output', FFx.P('g.dot')]);
   Assert.AreEqual(2, R.Code, 'dot: ' + R.Out);
-  Assert.Contains(R.Out, '--with-docs needs --format json, graphify or cypher');
+  Assert.Contains(R.Out, '--with-docs needs --format json, html, graphify or cypher');
   R:= FFx.Run(['graph', '--db', FFx.Db, '--format', 'json', '--with-docs', FFx.P('nothere'), '--output', FFx.P('g.json')]);
   Assert.AreEqual(2, R.Code, 'missing folder: ' + R.Out);
   Assert.Contains(R.Out, '--with-docs: no such file or folder');
   Assert.IsFalse(TFile.Exists(FFx.P('g.json')) or TFile.Exists(FFx.P('g.dot')), 'no output file');
+end;
+
+procedure TDLV210DocLinksTest.PlainFilesLinkBareNames;
+begin
+  FFx.Put('docs\schema.sql', 'CREATE PROCEDURE P_RUN AS'#10'  -- TWidget owns it; Shared is in two units, Nowhere in none'#10'SELECT id FROM customers;'#10);
+  FFx.Put('docs\app.ini', '[main]'#10'widget=twidget'#10);
+  FFx.Put('docs\cfg.json', '{"class":"TWidget"}'#10);
+  Assert.AreEqual('app.ini:0>DocBase.TWidget inferred x1 L2'#10'cfg.json:0>DocBase.TWidget inferred x1 L1'#10 +
+    'schema.sql:0>DocBase.TWidget inferred x1 L2'#10 +
+    '{"documents":3,"sections":0,"links":3,"dropped_ambiguous":0,"unknown":0,"skipped_files":0}', Links(FFx.P('docs')));
+end;
+
+procedure TDLV210DocLinksTest.PdfIsNameAndTitleOnly;
+begin
+  ForceDirectories(FFx.P('docs'));
+  TFile.WriteAllBytes(FFx.P('docs\design.pdf'), TEncoding.ASCII.GetBytes('%PDF-1.4 TWidget'#10'<< /Title (Design \(draft\) Notes) >>') + [0, 1, 2]);
+  var Docs: TDocLinks:= TDocLinks.Create;
+  try
+    Docs.Scan(FFx.P('docs'));
+    Docs.Resolve(FFx.Db);
+    Assert.AreEqual<Integer>(1, Docs.Nodes.Count);
+    Assert.AreEqual('design.pdf', Docs.Nodes[0].Path);
+    Assert.AreEqual('Design (draft) Notes', Docs.Nodes[0].Title);
+    Assert.AreEqual<Integer>(0, Docs.Links.Count, 'no text read');
+    Assert.AreEqual(0, Docs.Skipped);
+  finally
+    Docs.Free;
+  end;
+end;
+
+procedure TDLV210DocLinksTest.HtmlDrawsTheDocuments;
+begin
+  FFx.Put('docs\notes.md', NOTE);
+  var Args: TArray<string>:= ['graph', '--db', FFx.Db, '--format', 'html', '--with-docs', FFx.P('docs'), '--output', FFx.P('g.html')];
+  var R: TC4Res:= FFx.Run(Args);
+  Assert.AreEqual(0, R.Code, 'html: ' + R.Out);
+  var First: string:= FFx.Text('g.html');
+  Assert.Contains(First, '<section class="dl-docs">');
+  Assert.Contains(First, '<li><code>doc:notes.md</code> document notes.md</li>');
+  Assert.Contains(First, '<li><code>doc:notes.md#L1</code> section Notes &rarr; DocBase.TWidget (TWidget, inferred)</li>');
+  Assert.Contains(First, '"doc_links":[{"from":"doc:notes.md#L1"');
+  FFx.Run(Args);
+  Assert.AreEqual(First, FFx.Text('g.html'), 'same input, same bytes');
 end;
 
 initialization
