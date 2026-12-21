@@ -110,7 +110,6 @@ tests/autotest/run_reparse_libraries_guard.ps1	weekly	rule slow: 105.9 s >= 20 s
 tests/autotest/run_repo_cli_import_fb_live.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_repo_cli_seed_live.ps1	release	default: fast (7.0 s)	7.0
 tests/autotest/run_stage_engine_scope_guard.ps1	release	default: fast (0.7 s)	0.7
-tests/autotest/run_stale_compile_error_guard.ps1	release	default: fast (2.0 s)	2.0
 tests/autotest/run_unwith.ps1	weekly	rule realdb: needs a real project or library DB	46.6
 tests/autotest/run_uri_handler.ps1	weekly	rule realdb: needs a real project or library DB	6.0
 tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
@@ -122,10 +121,7 @@ tests/autotest/run_v1511_lint_phase_budget.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v152_ATLB.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
 tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
-tests/autotest/run_v1522_INCRPP_incremental.ps1	weekly	rule slow: 27.1 s >= 20 s	27.1
-tests/autotest/run_v1523_INCR_incremental.ps1	weekly	rule slow: 31.5 s >= 20 s	31.5
 tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
-tests/autotest/run_v1523_RENAME_GATE_sibling.ps1	weekly	rule slow: 22.1 s >= 20 s	22.1
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9

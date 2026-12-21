@@ -1723,3 +1723,7 @@ autotest__run_ghost_text_endpoint_guard	3899eb40a	PASS	PASS	exe
 autotest__run_plugin_help_line	3899eb40a	PASS	PASS	exe
 autotest__run_sql_verb_guard	3899eb40a	PASS	PASS	exe
 autotest__run_index_db_diff_coverage_guard	3899eb40a	PASS	PASS	exe
+autotest__run_stale_compile_error_guard	3899eb40a	PASS	PASS	exe
+autotest__run_v1522_INCRPP_incremental	3899eb40a	PASS	PASS	exe
+autotest__run_v1523_INCR_incremental	3899eb40a	PASS	PASS	exe
+autotest__run_v1523_RENAME_GATE_sibling	3899eb40a	PASS	PASS	exe
