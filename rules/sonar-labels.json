@@ -190,6 +190,7 @@
   "effect-free-in-loop-invariant": {"type": "reliability"},
   "else-after-exit": {"type": "maintainability"},
   "empty-argument-list": {"type": "maintainability"},
+  "empty-block-comment": {"type": "maintainability"},
   "empty-case-branch": {"type": "reliability"},
   "empty-conditional": {"type": "reliability"},
   "empty-db-password": {"type": "security", "owasp": ["A07:2021"]},
