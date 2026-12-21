@@ -187,6 +187,8 @@ contains
   DragLint.Plugin.Cmd.ExtractInterface in 'DragLint.Plugin.Cmd.ExtractInterface.pas',
   DragLint.Plugin.LazyInitFields in 'DragLint.Plugin.LazyInitFields.pas',
   DragLint.Plugin.Cmd.LazyInit in 'DragLint.Plugin.Cmd.LazyInit.pas',
+  DragLint.Plugin.ChangeSignatureModel in 'DragLint.Plugin.ChangeSignatureModel.pas',
+  DragLint.Plugin.Cmd.ChangeSignature in 'DragLint.Plugin.Cmd.ChangeSignature.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.

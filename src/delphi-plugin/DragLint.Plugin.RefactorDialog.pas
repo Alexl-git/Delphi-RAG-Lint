@@ -47,7 +47,7 @@ type
   /// cannot close while a run is in flight; a run's answer that arrives after the dialog is freed is dropped.
   /// Owns its controls; does not own the runner or the callbacks.
   /// </remarks>
-  TRefactorDialog = class(TForm)  // dl:ok high-response@3d00 -- REVIEWED 2026-12-20 one form owns fields, preview, file list, hunk view and apply; the pure part is in RefactorDialogModel
+  TRefactorDialog = class(TForm)  // dl:ok high-response@3d00, god-class@3d00 -- REVIEWED 2026-12-20 one form owns fields, preview, file list, hunk view and apply; the pure part is in RefactorDialogModel; one form owns fields, row buttons, preview, file list, hunk view and apply; the pure parts are in RefactorDialogModel and ChangeSignatureModel
   strict private
     FSpec: TRefactorDialogSpec;
     FRunner: TRefactorRunner;
@@ -64,11 +64,24 @@ type
     FBtnPreview: TButton;
     FBtnApply: TButton;
     FBtnClose: TButton;
+    FRowGrid: TStringGrid;
+    FRowButtons: array[TRowAction] of TButton;
+    FLockedCells: TArray<string>;
+    FRowGridInitial: string;
     procedure BuildControls;
     function AddFieldControl(pParent: TWinControl; const pField: TRefactorField; pTop: Integer): Integer;
     function NewButton(pParent: TWinControl; const pCaption: string): TButton;
     class procedure SetChecked(pList: TCheckListBox; const pValue: string); static;
-    class procedure SetGridRows(pGrid: TStringGrid; const pValue: string); static;
+    class procedure SetGridRows(pGrid: TStringGrid; const pValue: string; pSpareRows: Integer); static;
+    function RowButton(pAction: TRowAction; const pCaption: string; pParent: TWinControl; pTop: Integer): TButton;
+    procedure RowButtonClick(Sender: TObject);
+    procedure RowGridSelectCell(Sender: TObject; ACol, ARow: LongInt; var CanSelect: Boolean);  // dl:ok param-name-prefix@8167 -- VCL event signature TSelectCellEvent fixes the parameter names
+    procedure RefreshRowButtons;
+    function SelectedDataRow: Integer;
+    class function RowIsEmpty(pGrid: TStringGrid; pRow: Integer): Boolean; static;
+    procedure SwapRows(pA, pB: Integer);
+    procedure RemoveRow(pRow: Integer);
+    function GetRowButtons(pAction: TRowAction): TButton;
     procedure FieldChanged(Sender: TObject);
     procedure GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);
     procedure PreviewClick(Sender: TObject);
@@ -113,6 +126,10 @@ type
     property BtnApply: TButton read FBtnApply;
     /// <summary>The Close button.</summary>
     property BtnClose: TButton read FBtnClose;
+    /// <summary>The grid of the field that has RowButtons (nil when no field has them).</summary>
+    property RowGrid: TStringGrid read FRowGrid;
+    /// <summary>One row button of that grid (nil when no field has RowButtons).</summary>
+    property RowButtons[pAction: TRowAction]: TButton read GetRowButtons;
     /// <summary>One row per previewed file.</summary>
     property FileList: TListView read FFileList;
     /// <summary>The selected file's hunks; after Apply, the apply run's output.</summary>
@@ -155,6 +172,8 @@ const
   LIST_HEIGHT = 84;
   GRID_HEIGHT = 124;
   GRID_SPARE_ROWS = 2;
+  ROW_BUTTON_GAP = 4;
+  ROW_BUTTON_CAPTIONS: array[TRowAction] of string = ('Add', 'Remove', 'Up', 'Down', 'Reset');
   FILE_LIST_WIDTH = 300;
   BUTTON_WIDTH = 90;
   MEMO_FONT = 'Consolas';
@@ -272,6 +291,7 @@ begin
   FPreview:= Default(TRefactorPreviewDoc);
   if GLiveDialogs <> nil then GLiveDialogs.Add(Self);
   BuildControls;
+  RefreshRowButtons;
   UpdateApplyEnabled;
 end;
 
@@ -425,6 +445,16 @@ begin
       end;
     rfkGrid:
       begin
+        var BtnTop: Integer:= pTop;
+        if pField.RowButtons then
+        begin
+          { created before the grid: the grid must stay the panel's last control (FFieldControls) }
+          for var A: TRowAction:= Low(TRowAction) to High(TRowAction) do
+          begin
+            var B: TButton:= RowButton(A, ROW_BUTTON_CAPTIONS[A], pParent, BtnTop);
+            BtnTop:= BtnTop + B.Height + ScaleValue(ROW_BUTTON_GAP);
+          end;
+        end;
         var G: TStringGrid:= TStringGrid.Create(Self);
         G.Parent:= pParent;
         G.FixedCols:= 0;
@@ -433,10 +463,20 @@ begin
         G.FixedRows:= 1;
         G.Options:= G.Options + [goEditing, goColSizing];
         for var C: Integer:= 0 to High(pField.Columns) do G.Cells[C, 0]:= pField.Columns[C];
-        SetGridRows(G, pField.Value);
+        SetGridRows(G, pField.Value, if pField.RowButtons then 0 else GRID_SPARE_ROWS);
         G.OnSetEditText:= GridEdited;
         Ctl:= G;
         H:= ScaleValue(GRID_HEIGHT);
+        if pField.RowButtons then
+        begin
+          FRowGrid:= G;
+          FRowGridInitial:= pField.Value;
+          if pField.LockInitialRows then
+            for var Row: string in pField.Value.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty) do
+              FLockedCells:= FLockedCells + [Row.Split([#9])[0]];
+          G.OnSelectCell:= RowGridSelectCell;
+          H:= Max(H, BtnTop - pTop);
+        end;
       end;
   else
     var E: TEdit:= TEdit.Create(Self);
@@ -448,7 +488,8 @@ begin
   end;
   Ctl.Left:= ScaleValue(MARGIN + LABEL_WIDTH);
   Ctl.Top:= pTop;
-  Ctl.Width:= pParent.ClientWidth - Ctl.Left - ScaleValue(MARGIN);
+  Ctl.Width:= pParent.ClientWidth - Ctl.Left - ScaleValue(MARGIN)
+    - (if (pField.Kind = rfkGrid) and pField.RowButtons then ScaleValue(BUTTON_WIDTH + MARGIN) else 0);
   Ctl.Height:= H;
   Ctl.Anchors:= [akLeft, akTop, akRight];
   Result:= pTop + H + ScaleValue(ROW_GAP);
@@ -467,10 +508,10 @@ begin
 end;
 
 { Fills the grid's data rows from pValue (rows by line, cells by #9), keeping GRID_SPARE_ROWS empty rows to type in. }
-class procedure TRefactorDialog.SetGridRows(pGrid: TStringGrid; const pValue: string);
+class procedure TRefactorDialog.SetGridRows(pGrid: TStringGrid; const pValue: string; pSpareRows: Integer);
 begin
   var Rows: TArray<string>:= pValue.Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty);
-  pGrid.RowCount:= pGrid.FixedRows + Length(Rows) + GRID_SPARE_ROWS;
+  pGrid.RowCount:= pGrid.FixedRows + Max(Length(Rows) + pSpareRows, 1);
   for var R: Integer:= pGrid.FixedRows to pGrid.RowCount - 1 do pGrid.Rows[R].Clear;
   for var R: Integer:= 0 to High(Rows) do
   begin
@@ -519,9 +560,10 @@ begin
   if Ctl is TComboBox then TComboBox(Ctl).ItemIndex:= TComboBox(Ctl).Items.IndexOf(pValue)
   else if Ctl is TCheckBox then TCheckBox(Ctl).Checked:= pValue <> ''
   else if Ctl is TCheckListBox then SetChecked(TCheckListBox(Ctl), pValue)
-  else if Ctl is TStringGrid then SetGridRows(TStringGrid(Ctl), pValue)
+  else if Ctl is TStringGrid then SetGridRows(TStringGrid(Ctl), pValue, if FSpec.Fields[pIndex].RowButtons then 0 else GRID_SPARE_ROWS)
   else if Ctl is TToggleEdit then TToggleEdit(Ctl).SetValue(pValue)
   else if Ctl is TEdit then TEdit(Ctl).Text:= pValue;
+  RefreshRowButtons;
   UpdateApplyEnabled;
 end;
 
@@ -538,6 +580,119 @@ end;
 
 procedure TRefactorDialog.GridEdited(Sender: TObject; ACol, ARow: Integer; const AValue: string);
 begin
+  RefreshRowButtons;
+  UpdateApplyEnabled;
+end;
+
+function TRefactorDialog.GetRowButtons(pAction: TRowAction): TButton;
+begin
+  Result:= FRowButtons[pAction];
+end;
+
+{ One button of the grid's right-hand column; the action rides in Tag. }
+function TRefactorDialog.RowButton(pAction: TRowAction; const pCaption: string; pParent: TWinControl; pTop: Integer): TButton;
+begin
+  Result:= TButton.Create(Self);
+  Result.Parent:= pParent;
+  Result.Caption:= pCaption;
+  Result.Tag:= Ord(pAction);
+  Result.Width:= ScaleValue(BUTTON_WIDTH);
+  Result.Left:= pParent.ClientWidth - ScaleValue(MARGIN) - Result.Width;
+  Result.Top:= pTop;
+  Result.Anchors:= [akTop, akRight];
+  Result.OnClick:= RowButtonClick;
+  FRowButtons[pAction]:= Result;
+end;
+
+class function TRefactorDialog.RowIsEmpty(pGrid: TStringGrid; pRow: Integer): Boolean;
+begin
+  Result:= string.Join('', pGrid.Rows[pRow].ToStringArray).Trim = '';
+end;
+
+{ The selected row counted among the non-empty rows (what the values list shows); -1 on an empty row. }
+function TRefactorDialog.SelectedDataRow: Integer;
+begin
+  Result:= -1;
+  if (FRowGrid = nil) or (FRowGrid.Row < FRowGrid.FixedRows) or RowIsEmpty(FRowGrid, FRowGrid.Row) then Exit;
+  Result:= 0;
+  for var R: Integer:= FRowGrid.FixedRows to FRowGrid.Row - 1 do
+    if not RowIsEmpty(FRowGrid, R) then Inc(Result);
+end;
+
+procedure TRefactorDialog.RefreshRowButtons;
+begin
+  if FRowGrid = nil then Exit;
+  var Allowed: TRowActions:= [raAdd, raRemove, raUp, raDown];
+  if Assigned(FSpec.RowActions) then Allowed:= FSpec.RowActions(FieldValues, SelectedDataRow);
+  for var A: TRowAction:= Low(TRowAction) to High(TRowAction) do
+    if (FRowButtons[A] <> nil) and not FBusy then FRowButtons[A].Enabled:= A in Allowed;
+end;
+
+{ A row that was there at the start cannot be typed into; a row added later can. }
+procedure TRefactorDialog.RowGridSelectCell(Sender: TObject; ACol, ARow: LongInt; var CanSelect: Boolean);
+begin
+  CanSelect:= True;
+  var Locked: Boolean:= False;
+  for var S: string in FLockedCells do
+    if (S <> '') and (S = FRowGrid.Cells[0, ARow]) then Locked:= True;
+  if Locked then FRowGrid.Options:= FRowGrid.Options - [goEditing]
+  else FRowGrid.Options:= FRowGrid.Options + [goEditing];
+  RefreshRowButtons;
+end;
+
+procedure TRefactorDialog.SwapRows(pA, pB: Integer);
+begin
+  for var C: Integer:= 0 to FRowGrid.ColCount - 1 do
+  begin
+    var Cell: string:= FRowGrid.Cells[C, pA];
+    FRowGrid.Cells[C, pA]:= FRowGrid.Cells[C, pB];
+    FRowGrid.Cells[C, pB]:= Cell;
+  end;
+end;
+
+procedure TRefactorDialog.RemoveRow(pRow: Integer);
+begin
+  for var R: Integer:= pRow to FRowGrid.RowCount - 2 do FRowGrid.Rows[R].Assign(FRowGrid.Rows[R + 1]);
+  FRowGrid.Rows[FRowGrid.RowCount - 1].Clear;
+  if FRowGrid.RowCount > FRowGrid.FixedRows + 1 then FRowGrid.RowCount:= FRowGrid.RowCount - 1;
+end;
+
+procedure TRefactorDialog.RowButtonClick(Sender: TObject);
+begin
+  if FBusy or (FRowGrid = nil) then Exit;
+  var Action: TRowAction:= TRowAction(TButton(Sender).Tag);
+  var Row: Integer:= FRowGrid.Row;
+  var InData: Boolean:= Row >= FRowGrid.FixedRows;
+  case Action of
+    raAdd:
+      begin
+        var Last: Integer:= FRowGrid.RowCount - 1;
+        if not RowIsEmpty(FRowGrid, Last) then
+        begin
+          FRowGrid.RowCount:= FRowGrid.RowCount + 1;
+          Last:= FRowGrid.RowCount - 1;
+        end;
+        FRowGrid.Row:= Last;
+        FRowGrid.Col:= 0;
+      end;
+    raRemove:
+      if InData then RemoveRow(Row);
+    raUp:
+      if InData and (Row > FRowGrid.FixedRows) then
+      begin
+        SwapRows(Row, Row - 1);
+        FRowGrid.Row:= Row - 1;
+      end;
+    raDown:
+      if InData and (Row < FRowGrid.RowCount - 1) then
+      begin
+        SwapRows(Row, Row + 1);
+        FRowGrid.Row:= Row + 1;
+      end;
+    raReset:
+      SetGridRows(FRowGrid, FRowGridInitial, 0);
+  end;
+  RefreshRowButtons;
   UpdateApplyEnabled;
 end;
 
@@ -552,6 +707,10 @@ begin
   FBusy:= pBusy;
   FBtnPreview.Enabled:= not pBusy;
   FBtnClose.Enabled:= not pBusy;
+  if pBusy then
+    for var A: TRowAction:= Low(TRowAction) to High(TRowAction) do
+      if FRowButtons[A] <> nil then FRowButtons[A].Enabled:= False;
+  if not pBusy then RefreshRowButtons;
   UpdateApplyEnabled;
   Screen.Cursor:= if pBusy then crAppStart else crDefault;
 end;
@@ -586,10 +745,10 @@ procedure TRefactorDialog.PreviewClick(Sender: TObject);
 begin
   if FBusy then Exit;
   var Values: TArray<string>:= FieldValues;
-  var Missing: string:= MissingRequiredField(FSpec.Fields, Values);
-  if Missing <> '' then
+  var Why: string:= ValuesError(FSpec, Values);
+  if Why <> '' then
   begin
-    FBanner.Caption:= 'Fill in ' + Missing + ' first.';
+    FBanner.Caption:= Why;
     Exit;
   end;
   FPreview:= Default(TRefactorPreviewDoc);
