@@ -569,7 +569,9 @@ uses
   DLT.V230xres23a.WithIntrinsic in 'areas\v230xres23a\DLT.V230xres23a.WithIntrinsic.pas',
   DLT.Area.V230xres23e in 'areas\v230xres23e\DLT.Area.V230xres23e.pas',
   DLT.V230xres23e.Chains in 'areas\v230xres23e\DLT.V230xres23e.Chains.pas',
-  DLT.V230xres23e.LibHelpers in 'areas\v230xres23e\DLT.V230xres23e.LibHelpers.pas';
+  DLT.V230xres23e.LibHelpers in 'areas\v230xres23e\DLT.V230xres23e.LibHelpers.pas',
+  DLT.Area.V230xres23i in 'areas\v230xres23i\DLT.Area.V230xres23i.pas',
+  DLT.V230xres23i.NamedPtr in 'areas\v230xres23i\DLT.V230xres23i.NamedPtr.pas';
 
 const
   EXIT_FAILED = 1;
