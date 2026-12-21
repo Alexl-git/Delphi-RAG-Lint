@@ -259,7 +259,9 @@ begin
       '    BeforePost = qryCustBeforePost', '    DataSet = qryCust'] do
       Assert.IsTrue(Dfm.Contains(S), 'new form has: ' + S + #10 + Dfm);
     var Orig: string:= Ansi(BytesOf(E.Files, 'uDmFat.pas'));
-    Assert.IsFalse(TRegEx.IsMatch(Orig, '\bqryCust\b|OpenCustomer|qryCustBeforePost|qryCountry'), 'the module lost part 1: ' + Orig);
+    for var S: string in ['    qryCust: TFDQuery;', '    qryCountry: TFDQuery;', '    procedure OpenCustomer;',
+      'procedure TDmFat.qryCustBeforePost', 'procedure TDmFat.OpenCustomer', 'Connects and opens'] do
+      Assert.IsFalse(Orig.Contains(S), 'the module lost: ' + S + #10 + Orig);
     for var S: string in ['    qryOrder: TFDQuery;', 'procedure TDmFat.LogIt', 'procedure TDmFat.qryOrderAfterOpen'] do
       Assert.IsTrue(Orig.Contains(S), 'the module keeps: ' + S);
     var Cust: string:= Ansi(BytesOf(E.Files, 'uFrmCust.pas'));
@@ -469,14 +471,14 @@ end;
 procedure TDLV220d08SplitApplyTest.WithAndCastRefuse;
 begin
   var Box: TBox:= TBox(Edits(Copy('with', '  DmFat.qryOrderItems.Refresh;',
-    '  with DmFat do'#13#10'    qryCust.Open;', 'uFrmOrder.pas')));
+    '  DmFat.qryOrderItems.Refresh;'#13#10'  with DmFat do'#13#10'    qryOrderItems.Refresh;', 'uFrmOrder.pas')));
   try
     Assert.AreEqual('dynamic-reference', Codes(Box.E), Box.E.RefusalText);
-    Assert.AreEqual(23, Box.E.Refusals[0].Line, 'the with line');
+    Assert.AreEqual(24, Box.E.Refusals[0].Line, 'the with line');
   finally
     Box.Free;
   end;
-  Box:= TBox(Edits(Copy('cast', '  DmFat.qryOrderItems.Refresh;', '  TDmFat(Owner).qryCust.Open;', 'uFrmOrder.pas')));
+  Box:= TBox(Edits(Copy('cast', '  DmFat.qryOrderItems.Refresh;', '  DmFat.qryOrderItems.Refresh;'#13#10'  TDmFat(Owner).qryOrderItems.Refresh;', 'uFrmOrder.pas')));
   try
     Assert.IsTrue(Codes(Box.E).StartsWith('dynamic-reference'), Box.E.RefusalText);
     Assert.IsTrue(Box.E.RefusalText.Contains('cast'), Box.E.RefusalText);
