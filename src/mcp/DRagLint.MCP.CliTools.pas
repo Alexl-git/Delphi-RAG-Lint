@@ -228,7 +228,7 @@ const
     (Name: T_SPLIT_PLAN; Verb: 'datamodule split --plan';
      Help: 'USE FOR "how would I cut this data module into smaller ones". PLAN ONLY, writes nothing: proposes the parts of one data module '
        + '(components, event handlers, routines, the units and forms to rewrite), the core that stays, and the refusals (single-part, '
-       + 'shared-handler, cross-part-code, inherited-module, not-a-datamodule) that say why it cannot be cut as asked. A refused '
+       + 'shared-handler, cross-part-code, inherited-module, has-descendants, not-a-datamodule) that say why it cannot be cut as asked. A refused '
        + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.'),
     (Name: T_SPLIT_PREVIEW; Verb: 'datamodule split'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "show me the edits of moving part N of this data module into a new one". Previews one part of the split plan (name, part, project): the new unit and .dfm, the module and its .dfm without the part, the consumers, the .dpr and the .dproj. '

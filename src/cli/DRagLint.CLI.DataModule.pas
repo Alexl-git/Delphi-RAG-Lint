@@ -28,7 +28,7 @@ interface
 /// <summary>Runs `drag-lint datamodule ...` from the process command line (ParamStr(2) onwards).</summary>
 /// <returns>0 = report or list written; 1 = no form, data module or code holder (a class / unit with no .dfm whose
 /// field are datasets) of that name in the index, or the index cannot be read, or (split --plan) a plan was written but is
-/// refused (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule); 2 = usage error (no sub-verb,
+/// refused (single-part, shared-handler, cross-part-code, inherited-module, has-descendants, not-a-datamodule); 2 = usage error (no sub-verb,
 /// no target for report / split, a target for list, split without a mode (--plan, or --part N with --preview-json / --apply) or
 /// with a --threshold outside 0..1, no --db / --project, no index for the project); 3 = unknown flag. With split --part N:
 /// --preview-json 0 = a preview that can be applied, 2 = refused; --apply 0 = applied, 1 = the compile gate refused (tree

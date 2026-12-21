@@ -853,7 +853,7 @@ begin
   Writeln('                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions');
   Writeln('                               and update objects that several atoms name stay in the original module (core). Output: per part its components,');
   Writeln('                               event handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,');
-  Writeln('                               cross-part-code (with its line), inherited-module, not-a-datamodule. A refused plan is still printed. JSON: module,');
+  Writeln('                               cross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,');
   Writeln('                               class, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,');
   Writeln('                               routines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.');
   Writeln('                               --part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a');
@@ -2369,7 +2369,7 @@ begin
     Writeln('                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions');
     Writeln('                               and update objects that several atoms name stay in the original module (core). Output: per part its components,');
     Writeln('                               event handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,');
-    Writeln('                               cross-part-code (with its line), inherited-module, not-a-datamodule. A refused plan is still printed. JSON: module,');
+    Writeln('                               cross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,');
     Writeln('                               class, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,');
     Writeln('                               routines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.');
     Writeln('                               --part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a');

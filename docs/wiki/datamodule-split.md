@@ -76,6 +76,7 @@ One document, the same facts as the text:
 | `shared-handler` | the handler | one event handler serves components of two parts (the core counts as a part) |
 | `cross-part-code` | the routine, with its line | a routine names a component of a part that is not its own home |
 | `inherited-module` | the module | its .dfm root is an inherited (or inline) object; only base modules are split |
+| `has-descendants` | the module | another class in the index descends from the module's class (the detail lists them); a consumer of a descendant instance (`dmSub.tblX`) is invisible to the plan, so a split would break it |
 | `not-a-datamodule` | the module | the name is a form, a frame or a code holder |
 
 A refused plan is still printed, so the reader sees why. Exit codes: 0 a plan that can be applied; 1 a refused plan, or

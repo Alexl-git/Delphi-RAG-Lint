@@ -26,7 +26,7 @@ unit DRagLint.Refactor.DmSplit;
     code        an event handler goes with the component it serves; a routine of the module's unit goes with the
                 one part whose components it names (none: core). Core components may be named from anywhere.
 
-  Refusals (code, subject): not-a-datamodule (module), inherited-module (module), single-part (module: fewer than
+  Refusals (code, subject): not-a-datamodule (module), inherited-module (module), has-descendants (module: another class descends from the module's class), single-part (module: fewer than
   two parts), shared-handler (handler serving components of two parts, core included), cross-part-code (routine
   naming a component of a part that is not its own home). A plan with a refusal still lists its parts, so the
   reader sees why; Ok is False.
@@ -46,6 +46,8 @@ const
   DMSPLIT_REFUSE_NOT_DATAMODULE = 'not-a-datamodule';
   /// <summary>Refusal: the module's .dfm root is an inherited (or inline) object -- slice 1 splits base modules only.</summary>
   DMSPLIT_REFUSE_INHERITED = 'inherited-module';
+  /// <summary>Refusal: another class in the index descends from the module's class -- a consumer of a descendant instance (DmSub.qryB) is invisible to the module's consumer signature, so moving a component out of the base would break it. The subject is the module; the message lists the descendant classes.</summary>
+  DMSPLIT_REFUSE_DESCENDANTS = 'has-descendants';
   /// <summary>Refusal: the clustering gives fewer than two parts -- nothing to split.</summary>
   DMSPLIT_REFUSE_SINGLE_PART = 'single-part';
   /// <summary>Refusal: one event handler serves components of two parts (the core counts as a part).</summary>
@@ -99,6 +101,8 @@ type
     IsDataModule: Boolean;
     /// <summary>True when the .dfm root is written `inherited` or `inline`.</summary>
     IsInherited: Boolean;
+    /// <summary>Classes in the index whose ancestor is the module's class (TDmSub), sorted; empty when none.</summary>
+    Descendants: TArray<string>;
     /// <summary>Every component below the root.</summary>
     Components: TArray<TDmSplitComponent>;
     /// <summary>Routines of the unit that name at least one component.</summary>
@@ -658,6 +662,12 @@ begin
       'modules only');
     Exit(FPlan);
   end;
+  if Length(FIn.Descendants) > 0 then
+  begin
+    Refuse(DMSPLIT_REFUSE_DESCENDANTS, FIn.Module, 0, FIn.ModuleClass + ' has descendant class(es) ' +
+      string.Join(', ', FIn.Descendants) + '; their consumers are not seen by the plan, so a split could break them');
+    Exit(FPlan);
+  end;
   FComps:= Copy(FIn.Components);
   TArray.Sort<TDmSplitComponent>(FComps, TComparer<TDmSplitComponent>.Construct(
     function(const pLeft, pRight: TDmSplitComponent): Integer
@@ -731,9 +741,25 @@ begin
   end;
 end;
 
+{ The classes whose type_ancestors row names the module's class (bare or unit-qualified), sorted, each once. }
+function DescendantsOf(pIndex: TChartsIndex; const pClass: string): TArray<string>;
+begin
+  Result:= nil;
+  var Rows: TObjectList<TIndexRow>:= pIndex.Query('SELECT DISTINCT s.name AS n FROM type_ancestors ta JOIN symbols s ON s.id = ta.symbol_id ' +
+    'WHERE ta.ancestor_name = ' + QuotedStr(pClass) + ' COLLATE NOCASE OR ta.ancestor_name LIKE ' + QuotedStr('%.' + pClass) +
+    ' ORDER BY s.name');
+  try
+    for var R: TIndexRow in Rows do AddUnique(Result, R.S('n'));
+  finally
+    Rows.Free;
+  end;
+end;
+
 { The routines of the module's unit whose body references a component: refs grouped by enclosing routine; the line is
-  the implementation's (the declaration's for a routine with no separate body). }
-function RoutinesOf(pIndex: TChartsIndex; pUnitFileId: Integer; const pComps: TArray<TDmSplitComponent>): TArray<TDmSplitRoutine>;
+  the implementation's (the declaration's for a routine with no separate body). A ref that resolves to a field of
+  another class (FrmOther.qryB beside the module's own qryB) is not a reference to the component. }
+function RoutinesOf(pIndex: TChartsIndex; pUnitFileId: Integer; const pModuleClass: string;
+  const pComps: TArray<TDmSplitComponent>): TArray<TDmSplitRoutine>;
 begin
   Result:= nil;
   if (pUnitFileId <= 0) or (Length(pComps) = 0) then Exit;
@@ -749,6 +775,8 @@ begin
       'COALESCE(NULLIF(s.impl_start_line, 0), s.start_line) AS ln, ' +
       'UPPER(r.name_text) AS t FROM refs r JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE r.file_id = ' +
       IntToStr(pUnitFileId) + ' AND UPPER(r.name_text) IN (' + TChartsIndex.SqlInList(Names) + ') ' +
+      'AND NOT EXISTS (SELECT 1 FROM symbols t JOIN symbols c ON c.id = t.parent_id WHERE t.id = r.symbol_id AND ' +
+      't.kind = ''field'' AND UPPER(c.name) <> ''' + TChartsIndex.SqlText(UpperCase(pModuleClass)) + ''') ' +
       'GROUP BY s.id, UPPER(r.name_text) ORDER BY ln, s.id, UPPER(r.name_text)');
     try
       var LastId: Integer:= -1;
@@ -807,6 +835,7 @@ begin
   Result.IsDataModule:= pReport.Kind = dmkDataModule;
   if pReport.Kind = dmkCode then Exit;
   Result.IsInherited:= RootIsInherited(pIndex, pReport.Dfm.FileId);
+  Result.Descendants:= DescendantsOf(pIndex, pReport.Dfm.RootClass);
   var Own: string:= StemOf(pReport.Dfm.Path);
   var Source: TArray<TDmComponent>:= pReport.Components;
   SetLength(Result.Components, Length(Source));
@@ -831,7 +860,7 @@ begin
       for var O: Integer:= 0 to High(Result.Components) do
         if (O <> T) and SameText(Result.Components[O].Name, B.ObjectName) then
           AddUnique(Result.Components[O].Links, Source[T].Obj.Name);
-  Result.Routines:= RoutinesOf(pIndex, pReport.UnitFileId, Result.Components);
+  Result.Routines:= RoutinesOf(pIndex, pReport.UnitFileId, pReport.Dfm.RootClass, Result.Components);
   LoadCallers(pIndex, pReport.Dfm.RootName, Own, Result.Routines);
 end;
 
