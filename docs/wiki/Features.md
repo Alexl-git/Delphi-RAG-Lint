@@ -352,6 +352,7 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
+| [datamodule split --plan](datamodule-split) | `datamodule`; `mcp datamodule_split_plan` | experimental |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |

@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.2.0 -- unreleased
+
+### Data modules
+- New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
+
 ## v2.1.0 -- unreleased
 
 No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.

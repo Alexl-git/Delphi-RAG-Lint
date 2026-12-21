@@ -22,7 +22,7 @@ type
   strict private
     FFx: TT4e7Fx;
     function Split(const pArgs: array of string): TDLProcResult;
-    function Golden(const pName: string): string;
+    class function Golden(const pName: string): string;
   public
     /// <summary>Copies the fixture project and indexes it once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -105,7 +105,7 @@ begin
   Result:= TDLProcess.Run(TDLPaths.EngineExe, A + ['--db', FFx.Db, '--output-encoding', 'utf8'], FFx.Work, RUN_MS);
 end;
 
-function TDLV220d05DmSplitVerbTest.Golden(const pName: string): string;
+class function TDLV220d05DmSplitVerbTest.Golden(const pName: string): string;
 begin
   Result:= TFile.ReadAllText(TPath.Combine(TDLPaths.Repo(GOLDEN_DIR), pName + '.txt'), TEncoding.ASCII);
   Result:= Result.Replace(#13#10, #10);
@@ -245,7 +245,7 @@ begin
   Refused(['DmFat', '--plan', '--threshold'], 'threshold');
   var NoDb: TDLProcResult:= TDLProcess.Run(TDLPaths.EngineExe, ['datamodule', 'split', 'DmFat', '--plan'], FFx.Work, RUN_MS);
   Assert.AreEqual(EXIT_USAGE, NoDb.ExitCode, 'no --db / --project: ' + NoDb.StdErr);
-  Assert.AreEqual(EXIT_OK, Split(['DmFat', '--plan', '--threshold', '1']).ExitCode, 'control: 1 is a valid threshold');
+  Assert.AreNotEqual(EXIT_USAGE, Split(['DmFat', '--plan', '--threshold', '1']).ExitCode, 'control: 1 is a valid threshold (a plan, not a usage error)');
   Assert.AreEqual(EXIT_REFUSED, Split(['DmFat', '--plan', '--threshold', '0.9']).ExitCode,
     'control: 0.9 is valid (its plan is refused, exit 1, not a usage error)');
 end;

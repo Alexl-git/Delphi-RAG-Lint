@@ -122,6 +122,7 @@ const
   T_FIND_CALLEES = 'find_callees'  ;
   T_INDEX_STATUS = 'index_status'  ;
   T_REINDEX      = 'reindex'       ;
+  T_SPLIT_PLAN   = 'datamodule_split_plan';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -131,7 +132,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..6] of TToolSpec = (
+  TOOLS: array[0..7] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -159,10 +160,15 @@ const
      Help: 'WRITES THE INDEX (never a source file). Brings the index of one project up to date: an incremental run that parses only '
        + 'the files that changed. Call it when index_status says files-changed, or after editing. It refuses an index that '
        + 'belongs to another project or is not a project index, and one that needs a full rebuild; the refusal names the command. '
-       + 'Returns the end of the run''s log.')
+       + 'Returns the end of the run''s log.'),
+    (Name: T_SPLIT_PLAN; Verb: 'datamodule split --plan';
+     Help: 'USE FOR "how would I cut this data module into smaller ones". PLAN ONLY, writes nothing: proposes the parts of one data module '
+       + '(components, event handlers, routines, the units and forms to rewrite), the core that stays, and the refusals (single-part, '
+       + 'shared-handler, cross-part-code, inherited-module, not-a-datamodule) that say why it cannot be cut as asked. A refused '
+       + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.')
   );
 
-  ARGS: array[0..21] of TArgSpec = (
+  ARGS: array[0..23] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -189,7 +195,10 @@ const
     (Tool: T_FIND_CALLEES; Name: 'calls_only'; Switch: '--calls-only'; Kind: akFlag; Help: 'Leave out routines that are only assigned or passed (optional)'),
 
     (Tool: T_REINDEX; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj (or .dpr) whose index is brought up to date'),
-    (Tool: T_REINDEX; Name: 'dry_run'; Switch: '--dry-run'; Kind: akFlag; Help: 'Report what would be indexed, write nothing (optional)')
+    (Tool: T_REINDEX; Name: 'dry_run'; Switch: '--dry-run'; Kind: akFlag; Help: 'Report what would be indexed, write nothing (optional)'),
+
+    (Tool: T_SPLIT_PLAN; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The data module: root object name (dmMain), class (TdmMain) or unit / .dfm base name'),
+    (Tool: T_SPLIT_PLAN; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'Similarity from 0 to 1 above which two groups of components stay together, as a string, e.g. "0.5" (optional, default 0.5)')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }

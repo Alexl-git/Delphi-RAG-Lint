@@ -10609,6 +10609,89 @@
       ]
     },
     {
+      "verb": "datamodule split",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "datamodule-split",
+      "title": "datamodule split --plan",
+      "about": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
+      "wikiPage": "datamodule-split",
+      "usage": "datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]",
+      "summary": "2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in\nreport. Components that belong together (master / detail, lookups, a data source and its dataset)\nare one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,\ntransactions and update objects that several atoms name stay in the original module (core). Output:\nper part its components, event handlers, routines and the consumers to rewrite, then the core and\nthe refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a\ncomponent of another part, with its line), inherited-module, not-a-datamodule. A refused plan is\nstill printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,\ncomponents, consumers, handlers, routines), refusals[] (code, subject, line, detail).\nExit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,\nno module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<module>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--name",
+          "arg": "<module>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--threshold",
+          "arg": "N",
+          "kind": "int"
+        },
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["<module>"],
+            ["--name"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "map-report",
       "group": "Graphs and reports",
       "groupId": "graphs-reports",

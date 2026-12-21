@@ -733,7 +733,7 @@ const
     + 'BEFORE grepping or reading whole files. Where is X: find_symbol. Who calls X: find_callers; what X calls: '
     + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
-    + 'unit: get_unit_usage. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'unit: get_unit_usage. How to cut a data module into smaller ones (plan only): datamodule_split_plan. If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1200,6 +1200,7 @@ begin
   Tools.AddElement(ToolDescriptor('find_callees'));
   Tools.AddElement(ToolDescriptor('index_status'));
   Tools.AddElement(ToolDescriptor('reindex'));
+  Tools.AddElement(ToolDescriptor('datamodule_split_plan'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
