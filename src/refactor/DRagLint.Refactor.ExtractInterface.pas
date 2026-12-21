@@ -2419,6 +2419,14 @@ begin
   begin
     var P: TRefactorPreview:= TRefactorPreview.Make(CVerb, pOpts.ClassRef, PreviewApplyCmdOfProcess);
     if Plan.RefusalKind <> '' then P.Refuse(Plan.RefusalKind, Plan.RefusalReason)
+    { 2.2 D07: a several-file plan (several classes / --own-unit) previews EVERY file the apply writes, the new unit as
+      a created file -- the same bytes ApplyFilesThroughScratch gets }
+    else if Length(Plan.Files) > 0 then
+    begin
+      for var F in Plan.Files do
+        if F.IsNew then PreviewAddCreate(P, F.Path, EncodeSource(F.Text, F.Enc))
+        else PreviewAddRewrite(P, F.Path, EncodeSource(F.Text, F.Enc));
+    end
     else PreviewAddRewrite(P, Plan.FilePath, EncodeSource(Plan.NewText, Plan.Enc));
     Exit(EmitPreview(P));
   end;

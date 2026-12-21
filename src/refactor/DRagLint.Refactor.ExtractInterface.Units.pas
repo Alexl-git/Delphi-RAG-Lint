@@ -52,8 +52,10 @@ function OwnUnitText(const pUnit: string; const pUses: TArray<string>; const pDe
 /// <param name="pRelPath">Its path relative to the .dpr's folder.</param>
 /// <param name="pEol">The line break to write.</param>
 /// <param name="pNew">Receives the edited text (pText when the unit is listed already).</param>
+/// <param name="pForm">2.2 D07: the form / data module the unit's .dfm holds (its variable name), written as the IDE
+/// does: `pUnit in 'pRelPath' {pForm}`; '' = a plain unit.</param>
 /// <returns>False when the .dpr has no uses clause ending in `;`.</returns>
-function AddToDprUses(const pText, pUnit, pRelPath, pEol: string; out pNew: string): Boolean;
+function AddToDprUses(const pText, pUnit, pRelPath, pEol: string; out pNew: string; const pForm: string = ''): Boolean;
 
 /// <summary>Adds `&lt;DCCReference Include="pRelPath"/&gt;` after the last DCCReference of a .dproj (no DCCReference:
 /// a new ItemGroup in front of `&lt;/Project&gt;`).</summary>
@@ -61,8 +63,26 @@ function AddToDprUses(const pText, pUnit, pRelPath, pEol: string; out pNew: stri
 /// <param name="pRelPath">The unit's path relative to the .dproj's folder.</param>
 /// <param name="pEol">The line break to write.</param>
 /// <param name="pNew">Receives the edited text (pText when the reference is there already).</param>
+/// <param name="pForm">2.2 D07: the form / data module of the unit's .dfm; '' = a plain unit (a self-closed element).
+/// Non-empty: the element holds `&lt;Form&gt;pForm&lt;/Form&gt;`, `&lt;FormType&gt;dfm&lt;/FormType&gt;` and, when
+/// pDesignClass is given, `&lt;DesignClass&gt;pDesignClass&lt;/DesignClass&gt;` (TDataModule for a data module).</param>
+/// <param name="pDesignClass">The design class; '' = none (a form).</param>
 /// <returns>False when the .dproj has neither a DCCReference nor `&lt;/Project&gt;`.</returns>
-function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string): Boolean;
+function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string; const pForm: string = '';
+  const pDesignClass: string = ''): Boolean;
+
+/// <summary>2.2 D07: adds `Application.CreateForm(pClass, pVar);` to a .dpr's auto-create list, on the line after the
+/// one that creates pAfterVar (the split module is created right after the original, PLAN-220 Q4), or after the last
+/// CreateForm when pAfterVar is '' or creates nothing.</summary>
+/// <param name="pText">The .dpr's text.</param>
+/// <param name="pClass">The class to create, e.g. TDmOrders.</param>
+/// <param name="pVar">Its global variable, e.g. DmOrders.</param>
+/// <param name="pAfterVar">The variable whose CreateForm line it follows; '' = the last one.</param>
+/// <param name="pEol">The line break to write.</param>
+/// <param name="pNew">Receives the edited text (pText when pVar is created already).</param>
+/// <returns>False when the .dpr has no Application.CreateForm line (nothing to follow; the caller refuses).</returns>
+/// <remarks>Pure. The new line takes the indent of the line it follows. Comments and strings are masked.</remarks>
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;
 
 /// <summary>Adds pUnit to the uses clause of the section that holds line pLine (CompileGate.AddToUses: first entry; a
 /// unit section without a clause gets one).</summary>
@@ -181,7 +201,7 @@ begin
   Result:= Result + 'type' + pEol + pDecl + 'implementation' + pEol + pEol + 'end.' + pEol;
 end;
 
-function AddToDprUses(const pText, pUnit, pRelPath, pEol: string; out pNew: string): Boolean;
+function AddToDprUses(const pText, pUnit, pRelPath, pEol: string; out pNew: string; const pForm: string): Boolean;
 begin
   pNew:= pText;
   var Src:= TMaskedSource.CreateFromText(pText);
@@ -200,7 +220,7 @@ begin
         LastComma:= K;
         Break;
       end;
-    var Entry:= ',' + pEol + '  ' + pUnit + ' in ''' + pRelPath + '''';
+    var Entry:= ',' + pEol + '  ' + pUnit + ' in ''' + pRelPath + '''' + (if pForm <> '' then ' {' + pForm + '}' else '');
     var At:= if LastComma > 0 then LastComma else Semi;
     pNew:= Copy(pText, 1, At - 1) + Entry + Copy(pText, At, MaxInt);
   finally
@@ -208,7 +228,21 @@ begin
   end;
 end;
 
-function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string): Boolean;
+function AddDprojReference(const pText, pRelPath, pEol: string; out pNew: string; const pForm, pDesignClass: string): Boolean;
+
+  { the element at indent pIndent: self-closed for a plain unit, with Form / FormType / DesignClass for a .dfm unit }
+  function Element(const pIndent: string): string;
+  const
+    CHILD_INDENT = '    ';
+  begin
+    if pForm = '' then Exit(pIndent + '<DCCReference Include="' + pRelPath + '"/>');
+    Result:= pIndent + '<DCCReference Include="' + pRelPath + '">' + pEol +
+      pIndent + CHILD_INDENT + '<Form>' + pForm + '</Form>' + pEol +
+      pIndent + CHILD_INDENT + '<FormType>dfm</FormType>' + pEol;
+    if pDesignClass <> '' then Result:= Result + pIndent + CHILD_INDENT + '<DesignClass>' + pDesignClass + '</DesignClass>' + pEol;
+    Result:= Result + pIndent + '</DCCReference>';
+  end;
+
 begin
   pNew:= pText;
   Result:= True;
@@ -218,13 +252,38 @@ begin
   begin
     var Last:= Refs[Refs.Count - 1];
     var At:= Last.Index + Last.Length;
-    pNew:= Copy(pText, 1, At - 1) + pEol + Last.Groups[1].Value + '<DCCReference Include="' + pRelPath + '"/>' + Copy(pText, At, MaxInt);
+    pNew:= Copy(pText, 1, At - 1) + pEol + Element(Last.Groups[1].Value) + Copy(pText, At, MaxInt);
     Exit;
   end;
   var Close_:= TRegEx.Match(pText, '^([ \t]*)</Project>', [roIgnoreCase, roMultiLine]);
   if not Close_.Success then Exit(False);
-  pNew:= Copy(pText, 1, Close_.Index - 1) + '    <ItemGroup>' + pEol + '        <DCCReference Include="' + pRelPath + '"/>' + pEol +
+  pNew:= Copy(pText, 1, Close_.Index - 1) + '    <ItemGroup>' + pEol + Element('        ') + pEol +
     '    </ItemGroup>' + pEol + Copy(pText, Close_.Index, MaxInt);
+end;
+
+function AddDprCreateForm(const pText, pClass, pVar, pAfterVar, pEol: string; out pNew: string): Boolean;
+const
+  CREATE_RX = '^([ \t]*)Application\s*\.\s*CreateForm\s*\(\s*\w+\s*,\s*(\w+)\s*\)\s*;[^\r\n]*';
+begin
+  pNew:= pText;
+  var Src:= TMaskedSource.CreateFromText(pText);
+  try
+    var Lines:= TRegEx.Matches(Src.Masked, CREATE_RX, [roIgnoreCase, roMultiLine]);
+    if Lines.Count = 0 then Exit(False);
+    Result:= True;
+    var Pick:= Lines.Count - 1;
+    for var I:= 0 to Lines.Count - 1 do
+    begin
+      if SameText(Lines[I].Groups[2].Value, pVar) then Exit;
+      if (pAfterVar <> '') and SameText(Lines[I].Groups[2].Value, pAfterVar) then Pick:= I;
+    end;
+    var M:= Lines[Pick];
+    var At:= M.Index + M.Length;
+    pNew:= Copy(pText, 1, At - 1) + pEol + M.Groups[1].Value + 'Application.CreateForm(' + pClass + ', ' + pVar + ');' +
+      Copy(pText, At, MaxInt);
+  finally
+    Src.Free;
+  end;
 end;
 
 function AddToSectionUses(const pText, pEol: string; pLine: Integer; const pUnit: string; out pNew: string): Boolean;
