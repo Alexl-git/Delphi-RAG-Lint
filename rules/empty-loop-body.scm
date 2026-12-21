@@ -5,4 +5,14 @@
 ((while (kDo) @warn .))
 ((for (kDo) @warn .))
 ; repeat: 'repeat' is immediately followed by 'until' (no statements between).
-((repeat (kRepeat) @warn . (kUntil)))
+; 2.1 TAILS21A: ONLY when the condition calls nothing. `repeat until X` with no
+; statements between cannot come from a stray ';' -- it is always written on
+; purpose -- and `repeat until not Drain(False)` puts the work IN the condition:
+; each pass calls Drain, the loop ends when it has nothing left. That is a
+; draining loop, not a spin. A condition with no call (`repeat until GDone`)
+; reads state nothing in the loop changes: a real busy-wait, still reported.
+; "A call" is an identifier followed directly by '(' -- a parameterless call
+; written without parentheses keeps the finding (missed exemption, never a
+; hidden spin).
+((repeat (kRepeat) @warn . (kUntil) . (_) @cond)
+ (#not-match? @cond "[A-Za-z0-9_]\\("))

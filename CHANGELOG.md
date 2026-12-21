@@ -26,6 +26,7 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - `taint-path-traversal` also follows archive entry names and upload file names, and is silent when the routine tests the folder first.
 - `rules --json` and `lint --json` show the OWASP Top 10 (2021) class of a rule as `compliance.owasp`; SARIF carries it as the tag `external/owasp`.
 - `tls-verification-disabled` (already ON) also reports an anonymous method that accepts every certificate (OnValidateServerCertificate, Indy OnVerifyPeer) and libcurl CURLOPT_SSL_VERIFYPEER / CURLOPT_SSL_VERIFYHOST set to 0. No new finding on the product source, Micronite or YADF; no change to extraction.
+- Fewer false findings: `create-inside-try` is silent when the variable is set to nil before the `try` and the `finally` frees it with `Free` / `FreeAndNil`; `empty-loop-body` is silent on `repeat until <condition that calls a routine>` (a draining loop); `concat-in-loop` is silent on a string declared inline in the loop body; `object-leak` accepts `Create(Self)` / `Create(Owner)` for a type no index declares; `doc-drift` accepts an exception raised through a factory function's result (`raise RefusalOf(..)`), and `document` writes that `<exception cref>`; `redundant-begin-end` stays silent while `missing-begin-end` is switched on (the two asked for opposite styles, so `--fix` undid itself).
 
 ### Baselines and SARIF
 - A baseline written in one checkout holds in every other one: paths are kept relative to the repository or project root. Baselines written before 2.1 are still read.

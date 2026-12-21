@@ -1894,6 +1894,35 @@ begin
   Result:= not SubtreeHasIdentifier(AStmt.NamedChild(AStmt.NamedChildCount - 1), ASource, AName);
 end;
 
+{ True when AStmt is an inline variable declaration (`var X := e`, `var X: T`,
+  `var X: T := e`) whose name is AName. 2.1 TAILS21A (G13): such a declaration
+  inside a loop body opens a FRESH variable on every pass, so a later
+  `X := X + Y` in the same scope cannot accumulate across passes. Only the
+  first declared name is read (the grammar's 'name' field, else the first
+  identifier child); `var A, B: string` with AName = B keeps the finding. }
+function DeclaresInlineVar(const AStmt: TTSNode; const ASource: TBytes; const AName: string): Boolean;
+var
+  Decl, Nm: TTSNode;
+  J       : Integer;
+begin
+  Result:= False;
+  Decl:= AStmt;
+  while (not Decl.IsNull) and (Decl.NodeType = 'statement') and (Decl.NamedChildCount >= 1) do
+    Decl:= Decl.NamedChild(0);
+  { `var X := e` / `var X: T := e` parse as an assignment whose lhs is the varAssignDef }
+  if (not Decl.IsNull) and (Decl.NodeType = 'assignment') then Decl:= Decl.ChildByField('lhs');
+  if Decl.IsNull or not ((Decl.NodeType = 'varDef') or (Decl.NodeType = 'varAssignDef')) then Exit;
+  Nm:= Decl.ChildByField('name');
+  if Nm.IsNull then
+    for J:= 0 to Integer(Decl.NamedChildCount) - 1 do
+      if Decl.NamedChild(J).NodeType = 'identifier' then
+      begin
+        Nm:= Decl.NamedChild(J);
+        Break;
+      end;
+  Result:= (not Nm.IsNull) and SameText(NodeText(Nm, ASource), AName);
+end;
+
 { (#reset-in-loop? @assign) / (#not-reset-in-loop? @assign) -- 2026-09-23, L6.
 
   True when the variable assigned by @assign (`S := S + X`) is ALSO reset --
@@ -1942,6 +1971,7 @@ begin
         Sib:= Parent.NamedChild(I);
         if (Sib.StartByte = Cur.StartByte) and (Sib.EndByte = Cur.EndByte) then Continue;
         if IsResetOf(Sib, ASource, Name) then Exit(True);
+        if (Sib.StartByte < Cur.StartByte) and DeclaresInlineVar(Sib, ASource, Name) then Exit(True);
       end;
     Cur:= Parent;
   end;

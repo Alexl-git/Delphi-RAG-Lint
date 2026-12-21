@@ -1140,7 +1140,17 @@ begin
     project file id names nothing in it. }
   if not (AStore.IsDescendantOf(TypeName, 'TComponent', AFileId)
           or ((ALibStore <> nil) and ALibStore.IsDescendantOf(TypeName, 'TComponent', 0))
-          or DescendsViaSplitChain(TypeName, AStore, AFileId, ALibStore)) then Exit;
+          or DescendsViaSplitChain(TypeName, AStore, AFileId, ALibStore)) then
+  begin
+    { 2.1 TAILS21A (F02): a type NEITHER store declares -- TPanel / TLabel with no
+      library index attached -- cannot be proven a TComponent, and it cannot be
+      proven NOT one either. That is the store-free case, so it gets the store-free
+      answer: the owner idiom (Self / Application / Owner / AOwner) counts. A type
+      the index DOES declare and that is not a component stays leak-checked. }
+    if (Length(AStore.FindSymbolsByExactName(TypeName)) > 0)
+      or ((ALibStore <> nil) and (Length(ALibStore.FindSymbolsByExactName(TypeName)) > 0)) then Exit;
+    Exit(ConstructorTransfersOwnership(AConstructorNode, ASrc, nil, AFileId));
+  end;
   ArgsN := AConstructorNode.ChildByField('args');
   if ArgsN.IsNull or (ArgsN.NamedChildCount = 0) then Exit; { no AOwner arg at all }
   FirstArg := ArgsN.NamedChild(0);

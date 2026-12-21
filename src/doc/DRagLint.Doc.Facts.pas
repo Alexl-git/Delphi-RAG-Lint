@@ -2161,6 +2161,10 @@ type
   /// <summary>Answers <see cref="TRaiseNameKind"/> for one bare name.</summary>
   TRaiseNameKindFunc = reference to function(const AName: string): TRaiseNameKind;
 
+  /// <summary>The declared result type of the routine named AName, or '' when the index
+  /// does not show ONE such type (no function of that name, or two that disagree).</summary>
+  TRaiseFactoryClassFunc = reference to function(const AName: string): string;
+
   TBodyScanState = record
     InBrace    : Integer; { brace-comment depth }
     InStarParen: Boolean; { star-paren comment  }
@@ -2200,6 +2204,10 @@ type
       shared scan) means "cannot ask", which keeps the historical cast reading
       -- see ResolveRaiseClass for why unknown must NOT become silence. }
     NameKind: TRaiseNameKindFunc;
+    { 2.1 TAILS21A (D06): for a name NameKind calls a routine, the class that routine
+      returns -- `raise RefusalOf(42)` with `function RefusalOf(..): EDfmWriteRefusal`
+      raises an EDfmWriteRefusal. nil, or '' from it, keeps the historical silence. }
+    FactoryClass: TRaiseFactoryClassFunc;
   end;
 
 function IsCallSkipWord(const AWord: string): Boolean;
@@ -2613,7 +2621,9 @@ begin
   if Parenthesised then
   begin
     if not (Assigned(AScan.NameKind) and (AScan.NameKind(Segs[0]) = rnkRoutine)) then
-      Result:= Segs[0];
+      Result:= Segs[0]
+    else if Assigned(AScan.FactoryClass) then
+      Result:= AScan.FactoryClass(Segs[0]); { 2.1 TAILS21A: the class the factory returns }
     Exit;
   end;
   for var B:= High(AScan.HandlerVars) downto 0 do
@@ -4160,6 +4170,29 @@ begin
     end;
 end;
 
+{ 2.1 TAILS21A (D06): the class a factory routine returns, for `raise F(..)` once
+  MakeRaiseNameKindResolver has called F a routine. Every function named AName in
+  the index must declare the SAME result type (ParseReturnType of its signature);
+  none, a procedure among them, or two that disagree answer '' -- absence over a
+  wrong cref, as ResolveRaiseClass's '' arms. }
+function MakeRaiseFactoryClassResolver(const AStore: ISymbolStore): TRaiseFactoryClassFunc;
+begin
+  if AStore = nil then Exit(nil);
+  Result:=
+    function(const AName: string): string
+    begin
+      Result:= '';
+      for var S in AStore.FindSymbolsByExactName(AName) do
+        if S.Kind in [skProcedure, skFunction, skMethod] then
+        begin
+          var Ret: string:= ParseReturnType(S.Signature);
+          if Ret = '' then Exit('');
+          if Result = '' then Result:= Ret
+          else if not SameText(Result, Ret) then Exit('');
+        end;
+    end;
+end;
+
 class function TDocFactsBuilder.MineRaises(const AStore: ISymbolStore;
   const ASym: TSymbol): TArray<string>;
 begin
@@ -4176,6 +4209,7 @@ begin
     var Src2: TArray<string>:= SourceLines(AStore.GetFilePath(ASym.FileId)); { memoised; nil on any read error }
     var RaiseState: TBodyScanState:= Default(TBodyScanState); { see TBodyScanState }
     RaiseState.NameKind:= MakeRaiseNameKindResolver(AStore);  { cast vs factory call }
+    RaiseState.FactoryClass:= MakeRaiseFactoryClassResolver(AStore); { what a factory call returns }
     for var Ln2:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src2)) do
       CollectRaiseClass(Src2[Ln2 - 1], RaiseSet, RaiseState);
     Result:= RaiseSet.ToStringArray;
@@ -4197,6 +4231,7 @@ begin
     var State: TRaiseDetailState:= Default(TRaiseDetailState);
     State.Pending:= -1; { Default() would leave 0, which names a real entry }
     State.Scan.NameKind:= MakeRaiseNameKindResolver(AStore); { as MineRaises -- the two must agree }
+    State.Scan.FactoryClass:= MakeRaiseFactoryClassResolver(AStore);
     for var Ln:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src)) do
       CollectRaiseDetail(Src[Ln - 1], Acc, State);
     Result:= Acc.ToArray;
@@ -4222,6 +4257,7 @@ begin
     var Src: TArray<string>:= SourceLines(AStore.GetFilePath(ASym.FileId)); { memoised; nil on any read error }
     var State: THandlersScanState:= Default(THandlersScanState);
     State.Scan.NameKind:= MakeRaiseNameKindResolver(AStore); { as the raise miners -- `raise X(..)` must resolve alike }
+    State.Scan.FactoryClass:= MakeRaiseFactoryClassResolver(AStore);
     for var Ln:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src)) do
       CollectHandlers(Src[Ln - 1], Acc, State);
     { A handler still open at the last line is a body the scanner lost track
