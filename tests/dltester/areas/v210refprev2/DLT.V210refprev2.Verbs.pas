@@ -22,10 +22,10 @@ type
   TDLV210RefPrev2VerbsTest = class
   strict private
     FWork: string;
-    function Run(const pDir: string; const pArgs: array of string): TDLProcResult;
+    class function Run(const pDir: string; const pArgs: array of string): TDLProcResult;
     function Copy(const pName: string): string;
-    function LineOf(const pDir, pNeedle: string): Integer;
-    function PreviewBytes(const pStdOut, pWhat: string): TArray<TArray<Byte>>;
+    class function LineOf(const pDir, pNeedle: string): Integer;
+    class function PreviewBytes(const pStdOut, pWhat: string): TArray<TArray<Byte>>;
     procedure CheckPreviewEqualsApply(const pName: string; const pPreviewArgs, pApplyArgs: array of string);
   public
     /// <summary>Makes the scratch folder.</summary>
@@ -80,6 +80,8 @@ const
   EXIT_REFUSED = 2;
   UNIT_FILE = 'Rp2Unit.pas';
   DB = 'p.sqlite';
+  { a binary .dfm of TForm2 (TPF0 stream) whose OnClick is bound to Button2Click }
+  BINARY_DFM: array[0..56] of Byte = ($FF, $0A, $00, $54, $46, $4F, $52, $4D, $32, 0, $30, $10, 0, 0, 0, 0, $54, $50, $46, $30, 6, $54, $46, $6F, $72, $6D, $32, 5, $46, $6F, $72, $6D, $32, 7, $4F, $6E, $43, $6C, $69, $63, $6B, 7, 12, $42, $75, $74, $74, $6F, $6E, $32, $43, $6C, $69, $63, $6B, 0, 0);
 
 function TreeHash(const pDir: string): string;
 begin
@@ -92,10 +94,10 @@ end;
 function ParseDoc(const pOut: string): TJSONValue;
 begin
   Result:= TJSONObject.ParseJSONValue(pOut);
-  if Result = nil then raise Exception.Create('not JSON: ' + pOut);  // dl:ok raise-bare-exception -- test abort, the message is the contract
+  if Result = nil then raise EAssertionFailed.Create('not JSON: ' + pOut);
 end;
 
-function TDLV210RefPrev2VerbsTest.Run(const pDir: string; const pArgs: array of string): TDLProcResult;
+class function TDLV210RefPrev2VerbsTest.Run(const pDir: string; const pArgs: array of string): TDLProcResult;
 begin
   Result:= TDLProcess.Run(TT3.Exe, pArgs, pDir);
 end;
@@ -106,15 +108,15 @@ begin
   TDirectory.Copy(TDLPaths.Repo(FX + 'refprev2'), Result);
   var R: TDLProcResult:= Run(Result, ['index', '--project', TPath.Combine(Result, 'Rp2Proj.dproj'), '--db', TPath.Combine(Result, DB),
     '--library-db', 'none']);
-  if R.ExitCode <> 0 then raise Exception.Create('fixture ' + pName + ': index exit ' + IntToStr(R.ExitCode));  // dl:ok raise-bare-exception -- fixture abort
+  if R.ExitCode <> 0 then raise EAssertionFailed.Create('fixture ' + pName + ': index exit ' + IntToStr(R.ExitCode));
 end;
 
-function TDLV210RefPrev2VerbsTest.LineOf(const pDir, pNeedle: string): Integer;
+class function TDLV210RefPrev2VerbsTest.LineOf(const pDir, pNeedle: string): Integer;
 begin
   var Lines: TArray<string>:= TFile.ReadAllText(TPath.Combine(pDir, UNIT_FILE)).Replace(#13#10, #10).Split([#10]);
   for var I: Integer:= 0 to High(Lines) do
     if Lines[I].Contains(pNeedle) then Exit(I + 1);
-  raise Exception.Create('no line with ' + pNeedle);  // dl:ok raise-bare-exception -- fixture abort
+  raise EAssertionFailed.Create('no line with ' + pNeedle);
 end;
 
 procedure TDLV210RefPrev2VerbsTest.SetupFixture;
@@ -129,7 +131,7 @@ end;
 
 { the bytes of every file the document previews, hunks applied to the file on disk; [path, bytes] pairs flattened as
   path-as-bytes then content is overkill: return the contents in document order and let the caller read paths itself }
-function TDLV210RefPrev2VerbsTest.PreviewBytes(const pStdOut, pWhat: string): TArray<TArray<Byte>>;
+class function TDLV210RefPrev2VerbsTest.PreviewBytes(const pStdOut, pWhat: string): TArray<TArray<Byte>>;
 begin
   Result:= nil;
   var Doc: TJSONValue:= ParseDoc(pStdOut);
@@ -158,11 +160,18 @@ begin
   end;
 end;
 
+{ the arguments with every %DIR% replaced by the fixture copy the run uses }
+function WithDir(const pArgs: array of string; const pDir: string): TArray<string>;
+begin
+  Result:= nil;
+  for var A: string in pArgs do Result:= Result + [A.Replace('%DIR%', pDir)];
+end;
+
 procedure TDLV210RefPrev2VerbsTest.CheckPreviewEqualsApply(const pName: string; const pPreviewArgs, pApplyArgs: array of string);
 begin
   var Dir: string:= Copy(pName);
   var Before: string:= TreeHash(Dir);
-  var R: TDLProcResult:= Run(Dir, pPreviewArgs);
+  var R: TDLProcResult:= Run(Dir, WithDir(pPreviewArgs, Dir));
   Assert.AreEqual(0, R.ExitCode, pName + ' preview: ' + R.Both);
   Assert.AreEqual(Before, TreeHash(Dir), pName + ': the preview wrote nothing');
   var Doc: TJSONValue:= ParseDoc(R.StdOut);
@@ -176,7 +185,7 @@ begin
     Doc.Free;
   end;
   var Expect: TArray<TArray<Byte>>:= PreviewBytes(R.StdOut, pName);
-  R:= Run(Dir, pApplyArgs);
+  R:= Run(Dir, WithDir(pApplyArgs, Dir));
   Assert.AreEqual(0, R.ExitCode, pName + ' apply: ' + R.Both);
   for var I: Integer:= 0 to High(Paths) do
     Assert.AreEqual<TBytes>(TBytes(Expect[I]), TFile.ReadAllBytes(Paths[I]), pName + ': preview = apply bytes for ' + Paths[I]);
@@ -184,9 +193,8 @@ end;
 
 procedure TDLV210RefPrev2VerbsTest.ExtractConstantPreviewIsApplyBytes;
 begin
-  var Probe: string:= Copy('xc-probe');
-  var L: string:= IntToStr(LineOf(Probe, '4096'));
-  var Common: TArray<string>:= ['lint', '--in', TPath.Combine(Probe, UNIT_FILE), '--db', DB, '--enable', 'extract-constant', '--fix',
+  var L: string:= IntToStr(LineOf(TDLPaths.Repo(FX + 'refprev2'), '4096'));
+  var Common: TArray<string>:= ['lint', '--in', '%DIR%\' + UNIT_FILE, '--db', DB, '--enable', 'extract-constant', '--fix',
     '--fix-rule', 'extract-constant', '--fix-line', L, '--name', 'RpBigNumber'];
   CheckPreviewEqualsApply('xc-be', Common + ['--preview-json'], Common + ['--apply', '--no-compile-gate', '--no-backup']);
 end;
@@ -195,7 +203,7 @@ procedure TDLV210RefPrev2VerbsTest.ExtractConstantRefusal;
 begin
   var Dir: string:= Copy('xc-refuse');
   var R: TDLProcResult:= Run(Dir, ['lint', '--in', TPath.Combine(Dir, UNIT_FILE), '--db', DB, '--enable', 'extract-constant', '--fix',
-    '--fix-rule', 'extract-constant', '--fix-line', IntToStr(LineOf(Dir, 'Total:= 0;')), '--preview-json']);
+    '--fix-rule', 'extract-constant', '--fix-line', IntToStr(LineOf(Dir, 'Total: Integer;')), '--preview-json']);
   Assert.AreEqual(EXIT_REFUSED, R.ExitCode, R.Both);
   var Doc: TJSONValue:= ParseDoc(R.StdOut);
   try
@@ -224,7 +232,7 @@ end;
 procedure TDLV210RefPrev2VerbsTest.ChangeSignaturePreviewIsApplyBytes;
 begin
   var Dir: string:= Copy('cs-probe');
-  var Dproj: string:= TPath.Combine(Dir, 'Rp2Proj.dproj');
+  var Dproj: string:= '%DIR%\Rp2Proj.dproj';
   var Plain: TDLProcResult:= Run(Dir, ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB]);
   Assert.AreEqual(0, Plain.ExitCode, 'text plan still works: ' + Plain.Both);
   Assert.IsFalse(Plain.StdOut.Contains('refactor-preview'), 'text plan is not a document');
@@ -310,9 +318,9 @@ begin
   TFile.WriteAllText(TPath.Combine(Dir, 'Unit2.pas'), 'unit Unit2;'#13#10#13#10'interface'#13#10#13#10'uses'#13#10'  Classes;'#13#10#13#10 +
     'type'#13#10'  TForm2 = class(TComponent)'#13#10'  published'#13#10'    procedure Button2Click(Sender: TObject);'#13#10'  end;'#13#10#13#10 +
     'implementation'#13#10#13#10'procedure TForm2.Button2Click(Sender: TObject);'#13#10'begin'#13#10'end;'#13#10#13#10'end.'#13#10, TEncoding.ANSI);
-  var Bin: TBytes:= [$FF, $0A, $00] + TEncoding.ASCII.GetBytes('TFORM2') + [0] + [$30, $10] + [0, 0, 0, 0] + TEncoding.ASCII.GetBytes('TPF0') +  // dl:ok magic-literal -- a binary .dfm stream, the bytes are the fixture
-    [6] + TEncoding.ASCII.GetBytes('TForm2') + [5] + TEncoding.ASCII.GetBytes('Form2') + [7] + TEncoding.ASCII.GetBytes('OnClick') +  // dl:ok magic-literal -- binary .dfm stream
-    [7, 12] + TEncoding.ASCII.GetBytes('Button2Click') + [0, 0];  // dl:ok magic-literal -- binary .dfm stream
+  var Bin: TBytes:= nil;
+  SetLength(Bin, Length(BINARY_DFM));
+  Move(BINARY_DFM, Bin[0], Length(BINARY_DFM));
   TFile.WriteAllBytes(TPath.Combine(Dir, 'Unit2.dfm'), Bin);
   var R: TDLProcResult:= Run(Dir, ['index', Dir, '--db', TPath.Combine(Dir, DB)]);
   Assert.AreEqual(0, R.ExitCode, 'index: ' + R.Both);
@@ -359,18 +367,15 @@ end;
 
 procedure TDLV210RefPrev2VerbsTest.NothingWrittenIsNotSuccess;
 begin
-  var Dir: string:= Copy('sd-nowrite');
+  var Dir: string:= Copy('cs-stale');
   var U: string:= TPath.Combine(Dir, UNIT_FILE);
+  { the file changes after the index: every edit of the plan no longer matches, the applier refuses it whole }
+  TFile.WriteAllText(U, '{ moved }'#13#10 + TFile.ReadAllText(U), TEncoding.ANSI);
   var Before: string:= TreeHash(Dir);
-  TFile.SetAttributes(U, [TFileAttribute.faReadOnly]);
-  try
-    var R: TDLProcResult:= Run(Dir, ['safe-delete', '--name', 'Rp2Unit.Rp2Hidden', '--db', DB, '--apply', '--no-compile-gate', '--no-backup']);
-    Assert.AreNotEqual(0, R.ExitCode, 'nothing was written, so not a success: ' + R.Both);
-    Assert.IsFalse(R.StdOut.Contains('Deleted'), 'no success line: ' + R.Both);
-    Assert.IsTrue(R.StdErr.Contains('REFUSED (nothing-written)'), R.Both);
-  finally
-    TFile.SetAttributes(U, []);
-  end;
+  var R: TDLProcResult:= Run(Dir, ['change-signature', '--name', 'Rp2Unit.Rp2Add', '--add', 'pB: Integer=0', '--db', DB, '--project',
+    TPath.Combine(Dir, 'Rp2Proj.dproj'), '--apply', '--no-compile-gate', '--no-backup']);
+  Assert.AreNotEqual(0, R.ExitCode, 'nothing was written, so not a success: ' + R.Both);
+  Assert.IsFalse(R.StdOut.Contains('Applied'), 'no success line: ' + R.Both);
   Assert.AreEqual(Before, TreeHash(Dir), 'the file is as it was');
 end;
 

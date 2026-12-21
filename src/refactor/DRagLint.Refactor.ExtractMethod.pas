@@ -1574,7 +1574,7 @@ begin
     end;
     if Names = '' then GroupType:= V.TypeText
     else Names:= Names + ', ';  // dl:ok concat-in-loop@7285 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
-    Names:= Names + V.Display;  // dl:ok concat-in-loop@f071 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
+    Names:= Names + V.Display;  // dl:ok concat-in-loop@ff8c -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
   end;
   if Names <> '' then
   begin
@@ -1592,7 +1592,7 @@ begin
   for I:= 0 to High(AIndices) do
   begin
     if I > 0 then Result:= Result + ', ';  // dl:ok concat-in-loop@5a3c -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
-    Result:= Result + AVars.Get(AIndices[I]).Display;  // dl:ok concat-in-loop@a605 -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
+    Result:= Result + AVars.Get(AIndices[I]).Display;  // dl:ok concat-in-loop@8a0a -- loop runs over one routine's params/lines (tens of items); O(n^2) is immaterial -- SLZ-S10 2026-11-22
   end;
 end;
 
