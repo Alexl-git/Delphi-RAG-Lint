@@ -68,6 +68,15 @@ folder pair A -> B with n call edges A -> B and r call edges B -> A:
 Rows: against-flow first (largest r first), then rare links (largest folder sizes first); ties by folder, caller,
 callee. A pair between a folder and its own subfolder is never a rare link (nesting is a relation).
 
+## Communities (2.1)
+
+The last section lists the groups of own units that use and call each other -- the same result as
+[communities](communities) at unit level, resolution 1.0, hubs kept: id, size, cohesion (the share of the group's
+link weight that stays inside it), a label (the most used member's unit and the folder all members share) and the
+members, most used first. `--limit` caps both the groups and the members of each. Folders are where the files sit;
+communities are what the code says belongs together, so the two views can disagree on purpose. An index without own
+units says `communities: not computed (...)` and the rest of the report stands. `--format dot` leaves the section out.
+
 ## Measured (1.69, copies of the real DBs)
 
 | DB | own files | routines | edges | god nodes (threshold) | god units (threshold) | surprising |
@@ -92,11 +101,13 @@ rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` acces
   "god_units": { same shape },
   "surprising": { "total", "omitted",
                   "rows": [ { "reason", "from_cluster", "to_cluster", "caller", "callee", "path", "line",
-                              "pair_calls", "reverse_calls" } ] } }
+                              "pair_calls", "reverse_calls" } ] },
+  "communities": [ { "id", "size", "cohesion", "inside", "outside", "label", "folder", "omitted",
+                     "members": [ ] } ] }
 ```
 
 ## See also
 
 [overview](Overview-first-turn) (the first-turn index summary), [cycles](Circular-Uses-Report-cycles-fix-plan), [arch-diagram](arch-diagram),
 [Show as Graph](Show-as-Graph). Source: `src\report\DRagLint.Report.Health.pas` (metrics),
-`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester area `v169chartreport`.
+`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester areas `v169chartreport`, `v210community` (the communities section).

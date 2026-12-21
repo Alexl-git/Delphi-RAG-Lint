@@ -811,7 +811,16 @@ begin
   Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
   Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
   Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
-  Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+  Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+  Writeln('  drag-lint communities        --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]');
+  Writeln('                               groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;');
+  Writeln('                               library excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);');
+  Writeln('                               the project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):');
+  Writeln('                               higher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),');
+  Writeln('                               size, cohesion (weight inside / all weight that touches it), label (most used member''s unit + the folder all members share),');
+  Writeln('                               members (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted');
+  Writeln('                               as isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.');
+  Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
   Writeln('  drag-lint map-report         --map <file.map> [--top N] [--json]');
   Writeln('                               the units a Delphi linker map links, biggest first: bytes (all segments), share of the image, segments (read-only, no index)');
   Writeln('                               --map is a DETAILED map (link with DCC_MapFile=3 / dcc -GD); a map without the "Detailed map of segments" section is refused.');
@@ -2265,7 +2274,20 @@ begin
   end;
   if pVerb = 'report' then
   begin
-    Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+    Writeln('  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)');
+    Exit;
+  end;
+  if pVerb = 'communities' then
+  begin
+    Writeln('  drag-lint communities        --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]');
+    Writeln('                               groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;');
+    Writeln('                               library excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);');
+    Writeln('                               the project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):');
+    Writeln('                               higher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),');
+    Writeln('                               size, cohesion (weight inside / all weight that touches it), label (most used member''s unit + the folder all members share),');
+    Writeln('                               members (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted');
+    Writeln('                               as isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.');
+    Writeln('                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'map-report' then

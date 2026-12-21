@@ -284,6 +284,26 @@ drag-lint check-unit <unit.pas> [--project <dproj>] [--platform win32|win64] [--
 
 Described in [Add Missing Units to uses (whole unit)](../../docs/wiki/Add-Missing-Units-to-uses-whole-unit.md).
 
+### communities
+
+Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each.
+
+```text
+drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]
+```
+
+| Flag | Argument | Meaning | Default |
+| --- | --- | --- | --- |
+| `--db` | `<db>` |  |  |
+| `--level` | `unit\|routine` |  |  |
+| `--resolution` | `<r>` |  |  |
+| `--exclude-hubs` |  |  |  |
+| `--limit` | `<n>` |  |  |
+| `--json` |  |  |  |
+| `--output` | `<file>` |  |  |
+
+Described in [communities](../../docs/wiki/communities.md).
+
 ### compare
 
 Reruns a saved or pasted report and shows before / delta / after.

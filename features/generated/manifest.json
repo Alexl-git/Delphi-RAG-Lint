@@ -14028,7 +14028,7 @@
             }
           ],
           "helpOrder": 142,
-          "help": ["  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)"]
+          "help": ["  drag-lint report             --db <file.sqlite>    [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]   (codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)"]
         }
       ],
       "audience": "both",
@@ -14049,10 +14049,81 @@
       ],
       "notes": "1.69 lane CHART-REPORT (GDK-2, GRAPHIFY-4, PL-GDK; INBOX-gdk-graphify-context4d idea 2). Metrics defined on the wiki page; tests DLTester area v169chartreport.",
       "verified": {
-        "date": "2026-12-13",
+        "date": "2026-12-20",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
-        "surfaceHash": "e63fc21965373360a4690e73636135178a9a80e1cd2e7aea40176df79a430e45"
+        "build": "2.0.0",
+        "surfaceHash": "f6c3b68e88a9f5ad389b4c8628d9f8ac80b09bc63a4660cb31b3f5d837a687d3"
+      }
+    },
+    {
+      "id": "communities",
+      "title": "communities",
+      "group": "graphs-reports",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
+      "intro": "Read this when you want to know which parts of a project belong together, whatever folder they sit in. communities groups the own units by their uses and certain calls, the same pass Project Explorer uses to split a large folder, and says how much of each group's traffic stays inside it. report shows the same groups in its communities section.",
+      "wikiPage": "communities",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "communities",
+          "usage": "drag-lint communities --db <db> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]",
+          "flags": [
+            {
+              "name": "--db",
+              "arg": "<db>"
+            },
+            {
+              "name": "--level",
+              "arg": "unit|routine"
+            },
+            {
+              "name": "--resolution",
+              "arg": "<r>"
+            },
+            {
+              "name": "--exclude-hubs"
+            },
+            {
+              "name": "--limit",
+              "arg": "<n>"
+            },
+            {
+              "name": "--json"
+            },
+            {
+              "name": "--output",
+              "arg": "<file>"
+            }
+          ],
+          "helpOrder": 142,
+          "help": ["  drag-lint communities        --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]", "                               groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;", "                               library excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);", "                               the project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):", "                               higher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),", "                               size, cohesion (weight inside / all weight that touches it), label (most used member's unit + the folder all members share),", "                               members (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted", "                               as isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.", "                               Exit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag."]
+        }
+      ],
+      "audience": "both",
+      "related": ["codebase-health-report", "explorer", "export-graph-dot"],
+      "questions": [
+        {
+          "ask": "Which units of my project belong together?",
+          "command": "drag-lint communities --db <db>"
+        },
+        {
+          "ask": "How do I see the groups without the units every group uses?",
+          "command": "drag-lint communities --db <db> --exclude-hubs"
+        },
+        {
+          "ask": "Which routines call each other into a group?",
+          "command": "drag-lint communities --db <db> --level routine --json --output communities.json"
+        }
+      ],
+      "access": "cli-only",
+      "verified": {
+        "date": "2026-12-20",
+        "by": "ENGINE",
+        "build": "2.0.0",
+        "surfaceHash": "62326e128a14bfcbe272323afcc8727265851ea4e6c72d49399274b9d1a0a7c0"
       }
     },
     {

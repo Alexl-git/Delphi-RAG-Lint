@@ -10573,7 +10573,7 @@
       "about": "Summarises the health of a project's own code: god nodes, god units and surprising cross-folder connections, library stubs excluded",
       "wikiPage": "report",
       "usage": "report --db <file.sqlite> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]",
-      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
+      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
       "params": [
         {
           "name": "--db",
@@ -10605,6 +10605,54 @@
           "name": "--render",
           "arg": "<folder>",
           "kind": "path-dir"
+        }
+      ]
+    },
+    {
+      "verb": "communities",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "communities",
+      "title": "communities",
+      "about": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
+      "wikiPage": "communities",
+      "usage": "communities --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--json] [--output <file>]",
+      "summary": "groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;\nlibrary excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);\nthe project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):\nhigher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),\nsize, cohesion (weight inside / all weight that touches it), label (most used member's unit + the folder all members share),\nmembers (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted\nas isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.\nExit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--level",
+          "arg": "unit|routine",
+          "kind": "enum",
+          "values": ["unit", "routine"]
+        },
+        {
+          "name": "--resolution",
+          "arg": "<r>",
+          "kind": "value"
+        },
+        {
+          "name": "--exclude-hubs",
+          "kind": "switch"
+        },
+        {
+          "name": "--limit",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "kind": "path-file"
         }
       ]
     },

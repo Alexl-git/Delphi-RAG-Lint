@@ -16,7 +16,8 @@ unit DRagLint.Report.Health;
 interface
 
 uses
-  System.Generics.Collections;
+  System.Generics.Collections,
+  DRagLint.Graph.Community;
 
 const
   /// <summary>Rows each section shows when --limit is not given.</summary>
@@ -191,6 +192,7 @@ type
     FRoot: string;
     FNodeThreshold: THealthThreshold;
     FUnitThreshold: THealthThreshold;
+    FCommunities: TCommunityResult;
   public
     /// <summary>The input's counts, copied.</summary>
     property Excluded: THealthExcluded read FExcluded write FExcluded;
@@ -208,6 +210,8 @@ type
     property NodeThreshold: THealthThreshold read FNodeThreshold write FNodeThreshold;
     /// <summary>The unit-level threshold.</summary>
     property UnitThreshold: THealthThreshold read FUnitThreshold write FUnitThreshold;
+    /// <summary>The unit communities (DRagLint.Graph.Community) the caller found; Computed = False leaves the section out.</summary>
+    property Communities: TCommunityResult read FCommunities write FCommunities;
     /// <summary>Constructor: creates the report with empty lists.</summary>
     constructor Create;
     /// <summary>Frees the lists.</summary>
@@ -265,9 +269,11 @@ function HealthRole(pFanIn, pFanOut: Integer): string;  // dl:ok unused-public-s
 /// </remarks>
 function AnalyzeHealth(const pInput: THealthInput): THealthReport;
 
-/// <summary>The report as text: scope, excluded, god nodes, god units, surprising connections.</summary>
+/// <summary>The report as text: scope, excluded, god nodes, god units, surprising connections, and the communities when the
+/// caller set them.</summary>
 /// <param name="pReport">The analysed report.</param>
-/// <param name="pTop">Rows per section; below 1 = HEALTH_DEFAULT_TOP. A cut section says how many it omitted.</param>
+/// <param name="pTop">Rows per section (communities, and members per community); below 1 = HEALTH_DEFAULT_TOP. A cut section
+/// says how many it omitted.</param>
 /// <returns>The text, CRLF lines.</returns>
 function HealthToText(const pReport: THealthReport; pTop: Integer): string;
 
@@ -277,7 +283,8 @@ function HealthToText(const pReport: THealthReport; pTop: Integer): string;
 /// <returns>{schema, scope{own_files,routines,edges,rule,root}, excluded{library_files,library_routines,
 /// calls_into_library,external_calls}, god_nodes{threshold,mean,sd,connected,total,omitted,rows[{name,unit,path,
 /// line,fan_in,fan_out,degree,role}]}, god_units{...same}, surprising{total,omitted,rows[{reason,from_cluster,
-/// to_cluster,caller,callee,path,line,pair_calls,reverse_calls}]}}.</returns>
+/// to_cluster,caller,callee,path,line,pair_calls,reverse_calls}]}, communities[{id,size,cohesion,inside,outside,label,folder,
+/// omitted,members[]}] (only when the caller set computed communities; capped by pTop as the text)}.</returns>
 function HealthToJson(const pReport: THealthReport; pTop: Integer): string;
 
 /// <summary>The folder map as Graphviz DOT through the shared report DOT writer (DRagLint.Report.DotGraph).</summary>
@@ -688,6 +695,16 @@ begin
       end;
       AppendCap(Sb, Shown, Integer(pReport.Surprises.Count), Cap);  // dl:ok nativeint-truncation@02dd -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
     end;
+    if pReport.Communities.Computed then
+    begin
+      Sb.AppendLine;
+      AppendCommunitiesText(Sb, pReport.Communities, Cap, Cap);
+    end
+    else if pReport.Communities.Note <> '' then
+    begin
+      Sb.AppendLine;
+      Sb.AppendLine('communities: not computed (' + pReport.Communities.Note + ')');
+    end;
     Result:= Sb.ToString;
   finally
     Sb.Free;
@@ -774,6 +791,8 @@ begin
       Row.AddPair('reverse_calls', TJSONNumber.Create(S.ReverseCalls));
       Arr.AddElement(Row);
     end;
+    if pReport.Communities.Computed then
+      Root.AddPair('communities', CommunitiesToJsonArray(pReport.Communities, Cap, Cap));
     Result:= Root.Format(2) + sLineBreak;
   finally
     Root.Free;
