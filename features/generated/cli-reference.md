@@ -1039,10 +1039,10 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 
 ### graph
 
-Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients.
+Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]
 ```
 
 | Flag | Argument | Meaning | Default |

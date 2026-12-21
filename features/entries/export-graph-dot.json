@@ -5,7 +5,7 @@
   "owner": "ENGINE",
   "status": "shipped",
   "since": "0.6.0-alpha",
-  "summary": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
+  "summary": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB",
   "intro": "Read this when you want a picture of the indexed call/reference graph in Graphviz or Mermaid. drag-lint graph writes DOT (or Mermaid) for the whole index or rooted at a name substring; also on the IDE Generate & Export menu.",
   "wikiPage": "Export-Graph-DOT",
   "surfaces": [
@@ -17,7 +17,7 @@
     {
       "type": "cli",
       "verb": "graph",
-      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
+      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>]",
       "flags": [
         {
           "name": "--db",
@@ -54,7 +54,7 @@
         }
       ],
       "helpOrder": 33,
-      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
+      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)"]
     }
   ],
   "audience": "both",
@@ -77,6 +77,10 @@
       "command": "drag-lint graph --db <db> --format graphify --output graph.json --with-report"
     },
     {
+      "ask": "How do I load the project graph into Neo4j or FalkorDB?",
+      "command": "drag-lint graph --db <db> --format cypher --output graph.cypher"
+    },
+    {
       "ask": "How do I root the graph at one name?",
       "command": "drag-lint graph --db <db> --name <root-substr>"
     }
@@ -85,6 +89,6 @@
     "date": "2026-12-20",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "befca989e119daedd3d6112b16bfe9da7ab5fd8018c6d59e1f6f6a559a71c360"
+    "surfaceHash": "cb1f4a5697f08dc5d798e72efaf5e490454261e79e65487e574d2bda98dfa2c2"
   }
 }

@@ -2432,10 +2432,10 @@
       "groupId": "graphs-reports",
       "entry": "export-graph-dot",
       "title": "Export Graph (DOT)",
-      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
+      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB",
       "wikiPage": "Export-Graph-DOT",
-      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]",
-      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output\n--with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
+      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]",
+      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
       "params": [
         {
           "name": "--db",
@@ -2445,9 +2445,9 @@
         },
         {
           "name": "--format",
-          "arg": "dot|mermaid|json|html|graphify",
+          "arg": "dot|mermaid|json|html|graphify|cypher",
           "kind": "enum",
-          "values": ["dot", "mermaid", "json", "html", "graphify"]
+          "values": ["dot", "mermaid", "json", "html", "graphify", "cypher"]
         },
         {
           "name": "--name",

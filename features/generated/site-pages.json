@@ -436,7 +436,7 @@
     "version": "1.70.0-alpha"
   },
   "features/export-graph-dot.md": {
-    "hash": "1ccfc5bbf629105210c7173116f588ad1e86ed3e0d60c81971abd598ef0d2840",
+    "hash": "58861c470fce00f20a242e0b524adca7b99be8e4f4517a21438746041d182b71",
     "version": "2.0.0"
   },
   "features/export-to-obsidian.md": {
