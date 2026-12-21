@@ -1,0 +1,37 @@
+# autotest__run_v152_XCONST_fix	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV19 AGREE run
+a1 exit 0	static+runtime	1	
+a2 one const declared	static+runtime	1	
+a3 target line uses the const	static+runtime	1	
+a4 second occurrence replaced	static+runtime	1	
+a5 Double context left	static+runtime	1	
+a6 Word case label left	static+runtime	1	
+a7 const decl left	static+runtime	1	
+a8 N replaced reported	static+runtime	1	
+a9 Double occurrence listed	static+runtime	1	
+a10 Word occurrence listed	static+runtime	1	
+a11 placed in the implementation	static+runtime	1	
+a12 no gate refusal	static+runtime	1	
+a13 written project builds	static+runtime	1	
+b1 exit 0	static+runtime	1	
+b2 one const declared	static+runtime	1	
+b3 every occurrence replaced	static+runtime	1	
+b4 3 replaced reported	static+runtime	1	
+b5 written project builds	static+runtime	1	
+c1 proposal shown	static+runtime	1	
+c2 plan shows the const line	static+runtime	1	
+c3 preview wrote nothing	static+runtime	1	
+d1 clash REFUSED	static+runtime	1	
+d2 bytes identical	static+runtime	1	
+e1 exit 0	static+runtime	1	
+e2 placed in the interface	static+runtime	1	
+e3 default parameter replaced	static+runtime	1	
+e4 written project builds	static+runtime	1	
+f1 batch withholds the manual fix	static+runtime	1	
+f2 batch wrote no constant	static+runtime	1	
+g1 extract-constant declared	static+runtime	1	
+g2 extract-constant OFF by default	static+runtime	1	
+g3 extract-constant fixable + manual only	static+runtime	1	
+g3 magic-literal fixable + manual only	static+runtime	1	
+g3 large-magic-number fixable + manual only	static+runtime	1	
+g3 case-magic-numbers fixable + manual only	static+runtime	1	
+g4 control: unrelated rule not manual only	static+runtime	1	

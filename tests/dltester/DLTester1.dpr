@@ -408,7 +408,8 @@ uses
   DLT.Area.V200uiaffinity in 'areas\v200uiaffinity\DLT.Area.V200uiaffinity.pas',
   DLT.Area.V171lintspeed in 'areas\v171lintspeed\DLT.Area.V171lintspeed.pas',
   DLT.Area.T210c18 in 'areas\t210c18\DLT.Area.T210c18.pas',
-  DLT.Area.V210stamphash in 'areas\v210stamphash\DLT.Area.V210stamphash.pas';
+  DLT.Area.V210stamphash in 'areas\v210stamphash\DLT.Area.V210stamphash.pas',
+  DLT.Area.T210c19 in 'areas\t210c19\DLT.Area.T210c19.pas';
 
 const
   EXIT_FAILED = 1;

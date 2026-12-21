@@ -1,0 +1,7 @@
+# autotest__run_naming_synth	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 CONV19 AGREE run
+NameSynthHarness.dpr builds (Win64 Debug)	static+runtime	1	
+doThing PascalCase -> DoThing	static+runtime	1	
+DoThing PascalCase -> DoThing (idempotent)	static+runtime	1	
+MyValue camelCase -> myValue	static+runtime	1	
+maxCount UPPER_CASE -> MAXCOUNT (pure recase)	static+runtime	1	
+X PascalCase -> X (single-char)	static+runtime	1	

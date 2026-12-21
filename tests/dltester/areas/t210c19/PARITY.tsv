@@ -1,0 +1,71 @@
+autotest__run_members	MembersHarness.dpr builds (Win64 Debug)	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	harness returns 2 lines	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	member 1 UnitPath correct	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	member 1 DfmPath correct	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	member 1 HasDfm true	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	member 2 UnitPath correct	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	member 2 DfmPath empty	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_members	member 2 HasDfm false	TDLT4e7MembersTest.TT4e7MembersCheck	exe	check-for-check
+autotest__run_naming_synth	NameSynthHarness.dpr builds (Win64 Debug)	TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	exe	check-for-check
+autotest__run_naming_synth	doThing PascalCase -> DoThing	TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	exe	check-for-check
+autotest__run_naming_synth	DoThing PascalCase -> DoThing (idempotent)	TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	exe	check-for-check
+autotest__run_naming_synth	MyValue camelCase -> myValue	TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	exe	check-for-check
+autotest__run_naming_synth	maxCount UPPER_CASE -> MAXCOUNT (pure recase)	TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	exe	check-for-check
+autotest__run_naming_synth	X PascalCase -> X (single-char)	TDLT4e7NamingSynthTest.TT4e7NamingSynthCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a1 exit 0	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a2 one const declared	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a3 target line uses the const	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a4 second occurrence replaced	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a5 Double context left	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a6 Word case label left	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a7 const decl left	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a8 N replaced reported	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a9 Double occurrence listed	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a10 Word occurrence listed	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a11 placed in the implementation	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a12 no gate refusal	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	a13 written project builds	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	b1 exit 0	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	b2 one const declared	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	b3 every occurrence replaced	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	b4 3 replaced reported	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	b5 written project builds	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	c1 proposal shown	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	c2 plan shows the const line	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	c3 preview wrote nothing	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	d1 clash REFUSED	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	d2 bytes identical	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	e1 exit 0	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	e2 placed in the interface	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	e3 default parameter replaced	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	e4 written project builds	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	f1 batch withholds the manual fix	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	f2 batch wrote no constant	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g1 extract-constant declared	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g2 extract-constant OFF by default	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g3 extract-constant fixable + manual only	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g3 magic-literal fixable + manual only	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g3 large-magic-number fixable + manual only	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g3 case-magic-numbers fixable + manual only	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_v152_XCONST_fix	g4 control: unrelated rule not manual only	TDLT3s7V152XconstFixTest.T1XconstCheck	exe	check-for-check
+autotest__run_library_platform_tokens	LibraryPlatformTests.dpr compiled and produced its exe	TDLT210c19LibraryPlatformTokensTest.T210c19LibraryPlatformTokensCheck	exe	check-for-check
+autotest__run_library_platform_tokens	LibraryPlatformTests.exe exit 0	TDLT210c19LibraryPlatformTokensTest.T210c19LibraryPlatformTokensCheck	exe	check-for-check
+autotest__run_migrate_ddl_raises	MigrateDdlTests.dpr compiled and produced its exe	TDLT210c19MigrateDdlRaisesTest.T210c19MigrateDdlRaisesCheck	exe	check-for-check
+autotest__run_migrate_ddl_raises	MigrateDdlTests.exe exit 0	TDLT210c19MigrateDdlRaisesTest.T210c19MigrateDdlRaisesCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	the buffer differs from the file on disk	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	the real .pas saw ZERO file-system change events during the run	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	its bytes are unchanged	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	its FILETIME is unchanged to the exact 100ns tick	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	no _D-RAG ghost journal or backup was written beside the project	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	the watcher DOES observe writes under --in-place	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	--in-place still restores the bytes afterwards (6036261 is not regressed)	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_ghost_no_inplace_write	default is quieter on disk than --in-place	TDLT210c19GhostNoInplaceWriteTest.T210c19GhostNoInplaceWriteCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t1 B breaks after, A alone would pass: refused [compile-error] naming B.dproj, exit 1	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t1 rolled back: sources byte-identical	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t2 apply: exit 0	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t2 uShared, uA AND uB read MyConst	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t2 the gate built B too (B.dproj named)	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t2 B's binary, rebuilt after the rename, prints 42	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t3 no --project: the DB's project gates it -- refused naming B.dproj, exit 1	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t3 nothing written	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
+autotest__run_v1511_RENAME_t09_gate	t4 POSITIVE CONTROL: a unit only A compiles: renamed, exit 0, B not built	TDLT210c19V1511RenameT09GateTest.T210c19V1511RenameT09GateCheck	exe	check-for-check
