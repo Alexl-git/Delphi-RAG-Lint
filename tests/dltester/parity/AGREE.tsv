@@ -1845,3 +1845,11 @@ query__run_syntaxcount_unit_tests	3899eb40a	PASS	PASS	exe
 refactor__run_buildlocal_tests	3899eb40a	PASS	PASS	exe
 refactor__run_extractmethod_unit_tests	3899eb40a	PASS	PASS	exe
 refactor__run_textedit_tests	3899eb40a	PASS	PASS	exe
+reviewmarker__run_review_marker_prose	3899eb40a	PASS	PASS	exe
+reviewmarker__run_review_marker_tests	3899eb40a	PASS	PASS	exe
+reviewmarker__run_review_marker_yadf	3899eb40a	PASS	PASS	exe
+rules-catalog__run_rulecatalog_tests	3899eb40a	PASS	PASS	exe
+rules-catalog__run_rules_cli_test	3899eb40a	PASS	PASS	exe
+sarif__run_sarif_tests	3899eb40a	PASS	PASS	exe
+searchparse__run_searchparse_tests	3899eb40a	PASS	PASS	exe
+textindex__run_textindex_tests	3899eb40a	PASS	PASS	exe

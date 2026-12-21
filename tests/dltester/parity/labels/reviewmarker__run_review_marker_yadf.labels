@@ -1,0 +1,8 @@
+# reviewmarker__run_review_marker_yadf	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__reviewmarker__run_review_marker_yadf.ps1.log
+drag-lint supplied a hash	static+runtime	1	
+clean before reformat	static+runtime	1	
+1 marker text survives YADF verbatim	static+runtime	1	
+1b YADF actually reformatted the line	static+runtime	1	
+2 hash still matches after YADF	static+runtime	1	
+2b no stale hint after YADF	static+runtime	1	
+3 still 7-bit ASCII	static+runtime	1	

@@ -1,0 +1,6 @@
+# reviewmarker__run_review_marker_prose	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__reviewmarker__run_review_marker_prose.ps1.log
+no review-marker-unused inside the braced block (row <*>)	static+runtime	1	
+no review-marker-unused in the /// doc tag (row <*>)	static+runtime	1	
+bare-except on row <*> is SUPPRESSED by its marker	static+runtime	1	
+row <*> is reported as unverifiable (no @hash), proving the marker was READ	static+runtime	1	
+review-marker-unused still fires on the own-line marker (row <*>)	static+runtime	1	

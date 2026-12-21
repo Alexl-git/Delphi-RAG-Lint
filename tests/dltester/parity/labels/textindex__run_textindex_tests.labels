@@ -1,0 +1,11 @@
+# textindex__run_textindex_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__textindex__run_textindex_tests.ps1.log
+phrase finds .pas resourcestring	static+runtime	1	
+phrase finds .dfm caption	static+runtime	1	
+phrase finds .sql exception	static+runtime	1	
+phrase hits are message text only	static+runtime	1	
+phrase finds .pas const	static+runtime	1	
+any-order matches	static+runtime	1	
+any-order neutralizes FTS5 operators (clean exit)	static+runtime	1	
+substring 'older' matches 'Folder'	static+runtime	1	
+source filter dfm	static+runtime	1	
+no var/method 'Folder' as a hit	static+runtime	1	
