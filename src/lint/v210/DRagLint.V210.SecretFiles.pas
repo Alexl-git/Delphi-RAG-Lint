@@ -37,8 +37,6 @@ type
   /// <summary>The checks of both N41 rules over one text or one parse tree.</summary>
   /// <remarks>
   /// Stateless; class methods only. Never touches the index.
-  /// <!-- drag-lint:auto BEGIN -->
-  /// <!-- drag-lint:auto END -->
   /// </remarks>
   TSecretFileChecks = class
   public
