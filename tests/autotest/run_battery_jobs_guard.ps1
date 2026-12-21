@@ -182,22 +182,26 @@ Write-Host 'Every writer of the SHARED engine rules dir is quarantined' -Foregro
 #
 # So this asserts CONTAINMENT (they carry the marker), not absence. Deleting the
 # staging would be wrong -- these runners need it when invoked standalone.
-$ruleWriters = @()
-foreach ($r in $runners) {
-  $raw  = Get-Content -LiteralPath $r.FullName -Raw
+#
+# 2.2: the last PS rules-writer (run_v167_RCF3.ps1) was retired into its DLTester
+# twin, so the real set is now EMPTY and "found at all" can no longer be the
+# non-vacuity premise. The premise is now a POSITIVE CONTROL on the detector
+# itself: a planted writer line must be caught, a commented one must not.
+function Test-RulesWriterText([string]$raw) {
   $code = [regex]::Replace($raw, '(?s)<#.*?#>', ' ')
   foreach ($ln in ($code -split "`n")) {
     if ($ln -match '^\s*#') { continue }
     if ($ln -match '(Copy-Item|New-Item|Remove-Item|Out-File|Set-Content)' -and
-        $ln -match '\$rulesDst') {
-      $ruleWriters += $r
-      break
-    }
+        $ln -match '\$rulesDst') { return $true }
   }
+  return $false
 }
+$ruleWriters = @($runners | Where-Object { Test-RulesWriterText (Get-Content -LiteralPath $_.FullName -Raw) })
 $unquarantined = @($ruleWriters | Where-Object { (SerialReason $_.FullName) -eq '' })
-Check 'the rules-writer set was found at all' ($ruleWriters.Count -gt 0) `
-  "found $($ruleWriters.Count)"
+$plantHit  = Test-RulesWriterText ("`$x = 1`n  Copy-Item -Path `$src -Destination `$rulesDst -Force`n")
+$plantMiss = Test-RulesWriterText ("  # Copy-Item -Path `$src -Destination `$rulesDst`n<# Set-Content `$rulesDst #>`n")
+Check 'POSITIVE CONTROL the rules-writer scan catches a planted writer and skips commented ones' ($plantHit -and -not $plantMiss) `
+  "planted=$plantHit commented=$plantMiss; real rules-writers found $($ruleWriters.Count)"
 Check 'every rules-writer carries dl:serial' ($unquarantined.Count -eq 0) `
   ("unquarantined: " + (($unquarantined | ForEach-Object { $_.Name }) -join ', '))
 
