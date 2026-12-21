@@ -195,14 +195,6 @@ contains
   DragLint.Plugin.Cmd.CreateOverload in 'DragLint.Plugin.Cmd.CreateOverload.pas',
   DragLint.Plugin.ExtractSuperclassSpec in 'DragLint.Plugin.ExtractSuperclassSpec.pas',
   DragLint.Plugin.Cmd.ExtractSuperclass in 'DragLint.Plugin.Cmd.ExtractSuperclass.pas',
-  DragLint.Plugin.RefactorDialogModel in 'DragLint.Plugin.RefactorDialogModel.pas',
-  DragLint.Plugin.RefactorDialog in 'DragLint.Plugin.RefactorDialog.pas',
-  DragLint.Plugin.RefactorDialogIde in 'DragLint.Plugin.RefactorDialogIde.pas',
-  DragLint.Plugin.EnumHelperSpec in 'DragLint.Plugin.EnumHelperSpec.pas',
-  DragLint.Plugin.FieldToPropertyModel in 'DragLint.Plugin.FieldToPropertyModel.pas',
-  DragLint.Plugin.Cmd.EnumHelper in 'DragLint.Plugin.Cmd.EnumHelper.pas',
-  DragLint.Plugin.ExtractInterfaceModel in 'DragLint.Plugin.ExtractInterfaceModel.pas',
-  DragLint.Plugin.Cmd.ExtractInterface in 'DragLint.Plugin.Cmd.ExtractInterface.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.

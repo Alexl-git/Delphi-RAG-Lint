@@ -247,14 +247,6 @@
         <DCCReference Include="DragLint.Plugin.Cmd.CreateOverload.pas"/>
         <DCCReference Include="DragLint.Plugin.ExtractSuperclassSpec.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractSuperclass.pas"/>
-        <DCCReference Include="DragLint.Plugin.RefactorDialogModel.pas"/>
-        <DCCReference Include="DragLint.Plugin.RefactorDialog.pas"/>
-        <DCCReference Include="DragLint.Plugin.RefactorDialogIde.pas"/>
-        <DCCReference Include="DragLint.Plugin.EnumHelperSpec.pas"/>
-        <DCCReference Include="DragLint.Plugin.FieldToPropertyModel.pas"/>
-        <DCCReference Include="DragLint.Plugin.Cmd.EnumHelper.pas"/>
-        <DCCReference Include="DragLint.Plugin.ExtractInterfaceModel.pas"/>
-        <DCCReference Include="DragLint.Plugin.Cmd.ExtractInterface.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">
