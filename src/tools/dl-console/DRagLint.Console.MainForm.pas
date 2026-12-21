@@ -10,6 +10,7 @@ interface
 uses
   System.Classes,
   System.SysUtils,
+  Winapi.Messages,
   System.Generics.Collections,
   Vcl.Controls,
   Vcl.ExtCtrls,
@@ -20,6 +21,8 @@ uses
   DRagLint.Console.Runner,
   DRagLint.Console.ProjectBar,
   DRagLint.Console.CommandList,
+  DRagLint.Console.SearchBox,
+  DragLint.Plugin.CommandSearch,
   DRagLint.Console.ParamForm,
   DRagLint.Console.RunPanel;
 
@@ -50,6 +53,7 @@ type
   TDLConsoleForm = class(TForm)
     splCommands: TSplitter;
     ProjectBar: TDLProjectBar;
+    SearchBox: TDLSearchBox;
     CommandList: TDLCommandList;
     pnlWork: TPanel;
     splParams: TSplitter;
@@ -72,6 +76,10 @@ type
     /// <summary>Moves answers of the small engine questions into the window.</summary>
     /// <param name="Sender">The timer.</param>
     procedure tmrPollTimer(Sender: TObject);
+    /// <summary>Ctrl+K and Ctrl+F put the cursor in the command search box.</summary>
+    /// <param name="Msg">The key message.</param>
+    /// <param name="Handled">Set when the key was taken.</param>
+    procedure FormShortCut(var Msg: TWMKey; var Handled: Boolean);
   strict private
     FEngineHint: string;
     FEngine: string;
@@ -96,6 +104,8 @@ type
     procedure CommandPicked(pSender: TObject; pIndex: Integer);
     procedure FieldsChanged(pSender: TObject);
     procedure ShowCommand;
+    procedure LoadSearch;
+    procedure SearchRun(pSender: TObject; const pCommand: TDLCatalogCommand);
     procedure RunStatus(const pText: string);
     procedure ShowAlwaysRunWrites(pOn: Boolean);
     procedure RememberAlwaysRunWrites(pSender: TObject);
@@ -164,6 +174,8 @@ begin
   ProjectBar.OnDbChange := DbChanged;
   ProjectBar.OnReloadEngine := ReloadEngine;
   CommandList.OnPick := CommandPicked;
+  SearchBox.Attach(CommandList);
+  SearchBox.OnRun := SearchRun;
   ParamForm.OnChange := FieldsChanged;
   RunPanel.OnStatus := RunStatus;
   RunPanel.OnCommandRun := CommandRun;
@@ -302,13 +314,17 @@ begin
       { console-commands.json beside the engine, else the engine's own --help }
       FForms := if FCommandsFile <> '' then ParseCommandsJson(TFile.ReadAllText(FCommandsFile)) else LoadForms(FEngine, '');
       if FForms <> nil then
-        CommandList.SetForms(FForms)
+      begin
+        CommandList.SetForms(FForms);
+        LoadSearch;
+      end
       else
         Ask('--help',
           procedure(pExit: Integer; pText: string)
           begin
             FForms := LoadForms(FEngine, pText);
             CommandList.SetForms(FForms);
+            LoadSearch;
             if FForms = nil then
               lblStatus.Caption := Format('the engine printed no command list (exit %d)', [pExit]);
           end);
@@ -407,6 +423,40 @@ begin
       FQuestions.Remove(Question)
     else
       Inc(I);
+  end;
+end;
+
+{ The search catalogue: console-commands.json (verbs and IDE menu items), else the commands the list holds. }
+procedure TDLConsoleForm.LoadSearch;
+begin
+  SearchBox.SetCatalog(LoadCatalog(if FCommandsFile <> '' then FCommandsFile else CommandsFileFor(FEngine)), FForms);
+end;
+
+{ Enter on a verb picks it in the command list, as a click there does; a menu item belongs to the IDE. }
+procedure TDLConsoleForm.SearchRun(pSender: TObject; const pCommand: TDLCatalogCommand);
+var
+  I: Integer;
+begin
+  if pCommand.Kind = ckMenu then
+  begin
+    lblStatus.Caption := 'IDE only: ' + pCommand.Path;
+    Exit;
+  end;
+  for I := 0 to High(FForms) do
+    if SameText(FForms[I].Words, pCommand.Path) then
+    begin
+      CommandList.SelectForm(I);
+      Exit;
+    end;
+  lblStatus.Caption := 'not in this engine: ' + pCommand.Path;
+end;
+
+procedure TDLConsoleForm.FormShortCut(var Msg: TWMKey; var Handled: Boolean);
+begin
+  if ((Msg.CharCode = Ord('K')) or (Msg.CharCode = Ord('F'))) and (GetKeyState(VK_CONTROL) < 0) and (GetKeyState(VK_MENU) >= 0) then
+  begin
+    SearchBox.FocusBox;
+    Handled := True;
   end;
 end;
 

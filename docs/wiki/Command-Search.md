@@ -32,4 +32,8 @@ every refactoring command is listed, even the ones whose names do not contain th
 `drag-lint.exe`. Its `menus[]` array holds every IDE menu item with its full path; `verbs[]` holds every CLI command.
 The IDE and the DL Console read the same file, so both find the same commands.
 
+## In the DL Console
+
+The box at the top of the DL Console filters as you type: a word, initials (qfc), a wildcard (*re*sy*) or a group name. A group hit shows all its commands as a tree. Enter (or a double click) picks the command exactly as a click in the command list does; Down moves into the results, Esc clears the box. Ctrl+K or Ctrl+F puts the cursor in the box. IDE menu items found there are marked IDE only.
+
 Design: `docs\superpowers\specs\2026-12-21-command-search-design.md`.

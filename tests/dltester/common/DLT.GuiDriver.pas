@@ -122,6 +122,10 @@ type
     /// <param name="pPrefix">Start of the leaf's text, case ignored.</param>
     /// <exception cref="EDLGuiDriver">No such leaf.</exception>
     procedure SelectTreeItem(const pName, pPrefix: string);
+    /// <summary>Presses and releases a key in a control, as a user typing into it would (no modifier keys).</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pKey">Virtual key code, e.g. VK_RETURN.</param>
+    procedure PressKey(const pName: string; pKey: Word);
     /// <summary>Live direct child processes of the program.</summary>
     /// <returns>The count.</returns>
     function ChildCount: Integer;
@@ -510,6 +514,15 @@ begin
     raise EDLGuiDriver.CreateFmt('GuiDriver: %s has no leaf "%s"', [pName, pPrefix]);
   SendMessage(H, TVM_SELECTITEM, TVGN_CARET, Node);
 end;
+procedure TDLGuiApp.PressKey(const pName: string; pKey: Word);
+var
+  H: HWND;
+begin
+  H := Control(pName);
+  SendMessage(H, WM_KEYDOWN, pKey, 0);
+  SendMessage(H, WM_KEYUP, pKey, 0);
+end;
+
 function TDLGuiApp.ChildCount: Integer;
 var
   Snap: THandle;

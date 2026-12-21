@@ -42,6 +42,9 @@ type
     /// <summary>Shows these commands, narrowed by the filter box.</summary>
     /// <param name="pForms">All commands, in help order. The frame keeps its own copy.</param>
     procedure SetForms(const pForms: TArray<TDLCommandForm>);
+    /// <summary>Selects one command as a click would: the filter is cleared, its group opens, OnPick fires.</summary>
+    /// <param name="pIndex">Index into the array given to SetForms.</param>
+    procedure SelectForm(pIndex: Integer);
     /// <summary>Raised when the user picks a command.</summary>
     property OnPick: TDLPickEvent read FOnPick write FOnPick;
   end;
@@ -58,6 +61,27 @@ procedure TDLCommandList.SetForms(const pForms: TArray<TDLCommandForm>);
 begin
   FForms := pForms;
   FillList;
+end;
+
+procedure TDLCommandList.SelectForm(pIndex: Integer);
+var
+  Node: TTreeNode;
+begin
+  edtFilter.Text := '';
+  Node := trvCommands.Items.GetFirstNode;
+  while Node <> nil do
+  begin
+    if NativeInt(Node.Data) = pIndex + 1 then
+    begin
+      Node.MakeVisible;
+      if trvCommands.Selected = Node then
+        trvCommandsChange(trvCommands, Node)
+      else
+        trvCommands.Selected := Node;
+      Exit;
+    end;
+    Node := Node.GetNext;
+  end;
 end;
 
 procedure TDLCommandList.FillList;
