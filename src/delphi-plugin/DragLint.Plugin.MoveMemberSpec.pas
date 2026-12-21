@@ -22,7 +22,8 @@ const
 
 /// <summary>The fields of the Move Member dialog, in command-line order: a required Symbol edit (--name), a Mode combo
 /// ('to unit' | 'to class', never passed on), a Target unit combo (--to-unit, on in mode 'to unit'), a Target class
-/// combo (--to-class) and an optional Via edit (--via), both on in mode 'to class'.</summary>
+/// combo (--to-class) and an optional Via edit (--via), both on in mode 'to class', and a Widen visibility check box
+/// (--widen-visibility, unchecked, on in mode 'to class' only).</summary>
 /// <param name="pQName">The qualified name to pre-fill ('' when the caret is on nothing).</param>
 /// <param name="pUnits">The unit names of the project, offered in the Target unit combo (may be empty).</param>
 /// <param name="pClasses">The candidate target classes (MoveMemberClassesSql), offered in the Target class combo (may be empty).</param>
@@ -90,7 +91,10 @@ begin
   var Via: TRefactorField:= TRefactorField.Edit('Via field (optional)', '--via', '', False);
   Via.WhenField:= MODE_FIELD;
   Via.WhenValue:= MOVE_MODE_CLASS;
-  Result:= [TRefactorField.Edit('Symbol', '--name', pQName, True), Mode, Target, TargetClass, Via];
+  var Widen: TRefactorField:= TRefactorField.Check('Widen visibility', '--widen-visibility', False, False);
+  Widen.WhenField:= MODE_FIELD;
+  Widen.WhenValue:= MOVE_MODE_CLASS;
+  Result:= [TRefactorField.Edit('Symbol', '--name', pQName, True), Mode, Target, TargetClass, Via, Widen];
 end;
 
 function MoveMemberClassesSql(const pQName: string): string;
