@@ -184,7 +184,7 @@ begin
   if L = 0 then Exit;
   Plan:= UnwithPlanFile(Store, GFixWithLib, AFinding.FilePath, L);
   if (Length(Plan.Sites) <> 1) or (Plan.Sites[0].Refusal <> '') or (Length(Plan.NewBytes) = 0) then Exit;
-  if not UnwithProveFile(Plan, Store.DbPath, Detail) then
+  if not UnwithProveFile(Plan, Store.DbPath, if GFixWithLib = nil then '' else GFixWithLib.DbPath, Detail) then
   begin
     Writeln(ErrOutput, Format('drag-lint: note: %s fix at %s:%d declined -- %s; the file is not changed',
       [AFinding.RuleId, ExtractFileName(AFinding.FilePath), L, Detail]));

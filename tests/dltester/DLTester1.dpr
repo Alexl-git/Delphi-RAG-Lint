@@ -513,7 +513,8 @@ uses
   DLT.Area.V210f19 in 'areas\v210f19\DLT.Area.V210f19.pas',
   DLT.Area.V210g04 in 'areas\v210g04\DLT.Area.V210g04.pas',
   DLT.Area.V210g10 in 'areas\v210g10\DLT.Area.V210g10.pas',
-  DLT.Area.V220tls in 'areas\v220tls\DLT.Area.V220tls.pas';
+  DLT.Area.V220tls in 'areas\v220tls\DLT.Area.V220tls.pas',
+  DLT.Area.V210unwithfix in 'areas\v210unwithfix\DLT.Area.V210unwithfix.pas';
 
 const
   EXIT_FAILED = 1;

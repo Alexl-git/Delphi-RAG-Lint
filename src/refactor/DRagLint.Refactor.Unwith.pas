@@ -207,6 +207,8 @@ type
     Platform: string;
     /// <summary>The project DB; only a copy of it is written.</summary>
     Db: string;
+    /// <summary>The platform library the plan was made with (--library-db); the after-proof re-index binds against the same one. Empty = none.</summary>
+    LibraryDb: string;
     /// <summary>--no-backup.</summary>
     NoBackup: Boolean;
   end;
@@ -284,6 +286,7 @@ function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwith
 /// of every rewritten body must bind, after the rewrite, to what it bound before.</summary>
 /// <param name="pPlan">The plan; its NewBytes are the rewrite under proof. A plan with no NewBytes proves nothing (False).</param>
 /// <param name="pDb">The project DB the plan was made from; only a copy of it is written.</param>
+/// <param name="pLibDb">The platform library DB the plan was made with, opened read-only by the child re-index; empty = none.</param>
 /// <param name="pDetail">'' on success; else "rebind-after: ..." or "after-proof-unavailable: ...", one line for the user.</param>
 /// <returns>True only when the re-index ran and every proof point held.</returns>
 /// <remarks>
@@ -307,7 +310,7 @@ function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwith
 /// <seealso cref="DRagLint.Refactor.Unwith.CopySourceFor"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb: string; out pDetail: string): Boolean;
+function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb, pLibDb: string; out pDetail: string): Boolean;
 
 implementation
 
@@ -1708,6 +1711,13 @@ end;
 
 { ---- apply ---- }
 
+{ The child index must bind against the library the plan was made with: without it TStringList.Add and every other
+  library ref reads (unbound), and CompareProof reports a rebind that is not one. }
+function LibraryArg(const pLibDb: string): string;
+begin
+  Result:= if pLibDb = '' then '' else Format(' --library-db "%s"', [pLibDb]);
+end;
+
 function CopyDbFor(const pDb, pDir: string): string;
 begin
   Result:= TPath.Combine(pDir, 'after-proof.sqlite');
@@ -1809,7 +1819,7 @@ end;
     var AfterDb:= CopyDbFor(pOpts.Db, Dir);
     var TimedOut: Boolean;
     var Code:= RunBounded('after-proof re-index',
-      Format('"%s" index --project "%s" --db "%s"', [ParamStr(0), pOpts.Project, AfterDb]),
+      Format('"%s" index --project "%s" --db "%s"%s', [ParamStr(0), pOpts.Project, AfterDb, LibraryArg(pOpts.LibraryDb)]),
       TPath.Combine(Dir, 'after-proof-index.log'), INFINITE, TimedOut);
     if Code <> 0 then ProofFailure:= Format('the re-index exited %d (log %s)', [Code, TPath.Combine(Dir, 'after-proof-index.log')])
     else
@@ -1877,7 +1887,7 @@ begin
   Store:= nil;
 end;
 
-function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb: string; out pDetail: string): Boolean;
+function UnwithProveFile(const pPlan: TUnwithFilePlan; const pDb, pLibDb: string; out pDetail: string): Boolean;
 var
   Points: Integer;
   Rebinds: TArray<string>;
@@ -1902,7 +1912,7 @@ begin
       else
       begin
         var TimedOut: Boolean;
-        var Code:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"', [ParamStr(0), Proved.FilePath, AfterDb]),
+        var Code:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"%s', [ParamStr(0), Proved.FilePath, AfterDb, LibraryArg(pLibDb)]),
           Log, CFixProofTimeoutMs, TimedOut);
         if Code <> 0 then pDetail:= Format('%s: the re-index exited %d (log %s)', [CUwProofUnavailable, Code, Log])
         else
