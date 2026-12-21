@@ -13044,7 +13044,14 @@ end;
 // cast, selector chain, unit-qualified type, local/field/Result, function result, ordinary name, ...) answers
 // and leaves; the body is the old TypeReceiver unchanged, renamed so TypeReceiver can apply the implicit
 // dereference once. One exit would thread a found flag through a dozen rungs whose order IS the contract.
-function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@8d70, cyclomatic-complexity@4cba, method-too-long@da50, cognitive-complexity@5c3a -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above; REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2 own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13 L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169 INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung (Unit.Hook:= Handler), still one rung per receiver kind; REVIEWED 2026-12-20 v200 SELFLINT: 1.71 added the parenthesised-receiver rung, the generic-parameter selector step and the nearest-const pick (now 446 lines, 28 exits, CC 105, cognitive 176); still one exit per rung, the rung order is the contract
+// marker history moved here by v220 R22D (line length): REVIEWED 2026-11-18 INT13: +1.52 TAILS-ENG2
+// own-default-indexer rung and GA-1 if-expression counting, still one rung per receiver kind; REVIEWED 2026-12-13
+// L-OPAQUE-REST: kind 1 climbs a nested routine to the outer method's class, no new rung); REVIEWED 2026-12-15 v169
+// INT-ROLL5: the receiver-kind LADDER (one exit per rung); STORE-REQ R4 added the unit-qualified hook rung
+// (Unit.Hook:= Handler), still one rung per receiver kind; REVIEWED 2026-12-20 v200 SELFLINT: 1.71 added the
+// parenthesised-receiver rung, the generic-parameter selector step and the nearest-const pick (now 446 lines, 28
+// exits, CC 105, cognitive 176); still one exit per rung, the rung order is the contract
+function TCallResolver.TypeReceiverCore(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@b83b, cyclomatic-complexity@ff28, method-too-long@5cdb, cognitive-complexity@de78 -- the receiver-kind LADDER: one exit per rung, the rung order IS the contract (review history in the comment above); REVIEWED 2026-12-21 v220 R22D: +the inherited-library-member rung for a bare receiver (488 lines, 32 exits, CC 115, cognitive 192), still one exit per rung
   out AText: TRcvTypeText): Int64;
 var
   Encl    : TSymbol;
@@ -13540,6 +13547,21 @@ begin
   begin
     AText.Text:= AReceiverExpr;
     Exit;
+  end;
+
+  { 2.2 R22D: a bare parameterless member the class inherits from a LIBRARY generic ancestor -- `First.Amount` in a
+    method of `class(TObjectList<TOrder>)` -- typed by the argument the heritage wrote, as `Self.First` already was.
+    Last of the project rungs, so every value, type and function of the name in scope keeps its answer; only a
+    project type answers here, a library one stays the oracle's below. }
+  if Length(FExtraStores) > 0 then
+  begin
+    var InhText: TRcvTypeText;
+    var InhType: Int64:= TypeOfSelectorChain(ACallRef, AReceiverExpr, InhText);
+    if InhType > 0 then
+    begin
+      AText:= InhText;
+      Exit(InhType);
+    end;
   end;
 
   // Unresolved receiver identifier (unknown local/param/field, and not a type we
