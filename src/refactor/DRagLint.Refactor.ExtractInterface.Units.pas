@@ -108,6 +108,8 @@ end;
 function TypePositionNames(const pMasked: string): TArray<string>;
 begin
   Result:= nil;
+  var IdentRx:= TRegEx.Create('^' + CIdent);
+  var SpaceRx:= TRegEx.Create('\s+');
   var Angle:= 0;
   var PrevWord:= '';
   var PrevChar:= #0;
@@ -117,8 +119,8 @@ begin
     var C:= pMasked[I];
     if CharInSet(C, ['A'..'Z', 'a'..'z', '_']) then
     begin
-      var M:= TRegEx.Match(Copy(pMasked, I, MaxInt), '^' + CIdent);
-      var Name:= TRegEx.Replace(M.Value, '\s+', '');
+      var M:= IdentRx.Match(Copy(pMasked, I, MaxInt));
+      var Name:= SpaceRx.Replace(M.Value, '');
       var Typed:= CharInSet(PrevChar, [':', '=', '<']) or ((PrevChar = ',') and (Angle > 0)) or SameText(PrevWord, 'of');
       if Typed and not MatchText(Name, CNotNames) then AddOnce(Result, Name);
       PrevWord:= Name;
@@ -143,8 +145,10 @@ begin
   Result:= nil;
   var Semi:= PosEx(';', pMasked, pFrom);
   if Semi = 0 then Exit;
+  var InRx:= TRegEx.Create('\s+in\s+.*$', [roIgnoreCase, roSingleLine]);
+  var SpaceRx:= TRegEx.Create('\s+');
   for var E in Copy(pMasked, pFrom, Semi - pFrom).Split([',']) do
-    AddOnce(Result, Trim(TRegEx.Replace(TRegEx.Replace(E, '\s+in\s+.*$', '', [roIgnoreCase, roSingleLine]), '\s+', '')));
+    AddOnce(Result, Trim(SpaceRx.Replace(InRx.Replace(E, ''), '')));
 end;
 
 function InterfaceUsesUnits(const pMasked: string): TArray<string>;

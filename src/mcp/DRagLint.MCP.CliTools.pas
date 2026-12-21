@@ -132,11 +132,9 @@ const
   T_UNWITH       = 'unwith'        ;
   T_ENUM_HELPER  = 'create_enum_helper';
 
-  { The extract_interface options F26 will honour; until it merges they are refused by name. }
+  { The extract_interface options of several classes (--class TA,TB) and of the interface in its own unit (--own-unit). }
   A_CLASSES  = 'classes'  ;
   A_OWN_UNIT = 'own_unit' ;
-  REFUSE_NOT_YET = 'not-yet-supported';
-  PREVIEW_SCHEMA = 'refactor-preview/1';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -185,8 +183,8 @@ const
        + '(files with unified hunks, apply_cmd, or refused with a named code). To apply, run the apply_cmd on the command line.'),
     (Name: T_EXTRACT_INTF; Verb: 'extract-interface'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "make an interface out of this class". Previews extracting an interface from '
-       + 'one class: all its public members or the ones named in members. classes (several source classes) and own_unit '
-       + '(put the interface in its own unit) are accepted but refused with not-yet-supported until they ship. Returns a '
+       + 'one class (all its public members or the ones named in members), or from several (classes, with name: the members '
+       + 'they declare alike); own_unit names a new unit to hold the interface. Returns a '
        + 'refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
     (Name: T_LAZY_INIT; Verb: 'lazy-init'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "make this field lazily initialised". Previews lazy initialisation of the '
@@ -247,8 +245,8 @@ const
     (Tool: T_EXTRACT_INTF; Name: 'reparent_interfaced'; Switch: '--reparent-interfaced'; Kind: akFlag; Help: 'Also derive the class from TInterfacedObject (optional)'),
     (Tool: T_EXTRACT_INTF; Name: 'reparent_norefcount'; Switch: '--reparent-interfaced=norefcount'; Kind: akFlag; Help: 'Derive from a base without reference counting (optional)'),
     (Tool: T_EXTRACT_INTF; Name: 'retype_consumer'; Switch: '--retype-consumer'; Kind: akText; Help: 'Routine.param whose type becomes the interface (optional)'),
-    (Tool: T_EXTRACT_INTF; Name: A_CLASSES; Switch: ''; Kind: akText; Help: 'Comma list of several source classes. Not yet supported: refused with not-yet-supported (optional)'),
-    (Tool: T_EXTRACT_INTF; Name: A_OWN_UNIT; Switch: ''; Kind: akFlag; Help: 'Put the interface in its own unit. Not yet supported: refused with not-yet-supported (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: A_CLASSES; Switch: '--class'; Kind: akText; Help: 'Comma list of several source classes, instead of class; needs name (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: A_OWN_UNIT; Switch: '--own-unit'; Kind: akText; Help: 'The name of a NEW unit to hold the interface; the source units and the project files gain it (optional)'),
 
     (Tool: T_LAZY_INIT; Name: 'unit'; Switch: '--unit'; Kind: akText; Help: 'The unit to plan; unit or all is required'),
     (Tool: T_LAZY_INIT; Name: 'all'; Switch: '--all'; Kind: akFlag; Help: 'Every unit of the index (optional)'),
@@ -415,6 +413,8 @@ begin
     Result:= 'requires qname or name'
   else if (pTool = T_EXTRACT_INTF) and (pArgs.GetValue('class') = nil) and (pArgs.GetValue(A_CLASSES) = nil) then
     Result:= 'requires class or classes'
+  else if (pTool = T_EXTRACT_INTF) and (pArgs.GetValue('class') <> nil) and (pArgs.GetValue(A_CLASSES) <> nil) then
+    Result:= 'class and classes exclude each other'
   else if (pTool = T_LAZY_INIT) and (pArgs.GetValue('unit') = nil) and (pArgs.GetValue('all') is not TJSONTrue) then
     Result:= 'requires unit or all'
   else if (pTool = T_NARROW_PARAM) and (pArgs.GetValue('routine') = nil) and (pArgs.GetValue('all') is not TJSONTrue) then
@@ -605,36 +605,6 @@ begin
   Result.Note:= Copy(Trim(Run.StdErr), 1, NOTE_MAX_CHARS);
 end;
 
-{ The refactor-preview/1 document of a refusal this unit makes itself, before any verb runs. }
-function RefusedPreview(const pVerb, pTarget, pCode, pReason: string): string;
-var
-  Doc, Refused: TJSONObject;
-begin
-  Doc:= TJSONObject.Create;
-  try
-    Doc.AddPair('schema', PREVIEW_SCHEMA);
-    Doc.AddPair('verb', pVerb);
-    Doc.AddPair('target', pTarget);
-    Refused:= TJSONObject.Create;
-    Refused.AddPair('code', pCode);
-    Refused.AddPair('reason', pReason);
-    Doc.AddPair('refused', Refused);
-    Doc.AddPair('files', TJSONArray.Create);
-    Doc.AddPair('apply_cmd', '');
-    Result:= Doc.ToJSON;
-  finally
-    Doc.Free;
-  end;
-end;
-
-{ extract_interface options that wait for the multi-class / own-unit extension: '' when none is used. }
-function ExtractInterfaceNotYet(pArgs: TJSONObject): string;
-begin
-  Result:= '';
-  if pArgs.GetValue(A_CLASSES) <> nil then Result:= A_CLASSES + ' (several source classes)'
-  else if pArgs.GetValue(A_OWN_UNIT) is TJSONTrue then Result:= A_OWN_UNIT + ' (the interface in its own unit)';
-end;
-
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 var
   LeftOut: Integer;
@@ -643,16 +613,6 @@ begin
   Result.ArgError:= ArgsError(pTool, pArgs);
   if Result.ArgError <> '' then Exit;
   if pTool = T_REINDEX then Exit(RunReindex(pArgs, pServed));
-  if pTool = T_EXTRACT_INTF then
-  begin
-    var NotYet: string:= ExtractInterfaceNotYet(pArgs);
-    if NotYet <> '' then
-    begin
-      Result.Text:= RefusedPreview('extract-interface', pArgs.GetValue<string>('class', pArgs.GetValue<string>(A_CLASSES, '')),
-        REFUSE_NOT_YET, NotYet + ' is not supported yet; extract one class with class and members');
-      Exit;
-    end;
-  end;
   if SpecOf(pTool).Preview then Exit(RunPreview(pTool, pArgs, pServed));
   var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
   var Said: string:= Trim(Run.StdErr);

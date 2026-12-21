@@ -776,8 +776,8 @@
     "version": "1.70.0-alpha"
   },
   "features/mcp-cli-tools.md": {
-    "hash": "8832b56498f943f10e030783633cb7b6e04e48dc8b621f4d347fda7fa987905d",
-    "version": "1.70.0-alpha"
+    "hash": "41942e9b690b2eb17123715c5b978ae3ab360c5e637933c093df05abf83396ae",
+    "version": "2.0.0"
   },
   "features/mcp-config-writer.md": {
     "hash": "608290e96dc31c6f55b50d43744b8be6448ec25c8ec231cf400ea8a24137ce5d",

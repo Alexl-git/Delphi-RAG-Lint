@@ -243,7 +243,7 @@ type
     function NamesSourceType(const pText: string; out pName: string): Boolean;
     function UnitsDeclaring(const pName: string): TArray<string>;
     function OwnUnitUses(const pBody: string; out pCopiedFor: string): TArray<string>;
-    function MainSourceOf(const pProject: string): string;
+    class function MainSourceOf(const pProject: string): string; static;
     procedure PlaceSameUnit(const pInsertLine: Integer);
     procedure PlaceOwnUnit(const pEol: string);
     procedure Refuse(const pKind, pReason: string);
@@ -369,7 +369,7 @@ end;
 
 procedure TIfacePlanner.UseClass(pIndex: Integer);
 begin
-  FClass  := FClasses[pIndex];
+  FClass  := FClasses[pIndex];  // dl:ok index-possibly-out-of-range@78c7 -- every caller passes an index of FClasses (0, a loop over it, or one kept from such a loop)
   FSource := FSrcOf[pIndex];
   FMembers:= FMembersOf[pIndex];
 end;
@@ -885,10 +885,10 @@ procedure TIfacePlanner.Build(const pInGoes: TArray<TMemberRow>; const pProps: T
 begin
   { the text is the first class's; in the same unit it goes in front of the class that comes first }
   UseClass(0);
-  var First:= 0;
+  var First:= 0;  // dl:ok index-possibly-out-of-range@c072 -- Run leaves at least one class; First only takes loop indexes of FClasses
   if FOpts.OwnUnit = '' then
     for var I:= 1 to High(FClasses) do
-      if FClasses[I].StartLine < FClasses[First].StartLine then First:= I;
+      if FClasses[I].StartLine < FClasses[First].StartLine then First:= I;  // dl:ok index-possibly-out-of-range@f6f3 -- I and First are indexes of FClasses
   var Eol:= EolOf(FSource.Text);
   var Pad:= if FOpts.OwnUnit <> '' then '  ' else StringOfChar(' ', FClasses[First].StartCol - 1);
   var Inner:= Pad + '  ';
@@ -993,7 +993,7 @@ begin
 end;
 
 // --own-unit: the new unit, each source unit's heritages and uses entry, and the .dpr / .dproj registration.
-procedure TIfacePlanner.PlaceOwnUnit(const pEol: string);  // dl:ok too-many-exit-points -- one guard per named refusal (type-on-same-line, own-unit-no-uses-place, own-unit-project-shape): the exits are the contract
+procedure TIfacePlanner.PlaceOwnUnit(const pEol: string);  // dl:ok too-many-exit-points@f68b -- one guard per named refusal (type-on-same-line, own-unit-no-uses-place, own-unit-project-shape): the exits are the contract
 begin
   var Iface:= TMaskedSource.CreateFromText(FPlan.Text);
   try
@@ -1176,7 +1176,7 @@ begin
 end;
 
 // Several classes: the members every class declares publicly with the same declaration; the text is the first class's.
-procedure TIfacePlanner.ChooseCommon;  // dl:ok cyclomatic-complexity -- one pass over the names, one branch per left-out kind in the documented order
+procedure TIfacePlanner.ChooseCommon;  // dl:ok cyclomatic-complexity@636b -- one pass over the names, one branch per left-out kind in the documented order
 begin
   var NoUse:= Default(TUseCount);
   var Asked: TArray<string>:= nil;
@@ -1251,7 +1251,7 @@ begin
     end;
     if Bad then Continue;
     var Differs:= '';
-    for var I:= 1 to High(Keys) do
+    for var I:= 1 to High(Keys) do  // dl:ok index-possibly-out-of-range@47f2 -- Keys holds one key per class of FClasses, in its order
       if (Differs = '') and (Keys[I] <> Keys[0]) then Differs:= FClasses[I].Name;
     if Differs <> '' then
     begin
@@ -1287,7 +1287,7 @@ begin
 end;
 
 // --own-unit refusals: own-unit-exists, own-unit-package, own-unit-project-shape. True when refused.
-function TIfacePlanner.RefuseOwnUnit: Boolean;  // dl:ok too-many-exit-points -- one guard per named refusal, in the documented order: the exits are the contract
+function TIfacePlanner.RefuseOwnUnit: Boolean;
 begin
   Result:= True;
   var Path:= TPath.Combine(ExtractFilePath(FClasses[0].Path), FOpts.OwnUnit + '.pas');
@@ -1340,6 +1340,7 @@ begin
     Q.Connection:= FConn;
     Q.SQL.Text:= 'SELECT s.name FROM symbols s JOIN symbols p ON p.id = s.parent_id WHERE s.file_id = :f AND ' +
       '((s.kind IN (' + CNamedKinds + ') AND p.kind IN (''unit'', ''program'')) OR s.kind = ''enum_value'')';
+    var FileParam:= Q.ParamByName('f');
     var Done: TArray<Int64>:= nil;
     for var C in FClasses do
     begin
@@ -1349,8 +1350,8 @@ begin
       Done:= Done + [C.FileId];
       var UnitName:= ChangeFileExt(ExtractFileName(C.Path), '');
       Q.Close;
-      Q.ParamByName('f').AsLargeInt:= C.FileId;
-      Q.Open;
+      FileParam.AsLargeInt:= C.FileId;
+      Q.Open;  // dl:ok query-in-loop@225d -- one query per distinct source unit, one or a few
       while not Q.Eof do
       begin
         FSourceNames.AddOrSetValue(LowerCase(Q.Fields[0].AsString), UnitName);
@@ -1417,12 +1418,10 @@ begin
   pCopiedFor:= '';
   var SourceUnits: TArray<string>:= nil;
   var AllUses: TArray<string>:= nil;
-  for var I:= 0 to High(FSrcOf) do
-  begin
-    SourceUnits:= SourceUnits + [ChangeFileExt(ExtractFileName(FClasses[I].Path), '')];
-    for var U in AllUsesUnits(FSrcOf[I].Masked) do
+  for var C in FClasses do SourceUnits:= SourceUnits + [ChangeFileExt(ExtractFileName(C.Path), '')];
+  for var S in FSrcOf do
+    for var U in AllUsesUnits(S.Masked) do
       if not MatchText(U, AllUses) then AllUses:= AllUses + [U];
-  end;
   for var N in TypePositionNames(pBody) do
   begin
     var Dot:= LastDelimiter('.', N);
@@ -1434,15 +1433,15 @@ begin
     end;
     if MatchText(N, CSystemNames) or SameText(N, FPlan.IfaceName) then Continue;
     var Hit:= '';
-    for var U in UnitsDeclaring(N) do
+    for var U in UnitsDeclaring(N) do  // dl:ok query-in-loop@4129 -- one lookup per type name of the interface's signatures, a handful
       if SameText(U, 'System') then Hit:= 'System'
       else if (Hit = '') and MatchText(U, AllUses) then Hit:= U;
     if Hit = '' then
     begin
       pCopiedFor:= N;
       Result:= nil;
-      for var I:= 0 to High(FSrcOf) do
-        for var U in InterfaceUsesUnits(FSrcOf[I].Masked) do
+      for var S in FSrcOf do
+        for var U in InterfaceUsesUnits(S.Masked) do
           if not MatchText(U, Result) and not MatchText(U, SourceUnits) then Result:= Result + [U];
       Exit;
     end;
@@ -1451,7 +1450,7 @@ begin
 end;
 
 // The project's main source: a .dproj's <MainSource>, or the .dpr / .dpk given as the project; '' when there is none.
-function TIfacePlanner.MainSourceOf(const pProject: string): string;
+class function TIfacePlanner.MainSourceOf(const pProject: string): string;
 begin
   Result:= '';
   if not TFile.Exists(pProject) then Exit;
@@ -2107,7 +2106,7 @@ begin
   end;
 end;
 
-function TIfacePlanner.Run(out pError: string): TIfacePlan;  // dl:ok too-many-exit-points -- one exit per exit-2 error and per whole refusal, in the documented order: the exits are the contract
+function TIfacePlanner.Run(out pError: string): TIfacePlan;  // dl:ok too-many-exit-points@5638 -- one exit per exit-2 error and per whole refusal, in the documented order: the exits are the contract
 begin
   pError:= '';
   FPlan:= Default(TIfacePlan);
@@ -2116,7 +2115,7 @@ begin
   begin
     var Name:= Trim(Ref);
     if Name = '' then Continue;
-    var Found:= Rows(FConn, '(s.qualified_name = :n COLLATE NOCASE OR s.name = :n COLLATE NOCASE)', Name);
+    var Found:= Rows(FConn, '(s.qualified_name = :n COLLATE NOCASE OR s.name = :n COLLATE NOCASE)', Name);  // dl:ok query-in-loop@27c8 -- one lookup per --class entry, each answer checked on its own
     if Length(Found) = 0 then
     begin
       pError:= Format('%s: the index has no class %s', [CVerb, Name]);
@@ -2381,7 +2380,7 @@ begin
     else Writeln(Format('refused [%s]: %s', [pGate.Refusal, pGate.Detail]));
 end;
 
-function RunExtractInterface(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;  // dl:ok too-many-exit-points@5e5c -- measured 9 Exits (max 5); guard clauses, each refusal exits with its own result -- SLZ-S10 2026-11-22, F26 2026-12-21
+function RunExtractInterface(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;  // dl:ok too-many-exit-points@2007 -- measured 9 Exits (max 5); guard clauses, each refusal exits with its own result -- SLZ-S10 2026-11-22, F26 2026-12-21
   const pOpts: TExtractInterfaceOptions): Integer;
 
   function Fail(const pMessage: string): Integer;

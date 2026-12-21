@@ -4,7 +4,7 @@ unit DLT.V210refmcp.PlanTools;
 /// extract_interface, lazy_init, narrow_param, unwith, create_enum_helper), through a real `serve` session.</summary>
 /// <remarks>Each tool runs its verb with --preview-json and never applies: an apply or plan argument is refused
 /// with -32602 and the source files stay byte for byte as they were. extract_interface carries the F26 options
-/// (classes, own_unit) and answers them with a refactor-preview/1 refusal named not-yet-supported. A tool must
+/// (classes, own_unit) and passes them to the verb as --class and --own-unit <UnitName> (F26 shipped them). A tool must
 /// return the same document as the command line; while a verb does not yet know --preview-json (exit 3) that
 /// comparison is passed with a message, never failed. Category v210refmcp.</remarks>
 
@@ -41,10 +41,10 @@ type
     [Test] procedure PlanAndProject_AreRefused;
     /// <summary>A missing required argument is refused and the server keeps serving.</summary>
     [Test] procedure MissingArgument_IsRefused;
-    /// <summary>extract_interface with classes answers a refactor-preview/1 refusal named not-yet-supported.</summary>
-    [Test] procedure ExtractInterface_Classes_NotYetSupported;
-    /// <summary>extract_interface with own_unit answers the same refusal; the control without it does not.</summary>
-    [Test] procedure ExtractInterface_OwnUnit_NotYetSupported;
+    /// <summary>extract_interface with classes reaches the verb: no not-yet-supported refusal.</summary>
+    [Test] procedure ExtractInterface_Classes_ReachTheVerb;
+    /// <summary>extract_interface's own_unit is the new unit's name (a string in the schema) and reaches the verb.</summary>
+    [Test] procedure ExtractInterface_OwnUnit_IsAUnitName;
     /// <summary>safe_delete returns the document of `safe-delete --preview-json`.</summary>
     [Test] procedure SafeDelete_SameAsCli;
     /// <summary>extract_method returns the document of `extract-method --preview-json`.</summary>
@@ -186,9 +186,9 @@ begin
     Call(R_PLAN, 'safe_delete', '{"name":"uRfLib.TRfThing.Go","plan":true}'),
     Call(R_PROJECT, 'lazy_init', '{"unit":"uRfLib","project":"x.dproj"}'),
     Call(R_MISSING, 'extract_method', '{"in":' + LibJ + ',"from_line":14,"to_line":15}'),
-    Call(R_CLASSES, 'extract_interface', '{"classes":"TRfThing,TOther"}'),
-    Call(R_OWN, 'extract_interface', '{"class":"TRfThing","own_unit":true}'),
-    Call(R_OWN_CONTROL, 'extract_interface', '{"class":"TRfThing","own_unit":false}'),
+    Call(R_CLASSES, 'extract_interface', '{"classes":"TRfThing,TOther","name":"IRfBoth"}'),
+    Call(R_OWN, 'extract_interface', '{"class":"TRfThing","own_unit":"uRfIntf"}'),
+    Call(R_OWN_CONTROL, 'extract_interface', '{"class":"TRfThing","own_unit":true}'),
     Call(R_SAFE, 'safe_delete', '{"name":"uRfLib.TRfThing.Go"}'),
     Call(R_METHOD, 'extract_method', '{"in":' + LibJ + ',"from_line":14,"to_line":15,"name":"Bump"}'),
     Call(R_INTF, 'extract_interface', '{"class":"TRfThing","name":"IRfThing"}'),
@@ -241,26 +241,25 @@ begin
   Assert.IsTrue(FSess.ResultOf(R_ENUM) <> nil, 'the server kept serving after the refusal');
 end;
 
-procedure TDLV210RefMcpTest.ExtractInterface_Classes_NotYetSupported;
+procedure TDLV210RefMcpTest.ExtractInterface_Classes_ReachTheVerb;
 begin
-  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Text(FSess, R_CLASSES));
-  try
-    Assert.IsNotNull(Doc, 'a document: ' + Text(FSess, R_CLASSES));
-    Assert.AreEqual('refactor-preview/1', Doc.GetValue<string>('schema', ''));
-    Assert.AreEqual('extract-interface', Doc.GetValue<string>('verb', ''));
-    Assert.AreEqual('not-yet-supported', Doc.GetValue<string>('refused.code', ''));
-    Assert.AreEqual(0, Doc.GetValue<TJSONArray>('files').Count, 'no files when refused');
-  finally
-    Doc.Free;
-  end;
+  var Said: string:= Text(FSess, R_CLASSES);
+  Assert.AreNotEqual('', Said, 'control: the call answers');
+  Assert.IsFalse(Said.Contains('not-yet-supported'), 'classes is no longer refused: ' + Said);
 end;
 
-procedure TDLV210RefMcpTest.ExtractInterface_OwnUnit_NotYetSupported;
+procedure TDLV210RefMcpTest.ExtractInterface_OwnUnit_IsAUnitName;
 begin
-  Assert.IsTrue(Text(FSess, R_OWN).Contains('not-yet-supported'), Text(FSess, R_OWN));
-  Assert.IsFalse(Text(FSess, R_OWN_CONTROL).Contains('not-yet-supported'), 'control: own_unit false is not refused: ' + Text(FSess, R_OWN_CONTROL));
+  var Res: TJSONValue:= FSess.ResultOf(R_LIST);
+  Assert.IsNotNull(Res, 'tools/list answers');
+  var Kind: string:= '';
+  for var T: TJSONValue in Res.GetValue<TJSONArray>('tools') do
+    if T.GetValue<string>('name', '') = 'extract_interface' then Kind:= T.GetValue<string>('inputSchema.properties.own_unit.type', '');
+  Assert.AreEqual('string', Kind, 'own_unit is the new unit''s name');
+  Assert.IsFalse(Text(FSess, R_OWN).Contains('not-yet-supported'), Text(FSess, R_OWN));
+  { control: a boolean own_unit is the wrong type, refused before any verb runs }
+  Assert.IsTrue(Text(FSess, R_OWN_CONTROL).Contains('own_unit'), 'a boolean own_unit is refused by name: ' + Text(FSess, R_OWN_CONTROL));
 end;
-
 procedure TDLV210RefMcpTest.SafeDelete_SameAsCli;
 begin
   SameAsPreviewCli(R_SAFE, ['safe-delete', '--name', 'uRfLib.TRfThing.Go', '--db', FDb]);
