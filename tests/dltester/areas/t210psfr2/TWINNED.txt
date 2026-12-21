@@ -1,0 +1,4 @@
+# PSFR2 (2.1)
+run_featuregen_tests.ps1
+	TWINNED	DLT.T4e2.FeaturegenTests DELETED 2.1 PSFR2 (exe-mode AGREE PASS/PASS, same engine, SUMMARY pass=432 fail=0 both; RED: frozen help fixture reverted, runner and twin both fail Help.FrozenBannerPreserved)
+run_fieldrepo_ormgen_golden.ps1	TWINNED	DLT.T4e3.FieldrepoOrmgenGolden DELETED 2.1 PSFR2 (exe-mode AGREE PASS/PASS, same engine, ORMGEN UNIT pass=365; the golden check SKIPs in both without DL_TEST_FB_CONNECTION; RED: build script renamed away, twin failed 5 of 5, runner exit 1)

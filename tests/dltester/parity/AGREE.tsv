@@ -1853,3 +1853,5 @@ rules-catalog__run_rules_cli_test	3899eb40a	PASS	PASS	exe
 sarif__run_sarif_tests	3899eb40a	PASS	PASS	exe
 searchparse__run_searchparse_tests	3899eb40a	PASS	PASS	exe
 textindex__run_textindex_tests	3899eb40a	PASS	PASS	exe
+autotest__run_featuregen_tests	c64b620cd	PASS	PASS	exe
+autotest__run_fieldrepo_ormgen_golden	c64b620cd	PASS	PASS	exe

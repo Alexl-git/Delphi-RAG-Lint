@@ -3,7 +3,7 @@ run_v163_FR3WRITE.ps1	DLT.T4e3.V163Fr3write	19
 run_v163_X6_readers.ps1	DLT.T4e3.V163X6Readers	25
 run_v156_GCR2.ps1	DLT.T4e3.V156Gcr2	29
 run_v161_FR2EVENTS.ps1	DLT.T4e3.V161Fr2events	27
-run_fieldrepo_ormgen_golden.ps1	DLT.T4e3.FieldrepoOrmgenGolden	5
+run_fieldrepo_ormgen_golden.ps1	DLT.T4e3.FieldrepoOrmgenGolden	5 DELETED 2.1 PSFR2 (exe-mode AGREE PASS/PASS; RED: build script renamed away)
 run_v166_RG_C_legacy.ps1	DLT.T4e3.V166RgCLegacy	29	DELETED 1.70 TESTCONVCF (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 26 of 26)
 run_v166_ORMT2_D.ps1	TWINNED	TDLT4e3V166Ormt2DTest DELETED 1.70 TESTCONVCE (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 18 of 24)
 run_fieldrepo_constgen.ps1 -> DLT.T4e3.Constgen DELETED 1.70 TESTCONVAS (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 63 of 63)
