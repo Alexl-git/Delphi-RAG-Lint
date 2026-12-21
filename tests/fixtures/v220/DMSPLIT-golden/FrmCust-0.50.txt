@@ -1,0 +1,6 @@
+datamodule split plan: FrmCust (TFrmCust) threshold 0.50
+unit: uFrmCust.pas
+core: -
+core code: -
+refusal not-a-datamodule: FrmCust -- the .dfm root class TFrmCust does not descend from TDataModule
+result: refused (1)

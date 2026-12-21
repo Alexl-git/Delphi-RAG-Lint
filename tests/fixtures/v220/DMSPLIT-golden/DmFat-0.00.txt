@@ -1,0 +1,10 @@
+datamodule split plan: DmFat (TDmFat) threshold 0.00
+unit: uDmFat.pas
+core: conMain, qryLog, trnMain, updShared
+core code: -
+part 1 DmFatPart1: dsCust, dsOrder, qryCountry, qryCust, qryCustCOUNTRY, qryCustNAME, qryCustOrders, qryOrder, qryOrderItems
+  consumers: UFRMCUST, UFRMORDER, UFRMREPORT
+  handlers: -
+  routines: -
+refusal single-part: DmFat -- 3 atom(s) used outside the module form 1 part(s) at threshold 0.00
+result: refused (1)
