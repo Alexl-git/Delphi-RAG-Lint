@@ -90,6 +90,7 @@ interface
 
 uses
   System.SysUtils
+  , System.Generics.Collections
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- the DF_* kind constants ARE the data_flows contract T0 put in the model; the walker compares exactly those
   , DRagLint.Core.Interfaces
   ;
@@ -339,6 +340,11 @@ type
     /// plus one per routine read outside it (library, a non-SQLite store). Before 2.1 this was one per
     /// routine and kind asked.</summary>
     RowQueries : Integer;
+    /// <summary>2.1 N26B: data_flows queries the exception check's inner walk made (0 once it reads through the
+    /// outer walk's cache; before N26B it read every file again).</summary>
+    ExcQueries : Integer;
+    /// <summary>2.1 N26B: wall time of the exception check (inside ElapsedMs).</summary>
+    ExcMs      : Int64;
     /// <summary>Wall time of Check.</summary>
     ElapsedMs  : Int64  ;
     /// <summary>True when the project store has no data_flows table, or the table is empty
@@ -356,6 +362,68 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToLine: string;
+  end;
+
+  /// <summary>The store reads a taint walk repeats, kept so a second walk over the same stores
+  /// (the exception-taint check's inner walk) does not read them again.</summary>
+  /// <remarks>
+  /// Holds only answers of read-only stores that do not depend on the taint configuration (symbols,
+  /// ancestors, callers, file paths and lines, per-file references, call edges, data_flows rows);
+  /// the walker's memo, sites and catalogue indexes stay per walker. Created by TTaintRules.Check,
+  /// lent to the inner walk, freed with the check. Not thread-safe.
+  /// </remarks>
+  TTaintReadCache = class
+  private
+    FSyms : TDictionary<Int64, TSymbol>;
+    FChildSyms : TDictionary<string, TSymbol>;
+    FAncestors : TDictionary<string, TArray<TTypeAncestor>>;
+    FDescNames : TDictionary<string, TArray<string>>;
+    FExactSyms : TDictionary<string, TArray<TSymbol>>;
+    FCallersOf : TDictionary<Int64, TArray<TResolvedCaller>>;
+    FFieldWrites : TDictionary<string, TArray<TDataFlowRow>>;
+    FGlobalWrites : TDictionary<string, TArray<TDataFlowRow>>;
+    FPaths : TDictionary<string, string>;
+    FLines : TDictionary<string, TArray<string>>;
+    FRefFiles : TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>;
+    FEdges : TDictionary<string, TArray<TCallEdge>>;
+    FEdgeRoutines : TDictionary<string, Boolean>;
+    FRoutineRows : TDictionary<string, TArray<TDataFlowRow>>;
+    FFileRows : TDictionary<Int64, TArray<TDataFlowRow>>;
+  public
+    /// <summary>Symbols by id * 2 + store.</summary>
+    property Syms : TDictionary<Int64, TSymbol> read FSyms;
+    /// <summary>Child symbols by store, parent and name.</summary>
+    property ChildSyms : TDictionary<string, TSymbol> read FChildSyms;
+    /// <summary>Transitive ancestors by store and class id.</summary>
+    property Ancestors : TDictionary<string, TArray<TTypeAncestor>> read FAncestors;
+    /// <summary>Descendant names by store and class name.</summary>
+    property DescNames : TDictionary<string, TArray<string>> read FDescNames;
+    /// <summary>Symbols by store and exact name.</summary>
+    property ExactSyms : TDictionary<string, TArray<TSymbol>> read FExactSyms;
+    /// <summary>Resolved callers by target id.</summary>
+    property CallersOf : TDictionary<Int64, TArray<TResolvedCaller>> read FCallersOf;
+    /// <summary>Field writers by store, name and owners.</summary>
+    property FieldWrites : TDictionary<string, TArray<TDataFlowRow>> read FFieldWrites;
+    /// <summary>Global writers by store and name.</summary>
+    property GlobalWrites : TDictionary<string, TArray<TDataFlowRow>> read FGlobalWrites;
+    /// <summary>File paths by store and file id.</summary>
+    property Paths : TDictionary<string, string> read FPaths;
+    /// <summary>Source lines by store and file id.</summary>
+    property Lines : TDictionary<string, TArray<string>> read FLines;
+    /// <summary>References of a file by site, per file key.</summary>
+    property RefFiles : TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>> read FRefFiles;
+    /// <summary>Call edges by store and reference id.</summary>
+    property Edges : TDictionary<string, TArray<TCallEdge>> read FEdges;
+    /// <summary>Enclosing routines whose edges are loaded.</summary>
+    property EdgeRoutines : TDictionary<string, Boolean> read FEdgeRoutines;
+    /// <summary>data_flows rows per routine and kind, as RowsOf answers.</summary>
+    property RoutineRows : TDictionary<string, TArray<TDataFlowRow>> read FRoutineRows;
+    /// <summary>All rows of the project routines of the prefetched files, by symbol id.</summary>
+    property FileRows : TDictionary<Int64, TArray<TDataFlowRow>> read FFileRows;
+    /// <summary>Creates the empty dictionaries.</summary>
+    constructor Create;
+    /// <summary>Frees the dictionaries.</summary>
+    destructor Destroy; override;
   end;
 
   /// <summary>The three taint rules over a store's data_flows facts.</summary>
@@ -430,14 +498,17 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
-                           const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>; static;
+                           const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>; overload; static;
+      /// <summary>As Check, over store reads held in ACache (the exception check's inner walk).</summary>
+      /// <param name="ACache">Cache of the outer walk; not owned; nil = a private cache.</param>
+      class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
+                           const ACfg: TTaintConfig; out AStats: TTaintStats; const ACache: TTaintReadCache): TArray<TLintFinding>; overload; static;
   end;
 
 implementation
 
 uses
-  System.Generics.Collections
-  , DRagLint.V156.TAINTEXC  // dl:ok circular-uses@6213 -- REVIEWED LINTFIX-B 2026-11-27: implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
+  DRagLint.V156.TAINTEXC  // dl:ok circular-uses@6213 -- REVIEWED LINTFIX-B 2026-11-27: implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.JSON
   , System.IOUtils
@@ -620,6 +691,8 @@ type
   TTaintWalker = class  // dl:ok god-class@700f, high-response@700f, class-too-large@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.; REVIEWED 2026-12-09 LINTPERF2: the per-run read-through caches and the site memo are walker state the mutually recursive evaluators share (see god-class review on this line); moving them out would give the memo a second owner
   private
     FStores      : array[STORE_PROJECT..STORE_LIB] of ISymbolStore;
+    FCache       : TTaintReadCache;  { 2.1 N26B: the store reads; owned only when FOwnsCache }
+    FOwnsCache   : Boolean;
     FCfg         : TTaintConfig;
     FCat         : string;
     FStats       : TTaintStats;
@@ -812,10 +885,11 @@ type
     function  Findings(const X: TSymbol; const ARow: TDataFlowRow; const ARule, ACwe: string; AWeakSink: Boolean;
                        const AHits: TArray<THit>): TArray<TLintFinding>;
   public
-    constructor Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig);
+    constructor Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig; const ACache: TTaintReadCache = nil);
     destructor Destroy; override;
     function Run(const AScopeFileIds: TArray<Int64>): TArray<TLintFinding>;
     property Stats: TTaintStats read FStats;
+    property Cache: TTaintReadCache read FCache;
   end;
 
 { ---- small helpers ---------------------------------------------------------- }
@@ -1151,8 +1225,8 @@ end;
 
 function TTaintStats.ToLine: string;
 begin
-  Result:= Format('taint: sinks %d, keys %d, rows read %d, library hops %d, hits %d, partial keys %d, depth caps %d, row queries %d, %d ms',
-    [Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, RowQueries, ElapsedMs]);
+  Result:= Format('taint: sinks %d, keys %d, rows read %d, library hops %d, hits %d, partial keys %d, depth caps %d, row queries %d, exc queries %d, exc %d ms, %d ms',
+    [Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, RowQueries, ExcQueries, ExcMs, ElapsedMs]);
 end;
 
 { ---- TTaintRules ------------------------------------------------------------- }
@@ -1263,9 +1337,16 @@ end;
 
 class function TTaintRules.Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
                                  const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>;
+begin
+  Result:= Check(AStore, ALibStore, AScopeFileIds, ACfg, AStats, nil);
+end;
+
+class function TTaintRules.Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
+                                 const ACfg: TTaintConfig; out AStats: TTaintStats; const ACache: TTaintReadCache): TArray<TLintFinding>;
 var
   W : TTaintWalker;
   Sw: TStopwatch;
+  Xw: TStopwatch;
 begin
   AStats:= Default(TTaintStats);
   Result:= nil;
@@ -1275,12 +1356,16 @@ begin
     Exit;
   end;
   Sw:= TStopwatch.StartNew;
-  W:= TTaintWalker.Create(AStore, ALibStore, ACfg);
+  W:= TTaintWalker.Create(AStore, ALibStore, ACfg, ACache);
   try
     Result:= W.Run(AScopeFileIds);
-    TV156TaintExc.UseConfig(ACfg); { v156 FIX-TAINT: the exception check sees the run's merged config (FA-2 request) }
+    Xw:= TStopwatch.StartNew;
+    TV156TaintExc.UseConfig(ACfg);
+    TV156TaintExc.UseCache(W.Cache); { 2.1 N26B: the inner walk reads through the outer walk's store caches } { v156 FIX-TAINT: the exception check sees the run's merged config (FA-2 request) }
     Result:= MergeExcFindings(Result, TV156TaintExc.Check(AStore, ALibStore, AScopeFileIds)); { v156 TAINT-1.1: taint through exceptions (lane FA-2) }
     AStats:= W.Stats;
+    AStats.ExcMs:= Xw.ElapsedMilliseconds;
+    AStats.ExcQueries:= TV156TaintExc.InnerQueries;
   finally
     W.Free;
   end;
@@ -1289,30 +1374,73 @@ end;
 
 { ---- TTaintWalker -------------------------------------------------------------- }
 
-constructor TTaintWalker.Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig);
+{ ---- TTaintReadCache ------------------------------------------------------------ }
+
+constructor TTaintReadCache.Create;
 begin
   inherited Create;
-  FStores[STORE_PROJECT]:= AStore;
+  FSyms:= TDictionary<Int64, TSymbol>.Create;
+  FChildSyms:= TDictionary<string, TSymbol>.Create;
+  FAncestors:= TDictionary<string, TArray<TTypeAncestor>>.Create;
+  FDescNames:= TDictionary<string, TArray<string>>.Create;
+  FExactSyms:= TDictionary<string, TArray<TSymbol>>.Create;
+  FCallersOf:= TDictionary<Int64, TArray<TResolvedCaller>>.Create;
+  FFieldWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FPaths:= TDictionary<string, string>.Create;
+  FLines:= TDictionary<string, TArray<string>>.Create;
+  FRefFiles:= TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>.Create([doOwnsValues]);
+  FEdges:= TDictionary<string, TArray<TCallEdge>>.Create;
+  FEdgeRoutines:= TDictionary<string, Boolean>.Create;
+  FRoutineRows:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FFileRows:= TDictionary<Int64, TArray<TDataFlowRow>>.Create;
+end;
+
+destructor TTaintReadCache.Destroy;
+begin
+  FFileRows.Free;
+  FRoutineRows.Free;
+  FEdgeRoutines.Free;
+  FEdges.Free;
+  FRefFiles.Free;
+  FLines.Free;
+  FPaths.Free;
+  FGlobalWrites.Free;
+  FFieldWrites.Free;
+  FCallersOf.Free;
+  FExactSyms.Free;
+  FDescNames.Free;
+  FAncestors.Free;
+  FChildSyms.Free;
+  FSyms.Free;
+  inherited Destroy;
+end;
+
+constructor TTaintWalker.Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig; const ACache: TTaintReadCache);
+begin
+  inherited Create;
+  FOwnsCache:= ACache = nil;
+  FCache    := if FOwnsCache then TTaintReadCache.Create else ACache;  FStores[STORE_PROJECT]:= AStore;
   FStores[STORE_LIB    ]:= ALibStore;
   FCfg         := ACfg;
   FMemo        := TDictionary<string, TMemoEntry>.Create;
   FStack       := TDictionary<string, Boolean>.Create;
   FSites       := TDictionary<string, Boolean>.Create;
   FSiteMemo    := TDictionary<string, TSummary>.Create;
-  FRefFiles    := TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>.Create([doOwnsValues]);
+  FRefFiles    := FCache.RefFiles;
   FArgSites    := TObjectDictionary<Int64, TDictionary<TArgSite, TArray<TDataFlowRow>>>.Create([doOwnsValues]);
-  FEdges       := TDictionary<string, TArray<TCallEdge>>.Create;
-  FEdgeRoutines:= TDictionary<string, Boolean>.Create;
-  FSyms        := TDictionary<Int64, TSymbol>.Create;
-  FPaths       := TDictionary<string, string>.Create;
-  FLines       := TDictionary<string, TArray<string>>.Create;
+  FEdges       := FCache.Edges;
+  FEdgeRoutines:= FCache.EdgeRoutines;
+  FSyms        := FCache.Syms;
+  FPaths       := FCache.Paths;
+  FLines       := FCache.Lines;
   FFolderTests := TDictionary<string, TArray<TFolderTest>>.Create;
   FFolderRx    := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
   FDotDotRx    := TRegEx.Create(DOTDOT_GUARD_RX, [roIgnoreCase]);
   FAssignRx    := TRegEx.Create(ANY_ASSIGN_RX, [roIgnoreCase]);
   FValueRx     := TRegEx.Create(VALUE_RX);
-  FRoutineRows := TDictionary<string, TArray<TDataFlowRow>>.Create;
-  FFileRows    := TDictionary<Int64, TArray<TDataFlowRow>>.Create;
+  FRoutineRows := FCache.RoutineRows;
+  FFileRows    := FCache.FileRows;
   FSrcByName   := TDictionary<string, TArray<Integer>>.Create;
   FSanByName   := TDictionary<string, TArray<Integer>>.Create;
   FPrpByName   := TDictionary<string, TArray<Integer>>.Create;
@@ -1329,13 +1457,13 @@ begin
   FLocSyms     := TDictionary<string, TArray<TSymbol>>.Create;
   FMentions    := TDictionary<string, Boolean>.Create;
   FTagIds      := TDictionary<string, TArray<Int64>>.Create;
-  FChildSyms   := TDictionary<string, TSymbol>.Create;
-  FAncestors   := TDictionary<string, TArray<TTypeAncestor>>.Create;
-  FDescNames   := TDictionary<string, TArray<string>>.Create;
-  FExactSyms   := TDictionary<string, TArray<TSymbol>>.Create;
-  FCallersOf   := TDictionary<Int64, TArray<TResolvedCaller>>.Create;
-  FFieldWrites := TDictionary<string, TArray<TDataFlowRow>>.Create;
-  FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FChildSyms   := FCache.ChildSyms;
+  FAncestors   := FCache.Ancestors;
+  FDescNames   := FCache.DescNames;
+  FExactSyms   := FCache.ExactSyms;
+  FCallersOf   := FCache.CallersOf;
+  FFieldWrites := FCache.FieldWrites;
+  FGlobalWrites:= FCache.GlobalWrites;
   FResolvedAt  := TDictionary<string, TResolved>.Create;
   FInstDone    := TDictionary<Int64, Boolean>.Create;
   FInstRecv    := TDictionary<string, string>.Create;
@@ -1361,16 +1489,8 @@ begin
   FStack.Free;
   FSites.Free;
   FSiteMemo.Free;
-  FRefFiles.Free;
   FArgSites.Free;
-  FEdges.Free;
-  FEdgeRoutines.Free;
-  FSyms.Free;
-  FPaths.Free;
-  FLines.Free;
   FFolderTests.Free;
-  FRoutineRows.Free;
-  FFileRows.Free;
   FFileRowsQry.Free;
   FSrcByName.Free;
   FSanByName.Free;
@@ -1386,13 +1506,6 @@ begin
   FLocSyms.Free;
   FMentions.Free;
   FTagIds.Free;
-  FChildSyms.Free;
-  FAncestors.Free;
-  FDescNames.Free;
-  FExactSyms.Free;
-  FCallersOf.Free;
-  FFieldWrites.Free;
-  FGlobalWrites.Free;
   FResolvedAt.Free;
   FInstQuery.Free;
   FInstDone.Free;
@@ -1404,6 +1517,7 @@ begin
   FUsesOrder.Free;
   FF1Query.Free;
   FTypeReader.Free;
+  if FOwnsCache then FCache.Free;
   inherited Destroy;
 end;
 
@@ -2194,6 +2308,10 @@ var
   L    : TList<TDataFlowRow>;
 begin
   if FStores[STORE_PROJECT] is not TSQLiteSymbolStore then Exit;
+  { 2.1 N26B: a second walk over the same cache finds the file already read }
+  var Held: Boolean:= True;
+  for var Known: TSymbol in ASyms do Held:= Held and FFileRows.ContainsKey(Known.Id);
+  if Held and (Length(ASyms) > 0) then Exit;
   var Store: TSQLiteSymbolStore:= TSQLiteSymbolStore(FStores[STORE_PROJECT]);
   if FFileRowsQry = nil then
   begin
