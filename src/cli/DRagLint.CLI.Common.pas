@@ -606,6 +606,8 @@ type
     Team        : TTeamExportOptions; // team-export: --revision --branch --commit-time --author --no-messages (DRagLint.CLI.TeamExport)
     PrBase      : string ; // --base <rev>  (pr-report: the revision the change is measured against)
     PrPrevious  : string ; // --previous <bundle.zip>  (pr-report: the team-export bundle of the base revision; '' = none)
+    // refactor-preview (2.1 F01)
+    PreviewJson : Boolean; // --preview-json  (refactor verbs: print refactor-preview/1, write nothing; DRagLint.Refactor.Preview)
   end; // record
 
   /// <summary>The post-apply refresh of the unit's project index (C9,

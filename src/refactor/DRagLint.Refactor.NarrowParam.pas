@@ -41,6 +41,8 @@ type
     BuildTimeout: string;
     /// <summary>--apply: write through the compile gate; otherwise the plan is printed (--plan says so explicitly).</summary>
     Apply: Boolean;
+    /// <summary>--preview-json (2.1 F01): print refactor-preview/1 of the files --apply would hand the gate; write nothing.</summary>
+    PreviewJson: Boolean;
     /// <summary>--no-backup (apply only).</summary>
     NoBackup: Boolean;
     /// <summary>--no-compile: legal on the plan only; refused with --apply.</summary>
@@ -241,7 +243,7 @@ uses
   System.Generics.Collections, System.Generics.Defaults, System.Math, Winapi.Windows,
   FireDAC.Comp.Client,
   DRagLint.Project.OwnRoots, DRagLint.Report.CyclePlan, DRagLint.Refactor.CompileGate,
-  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite;
+  DRagLint.Refactor.RedundantCast, DRagLint.Storage.SQLite, DRagLint.Refactor.Preview;
 
 const
   CExitOk      = 0;
@@ -1499,6 +1501,22 @@ begin
   begin
     SayError(Format('%s: the index has no routine %s with a parameter', [CVerb, pOpts.Routine]));
     Exit(CExitError);
+  end;
+  { 2.1 F01: the preview of the very files the gate would get (BuildGateFiles); a single-routine plan with a refusal
+    is refused, as its --apply is }
+  if pOpts.PreviewJson then
+  begin
+    var P: TRefactorPreview:= TRefactorPreview.Make(CVerb, if pOpts.All then '--all' else pOpts.Routine,
+      PreviewApplyCmdOfProcess);
+    if (not pOpts.All) and (Length(Plan.Refused) > 0) then P.Refuse(Plan.Refused[0].Kind, Plan.Refused[0].Reason)
+    else if Length(Plan.Fixes) > 0 then
+      try
+        for var GF: TGateFile in BuildGateFiles(Plan, (pStore as TSQLiteSymbolStore).GetConnection) do
+          PreviewAddRewrite(P, GF.Path, GF.Bytes);
+      except
+        on E: EInOutError do P.Refuse(PREVIEW_REFUSE_STALE_FILE, E.Message + '; re-index');
+      end;
+    Exit(EmitPreview(P));
   end;
   if pOpts.Apply and (Length(Plan.Fixes) > 0) then
   begin

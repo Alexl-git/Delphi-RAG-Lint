@@ -456,7 +456,9 @@ uses
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
   DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas',
-  DLT.Area.V210n49b in 'areas\v210n49b\DLT.Area.V210n49b.pas';
+  DLT.Area.V210n49b in 'areas\v210n49b\DLT.Area.V210n49b.pas',
+  DragLint.Plugin.UnwithSpec in '..\..\src\delphi-plugin\DragLint.Plugin.UnwithSpec.pas',
+  DLT.Area.V210f11 in 'areas\v210f11\DLT.Area.V210f11.pas';
 
 const
   EXIT_FAILED = 1;

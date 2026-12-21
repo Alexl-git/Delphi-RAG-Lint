@@ -111,6 +111,17 @@
         }
       ],
       "help": ["  drag-lint lint --fix --fix-rule with-statement --db <db> [--in <f.pas> [--fix-line <L>]] [--apply --project <X.dproj>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-backup] [--json]   - the same as `unwith`: no --apply = --plan"]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Remove with Statement...",
+      "steps": ["Open a unit and put the caret on a with statement (or anywhere in the unit)", "Choose drag-lint > Refactor > Remove with Statement...; the File and Line fields are filled from the caret (empty File = the whole project, empty Line = every with in the file)", "Press Preview to see the rewritten hunks per file, or the refusal for a with that cannot be removed", "Press Apply (enabled only for a clean preview of the current fields); the editor reloads the changed files, and an unsaved target is refused, never saved for you"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Refactor > Remove with Statement...",
+      "steps": ["Right-click a with statement in the code editor", "Open the drag-lint > Refactor submenu and choose Remove with Statement...", "Preview, then Apply"]
     }
   ],
   "audience": "both",
