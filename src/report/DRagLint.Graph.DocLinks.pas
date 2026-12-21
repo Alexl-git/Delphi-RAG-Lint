@@ -74,7 +74,7 @@ type
   /// <summary>The documents of one --with-docs argument, their mentions and, after Resolve, their links.</summary>
   /// <remarks>Not thread-safe. Call AddText or Scan, then Resolve once, then read. Same files and same index give the
   /// same nodes, links and JSON text.</remarks>
-  TDocLinks = class
+  TDocLinks = class  // dl:ok high-response -- one job: scan, match, write; the response set is the RTL / FireDAC calls of that one pipeline
   strict private
     type
       TMention = record
@@ -96,7 +96,7 @@ type
       FDropped: Integer;
       FUnknown: Integer;
       FSkipped: Integer;
-    function Lookup(pQuery: TFDQuery; const pName: TDocName): TOutcome;
+    class function Lookup(pQuery: TFDQuery; const pName: TDocName): TOutcome; static;
     procedure AddLink(const pMention: TMention; const pOutcome: TOutcome; pAt: TDictionary<string, Integer>);
   public
     /// <summary>An empty set.</summary>
@@ -149,7 +149,7 @@ const
 /// <returns>Backticked identifiers and dotted chains (Backticked = True), then dotted chains outside the backticks
 /// (Backticked = False), each in order of appearance. A backticked span that is not an identifier or a dotted chain
 /// (code, an expression) gives nothing.</returns>
-function DocNames(const pLine: string): TArray<TDocName>;
+function DocNames(const pLine: string): TArray<TDocName>;  // dl:ok unused-public-symbol -- public for the white-box test area v210doclinks (NamesOfALine)
 
 implementation
 
@@ -170,6 +170,7 @@ const
   KIND_SECTION = 'section';
   FENCE = '```';
   HEADING_MAX = 6;
+  BYTE_ORDER_MARK = #$FEFF;
   CONFIDENCE_WORDS: array[TDocLinkConfidence] of string = ('inferred', 'certain');
   SYMBOL_COLUMNS = 'SELECT s.id, s.file_id, s.qualified_name, s.kind, f.path FROM symbols s JOIN files f ON f.id = s.file_id WHERE ';
   SYMBOL_ORDER = ' AND s.kind NOT IN (''local_var'', ''param'') ORDER BY f.path COLLATE NOCASE, f.path, s.start_line, s.start_col';
@@ -239,15 +240,15 @@ function DocNames(const pLine: string): TArray<TDocName>;
 begin
   var Ticked: TList<TDocName>:= TList<TDocName>.Create;
   var Prose: TList<TDocName>:= TList<TDocName>.Create;
+  var Outside: TStringBuilder:= TStringBuilder.Create(Length(pLine));
   try
-    var Outside: string:= '';
     var i: Integer:= 1;
     while i <= Length(pLine) do
     begin
       var Close: Integer:= if pLine[i] = '`' then PosEx('`', pLine, i + 1) else 0;
       if Close = 0 then
       begin
-        Outside:= Outside + pLine[i];
+        Outside.Append(pLine[i]);
         Inc(i);
         Continue;
       end;
@@ -261,12 +262,13 @@ begin
         Name.Backticked:= True;
         Ticked.Add(Name);
       end;
-      Outside:= Outside + ' ';
+      Outside.Append(' ');
       i:= Close + 1;
     end;
-    ProseChains(Outside, Prose);
+    ProseChains(Outside.ToString, Prose);
     Result:= Ticked.ToArray + Prose.ToArray;
   finally
+    Outside.Free;
     Prose.Free;
     Ticked.Free;
   end;
@@ -385,7 +387,6 @@ begin
       Continue;
     end;
     var Bytes: TBytes:= TFile.ReadAllBytes(Full);
-    var Start: Integer:= if (Length(Bytes) >= 3) and (Bytes[0] = $EF) and (Bytes[1] = $BB) and (Bytes[2] = $BF) then 3 else 0;
     var Binary: Boolean:= False;
     for var B: Byte in Bytes do
       if B = 0 then
@@ -399,13 +400,13 @@ begin
       Continue;
     end;
     var Path: string:= (if Full.StartsWith(Base, True) then Full.Substring(Length(Base)) else Full).Replace(PathDelim, '/');
-    AddText(Path, Full, TEncoding.UTF8.GetString(Bytes, Start, Length(Bytes) - Start));
+    AddText(Path, Full, TEncoding.UTF8.GetString(Bytes).TrimLeft([BYTE_ORDER_MARK]));
   end;
 end;
 
 { The one entity pName names, or why there is none. Entity = (qualified name, file): overloads and a forward class with
   its body are one entity, the first declaration stands for it. }
-function TDocLinks.Lookup(pQuery: TFDQuery; const pName: TDocName): TOutcome;
+class function TDocLinks.Lookup(pQuery: TFDQuery; const pName: TDocName): TOutcome;
 
   { Reads the candidates of pSql into pOut; pTail <> '' keeps only qualified names ending in '.' + pTail. }
   procedure Take(const pSql, pValue, pTail: string; pConfidence: TDocLinkConfidence; var pOut: TOutcome);
