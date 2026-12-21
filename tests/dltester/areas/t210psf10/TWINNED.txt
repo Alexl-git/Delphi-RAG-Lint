@@ -1,0 +1,6 @@
+# PSF10 (2.1) -- runners already twinned, now retired; proof rows (PARITY / RED / TWINNED) live here, AGREE in parity\AGREE.tsv
+run_v163_RG_MODEL_schema8.ps1	TWINNED	DLT.T4e1.V163RgModelSchema8 DELETED 2.1 PSF10 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v163_RG_FIB_consumer.ps1	TWINNED	DLT.T4e10.V163RgFibConsumer DELETED 2.1 PSF10 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v163_X6_readers.ps1	TWINNED	DLT.T4e3.V163X6Readers DELETED 2.1 PSF10 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v164_FDGPEVENTS.ps1	TWINNED	DLT.T4e2.V164Fdgpevents DELETED 2.1 PSF10 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
+run_v167_RCF1.ps1	TWINNED	DLT.T4e10.V167Rcf1 DELETED 2.1 PSF10 (exe-mode AGREE PASS/PASS, same engine; RED rows present)
