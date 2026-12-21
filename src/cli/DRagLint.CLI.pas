@@ -26994,6 +26994,7 @@ var
   Sccs   : TList<TArray<string>>       ;
   JArr   : TJSONArray                  ;
   i      : Integer                     ;
+  CopyUnits: TArray<string>            ; { 2.2 CYCTAG: the index's conditional library copies (project_copies) }
 
   function UnitNameOfFile(const APath: string): string;
   var
@@ -27258,6 +27259,7 @@ begin
   Sccs     := nil;
   try
     Sccs:= ComputeSccs(CycGraph);
+    CopyUnits:= CycleCopyUnits(Store);
 
     if AArgs.F2047 then
     begin
@@ -27473,6 +27475,8 @@ begin
           JO.AddPair('units', JMembers);
           JO.AddPair('size', TJSONNumber.Create(Length(Comp)));
           JO.AddPair('interface_cycle', TJSONBool.Create(HasIntf));
+          { 2.2 CYCTAG: only a copy-only group carries the key, so a project's JSON stays byte-identical }
+          if IsCopyOnlyGroup(Comp, CopyUnits) then JO.AddPair('copy_only', TJSONBool.Create(True));
           { --hub (spec 2026-11-08-hub-scc-phased P1): the hub analysis of the group, read-only }
           if AArgs.Hub then AddCycleHubJson(AnalyseCycleHubs(Store, Comp, CycGraph), JO);
           JArr.AddElement(JO);
@@ -27518,9 +27522,18 @@ begin
       if Sccs.Count = 0 then Writeln(CCycleNone)
       else
       begin
-        Writeln(Format(CCycleCountFmt, [Sccs.Count]));
-        for i:= 0 to Sccs.Count - 1 do
+        { 2.2 CYCTAG: the project's cycles first, then the groups made only of library copies under their own heading }
+        var Order: TArray<Integer>:= nil;
+        for var K:= 0 to Sccs.Count - 1 do
+          if not IsCopyOnlyGroup(Sccs[K], CopyUnits) then Order:= Order + [K];
+        var ProjectGroups:= Length(Order);
+        for var K:= 0 to Sccs.Count - 1 do
+          if IsCopyOnlyGroup(Sccs[K], CopyUnits) then Order:= Order + [K];
+        Writeln(CycleCountLine(ProjectGroups, Sccs.Count - ProjectGroups));
+        for var Pos:= 0 to High(Order) do
         begin
+          i:= Order[Pos];
+          if (Pos = ProjectGroups) and (ProjectGroups < Sccs.Count) then Writeln(CCycleCopyHeading);
           var Comp:= Sccs[i];
           var HasIntf:= False;
           for var A in Comp do
