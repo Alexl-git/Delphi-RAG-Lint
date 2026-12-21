@@ -3,6 +3,12 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.0.1 -- 2026-12-21
+
+Fix release for 2.0.0. No extraction change: no index is parsed again.
+
+- FIX: `document --apply` no longer drops a second hand-written `<remarks>` (the 2.0.0 known issue). A doc block that holds more than one hand-written `<remarks>` is skipped and named on stderr (`doc: skipped X at F:L -- its doc block holds more than one hand-written <remarks>; merge them into one <remarks> to document it`); merge them into one `<remarks>` and run again.
+
 ## v2.0.0 -- 2026-12-20
 
 **First stable release.** The command line and the MCP tools are the stable interface: from 2.0 a command, an option or a tool is not removed and does not change its meaning without a notice here; they only grow. Commands marked experimental can still change. The index file (`.sqlite`) is internal: its layout is described in `docs\INDEX-SCHEMA.md` but may change in any release, so ask through the command line or MCP instead of reading the tables. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (`drag-lint repo migrate` shows and applies it; the new table and column width are created when a repository is migrated).
