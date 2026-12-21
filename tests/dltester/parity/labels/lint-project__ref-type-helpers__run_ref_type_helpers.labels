@@ -1,0 +1,51 @@
+# lint-project__ref-type-helpers__run_ref_type_helpers	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+dotted: H.FLeaf is TRhLeaf	static+runtime	1	
+call: H.Make(1) is TRhMid	static+runtime	1	
+chain call: H.Names().Make(2) is TRhMid	static+runtime	1	
+control: Zip.Zap has no type	static+runtime	1	
+call-rooted: H.Names().FLeaf is TRhLeaf	static+runtime	1	
+call-rooted: RhFree().FLeaf (no args)	static+runtime	1	
+call-rooted: RhFree2(1, 2).FLeaf (two args)	static+runtime	1	
+call-rooted: a dotted hop after the calls	static+runtime	1	
+call-rooted: bare call on the implicit Self	static+runtime	1	
+control: H.Names().NoSuch has no type	static+runtime	1	
+control: Zip.Make().Zap has no type	static+runtime	1	
+hard-cast shape: RhOne(1).FLeaf still typed	static+runtime	1	
+bare local: Q at RhUse(Q) is TRhLeaf	static+runtime	1	
+control: Q at its declaration has no type	static+runtime	1	
+with: a subject member wins the local	static+runtime	1	
+with: complete subject without it, the local	static+runtime	1	
+with: bare member of the subject	static+runtime	1	
+with: chain on a proved local	static+runtime	1	
+with: a call on the subject	static+runtime	1	
+with: Self is never a with member	static+runtime	1	
+with: T(x) that is a subject method, not a cast	static+runtime	1	
+with: a call head on a complete subject, then a field	static+runtime	1	
+with: unknown for W03(Q)>Q	static+runtime	1	
+with: unknown for W04(Q)>Q	static+runtime	1	
+with: unknown for W06(H.FLeaf)>H.FLeaf	static+runtime	1	
+with: unknown for W08(TRhLeaf(Q))>TRhLeaf(Q)	static+runtime	1	
+with: unknown for W09(Q as TRhLeaf)>Q as TRhLeaf	static+runtime	1	
+with: unknown for W11(TRhHolder(Q).FLeaf)>TRhHolder(Q).FLeaf	static+runtime	1	
+with: unknown for W12(RhFree().FLeaf)>RhFree().FLeaf	static+runtime	1	
+with: unknown for W14(TRhLeaf.Create)>TRhLeaf.Create	static+runtime	1	
+with: unknown for W15(RhFree())>RhFree()	static+runtime	1	
+with: unknown for W18(TRhLeaf(Q))>TRhLeaf(Q)	static+runtime	1	
+with: unknown for TRhHolder(Q)	static+runtime	1	
+control: after the with Q is the local	static+runtime	1	
+control: a with first subject is not in its scope	static+runtime	1	
+control: a with first subject cast answers	static+runtime	1	
+descent: TRhLeaf from TRhBase is yes	static+runtime	1	
+descent: case-insensitive	static+runtime	1	
+descent: a type descends from itself	static+runtime	1	
+control: unrelated ancestor is no	static+runtime	1	
+control: TRhOther from TRhBase is no	static+runtime	1	
+unfollowable: named ancestor is yes	static+runtime	1	
+unfollowable: other ancestor is unknown, never no	static+runtime	1	
+control: unknown type is unknown	static+runtime	1	
+no table: every LEAF is -	static+runtime	1	
+every expression reached a node	static+runtime	1	
+no double row: G5 shape has ONE member-access	static+runtime	1	
+G6: H.Names().FLeaf has ONE member-access	static+runtime	1	
+G6: the write form binds the field too	static+runtime	1	
+no table: descent answers as with the table	static+runtime	1	

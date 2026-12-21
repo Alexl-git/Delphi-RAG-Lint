@@ -31,7 +31,7 @@ $Reported = @(
   # 152 INT: the two layout-v2 guards copy exe + dlls + rules into their own WorkDir engine and write their
   # own manifests (already hermetic); converting them moved their "real drag-lint.json beside the exe
   # untouched" watch onto the hermetic copy, so HG3's conversion of these two was reverted.
-  'run_heavy_initialization.ps1'  # v151 INT: names drag-lint.json only to explain why its control passes --library-db none -- it no longer depends on the manifest
+  # (2.2 PSF22C: run_heavy_initialization.ps1 retired into DLT.T5bs1.HeavyInitialization; its entry is gone.)
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.

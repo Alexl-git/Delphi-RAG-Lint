@@ -1,0 +1,15 @@
+# preprocess__run_include_modes	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__preprocess__run_include_modes.ps1.log
+defines-only: HasX = True line PRESENT (config.inc FEATURE_X propagated -> THEN branch)	static+runtime	1	
+defines-only: HasX = False line BLANKED (ELSE branch inactive)	static+runtime	1	
+defines-only: Length(output) == Length(input) [OFFSET-IDENTITY INVARIANT -- {$I} blanked, NO body splice]	static+runtime	1	
+defines-only: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	static+runtime	1	SKIP-ARM skipped in the seed run
+off: HasX = False line PRESENT (config.inc ignored -> FEATURE_X undefined -> ELSE branch)	static+runtime	1	
+off: HasX = True line BLANKED (THEN branch inactive)	static+runtime	1	
+off: Length(output) == Length(input) [offset-identity invariant]	static+runtime	1	
+off: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	static+runtime	1	SKIP-ARM skipped in the seed run
+off vs defines-only: outputs DIFFER (mode selection is real)	static+runtime	1	
+nested defines-only: Nested = True PRESENT (inner.inc NESTED_OK propagated 2 levels up)	static+runtime	1	
+nested defines-only: Nested = False BLANKED (ELSE inactive)	static+runtime	1	
+nested defines-only: Length(output) == Length(input) [offset-identity, no splice]	static+runtime	1	
+nested defines-only: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	static+runtime	1	SKIP-ARM skipped in the seed run
+ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	runtime	1	SKIP-ARM skipped in the seed run

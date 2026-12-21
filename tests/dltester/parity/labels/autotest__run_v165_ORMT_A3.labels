@@ -16,3 +16,5 @@ H1 own DefineProperties: no region inserted, no stored False, a note names it	st
 R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips	static+runtime	1	
 R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)	static+runtime	1	
 no exception	static	1	SKIP-ARM not printed in the seed run
+R1 the updated legacy unit compiles; OrmEnumRun streams each enumeration as its byte and round-trips	static+runtime	1	
+R2 the fallback unit compiles and its enumerations still round-trip (streamed by identifier)	static+runtime	1	

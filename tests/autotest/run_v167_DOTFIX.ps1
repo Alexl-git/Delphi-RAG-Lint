@@ -49,8 +49,9 @@ try {
     Select-String -SimpleMatch -Pattern 'GraphWiz\Graphviz')
   Check 'R1 no runner hard-codes the GraphWiz folder' ($hits.Count -eq 0) (($hits | ForEach-Object { "$($_.Filename):$($_.LineNumber)" }) -join ', ')
 
-  $out = (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'run_v161_SITE2_depth.ps1') -Exe "$env:SystemRoot\System32\cmd.exe" -Dot "$work\missing\dot.exe" 2>&1 } | Out-String)
-  Check 'R2 unfindable -Dot: runner SKIPs, exit 0' (($LASTEXITCODE -eq 0) -and ($out -match 'SKIP.*dot\.exe')) "exit=$LASTEXITCODE out=$out"
+  # R2 (2.2 PSF22A2): run_v161_SITE2_depth.ps1 is retired into DLT.T3s2.Site2Depth, whose SetupFixture/tests end with Assert.Pass('SKIP: ' + DotSkipReason) when DotExe is empty; pin that skip branch in the twin source
+  $twin = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot '..\dltester\areas\t3s2\DLT.T3s2.Site2Depth.pas')
+  Check 'R2 unfindable dot: the Site2Depth twin SKIPs (DotExe empty -> Assert.Pass SKIP: DotSkipReason)' (($twin -match "if DotExe = '' then") -and ($twin -match "Assert\.Pass\('SKIP: ' \+ DotSkipReason\)"))
 } finally { [IO.Directory]::Delete($work, $true) }
 if ($script:Fail) { Write-Host "run_v167_DOTFIX: $script:Fail FAILED" -ForegroundColor Red; exit 1 }
 Write-Host 'run_v167_DOTFIX: all PASS' -ForegroundColor Green; exit 0

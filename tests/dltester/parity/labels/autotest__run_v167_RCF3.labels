@@ -1,0 +1,161 @@
+# autotest__run_v167_RCF3	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22D AGREE run
+R Sections.pas consecutive-declaration-section: lines [11,34,60,68]	static+runtime	1	
+R Sections.pas empty-declaration-section: lines []	static+runtime	1	
+R Sections.pas legacy-initialization-section: lines []	static+runtime	1	
+R Sections.pas uses-not-alphabetical: lines []	static+runtime	1	
+R Sections.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R EmptyUnit.pas consecutive-declaration-section: lines []	static+runtime	1	
+R EmptyUnit.pas empty-declaration-section: lines [1]	static+runtime	1	
+R EmptyUnit.pas legacy-initialization-section: lines []	static+runtime	1	
+R EmptyUnit.pas uses-not-alphabetical: lines []	static+runtime	1	
+R EmptyUnit.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R EmptyUnitInit.pas consecutive-declaration-section: lines []	static+runtime	1	
+R EmptyUnitInit.pas empty-declaration-section: lines []	static+runtime	1	
+R EmptyUnitInit.pas legacy-initialization-section: lines []	static+runtime	1	
+R EmptyUnitInit.pas uses-not-alphabetical: lines []	static+runtime	1	
+R EmptyUnitInit.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R EmptyUnitInclude.pas consecutive-declaration-section: lines []	static+runtime	1	
+R EmptyUnitInclude.pas empty-declaration-section: lines []	static+runtime	1	
+R EmptyUnitInclude.pas legacy-initialization-section: lines []	static+runtime	1	
+R EmptyUnitInclude.pas uses-not-alphabetical: lines []	static+runtime	1	
+R EmptyUnitInclude.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R EmptyUnitAggregator.pas consecutive-declaration-section: lines []	static+runtime	1	
+R EmptyUnitAggregator.pas empty-declaration-section: lines []	static+runtime	1	
+R EmptyUnitAggregator.pas legacy-initialization-section: lines []	static+runtime	1	
+R EmptyUnitAggregator.pas uses-not-alphabetical: lines []	static+runtime	1	
+R EmptyUnitAggregator.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesOrder.pas consecutive-declaration-section: lines []	static+runtime	1	
+R UsesOrder.pas empty-declaration-section: lines []	static+runtime	1	
+R UsesOrder.pas legacy-initialization-section: lines []	static+runtime	1	
+R UsesOrder.pas uses-not-alphabetical: lines [9,17]	static+runtime	1	
+R UsesOrder.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesSorted.pas consecutive-declaration-section: lines []	static+runtime	1	
+R UsesSorted.pas empty-declaration-section: lines []	static+runtime	1	
+R UsesSorted.pas legacy-initialization-section: lines []	static+runtime	1	
+R UsesSorted.pas uses-not-alphabetical: lines []	static+runtime	1	
+R UsesSorted.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesGroups.pas consecutive-declaration-section: lines []	static+runtime	1	
+R UsesGroups.pas empty-declaration-section: lines []	static+runtime	1	
+R UsesGroups.pas legacy-initialization-section: lines []	static+runtime	1	
+R UsesGroups.pas uses-not-alphabetical: lines [20,25]	static+runtime	1	
+R UsesGroups.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesUnsorted.pas consecutive-declaration-section: lines []	static+runtime	1	
+R UsesUnsorted.pas empty-declaration-section: lines []	static+runtime	1	
+R UsesUnsorted.pas legacy-initialization-section: lines []	static+runtime	1	
+R UsesUnsorted.pas uses-not-alphabetical: lines [10,10,11]	static+runtime	1	
+R UsesUnsorted.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesSlip.pas (default threshold) consecutive-declaration-section: lines []	static+runtime	1	
+R UsesSlip.pas (default threshold) empty-declaration-section: lines []	static+runtime	1	
+R UsesSlip.pas (default threshold) legacy-initialization-section: lines []	static+runtime	1	
+R UsesSlip.pas (default threshold) uses-not-alphabetical: lines [16]	static+runtime	1	
+R UsesSlip.pas (default threshold) plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesUnsorted.pas (default threshold) consecutive-declaration-section: lines []	static+runtime	1	
+R UsesUnsorted.pas (default threshold) empty-declaration-section: lines []	static+runtime	1	
+R UsesUnsorted.pas (default threshold) legacy-initialization-section: lines []	static+runtime	1	
+R UsesUnsorted.pas (default threshold) uses-not-alphabetical: lines []	static+runtime	1	
+R UsesUnsorted.pas (default threshold) plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R UsesProgram.dpr consecutive-declaration-section: lines []	static+runtime	1	
+R UsesProgram.dpr empty-declaration-section: lines []	static+runtime	1	
+R UsesProgram.dpr legacy-initialization-section: lines []	static+runtime	1	
+R UsesProgram.dpr uses-not-alphabetical: lines []	static+runtime	1	
+R UsesProgram.dpr plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R empty-declaration-section.pas consecutive-declaration-section: lines []	static+runtime	1	
+R empty-declaration-section.pas empty-declaration-section: lines [9,16,28,53,57]	static+runtime	1	
+R empty-declaration-section.pas legacy-initialization-section: lines []	static+runtime	1	
+R empty-declaration-section.pas uses-not-alphabetical: lines []	static+runtime	1	
+R empty-declaration-section.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R legacy-initialization-section.pas consecutive-declaration-section: lines []	static+runtime	1	
+R legacy-initialization-section.pas empty-declaration-section: lines []	static+runtime	1	
+R legacy-initialization-section.pas legacy-initialization-section: lines [15]	static+runtime	1	
+R legacy-initialization-section.pas uses-not-alphabetical: lines []	static+runtime	1	
+R legacy-initialization-section.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R legacy-initialization-section-empty.pas consecutive-declaration-section: lines []	static+runtime	1	
+R legacy-initialization-section-empty.pas empty-declaration-section: lines []	static+runtime	1	
+R legacy-initialization-section-empty.pas legacy-initialization-section: lines [7]	static+runtime	1	
+R legacy-initialization-section-empty.pas uses-not-alphabetical: lines []	static+runtime	1	
+R legacy-initialization-section-empty.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+R legacy-initialization-section-good.pas consecutive-declaration-section: lines []	static+runtime	1	
+R legacy-initialization-section-good.pas empty-declaration-section: lines []	static+runtime	1	
+R legacy-initialization-section-good.pas legacy-initialization-section: lines []	static+runtime	1	
+R legacy-initialization-section-good.pas uses-not-alphabetical: lines []	static+runtime	1	
+R legacy-initialization-section-good.pas plain lint: the two ON-by-default ids on exactly their lines, the OFF id silent (DEFAULTS167, RULESON 1.71)	static+runtime	1	
+consecutive-declaration-section A rules --json fixable=true, default_enabled=true	static+runtime	1	
+consecutive-declaration-section A fix_manual_only=False	static+runtime	1	
+consecutive-declaration-section B before.pas fires 6	static+runtime	1	
+consecutive-declaration-section B before.pas fires 6 without --enable (ON by default since 1.67)	static+runtime	1	
+consecutive-declaration-section C before.pas exit 0	static+runtime	1	
+consecutive-declaration-section C before.pas proof line	static+runtime	1	
+consecutive-declaration-section C before.pas unit byte-identical to after.pas	static+runtime	1	
+consecutive-declaration-section C before.pas no proof line left	static+runtime	1	
+consecutive-declaration-section D before.pas rule silent on the fixed unit	static+runtime	1	
+consecutive-declaration-section D before.pas second --fix: exit 0, no byte changed	static+runtime	1	
+consecutive-declaration-section E decline.pas still fires 3	static+runtime	1	
+consecutive-declaration-section E decline.pas: no byte changed, no gate run	static+runtime	1	
+consecutive-declaration-section F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+consecutive-declaration-section F unit byte-identical after the refusal	static+runtime	1	
+empty-declaration-section A rules --json fixable=true, default_enabled=true	static+runtime	1	
+empty-declaration-section A fix_manual_only=False	static+runtime	1	
+empty-declaration-section B before.pas fires 2	static+runtime	1	
+empty-declaration-section B before.pas fires 2 without --enable (ON by default since 1.67)	static+runtime	1	
+empty-declaration-section C before.pas exit 0	static+runtime	1	
+empty-declaration-section C before.pas proof line	static+runtime	1	
+empty-declaration-section C before.pas unit byte-identical to after.pas	static+runtime	1	
+empty-declaration-section C before.pas no proof line left	static+runtime	1	
+empty-declaration-section D before.pas rule silent on the fixed unit	static+runtime	1	
+empty-declaration-section D before.pas second --fix: exit 0, no byte changed	static+runtime	1	
+empty-declaration-section E decline.pas still fires 3	static+runtime	1	
+empty-declaration-section E decline.pas: no byte changed, no gate run	static+runtime	1	
+empty-declaration-section F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+empty-declaration-section F unit byte-identical after the refusal	static+runtime	1	
+legacy-initialization-section A rules --json fixable=true, default_enabled=true	static+runtime	1	
+legacy-initialization-section A fix_manual_only=False	static+runtime	1	
+legacy-initialization-section B before.pas fires 1	static+runtime	1	
+legacy-initialization-section B before.pas fires 1 without --enable (ON by default since 1.67)	static+runtime	1	
+legacy-initialization-section C before.pas exit 0	static+runtime	1	
+legacy-initialization-section C before.pas proof line	static+runtime	1	
+legacy-initialization-section C before.pas unit byte-identical to after.pas	static+runtime	1	
+legacy-initialization-section C before.pas no proof line left	static+runtime	1	
+legacy-initialization-section D before.pas rule silent on the fixed unit	static+runtime	1	
+legacy-initialization-section D before.pas second --fix: exit 0, no byte changed	static+runtime	1	
+legacy-initialization-section B before-empty.pas fires 1	static+runtime	1	
+legacy-initialization-section B before-empty.pas fires 1 without --enable (ON by default since 1.67)	static+runtime	1	
+legacy-initialization-section C before-empty.pas exit 0	static+runtime	1	
+legacy-initialization-section C before-empty.pas proof line	static+runtime	1	
+legacy-initialization-section C before-empty.pas unit byte-identical to after-empty.pas	static+runtime	1	
+legacy-initialization-section C before-empty.pas no proof line left	static+runtime	1	
+legacy-initialization-section D before-empty.pas rule silent on the fixed unit	static+runtime	1	
+legacy-initialization-section D before-empty.pas second --fix: exit 0, no byte changed	static+runtime	1	
+legacy-initialization-section E decline-oneline.pas still fires 1	static+runtime	1	
+legacy-initialization-section E decline-oneline.pas: no byte changed, no gate run	static+runtime	1	
+legacy-initialization-section E decline.pas still fires 1	static+runtime	1	
+legacy-initialization-section E decline.pas: no byte changed, no gate run	static+runtime	1	
+legacy-initialization-section F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+legacy-initialization-section F unit byte-identical after the refusal	static+runtime	1	
+uses-not-alphabetical A rules --json fixable=true, default_enabled=false	static+runtime	1	
+uses-not-alphabetical A fix_manual_only=True	static+runtime	1	
+uses-not-alphabetical B before-oneline.pas fires 1	static+runtime	1	
+uses-not-alphabetical B before-oneline.pas positive control: silent without --enable	static+runtime	1	
+uses-not-alphabetical C before-oneline.pas exit 0	static+runtime	1	
+uses-not-alphabetical C before-oneline.pas proof line	static+runtime	1	
+uses-not-alphabetical C before-oneline.pas unit byte-identical to after-oneline.pas	static+runtime	1	
+uses-not-alphabetical C before-oneline.pas no proof line left	static+runtime	1	
+uses-not-alphabetical D before-oneline.pas rule silent on the fixed unit	static+runtime	1	
+uses-not-alphabetical D before-oneline.pas second --fix: exit 0, no byte changed	static+runtime	1	
+uses-not-alphabetical B before.pas fires 2	static+runtime	1	
+uses-not-alphabetical B before.pas positive control: silent without --enable	static+runtime	1	
+uses-not-alphabetical C before.pas exit 0	static+runtime	1	
+uses-not-alphabetical C before.pas proof line	static+runtime	1	
+uses-not-alphabetical C before.pas unit byte-identical to after.pas	static+runtime	1	
+uses-not-alphabetical C before.pas no proof line left	static+runtime	1	
+uses-not-alphabetical D before.pas rule silent on the fixed unit	static+runtime	1	
+uses-not-alphabetical D before.pas second --fix: exit 0, no byte changed	static+runtime	1	
+uses-not-alphabetical E decline.pas still fires 2	static+runtime	1	
+uses-not-alphabetical E decline.pas: no byte changed, no gate run	static+runtime	1	
+uses-not-alphabetical F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+uses-not-alphabetical F unit byte-identical after the refusal	static+runtime	1	
+uses-not-alphabetical G refuse.pas silent with the index (RcfAlpha and RcfZeta both declare TThing: the order matters)	static+runtime	1	
+uses-not-alphabetical G positive control: refuse.pas linted without an index fires 1	static+runtime	1	
+uses-not-alphabetical G gate refuses: exit 1, REFUSED (compile-error)	static+runtime	1	
+uses-not-alphabetical G unit byte-identical after the refusal	static+runtime	1	
+uses-not-alphabetical G positive control: --no-compile-gate writes the sort	static+runtime	1	
+uses-not-alphabetical H manual-only: a batch --fix without --fix-rule changes no byte	static+runtime	1	

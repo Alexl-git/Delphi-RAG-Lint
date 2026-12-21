@@ -485,6 +485,7 @@ uses
   DLT.Area.V210f21 in 'areas\v210f21\DLT.Area.V210f21.pas',
   DLT.Area.T210c212 in 'areas\t210c212\DLT.Area.T210c212.pas',
   DLT.Area.T210psf14 in 'areas\t210psf14\DLT.Area.T210psf14.pas',
+  DLT.Area.T220psf22a2 in 'areas\t220psf22a2\DLT.Area.T220psf22a2.pas',
   DragLint.Plugin.BookmarksCore in '..\..\src\delphi-plugin\DragLint.Plugin.BookmarksCore.pas',
   DLT.Area.T210psf15 in 'areas\t210psf15\DLT.Area.T210psf15.pas',
   DLT.Area.V210autofixc in 'areas\v210autofixc\DLT.Area.V210autofixc.pas',
@@ -604,7 +605,8 @@ uses
   DLT.V220perf22a.RaiseNameMemo in 'areas\v220perf22a\DLT.V220perf22a.RaiseNameMemo.pas',
   DLT.V220perf22a.RefQuery in 'areas\v220perf22a\DLT.V220perf22a.RefQuery.pas',
   DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas',
-  DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas';
+  DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
+  DLT.Area.T220psf22f in 'areas\t220psf22f\DLT.Area.T220psf22f.pas';
 
 const
   EXIT_FAILED = 1;

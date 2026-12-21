@@ -1,7 +1,7 @@
 unit DLT.T5cs3.PluginFixCommand;
 
 /// <summary>Twin of tests\plugin\run_plugin_fix_command.ps1: the IDE "Fix it" command line for the with rules names --project, and a with fix with no project is refused (FixCommandTests.dpr, linked in-process over src\delphi-plugin\DragLint.Plugin.FixCommand.pas), plus the runner's three source anchors (FixMarker, StructureForm, the package).</summary>
-/// <remarks>13 tests: the 10 checks of FixCommandTests.dpr (they replace the runner's one "over the real unit" check) and the runner's 3 source anchors. PARTIAL: the runner's positive control (the same program built over a stub unit MUST fail) needs dcc64 and stays in the runner. Category t5cs3.</remarks>
+/// <remarks>14 tests: the 10 checks of FixCommandTests.dpr (they replace the runner's one "over the real unit" check), the runner's positive control (the same program built by dcc64 over a stub unit with the old behaviour MUST fail; compile under the machine-wide dcc gate, TT4e6.GatedBat) and the runner's 3 source anchors. Category t5cs3.</remarks>
 
 interface
 
@@ -34,12 +34,15 @@ uses
   DLT.T2c4.Common,
   System.SysUtils,
   System.StrUtils,
+  System.Math,
   System.IOUtils,
   DLT.Paths,
+  DLT.Process,
+  DLT.T4e6.Common,
   DragLint.Plugin.FixCommand;
 
 const
-  CHECKS = 13;
+  CHECKS = 14;
   FIX_LINE = 7;
   FIX_LINE_MAGIC = 3;
 
@@ -69,6 +72,47 @@ begin
   Check('other rule, no project: not blocked', FixBlockedReason('magic-literal', '') = '');
 end;
 
+/// <summary>The runner's section 2: the same program built over a stub unit with the old behaviour (no --project, no refusal) MUST fail.</summary>
+procedure RunStubControl;
+const
+  STUB_BODY = #13#10'implementation'#13#10#13#10'uses'#13#10'  System.SysUtils,'#13#10'  System.StrUtils;'#13#10#13#10
+    + 'function FixRuleNeedsProject(const pRule: string): Boolean;'#13#10'begin'#13#10'  Result:= False;'#13#10'end;'#13#10#13#10
+    + 'function FixCommandLine(const pExe, pFileName, pDb, pRule: string; pLine1: Integer; pApply: Boolean;'#13#10
+    + '  const pProject: string): string;'#13#10'begin'#13#10
+    + '  Result:= Format(''"%s" lint --in "%s" --db "%s" --fix --fix-line %d --fix-rule "%s"%s'','#13#10
+    + '    [pExe, pFileName, pDb, pLine1, pRule, IfThen(pApply, '' --apply'', '''')]);'#13#10'end;'#13#10#13#10
+    + 'function FixBlockedReason(const pRule, pProject: string): string;'#13#10'begin'#13#10'  Result:= '''';'#13#10'end;'#13#10#13#10'end.'#13#10;
+begin
+  var Fx: TT4e6Fx:= TT4e6Fx.Create('t5cs3fixcmd');
+  try
+    var Real: string:= TFile.ReadAllText(TDLPaths.Repo('src\delphi-plugin\DragLint.Plugin.FixCommand.pas'), TEncoding.ASCII);
+    var Impl: Integer:= Real.IndexOf(#13#10'implementation'#13#10);
+    if Impl < 0 then
+    begin
+      Check('positive control: the stub (old behaviour) fails the test (no implementation section)', False);
+      Exit;
+    end;
+    var StubDir: string:= Fx.P('stub');
+    TDirectory.CreateDirectory(StubDir);
+    TFile.WriteAllText(TPath.Combine(StubDir, 'DragLint.Plugin.FixCommand.pas'), Real.Substring(0, Impl) + #13#10 + STUB_BODY.Substring(2), TEncoding.ASCII);
+    var OutDir: string:= Fx.P('out');
+    var Dcu: string:= Fx.P('dcu');
+    TDirectory.CreateDirectory(OutDir);
+    TDirectory.CreateDirectory(Dcu);
+    var B: TDLProcResult:= TT4e6.GatedBat(Fx.P('bat'), ['cd /d "' + TDLPaths.Repo('tests') + '"',
+      'dcc64 -B -Q -E"' + OutDir + '" -N0"' + Dcu + '" -U"' + StubDir + '" FixCommandTests.dpr', 'echo BUILD_EXITCODE=%ERRORLEVEL%']);
+    if not B.Both.Contains('BUILD_EXITCODE=0') then
+    begin
+      Check('positive control: the stub (old behaviour) fails the test (stub build failed: ' + B.Both.Substring(Max(0, Length(B.Both) - 300)) + ')', False);
+      Exit;
+    end;
+    var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(OutDir, 'FixCommandTests.exe'), [], OutDir, 120000);
+    Check('positive control: the stub (old behaviour) fails the test', R.ExitCode <> 0);
+  finally
+    Fx.Free;
+  end;
+end;
+
 /// <summary>The runner's section 3: source anchors.</summary>
 procedure RunAnchors;
 begin
@@ -88,6 +132,7 @@ begin
   GS3Rec:= FRec;
   try
     RunProgram;
+    RunStubControl;
     RunAnchors;
   finally
     GS3Rec:= nil;

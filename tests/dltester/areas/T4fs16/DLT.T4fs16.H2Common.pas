@@ -68,7 +68,7 @@ type
     class procedure CopyDb(const pFrom, pTo: string);
     /// <summary>Runs ';'-separated statements on a scratch DB (FireDAC SQLite; DlSqlite.Exec / ExecChanges).</summary>
     /// <param name="pDb">The scratch DB.</param>
-    /// <param name="pSql">One or more statements separated by ';'.</param>
+    /// <param name="pSql">One or more statements separated by ';' (a ';' inside a single-quoted literal is data, not a separator).</param>
     /// <returns>The rows changed by the last statement.</returns>
     /// <exception cref="Exception">A statement failed.</exception>
     class function Exec(const pDb, pSql: string): Integer;
@@ -191,6 +191,23 @@ begin
   TFile.Copy(pFrom, pTo);
 end;
 
+/// <summary>Splits a script on ';' outside single-quoted string literals; a doubled quote inside a literal is an escaped quote (it toggles twice, so the literal state is kept).</summary>
+function SplitStatements(const pSql: string): TArray<string>;
+begin
+  Result:= nil;
+  var InLit: Boolean:= False;
+  var Start: Integer:= 1;
+  for var I: Integer:= 1 to Length(pSql) do
+    if pSql[I] = '''' then
+      InLit:= not InLit
+    else if (pSql[I] = ';') and not InLit then
+    begin
+      Result:= Result + [Copy(pSql, Start, I - Start)];
+      Start:= I + 1;
+    end;
+  Result:= Result + [Copy(pSql, Start, MaxInt)];
+end;
+
 class function TH2.Exec(const pDb, pSql: string): Integer;
 begin
   Result:= 0;
@@ -200,7 +217,7 @@ begin
     C.Params.Values['Database']:= pDb;
     C.LoginPrompt:= False;
     C.Open;
-    for var S: string in pSql.Split([';']) do
+    for var S: string in SplitStatements(pSql) do
       if S.Trim <> '' then Result:= C.ExecSQL(S);
   finally
     C.Free;

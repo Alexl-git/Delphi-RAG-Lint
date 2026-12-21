@@ -1,0 +1,2 @@
+TDLT4cs4RegenVerifyExitCodesTest.T1RegenVerifyCheck	src\cli\DRagLint.CLI.RepoRegen.pas with the three regen-verify Refuse(SUB_VERIFY, ...) error exits changed to Exit(1) (mutant engine)	twin failed 4 of 7; runner failed the same 4 (exit 1)
+TDLT5cs3ProcrunJobsTest.T5cs3ProcrunJobsCheck	src\delphi-plugin\DragLint.Plugin.ProcRun.pas with the TerminateJobObject failure test replaced by False	twin failed 9 of 21; runner failed the same 9 (exit 1)

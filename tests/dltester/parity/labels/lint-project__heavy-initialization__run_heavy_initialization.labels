@@ -1,0 +1,15 @@
+# lint-project__heavy-initialization__run_heavy_initialization	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22C AGREE run
+RUN 0 without a library index the library call is silent	static+runtime	1	
+RUN 1 three findings, one per heavy section	static+runtime	1	
+RUN 1 the direct read fires at its line, as file system	static+runtime	1	
+RUN 1 the chain fires at the section call, as registry, naming the routine	static+runtime	1	
+RUN 1 the library walk fires at the section call, as registry, naming the library routine	static+runtime	1	
+RUN 1 a quiet library routine stays silent	static+runtime	1	
+RUN 1 nothing fires in uHiLight	static+runtime	1	
+RUN 2 plain lint-all: the rule ships ON	static+runtime	1	
+RUN 4 a library method called on a variable fires at the section call, naming the library routine	static+runtime	1	
+RUN 4 a member of a heavy library type fires by its owner type	static+runtime	1	
+RUN 4 a quiet library routine still stays silent	static+runtime	1	
+RUN 4 five findings in all	static+runtime	1	
+RUN 4 control: without the library index both stay silent	static+runtime	1	
+RUN 3 the section stops calling: the chain finding goes	static+runtime	1	

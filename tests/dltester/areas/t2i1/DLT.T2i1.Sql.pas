@@ -116,3 +116,5 @@ initialization
   TDUnitX.RegisterTestFixture(TDLT2i1SqlTest);
 
 end.
+// positive-control: sql-param-mismatch
+// positive-control: query-in-loop

@@ -28,6 +28,19 @@ type
     procedure T1ResolverGuardCheck(const pId: string);
   end;
 
+/// <summary>Runs the native resolver guard (the seven checks of the retired run_resolver_version_guard.ps1) on the tree under pRepo; the scratch-copy tests of other twins call this instead of spawning the script.</summary>
+/// <param name="pRepo">Root holding src\, tests\resolver-surface.txt and tests\resolver-version.baseline.</param>
+/// <param name="pVersion">Receives DRAGLINT_RESOLVER_VERSION as declared there (empty when not found).</param>
+/// <param name="pHash">Receives the SHA-256 of the resolve surface (empty when the surface could not be read).</param>
+/// <param name="pFailed">Receives the red check ids with their detail.</param>
+/// <returns>The number of red checks; 0 = the runner's exit code 0.</returns>
+function ResolverGuardRun(const pRepo: string; out pVersion, pHash: string; out pFailed: string): Integer;
+
+/// <summary>The resolver guard's code-only reducer (comments dropped, directives and strings kept, whitespace collapsed), for twins that compare it with the extractor guard's PowerShell block.</summary>
+/// <param name="pText">Pascal source text.</param>
+/// <returns>The reduced text.</returns>
+function ResolverCodeOnly(const pText: string): string;
+
 implementation
 
 uses
@@ -130,16 +143,18 @@ begin
   Result:= NormPath(pA) = NormPath(pB);
 end;
 
-procedure TDLT4cs5ResolverVersionGuardTest.SetupFixture;
+/// <summary>The seven checks of the runner against the tree under pRepo; pVersion / pHash receive the declared version and the surface hash (empty when the surface could not be read).</summary>
+procedure RunChecks(const pRepo: string; pRec: TC4Rec; out pVersion, pHash: string);
 begin
-  FRec:= TC4Rec.Create;
-  var Repo: string:= TDLPaths.RepoRoot;
+  pVersion:= '';
+  pHash:= '';
+  var Repo: string:= pRepo;
   var Manifest: string:= TPath.Combine(Repo, 'tests\resolver-surface.txt');
   var Baseline: string:= TPath.Combine(Repo, 'tests\resolver-version.baseline');
   var ModelPas: string:= TPath.Combine(Repo, 'src\core\DRagLint.Core.Model.pas');
   var VM: TMatch:= TRegEx.Match(TFile.ReadAllText(ModelPas, TEncoding.UTF8), 'DRAGLINT_RESOLVER_VERSION\s*=\s*''([^'']+)''', [roIgnoreCase]);
-  FRec.Add(ID_DECLARED, VM.Success, ModelPas);
-  FRec.Add(ID_MANIFEST, TFile.Exists(Manifest), Manifest);
+  pRec.Add(ID_DECLARED, VM.Success, ModelPas);
+  pRec.Add(ID_MANIFEST, TFile.Exists(Manifest), Manifest);
   if not VM.Success or not TFile.Exists(Manifest) then
     Exit;
   var Version: string:= VM.Groups[1].Value;
@@ -162,7 +177,7 @@ begin
     E.Routine:= (if P < 0 then '' else T.Substring(P + 2)).Trim;
     Entries:= Entries + [E];
   end;
-  FRec.Add(ID_NONEMPTY, Length(Entries) > 5, IntToStr(Length(Entries)) + ' entry/entries');  // dl:ok magic-literal@b690 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  pRec.Add(ID_NONEMPTY, Length(Entries) > 5, IntToStr(Length(Entries)) + ' entry/entries');  // dl:ok magic-literal@b690 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
   // hash the surface, sorted by path then routine
   TArray.Sort<TS5Entry>(Entries, TComparer<TS5Entry>.Construct(
     function(const pA, pB: TS5Entry): Integer
@@ -196,10 +211,12 @@ begin
         Missing:= Missing + E.Path + '::' + E.Routine + ', ';
     end;
   end;
-  FRec.Add(ID_RESOLVE, Missing = '', Missing);
+  pRec.Add(ID_RESOLVE, Missing = '', Missing);
   var Sha: THashSHA2:= THashSHA2.Create(THashSHA2.TSHA2Version.SHA256);
   Sha.Update(TEncoding.UTF8.GetBytes(string.Join(#10, Parts)));
   var Hash: string:= Sha.HashAsString.ToLower;
+  pVersion:= Version;
+  pHash:= Hash;
   // drift control: a resolve-ish routine that nobody classified
   var Unclassified: string:= '';
   var Walk: TArray<string>:= ['src/storage/DRagLint.Storage.SQLite.pas', 'src/core/DRagLint.Core.Model.pas'];
@@ -219,14 +236,14 @@ begin
       if not InManifest and not Excluded then
         Unclassified:= Unclassified + F + '::' + R.Name + ', ';
     end;
-  FRec.Add(ID_VOCAB, Unclassified = '', Unclassified + ' -- add to the manifest, or EXCLUDE it with a reason');
+  pRec.Add(ID_VOCAB, Unclassified = '', Unclassified + ' -- add to the manifest, or EXCLUDE it with a reason');
   // baseline: exactly ONE active line
   var Active: TArray<string>:= nil;
   if TFile.Exists(Baseline) then
     for var Ln: string in TFile.ReadAllLines(Baseline, TEncoding.UTF8) do
       if (Ln <> '') and not Ln.Trim.StartsWith('#') then
         Active:= Active + [Ln];
-  FRec.Add(ID_ONE, Length(Active) = 1, IntToStr(Length(Active)) + ' found -- an appended line makes this guard permanently green');
+  pRec.Add(ID_ONE, Length(Active) = 1, IntToStr(Length(Active)) + ' found -- an appended line makes this guard permanently green');
   var Ok: Boolean:= False;
   var Detail: string:= 'no baseline: ' + Version + '|' + Hash;
   if Length(Active) >= 1 then
@@ -248,7 +265,30 @@ begin
     else
       Detail:= 'resolve changed but DRAGLINT_RESOLVER_VERSION did NOT: still ''' + Version + '''; baseline hash ' + Sh + ' now ' + Hash;
   end;
-  FRec.Add(ID_SURFACE, Ok, Detail);
+  pRec.Add(ID_SURFACE, Ok, Detail);
+end;
+
+function ResolverGuardRun(const pRepo: string; out pVersion, pHash: string; out pFailed: string): Integer;
+begin
+  var Rec: TC4Rec:= TC4Rec.Create;
+  try
+    RunChecks(pRepo, Rec, pVersion, pHash);
+    Result:= Rec.Failures(pFailed);
+  finally
+    Rec.Free;
+  end;
+end;
+
+function ResolverCodeOnly(const pText: string): string;
+begin
+  Result:= CodeOnly(pText);
+end;
+
+procedure TDLT4cs5ResolverVersionGuardTest.SetupFixture;
+begin
+  FRec:= TC4Rec.Create;
+  var V, H: string;
+  RunChecks(TDLPaths.RepoRoot, FRec, V, H);
 end;
 
 procedure TDLT4cs5ResolverVersionGuardTest.TearDownFixture;

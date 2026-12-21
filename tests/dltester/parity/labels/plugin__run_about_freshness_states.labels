@@ -1,0 +1,12 @@
+# plugin__run_about_freshness_states	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+CONTROL: an untouched index reports verdict=current	static+runtime	1	
+a MISSING resolver stamp is resolve-owed, not current	static+runtime	1	
+and it is flagged on the RESOLVER, not the indexer	static+runtime	1	
+an index a whole extractor version behind is reparse-owed	static+runtime	1	
+and it is flagged on the INDEXER	static+runtime	1	
+an index resolved by a NEWER engine is index-newer	static+runtime	1	
+CONTROL: the four states are four DISTINCT verdicts	static+runtime	1	
+FIXTURE INTEGRITY: the ageing write actually took	static+runtime	1	
+VerdictLine keeps the three verdicts on three severities, with honest text	static+runtime	1	
+the two owed states are NOT collapsed to one severity	static+runtime	1	
+POSITIVE CONTROL: mapping reparse-owed to dsOk makes half B FAIL	static+runtime	1	

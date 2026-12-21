@@ -26,7 +26,6 @@ areas\t4cs7\DLT.T4cs7.V166SbomVex.pas	PENDING	t4cs7	Test-Json schema check throu
 areas\t4ds7\DLT.T4ds7.Fixra.pas	PENDING	t4ds7	runs tests\autotest\run_extractor_version_guard.ps1 (G01 ports the guard)
 areas\t4e10\DLT.T4e10.Common.pas	PENDING	t4e10	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
 areas\t4e3\DLT.T4e3.FieldrepoOrmgenGolden.pas	PENDING	t4e3	runs tests\autotest\lib\GoldenDrift.ps1
-areas\t4e3\DLT.T4e3.V156Gcr2.pas	PENDING	t4e3	runs tests\autotest\run_v156_CONI.ps1
 areas\t4e7\DLT.T4e7.Common.pas	PENDING	t4e7	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
 areas\t4e8\DLT.T4e8.Common.pas	PENDING	t4e8	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
 areas\t4e9\DLT.T4e9.Common.pas	PENDING	t4e9	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper

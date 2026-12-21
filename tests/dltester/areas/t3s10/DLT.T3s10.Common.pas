@@ -13,6 +13,18 @@ uses
   DLT.T2c4.Common;
 
 type
+  /// <summary>One stub-unit compile + run of the ORMT runners (2.2): whether dcc64 built the program, its log, and the program's exit code and output.</summary>
+  TStubRun = record
+    /// <summary>True when the gated dcc64 build exited 0 and wrote the exe.</summary>
+    Built: Boolean;
+    /// <summary>The compiler log (the runners' compile.log).</summary>
+    Log: string;
+    /// <summary>The built program's exit code (-1 when it did not build).</summary>
+    Code: Integer;
+    /// <summary>The built program's merged output, or BUILD FAILED plus the first error lines when it did not build.</summary>
+    Out: string;
+  end;
+
   /// <summary>One engine call of the repo runners: exit code and the output lines joined with LF (the runners' Run).</summary>
   TOrmRun = record
     /// <summary>Exit code.</summary>
@@ -34,6 +46,14 @@ type
     /// <param name="pArgs">The engine arguments.</param>
     /// <returns>Exit code and the stdout lines joined with LF.</returns>
     class function RunOut(pFx: TC4Fx; const pArgs: array of string): TOrmRun;
+    /// <summary>The runners' compile arm (R1 of ORMT-A1 / A2 / A3): copies tests\fieldrepo\ormgen\&lt;pDpr&gt; alone into a scratch folder, builds it with dcc64 through the DLT.T4e.Dcc gate (one slot) against the stub units of tests\fieldrepo\ormgen and the generated units, and runs the exe.</summary>
+    /// <param name="pFx">The scratch folder owner.</param>
+    /// <param name="pTag">Scratch sub-folder name (one per compile).</param>
+    /// <param name="pDpr">Program file name in tests\fieldrepo\ormgen (OrmEnumRun.dpr, OrmTemplateRun.dpr).</param>
+    /// <param name="pUnitDirs">Generated-unit folders for the unit search path, ';' separated.</param>
+    /// <returns>Build verdict, compiler log, exit code and output of the program.</returns>
+    /// <exception cref="ET4eDcc">The compiler gate could not be entered in time.</exception>
+    class function StubRun(pFx: TC4Fx; const pTag, pDpr, pUnitDirs: string): TStubRun;
     /// <summary>Output lines joined with LF: CRLF becomes LF and one trailing line end is dropped.</summary>
     /// <param name="pText">The raw text.</param>
     /// <returns>The normalised text.</returns>
@@ -238,6 +258,8 @@ uses
   System.Hash,
   System.Character,
   DLT.Process,
+  DLT.Paths,
+  DLT.T4e.Dcc,
   DLT.T3s1.Common,
   DLT.T3s9.Common;
 
@@ -273,6 +295,26 @@ begin
   var R: TDLProcResult:= TT3.Go(pFx, pArgs);
   Result.Code:= R.ExitCode;
   Result.Out:= StepTimedOut(R, pArgs) + Norm(R.StdOut);
+end;
+
+class function TT10.StubRun(pFx: TC4Fx; const pTag, pDpr, pUnitDirs: string): TStubRun;
+begin
+  var Dir: string:= pFx.P('cmp-' + pTag);
+  TDirectory.CreateDirectory(Dir);
+  TFile.Copy(TDLPaths.Repo('tests\fieldrepo\ormgen\' + pDpr), TPath.Combine(Dir, pDpr), True);
+  var Search: string:= TDLPaths.Repo('tests\fieldrepo\ormgen') + ';' + pUnitDirs;
+  var B: TDLProcResult:= TT4eDcc.Dcc64(Dir, pDpr, '-NSSystem;Winapi;System.Win;Data;Vcl -U"' + Search + '"');
+  Result.Log:= B.Both;
+  var Exe: string:= TPath.Combine(Dir, 'bin\' + TPath.ChangeExtension(pDpr, '.exe'));
+  Result.Built:= TT4eDcc.BuildOk(B.Both, ['BUILD_EXITCODE=0'], '') and TFile.Exists(Exe);
+  Result.Code:= -1;
+  Result.Out:= 'BUILD FAILED ' + B.Both;
+  if Result.Built then
+  begin
+    var R: TDLProcResult:= TDLProcess.Run(Exe, [], Dir, T4E_BUILD_TIMEOUT_MS);
+    Result.Code:= R.ExitCode;
+    Result.Out:= R.Both;
+  end;
 end;
 
 class function TT10.Doc(pArena: TObjectList<TJSONValue>; const pText: string): TJSONValue;
