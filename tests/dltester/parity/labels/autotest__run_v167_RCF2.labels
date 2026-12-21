@@ -1,0 +1,47 @@
+# autotest__run_v167_RCF2	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22D AGREE run
+superfluous-semicolon R1 rules --json: listed, default_enabled=true, fixable, structure/hint	static+runtime	1	
+superfluous-semicolon R2 exact findings (16)	static+runtime	1	
+superfluous-semicolon R3 no config (ON by default since 1.67): exactly the R2 findings	static+runtime	1	
+tab-character R1 rules --json: listed, default_enabled=false, fixable, structure/hint	static+runtime	1	
+tab-character R2 exact findings (4)	static+runtime	1	
+tab-character R3 positive control: rule OFF -> 0 findings	static+runtime	1	
+trailing-whitespace R1 rules --json: listed, default_enabled=true, fixable, structure/hint	static+runtime	1	
+trailing-whitespace R2 exact findings (4)	static+runtime	1	
+trailing-whitespace R3 no config (ON by default since 1.67): exactly the R2 findings	static+runtime	1	
+tab-character R4 tab width 4 named in the message	static+runtime	1	
+R5 the .pas line with a TAB reports both rules (the run is live)	static+runtime	1	
+R5 no tab-character / trailing-whitespace finding on the sibling .dfm	static+runtime	1	
+superfluous-semicolon B fires on before.pas	static+runtime	1	
+superfluous-semicolon C exit 0	static+runtime	1	
+superfluous-semicolon C proof line	static+runtime	1	
+superfluous-semicolon C unit byte-identical to after.pas	static+runtime	1	
+superfluous-semicolon C no proof line left	static+runtime	1	
+superfluous-semicolon D rule silent on the fixed unit	static+runtime	1	
+superfluous-semicolon D second --fix: exit 0, no byte changed	static+runtime	1	
+superfluous-semicolon E decline.pas: the rule's own exclusion keeps it silent	static+runtime	1	
+superfluous-semicolon E decline.pas: no byte changed, no gate run	static+runtime	1	
+superfluous-semicolon F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+superfluous-semicolon F unit byte-identical after the refusal	static+runtime	1	
+tab-character B fires on before.pas	static+runtime	1	
+tab-character C exit 0	static+runtime	1	
+tab-character C proof line	static+runtime	1	
+tab-character C unit byte-identical to after.pas	static+runtime	1	
+tab-character C no proof line left	static+runtime	1	
+tab-character D rule silent on the fixed unit	static+runtime	1	
+tab-character D second --fix: exit 0, no byte changed	static+runtime	1	
+tab-character E decline.pas fires (the FIXER declines it)	static+runtime	1	
+tab-character E decline.pas: no byte changed, no gate run	static+runtime	1	
+tab-character F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+tab-character F unit byte-identical after the refusal	static+runtime	1	
+trailing-whitespace B fires on before.pas	static+runtime	1	
+trailing-whitespace C exit 0	static+runtime	1	
+trailing-whitespace C proof line	static+runtime	1	
+trailing-whitespace C unit byte-identical to after.pas	static+runtime	1	
+trailing-whitespace C no proof line left	static+runtime	1	
+trailing-whitespace D rule silent on the fixed unit	static+runtime	1	
+trailing-whitespace D second --fix: exit 0, no byte changed	static+runtime	1	
+trailing-whitespace E decline.pas: the rule's own exclusion keeps it silent	static+runtime	1	
+trailing-whitespace E decline.pas: no byte changed, no gate run	static+runtime	1	
+trailing-whitespace F gate refuses: exit 1, REFUSED (not-compiled)	static+runtime	1	
+trailing-whitespace F unit byte-identical after the refusal	static+runtime	1	
+tab-character W tab width 4: the fix writes after-w4.pas	static+runtime	1	

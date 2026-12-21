@@ -1,0 +1,34 @@
+# autodoc__run_doc_p2_index	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22D AGREE run
+[reuse] index p2index.pas exits 0	static+runtime	1	
+[reuse] index anchor.pas exits 0	static+runtime	1	
+[reuse] DoWork: symbol found pre-edit	static+runtime	1	
+[reuse] DoWork: symbol_facts row PRESENT	static+runtime	1	
+[reuse] DB: exactly 2 routine-with-body symbols	static+runtime	1	
+[reuse] DB: exactly 2 symbol_facts rows	static+runtime	1	
+[reuse] DB: no orphan symbol_facts rows	static+runtime	1	
+[reuse] reindex p2index.pas exits 0	static+runtime	1	
+[reuse] DoWork: symbol found post-edit	static+runtime	1	
+[reuse] DoWork: id is REUSED (declaration unchanged, GH18-SYMID)	static+runtime	1	
+[reuse] DoWork: symbol_facts row PRESENT for the current id	static+runtime	1	
+[reuse] DB: still exactly 2 routine-with-body symbols	static+runtime	1	
+[reuse] DB: still exactly 2 symbol_facts rows (no orphan/dup)	static+runtime	1	
+[reuse] DB: no orphan symbol_facts rows post-reindex	static+runtime	1	
+[reuse] reindex after the rename exits 0	static+runtime	1	
+[reuse] renamed symbol found with a symbol_facts row	static+runtime	1	
+[reuse] removed symbol's symbol_facts row is GONE (cascade)	static+runtime	1	
+[reuse] DB: 2 symbol_facts rows, no orphans after the rename	static+runtime	1	
+[hatch] index p2index.pas exits 0	static+runtime	1	
+[hatch] index anchor.pas exits 0	static+runtime	1	
+[hatch] DoWork: symbol found pre-edit	static+runtime	1	
+[hatch] DoWork: symbol_facts row PRESENT	static+runtime	1	
+[hatch] DB: exactly 2 routine-with-body symbols	static+runtime	1	
+[hatch] DB: exactly 2 symbol_facts rows	static+runtime	1	
+[hatch] DB: no orphan symbol_facts rows	static+runtime	1	
+[hatch] reindex p2index.pas exits 0	static+runtime	1	
+[hatch] DoWork: symbol found post-edit	static+runtime	1	
+[hatch] DoWork: NEW id differs from OLD id (the 1.52 delete + insert)	static+runtime	1	
+[hatch] DoWork: symbol_facts row PRESENT for the current id	static+runtime	1	
+[hatch] DB: still exactly 2 routine-with-body symbols	static+runtime	1	
+[hatch] DB: still exactly 2 symbol_facts rows (no orphan/dup)	static+runtime	1	
+[hatch] DB: no orphan symbol_facts rows post-reindex	static+runtime	1	
+[hatch] OLD id's symbol_facts row is GONE (ON DELETE CASCADE fired)	static+runtime	1	

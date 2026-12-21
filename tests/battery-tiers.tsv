@@ -4,7 +4,6 @@
 # slow threshold 30 s, lint-all-with-extra-rules threshold 15 s; seconds = measured wall-clock in the battery named
 # by -Timings at generation (-1 = none on record).
 runner	tier	reason	seconds
-tests/autodoc/run_doc_p2_index.ps1	release	default: fast (6.3 s)	6.3
 tests/autodoc/run_doc_p3_decayrouting.ps1	release	default: fast (7.5 s)	7.5
 tests/autodoc/run_doc_p3_guards.ps1	release	default: fast (5.2 s)	5.2
 tests/autodoc/run_doc_p3_harvest_boundary.ps1	release	default: fast (6.5 s)	6.5
@@ -122,12 +121,10 @@ tests/autotest/run_v166_TAILS_runner_default_exe.ps1	release	default: fast (6.5 
 tests/autotest/run_v167_DOTFIX.ps1	release	default: fast (2.5 s)	2.5
 tests/autotest/run_v167_PIPEMOD_cancel.ps1	weekly	rule slow: 50.0 s >= 20 s	50.0
 tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
-tests/autotest/run_v167_RCF2.ps1	release	default: fast (no timing on record)	-1.0
 tests/autotest/run_v167_RCF3.ps1	weekly	rule slow: 181.4 s >= 20 s	181.4
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3.4 s)	3.4
-tests/baseline/run_baseline_tests.ps1	release	default: fast (1.1 s)	1.1
 tests/callresolve/run_library_cast_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	6.3
 tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	3.4
 tests/dltester/run_dltester.ps1	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release	2400.7
