@@ -35,10 +35,17 @@ function ReportCommunities(const pDbPath: string): TCommunityResult;
 /// nothing) is not in it.</returns>
 function UnitCommunityMap(const pDbPath: string; out pError: string): TDictionary<string, Integer>;
 
+/// <summary>The number of cycle groups of units in an index, as the cycles verb counts them: the cycles question of
+/// `report`.</summary>
+/// <param name="pDbPath">The project index.</param>
+/// <returns>The groups; 0 when there is none or the index cannot be read.</returns>
+function ReportCycleGroups(const pDbPath: string): Integer;
+
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
+  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
+  System.Generics.Collections, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
 
 const
   CVerb = 'communities';
@@ -238,6 +245,27 @@ begin
   for var C: TCommunity in R.Communities do
     for var Member: string in C.Members do
       Result.AddOrSetValue(Member.ToLowerInvariant, C.Id);
+end;
+
+function ReportCycleGroups(const pDbPath: string): Integer;
+begin
+  Result:= 0;
+  try
+    var Ok: Boolean;
+    var Store:= OpenReadOnlyStore(pDbPath, Ok, True);
+    if Ok then
+    begin
+      var Groups:= ComputeSccs(Store);
+      try
+        Result:= Groups.Count;
+      finally
+        Groups.Free;
+      end;
+    end;
+  except
+    on Exception do
+      Result:= 0;
+  end;
 end;
 
 function Execute(const pArgs: TCommunityArgs): Integer;
