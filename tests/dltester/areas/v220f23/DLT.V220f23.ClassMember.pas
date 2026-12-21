@@ -198,8 +198,8 @@ procedure TDLV220f23ClassMemberTest.PullUpMethodGolden;
 begin
   var P:= Plan(ADDUP, 'TCmBase');
   Assert.AreEqual(Lines(['move-member uCm.TCmFoo.AddUp -> class TCmBase', 'kind: method', 'mode: pull-up',
-    'delete uCm.pas:29-30',
     'insert uCm.pas:after 13 "  public\n    /// <summary>Adds A and B.</summary>\n    function AddUp(A, B: Integer): Integer;"',
+    'delete uCm.pas:29-30',
     'replace uCm.pas:77-77 "function TCmBase.AddUp(A, B: Integer): Integer;"']).TrimRight, RenderMoveMemberPlan(P));
   { the qualified target names the same class }
   Assert.AreEqual('none', Code(ADDUP, 'uCm.TCmBase'));
@@ -208,10 +208,10 @@ end;
 procedure TDLV220f23ClassMemberTest.PullUpFieldAndPropertyGolden;
 begin
   Assert.AreEqual(Lines(['move-member uCm.TCmFoo.FTagged -> class TCmBase', 'kind: field', 'mode: pull-up',
-    'delete uCm.pas:28-28', 'insert uCm.pas:after 13 "  public\n    FTagged: Integer;"']).TrimRight,
+    'insert uCm.pas:after 13 "  public\n    FTagged: Integer;"', 'delete uCm.pas:28-28']).TrimRight,
     RenderMoveMemberPlan(Plan('uCm.TCmFoo.FTagged', 'TCmBase')));
   Assert.AreEqual(Lines(['move-member uCm.TCmFoo.Mid -> class TCmMid', 'kind: property', 'mode: pull-up',
-    'delete uCm.pas:39-39', 'insert uCm.pas:after 18 "  public\n    property Mid: Integer read FMidVal;"']).TrimRight,
+    'insert uCm.pas:after 18 "  public\n    property Mid: Integer read FMidVal;"', 'delete uCm.pas:39-39']).TrimRight,
     RenderMoveMemberPlan(Plan('uCm.TCmFoo.Mid', 'TCmMid')));
 end;
 

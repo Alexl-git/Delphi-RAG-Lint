@@ -4,16 +4,20 @@ Moves one unit-level routine, constant or type from its unit to another unit of 
 entries every user of it needs. Reach for it when a declaration sits in the wrong unit and you cannot afford a broken
 `uses` clause, a hidden uses cycle or a name that quietly binds to a different declaration after the move.
 
-This verb moves **unit-level** symbols only: a routine, a `const` or a `type` declared in a unit's interface section.
-A class member does not move with it.
+With `--to-unit` it moves a **unit-level** symbol: a routine, a `const` or a `type` declared in a unit's interface
+section. With `--to-class` it moves a **class member** (a field, method or property) to another class of the same unit;
+see [Moving a class member](#moving-a-class-member---to-class) below.
 
 ## Running it from the CLI
 
 ```
-drag-lint move-member --name <unit.Symbol> --to-unit <Unit> (--plan | --apply [--project <X.dproj>] | --preview-json)
+drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>])
+                      (--plan | --apply [--project <X.dproj>] | --preview-json)
                       --db <db> [--json|--format json] [--no-backup] [--no-compile-gate]
                       [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]
 ```
+
+Give exactly one of `--to-unit` and `--to-class`; `--via` only with `--to-class`.
 
 `--plan` writes nothing and prints the plan: the uses entries added and the edits (a delete or an insert, per file and
 line). `--preview-json` prints the same plan as `refactor-preview/1`: the files with unified hunks and the `apply_cmd`
@@ -44,7 +48,7 @@ A refusal prints a stable code and one sentence naming the blocker.
 | `bad-request` | no symbol or no target unit given, or the target is the source unit |
 | `no-target` / `ambiguous-target` | no unit-level symbol of that name, or several (overloads) |
 | `no-target-unit` | the target is not a unit of the index |
-| `not-unit-level` | a class member, field, parameter or local |
+| `not-unit-level` | a class member, field, parameter or local (a class member moves with `--to-class`) |
 | `implementation-only` | declared in the implementation section only |
 | `type-with-methods` | a type whose methods have bodies |
 | `name-clash` | the target unit already declares that name |
@@ -67,7 +71,45 @@ move ambiguous: the index binds it, and the move proceeds.
 * Names the index cannot resolve (library units without a library index) make the target gain every non-project unit the
   source uses in that section: always compilable, sometimes with a `uses` entry left over.
 
+## Moving a class member (`--to-class`)
+
+`--name` is the member's qualified name, `unit.TFoo.Member` (a generic class may be written without its type
+parameters); `--to-class` is the class it moves to, `TBar` or `unit.TBar`. The planner picks one of two shapes, and
+neither edits a caller:
+
+* **pull-up** -- the target is an ancestor of `TFoo` in the index. The declaration (with its `///` lines) moves into the
+  ancestor, in front of its `end;`, under its own visibility keyword (`public`, `protected`, ...). A method's
+  implementation stays where it is; only its header is requalified (`TFoo.Bar` -> `TBase.Bar`). Fields, methods and
+  properties can move up.
+* **delegate** -- the target is the type of a field of `TFoo` (`FBar: TBar`). `TBar` gains the declaration (`public`) and
+  the body; `TFoo` keeps the method, whose body becomes one call through the field (`Result := FBar.Bar(A, B);`). Only
+  methods delegate. When several fields have the target type, name one with `--via FBar`.
+
+`--json` adds `target_class` and `mode` (`pull-up` or `delegate`) to `move-member/1`; the plan text shows `mode:`.
+Slice 2 moves within one unit: the target class must be declared in the member's unit.
+
+| code | why |
+|---|---|
+| `not-class-member` | the symbol is not a field, method or property of a class (use `--to-unit`) |
+| `no-target-class` | no class of the target name, or several (qualify it as `unit.TBar`) |
+| `not-related` | the target is neither an ancestor of the class nor the type of one of its fields |
+| `cross-unit` | the target class lives in another unit (a later slice) |
+| `generic-class` | the member's class or the target has type parameters |
+| `unsupported-member` | a constructor, destructor or class method; or a field or property sent to a class that is not an ancestor |
+| `virtual-chain` | the member is `virtual`, `dynamic`, `abstract`, `override`, `reintroduce` or a `message` handler, or its body calls `inherited` |
+| `published` | the member is `published`, or has default visibility in a form unit (the form reader binds it by name) |
+| `dfm-reference` | a `.dfm` names the member (an event handler, a component) |
+| `visibility` | a pull-up of a member declared before any visibility keyword, or of a `strict private` member that a member which stays uses |
+| `name-clash` | the target, one of its ancestors or one of its descendants already declares that name |
+| `self-use` | the moved text uses a member that stays behind (in `TFoo`, or in a class between `TFoo` and the target); in a delegated body also `Self`, a `TObject` method, or a bare name that may come from an ancestor outside the index |
+| `ambiguous-via` | several fields have the target type (pass `--via`), or the `--via` field is not one of them |
+| `ambiguous-target` | the member is overloaded |
+| `caller-outside-index` / `stale-file` / `unparsed-site` | as for a unit-level move; `unparsed-site` also when the member shares a line with another declaration, has no implementation in its own file, or the target's `end;` shares its line |
+
+The name checks are textual over the moved text (comments and strings masked), so a local that carries a staying
+member's name refuses too: the planner never guesses.
+
 ## From an assistant
 
-The MCP tool `move_member` (arguments `name`, `to_unit`) runs `move-member --preview-json` and never applies: it returns
-the `refactor-preview/1` document, and the `apply_cmd` in it is run on the command line.
+The MCP tool `move_member` (arguments `name`, `to_unit` or `to_class`, optional `via`) runs `move-member --preview-json`
+and never applies: it returns the `refactor-preview/1` document, and the `apply_cmd` in it is run on the command line.
