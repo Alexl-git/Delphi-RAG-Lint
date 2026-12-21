@@ -21,6 +21,11 @@
       "ask": "In what order are the rules of inherited units applied?"
     }
   ],
+  "access": "standalone-app",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

@@ -25,6 +25,11 @@
       "ask": "Why are there separate rule books for BDE and Data.DB, and which one does a conversion use?"
     }
   ],
+  "access": "standalone-app",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

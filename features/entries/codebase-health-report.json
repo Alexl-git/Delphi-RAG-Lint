@@ -60,6 +60,11 @@
     }
   ],
   "notes": "1.69 lane CHART-REPORT (GDK-2, GRAPHIFY-4, PL-GDK; INBOX-gdk-graphify-context4d idea 2). Metrics defined on the wiki page; tests DLTester area v169chartreport.",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-13",
     "by": "ENGINE",

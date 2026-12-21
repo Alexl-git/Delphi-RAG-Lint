@@ -125,6 +125,11 @@
     }
   ],
   "notes": "lane 144 unwith; guard tests\\autotest\\run_unwith.ps1",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

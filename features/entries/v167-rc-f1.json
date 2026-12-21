@@ -455,6 +455,11 @@
       "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

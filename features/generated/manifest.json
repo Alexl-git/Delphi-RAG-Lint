@@ -407,6 +407,11 @@
           "command": "drag-lint migrate-dbs --apply"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -470,6 +475,11 @@
           "command": "drag-lint sql --query \"SELECT ...\" | --in <q.sql> --db <file.sqlite>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -564,6 +574,11 @@
           "command": "drag-lint index <path>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -908,6 +923,11 @@
           "command": "drag-lint usages --name <X> | --in <file> --line <L>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1035,6 +1055,11 @@
           "command": "drag-lint index <path>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1208,6 +1233,11 @@
           "command": "drag-lint query --name <symbol-name>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1630,6 +1660,11 @@
           "command": "drag-lint index <path>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1775,6 +1810,11 @@
           "command": "drag-lint index <path>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -1981,6 +2021,11 @@
           "command": "drag-lint index <path>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -2468,6 +2513,11 @@
         }
       ],
       "notes": "wave 146 lane b5; spec docs\\superpowers\\specs\\2026-11-06-raise-handle-type-facts.md; guard tests\\autotest\\run_exception_facts.ps1",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-18",
         "by": "ENGINE",
@@ -2900,6 +2950,11 @@
           "command": "drag-lint gain --since 2026-10-22"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-10-28",
         "by": "ENGINE",
@@ -3102,6 +3157,11 @@
         }
       ],
       "notes": "Lane HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (lane HB4, gap G-56; lane HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-08",
         "by": "ENGINE",
@@ -3369,6 +3429,11 @@
           "command": "drag-lint query --concept \"<words>\" --json --db <db>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -3443,6 +3508,11 @@
           "command": "drag-lint query --concept \"<caption words>\" --place repository --db <db>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -3630,6 +3700,11 @@
         }
       ],
       "notes": "SQL built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored joined (string_literals kind 'sql-joined', source 'pas'); --kind sql-joined selects them, --source sql includes them, --kind literal gives the single-literal answer. A phrase inside one literal then returns 2 rows (literal + sql-joined). Since 1.67.0-alpha (needs the 1.67 re-parse).",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -3870,6 +3945,11 @@
           "command": "drag-lint query regions"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -4717,6 +4797,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -4973,6 +5058,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5024,6 +5114,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5116,6 +5211,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5290,6 +5390,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5533,6 +5638,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5644,6 +5754,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5786,6 +5901,11 @@
           "command": "drag-lint rules"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -5960,6 +6080,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6134,6 +6259,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6225,6 +6355,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6584,6 +6719,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6758,6 +6898,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -6930,6 +7075,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7042,6 +7192,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7154,6 +7309,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7265,6 +7425,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7623,6 +7788,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7797,6 +7967,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -7971,6 +8146,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8063,6 +8243,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8105,6 +8290,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8445,6 +8635,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -8566,6 +8761,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9013,6 +9213,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9353,6 +9558,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9465,6 +9675,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9637,6 +9852,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9840,6 +10060,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -9953,6 +10178,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -10147,6 +10377,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -10341,6 +10576,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -10453,6 +10693,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -10987,6 +11232,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11078,6 +11328,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11507,6 +11762,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11567,6 +11827,11 @@
           "command": "drag-lint rules"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11679,6 +11944,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11791,6 +12061,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -11903,6 +12178,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12057,6 +12337,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12355,6 +12640,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12467,6 +12757,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12559,6 +12854,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12671,6 +12971,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12790,6 +13095,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -12882,6 +13192,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13076,6 +13391,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13168,6 +13488,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13260,6 +13585,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13724,6 +14054,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13816,6 +14151,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -13908,6 +14248,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -14000,6 +14345,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -14216,6 +14566,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -16624,6 +16979,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -17605,6 +17965,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18689,6 +19054,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18863,6 +19233,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -18955,6 +19330,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19067,6 +19447,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19179,6 +19564,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19271,6 +19661,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19363,6 +19758,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19701,6 +20101,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -19999,6 +20404,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20215,6 +20625,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20601,6 +21016,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20713,6 +21133,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20929,6 +21354,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -20970,6 +21400,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21081,6 +21516,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21227,6 +21667,11 @@
           "command": "drag-lint metrics --db <db>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21401,6 +21846,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21543,6 +21993,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21655,6 +22110,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21747,6 +22207,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -21859,6 +22324,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22116,6 +22586,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22229,6 +22704,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22341,6 +22821,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22664,6 +23149,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22693,6 +23183,11 @@
           "ask": "What does the review-marker-remeasured hint tell me about a dl:ok marker?"
         }
       ],
+      "access": "repo-tooling",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22867,6 +23362,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -22959,6 +23459,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23071,6 +23576,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23149,6 +23659,11 @@
           "command": "drag-lint rules"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23453,6 +23968,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23607,6 +24127,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -23781,6 +24306,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24245,6 +24775,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24501,6 +25036,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24613,6 +25153,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -24829,6 +25374,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25659,6 +26209,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25771,6 +26326,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25862,6 +26422,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -25974,6 +26539,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26250,6 +26820,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26810,6 +27385,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -26921,6 +27501,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27095,6 +27680,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27203,6 +27793,11 @@
           "command": "drag-lint lint-all --db <project.sqlite> --lint-third-party"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27377,6 +27972,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27468,6 +28068,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -27642,6 +28247,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28028,6 +28638,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28073,6 +28688,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28124,6 +28744,11 @@
           "command": "drag-lint warm-rule-cache --db <project.sqlite>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-10-30",
         "by": "ENGINE",
@@ -28228,6 +28853,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28319,6 +28949,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28410,6 +29045,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28553,6 +29193,11 @@
           "command": "drag-lint bookmarks --in <file.pas|dir>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -28777,6 +29422,11 @@
           "command": "drag-lint lint <file.pas> --db <db> --rule doc-engine-refresh --fix --apply"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -29151,6 +29801,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -29803,6 +30458,11 @@
           "command": "drag-lint extract-interface --class <name>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -30271,6 +30931,11 @@
           "command": "drag-lint narrow-param"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -30364,6 +31029,11 @@
           "command": "drag-lint lazy-init"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -30640,6 +31310,11 @@
           "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -31005,6 +31680,11 @@
         }
       ],
       "notes": "lane 144 unwith; guard tests\\autotest\\run_unwith.ps1",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -31190,6 +31870,11 @@
           "ask": "Why are there separate rule books for BDE and Data.DB, and which one does a conversion use?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -31220,6 +31905,11 @@
           "ask": "How do I author a conditional #mapping without hand-editing #when lines?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -31831,6 +32521,11 @@
           "ask": "How do I mark the properties a form uses so the rule editor shows only those?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -31861,6 +32556,11 @@
           "ask": "How do I write a glyph expression such as G[I/N] in a conversion rule?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -31992,6 +32692,11 @@
           "ask": "In what order are the rules of inherited units applied?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -32377,6 +33082,11 @@
           "ask": "Can I validate only the part of a rule book I changed when I save?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -32437,6 +33147,11 @@
           "ask": "How do I swap or drop a unit during a conversion with #use, #unuse and #useswap?"
         }
       ],
+      "access": "standalone-app",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -32526,6 +33241,11 @@
         }
       ],
       "notes": "wave 146 lane x3, NOT FOR MERGE until the owner has seen the picture; spec docs\\superpowers\\specs\\2026-11-06-archify-layer-diagrams.md; guard tests\\autotest\\run_arch_diagram.ps1",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-08",
         "by": "ENGINE",
@@ -33077,6 +33797,11 @@
         }
       ],
       "notes": "1.69 lane CHART-REPORT (GDK-2, GRAPHIFY-4, PL-GDK; INBOX-gdk-graphify-context4d idea 2). Metrics defined on the wiki page; tests DLTester area v169chartreport.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-13",
         "by": "ENGINE",
@@ -33387,6 +34112,11 @@
           "command": "drag-lint cycles --db <file.sqlite>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -33569,6 +34299,11 @@
           "command": "drag-lint ask datamodule-map --target <module> --db <project.sqlite>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -33999,6 +34734,11 @@
           "command": "drag-lint metrics --db <db>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -34231,6 +34971,11 @@
           "command": "drag-lint implementors --target TFoo --db <file.sqlite>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -34407,6 +35152,11 @@
           "command": "drag-lint migrate-reports <file-or-folder>..."
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -34455,6 +35205,11 @@
           "command": "drag-lint overview --db <file.sqlite>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-18",
         "by": "ENGINE",
@@ -36248,6 +37003,11 @@
           "command": "drag-lint ask round-trip --target <Form>.<Control> --mode data-flow --project <P.dproj> --open"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -36545,6 +37305,11 @@
           "command": "drag-lint lsp --proxy --merge-diagnostics"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-14",
         "by": "ENGINE",
@@ -37459,6 +38224,11 @@
           "command": "drag-lint rules"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -38878,6 +39648,11 @@
           "ask": "Why do the Problems in VS Code stay current as I edit?"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -39372,6 +40147,11 @@
           "command": "drag-lint repo copy-grid --dfm <form.dfm> --list --from <view> --repo <file>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-27",
         "by": "ENGINE",
@@ -39468,6 +40248,11 @@
         }
       ],
       "notes": "1.67 lane PIPEMOD-HOST (SPEC-PIPEMOD section 5.1). Experimental and opt-in: no other verb changes behaviour. The module kinds shipped are the CSV module and, where built, the Firebird and Paradox modules; dl-data-fake is test-only.",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-05",
         "by": "ENGINE",
@@ -39848,6 +40633,11 @@
           "command": "drag-lint repo read-dfm"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -39927,6 +40717,11 @@
           "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file> --json"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40289,6 +41084,11 @@
           "command": "drag-lint repo enum-candidates --db <client.sqlite> --db <server.sqlite> --json --output c.json"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40342,6 +41142,11 @@
           "command": "drag-lint repo alter-table --to-bytetag --in c.json --map \"ORDERS.STATUS\" --select all,drop-old-column:ORDERS.STATUS --output plan"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40410,6 +41215,11 @@
           "command": "drag-lint repo enum-gen --in c.json --legacy <MSCTYPES.PAS> --output MyEnums.pas"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40567,6 +41377,11 @@
           "command": "drag-lint repo fib-readers --project <project file> --json --output fib-readers.json"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-30",
         "by": "ENGINE",
@@ -40639,6 +41454,11 @@
           "command": "drag-lint repo check-const --repo <file.dlrepo> --unit-file uFibErrorMessages.pas"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-01",
         "by": "ENGINE",
@@ -40686,6 +41506,11 @@
           "command": "drag-lint repo restore --project App.dproj --format zip --in repo.dlrepo.zip --replace"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40742,6 +41567,11 @@
           "command": "drag-lint repo gen-wiki"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40822,6 +41652,11 @@
           "command": "drag-lint repo adopt-regions"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -40887,6 +41722,11 @@
           "command": "drag-lint repo describe --table <T>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -41120,6 +41960,11 @@
           "command": "drag-lint repo gen-calc --dfm <file.dfm>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -41260,6 +42105,11 @@
           "command": "drag-lint repo <gen-handlers|gen-maxlen|renumber-regions>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -41361,6 +42211,11 @@
           "command": "drag-lint repo verify-preserve"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -42394,6 +43249,11 @@
           "command": "drag-lint repo gen-events --dfm <descendant.dfm> --to <view> --repo <file>   (the BLOCKED line; generate in the ancestor's DFM)"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -42467,6 +43327,11 @@
           "command": "drag-lint repo gen-lookup-layer --repo <file> --client-dir <folder> --impl orm3 --apply"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -42744,6 +43609,11 @@
           "command": "drag-lint repo check --repo <file>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -42773,6 +43643,11 @@
           "ask": "How do I run the lookup layer conformance suite against my implementation?"
         }
       ],
+      "access": "repo-tooling",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43038,6 +43913,11 @@
           "command": "drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"...\" --repo <file> --safe-path --select <ids.txt> --apply"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43214,6 +44094,11 @@
           "command": "drag-lint settings list|get|set|unset"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43312,6 +44197,11 @@
           "command": "drag-lint repo read-dfm --dfm <form.dfm> --direction dfm-to-repo --repo <file>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43397,6 +44287,11 @@
           "command": "drag-lint repo read-grid --dfm <form.dfm> --repo <file> --json"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43501,6 +44396,11 @@
           "command": "drag-lint repo reconcile"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43844,6 +44744,11 @@
           "command": "drag-lint repo backup purge --keep 3"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -43899,6 +44804,11 @@
           "command": "drag-lint repo field-usage --fields \"PRICE\" --project <project file>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-11-27",
         "by": "ENGINE",
@@ -43976,6 +44886,11 @@
           "command": "drag-lint repo lookup-source"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -44069,6 +44984,11 @@
           "command": "drag-lint repo write-grid --dfm <form.dfm> --to <FDGP view> --repo <file>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-15",
         "by": "ENGINE",
@@ -44154,6 +45074,11 @@
           "command": "drag-lint repo write-dfm --dfm <form.dfm> --dataset <name> --names all --direction repo-to-dfm --repo <file>"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -44186,6 +45111,11 @@
           "ask": "Which unit does it add, and to the interface or implementation clause?"
         }
       ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",
@@ -44283,6 +45213,11 @@
         }
       ],
       "notes": "VS Code on save: the LSP also offers the single-resolution fix as source.addMissingImports (see auto-uses-on-save); an ambiguous name stays quickfix-only",
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-21",
+        "by": "ENGINE"
+      },
       "verified": {
         "date": "2026-12-21",
         "by": "ENGINE",

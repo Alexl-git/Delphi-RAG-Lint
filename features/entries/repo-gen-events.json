@@ -84,6 +84,11 @@
       "command": "drag-lint repo gen-events --dfm <descendant.dfm> --to <view> --repo <file>   (the BLOCKED line; generate in the ancestor's DFM)"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",

@@ -46,6 +46,11 @@
       "command": "drag-lint repo field-usage --fields \"PRICE\" --project <project file>"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
     "date": "2026-11-27",
     "by": "ENGINE",
