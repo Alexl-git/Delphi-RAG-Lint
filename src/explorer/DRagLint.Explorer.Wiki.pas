@@ -556,10 +556,9 @@ function TExplorerWiki.MapPage: TSiteWikiPage;
 begin
   Result:= Default(TSiteWikiPage);
   Result.Url:= SITE_MAP_FILE;
-  Result.Document:= ExplorerPageHtml(FModel, LinkedTour);
+  Result.Document:= ExplorerPageHtml(FModel, LinkedTour, LinkData);
   Result.Document:= Result.Document.Insert(Result.Document.IndexOf(MAP_HEADER_END), MAP_LINK);
-  Result.Document:= Result.Document.Insert(Result.Document.LastIndexOf(MAP_BODY_END), '<script type="application/json" id="wiki-links">' + LinkData +
-    '</script>' + LF + '<script>' + LF + MAP_SCRIPT + '</script>' + LF);
+  Result.Document:= Result.Document.Insert(Result.Document.LastIndexOf(MAP_BODY_END), '<script>' + LF + MAP_SCRIPT + '</script>' + LF);
 end;
 
 { ---------- what the generator asks for ---------- }

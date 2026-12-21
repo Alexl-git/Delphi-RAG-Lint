@@ -14,6 +14,7 @@ uses
 /// <summary>The whole page as one HTML document.</summary>
 /// <param name="pModel">The finished model.</param>
 /// <param name="pTourHtml">What TourHtml returned; '' leaves the tour out.</param>
+/// <param name="pLinkData">JSON object of the wiki links ('area=id', 'unit=id' and 'unit=id&amp;class=name' to the wiki page); '' leaves them out. The details panel then shows a "Read in the wiki" link for what it names.</param>
 /// <returns>7-bit text; style, script and data are inside and nothing is fetched.</returns>
 /// <remarks>
 /// A unit with an empty Path gets no source link, and without any Path the choice of the editor is left out too. The
@@ -29,7 +30,7 @@ uses
 /// <seealso cref="DRagLint.Explorer.Page.AddMaps"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ExplorerPageHtml(const pModel: TExplorerModel; const pTourHtml: string): string;
+function ExplorerPageHtml(const pModel: TExplorerModel; const pTourHtml: string; const pLinkData: string = ''): string;
 
 implementation
 
@@ -652,7 +653,7 @@ begin
   pSb.Append('</defs></svg>' + LF);
 end;
 
-function ExplorerPageHtml(const pModel: TExplorerModel; const pTourHtml: string): string;
+function ExplorerPageHtml(const pModel: TExplorerModel; const pTourHtml: string; const pLinkData: string = ''): string;
 begin
   var HasTour:= pTourHtml <> '';
   var SB:= TStringBuilder.Create;
@@ -671,6 +672,8 @@ begin
     AddGuide(SB, pModel, HasTour);
     SB.Append('</div>' + LF + '<script type="application/json" id="explorer-data">').Append(ExplorerPageData(pModel)).Append('</script>' + LF);
     SB.Append('<script type="application/json" id="explorer-routines">').Append(ExplorerRoutineData(pModel)).Append('</script>' + LF);
+    if pLinkData <> '' then
+      SB.Append('<script type="application/json" id="wiki-links">').Append(pLinkData.Replace('<', '\u003c')).Append('</script>' + LF);
     SB.Append('<script>' + LF).Append(ExplorerScript).Append(LF + '</script>' + LF + '</body></html>' + LF);
     Result:= SB.ToString;
   finally
