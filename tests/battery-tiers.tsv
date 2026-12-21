@@ -119,11 +119,6 @@ tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: need
 tests/dltester/run_dltester.ps1	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release	2400.7
 tests/fieldrepo/fixtures/lookupsrc/tier3-orm3/tests/run_tests.ps1	release	default: fast (0.7 s)	0.7
 tests/flowengine/run_flowengine_tests.ps1	release	default: fast (1.9 s)	1.9
-tests/lint-project/ref-type-helpers/run_ref_type_helpers.ps1	release	default: fast (16.4 s)	16.4
-tests/lint/run_hover_parameter_facts.ps1	weekly	rule realdb: needs a real project or library DB	1.6
-tests/lint-project/effect-rules/run_effect_rules.ps1	weekly	rule lintall: lint-all with extra rules, 22.9 s >= 15 s	22.9
-tests/lint-project/heavy-initialization/run_heavy_initialization.ps1	release	default: fast (16.3 s)	16.3
-tests/lint-project/lh-types/run_lh_types.ps1	release	default: fast (17.6 s)	17.6
 tests/lsp/run_lsp_codeaction_endtoend.ps1	release	default: fast (3.4 s)	3.4
 tests/pipemod/firebird/run_fb_regen_profile.ps1	weekly	rule slow: 174.1 s >= 20 s	174.1
 tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1	weekly	rule slow: 600.1 s >= 20 s	600.1
@@ -148,8 +143,6 @@ tests/autotest/run_v1523_hermetic_selfheal.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v156_B14.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
-tests/autotest/run_regen_verify_exit_codes.ps1	release	default: fast (3.7 s)	3.7
-tests/autotest/run_v161_SITE2_depth.ps1	release	default: fast (10.0 s)	10.0
 tests/autotest/run_v165_ORMTC_enum_bytetag.ps1	release	default: fast (3.5 s)	3.5
 tests/autotest/run_v165_ORMT_A1.ps1	release	default: fast (4.8 s)	4.8
 tests/autotest/run_v165_ORMT_A2.ps1	release	default: fast (4.5 s)	4.5
