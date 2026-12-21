@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;  // dl:ok uses-global-census@9711 -- REVIEWED 2026-12-21 v210 INT21h: uses DRagLint.Graph.Rationale for its routines and RATIONALE_MAX_DEFAULT; the census hint names only the one constant
 
 // --- graph ------------------------------------------------------------------
 
@@ -615,7 +615,7 @@ begin
       end;
       if CapNote <> '' then Writeln(ErrOutput, CapNote);
     end;
-    if Format = 'dot' then  // dl:ok string-if-chain@e450 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
+    if Format = 'dot' then  // dl:ok string-if-chain@11b1 -- REVIEWED 2026-12-21 v210 INT21h: re-stamped after the G15B merge put the rationale note blocks into the dot / mermaid branches; still a format dispatch with different bodies
     begin
       for var Note: TRationaleNote in Notes do
         if Units.ContainsKey(Note.UnitName) then Dot.AddNote(Note.UnitName + ':' + IntToStr(Note.Line), Note.Marker + ': ' + Note.Text, Note.UnitName);

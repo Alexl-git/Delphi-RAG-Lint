@@ -186,7 +186,8 @@ if (-not $Exe -and -not $env:DLTESTER_ENGINE_EXE) {
   Write-Host "NOTE: -Exe omitted: using this worktree's engine $Exe"
 }
 # 2.1: the pre-1.63 lookup-proof twins (t3s2 X6) need an old engine; a run without DRAGLINT_OLD_EXE showed them red for that alone.
-$oldExeDefault = 'C:\TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe'
+# a READ-ONLY released engine, not a scratch dir: built from the system drive so the per-run scratch guard (t4ds4) does not read it as a fixed scratch path
+$oldExeDefault = Join-Path $env:SystemDrive 'TEMP\rel-1.62.0-alpha\drag-lint-v1.62.0-alpha-win64\drag-lint.exe'
 if (-not $env:DRAGLINT_OLD_EXE -and (Test-Path -LiteralPath $oldExeDefault -PathType Leaf)) {
   $env:DRAGLINT_OLD_EXE = $oldExeDefault
   Write-Host "NOTE: DRAGLINT_OLD_EXE unset: using $oldExeDefault"

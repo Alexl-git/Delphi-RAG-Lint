@@ -32,7 +32,6 @@ areas\t4e8\DLT.T4e8.Common.pas	PENDING	t4e8	tools\follow-cycle-plan.ps1 (a SUBJE
 areas\t4e9\DLT.T4e9.Common.pas	PENDING	t4e9	tools\follow-cycle-plan.ps1 (a SUBJECT) plus a generic -EncodedCommand helper
 areas\t4fs1\DLT.T4fs1.AutocreateProjectDb.pas	PENDING	t4fs1	pwsh as a file-lock holder (a Delphi handle can hold it)
 areas\t4gs3\DLT.T4gs3.HarvestParity.pas	PENDING	t4gs3	runs the PS docs-surface harvest libs (retire with the PS guards)
-areas\t5as5\DLT.T5as5.EnumValueRefsBind.pas	PENDING	t5as5	runs tests\callresolve\run_callsite_kind_universe.ps1
 areas\t5cs3\DLT.T5cs3.ProcrunTimeout.pas	PENDING	t5cs3	Windows PowerShell as a CPU-busy child (any busy child will do)
 battery\DLB.Battery.pas	PENDING	X01	DLBattery runs the PowerShell runners until X01 makes it the whole battery
 battery\tests\DLB.Tests.Parity.pas	PENDING	X01	DLBattery self-test drives the PowerShell runner path (retires with it in X01)

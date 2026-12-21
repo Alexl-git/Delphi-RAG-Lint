@@ -589,12 +589,15 @@ begin
   Result:= FFieldControls[pIndex].Enabled;
 end;
 
-{ Switches each conditional field's control on or off by its WhenField (a mode combo); the label stays. }
+{ Switches each conditional field's control on or off by its WhenField (a mode combo); the label stays.
+  A TToggleEdit fires FieldChanged from SetValue while BuildControls is still filling FFieldControls,
+  so a slot can be nil here; BuildControls calls this again once every slot is set. }
 procedure TRefactorDialog.UpdateFieldsActive;
 begin
   var Values: TArray<string>:= FieldValues;
   for var I: Integer:= 0 to High(FFieldControls) do
-    FFieldControls[I].Enabled:= RefactorFieldActive(FSpec.Fields, Values, I);
+    if FFieldControls[I] <> nil then
+      FFieldControls[I].Enabled:= RefactorFieldActive(FSpec.Fields, Values, I);
 end;
 
 procedure TRefactorDialog.FieldChanged(Sender: TObject);

@@ -1,3 +1,9 @@
+ai-credential clear [ai-chart-description]|--endpoint
+ai-credential clear [ai-chart-description]|--integration
+ai-credential set [ai-chart-description]|--endpoint
+ai-credential set [ai-chart-description]|--integration
+ai-credential status [ai-chart-description]|--endpoint
+ai-credential status [ai-chart-description]|--integration
 allow [allow]|--apply
 allow [allow]|--config
 allow [allow]|--disable
@@ -67,8 +73,10 @@ change-signature [change-signature]|--add
 change-signature [change-signature]|--apply
 change-signature [change-signature]|--build-timeout
 change-signature [change-signature]|--db
+change-signature [change-signature]|--format
 change-signature [change-signature]|--json
 change-signature [change-signature]|--keep-default
+change-signature [change-signature]|--library-db
 change-signature [change-signature]|--name
 change-signature [change-signature]|--no-backup
 change-signature [change-signature]|--no-compile-gate
@@ -111,6 +119,7 @@ communities [communities]|--level
 communities [communities]|--limit
 communities [communities]|--output
 communities [communities]|--resolution
+communities [communities]|--stability
 compare [compare]|--auto
 compare [compare]|--in
 compare [compare]|--json
@@ -217,6 +226,7 @@ create-overload [create-overload]|--apply
 create-overload [create-overload]|--body-args
 create-overload [create-overload]|--build-timeout
 create-overload [create-overload]|--db
+create-overload [create-overload]|--format
 create-overload [create-overload]|--json
 create-overload [create-overload]|--library-db
 create-overload [create-overload]|--name
@@ -285,6 +295,14 @@ datamodule report [datamodule-report]|--db
 datamodule report [datamodule-report]|--json
 datamodule report [datamodule-report]|--project
 datamodule report [datamodule-report]|<module>
+datamodule split [datamodule-split]|--db
+datamodule split [datamodule-split]|--format
+datamodule split [datamodule-split]|--json
+datamodule split [datamodule-split]|--name
+datamodule split [datamodule-split]|--plan
+datamodule split [datamodule-split]|--project
+datamodule split [datamodule-split]|--threshold
+datamodule split [datamodule-split]|<module>
 deps-report [deps-report]|--all-sources
 deps-report [deps-report]|--db
 deps-report [deps-report]|--depth
@@ -292,6 +310,8 @@ deps-report [deps-report]|--edges
 deps-report [deps-report]|--format
 deps-report [deps-report]|--name
 deps-report [deps-report]|--output
+describe [ai-chart-description]|--bundle
+describe [ai-chart-description]|--dry-run
 diff [diff]|--db
 diff [diff]|--json
 doc-drift [doc-drift]|--db
@@ -867,7 +887,10 @@ move-member [move-member]|--platform
 move-member [move-member]|--preview-json
 move-member [move-member]|--project
 move-member [move-member]|--rsvars
+move-member [move-member]|--to-class
 move-member [move-member]|--to-unit
+move-member [move-member]|--via
+move-member [move-member]|--widen-visibility
 narrow-param [narrow-param]|--all
 narrow-param [narrow-param]|--apply
 narrow-param [narrow-param]|--build-timeout

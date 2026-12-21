@@ -1118,7 +1118,9 @@ begin
           if Users = 0 then AddWaysFor(L, N, nil, Ev);
         end
         else
-          AddWaysFor(L, N, nil, Ev);
+          { a control with its own handler AND an Action shows the action's caption when it has none
+            (v210 INT21: a hook-traced btnX.OnClick read "[btnX]" though its Action carried the caption) }
+          AddWaysFor(L, N, ItemByName(N.Prop('Action')), Ev);
         Break; // one binding per component is enough
       end;
     end;

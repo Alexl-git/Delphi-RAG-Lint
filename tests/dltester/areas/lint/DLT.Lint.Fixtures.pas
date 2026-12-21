@@ -74,7 +74,7 @@ begin
   var Names: TList<string>:= TList<string>.Create;
   try
     var Dir: string:= TDLPaths.Repo(LINT_DIR);
-    for var Ext: string in ['*.pas', '*.dfm'] do
+    for var Ext: string in ['*.pas', '*.dfm', '*.ini'] do
       for var F: string in TDirectory.GetFiles(Dir, Ext) do
         if TFile.Exists(ExpectedFor(F)) then
           Names.Add(TPath.GetFileName(F));

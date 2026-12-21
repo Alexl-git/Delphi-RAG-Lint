@@ -366,7 +366,8 @@ begin
     var Sc: string:= Db + '.coverage.json';
     var S: TJSONValue:= (if TFile.Exists(Sc) then ParseAny(TFile.ReadAllText(Sc)) else nil);
     try
-      FRec.Add('sidecar', (S <> nil) and (JVal(S, 'schema') = 'coverage/1') and (C4Len(S, 'routines') = G51Records), 'the sidecar does not hold all records');
+      { v210: the sidecar is coverage/2 since N23 (359af57a5, line hits); coverage/1 is only still READ (as T4fs18, TAILS21B) }
+    FRec.Add('sidecar', (S <> nil) and (JVal(S, 'schema') = 'coverage/2') and (C4Len(S, 'routines') = G51Records), 'the sidecar does not hold all records');
     finally
       S.Free;
     end;

@@ -1,4 +1,5 @@
 unit DLT.T5bs2.RttiUnavailable;
+// positive-control: rtti-unavailable
 
 /// <summary>Twin of run_rtti_unavailable.ps1: the rtti-unavailable project rule fires on exactly the EXPECT lines with sub-kind and severity, ships ON, honours --enable, answers the same for lint &lt;file&gt;, and with the stand-in library index the LIBONLY line fires too.</summary>
 /// <remarks>One test per Check of the runner. The engine is SPAWNED (TT3.Go); the lane engine carries no drag-lint.json, so the runner's Get-HermeticEngine copy is not needed. Category t5bs2.</remarks>

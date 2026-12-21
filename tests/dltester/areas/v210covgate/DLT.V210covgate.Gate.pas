@@ -49,6 +49,8 @@ type
     [Test] procedure UnknownRevisionIsRefused;
     /// <summary>A changed file whose coverage is older than its source is refused, never shifted by guess.</summary>
     [Test] procedure StaleChangedFileIsRefused;
+    /// <summary>A report written now for a source written an hour earlier is fresh: the sidecar times are local time and read back unshifted, so `coverage --changed-since` does not refuse it.</summary>
+    [Test] procedure FreshReportIsNotStaleWestOfUtc;
     /// <summary>A bad percentage and an unknown flag are refused (exit 2, exit 3).</summary>
     [Test] procedure BadArgumentsAreRefused;
   end;
@@ -254,6 +256,26 @@ begin
   Assert.AreEqual(EXIT_REFUSED, R.Code, R.Out);
   Assert.Contains(R.Out, 'coverage older than the source');
   Assert.AreEqual(0, Coverage(['--fail-under', '10']).Code, 'control: without --changed-since the old report still answers');
+end;
+
+procedure TDLV210CovGateTest.FreshReportIsNotStaleWestOfUtc;
+begin
+  IndexSource;
+  CommitBase;
+  ChangeLines(10, 11);
+  TFile.SetLastWriteTime(FFx.P('src\' + UNIT_FILE), Now - 1 / 24);
+  var Stamp: TDateTime:= Now;
+  Import(CHANGED_HALF, Stamp);
+  var Sidecar: TJSONObject:= TJSONObject.ParseJSONValue(TFile.ReadAllText(FFx.Db + '.coverage.json')) as TJSONObject;
+  try
+    Assert.AreEqual(FormatDateTime('yyyy-mm-dd"T"hh:nn:ss', Stamp), Sidecar.GetValue<string>('report_time', ''), 'report_time is written as local time');
+  finally
+    Sidecar.Free;
+  end;
+  var R: TC4Res:= Coverage(['--changed-since', 'HEAD', '--json']);
+  Assert.AreEqual(0, R.Code, 'a fresh report is not refused as older than its source: ' + R.Out);
+  Assert.DoesNotContain(R.Out, 'coverage older than the source');
+  Assert.AreEqual(1, R.J.GetValue<Integer>('covered', -1), 'line 10 ran, line 11 did not');
 end;
 
 procedure TDLV210CovGateTest.BadArgumentsAreRefused;

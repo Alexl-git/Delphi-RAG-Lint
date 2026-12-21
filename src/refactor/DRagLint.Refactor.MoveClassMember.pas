@@ -147,7 +147,7 @@ type
   end;
 
   /// <summary>One planning run: reads the index through one connection and the unit's text once.</summary>
-  TCmPlanner = class
+  TCmPlanner = class  // dl:ok god-class@7302, high-response@7302 -- REVIEWED 2026-12-21 v210 INT21h: TCmPlanner is the one planner of move-member --to-class (pull-up, delegate, cross-unit uses, refusals); its steps share the parsed source state, splitting would pass it around; REVIEWED 2026-12-21 v210 INT21h: same planner: the response set is its step methods over one shared parse
   strict private
     FStore: ISymbolStore;
     FConn: TFDConnection;
@@ -221,7 +221,7 @@ begin
 end;
 
 { Stops the plan with a refusal. }
-procedure Refuse(pWhy: TMoveMemberRefusal; const pFmt: string; const pArgs: array of const);
+procedure Refuse(pWhy: TMoveMemberRefusal; const pFmt: string; const pArgs: array of const); noreturn;
 begin
   raise ECmRefused.Create(pWhy, Format(pFmt, pArgs));
 end;
@@ -1128,9 +1128,9 @@ begin
   if pDelete then
     while StartsStr('///', Trim(LineOf(Lo - 1))) do Dec(Lo);
   var Text:= '';
-  for var L:= Lo to FMember.ImplStart - 1 do Text:= Text + LineOf(L) + CCrLf;
+  for var L:= Lo to FMember.ImplStart - 1 do Text:= Text + LineOf(L) + CCrLf;  // dl:ok concat-in-loop@c2da -- REVIEWED 2026-12-21 v210 INT21h: one moved member's own lines (a body of tens of lines), built once per plan
   Text:= Text + pHeader;
-  for var L:= pFrom to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);
+  for var L:= pFrom to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);  // dl:ok concat-in-loop@bba4 -- REVIEWED 2026-12-21 v210 INT21h: one moved member's own lines (a body of tens of lines), built once per plan
   var Anchor:= TargetBodyAnchor;
   var Before:= if InRange(Anchor - 1, 1, FTgtLines.Count) and (Trim(FTgtLines[Anchor - 2]) = '') then '' else CCrLf;
   AddEdit(FTgtPath, tekInsertLines, Anchor - 1, 0, Before + Text + CCrLf, AnchorWord(FTgtLines[Anchor - 1]), Anchor);
@@ -1145,7 +1145,7 @@ begin
   var Lo:= DeclTextLo;
   var EndL:= TargetEndLine;
   var Text:= IndentOf(FTgtLines[EndL - 1]) + FNewVis;
-  for var L:= Lo to FMember.EndLine do Text:= Text + CCrLf + LineOf(L);
+  for var L:= Lo to FMember.EndLine do Text:= Text + CCrLf + LineOf(L);  // dl:ok concat-in-loop@d61d -- REVIEWED 2026-12-21 v210 INT21h: one moved member's declaration lines, built once per plan
   AddEdit(FPath, tekDeleteLines, Lo, FMember.EndLine, '', FMember.Name, FMember.StartLine);
   AddEdit(FTgtPath, tekInsertLines, EndL - 1, 0, Text, 'end', EndL);
   if not IsRoutine then Exit;
@@ -1161,7 +1161,7 @@ begin
   var Lo:= DeclTextLo;
   var EndL:= TargetEndLine;
   var Decl:= IndentOf(FTgtLines[EndL - 1]) + CPublic;
-  for var L:= Lo to FMember.EndLine do Decl:= Decl + CCrLf + LineOf(L);
+  for var L:= Lo to FMember.EndLine do Decl:= Decl + CCrLf + LineOf(L);  // dl:ok concat-in-loop@5a18 -- REVIEWED 2026-12-21 v210 INT21h: one moved member's declaration lines, built once per plan
   AddEdit(FTgtPath, tekInsertLines, EndL - 1, 0, Decl, 'end', EndL);
   { the header runs to the first line that starts a declaration block or the body }
   var HeaderEnd:= FMember.ImplStart;
@@ -1171,7 +1171,7 @@ begin
     Refuse(mmrUnparsedSite, '%s: the planner cannot find where the body of %s starts and ends', [Place(FMember.ImplStart),
       FMember.Name]);
   var Header:= Requalified(LineOf(FMember.ImplStart));
-  for var L:= FMember.ImplStart + 1 to HeaderEnd do Header:= Header + CCrLf + LineOf(L);
+  for var L:= FMember.ImplStart + 1 to HeaderEnd do Header:= Header + CCrLf + LineOf(L);  // dl:ok concat-in-loop@8b87 -- REVIEWED 2026-12-21 v210 INT21h: the header lines of one routine, built once per plan
   { the call through the field, with the parameters in their order }
   var Args: TArray<string>:= nil;
   var Q:= Query('SELECT name FROM symbols WHERE parent_id = :a AND kind = ''param'' ORDER BY start_line, start_col',
@@ -1192,7 +1192,7 @@ begin
   else
   begin
     Text:= Text + CCrLf + CCrLf + Header;
-    for var L:= HeaderEnd + 1 to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);
+    for var L:= HeaderEnd + 1 to FMember.ImplEnd do Text:= Text + CCrLf + LineOf(L);  // dl:ok concat-in-loop@1429 -- REVIEWED 2026-12-21 v210 INT21h: one moved member's own lines, built once per plan
   end;
   AddEdit(FPath, tekReplaceLines, HeaderEnd + 1, FMember.ImplEnd, Text, LineOf(HeaderEnd + 1), 0);
 end;

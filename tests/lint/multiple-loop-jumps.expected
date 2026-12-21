@@ -1,0 +1,4 @@
+# TwoJumps (9) has a Continue and a Break and fires; OneJump (21) with one Break and NoJump (31) must not
+multiple-loop-jumps 9
+!multiple-loop-jumps 21
+!multiple-loop-jumps 31

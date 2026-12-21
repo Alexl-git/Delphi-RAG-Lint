@@ -1054,7 +1054,7 @@ function StepsText(const pResult: TCommunityResult): string;
 begin
   Result:= '';
   for var R in pResult.StabilityResolutions do
-    Result:= Result + (if Result = '' then '' else ', ') + CommunityResolutionText(R);
+    Result:= Result + (if Result = '' then '' else ', ') + CommunityResolutionText(R);  // dl:ok concat-in-loop@bbe4 -- REVIEWED 2026-12-21 v210 INT21h: COMMUNITY_STABILITY_STEPS has 4 entries
 end;
 
 function MemberCapOf(pMemberCap: Integer): Integer;

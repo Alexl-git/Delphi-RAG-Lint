@@ -91,8 +91,8 @@ An index of the project: `<project folder>\_D-RAG\<project file>.sqlite`
 ## Example
 
 ```
-drag-lint change-signature --name Orders.TOrder.Total --add "pRound: Boolean=True" --db C:\Projects\Shop\_D-RAG\Shop.sqlite
-drag-lint change-signature --name Orders.TOrder.Total --add "pRound: Boolean=True" --db C:\Projects\Shop\_D-RAG\Shop.sqlite --apply --project C:\Projects\Shop\Shop.dproj
+drag-lint change-signature --name Orders.TOrder.Total --add "pRound: Boolean=True" --db Shop\_D-RAG\Shop.sqlite
+drag-lint change-signature --name Orders.TOrder.Total --add "pRound: Boolean=True" --db Shop\_D-RAG\Shop.sqlite --apply --project Shop\Shop.dproj
 ```
 
 The first prints the edits; the second writes them and builds `Shop.dproj`.

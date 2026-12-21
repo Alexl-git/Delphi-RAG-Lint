@@ -1034,8 +1034,8 @@ function activate(context) {
   context.subscriptions.push(commands.registerCommand('dragLint.selectProject', selectProject));
   context.subscriptions.push(commands.registerCommand('dragLint.projectSettings', projectSettings));
   context.subscriptions.push(commands.registerCommand('dragLint.openProjectExplorer', openProjectExplorer));
-  context.subscriptions.push(commands.registerCommand(graphpage.COMMAND, openInteractiveGraph));
-  context.subscriptions.push(commands.registerCommand(communities.COMMAND, showCommunities));
+  context.subscriptions.push(commands.registerCommand('dragLint.openInteractiveGraph', openInteractiveGraph));
+  context.subscriptions.push(commands.registerCommand('dragLint.showCommunities', showCommunities));
 
   const exe = resolveExe();
   log('language server exe: ' + exe);

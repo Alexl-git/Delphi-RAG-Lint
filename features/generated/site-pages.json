@@ -84,7 +84,7 @@
     "version": "1.67.0-alpha"
   },
   "features/change-signature.md": {
-    "hash": "c3992458ac091c3c9611232e09fe4974ca3699d8015e89e9981056ad79f1cdbb",
+    "hash": "43787688a35cfcf0fbeb2c5cc028b62ccdc69fff3f37086fde33ce95c3535aa9",
     "version": "2.0.1"
   },
   "features/chart-engine-dot-lookup.md": {
@@ -1668,7 +1668,7 @@
     "version": "2.0.1"
   },
   "features/v210-secret-files.md": {
-    "hash": "52cbd21a1041086b6e0a3f40b20e9b82d907c08b5776764aacfdb2a0ffebeae1",
+    "hash": "90cfa11e1d13c3341846cd35c7de237b6403860d780d2f338a8c6e969580bedf",
     "version": "2.0.1"
   },
   "features/verify-before-write.md": {

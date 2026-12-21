@@ -1,4 +1,5 @@
 unit DLT.T5bs1.DatamoduleFormGlobal;
+// positive-control: datamodule-form-global
 
 /// <summary>Twin of tests\lint-project\datamodule-form-global\run_datamodule_form_global.ps1: the datamodule-form-global project rule fires on exactly the TRIGGER lines of a TDataModule unit (one per unit and variable, at the first reference), ships ON in a plain lint-all, needs the TDataModule ancestry (silent when the class stops descending from it) and needs the library index for a form on a library base class.</summary>
 /// <remarks>7 Checks -> 7 tests. Fixtures are copied to scratch folders (src, libsrc); the runner's rewrite of class(TDataModule) happens on the scratch copy and the project is re-indexed. Spawned engine; the library DB is a fixture-built one-unit index (tests\lint-project\datamodule-form-global\lib), never the platform library. Category t5bs1.</remarks>

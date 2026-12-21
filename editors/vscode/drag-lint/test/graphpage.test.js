@@ -62,7 +62,7 @@ function flow(world) {
 
   const pkg = require('../package.json');
   assert.ok(pkg.contributes.commands.some((c) => c.command === gp.COMMAND && c.title === 'Open Interactive Graph'));
-  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'extension.js'), 'utf8').includes('registerCommand(graphpage.COMMAND'), 'registered');
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'extension.js'), 'utf8').includes("registerCommand('" + gp.COMMAND + "'"), 'registered');
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('graphpage.test.js: all assertions passed');
 })().catch((e) => { fs.rmSync(dir, { recursive: true, force: true }); console.error(e); process.exit(1); });

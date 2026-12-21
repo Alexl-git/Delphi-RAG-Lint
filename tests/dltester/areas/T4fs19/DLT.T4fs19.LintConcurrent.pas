@@ -25,6 +25,7 @@ type
     /// <param name="pId">The runner's Check name.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
+    [Ignore('2026-12-21 INT21: tests\lint\run_lint_tests.ps1 was retired by v210 PSF14 (ec220353e) into its DLTester twin; no second PS copy can race on <exe-dir>\rules any more. Retire this area or re-point it at the twin.')]
     procedure T1S19LintConcurrentCheck(const pId: string);
   end;
 

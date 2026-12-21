@@ -79,6 +79,7 @@ uses
   , DRagLint.Charts.Q.Deps in '..\..\src\charts\DRagLint.Charts.Q.Deps.pas'
   , DRagLint.Charts.Q.ClassSurface in '..\..\src\charts\DRagLint.Charts.Q.ClassSurface.pas'
   , DRagLint.Charts.Q.EventWiring in '..\..\src\charts\DRagLint.Charts.Q.EventWiring.pas'
+  , DRagLint.Charts.TestShow in '..\..\src\charts\DRagLint.Charts.TestShow.pas' { v210 N21: used by Q.TestedBy }
   , DRagLint.Charts.Q.TestedBy in '..\..\src\charts\DRagLint.Charts.Q.TestedBy.pas'
   , DRagLint.Charts.Q.ChangeImpact in '..\..\src\charts\DRagLint.Charts.Q.ChangeImpact.pas'
   , DRagLint.Charts.Q.CrossesBoundary in '..\..\src\charts\DRagLint.Charts.Q.CrossesBoundary.pas'
@@ -115,6 +116,10 @@ uses
   , DRagLint.Charts.Q.MainSequence in '..\..\src\charts\DRagLint.Charts.Q.MainSequence.pas'
   , DRagLint.Charts.Q.ArchDelta in '..\..\src\charts\DRagLint.Charts.Q.ArchDelta.pas'
   , DRagLint.CLI.Coverage in '..\..\src\cli\DRagLint.CLI.Coverage.pas'
+  , DRagLint.Report.TestResults in '..\..\src\report\DRagLint.Report.TestResults.pas' { v210 N20 }
+  , DRagLint.CLI.Tests in '..\..\src\cli\DRagLint.CLI.Tests.pas' { v210 N20: used by Charts.TestShow / Q.TestedBy }
+  , DRagLint.Ai.Credentials in '..\..\src\ai\DRagLint.Ai.Credentials.pas' { v220 AIDESC2: used by Charts.AskVerb }
+  , DRagLint.Ai.Describe in '..\..\src\ai\DRagLint.Ai.Describe.pas' { v220 AIDESC2: used by Charts.AskVerb }
   , DRagLint.Charts.Q.Risk in '..\..\src\charts\DRagLint.Charts.Q.Risk.pas'
   , DRagLint.Charts.Q.Hotspots in '..\..\src\charts\DRagLint.Charts.Q.Hotspots.pas'
   , DRagLint.Charts.Q.ChangeCoupling in '..\..\src\charts\DRagLint.Charts.Q.ChangeCoupling.pas'

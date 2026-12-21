@@ -53,7 +53,7 @@ function flow(world) {
   const pkg = require('../package.json');
   assert.ok(pkg.contributes.commands.some((c) => c.command === 'dragLint.showCommunities' && c.title === 'Show Communities'));
   assert.strictEqual(cm.COMMAND, 'dragLint.showCommunities');
-  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'extension.js'), 'utf8').includes('registerCommand(communities.COMMAND'), 'registered');
+  assert.ok(fs.readFileSync(path.join(__dirname, '..', 'extension.js'), 'utf8').includes("registerCommand('" + cm.COMMAND + "'"), 'registered');
   fs.rmSync(dir, { recursive: true, force: true });
   console.log('communities.test.js: all assertions passed');
 })().catch((e) => { fs.rmSync(dir, { recursive: true, force: true }); console.error(e); process.exit(1); });

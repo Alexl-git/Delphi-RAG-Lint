@@ -48,7 +48,7 @@ const
   CIdNone = 5;
   CIdBoth = 6;
   CIdUnknown = 7;
-  CExpectedTools = 28;  // 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st; 2.1: the 7 of DRagLint.MCP.CliTools
+  CExpectedTools = 43;  // INT21: live tools/list count (id text "28" kept for the parity labels); 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st; 2.1: the 7 of DRagLint.MCP.CliTools
 
 /// <summary>The `count` member of a facts answer (0 when the text is not a JSON object).</summary>
 function FactsCount(const pText: string): Integer;

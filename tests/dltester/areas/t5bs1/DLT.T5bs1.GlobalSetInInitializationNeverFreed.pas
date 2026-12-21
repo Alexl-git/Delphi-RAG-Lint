@@ -1,4 +1,5 @@
 unit DLT.T5bs1.GlobalSetInInitializationNeverFreed;
+// positive-control: global-set-in-initialization-never-freed
 
 /// <summary>Twin of tests\lint-project\global-set-in-initialization-never-freed\run_global_set_in_initialization_never_freed.ps1: the rule fires on exactly the four TRIGGER lines (message names GLeaked and its class), ships ON, and GLeaked goes silent once a finalization frees it while the other three stay.</summary>
 /// <remarks>5 Checks -> 5 tests. Fixtures copied to scratch; the finalization edit is a rewrite of the scratch copy followed by a re-index. Spawned engine. Category t5bs1.</remarks>

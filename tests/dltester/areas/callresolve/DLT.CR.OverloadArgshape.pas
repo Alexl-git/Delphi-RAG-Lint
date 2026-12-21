@@ -55,6 +55,7 @@ type
     /// <summary>The call site stays ambiguous.</summary>
     /// <param name="pFrom">Enclosing routine.</param>
     /// <param name="pCallee">Called name.</param>
+    [Test]
     [TestCase('DriveUnknown Ord(N) is an expression of unknown shape', 'DriveUnknown,Put')]
     [TestCase('DriveNamedStr a string literal may suit TMyInt as far as the resolver knows', 'DriveNamedStr,Tag')]
     [TestCase('DriveLogUnknown GetLevel + 1 is an expression of unknown shape', 'DriveLogUnknown,Log')]

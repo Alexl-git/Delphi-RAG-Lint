@@ -1,4 +1,5 @@
 unit DLT.T210psf14.ReadNeverAssigned;
+// positive-control: read-never-assigned
 
 /// <summary>Twin of run_read_never_assigned.ps1: read-never-assigned fires on exactly the five TRIGGER markers of uRnaDecl.pas (message names the global), stays silent on the twenty CONTROL markers, is ON by default and off under --disable, and once five exempting writes are turned into reads the five positive controls fire too.</summary>
 /// <remarks>One test per Check of the runner (same names, the per-marker Checks expanded); the scenario runs once in SetupFixture. The engine is SPAWNED (TT3.Go). The runner's own LineOf reads the ORIGINAL fixture, as here. Category t210psf14.</remarks>

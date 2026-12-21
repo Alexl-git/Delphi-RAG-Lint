@@ -46,7 +46,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DragLint.Plugin.CommandSearch,
-  DLT.Paths;
+  DLT.Paths,
+  DLT.Temp;
 
 const
   { The generated catalogue holds about 275 verbs today; fewer than this means the file was not read. }
@@ -157,7 +158,7 @@ begin
   Assert.AreEqual<Integer>(0, Length(ParseCatalogJson('{ not json')));
   Assert.AreEqual<Integer>(0, Length(ParseCatalogJson('[1,2]')));
   Assert.AreEqual<Integer>(0, Length(ParseCatalogJson('{"verbs":7,"menus":"x"}')));
-  Assert.AreEqual<Integer>(0, Length(LoadCatalog(TPath.Combine(TPath.GetTempPath, 'no-such-dl-n49.json'))));
+  Assert.AreEqual<Integer>(0, Length(LoadCatalog(TPath.Combine(TDLTemp.NewTestDir('V210n49CommandSearch', 'Json_InvalidGivesEmpty'), 'no-such-dl-n49.json'))));
 end;
 
 procedure TDLTV210n49CommandSearchTest.Search_Ranks;

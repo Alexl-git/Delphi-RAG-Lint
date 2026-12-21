@@ -46,21 +46,6 @@ type
   /// <summary>Every note of an index, in file and line order.</summary>
   TRationaleNotes = TArray<TRationaleNote>;
 
-/// <summary>Tests one comment against the marker rule.</summary>
-/// <param name="pComment">The comment as comment_facts stores it, delimiters included.</param>
-/// <param name="pMarker">The marker in capitals; '' when the result is False.</param>
-/// <param name="pText">The note text from the marker on, delimiters and closer removed, white space collapsed, at most 600
-/// characters, NOT yet masked.</param>
-/// <returns>True when the comment is a note. A comment with a review marker (dl:ok, dl:bk), one inside an autodoc block,
-/// and a TODO written by a tool (-oYADF, -cMM) are never notes.</returns>
-function RationaleMarker(const pComment: string; out pMarker, pText: string): Boolean;
-
-/// <summary>Replaces secret-looking tokens by ***.</summary>
-/// <param name="pText">Note text.</param>
-/// <returns>The text with the value of password / secret / token / key / credential assignments, the password of a URL, well
-/// known token shapes (AWS, GitHub, Slack, OpenAI-style keys, JWT) and long hex strings masked.</returns>
-function MaskSecrets(const pText: string): string;
-
 /// <summary>Reads every note of an index.</summary>
 /// <param name="pConn">An open read-only connection.</param>
 /// <param name="pMask">True masks secret-looking tokens (the default of the verb); a comment holding DL:UNMASK is kept as written.</param>
@@ -177,7 +162,7 @@ begin
   Result:= string.Join(' ', pText.Split([' ', #9, #10, #13], TStringSplitOptions.ExcludeEmpty));
 end;
 
-function RationaleMarker(const pComment: string; out pMarker, pText: string): Boolean;
+function RationaleMarker(const pComment: string; out pMarker, pText: string): Boolean;  // dl:ok too-many-exit-points@a6b8 -- REVIEWED 2026-12-21 v210 INT21h: guard clauses -- each Exit is one kind of comment that is never a note (review marker, autodoc block, tool TODO, no marker, empty text)
 begin
   Result:= False;
   pMarker:= '';
@@ -413,7 +398,7 @@ begin
     var Count: Integer:= 0;
     for var i: Integer:= 0 to High(pNotes) do
       if not Keep[i] and (pNotes[i].Marker = Marker) then Inc(Count);
-    if Count > 0 then Dropped:= Dropped + (if Dropped = '' then '' else ', ') + Format('%s %d', [Marker, Count]);
+    if Count > 0 then Dropped:= Dropped + (if Dropped = '' then '' else ', ') + Format('%s %d', [Marker, Count]);  // dl:ok concat-in-loop@24f5 -- REVIEWED 2026-12-21 v210 INT21h: one entry per marker class (9 at most)
   end;
   for var i: Integer:= 0 to High(pNotes) do
     if Keep[i] then Result:= Result + [pNotes[i]];
@@ -430,7 +415,7 @@ begin
   for var i: Integer:= 1 to Length(Escaped) do
     if Escaped[i] > LAST_ASCII then
     begin
-      Result:= Result + Copy(Escaped, Start, i - Start) + Format('\u%.4x', [Ord(Escaped[i])]);
+      Result:= Result + Copy(Escaped, Start, i - Start) + Format('\u%.4x', [Ord(Escaped[i])]);  // dl:ok concat-in-loop@676b -- REVIEWED 2026-12-21 v210 INT21h: one piece per non-ASCII character of one note text (rare, short)
       Start:= i + 1;
     end;
   Result:= Result + Copy(Escaped, Start, MaxInt) + '"';
@@ -457,11 +442,17 @@ end;
 
 function RationaleHtml(const pNotes: TRationaleNotes; pUnits: TDictionary<string, Boolean>): string;
 begin
-  var Items: string:= '';
-  for var Note: TRationaleNote in pNotes do
-    if pUnits.ContainsKey(Note.UnitName) then
-      Items:= Items + Format('<li class="note"><b>%s</b> %s <i>(%s line %d)</i></li>', [Note.Marker,
-        TNetEncoding.HTML.Encode(Note.Text), TNetEncoding.HTML.Encode(Note.UnitName), Note.Line]) + sLineBreak;
+  var Items: string;
+  var Builder: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var Note: TRationaleNote in pNotes do
+      if pUnits.ContainsKey(Note.UnitName) then
+        Builder.Append(Format('<li class="note"><b>%s</b> %s <i>(%s line %d)</i></li>', [Note.Marker,
+          TNetEncoding.HTML.Encode(Note.Text), TNetEncoding.HTML.Encode(Note.UnitName), Note.Line])).Append(sLineBreak);
+    Items:= Builder.ToString;
+  finally
+    Builder.Free;
+  end;
   if Items = '' then Exit('');
   Result:= '<style>#show-rationale:not(:checked) ~ ul.rationale{display:none}ul.rationale li.note{background:#fff8c4;list-style:none;margin:2px 0}</style>' +
     sLineBreak + '<p><input type="checkbox" id="show-rationale" checked> <label for="show-rationale">Show rationale</label> ' +

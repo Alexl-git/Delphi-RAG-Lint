@@ -105,7 +105,10 @@ begin
       if Line.TrimLeft.StartsWith('//') then
         Continue;
       for var M: TMatch in TRegEx.Matches(Line, '\[\s*Category\s*\(\s*''([^'']+)''\s*\)\s*\]') do
-        Result.Add(M.Groups[1].Value);
+        // one attribute may name several categories ('a,b'): the runner and DUnitX split them, so does this scan
+        for var C: string in M.Groups[1].Value.Split([',', ';']) do
+          if C.Trim <> '' then
+            Result.Add(C.Trim);
     end;
 end;
 

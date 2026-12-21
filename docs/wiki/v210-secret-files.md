@@ -16,7 +16,7 @@ drag-lint lint-all --db <db> --rule secret-value-in-config-file
 ```
 
 The key must END in a secret word after separators and case are dropped: `Password`, `db_password`, `Pwd`, `Passphrase`,
-`Secret`, `ClientSecret`, `Token`, `AccessToken`, `ApiKey`, `PrivateKey`, `AccessKey`, `MasterKey` ... `PasswordChar`,
+`Secret`, `ClientSecret`, `Token`, `AccessToken`, `ApiKey`, `PrivateKey`, `AccessKey`, a `Master...Key` name ... `PasswordChar`,
 `TokenType` and `Key` alone are not secrets. A password inside a connection string (`Password=x;`, `Pwd=x;`) counts the
 same. Shapes read: `Key=value` (ini, env, properties, yaml), `"Key": "value"` (one line of json), `<Key>value</Key>` and
 `Key="value"` (dproj / xml).
@@ -31,7 +31,7 @@ Silent (the value is not a stored secret, or the rule cannot judge it -- left to
 | encrypted or hashed | `enc:...`, `ENC(...)`, `dpapi...`, `$2a$...`, a 32+ character base64 / hex blob under a password name |
 | URL or path | `https://...`, `C:\...`, `./key.pem` |
 | prose | `Forgot your password?` (a `Token` key: a lower-case word or any text with a space) |
-| comment line | `; Password=old`, `# Password=old` |
+| comment line | `; Password=<value>`, `# Password=<value>` |
 
 One finding per line, column 1. The message names the key and never repeats the value. A config file has no comment
 syntax for `dl:ok`: move the secret out, or accept the finding with `--baseline`.
