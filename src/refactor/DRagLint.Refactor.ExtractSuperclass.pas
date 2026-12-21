@@ -146,6 +146,9 @@ const
   CRoutineKinds: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
   CFormExts: array[0..1] of string = ('.dfm', '.fmx');
   CKwGroup         = 4;      // the header regex's group of abstract / sealed / helper
+  CBuiltinTypes: array[0..21] of string = ('Integer', 'Cardinal', 'Int64', 'UInt64', 'Boolean', 'string', 'Byte', 'Word',
+    'Double', 'Single', 'Extended', 'Char', 'AnsiString', 'Pointer', 'Real', 'Currency', 'SmallInt', 'ShortInt',
+    'LongInt', 'LongWord', 'NativeInt', 'TObject');  // names the System unit always supplies: no uses entry is needed for them
 
 type
   /// <summary>One member of the class, as the index has it.</summary>
@@ -229,6 +232,7 @@ type
     procedure AddUnitsOfSymbol(pSet: TDictionary<string, Boolean>; pSymbol: Int64);
     procedure AddUnitsOfRange(pSet: TDictionary<string, Boolean>; pLo, pHi: Integer);
     procedure CollectPulledUnits(pDecl, pBody: TDictionary<string, Boolean>);
+    function DeclNeedsUnknownUnit: Boolean;
     function PullImplementations: TArray<string>;
     procedure PlanExistingUnit(var pPlan: TExtractSuperclassPlan);
     procedure CheckSourceUnitNames;
@@ -1364,6 +1368,34 @@ begin
     end;
 end;
 
+{ True when the pulled declarations may need a unit the index does not know (a library unit): an ancestor outside the
+  index, or a reference on a pulled declaration line that binds to nothing and is not a built-in type name. A pulled
+  declaration that names only built-ins and project symbols needs no library unit; a body may (that is the
+  implementation uses). }
+function TXsPlanner.DeclNeedsUnknownUnit: Boolean;
+begin
+  Result:= False;
+  for var A in FAncestors do
+    if A.SymbolId = 0 then Exit(True);
+  for var M in FMembers do
+  begin
+    if not M.Pulled or (M.StartLine = 0) then Continue;
+    var Q:= Query('SELECT r.name_text, COALESCE(NULLIF(c.target_symbol_id, 0), r.symbol_id, 0), COALESCE(r.external_target, '''') ' +
+      'FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id WHERE r.file_id = :a AND r.start_line BETWEEN :b AND :c',
+      [FFileId, M.StartLine, M.EndLine]);
+    try
+      while not Q.Eof do
+      begin
+        if (Q.Fields[1].AsLargeInt = 0) and not MatchText(Q.Fields[0].AsString, CBuiltinTypes)
+          and not Q.Fields[2].AsString.StartsWith('System.@intrinsic', True) then Exit(True);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
 procedure TXsPlanner.PlanExistingUnit(var pPlan: TExtractSuperclassPlan);
 begin
   var Tgt:= TMaskedSource.Create(FTargetPath);
@@ -1393,11 +1425,12 @@ begin
     var NeedBody:= TDictionary<string, Boolean>.Create;
     try
       CollectPulledUnits(NeedDecl, NeedBody);
+      var UnknownInDecl:= DeclNeedsUnknownUnit;
       for var U in SrcIf do
       begin
         var Known:= UnitFileId(U) <> 0;
-        var InDecl:= not Known or NeedDecl.ContainsKey(LowerCase(U));
-        var InBody:= NeedBody.ContainsKey(LowerCase(U));
+        var InDecl:= if Known then NeedDecl.ContainsKey(LowerCase(U)) else UnknownInDecl;
+        var InBody:= not Known or NeedBody.ContainsKey(LowerCase(U));  { a library unit a body may need cannot be ruled out }
         if SameText(U, FReq.BaseUnit) or MatchText(U, TgtIf) or not (InDecl or InBody) then Continue;
         if not InDecl then
         begin

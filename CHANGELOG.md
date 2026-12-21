@@ -3,6 +3,10 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.3.0 -- unreleased
+
+- **extract-superclass** (`--base-unit` into an existing unit): a unit the target already lists in its implementation uses and only the pulled method bodies need (for example System.SysUtils) is planned, no longer refused with `unparsed-shape`; a unit the pulled declarations need and the target lists in its implementation uses only is still refused.
+
 ## v2.2.0 -- unreleased
 
 - **lsp edges** (experimental): after `typefacts`, `index` binds the call sites its own resolver left unbound from the DelphiLSP answers (new last stage `lsp-edges`; column `call_edges.resolved_by`, added only with the first such edge). `query find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged `[lsp]` / `"resolved_by": "lsp"`; new flag `--dl-only` (MCP `dl_only`) answers from the DL edges alone. Without a typefacts sidecar nothing changes. Resolver version moves with the 2.2 bump; no re-parse.
