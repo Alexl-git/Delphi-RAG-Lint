@@ -1914,7 +1914,7 @@ begin
       Inc(i);
       Result.LspTypeFactsBudgetMs:= StrToIntDef(ParamStr(i), -1);
       if Result.LspTypeFactsBudgetMs < 0 then
-        raise Exception.CreateFmt('--typefacts-budget-ms must be a non-negative whole number of milliseconds, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception -- ParseArgs' contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
+        raise Exception.CreateFmt('--typefacts-budget-ms must be a non-negative whole number of milliseconds, got: %s', [ParamStr(i)]);  // dl:ok raise-bare-exception@f3b0 -- REVIEWED 2026-12-21 LZ22-2: ParseArgs contract: every bad argument raises Exception, DoRun maps it to exit 3 (cf. --merge-budget-ms)
     end
     else if A = '--no-exception-facts' then Result.LspNoExceptionFacts:= True
     else if (A = '--merge-budget-ms') and (i < ParamCount) then
@@ -16766,12 +16766,14 @@ var
 /// <remarks>Text: `lint: <done>/<total> files (<pct>%), current: <file>`. Pinned by DLTester v220lintdirhb.</remarks>
 procedure LintDirHeartbeat(ADone, ATotal: Integer; const ACurrent: string; var ALastBeat: Int64);
 begin
-  var Secs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_LINT_HEARTBEAT_SECS'), 10);
+  const CDefaultBeatSecs = 10;
+  const CPercentFull = 100;
+  var Secs: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_LINT_HEARTBEAT_SECS'), CDefaultBeatSecs);
   var Now64: Int64:= TStopwatch.GetTimeStamp;
   if (Now64 - ALastBeat) < Secs * TStopwatch.Frequency then Exit;
   ALastBeat:= Now64;
   Writeln(ErrOutput, Format('lint: %d/%d files (%d%%), current: %s',
-    [ADone, ATotal, (if ATotal > 0 then (ADone * 100) div ATotal else 0), ACurrent]));
+    [ADone, ATotal, (if ATotal > 0 then (ADone * CPercentFull) div ATotal else 0), ACurrent]));
   Flush(ErrOutput);
 end; // procedure
 procedure TraceLintChecker(const AName: string);
@@ -18216,7 +18218,12 @@ begin
       if LintDirMode then LintDirHeartbeat(DirDone, DirTotal, PerFile, DirBeat);
       var Cfg: TLintConfig;
       if LintDirMode and DirCfgDone then Cfg:= DirCfg
-      else begin Cfg:= LoadLintConfig(AArgs); DirCfg:= Cfg; DirCfgDone:= LintDirMode; end;
+      else
+      begin
+        Cfg:= LoadLintConfig(AArgs);
+        DirCfg:= Cfg;
+        DirCfgDone:= LintDirMode;
+      end;
       TraceLintChecker('store-resolve');
       { THE STORE IS RESOLVED ONCE, HERE, FOR EVERY PER-FILE CHECKER BELOW.
 
@@ -18274,7 +18281,10 @@ begin
       if FlowDb = '' then
       begin
         if not (LintDirMode and DirConsumersDone) then
-        begin DirConsumers:= ResolveConsumerDbs(AArgs); DirConsumersDone:= LintDirMode; end;
+        begin
+          DirConsumers:= ResolveConsumerDbs(AArgs);
+          DirConsumersDone:= LintDirMode;
+        end;
         for var FlowC: string in DirConsumers do
           if TFile.Exists(FlowC) and DbContainsFile(FlowC, FlowAbs) then
           begin FlowDb:= FlowC; Break; end;
@@ -18370,7 +18380,12 @@ begin
         begin
           FlowLibStore:= OpenLibraryStoreIfCurrent(FlowLibDb, FlowLibWhy);
           if FlowLibWhy <> '' then EmitStatusLine(AArgs, 'WARNING: ' + FlowLibWhy);
-          if LintDirMode then begin DirLibStore:= FlowLibStore; DirLibDb:= FlowLibDb; DirLibDone:= True; end;
+          if LintDirMode then
+          begin
+            DirLibStore:= FlowLibStore;
+            DirLibDb:= FlowLibDb;
+            DirLibDone:= True;
+          end;
         end;
         if FlowLibStore <> nil then FlowLibUsed:= FlowLibDb;
       end;
@@ -27795,10 +27810,10 @@ begin
         for var K:= 0 to Sccs.Count - 1 do
           if IsCopyOnlyGroup(Sccs[K], CopyUnits) then Order:= Order + [K];
         Writeln(CycleCountLine(ProjectGroups, Sccs.Count - ProjectGroups));
-        for var Pos:= 0 to High(Order) do
+        for var OrderIdx:= 0 to High(Order) do
         begin
-          i:= Order[Pos];
-          if (Pos = ProjectGroups) and (ProjectGroups < Sccs.Count) then Writeln(CCycleCopyHeading);
+          i:= Order[OrderIdx];
+          if (OrderIdx = ProjectGroups) and (ProjectGroups < Sccs.Count) then Writeln(CCycleCopyHeading);
           var Comp:= Sccs[i];
           var HasIntf:= False;
           for var A in Comp do

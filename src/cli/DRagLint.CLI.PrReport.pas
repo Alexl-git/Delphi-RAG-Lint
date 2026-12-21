@@ -43,7 +43,9 @@ implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils,
-  DRagLint.Report.TeamBundle, DRagLint.Site.PrReport, DRagLint.Query.Vcs, DRagLint.CLI.Coverage;
+  DRagLint.Report.TeamBundle,
+  DRagLint.Site.PrReport, // dl:unit DRagLint.Site.PrReport accepted
+  DRagLint.Query.Vcs, DRagLint.CLI.Coverage;
 
 const
   VERB_NAME = 'pr-report';
