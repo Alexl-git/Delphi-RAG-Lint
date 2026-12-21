@@ -171,6 +171,7 @@ uses
   DragLint.Plugin.CliAsync in '..\..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
   DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
+  DragLint.Plugin.ExtractConstSpec in '..\..\src\delphi-plugin\DragLint.Plugin.ExtractConstSpec.pas',
   DragLint.Plugin.RefactorDialog in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialog.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
@@ -426,7 +427,8 @@ uses
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
   DLT.Area.V210doclinks in 'areas\v210doclinks\DLT.Area.V210doclinks.pas',
   DLT.Area.V210prreport in 'areas\v210prreport\DLT.Area.V210prreport.pas',
-  DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas';
+  DLT.Area.V210refdlg in 'areas\v210refdlg\DLT.Area.V210refdlg.pas',
+  DLT.Area.V210refxc in 'areas\v210refxc\DLT.Area.V210refxc.pas';
 
 const
   EXIT_FAILED = 1;

@@ -43,13 +43,13 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Extract Constant (literal at cursor)...",
-      "steps": ["Put the caret on a number or string literal in the editor", "drag-lint > Refactor > Extract Constant (literal at cursor)...", "Edit the proposed name in the prompt and press OK; the engine report (replaced and left occurrences) is shown"]
+      "steps": ["Put the caret on a number or string literal in the editor", "drag-lint > Refactor > Extract Constant (literal at cursor)...", "Edit the proposed name in the dialog and press Preview to see every replaced occurrence, then Apply"]
     },
     {
       "type": "ide-context",
       "host": "Editor",
       "caption": "drag-lint > Extract Constant (literal at cursor)...",
-      "steps": ["Put the caret on a number or string literal", "Right-click in the editor, open the drag-lint submenu and choose Extract Constant (literal at cursor)...", "Edit the proposed name in the prompt and press OK"]
+      "steps": ["Put the caret on a number or string literal", "Right-click in the editor, open the drag-lint submenu and choose Extract Constant (literal at cursor)...", "Edit the proposed name in the dialog, press Preview, then Apply"]
     }
   ],
   "audience": "both",
