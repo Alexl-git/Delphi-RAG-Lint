@@ -196,6 +196,14 @@ begin
   Result:= Default(TGateOutcome);
   GGateVerb:= if pReq.Verb <> '' then pReq.Verb else GGateVerb;
   GRsVars  := pReq.RsVars;
+  { 2.2 D07: a new file that exists refuses before the scratch build (ApplyGated checks it again, on the same terms) }
+  for var F in pReq.NewFiles do
+    if TFile.Exists(F.Path) or TDirectory.Exists(F.Path) then
+    begin
+      Result.Refusal:= CGateFileExists;
+      Result.Detail := Format('the rewrite creates %s, which exists already; nothing written', [F.Path]);
+      Exit;
+    end;
   if not CompilerAvailable then
   begin
     Result.Refusal:= CGateCompilerUnavailable;

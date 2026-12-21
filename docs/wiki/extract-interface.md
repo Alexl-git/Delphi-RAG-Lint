@@ -49,6 +49,8 @@ drag-lint extract-interface --class TCircle,TSquare --name IShape --own-unit Sha
 
 Left out: `names-source-type`, a member whose declaration names a type or constant of a source unit (the class included): the new unit cannot use the source unit back. Refused: `own-unit-exists` (the file, or a unit of that name in the index), `own-unit-package` (a `.dpk` lists `contains`, not `uses`), `own-unit-project-shape` (no main source, a class in the `.dpr` itself, a `.dpr` without a uses clause, a `.dproj` without `</Project>`), `own-unit-no-uses-place`. Exit 2: a name that is not a (dotted) identifier, `--own-unit` with `--retype-consumer`. JSON adds `own_unit{name,path,text,uses[],uses_copied_for,project_note}` and `files[{path,change: new|edit,edits[{line,before,after}]}]`. `--apply` writes the new file and the edits through the same two gates; a rollback deletes the new file.
 
+`--preview-json` of a several-file plan (several classes, `--own-unit`) lists every file `--apply` writes: the new unit as a created file (`"created": true`, one hunk whose `+` lines are its whole text), the source units, `.dpr` and `.dproj` as ordinary hunks. A new path that exists by the time the gate runs is refused `file-exists` before any build, nothing written; recovery.txt names each new file (`new: <path>`).
+
 ## Second step: retype one consumer
 
 ```

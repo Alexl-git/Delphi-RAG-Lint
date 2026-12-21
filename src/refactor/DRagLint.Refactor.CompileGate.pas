@@ -38,6 +38,9 @@ const
   /// rewritten unit (a unit outside the project, or a same-named unit found first on its search path), so it proves
   /// nothing for the rewrite; rolled back.</summary>
   CGateNotCompiled = 'not-compiled';
+  /// <summary>Refusal kind (2.2 D07): a file the rewrite would CREATE (TGateRequest.NewFiles) exists already, is named
+  /// twice, or is also a changed file. Checked first: no build runs, nothing is written.</summary>
+  CGateFileExists = 'file-exists';
 
 type
   /// <summary>Raised inside a gated run once a stand-down request (the maintenance control
@@ -195,7 +198,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TGateFile = record
-    /// <summary>The file, absolute. It must exist; a new file has no place in this record.</summary>
+    /// <summary>The file, absolute. In TGateRequest.Files it must exist; in TGateRequest.NewFiles it must NOT (2.2 D07).</summary>
     Path: string;
     /// <summary>Its full new content.</summary>
     Bytes: TBytes;
@@ -226,9 +229,11 @@ type
     LogDir: string;
     /// <summary>The rewrite.</summary>
     Files: TArray<TGateFile>;
-    /// <summary>2.1 (extract-interface --own-unit): files the rewrite CREATES. None may exist (else the write is refused,
-    /// nothing written); they are written before Files, carry the build proof like a changed source, and are deleted
-    /// again by a rollback. nil = none.</summary>
+    /// <summary>2.1 (extract-interface --own-unit): files the rewrite CREATES (any kind: a .pas, its .dfm, ...). 2.2 D07:
+    /// one that exists, is named twice or is also in Files refuses CGateFileExists before any build (nothing written).
+    /// They are written after the baseline build and before Files (missing folders are made), a .pas carries the build
+    /// proof like a changed source, recovery.txt names each ("new: path"), and a rollback deletes them and the folders
+    /// made for them -- and nothing else. Preview them with Preview.PreviewAddCreate (same bytes). nil = none.</summary>
     NewFiles: TArray<TGateFile>;
     /// <summary>Optional repair pass; nil = none.</summary>
     Repair: TGateRepairFunc;
@@ -1334,9 +1339,13 @@ begin
   ForceDirectories(pDir);  // dl:ok ignored-must-use-result@9e30 -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
 end;
 
-// The backups of pChanged (NextBackupName siblings) and the recovery.txt block, before any write.
-procedure BackUpChanged(const pChanged: TArray<string>; const pProjectDir, pHeader: string; var pTx: TApplyTransaction);
+// The backups of pChanged (NextBackupName siblings) and the recovery.txt block, before any write. 2.2 D07: the block
+// also names every file the run CREATES ("new: <path> (delete it to undo)"), so a hand recovery knows what to remove;
+// pTx.Backups keeps the backup lines only.
+procedure BackUpChanged(const pChanged, pNew: TArray<string>; const pProjectDir, pHeader: string; var pTx: TApplyTransaction);
 begin
+  var NewLines: TArray<string>:= nil;
+  for var P in pNew do NewLines:= NewLines + [Format('new: %s (delete it to undo)', [P])];
   for var P in pChanged do
   begin
     var B:= NextBackupName(P);
@@ -1351,7 +1360,7 @@ begin
     pTx.RecoveryBefore:= TFile.ReadAllBytes(pTx.RecoveryPath);  // dl:ok taint-path-traversal@dba5 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
     pTx.RecoveryStamp := TFile.GetLastWriteTimeUtc(pTx.RecoveryPath);
   end;
-  AppendRecoveryBlock(pProjectDir, pHeader, pTx.Backups);
+  AppendRecoveryBlock(pProjectDir, pHeader, pTx.Backups + NewLines);
 end;
 
 // Deletes pPath; a file that is not there is fine, any other failure raises.
@@ -1455,7 +1464,7 @@ begin
         if TFile.Exists(P) then raise EInOutError.CreateFmt('the new unit''s file already exists: %s', [P]);
         Staged.AddOrSetValue(LowerCase(P), pStaged(P));
       end;
-      if not pNoBackup then BackUpChanged(Changed.ToArray, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
+      if not pNoBackup then BackUpChanged(Changed.ToArray, News, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
       Writes:= 0;
       for var P in News do
       begin
@@ -1642,8 +1651,17 @@ begin
     end;
     for var F in pReq.NewFiles do
     begin
+      var Key:= LowerCase(ExpandFileName(F.Path));
+      { 2.2 D07: a new file that exists, is named twice or is also changed refuses before any build or write }
+      if Wanted.ContainsKey(Key) or TFile.Exists(F.Path) or TDirectory.Exists(F.Path) then
+      begin
+        Outcome.Refusal:= CGateFileExists;
+        Outcome.Detail := Format('the rewrite creates %s, which %s; nothing written', [F.Path,
+          if Wanted.ContainsKey(Key) then 'it also names as another file' else 'exists already']);
+        Exit(Outcome);
+      end;
       Created:= Created + [F.Path];
-      Wanted.AddOrSetValue(LowerCase(ExpandFileName(F.Path)), F.Bytes);
+      Wanted.AddOrSetValue(Key, F.Bytes);
     end;
     try
       if not CompilerAvailable then

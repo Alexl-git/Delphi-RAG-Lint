@@ -143,7 +143,9 @@ type
   TRefactorPreviewFile = record
     /// <summary>The file's path.</summary>
     Path: string;
-    /// <summary>ansi | utf8 | utf8-bom | utf16-bom.</summary>
+    /// <summary>"created": true -- the apply creates the file (2.2 D07); False when the key is absent.</summary>
+    Created: Boolean;
+    /// <summary>ansi | utf8 | utf8-bom | utf16-bom | binary-dfm.</summary>
     Encoding: string;
     /// <summary>crlf | lf.</summary>
     LineBreak: string;
@@ -243,7 +245,7 @@ function PreviewBanner(const pDoc: TRefactorPreviewDoc; pExitCode: Integer): str
 
 /// <summary>The file list row of one previewed file.</summary>
 /// <param name="pFile">The file.</param>
-/// <returns>'&lt;name&gt;  (N hunk(s), +A -R)'.</returns>
+/// <returns>'&lt;name&gt;  (N hunk(s), +A -R)'; a created file (2.2 D07): '&lt;name&gt;  (new, +A)'.</returns>
 function PreviewFileCaption(const pFile: TRefactorPreviewFile): string;
 
 /// <summary>The memo text of one previewed file: every hunk under its '@@ -os,ol +ns,nl @@' header.</summary>
@@ -428,6 +430,7 @@ function ParseFile(const pObj: TJSONObject): TRefactorPreviewFile;
 begin
   Result:= Default(TRefactorPreviewFile);
   Result.Path:= StrOf(pObj, 'path');
+  Result.Created:= pObj.GetValue('created') is TJSONTrue;
   Result.Encoding:= StrOf(pObj, 'encoding');
   Result.LineBreak:= StrOf(pObj, 'line_break');
   var Arr: TJSONValue:= pObj.GetValue('hunks');
@@ -518,6 +521,7 @@ begin
     for var L: string in H.Text.Split([#10]) do
       if L.StartsWith('+') then Inc(Added)
       else if L.StartsWith('-') then Inc(Removed);
+  if pFile.Created then Exit(Format('%s  (new, +%d)', [ExtractFileName(pFile.Path), Added]));
   Result:= Format('%s  (%d hunk(s), +%d -%d)', [ExtractFileName(pFile.Path), Length(pFile.Hunks), Added, Removed]);
 end;
 

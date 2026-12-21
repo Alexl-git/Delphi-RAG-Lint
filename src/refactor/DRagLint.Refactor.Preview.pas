@@ -9,7 +9,8 @@ unit DRagLint.Refactor.Preview;
 //     "target":    "<what the verb acts on: qname, unit, file:line ...>",
 //     "refused":   { "code": "<named refusal>", "reason": "<one sentence>" },   -- ONLY when refused
 //     "files":     [ { "path": "<absolute path>",
-//                      "encoding": "ansi | utf8 | utf8-bom | utf16-bom",
+//                      "created": true,                                      -- ONLY for a file the apply CREATES (2.2 D07)
+//                      "encoding": "ansi | utf8 | utf8-bom | utf16-bom | binary-dfm",
 //                      "line_break": "crlf | lf",
 //                      "hunks": [ { "old_start": n, "old_lines": n, "new_start": n, "new_lines": n,
 //                                   "text": "<unified hunk body: lines prefixed ' ' / '-' / '+', joined by \n>" } ] } ],
@@ -26,6 +27,14 @@ unit DRagLint.Refactor.Preview;
 //    inserts AFTER old line old_start (0 = at the top); likewise new_start for new_lines = 0 (GNU unified rule).
 //  * Context: PREVIEW_CONTEXT_LINES (3) around each change; hunks closer than 2 * context are merged.
 //  * The preview writes nothing: no file, no .bak, no scratch, no index row.
+//  * 2.2 D07 (additive; the schema id stays refactor-preview/1, consumers ignore keys they do not know):
+//    - A file the apply CREATES carries "created": true and exactly one hunk: old_start 0, old_lines 0, new_start 1,
+//      every line '+'. Its old text is NO lines (not one empty line): TryApplyPreviewHunks(.., pCreated = True). The
+//      path must not exist: a preview naming an existing path as created is refused file-exists. A file that is not
+//      created has no "created" key (every pre-2.2 document is unchanged).
+//    - A binary .dfm (old or new bytes start with $FF or 'TPF0') has encoding "binary-dfm": its hunks diff the TEXT
+//      form (ObjectBinaryToText / ObjectResourceToText); the written bytes are that text converted back
+//      (ObjectTextToResource when the bytes start with $FF, else ObjectTextToBinary). line_break is that of the text.
 // ---------------------------------------------------------------------------
 
 interface
@@ -49,6 +58,10 @@ const
   PREVIEW_REFUSE_OVERLAP = 'overlapping-edits';
   /// <summary>Refusal code: an edit targets a file that does not exist.</summary>
   PREVIEW_REFUSE_MISSING_FILE = 'missing-file';
+  /// <summary>Refusal code (2.2 D07): a file the plan would CREATE exists already.</summary>
+  PREVIEW_REFUSE_FILE_EXISTS = 'file-exists';
+  /// <summary>The encoding name of a binary .dfm (2.2 D07): its hunks show the text form.</summary>
+  PREVIEW_ENCODING_BINARY_DFM = 'binary-dfm';
   /// <summary>Exit code of a preview that is not refused.</summary>
   PREVIEW_EXIT_OK = 0;
   /// <summary>Exit code of a refused preview (the refactor verbs' refusal code).</summary>
@@ -78,7 +91,9 @@ type
   TPreviewFile = record
     /// <summary>The file's path as the plan names it (absolute for every wired verb).</summary>
     Path: string;
-    /// <summary>ansi | utf8 | utf8-bom | utf16-bom (TextFileEncodingName); the written bytes keep it.</summary>
+    /// <summary>2.2 D07: True = the apply CREATES the file (JSON "created": true; one all-'+' hunk from line 0).</summary>
+    Created: Boolean;
+    /// <summary>ansi | utf8 | utf8-bom | utf16-bom (TextFileEncodingName), or binary-dfm; the written bytes keep it.</summary>
     Encoding: string;
     /// <summary>crlf | lf -- the line break the written file uses between all lines.</summary>
     LineBreak: string;
@@ -150,10 +165,12 @@ function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTE
 /// <param name="pHunks">Hunks from a preview of that text.</param>
 /// <param name="pLineBreak">The file's line_break: 'crlf' or 'lf'.</param>
 /// <param name="pNew">Out: the new text, lines joined by pLineBreak.</param>
+/// <param name="pCreated">2.2 D07: the file's "created" flag. True = the old text is NO lines (pOld is ignored), so
+/// the '+' lines alone, joined by pLineBreak, are the new text.</param>
 /// <returns>False when a context or removed line does not match pOld (the preview is stale); pNew is then ''.</returns>
 /// <remarks>Pure.</remarks>
 function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;  // dl:ok unused-public-symbol@b73b -- refactor-preview/1 contract API: the consumers' hunk applier (F02 / F13), pinned by DLTester v210refprev
-  out pNew: string): Boolean;
+  out pNew: string; pCreated: Boolean = False): Boolean;
 
 /// <summary>The preview of a TTextEdit plan: the edits applied in memory exactly as TTextEditApplier.Apply would.</summary>
 /// <param name="pPreview">The document to fill (from TRefactorPreview.Make).</param>
@@ -169,8 +186,18 @@ procedure PreviewAddEdits(var pPreview: TRefactorPreview; const pEdits: TArray<T
 /// <param name="pPreview">The document to fill.</param>
 /// <param name="pPath">The existing file the apply would rewrite.</param>
 /// <param name="pNewBytes">Its full new content, already encoded, exactly as the apply would write it.</param>
-/// <remarks>Reads pPath, writes nothing. A missing file refuses with PREVIEW_REFUSE_MISSING_FILE.</remarks>
+/// <remarks>Reads pPath, writes nothing. A missing file refuses with PREVIEW_REFUSE_MISSING_FILE. A binary .dfm (old
+/// or new bytes) is listed as PREVIEW_ENCODING_BINARY_DFM with hunks over its text form (2.2 D07).</remarks>
 procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
+
+/// <summary>The preview of a file the apply CREATES (2.2 D07): Created = True, one hunk (old 0,0; every line '+').</summary>
+/// <param name="pPreview">The document to fill.</param>
+/// <param name="pPath">The file the apply would create; it must not exist.</param>
+/// <param name="pNewBytes">Its full content, already encoded, exactly as the apply (CompileGate NewFiles) writes it.</param>
+/// <remarks>Reads nothing but the path's existence, writes nothing. An existing path refuses with
+/// PREVIEW_REFUSE_FILE_EXISTS (files = []); a second create of the same path refuses likewise. Encoding and line break
+/// are read from the bytes (a binary .dfm: binary-dfm, hunk over the text form). Empty bytes: one hunk of one '+' line.</remarks>
+procedure PreviewAddCreate(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
 
 /// <summary>The apply command line of a preview: the given arguments with --preview-json replaced by --apply.</summary>
 /// <param name="pExe">The engine path (argv[0]).</param>
@@ -255,6 +282,7 @@ begin
       var FO: TJSONObject:= TJSONObject.Create;
       FA.AddElement(FO);
       FO.AddPair('path', F.Path);
+      if F.Created then FO.AddPair('created', TJSONTrue.Create);
       FO.AddPair('encoding', F.Encoding);
       FO.AddPair('line_break', F.LineBreak);
       var HA: TJSONArray:= TJSONArray.Create;
@@ -455,7 +483,7 @@ begin
 end;
 
 function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;
-  out pNew: string): Boolean;
+  out pNew: string; pCreated: Boolean): Boolean;
 var
   OldLines: TArray<string>;
   Outp    : TList<string>;
@@ -463,7 +491,8 @@ var
 begin
   pNew:= '';
   Result:= False;
-  OldLines:= SplitPreviewLines(pOld);
+  OldLines:= nil;
+  if not pCreated then OldLines:= SplitPreviewLines(pOld);
   Outp:= TList<string>.Create;
   try
     Pos:= 0;
@@ -561,9 +590,47 @@ begin
   end;
 end;
 
+/// <summary>True for the bytes of a binary .dfm: a .dfm path whose bytes start with the resource header ($FF $0A) or
+/// the 'TPF0' signature (the extension keeps a UTF-16 BOM, $FF $FE, of any other file out).</summary>
+function IsBinaryDfmBytes(const pPath: string; const pBytes: TBytes): Boolean;
+const
+  RES_FIRST = $FF;
+  RES_SECOND = $0A;
+  SIG_LEN = 4;
+begin
+  if not SameText(ExtractFileExt(pPath), '.dfm') then Exit(False);
+  if (Length(pBytes) >= 2) and (pBytes[0] = RES_FIRST) and (pBytes[1] = RES_SECOND) then Exit(True);
+  Result:= (Length(pBytes) >= SIG_LEN) and (TEncoding.ASCII.GetString(pBytes, 0, SIG_LEN) = 'TPF0');
+end;
+
+/// <summary>The text form of a binary .dfm (ObjectResourceToText for the resource format, else ObjectBinaryToText).</summary>
+function DfmBinaryText(const pBytes: TBytes): string;
+begin
+  var InS:= TBytesStream.Create(pBytes);
+  var OutS:= TBytesStream.Create;
+  try
+    if pBytes[0] = $FF then ObjectResourceToText(InS, OutS) else ObjectBinaryToText(InS, OutS);
+    Result:= TEncoding.UTF8.GetString(OutS.Bytes, 0, OutS.Size);
+  finally
+    OutS.Free;
+    InS.Free;
+  end;
+end;
+
+/// <summary>The bytes as preview text and the encoding name the preview shows for them.</summary>
+function PreviewTextOf(const pPath: string; const pBytes: TBytes; out pEncoding: string): string;
+begin
+  if IsBinaryDfmBytes(pPath, pBytes) then
+  begin
+    pEncoding:= PREVIEW_ENCODING_BINARY_DFM;
+    Exit(DfmBinaryText(pBytes));
+  end;
+  pEncoding:= TextFileEncodingName(TTextFileFormat.Decode(pBytes, Result));
+end;
+
 procedure PreviewAddRewrite(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
 var
-  OldText, NewText: string;
+  OldEnc, NewEnc: string;
 begin
   if pPreview.IsRefused then Exit;
   if not TFile.Exists(pPath) then
@@ -571,9 +638,38 @@ begin
     pPreview.Refuse(PREVIEW_REFUSE_MISSING_FILE, Format('%s does not exist', [pPath]));
     Exit;
   end;
-  var Fmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(pPath), OldText);  // dl:ok taint-path-traversal@1dee -- pPath is the file a refactor verb rewrites (from its own plan / the index), read only to diff it; the chain via TStudioEnv registry roots is the index's provenance, not user input
-  TTextFileFormat.Decode(pNewBytes, NewText);
-  AddFile(pPreview, pPath, TextFileEncodingName(Fmt), OldText, NewText);
+  var OldText:= PreviewTextOf(pPath, TFile.ReadAllBytes(pPath), OldEnc);  // dl:ok taint-path-traversal@1dee -- pPath is the file a refactor verb rewrites (from its own plan / the index), read only to diff it; the chain via TStudioEnv registry roots is the index's provenance, not user input
+  var NewText:= PreviewTextOf(pPath, pNewBytes, NewEnc);
+  AddFile(pPreview, pPath, if NewEnc = PREVIEW_ENCODING_BINARY_DFM then NewEnc else OldEnc, OldText, NewText);
+end;
+
+procedure PreviewAddCreate(var pPreview: TRefactorPreview; const pPath: string; const pNewBytes: TBytes);
+var
+  Enc: string;
+begin
+  if pPreview.IsRefused then Exit;
+  var Twice: Boolean:= False;
+  for var Prior: TPreviewFile in pPreview.Files do
+    if SameText(ExpandFileName(Prior.Path), ExpandFileName(pPath)) then Twice:= True;
+  if Twice or TFile.Exists(pPath) or TDirectory.Exists(pPath) then
+  begin
+    pPreview.Refuse(PREVIEW_REFUSE_FILE_EXISTS, Format('the plan creates %s, which %s', [pPath,
+      if Twice then 'it also names as another file' else 'exists already']));
+    Exit;
+  end;
+  var Text:= PreviewTextOf(pPath, pNewBytes, Enc);
+  var Lines:= SplitPreviewLines(Text);
+  var H: TPreviewHunk:= Default(TPreviewHunk);
+  H.NewStart:= 1;
+  H.NewLines:= Length(Lines);
+  H.Text    := OP_INSERT + string.Join(#10 + OP_INSERT, Lines);
+  var F: TPreviewFile:= Default(TPreviewFile);
+  F.Path     := pPath;
+  F.Created  := True;
+  F.Encoding := Enc;
+  F.LineBreak:= LineBreakName(Text);
+  F.Hunks    := [H];
+  pPreview.Files:= pPreview.Files + [F];
 end;
 
 /// <summary>One argument as a command-line token.</summary>
