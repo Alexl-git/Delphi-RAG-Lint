@@ -1,0 +1,13 @@
+autotest__run_fieldrepo_csv	the test runner builds (gated dcc)	TDLT4e1FieldrepoCsvTest.TT4e1FieldrepoCsvCheck	exe	check-for-check
+autotest__run_fieldrepo_csv	the test exe exists	TDLT4e1FieldrepoCsvTest.TT4e1FieldrepoCsvCheck	exe	check-for-check
+autotest__run_fieldrepo_csv	exit 0 and fail=0	TDLT4e1FieldrepoCsvTest.TT4e1FieldrepoCsvCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray	the test runner builds (gated dcc)	TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray	the test exe exists	TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray	no unexpected SKIP line	TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray	a summary line (the runner did not crash)	TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck	exe	check-for-check
+autotest__run_fieldrepo_paramarray	exit 0 and fail=0	TDLT4e1FieldrepoParamarrayTest.TT4e1FieldrepoParamarrayCheck	exe	check-for-check
+autotest__run_fieldrepo_seed	the test runner builds (gated dcc)	TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck	exe	check-for-check
+autotest__run_fieldrepo_seed	the test exe exists	TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck	exe	check-for-check
+autotest__run_fieldrepo_seed	no unexpected SKIP line	TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck	exe	check-for-check
+autotest__run_fieldrepo_seed	a summary line (the runner did not crash)	TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck	exe	check-for-check
+autotest__run_fieldrepo_seed	exit 0 and fail=0	TDLT4e1FieldrepoSeedTest.TT4e1FieldrepoSeedCheck	exe	check-for-check
