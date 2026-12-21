@@ -17093,7 +17093,7 @@ end;
 /// or --apply with no project to build and no --no-compile-gate.</returns>
 /// <remarks>--apply is gated like extract-method: by --project, else the database's own project, else the project that
 /// names the source file; --no-compile-gate writes unbuilt. The verb listens for a stand-down while it writes.</remarks>
-function DoMoveMember(const AArgs: TArgs): Integer;
+function DoMoveMember(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@26a3 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 begin
   if AArgs.Plan and AArgs.Apply then
   begin
@@ -25254,7 +25254,7 @@ end;
 
 { Lane 144 item 3: the tail every rename path shares. --plan reports and exits 0; a dry run lists the proved edits and
   notes the rest; --apply refuses whatever is not proved, exit 2, and writes only through the compile gate. }
-function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@592f -- REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity
+function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@ebfd, cyclomatic-complexity@e423 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 const
   CRefused = 'ERROR: cannot rename -- ';
 begin

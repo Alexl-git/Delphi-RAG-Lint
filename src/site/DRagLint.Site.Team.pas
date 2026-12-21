@@ -19,7 +19,7 @@ unit DRagLint.Site.Team;
 interface
 
 uses
-  System.SysUtils;
+  System.SysUtils; // dl:unit System.SysUtils accepted -- PathDelim is the path-separator const that travels with the file-name routines this unit calls
 
 const
   /// <summary>The marker file a generated folder holds.</summary>
@@ -507,7 +507,7 @@ begin
   var Step:= AxisStep(Top);
   for var I:= 0 to Count - 1 do
   begin
-    Xs[I]:= XOf(I, Count, PLOT_LEFT + DOT_R, PLOT_RIGHT - DOT_R);
+    Xs[I]:= XOf(I, Count, PLOT_LEFT + DOT_R, PLOT_RIGHT - DOT_R);  // dl:ok argument-narrows@38a6 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     Ys[I]:= PLOT_BOTTOM - pValue(pPoints[I]) / (Step + Step) * (PLOT_BOTTOM - PLOT_TOP);
   end;
   var Last:= pText(pValue(pPoints.Last));
@@ -553,11 +553,11 @@ begin
   SetLength(Ys, Count);
   for var I:= 0 to Count - 1 do
   begin
-    Xs[I]:= XOf(I, Count, SPARK_PAD, SPARK_W - SPARK_PAD);
+    Xs[I]:= XOf(I, Count, SPARK_PAD, SPARK_W - SPARK_PAD);  // dl:ok argument-narrows@0df8 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     Ys[I]:= SPARK_H - SPARK_PAD - pProject.Points[I].Open / Top * (SPARK_H - SPARK_PAD - SPARK_PAD);
   end;
   Result:= Format('<svg width="%d" height="%d" viewBox="0 0 %d %d" role="img" aria-label="Open findings over %s">',
-    [SPARK_W, SPARK_H, SPARK_W, SPARK_H, Plural(Count, 'revision')]) + Pieces(pProject.Points, Xs, Ys);
+    [SPARK_W, SPARK_H, SPARK_W, SPARK_H, Plural(Count, 'revision')]) + Pieces(pProject.Points, Xs, Ys);  // dl:ok argument-narrows@5236 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
   for var I:= 0 to Count - 1 do
     if (I = Count - 1) or IsAlone(pProject.Points, I) then
       Result:= Result + Format('<circle class="dot" cx="%s" cy="%s" r="%d"/>', [Coord(Xs[I]), Coord(Ys[I]), DOT_R]);  // dl:ok concat-in-loop@ec33 -- REVIEWED 2026-12-20 a few short rows: one per break, per project or at most TOP_ROWS
@@ -823,7 +823,7 @@ end;
 function IndexHtml(const pProjects: TObjectList<TTeamProject>; const pUnreadable: TArray<string>): string;
 begin
   Result:= PageHead('Project results', '') + '<h1>Project results</h1>' + LF +
-    '<p class="sub">What drag-lint found in ' + Plural(pProjects.Count, 'project') + ', at the latest revision of each.</p>' + LF +
+    '<p class="sub">What drag-lint found in ' + Plural(pProjects.Count, 'project') + ', at the latest revision of each.</p>' + LF +  // dl:ok argument-narrows@126e -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     '<div class="scroll list"><table><thead><tr><th>Project</th><th class="n">Open</th><th>Since the previous</th><th>Trend</th>' +
     '<th class="n">Errors</th><th class="n">Warnings</th><th>Revision</th><th>Date</th></tr></thead><tbody>' + LF;
   for var Project in pProjects do
@@ -986,7 +986,7 @@ begin
     Emit(Project.Url, ProjectHtml(Project));
   Emit('index' + HTML_EXT, IndexHtml(FProjects, FResult.Unreadable));
   RemoveStalePages;
-  FResult.Projects:= FProjects.Count;
+  FResult.Projects:= FProjects.Count;  // dl:ok assignment-narrows@88c7 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
   Result:= FResult;
 end;
 

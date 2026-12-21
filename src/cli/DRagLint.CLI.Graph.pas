@@ -18,15 +18,15 @@ uses
 /// certain call backs (EXTRACTED) and which rest on the name alone (INFERRED).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Common.WithLineEnd, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Graph.BackedPairs, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.Graph.GraphHtmlSource, DRagLint.CLI.Graph.GraphJsonSource, DRagLint.CLI.Graph.GraphMermaidSource (+25 more)</para>
+/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Common.WithLineEnd, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Graph.BackedPairs, DRagLint.CLI.Graph.CommunityMapFor, DRagLint.CLI.Graph.CommunityNodesJson, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.Graph.GraphHtmlSource (+40 more)</para>
 /// <para>Returns: 2; 0; RenderGraphBundle(Dot.Render, AArgs.RenderDir, 'Unit Graph' + (if RootSubstr &lt;&gt; '' then ' ' + RootSubstr else ''))</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 123 lines (full implementation)</para>
+/// <para>Complexity: 48 (cyclomatic, outer body), 190 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.WithLineEnd"/>
 /// <seealso cref="DRagLint.CLI.Common.WriteStdoutDocument"/>
 /// <seealso cref="DRagLint.CLI.Graph.BackedPairs"/>
-/// <seealso cref="DRagLint.CLI.Graph.DoGraph.SanitizeId"/>
-/// <seealso cref="DRagLint.CLI.Graph.DoGraph.UnitName"/>
+/// <seealso cref="DRagLint.CLI.Graph.CommunityMapFor"/>
+/// <seealso cref="DRagLint.CLI.Graph.CommunityNodesJson"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoGraph(const AArgs: TArgs): Integer;
@@ -95,7 +95,7 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
-  Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
+  Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
@@ -271,7 +271,7 @@ end;
 
 { graph --format graphify. The report file is written beside the graph, so the two travel together.
   AFormat = cypher writes the same graph as Cypher statements instead of graphify JSON. }
-function WriteGraphify(const AArgs: TArgs; const AFormat: string = 'graphify'): Integer;
+function WriteGraphify(const AArgs: TArgs; const AFormat: string = 'graphify'): Integer;  // dl:ok too-many-exit-points@b15e -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 const
   REPORT_FILE = 'GRAPH_REPORT.md';
   { graphify refuses a larger file unless GRAPHIFY_MAX_GRAPH_BYTES allows it. }
@@ -525,7 +525,7 @@ begin
             if Communities.TryGetValue(Unit_.ToLowerInvariant, Community) then Dot.AddNode(Unit_, 'community ' + IntToStr(Community), Unit_)
             else Dot.AddNode(Unit_);
           end;
-      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
+      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)  // dl:ok string-if-chain@5812 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
       else if Format = 'graphml' then
       begin
         var Inferred: Boolean;
@@ -545,7 +545,7 @@ begin
       Q.Next;
     end;
 
-    if Format = 'dot' then Source:= Dot.RenderTo
+    if Format = 'dot' then Source:= Dot.RenderTo  // dl:ok string-if-chain@e450 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
     else if Format = 'mermaid' then Source:= GraphMermaidSource(Rows)
     else if Format = 'graphml' then Source:= GraphMl.Source()
     else

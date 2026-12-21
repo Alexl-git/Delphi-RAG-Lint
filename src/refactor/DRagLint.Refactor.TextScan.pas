@@ -9,7 +9,6 @@ unit DRagLint.Refactor.TextScan;
 interface
 
 uses
-  System.SysUtils,
   DRagLint.Refactor.RedundantCast;
 
 type
@@ -73,6 +72,9 @@ function FindTop(pSrc: TMaskedSource; pFirst, pLast: Integer; pChar: Char): Inte
 function HasWord(const pText, pWord: string): Boolean;
 
 implementation
+
+uses
+  System.SysUtils;
 
 const
   /// <summary>TMaskedSource's mark for a string literal character (RedundantCast's CMaskString).</summary>

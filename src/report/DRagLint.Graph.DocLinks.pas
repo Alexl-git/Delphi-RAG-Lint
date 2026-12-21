@@ -12,7 +12,7 @@ unit DRagLint.Graph.DocLinks;
 interface
 
 uses
-  System.SysUtils,
+  System.SysUtils, // dl:unit System.SysUtils accepted -- PathDelim is the path-separator const that travels with the file-name routines this unit calls
   System.Generics.Collections,
   FireDAC.Comp.Client;
 
@@ -336,7 +336,7 @@ begin
       Section.Title:= Heading;
       Section.Line:= i + 1;
       Section.Parent:= DocAt;
-      Current:= FNodes.Add(Section);
+      Current:= FNodes.Add(Section);  // dl:ok assignment-narrows@d760 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     end;
     for var Name: TDocName in DocNames(Line) do
     begin

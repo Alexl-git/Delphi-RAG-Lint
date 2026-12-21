@@ -45,7 +45,7 @@ type
   /// <remarks>
   /// Not thread-safe. Holds nodes and links in memory, no connection after Create returns.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+  /// <para>Used by: DRagLint.CLI.Graph.RenderedDocument (DRagLint.CLI.Graph.pas) ?, DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
   /// <para>Used in units: DRagLint.CLI.Graph</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
@@ -162,14 +162,14 @@ type
     /// FireDAC raises when the file is not a drag-lint index.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
-    /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadCalls, DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments, DRagLint.Report.Graphify.TGraphifyExport.LoadFiles, DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage, DRagLint.Report.Graphify.TGraphifyExport.LoadIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadSymbols, DRagLint.Report.Graphify.TGraphifyExport.LoadUses, DRagLint.Report.Graphify.TGraphifyExport.SelectAndSort, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
+    /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadCalls, DRagLint.Report.Graphify.TGraphifyExport.LoadDocLinks, DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments, DRagLint.Report.Graphify.TGraphifyExport.LoadFiles, DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage, DRagLint.Report.Graphify.TGraphifyExport.LoadIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadSymbols, DRagLint.Report.Graphify.TGraphifyExport.LoadUses, DRagLint.Report.Graphify.TGraphifyExport.SelectAndSort, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadCalls"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadDocLinks"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadFiles"/>
-    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pDbPath: string; const pOptions: TGraphifyOptions);
@@ -180,7 +180,7 @@ type
     /// <remarks>
     /// Repeatable: every call emits the same text, so it serves as a TTextSource.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Graph.RenderedDocument (DRagLint.CLI.Graph.pas)</para>
     /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.HeaderJson, DRagLint.Report.Graphify.TGraphifyExport.LinkJson, DRagLint.Report.Graphify.TGraphifyExport.NodeJson, pEmit, System.Generics.Collections.TList.GetItem</para>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.HeaderJson"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LinkJson"/>

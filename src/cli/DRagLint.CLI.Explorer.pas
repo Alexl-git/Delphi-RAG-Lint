@@ -45,7 +45,7 @@ function RunExplorerVerb: Integer;
 /// <exception cref="EExplorerOverlay">The findings or the commit log cannot be read.</exception>
 /// <exception cref="EExplorerNoUnits">The index holds no unit of the project's own code.</exception>
 /// <exception cref="Exception">The file is not a readable index.</exception>
-function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const pFindings: string = '';  // dl:ok unused-public-symbol@6562 -- REVIEWED 2026-12-20 v200 SELFLINT: public so the DLTester test DLT.Explframe.Start can call it; the index covers drag-lint.dproj only, not the test project
+function BuildExplorerModel(const pDbPath: string; pSourceLinks: Boolean; const pFindings: string = '';  // dl:ok unused-public-symbol@5829 -- REVIEWED 2026-12-21 v210 INTLINT: public so the DLTester test DLT.Explframe.Start can call it; the index covers drag-lint.dproj only, not the test project
   const pChangesSince: string = ''): TExplorerModel;
 
 implementation

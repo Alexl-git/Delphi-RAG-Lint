@@ -11,14 +11,14 @@ interface
 /// <summary>The date part of a stored stamp.</summary>
 /// <param name="pStamp">`yyyy-mm-dd` or `yyyy-mm-ddThh:nn:ss`.</param>
 /// <returns>`yyyy-mm-dd`; empty when the stamp does not start with a date.</returns>
-function ShowDate(const pStamp: string): string;
+function ShowDate(const pStamp: string): string;  // dl:ok unused-public-symbol@32fe -- REVIEWED 2026-12-21 v210 INTLINT: public so the DLTester area DLT.V210testshow.Show can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>The coverage of one routine or index, with its date.</summary>
 /// <param name="pCovered">Lines that ran.</param>
 /// <param name="pTotal">Lines counted.</param>
 /// <param name="pDate">When the coverage was imported, `yyyy-mm-dd`.</param>
 /// <returns>`coverage 62 % (2026-12-19)`; empty when there is no date or no counted line (a number without its date is not shown; no data is not 0 %).</returns>
-function CoverageText(pCovered, pTotal: Integer; const pDate: string): string;
+function CoverageText(pCovered, pTotal: Integer; const pDate: string): string;  // dl:ok unused-public-symbol@d25e -- REVIEWED 2026-12-21 v210 INTLINT: public so the DLTester area DLT.V210testshow.Show can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>The totals of the last test import, with its date.</summary>
 /// <param name="pPassed">Results that passed.</param>
@@ -26,7 +26,7 @@ function CoverageText(pCovered, pTotal: Integer; const pDate: string): string;
 /// <param name="pTotal">Results in the import.</param>
 /// <param name="pDate">When the import ran, `yyyy-mm-dd`.</param>
 /// <returns>`last test result 118 passed, 2 failed (2026-12-19)`; empty when there is no date or no result.</returns>
-function TestResultText(pPassed, pFailed, pTotal: Integer; const pDate: string): string;
+function TestResultText(pPassed, pFailed, pTotal: Integer; const pDate: string): string;  // dl:ok unused-public-symbol@cb49 -- REVIEWED 2026-12-21 v210 INTLINT: public so the DLTester area DLT.V210testshow.Show can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>The note on a test node of ask tested-by.</summary>
 /// <param name="pOutcome">`passed`, `failed`, `error` or `ignored`; empty when the test has no row in the import.</param>

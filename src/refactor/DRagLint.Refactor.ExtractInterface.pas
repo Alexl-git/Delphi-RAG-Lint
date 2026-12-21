@@ -2382,7 +2382,7 @@ begin
     else Writeln(Format('refused [%s]: %s', [pGate.Refusal, pGate.Detail]));
 end;
 
-function RunExtractInterface(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;  // dl:ok too-many-exit-points@2007 -- measured 9 Exits (max 5); guard clauses, each refusal exits with its own result -- SLZ-S10 2026-11-22, F26 2026-12-21
+function RunExtractInterface(const pStore: ISymbolStore; const pLibraries: TArray<ISymbolStore>;  // dl:ok too-many-exit-points@a18b, cyclomatic-complexity@f888 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
   const pOpts: TExtractInterfaceOptions): Integer;
 
   function Fail(const pMessage: string): Integer;

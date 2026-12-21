@@ -13,7 +13,7 @@ unit DRagLint.Refactor.ChangeSignature;
 interface
 
 uses
-  System.SysUtils, DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
+  DRagLint.Core.Interfaces, DRagLint.Refactor.TextEdit;
 
 type
   /// <summary>The three change-signature operations.</summary>
@@ -141,7 +141,7 @@ function RenderChangeSignaturePlan(const pPlan: TChangeSignaturePlan): string;
 implementation
 
 uses
-  System.Classes, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
+  System.SysUtils, System.Classes, System.StrUtils, System.Variants, System.Math, System.IOUtils, System.Generics.Collections,
   System.Generics.Defaults,
   FireDAC.Comp.Client,
   DRagLint.Refactor.RedundantCast, DRagLint.Refactor.TextScan, DRagLint.Refactor.ChangeSignature.Family, DRagLint.Storage.SQLite;
@@ -265,7 +265,7 @@ begin
 end;
 
 { Stops the plan with a refusal. }
-procedure Refuse(pWhy: TChangeSignatureRefusal; const pFmt: string; const pArgs: array of const);
+procedure Refuse(pWhy: TChangeSignatureRefusal; const pFmt: string; const pArgs: array of const); noreturn;
 begin
   raise ECsRefused.Create(pWhy, Format(pFmt, pArgs));
 end;

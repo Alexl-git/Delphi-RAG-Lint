@@ -1643,7 +1643,6 @@ var
   Code      : string ;
   EntryRe   : TRegEx ;
   T         : string ;
-  M         : Integer;
 begin
   AEdit:= Default(TTextEdit);
   Result:= False;
@@ -1657,9 +1656,9 @@ begin
   InUses := False;
   InBrace:= False;
   InParen:= False;
-  for M:= 0 to ALines.Count - 1 do
+  for var Line in ALines do
   begin
-    Code:= CodeOfLine(ALines[M], InBrace, InParen);
+    Code:= CodeOfLine(Line, InBrace, InParen);
     T:= LowerCase(Trim(Code));
     if (T = 'uses') or T.StartsWith('uses ') then InUses:= True;
     if InUses then
