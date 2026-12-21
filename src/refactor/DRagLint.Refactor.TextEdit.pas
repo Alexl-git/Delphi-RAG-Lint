@@ -1482,6 +1482,40 @@ end;
   construction, the text Apply writes. AApplied is the number of edits that
   changed the lines (0 = Apply leaves the file alone). AQuiet suppresses the
   overlapping-delete note on stderr (a preview is not a refusal). }
+{ v210 N30B (D1): the first word of a code line (letters and digits only), lower case; '' for a blank line }
+function FirstWordOf(const ALine: string): string;
+var
+  Q: Integer;
+  T: string ;
+begin
+  T:= TrimLeft(ALine);
+  Q:= 1;
+  while (Q <= Length(T)) and CharInSet(T[Q], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(Q);
+  Result:= LowerCase(Copy(T, 1, Q - 1));
+end;
+
+{ v210 N30B (D1): two separate fixes that each remove one declaration of one routine var section (a converted loop's
+  counter, an unused local) leave a `var` header with nothing under it, which Delphi rejects (E2029). After the edits
+  of a file are applied this drops every line that is only `var` and is followed, past blank lines, by `begin` or
+  `asm`: a unit-level `var` is never followed by those, so no valid code is touched. }
+procedure DropEmptyVarHeaders(ALines: TStringList);
+const
+  AFTER_EMPTY_VAR: array[0..1] of string = ('begin', 'asm');
+var
+  I, J: Integer;
+begin
+  I:= ALines.Count - 2;
+  while I >= 0 do
+  begin
+    if SameText(Trim(ALines[I]), 'var') then
+    begin
+      J:= I + 1;
+      while (J < ALines.Count) and (Trim(ALines[J]) = '') do Inc(J);
+      if (J < ALines.Count) and MatchText(FirstWordOf(ALines[J]), AFTER_EMPTY_VAR) then ALines.Delete(I);
+    end;
+    Dec(I);
+  end;
+end;
 class function TTextEditApplier.ApplyGroup(const AFilePath, AContent: string; AGroup: TList<TTextEdit>;
   AQuiet: Boolean; var ASkippedEdits: Integer; out AApplied: Integer): string;
 var
@@ -1586,6 +1620,7 @@ begin
     end;
     AApplied:= AppliedInFile;
     if AppliedInFile = 0 then Exit;
+    DropEmptyVarHeaders(Lines);
     { re-join in the file's own line-break style (F8: CRLF unless it was LF-only),
       preserve a trailing newline if the original had one }
     var LB: string:= TTextFileFormat.LineBreakOf(Content);

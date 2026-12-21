@@ -485,7 +485,8 @@ uses
   DLT.Area.T210c212 in 'areas\t210c212\DLT.Area.T210c212.pas',
   DLT.Area.T210psf14 in 'areas\t210psf14\DLT.Area.T210psf14.pas',
   DragLint.Plugin.BookmarksCore in '..\..\src\delphi-plugin\DragLint.Plugin.BookmarksCore.pas',
-  DLT.Area.T210psf15 in 'areas\t210psf15\DLT.Area.T210psf15.pas';
+  DLT.Area.T210psf15 in 'areas\t210psf15\DLT.Area.T210psf15.pas',
+  DLT.Area.V210autofixc in 'areas\v210autofixc\DLT.Area.V210autofixc.pas';
 
 const
   EXIT_FAILED = 1;
