@@ -1115,6 +1115,16 @@ type
     /// <param name="AElement">True: the element type of the result (a for-in).</param>
     /// <returns>The text, which names the same library type at ASite; '' otherwise.</returns>
     function ChainLibraryText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
+    /// <summary>2.2 X5: the result of a chain of helper members on a value whose declared type is no project type:
+    /// `S.Trim.ToUpper`, `S.Substring(1).Trim`, `pCommand.Trim` -- each step through the project helper of the type
+    /// when one is active at ASite (the RTL listed in the project), else through the library oracle.</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AHead">The chain's first identifier: a value in scope (parameter, local, inline var, field).</param>
+    /// <param name="AExpr">The chain; every segment after the head is a member name with at most one argument list.</param>
+    /// <param name="AElement">True: the element type of the last result (a for-in).</param>
+    /// <returns>The last step's type text; '' when the head is no value, a step meets a project type (that is
+    /// ChainDeclaredText's), a step names no member, or a step before the last is generic.</returns>
+    function HelperChainText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
     /// <summary>1.43: whether AHead, the first identifier of an initializer at ASite, could be a
     /// value or a routine rather than a type or unit qualifier.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
@@ -2328,6 +2338,12 @@ type
     /// </remarks>
     function LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
       AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+    /// <summary>2.2 X5: the PROJECT helper of the type ATypeText active at ACallRef (LookupLibraryTypeHelper's
+    /// pick, before the member lookup).</summary>
+    /// <param name="ACallRef">Only FileId is consulted.</param>
+    /// <param name="ATypeText">The helped type as written (`string`, `TStrings`).</param>
+    /// <returns>The helper's symbol id; 0 for none in scope, and for two (which one is active rests on uses order).</returns>
+    function ActiveTypeHelper(const ACallRef: TReference; const ATypeText: string): Int64;
     /// <summary>1.61 EXT item 11: the synthetic built-in target of one implied for-in member
     /// (GetEnumerator / MoveNext / Current, IsForInImplicitSite) whose iterable is an array, a
     /// string or a set -- the compiler enumerates those itself.</summary>
@@ -11148,7 +11164,7 @@ var
   end;
 
   { Type the HEAD identifier as a value, in the order TypeReceiverCore uses. }
-  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@721e -- REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
+  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@2c84 -- REVIEWED 2026-12-21 v220 X5: (40) + the inherited-library-member fallback for a bare name; REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
   var
     Declared, AnonDeclined: Boolean;
     WithType              : Int64;
@@ -11231,6 +11247,22 @@ var
         end;
       end;
     end;
+    { 2.2 X5: nothing in scope types a bare name inside a method: a member the class inherits from a LIBRARY
+      generic ancestor (`Items[I]` in a method of `class(TObjectList<TOrder>)`), as `Self.Items` would read }
+    if (TypeText = '') and (TypeId = 0) and (Decl.Id <= 0) and (Length(FExtraStores) > 0) and not SameText(AName, 'Result') then
+    begin
+      var SelfType: Int64:= 0;
+      EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', SelfType);
+      if SelfType > 0 then
+      begin
+        TypeId:= SelfType;
+        if not (TypeMember(AName) and (TypeId = 0) and (TypeText <> '')) then
+        begin
+          TypeId  := 0;
+          TypeText:= '';
+        end;
+      end;
+    end;
     Result:= (TypeText <> '') or (TypeId > 0);
   end;
 
@@ -11280,6 +11312,18 @@ var
   function TypeMember(const AName: string): Boolean;
   begin
     var Owner: Int64:= CurrentTypeId;
+    { 2.2 X5: an alias of a generic instance (`TPlainList = TList<TOrder>`) is read through its signature, so the
+      member below is the instance's -- typed by the argument, read where the alias wrote it }
+    for var Hop: Integer:= 1 to MAX_ALIAS_HOPS do
+    begin
+      var Alias: TSymbol:= SymbolById(Owner);
+      if (Owner <= 0) or (Alias.Kind <> skTypeAlias) or not Trim(Alias.Signature).Contains('<') then Break;
+      TypeText := Trim(Alias.Signature);
+      TypeId   := 0;
+      TextFile := Alias.FileId;
+      TextScope:= Alias.Id;
+      Owner    := CurrentTypeId;
+    end;
     { 1.69 E-RENAME-RESIDUE X1 / X2 / X6: a member of a LIBRARY generic instance (`L.Items[0]`, `L.First` on
       TList<TItem>) typed by the declaring type's parameter: the site's argument, still read where TypeText was
       written. A concrete member type stays the oracle's (StopAt), as before. }
@@ -14596,7 +14640,48 @@ begin
   Result:= Step;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@5dcf, cyclomatic-complexity@6b99, cognitive-complexity@9c89 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
+function TCallResolver.HelperChainText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
+var
+  Segs    : TArray<string>;
+  HasParen: Boolean;
+  Decl    : TSymbol;
+  Name    : string ;
+  IsCall  : Boolean;
+  StepFile : Int64;
+  StepScope: Int64;
+begin
+  Result:= '';
+  if not SplitChainSegments(AExpr, Segs, HasParen) or (Length(Segs) < 2) or not SameText(Segs[0], AHead) then Exit;
+  var Text: string:= ValueDeclaredText(ASite, AHead, True, Decl);
+  if (Decl.Id <= 0) or (Decl.Kind in METHOD_KINDS) or not IsValidIdent(Text, True)
+     or not TypeTextSameAt(Text, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId) then Exit;
+  var TextFile: Int64:= Decl.FileId;
+  var SiteUses: TArray<string>:= FileUsesUnits(ASite.FileId);
+  for var K: Integer:= 1 to High(Segs) do
+  begin
+    { a project type's members are ChainDeclaredText's; this walk is for the types the project only helps or uses }
+    if not ReadMemberSegment(Segs[K], Name, IsCall) or (ResolveTypeNameToSymbol(Text, TextFile) > 0) then Exit;
+    var Last: Boolean:= K = High(Segs);
+    var Next: string:= '';
+    var Helper: Int64:= ActiveTypeHelper(ASite, Text);
+    if Helper > 0 then
+    begin
+      Next:= ChainMemberText(Helper, Name, IsCall, StepFile, StepScope);
+      if (Next <> '') and Last and AElement then
+        Next:= CollectionElementOfText(Next, StepFile, StepScope, ASite.FileId, ASite.EnclosingSymbolId)
+      else if (Next <> '') and not TypeTextSameAt(Next, StepFile, StepScope, ASite.FileId, ASite.EnclosingSymbolId) then
+        Next:= '';
+    end
+    else if Length(FExtraStores) > 0 then
+      Next:= FOracle.MemberResultText(Text, Name, FileUsesUnits(TextFile), SiteUses, Last and AElement);
+    if (Next = '') or (not Last and Next.Contains('<')) then Exit;
+    Text    := Next;
+    TextFile:= ASite.FileId; { each step's text names its type at the site, so the next step reads it there }
+  end;
+  Result:= Text;
+end;
+
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@de85, cognitive-complexity@92d5 -- REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -14657,11 +14742,63 @@ var
       end
       else if ProjectResultTypes(Text) then Exit(Text);
       if Text = '' then Result:= ChainLibraryText(Site, Head, Expr, IsFor);
+      if (Text = '') and (Result = '') then Result:= HelperChainText(Site, Head, Expr, IsFor); { 2.2 X5 }
     finally
       FWith.Stats       := Saved;
       FIndexDefaultProp := SavedProp;
       FIndexDefaultOwner:= SavedOwner;
     end;
+  end;
+
+  { 2.2 X5: a one-line value that is a string whatever else it holds -- the intrinsic `Copy(T, ..)` of a string T,
+    or a sum whose first operand is a string literal, a string value or a helper chain giving a string. '' otherwise
+    (a project or class-chain `Copy` declines; the operand after the first `+` is not read). }
+  function StringExprText(const ARhs: string; ACol: Integer): string;
+  const
+    STRING_TYPES = '|string|unicodestring|ansistring|widestring|';
+    COPY_HEAD    = 'copy(';
+  var
+    Decl: TSymbol;
+  begin
+    Result:= '';
+    if not ARhs.EndsWith(';') then Exit;
+    var Body: string:= Trim(Copy(ARhs, 1, Length(ARhs) - 1));
+    var Site: TReference:= Default(TReference);
+    Site.FileId           := ADecl.FileId;
+    Site.EnclosingSymbolId:= ADecl.ParentId;
+    Site.StartLine        := ADecl.StartLine;
+    Site.StartCol         := ACol;
+    { the first operand: up to the first `+` or `,` outside quotes and brackets }
+    var IsCopy: Boolean:= StartsText(COPY_HEAD, Body) and IsOneParenGroup(Copy(Body, Length(COPY_HEAD), MaxInt))
+                          and not InlineInitHeadIsValue(Site, Copy(Body, 1, Length(COPY_HEAD) - 1));
+    var From: Integer:= if IsCopy then Length(COPY_HEAD) + 1 else 1;
+    var Stop: Char:= if IsCopy then ',' else '+';
+    var Depth: Integer:= 0;
+    var Quoted: Boolean:= False;
+    var At: Integer:= 0;
+    for var I: Integer:= From to Length(Body) do
+    begin
+      var C: Char:= Body[I];
+      if C = '''' then Quoted:= not Quoted
+      else if Quoted then Continue
+      else if CharInSet(C, ['(', '[']) then Inc(Depth)
+      else if CharInSet(C, [')', ']']) then Dec(Depth)
+      else if (C = Stop) and (Depth = 0) then
+      begin
+        At:= I;
+        Break;
+      end;
+    end;
+    var Operand: string:= if At > From then Trim(Copy(Body, From, At - From)) else '';
+    if Operand = '' then Exit;
+    if not IsCopy and CharInSet(Operand[1], ['''', '#']) then Exit('string');
+    var Dot: Integer:= Pos('.', Operand);
+    var Head: string:= if Dot > 0 then Copy(Operand, 1, Dot - 1) else Operand;
+    if not IsValidIdent(Head) then Exit;
+    Decl:= Default(TSymbol);
+    var Text: string:= if Dot > 0 then HelperChainText(Site, Head, Operand, False) else ValueDeclaredText(Site, Head, False, Decl);
+    if (Decl.Id = ADecl.Id) and (Dot = 0) then Exit;
+    if STRING_TYPES.Contains('|' + LowerCase(Text) + '|') then Result:= Text;
   end;
 
 begin
@@ -14706,6 +14843,11 @@ begin
     var DefTail: string:= Trim(Copy(DefArg, CloseAt + 1, MaxInt));
     if (DefType <> '') and IsIdentChain(DefType.Split(['.'])) and ((DefTail = '') or DefTail.StartsWith(';')) then
       Exit(DefType);
+  end;
+  if AssignAt > 0 then
+  begin
+    var StrText: string:= StringExprText(DefRhs, AssignAt + Length(':=')); { 2.2 X5 }
+    if StrText <> '' then Exit(StrText);
   end;
   var CastType: string;
   if ParseAsInit(Lines, ADecl, CastType) then
@@ -17155,12 +17297,19 @@ begin
 end;
 function TCallResolver.LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+begin
+  Result     := 0;
+  AConfidence:= '';
+  var Active: Int64:= ActiveTypeHelper(ACallRef, ATypeText);
+  if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+end;
+
+function TCallResolver.ActiveTypeHelper(const ACallRef: TReference; const ATypeText: string): Int64;
 var
   Helpers: TArray<THelperEdge>;
   Active : Int64;
 begin
-  Result     := 0;
-  AConfidence:= '';
+  Result:= 0;
   if not IsValidIdent(ATypeText) then Exit;
   var Lc: string:= LowerCase(ATypeText);
   if not FLibTypeHelpers.TryGetValue(Lc, Helpers) then
@@ -17179,7 +17328,7 @@ begin
     if Active > 0 then Exit; // a second helper in scope: which one is active rests on uses order
     Active:= Helper.Id;
   end;
-  if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+  Result:= Active;
 end;
 
 end.
