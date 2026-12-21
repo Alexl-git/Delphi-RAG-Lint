@@ -294,3 +294,4 @@ doc-deprecated-without-directive	tests\dltester\areas\v210rulesmall\DLT.V210rule
 except-only-reraises	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
 repeated-word	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
 write-to-read-only-open	tests\dltester\areas\v210rulesmall\DLT.V210rulesmall.Rules.pas
+taint-weak-crypto	tests\dltester\areas\v220cryptosink\DLT.V220cryptosink.Flows.pas

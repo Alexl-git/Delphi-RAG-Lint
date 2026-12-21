@@ -172,7 +172,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
-| security | 74 | 2 |
+| security | 75 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
 | **Total** | **727** | **166** |
@@ -319,6 +319,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |
+| [Weak crypto and certificate-check taint rule](v220-taint-weak-crypto) | `lint-all` |  |
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |
 | [Wider built-in rules (1.51)](v151-wid-ast-rules) | `lint` |  |
 | [Wider scm rules and three new fixers](v151-wid-scm-rules) | `lint` |  |

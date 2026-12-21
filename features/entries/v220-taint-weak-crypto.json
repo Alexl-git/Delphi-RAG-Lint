@@ -1,0 +1,40 @@
+{
+  "id": "v220-taint-weak-crypto",
+  "title": "Weak crypto and certificate-check taint rule",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "taint-weak-crypto: request text that picks a cipher or decides a certificate check (OFF by default)",
+  "intro": "Read this for the 2.2 taint rule taint-weak-crypto: text from another machine that reaches a cipher or digest name (CWE-327) or decides whether a server certificate is checked (CWE-295).",
+  "wikiPage": "v220-taint-weak-crypto",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --rule taint-weak-crypto"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "Can request text pick the cipher or turn off the certificate check?",
+      "command": "drag-lint lint-all --db <db> --rule taint-weak-crypto"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule taint-weak-crypto --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.1",
+    "surfaceHash": "516d9a8c2a98f2b8a916fbb252b4e0147abd4cf6c291296a94710d979b9c7c57"
+  }
+}

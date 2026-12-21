@@ -1679,6 +1679,10 @@
     "hash": "627a8a7ef59ec166c6ec8539f85fc2c39c40bddc16c5f3330dcf1587bec8c482",
     "version": "2.0.1"
   },
+  "features/v220-taint-weak-crypto.md": {
+    "hash": "c99ff8fe21811f5b24d9e39cfcb3179eba2a4c2801b04993f03869bd7117d1ed",
+    "version": "2.0.1"
+  },
   "features/verify-before-write.md": {
     "hash": "6bb1f3c92d46693303b754510019e75a50392808ab42fb89a5a2a82b8baa0da4",
     "version": "2.0.1"

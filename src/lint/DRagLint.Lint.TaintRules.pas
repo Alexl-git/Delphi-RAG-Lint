@@ -2,7 +2,7 @@ unit DRagLint.Lint.TaintRules;
 
 /// <summary>Interprocedural taint rules (taint-sql-injection, taint-command-injection,
 /// taint-path-traversal, taint-deserialization, taint-html-output, taint-log, and v167
-/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection, v169 SONAR-3 taint-ssrf and v200 credential-exposure): from every
+/// RC-G5 taint-format-string, taint-open-redirect, taint-regex-injection, v169 SONAR-3 taint-ssrf, v200 credential-exposure, taint-mail-header and 2.2 taint-weak-crypto): from every
 /// catalogued SINK site, walk the data_flows facts
 /// backwards across routines, fields, globals and the library store until a catalogued
 /// SOURCE, a sanitizer or a dead end; one finding per (sink site, source site) with its
@@ -33,7 +33,7 @@ unit DRagLint.Lint.TaintRules;
 ///                `'APPDATA'` = an OS known folder; an argument list that does not close on
 ///                the call's line never matches),
 ///                "remote": bool (optional, default false; the value comes from another machine and
-///                can hold line breaks. taint-mail-header reads ONLY these rows),
+///                can hold line breaks. taint-mail-header and taint-weak-crypto read ONLY these rows),
 ///                "note": str (optional) }                                 -> TTaintSourceEntry
 ///   SINK       { "id": str (unique), "rule": one of the TAINT_RULE_* ids, "name": str (leaf
 ///                name of the call or written member), "kind": "call"|"write",
@@ -45,8 +45,14 @@ unit DRagLint.Lint.TaintRules;
 ///                "unless_mentions": str (optional; no sink in a routine whose code names this
 ///                identifier: a macro whose DataType the routine sets), "cwe": "CWE-89",
 ///                "safe_last_arg": str (optional; a call whose LAST argument is written exactly so is
-///                no sink: TZipFile.Extract(Name, Path, False) drops the folders of the entry name) }
-///                                                                         -> TTaintSinkEntry
+///                no sink: TZipFile.Extract(Name, Path, False) drops the folders of the entry name),
+///                "args_match": str (optional, 2.2; a regex the call's argument list must match: WinHttpSetOption
+///                is a sink only for the SECURITY_FLAGS option),
+///                "signature": str (optional, 2.2; a regex the declaration of the routine that holds the site
+///                must match: a certificate handler names TCertificate / TIdX509) }
+///                "kind" may also be "outparam" (2.2: the value written to the var / out parameter "name" of
+///                the routine itself) or "result" (2.2: the routine's Result; "name" is "Result"); both need
+///                "signature".                                             -> TTaintSinkEntry
 ///   PROPAGATOR { "name": str, "args": [int, ...] (0-based; -1 = every argument),
 ///                "to": "result"|"receiver"|"outparam" (default "result"),
 ///                "out": int (the outparam position when "to" = "outparam"; else -1) }
@@ -133,6 +139,17 @@ const
   TAINT_RULE_MAIL     = 'taint-mail-header';
   /// <summary>Sanitizer category of TAINT_RULE_MAIL.</summary>
   TAINT_CAT_MAIL      = 'mail';
+  /// <summary>Rule id (2.2): text from another machine picks a cipher or digest -- the Indy SSLOptions.CipherList, the
+  /// OpenSSL EVP_get_cipherbyname / EVP_get_digestbyname lookups, the CNG BCryptOpenAlgorithmProvider algorithm id
+  /// (CWE-327) -- or decides a certificate check -- Indy SSLOptions.VerifyMode / .VerifyDepth, the Accepted result of
+  /// a TCertificate validation handler, the Result of a TIdX509 verify handler, the WinHTTP / WinInet SECURITY_FLAGS
+  /// option (CWE-295) (warning); OFF by default.</summary>
+  /// <remarks>Only sources marked remote count: an operator who types a cipher list picks his own. A conversion
+  /// (StrToIntDef, StrToBool), which cleans every other rule, keeps the attacker's choice here and carries its first
+  /// argument. A fixed name never fires. tls-verification-disabled already reports the fixed off-switches.</remarks>
+  TAINT_RULE_CRYPTO   = 'taint-weak-crypto';
+  /// <summary>Sanitizer category of TAINT_RULE_CRYPTO.</summary>
+  TAINT_CAT_CRYPTO    = 'crypto';
   /// <summary>Sanitizer category of TAINT_RULE_DESER.</summary>
   TAINT_CAT_DESER  = 'deser';
   /// <summary>Sanitizer category of TAINT_RULE_HTML.</summary>
@@ -226,6 +243,11 @@ type
     Cwe           : string ;
     /// <summary>JSON safe_last_arg: a call whose last argument is written exactly so is no sink ('' = no such form).</summary>
     SafeLastArg   : string ;
+    /// <summary>JSON args_match: a regex the call's argument list must match ('' = any arguments).</summary>
+    ArgsMatch     : string ;
+    /// <summary>JSON signature: a regex the declaration of the routine holding the site must match ('' = any
+    /// routine; required by the 'outparam' and 'result' kinds).</summary>
+    Signature     : string ;
   end;
 
   /// <summary>One PROPAGATOR row (rules\taint-propagators.json "propagators"[]).</summary>
@@ -613,6 +635,14 @@ const
   { `Name :=` / `Name: string :=` right before a value; group 1 = the name }
   ASSIGNED_TO_RX  = '([A-Za-z_]\w*)\s*(?::\s*[\w.]+\s*)?:=\s*(?:[\w.]+\.)?$';
   CWE_TEXT_MAIL     = 'CWE-93 mail header injection: remove line breaks first';
+  CWE_TEXT_ALGO     = 'CWE-327 algorithm chosen by the caller: pick it from a fixed list';
+  CWE_TEXT_CERT     = 'CWE-295 certificate check decided by the caller';
+  { 2.2 CRYPTOSINK: the sink kinds that judge the routine's own out parameter / Result }
+  KIND_OUTPARAM  = 'outparam';
+  KIND_RESULT    = 'result';
+  { the ordinal types a cast to keeps a number a number (c3 of EvalRef) }
+  ORDINAL_CASTS: array[0..14] of string = ('Byte', 'Word', 'Cardinal', 'LongWord', 'DWORD', 'Integer', 'LongInt',
+    'ShortInt', 'SmallInt', 'Int64', 'UInt64', 'NativeInt', 'NativeUInt', 'Boolean', 'LongBool');
 
 var
   GMissingNoted: Boolean = False;
@@ -701,6 +731,9 @@ type
     FOwnsCache   : Boolean;
     FCfg         : TTaintConfig;
     FCat         : string;
+    { 2.2 CRYPTOSINK: True while a taint-weak-crypto sink is walked -- a VALUE row (an int or a bool the extractor
+      classed, ValClass <> '') carries taint then: the number or flag IS the attacker's choice }
+    FValuesCarry : Boolean;
     FStats       : TTaintStats;
     FMemo        : TDictionary<string, TMemoEntry>;
     FStack       : TDictionary<string, Boolean>;
@@ -962,6 +995,7 @@ begin
   else if SameText(ARule, TAINT_RULE_SSRF) then Result:= TAINT_CAT_SSRF
   else if SameText(ARule, TAINT_RULE_CRED) then Result:= TAINT_CAT_CRED
   else if SameText(ARule, TAINT_RULE_MAIL) then Result:= TAINT_CAT_MAIL
+  else if SameText(ARule, TAINT_RULE_CRYPTO) then Result:= TAINT_CAT_CRYPTO
   else Result:= TAINT_CAT_SQL;
 end;
 
@@ -978,6 +1012,7 @@ begin
   else if SameText(ARule, TAINT_RULE_SSRF) then Result:= CWE_TEXT_SSRF
   else if SameText(ARule, TAINT_RULE_CRED) then Result:= CWE_TEXT_LOGGED
   else if SameText(ARule, TAINT_RULE_MAIL) then Result:= CWE_TEXT_MAIL
+  else if SameText(ARule, TAINT_RULE_CRYPTO) then Result:= CWE_TEXT_ALGO
   else Result:= 'CWE-89 SQL injection';
 end;
 
@@ -1002,12 +1037,15 @@ begin
   else if SameText(ACwe, 'CWE-209') then Result:= 'CWE-209 credential in an error message'
   else if SameText(ACwe, 'CWE-312') then Result:= 'CWE-312 credential written in clear text'
   else if SameText(ACwe, 'CWE-93') then Result:= CWE_TEXT_MAIL
+  else if SameText(ACwe, 'CWE-327') then Result:= CWE_TEXT_ALGO
+  else if SameText(ACwe, 'CWE-295') then Result:= CWE_TEXT_CERT
   else Result:= ACwe;
 end;
 
 function RuleBaseSeverity(const ARule: string): string;
 begin
-  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL])
+  Result:= if MatchText(ARule, [TAINT_RULE_PATH, TAINT_RULE_LOG, TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL,
+                            TAINT_RULE_CRYPTO])
            then SEV_WARNING else SEV_ERROR;
 end;
 
@@ -1129,7 +1167,8 @@ begin
       Src.Remote     := JBool(O, 'remote', False);
       for Cat in Src.Categories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
-                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL]) then
+                               TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL,
+                               TAINT_CAT_CRYPTO]) then
           raise ELintConfigError.CreateFmt('taint: source "%s" in %s names unknown category "%s"', [Src.Id, AWhat, Cat]);
       if Src.Name <> '' then ACfg.Sources:= ACfg.Sources + [Src];
     end;
@@ -1157,8 +1196,13 @@ begin
       Snk.UnlessMentions:= JStr(O, 'unless_mentions', '');
       Snk.Cwe           := JStr(O, 'cwe', '');
       Snk.SafeLastArg   := JStr(O, 'safe_last_arg', '');
+      Snk.ArgsMatch     := JStr(O, 'args_match', '');
+      Snk.Signature     := JStr(O, 'signature', '');
+      if MatchText(Snk.Kind, [KIND_OUTPARAM, KIND_RESULT]) and (Snk.Signature = '') then
+        raise ELintConfigError.CreateFmt('taint: sink "%s" in %s is kind %s without a signature', [Snk.Id, AWhat, Snk.Kind]);
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
-                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL]) then
+                                  TAINT_RULE_FMT, TAINT_RULE_REDIRECT, TAINT_RULE_REGEX, TAINT_RULE_SSRF, TAINT_RULE_CRED, TAINT_RULE_MAIL,
+                                  TAINT_RULE_CRYPTO]) then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s names unknown rule "%s"', [Snk.Id, AWhat, Snk.Rule]);
       if Snk.Name <> '' then ACfg.Sinks:= ACfg.Sinks + [Snk];
     end;
@@ -1991,7 +2035,7 @@ end;
 function TTaintWalker.Trusts(const ASource: TTaintSourceEntry): Boolean;
 begin
   Result:= ((ASource.Categories <> nil) and not InStrs(FCat, ASource.Categories))
-    or (SameText(FCat, TAINT_CAT_MAIL) and not ASource.Remote);
+    or (MatchText(FCat, [TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]) and not ASource.Remote);
 end;
 
 { SLZ-TAINTFP: the fields of out parameter ARow.DstName that the sources of the 'outparam'
@@ -2256,7 +2300,7 @@ function TTaintWalker.RowsOf(AStore: Integer; ARoutine: Int64; const AKind: stri
 var
   K: string;
 begin
-  K:= Format('%d|%d|%s', [AStore, ARoutine, AKind]);
+  K:= Format('%d|%d|%s', [AStore, ARoutine, AKind]) + IfThen(FValuesCarry, '|v');
   if FRoutineRows.TryGetValue(K, Result) then Exit;
   Result:= RowsOfUncached(AStore, ARoutine, AKind);
   Inc(FStats.RowsRead, Length(Result));
@@ -2278,7 +2322,7 @@ var
 begin
   Kind:= AKind <> '';
   var Held: Boolean:= (AStore = STORE_PROJECT) and FFileRows.TryGetValue(ARoutine, Src);
-  if (not Held) and Kind then Held:= FRoutineRows.TryGetValue(Format('%d|%d|', [AStore, ARoutine]), Src);
+  if (not Held) and Kind then Held:= FRoutineRows.TryGetValue(Format('%d|%d|', [AStore, ARoutine]) + IfThen(FValuesCarry, '|v'), Src);
   if not Held then
   begin
     Src := FStores[AStore].GetDataFlowsOf(ARoutine, AKind);  // dl:ok index-possibly-out-of-range@536f -- REVIEWED 2026-12-20 N26: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
@@ -2288,7 +2332,7 @@ begin
   SetLength(Result, Length(Src));
   N:= 0;
   for Row in Src do
-    if (Row.ValClass = '') and ((not Kind) or (Row.DstKind = AKind)) then
+    if ((Row.ValClass = '') or FValuesCarry) and ((not Kind) or (Row.DstKind = AKind)) then
     begin
       Result[N]:= Row;
       Inc(N);
@@ -3200,7 +3244,7 @@ begin
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
   if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
   { e. an unresolved `X.Text` on a receiver named like an input control }
-  var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL]);
+  var ReadsControls: Boolean:= (FCfg.WeakReceiverRegex <> '') and not MatchText(FCat, [TAINT_CAT_CRED, TAINT_CAT_MAIL, TAINT_CAT_CRYPTO]);
   if (not R.Found) and ReadsControls and SameText(R.Name, WEAK_TEXT_LEAF) and (R.Receiver <> '')
      and FWeakRegex.IsMatch(R.Receiver) then
   begin
@@ -3218,7 +3262,13 @@ begin
   begin
     San:= FCfg.Sanitizers[SanNo];
     if (InStrs(FCat, San.Sanitizes) or InStrs(TAINT_CAT_ALL, San.Sanitizes)) and NameMatches(San.Name, R, ARow.FileId, Weak) then
+    begin
+      { 2.2 CRYPTOSINK: a conversion (StrToIntDef, StrToBool) keeps the attacker's choice of a setting: it carries
+        its first argument instead of cleaning it }
+      if SameText(FCat, TAINT_CAT_CRYPTO) and not InStrs(FCat, San.Sanitizes) then
+        Exit(EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, [0])));
       Exit;
+    end;
   end;
   { b2. a call that names a line break (StringReplace(S, #13#10, ' ', ..)) cleans a mail header }
   if SameText(FCat, TAINT_CAT_MAIL) and TRegEx.IsMatch(R.Name, '^' + BREAK_TEST_RX, [roIgnoreCase])
@@ -3242,6 +3292,11 @@ begin
      and FolderChecked(R.Store, R.Sym, R.Sym.ImplEndLine, SLOT_RESULT) then Exit;
   if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
+  { c3. 2.2 CRYPTOSINK: a cast to a number, a flag, an enumeration or a set (Byte(N), TIdSSLVerifyModeSet(B)) keeps
+    the attacker's choice under taint-weak-crypto }
+  if SameText(FCat, TAINT_CAT_CRYPTO)
+     and (MatchText(R.Name, ORDINAL_CASTS) or (R.Found and (R.Sym.Kind in [skEnum, skTypeAlias]))) then
+    Exit(EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, [0])));
   { d. a routine whose own facts say what its Result derives from }
   Result:= CallSummary(AStore, X, ARow, R, SLOT_RESULT, -1);
 end;
@@ -3802,15 +3857,24 @@ begin
   if not Result.Contains('.') then Result:= '.' + Result;
 end;
 
+{ 2.2 CRYPTOSINK: the name a sink entry is looked up by -- a 'result' row has no name of its own, it is 'Result'. }
+function SinkName(const ARow: TDataFlowRow): string;
+begin
+  Result:= if ARow.DstKind = DF_DST_RESULT then 'Result' else ARow.DstName;
+end;
+
 { The catalogue-only half of a sink match: name, kind, argument position, receiver suffix. }
 function SinkShapeMatches(const AEntry: TTaintSinkEntry; const ARow: TDataFlowRow): Boolean;
 var
   KindOk    : Boolean;
   ReceiverOk: Boolean;
 begin
-  KindOk:= if SameText(AEntry.Kind, KIND_WRITE) then ARow.DstKind = DF_DST_WRITE else (ARow.DstKind = DF_DST_ARG) and (Length(AEntry.Args) > 0) and InInts(ARow.DstIndex, AEntry.Args);
+  if SameText(AEntry.Kind, KIND_WRITE) then KindOk:= ARow.DstKind = DF_DST_WRITE
+  else if SameText(AEntry.Kind, KIND_OUTPARAM) then KindOk:= ARow.DstKind = DF_DST_OUTPARAM
+  else if SameText(AEntry.Kind, KIND_RESULT) then KindOk:= ARow.DstKind = DF_DST_RESULT
+  else KindOk:= (ARow.DstKind = DF_DST_ARG) and (Length(AEntry.Args) > 0) and InInts(ARow.DstIndex, AEntry.Args);
   ReceiverOk:= (AEntry.ReceiverSuffix = '') or EndsText(AEntry.ReceiverSuffix, WithoutArgs(ARow.DstReceiver));
-  Result:= SameText(AEntry.Name, ARow.DstName) and KindOk and ReceiverOk;
+  Result:= SameText(AEntry.Name, SinkName(ARow)) and KindOk and ReceiverOk;
 end;
 
 { A routine declared with the external directive: its body is the operating system's, not project code. }
@@ -3828,6 +3892,11 @@ begin
   AWeak:= False;
   if not SinkShapeMatches(AEntry, ARow) then Exit(False);
   if (AEntry.UnlessMentions <> '') and BodyMentions(STORE_PROJECT, X, AEntry.UnlessMentions) then Exit(False);
+  { 2.2 CRYPTOSINK: the routine must be the handler the entry names; its own out parameter or Result needs nothing more }
+  if (AEntry.Signature <> '') and not TRegEx.IsMatch(X.Signature, AEntry.Signature, [roIgnoreCase]) then Exit(False);
+  if MatchText(AEntry.Kind, [KIND_OUTPARAM, KIND_RESULT]) then Exit(True);
+  if (AEntry.ArgsMatch <> '') and not TRegEx.IsMatch(CallArgText(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol),
+     AEntry.ArgsMatch, [roIgnoreCase]) then Exit(False);
   if (AEntry.SafeLastArg <> '') and TRegEx.IsMatch(CallArgText(STORE_PROJECT, ARow.FileId, ARow.DstLine, ARow.DstCol),
      ',\s*' + TRegEx.Escape(AEntry.SafeLastArg) + '$', [roIgnoreCase]) then Exit(False);
   R:= Resolve(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, ARow.DstName);
@@ -4088,14 +4157,14 @@ begin
     F.StartLine := ARow.DstLine;
     F.StartCol  := ARow.DstCol;
     F.EndLine   := ARow.DstLine;
-    F.EndCol    := ARow.DstCol + Length(ARow.DstName);
+    F.EndCol    := ARow.DstCol + Length(SinkName(ARow));
     F.SymbolName:= X.Name;
     Weak:= Uniq[0].Weak or AWeakSink;
     F.Severity:= RuleBaseSeverity(ARule);
     if Weak and FCfg.WeakSeverityDrop then F.Severity:= DropSeverity(F.Severity);
     Guarded:= SameText(ARule, TAINT_RULE_CMD) and ExistsGuarded(X, ARow);
     if Guarded then F.Severity:= SEV_HINT;
-    Sink:= Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'sink ' + ARow.DstName);
+    Sink:= Loc(STORE_PROJECT, X, ARow.FileId, ARow.DstLine, ARow.DstCol, 'sink ' + SinkName(ARow));
     F.Path:= Copy(Uniq[0].Path) + [Sink];
     Names:= '';
     Prev := '';
@@ -4108,7 +4177,7 @@ begin
         Inc(Hops);
       end;
     F.Message:= Format('%s %s from %s (%s) via %s (%d hops, %d via fields/globals%s) -- %s',
-      [TAINT_MSG_PREFIX, ARow.DstName, Uniq[0].SrcName, Uniq[0].SrcKind, Names, Hops - 1,
+      [TAINT_MSG_PREFIX, SinkName(ARow), Uniq[0].SrcName, Uniq[0].SrcKind, Names, Hops - 1,
        Uniq[0].Fields, IfThen(Weak, ', weak'), SinkCweText(ACwe, ARule)]);
     if Guarded then
       F.Message:= F.Message + ' (hint: the value is checked with FileExists first, which proves the file exists but does not sanitize the command)';
@@ -4166,6 +4235,10 @@ begin
       if not SinksOf.TryGetValue(EntryName, Entries) then Entries:= nil;
       SinksOf.AddOrSetValue(EntryName, Entries + [EntryNo]);
     end;
+    { 2.2 CRYPTOSINK: the value rows are read only when a taint-weak-crypto entry is catalogued }
+    var HasValueSinks: Boolean:= False;
+    for var Snk: TTaintSinkEntry in FCfg.Sinks do
+      if SameText(Snk.Rule, TAINT_RULE_CRYPTO) then HasValueSinks:= True;
     for Fid in AScopeFileIds do
     begin
       Path:= PathOf(STORE_PROJECT, Fid);
@@ -4178,24 +4251,50 @@ begin
         FSyms.AddOrSetValue(S.Id * 2 + STORE_PROJECT, S);
         Inc(Routines);
         Rows:= RowsOf(STORE_PROJECT, S.Id, '');
-        for var RowNo: Integer:= 0 to High(Rows) do
+        { 2.2 CRYPTOSINK: a taint-weak-crypto sink also sees the VALUE rows (a flag, a depth); every other rule
+          keeps the plain rows only (GroupPlain below) }
+        var AllRows: TArray<TDataFlowRow>:= Rows;
+        if HasValueSinks then
         begin
-          var Row: PDataFlowRow:= @Rows[RowNo]; { 2.0 LINTSPEED: no copy of the row per step }
+          FValuesCarry:= True;
+          try
+            AllRows:= RowsOfUncached(STORE_PROJECT, S.Id, '');
+          finally
+            FValuesCarry:= False;
+          end;
+        end;
+        for var RowNo: Integer:= 0 to High(AllRows) do
+        begin
+          var Row: PDataFlowRow:= @AllRows[RowNo]; { 2.0 LINTSPEED: no copy of the row per step }
           { every other kind can never become a sink row (SinkRow only turns a 'dsfield' into a 'write') }
-          if (Row.DstKind <> DF_DST_ARG) and (Row.DstKind <> DF_DST_WRITE) and (Row.DstKind <> DF_DST_DSFIELD) then Continue;
+          { 2.2 CRYPTOSINK: an out parameter or the Result of a handler is a sink of the 'outparam' / 'result' kinds }
+          if (Row.DstKind <> DF_DST_ARG) and (Row.DstKind <> DF_DST_WRITE) and (Row.DstKind <> DF_DST_DSFIELD)
+             and (Row.DstKind <> DF_DST_OUTPARAM) and (Row.DstKind <> DF_DST_RESULT) then Continue;
           var Dst: TDataFlowRow:= SinkRow(Row^);
-          if (Dst.DstKind <> DF_DST_ARG) and (Dst.DstKind <> DF_DST_WRITE) then Continue;
+          if Dst.DstKind = DF_DST_DSFIELD then Continue;
+          { no catalogue entry of that name: no sink, and no site key to build }
+          if not SinksOf.TryGetValue(LowerCase(SinkName(Dst)), Entries) then Continue;
           SiteKey:= Format('%d|%d|%d|%s|%d', [Row.FileId, Row.DstLine, Row.DstCol, Row.DstKind, Row.DstIndex]);
           if Done.ContainsKey(SiteKey) then Continue;
           Done.Add(SiteKey, True);
+          Group:= nil;
+          var GroupPlain: TArray<TDataFlowRow>:= nil;
+          for R2 in AllRows do
+            if (R2.DstKind = Row.DstKind) and (R2.DstLine = Row.DstLine) and (R2.DstCol = Row.DstCol)
+               and (R2.DstIndex = Row.DstIndex) then
+            begin
+              Group:= Group + [R2];
+              if R2.ValClass = '' then GroupPlain:= GroupPlain + [R2];
+            end;
           { the rules this site is a sink of (a certain entry wins over a weak one) }
           Rules:= nil;
           WeakSink:= nil;
           Cwes:= nil;
-          if not SinksOf.TryGetValue(LowerCase(Dst.DstName), Entries) then Continue;
           for EntryNo in Entries do
           begin
             var Entry: PTaintSinkEntry:= @FCfg.Sinks[EntryNo];
+            { a site of value rows only is a sink of taint-weak-crypto alone }
+            if (GroupPlain = nil) and not SameText(Entry.Rule, TAINT_RULE_CRYPTO) then Continue;
             if SinkMatches(Entry^, S, Dst, Weak) and not (Weak and SameText(Entry.Rule, TAINT_RULE_CRED)) then
             begin
               K:= -1;
@@ -4211,15 +4310,16 @@ begin
             end;
           end;
           if Rules = nil then Continue;
-          Group:= nil;
-          for R2 in Rows do
-            if (R2.DstKind = Row.DstKind) and (R2.DstLine = Row.DstLine) and (R2.DstCol = Row.DstCol)
-               and (R2.DstIndex = Row.DstIndex) then Group:= Group + [R2];
           for I:= 0 to High(Rules) do
           begin
             Inc(FStats.Sinks);
             FCat:= RuleCategory(Rules[I]);
-            Sum:= EvalSink(S, Group);
+            FValuesCarry:= SameText(FCat, TAINT_CAT_CRYPTO);
+            try
+              Sum:= EvalSink(S, if FValuesCarry then Group else GroupPlain);
+            finally
+              FValuesCarry:= False;
+            end;
             Inc(FStats.Hits, Length(Sum.Hits));
             { TAINTDEDUP: every argument row of one call merges into ONE site per rule }
             SiteKey:= Format('%d|%d|%d|%s', [Row.FileId, Row.DstLine, Row.DstCol, LowerCase(Rules[I])]);
