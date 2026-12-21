@@ -1,0 +1,2 @@
+TDLT4e2FeaturegenTestsTest.T4e2FeaturegenTestsCheck	src\tools\featuregen\tests\fixtures\help-verb-reference-1.33.0.txt reverted to its pre-PSFR2 text (9 deliberate help edits un-frozen)	red: 1 of 5 twin checks red (exit 0 and fail=0); runner exit 1; both report Help.FrozenBannerPreserved, SUMMARY pass=431 fail=1
+TDLT4e3FieldrepoOrmgenGoldenTest.T4e3FieldrepoOrmgenGoldenCheck	build\_build_fieldrepo_ormgen_tests_local.bat renamed away (the runner has no engine, so a stub cannot fail it)	red: 5 of 5 twin checks red; runner exit 1 (build script missing)

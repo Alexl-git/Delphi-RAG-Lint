@@ -1,0 +1,5 @@
+OrmGenTests builds (gated dcc)	runtime	1	
+the test exe exists	runtime	1	
+ORMGEN UNIT: SUMMARY fail=0 and exit 0	runtime	1	
+ORMGEN DRIFT CONTROL: unlisted and stale drift both fail	runtime	1	
+ORMGEN GOLDEN: text outside the DB-RAD regions unchanged (or SKIP without a connection / ORM3)	runtime	1	

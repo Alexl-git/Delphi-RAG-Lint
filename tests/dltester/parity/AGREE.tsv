@@ -1889,3 +1889,5 @@ autodoc__run_doc_since	c64b620cd	PASS	PASS	exe
 autodoc__run_doc_verb	c64b620cd	PASS	PASS	exe
 autodoc__run_doc_p3_unhandledtags	c64b620cd	PASS	PASS	exe
 autodoc__run_doc_returns_nested_scope	c64b620cd	PASS	PASS	exe
+autotest__run_featuregen_tests	c64b620cd	PASS	PASS	exe
+autotest__run_fieldrepo_ormgen_golden	c64b620cd	PASS	PASS	exe
