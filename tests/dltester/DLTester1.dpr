@@ -547,7 +547,12 @@ uses
   DLT.Area.V220g15 in 'areas\v220g15\DLT.Area.V220g15.pas',
   DLT.Area.V220g13 in 'areas\v220g13\DLT.Area.V220g13.pas',
   DLT.Area.V210tailsh in 'areas\v210tailsh\DLT.Area.V210tailsh.pas',
-  DLT.V210tailsh.RuleTails in 'areas\v210tailsh\DLT.V210tailsh.RuleTails.pas';
+  DLT.V210tailsh.RuleTails in 'areas\v210tailsh\DLT.V210tailsh.RuleTails.pas',
+  DLT.Area.V220x1 in 'areas\v220x1\DLT.Area.V220x1.pas',
+  DLT.Area.V220x5 in 'areas\v220x5\DLT.Area.V220x5.pas',
+  DLT.Area.V220x2 in 'areas\v220x2\DLT.Area.V220x2.pas',
+  DLT.Area.V220x6 in 'areas\v220x6\DLT.Area.V220x6.pas',
+  DLT.Area.V220x8 in 'areas\v220x8\DLT.Area.V220x8.pas';
 
 const
   EXIT_FAILED = 1;
