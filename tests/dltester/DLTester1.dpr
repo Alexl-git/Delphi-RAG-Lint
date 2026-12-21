@@ -506,7 +506,8 @@ uses
   DragLint.Plugin.CreateOverloadSpec in '..\..\src\delphi-plugin\DragLint.Plugin.CreateOverloadSpec.pas',
   DLT.Area.V210f16 in 'areas\v210f16\DLT.Area.V210f16.pas',
   DragLint.Plugin.MoveMemberSpec in '..\..\src\delphi-plugin\DragLint.Plugin.MoveMemberSpec.pas',
-  DLT.Area.V210f22 in 'areas\v210f22\DLT.Area.V210f22.pas';
+  DLT.Area.V210f22 in 'areas\v210f22\DLT.Area.V210f22.pas',
+  DLT.Area.V210xsupverb in 'areas\v210xsupverb\DLT.Area.V210xsupverb.pas';
 
 const
   EXIT_FAILED = 1;
