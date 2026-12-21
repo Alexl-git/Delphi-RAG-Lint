@@ -136,7 +136,7 @@ const
   { Commands that only read: they answer, or write the one report the user names with --output. }
   READ_ONLY: TArray<string> = ['ambiguous-calls', 'arch-diagram', 'ask', 'ask round-trip', 'bench-context', 'bookmarks', 'butterfly', 'call-path',
     'callgraph', 'check-ast', 'check-init', 'check-unit', 'communities', 'compare', 'context', 'convert-scaffold', 'convert-validate', 'coverage', 'cycles', 'data list',
-    'data modules', 'data probe', 'datamodule list', 'datamodule report', 'deps-report', 'diff', 'doc-drift', 'dump-call-edges', 'dump-refs',
+    'data modules', 'data probe', 'datamodule list', 'datamodule report', 'datamodule split', 'deps-report', 'diff', 'doc-drift', 'dump-call-edges', 'dump-refs',
     'exception-facts', 'explain', 'explorer', 'explorer', 'export enums', 'find-callees', 'find-deadcode', 'forms-csv', 'gain', 'generate-docs', 'generate-test',
     'graph', 'happens-before', 'helpers-of', 'hover', 'impact', 'implementors', 'info', 'library-drift', 'lint', 'lint-all', 'lint-project', 'lint-tree',
     'manifest where', 'map-report', 'menu-drift', 'menu-tree', 'metrics', 'outline', 'overview', 'pp-profile', 'preprocess-file', 'project-facts',

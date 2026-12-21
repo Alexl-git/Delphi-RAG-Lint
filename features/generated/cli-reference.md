@@ -637,8 +637,14 @@ drag-lint datamodule report <module> (--db <project.sqlite> | --project <x.dproj
 | `--json` |  |  |  |
 | `--format` | `json` |  |  |
 | `--all` |  |  |  |
+| `--name` | `<module>` |  |  |
+| `--plan` |  |  |  |
+| `--threshold` | `<N>` |  |  |
 
-Described in [datamodule report](../../docs/wiki/datamodule-report.md).
+Described in:
+
+* [datamodule report](../../docs/wiki/datamodule-report.md)
+* [datamodule split --plan](../../docs/wiki/datamodule-split.md)
 
 ### deps-report
 

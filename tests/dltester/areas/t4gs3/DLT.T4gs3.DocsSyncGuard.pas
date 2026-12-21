@@ -103,7 +103,7 @@ type
   end;
 
 const
-  SELF_PARSING: array[0..12] of TSelfParsing = (
+  SELF_PARSING: array[0..13] of TSelfParsing = (
     (Verb: 'ask'; Rel: 'src\charts\DRagLint.Charts.AskVerb.pas'; ConstName: 'FLAG_NAMES'; TypeName: 'TAskFlag'; MinCount: 20),
     (Verb: 'protocol'; Rel: 'src\core\DRagLint.Core.ProtocolReg.pas'; ConstName: 'PROTOCOL_FLAG_NAMES'; TypeName: 'TProtocolFlag'; MinCount: 4),
     (Verb: 'mcp-config'; Rel: 'src\mcp\DRagLint.MCP.ClientConfig.pas'; ConstName: 'MCP_CONFIG_FLAG_NAMES'; TypeName: 'TMcpConfigFlag'; MinCount: 12),
@@ -116,7 +116,8 @@ const
     (Verb: 'site'; Rel: 'src\cli\DRagLint.CLI.Site.pas'; ConstName: 'SITE_FLAG_NAMES'; TypeName: 'TSiteFlag'; MinCount: 5),
     (Verb: 'explorer'; Rel: 'src\cli\DRagLint.CLI.Explorer.pas'; ConstName: 'EXPLORER_FLAG_NAMES'; TypeName: 'TExplorerFlag'; MinCount: 5),
     (Verb: 'team-site'; Rel: 'src\cli\DRagLint.CLI.TeamSite.pas'; ConstName: 'TEAM_SITE_FLAG_NAMES'; TypeName: 'TTeamSiteFlag'; MinCount: 4),
-    (Verb: 'data'; Rel: 'src\cli\DRagLint.CLI.Data.pas'; ConstName: 'DATA_FLAG_NAMES'; TypeName: 'TPmDataFlag'; MinCount: 10));
+    (Verb: 'data'; Rel: 'src\cli\DRagLint.CLI.Data.pas'; ConstName: 'DATA_FLAG_NAMES'; TypeName: 'TPmDataFlag'; MinCount: 10),
+    (Verb: 'datamodule'; Rel: 'src\cli\DRagLint.CLI.DataModule.pas'; ConstName: 'DM_FLAG_NAMES'; TypeName: 'TDmFlag'; MinCount: 8));
 
 type
   TClaim = record

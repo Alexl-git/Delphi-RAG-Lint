@@ -1,6 +1,6 @@
 # MCP tools that answer like the command line
 
-Seven MCP tools are a command-line verb offered to an AI client: the same options, the same JSON.
+Eight MCP tools are a command-line verb offered to an AI client: the same options, the same JSON.
 They cover the questions an assistant otherwise answers by searching source files or, worse, by
 opening the index file. The index file's layout changes between versions; the tools and the command
 line are the supported ways to read it.
@@ -33,6 +33,7 @@ Eight more tools show what a refactoring would change and never change it. Each 
 | `create_overload` | Preview an overload of a routine whose body calls the original | **`name`**, **`signature`**, `body_args` | `create-overload` |
 
 `extract_interface` passes `classes` (a comma list of several source classes, instead of `class`; needs `name`) as `--class TA,TB` and `own_unit` (the name of a new unit to hold the interface) as `--own-unit <UnitName>`; see [extract-interface](extract-interface). `class` and `classes` together are refused.
+| `datamodule_split_plan` | How would this data module split into smaller ones? (plan only, 2.2) | **`name`**, `threshold` (a string, 0 to 1) | `datamodule split --plan` |
 
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.
@@ -49,6 +50,7 @@ unit is already used, rows were left out.
 
 ## Reading and writing
 Fourteen of the tools only read. `find_unit` returns the edit and never applies it. `reindex` writes the index
+Seven of the tools only read; `datamodule_split_plan` proposes a split and writes nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index
 and never a source file. It runs only when called, parses only the files that changed, and refuses:
 
 * an index that belongs to another project, or that is not a project index;

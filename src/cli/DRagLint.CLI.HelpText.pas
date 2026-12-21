@@ -2297,6 +2297,19 @@ begin
     Writeln('                               code-built holders (kind code). JSON: count, modules[] (name, class, kind, dfm, unit,');
     Writeln('                               components, datasets, datasources, fields, connections, transactions, updates, others,');
     Writeln('                               consumer_units, consumer_dfms, links_out, unused). Exit 0; 2 usage; 3 unknown flag.');
+    Writeln('  drag-lint datamodule split   (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]');
+    Writeln('                               2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in');
+    Writeln('                               report. Components that belong together (master / detail, lookups, a data source and its dataset)');
+    Writeln('                               are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is');
+    Writeln('                               >= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,');
+    Writeln('                               transactions and update objects that several atoms name stay in the original module (core). Output:');
+    Writeln('                               per part its components, event handlers, routines and the consumers to rewrite, then the core and');
+    Writeln('                               the refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a');
+    Writeln('                               component of another part, with its line), inherited-module, not-a-datamodule. A refused plan is');
+    Writeln('                               still printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,');
+    Writeln('                               components, consumers, handlers, routines), refusals[] (code, subject, line, detail).');
+    Writeln('                               Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,');
+    Writeln('                               no module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag.');
     Exit;
   end;
   if pVerb = 'report' then

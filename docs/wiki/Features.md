@@ -357,6 +357,8 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload`; drag-lint > Refactor > Create Overload...; Editor: drag-lint > Create Overload... |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
 | [Extract an interface from the members used (scratch + compile gate)](extract-interface) | drag-lint > Refactor > Extract Interface...; Editor: drag-lint > Extract Interface...; `extract-interface` |  |
+| [datamodule split --plan](datamodule-split) | `datamodule`; `mcp datamodule_split_plan` | experimental |
+| [Extract an interface from the members used (scratch + compile gate)](extract-interface) | `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |
 | [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |

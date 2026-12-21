@@ -519,7 +519,8 @@ uses
   DLT.Area.V220d04 in 'areas\v220d04\DLT.Area.V220d04.pas',
   DLT.Area.V220d06 in 'areas\v220d06\DLT.Area.V220d06.pas',
   DLT.Area.V220d08 in 'areas\v220d08\DLT.Area.V220d08.pas',
-  DLT.V220d08.SplitApply in 'areas\v220d08\DLT.V220d08.SplitApply.pas';
+  DLT.V220d08.SplitApply in 'areas\v220d08\DLT.V220d08.SplitApply.pas',
+  DLT.Area.V220d05 in 'areas\v220d05\DLT.Area.V220d05.pas';
 
 const
   EXIT_FAILED = 1;

@@ -319,6 +319,10 @@
     "hash": "1e13e7596d580aff0caae7c3a2317cb3506e5e63f08b6e21e2086aac39ec79d7",
     "version": "2.0.1"
   },
+  "features/datamodule-split.md": {
+    "hash": "db4a97344b7ef1dd906f029013a8af77cb1ce61dbd49389487b40492c5b799c2",
+    "version": "2.0.0"
+  },
   "features/deps-report.md": {
     "hash": "84361659f79e978f269834f2ca21447df232bcabbee472acbf3bc0df65a19b7a",
     "version": "2.0.1"
