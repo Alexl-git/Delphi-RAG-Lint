@@ -68,7 +68,7 @@
                                comments ARE searchable -- `query find --doc-contains "<phrase>"`.
                                Only BODY-INLINE comments need grep. (INBOX 2.7; the old line here
                                sent people to grep for prose the index already had.)
-  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--db ...] [--json]
+  drag-lint query find-callers --name  <callee-name>  [--context N] [--resolved] [--dl-only] [--db ...] [--json]
                                --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);
                                  a PROPERTY/FIELD name lists its bound accesses [certain, read|write];
                                  an ENUM VALUE name lists each bound read [certain, read] (resolver 1.6.0-alpha)
