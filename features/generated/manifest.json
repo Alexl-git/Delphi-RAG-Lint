@@ -31777,6 +31777,32 @@
       }
     },
     {
+      "id": "refactoring-overview",
+      "title": "Refactoring overview",
+      "group": "refactoring",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.1.0",
+      "summary": "One page for every refactoring: its Refactor menu item, command-line verb, MCP tool, preview and apply behaviour, and common refusals",
+      "intro": "Read this to find the right refactoring and how to reach it from the IDE, the command line or an AI assistant. Every refactoring is computed from the index by plain Delphi code, shown as a preview first, and written only on Apply, through a compile gate when a project is named. One table lists all fourteen in menu order and links each one's own page.",
+      "wikiPage": "Refactoring",
+      "surfaces": [
+        {
+          "type": "ide-menu",
+          "path": "drag-lint > Refactor",
+          "steps": ["Open the project and let the index finish; save the files you will change", "Put the caret on the symbol, or select the lines, then open drag-lint > Refactor and pick the refactoring", "Fill the dialog's fields and press Preview: the files and hunks, or the refusal with its code, appear", "Press Apply (enabled only after a preview of the current fields); the project builds before and after, a failing build is rolled back", "From a shell the same refactoring is a verb: see the table on the wiki page"]
+        }
+      ],
+      "audience": "both",
+      "notes": "2.1 F24; guards docs-sync + feature-registry",
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.0.1",
+        "surfaceHash": "c39971255f032b170ee15c92830a0c878310e6969b2234144a359bef81eb4053"
+      }
+    },
+    {
       "id": "redundant-cast-fix",
       "title": "Remove redundant casts (compile-gated)",
       "group": "refactoring",
