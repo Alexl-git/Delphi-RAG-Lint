@@ -108,15 +108,15 @@ end;
 
 procedure TDLV170bUnsavedWiringTest.RenameRefusesBeforeItAsks;
 begin
+  { 2.1 F05: Rename runs on the shared dialog, whose Apply checks the PREVIEW's files before it runs the apply command }
   var Form: string:= Source('DragLint.Plugin.RefactorForm.pas');
-  Assert.IsTrue(RoutineBody(Form, 'TRefactorHandler.DoPreview').Contains('DLRenameTargetFiles(AOutput)'), 'the preview keeps the dry run''s files');
-  var Apply: string:= RoutineBody(Form, 'TRefactorHandler.DoApply');
-  var Refuse: Integer:= Apply.IndexOf('UnsavedTargetRefusal(''Rename'', FTargets, FIsModified)');
-  Assert.IsTrue((Refuse > 0) and (Refuse < Apply.IndexOf('MessageDlg(')) and (Refuse < Apply.IndexOf('RunAsync(')),
-    'Apply checks the dry run''s files before it asks and runs: ' + Apply);
+  Assert.IsTrue(RoutineBody(Form, 'ShowRefactorDialog').Contains('ShowSharedRefactorDialog(Spec, DefaultRefactorRunner(), AIsModified'), 'the editor test reaches the shared dialog');
+  var Apply: string:= RoutineBody(Source('DragLint.Plugin.RefactorDialog.pas'), 'TRefactorDialog.ApplyClick');
+  var Refuse: Integer:= Apply.IndexOf('UnsavedTargetRefusal(FSpec.What, Files, FIsModified)');
+  Assert.IsTrue((Refuse > 0) and (Refuse < Apply.IndexOf('Run(Cmd,')),
+    'Apply checks the preview''s files before it runs: ' + Apply);
   Assert.IsTrue(RoutineBody(Source('DragLint.Plugin.Editor.pas'), 'RenameDialog').Contains('BufferIsModified)'), 'the menu passes the editor test');
 end;
-
 procedure TDLV170bUnsavedWiringTest.ExtractConstantAsksAndRechecks;
 begin
   var Body: string:= RoutineBody(Source('DragLint.Plugin.Cmd.ExtractConst.pas'), 'InvokeExtractConst');

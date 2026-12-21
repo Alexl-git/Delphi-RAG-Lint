@@ -122,11 +122,12 @@ try {
   Check 'W17 EditViewNotifier: a late code-lens answer repaints the gutter' `
     ($ev -match 'PopulateOnce\(FilePath, S\.ExePath, DbPath, procedure begin ForceGutterRepaint; end\)') ''
   $rf = [IO.File]::ReadAllText((Join-Path $plugin 'DragLint.Plugin.RefactorForm.pas'))
-  $rfRuns = [regex]::Matches($rf, '\bRunAsync\((Rename|Extract)CmdLine\((True|False)\)').Count
+  $rd = [IO.File]::ReadAllText((Join-Path $plugin 'DragLint.Plugin.RefactorDialog.pas'))
+  $rfRuns = [regex]::Matches($rd, '(?m)^  Run\((BuildPreviewCmdLine\(|Cmd,)').Count
   Check 'W19 RefactorForm: preview + apply of both dialogs run the CLI off the main thread (no ReadFile / WaitForSingleObject left)' `
-    (($rfRuns -eq 4) -and -not $rf.Contains('ReadFile(') -and -not $rf.Contains('WaitForSingleObject(') -and $rf.Contains('RunCliAsync(')) "runs=$rfRuns"
+    (($rfRuns -eq 2) -and -not $rf.Contains('ReadFile(') -and -not $rf.Contains('WaitForSingleObject(') -and $rf.Contains('RunCliAsync(') -and $rd.Contains('RunRefactorCliAsync(')) "runs=$rfRuns"
   Check 'W20 RefactorForm: neither dialog can close while a run is in flight (the answer is shown, never dropped)' `
-    ([regex]::Matches($rf, 'Form\.OnCloseQuery := Handler\.DoCloseQuery;').Count -eq 2 -and $rf.Contains('CanClose:= not FBusy;')) ''
+    ($rd.Contains('OnCloseQuery:= CloseQueryHandler;') -and $rd.Contains('ACanClose:= not FBusy;')) ''
   foreach ($q in @(@{n='JobQueue';c='WORKER_IDLE_RECHECK_MS'}, @{n='LspWriteQueue';c='WRITER_IDLE_RECHECK_MS'})) {
     $qt = [IO.File]::ReadAllText((Join-Path $plugin "DragLint.Plugin.$($q.n).pas"))
     $inf = [regex]::Matches($qt, 'WaitFor\(\s*INFINITE\s*\)').Count

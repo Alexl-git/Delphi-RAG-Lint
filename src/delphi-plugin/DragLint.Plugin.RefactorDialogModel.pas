@@ -22,7 +22,9 @@ type
     /// <summary>Any subset of Items (TCheckListBox); the value is the checked items joined by ValueSep.</summary>
     rfkChecklist,
     /// <summary>Rows of Columns cells (TStringGrid); the value is one line per row, cells joined by #9.</summary>
-    rfkGrid);
+    rfkGrid,
+    /// <summary>A check box (TCheckBox); the value is '1' when checked, '' when not.</summary>
+    rfkCheck);
 
   /// <summary>One input field of a refactor dialog and the command-line argument it becomes.</summary>
   /// <remarks>
@@ -48,6 +50,8 @@ type
     ValueSep: string;
     /// <summary>Preview refuses to run while this field is empty (MissingRequiredField).</summary>
     Required: Boolean;
+    /// <summary>rfkCheck only: the flag is added when the box is NOT checked (an opt-out flag such as --no-backup).</summary>
+    Negate: Boolean;
     /// <summary>An edit field (no Items) with a caption, flag, value and required flag.</summary>
     /// <param name="pCaption">The label.</param>
     /// <param name="pFlag">The verb flag; '' = positional.</param>
@@ -55,6 +59,13 @@ type
     /// <param name="pRequired">Preview needs a value.</param>
     /// <returns>The field.</returns>
     class function Edit(const pCaption, pFlag, pValue: string; pRequired: Boolean): TRefactorField; static;
+    /// <summary>A check box field.</summary>
+    /// <param name="pCaption">The text beside the box.</param>
+    /// <param name="pFlag">The verb flag the box adds (no value).</param>
+    /// <param name="pChecked">The initial state.</param>
+    /// <param name="pNegate">True: the flag is added when the box is NOT checked (--no-backup for a 'write a backup' box).</param>
+    /// <returns>The field; Value is '1' when pChecked.</returns>
+    class function Check(const pCaption, pFlag: string; pChecked, pNegate: Boolean): TRefactorField; static;
   end;
 
   /// <summary>Everything a refactor dialog needs to build its preview command line.</summary>
@@ -72,6 +83,8 @@ type
     FixedArgs: TArray<string>;
     /// <summary>The input fields, top to bottom; their arguments follow FixedArgs in this order.</summary>
     Fields: TArray<TRefactorField>;
+    /// <summary>The line the banner shows when the dialog opens ('' = 'Fill in the fields, then Preview.').</summary>
+    Notice: string;
     /// <summary>Stall budget of the preview run in ms (0 = the dialog's default).</summary>
     PreviewStallMs: Integer;
     /// <summary>Stall budget of the apply run in ms (0 = the dialog's default).</summary>
@@ -223,6 +236,16 @@ begin
   Result.Required:= pRequired;
 end;
 
+class function TRefactorField.Check(const pCaption, pFlag: string; pChecked, pNegate: Boolean): TRefactorField;
+begin
+  Result:= Default(TRefactorField);
+  Result.Caption:= pCaption;
+  Result.Flag:= pFlag;
+  Result.Kind:= rfkCheck;
+  Result.Value:= if pChecked then '1' else '';
+  Result.Negate:= pNegate;
+end;
+
 function TRefactorPreviewDoc.Paths: TArray<string>;
 begin
   SetLength(Result, Length(Files));
@@ -281,6 +304,11 @@ begin
   for var I: Integer:= 0 to High(pFields) do
   begin
     var V: string:= ValueAt(pValues, I);
+    if pFields[I].Kind = rfkCheck then
+    begin
+      if (V <> '') <> pFields[I].Negate then Result:= Result + [pFields[I].Flag];
+      Continue;
+    end;
     if V = '' then Continue;
     case pFields[I].Kind of
       rfkChecklist:
