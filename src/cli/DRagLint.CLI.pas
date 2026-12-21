@@ -15311,7 +15311,7 @@ begin
             { 1.61 GATE: listens on the stand-down channel, as the text path below. }
             if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
             try
-              if not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, GateTouched, GateLeftOut, GateAlso) then GateRefused:= True;
+              GateRefused:= not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, GateTouched, GateLeftOut, GateAlso);
             finally
               CloseGateStandDown;
             end;
@@ -17024,11 +17024,11 @@ function GateErrorFiles(const AEdits: TArray<TTextEdit>; const AGate: TGateOutco
 begin
   Result:= nil;
   AFirstError:= nil;
-  for var Ed in AEdits do
+  for var Ed: TTextEdit in AEdits do
   begin
-    var Full:= ExpandFileName(Ed.FilePath);
+    var Full: string:= ExpandFileName(Ed.FilePath);
     if MatchText(Full, Result) then Continue;
-    for var F in AGate.AfterMessages do
+    for var F: TCompilerFinding in AGate.AfterMessages do
       if SameText(F.Severity, 'Error') and SameText(ExtractFileName(F.RawPath), ExtractFileName(Full)) then
       begin
         Result:= Result + [Full];
@@ -17063,22 +17063,23 @@ begin
   var Bad: TArray<string>:= nil;
   if (Gate.Refusal = CGateCompileError) and not Gate.RollbackFailed then Bad:= GateErrorFiles(AEdits, Gate, FirstError);
   var AllFiles: TArray<string>:= nil;
-  for var Ed in AEdits do
+  for var Ed: TTextEdit in AEdits do
     if not MatchText(ExpandFileName(Ed.FilePath), AllFiles) then AllFiles:= AllFiles + [ExpandFileName(Ed.FilePath)];
-  if (Bad = nil) or (Length(Bad) >= Length(AllFiles)) then
+  if (Length(Bad) = 0) or (Length(Bad) >= Length(AllFiles)) then
   begin
     if Gate.Refusal <> '' then Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
     Exit;
   end;
   var Kept: TArray<TTextEdit>:= nil;
-  for var Ed in AEdits do
+  for var Ed: TTextEdit in AEdits do
     if not MatchText(ExpandFileName(Ed.FilePath), Bad) then Kept:= Kept + [Ed];
-  for var I:= 0 to High(Bad) do
+  for var I: Integer:= 0 to High(Bad) do
     Writeln(ErrOutput, 'LEFT OUT (', CGateCompileError, '): ', AVerb, ': ', Bad[I], ': ', FirstError[I]);
   Writeln(ErrOutput, Format('compile gate: retry without %d file(s): %d edit(s) left', [Length(Bad), Length(Kept)]));
   Result:= RunEditsGate(Kept, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
   if Result then ALeftOut:= Bad
-  else if Gate.Refusal <> '' then Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail, ' (retry without the left-out file(s))');
+  else if Gate.Refusal <> '' then
+    Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail, ' (retry without the left-out file(s))');
 end;
 
 { The body of ApplyEditsGated without the REFUSED line: AGate is the gate's outcome (Refusal '' when the rewrite itself
