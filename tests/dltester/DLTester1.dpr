@@ -558,7 +558,8 @@ uses
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220r22b in 'areas\v220r22b\DLT.Area.V220r22b.pas',
   DLT.Area.V220r22d in 'areas\v220r22d\DLT.Area.V220r22d.pas',
-  DLT.V220r22d.ListElement in 'areas\v220r22d\DLT.V220r22d.ListElement.pas';
+  DLT.V220r22d.ListElement in 'areas\v220r22d\DLT.V220r22d.ListElement.pas',
+  DLT.Area.V220r22e in 'areas\v220r22e\DLT.Area.V220r22e.pas';
 
 const
   EXIT_FAILED = 1;
