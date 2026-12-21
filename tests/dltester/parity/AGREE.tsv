@@ -421,7 +421,6 @@ autotest__run_query_text_near	dafe581c9	PASS	PASS	exe
 autotest__run_query_text_short_literal	2b994b52c	PASS	PASS	exe
 autotest__run_query_type_usage	2b994b52c	PASS	PASS	exe
 autotest__run_query_unit_usage	2b994b52c	PASS	PASS	exe
-autotest__run_readonly_then_writer_same_process	2b994b52c	PASS	PASS	exe
 autotest__run_redcast_dpr	2b994b52c	PASS	PASS	exe
 autotest__run_redcast_library_identity	2b994b52c	PASS	PASS	exe
 autotest__run_regen_verify_exit_codes	2b994b52c	PASS	PASS	exe
@@ -595,7 +594,6 @@ autotest__run_lsp_impl_decl_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_inlay_hint_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_library_fallback_guard	94c98295b	PASS	PASS	exe
 autotest__run_lsp_library_flow_timeout_guard	94c98295b	PASS	PASS	exe
-autotest__run_lintall_no_library_warning	bb65388d2	PASS	PASS	exe
 autotest__run_lintall_nolibrary_warning	23b626997	PASS	PASS	exe
 autotest__run_cyclefix_r1	34e47d23c	PASS	PASS	exe
 autotest__run_cyclefix_clause_edits	34e47d23c	PASS	PASS	exe
@@ -660,7 +658,6 @@ autotest__run_v165_RCB	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCC	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_RCD	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_S2a_sonar2	6f4f1f621	PASS	PASS	exe
-autotest__run_v165_S2b_divzflow	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_W2_orphan_owner_perf	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_X11_nested_include	6f4f1f621	PASS	PASS	exe
 autotest__run_v165_X18_bare_field_mode	7998fffdc	PASS	PASS	exe
