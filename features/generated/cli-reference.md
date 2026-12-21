@@ -1062,7 +1062,7 @@ Described in [glyph-vacuum](../../docs/wiki/glyph-vacuum.md).
 Exports the unit graph as DOT, Mermaid, JSON, HTML or an interactive page, as graphify graph.json for AI clients, or as Cypher for Neo4j / FalkorDB.
 
 ```text
-drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>]
+drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1080,6 +1080,7 @@ drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graph
 | `--interactive` |  |  |  |
 | `--node-limit` | `N` |  |  |
 | `--community` | `<id>` |  |  |
+| `--symbol-budget` | `<KB>` |  |  |
 
 Described in [Export Graph (DOT)](../../docs/wiki/Export-Graph-DOT.md).
 

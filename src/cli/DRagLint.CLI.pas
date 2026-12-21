@@ -1403,6 +1403,11 @@ begin
       Inc(i);
       Result.GraphCommunityScope:= ParamStr(i);
     end
+    else if (A = '--symbol-budget') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphSymbolBudget:= ParamStr(i);
+    end
     else if (A = '--with-docs') and (Result.Command = 'graph') and (i < ParamCount) then
     begin
       Inc(i);

@@ -17,7 +17,7 @@
     {
       "type": "cli",
       "verb": "graph",
-      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>]",
+      "usage": "drag-lint graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>] [--level unit|symbol] [--root <dir>] [--members] [--with-report] [--with-docs <dir|file|glob>] [--communities] [--interactive] [--node-limit N] [--community <id>] [--symbol-budget <KB>]",
       "flags": [
         {
           "name": "--db",
@@ -65,10 +65,14 @@
         {
           "name": "--community",
           "arg": "<id>"
+        },
+        {
+          "name": "--symbol-budget",
+          "arg": "<KB>"
         }
       ],
       "helpOrder": 33,
-      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community"]
+      "help": ["  drag-lint graph              --db <file.sqlite>    [--format dot|mermaid|json|html|graphml|graphify|cypher] [--name <root-substr>] [--output <file>] [--render <folder>]", "                               --format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output", "                               --with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)", "                               --communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend", "                               --format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community"]
     }
   ],
   "audience": "both",
@@ -105,6 +109,10 @@
     {
       "ask": "How do I click through the units of my project in a browser, with search and community colours?",
       "command": "drag-lint graph --db <db> --format html --interactive --output graph.html"
+    },
+    {
+      "ask": "How do I see the classes and routines of one unit, and what they call, in that page?",
+      "command": "drag-lint graph --db <db> --format html --interactive --name <unit> --output unit.html"
     },
     {
       "ask": "How do I root the graph at one name?",

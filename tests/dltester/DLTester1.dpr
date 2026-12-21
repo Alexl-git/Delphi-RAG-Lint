@@ -428,7 +428,8 @@ uses
   DLT.Area.V210community in 'areas\v210community\DLT.Area.V210community.pas',
   DLT.Area.V210g07 in 'areas\v210g07\DLT.Area.V210g07.pas',
   DLT.Area.V210g02 in 'areas\v210g02\DLT.Area.V210g02.pas',
-  DLT.Area.V210g10 in 'areas\v210g10\DLT.Area.V210g10.pas';
+  DLT.Area.V210g10 in 'areas\v210g10\DLT.Area.V210g10.pas',
+  DLT.Area.V220g12 in 'areas\v220g12\DLT.Area.V220g12.pas';
 
 const
   EXIT_FAILED = 1;
