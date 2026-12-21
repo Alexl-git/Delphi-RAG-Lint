@@ -46,6 +46,7 @@ uses
 const
   CReproLine = 14; // uCmt.pas: the X call inside the commented TFoo.Bar header (INBOX repro)
   CControlLine = 18; // uCmt.pas: the X call inside the plain TFoo.Baz header
+  CTaggedLines = 5; // uCmt2.pas: lines tagged ENC:
   CSql = 'SELECT r.start_line, r.name_text, COALESCE(s.qualified_name, ''<null>'') FROM refs r ' +
     'LEFT JOIN symbols s ON s.id = r.enclosing_symbol_id WHERE r.kind = ''call'' AND r.name_text IN (''X'', ''Y'') ' +
     'ORDER BY r.name_text, r.start_line';
@@ -62,10 +63,11 @@ end;
 function TaggedKeys(const pText: string): TArray<string>;
 begin
   Result:= nil;
+  var Re: TRegEx:= TRegEx.Create('// ENC:([\w.]+)');
   var Lines: TArray<string>:= pText.Split([sLineBreak]);
   for var i:= 0 to High(Lines) do
   begin
-    var M: TMatch:= TRegEx.Match(Lines[i], '// ENC:([\w.]+)');
+    var M: TMatch:= Re.Match(Lines[i]);
     if M.Success then Result:= Result + [IntToStr(i + 1) + ':' + M.Groups[1].Value];
   end;
 end;
@@ -106,7 +108,7 @@ begin
     FRec.Add('x5 a brace comment between nested class names (TFoo.{ c }TBar.Baz)', CheckTag('uCmt2.TFoo.TBar.Baz'), D2);
     FRec.Add('x6 a paren-star comment after the dot (TFoo.(* c *)Quux)', CheckTag('uCmt2.TFoo.Quux'), D2);
     FRec.Add('x7 a line comment after the dot, name on the next line', CheckTag('uCmt2.TFoo.Line'), D2);
-    FRec.Add('x8 every tagged uCmt2 line holds exactly its row (5 = 5)', (Length(Want) = 5) and
+    FRec.Add('x8 every tagged uCmt2 line holds exactly its row (5 = 5)', (Length(Want) = CTaggedLines) and
       (Length(TTwinKit.Minus(Want, Have)) = 0) and (Length(TTwinKit.Minus(Have, Want)) = 0), D2);
   finally
     Fx.Free;

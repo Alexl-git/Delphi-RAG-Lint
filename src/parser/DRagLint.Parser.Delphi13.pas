@@ -276,9 +276,7 @@ end;
 // TFoo.TBar.Baz.
 function DottedNameText(const ANode: TTSNode; const ASource: TBytes): string;
 begin
-  Result:= '';
-  for var Ch in NodeTextSansComments(ANode, ASource) do
-    if Ch > ' ' then Result:= Result + Ch;
+  Result:= NodeTextSansComments(ANode, ASource).Replace(' ', '').Replace(#9, '').Replace(#13, '').Replace(#10, '');
 end;
 
 function FindNamedChildOfType(const AParent: TTSNode; const AType: string): TTSNode;
