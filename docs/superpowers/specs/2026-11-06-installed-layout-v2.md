@@ -118,8 +118,13 @@ Rules:
   the engine; `[Run]` `manifest migrate --apply` (with `DRAGLINT_LAYOUT=v2` for that process) on an
   upgrade; user-level `HKCU\Environment\DRAGLINT_LAYOUT=v2` until the flip. Both variants compile;
   VM test owed (`installer\VM-TEST-CHECKLIST.md` section L).
-* Phase 5 prepared, NOT flipped: the default is the one constant
-  `TInstalledLayout.DEFAULT_LAYOUT_V2 = False`; `DRAGLINT_LAYOUT=v1` is accepted as the way back.
+* Phase 5 FLIPPED in 2.1 (lane N40, owner ruling Q19 2026-12-20): `DEFAULT_LAYOUT_V2 = True`;
+  `DRAGLINT_LAYOUT=v1` (or any value other than `v2`) is the way back. A v2 engine that still reads an
+  exe-side manifest prints one stderr note per process tree (`DRAGLINT_MIGRATE_NOTED`) and moves nothing;
+  `manifest where` reports `migrationPending`. The setup defines `LayoutV2` unless `-LayoutV1`, no longer
+  writes `HKCU\Environment\DRAGLINT_LAYOUT`, and runs migrate without forcing the variable.
+  `tests\dltester\run_dltester.ps1` pins `v1` for its children like the battery. The VM re-run is the owner's
+  step (`C:\TEMP\DL-2.1-VM-LAYOUT.html`); a failure there goes to 2.1.1, the release does not wait.
 **Do not set `DRAGLINT_LAYOUT=v2` on a box with the IDE plugin before phase 3:** the plugin still
 reads the manifest beside the BPL or exe, so plugin and engine would disagree on the DB list.
 

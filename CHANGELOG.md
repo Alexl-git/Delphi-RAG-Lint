@@ -7,6 +7,9 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.
 
+### Installed layout v2 is the default
+- The manifest now lives in `%APPDATA%\drag-lint\drag-lint.json`, logs and the library in `%LOCALAPPDATA%\drag-lint` (installed layout v2). `DRAGLINT_LAYOUT=v1` keeps the old flat layout beside the exe. Nothing moves by itself: an existing `drag-lint.json` beside the exe keeps answering, and the engine prints one note per run until you run `drag-lint manifest migrate --apply` once (`DRAGLINT_MIGRATE_NOTED` silences the note; `manifest where` shows `migrate: pending`). The setup installs layout v2 and migrates on an upgrade; `Build-Installer.ps1 -LayoutV1` builds the flat setup.
+
 ### Lint rules
 - New, bug shapes (read the syntax tree; silent where a type is not proven). ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete` (`'a'..'y'`), `equals-without-nil-check`, `equals-unrelated-types`. OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
 - New, locks (need an index). ON: `lock-release-kind-mismatch`, `lock-record-copied`, `lock-on-unsuitable-object`, `lock-taken-twice`. OFF: `lock-empty-region`, `field-written-under-read-lock`.

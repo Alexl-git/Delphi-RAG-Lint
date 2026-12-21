@@ -367,7 +367,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..116] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..117] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -398,7 +398,7 @@ const
     (Name: 'DRAGLINT_HOVER_TIMING';                    Purpose: 'LSP: 1 writes one ''hover-timing <section> <ms>'' line per hover section to stderr'),
     (Name: 'DRAGLINT_INDEX_TEST_FAIL_FILE';           Purpose: 'test hook: index fails on the named file'),
     (Name: 'DRAGLINT_INDIRECT_LOG';                   Purpose: 'index: 1 prints the indirect-call edges counters line to stdout'),
-    (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch (unset = the default layout)'),
+    (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch: unset or v2 = layout v2 (the default since 2.1: manifest in %APPDATA%\drag-lint, logs and library in %LOCALAPPDATA%\drag-lint); v1 or any other value = the flat layout beside the exe'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS_TRUST';          Purpose: 'purity stage: 1 = trust library summaries unsoundly (measurement-only arm)'),
     (Name: 'DRAGLINT_LIBRARY_POLL_MS';                Purpose: '--wait-library poll interval in ms (default 30000)'),
@@ -414,6 +414,7 @@ const
     (Name: 'DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY';   Purpose: 'test hook: the LSP proxy computes hover only after DelphiLSP''s reply is forwarded (1 = on)'),
     (Name: 'DRAGLINT_MERGE_TEST_LINT_DELAY_MS';       Purpose: 'test hook: every LSP diagnostics lint sleeps N ms first'),
     (Name: 'DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS';   Purpose: 'test hook: the LSP proxy delays each server-to-client write by N ms'),
+    (Name: 'DRAGLINT_MIGRATE_NOTED';                  Purpose: 'any value silences the layout-v2 "run manifest migrate --apply" note; the engine sets it after printing the note once, so its children stay quiet'),
     (Name: 'DRAGLINT_NO_ALIAS';                       Purpose: '1 = index stores no alias facts (A/B base of the alias extraction, test only)'),
     (Name: 'DRAGLINT_NO_AUTOCREATE';                  Purpose: '1 = a query verb never builds a missing project index on first use'),
     (Name: 'DRAGLINT_NO_BUDGET';                       Purpose: 'lint: any value other than 0 turns the per-rule time budget off for the process (as --no-budget)'),
@@ -32845,6 +32846,7 @@ begin
       Root.AddPair('local', Item);
       Root.AddPair('logDir', TInstalledLayout.LogDir(EngineDir));
       Root.AddPair('libraryDir', TInstalledLayout.LibraryDir);
+      Root.AddPair('migrationPending', TJSONBool.Create(TInstalledLayout.MigrationPending(EngineDir)));
       Writeln(Root.ToJSON);
     finally
       Root.Free;
@@ -32863,6 +32865,8 @@ begin
   var LibDir:= TInstalledLayout.LibraryDir;
   Writeln('logs:     ', TInstalledLayout.LogDir(EngineDir));
   Writeln('library:  ', if LibDir = '' then '(the manifest''s outDir decides)' else LibDir);
+  if TInstalledLayout.MigrationPending(EngineDir) then
+    Writeln('migrate:  pending -- run "drag-lint manifest migrate --apply" once (moves the exe-side file to %APPDATA%\drag-lint; DBs stay put)');
 end;
 
 { `drag-lint report` (1.69 CHART-REPORT, GDK-2): the codebase health summary -- god nodes, god units, surprising

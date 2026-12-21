@@ -63,6 +63,8 @@ const
     'M2 nothing moved: the exe-side manifest is still there and answers once the switch is off',
     'R1 the real manifest locations and fatal logs did not change');
   V2 = 'DRAGLINT_LAYOUT=v2';
+  /// <summary>2.1 N40: layout v2 is the default, so "switch OFF" is the explicit way back.</summary>
+  V1 = 'DRAGLINT_LAYOUT=v1';
   BAD_FLAG = 'query';
   BAD_FLAG2 = '--no-such-flag-for-the-guard';
 
@@ -113,11 +115,11 @@ begin
     var FatalInLogs: string:= TPath.Combine(Lay.Local, 'drag-lint\logs\drag-lint-fatal.log');
 
     // O: switch OFF is today's behaviour
-    var P1: TPlan:= Lay.Plan(Copy, FakeRoam, []);
+    var P1: TPlan:= Lay.Plan(Copy, FakeRoam, [V1]);
     FRec.Add(IDS[2], NamesText(P1.Names) = 'FromExe', P1.Raw);
     P1:= Lay.Plan(Copy, FakeRoam, ['DRAGLINT_LAYOUT=v3']);
     FRec.Add(IDS[3], NamesText(P1.Names) = 'FromExe', P1.Raw);
-    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BAD_FLAG2], []);
+    Lay.Run(Copy, FakeRoam, [BAD_FLAG, BAD_FLAG2], [V1]);
     FRec.Add(IDS[4], TFile.Exists(FatalBesideExe) and not TFile.Exists(FatalInLogs), '');
 
     // M1: where creates nothing
@@ -178,7 +180,7 @@ begin
     FRec.Add(IDS[18], TFile.ReadAllText(ExeManifest) = ExeBefore, '');
 
     // M2 / R1
-    P1:= Lay.Plan(Copy, FakeRoam, []);
+    P1:= Lay.Plan(Copy, FakeRoam, [V1]);
     FRec.Add(IDS[19], NamesText(P1.Names) = 'FromExe', P1.Raw);
     Lay.RestoreProfile;
     var RealAfter: string:= Lay.Fingerprint(SrcDir);
