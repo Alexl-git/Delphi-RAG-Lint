@@ -3975,7 +3975,7 @@
       "title": "Auto-Document Whole Project",
       "about": "Writes DocInsight documentation into every public declaration a project owns",
       "wikiPage": "Auto-Document-Whole-Project",
-      "usage": "document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH]",
+      "usage": "document --qname <Foo.TBar.Baz> [--profile <name>] [--apply|--json|--format json|--no-backup|--migrate-pure] [--db PATH] [--library-db <file>: accepted and IGNORED, warns once]",
       "summary": "- generate/repair a managed DocInsight comment",
       "params": [
         {
@@ -4015,6 +4015,11 @@
         {
           "name": "--db",
           "arg": "PATH",
+          "kind": "db"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<file>:",
           "kind": "db"
         }
       ]

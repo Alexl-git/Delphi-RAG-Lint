@@ -22,6 +22,7 @@ uses
     System.SysUtils
   , System.IOUtils
   , FireDAC.Comp.Client
+  , DRagLint.Storage.FileMembership
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- DRAGLINT_VERSION labels the trend row
   , DRagLint.Index.LspStats
   , DRagLint.LSP.TypeFactsStore
@@ -45,17 +46,15 @@ begin
   Result:= 2;
 end;
 
-{ ReadWrite even for the read-only paths: a ReadOnly SQLite connection to a WAL index without its -shm answers "disk I/O error" (cf. Lint.ProjectChecks). }
-function OpenIndex(const pDb: string): TFDConnection;
+{ The shared reader open (ConnectReadOnly) for a report that records nothing and for --trend; the shared writer open (ConnectWriter)
+  only for the run that stores its row. NOT a bare OpenMode=ReadOnly: FireDAC's default `journal_mode = DELETE` on a read-only handle
+  of a WAL index answers "disk I/O error" when its -shm is not there (a copied index); ConnectReadOnly names the header's journal
+  mode (or opens a ReadOnly-attribute index immutable), so it reads a WAL index with no -shm and no -wal beside it. }
+function OpenIndex(const pDb: string; pWrite: Boolean): TFDConnection;
 begin
   Result:= TFDConnection.Create(nil);
   try
-    Result.Params.Values['DriverID']:= 'SQLite';
-    Result.Params.Values['Database']:= pDb;
-    Result.Params.Values['OpenMode']:= 'ReadWrite';
-    Result.Params.Values['LockingMode']:= 'Normal';
-    Result.Params.Values['StringFormat']:= 'Unicode';
-    Result.Connected:= True;
+    if pWrite then ConnectWriter(Result, pDb) else ConnectReadOnly(Result, pDb);
   except
     Result.Free;
     raise;
@@ -87,7 +86,7 @@ begin
   Recorded:= False;
   if pArgs.LspStatsTrend then
   begin
-    Conn:= OpenIndex(pArgs.DbPath);
+    Conn:= OpenIndex(pArgs.DbPath, {pWrite=}False);
     try
       var Rows: TArray<TLspTrendRow>:= ReadLspTrend(Conn, Project);
       Write(if AsJson then LspTrendJson(Project, Rows) + #13#10 else LspTrendText(Project, Rows));
@@ -98,7 +97,7 @@ begin
   end;
   if not TFile.Exists(Facts) then
     Exit(Fail('no typefacts sidecar at ' + Facts + ' (run `typefacts` first)'));
-  Conn:= OpenIndex(pArgs.DbPath);
+  Conn:= OpenIndex(pArgs.DbPath, not NoRecord);
   try
     try
       BuildLspStats(Conn, Facts, Examples, if pArgs.LimitGiven then pArgs.Limit else 0, Report);

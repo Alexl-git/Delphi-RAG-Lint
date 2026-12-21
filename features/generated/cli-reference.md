@@ -777,6 +777,7 @@ drag-lint document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--appl
 | `--json` |  |  |  |
 | `--migrate-pure` |  |  |  |
 | `--only-stale` |  |  |  |
+| `--library-db` | `<file>` |  |  |
 
 Described in:
 

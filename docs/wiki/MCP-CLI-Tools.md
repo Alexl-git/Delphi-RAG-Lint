@@ -35,6 +35,7 @@ Eight more tools show what a refactoring would change and never change it. Each 
 
 `extract_interface` passes `classes` (a comma list of several source classes, instead of `class`; needs `name`) as `--class TA,TB` and `own_unit` (the name of a new unit to hold the interface) as `--own-unit <UnitName>`; see [extract-interface](extract-interface). `class` and `classes` together are refused.
 | `datamodule_split_preview` | What would moving one part of this data module into a new module change? (plan only, 2.2) | **`name`**, **`part`**, **`project`**, `threshold` (a string, 0 to 1) | `datamodule split --part N --preview-json` |
+| `lsp_stats` | Where does DL bind less than DelphiLSP, and where do they disagree? (read-only, 2.3) | `facts`, `examples`, `trend` | `lsp-stats --no-record` |
 
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.
@@ -50,7 +51,7 @@ unit is already used, rows were left out.
   not contain a double quote.
 
 ## Reading and writing
-Fourteen of the tools only read; `datamodule_split_plan` and `datamodule_split_preview` propose a split and write nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index
+Fifteen of the tools only read (`lsp_stats` runs `lsp-stats --no-record`, so it stores no trend row); `datamodule_split_plan` and `datamodule_split_preview` propose a split and write nothing. `find_unit` returns the edit and never applies it. `reindex` writes the index
 and never a source file. It runs only when called, parses only the files that changed, and refuses:
 
 * an index that belongs to another project, or that is not a project index;

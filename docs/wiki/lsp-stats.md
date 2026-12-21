@@ -55,6 +55,11 @@ gaps. `index --rebuild` recreates the DB and drops the table; run `lsp-stats` ag
 The facts are what they were when asked: compare two versions with the same sidecar (`--facts <file>`), otherwise a
 changed sample reads as a changed engine.
 
+## The MCP tool
+
+`lsp_stats` (2.3) is the read-only form: it runs `lsp-stats --no-record --json` (arguments `facts`, `examples`, `trend`, `db`) and returns the report, so a client can read it without
+writing the trend row. It cannot turn recording on; record from the command line. A missing sidecar is refused with `-32602`.
+
 ## Exit codes
 
 0 report (or trend) written, also when it lists disagreements; 2 NOT CHECKED: no DB, no sidecar (run `typefacts`

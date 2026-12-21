@@ -45,6 +45,10 @@
           "name": "--json"
         }
       ]
+    },
+    {
+      "type": "mcp",
+      "tool": "lsp_stats"
     }
   ],
   "audience": "agent",
@@ -68,7 +72,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "16ff6517cbc19b59a1ea8f727fa09cc50ce1afb418fa22a8e22cc31c43e1e190"
+    "build": "2.1.0",
+    "surfaceHash": "a6c377bf951c1d08a51b23259d82e2b0d68f50ffeae896f82f5170d34e704830"
   }
 }

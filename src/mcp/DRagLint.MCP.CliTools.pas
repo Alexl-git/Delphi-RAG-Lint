@@ -1,7 +1,7 @@
 unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
-  find_callees, index_status and reindex, and nine plan-only refactoring tools (safe_delete, extract_method,
+  find_callees, index_status and reindex, lsp_stats (read-only, runs lsp-stats --no-record), and nine plan-only refactoring tools (safe_delete, extract_method,
   extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, create_overload, extract_superclass) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
@@ -141,6 +141,7 @@ const
   A_OWN_UNIT = 'own_unit' ;
   T_SPLIT_PLAN   = 'datamodule_split_plan';
   T_SPLIT_PREVIEW = 'datamodule_split_preview';
+  T_LSP_STATS    = 'lsp_stats'    ;
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -150,7 +151,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..19] of TToolSpec = (
+  TOOLS: array[0..20] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -232,10 +233,14 @@ const
        + 'plan is still an answer: read ok and refusals. Returns the JSON of drag-lint datamodule split --plan --json.'),
     (Name: T_SPLIT_PREVIEW; Verb: 'datamodule split'; Preview: True;
      Help: 'PLAN ONLY, never applies. USE FOR "show me the edits of moving part N of this data module into a new one". Previews one part of the split plan (name, part, project): the new unit and .dfm, the module and its .dfm without the part, the consumers, the .dpr and the .dproj. '
-       + 'Returns a refactor-preview/1 document (files with unified hunks, apply_cmd, or refused with a named code such as no-such-part, dynamic-reference, stale-plan). To apply, run the apply_cmd on the command line.')
+       + 'Returns a refactor-preview/1 document (files with unified hunks, apply_cmd, or refused with a named code such as no-such-part, dynamic-reference, stale-plan). To apply, run the apply_cmd on the command line.'),
+    (Name: T_LSP_STATS; Verb: 'lsp-stats --no-record';
+     Help: 'USE FOR "where does DL bind less than DelphiLSP, and where do the two disagree". READ-ONLY: runs drag-lint lsp-stats with --no-record, so it writes nothing '
+       + '(no trend row, no table, no source file). Compares the index with the typefacts sidecar <index base>.typefacts.sqlite (made by the typefacts verb on the command line): '
+       + 'GAPS (DL bound nothing, DelphiLSP resolved) by site kind, CONFLICTS (both answers), counts and file:line examples; trend true lists the counts stored per DL version instead. '
+       + 'Exit 2 of the verb (no sidecar, bad flag) comes back as a refused argument. Returns the JSON of drag-lint lsp-stats --no-record --json.')
   );
-
-  ARGS: array[0..70] of TArgSpec = (
+  ARGS: array[0..73] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -319,9 +324,11 @@ const
     (Tool: T_SPLIT_PREVIEW; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The data module: root object name (dmMain), class (TdmMain) or unit / .dfm base name'),
     (Tool: T_SPLIT_PREVIEW; Name: 'part'; Switch: '--part'; Kind: akLine; Required: True; Help: 'The part of the plan to move, from 1 (see datamodule_split_plan)'),
     (Tool: T_SPLIT_PREVIEW; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj of the project: its .dpr and .dproj get the new module'),
-    (Tool: T_SPLIT_PREVIEW; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'The plan''s similarity from 0 to 1, as a string, e.g. "0.5" (optional, default 0.5)')
+    (Tool: T_SPLIT_PREVIEW; Name: 'threshold'; Switch: '--threshold'; Kind: akText; Help: 'The plan''s similarity from 0 to 1, as a string, e.g. "0.5" (optional, default 0.5)'),
+    (Tool: T_LSP_STATS; Name: 'facts'; Switch: '--facts'; Kind: akText; Help: 'The typefacts sidecar to compare (optional, default the one beside the index)'),
+    (Tool: T_LSP_STATS; Name: 'examples'; Switch: '--examples'; Kind: akLine; Help: 'Examples listed per gap kind, from 1 (optional, default 3)'),
+    (Tool: T_LSP_STATS; Name: 'trend'; Switch: '--trend'; Kind: akFlag; Help: 'List the counts stored per DL version instead of comparing (optional)')
   );
-
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }
   DB_HELP        = 'Path to .sqlite database (optional, default: the served one)';
   DB_HELP_UNIT   = 'Path to the .sqlite database of the project (optional); the served library databases are still asked';
@@ -502,7 +509,7 @@ begin
       for var S: string in pServed do
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
-  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER]) then Dbs:= Copy(Dbs, 0, 1);
+  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER, T_CREATE_OVERLOAD, T_EXTRACT_SUPER, T_LSP_STATS]) then Dbs:= Copy(Dbs, 0, 1);
   if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do

@@ -21541,6 +21541,10 @@ var
 begin
   Result:= CheckDocStripStubsConflict(AArgs);
   if Result <> 0 then Exit;
+  { 2.3 SMALL23A: document never opens a library index (OpenExtraStores reads extra --db only); say so instead of ignoring the flag silently. }
+  if (Length(AArgs.LibraryDbs) > 0) and not ((Length(AArgs.LibraryDbs) = 1) and SameText(AArgs.LibraryDbs[0], 'none')) then
+    Writeln(ErrOutput, 'document: WARNING: --library-db is ignored: document reads only the --db index(es) and never opens a library index ' +
+      '(a call or type the project index cannot resolve is judged from that index alone; give a second --db to add another project index).');
   TSharedFacts.MigrateLegacyPure:= AArgs.DocMigratePure; { all three forms route through here }
 
   if AArgs.ProjectPath <> '' then Exit(DoDocumentProject(AArgs));

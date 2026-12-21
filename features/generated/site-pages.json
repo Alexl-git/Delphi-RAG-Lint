@@ -368,8 +368,8 @@
     "version": "2.1.0"
   },
   "features/document-it.md": {
-    "hash": "6c652a7a8c8ca4f6a73fc05b3b765f93d1577319226436dbb81500460c612d3d",
-    "version": "1.66.0-alpha"
+    "hash": "4f57737b3ac969890032c3f601683508e8a671760b2b79c69cc930346fddeed1",
+    "version": "2.1.0"
   },
   "features/document-project.md": {
     "hash": "ba952128062d91067f221683321287b6fbab5b702bc6cd96ea61e86d80d53aca",
@@ -816,7 +816,7 @@
     "version": "2.0.1"
   },
   "features/mcp-cli-tools.md": {
-    "hash": "6722329574749393e0cdbaae155654556b593deef2388c7fb0db4347713d500f",
+    "hash": "755c2f5d261980fca1326513d2c3d3cd769a3d1690a7f340c9eeb05825eb755e",
     "version": "2.1.0"
   },
   "features/mcp-config-writer.md": {
