@@ -6251,6 +6251,8 @@ type
       procedure BeginAncestorBulk;
       /// <summary>Implements ISymbolStore.EndAncestorBulk.</summary>
       procedure EndAncestorBulk;
+      /// <summary>Implements ISymbolStore.FindParamAndLocalBriefs.</summary>
+      procedure FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
       /// <summary>2.1 FACTSPEED3: type_ancestors queries GetTransitiveAncestors issued one hop at a time (outside an
       /// ancestor bulk), process-wide, every store. A diagnostic counter only: a test reads its delta over a run to
       /// see which stages walk inside a bulk.</summary>
@@ -6258,6 +6260,9 @@ type
       /// <summary>2.1 FACTSPEED3: candidate symbol rows ResolveHelpers read, process-wide, every store -- only the
       /// symbols named like a helper's target. A diagnostic counter only: a test reads its delta over a run.</summary>
       class var HelperCandidateRows: Int64;
+      /// <summary>2.1 FACTSPEED3: FindSymbolsByKind calls for kind param or local_var, process-wide. A diagnostic
+      /// counter only: a test reads its delta over a run.</summary>
+      class var ParamLocalByKindReads: Int64;
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -21635,6 +21640,7 @@ begin
   // exiting here says so out loud rather than letting a caller read an empty
   // result as a fact about the codebase.
   if (Trim(AKind) = '') or (ALimit < 1) then Exit;
+  if SameText(AKind, 'param') or SameText(AKind, 'local_var') then AtomicIncrement(ParamLocalByKindReads);
   Acc:= TList<TSymbol>.Create;
   try
     if FQFindSymbolsByKind.Active then FQFindSymbolsByKind.Close;
@@ -28559,6 +28565,50 @@ begin
   finally
     Q.Free;
     Grouped.Free;
+  end;
+end;
+
+{ The contract lives on ISymbolStore.FindParamAndLocalBriefs. One scan instead of two whole-row reads;
+  ORDER BY id is the rowid order FindSymbolsByKind's unordered scan returns. }
+procedure TSQLiteSymbolStore.FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
+var
+  Q   : TFDQuery;
+  P, L: TList<TSymbol>;
+begin
+  P:= TList<TSymbol>.Create;
+  L:= TList<TSymbol>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.FetchOptions.Unidirectional:= True;
+    Q.FetchOptions.RowsetSize    := 1000;
+    Q.SQL.Text:= 'SELECT id, kind, parent_id, name, start_line, start_col FROM symbols ' +
+                 'WHERE kind IN (''param'', ''local_var'') ORDER BY id';
+    Q.Open;
+    var FId  : TField:= Q.Fields[0];
+    var FKind: TField:= Q.Fields[1];
+    var FPar : TField:= Q.Fields[2];
+    var FName: TField:= Q.Fields[3];
+    var FLine: TField:= Q.Fields[4];
+    var FCol : TField:= Q.Fields[5];
+    while not Q.Eof do
+    begin
+      var S: TSymbol:= Default(TSymbol);
+      S.Id       := FId.AsLargeInt;
+      S.Kind     := TSymbolKind.FromText(FKind.AsString);
+      S.ParentId := if FPar.IsNull then -1 else FPar.AsLargeInt;
+      S.Name     := FName.AsString;
+      S.StartLine:= FLine.AsInteger;
+      S.StartCol := FCol.AsInteger;
+      if S.Kind = skParam then P.Add(S) else L.Add(S);
+      Q.Next;
+    end;
+    AParams:= P.ToArray;
+    ALocals:= L.ToArray;
+  finally
+    Q.Free;
+    L.Free;
+    P.Free;
   end;
 end;
 

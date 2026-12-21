@@ -1094,8 +1094,8 @@ begin
         end;
     if (not FScoped) or (Parents.Count > CONTEXT_PARENTS_BULK) then
     begin
-      AParams:= FStore.FindSymbolsByKind(KIND_TEXT_PARAM, False, MaxInt);
-      ALocals:= FStore.FindSymbolsByKind(KIND_TEXT_LOCAL_VAR, False, MaxInt);
+      { 2.1 FACTSPEED3: one slim read; BuildContexts uses ParentId, Name, StartLine and StartCol only }
+      FStore.FindParamAndLocalBriefs(AParams, ALocals);
       Exit;
     end;
     for var Id in Parents.Keys do

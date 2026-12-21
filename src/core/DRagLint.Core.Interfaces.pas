@@ -1799,6 +1799,13 @@ type
     procedure BeginAncestorBulk;
     /// <summary>Ends the BeginAncestorBulk it matches; the outermost one drops the copy.</summary>
     procedure EndAncestorBulk;
+    /// <summary>2.1 FACTSPEED3: every param and every local_var symbol of the index in one read, in id order -- the
+    /// rows FindSymbolsByKind('param' / 'local_var', False, MaxInt) returns, with only Id, Kind, ParentId, Name,
+    /// StartLine and StartCol filled (every other field is Default).</summary>
+    /// <param name="AParams">The param rows.</param>
+    /// <param name="ALocals">The local_var rows.</param>
+    /// <remarks>For the purity contexts, which read no other field. Owning writer thread only.</remarks>
+    procedure FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
     /// <summary>True when class/interface AClassName (resolved in-scope of
     /// AFileId) has AAncestorName anywhere in its transitive ancestor closure.</summary>
     /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>

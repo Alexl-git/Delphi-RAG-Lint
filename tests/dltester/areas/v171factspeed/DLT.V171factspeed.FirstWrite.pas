@@ -80,6 +80,9 @@ type
     /// <summary>H1 (2.1 FACTSPEED3): the helpers stage reads only the symbols named like a helper's target (one row
     /// here, among a dozen symbols), and still binds the helper to its record.</summary>
     [Test] procedure H1_HelpersReadTargetNamesOnly;
+    /// <summary>P1 (2.1 FACTSPEED3): the purity contexts come from one slim read of the params and locals, not from two
+    /// whole-row FindSymbolsByKind reads, and a routine that writes only its local and Result is still effect-free.</summary>
+    [Test] procedure P1_PurityContextsSlimRead;
     /// <summary>D1: the bindings are read once: they outlive the form file's deletion.</summary>
     [Test] procedure D1_FormFileReadOnce;
     /// <summary>D2: "no form file" is remembered too, and another source file is asked afresh.</summary>
@@ -589,6 +592,25 @@ begin
   Assert.AreEqual('TPt3', VarToStrDef(Obj.GetConnection.ExecSQLScalar(
     'SELECT s.name FROM type_helpers h JOIN symbols s ON s.id = h.target_symbol_id'), ''), 'positive control: the helper is bound');
   Assert.AreEqual(Int64(1), Read, 'candidate rows read by the helpers stage');
+end;
+
+procedure TDLV171FactSpeedTest.P1_PurityContextsSlimRead;
+const
+  PU_UNIT = 'unit uPu;'#13#10'interface'#13#10'var'#13#10'  GCount: Integer;'#13#10 +
+    'function Add(A, B: Integer): Integer;'#13#10'procedure Bump;'#13#10'implementation'#13#10 +
+    'function Add(A, B: Integer): Integer;'#13#10'var'#13#10'  T: Integer;'#13#10'begin'#13#10'  T:= A + B;'#13#10 +
+    '  Result:= T;'#13#10'end;'#13#10'procedure Bump;'#13#10'begin'#13#10'  GCount:= GCount + 1;'#13#10'end;'#13#10'end.'#13#10;
+var
+  Src: string;
+begin
+  Src:= TPath.Combine(FDir, 'pu');
+  TDirectory.CreateDirectory(Src);
+  TFile.WriteAllText(TPath.Combine(Src, 'uPu.pas'), PU_UNIT, TEncoding.ANSI);
+  var Before: Int64:= TSQLiteSymbolStore.ParamLocalByKindReads;
+  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'pu.sqlite'), '--library-db', 'none'], FDir);
+  Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
+  Assert.Contains(Res.StdOut, '2 routine(s), 1 effect-free', 'positive control: Add writes only its local and Result');
+  Assert.AreEqual(Int64(0), TSQLiteSymbolStore.ParamLocalByKindReads - Before, 'whole-row param / local_var reads during the index');
 end;
 
 procedure TDLV171FactSpeedTest.D1_FormFileReadOnce;
