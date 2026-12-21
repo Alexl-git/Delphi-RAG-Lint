@@ -13959,6 +13959,58 @@
       ]
     },
     {
+      "verb": "lsp-stats",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "lsp-stats",
+      "title": "lsp-stats",
+      "about": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
+      "wikiPage": "lsp-stats",
+      "usage": "lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--no-record] [--trend] [--json]",
+      "summary": "see wiki page: lsp-stats",
+      "writes": true,
+      "params": [
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--facts",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--examples",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--limit",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--dl-version",
+          "arg": "<label>",
+          "kind": "value"
+        },
+        {
+          "name": "--no-record",
+          "kind": "switch"
+        },
+        {
+          "name": "--trend",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "migrate-dbs",
       "group": "Indexing",
       "groupId": "indexing",

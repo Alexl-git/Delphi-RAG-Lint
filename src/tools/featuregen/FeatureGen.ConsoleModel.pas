@@ -129,7 +129,7 @@ const
 
   { Commands whose plain run writes although their usage line does not show it (no --dry-run, no needed --output). }
   WRITING: TArray<string> = ['ai-credential clear', 'ai-credential set', 'compile-check', 'data discard', 'data export', 'data resume', 'fb-snapshot', 'ghost-recover', 'ide-release',
-    'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
+    'import-log', 'import-tests', 'index', 'link-orm', 'lsp', 'lsp-stats', 'project-context', 'proptree', 'purge-locals', 'refresh-findings', 'repo backup', 'repo import-fb',
     'repo init', 'repo restore', 'rules disable', 'rules enable', 'serve', 'settings set', 'settings unset', 'warm-rule-cache', 'workspace add',
     'workspace index'];
 
