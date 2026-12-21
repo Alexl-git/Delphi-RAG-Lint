@@ -97,13 +97,15 @@ type
   /// <remarks>
   /// whName is a bare identifier followed by zero or more member
   /// steps (`A`, `A.B.C`); whSelf is `Self`; whTypeCast is `X as T` or `T(X)`;
-  /// whCreate is `T.Create(...)`; whUnknown is anything else, and a whUnknown
+  /// whCreate is `T.Create(...)`; whSelector (2.3 X7) is a subscript, `Ps[I]` /
+  /// `H.Recs[2]` / `L[1]`, whose Head is the whole compacted text, typed by the
+  /// selector walk at the entity's own position; whUnknown is anything else, and a whUnknown
   /// target can never be typed, so every bare name under it is undecided.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.Index.CallResolver.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TWithHeadKind = (whUnknown, whName, whSelf, whTypeCast, whCreate);
+  TWithHeadKind = (whUnknown, whName, whSelf, whTypeCast, whCreate, whSelector);
 
   /// <summary>One entity of a `with` statement: its source span and the parsed
   /// shape its type is derived from, plus the lazily computed type.</summary>
@@ -10409,6 +10411,8 @@ end;
   leaves HeadKind = whUnknown, which types to 0 and so makes every bare name
   under the target undecided. Node names are the grammar's own, as
   TAstChecker.CheckWithHiding already reads them. }
+function CompactCodeText(const AText: string): string; forward; { 2.3 X7: defined beside SplitOneCall }
+
 procedure ReadWithEntity(const ANode: TTSNode; const ASrc: TBytes; var AEnt: TWithEntity);
 var
   N     : TTSNode;
@@ -10445,6 +10449,12 @@ begin
     end;
     ReadWithEntity(N.ChildByField('lhs'), ASrc, AEnt);
     if AEnt.HeadKind <> whUnknown then AEnt.Steps:= AEnt.Steps + [Rhs];
+  end
+  else if N.NodeType = 'exprSubscript' then
+  begin
+    { 2.3 X7: `with Ps[I] do` / `with H.Recs[2] do` -- the element, typed as a receiver of the same text }
+    AEnt.HeadKind:= whSelector;
+    AEnt.Head    := CompactCodeText(WithNodeText(N, ASrc));
   end
   else if N.NodeType = 'exprCall' then
   begin
@@ -10792,6 +10802,17 @@ begin
       begin
         T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
         if (T = 0) and WithLibraryTypeText(E.Head) then Txt:= E.Head;
+      end;
+    whSelector           :
+      begin
+        { 2.3 X7: typed at the ENTITY's position, so only the withs around it (and the entities before it) are
+          layers; this statement's own target is not. A library element type rides on as text for the oracle. }
+        var Probe: TReference:= ARef;
+        Probe.StartLine:= E.Line;
+        Probe.StartCol := E.Col;
+        var Elem: TRcvTypeText;
+        T:= TypeOfSelectorChain(Probe, E.Head, Elem);
+        if (T = 0) and (Elem.Pending = '') and WithLibraryTypeText(Elem.Text) then Txt:= Elem.Text;
       end;
     whName               :
       begin
@@ -12790,12 +12811,23 @@ begin
     if (TypeId > 0) and (SymbolById(TypeId).Kind = skEnum) then Exit(Inner);
     if (TypeId = 0) and ORDINAL_TYPES.Contains('|' + LowerCase(Inner) + '|') then Exit(Inner);
   end
-  else if SameText(Name, 'Copy') then
+  { 2.3 X5: intrinsics whose result type is fixed whatever the argument (`SizeOf(X).ToString`, `Trunc(D).ToString`,
+    `Chr(N).IsDigit`), and `Default(T)`, whose result is its TYPE argument }
+  else if SameText(Name, 'SizeOf') then Result:= 'Integer'
+  else if SameText(Name, 'Trunc') or SameText(Name, 'Round') then Result:= 'Int64'
+  else if SameText(Name, 'Chr') then Result:= 'Char'
+  else if SameText(Name, 'Default') then
   begin
+    if IsIdentChain(Inner.Split(['.'])) and (ResolveTypeNameToSymbol(Inner, ACallRef.FileId) > 0) then Result:= Inner;
+  end
+  else if SameText(Name, 'Copy') or SameText(Name, 'Concat') or SameText(Name, 'Length') then
+  begin
+    { 2.3 X5: Concat of strings is a string; Length of a string is an Integer (of an array it is not read: its
+      result type differs by platform) }
     var Arg: TRcvTypeText;
     var ArgType: Int64:= TypeReceiver(ACallRef, FirstArgText(Inner), Arg);
     if (ArgType = 0) and (Arg.Pending = '') and STRING_TYPES.Contains('|' + LowerCase(Arg.Text) + '|') then
-      Result:= Arg.Text;
+      Result:= if SameText(Name, 'Length') then 'Integer' else Arg.Text;
   end;
 end;
 

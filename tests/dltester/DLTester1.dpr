@@ -609,7 +609,9 @@ uses
   DLT.Area.V230g3ifdef in 'areas\v230g3ifdef\DLT.Area.V230g3ifdef.pas',
   DLT.Area.V230g4libdecl in 'areas\v230g4libdecl\DLT.Area.V230g4libdecl.pas',
   DLT.Area.V230methcmt in 'areas\v230methcmt\DLT.Area.V230methcmt.pas',
-  DLT.Area.V230methbody in 'areas\v230methbody\DLT.Area.V230methbody.pas';
+  DLT.Area.V230methbody in 'areas\v230methbody\DLT.Area.V230methbody.pas',
+  DLT.Area.V230xres23a in 'areas\v230xres23a\DLT.Area.V230xres23a.pas',
+  DLT.V230xres23a.WithIntrinsic in 'areas\v230xres23a\DLT.V230xres23a.WithIntrinsic.pas';
 
 const
   EXIT_FAILED = 1;
