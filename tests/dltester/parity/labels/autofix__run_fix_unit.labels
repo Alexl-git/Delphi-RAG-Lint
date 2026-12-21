@@ -1,0 +1,13 @@
+# autofix__run_fix_unit	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+preview: summary reports 2 fixable finding(s)	static+runtime	1	
+preview: dry-run mentions delete lines 8..8	static+runtime	1	
+preview: dry-run mentions replace on L7	static+runtime	1	
+preview: file NOT modified on disk	static+runtime	1	
+preview: NO .bak written	static+runtime	1	
+apply: summary reports applied 2 edit(s) across 1 file(s)	static+runtime	1	
+apply: line 7 parens stripped (" X := (A + B);")	static+runtime	1	
+apply: self-assignment line removed (no "X := X;" survives)	static+runtime	1	
+apply: file line count shrank by 1 (11 lines -> 10)	static+runtime	1	
+apply: .bak written	static+runtime	1	
+apply: .bak holds the ORIGINAL "((A + B))"	static+runtime	1	
+apply: .bak holds the ORIGINAL "X := X;"	static+runtime	1	
