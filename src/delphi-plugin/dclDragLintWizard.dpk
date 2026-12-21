@@ -169,6 +169,8 @@ contains
   DragLint.Plugin.RefactorDialogModel in 'DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in 'DragLint.Plugin.RefactorDialog.pas',
   DragLint.Plugin.RefactorDialogIde in 'DragLint.Plugin.RefactorDialogIde.pas',
+  DragLint.Plugin.EnumHelperSpec in 'DragLint.Plugin.EnumHelperSpec.pas',
+  DragLint.Plugin.Cmd.EnumHelper in 'DragLint.Plugin.Cmd.EnumHelper.pas',
   DragLint.Plugin.EditorLocalMenu in 'DragLint.Plugin.EditorLocalMenu.pas';
 
 end.
