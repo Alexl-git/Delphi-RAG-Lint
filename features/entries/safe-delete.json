@@ -15,6 +15,9 @@
       "usage": "drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> - delete a symbol iff it has zero references",
       "flags": [
         {
+          "name": "--preview-json"
+        },
+        {
           "name": "--name",
           "arg": "<QName>"
         },
@@ -48,12 +51,12 @@
         }
       ],
       "helpOrder": 67,
-      "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
+      "help": ["  drag-lint safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]   - delete a symbol iff it has zero references"]
     },
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Safe Delete Symbol...",
-      "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Refactor > Safe Delete Symbol...", "It deletes only when the index finds zero references; otherwise it refuses", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
+      "steps": ["Put the caret on the symbol in the editor", "Choose drag-lint > Refactor > Safe Delete Symbol...; the dialog opens with the qualified name filled in", "Press Preview: you see the lines that would be deleted, or the refusal that names how many references remain", "Press Apply (enabled only after a preview of the current name); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint safe-delete --name <QName> [--apply] [--no-backup] --db <db>`"]
     }
   ],
   "audience": "both",
@@ -69,9 +72,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-15",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
-    "surfaceHash": "14470aea1ce845a70e26f2d8429a2b5691e9c67d225e487dae476905ad43aea7"
+    "build": "2.0.0",
+    "surfaceHash": "0be61fe3594f84fb49ec0f7b3b27c68bf1435d34d83ba4d47fd437017130c7c0"
   }
 }

@@ -1,0 +1,16 @@
+# plugin__run_diag_producer_overlays	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_diag_producer_overlays.ps1.log
+TDragLintDiagProducer is declared	static+runtime	1	
+Update takes a producer	static+runtime	1	
+the LSP handler publishes as dlpLsp	static+runtime	1	
+the live runner publishes as dlpLive	static+runtime	1	
+the two producers use DIFFERENT tags	static+runtime	1	
+FLspByFile is declared	static+runtime	1	
+FLspByFile is created	static+runtime	1	
+FLspByFile is freed	static+runtime	1	
+FLspByFile is cleared by Clear	static+runtime	1	
+Update writes the LSP overlay when asked	static+runtime	1	
+GetForFile located	static+runtime	1	
+it consults the LSP overlay	static+runtime	1	
+it decides on ContainsKey	static+runtime	1	
+it does NOT gate the live set on a count	static+runtime	1	
+the compiler overlay is still unioned in	static+runtime	1	

@@ -12,19 +12,148 @@
     {
       "type": "cli",
       "verb": "index",
-      "example": "drag-lint index --project <file.dproj> --db <file.sqlite>"
+      "example": "drag-lint index --project <file.dproj> --db <file.sqlite>",
+      "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--watch"
+        },
+        {
+          "name": "--interval",
+          "arg": "N"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>",
+          "summary": "consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library."
+        },
+        {
+          "name": "--wait-library",
+          "arg": "<min>"
+        },
+        {
+          "name": "--require-library"
+        },
+        {
+          "name": "--stall-exit-min",
+          "arg": "<min>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--max-file-kb",
+          "arg": "N"
+        },
+        {
+          "name": "--no-use-ignore"
+        },
+        {
+          "name": "--no-sql-ms"
+        },
+        {
+          "name": "--deep"
+        },
+        {
+          "name": "--shallow"
+        },
+        {
+          "name": "--exclude"
+        },
+        {
+          "name": "--exclude-under"
+        },
+        {
+          "name": "--include-only"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "usages",
-      "example": "drag-lint usages --name <QualifiedName> --db <file.sqlite>"
+      "example": "drag-lint usages --name <QualifiedName> --db <file.sqlite>",
+      "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<X>"
+        },
+        {
+          "name": "--in",
+          "arg": "<file>"
+        },
+        {
+          "name": "--line",
+          "arg": "<L>"
+        },
+        {
+          "name": "--col",
+          "arg": "<C>"
+        },
+        {
+          "name": "--scope",
+          "summary": "symbol (default) = the declaration --in/--line/--col or a qualified --name is BOUND to, in this project; project = every object of the name in this project (symbol and project skip a library-*.sqlite --db unless every --db is one); group = the name in every project of --group `<x.groupproj>`; everywhere = the name in every index the manifest knows. A bare --name with no position binds nothing and is answered as scope project (the JSON says scope, scope_note, databases)."
+        },
+        {
+          "name": "--group",
+          "arg": "<x.groupproj>"
+        },
+        {
+          "name": "--width"
+        },
+        {
+          "name": "--db",
+          "arg": "<path>"
+        },
+        {
+          "name": "--depth",
+          "arg": "N"
+        },
+        {
+          "name": "--format"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--limit",
+          "arg": "N"
+        },
+        {
+          "name": "--rw",
+          "summary": "the users of a member split into readers and writers, one block per declaration: a property with its backing field and accessor methods, a field with its properties, a getter (reads) or setter (writes). Rows name the route (property, field, getter, setter, direct). 1.64: a use that reads and writes in one place is tagged [readwrite] and a var / out argument [var] (JSON field access). 2.0: a write to a member reached through this one (Edit1.Font.Size := 9 for Edit1 and Font) is a writer tagged [write-through] (JSON access: write-through) and stays a reader."
+        },
+        {
+          "name": "--no-create"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Why does a reference now resolve to a declaration position?",
+      "command": "drag-lint index <path>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-16",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "eca8ed8a4adfae845a225cd724506909d5969c4e370a32b9a9c990efc53cc6fd"
+    "build": "2.0.0",
+    "surfaceHash": "3a17a34ac6001d589177167c1c48fcf79592c1d89ae75d6103126681921a5e9a"
   }
 }

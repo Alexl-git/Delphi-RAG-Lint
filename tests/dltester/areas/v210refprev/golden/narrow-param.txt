@@ -1,0 +1,19 @@
+file NpUse.pas ansi crlf
+@@ -12,7 +12,7 @@
+   THost = class
+   public
+     Slot: TLeaf;
+-    procedure ViaBase(pP: TLeaf); // NARROW TBase
++    procedure ViaBase(pP: TBase); // NARROW TBase
+     procedure ViaMid(pP: TLeaf); // NARROW TMid
+     procedure ViaLeaf(pP: TLeaf); // NONE
+     procedure ViaHidden(pP: TLeaf); // NARROW TMid
+@@ -65,7 +65,7 @@
+ 
+ implementation
+ 
+-procedure THost.ViaBase(pP: TLeaf);
++procedure THost.ViaBase(pP: TBase);
+ begin
+   pP.BaseOnly;
+ end;

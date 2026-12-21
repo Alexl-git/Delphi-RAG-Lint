@@ -149,7 +149,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**725 rules. 166 have an auto-fix. 543 are on by default.** 570 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**726 rules. 166 have an auto-fix. 543 are on by default.** 571 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -172,10 +172,10 @@ Rules, autofix, suppression markers and project-wide checks.
 | refactoring | 42 | 19 |
 | resource-lifetime | 29 | 9 |
 | review-markers | 6 | 2 |
-| security | 72 | 2 |
+| security | 74 | 2 |
 | structure | 37 | 17 |
 | ui | 1 | 1 |
-| **Total** | **725** | **166** |
+| **Total** | **726** | **166** |
 
 | Feature | Surfaces | Status |
 |---|---|---|
@@ -262,7 +262,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rules: ambiguous uses, narrowing assignments, open abstracts, dead handlers](v156-oo-a-rules) | `lint`; `lint-all`; `lint-all`; `lint-all` |  |
 | [Lint rules: class and literal hygiene (locals, literals, DUnitX, Variant loops)](v156-oob-rules) | `lint-all`; `lint`; `lint`; `lint` |  |
 | [Lint rules: Single-precision Math calls and form-file smells](v156-math-dfm-rules) | `lint`; `lint`; `lint` |  |
-| [Lint rules](rules) | 725 rules, 166 fixable; `rules` |  |
+| [Lint rules](rules) | 726 rules, 166 fixable; `rules` |  |
 | [lint-project](lint-project) | `lint-project`; drag-lint > Code Quality > Project Structure Rules (god-class, layering...)... |  |
 | [lint-tree](lint-tree) | `lint-tree` |  |
 | [Lock misuse rules](lock-misuse-rules) | `lint`; `lint-all` |  |
@@ -279,6 +279,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Parameter type too wide (lint rule)](parameter-type-too-wide) | `lint-all` |  |
 | [parameter-type-too-wide ON by default, with an autofix](v152-ptw) | `lint-all`; `lint` |  |
 | [Per-rule time budget in the rule frame (rule-skipped-budget)](rule-time-budget) | `lint`; `lint-all`; `index` |  |
+| [Plain-text secrets by key name in config files and source reads](v210-secret-files) | `lint`; `lint-all` |  |
 | [Portable finding fingerprints](finding-fingerprints) | `lint-all` |  |
 | [Read but never assigned (lint rule)](read-never-assigned) | `lint-all` |  |
 | [Rename across every project that compiles a shared unit](Multi-Project-Rename) | `lint`; Structure form: Fix it; Structure form: Fix all in unit |  |
@@ -316,6 +317,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [type-name-prefix: expected letter from the ancestor chain](Type-Name-Prefix-Origin) | `lint`; `lint-all`; `lint` |  |
 | [Typing and ownership lint rules (casts, Self as interface, destructors)](typing-and-ownership-rules) | `lint-all`; `lint` |  |
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
+| [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
 | [warm-rule-cache](warm-rule-cache) | `warm-rule-cache` |  |
 | [Web and crypto Sonar rules, secrets in config files, sent-not-handled](v169-sonar-4) | `lint`; `lint-all` |  |
 | [Wider built-in rules (1.51)](v151-wid-ast-rules) | `lint` |  |
@@ -351,25 +353,31 @@ Rename, extract, safe delete, uses cleanup and code stubs.
 | [--verify-edits: compile check before a rename or fix is written](verify-before-write) | `rename`; `lint` |  |
 | [Allow this message](Allow-this-message) | Structure form: Allow this message; `allow` |  |
 | [allow](allow) | drag-lint > Refactor > Allow a Finding on This Line...; `allow` |  |
+| [change-signature](change-signature) | `change-signature`; `mcp change_signature`; drag-lint > Refactor > Change Signature...; Editor: drag-lint > Change Signature... |  |
 | [Create helper class](Create-helper-class) | Structure form: Create helper class; `create-enum-helper` |  |
+| [Create Overload: a second routine of the same name whose body calls the original](create-overload) | `create-overload`; drag-lint > Refactor > Create Overload...; Editor: drag-lint > Create Overload... |  |
 | [create-enum-helper](create-enum-helper) | `create-enum-helper`; drag-lint > Refactor > Enum Record Helper (symbol)... |  |
-| [Extract an interface from the members used (scratch + compile gate)](extract-interface) | `extract-interface` |  |
+| [datamodule split --plan](datamodule-split) | `datamodule`; `mcp datamodule_split_plan` | experimental |
+| [Extract an interface from the members used (scratch + compile gate)](extract-interface) | drag-lint > Refactor > Extract Interface...; Editor: drag-lint > Extract Interface...; `extract-interface` |  |
 | [Extract constant (manual fix for magic literals)](v152-extract-constant) | `lint`; drag-lint > Refactor > Extract Constant (literal at cursor)...; Editor: drag-lint > Extract Constant (literal at cursor)... |  |
 | [extract-method and create-enum-helper through the compile gate by default](fixer-compile-gate) | `extract-method`; `create-enum-helper` |  |
 | [extract-method](extract-method) | `extract-method`; drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M) |  |
+| [extract-superclass](extract-superclass) | `extract-superclass`; drag-lint > Refactor > Extract Superclass...; Editor: drag-lint > Extract Superclass...; `mcp extract_superclass` |  |
 | [Fix with drag-lint (VS Code and RAD Studio)](v152-vsfix) | `lsp textDocument/codeAction`; drag-lint > Code Quality > Fix with drag-lint (finding at cursor); Editor: drag-lint > Fix with drag-lint (finding at cursor) |  |
 | [Lint --fix through the compile gate](lint-fix-compile-gate) | `lint` |  |
-| [Narrow parameter types (compile-gated)](narrow-param) | `narrow-param` |  |
-| [Prepare heavy initialization for lazy loading (first phase)](lazy-init) | `lazy-init` |  |
+| [Move a routine, constant, type or class member](move-member) | `move-member`; drag-lint > Refactor > Move Member...; `mcp move_member` |  |
+| [Narrow parameter types (compile-gated)](narrow-param) | drag-lint > Refactor > Narrow Parameter Type...; Editor: drag-lint > Narrow Parameter Type...; `narrow-param` |  |
+| [Prepare heavy initialization for lazy loading (first phase)](lazy-init) | `lazy-init`; drag-lint > Refactor > Lazy Initialization... |  |
 | [Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor](Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor |  |
 | [Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)](Quick-Fix-Add-Unit-for-Undeclared-at-Cursor-Ctrl-Alt-U) | drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U) |  |
 | [Quick-Fix: Convert Public Field to Property at Cursor](Quick-Fix-Convert-Public-Field-to-Property-at-Cursor) | drag-lint > Refactor > Convert Public Field to Property at Cursor |  |
 | [Reconcile Project Members (.dpr/.dproj)](Reconcile-Project-Members-dpr-dproj) | drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...; `reconcile-project` |  |
+| [Refactoring overview](Refactoring) | drag-lint > Refactor |  |
 | [Remove redundant casts (compile-gated)](redundant-cast-fix) | `lint` |  |
 | [Rename Symbol](Rename-Symbol) | drag-lint > Refactor > Rename Symbol...; `rename` |  |
 | [safe-delete](safe-delete) | `safe-delete`; drag-lint > Refactor > Safe Delete Symbol... |  |
 | [Unit Test Stub (symbol)](Unit-Test-Stub-symbol) | drag-lint > Generate & Export > Unit Test Stub (symbol)...; `generate-test` |  |
-| [unwith](unwith) | `unwith`; `lint` |  |
+| [unwith](unwith) | `unwith`; `lint`; drag-lint > Refactor > Remove with Statement...; Editor: drag-lint > Remove with Statement... |  |
 | [Uses & Deps Tab](Features) | drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes... |  |
 | [Uses Audit -- interface->impl moves + unused (this unit)](Uses-Audit-interface-impl-moves-unused-this-unit) | drag-lint > Uses & Dependencies > Uses Audit -- interface->impl moves + unused...; `uses-audit` |  |
 | [Uses Cleanup Preview (compiler-verified, this unit)](Uses-Cleanup-Preview-compiler-verified-this-unit) | drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...; `uses-fix` |  |
@@ -421,20 +429,26 @@ Call graphs, dependency reports, dead code, tester spreadsheets.
 | [Circular Uses Report (cycles + fix plan)](Circular-Uses-Report-cycles-fix-plan) | drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...; `cycles` |  |
 | [Code-built menu tree and registry drift](Menu-Tree) | `menu-tree`; `menu-drift` |  |
 | [Codebase health report](report) | `report` | experimental |
+| [communities](communities) | drag-lint > Uses & Dependencies > Communities...; `communities` |  |
+| [coverage](coverage) | `coverage` |  |
 | [Cycles fix (mechanical, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles`; drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...; View > Tool Windows > drag-lint > Uses & Deps > This project -- Circular uses (cycles --fix); Structure form: Fix this cycle (dry run)...; Structure form: Apply cycle fix...; `charts\src\Emit-Cycles.ps1` |  |
 | [Cycles fix through recipe R3 (hub surface, compile-gated)](Circular-Uses-Report-cycles-fix-plan) | `cycles` |  |
 | [datamodule report](datamodule-report) | `datamodule`; `datamodule`; `ask` |  |
 | [deps-report](deps-report) | `deps-report`; drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)... |  |
 | [Export Enums (Delphi const)](Export-Enums-Delphi-const) | drag-lint > Generate & Export > Export Enums (Delphi const)...; `export enums` |  |
-| [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; `graph` |  |
+| [Export Graph (DOT)](Export-Graph-DOT) | drag-lint > Generate & Export > Export Graph (DOT)...; drag-lint > Generate & Export > Interactive Graph...; `graph` |  |
 | [Export to Obsidian](Export-to-Obsidian) | drag-lint > Generate & Export > Export to Obsidian...; `export obsidian` |  |
 | [Find Dead Code](Find-Dead-Code) | drag-lint > Code Quality > Find Dead Code...; `find-deadcode` |  |
 | [Forms for testers (CSV)](Generate-Test-Helper-CSV) | drag-lint > Reports > Forms for testers (CSV)...; `forms-csv` |  |
+| [Graphs in drag-lint](Graphs-in-drag-lint) | procedure: `docs\wiki\Graphs-in-drag-lint.md` |  |
 | [Halstead counts and maintainability index (metrics)](smell-rules-g60-and-halstead) | `metrics` |  |
 | [Impact / Blast Radius (symbol)](Impact-Blast-Radius-symbol) | drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...; `impact` |  |
 | [import-coverage](import-coverage) | `import-coverage` | internal |
 | [Interface Implementors Report](interface-implementors) | `implementors`; `query implementors`; `mcp get_implementors`; `lsp textDocument/implementation`; `lsp textDocument/codeLens` |  |
 | [map-report](map-report) | `map-report` |  |
+| [MCP get_community](MCP-Get-Community) | `mcp get_community` |  |
+| [MCP god_nodes](MCP-God-Nodes) | `mcp god_nodes` |  |
+| [MCP graph_stats](MCP-Graph-Stats) | `mcp graph_stats` |  |
 | [metrics](metrics) | `metrics` |  |
 | [Migrate saved reports](migrate-reports) | `migrate-reports` |  |
 | [Overview (first-turn summary)](Overview-first-turn) | `overview` |  |
@@ -460,6 +474,7 @@ Ask a question about a symbol and get a clickable chart.
 
 | Feature | Surfaces | Status |
 |---|---|---|
+| [AI chart description](ai-chart-description) | `describe`; `ai-credential` |  |
 | [ask](ask) | `ask`; drag-lint > Reports |  |
 | [Chart questions](Diagrams-and-Charts) | 46 questions; `ask`; drag-lint > Reports |  |
 | [Charts and the IDE](Charts-and-the-IDE) | procedure: `docs\wiki\Charts-and-the-IDE.md`; drag-lint > Reports |  |
@@ -529,7 +544,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | [MCP get_neighbors](MCP-Get-Neighbors) | `mcp get_neighbors` |  |
 | [MCP server](Register-MCP-Server) | `mcp find_symbol`; `mcp find_usages`; `mcp find_callers`; `mcp lint`; `mcp get_symbol_doc`; `mcp find_by_doc_tag`; `mcp find_undocumented`; `mcp get_impact`; `mcp get_neighbors`; `mcp shortest_path`; `mcp get_implementors`; `mcp get_wiring`; `mcp get_surface`; `mcp get_slice`; `mcp get_context_bundle`; `mcp get_type_at_position`; `mcp rename_symbol`; `mcp run_ast_checks`; `mcp run_compile_check` |  |
 | [MCP shortest_path](MCP-Shortest-Path) | `mcp shortest_path` |  |
-| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex` |  |
+| [MCP tools of the command line](MCP-CLI-Tools) | `mcp find_unit`; `mcp search_text`; `mcp outline`; `mcp get_unit_usage`; `mcp find_callees`; `mcp index_status`; `mcp reindex`; `mcp safe_delete`; `mcp extract_method`; `mcp extract_interface`; `mcp lazy_init`; `mcp narrow_param`; `mcp unwith`; `mcp create_enum_helper`; `mcp create_overload` |  |
 | [Output encoding (--output-encoding)](output-encoding) | `sql` |  |
 | [project-context](project-context) | `project-context` |  |
 | [Register the MCP server (Claude Code, VS Code, Cursor)](Register-MCP-Server) | `mcp-config` |  |
@@ -551,6 +566,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [About and Status](About-and-Status) | drag-lint > About; `info`; About window: Check for Updates; About window: Close; About window: For help and additional information refer to:; About window: Website (Help); About window: Copy Diagnostics (Current File); About window: Copy Report; About window: Diagnose Current State; About window: Import Build Log...; About window: Lint Buffer (Unsaved); About window: Open Plugin Log; About window: Recover Buffer-Compile Files; About window: Refresh; About window: Run AST Checks; About window: Run Diagnostics (didSave) |  |
 | [ambiguous-calls](ambiguous-calls) | `ambiguous-calls` |  |
 | [bench-context](bench-context) | `bench-context` |  |
+| [Command Search](Command-Search) | drag-lint > Find Command... |  |
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
 | [data (plug-in data modules)](data-modules) | `data` | experimental |
@@ -614,6 +630,14 @@ Which units a unit needs, where they go in uses, and the cycles they make
 |---|---|---|
 | [Auto uses on save (VS Code)](vscode-extension) | `lsp textDocument/codeAction` |  |
 | [Missing unit in uses (unit-missing-from-uses)](unit-missing-from-uses) | `lint`; `lsp textDocument/codeAction` |  |
+
+## Documentation and guides
+
+Short guides that take a new user from download to first results.
+
+| Feature | Surfaces | Status |
+|---|---|---|
+| [Quick Start (10 minutes)](Quick-Start) | procedure: `docs/wiki/Quick-Start.md` |  |
 
 ---
 

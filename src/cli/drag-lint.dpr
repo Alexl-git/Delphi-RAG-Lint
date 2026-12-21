@@ -36,14 +36,15 @@ program drag_lint;
     failed to compile with "Declaration expected but identifier 'writes'".)
     $MAXSTACKSIZE writes the PE header's SizeOfStackReserve, which governs
     the MAIN THREAD (and any thread created with dwStackSize = 0). That is
-    sufficient BECAUSE ALL PARSING IS ON THE MAIN THREAD: DoIndex ->
-    IndexFile -> Parse -> WalkUnit -> Walk is a straight call chain, the
-    indexer creates no threads, and `--jobs > 1` parallelises by spawning
-    CHILD PROCESSES (CLI.pas:1863), each of which gets this same header.
-    The only thread this program creates is the parent watchdog at
-    CLI.pas:1019, which never parses. If parsing is ever moved onto a
-    TThread, THIS DIRECTIVE STOPS PROTECTING IT -- that thread's stack comes
-    from its own creation parameter and must be sized at the call site.
+    sufficient because every thread that parses gets that reserve: the
+    serial walk parses on the main thread (DoIndex -> IndexFile -> Parse ->
+    WalkUnit -> Walk), the 1.71 parallel walk parses on the extract workers
+    of Core.Indexer (TExtractWorker, created by TThread.Create, whose
+    BeginThread passes stack size 0, so the PE reserve applies), and
+    `--jobs > 1` spawns CHILD PROCESSES, each of which gets this same header.
+    The parent watchdog thread of CLI.pas never parses. A parsing thread
+    created WITH an explicit stack size is NOT protected by this directive:
+    size it at the call site.
 
   THIS IS A MITIGATION, NOT THE FIX
     The real fix is to make Walk iterative -- an explicit work stack instead
@@ -109,6 +110,7 @@ uses
   DRagLint.Query.IdentWords in '..\query\DRagLint.Query.IdentWords.pas',
   DRagLint.Query.Callers in '..\query\DRagLint.Query.Callers.pas',
   DRagLint.Query.CallPath in '..\query\DRagLint.Query.CallPath.pas',
+  DRagLint.Query.UsesPath in '..\query\DRagLint.Query.UsesPath.pas',
   DRagLint.Query.UsageScope in '..\query\DRagLint.Query.UsageScope.pas',
   DRagLint.Query.ExceptionFacts in '..\query\DRagLint.Query.ExceptionFacts.pas',
   DRagLint.Query.Implementors in '..\query\DRagLint.Query.Implementors.pas',
@@ -311,6 +313,7 @@ uses
   DRagLint.V210.ThreadCode in '..\lint\v210\DRagLint.V210.ThreadCode.pas',
   DRagLint.V210.ThreadRules in '..\lint\v210\DRagLint.V210.ThreadRules.pas',
   DRagLint.V210.LockRules in '..\lint\v210\DRagLint.V210.LockRules.pas',
+  DRagLint.V210.SecretFiles in '..\lint\v210\DRagLint.V210.SecretFiles.pas',
   DRagLint.V171.HeldFlow in '..\lint\v171\DRagLint.V171.HeldFlow.pas',
   DRagLint.V171.LocalTime in '..\lint\v171\DRagLint.V171.LocalTime.pas',
   DRagLint.V171.RuleRes in '..\lint\v171\DRagLint.V171.RuleRes.pas',
@@ -500,6 +503,8 @@ uses
   DRagLint.Site.Chart in '..\site\DRagLint.Site.Chart.pas', { v160 lane SITE }
   DRagLint.Site.Wiki in '..\site\DRagLint.Site.Wiki.pas',
   DRagLint.CLI.Explorer in 'DRagLint.CLI.Explorer.pas', { v200 EXPLFRAME }
+  DRagLint.CLI.Communities in 'DRagLint.CLI.Communities.pas', { v210 G01 }
+  DRagLint.CLI.GraphInteractive in 'DRagLint.CLI.GraphInteractive.pas', { v210 G10 }
   DRagLint.Explorer.Types in '..\explorer\DRagLint.Explorer.Types.pas',
   DRagLint.Explorer.Html in '..\explorer\DRagLint.Explorer.Html.pas',
   DRagLint.Explorer.Readme in '..\explorer\DRagLint.Explorer.Readme.pas',
@@ -515,7 +520,9 @@ uses
   DRagLint.Explorer.Page in '..\explorer\DRagLint.Explorer.Page.pas',
   DRagLint.CLI.Coverage in 'DRagLint.CLI.Coverage.pas', { v156 G51 }
   DRagLint.CLI.Tests in 'DRagLint.CLI.Tests.pas', { v210 N20 }
+  DRagLint.CLI.CoverageVerb in 'DRagLint.CLI.CoverageVerb.pas', { v210 N24 }
   DRagLint.Charts.Q.Risk in '..\charts\DRagLint.Charts.Q.Risk.pas', { v156 G51 }
+  DRagLint.Charts.TestShow in '..\charts\DRagLint.Charts.TestShow.pas', { v210 N21 }
   DRagLint.CLI.Sbom in 'DRagLint.CLI.Sbom.pas',
   DRagLint.CLI.HappensBefore in 'DRagLint.CLI.HappensBefore.pas',
   DRagLint.CLI.MapReport in 'DRagLint.CLI.MapReport.pas',
@@ -601,6 +608,7 @@ uses
   DRagLint.MenuDrift in '..\forms\DRagLint.MenuDrift.pas',
   DRagLint.MCP.Server in '..\mcp\DRagLint.MCP.Server.pas',
   DRagLint.MCP.CliTools in '..\mcp\DRagLint.MCP.CliTools.pas',
+  DRagLint.MCP.GraphTools in '..\mcp\DRagLint.MCP.GraphTools.pas',
   DRagLint.MCP.ClientConfig in '..\mcp\DRagLint.MCP.ClientConfig.pas',
   DRagLint.LSP.Server in '..\lsp\DRagLint.LSP.Server.pas',
   DRagLint.LSP.Deferred in '..\lsp\DRagLint.LSP.Deferred.pas',
@@ -642,7 +650,10 @@ uses
   DRagLint.Refactor.NarrowParam in '..\refactor\DRagLint.Refactor.NarrowParam.pas',
   DRagLint.Refactor.ScratchGate in '..\refactor\DRagLint.Refactor.ScratchGate.pas',
   DRagLint.Refactor.VerbShape in '..\refactor\DRagLint.Refactor.VerbShape.pas',
+  DRagLint.Refactor.Preview in '..\refactor\DRagLint.Refactor.Preview.pas',
   DRagLint.Refactor.ExtractInterface in '..\refactor\DRagLint.Refactor.ExtractInterface.pas',
+  DRagLint.Refactor.ExtractSuperclass in '..\refactor\DRagLint.Refactor.ExtractSuperclass.pas',
+  DRagLint.CLI.ExtractSuperclass in 'DRagLint.CLI.ExtractSuperclass.pas',
   DRagLint.Refactor.LazyInit in '..\refactor\DRagLint.Refactor.LazyInit.pas',
   DRagLint.Refactor.DocStub in '..\refactor\DRagLint.Refactor.DocStub.pas',
   DRagLint.Refactor.DeadCode in '..\refactor\DRagLint.Refactor.DeadCode.pas',
@@ -700,8 +711,14 @@ uses
   DRagLint.Report.CycleEdge in '..\report\DRagLint.Report.CycleEdge.pas',
   DRagLint.Report.Health in '..\report\DRagLint.Report.Health.pas',
   DRagLint.Report.HealthStore in '..\report\DRagLint.Report.HealthStore.pas',
+  DRagLint.Graph.Community in '..\report\DRagLint.Graph.Community.pas',
   DRagLint.Report.Graphify in '..\report\DRagLint.Report.Graphify.pas',
   DRagLint.Graph.DocLinks in '..\report\DRagLint.Graph.DocLinks.pas',
+  DRagLint.Graph.GraphML in '..\report\DRagLint.Graph.GraphML.pas',
+  DRagLint.Graph.Cypher in '..\report\DRagLint.Graph.Cypher.pas',
+  DRagLint.Graph.Obsidian in '..\report\DRagLint.Graph.Obsidian.pas',
+  DRagLint.Graph.InteractiveHtml in '..\report\DRagLint.Graph.InteractiveHtml.pas',
+  DRagLint.Graph.Rationale in '..\report\DRagLint.Graph.Rationale.pas',
   DRagLint.Report.Overview in '..\report\DRagLint.Report.Overview.pas',
   DRagLint.Report.TestResults in '..\report\DRagLint.Report.TestResults.pas',
   DRagLint.Report.FormsReach in '..\report\DRagLint.Report.FormsReach.pas',
@@ -738,8 +755,16 @@ uses
   DRagLint.Preprocess in '..\preprocess\DRagLint.Preprocess.pas',
   DRagLint.Refactor.EnumHelper in '..\refactor\DRagLint.Refactor.EnumHelper.pas',
   DRagLint.Refactor.ExtractMethod in '..\refactor\DRagLint.Refactor.ExtractMethod.pas',
+  DRagLint.Refactor.ChangeSignature in '..\refactor\DRagLint.Refactor.ChangeSignature.pas',
+  DRagLint.CLI.ChangeSignature in 'DRagLint.CLI.ChangeSignature.pas',
   DRagLint.Refactor.Unwith in '..\refactor\DRagLint.Refactor.Unwith.pas',
   DRagLint.CLI.Unwith in 'DRagLint.CLI.Unwith.pas',
+  DRagLint.CLI.MoveMember in 'DRagLint.CLI.MoveMember.pas',
+  DRagLint.Refactor.MoveMember in '..\refactor\DRagLint.Refactor.MoveMember.pas',
+  DRagLint.Refactor.TextScan in '..\refactor\DRagLint.Refactor.TextScan.pas',
+  DRagLint.Refactor.CreateOverload in '..\refactor\DRagLint.Refactor.CreateOverload.pas',
+  DRagLint.CLI.CreateOverload in 'DRagLint.CLI.CreateOverload.pas',
+  DRagLint.Refactor.MoveClassMember in '..\refactor\DRagLint.Refactor.MoveClassMember.pas',
   DRagLint.CLI.Bookmarks in 'DRagLint.CLI.Bookmarks.pas',
   DRagLint.CLI.UsesRecover in 'DRagLint.CLI.UsesRecover.pas',
   DRagLint.Refactor.NamingFix in '..\refactor\DRagLint.Refactor.NamingFix.pas',
@@ -795,6 +820,10 @@ uses
   DRagLint.Charts.PsSort in '..\charts\DRagLint.Charts.PsSort.pas',
   DRagLint.Charts.Question in '..\charts\DRagLint.Charts.Question.pas',
   DRagLint.Charts.Ask in '..\charts\DRagLint.Charts.Ask.pas',
+  DRagLint.Charts.Facts in '..\charts\DRagLint.Charts.Facts.pas',
+  DRagLint.Ai.Credentials in '..\ai\DRagLint.Ai.Credentials.pas',
+  DRagLint.Ai.Describe in '..\ai\DRagLint.Ai.Describe.pas',
+  DRagLint.Ai.Verbs in '..\ai\DRagLint.Ai.Verbs.pas',
   DRagLint.Charts.Viewer in '..\charts\DRagLint.Charts.Viewer.pas',
   DRagLint.Charts.Q.TouchesTables in '..\charts\DRagLint.Charts.Q.TouchesTables.pas',
   DRagLint.Charts.Q.ShownWhere in '..\charts\DRagLint.Charts.Q.ShownWhere.pas',
@@ -886,7 +915,9 @@ uses
   DRagLint.CLI.ConfigAnchor in 'DRagLint.CLI.ConfigAnchor.pas',
   DRagLint.CLI.RuleScope in 'DRagLint.CLI.RuleScope.pas',
   DRagLint.CLI in 'DRagLint.CLI.pas',
-  DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas';
+  DRagLint.FieldRepo.GridWrite.Untangle in '..\sql\DRagLint.FieldRepo.GridWrite.Untangle.pas',
+  DRagLint.Refactor.ExtractInterface.Units in '..\refactor\DRagLint.Refactor.ExtractInterface.Units.pas',
+  DRagLint.Refactor.DmSplit in '..\refactor\DRagLint.Refactor.DmSplit.pas';
 
 begin
   { ONE number format, whatever the machine's locale. Every figure the engine

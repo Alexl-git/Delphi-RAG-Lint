@@ -1,0 +1,11 @@
+V the fixture index was built	static+runtime	1	
+{0} {1} binds {2} with one call edge	static	1	SKIP-ARM not printed in the seed run
+{0} {1} stays unbound: {2}	static	1	SKIP-ARM not printed in the seed run
+R1 EnsureLoaded binds uDef.TDef.EnsureLoaded with one call edge rows=1 sq=uDef.TDef.EnsureLoaded tq=uDef.TDef.EnsureLoaded	runtime	1	
+R2 GetTable binds uDef.TDef.GetTable with one call edge rows=1 sq=uDef.TDef.GetTable tq=uDef.TDef.GetTable	runtime	1	
+R3 Ping binds uUse.TPinger.Ping with one call edge rows=1 sq=uUse.TPinger.Ping tq=uUse.TPinger.Ping	runtime	1	
+R4 Run binds uBase.THelper.Run with one call edge rows=1 sq=uBase.THelper.Run tq=uBase.THelper.Run	runtime	1	
+C3 Go binds uLib.Go with one call edge rows=1 sq=uLib.Go tq=uLib.Go	runtime	1	
+N1 EnsureLoaded stays unbound: a LOCAL GDef of an unindexed type shadows the unit var rows=1 sq= tq=	runtime	1	
+N2 Ping stays unbound: two used units export GAmb -- absence beats a guess rows=1 sq= tq=	runtime	1	
+N3 Go stays unbound: a unit-level var uLib shadows unit uLib (RB-4) rows=1 sq= tq=	runtime	1	

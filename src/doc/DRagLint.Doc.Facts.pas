@@ -2161,6 +2161,12 @@ type
   /// <summary>Answers <see cref="TRaiseNameKind"/> for one bare name.</summary>
   TRaiseNameKindFunc = reference to function(const AName: string): TRaiseNameKind;
 
+  /// <summary>The declared result type of the routine named AName, or '' when the index
+  /// does not show ONE such type (no function of that name, or two that disagree). AOwner is the
+  /// class a dotted call names (`raise TFoo.MakeError(..)` asks (TFoo, MakeError)); '' for a bare
+  /// unit-level call.</summary>
+  TRaiseFactoryClassFunc = reference to function(const AOwner, AName: string): string;
+
   TBodyScanState = record
     InBrace    : Integer; { brace-comment depth }
     InStarParen: Boolean; { star-paren comment  }
@@ -2200,6 +2206,10 @@ type
       shared scan) means "cannot ask", which keeps the historical cast reading
       -- see ResolveRaiseClass for why unknown must NOT become silence. }
     NameKind: TRaiseNameKindFunc;
+    { 2.1 TAILS21A (D06): for a name NameKind calls a routine, the class that routine
+      returns -- `raise RefusalOf(42)` with `function RefusalOf(..): EDfmWriteRefusal`
+      raises an EDfmWriteRefusal. nil, or '' from it, keeps the historical silence. }
+    FactoryClass: TRaiseFactoryClassFunc;
   end;
 
 function IsCallSkipWord(const AWord: string): Boolean;
@@ -2563,6 +2573,7 @@ end;
     raise Self.FErr;                       -> ''        (was: Self)
     raise Exception(AcquireExceptionObject) -> Exception (a cast; unchanged)
     raise MakeError(42);                   -> ''        (was: MakeError)
+    raise TFoo.MakeError(42);              -> the result class MakeError declares (2.1; was: TFoo)
     raise E;   with `on E: EConvertError`  -> EConvertError (was: E)
     raise Err; no binding                  -> ''        (was: Err)
 
@@ -2607,13 +2618,25 @@ begin
   if Length(Segs) >= 2 then
   begin
     { ...and with no paren the chain ends in a field, so it is a variable. }
-    if Parenthesised then Result:= Segs[High(Segs) - 1];
+    if Parenthesised then
+    begin
+      Result:= Segs[High(Segs) - 1];
+      { 2.1 TAILS21H: a class-method FACTORY (TFoo.MakeError(..)) raises its declared result class,
+        not TFoo; a constructor answers '' from the resolver and keeps the owner as before. }
+      if Assigned(AScan.FactoryClass) then
+      begin
+        var Made: string:= AScan.FactoryClass(Result, Segs[High(Segs)]);
+        if Made <> '' then Result:= Made;
+      end;
+    end;
     Exit;
   end;
   if Parenthesised then
   begin
     if not (Assigned(AScan.NameKind) and (AScan.NameKind(Segs[0]) = rnkRoutine)) then
-      Result:= Segs[0];
+      Result:= Segs[0]
+    else if Assigned(AScan.FactoryClass) then
+      Result:= AScan.FactoryClass('', Segs[0]); { 2.1 TAILS21A: the class the factory returns }
     Exit;
   end;
   for var B:= High(AScan.HandlerVars) downto 0 do
@@ -4160,6 +4183,31 @@ begin
     end;
 end;
 
+{ 2.1 TAILS21A (D06): the class a factory routine returns, for `raise F(..)` once
+  MakeRaiseNameKindResolver has called F a routine. Every function named AName in
+  the index must declare the SAME result type (ParseReturnType of its signature; for a dotted
+  `raise TFoo.MakeError(..)` only the routines declared in TFoo count);
+  none, a procedure among them, or two that disagree answer '' -- absence over a
+  wrong cref, as ResolveRaiseClass's '' arms. }
+function MakeRaiseFactoryClassResolver(const AStore: ISymbolStore): TRaiseFactoryClassFunc;
+begin
+  if AStore = nil then Exit(nil);
+  Result:=
+    function(const AOwner, AName: string): string
+    begin
+      Result:= '';
+      for var S in AStore.FindSymbolsByExactName(AName) do
+        if (S.Kind in [skProcedure, skFunction, skMethod])
+          and ((AOwner = '') or S.QualifiedName.EndsWith('.' + AOwner + '.' + AName, True)) then
+        begin
+          var Ret: string:= ParseReturnType(S.Signature);
+          if Ret = '' then Exit('');
+          if Result = '' then Result:= Ret
+          else if not SameText(Result, Ret) then Exit('');
+        end;
+    end;
+end;
+
 class function TDocFactsBuilder.MineRaises(const AStore: ISymbolStore;
   const ASym: TSymbol): TArray<string>;
 begin
@@ -4176,6 +4224,7 @@ begin
     var Src2: TArray<string>:= SourceLines(AStore.GetFilePath(ASym.FileId)); { memoised; nil on any read error }
     var RaiseState: TBodyScanState:= Default(TBodyScanState); { see TBodyScanState }
     RaiseState.NameKind:= MakeRaiseNameKindResolver(AStore);  { cast vs factory call }
+    RaiseState.FactoryClass:= MakeRaiseFactoryClassResolver(AStore); { what a factory call returns }
     for var Ln2:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src2)) do
       CollectRaiseClass(Src2[Ln2 - 1], RaiseSet, RaiseState);
     Result:= RaiseSet.ToStringArray;
@@ -4197,6 +4246,7 @@ begin
     var State: TRaiseDetailState:= Default(TRaiseDetailState);
     State.Pending:= -1; { Default() would leave 0, which names a real entry }
     State.Scan.NameKind:= MakeRaiseNameKindResolver(AStore); { as MineRaises -- the two must agree }
+    State.Scan.FactoryClass:= MakeRaiseFactoryClassResolver(AStore);
     for var Ln:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src)) do
       CollectRaiseDetail(Src[Ln - 1], Acc, State);
     Result:= Acc.ToArray;
@@ -4222,6 +4272,7 @@ begin
     var Src: TArray<string>:= SourceLines(AStore.GetFilePath(ASym.FileId)); { memoised; nil on any read error }
     var State: THandlersScanState:= Default(THandlersScanState);
     State.Scan.NameKind:= MakeRaiseNameKindResolver(AStore); { as the raise miners -- `raise X(..)` must resolve alike }
+    State.Scan.FactoryClass:= MakeRaiseFactoryClassResolver(AStore);
     for var Ln:= ASym.ImplStartLine to Min(ASym.ImplEndLine, Length(Src)) do
       CollectHandlers(Src[Ln - 1], Acc, State);
     { A handler still open at the last line is a body the scanner lost track
@@ -4641,7 +4692,7 @@ begin
   end;
 end;
 
-class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@22f2, cyclomatic-complexity@6862, method-too-long@9b4a, too-many-parameters@2a0c -- SLZ-S07: cognitive-complexity measured 165 (max 65), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); cyclomatic-complexity measured cyclomatic complexity 96 (max 30), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); method-too-long measured 1090 lines (max 250), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); too-many-parameters measured 11 parameters (max 7), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a); REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity
+class function TDocFactsBuilder.Build(const AStore: ISymbolStore; const ASym: TSymbol;  // dl:ok cognitive-complexity@22f2, cyclomatic-complexity@6862, method-too-long@96e2, too-many-parameters@2a0c -- REVIEWED 2026-12-21 v210 INTLINT (SLZ-S07, SELFLINT2): pre-existing shape; one flat dispatch over the rule/fact kinds, splitting adds no clarity
   const AHandles: TDocHandlesOptions;
   AIncludeSeeAlso: Boolean; AIncludeSince: Boolean; const ABaseDir: string;
   const AExtraStores: TArray<ISymbolStore>; AMaxReturnCases: Integer; AMaxCallers: Integer;
@@ -5862,8 +5913,9 @@ begin
   // Cyclomatic/BodyLoc/ReadsFields/WritesFields/DfmEvent above (already the
   // final display CSVs, computed at index time by DRagLint.Doc.SymbolFacts.
   // TSymbolFactsAnalyzer.Analyze/AnalyzeSqlTables).
-  Result.SqlReads := SFacts.SqlReads;
-  Result.SqlWrites:= SFacts.SqlWrites;
+  // 2.1 N29: the index stores every table now; the doc line keeps the cap of 8.
+  Result.SqlReads := SqlTablesDisplay(SFacts.SqlReads);
+  Result.SqlWrites:= SqlTablesDisplay(SFacts.SqlWrites);
   // v(ADP2 T8): returned-object ownership -- same raw-passthrough contract
   // as Cyclomatic/BodyLoc/ReadsFields/WritesFields/DfmEvent/SqlReads/
   // SqlWrites above (already the final stored word, computed at index time

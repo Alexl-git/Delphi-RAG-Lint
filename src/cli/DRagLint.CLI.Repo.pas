@@ -394,13 +394,15 @@ end;
 
 { 1.55 UPDORM Q2: the console question before update-orm --apply overwrites a hand-edited region. Only when stdin is a
   console: a pipe, a file, NUL or no console (the IDE plugin, a script, an agent) never waits for an answer and keeps the
-  region. GetConsoleMode, not GetFileType: NUL is a character device too, and a prompt under `< NUL` reads end-of-file. }
+  region. GetConsoleMode, not GetFileType: NUL is a character device too, and a prompt under `< NUL` reads end-of-file.
+  v210 N46: stderr must be a console too -- the question is written there, and with stderr redirected (an agent, a CI step
+  that keeps only the output) an open console stdin made the run wait for an answer nobody could see. }
 function ConsoleAsk: TOrmAskOverwrite;
 var
   Mode: DWORD;
 begin
   Result:= nil;
-  if not GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), Mode) then
+  if not GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), Mode) or not GetConsoleMode(GetStdHandle(STD_ERROR_HANDLE), Mode) then
     Exit;
   Result:= function(const pFile, pRegionId: string): Boolean
     var

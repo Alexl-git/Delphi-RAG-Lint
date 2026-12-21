@@ -1,0 +1,21 @@
+TDLT5bs2ObjleakInterprocTest.T1ObjleakInterprocCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 1 of 1; runner failed 1 (exit 1)
+TDLT5bs2ParameterTypeTooWideTest.T1ParameterTypeTooWideCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 4 of 7; runner failed 4 (exit 1)
+TDLT5bs2PurityRulesTest.T1PurityRulesCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 13 of 19; runner exited 1 on its single verdict
+TDLT5bs2RttiUnavailableTest.T1RttiUnavailableCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 9 of 12; runner failed 9 (exit 1)
+TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 13 of 29; runner failed 13 (exit 1)
+TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 17 of 37; runner failed 17 (exit 1)
+TDLT5bs2UnusedPrivateTest.T1UnusedPrivateCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 4 of 9; runner failed 1 (exit 1)
+TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 7 of 13; runner failed 1 (exit 1)
+TDLT3s8StoreTestsTest.T1StoreCase	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 17 of 17; runner failed 17 (exit 1)
+TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 10 of 10; runner failed 4 (exit 1)
+TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 9 of 9; runner failed 4 (exit 1)
+TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 16 of 42; runner failed 16 (exit 1)
+TDLT210psf14T2TypesTest.T1T2TypesCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 5 of 5; runner exited 1 on its single verdict
+TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 15 of 15; runner failed 10 (exit 1)
+TDLMiscMspSplitArglistTest.CallPackingFires	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 2 of 3; runner failed 1 (exit 1)
+TDLLintFixturesTest.Fixture	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 447 of 536 fixtures; runner failed the same 447 of 536 (exit 1)
+TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	src\lint\DRagLint.Lint.Config.pas with the default list ['cx', 'dx'] changed to ['cx', 'dxx']	twin failed 3 of 87 (IR4 + its exit-0 test + 1 dependent); runner failed 2 of 85 and exited 1
+TDLT210psf14LintOutputParseTestsTest.T1LintOutputParseTestsCheck	src\delphi-plugin\DragLint.Plugin.LintOutputParse.pas with TryParseFindingLine's Exit(True) at line 172 changed to Exit(False)	twin failed 5 of 41; runner failed 4 checks + its FAIL summary (exit 1)
+TDLT210psf14LspCodeactionTest.T1LspCodeactionCheck	src\lsp\DRagLint.LSP.Completion.pas with TReviewMarkers.InsertInto renamed	twin failed 1 of 6 (TReviewMarkers.InsertInto is called); runner failed the same 1 (exit 1)
+TDLMiscMspSplitArglistTest.AssignmentPackingFires	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 2 of 3 (the two packing controls); runner failed the same 2 (exit 1)
+TDLMiscMspSplitArglistTest.NoFindingInSplitArgList	the negative control passes vacuously under a no-op engine; its positive controls (the two packing tests) are the RED	twin passes under the stub as the runner's first check does (2 of 3 fail in both)

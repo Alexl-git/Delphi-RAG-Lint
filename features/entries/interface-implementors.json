@@ -55,7 +55,18 @@
       "type": "cli",
       "verb": "query",
       "sub": "implementors",
-      "example": "drag-lint query implementors --target IJob.Execute --db app.sqlite"
+      "example": "drag-lint query implementors --target IJob.Execute --db app.sqlite",
+      "usage": "drag-lint query implementors --target <IFoo|TFoo> --db <file.sqlite> [same flags] (alias of the implementors verb; --name is accepted for --target)",
+      "flags": [
+        {
+          "name": "--target",
+          "arg": "<IFoo|TFoo>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        }
+      ]
     },
     {
       "type": "mcp",
@@ -89,10 +100,15 @@
       "command": "drag-lint implementors --target TFoo --db <file.sqlite>"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-09",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.50.0-alpha",
-    "surfaceHash": "1d822e8d141dd8a68e374366b03a7c28453e32ac0e303898e16a20f6cca903cc"
+    "build": "2.0.0",
+    "surfaceHash": "885b2c0c311f36cf6a683e94c1a7bf65361c2eb626f51ca7e0c5c5430e12a91f"
   }
 }

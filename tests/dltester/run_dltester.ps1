@@ -70,6 +70,10 @@ if (-not $env:DRAGLINT_DOT) {
     Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
   if ($devDot) { $env:DRAGLINT_DOT = $devDot; Write-Host "NOTE: DRAGLINT_DOT unset -- using the dev Graphviz $devDot" }
 }
+# 2.1 N40: installed layout v2 is the engine default. Like tests\run_battery.ps1 and DLB.Battery, every child runs the
+# flat v1 layout unless the caller chose one, so a test engine never reads or writes the real %APPDATA%\drag-lint;
+# the layout tests (t4ds2, t5cs3, v210n40, ...) set DRAGLINT_LAYOUT per engine run themselves.
+if (-not $env:DRAGLINT_LAYOUT) { $env:DRAGLINT_LAYOUT = 'v1' }
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $testerExe = Join-Path $PSScriptRoot "Win64\Debug\$Tester.exe"

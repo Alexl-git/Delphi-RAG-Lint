@@ -212,7 +212,7 @@ type
     class function Check(const AFile: string; AMinCaseBranches: Integer = 2;
       AMaxBoolOps: Integer = 4; AMaxUnitLines: Integer = 2000;  // dl:ok large-magic-number@0555 -- REVIEWED 2026-11-21 SLZ-S04: literal 4,2000; threshold or capacity used once at its site; named constant would only rename the number
       AMaxChainHops: Integer = 4; const AStore: ISymbolStore = nil; AFileId: Int64 = 0;
-      const ALibStore: ISymbolStore = nil): TArray<TLintFinding>;
+      const ALibStore: ISymbolStore = nil; ASkipEmptyBodyParams: Boolean = True): TArray<TLintFinding>;
   end;
 
 implementation
@@ -231,6 +231,49 @@ const
   { commented-out-code: a prose comment line has at least this many blank-separated words }
   PROSE_MIN_WORDS = 4;
 
+{ N45/Q10: True when ABody (a routine body as written, `begin ... end;` possibly after declarations) holds
+  no statement: only comments (brace, paren-star or double-slash) and white space between begin and end. A compiler
+  directive (brace-dollar) is NOT a comment here -- a body holding one is not empty (it may switch code in).
+  Examples: IsEmptyRoutineBody('begin end;')=True; IsEmptyRoutineBody('begin // TODO' + CRLF + 'end')=True;
+  IsEmptyRoutineBody('begin Exit; end')=False; IsEmptyRoutineBody('var X: Integer; begin end')=False. }
+function IsEmptyRoutineBody(const ABody: string): Boolean;
+var
+  I, N: Integer;
+  Rest: TStringBuilder;
+begin
+  N:= Length(ABody);
+  I:= 1;
+  Rest:= TStringBuilder.Create;
+  try
+    while I <= N do
+    begin
+      var Ch: Char:= ABody[I];
+      if (Ch = '{') and ((I = N) or (ABody[I + 1] <> '$')) then
+      begin
+        while (I <= N) and (ABody[I] <> '}') do Inc(I);
+        Inc(I);
+      end
+      else if (Ch = '(') and (I < N) and (ABody[I + 1] = '*') then
+      begin
+        Inc(I, 2);
+        while (I < N) and not ((ABody[I] = '*') and (ABody[I + 1] = ')')) do Inc(I);
+        Inc(I, 2);
+      end
+      else if (Ch = '/') and (I < N) and (ABody[I + 1] = '/') then
+      begin
+        while (I <= N) and (ABody[I] <> #10) and (ABody[I] <> #13) do Inc(I);
+      end
+      else
+      begin
+        if Ch > ' ' then Rest.Append(LowerCase(Ch));
+        Inc(I);
+      end;
+    end;
+    Result:= (Rest.ToString = 'beginend') or (Rest.ToString = 'beginend;');
+  finally
+    Rest.Free;
+  end;
+end;
 { v161 FP-SCOPE (FP-NOISE request 7): True when ALit spells the value 0 or 1 in a form the
   integer rule does not already exempt -- a hex literal ($0, $00, $01), a zero-padded
   integer (00, 01) or a float (0.0, 1.0, 0.00, 1e0). The plain spellings 0 and 1 are
@@ -416,9 +459,9 @@ begin
   end;
 end;
 
-class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@5ecc -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+class function TDeadCodeChecker.Check(const AFile: string; AMinCaseBranches: Integer;  // dl:ok too-many-parameters@1f0b, routine-nesting-depth@94e4 -- REVIEWED 2026-11-21 SLZ-S04: 8 parameters; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-21 v210 INTLINT: the nested routines are one-purpose checks sharing the enclosing routine state by closure; hoisting them would need that state passed around; REVIEWED 2026-12-21 v210 INTLINT: 9 parameters (grew by one); design-level, restructuring deferred
   AMaxBoolOps: Integer; AMaxUnitLines: Integer; AMaxChainHops: Integer; const AStore: ISymbolStore; AFileId: Int64;
-  const ALibStore: ISymbolStore): TArray<TLintFinding>;
+  const ALibStore: ISymbolStore; ASkipEmptyBodyParams: Boolean): TArray<TLintFinding>;
 var
   { index fact F1/type_ancestors reader for this unit; nil = no facts, today's logic }
   Reader         : TExprTypeReader             ;
@@ -1346,6 +1389,8 @@ var
     { Skip asm bodies -- identifier nodes are not emitted inside asm blocks. }
     BodyNode:= ADefProc.ChildByField('body');
     if (not BodyNode.IsNull) and (BodyNode.NodeType = 'asm') then Exit;
+    { N45/Q10: a stub (empty or comment-only body) is not actionable -- skipped unless the option is 0. }
+    if ASkipEmptyBodyParams and (not BodyNode.IsNull) and IsEmptyRoutineBody(NodeStr(BodyNode)) then Exit;
 
     { Collect args from the header (defProc has args under header, not directly). }
     ArgsNode:= HdrNode.ChildByField('args');
@@ -2203,7 +2248,7 @@ var
     can have, so an indexed target ('FList[0].Free') or a multi-level one
     ('A.B.C.Free') is now compared too, as long as the finally frees the
     exact same source text. }
-  function IsFreeOf(const N: TTSNode; const ALhsNorm: string): Boolean;
+  function IsFreeOf(const N: TTSNode; const ALhsNorm: string; AAcceptDestroy: Boolean = True): Boolean;
   var Lhs, Rhs, Ent, Args, A0: TTSNode;
   begin
     Result:= False;
@@ -2215,7 +2260,7 @@ var
       Result:= (not Lhs.IsNull) and (not Rhs.IsNull)  // dl:ok boolean-expression-complexity@9e76 -- REVIEWED 2026-11-21 SLZ-S04: 5 and/or/xor operators; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
         and (Rhs.NodeType = 'identifier')
         and SameText(LowerCase(NormaliseText(NodeStr(Lhs))), ALhsNorm)
-        and (SameText(Trim(NodeStr(Rhs)), 'Free') or SameText(Trim(NodeStr(Rhs)), 'Destroy'));
+        and (SameText(Trim(NodeStr(Rhs)), 'Free') or (AAcceptDestroy and SameText(Trim(NodeStr(Rhs)), 'Destroy')));
     end
     else if N.NodeType = 'exprCall' then
     begin
@@ -2236,14 +2281,14 @@ var
     that frees ALhsNorm ('X.Free' / 'X.Destroy' / 'FreeAndNil(X)', X being any
     lhs shape -- see IsFreeOf). Full subtree scan -- the freeing call is not
     required to be the first or only statement. }
-  function SubtreeFreesVar(const ASubtree: TTSNode; const ALhsNorm: string): Boolean;
+  function SubtreeFreesVar(const ASubtree: TTSNode; const ALhsNorm: string; AAcceptDestroy: Boolean = True): Boolean;
   var I: Integer;
   begin
     Result:= False;
     if ASubtree.IsNull then Exit;
-    if IsFreeOf(ASubtree, ALhsNorm) then Exit(True);
+    if IsFreeOf(ASubtree, ALhsNorm, AAcceptDestroy) then Exit(True);
     for I:= 0 to ASubtree.ChildCount - 1 do
-      if SubtreeFreesVar(ASubtree.Child(I), ALhsNorm) then Exit(True);
+      if SubtreeFreesVar(ASubtree.Child(I), ALhsNorm, AAcceptDestroy) then Exit(True);
   end;
 
   { create-inside-try's own narrowing check (see the rule site below): True
@@ -2257,7 +2302,7 @@ var
     is unusable here because the grammar reuses that field name for BOTH the
     'kFinally' keyword token and the body, so ChildByField returns the
     keyword (the first match), never the statements. }
-  function TryFinallyFreesVar(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+  function TryFinallyFreesVar(const ATryNode: TTSNode; const ALhsNorm: string; AAcceptDestroy: Boolean = True): Boolean;
   var
     I, KFi: Integer;
     Body  : TTSNode;
@@ -2272,7 +2317,37 @@ var
     begin
       Body:= ATryNode.Child(I);
       if Body.NodeType = 'kEnd' then Break;
-      if SubtreeFreesVar(Body, ALhsNorm) then Exit(True);
+      if SubtreeFreesVar(Body, ALhsNorm, AAcceptDestroy) then Exit(True);
+    end;
+  end;
+
+  { 2.1 TAILS21A: True when the statement list holding ATryNode set ALhsNorm to
+    nil before the try -- the NEAREST earlier sibling statement that assigns it
+    decides, so `X:= nil; ... X:= Y; try X:= TFoo.Create` is not exempt. With
+    `X:= nil` first, a constructor that raises leaves X nil, and X.Free /
+    FreeAndNil(X) in the finally is a no-op, not a touch of an undefined
+    reference. }
+  function NilAssignedBeforeTry(const ATryNode: TTSNode; const ALhsNorm: string): Boolean;
+  var
+    Cur, Prev, Stmt, Lhs, Rhs: TTSNode;
+  begin
+    Result:= False;
+    Cur:= ATryNode;
+    { a try wrapped in a 'statement' node has its siblings one level up }
+    while Cur.PrevNamedSibling.IsNull and (not Cur.Parent.IsNull) and (Cur.Parent.NodeType = 'statement') do
+      Cur:= Cur.Parent;
+    Prev:= Cur.PrevNamedSibling;
+    while not Prev.IsNull do
+    begin
+      Stmt:= UnwrapStmt(Prev);
+      if (not Stmt.IsNull) and (Stmt.NodeType = 'assignment') then
+      begin
+        Lhs:= Stmt.ChildByField('lhs');
+        Rhs:= Stmt.ChildByField('rhs');
+        if (not Lhs.IsNull) and SameText(LowerCase(NormaliseText(NodeStr(Lhs))), ALhsNorm) then
+          Exit((not Rhs.IsNull) and SameText(Trim(NodeStr(Rhs)), 'nil'));
+      end;
+      Prev:= Prev.PrevNamedSibling;
     end;
   end;
 
@@ -2722,7 +2797,10 @@ var
             var CtorLhs: TTSNode:= Stmt.ChildByField('lhs');
             var CtorLhsNorm: string:= '';
             if not CtorLhs.IsNull then CtorLhsNorm:= LowerCase(NormaliseText(NodeStr(CtorLhs)));
-            if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm) then
+            { 2.1 TAILS21A: `X:= nil` before the try makes Free / FreeAndNil safe;
+              a finally that calls X.Destroy still faults on nil, so it stays flagged. }
+            if (CtorLhsNorm <> '') and TryFinallyFreesVar(N, CtorLhsNorm)
+              and not (NilAssignedBeforeTry(N, CtorLhsNorm) and TryFinallyFreesVar(N, CtorLhsNorm, False)) then
               EmitAt(Stmt, 'create-inside-try',
                 'Object is constructed as the first statement INSIDE its try..finally -- if the constructor raises, the finally frees an undefined reference. Construct it before the try.');
           end;

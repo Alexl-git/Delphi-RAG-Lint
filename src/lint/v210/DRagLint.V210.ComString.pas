@@ -7,7 +7,7 @@ interface
 
 uses
   DRagLint.V210.BugShape.Support
-  , DRagLint.V210.Modern.Support
+  , DRagLint.V210.Modern.Support // dl:unit DRagLint.V210.Modern.Support accepted -- the shared category / severity consts of this rule family are declared once there
   ;
 
 const

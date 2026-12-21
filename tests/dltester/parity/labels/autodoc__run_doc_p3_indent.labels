@@ -1,0 +1,44 @@
+# autodoc__run_doc_p3_indent	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R09 AGREE run
+<*> cycle <*> : index exits 0	static+runtime	24	
+<*> cycle <*> : document --apply exits 0	static+runtime	24	
+FIXTURE <*> : the declaration line is present and matched	static+runtime	8	
+FIXTURE <*> : the declaration's own indent is the one this runner asserts	static+runtime	8	
+FIXTURE DISCRIMINATION:	static+runtime	2	
+INDENT <*> : a doc block was written at all	static+runtime	8	
+INDENT <*> : every /// line's leading whitespace is EXACTLY the declaration's	static+runtime	8	
+TAB TabMember : the indentation is a literal TAB, not spaces	static+runtime	1	
+TAB TabMember : no emitted line was tab-expanded into spaces	static+runtime	1	
+CONTROL UnitLevelControl : the block is still flush at column 0	static+runtime	1	
+CONTROL UnitLevelControl : the hand-written summary survived verbatim	static+runtime	1	
+RESIDUAL ResidualMember : the unmodeled <value> line is carried through at the member indent, verbatim	static+runtime	1	
+RESIDUAL ResidualMember : it is NOT double-indented (no 8-space copy)	static+runtime	1	
+RESIDUAL ResidualMember : it appears EXACTLY once	static+runtime	1	
+RESIDUAL ResidualMember : the real <summary> is there too, at the member indent	static+runtime	1	
+GAPPED GappedMember : re-indented to the declaration s four spaces (not left at the comment s six)	static+runtime	1	
+GAPPED GappedMember : the blank line between comment and declaration survives	static+runtime	1	
+FRESH FreshMember : a facts block was genuinely written	static+runtime	1	
+FRESH FreshMember : every line of the NEW block sits at the member s four spaces	static+runtime	1	
+<*> cycle-1 action is pinned (<*>)	static+runtime	8	
+<*> reaches a FIXED POINT from cycle 1 (c1 == c2 == c3)	static+runtime	8	
+<*> cycle-2 apply makes NO edit (the binding criterion: a 2nd apply is a zero-byte diff)	static+runtime	8	
+<*> cycle-3 apply makes NO edit	static+runtime	8	
+<*> a real facts block with Called from: was written	static+runtime	8	
+DAMAGE SETUP: the DamagedMember declaration was located for the de-indent	static+runtime	1	
+DAMAGE SETUP: the block was flattened to column 0 (simulating a pre-fix build)	static+runtime	1	
+DAMAGE REPAIR SETUP: index exits 0	static+runtime	1	
+DAMAGE REPAIR: document --apply exits 0	static+runtime	1	
+DAMAGE REPAIR: the engine EMITS an edit for a body-identical but de-indented block	static+runtime	1	
+DAMAGE REPAIR: the restored block is BYTE-IDENTICAL to the correctly-indented one	static+runtime	1	
+DAMAGE CONVERGES SETUP: index exits 0	static+runtime	1	
+DAMAGE CONVERGES: document --apply exits 0	static+runtime	1	
+DAMAGE CONVERGES: the very next apply makes NO edit	static+runtime	1	
+DAMAGE CONVERGES: ...and the file is byte-unchanged by it	static+runtime	1	
+STRIP <*> : index exits 0	static+runtime	7	
+STRIP <*> : document --strip --apply exits 0	static+runtime	7	
+STRIP <*> : no engine residue survives the strip (an indented block is still fully strippable)	static+runtime	7	
+STRIP <*> : no leftover <remarks> wrapper	static+runtime	7	
+STRIP FreshMember : the entire engine-written block is gone (nothing was left behind)	static+runtime	1	
+STRIP <*> : the stripped block is BYTE-IDENTICAL to pristine (indentation included)	static+runtime	4	
+STRIP ResidualMember : the author s unmodeled <value> line comes back, at the member indent	static+runtime	1	
+STRIP GappedMember : PINNED -- strip does NOT restore the pristine six-space indent (marker-keyed strip cannot undo a re-indent)	static+runtime	1	
+ASCII <*> : every emitted /// line is 7-bit ASCII	static+runtime	8	

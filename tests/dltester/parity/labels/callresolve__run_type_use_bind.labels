@@ -1,0 +1,4 @@
+index exits 0	static+runtime	1	
+<*> binds <*> to <*>	static+runtime	10	
+<*> <*> stays unbound	static+runtime	3	
+calls-stage type-uses: line present	static+runtime	1	

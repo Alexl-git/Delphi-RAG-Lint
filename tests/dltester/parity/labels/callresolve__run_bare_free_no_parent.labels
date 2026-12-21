@@ -1,0 +1,7 @@
+# callresolve__run_bare_free_no_parent	static+runtime labels; seed log: the 2.1 PSFR3 AGREE run
+V the fixture index was built	static+runtime	1	
+{0} Free -> System.TObject.Free ({1})	static	1	SKIP-ARM not printed in the seed run
+N1 Free in a RECORD method has no TObject root -> no external target	static+runtime	1	
+B1 Free -> System.TObject.Free (bare, no written parent) rows=1 et=System.TObject.Free sid=	runtime	1	
+B2 Free -> System.TObject.Free (bare, class(TObject) control) rows=1 et=System.TObject.Free sid=	runtime	1	
+B3 Free -> System.TObject.Free (typed receiver control) rows=1 et=System.TObject.Free sid=	runtime	1	

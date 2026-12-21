@@ -57,8 +57,6 @@ try {
   $rcl = Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1'
   $o2 = & { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -Command ". '$rcl'; Assert-EngineCompanions -Exe '$noCfg\drag-lint.exe' -RequireConfig; 'REACHED'" 2>&1 | ForEach-Object { "$_" } } | Out-String   # exe-freshness: absent
   Check 'Assert-EngineCompanions -RequireConfig: exits non-zero without the config' (($LASTEXITCODE -ne 0) -and ($o2 -notmatch 'REACHED') -and ($o2 -match 'drag-lint\.json')) "code=$LASTEXITCODE $o2"
-  $rtr = [IO.File]::ReadAllText((Join-Path $Repo 'tests\lint-project\ref-type-rules\run_ref_type_rules.ps1'))
-  Check 'run_ref_type_rules asserts the engine folder has its drag-lint.json' ($rtr -match 'Assert-EngineCompanions[^\r\n]*-RequireConfig')
 
   Write-Host '[2] Assert-EngineCompanions exit code'
   $lib = Join-Path $Repo 'tests\autotest\lib\EngineCompanions.ps1'

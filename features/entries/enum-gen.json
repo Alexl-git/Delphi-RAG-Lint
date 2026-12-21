@@ -59,10 +59,15 @@
       "command": "drag-lint repo enum-gen --in c.json --legacy <MSCTYPES.PAS> --output MyEnums.pas"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-02",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.64.0-alpha",
-    "surfaceHash": "af6893c282414910f638438cc9ec90bf9dce8800389f3f51c887b8bbd6557bf2"
+    "build": "2.0.0",
+    "surfaceHash": "a9730ad2e9beca72408a6b8114627de018ae9310b92201fefea40645d1baa99c"
   }
 }

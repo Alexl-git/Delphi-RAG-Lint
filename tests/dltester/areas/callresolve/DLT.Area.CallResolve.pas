@@ -77,6 +77,7 @@ uses
   DLT.CR.UnitQualifiedValueBind,  // dl:ok unused-unit-in-uses@9bf7 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.UnitVarArrayHeadBind,  // dl:ok unused-unit-in-uses@abda -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.UnitVarReceiverBind,  // dl:ok unused-unit-in-uses@be39 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.CR.LibraryTypeUsesOrderBind,  // dl:ok unused-unit-in-uses@be39 -- REVIEWED 2026-12-21 PSF12: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.ValueReadBind,  // dl:ok unused-unit-in-uses@847f -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.ValueUseEdges,  // dl:ok unused-unit-in-uses@b534 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.CR.WithCallHeadBind,  // dl:ok unused-unit-in-uses@06b9 -- REVIEWED 2026-12-03 DTEST1a: area manifest: linked for the unit's initialization (DUnitX fixture registration)

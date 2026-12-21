@@ -12,34 +12,237 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <file.sqlite> --rule <id>,<id>"
+      "example": "drag-lint lint-all --db <file.sqlite> --rule <id>,<id>",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "rules",
-      "example": "drag-lint rules --rule <id>[,<id>] --json"
+      "example": "drag-lint rules --rule <id>[,<id>] --json",
+      "usage": "drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)",
+      "flags": [
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--category",
+          "arg": "<name>"
+        },
+        {
+          "name": "--standard"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "info",
-      "example": "drag-lint info --db <file.sqlite>"
+      "example": "drag-lint info --db <file.sqlite>",
+      "usage": "drag-lint info [--json] [--db <file.sqlite>]... (engine self-info: product/extractor/resolver versions, build date, MIT, tree-sitter + capabilities; read-only; the text form prints extractor:, resolver: and grammar dlls: (size:sha256-16 per DLL) lines as --json does -- 1.51.0 printed only the ABI line)",
+      "flags": [
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "index",
-      "example": "drag-lint index --project <X.dproj> --db <file.sqlite>"
+      "example": "drag-lint index --project <X.dproj> --db <file.sqlite>",
+      "usage": "drag-lint index <path> [--db <file.sqlite>] [--watch [--interval N]] [--library-db <lib.sqlite> ...] [--wait-library <min>] [--require-library] [--stall-exit-min <min>] [--target-compiler <ver|auto>]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--watch"
+        },
+        {
+          "name": "--interval",
+          "arg": "N"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<lib.sqlite>",
+          "summary": "consult another index for calls THIS one cannot resolve. A path that is no file (a folder, a missing file) is refused, exit 2; none = no library."
+        },
+        {
+          "name": "--wait-library",
+          "arg": "<min>"
+        },
+        {
+          "name": "--require-library"
+        },
+        {
+          "name": "--stall-exit-min",
+          "arg": "<min>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--max-file-kb",
+          "arg": "N"
+        },
+        {
+          "name": "--no-use-ignore"
+        },
+        {
+          "name": "--no-sql-ms"
+        },
+        {
+          "name": "--deep"
+        },
+        {
+          "name": "--shallow"
+        },
+        {
+          "name": "--exclude"
+        },
+        {
+          "name": "--exclude-under"
+        },
+        {
+          "name": "--include-only"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "find-deadcode",
-      "example": "drag-lint find-deadcode --db <file.sqlite>"
+      "example": "drag-lint find-deadcode --db <file.sqlite>",
+      "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]",
+      "flags": [
+        {
+          "name": "--kind"
+        },
+        {
+          "name": "--include-private"
+        },
+        {
+          "name": "--db",
+          "arg": "PATH"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which command line fixes shipped in 1.51.1?",
+      "command": "drag-lint lint-all --db <db>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-16",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "36d2387a0abf8a7d32ec27af8027cedd5ba36af61fed98ecaae92f3aa8ac6359"
+    "build": "2.0.0",
+    "surfaceHash": "3c2bcc6b3d5db098c57f75754cb37117cdb700f68f92f93d5dbd0eb9fc8d6839"
   }
 }

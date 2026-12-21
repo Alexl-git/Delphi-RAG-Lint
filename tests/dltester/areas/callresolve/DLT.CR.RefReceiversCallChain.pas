@@ -34,6 +34,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Ref name at that line.</param>
     /// <param name="pReceiver">Expected receiver ref name.</param>
+    [Test]
     [TestCase('C1 A.GetB(1).Count -> receiver ref GetB', 'C1,Count,GetB')]
     [TestCase('C2 MakeA().GetB(2).Count -> receiver ref GetB', 'C2,Count,GetB')]
     [TestCase('C3 A.GetB(Twice(3)).Count -> receiver ref GetB (nested parens)', 'C3,Count,GetB')]

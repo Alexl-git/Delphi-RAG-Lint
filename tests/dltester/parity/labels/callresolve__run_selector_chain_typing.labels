@@ -1,0 +1,13 @@
+V the fixture index was built	static+runtime	1	
+{0} {1} binds {2} ({3})	static	1	SKIP-ARM not printed in the seed run
+{0} V stays unbound: {1}	static	1	SKIP-ARM not printed in the seed run
+S1 V binds uS.TItem.V (class-level var head (D12)) rows=1 rt=FArr[0] rtt=TItem sq=uS.TItem.V tq=	runtime	1	
+S2 V binds uS.TItem.V (parameterless method hop in a selector chain) rows=1 rt=H.Get.Items[0] rtt=TItem sq=uS.TItem.V tq=	runtime	1	
+S3 Run binds uS.TRunner.Run (inherited TObject.Create hop in a chain) rows=1 rt=TRunner.Create rtt=TRunner sq=uS.TRunner.Run tq=uS.TRunner.Run	runtime	1	
+S3b Run binds uS.TRunner2.Run (declared argument-less constructor hop) rows=1 rt=TRunner2.Create rtt=TRunner2 sq=uS.TRunner2.Run tq=uS.TRunner2.Run	runtime	1	
+S4 V binds uS.TItem.V (call head then a subscript) rows=1 rt=MakeItems()[0] rtt=TItem sq=uS.TItem.V tq=	runtime	1	
+S5 V binds uS.TItem.V (IReadOnlyDictionary element) rows=1 rt=RD['a'] rtt=TItem sq=uS.TItem.V tq=	runtime	1	
+S6 V binds uS.TRec.V (inline var := Default(T)) rows=1 rt=Y rtt=TRec sq=uS.TRec.V tq=	runtime	1	
+C5 V binds uS.TItem.V (IDictionary control) rows=1 rt=D['a'] rtt=TItem sq=uS.TItem.V tq=	runtime	1	
+N1 V stays unbound: GetP needs an argument rows=1 rt=H.GetP.Items[0] rtt=THolder.GetP.Items[] sq=	runtime	1	
+N2 V stays unbound: Q has an unindexed type rows=1 rt=Q.Get.Items[0] rtt=TNotIndexed.Get.Items[] sq=	runtime	1	

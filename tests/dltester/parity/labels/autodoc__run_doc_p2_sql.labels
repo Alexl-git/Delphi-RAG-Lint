@@ -1,0 +1,31 @@
+# autodoc__run_doc_p2_sql	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+index exits 0	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+SyncOne has a managed block (AUTO_BEGIN)	static+runtime	1	
+SyncOne SQL reads is exactly {OPTRLIST}	static+runtime	1	
+SyncOne SQL writes is exactly {PDF_SCAN}	static+runtime	1	
+RunJoinConcat has a managed block (AUTO_BEGIN)	static+runtime	1	
+RunJoinConcat SQL reads is exactly {OPTRLIST, SCANQUEUE}	static+runtime	1	
+RunJoinConcat SQL has NO writes side	static+runtime	1	
+MultiFromList has a managed block (AUTO_BEGIN)	static+runtime	1	
+MultiFromList SQL reads is exactly {CLIENT, VENDOR}	static+runtime	1	
+MultiFromList SQL has NO writes side	static+runtime	1	
+InsertAndDelete has a managed block (AUTO_BEGIN)	static+runtime	1	
+InsertAndDelete SQL writes is exactly {SCAN_LOG, TEMP_ROWS}	static+runtime	1	
+InsertAndDelete SQL has NO reads side	static+runtime	1	
+SelectWithExtractFunction has a managed block (AUTO_BEGIN)	static+runtime	1	
+SelectWithExtractFunction SQL reads is exactly {ORDERS} (EXTRACT(...FROM...) inner FROM excluded; ORDER_DATE never appears)	static+runtime	1	
+SelectWithExtractFunction SQL has NO writes side	static+runtime	1	
+DynamicQuery has a managed block (AUTO_BEGIN, via the unrelated Reads fact)	static+runtime	1	
+DynamicQuery has NO SQL: line (dynamic concat -- non-literal operand -- dropped, never guessed)	static+runtime	1	
+NoSql has NO managed block at all (no fact fires)	static+runtime	1	
+NoSql has NO SQL: line (redundant with the no-block check above, kept explicit per the task brief)	static+runtime	1	
+EnglishSentenceNotSql has NO managed block at all (prose rejected before extraction; no other fact fires)	static+runtime	1	
+EnglishSentenceNotSql has NO SQL: line (must never fabricate reads THE)	static+runtime	1	
+UpdateProseNotSql has NO managed block at all (no SET/INTO -- companion-keyword gate rejects; no other fact fires)	static+runtime	1	
+UpdateProseNotSql has NO SQL: line (must never fabricate writes COMPLETE)	static+runtime	1	
+SelectProseNotSql has NO managed block at all (FROM present but table token is the stopword THE; no other fact fires)	static+runtime	1	
+SelectProseNotSql has NO SQL: line (must never fabricate reads THE)	static+runtime	1	
+DeleteProseNotSql has NO managed block at all (no FROM -- companion-keyword gate rejects; no other fact fires)	static+runtime	1	
+DeleteProseNotSql has NO SQL: line (must never fabricate a writes side)	static+runtime	1	
+idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	

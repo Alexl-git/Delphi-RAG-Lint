@@ -1,0 +1,4 @@
+# query__run_query_descendants_exitcode	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSFR4 AGREE run
+VACUITY the fixture really has descendants of TBase	static+runtime	1	
+Q1 descendants found -> exit 0	static+runtime	1	
+Q2 no descendants -> exit 1 (still a usable signal)	static+runtime	1	

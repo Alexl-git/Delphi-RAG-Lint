@@ -1,0 +1,10 @@
+# heritage__run_ancestry_test	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+IChild ancestors include IBase (cross-unit iface parent)	static+runtime	1	
+TBase edge resolved to a class symbol	static+runtime	1	
+TChild ancestors include IBase (implemented iface)	static+runtime	1	
+TChild ancestors include TBase	static+runtime	1	
+TChild ancestors include TGrand (transitive, cross-unit)	static+runtime	1	
+TChild descends TGrand (class chain)	static+runtime	1	
+TChild implements IBase (interface)	static+runtime	1	
+TChild not descended from TUnrelated	static+runtime	1	
+TGrand has no ancestors	static+runtime	1	

@@ -17,9 +17,15 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which drag-lint commands are in the editor right-click menu?"
+    }
+  ],
   "verified": {
-    "date": "2026-11-17",
-    "by": "alexanderl",
-    "build": "1.51.1-alpha"
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "6cc454a8ebb4eb9135db27a0e385ea2270588b9bb41269e272c49cfe51a0cf3b"
   }
 }

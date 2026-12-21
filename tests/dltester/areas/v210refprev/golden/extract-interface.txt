@@ -1,0 +1,29 @@
+file EiWidget.pas ansi crlf
+@@ -8,8 +8,26 @@
+ type
+   TEiKindFwd = (ekOne, ekTwo);
+ 
++  TEiWidget = class;
++
++  /// <summary>The members of TEiWidget the project uses (drag-lint extract-interface).</summary>
++  IEiWidget = interface
++    ['{7A825F6F-4E79-B85D-9DC4-30B89D742C76}']
++    function Value: Integer;
++    function Sum(pA, // IN
++      pB: Integer): Integer;
++    procedure Over(pA: Integer); overload;
++    procedure Over(const pA: string); overload;
++    function Virt: string;
++    function Clone: TEiWidget;
++    function Conv(pKind: TEiKindFwd): Integer;
++    function GetCount: Integer;
++    procedure SetCount(pValue: Integer);
++    property Count: Integer read GetCount write SetCount;
++  end;
++
+   /// <summary>The main case.</summary>
+-  TEiWidget = class(TInterfacedObject) // EXTRACT
++  TEiWidget = class(TInterfacedObject, IEiWidget) // EXTRACT
+   public type
+     TKind = (kA, kB);
+   strict private

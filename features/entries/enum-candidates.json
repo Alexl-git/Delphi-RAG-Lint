@@ -54,10 +54,15 @@
       "command": "drag-lint repo enum-candidates --db <client.sqlite> --db <server.sqlite> --json --output c.json"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-02",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.64.0-alpha",
-    "surfaceHash": "13b49dc3e75bcfd4eed3328c49881e25930371fadc001142bf2de83a7a8e5b11"
+    "build": "2.0.0",
+    "surfaceHash": "31758f84e5d4ab873b40b6be8e8e1e94a2d79c9a5fd7ceb40159ab667756d142"
   }
 }

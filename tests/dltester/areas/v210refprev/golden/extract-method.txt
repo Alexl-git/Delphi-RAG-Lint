@@ -1,0 +1,24 @@
+file RpUnit.pas ansi crlf
+@@ -28,14 +28,20 @@
+   Result:= pValue * 2;
+ end;
+ 
++function RpAdd(Total: Integer): Integer;
++begin
++  Total:= Total + 1;
++  Total:= Total + 2;
++  Result := Total;
++end;
++
+ procedure RpRun;
+ var
+   P: TRpPoint;
+   Total: Integer;
+ begin
+   Total:= 0;
+-  Total:= Total + 1;
+-  Total:= Total + 2;
++  Total := RpAdd(Total);
+   with P do
+   begin
+     X:= Total;

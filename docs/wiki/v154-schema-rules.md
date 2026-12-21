@@ -1,4 +1,4 @@
-# schema-unknown-column, schema-type-mismatch, schema-required-not-set (lane SCHEMA, 1.54)
+# schema-unknown-column, schema-type-mismatch, schema-required-not-set (SCHEMA, 1.54)
 
 Three checks that compare dataset code, SQL texts and persistent fields with the schema facts of the project's field
 repository (`.dlrepo`), and an option for the two older schema rules. They run in `lint` and `lint-all`, in the IDE and in

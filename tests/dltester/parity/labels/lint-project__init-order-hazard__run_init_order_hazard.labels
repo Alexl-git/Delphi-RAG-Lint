@@ -1,0 +1,8 @@
+# lint-project__init-order-hazard__run_init_order_hazard	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+RUN 1 exactly the TRIGGER lines fire in uIohSecond	static+runtime	1	
+RUN 1 the message names the program and the variable	static+runtime	1	
+RUN 1 uIohFirst reads uIohSecond safely (CONTROL-SAFE)	static+runtime	1	
+RUN 2 plain lint-all: the rule ships ON	static+runtime	1	
+RUN 3 the other .dpr order: uIohFirst now fires on GSecond	static+runtime	1	
+RUN 3 the other .dpr order: uIohSecond is silent	static+runtime	1	
+RUN 4 no .dpr: no order, no finding	static+runtime	1	

@@ -1,0 +1,28 @@
+# query__run_syntaxcount_unit_tests	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+name if-expr	runtime	1	
+name multiline-string	runtime	1	
+since is-not = Delphi 13	runtime	1	
+parse all	runtime	1	
+parse empty = all	runtime	1	
+parse two, any case	runtime	1	
+parse bogus fails	runtime	1	
+scanned 1	runtime	1	
+no parse errors	runtime	1	
+if-expr = 3 (nested counts, IfThen does not)	runtime	1	
+is-not = 1 (not (X is T) does not)	runtime	1	
+not-in = 1 (not (a in S) does not)	runtime	1	
+inline-var = 5 (var section does not)	runtime	1	
+inline-const = 1	runtime	1	
+anon-method = 1	runtime	1	
+multiline-string = 1 ('''' does not)	runtime	1	
+one file row	runtime	1	
+hits = sum of totals	runtime	1	
+is-not hit line 10	runtime	1	
+filter: is-not only	runtime	1	
+filter: no hits when not asked	runtime	1	
+missing file tallied, not raised	runtime	1	
+json totals.if-expr = 3	runtime	1	
+json totals has only selected	runtime	1	
+json files_scanned = 1	runtime	1	
+json hits = 4	runtime	1	
+json files[0].counts.not-in = 1	runtime	1	

@@ -1,0 +1,13 @@
+datamodule split plan: DmCalls (TDmCalls) threshold 0.50
+unit: uDmCalls.pas
+core: conC
+core code: -
+part 1 DmCallsPart1: qryP
+  consumers: UFRMCUST
+  handlers: -
+  routines: FindP
+part 2 DmCallsPart2: qryQ
+  consumers: UFRMORDER
+  handlers: -
+  routines: FindQ
+result: ok

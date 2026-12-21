@@ -1,0 +1,10 @@
+D1 uT3Types.TT3Runner -> uT3Types.TT3Runner	runtime	1	
+D2 uT3Use.TT3Runner -> uT3Use.TT3Runner	runtime	1	
+L1 CLocal.Alpha -> uT3Types.TT3Rec.Alpha	runtime	1	
+L2 CLocal.Beta -> uT3Types.TT3Rec.Beta	runtime	1	
+L3 COuter.Alpha -> uT3Types.TT3Rec.Alpha	runtime	1	
+C1 W: TT3Runner -> uT3Use.TT3Runner	runtime	1	
+C2 R.Alpha -> uT3Types.TT3Rec.Alpha	runtime	1	
+C3 CUnit.Beta -> uT3Types.TT3Rec.Beta	runtime	1	
+N1 NoSuchUnit.TT3Rec -> NULL	runtime	1	
+N2 TT3Rec.TT3Rec -> NULL	runtime	1	

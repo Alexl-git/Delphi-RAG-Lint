@@ -1,0 +1,16 @@
+# autotest__run_v163_FR3WRITE	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF09/scratch/seed\tests__autotest__run_v163_FR3WRITE.ps1.log
+U1 the unit tests pass (SUMMARY fail=0, exit 0)	static+runtime	1	
+U2 the 27 FDGP cases ran and passed (PM1-PM14, FD1-FD13)	static+runtime	1	
+C0 the repository of the FDGP fixture rows is made	static+runtime	1	
+C1 dry run, no --table: the table from DescribeKey, the FDGP class, 7 TFDGPGridColumn inserts (the stored PRICE column first), none blocked, nothing written	static+runtime	1	
+C2 --json: class TFDGPGridTableView, table ORDERS, 8 columns, the text column has its handler, not written	static+runtime	1	
+C3 a unit without System.Variants: the two handler columns are blocked naming it, the 5 others are not	static+runtime	1	
+C4 --apply: 7 applied, the DFM and the unit written, a backup of each beside it	static+runtime	1	
+C5 the written unit: TFDGPGridColumn fields, the macros in the provider dialect, no macro left	static+runtime	1	
+C6 a second write has nothing to do	static+runtime	1	
+F1 control: the fixture form loads; 1 FDGP column, 2 records attached, no handler ran	static+runtime	1	
+F2 the form the CLI wrote compiles and loads: 8 columns	static+runtime	1	
+F3 the existing column is as before (class, field, caption, width, editor)	static+runtime	1	
+F4 the new columns: TFDGPGridColumn, field, caption, width, the stored editor (DL_GRID_COLUMNS row of fvOrders), published	static+runtime	1	
+F5 the unbound columns: no field, their generated handlers are assigned	static+runtime	1	
+F6 the generated OnGetDisplayText RUNS on the provider rows: NOTE/QTY of row 1 (n/12), the Null branch of row 2 (-)	static+runtime	1	

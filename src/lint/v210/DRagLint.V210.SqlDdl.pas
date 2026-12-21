@@ -119,7 +119,7 @@ uses
   , System.StrUtils
   , System.RegularExpressions
   , Data.DB
-  , DRagLint.V210.SqlQuery
+  , DRagLint.V210.SqlQuery // dl:unit DRagLint.V210.SqlQuery accepted -- one rule id for both shapes of the list-in-a-column rule (query and DDL)
   ;
 
 const
@@ -374,10 +374,11 @@ begin
     Exit;
   end;
   if Length(Key) <> 1 then Exit;
+  var DayTable: Boolean:= TRegEx.IsMatch(ATable.Name, DAY_TABLE);
   for var Col: TDdlColumn in ATable.Columns do
   begin
     var Kind: string:= BaseType(Col.TypeName);
-    if (Col.Name = Key[0]) and MatchStr(Kind, DATE_TYPES) and ((Kind <> 'DATE') or (not TRegEx.IsMatch(ATable.Name, DAY_TABLE))) then
+    if (Col.Name = Key[0]) and MatchStr(Kind, DATE_TYPES) and ((Kind <> 'DATE') or (not DayTable)) then
       Result:= Result + [SqlHit(RULE_SQL_DATE_KEY, Col.Token, Format(MSG_DATE_KEY, [ATable.Name, Col.Name, Kind]))];
   end;
 end;
@@ -413,9 +414,10 @@ var
 begin
   Result:= nil;
   if not FKeys.TryGetValue(ATable.Name, Key) then Key:= nil;
+  var ListRx: TRegEx:= TRegEx.Create(LIST_NAME);
   for var Col: TDdlColumn in ATable.Columns do
   begin
-    if MatchStr(BaseType(Col.TypeName), TEXT_TYPES) and TRegEx.IsMatch(Col.Name, LIST_NAME) then
+    if MatchStr(BaseType(Col.TypeName), TEXT_TYPES) and ListRx.IsMatch(Col.Name) then
       Result:= Result + [SqlHit(RULE_SQL_LIST, Col.Token, Format(MSG_LIST_COLUMN, [Col.Name]))];
     { a schema without any FOREIGN KEY does not use them }
     if (FForeign.Count = 0) or FForeign.ContainsKey(ATable.Name + '.' + Col.Name) or ((Length(Key) = 1) and (Key[0] = Col.Name)) then Continue;

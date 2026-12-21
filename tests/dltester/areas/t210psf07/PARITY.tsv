@@ -1,0 +1,177 @@
+autotest__run_hover_signature_guard	HoverSignatureHarness.dpr builds (Win64 Debug)	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	harness ran to completion	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	PROP: the new composer shows ": Boolean"	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	PROP: the OLD composer did NOT (the guard discriminates)	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	PROPEV: a non-trivial property type survives verbatim	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	FIELD: a field shows its type too	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	FIELD: the OLD composer did NOT	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	FUNC: a routine is byte-identical to before	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	FUNC: the parameter list is NOT pasted where the return type goes	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	ENUMVAL: still renders " = 0", not ": 0"	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	ENUMVAL: byte-identical to before	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_hover_signature_guard	BARE: a symbol with nothing to add is unchanged	TDLT4e7HoverSignatureGuardTest.TT4e7HoverSignatureGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	GhostTextHarness.dpr builds (Win64)	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the server reports it did not start	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.1 the port is not reachable	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the server came up	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	HTTP 200	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.2 the body is valid JSON	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.2 it carries a `response` member (Ollama shape)	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.2 it is marked done	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	positive control: a recognised context produces a completion	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.3 the body is valid JSON	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.3 it carries choices[0].text (OpenAI shape)	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the same completion is served on both shapes	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.4 empty completion for: 	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	B3.5 the port is NOT reachable on any non-loopback address	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	an unserved path returns 404	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the harness process exits (Stop did not hang)	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the harness reported a teardown time	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	Stop() returned in under 2000 ms	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	positive control: that harness had actually been LISTENING	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the port is released after Stop	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	the harness exits with a client mid-request	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	positive control: that harness really was serving	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_ghost_text_endpoint_guard	Stop() with a client mid-request returns in under 500 ms	TDLT4e7GhostTextEndpointGuardTest.TT4e7GhostTextEndpointGuardCheck	exe	check-for-check
+autotest__run_plugin_help_line	HelpLineHarness.dpr builds (Win64)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	harness ran to completion	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U1 web root: <root>/help/dl/features/<id>/	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U2 a trailing slash on the root gives the same URL	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U3 file: root appends index.html (rendered tree)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U4 a plain folder root is a file: root	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U5 no id -> the all-features page	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U6 normalise: folder -> file:///C:/dl-help	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U7 normalise: empty -> the default root	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U8 normalise: blanks -> the default root	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U9 normalise: trailing slashes stripped	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U10 normalise: backslashes in a file: URL become /	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U11 normalise: an http root keeps its path prefix	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U12 all features, web	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U13 all features, file	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U14 menu tree, web	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U15 menu tree, file	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U18 file: root -> its local folder	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U19 web root -> no local folder	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	U20 DL_DEFAULT_HELP_ROOT is the website	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	S1 DefaultSettings.HelpRoot = the default root	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	S2 a folder is saved normalised and loads back	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	S3 empty on disk reads as the default	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	N1 DefaultSettings.ShowInfoInline is True	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	N2 a saved 0 still wins: the user stays OFF	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	N3 no stored value (fresh install) -> ON	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I1 LoadFromFile succeeds on the fixture	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I2 six rows	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I3 Loaded is True	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I4 a row with two menus keeps both, in order	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I5 an absent verb reads as empty	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I6 verb + file read	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I7 file field read	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I8 a row without menus has an empty array	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I9 ... and without context too	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I10 context paths read	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I11 malformed JSON: LoadFromFile returns False	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I12 ... Loaded False	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I13 ... zero rows	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I14 ... LastError non-empty	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I15 a missing file: False, no exception	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I16 unchanged file: no reload	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I17 changed size/mtime: reloaded	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	I18 ... with the new rows	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	L1 engine dir first	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	L2 then the file: help root	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	L3 a web root is skipped -> the dev tree	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	L4 no engine dir -> the dev tree	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	L5 none exists -> empty	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	L0 the locator expectations were printed	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M1 empty query -> no hits	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M2 blank query -> no hits	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M3 rank: title prefix < title contains < caption < id/verb; ties by title	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M4 case-insensitive and trimmed	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M5 the summary is never searched	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M6 a title-only row matches on its title	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M7 at most 12 hits	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M8 display: title - menu path	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M9 display: several menus -> the shortest	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M10 display: no menu -> the context path	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M11 display: neither -> the title	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M12 display: verb only -> CLI: drag-lint <verb>	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M13 a hit carries its display text	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M14 caption -> the id whose menu path ends with it	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M15 accelerator & ignored	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M16 caption of a single-menu row	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M17 a context path counts too	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M18 unknown caption -> empty	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M19 an inner segment is not a caption	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M20 resolve: an id in the loaded list -> its page	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M21 resolve: an id NOT in the loaded list -> all features	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M22 resolve: no list loaded -> the page, unchecked	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	M23 resolve: nil list -> the page, unchecked	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F1 a tab caption that is a menu caption resolves through the list	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F2 Structure -> show-structure (fallback table)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F3 a VCL && caption -> uses-deps-tab	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F4 no list: Call Graph -> call-graph-butterfly	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F5 Search (no grep) -> symbol-search	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F6 Find Usages -> find-usages	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F7 Lint Options -> drag-lint-project-rules	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	F8 unknown tab -> the drag-lint tool-window entry	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W1 the GitHub-wiki constant is gone (spec 3.1)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W2 both existing Help items open their registry ids	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W3 Help > "Help on a feature..." and "All features (web)" exist	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W4 the registry-surfaced captions carry no "(wiki)" suffix and match the registry surfaces	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W5 the help line is created after the status strip, before the pages	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W6 the four new units are in the .dpk contains and the .dproj (HOWTO rule 4)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W7 Options > General: HelpRoot loads and saves through DLNormaliseHelpRoot	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W8 the Test button opens the all-features page of the root as typed	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W9 the strip renders DLQueueLines and grows by lines * line height (0 lines = one row, as before)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W10 F1: the dock form's OnKeyDown is chained from HandleInitTimer (no application hook)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	W11 F1 opens DLHelpIdForDockTab(active tab caption); the frame also answers WM_HELP; the hook is undone in Destroy	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q1 depth 0 -> no lines (the strip stays as today)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q2 depth 1 -> Now (pct + phase) + Next	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q3 depth 3 -> Now + Next + Then + Then	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q4 depth 5 -> ... + "+ 2 more waiting"	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q5 percent -1 -> "Now: <title> ..."	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q6 nothing running yet -> no Now line	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q7 every QueueDepth write is the one in SyncPendingLocked (paired with PendingTitles)	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_plugin_help_line	Q8 StatesEqual compares PendingTitles	TDLT4e8PluginHelpLineTest.TT4e8PluginHelpLineCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a real SELECT exits 0	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	it returns a row with a plausible symbol count	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	it reports a row count footer	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a GROUP BY / JOIN query works	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a RECURSIVE CTE works (SQLITE_RECURSIVE is allowed)	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	ATTACH is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	DETACH is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	PRAGMA is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	DELETE is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	INSERT is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	UPDATE is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	CREATE TABLE is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	DROP TABLE is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	load_extension is refused, and the message names it	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	FTS5 MATCH returns rows (positive control)	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	user-written 'PRAGMA data_version' is still refused	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	user-written 'PRAGMA journal_mode' is still refused	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	user-written 'PRAGMA data_version = 5' is still refused	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	an INSERT into the FTS table is still refused	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a second statement is rejected as a usage error	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a semicolon INSIDE a string literal is not a second statement	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a single trailing semicolon is allowed	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	an empty query is rejected rather than answered with no rows	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a user-supplied LIMIT is not mangled by the fetch options	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	the row cap truncates at --limit	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	and SAYS SO -- a silent cap reads as the whole answer	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	no cap banner when the result exactly fits	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a cartesian join is interrupted by the time cap	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	the time cap does NOT report itself as a read-only refusal	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	stdout is ONE valid JSON document (the banner is on stderr)	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	it declares the stable schema sql/1	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	columns are named	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a numeric cell stays a JSON number, not a string	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	truncated is reported explicitly	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a NULL cell is JSON null, not the string "NULL"	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	a missing --db is a usage error	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	and it did NOT create the file it was pointed at	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	the data fingerprint was actually read	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_sql_verb_guard	the index DATA is unchanged after every query above	TDLT4fs5SqlVerbGuardTest.T1SqlVerbCheck	exe	check-for-check
+autotest__run_index_db_diff_coverage_guard	control 1: a schema table with its comparison entry removed (<*>) is reported	TDLT2f1IndexDbDiffCoverageGuardTest.RemovedEntryIsReported	exe	check-for-check
+autotest__run_index_db_diff_coverage_guard	control 2: a new schema table with no entry (<*>) is reported	TDLT2f1IndexDbDiffCoverageGuardTest.NewTableWithoutEntryIsReported	exe	check-for-check
+autotest__run_index_db_diff_coverage_guard	every schema table has a comparison entry in index_db_diff.ps1 (<*> schema tables; uncovered: none)	TDLT2f1IndexDbDiffCoverageGuardTest.EverySchemaTableIsCovered	exe	check-for-check

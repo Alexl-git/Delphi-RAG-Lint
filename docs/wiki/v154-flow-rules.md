@@ -1,4 +1,4 @@
-# Results, parameters, nested addresses and overlays (lane FLOW, 1.54)
+# Results, parameters, nested addresses and overlays (FLOW, 1.54)
 
 Eight rules that run in `lint` and `lint-all`, in the IDE and in VS Code.
 

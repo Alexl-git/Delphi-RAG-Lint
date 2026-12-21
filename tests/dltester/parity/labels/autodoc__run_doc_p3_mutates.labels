@@ -1,0 +1,18 @@
+# autodoc__run_doc_p3_mutates	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF02\scratch\seed\tests__autodoc__run_doc_p3_mutates.ps1.log
+index exits 0	static+runtime	1	
+PRECONDITION: FillBoth declares one var, one out and one value parameter	static+runtime	1	
+PRECONDITION: the body carries BOTH the SetLength form and a real indexed write	static+runtime	1	
+apply exits 0	static+runtime	1	
+de-vacuator: FillBoth got a doc block at all	static+runtime	1	
+de-vacuator: PureAdd got a doc block at all (so "no Mutates line" is a real absence)	static+runtime	1	
+1. FillBoth renders a Mutates: line	static+runtime	1	
+1. Mutates: names the OUT parameter as "AReason (out)"	static+runtime	1	
+1. Mutates: names the VAR parameter as "AList (var)"	static+runtime	1	
+2. PureAdd has NO Mutates: line	static+runtime	1	
+3. the value parameter AConst appears in NO Mutates: line	static+runtime	1	
+4. symbol_facts.mutates_params is non-empty for FillBoth	static+runtime	1	
+4. symbol_facts.mutates_params is empty or NULL for PureAdd	static+runtime	1	
+5. a second apply after a reindex is byte-identical	static+runtime	1	
+5. the Mutates: line survived the second apply	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	

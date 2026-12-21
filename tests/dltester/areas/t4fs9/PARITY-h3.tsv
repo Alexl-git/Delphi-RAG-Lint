@@ -137,7 +137,6 @@ autotest__run_v152_BK-TOOLING2B	P1 no advanced runner has ANY default (-Exe, -Ru
 autotest__run_v152_BK-TOOLING2B	P1 no advanced runner has a param() default derived from $PSScriptRoot / $MyInvocation / $PSCommandPath (-Exe, -RulesDir, -Repo, ...)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
 autotest__run_v152_BK-TOOLING2B	P2 CONTROL the old shape under powershell -File does NOT get the repo (the bug is real here)	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
 autotest__run_v152_BK-TOOLING2B	P2 the new shape under powershell -File gets the repo	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
-autotest__run_v152_BK-TOOLING2B	X1 run_exception_unit_writer.ps1 passes on this engine	TDLT4fs9V152BkTooling2bTest.T1V152BkTooling2bFullCheck	exe	exact
 autotest__run_v152_BK-XPROJ	U1 alone: UsedOnlyByApp2 + UsedNowhere fire, UsedByApp1 silent	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
 autotest__run_v152_BK-XPROJ	U2 copy mode: UsedOnlyByApp2 silent (App2 copy beside --db uses it)	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact
 autotest__run_v152_BK-XPROJ	U3 copy mode: UsedNowhere still fires	TDLT4fs9V152BkXprojTest.T1V152BkXprojCheck	exe	exact

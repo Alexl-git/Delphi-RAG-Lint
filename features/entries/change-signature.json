@@ -1,0 +1,124 @@
+{
+  "id": "change-signature",
+  "title": "change-signature",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
+  "intro": "Read this when a routine needs a parameter added, removed or reordered and you want every call site rewritten for you, or the change refused with a named reason. Without --apply it is a plan (exit 0, nothing written); --apply writes every file or none, built through the compile gate unless --no-compile-gate. Exit 0 for a plan or an applied change, 1 when the gate rolled the write back, 2 when the request is incomplete or the plan is refused (stderr: REFUSED (code): reason).",
+  "wikiPage": "change-signature",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "change-signature",
+      "usage": "drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - add, remove or reorder one parameter at the declaration, the implementation and every certain call site",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<QName[/N]>"
+        },
+        {
+          "name": "--add",
+          "arg": "\"<decl>=<default>\""
+        },
+        {
+          "name": "--position",
+          "arg": "<N>"
+        },
+        {
+          "name": "--keep-default"
+        },
+        {
+          "name": "--remove",
+          "arg": "<param>"
+        },
+        {
+          "name": "--order",
+          "arg": "a,b,c"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--plan"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--preview-json"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--no-compile-gate"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>"
+        }
+      ],
+      "helpOrder": 68,
+      "help": ["  drag-lint change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]  - add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan."]
+    },
+    {
+      "type": "mcp",
+      "tool": "change_signature"
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Change Signature...",
+      "steps": ["Put the caret on a procedure, function or method name in the editor", "Choose drag-lint > Refactor > Change Signature...", "The parameters of the routine are listed; use Add, Remove, Up or Down for ONE change (the other buttons switch off; Reset starts again)", "For an added parameter type its declaration (pTag: string) and the value every call receives; press Preview and read the files and hunks", "Apply writes the previewed files; saved editors are reloaded, an editor with unsaved changes refuses it"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Change Signature...",
+      "steps": ["Right-click a routine name in the editor, open the drag-lint submenu", "Choose Change Signature... and make one change in the parameter grid", "Preview, then Apply"]
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I add a parameter to a routine and fix every caller?",
+      "command": "drag-lint change-signature --name <QName> --add \"<decl>=<default>\" --db <db>"
+    },
+    {
+      "ask": "How do I remove an unused parameter?",
+      "command": "drag-lint change-signature --name <QName> --remove <param> --db <db>"
+    },
+    {
+      "ask": "How do I reorder the parameters?",
+      "command": "drag-lint change-signature --name <QName> --order a,b,c --db <db>"
+    },
+    {
+      "ask": "How do I apply the plan and build it?",
+      "command": "drag-lint change-signature --name <QName> --add \"<decl>=<default>\" --db <db> --apply --project <X.dproj>"
+    }
+  ],
+  "notes": "The MCP tool change_signature is plan-only (--plan --json). Planner: src\\refactor\\DRagLint.Refactor.ChangeSignature.pas; verb: DoChangeSignature in DRagLint.CLI.pas.",
+  "verified": {
+    "date": "2026-12-20",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "cce920adf810d0de8806f41f7a4792af262d131a43ee74fa64fe05314f11db57"
+  }
+}

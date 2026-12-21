@@ -81,7 +81,7 @@ begin
   SetEnv('DRAGLINT_MANIFEST', '');
   SetEnv('DL_XP3_PROBE', 'probe');
   { 1, 2: layout OFF }
-  SetEnv('DRAGLINT_LAYOUT', '');
+  SetEnv('DRAGLINT_LAYOUT', 'v1');  { 2.1: v2 is the default, OFF is v1 }
   TFile.WriteAllText(Roaming, '{}');
   C:= PluginManifestCandidates(ExeDir + 'drag-lint.exe', BplDir);
   Check('1 OFF: engine dir then BPL dir', (Length(C) = 2) and SameText(C[0], ExeDir + 'drag-lint.json')
@@ -101,7 +101,7 @@ begin
   Check('4 v2, no roaming file: today''s two paths', (Length(C) = 2) and SameText(C[0], ExeDir + 'drag-lint.json')
     and SameText(C[1], BplDir + 'drag-lint.json'), Joined(C));
   { 5: explicit, layout OFF }
-  SetEnv('DRAGLINT_LAYOUT', '');
+  SetEnv('DRAGLINT_LAYOUT', 'v1');  { 2.1: v2 is the default, OFF is v1 }
   SetEnv('DRAGLINT_MANIFEST', Explicit);
   C:= PluginManifestCandidates(ExeDir + 'drag-lint.exe', BplDir);
   Check('5 explicit honoured with the layout OFF', (Length(C) = 1) and SameText(C[0], Explicit), Joined(C));
@@ -118,7 +118,7 @@ begin
     PluginLibraryOutDir('', Roaming));
   Check('7b v2, exe-side manifest, no outDir: none', PluginLibraryOutDir('', ExeDir + 'drag-lint.json') = '',
     PluginLibraryOutDir('', ExeDir + 'drag-lint.json'));
-  SetEnv('DRAGLINT_LAYOUT', '');
+  SetEnv('DRAGLINT_LAYOUT', 'v1');  { 2.1: v2 is the default, OFF is v1 }
   Check('7c OFF, roaming path, no outDir: none', PluginLibraryOutDir('', Roaming) = '', PluginLibraryOutDir('', Roaming));
   { 8: write target }
   Check('8a OFF: write beside the engine', SameText(PluginManifestWriteTarget(ExeDir), ExeDir + 'drag-lint.json'),

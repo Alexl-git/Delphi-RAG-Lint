@@ -42,7 +42,7 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Compile Buffer (unsaved)",
-      "steps": ["Edit a unit without saving it", "drag-lint > Compile Buffer (unsaved)", "Compiler errors from the unsaved buffer are shown; the original files are restored unchanged"]
+      "steps": ["Edit a unit without saving it", "drag-lint > Compile Buffer (unsaved)", "Compiler errors from the unsaved buffer are shown; the original files are restored unchanged", "Unsaved form changes (opt-in, DRAGLINT_GHOST_DFM=1): a form whose designer is modified also overlays its .dfm and its owning .pas"]
     }
   ],
   "audience": "both",
@@ -57,15 +57,16 @@
       "command": "drag-lint ghost-check <dproj> --overlays <manifest>"
     }
   ],
+  "notes": "2.2 GHOST-1: unsaved form changes. With DRAGLINT_GHOST_DFM=1 the plugin also overlays the .dfm of every form whose designer reports Modified (IOTAEditor.Modified on the IOTAFormEditor) plus its owning .pas; logic in DragLint.Plugin.GhostDfm (pure, tested without the IDE), IDE side DragLint.Plugin.GhostDfmOta. Off by default until checked live.",
   "access": "cli-only",
   "accessReviewed": {
     "date": "2026-10-21",
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-10-21",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.33.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "0a498f84942ee28be17be29be84aeeacbb66db6f195fc63b8f399728eb47809e"
   }
 }

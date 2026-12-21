@@ -25,6 +25,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('CONTROL: one --unit pass documents BOTH members', 'c01')]
     [TestCase('CONTROL: ... and neither block is nested', 'c02')]
     [TestCase('the first apply succeeded (de-vacuator: the pair must actually run)', 'c03')]

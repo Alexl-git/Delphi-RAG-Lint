@@ -1,7 +1,7 @@
 unit DLT.T5cs1.RulesCliTest;
 
 /// <summary>Twin of run_rules_cli_test.ps1: the `rules` verb (rules-catalog): `rules --json --rules-dir &lt;repo&gt;\rules` has a rules array of 100+ entries, too-many-parameters is a builtin of category complexity with threshold 7, goto-statement is an scm rule, the summary has total 100+ and 8+ per-category entries; the text mode has a "rules across N categories" header and --category naming lists reserved-word-casing; a sidecar JSON honours its category key (modernize) and falls back to other, and its fix key makes the rule fixable; the four clippy builtins are registered and the policy / modernize categories exist.</summary>
-/// <remarks>20 runner checks -> 20 tests, 1:1. Every engine call is a SPAWNED engine with an absolute --rules-dir (the runner runs with the repo as cwd and the relative rules folder); the sidecar folders are scratch folders. Category t5cs1.</remarks>
+/// <remarks>23 runner checks -> 23 tests, 1:1 (the last three: every category the exe reports is a canonical bucket of RuleCatalogTests.dpr, and negated-condition-with-else is refactoring). Every engine call is a SPAWNED engine with an absolute --rules-dir (the runner runs with the repo as cwd and the relative rules folder); the sidecar folders are scratch folders. Category t5cs1.</remarks>
 
 interface
 
@@ -34,6 +34,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  System.Classes,
+  System.RegularExpressions,
   System.Generics.Collections,
   DLT.Paths,
   DLT.T3s1.Common,
@@ -60,6 +62,10 @@ const
   ID_18 = 'clippy builtin index-loop-to-for-in registered';
   ID_19 = 'clippy builtin duplicate-unit-on-search-path registered';
   ID_20 = 'policy + modernize categories exist';
+  ID_21 = 'canonical bucket list parsed from the dpr';
+  ID_22 = 'every rules --json category is canonical (off-list: )';
+  ID_23 = 'negated-condition-with-else is refactoring (sibling of use-last-element)';
+  MIN_CANON_BUCKETS = 20;
 
   MIN_RULES = 100;
   MIN_CATEGORIES = 8;
@@ -137,7 +143,24 @@ begin
     FRec.Add(ID_18, (Rules <> nil) and (TT5.CountWhere(Rules, 'id', 'index-loop-to-for-in') = 1));
     FRec.Add(ID_19, (Rules <> nil) and (TT5.CountWhere(Rules, 'id', 'duplicate-unit-on-search-path') = 1));
     FRec.Add(ID_20, (InCategory(Rules, 'policy') >= MIN_POLICY_RULES) and (InCategory(Rules, 'modernize') >= 1));
-  finally
+    var DprText: string:= TFile.ReadAllText(TDLPaths.Repo('tests\rules-catalog\RuleCatalogTests.dpr'));
+    var Bm: TMatch:= TRegEx.Match(DprText, 'CanonicalBuckets: array\[[^\]]*\] of string = \((.*?)\);', [roSingleLine]);
+    var Canon: TStringList:= TStringList.Create;
+    try
+      for var M: TMatch in TRegEx.Matches(TRegEx.Replace(Bm.Groups[1].Value, '\{[^}]*\}', ''), '''([a-z-]+)''') do
+        Canon.Add(M.Groups[1].Value);
+      FRec.Add(ID_21, Canon.Count >= MIN_CANON_BUCKETS);
+      var OffList: string:= '';
+      if Rules <> nil then
+        for var R: TJSONValue in Rules do
+          if Canon.IndexOf(TT5.JStr(R, 'category')) < 0 then
+            OffList:= OffList + (if OffList = '' then '' else ', ') + TT5.JStr(R, 'id') + '=' + TT5.JStr(R, 'category');
+      FRec.Add(ID_22, (Rules <> nil) and (OffList = ''));
+    finally
+      Canon.Free;
+    end;
+    var Ncwe: TJSONObject:= RuleOf(Rules, 'negated-condition-with-else');
+    FRec.Add(ID_23, (Ncwe <> nil) and (TT5.JStr(Ncwe, 'category') = 'refactoring'));  finally
     Keep.Free;
     Fx.Free;
   end;
@@ -154,7 +177,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('T1RulesCliTestCheck', [ID_01, ID_02, ID_03, ID_04, ID_05, ID_06, ID_07, ID_08, ID_09, ID_10, ID_11, ID_12, ID_13, ID_14, ID_15, ID_16, ID_17, ID_18, ID_19, ID_20]);
+  TC4Registry.Add('T1RulesCliTestCheck', [ID_01, ID_02, ID_03, ID_04, ID_05, ID_06, ID_07, ID_08, ID_09, ID_10, ID_11, ID_12, ID_13, ID_14, ID_15, ID_16, ID_17, ID_18, ID_19, ID_20, ID_21, ID_22, ID_23]);
   TDUnitX.RegisterTestFixture(TDLT5cs1RulesCliTestTest);
 
 end.

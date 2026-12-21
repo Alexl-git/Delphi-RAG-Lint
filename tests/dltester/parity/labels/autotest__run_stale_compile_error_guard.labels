@@ -1,0 +1,9 @@
+# autotest__run_stale_compile_error_guard	static+runtime labels; seed log: C:/TEMP/claude/lanes/v171/PSF08/scratch/seed\tests__autotest__run_stale_compile_error_guard.ps1.log
+StaleCompileHarness.dpr builds (Win64 Debug)	static+runtime	1	
+harness ran to completion	static+runtime	1	
+the error was really seeded	static+runtime	1	
+OLD: the stale F2613 SURVIVED (the guard discriminates)	static+runtime	1	
+NEW: the stale F2613 is GONE after a zero-error build	static+runtime	1	
+CONTROL: another file WARNING survives the drop	static+runtime	1	
+CONTROL: OLD kept that warning too (so the case is comparable)	static+runtime	1	
+CONTROL: live-lint findings are untouched	static+runtime	1	

@@ -1,0 +1,11 @@
+# autodoc__run_doc_param_no_description	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_param_no_description.ps1.log
+a routine with no parameters produces none of these	static+runtime	1	
+AFlag falls back to its DECLARED TYPE (structure that reflects the code)	static+runtime	1	
+APath got a body harvested from its inline comment	static+runtime	1	
+AUntyped (no comment, no type) is the one left with an EMPTY body	static+runtime	1	
+it does NOT fire for a param that fell back to its declared type	static+runtime	1	
+it does NOT fire for the param whose meaning was harvested	static+runtime	1	
+it fires for the param with a genuinely empty body (got 1 finding(s) of this rule)	static+runtime	1	
+it is NOT reported as doc-drift doc-drift is a warning and means the doc and the code moved apart	static+runtime	1	
+its severity is warning (severities: warning)	static+runtime	1	
+the rule is in the catalogue	static+runtime	1	

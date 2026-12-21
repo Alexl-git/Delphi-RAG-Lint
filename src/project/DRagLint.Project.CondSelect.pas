@@ -780,7 +780,17 @@ begin
   Result.CopiedAtUnix:= DateTimeToUnix(Now, False);
 end;
 
-// Section 2.3 steps 2-4 (or the stored selection when the stamp matches, 2.5).
+{ 2.1 IDXDIFF: the stored stamp names the selection AND the number of project_copies rows it wrote.
+  Those rows go with their files rows (ON DELETE CASCADE): `--rebuild` clears every file, eviction and
+  prune drop single ones, while the stamp in schema_meta stays. Reusing the stamp then reused an
+  EMPTY selection -- a rebuild over an existing index said "copies=0 (unchanged since the last run)"
+  where a fresh path selects 9. With the count in the stamp, a lost row forces the comparison. }
+function StoredCopyStamp(const AStamp: string; ACount: Integer): string;
+begin
+  Result:= if AStamp = '' then '' else AStamp + '/' + IntToStr(ACount);
+end;
+
+// Section 2.3 steps 2-4 (or the stored selection when the stamp and the stored row count match, 2.5).
 function SelectCopies(AProj: TFDConnection; const AProjStore: ISymbolStore; const ALibs: TObjectList<TLibDb>;
   const ABuild: TActiveBuild; const ADelta, ASearchPaths: TArray<string>;
   const APrev: TArray<TProjectCopyRow>): TSelection;
@@ -819,7 +829,7 @@ begin
     Result.Candidates:= Cands.Count;
     for var U: TLibUnit in Cands do StampSrc.Append('|').Append(CandidateStampLimb(U));
     Result.Stamp:= THashSHA1.GetHashString(StampSrc.ToString);
-    if Result.Stamp = AProjStore.GetMetaValue(COND_SELECT_STAMP_KEY) then
+    if StoredCopyStamp(Result.Stamp, Length(APrev)) = AProjStore.GetMetaValue(COND_SELECT_STAMP_KEY) then
     begin
       Result.Reused:= True;
       for var R: TProjectCopyRow in APrev do
@@ -1157,7 +1167,7 @@ begin
     if (Result.Seed.Path <> '') and not Result.Seed.Loaded then
       Result.Seed.Clear:= (Length(Rows) = Length(Sel.Rows)) and ProjectNamesClear(AStore, Libs, Result.CopyPaths);
     AStore.PutProjectCopies(Rows);
-    AStore.SetMetaValue(COND_SELECT_STAMP_KEY, Sel.Stamp);
+    AStore.SetMetaValue(COND_SELECT_STAMP_KEY, StoredCopyStamp(Sel.Stamp, Length(Rows)));
     Result.SetChanged:= not SamePathSet(Prev, Rows);
 
     if Reason <> '' then

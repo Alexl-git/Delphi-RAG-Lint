@@ -1,0 +1,2 @@
+# lint-project__objleak-interproc__run_objleak_interproc	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__objleak-interproc__run_objleak_interproc.ps1.log
+objleak-interproc (leak via non-owning at 12; clean via owning at 19)	runtime	1	

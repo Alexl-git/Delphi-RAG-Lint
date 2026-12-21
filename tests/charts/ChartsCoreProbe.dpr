@@ -67,6 +67,7 @@ uses
   , DRagLint.Charts.Question in '..\..\src\charts\DRagLint.Charts.Question.pas'
   , DRagLint.Charts.Viewer in '..\..\src\charts\DRagLint.Charts.Viewer.pas'
   , DRagLint.Charts.Ask in '..\..\src\charts\DRagLint.Charts.Ask.pas'
+  , DRagLint.Charts.Facts in '..\..\src\charts\DRagLint.Charts.Facts.pas'
   , DRagLint.Charts.Q.TouchesTables in '..\..\src\charts\DRagLint.Charts.Q.TouchesTables.pas'
   , DRagLint.Charts.Q.ShownWhere in '..\..\src\charts\DRagLint.Charts.Q.ShownWhere.pas'
   , DRagLint.Charts.Q.Deps in '..\..\src\charts\DRagLint.Charts.Q.Deps.pas'

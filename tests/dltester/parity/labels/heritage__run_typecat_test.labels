@@ -1,0 +1,15 @@
+# heritage__run_typecat_test	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+Boolean -> boolean	static+runtime	1	
+Char -> char	static+runtime	1	
+Double -> float	static+runtime	1	
+IFoo -> interface	static+runtime	1	
+Integer -> ordinal	static+runtime	1	
+PChar -> pointer	static+runtime	1	
+Pointer -> pointer	static+runtime	1	
+Single -> float	static+runtime	1	
+string -> string	static+runtime	1	
+TColor -> enum	static+runtime	1	
+TFoo -> class	static+runtime	1	
+TMyAlias -> float (alias->alias->float)	static+runtime	1	
+TMyFloat -> float (alias->intrinsic)	static+runtime	1	
+TNoSuchType -> unknown	static+runtime	1	

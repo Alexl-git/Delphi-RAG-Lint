@@ -1,0 +1,6 @@
+datamodule split plan: DmChild (TDmChild) threshold 0.50
+unit: uDmChild.pas
+core: -
+core code: -
+refusal inherited-module: DmChild -- the .dfm root is inherited from another form; slice 1 splits base modules only
+result: refused (1)

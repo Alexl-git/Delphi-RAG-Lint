@@ -1,0 +1,12 @@
+# autodoc__run_doc_since	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_since.ps1.log
+apply (--since, git ABSENT): exit 0 (no crash)	static+runtime	1	
+apply (no --since): exit 0	static+runtime	1	
+apply #1 (--since, git present): exit 0	static+runtime	1	
+DoIt (git absent) has NO <since> line (silent degradation)	static+runtime	1	
+DoIt (git absent) still has managed block	static+runtime	1	
+DoIt (no --since) has NO <since> line	static+runtime	1	
+DoIt (no --since) still has managed block	static+runtime	1	
+DoIt decl + doc-comment found	static+runtime	1	
+DoIt has <since> line with date shape	static+runtime	1	
+DoIt has managed facts block	static+runtime	1	
+idempotent: file byte-identical on 2nd --since run	static+runtime	1	

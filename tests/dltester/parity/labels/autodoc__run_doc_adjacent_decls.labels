@@ -1,0 +1,15 @@
+# autodoc__run_doc_adjacent_decls	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_adjacent_decls.ps1.log
+'procedure ProcA;' appears exactly twice (interface + impl, not eaten)	static+runtime	1	
+A: doc block present directly above ProcA	static+runtime	1	
+A: doc carries "Doc for A." summary	static+runtime	1	
+B: doc block (if any) does NOT carry "Doc for A." (no cross-contamination)	static+runtime	1	
+C: doc block present directly above ProcC (legit 1-blank-line gap)	static+runtime	1	
+C: doc carries "Doc for C." summary	static+runtime	1	
+document --apply #1 exits 0	static+runtime	1	
+exactly ONE occurrence of "Doc for A." in the whole file (no duplication)	static+runtime	1	
+exactly ONE occurrence of "Doc for C." in the whole file	static+runtime	1	
+idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	
+index exits 0	static+runtime	1	
+ProcA interface decl still present (not eaten by the collision)	static+runtime	1	
+ProcB interface decl still present	static+runtime	1	
+ProcC interface decl still present	static+runtime	1	

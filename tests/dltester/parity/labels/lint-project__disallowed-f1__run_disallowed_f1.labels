@@ -1,0 +1,7 @@
+# lint-project__disallowed-f1__run_disallowed_f1	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+fixture has triggers and controls	static+runtime	1	
+no --db: textual answer as today	static+runtime	1	
+no ref_types (index older than 1.44): the binding still silences Obj.Sleep, RECV is not added	static+runtime	1	
+no ref_types and no bound refs: textual answer as today	static+runtime	1	
+the control DB really has no ref_types	static+runtime	1	
+with the index: exactly the TRIGGER lines fire (Obj.Sleep and Mine.LoadFromFile silent)	static+runtime	1	

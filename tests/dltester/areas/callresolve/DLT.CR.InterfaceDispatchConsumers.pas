@@ -44,11 +44,13 @@ type
     [Test] procedure IndexExitsZero;
     /// <summary>FC1 the implementor block has the "via interface dispatch: 8 site(s)" header.</summary>
     /// <param name="pTarget">Implementor method qualified name.</param>
+    [Test]
     [TestCase('TImplCopy', 'uIfaceCopy.TImplCopy.TransferFile')]
     [TestCase('TOtherCopy', 'uIfaceCopy.TOtherCopy.TransferFile')]
     procedure Fc1ViaHeader(const pTarget: string);
     /// <summary>FC1 the implementor via sites are the 8 interface-typed lines.</summary>
     /// <param name="pTarget">Implementor method qualified name.</param>
+    [Test]
     [TestCase('TImplCopy', 'uIfaceCopy.TImplCopy.TransferFile')]
     [TestCase('TOtherCopy', 'uIfaceCopy.TOtherCopy.TransferFile')]
     procedure Fc1ViaSites(const pTarget: string);

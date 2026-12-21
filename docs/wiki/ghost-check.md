@@ -31,3 +31,20 @@ drag-lint ghost-check C:\Projects\MyApp\MyApp.dproj --unit C:\Projects\MyApp\frm
 This would compile `MyApp.dproj` with `frmOrders.pas`'s content replaced by
 the buffer file, report diagnostics as JSON, then restore `frmOrders.pas`
 unchanged.
+
+## Unsaved form changes (opt-in)
+By default the IDE command overlays unsaved `.pas` buffers only. Set the
+environment variable `DRAGLINT_GHOST_DFM=1` before starting the IDE and the
+plugin also overlays every open form whose designer reports unsaved changes
+(the form editor's own Modified flag): the in-memory form, streamed to text
+`.dfm`, plus its owning `.pas` (only `.pas` entries are recompiled). An open
+form that is not modified adds nothing. If a form cannot be read, that form
+is skipped and the `.pas`-only overlay is used. The plugin debug log shows one
+line per run: 
+`GhostDfm: <n> overlay(s), <m> form(s) modified, <k> form read failure(s)`.
+
+Why it is off by default: designer edits that break a compile -- deleting or
+renaming a component that code still uses -- also change the field list in the
+owning `.pas` buffer, and that buffer is already overlaid. The `.dfm` overlay is
+for checking the form stream itself; it stays opt-in until it has been checked
+in a live IDE.

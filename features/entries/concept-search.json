@@ -65,10 +65,15 @@
       "command": "drag-lint query --concept \"<caption words>\" --place repository --db <db>"
     }
   ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.36.0-alpha",
-    "surfaceHash": "c73edad718722a1a20cc1fcc44d128e1fe9acb6685d625d6c7a639627f8cafb9"
+    "build": "2.0.0",
+    "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
   }
 }

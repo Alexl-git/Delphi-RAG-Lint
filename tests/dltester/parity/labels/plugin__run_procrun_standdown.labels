@@ -1,0 +1,16 @@
+# plugin__run_procrun_standdown	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+S1a the child's own exit code (1), not the cancelled code	static+runtime	1	
+S1b its "cancelled -- rolled back" line is in the output	static+runtime	1	
+S1c no kill line	static+runtime	1	
+S1d well inside the 10 s grace	static+runtime	1	
+S2a PROCRUN_CANCELLED_EXIT_CODE	static+runtime	1	
+S2b not before the grace ended (cancel at 1.5 s + 2 s grace)	static+runtime	1	
+S2c and not long after it	static+runtime	1	
+S2d the "did not stand down" line	static+runtime	1	
+S2e the child is gone	static+runtime	1	
+S3a PROCRUN_CANCELLED_EXIT_CODE	static+runtime	1	
+S3b after the grace	static+runtime	1	
+S3c the child is gone	static+runtime	1	
+S4a PROCRUN_CANCELLED_EXIT_CODE	static+runtime	1	
+S4b at once (no grace)	static+runtime	1	
+S4c the plain cancelled line, no stand-down	static+runtime	1	

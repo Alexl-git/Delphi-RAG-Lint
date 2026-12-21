@@ -59,20 +59,87 @@
     {
       "type": "cli",
       "verb": "repo",
-      "sub": "gen-maxlen"
+      "sub": "gen-maxlen",
+      "usage": "drag-lint repo gen-maxlen --code-dir <folder> [--table <T,...>] (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (writes the <TABLE>_<FIELD>_MAXLEN constants into region DLFR 2a of each interface unit i<TABLE>.pas; no --apply = dry run; exit codes as gen-handlers)",
+      "flags": [
+        {
+          "name": "--code-dir",
+          "arg": "<folder>"
+        },
+        {
+          "name": "--table",
+          "arg": "<T,...>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "repo",
-      "sub": "renumber-regions"
+      "sub": "renumber-regions",
+      "usage": "drag-lint repo renumber-regions (--code-dir <folder> | --in <file.pas>[;...]) (--repo <file> | --project <project file>) [--apply] [--dry-run] [--json] (renames the numbered ORM region markers DB-RAD n to DLFR n, whole units only; update-orm reads both; no --apply = dry run; exit codes as gen-handlers)",
+      "flags": [
+        {
+          "name": "--code-dir",
+          "arg": "<folder>"
+        },
+        {
+          "name": "--in",
+          "arg": "<file.pas>"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>"
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--dry-run"
+        },
+        {
+          "name": "--json"
+        }
+      ]
     }
   ],
   "audience": "both",
   "related": ["field-repository"],
+  "questions": [
+    {
+      "ask": "How do I generate field handlers or MaxLength code from the repository?",
+      "command": "drag-lint repo <gen-handlers|gen-maxlen|renumber-regions>"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-26",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.55.0-alpha",
-    "surfaceHash": "4db3bbef6db4dcc00dd5e677a2235e4d64ea6ff16e426b3b3511f1fde004e73c"
+    "build": "2.0.0",
+    "surfaceHash": "9613dfa27ea680af1aa8e2bf9f7f63c905f303ae9c0ccb27b84179274851e589"
   }
 }

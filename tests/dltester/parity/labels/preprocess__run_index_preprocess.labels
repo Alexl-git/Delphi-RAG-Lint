@@ -1,0 +1,7 @@
+# preprocess__run_index_preprocess	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+DEFAULT: index run exited 0 (preprocess wired into the pipeline)	static+runtime	1	
+DEFAULT (per-config): WinOnlyProc IS present (active MSWINDOWS/WIN64 branch survives)	static+runtime	1	
+DEFAULT (per-config): PosixOnlyProc is ABSENT (inactive POSIX branch blanked, not indexed)	static+runtime	1	
+NO-PREPROC: index run exited 0	static+runtime	1	
+NO-PREPROC (all-branch): WinOnlyProc IS present	static+runtime	1	
+NO-PREPROC (all-branch): PosixOnlyProc IS present (raw parse indexes both branches -- old behaviour)	static+runtime	1	

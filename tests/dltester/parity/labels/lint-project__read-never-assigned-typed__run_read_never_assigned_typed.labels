@@ -1,0 +1,10 @@
+# lint-project__read-never-assigned-typed__run_read_never_assigned_typed	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__read-never-assigned-typed__run_read_never_assigned_typed.ps1.log
+index exits 0	static+runtime	1	
+run 1: exactly one finding	static+runtime	1	
+TRIGGER-UNRELATED fires	static+runtime	1	
+CONTROL-RELATIVE stays silent	static+runtime	1	
+CONTROL-UNKNOWNTYPE stays silent	static+runtime	1	
+run 2 is not vacuous	static+runtime	1	
+run 2 --disable: no finding of the rule	static+runtime	1	
+the control DB really has no ref_receivers	static+runtime	1	
+run 3 no ref_receivers (older index): the old name-only logic, TRIGGER-UNRELATED silent	static+runtime	1	

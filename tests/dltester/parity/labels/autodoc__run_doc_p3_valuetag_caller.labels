@@ -1,0 +1,11 @@
+# autodoc__run_doc_p3_valuetag_caller	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_p3_valuetag_caller.ps1.log
+index exits 0	static+runtime	1	
+apply exits 0	static+runtime	1	
+1. action = extended (the repair branch runs on the FIRST apply -- pinned so a branch flip in EITHER direction is visible)	static+runtime	1	
+1. edits = 2 (delete+insert pair -- was 1, a single additive insert, pre-Task-3c)	static+runtime	1	
+2. hand-written <value> survives VERBATIM on its own line (v(ADP3 T3f) residual carry-through; was pinned as "is GONE" between Task 3c and Task 3f)	static+runtime	1	
+2. ...and EXACTLY once (carried through, never duplicated -- the failure mode a naive verbatim re-emit has)	static+runtime	1	
+3. hand-written <example> still survives verbatim (Task 3b/3c repair-path support for <example> unaffected)	static+runtime	1	
+4. a NEW facts block with Called from: is present (Merged was genuinely computed, not an early-exit no-op)	static+runtime	1	
+5. second apply cycle: action = unchanged (a stable fixed point)	static+runtime	1	
+5. second apply cycle: file byte-identical (the carried-through line is not re-appended)	static+runtime	1	

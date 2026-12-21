@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('V the fixture index was built', 'c01')]
     [TestCase('C1  Bar binds uDefs.TFoo.Bar', 'c02')]
     [TestCase('R1  Bar binds uDefs.TFoo.Bar', 'c03')]

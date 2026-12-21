@@ -1,0 +1,6 @@
+# autodoc__run_doc_malformed_region_holds	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+the engine declines to document a malformed region	static+runtime	1	
+the file is byte-identical after --apply	static+runtime	1	
+the hand-written <value> survives	static+runtime	1	
+same routine, same caller, no block: the engine WANTS to write	static+runtime	1	
+and what it would write is a real fact, not an empty block	static+runtime	1	

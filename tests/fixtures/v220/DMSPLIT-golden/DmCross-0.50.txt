@@ -1,0 +1,14 @@
+datamodule split plan: DmCross (TDmCross) threshold 0.50
+unit: uDmCross.pas
+core: conX
+core code: -
+part 1 DmCrossPart1: qryX
+  consumers: UFRMCUST
+  handlers: -
+  routines: -
+part 2 DmCrossPart2: qryY
+  consumers: UFRMORDER
+  handlers: -
+  routines: -
+refusal cross-part-code: RefreshBoth (line 26) -- names qryX (part 1), qryY (part 2)
+result: refused (1)

@@ -12,19 +12,69 @@
     {
       "type": "cli",
       "verb": "rules",
-      "example": "drag-lint rules --no-user-defaults"
+      "example": "drag-lint rules --no-user-defaults",
+      "usage": "drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)",
+      "flags": [
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--category",
+          "arg": "<name>"
+        },
+        {
+          "name": "--standard"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "manifest",
-      "example": "drag-lint manifest where"
+      "example": "drag-lint manifest where",
+      "usage": "drag-lint manifest where [--manifest <path>] [--json]   (read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then (layout v2, the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off) the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. JSON key migrationPending (text: a migrate: line) is true while a v2 engine still reads the exe-side file. Creates, moves and renames nothing)",
+      "flags": [
+        {
+          "name": "--manifest",
+          "arg": "<path>"
+        },
+        {
+          "name": "--json"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I run the engine without my user defaults, for a reproducible result?",
+      "command": "drag-lint rules"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.70.0-alpha",
+    "build": "2.0.0",
     "surfaceHash": "e772a2cef56b56ca80fd40bcdd79d1aaf399c22d67615457f14339e79dfe9d9c"
   }
 }

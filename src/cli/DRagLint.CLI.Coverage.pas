@@ -196,6 +196,14 @@ function LoadCoverageSidecar(const pDbPath: string; out pData: TCoverageData): B
 function MatchCoverage(const pRoutines: TArray<TMetricRow>; const pIndexedFiles: TArray<string>;
   const pData: TCoverageData): TCoverageMatch;
 
+/// <summary>Lists the files whose coverage is older than their source.</summary>
+/// <param name="pData">The imported coverage (its Files and ReportTime).</param>
+/// <param name="pIndexedPaths">The source paths of the index.</param>
+/// <returns>The names, as the report writes them, of the files with line data whose indexed source was written after the
+/// report. Empty when the report time is not known. A file the index does not have, or whose source is gone, is not listed.</returns>
+/// <remarks>The lines are never shifted to follow the newer source; the caller says "coverage older than the source".</remarks>
+function StaleCoverageFiles(const pData: TCoverageData; const pIndexedPaths: TArray<string>): TArray<string>;
+
 implementation
 
 uses
@@ -433,7 +441,7 @@ end;
 { Reads the <linehits> block of -xmllines: <file name="U.pas">12=1;13=0;...</file>. The text between the tags is the data. }
 procedure ReadLineHits(const pText: string; pAcc: TLineAccumulator);
 begin
-  var FileRe: TRegEx:= TRegEx.Create(RE_LINEHITS_FILE); { one compile for every block }
+  var FileRe:= TRegEx.Create(RE_LINEHITS_FILE);
   for var Block in TRegEx.Matches(pText, RE_LINEHITS) do
     for var F in FileRe.Matches(Block.Groups[1].Value) do
     begin
@@ -471,6 +479,20 @@ end;
 /// <param name="pData">The records on success.</param>
 /// <param name="pError">Why it failed; '' on success.</param>
 /// <returns>True when at least one routine record was found.</returns>
+type
+  TReportTag = (tkOther, tkReport, tkSrcFile, tkClass, tkMethod, tkCoverage, tkLine);
+
+const
+  REPORT_TAG_NAMES: array[TReportTag] of string = ('', 'report', 'srcfile', 'class', 'method', 'coverage', 'line');
+
+{ The element name (lower case) as a kind; tkOther for every element the reader does not use. }
+function TagKindOf(const pName: string): TReportTag;
+begin
+  Result:= tkOther;
+  for var K:= Succ(Low(TReportTag)) to High(TReportTag) do
+    if REPORT_TAG_NAMES[K] = pName then
+      Exit(K);
+end;
 function ParseCoverageReport(const pFile: string; out pData: TCoverageData; out pError: string): Boolean;
 begin
   pData:= Default(TCoverageData);
@@ -497,6 +519,7 @@ begin
   var SawSrcFile:= False;
   var SawReport:= False;
   var SawLine:= False;
+  var CountsRe:= TRegEx.Create(RE_COUNTS);
   var Acc:= TLineAccumulator.Create;
   try
   for var Tag in TRegEx.Matches(Text, RE_TAG) do
@@ -505,52 +528,53 @@ begin
     var Name:= Tag.Groups[2].Value.ToLowerInvariant;
     var Attrs:= Tag.Groups[3].Value;
     var SelfClosing:= Tag.Groups[4].Value = '/';
+    var Kind:= TagKindOf(Name);
     if Closing then
     begin
-      if Name = 'method' then
-        FinishMethod(Method, CurFile, CurClass, pData.Routines)
-      else if Name = 'class' then
-        CurClass:= ''
-      else if Name = 'srcfile' then
-        CurFile:= '';
+      case Kind of
+        tkMethod: FinishMethod(Method, CurFile, CurClass, pData.Routines);
+        tkClass: CurClass:= '';
+        tkSrcFile: CurFile:= '';
+      end;
       Continue;
     end;
-    if Name = 'report' then  // dl:ok string-if-chain@0b24 -- REVIEWED 2026-12-20 INT21: a SAX-style element switch of four names; the chain reads in document order
-      SawReport:= True
-    else if Name = 'srcfile' then
-    begin
-      SawSrcFile:= True;
-      CurFile:= AttrOf(Attrs, 'name');
-    end
-    else if Name = 'class' then
-    begin
-      CurClass:= AttrOf(Attrs, 'name');
-      if AttrOf(Attrs, 'filename') <> '' then
-        CurFile:= AttrOf(Attrs, 'filename');
-      if SelfClosing then
-        CurClass:= '';
-    end
-    else if Name = 'method' then
-    begin
-      FinishMethod(Method, CurFile, CurClass, pData.Routines);
-      Method.Open:= True;
-      Method.Name:= AttrOf(Attrs, 'name');
-      if SelfClosing then
-        FinishMethod(Method, CurFile, CurClass, pData.Routines);
-    end
-    else if Method.Open and (Name = 'coverage') then
-    begin
-      var Prio:= PriorityOf(AttrOf(Attrs, 'type'));
-      var Counts:= TRegEx.Match(AttrOf(Attrs, 'value'), RE_COUNTS);
-      if Counts.Success and (Prio > Method.Prio) then
-      begin
-        Method.Prio:= Prio;
-        Method.Covered:= StrToIntDef(Counts.Groups[1].Value, 0);
-        Method.Total:= StrToIntDef(Counts.Groups[2].Value, 0);
-      end;
-    end
-    else if Name = 'line' then
-      NoteLine(Attrs, CurFile, Method, SawLine, Acc);
+    case Kind of
+      tkReport: SawReport:= True;
+      tkSrcFile:
+        begin
+          SawSrcFile:= True;
+          CurFile:= AttrOf(Attrs, 'name');
+        end;
+      tkClass:
+        begin
+          CurClass:= AttrOf(Attrs, 'name');
+          if AttrOf(Attrs, 'filename') <> '' then
+            CurFile:= AttrOf(Attrs, 'filename');
+          if SelfClosing then
+            CurClass:= '';
+        end;
+      tkMethod:
+        begin
+          FinishMethod(Method, CurFile, CurClass, pData.Routines);
+          Method.Open:= True;
+          Method.Name:= AttrOf(Attrs, 'name');
+          if SelfClosing then
+            FinishMethod(Method, CurFile, CurClass, pData.Routines);
+        end;
+      tkCoverage:
+        if Method.Open then
+        begin
+          var Prio:= PriorityOf(AttrOf(Attrs, 'type'));
+          var Counts:= CountsRe.Match(AttrOf(Attrs, 'value'));
+          if Counts.Success and (Prio > Method.Prio) then
+          begin
+            Method.Prio:= Prio;
+            Method.Covered:= StrToIntDef(Counts.Groups[1].Value, 0);
+            Method.Total:= StrToIntDef(Counts.Groups[2].Value, 0);
+          end;
+        end;
+      tkLine: NoteLine(Attrs, CurFile, Method, SawLine, Acc);
+    end;
 
   end;
   ReadLineHits(Text, Acc);
@@ -648,9 +672,9 @@ begin
       begin
         var Triple:= T as TJSONArray;
         var R: TCoverageRange;
-        R.First:= Triple.Items[0].GetValue<Integer>;
-        R.Last:= Triple.Items[1].GetValue<Integer>;
-        R.Covered:= Triple.Items[2].GetValue<Integer> <> 0;
+        R.First:= Triple[0].GetValue<Integer>;
+        R.Last:= Triple[1].GetValue<Integer>;
+        R.Covered:= Triple[2].GetValue<Integer> <> 0;
         Item.Ranges:= Item.Ranges + [R];
       end;
     pData.Files:= pData.Files + [Item];

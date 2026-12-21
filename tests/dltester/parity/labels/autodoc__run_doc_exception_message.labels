@@ -1,0 +1,19 @@
+# autodoc__run_doc_exception_message	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+fixture indexed	static+runtime	1	
+SameLine produced an <exception cref="Exception">	static+runtime	1	
+same-line message is captured	static+runtime	1	
+WRAPPED message is captured (literal on a LATER line than the raise)	static+runtime	1	
+brace-commented raise does NOT appear	static+runtime	1	
+line-commented raise does NOT appear	static+runtime	1	
+InComments emits NO exception tag at all	static+runtime	1	
+NoRaise emits NO exception tag (and calls no RESOLVABLE raiser)	static+runtime	1	
+concatenated message captures the FIRST literal only, trimmed ('head')	static+runtime	1	
+concatenated message does NOT invent the runtime value	static+runtime	1	
+Format(...) message captures the format STRING ('formatted %s')	static+runtime	1	
+both messages of the same class are present	static+runtime	1	
+they are joined into ONE <exception cref> tag, not two	static+runtime	1	
+doc-drift still answers for this fixture	static+runtime	1	
+a routine whose only raise is a re-raise emits NO <exception cref>	static+runtime	1	
+and it does not adopt the handler's `on E: Exception` class	static+runtime	1	
+CONTROL: the same shape WITH a real raise does emit its exception	static+runtime	1	
+CONTROL: and it reports the real message, not the re-raise	static+runtime	1	

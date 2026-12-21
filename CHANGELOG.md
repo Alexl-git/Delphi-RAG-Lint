@@ -10,7 +10,10 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.1.0 -- unreleased
 
-No change to extraction or resolution by the 2.1 work itself: an index written by 2.0 is used as it is.
+Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
+
+### Installed layout v2 is the default
+- The manifest now lives in `%APPDATA%\drag-lint\drag-lint.json`, logs and the library in `%LOCALAPPDATA%\drag-lint` (installed layout v2). `DRAGLINT_LAYOUT=v1` keeps the old flat layout beside the exe. Nothing moves by itself: an existing `drag-lint.json` beside the exe keeps answering, and the engine prints one note per run until you run `drag-lint manifest migrate --apply` once (`DRAGLINT_MIGRATE_NOTED` silences the note; `manifest where` shows `migrate: pending`). The setup installs layout v2 and migrates on an upgrade; `Build-Installer.ps1 -LayoutV1` builds the flat setup.
 
 ### Lint rules
 - New, bug shapes (read the syntax tree; silent where a type is not proven). ON: `pchar-address-compare`, `operand-applied-twice`, `min-max-constant-result`, `char-range-almost-complete` (`'a'..'y'`), `equals-without-nil-check`, `equals-unrelated-types`. OFF: `epsilon-compare-without-abs`, `equals-constant-result`.
@@ -27,6 +30,8 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - `overwrite-before-read` and `double-free` also see a pair of statements with a comment between them.
 - `taint-path-traversal` also follows archive entry names and upload file names, and is silent when the routine tests the folder first.
 - `rules --json` and `lint --json` show the OWASP Top 10 (2021) class of a rule as `compliance.owasp`; SARIF carries it as the tag `external/owasp`.
+- `tls-verification-disabled` (already ON) also reports an anonymous method that accepts every certificate (OnValidateServerCertificate, Indy OnVerifyPeer) and libcurl CURLOPT_SSL_VERIFYPEER / CURLOPT_SSL_VERIFYHOST set to 0. No new finding on the drag-lint source or the large real-world projects it was measured on; no change to extraction.
+- Fewer false findings: `create-inside-try` is silent when the variable is set to nil before the `try` and the `finally` frees it with `Free` / `FreeAndNil`; `empty-loop-body` is silent on `repeat until <condition that calls a routine>` (a draining loop); `concat-in-loop` is silent on a string declared inline in the loop body; `object-leak` accepts `Create(Self)` / `Create(Owner)` for a type no index declares; `doc-drift` accepts an exception raised through a factory function's result (`raise RefusalOf(..)`), and `document` writes that `<exception cref>`; `redundant-begin-end` stays silent while `missing-begin-end` is switched on (the two asked for opposite styles, so `--fix` undid itself).
 
 ### Baselines and SARIF
 - A baseline written in one checkout holds in every other one: paths are kept relative to the repository or project root. Baselines written before 2.1 are still read.
@@ -42,10 +47,27 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - `graph --format json` and `dot` say what backs each edge: `EXTRACTED` (a resolved fact) or `INFERRED` (the name alone; dashed in `dot`).
 
 ### MCP server
-- Seven more tools, 28 in all: `find_unit`, `search_text`, `outline`, `get_unit_usage`, `find_callees`, `index_status`, `reindex`. Only `reindex` writes.
+- 21 more tools, 42 in all (counted from `tools/list`): `find_unit`, `search_text`, `outline`, `get_unit_usage`, `find_callees`, `index_status`, `reindex`; the graph tools `god_nodes`, `get_community`, `graph_stats`; the refactoring planners `change_signature`, `safe_delete`, `extract_method`, `extract_interface`, `lazy_init`, `narrow_param`, `create_enum_helper`, `move_member`, `create_overload`, `extract_superclass`. Only `reindex` writes; the refactoring tools plan and never apply.
 
 ### Coverage
 - `import-coverage` matches the reports that real Delphi coverage runs write: free routines, dotted unit names, class constructors and destructors.
+
+### Autofix
+- `lint --fix --apply` through the compile gate: when a pass rewrites several files and only some of them fail to compile, the gate retries once without those files and writes the rest. Each left-out file is named on a `LEFT OUT (compile-error)` line with its compiler error; the summary counts it, and `--json` marks its findings `"applied": false`. Before, the whole pass was refused.
+- `locale-sensitive-conversion` fix: a `Format` with a float specifier written into a persistence sink (`.AsString :=`, `WriteString`, `AddPair`, `SetValue`, `.Values[..]`) gains `TFormatSettings.Invariant`, as `StrToFloat` / `FloatToStr` there already did. Conversions that parse input or build display text are still left to you: the intended locale cannot be read from the code.
+
+### Data modules
+- New (experimental), `datamodule split <module> --plan [--threshold N] [--json]`: proposes how to cut one data module into smaller modules -- parts with their components, event handlers, routines and the units and forms to rewrite, the core that stays, and refusals (single-part, shared-handler, cross-part-code, inherited-module, not-a-datamodule). Plan only: nothing is written. MCP: `datamodule_split_plan`. Wiki: datamodule-split.
+### Charts
+- New, opt-in and OFF by default: an AI-written, labelled description beside a chart (`ask --describe`, `ask --describe-dry-run`, `describe --bundle`). One OpenAI-compatible endpoint (default local Ollama); the model sees only the chart's `facts.json` (names, relative files, lines, counts), never source; the answer is validated against the facts or nothing is written. Every `ask` bundle now holds `facts.json` and `meta.json` names its hash.
+- New: `ai-credential set|clear|status`, the one AI key store (Windows Credential Manager; `DRAGLINT_AI_KEY` is only the headless fallback).
+
+## v2.0.1 -- 2026-12-21
+
+Fix release for 2.0.0. No extraction change: no index is parsed again.
+
+- FIX: `document --apply` no longer drops a second hand-written `<remarks>` (the 2.0.0 known issue). A doc block that holds more than one hand-written `<remarks>` is skipped and named on stderr (`doc: skipped X at F:L -- its doc block holds more than one hand-written <remarks>; merge them into one <remarks> to document it`); merge them into one `<remarks>` and run again.
+
 ## v2.0.0 -- 2026-12-20
 
 **First stable release.** The command line and the MCP tools are the stable interface: from 2.0 a command, an option or a tool is not removed and does not change its meaning without a notice here; they only grow. Commands marked experimental can still change. The index file (`.sqlite`) is internal: its layout is described in `docs\INDEX-SCHEMA.md` but may change in any release, so ask through the command line or MCP instead of reading the tables. **Re-parse release:** every index is parsed again on its next run. The field repository moves to schema 12 (`drag-lint repo migrate` shows and applies it; the new table and column width are created when a repository is migrated).
@@ -186,7 +208,7 @@ No change to extraction or resolution by the 2.1 work itself: an index written b
 - FIX (RULES-TAIL, build tooling): the grammar and runtime bats (`build\_buildgrammar*`, `_builddfm*`, `_buildruntime*`) write into the checkout they live in and accept an output path, never the main tree by name; `run_encoding_guard.ps1 -Repo <dir>\` with a trailing backslash no longer passes on a tree with violations.
 - FIX (PLUGIN-LIBDB2): the IDE's Descendants of Type passes the platform library beside the project index (DescendantsCmdTail), so a library class derived from TStringList is listed; a project type lists the same rows as before. Helpers of Type is NOT changed: `helpers-of` reads only the first --db, so a second one adds nothing (engine follow-up).
 - FIX (RENAME-FIX): the IDE's Rename Symbol opens with the symbol under the caret, or says why it cannot. It used `typeat`'s `resolved`, which named the FIRST class of the unit that has such a member, and a parameter's TYPE when the file was not indexed. `typeat` now resolves a declaration to its own class and `FLink.DoIt` through the enclosing class's own `FLink`; its JSON adds `rename_target` / `rename_refusal` (one certain symbol, or the reason). The LSP `rename` / `prepareRename` use the same answer: an unbound token is refused, it used to rename the first symbol of that name. A parameter that shares its qualified name with another overload's is refused.
-- FIX (PLUGIN-LIBDB): the IDE commands that ask about a NAME now pass the platform library beside the project index, so Find Unit for Symbol, Ancestors of Type, Type at Cursor and the Reports caret lookup (and Rename's own caret lookup) find RTL / VCL types such as `TStringList`. The library follows the active project's platform; with none resolved the command runs on the project index alone. The Who calls questions stay project-only. 	ypeat --format json escapes signature and `note` (and every other string field), so a double quote in a default value no longer breaks the output.
+- FIX (PLUGIN-LIBDB): the IDE commands that ask about a NAME now pass the platform library beside the project index, so Find Unit for Symbol, Ancestors of Type, Type at Cursor and the Reports caret lookup (and Rename's own caret lookup) find RTL / VCL types such as `TStringList`. The library follows the active project's platform; with none resolved the command runs on the project index alone. The Who calls questions stay project-only. `typeat --format json escapes signature and `note` (and every other string field), so a double quote in a default value no longer breaks the output.
 - CHANGE (CLIIDE-3, owner 2026-12-15): the IDE's drag-lint menu has a **Refactor** submenu with eight commands: Rename Symbol, Convert Public Field to Property at Cursor, Extract Method, Extract Constant and Safe Delete Symbol (were directly on the drag-lint menu), Enum Record Helper (was Generate & Export), Helpers of Type (was Inspect Symbol), Allow a Finding on This Line (was Code Quality). Captions, shortcuts and behaviour are unchanged.
 - FIX (RENAME-FIX): the Rename dialog passes `--library-db`, so Apply no longer refuses every symbol that is not local to a routine with `no-library`.
 - FIX (SQL-CRASH): `sql` no longer dies on a very large answer (`FATAL: EIntOverflow` past 2^30 characters of output, an access violation past 2^31; 1.68.3 and earlier). The answer was built as one string -- and a text grid pads every row to its widest cell, so a 650 MB index reached the limit with `SELECT * FROM refs --limit 0`. Rows are now written in blocks, in both text and `--json`, to stdout and to `--output`, with the same bytes and far less memory. A write that fails deletes the partial `--output` file and exits non-zero. The shared stdout / `--output` writers of the other verbs use the same block writer. Pinned by DLTester area `v169sqlcrash`.

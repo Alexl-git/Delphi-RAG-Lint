@@ -56,10 +56,15 @@
     }
   ],
   "notes": "SQL built over several SQL.Add lines or a SQL.Text / CommandText concatenation is also stored joined (string_literals kind 'sql-joined', source 'pas'); --kind sql-joined selects them, --source sql includes them, --kind literal gives the single-literal answer. A phrase inside one literal then returns 2 rows (literal + sql-joined). Since 1.67.0-alpha (needs the 1.67 re-parse).",
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.36.0-alpha",
-    "surfaceHash": "a122f7ec700783a420926549b93400971bb5f4f4b0f7c87d9014d5467b5aa622"
+    "build": "2.0.0",
+    "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
   }
 }

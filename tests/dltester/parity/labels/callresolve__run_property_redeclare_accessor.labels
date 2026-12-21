@@ -1,0 +1,13 @@
+shape: the access map is populated	static+runtime	1	
+END TO END: find-callers GetVal lists the redeclared reads	static+runtime	1	
+REDECLARED: read echoes the ancestor getter got member=uProp.TMid.Val mode=read accessor=uProp.TBase.GetVal	runtime	1	
+REDECLARED: write echoes the ancestor setter got member=uProp.TMid.Val mode=write accessor=uProp.TBase.SetVal	runtime	1	
+REDECLARED: two levels up got member=uProp.TLeaf.Val mode=read accessor=uProp.TBase.GetVal	runtime	1	
+REDECLARED: a default clause, field accessor got member=uProp.TMid.Fld mode=read accessor=uProp.TBase.FField	runtime	1	
+REDECLARED: an indexed property keeps its arity got member=uProp.TMid.Items mode=read accessor=uProp.TBase.GetItem	runtime	1	
+PARTIAL: the read clause is inherited got member=uProp.TMid.Part mode=read accessor=uProp.TBase.FField	runtime	1	
+DOTTED: a read echoes the leftmost field got member=uProp.TBase.Dot mode=read accessor=uProp.TBase.FRec	runtime	1	
+DOTTED: a write echoes the leftmost field got member=uProp.TBase.Dot mode=write accessor=uProp.TBase.FRec	runtime	1	
+CONTROL: the write clause is its own got member=uProp.TMid.Part mode=write accessor=uProp.TBase.SetOther	runtime	1	
+CONTROL: a full redeclaration shadows got member=uProp.TLeaf.Plain mode=read accessor=uProp.TBase.FField	runtime	1	
+CONTROL: no ancestor declares it, no accessor got member=uProp.TNoAnc.Lost mode=read accessor=	runtime	1	

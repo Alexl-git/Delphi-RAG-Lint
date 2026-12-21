@@ -1406,8 +1406,9 @@ var
   K      : Integer;
 begin
   if AFacts.Touches <> '' then ASum.AddFlag(efGlobal, TouchesWitness(AFacts.Touches), AChanged);
-  if AFacts.SqlWrites <> '' then ASum.AddFlag(efGlobal, 'writes SQL ' + AFacts.SqlWrites, AChanged);
-  if AFacts.SqlReads <> '' then ASum.AddFlag(efGlobal, 'reads SQL ' + AFacts.SqlReads, AChanged);
+  { 2.1 N29: the stored table lists are uncapped; the witness keeps the cap of 8 }
+  if AFacts.SqlWrites <> '' then ASum.AddFlag(efGlobal, 'writes SQL ' + SqlTablesDisplay(AFacts.SqlWrites), AChanged);
+  if AFacts.SqlReads <> '' then ASum.AddFlag(efGlobal, 'reads SQL ' + SqlTablesDisplay(AFacts.SqlReads), AChanged);
   if AFacts.WritesFields <> '' then
   begin
     { The same display grammar as mutates_params (', '-joined, capped with

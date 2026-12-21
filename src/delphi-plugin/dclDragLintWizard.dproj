@@ -124,6 +124,8 @@
         <DCCReference Include="DragLint.Plugin.BookmarksCore.pas"/>
         <DCCReference Include="DragLint.Plugin.Bookmarks.pas"/>
         <DCCReference Include="DragLint.Plugin.SymbolSearchForm.pas"/>
+        <DCCReference Include="DragLint.Plugin.CommandSearch.pas"/>
+        <DCCReference Include="DragLint.Plugin.CommandSearchForm.pas"/>
         <DCCReference Include="..\workspace\DRagLint.Workspace.Config.pas"/>
         <DCCReference Include="DragLint.Plugin.HoverTracker.pas"/>
         <DCCReference Include="DragLint.Plugin.AutoComplete.pas"/>
@@ -144,6 +146,8 @@
         </DCCReference>
         <DCCReference Include="DragLint.Plugin.Providers.pas"/>
         <DCCReference Include="DragLint.Plugin.LiveDiagnostics.pas"/>
+        <DCCReference Include="DragLint.Plugin.GhostDfm.pas"/>
+        <DCCReference Include="DragLint.Plugin.GhostDfmOta.pas"/>
         <DCCReference Include="DragLint.Plugin.LintOutputParse.pas"/>
         <DCCReference Include="..\core\DRagLint.Core.UsesInsert.pas"/>
         <DCCReference Include="DragLint.Plugin.MissingUses.pas"/>
@@ -174,6 +178,8 @@
         <DCCReference Include="DragLint.Plugin.UsesDepsFrame.pas"/>
         <DCCReference Include="DragLint.Plugin.ExeResolver.pas"/>
         <DCCReference Include="DragLint.Plugin.ManifestPaths.pas"/>
+        <DCCReference Include="DragLint.Plugin.HostContext.pas"/>
+        <DCCReference Include="DragLint.Plugin.HostContextOta.pas"/>
         <DCCReference Include="DragLint.Plugin.ReferenceDb.pas"/>
         <DCCReference Include="DragLint.Plugin.FixCommand.pas"/>
         <DCCReference Include="DragLint.Plugin.SeverityGlyph.pas"/>
@@ -194,6 +200,7 @@
         <DCCReference Include="DragLint.Plugin.About.pas"/>
         <DCCReference Include="..\charts\DRagLint.Charts.DocInsight.pas"/>
         <DCCReference Include="DragLint.Plugin.ExplorerPage.pas"/>
+        <DCCReference Include="DragLint.Plugin.GraphPages.pas"/>
         <DCCReference Include="DragLint.Plugin.ReportText.pas"/>
         <DCCReference Include="DragLint.Plugin.Reports.pas"/>
         <DCCReference Include="DragLint.Plugin.ReportProgress.pas"/>
@@ -218,6 +225,33 @@
             <DesignClass>TForm</DesignClass>
         </DCCReference>
         <DCCReference Include="DragLint.Plugin.Cmd.ExtractConst.pas"/>
+        <DCCReference Include="DragLint.Plugin.SafeDeleteSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.PrefillQName.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorRun.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.SafeDelete.pas"/>
+        <DCCReference Include="DragLint.Plugin.ExtractConstSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.MoveMemberSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.MoveMember.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorDialogModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorDialog.pas"/>
+        <DCCReference Include="DragLint.Plugin.RefactorDialogIde.pas"/>
+        <DCCReference Include="DragLint.Plugin.UnwithSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.Unwith.pas"/>
+        <DCCReference Include="DragLint.Plugin.EnumHelperSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.FieldToPropertyModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.EnumHelper.pas"/>
+        <DCCReference Include="DragLint.Plugin.NarrowParamModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.NarrowParam.pas"/>
+        <DCCReference Include="DragLint.Plugin.ExtractInterfaceModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.ExtractInterface.pas"/>
+        <DCCReference Include="DragLint.Plugin.LazyInitFields.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.LazyInit.pas"/>
+        <DCCReference Include="DragLint.Plugin.ChangeSignatureModel.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.ChangeSignature.pas"/>
+        <DCCReference Include="DragLint.Plugin.CreateOverloadSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.CreateOverload.pas"/>
+        <DCCReference Include="DragLint.Plugin.ExtractSuperclassSpec.pas"/>
+        <DCCReference Include="DragLint.Plugin.Cmd.ExtractSuperclass.pas"/>
         <DCCReference Include="DragLint.Plugin.Cmd.FindUsagesScope.pas"/>
         <DCCReference Include="DragLint.Plugin.EditorLocalMenu.pas"/>
         <BuildConfiguration Include="Base">

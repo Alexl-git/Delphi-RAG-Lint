@@ -1,0 +1,23 @@
+# plugin__run_plugin_reference_db	static+runtime labels; the retired runner's check labels; seed: the 2.1 R10 AGREE run
+1a path under APPDATA	static+runtime	1	
+1b no APPDATA: no path	static+runtime	1	
+2a both keys, database on disk	static+runtime	1	
+2b key and path case ignored	static+runtime	1	
+3a no INI file	static+runtime	1	
+3b no INI path	static+runtime	1	
+3c no ReferenceDb key	static+runtime	1	
+3d empty ReferenceDb	static+runtime	1	
+3e no ReferenceDbFor key	static+runtime	1	
+3f empty ReferenceDbFor	static+runtime	1	
+3g database not on disk	static+runtime	1	
+3h a folder is not a database	static+runtime	1	
+3i another project	static+runtime	1	
+3j no project database	static+runtime	1	
+3k empty INI file	static+runtime	1	
+4a locked INI file	static+runtime	1	
+4b undecodable INI file	static+runtime	1	
+ReferenceDbTests exit 0	static+runtime	1	
+ResolveActiveIndexDbs asks ReferenceDbFor	static+runtime	1	
+the package contains the unit	static+runtime	1	
+the project lists the unit	static+runtime	1	
+no private path or project name in a plugin string literal	static+runtime	1	

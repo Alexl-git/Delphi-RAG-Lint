@@ -1,4 +1,4 @@
-# Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free (lane RC-P, 1.67)
+# Four PRO-GAPS rules: suffixes, inline types, bitwise not, cast before Free (RC-P, 1.67)
 
 Four rules that other Delphi analysers (SonarDelphi, nrodear StaticCodeAnalyser) report and drag-lint did not.
 None has a fix. Every 1.67 rule ships OFF: turn one on with `--enable <id>` or `"enabled": ["<id>"]` in the lint config.

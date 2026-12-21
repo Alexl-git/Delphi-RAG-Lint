@@ -38,6 +38,9 @@ const
   /// rewritten unit (a unit outside the project, or a same-named unit found first on its search path), so it proves
   /// nothing for the rewrite; rolled back.</summary>
   CGateNotCompiled = 'not-compiled';
+  /// <summary>Refusal kind (2.2 D07): a file the rewrite would CREATE (TGateRequest.NewFiles) exists already, is named
+  /// twice, or is also a changed file. Checked first: no build runs, nothing is written.</summary>
+  CGateFileExists = 'file-exists';
 
 type
   /// <summary>Raised inside a gated run once a stand-down request (the maintenance control
@@ -195,7 +198,7 @@ type
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TGateFile = record
-    /// <summary>The file, absolute. It must exist; a new file has no place in this record.</summary>
+    /// <summary>The file, absolute. In TGateRequest.Files it must exist; in TGateRequest.NewFiles it must NOT (2.2 D07).</summary>
     Path: string;
     /// <summary>Its full new content.</summary>
     Bytes: TBytes;
@@ -226,6 +229,12 @@ type
     LogDir: string;
     /// <summary>The rewrite.</summary>
     Files: TArray<TGateFile>;
+    /// <summary>2.1 (extract-interface --own-unit): files the rewrite CREATES (any kind: a .pas, its .dfm, ...). 2.2 D07:
+    /// one that exists, is named twice or is also in Files refuses CGateFileExists before any build (nothing written).
+    /// They are written after the baseline build and before Files (missing folders are made), a .pas carries the build
+    /// proof like a changed source, recovery.txt names each ("new: path"), and a rollback deletes them and the folders
+    /// made for them -- and nothing else. Preview them with Preview.PreviewAddCreate (same bytes). nil = none.</summary>
+    NewFiles: TArray<TGateFile>;
     /// <summary>Optional repair pass; nil = none.</summary>
     Repair: TGateRepairFunc;
     /// <summary>The other .dproj files that compile the rewritten units (E-RENAME-MULTIPROJECT): each is built before the
@@ -931,13 +940,15 @@ end;
   run says `cycles --fix: <pWhat> -- started` on stderr, then every CProgressLineMs `... -- <n> s ...`, and
   keeps the heartbeat step at `<pWhat> <n> s` (refreshed every CProgressTickMs), which is what the IDE's
   status strip shows. Main thread only, so a progress line never lands inside a document on stdout. }
-procedure ReportWaitProgress(const pWhat: string; pElapsedMs: UInt64; pLine: Boolean);
+procedure ReportWaitProgress(const pWhat: string; pElapsedMs: UInt64; pLine: Boolean; pTimeoutMs: Cardinal);
 begin
   var Secs:= pElapsedMs div CMsPerSec;
   BeatStep(Format('%s %d s', [pWhat, Secs]));
+  { v210 TAILS21B: the line said "no time limit" also under --build-timeout }
+  var Limit: string:= if pTimeoutMs = INFINITE then 'no time limit' else Format('time limit %d s', [pTimeoutMs div CMsPerSec]);
   if pLine then
-    Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (no time limit; Cancel, or drag-lint stop-now --db "%s", stops it)',
-      [pWhat, Secs, GProgressDb]));
+    Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (%s; Cancel, or drag-lint stop-now --db "%s", stops it)',
+      [pWhat, Secs, Limit, GProgressDb]));
 end;
 
 function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; out pTimedOut: Boolean;
@@ -987,7 +998,7 @@ begin
       var Deadline:= if pTimeoutMs = INFINITE then High(UInt64) else Started + pTimeoutMs;
       var NextLine:= Started + CProgressLineMs;
       Writeln(ErrOutput, GGateVerb, ': ', pWhat, ' -- started');
-      ReportWaitProgress(pWhat, 0, False);
+      ReportWaitProgress(pWhat, 0, False, pTimeoutMs);
       repeat
         var Tick:= GetTickCount64;
         var Left:= if Deadline = High(UInt64) then INFINITE else Cardinal(Max(Int64(Deadline) - Int64(Tick), 0));
@@ -996,7 +1007,7 @@ begin
         begin
           { a progress tick, not the limit }
           Tick:= GetTickCount64;
-          ReportWaitProgress(pWhat, Tick - Started, Tick >= NextLine);
+          ReportWaitProgress(pWhat, Tick - Started, Tick >= NextLine, pTimeoutMs);
           if Tick >= NextLine then NextLine:= Tick + CProgressLineMs;
           Continue;
         end;
@@ -1330,9 +1341,13 @@ begin
   ForceDirectories(pDir);  // dl:ok ignored-must-use-result@9e30 -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
 end;
 
-// The backups of pChanged (NextBackupName siblings) and the recovery.txt block, before any write.
-procedure BackUpChanged(const pChanged: TArray<string>; const pProjectDir, pHeader: string; var pTx: TApplyTransaction);
+// The backups of pChanged (NextBackupName siblings) and the recovery.txt block, before any write. 2.2 D07: the block
+// also names every file the run CREATES ("new: <path> (delete it to undo)"), so a hand recovery knows what to remove;
+// pTx.Backups keeps the backup lines only.
+procedure BackUpChanged(const pChanged, pNew: TArray<string>; const pProjectDir, pHeader: string; var pTx: TApplyTransaction);
 begin
+  var NewLines: TArray<string>:= nil;
+  for var P in pNew do NewLines:= NewLines + [Format('new: %s (delete it to undo)', [P])];
   for var P in pChanged do
   begin
     var B:= NextBackupName(P);
@@ -1347,7 +1362,7 @@ begin
     pTx.RecoveryBefore:= TFile.ReadAllBytes(pTx.RecoveryPath);  // dl:ok taint-path-traversal@dba5 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
     pTx.RecoveryStamp := TFile.GetLastWriteTimeUtc(pTx.RecoveryPath);
   end;
-  AppendRecoveryBlock(pProjectDir, pHeader, pTx.Backups);
+  AppendRecoveryBlock(pProjectDir, pHeader, pTx.Backups + NewLines);
 end;
 
 // Deletes pPath; a file that is not there is fine, any other failure raises.
@@ -1451,7 +1466,7 @@ begin
         if TFile.Exists(P) then raise EInOutError.CreateFmt('the new unit''s file already exists: %s', [P]);
         Staged.AddOrSetValue(LowerCase(P), pStaged(P));
       end;
-      if not pNoBackup then BackUpChanged(Changed.ToArray, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
+      if not pNoBackup then BackUpChanged(Changed.ToArray, News, pProjectDir, pHeader(Changed.Count, Length(News)), pTx);
       Writes:= 0;
       for var P in News do
       begin
@@ -1626,6 +1641,7 @@ begin
   var Dir:= IncludeTrailingPathDelimiter(pReq.LogDir);
   var AfterFailed:= 'the project';
   var Touched: TArray<string>:= nil;
+  var Created: TArray<string>:= nil;
   var Wanted:= TDictionary<string, TBytes>.Create;
   Marks:= TDictionary<string, Integer>.Create;
   Tag:= LowerCase(Copy(TGUID.NewGuid.ToString, CTagFrom, CTagLen));
@@ -1634,6 +1650,20 @@ begin
     begin
       Touched:= Touched + [F.Path];
       Wanted.AddOrSetValue(LowerCase(ExpandFileName(F.Path)), F.Bytes);
+    end;
+    for var F in pReq.NewFiles do
+    begin
+      var Key:= LowerCase(ExpandFileName(F.Path));
+      { 2.2 D07: a new file that exists, is named twice or is also changed refuses before any build or write }
+      if Wanted.ContainsKey(Key) or TFile.Exists(F.Path) or TDirectory.Exists(F.Path) then
+      begin
+        Outcome.Refusal:= CGateFileExists;
+        Outcome.Detail := Format('the rewrite creates %s, which %s; nothing written', [F.Path,
+          if Wanted.ContainsKey(Key) then 'it also names as another file' else 'exists already']);
+        Exit(Outcome);
+      end;
+      Created:= Created + [F.Path];
+      Wanted.AddOrSetValue(Key, F.Bytes);
     end;
     try
       if not CompilerAvailable then
@@ -1678,13 +1708,13 @@ begin
         Exit(Outcome);
       end;
     end;
-    if not WriteStaged(Touched, nil, ExtractFilePath(ExpandFileName(pReq.Project)), pReq.NoBackup,
+    if not WriteStaged(Touched, Created, ExtractFilePath(ExpandFileName(pReq.Project)), pReq.NoBackup,
       function(pPath: string): TBytes
       begin
-        if not Wanted.TryGetValue(LowerCase(pPath), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
-        { the build proof: a source file the rewrite changes carries a hint directive through build 2; a read failure
-          raises into WriteStaged, which rolls back and names it }
-        if IsProvable(pPath, Result) and not SameBytes(Result, TFile.ReadAllBytes(pPath)) then
+        if not Wanted.TryGetValue(LowerCase(ExpandFileName(pPath)), Result) then raise EInOutError.CreateFmt('nothing staged for %s', [pPath]);
+        { the build proof: a source file the rewrite changes or creates carries a hint directive through build 2; a read
+          failure raises into WriteStaged, which rolls back and names it }
+        if IsProvable(pPath, Result) and (not TFile.Exists(pPath) or not SameBytes(Result, TFile.ReadAllBytes(pPath))) then
         begin
           var Index:= Marks.Count + 1;
           Marks.AddOrSetValue(LowerCase(pPath), Index);

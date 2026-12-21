@@ -24,6 +24,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('apply 1 exits 0 (Zed.Types.pas)', 'c01')]
     [TestCase('R1 Echo.Client.pas without a reindex is REFUSED (exit 1)', 'c02')]
     [TestCase('R1 the refusal names the changed callee file Zed.Types.pas', 'c03')]

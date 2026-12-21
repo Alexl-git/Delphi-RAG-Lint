@@ -1,0 +1,35 @@
+index exits 0	static+runtime	1	
+fixture statements located	static+runtime	1	
+positive control: O.L.K receiver	static+runtime	1	
+positive control: O.L.K -> TLeaf.K	static+runtime	1	
+P1a receiver of the continued Mk is O.Mk('a')	static+runtime	1	
+P1a continued Mk -> TInner.Mk	static+runtime	1	
+P1b receiver of K is O.Mk('a').Mk('b').Leaf	static+runtime	1	
+P1b K -> TLeaf.K	static+runtime	1	
+P2 dot at line end: receiver O	static+runtime	1	
+P2 Mk -> TInner.Mk	static+runtime	1	
+P3 receiver O.Mk('d').L	static+runtime	1	
+P3 call segment then property: K -> TLeaf.K	static+runtime	1	
+P4 comment dropped: receiver (O as TInner).Leaf	static+runtime	1	
+P4 K -> TLeaf.K	static+runtime	1	
+P6 receiver keeps the blank after ')': (O.Mk('e') as TInner).L	static+runtime	1	
+P6 K -> TLeaf.K	static+runtime	1	
+P5 receiver M	static+runtime	1	
+P5 interface head -> ICopy.Run	static+runtime	1	
+R5 (X as T).M emits member-access L, receiver (O as TInner)	static+runtime	1	
+R5 L -> TInner.L	static+runtime	1	
+H1 T(X).M emits member-access L, receiver TInner(O)	static+runtime	1	
+H1 hard cast: L -> TInner.L	static+runtime	1	
+H2 F(X).M emits member-access L, receiver Twin(O)	static+runtime	1	
+H2 function, not a cast: L -> TInner.L via the result type	static+runtime	1	
+H3 the ref exists (the no-binding check below is not vacuous)	static+runtime	1	
+H3 undeclared head Nope(O): L has NO binding	static+runtime	1	
+N1 receiver Undeclared.Mk('x')	static+runtime	1	
+N1 untyped head: K has NO binding	static+runtime	1	
+N1 untyped head: Mk has NO binding	static+runtime	1	
+N2 untyped call segment: K has NO binding	static+runtime	1	
+N3 bare K: receiver '' after resolve	static+runtime	1	
+N3 bare K has NO binding	static+runtime	1	
+no receiver starts with . or spans a line break	static+runtime	1	
+idempotency: a second resolve changes no receiver or edge	static+runtime	1	
+stale control: every receiver keeps its text in a shifted source	static+runtime	1	

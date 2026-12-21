@@ -12,154 +12,2402 @@
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule fillchar-args-swapped"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule fillchar-args-swapped",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule memory-op-count-exceeds-buffer"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule memory-op-count-exceeds-buffer",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-var-too-narrow"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-var-too-narrow",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sql-add-without-clear"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sql-add-without-clear",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-configured-after-start"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-configured-after-start",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-start-in-constructor"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule thread-start-in-constructor",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-synchronize-deadlock"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-synchronize-deadlock",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule assign-override-unsafe-cast"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule assign-override-unsafe-cast",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule compare-result-equals-literal"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule compare-result-equals-literal",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-result-ignored"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule waitfor-result-ignored",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-index-exceeds-static-array"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule loop-index-exceeds-static-array",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule setfocus-in-formcreate"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule setfocus-in-formcreate",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule shift-count-out-of-range"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule shift-count-out-of-range",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sizeof-managed-type"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule sizeof-managed-type",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule secret-literal-value"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule secret-literal-value",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule catch-all-not-handled"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule catch-all-not-handled",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule division-by-zero-flow"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule division-by-zero-flow",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-raw-literal"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-raw-literal",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-explicit-values-no-rtti"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule enum-explicit-values-no-rtti",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule const-group-enum"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule const-group-enum",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-derived-field-editable"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-derived-field-editable",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-handler-orphan"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-handler-orphan",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-key-field-drift"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-key-field-drift",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-generator-drift"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-generator-drift",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-enum-drift"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-enum-drift",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-displayformat-drift"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-displayformat-drift",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-visible-drift"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-visible-drift",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-field-unused"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-field-unused",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     },
     {
       "type": "cli",
       "verb": "lint-all",
-      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-constraint-without-message"
+      "example": "drag-lint lint-all --db <project.sqlite> --project <App.dproj> --rule repo-constraint-without-message",
+      "usage": "drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
+      "flags": [
+        {
+          "name": "--profile",
+          "arg": "<name>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        },
+        {
+          "name": "--build-config",
+          "arg": "<name>"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--disable"
+        },
+        {
+          "name": "--output",
+          "arg": "<report.txt>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--labels"
+        },
+        {
+          "name": "--quiet",
+          "summary": "suppress per-file progress lines written to stderr"
+        },
+        {
+          "name": "--lint-third-party"
+        },
+        {
+          "name": "--no-preprocess"
+        },
+        {
+          "name": "--shared-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--library-db"
+        },
+        {
+          "name": "--no-budget"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>"
+        },
+        {
+          "name": "--counterpart-db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--fix"
+        },
+        {
+          "name": "--fix-naming"
+        },
+        {
+          "name": "--apply"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which lint rules were new in 1.65?",
+      "command": "drag-lint lint-all --db <db>"
+    },
+    {
+      "ask": "How do I silence one finding on a single line?",
+      "command": "drag-lint rules disable --rule <id> --scope line --in <file> --line <n> --reason \"<why>\""
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-03",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "cc21b48a0d02a7084112bf9c98d40bf1f85b47d449289eaecccaa546ed1298a8"
+    "build": "2.0.0",
+    "surfaceHash": "5b137603ae797ed8f7527c16486bbbd1af64a28e4d262f7472b08d6f8d5fc342"
   }
 }

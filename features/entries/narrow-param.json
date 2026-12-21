@@ -10,11 +10,25 @@
   "wikiPage": "narrow-param",
   "surfaces": [
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Narrow Parameter Type...",
+      "steps": ["Put the caret on a routine name and choose drag-lint > Refactor > Narrow Parameter Type...; the item is also on the drag-lint submenu of the code editor right-click menu", "Answer Yes for this routine or No for every routine of the project", "Pick the parameter (or all parameters) and press Preview: the files and hunks the change would write are listed, nothing is written", "Press Apply: the engine builds the project before and after and rolls back on any error; the open files reload"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Narrow Parameter Type...",
+      "steps": ["Right-click an identifier in the code editor", "Open the drag-lint submenu and choose Narrow Parameter Type...", "Preview, then Apply in the dialog"]
+    },
+    {
       "type": "cli",
       "verb": "narrow-param",
       "example": "drag-lint narrow-param --routine <QName> --plan --db <db>",
-      "usage": "drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
+      "usage": "drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
       "flags": [
+        {
+          "name": "--preview-json"
+        },
         {
           "name": "--routine",
           "arg": "<QName>"
@@ -70,14 +84,29 @@
           "arg": "json"
         }
       ],
-      "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
+      "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I narrow a parameter type to what the routine needs?",
+      "command": "drag-lint narrow-param"
+    },
+    {
+      "ask": "How do I see the plan before applying it?",
+      "command": "drag-lint narrow-param"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-20",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
-    "surfaceHash": "784b27b33ecdaddb5f47a51ff08ffe78033e768a302cc2829a6add2553f145c8"
+    "build": "2.0.0",
+    "surfaceHash": "6c05e7eaf8dc268e11b9864b1546465bf20f520fce79ec8c141fe0aec8eae469"
   }
 }

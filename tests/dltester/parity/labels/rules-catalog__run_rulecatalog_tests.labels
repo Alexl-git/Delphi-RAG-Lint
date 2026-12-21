@@ -1,0 +1,74 @@
+# rules-catalog__run_rulecatalog_tests	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF18\scratch\seed\tests__rules-catalog__run_rulecatalog_tests.ps1.log
+registry has >= 55 built-ins	runtime	1	
+too-many-parameters present	runtime	1	
+too-many-parameters category complexity	runtime	1	
+too-many-parameters severity info	runtime	1	
+too-many-parameters source builtin	runtime	1	
+too-many-parameters has threshold param	runtime	1	
+freeandnil-on-interface present	runtime	1	
+freeandnil-on-interface category resource-lifetime	runtime	1	
+freeandnil-on-interface severity warning	runtime	1	
+reserved-word-casing present	runtime	1	
+reserved-word-casing category naming	runtime	1	
+reserved-word-casing default enabled	runtime	1	
+hungarian-or-short-identifier default DISABLED	runtime	1	
+param-name-prefix default ENABLED (1.52.2, owner Q7)	runtime	1	
+used-before-assignment is data-flow	runtime	1	
+unused-parameter is dead-code	runtime	1	
+god-class is project-wide	runtime	1	
+no duplicate built-in ids	runtime	1	
+catalog has >= 100 rules	runtime	1	
+goto-statement present	runtime	1	
+goto-statement source scm	runtime	1	
+goto-statement category structure	runtime	1	
+sql-injection-concat present + scm + security	runtime	1	
+taint-sql-injection builtin + security + error + ON	runtime	1	
+taint-command-injection builtin + security + error + ON	runtime	1	
+taint-path-traversal builtin + security + warning + ON	runtime	1	
+too-many-parameters still builtin after merge	runtime	1	
+summary total matches length	runtime	1	
+summary categories >= 8	runtime	1	
+summary naming count = 16	runtime	1	
+category filter naming -> 16 rules	runtime	1	
+every category is a canonical bucket	runtime	1	
+token 13 -> 37	runtime	1	
+token 37 -> 37	runtime	1	
+token 12.2 -> 36	runtime	1	
+token Delphi 11 -> 35	runtime	1	
+token athens -> 36	runtime	1	
+token 10.4 -> 34	runtime	1	
+token XE7 -> 28	runtime	1	
+token 2009 -> 20	runtime	1	
+token 6 -> 14	runtime	1	
+token 14 -> 14 (CompilerVersion)	runtime	1	
+token 5 -> 13 (D5-COMPILERVER: Delphi 5 is a target)	runtime	1	
+unknown tokens refuse (38, 14.5, XE9, empty)	runtime	1	
+a refusal names the accepted set	runtime	1	
+ProjectVersion 20.4 -> 37	runtime	1	
+ProjectVersion 20.1 / 20.3 -> 36	runtime	1	
+ProjectVersion 19.5 -> 35	runtime	1	
+ProjectVersion 19.2 -> 34	runtime	1	
+ProjectVersion 18.8 -> 33	runtime	1	
+ProjectVersion 99.9 / empty refuse	runtime	1	
+resolve: nothing -> 37	runtime	1	
+resolve: context only -> its value	runtime	1	
+resolve: config beats context	runtime	1	
+resolve: command line beats config	runtime	1	
+resolve: bad config token refuses and names its source	runtime	1	
+resolve: auto without a .dproj refuses	runtime	1	
+gated: needs 37 at 36	runtime	1	
+not gated: needs 37 at 37, needs 0 at 14	runtime	1	
+compat on: since 37 at 36; off at 37; off for 0	runtime	1	
+gate at 36: drops a, forces c, leaves b	runtime	1	
+gate active at 36, inactive at 37 and when zero	runtime	1	
+is-not-operator needs_compiler 37 (sidecar)	runtime	1	
+unreadable-literal needs_compiler 35	runtime	1	
+nonminimal-bool rule-level needs_compiler 0 (its gate is per entry)	runtime	1	
+a built-in defaults to 0 / 0	runtime	1	
+COMPAT_CATEGORY = compat	runtime	1	
+compliance.json is not read as a rule sidecar	runtime	1	
+catalog loaded without a compliance error	runtime	1	
+hardcoded-credential carries CWE-798	runtime	1	
+type-name-prefix carries nothing	runtime	1	
+weak ids are a subset of the rule ids	runtime	1	
+malformed id is rejected by the format check	runtime	1	

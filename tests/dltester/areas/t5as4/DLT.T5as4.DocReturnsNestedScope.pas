@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('NestedInt does not appear', 'c1')]
     [TestCase('NestedBool does not appear', 'c2')]
     [TestCase('NestedPtr does not appear', 'c3')]

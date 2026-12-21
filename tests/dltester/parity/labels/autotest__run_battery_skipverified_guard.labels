@@ -1,0 +1,9 @@
+positive control: -List without the switch lists both planted runners	static+runtime	1	
+default run prints no skipped-by-twin line	static+runtime	1	
+-SkipVerified exits 0	static+runtime	1	
+-SkipVerified drops the runner named by an absolute path	static+runtime	1	
+-SkipVerified drops the runner named by a relative path	static+runtime	1	
+-SkipVerified keeps every other runner	static+runtime	1	
+-SkipVerified prints how many it skipped (2)	static+runtime	1	
+-SkipVerified reports the listed runner it could not find (1)	static+runtime	1	
+a missing -SkipVerified file is an error (exit 2), never a silent full run	static+runtime	1	

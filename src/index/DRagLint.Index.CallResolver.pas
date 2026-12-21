@@ -136,6 +136,11 @@ type
     State   : Integer;
     /// <summary>The target's class/record/interface symbol id, 0 when unknown.</summary>
     TypeId  : Int64;
+    /// <summary>2.2 X7: with TypeId 0, the LIBRARY type the target has (`with Source do` on
+    /// `Source: TField`), as the library oracle reads it; '' when unknown or when no library is open.</summary>
+    TypeText: string;
+    /// <summary>2.2 X7: the file whose uses TypeText is read in.</summary>
+    TextFile: Int64;
   end;
 
   /// <summary>One `with` statement of a source file: the span its body covers
@@ -432,6 +437,41 @@ type
   TArgShape = (asUnknown, asIntLit, asFloatLit, asStrLit, asCharLit, asBoolLit,
     asNilLit, asSetLit, asIntVar, asFloatVar, asStrVar, asCharVar, asBoolVar);
 
+  /// <summary>2.2 EXPRTYPE: what the expression typer made of one call argument -- not typed, an integer, a
+  /// float, a Boolean value (a typed Boolean variable / field / Result; never an expression).</summary>
+  TNumArgKind = (nkNone, nkInt, nkFloat, nkBool);
+
+  /// <summary>2.2 EXPRTYPE: the numeric type of one call ARGUMENT expression, as far as the resolver's small
+  /// expression typer reads it (TCallResolver.NumArgType) -- what Delphi's overload ranking for ordinal and float
+  /// parameters needs.</summary>
+  /// <remarks>
+  /// Kind nkNone = not typed (any doubt). For nkInt either Lit (an integer literal: LitNeg and LitMag are its
+  /// sign and magnitude) or the range Lo..Hi of a built-in integer type (Integer for a sum of Integer-range
+  /// operands, Int64 when one is an Int64). For nkFloat, FloatRank is 1 Single, 2 Double, 3 Extended, or 0 for a
+  /// float of no known type (a real constant, a `/`, a sum with a float operand). A plain value record.
+  /// </remarks>
+  TNumArgType = record
+    /// <summary>Not typed, integer or float.</summary>
+    Kind     : TNumArgKind;
+    /// <summary>nkInt: True for an integer literal (LitNeg / LitMag), False for a typed value (Lo / Hi).</summary>
+    Lit      : Boolean;
+    /// <summary>nkInt literal: a negative value.</summary>
+    LitNeg   : Boolean;
+    /// <summary>nkInt literal: the magnitude.</summary>
+    LitMag   : UInt64;
+    /// <summary>nkInt value: the lowest value of its type.</summary>
+    Lo       : Int64;
+    /// <summary>nkInt value: the highest value of its type.</summary>
+    Hi       : UInt64;
+    /// <summary>nkFloat: 1 Single, 2 Double, 3 Extended, 0 unknown.</summary>
+    FloatRank: Integer;
+    /// <summary>nkInt value: the type's entry in the resolver's integer table (Integer for a sum of Integer-range
+    /// operands); -1 for a literal or any other argument. A parameter of the same entry is an exact match.</summary>
+    Idx      : Integer;
+    /// <summary>A VARIABLE (a local, parameter, field, element or Result) -- what a var / out parameter needs.</summary>
+    IsVar    : Boolean;
+  end;
+
   /// <summary>Item 4 (resolver 1.16.0-alpha, spec 2026-10-28-untypable-receivers
   /// s.4.1): the receiver's declared type as TEXT, as far as the ladder reached
   /// it -- whether or not that type has a symbol in this index.</summary>
@@ -725,6 +765,8 @@ type
     // X9 (1.63): per argument, the type SYMBOL id TypeReceiverCore gave it (0 =
     // no symbol in this index); filled with FSiteArgTypes.
     FSiteArgTypeIds : TArray<Int64>;
+    // 2.2 EXPRTYPE: per argument of the same site, its source text (LexCallArguments); filled with FSiteShapes.
+    FSiteArgTexts   : TArray<string>;
     FSiteShapesState: Integer;
     // Per-run counters of the bare member-read pass.
     FMemberReadStats: TMemberReadStats;
@@ -1115,6 +1157,16 @@ type
     /// <param name="AElement">True: the element type of the result (a for-in).</param>
     /// <returns>The text, which names the same library type at ASite; '' otherwise.</returns>
     function ChainLibraryText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
+    /// <summary>2.2 X5: the result of a chain of helper members on a value whose declared type is no project type:
+    /// `S.Trim.ToUpper`, `S.Substring(1).Trim`, `pCommand.Trim` -- each step through the project helper of the type
+    /// when one is active at ASite (the RTL listed in the project), else through the library oracle.</summary>
+    /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
+    /// <param name="AHead">The chain's first identifier: a value in scope (parameter, local, inline var, field).</param>
+    /// <param name="AExpr">The chain; every segment after the head is a member name with at most one argument list.</param>
+    /// <param name="AElement">True: the element type of the last result (a for-in).</param>
+    /// <returns>The last step's type text; '' when the head is no value, a step meets a project type (that is
+    /// ChainDeclaredText's), a step names no member, or a step before the last is generic.</returns>
+    function HelperChainText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
     /// <summary>1.43: whether AHead, the first identifier of an initializer at ASite, could be a
     /// value or a routine rather than a type or unit qualifier.</summary>
     /// <param name="ASite">FileId, EnclosingSymbolId, StartLine and StartCol are consulted.</param>
@@ -1500,10 +1552,30 @@ type
     /// <param name="ASeg">The segment: Name, optional `&lt;..&gt;`, optional ONE `(..)` group.</param>
     /// <param name="AText">The substituted result text.</param>
     /// <returns>The result's project type id; 0 when it is not a project type or the step declines (a project
-    /// method whose result is not a bare method parameter, the text means another type at the site than where
-    /// its arguments were written, any SelectGenericResult decline).</returns>
+    /// method whose result names none of its own generic parameters, the text means another type at the site
+    /// than where its arguments were written, any SelectGenericResult decline). 2.2 X8: a project method whose
+    /// result is an instance of a LIBRARY generic (`MakeList&lt;T&gt;: TList&lt;T&gt;`) answers 0 with AText
+    /// the substituted text (`TList&lt;TOrder&gt;`).</returns>
     function GenericCallStep(const ACallRef: TReference; AOwnerType: Int64; const AOwnerText: TRcvTypeText;
       const ASeg: string; out AText: string): Int64;
+    /// <summary>2.2 X8: types a receiver chain with an explicit generic-method segment and no call or subscript
+    /// -- `M.Make&lt;TOrder&gt;`, `M.MakeList&lt;TOrder&gt;.First`,
+    /// `GlobalContainer.RegisterType&lt;TFoo&gt;.Implements&lt;IFoo&gt;` -- one segment at a time: the prefix
+    /// through TypeReceiver, the last segment on the prefix's type (GenericCallStep on a project type, the
+    /// library oracle's GenericMemberResultText on a library type).</summary>
+    /// <param name="ACallRef">The site.</param>
+    /// <param name="AReceiverExpr">The receiver text.</param>
+    /// <param name="AHandled">True when this rung answered (a project type id or a library type text);
+    /// False: the ladder goes on as before.</param>
+    /// <param name="AText">The library type text (`TRegistration`, `TList` + Args `&lt;TOrder&gt;`) when the
+    /// answer is not a project type.</param>
+    /// <returns>The project type id; 0 for a library answer or no answer.</returns>
+    /// <remarks>Declines (AHandled False) when no segment carries `&lt;..&gt;`, a segment is not `Name` /
+    /// `Name&lt;..&gt;`, the prefix types as no value, the library answer names a generic parameter of the site,
+    /// or a concrete library answer is shadowed by a project type of the same name. A unit-qualified generic TYPE
+    /// (`System.Generics.Collections.TList&lt;T&gt;`) types as no value and stays kind 14's.</remarks>
+    function TypeOfGenericChain(const ACallRef: TReference; const AReceiverExpr: string; out AHandled: Boolean;
+      out AText: TRcvTypeText): Int64;
     /// <summary>1.43 (recv2): the element type of a collection type written AText.</summary>
     /// <param name="AText">The type text.</param>
     /// <param name="ADeclFile">The file AText is written in.</param>
@@ -2328,6 +2400,12 @@ type
     /// </remarks>
     function LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
       AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+    /// <summary>2.2 X5: the PROJECT helper of the type ATypeText active at ACallRef (LookupLibraryTypeHelper's
+    /// pick, before the member lookup).</summary>
+    /// <param name="ACallRef">Only FileId is consulted.</param>
+    /// <param name="ATypeText">The helped type as written (`string`, `TStrings`).</param>
+    /// <returns>The helper's symbol id; 0 for none in scope, and for two (which one is active rests on uses order).</returns>
+    function ActiveTypeHelper(const ACallRef: TReference; const ATypeText: string): Int64;
     /// <summary>1.61 EXT item 11: the synthetic built-in target of one implied for-in member
     /// (GetEnumerator / MoveNext / Current, IsForInImplicitSite) whose iterable is an array, a
     /// string or a set -- the compiler enumerates those itself.</summary>
@@ -2357,6 +2435,36 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ForInIntrinsicTarget(const ARef: TReference; const ARcv: string; const ARcvType: TRcvTypeText): string;
+    /// <summary>2.2 X3 / X4: binds a call or member-access that names no routine, field or type, but a
+    /// compiler name: a NAMESPACE SEGMENT of a dotted unit name (member-access `Lib` on receiver `X2` in
+    /// `X2.Lib.Strs.F`) or a compiler INTRINSIC under the `System.` qualifier (`System.Length`).</summary>
+    /// <param name="ACallRef">The call / member-access ref; nothing else is bound.</param>
+    /// <param name="ARcv">Its receiver text (refs.receiver_text).</param>
+    /// <param name="AEdge">Out-side of ResolveOne: ExternalTarget / ExternalKind are set when True.</param>
+    /// <returns>True when bound: EXTERNAL_KIND_NAMESPACE with the dotted name as target, or
+    /// EXTERNAL_KIND_INTRINSIC with INTRINSIC_SYSTEM_PREFIX + the intrinsic's name.</returns>
+    /// <remarks>Called only after every project rung and the library declined, so a declaration of the name
+    /// always wins. A namespace segment needs the dotted name to be, or to prefix, a unit the file's own uses
+    /// clause (or the file itself) names -- the compiler's rule for a unit-qualified identifier. The
+    /// intrinsic catalogue holds only routines System.pas declares nowhere (no `Move`).</remarks>
+    function BindCompilerName(const ACallRef: TReference; const ARcv: string; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.2 X6 (c): binds a BARE call (`Length(S)`, `Exit`) of a compiler intrinsic of the
+    /// SYSTEM_INTRINSICS catalogue that nothing in scope declares.</summary>
+    /// <param name="ACallRef">A bare 'call' ref every project rung and the library declined.</param>
+    /// <param name="ATypeId">The enclosing class ResolveOne typed for the bare call (0, or a unit / program).</param>
+    /// <param name="AEdge">ExternalTarget / ExternalKind are set when True.</param>
+    /// <returns>True when bound: EXTERNAL_KIND_INTRINSIC, INTRINSIC_SYSTEM_PREFIX + the catalogue spelling.</returns>
+    /// <remarks>Declines when the enclosing class has an ancestor the index does not hold or its chain declares
+    /// the name, when the own unit or a resolved used unit declares the name as anything, and when an unresolved
+    /// used unit outside the Embarcadero namespaces may declare it (UnresolvedMayDeclare).</remarks>
+    function BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+    /// <summary>2.2 X6 (b): the procedural VARIABLE a bare call names when the LAST unit in uses order that
+    /// declares the name (Delphi: the later unit wins) declares it as a unit-level variable -- EurekaLog's
+    /// ELowLevel.FreeAndNil after System.SysUtils.</summary>
+    /// <param name="ACallRef">A bare 'call' ref no nearer scope (with, lexical, class, own unit value) answered.</param>
+    /// <returns>The variable's symbol id, or 0: the own unit declares a routine of the name, the latest declaring
+    /// unit declares a routine or type, or an unresolved used unit after it may declare the name.</returns>
+    function UsedUnitValueWinner(const ACallRef: TReference): Int64;
     /// <summary>1.61 EXT item 11: is ATypeText (a declared type as written) one the compiler
     /// enumerates itself -- `array ...`, `set of ...`, `TArray&lt;T&gt;`, a string type -- following
     /// project type aliases up to four hops, then library ones through the oracle?</summary>
@@ -2711,6 +2819,45 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure NarrowByExactArgTypes(AFit: TList<TSymbol>; AArgCount: Integer);
+    /// <summary>2.2 EXPRTYPE: the numeric type of one argument expression -- an integer literal (decimal, or hex up
+    /// to High(Integer)), a real constant, a typed local / parameter / field / function result (VariableArgShape),
+    /// a cast to a built-in integer or float type, Length / SizeOf (Integer) and Round / Trunc (Int64), brackets,
+    /// unary + / -, and + - * div mod / over such operands; the enclosing function's Result. A variable of the plain
+    /// Boolean type is nkBool (its exact overload beats a Variant; nothing numeric takes it).</summary>
+    /// <param name="AArg">The argument text as LexCallArguments returns it.</param>
+    /// <param name="ADepth">Recursion depth; 0 at the top.</param>
+    /// <returns>The type; Kind nkNone for anything else (shl / shr / and / or / xor / not, comparisons, a
+    /// string, a pointer, a named type, NativeInt, Currency, Real, a Cardinal / UInt64 operand of an
+    /// operator, an all-literal operator expression).</returns>
+    /// <remarks>Delphi's rules as modelled: an operator over operands whose types all fit Integer yields
+    /// Integer; with an Int64 operand (or a literal past Integer) Int64; `/` and any float operand a float of
+    /// no known type. Doubt is nkNone, never a guess.</remarks>
+    function NumArgType(const AArg: string; ADepth: Integer): TNumArgType;
+    /// <summary>2.2 EXPRTYPE: the type of ONE operand of NumArgType (no top-level operator): a signed operand, a
+    /// bracketed expression, an integer / hex / real literal, Result, a typed designator, a cast or a fixed-type
+    /// intrinsic.</summary>
+    /// <param name="S">The trimmed operand text.</param>
+    /// <param name="ADepth">Recursion depth, passed on to NumArgType.</param>
+    /// <returns>The type; Kind nkNone for anything else.</returns>
+    function NumOperandType(const S: string; ADepth: Integer): TNumArgType;
+    /// <summary>2.2 EXPRTYPE: Delphi's overload ranking for ORDINAL and FLOAT parameters -- among same-arity
+    /// candidates that differ only where every argument is typed (NumArgType), keeps the one whose parameter
+    /// type is the argument's own type, or else has the smallest range that holds the argument, at every such
+    /// position. An untyped var / out parameter takes any typed variable; a typed one only its own type.</summary>
+    /// <param name="AFit">Candidates left by the shape and exact-type narrowing; narrowed to one or left
+    /// unchanged.</param>
+    /// <param name="AArgCount">The arity the site was decided on.</param>
+    /// <remarks>
+    /// A candidate whose parameter is a string, char, Boolean or open array (or an integer for a float
+    /// argument) cannot take the argument and is dropped; one whose integer range does not hold it ranks below
+    /// any that does; a float parameter ranks above every integer one and a Variant above all. The winner must
+    /// be at least as good as every other holding candidate at EVERY differing position. Declines (AFit
+    /// unchanged) on an untyped argument, a var / out, named, pointer, untyped or NativeInt parameter, two
+    /// integer ranges neither of which holds the other (Integer vs Cardinal for a Byte), different float types
+    /// for a float of unknown type, or an integer argument with only float candidates. Call after
+    /// SiteArgShapes has read the site.
+    /// </remarks>
+    procedure NarrowByNumericRanking(AFit: TList<TSymbol>; AArgCount: Integer);
     /// <summary>rb5-ovl: the argument shapes of the site ResolveOne is on, read
     /// once per site with LexCallArguments.</summary>
     /// <param name="AArgCount">The count arity was decided on.</param>
@@ -3691,48 +3838,6 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeOfMember(ATypeId: Int64; const AName: string): Int64;
-    /// <summary>The type of a bare identifier written at ALine/ACol inside
-    /// ARef's enclosing routine: a with member, a local or parameter, a member of
-    /// the enclosing class, a visible unit-level var, or a type name.</summary>
-    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
-    /// <param name="ALine">The identifier's line.</param>
-    /// <param name="ACol">The identifier's column.</param>
-    /// <param name="AName">The identifier.</param>
-    /// <returns>A type symbol id, or 0 when unknown or undecided.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.WithEntityType (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares, DRagLint.Index.CallResolver.TCallResolver.TypeOfMember, DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/2, DRagLint.Index.CallResolver.TCallResolver.WithScopeAt, System.SysUtils.SameText/2</para>
-    /// <para>Returns: 0; TypeOfMember(LT, AName); ClassId; TypeOfOrdinaryName(ARef, AName)</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.EnclosingClassChainDeclares"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfMember"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.WithScopeAt"/>
-    /// <seealso cref="System.SysUtils.SameText"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function TypeOfBareName(const ARef: TReference; ALine, ACol: Integer; const AName: string): Int64;
-    /// <summary>TypeOfBareName's ordinary rungs, once no with target claims the
-    /// name: a local or parameter, a member of the enclosing class, a visible
-    /// unit-level var, then the name as a type.</summary>
-    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
-    /// <param name="AName">The identifier.</param>
-    /// <returns>A type symbol id, or 0.</returns>
-    /// <remarks>
-    /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.Index.CallResolver.TCallResolver.TypeOfBareName (DRagLint.Index.CallResolver.pas)</para>
-    /// <para>Calls: DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName/3</para>
-    /// <para>Returns: TypeOfOrdinaryName(ARef, AName, Ignored)</para>
-    /// <para>Overload 1 of 2</para>
-    /// <para>Directives: overload</para>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.TypeOfOrdinaryName"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHosts"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsCall"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AcrossHostsEdge"/>
-    /// <seealso cref="DRagLint.Index.CallResolver.TCallResolver.AddMethodsOnTypeChain"/>
-    /// <!-- drag-lint:auto END -->
-    /// </remarks>
-    function TypeOfOrdinaryName(const ARef: TReference; const AName: string): Int64; overload;
     /// <summary>Item 4: TypeOfOrdinaryName that also hands back the RAW declared
     /// type text of the value it found (a local's, a member's, the one unit-level
     /// var's), or the name itself when it resolved as a type.</summary>
@@ -3794,6 +3899,12 @@ type
     /// <param name="ARef">As for the overload without ARetText.</param>
     /// <param name="AName">As for the overload without ARetText.</param>
     /// <param name="ARetText">The agreed return type text, leaf-normalised; ''.</param>
+    /// <param name="AParenless">True when AName is used WITHOUT an argument list (a bare receiver `F.M`): the
+    /// candidates a parenless read cannot call -- procedures and functions that need an argument -- are dropped first,
+    /// so an overload set of one zero-argument function beside procedures types from that function (2.2 X1,
+    /// EurekaLog `ELog.Category(..)`). When none is callable every candidate is kept: inside function F a bare `F.X`
+    /// names F's Result, typed by F's return type as before. False keeps every candidate (`F(x).M`: the arguments
+    /// decide).</param>
     /// <returns>As for the overload without ARetText.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -3811,7 +3922,14 @@ type
     /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string): Int64; overload;
+    function TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
+      AParenless: Boolean = False): Int64; overload;
+    /// <summary>2.2 X6 (d): when every candidate in AMatches is an own-unit `overload` routine that a parenless
+    /// read cannot call, replaces them with the used units' interface `overload` routines of the name that can
+    /// (a zero-argument function); otherwise leaves AMatches untouched.</summary>
+    /// <param name="ARef">The parenless receiver ref (its file decides own unit and uses scope).</param>
+    /// <param name="AMatches">The candidate set FindParenlessCandidates returned; not empty.</param>
+    procedure AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
     /// <summary>X2: True when ancestor AAncestor is an INTERFACE named in the
     /// heritage of AOwnerId and AOwnerId is not itself an interface.</summary>
     /// <param name="AOwnerId">The type whose ancestors are walked.</param>
@@ -3937,7 +4055,57 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function WithScopeAt(const ARef: TReference; ALine, ACol: Integer; const AName: string;
-      out ALayerType: Int64; out AKind: TWithMemberKind): TWithVerdict;
+      out ALayerType: Int64; out AKind: TWithMemberKind): TWithVerdict; overload;
+    /// <summary>2.2 X7: WithScopeAt, and for an undecided verdict whose deciding layer is a LIBRARY-typed target
+    /// that may own AName, that target's library type.</summary>
+    /// <param name="ARef">Supplies the file and the enclosing routine.</param>
+    /// <param name="ALine">The name's line.</param>
+    /// <param name="ACol">The name's column.</param>
+    /// <param name="AName">The bare name.</param>
+    /// <param name="ALayerType">Out: the winning target's type for wvMember.</param>
+    /// <param name="AKind">Out: what that target declares under AName.</param>
+    /// <param name="ALayer">Out: for wvUndecided, Text = the deciding layer's library type text ('' otherwise) and
+    /// DeclFile = the file whose uses it is read in.</param>
+    /// <returns>See TWithVerdict.</returns>
+    /// <exception cref="EInOutError">via WithStatementsOf: with scope: the parse produced no tree</exception>
+    /// <remarks>A library-typed layer the library proves lacks AName answers none (the next layer out is asked,
+    /// as Delphi does); one that may own it stays undecided -- ALayer lets a caller type the name through the
+    /// library, never bind it to an outer declaration.</remarks>
+    function WithScopeAt(const ARef: TReference; ALine, ACol: Integer; const AName: string;
+      out ALayerType: Int64; out AKind: TWithMemberKind; out ALayer: TRcvTypeText): TWithVerdict; overload;
+    /// <summary>2.2 X7: the declared type TEXT of AName on the project type ATypeId when that type is a LIBRARY
+    /// one (`Lst: TStringList` on a project form), for the library oracle.</summary>
+    /// <param name="ATypeId">A project type.</param>
+    /// <param name="AName">A field / property, or a parenless function (its result).</param>
+    /// <param name="AFile">Out: the file the text is written in; 0 with ''.</param>
+    /// <param name="ALine">Out: the line of that declaration; 0 with ''.</param>
+    /// <returns>The text; '' when no library is open, no such member, the text is no plain (dotted) name, or a
+    /// project type of that leaf name exists.</returns>
+    function WithMemberTypeText(ATypeId: Int64; const AName: string; out AFile: Int64; out ALine: Integer): string;
+    /// <summary>2.2 X7: the type text member AName of the LIBRARY type AText yields at ASite (library oracle).</summary>
+    /// <param name="ASite">The site: its file's uses read the result.</param>
+    /// <param name="AText">The library type text.</param>
+    /// <param name="ATextFile">The file whose uses AText is read in.</param>
+    /// <param name="AName">The member.</param>
+    /// <returns>The result type text; '' when no library is open, a project helper of AText declares AName, the
+    /// oracle cannot name exactly one result, or that result is generic or shares its leaf with a project type.</returns>
+    function WithLibraryStep(const ASite: TReference; const AText: string; ATextFile: Int64;
+      const AName: string): string;
+    /// <summary>2.2 X7: True when AText may name a LIBRARY type for the with scope: a library is open, AText is
+    /// a plain (dotted) name and no project type has its leaf name.</summary>
+    /// <param name="AText">A declared type text.</param>
+    /// <returns>See summary.</returns>
+    function WithLibraryTypeText(const AText: string): Boolean;
+    /// <summary>2.2 X7: one member step of a with chain: through the project type AType when there is one (its
+    /// member typed by a library type continues as text), else through the library type AText.</summary>
+    /// <param name="ASite">The site.</param>
+    /// <param name="AName">The member name.</param>
+    /// <param name="AType">In/out: the project type, 0 none.</param>
+    /// <param name="AText">In/out: the library type text, '' none.</param>
+    /// <param name="AFile">In/out: the file whose uses AText is read in.</param>
+    /// <param name="ALine">In/out: the line of the declaration AText was written at.</param>
+    procedure WithChainStep(const ASite: TReference; const AName: string; var AType: Int64; var AText: string;
+      var AFile: Int64; var ALine: Integer);
     /// <summary>One with layer's verdict on AName: its target untypable or the
     /// answer unknowable (undecided), the name its member (member), or absent
     /// from a COMPLETE surface (none -- the next layer out is asked).</summary>
@@ -3987,7 +4155,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function TypeReceiverThroughWith(const ACallRef: TReference; const AReceiverExpr: string;
-      out AHandled: Boolean): Int64;
+      out AHandled: Boolean): Int64; overload;
+    /// <summary>2.2 X7: TypeReceiverThroughWith that also reports a LIBRARY receiver type: the with member is
+    /// typed by a library type, or the with target itself is library-typed and the library names the member's
+    /// result.</summary>
+    /// <param name="ACallRef">The call or member-access ref.</param>
+    /// <param name="AReceiverExpr">The receiver text.</param>
+    /// <param name="AHandled">Out: as in the three-argument form.</param>
+    /// <param name="AText">In/out: Text / DeclFile / DeclLine set when the receiver's type is that library type
+    /// (the result is then 0); untouched otherwise.</param>
+    /// <returns>The receiver's project type, or 0.</returns>
+    function TypeReceiverThroughWith(const ACallRef: TReference; const AReceiverExpr: string;
+      out AHandled: Boolean; var AText: TRcvTypeText): Int64; overload;
     /// <summary>ResolveOne's two NEAREST rungs for a BARE call: the with scope
     /// (a routine member of the innermost target that declares the name,
     /// certain only), then the lexical chain of nested routines.</summary>
@@ -7537,6 +7716,51 @@ begin
   Result:= True;
 end;
 
+{ 2.2 X2: True when AArg is a string CONCATENATION -- two or more operands joined by a top-level `+`, at least one
+  of them a string literal (`'A=' + N + '|'`), every other a designator (IsDesignatorArg). Any other operator,
+  a blank-separated keyword (`div`, `and`) or an empty operand outside the brackets makes it some other
+  expression (doubt). Its type is a string; a Variant operand would make it a Variant, which is why
+  PreferStringOverloads declines wherever a Variant overload is present. }
+function IsStringConcatArg(const AArg: string): Boolean;
+var
+  i, Depth, Start, Operands: Integer;
+  HasLiteral              : Boolean;
+
+  function TakeOperand(AEnd: Integer): Boolean;
+  begin
+    var Op: string:= Trim(Copy(AArg, Start, AEnd - Start));
+    Inc(Operands);
+    if StringLiteralLength(Op) >= 0 then HasLiteral:= True
+    else if not IsDesignatorArg(Op) then Exit(False);
+    Result:= True;
+  end;
+
+begin
+  Depth     := 0;
+  Start     := 1;
+  Operands  := 0;
+  HasLiteral:= False;
+  i         := 1;
+  while i <= Length(AArg) do
+  begin
+    case AArg[i] of
+      '''': begin
+              Inc(i);
+              while (i <= Length(AArg)) and (AArg[i] <> '''') do Inc(i);
+            end;
+      '(', '[': Inc(Depth);
+      ')', ']': Dec(Depth);
+      '+': if Depth = 0 then
+           begin
+             if not TakeOperand(i) then Exit(False);
+             Start:= i + 1;
+           end;
+    end;
+    Inc(i);
+  end;
+  Result:= (Depth = 0) and (Operands > 0) and TakeOperand(Length(AArg) + 1) and HasLiteral;
+end;
+
 { rb5-ovl: may an argument of shape AShape be passed to the parameter whose
   ParamTypeKey group is AParamKey (`modifier:type`)? A literal or constructor
   can never be passed to a var / out parameter; a VARIABLE to one needs its
@@ -7625,18 +7849,94 @@ begin
     SetLength(FSiteShapes, Length(Args));
     SetLength(FSiteArgTypes, Length(Args));
     SetLength(FSiteArgTypeIds, Length(Args));
+    FSiteArgTexts:= Args;
     for var i:= 0 to High(Args) do
     begin
       FSiteShapes[i]    := ArgShapeOfText(Args[i]);
       FSiteArgTypes[i]  := '';
       FSiteArgTypeIds[i]:= 0;
       if (FSiteShapes[i] = asUnknown) and IsDesignatorArg(Args[i]) then
-        FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i], FSiteArgTypeIds[i]);
+        FSiteShapes[i]:= VariableArgShape(Args[i], FSiteArgTypes[i], FSiteArgTypeIds[i])
+      else if (FSiteShapes[i] = asUnknown) and IsStringConcatArg(Args[i]) then
+        FSiteShapes[i]:= asStrVar; { 2.2 X2: a string value; its exact type (string / AnsiString) stays unknown }
     end;
     FSiteShapesState:= 1;
   end;
   Result:= (FSiteShapesState = 1) and (Length(FSiteShapes) = AArgCount);
   if Result then AShapes:= FSiteShapes;
+end;
+
+{ 2.2 X2: at every argument whose shape is a string (a literal, a string variable, a concatenation), keeps the
+  candidates whose parameter there is a STRING-family value / const parameter, when some are and some are not --
+  an `array of Char`, a dynamic array, a class, an untyped parameter. Delphi passes a string to a string
+  parameter as it is and to none of those (or only by a conversion it ranks lower), so the string overload is
+  the one compiled (TEncoding.GetBytes(string) beside (array of Char) / (TCharArray) / (Char)). Declines -- AFit
+  unchanged -- when any candidate has a Variant, PChar, Pointer, var / out parameter or a NAMED type other than a
+  dynamic array (TBytes, TCharArray, TArray<..>) at such a position -- it may alias string (ovlshape
+  DriveNamedStr) -- or a signature misaligned with its arity. Narrowing only. }
+type
+  { 2.2 X2: what one parameter is to a string argument (StringParamFit). }
+  TStringParamFit = (spString, spOther, spDoubt);
+
+{ 2.2 X2: spString for a string-family value / const parameter; spOther for one a string is never passed to as it
+  is (an open or dynamic array, Char, a number, Boolean); spDoubt where Delphi's ranking is not modelled -- var /
+  out, Variant, PChar, Pointer, a NAMED type that may alias string as far as the text tells (`TMyText = string`;
+  only TBytes / TCharArray / TArray<..> are known arrays), a group with no `modifier:type` shape. }
+function StringParamFit(const AParamKey: string): TStringParamFit;
+begin
+  var Colon   : Integer     := Pos(':', AParamKey);
+  var Modifier: string      := Copy(AParamKey, 1, Colon - 1);
+  var TypeKey : string      := Copy(AParamKey, Colon + 1, MaxInt);
+  var Family  : TParamFamily:= ParamFamily(TypeKey);
+  var KnownArray: Boolean:= StartsStr('tarray<', TypeKey) or StartsStr('array', TypeKey)
+    or MatchStr(Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt), ['tbytes', 'tchararray']);
+  var ByRef: Boolean:= (Modifier = 'var') or (Modifier = 'out');
+  var Unranked: Boolean:= (Family in [pfVariant, pfPChar, pfPointer]) or ((Family = pfOther) and not KnownArray);
+  Result:=
+    if (Colon = 0) or ByRef or Unranked then spDoubt
+    else if Family = pfString then spString
+    else spOther;
+end;
+
+procedure PreferStringOverloads(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer);
+var
+  Keep     : TList<TSymbol>;
+  Params   : TArray<string>;
+  Lo, Hi   : Integer;
+  AllString: Boolean;
+  Doubt    : Boolean;
+begin
+  if (AFit.Count < 2) or (Length(AShapes) < AArgCount) then Exit;
+  Doubt:= False;
+  Keep := TList<TSymbol>.Create;
+  try
+    for var S: TSymbol in AFit do
+    begin
+      Params   := ParamTypeKey(S.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      Doubt    := not SignatureArityRange(S.Signature, Lo, Hi) or (Length(Params) <> Hi) or (AArgCount > Hi);
+      AllString:= True;
+      var i: Integer:= 0;
+      while not Doubt and (i < AArgCount) and (i < Length(Params)) do
+      begin
+        if AShapes[i] in [asStrLit, asStrVar] then
+        begin
+          var Fit: TStringParamFit:= StringParamFit(Params[i]);
+          Doubt    := Fit = spDoubt;
+          AllString:= AllString and (Fit = spString);
+        end;
+        Inc(i);
+      end;
+      if Doubt then Break;
+      if AllString then Keep.Add(S);
+    end;
+    if not Doubt and (Keep.Count > 0) and (Keep.Count < AFit.Count) then
+    begin
+      AFit.Clear;
+      AFit.AddRange(Keep);
+    end;
+  finally
+    Keep.Free;
+  end;
 end;
 
 procedure TCallResolver.NarrowByArgShapes(AFit: TList<TSymbol>; AArgCount: Integer);
@@ -7679,7 +7979,9 @@ begin
   finally
     Keep.Free;
   end;
+  PreferStringOverloads(AFit, Shapes, AArgCount); { 2.2 X2 }
   NarrowByExactArgTypes(AFit, AArgCount);
+  NarrowByNumericRanking(AFit, AArgCount); { 2.2 EXPRTYPE }
 end;
 
 // The type half of one ParamTypeKey group (`modifier:type` -> `type`).
@@ -7762,6 +8064,621 @@ begin
   finally
     Keep.Free;
   end;
+end;
+
+const
+  { 2.2 EXPRTYPE: the built-in integer types (Windows), comma-delimited names, with the bounds below. One entry is
+    one type: Integer, Longint, Int32 and FixedInt are one type on Windows, Cardinal, LongWord, UInt32, DWORD and
+    FixedUInt another. NativeInt / NativeUInt (NUM_NATIVE and up) are the target's width: their bounds are the
+    range they have on EVERY target (Integer / Cardinal), and they rank only by exact identity. }
+  NUM_INT_NAMES: array[0..9] of string = (
+    ',shortint,int8,', ',byte,uint8,', ',smallint,int16,', ',word,uint16,',
+    ',integer,longint,int32,fixedint,', ',cardinal,longword,uint32,dword,fixeduint,', ',int64,', ',uint64,',
+    ',nativeint,', ',nativeuint,');
+  NUM_INT_LO: array[0..9] of Int64 = (Low(ShortInt), 0, Low(SmallInt), 0, Low(Integer), 0, Low(Int64), 0,
+    Low(Integer), 0);
+  NUM_INT_HI: array[0..9] of UInt64 = (High(ShortInt), High(Byte), High(SmallInt), High(Word), High(Integer),
+    High(Cardinal), High(Int64), High(UInt64), High(Integer), High(Cardinal));
+  NUM_INTEGER   = 4; { index of Integer in NUM_INT_NAMES }
+  NUM_INT64     = 6; { index of Int64 }
+  NUM_NATIVE    = 8; { first target-width entry }
+  NUM_MAX_DEPTH = 8;
+  { 2.2 EXPRTYPE: the type key NarrowByNumericRanking gives a named parameter type no number is ever passed to. }
+  NUM_NEVER_KEY = '@never';
+
+{ 2.2 EXPRTYPE: the NUM_INT_NAMES index of a type key ('system.integer' -> 4), -1 for any other type. }
+function NumIntIndex(const AKey: string): Integer;
+begin
+  var Leaf: string:= ',' + TypeKeyLeaf(LowerCase(AKey)) + ',';
+  for var i:= Low(NUM_INT_NAMES) to High(NUM_INT_NAMES) do
+    if NUM_INT_NAMES[i].Contains(Leaf) then Exit(i);
+  Result:= -1;
+end;
+
+{ 2.2 EXPRTYPE: 1 Single, 2 Double, 3 Extended, 0 any other type (Real, Currency, Comp, Real48 are not ranked). }
+function NumFloatRank(const AKey: string): Integer;
+begin
+  Result:= IndexStr(TypeKeyLeaf(LowerCase(AKey)), ['single', 'double', 'extended']) + 1;
+end;
+
+function NumNone: TNumArgType;
+begin
+  Result    := Default(TNumArgType);
+  Result.Idx:= -1;
+end;
+
+function NumOfIntIndex(AIndex: Integer): TNumArgType;
+begin
+  Result     := NumNone;
+  if not InRange(AIndex, Low(NUM_INT_LO), High(NUM_INT_LO)) then Exit;
+  Result.Kind:= nkInt;
+  Result.Idx := AIndex;
+  Result.Lo  := NUM_INT_LO[AIndex];
+  Result.Hi  := NUM_INT_HI[AIndex];
+end;
+
+function NumFloat(ARank: Integer): TNumArgType;
+begin
+  Result          := NumNone;
+  Result.Kind     := nkFloat;
+  Result.FloatRank:= ARank;
+end;
+
+function NumLiteral(AMagnitude: UInt64): TNumArgType;
+begin
+  Result       := NumNone;
+  Result.Kind  := nkInt;
+  Result.Lit   := True;
+  Result.LitMag:= AMagnitude;
+end;
+
+{ 2.2 EXPRTYPE: does the integer argument AArg (a literal or a typed value) fit the range ALo..AHi? }
+function NumIntFits(const AArg: TNumArgType; ALo: Int64; AHi: UInt64): Boolean;
+begin
+  if not AArg.Lit then Exit((AArg.Lo >= ALo) and (AArg.Hi <= AHi));
+  if not AArg.LitNeg then Exit(AArg.LitMag <= AHi);
+  { -LitMag >= ALo  <=>  LitMag - 1 <= -(ALo + 1), computed without overflow }
+  Result:= (ALo < 0) and (AArg.LitMag - 1 <= UInt64(-(ALo + 1)));
+end;
+
+{ 2.2 EXPRTYPE: the result type of + - * div mod over integer / float operands: Integer when every integer operand
+  fits Integer (Byte + Byte is an Integer), Int64 when one is an Int64 or a literal past Integer, a float of no
+  known type when one is a float. nkNone when an operand is untyped, a Cardinal / UInt64 / NativeInt value
+  (mixed-sign and target-width promotion are not modelled), or every operand is a literal (constant folding is
+  not modelled). }
+function NumCombine(const AOps: TArray<TNumArgType>): TNumArgType;
+var
+  AllLit, AnyFloat, AnyBig: Boolean;
+begin
+  AllLit  := True;
+  AnyFloat:= False;
+  AnyBig  := False;
+  for var Op: TNumArgType in AOps do
+  begin
+    if (Op.Kind in [nkNone, nkBool]) or (Op.Idx >= NUM_NATIVE) then Exit(NumNone);
+    if Op.Kind = nkFloat then AnyFloat:= True
+    else if not NumIntFits(Op, Low(Integer), High(Integer)) then
+    begin
+      if not ((Op.Lit and NumIntFits(Op, Low(Int64), High(Int64))) or (Op.Idx = NUM_INT64)) then Exit(NumNone);
+      AnyBig:= True;
+    end;
+    AllLit:= AllLit and (Op.Kind = nkInt) and Op.Lit;
+  end;
+  Result:=
+    if AllLit then NumNone
+    else if AnyFloat then NumFloat(0)
+    else if AnyBig then NumOfIntIndex(NUM_INT64)
+    else NumOfIntIndex(NUM_INTEGER);
+end;
+
+{ 2.2 EXPRTYPE: AText is `Head( ... )` with the bracket opened after Head closing at the last character; AHead is
+  the dotted name before it, AInner the text between. }
+function SplitCallText(const AText: string; out AHead, AInner: string): Boolean;
+var
+  Open, Depth: Integer;
+begin
+  Result:= False;
+  AHead := '';
+  AInner:= '';
+  Open  := Pos('(', AText);
+  if (Open < 2) or (AText[Length(AText)] <> ')') then Exit;
+  AHead:= Trim(Copy(AText, 1, Open - 1));
+  if not TRegEx.IsMatch(AHead, '^[A-Za-z_][A-Za-z0-9_.]*$') then Exit;
+  Depth:= 0;
+  for var i:= Open to Length(AText) do
+  begin
+    if AText[i] = '(' then Inc(Depth)
+    else if AText[i] = ')' then
+    begin
+      Dec(Depth);
+      if (Depth = 0) and (i < Length(AText)) then Exit;
+    end;
+  end;
+  AInner:= Copy(AText, Open + 1, Length(AText) - Open - 1);
+  Result:= Depth = 0;
+end;
+
+{ 2.2 EXPRTYPE: the numeric (or plain Boolean) type of a declared type text ('Integer', 'System.Double'); nkNone for
+  any other. }
+function NumOfTypeKey(const AKey: string): TNumArgType;
+begin
+  var Idx: Integer:= NumIntIndex(AKey);
+  if SameText(TypeKeyLeaf(LowerCase(AKey)), 'boolean') then
+  begin
+    Result     := NumNone;
+    Result.Kind:= nkBool;
+    Exit;
+  end;
+  Result:=
+    if Idx >= 0 then NumOfIntIndex(Idx)
+    else if NumFloatRank(AKey) > 0 then NumFloat(NumFloatRank(AKey))
+    else NumNone;
+end;
+
+const
+  { 2.2 EXPRTYPE: the words that make an argument expression something the typer does not model. }
+  NUM_BAD_WORDS: array[0..8] of string = ('or', 'xor', 'and', 'shl', 'shr', 'not', 'in', 'is', 'as');
+
+{ 2.2 EXPRTYPE: the end of the number literal that starts at AStart (digits, a fraction, an exponent). }
+function NumLiteralEnd(const S: string; AStart: Integer): Integer;
+begin
+  Result:= AStart;
+  while (Result <= Length(S)) and CharInSet(S[Result], ['0'..'9', '.']) do Inc(Result);
+  if (Result < Length(S)) and CharInSet(S[Result], ['e', 'E']) then
+  begin
+    Inc(Result);
+    if (Result <= Length(S)) and CharInSet(S[Result], ['+', '-']) then Inc(Result);
+    while (Result <= Length(S)) and CharInSet(S[Result], ['0'..'9']) do Inc(Result);
+  end;
+end;
+
+{ 2.2 EXPRTYPE: one character at bracket depth 0 of ScanNumOperators -- a number, a word, an operator or a blank.
+  ANext is where the scan goes on; an operator joins ACuts.AddCuts / AddOps (`+` `-`) or MulCuts / MulOps (`*` `/`
+  div mod). False for what the typer does not model: a NUM_BAD_WORDS word, `*` / `/` with no operand before it,
+  `= < > @ ^ # :` and the rest. }
+type
+  { 2.2 EXPRTYPE: the operators ScanNumOperators found, per level: positions and spellings. }
+  TNumCuts = record
+    AddCuts, MulCuts: TArray<Integer>;
+    AddOps, MulOps  : TArray<string>;
+  end;
+
+function ScanTopLevelChar(const S: string; I: Integer; out ANext: Integer; var APrevOperand: Boolean;
+  var ACuts: TNumCuts): Boolean;
+begin
+  Result:= True;
+  ANext := I + 1;
+  var C: Char:= S[I];
+  if CharInSet(C, ['0'..'9']) and not APrevOperand then
+  begin
+    ANext       := NumLiteralEnd(S, I);
+    APrevOperand:= True;
+  end
+  else if C = '$' then
+  begin
+    while (ANext <= Length(S)) and CharInSet(S[ANext], ['0'..'9', 'a'..'f', 'A'..'F']) do Inc(ANext);
+    APrevOperand:= True;
+  end
+  else if IsIdentStart(C) then
+  begin
+    while (ANext <= Length(S)) and (IsIdentPart(S[ANext]) or (S[ANext] = '.')) do Inc(ANext);
+    var W: string:= LowerCase(Copy(S, I, ANext - I));
+    var IsOp: Boolean:= APrevOperand and MatchStr(W, ['div', 'mod']);
+    Result:= not MatchStr(W, NUM_BAD_WORDS);
+    if IsOp then
+    begin
+      ACuts.MulCuts:= ACuts.MulCuts + [I];
+      ACuts.MulOps := ACuts.MulOps + [W];
+    end;
+    APrevOperand:= not IsOp;
+  end
+  else if CharInSet(C, ['+', '-']) then
+  begin
+    if APrevOperand then { else a unary sign }
+    begin
+      ACuts.AddCuts:= ACuts.AddCuts + [I];
+      ACuts.AddOps := ACuts.AddOps + [C];
+    end;
+    APrevOperand:= False;
+  end
+  else if CharInSet(C, ['*', '/']) then
+  begin
+    Result  := APrevOperand;
+    ACuts.MulCuts:= ACuts.MulCuts + [I];
+    ACuts.MulOps := ACuts.MulOps + [C];
+    APrevOperand:= False;
+  end
+  else Result:= CharInSet(C, [' ', #9, #13, #10]);
+end;
+
+{ 2.2 EXPRTYPE: the top-level operators of S (bracket depth 0, quoted text skipped): ACuts / AOps hold the loosest
+  level present -- the additive `+` / `-` when there is one, else `*` `/` div mod; both empty for one operand.
+  False for anything the typer does not model (ScanTopLevelChar), a string operand at depth 0, unbalanced
+  brackets. }
+function ScanNumOperators(const S: string; out ACuts: TArray<Integer>; out AOps: TArray<string>): Boolean;
+var
+  Found         : TNumCuts;
+  I, Next, Depth: Integer;
+  PrevOperand     : Boolean;
+begin
+  Result     := True;
+  Found      := Default(TNumCuts);
+  Depth      := 0;
+  PrevOperand:= False;
+  I          := 1;
+  while Result and (I <= Length(S)) do
+  begin
+    Next:= I + 1;
+    case S[I] of
+      '''':      begin
+                   Result:= Depth > 0; { a string operand }
+                   while (Next <= Length(S)) and (S[Next] <> '''') do Inc(Next);
+                   Inc(Next);
+                 end;
+      '(', '[':  begin
+                   Inc(Depth);
+                   PrevOperand:= False;
+                 end;
+      ')', ']':  begin
+                   Dec(Depth);
+                   PrevOperand:= True;
+                 end;
+    else
+      if Depth = 0 then Result:= ScanTopLevelChar(S, I, Next, PrevOperand, Found);
+    end;
+    I:= Next;
+  end;
+  Result:= Result and (Depth = 0);
+  ACuts := if Found.AddCuts <> nil then Found.AddCuts else Found.MulCuts;
+  AOps  := if Found.AddCuts <> nil then Found.AddOps else Found.MulOps;
+end;
+
+{ 2.2 EXPRTYPE: the type of `-X` / `+X`: a literal keeps its value (negated), an integer value promotes like an
+  operand of + (-B is an Integer, -J an Int64), a float stays a float of no known type, a Boolean is nothing. }
+function NumSigned(const AOperand: TNumArgType; ANegate: Boolean): TNumArgType;
+begin
+  Result:= AOperand;
+  if (AOperand.Kind = nkInt) and AOperand.Lit then
+    Result.LitNeg:= if ANegate then (not AOperand.LitNeg) and (AOperand.LitMag > 0) else AOperand.LitNeg
+  else if AOperand.Kind = nkInt then Result:= NumCombine([AOperand, NumOfIntIndex(NUM_INTEGER)])
+  else if AOperand.Kind = nkFloat then Result:= NumFloat(0)
+  else Result:= NumNone;
+end;
+
+{ 2.2 EXPRTYPE: `Head(...)` the designator typing did not read -- a cast to a built-in numeric or Boolean type, or
+  an intrinsic of a fixed result type (Length / SizeOf Integer, Round / Trunc Int64). }
+function NumOfCallHead(const AHead: string): TNumArgType;
+begin
+  Result:= NumOfTypeKey(AHead);
+  if Result.Kind <> nkNone then Exit;
+  if MatchText(AHead, ['Length', 'SizeOf']) then Result:= NumOfIntIndex(NUM_INTEGER)
+  else if MatchText(AHead, ['Round', 'Trunc']) then Result:= NumOfIntIndex(NUM_INT64);
+end;
+
+function TCallResolver.NumOperandType(const S: string; ADepth: Integer): TNumArgType;
+var
+  Head, Inner, Key: string;
+  Mag             : UInt64;
+  TypeId          : Int64;
+  Declined        : Boolean;
+begin
+  Result:= NumNone;
+  if CharInSet(S[1], ['+', '-']) then Result:= NumSigned(NumArgType(Copy(S, 2, MaxInt), ADepth + 1), S[1] = '-')
+  else if (S[1] = '(') and SplitCallText('X' + S, Head, Inner) then Result:= NumArgType(Inner, ADepth + 1)
+  else if TRegEx.IsMatch(S, '^\d+$') then
+  begin
+    if TryStrToUInt64(S, Mag) then Result:= NumLiteral(Mag);
+  end
+  else if TRegEx.IsMatch(S, '^\$[0-9A-Fa-f]+$') then
+  begin
+    { a hex constant past High(Integer) is typed by rules this does not model }
+    if TryStrToUInt64(S, Mag) and (Mag <= UInt64(High(Integer))) then Result:= NumLiteral(Mag);
+  end
+  else if ArgShapeOfText(S) = asFloatLit then Result:= NumFloat(0)
+  else if SameText(S, 'Result') then
+  begin
+    { the enclosing function's own result variable }
+    Key:= ResultTypeAt(FSiteRef, Declined);
+    if not Declined then Result:= NumOfTypeKey(StringReplace(Key, ' ', '', [rfReplaceAll]));
+    Result.IsVar:= Result.Kind <> nkNone;
+  end
+  else
+  begin
+    Key:= '';
+    if IsDesignatorArg(S) then VariableArgShape(S, Key, TypeId);
+    if Key <> '' then
+    begin
+      Result:= NumOfTypeKey(Key);
+      { a variable, a field or an element -- `F(X)` is a call or a cast and is never one }
+      Result.IsVar:= (Result.Kind <> nkNone) and not S.EndsWith(')');
+    end
+    else if SplitCallText(S, Head, Inner) and not Head.Contains('.') then Result:= NumOfCallHead(Head);
+  end;
+end;
+
+function TCallResolver.NumArgType(const AArg: string; ADepth: Integer): TNumArgType;
+var
+  Cuts    : TArray<Integer>;
+  Ops     : TArray<string>;
+  Operands: TArray<TNumArgType>;
+  P       : Integer;
+begin
+  Result:= NumNone;
+  var S: string:= Trim(AArg);
+  if (S = '') or (ADepth > NUM_MAX_DEPTH) or not ScanNumOperators(S, Cuts, Ops) then Exit;
+  if Cuts = nil then Exit(NumOperandType(S, ADepth));
+  if Length(Ops) <> Length(Cuts) then Exit; { ScanNumOperators adds them in pairs }
+  P:= 1;
+  for var K:= 0 to High(Cuts) do
+  begin
+    Operands:= Operands + [NumArgType(Copy(S, P, Cuts[K] - P), ADepth + 1)];
+    P       := Cuts[K] + Length(Ops[K]);
+  end;
+  Operands:= Operands + [NumArgType(Copy(S, P, MaxInt), ADepth + 1)];
+  Result:= NumCombine(Operands);
+  if (Result.Kind = nkInt) and MatchStr('/', Ops) then Result:= NumFloat(0); { `/` is a real division }
+end;
+
+type
+  { 2.2 EXPRTYPE: what one parameter is to a numeric argument. npExact is the argument's own type; npUntypedVar an
+    untyped var / out parameter taking a variable; npDoubt declines the whole narrowing. }
+  TNumParamClass = (npInt, npFloat, npVariant, npExact, npUntypedVar, npNever, npDoubt);
+
+  { 2.2 EXPRTYPE: one candidate's parameter at one differing position. }
+  TNumParam = record
+    Cls   : TNumParamClass;
+    Lo    : Int64;
+    Hi    : UInt64;
+    Rank  : Integer;
+    Native: Boolean; { NativeInt / NativeUInt: its range depends on the target }
+    Holds : Boolean; { the parameter's type holds the argument }
+  end;
+
+{ 2.2 EXPRTYPE: a dynamic array type key (TBytes, TCharArray, TArray<..>): never a number, never a numeric variable. }
+function NumIsKnownArray(const ATypeKey: string): Boolean;
+begin
+  Result:= StartsStr('tarray<', ATypeKey) or MatchStr(TypeKeyLeaf(ATypeKey), ['tbytes', 'tchararray']);
+end;
+
+{ 2.2 EXPRTYPE: is the parameter type ATypeKey (entry AIdx / float rank ARank) the argument's own type? Never for a
+  literal; a Boolean argument only for the plain Boolean type. }
+function NumIsExact(const AArg: TNumArgType; const ATypeKey: string; AIdx, ARank: Integer): Boolean;
+begin
+  var IntExact  : Boolean:= (AArg.Kind = nkInt) and (AIdx >= 0) and (AIdx = AArg.Idx);
+  var FloatExact: Boolean:= (AArg.Kind = nkFloat) and (ARank > 0) and (ARank = AArg.FloatRank);
+  var BoolExact : Boolean:= (AArg.Kind = nkBool) and (TypeKeyLeaf(ATypeKey) = 'boolean');
+  Result:= not AArg.Lit and (IntExact or FloatExact or BoolExact);
+end;
+
+{ 2.2 EXPRTYPE: a var / out parameter takes a VARIABLE of its exact type; an untyped one any variable. A known
+  other type (a built-in number, string, char, Boolean, array, pointer, Variant, a NUM_NEVER_KEY type) never; a
+  named type of unknown shape, or an argument that is no variable, is doubt. }
+function NumVarParamOf(const ATypeKey: string; const AArg: TNumArgType): TNumParam;
+begin
+  Result    := Default(TNumParam);
+  Result.Cls:= npDoubt;
+  if not AArg.IsVar then Exit;
+  var Idx : Integer:= NumIntIndex(ATypeKey);
+  var Rank: Integer:= NumFloatRank(ATypeKey);
+  var Known: Boolean:= (Idx >= 0) or (Rank > 0) or (ATypeKey = NUM_NEVER_KEY) or NumIsKnownArray(ATypeKey)
+    or (ParamFamily(ATypeKey) in [pfString, pfChar, pfBool, pfOpenArray, pfPChar, pfPointer, pfVariant]);
+  if NumIsExact(AArg, ATypeKey, Idx, Rank) then Result.Cls:= npExact
+  else if ATypeKey = '' then Result.Cls:= npUntypedVar
+  else if Known then Result.Cls:= npNever;
+  Result.Holds:= Result.Cls in [npExact, npUntypedVar];
+end;
+
+{ 2.2 EXPRTYPE: classifies one ParamTypeKey group (`modifier:type`, a named type already mapped by
+  NarrowByNumericRanking) against a numeric or Boolean argument. }
+function NumParamOf(const AParamKey: string; const AArg: TNumArgType): TNumParam;
+begin
+  Result    := Default(TNumParam);
+  Result.Cls:= npDoubt;
+  var Colon   : Integer:= Pos(':', AParamKey);
+  var Modifier: string := Copy(AParamKey, 1, Colon - 1);
+  var TypeKey : string := Copy(AParamKey, Colon + 1, MaxInt);
+  if Colon = 0 then Exit;
+  if MatchStr(Modifier, ['var', 'out']) then Exit(NumVarParamOf(TypeKey, AArg));
+  if (Modifier <> '') and (Modifier <> 'const') then Exit; { constref: not modelled }
+  var Idx : Integer:= NumIntIndex(TypeKey);
+  var Rank: Integer:= NumFloatRank(TypeKey);
+  if NumIsExact(AArg, TypeKey, Idx, Rank) then
+  begin
+    Result.Cls  := npExact;
+    Result.Holds:= True;
+  end
+  else if (Idx >= 0) and (AArg.Kind = nkInt) then
+  begin
+    Result.Cls   := npInt;
+    Result.Lo    := NUM_INT_LO[Idx];
+    Result.Hi    := NUM_INT_HI[Idx];
+    Result.Native:= Idx >= NUM_NATIVE;
+    Result.Holds := NumIntFits(AArg, Result.Lo, Result.Hi);
+  end
+  else if (Rank > 0) and (AArg.Kind <> nkBool) then
+  begin
+    Result.Cls  := npFloat;
+    Result.Rank := Rank;
+    Result.Holds:= (AArg.Kind = nkInt) or (AArg.FloatRank <= Rank);
+  end
+  { a float or Boolean for an integer, a Boolean for a float; a class, interface, enum, plain record or array }
+  else if (Idx >= 0) or (Rank > 0) or (TypeKey = NUM_NEVER_KEY) or NumIsKnownArray(TypeKey) then Result.Cls:= npNever
+  else
+    case ParamFamily(TypeKey) of
+      pfVariant: begin
+                   Result.Cls  := npVariant;
+                   Result.Holds:= True;
+                 end;
+      pfString, pfChar, pfOpenArray, pfPChar, pfPointer: Result.Cls:= npNever;
+      pfBool: if AArg.Kind <> nkBool then Result.Cls:= npNever; { ByteBool / WordBool / LongBool for a Boolean: doubt }
+    end;
+end;
+
+{ 2.2 EXPRTYPE: two integer parameters: W's range inside D's. A NativeInt is at least Integer wide on every target:
+  a range strictly inside its guaranteed one is smaller everywhere; an EQUAL one (Longint vs NativeInt on Win32)
+  only for a literal, which Delphi types Integer. A NativeInt W is never known to be better. }
+function NumIntAtLeastAsGood(const W, D: TNumParam; ALiteral: Boolean): Boolean;
+begin
+  var Within: Boolean:= (W.Lo >= D.Lo) and (W.Hi <= D.Hi);
+  var Strict: Boolean:= (W.Lo > D.Lo) or (W.Hi < D.Hi);
+  Result:=
+    if W.Native then False
+    else if D.Native then Within and (Strict or ALiteral)
+    else Within;
+end;
+
+{ 2.2 EXPRTYPE: is parameter W at least as good as parameter D for the argument (both hold it)? The argument's own
+  type first; a typed var before an untyped one; then integer ranges by containment (NumIntAtLeastAsGood); any
+  integer before a float before a Variant for an integer argument; floats by rank for a float of known type -- for
+  a float of unknown type, or an integer argument between two floats, only an equal rank. }
+function NumAtLeastAsGood(const W, D: TNumParam; const AArg: TNumArgType): Boolean;
+begin
+  Result:=
+    if W.Cls = npExact then True
+    else if D.Cls = npExact then False
+    else if (W.Cls = npUntypedVar) or (D.Cls = npUntypedVar) then W.Cls = D.Cls
+    else if D.Cls = npVariant then True
+    else if W.Cls = npVariant then False
+    else if (W.Cls = npInt) and (D.Cls = npInt) then NumIntAtLeastAsGood(W, D, AArg.Lit)
+    else if W.Cls = npInt then True
+    else if D.Cls = npInt then False
+    else if (AArg.Kind = nkFloat) and (AArg.FloatRank > 0) then W.Rank <= D.Rank
+    else W.Rank = D.Rank;
+end;
+
+procedure TCallResolver.NarrowByNumericRanking(AFit: TList<TSymbol>; AArgCount: Integer);
+var
+  Params: TArray<TArray<string>>;
+  Cls   : TArray<TArray<TNumParam>>;
+  Args  : TArray<TNumArgType>;
+  Diff  : TArray<Boolean>;
+  Live  : TArray<Boolean>;
+
+  // A NAMED parameter type as far as the ranking can place it: a class, interface or enum -- or a record that
+  // declares no `Implicit` operator -- never takes a number (NUM_NEVER_KEY); TDateTime / TDate / TTime are
+  // Doubles; anything else (an alias, a subrange, a record with operators, a type the index does not hold) stays
+  // as it is, which NumParamOf reads as doubt.
+  function MappedKey(const AParamKey: string; AFile: Int64): string;
+  begin
+    Result:= AParamKey;
+    var Colon  : Integer:= Pos(':', AParamKey);
+    var TypeKey: string := Copy(AParamKey, Colon + 1, MaxInt);
+    var Prefix : string := Copy(AParamKey, 1, Colon);
+    var Leaf   : string := TypeKeyLeaf(TypeKey);
+    if (Colon = 0) or (TypeKey = '') or (ParamFamily(TypeKey) <> pfOther) or NumIsKnownArray(TypeKey) then Exit;
+    if MatchStr(Leaf, ['tdatetime', 'tdate', 'ttime']) then Exit(Prefix + 'double');
+    if Leaf = 'tobject' then Exit(Prefix + NUM_NEVER_KEY); { System.pas is often not indexed }
+    var Id: Int64:= ResolveTypeNameToSymbol(TypeKey, AFile);
+    if Id <= 0 then Exit;
+    var Kind : TSymbolKind:= SymbolById(Id).Kind;
+    var Never: Boolean    := Kind in [skClass, skInterface, skEnum, skRecord];
+    var Kids : TList<TSymbol>:= if Kind = skRecord then ChildrenOf(Id) else nil;
+    if Kids <> nil then
+      for var K: TSymbol in Kids do
+        if SameText(K.Name, 'Implicit') then Never:= False;
+    if Never then Result:= Prefix + NUM_NEVER_KEY;
+  end;
+
+  // Params / Diff / Args: the candidates' parameter groups, the positions where they differ, the arguments there
+  // typed. False when a signature does not align with its arity, nothing differs, or a differing argument is
+  // untyped.
+  function ReadSite: Boolean;
+  var
+    Lo, Hi: Integer;
+  begin
+    Result:= False;
+    SetLength(Params, AFit.Count);
+    for var C:= 0 to AFit.Count - 1 do
+    begin
+      Params[C]:= ParamTypeKey(AFit[C].Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      if not SignatureArityRange(AFit[C].Signature, Lo, Hi) or (Length(Params[C]) <> Hi) or (AArgCount > Hi) then Exit;
+    end;
+    SetLength(Diff, AArgCount);
+    SetLength(Args, AArgCount);
+    for var I:= 0 to AArgCount - 1 do
+    begin
+      for var C:= 1 to AFit.Count - 1 do
+        Diff[I]:= Diff[I] or (Params[C][I] <> Params[0][I]);
+      if Diff[I] then Args[I]:= NumArgType(FSiteArgTexts[I], 0);
+      if Diff[I] and (Args[I].Kind = nkNone) then Exit;
+      Result:= Result or Diff[I];
+    end;
+  end;
+
+  // Cls / Live: each candidate's parameter at each differing position; a candidate that cannot take an argument
+  // is not live, one whose type does not hold it ranks last. False on doubt.
+  function Classify: Boolean;
+  begin
+    Result:= True;
+    SetLength(Cls, Length(Params));
+    SetLength(Live, Length(Params));
+    for var C:= 0 to High(Params) do
+    begin
+      SetLength(Cls[C], AArgCount);
+      Live[C]:= True;
+      for var I:= 0 to AArgCount - 1 do
+        if Diff[I] then
+        begin
+          Cls[C][I]:= NumParamOf(MappedKey(Params[C][I], AFit[C].FileId), Args[I]);
+          Result   := Result and (Cls[C][I].Cls <> npDoubt);
+          Live[C]  := Live[C] and (Cls[C][I].Cls <> npNever);
+        end;
+    end;
+  end;
+
+  // A live candidate whose type holds the argument at every differing position.
+  function Holding(C: Integer): Boolean;
+  begin
+    Result:= Live[C];
+    for var I:= 0 to AArgCount - 1 do
+      if Diff[I] then Result:= Result and Cls[C][I].Holds;
+  end;
+
+  // An integer argument that only floats hold (the int-to-float pick), or a NativeInt argument no candidate takes
+  // as it is (its range is the target's): not modelled.
+  function Undecidable: Boolean;
+  begin
+    Result:= False;
+    for var I:= 0 to AArgCount - 1 do
+      if Diff[I] and (Args[I].Kind = nkInt) then
+      begin
+        var AnyInt  : Boolean:= False;
+        var AnyExact: Boolean:= False;
+        for var C:= 0 to High(Cls) do
+          if Holding(C) then
+          begin
+            AnyInt  := AnyInt or (Cls[C][I].Cls in [npInt, npExact, npUntypedVar]);
+            AnyExact:= AnyExact or (Cls[C][I].Cls = npExact);
+          end;
+        Result:= Result or not AnyInt or ((Args[I].Idx >= NUM_NATIVE) and not AnyExact);
+      end;
+  end;
+
+  // The one holding candidate at least as good as every other holding one at every differing position; -1 for
+  // none or a tie.
+  function Winner: Integer;
+  begin
+    Result:= -1;
+    for var W:= 0 to High(Cls) do
+    begin
+      var Best: Boolean:= Holding(W);
+      for var D:= 0 to High(Cls) do
+        if Best and (D <> W) and Holding(D) then
+          for var I:= 0 to AArgCount - 1 do
+            Best:= Best and (not Diff[I] or NumAtLeastAsGood(Cls[W][I], Cls[D][I], Args[I]));
+      if Best and (Result >= 0) then Exit(-1); { two candidates equally good: a tie }
+      if Best then Result:= W;
+    end;
+  end;
+
+begin
+  if (AFit.Count < 2) or (FSiteShapesState <> 1) or (Length(FSiteArgTexts) <> AArgCount) then Exit;
+  if not ReadSite or not Classify or Undecidable then Exit;
+  var W: Integer:= Winner;
+  if W < 0 then Exit;
+  var Keep: TSymbol:= AFit[W];
+  AFit.Clear;
+  AFit.Add(Keep);
 end;
 
 // A signature with its white space removed: what two declarations of one method
@@ -9680,29 +10597,6 @@ begin
   AResolveFile    := Fn.FileId;
 end;
 
-function TCallResolver.TypeOfBareName(const ARef: TReference; ALine, ACol: Integer;
-  const AName: string): Int64;
-var
-  LT     : Int64          ;
-  K      : TWithMemberKind;
-  ClassId: Int64          ;
-begin
-  Result:= 0;
-  { An outer with target is nearer than any local -- the name is typed through
-    it, or not at all when it is undecided. }
-  case WithScopeAt(ARef, ALine, ACol, AName, LT, K) of
-    wvMember: if K in [wmValue, wmRoutine] then Result:= TypeOfMember(LT, AName);
-    wvNone:
-      if SameText(AName, 'Self') then
-      begin
-        EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', ClassId);
-        Result:= ClassId;
-      end
-      else
-        Result:= TypeOfOrdinaryName(ARef, AName);
-  end;
-end;
-
 { The written type in a const's signature, `TPoint2 = (Alpha: 1)`; '' when none leads it (ConstSignatureOf). }
 function ConstTypeText(const ASignature: string): string;
 const
@@ -9716,13 +10610,6 @@ end;
 function TypedUnitValue(const ASym: TSymbol): Boolean;
 begin
   Result:= (ASym.Kind = skVarDecl) or ((ASym.Kind = skConstDecl) and (ConstTypeText(ASym.Signature) <> ''));
-end;
-
-function TCallResolver.TypeOfOrdinaryName(const ARef: TReference; const AName: string): Int64;
-var
-  Ignored: string;
-begin
-  Result:= TypeOfOrdinaryName(ARef, AName, Ignored);
 end;
 
 function TCallResolver.TypeOfOrdinaryName(const ARef: TReference; const AName: string; out ATypeText: string): Int64;
@@ -9778,7 +10665,26 @@ begin
   Result:= TypeOfFunctionResult(ARef, AName, Ignored);
 end;
 
-function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string): Int64;
+procedure TCallResolver.AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
+begin
+  for var S: TSymbol in AMatches do
+    if IsParenlessCallable(S) or not DeclInRefUnit(S.FileId, ARef.FileId)
+       or not ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+  var Cands: TList<TSymbol>;
+  if not FNameToRoutines.TryGetValue(LowerCase(AMatches[0].Name), Cands) then Exit;
+  var Added: TArray<TSymbol>:= nil;
+  for var S: TSymbol in Cands do
+    if not DeclInRefUnit(S.FileId, ARef.FileId) and SameText(S.Section, 'interface')
+       and CandInScope(ARef.FileId, S.FileId) and IsParenlessCallable(S)
+       and ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then
+      Added:= Added + [S];
+  if Added = nil then Exit;
+  AMatches.Clear;
+  AMatches.AddRange(Added);
+end;
+
+function TCallResolver.TypeOfFunctionResult(const ARef: TReference; const AName: string; out ARetText: string;
+  AParenless: Boolean): Int64;
 var
   Probe  : TReference    ;
   Matches: TList<TSymbol>;
@@ -9794,6 +10700,21 @@ begin
   Matches       := TList<TSymbol>.Create;
   try
     if FindParenlessCandidates(Probe, '', Matches) <> '' then Exit;
+    { 2.2 X1: a bare name read as a value calls only an overload that needs no argument; the procedures and the
+      functions with a required parameter beside it are not candidates there. }
+    { 2.2 X6 (d): the own unit's `overload` procedures do not hide a used unit's `overload` set -- Delphi merges
+      overloads across units -- so with no zero-argument candidate here, the used units' join (EBaseClasses.ELog
+      beside ELogging.ELog: IEurekaLogger). }
+    if AParenless and (Matches.Count > 0) then AddCrossUnitParenlessOverloads(ARef, Matches);
+    if AParenless and (Matches.Count > 1) then
+    begin
+      var Callable: Integer:= 0;
+      for S in Matches do
+        if IsParenlessCallable(S) then Inc(Callable);
+      if Callable > 0 then
+        for var I: Integer:= Matches.Count - 1 downto 0 do
+          if not IsParenlessCallable(Matches[I]) then Matches.Delete(I);
+    end;
     { Item 4: the return type TEXT, when every candidate writes the same leaf
       -- known even when the type is a library one. }
     for S in Matches do
@@ -9826,24 +10747,116 @@ function TCallResolver.WithEntityType(const ARef: TReference; const AStmts: TArr
 var
   E: TWithEntity;
   T: Int64      ;
-  K: Integer    ;
 begin
   E:= AStmts[AStmt].Entities[AEnt];
   if E.State = 2 then Exit(E.TypeId);
   if E.State = 1 then Exit(0); { a cycle -- cannot happen for well-formed nesting }
   AStmts[AStmt].Entities[AEnt].State:= 1;
   T:= 0;
+  { 2.2 X7: with no project type, the LIBRARY type text the target has, for the oracle (`with Source do` on a
+    TField parameter, `with TcxGridSite(Sender) do`, `with F.Lst do` on a TStringList field). }
+  var Txt    : string := '';
+  var TxtFile: Int64  := ARef.FileId;
+  var TxtLine: Integer:= E.Line;
   case E.HeadKind of
     whSelf               : EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', T);
-    whTypeCast, whCreate : T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
-    whName               : T:= TypeOfBareName(ARef, E.Line, E.Col, E.Head);
+    whTypeCast, whCreate :
+      begin
+        T:= ResolveTypeNameToSymbol(E.Head, ARef.FileId);
+        if (T = 0) and WithLibraryTypeText(E.Head) then Txt:= E.Head;
+      end;
+    whName               :
+      begin
+        { An outer with target is nearer than any local -- the name is typed through it, or not at all when
+          it is undecided (then through the library, when that target is a library type). }
+        var LT   : Int64;
+        var MK   : TWithMemberKind;
+        var Layer: TRcvTypeText;
+        case WithScopeAt(ARef, E.Line, E.Col, E.Head, LT, MK, Layer) of
+          wvMember:
+            if MK in [wmValue, wmRoutine] then
+            begin
+              T:= TypeOfMember(LT, E.Head);
+              if T = 0 then Txt:= WithMemberTypeText(LT, E.Head, TxtFile, TxtLine);
+            end;
+          wvUndecided: Txt:= WithLibraryStep(ARef, Layer.Text, Layer.DeclFile, E.Head);
+          wvNone:
+            if SameText(E.Head, 'Self') then EnclosingClassChainDeclares(ARef.EnclosingSymbolId, '', T)
+            else
+            begin
+              T:= TypeOfOrdinaryName(ARef, E.Head, Txt);
+              if (T > 0) or not WithLibraryTypeText(Txt) then Txt:= '';
+            end;
+        end;
+      end;
   end;
-  for K:= 0 to High(E.Steps) do
-    if T > 0 then T:= TypeOfMember(T, E.Steps[K]);
+  for var Step: string in E.Steps do
+    WithChainStep(ARef, Step, T, Txt, TxtFile, TxtLine);
   if (T > 0) and (SymbolById(T).Kind not in TYPE_KINDS) then T:= 0;
-  AStmts[AStmt].Entities[AEnt].TypeId:= T;
-  AStmts[AStmt].Entities[AEnt].State := 2;
+  AStmts[AStmt].Entities[AEnt].TypeId  := T;
+  AStmts[AStmt].Entities[AEnt].TypeText:= if T > 0 then '' else Txt;
+  AStmts[AStmt].Entities[AEnt].TextFile:= TxtFile;
+  AStmts[AStmt].Entities[AEnt].State   := 2;
   Result:= T;
+end;
+
+function TCallResolver.WithLibraryTypeText(const AText: string): Boolean;
+begin
+  Result:= (Length(FExtraStores) > 0) and IsValidIdent(AText, True)
+           and not ProjectDeclaresTypeName(LowerCase(AText.Substring(AText.LastIndexOf('.') + 1)));
+end;
+
+function TCallResolver.WithMemberTypeText(ATypeId: Int64; const AName: string; out AFile: Int64;
+  out ALine: Integer): string;
+begin
+  Result:= '';
+  AFile := 0;
+  ALine := 0;
+  if (ATypeId <= 0) or (Length(FExtraStores) = 0) then Exit;
+  var Decl: TSymbol:= LookupMemberOnType(ATypeId, AName);
+  if Decl.Id > 0 then Result:= Trim(Decl.Signature)
+  else
+  begin
+    var Conf  : string;
+    var Target: Int64:= LookupMethodOnType(ATypeId, AName, 0, True, Conf);
+    if (Target <= 0) or (Conf <> 'certain') then Exit;
+    Decl:= SymbolById(Target);
+    if not IsParenlessCallable(Decl) then Exit;
+    Result:= SignatureReturnType(Decl.Signature);
+  end;
+  if not WithLibraryTypeText(Result) or (ResolveTypeNameToSymbol(Result, Decl.FileId) > 0) then Exit('');
+  AFile:= Decl.FileId;
+  ALine:= Decl.StartLine;
+end;
+
+function TCallResolver.WithLibraryStep(const ASite: TReference; const AText: string; ATextFile: Int64;
+  const AName: string): string;
+begin
+  Result:= '';
+  if (AText = '') or not IsValidIdent(AName) or not WithLibraryTypeText(AText) then Exit;
+  var Member: TReference:= ASite;
+  Member.NameText:= AName;
+  var Conf: string;
+  if LookupLibraryTypeHelper(Member, AText, 0, False, Conf) > 0 then Exit; { a project helper may own the name }
+  Result:= FOracle.MemberResultText(AText, AName, FileUsesUnits(ATextFile), FileUsesUnits(ASite.FileId), False);
+  if not WithLibraryTypeText(Result) then Result:= '';
+end;
+
+procedure TCallResolver.WithChainStep(const ASite: TReference; const AName: string; var AType: Int64;
+  var AText: string; var AFile: Int64; var ALine: Integer);
+begin
+  if AType > 0 then
+  begin
+    var Next: Int64:= TypeOfMember(AType, AName);
+    if Next = 0 then AText:= WithMemberTypeText(AType, AName, AFile, ALine);
+    AType:= Next;
+  end
+  else if AText <> '' then
+  begin
+    AText:= WithLibraryStep(ASite, AText, AFile, AName);
+    AFile:= ASite.FileId; { each step's text names its type at the site }
+    ALine:= ASite.StartLine;
+  end;
 end;
 
 { True when AName is a member every class (TObject) or every interface
@@ -9959,7 +10972,21 @@ begin
   AKind     := wmNone;
   LT        := WithEntityType(ARef, AStmts, AStmt, AEnt);
   if LT > 0 then AKind:= WithMemberKind(LT, AName, ARef.FileId);
-  if (LT <= 0) or (AKind = wmUnknown) then Result:= wvUndecided
+  if LT <= 0 then
+  begin
+    { 2.2 X7: a LIBRARY-typed target shadows only the names its type has (Delphi's with scope): absent from the
+      library's whole surface -> the next layer out; possibly present -> undecided (WithScopeAt hands the type
+      text on, so the name can be typed through the library). A project helper of the type may add the name. }
+    Result:= wvUndecided;
+    var Txt: string:= AStmts[AStmt].Entities[AEnt].TypeText;
+    if Txt = '' then Exit;
+    var Member: TReference:= ARef;
+    Member.NameText:= AName;
+    var Conf: string;
+    if LookupLibraryTypeHelper(Member, Txt, 0, False, Conf) > 0 then Exit;
+    if FOracle.MemberProvablyAbsent(Txt, AName, FStore) then Result:= wvNone;
+  end
+  else if AKind = wmUnknown then Result:= wvUndecided
   else if AKind <> wmNone then
   begin
     Result    := wvMember;
@@ -9973,6 +11000,14 @@ end;
 function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;
   const AName: string; out ALayerType: Int64; out AKind: TWithMemberKind): TWithVerdict;
 var
+  Ignored: TRcvTypeText;
+begin
+  Result:= WithScopeAt(ARef, ALine, ACol, AName, ALayerType, AKind, Ignored);
+end;
+
+function TCallResolver.WithScopeAt(const ARef: TReference; ALine, ACol: Integer;
+  const AName: string; out ALayerType: Int64; out AKind: TWithMemberKind; out ALayer: TRcvTypeText): TWithVerdict;
+var
   Stmts: TArray<TWithStatement>;
   I, J : Integer;
   Hi   : Integer;
@@ -9980,6 +11015,7 @@ begin
   Result    := wvNone;
   ALayerType:= 0;
   AKind     := wmNone;
+  ALayer    := Default(TRcvTypeText);
   Stmts     := nil;
   if (AName <> '') and (ALine >= 1) and (ARef.FileId > 0) then Stmts:= WithStatementsOf(ARef.FileId);
   { A file edited since it was indexed: its with spans no longer line up with
@@ -10004,6 +11040,12 @@ begin
     while (J >= 0) and (Result = wvNone) do
     begin
       Result:= LayerVerdict(ARef, Stmts, I, J, AName, ALayerType, AKind);
+      { 2.2 X7: an undecided library-typed layer hands its type text on (WithLibraryStep re-checks a helper). }
+      if (Result = wvUndecided) and (Stmts[I].Entities[J].TypeId = 0) then
+      begin
+        ALayer.Text    := Stmts[I].Entities[J].TypeText;
+        ALayer.DeclFile:= Stmts[I].Entities[J].TextFile;
+      end;
       Dec(J);
     end;
     Dec(I);
@@ -10030,11 +11072,21 @@ function IsOneParenGroup(const AText: string): Boolean; forward;
 function TCallResolver.TypeReceiverThroughWith(const ACallRef: TReference;
   const AReceiverExpr: string; out AHandled: Boolean): Int64;
 var
+  Ignored: TRcvTypeText;
+begin
+  Ignored:= Default(TRcvTypeText);
+  Result := TypeReceiverThroughWith(ACallRef, AReceiverExpr, AHandled, Ignored);
+end;
+
+function TCallResolver.TypeReceiverThroughWith(const ACallRef: TReference;
+  const AReceiverExpr: string; out AHandled: Boolean; var AText: TRcvTypeText): Int64;
+var
   Segs   : TArray<string> ;
   J      : Integer        ;
   LT     : Int64          ;
   MK     : TWithMemberKind;
   Verdict: TWithVerdict   ;
+  Layer  : TRcvTypeText   ;
 begin
   Result  := 0;
   AHandled:= False;
@@ -10060,16 +11112,34 @@ begin
     end;
   end;
   if not IsIdentChain(Segs) or SameText(Segs[0], 'Self') then Exit;
-  Verdict := WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, Segs[0], LT, MK);
+  Verdict := WithScopeAt(ACallRef, ACallRef.StartLine, ACallRef.StartCol, Segs[0], LT, MK, Layer);
   AHandled:= Verdict <> wvNone;
   if CallHead and (MK <> wmRoutine) then MK:= wmNone;
+  { 2.2 X7: a step that leaves the project continues through the library -- a with member typed by a library
+    type (`with F do Lst.Sort`), or a library-typed target's own member (`with Dest do Collection.BeginUpdate`). }
+  var Txt    : string := '';
+  var TxtFile: Int64  := ACallRef.FileId;
+  var TxtLine: Integer:= ACallRef.StartLine;
   if (Verdict = wvMember) and (MK in [wmValue, wmRoutine]) then
   begin
     Result:= TypeOfMember(LT, Segs[0]);
+    if (Result = 0) and not CallHead then Txt:= WithMemberTypeText(LT, Segs[0], TxtFile, TxtLine);
     for J:= 1 to High(Segs) do
-      if Result > 0 then Result:= TypeOfMember(Result, Segs[J]);
+      WithChainStep(ACallRef, Segs[J], Result, Txt, TxtFile, TxtLine);
+  end
+  else if (Verdict = wvUndecided) and (Layer.Text <> '') and not CallHead then
+  begin
+    Txt:= WithLibraryStep(ACallRef, Layer.Text, Layer.DeclFile, Segs[0]);
+    for J:= 1 to High(Segs) do
+      WithChainStep(ACallRef, Segs[J], Result, Txt, TxtFile, TxtLine);
   end;
-  if Result > 0 then Inc(FWith.Stats.ReceiverTyped)
+  if (Result = 0) and (Txt <> '') then
+  begin
+    AText.Text    := NormalizeTypeLeaf(Txt);
+    AText.DeclFile:= TxtFile;
+    AText.DeclLine:= TxtLine;
+  end;
+  if (Result > 0) or (Txt <> '') then Inc(FWith.Stats.ReceiverTyped)
   else if AHandled then Inc(FWith.Stats.ReceiverDeclined);
 end;
 function TCallResolver.IsProceduralTypeText(const ATypeText: string; AFileId: Int64): Boolean;
@@ -10264,6 +11334,15 @@ begin
   end;
 end;
 
+{ 2.2 X1: True when the bare name at ARef is followed, on its own line, by `.` (not the `..` of a range):
+  the name is a member-access receiver. }
+function ParenlessIsReceiver(const ARef: TReference; ALines: TStringList): Boolean;
+begin
+  var After: string:= TrimLeft(StripLineComment(Copy(ALines[ARef.StartLine - 1],
+    ARef.StartCol + Length(ARef.NameText), MaxInt)));
+  Result:= StartsStr('.', After) and not StartsStr('..', After);
+end;
+
 procedure TCallResolver.TallyParenless(const AReason: string);
 begin
   if AReason = '' then Inc(FParenlessStats.Bound)
@@ -10335,6 +11414,26 @@ begin
           end;
       end;
     if (AReason = '') and not ByWith then AReason:= FindParenlessCandidates(ARef, Rcv, Matches);
+    { 2.2 X6 (d): own-unit `overload` procedures beside a used unit's zero-argument overload (EBaseClasses.ELog). }
+    if (AReason = '') and not ByWith and (Matches.Count > 0) and ParenlessIsReceiver(ARef, Lines) then
+      AddCrossUnitParenlessOverloads(ARef, Matches);
+    { 2.2 X1: a name followed by `.` is a member-access RECEIVER -- a value, never a procedure value -- so only an
+      overload a parenless read may call can be meant (`ELog.Category(..)`: 1 function + 23 procedures). }
+    if (AReason = '') and (Matches.Count > 1) and ParenlessIsReceiver(ARef, Lines) then
+    begin
+      var Callable: TList<TSymbol>:= TList<TSymbol>.Create;
+      try
+        for S in Matches do
+          if IsParenlessCallable(S) then Callable.Add(S);
+        if Callable.Count > 0 then
+        begin
+          Matches.Clear;
+          Matches.AddRange(Callable);
+        end;
+      finally
+        Callable.Free;
+      end;
+    end;
     { EVERY member of the answering set must be callable bare. One that needs
       an argument means the name may stand for a procedure value here. }
     if AReason = '' then
@@ -10725,11 +11824,13 @@ function SplitTypeArgList(const AText: string): TArray<string>; forward;
 function IsPlainTypeRef(const AText: string): Boolean; forward;
 function IsPostfixChain(const AExpr: string): Boolean; forward;
 function TypeTextNamesParam(const AText: string; const AParams: TArray<string>): Boolean; forward;
+function SplitGenericCast(const AExpr: string; out ABase, AArgs, ARest: string): Boolean; forward;
 
 function TCallResolver.TypeOfSelectorChain(const ACallRef: TReference; const AReceiverExpr: string;
   out AText: TRcvTypeText; AOwnerType: Int64): Int64;
 const
   MAX_ALIAS_HOPS = 4; // `TMsgs = TArray<TMsg>` is one; a longer alias chain declines
+  GENERIC_CAST_HEAD = 'Head'; // 2.2 X8: stands for a typed generic-cast head; only what follows it is read
 var
   Segs    : TArray<string>;
   Name    : string ;
@@ -10921,7 +12022,7 @@ var
   end;
 
   { Type the HEAD identifier as a value, in the order TypeReceiverCore uses. }
-  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@721e -- REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
+  function TypeHead(const AName: string): Boolean;  // dl:ok cyclomatic-complexity@2c84 -- REVIEWED 2026-12-21 v220 X5: (40) + the inherited-library-member fallback for a bare name; REVIEWED 2026-12-20 v200 SELFLINT: (31): one branch per head kind, in the order TypeReceiverCore uses; that order is the contract
   var
     Declared, AnonDeclined: Boolean;
     WithType              : Int64;
@@ -11004,6 +12105,22 @@ var
         end;
       end;
     end;
+    { 2.2 X5: nothing in scope types a bare name inside a method: a member the class inherits from a LIBRARY
+      generic ancestor (`Items[I]` in a method of `class(TObjectList<TOrder>)`), as `Self.Items` would read }
+    if (TypeText = '') and (TypeId = 0) and (Decl.Id <= 0) and (Length(FExtraStores) > 0) and not SameText(AName, 'Result') then
+    begin
+      var SelfType: Int64:= 0;
+      EnclosingClassChainDeclares(ACallRef.EnclosingSymbolId, '', SelfType);
+      if SelfType > 0 then
+      begin
+        TypeId:= SelfType;
+        if not (TypeMember(AName) and (TypeId = 0) and (TypeText <> '')) then
+        begin
+          TypeId  := 0;
+          TypeText:= '';
+        end;
+      end;
+    end;
     Result:= (TypeText <> '') or (TypeId > 0);
   end;
 
@@ -11053,6 +12170,18 @@ var
   function TypeMember(const AName: string): Boolean;
   begin
     var Owner: Int64:= CurrentTypeId;
+    { 2.2 X5: an alias of a generic instance (`TPlainList = TList<TOrder>`) is read through its signature, so the
+      member below is the instance's -- typed by the argument, read where the alias wrote it }
+    for var Hop: Integer:= 1 to MAX_ALIAS_HOPS do
+    begin
+      var Alias: TSymbol:= SymbolById(Owner);
+      if (Owner <= 0) or (Alias.Kind <> skTypeAlias) or not Trim(Alias.Signature).Contains('<') then Break;
+      TypeText := Trim(Alias.Signature);
+      TypeId   := 0;
+      TextFile := Alias.FileId;
+      TextScope:= Alias.Id;
+      Owner    := CurrentTypeId;
+    end;
     { 1.69 E-RENAME-RESIDUE X1 / X2 / X6: a member of a LIBRARY generic instance (`L.Items[0]`, `L.First` on
       TList<TItem>) typed by the declaring type's parameter: the site's argument, still read where TypeText was
       written. A concrete member type stays the oracle's (StopAt), as before. }
@@ -11258,6 +12387,18 @@ begin
     var Unwrapped: string:= UnwrapParenHead;
     if Unwrapped <> '' then Exit(TypeReceiverCore(ACallRef, Unwrapped, AText));
     Ok:= HeadTyped;
+  end
+  else
+  begin
+    { 2.2 X8: a cast to a generic instance, `TList<TOrder>(X)[0]` / `TBox<TOrder>(O).Item`: the head has the
+      instance's written text; the selectors and members after it are walked as on a value declared so }
+    var CastBase, CastArgs, CastRest: string;
+    if (AOwnerType <= 0) and SplitGenericCast(AReceiverExpr, CastBase, CastArgs, CastRest) and (CastRest <> '') then
+    begin
+      TypeText := CastBase + CastArgs;
+      Ok       := SplitTopLevelDots(GENERIC_CAST_HEAD + CastRest, Segs);
+      HeadTyped:= True;
+    end;
   end;
   SegIx   := 0;
   while Ok and (SegIx <= High(Segs)) do
@@ -11267,7 +12408,7 @@ begin
     FIndexDefaultProp:= 0;
     CurSeg  := Segs[SegIx];
     var IsHead: Boolean:= (SegIx = 0) and (AOwnerType <= 0);
-    Ok:= if HeadTyped then SplitSelectorSegment(Segs[SegIx], Name, Sels)
+    Ok:= if HeadTyped and (SegIx = 0) then SplitSelectorSegment(Segs[SegIx], Name, Sels)
          else if IsHead then TypeFirstSegment
          else SplitSelectorSegment(Segs[SegIx], Name, Sels) and TypeMember(Name);
     if (not Ok) and (not IsHead) and (PrevText <> '') then StopAt(SegIx);
@@ -11596,6 +12737,111 @@ begin
   Result:= True;
 end;
 
+{ 2.2 X8: True when AExpr is a CAST to a generic instance -- `TList<TOrder>(X)`, `IList<T>(FItems)[0]`,
+  `TBox<TOrder>(O).Item` -- an identifier chain ABase, ONE balanced `<..>` group AArgs, ONE balanced non-empty
+  `(..)` group, then nothing or selectors / members (ARest starts with '.' or '['). An empty `()` is a call. }
+function SplitGenericCast(const AExpr: string; out ABase, AArgs, ARest: string): Boolean;
+
+  { the index just after the group opened at AFrom closes (AOpen / AClose nest; '...' literals skipped when
+    AQuotes); 0 when it never closes or, in an angle group, holds a paren / bracket / quote / '^' }
+  function CloseAfter(AFrom: Integer; AOpen, AClose: Char; AQuotes: Boolean): Integer;
+  begin
+    Result:= 0;
+    var Depth: Integer:= 0;
+    var InLit: Boolean:= False;
+    var Q    : Integer:= AFrom;
+    while (Q <= Length(AExpr)) and (Result = 0) do
+    begin
+      if AQuotes and (AExpr[Q] = '''') then InLit:= not InLit
+      else if not InLit then
+      begin
+        if AExpr[Q] = AOpen then Inc(Depth)
+        else if AExpr[Q] = AClose then
+        begin
+          Dec(Depth);
+          if Depth = 0 then Result:= Q + 1;
+        end
+        else if (not AQuotes) and CharInSet(AExpr[Q], ['(', ')', '[', ']', '''', '^']) then Q:= Length(AExpr);
+      end;
+      Inc(Q);
+    end;
+  end;
+
+begin
+  Result:= False;
+  ABase := '';
+  AArgs := '';
+  ARest := '';
+  var P: Integer:= 1;
+  while (P <= Length(AExpr)) and (IsIdentPart(AExpr[P]) or (AExpr[P] = '.')) do Inc(P);
+  var Base: string := Copy(AExpr, 1, P - 1);
+  var Lt  : Integer:= if (P > 1) and (P <= Length(AExpr)) and (AExpr[P] = '<') and IsIdentChain(Base.Split(['.']))
+                      then CloseAfter(P, '<', '>', False) else 0;
+  var Open: Integer:= if (Lt > 0) and (Lt <= Length(AExpr)) and (AExpr[Lt] = '(') then Lt else 0;
+  var Gt  : Integer:= if Open > 0 then CloseAfter(Open, '(', ')', True) else 0;
+  if (Gt = 0) or (Trim(Copy(AExpr, Open + 1, Gt - Open - 2)) = '') then Exit;
+  var Rest: string:= Copy(AExpr, Gt, MaxInt);
+  Result:= (Rest = '') or CharInSet(Rest[1], ['.', '[']);
+  if not Result then Exit;
+  ABase:= Base;
+  AArgs:= Copy(AExpr, P, Open - P);
+  ARest:= Rest;
+end;
+
+{ 2.2 X8: ASeg as `Name` or `Name<..>` (AArgs the whole group, '' none); False for anything else. }
+function SplitNameTypeArgs(const ASeg: string; out AName, AArgs: string): Boolean;
+begin
+  AName:= '';
+  AArgs:= '';
+  var P: Integer:= 1;
+  while (P <= Length(ASeg)) and IsIdentPart(ASeg[P]) do Inc(P);
+  Result:= (P > 1) and IsIdentStart(ASeg[1]);
+  if not Result then Exit;
+  AName := Copy(ASeg, 1, P - 1);
+  AArgs := Copy(ASeg, P, MaxInt);
+  Result:= (AArgs = '') or (AArgs.StartsWith('<') and AArgs.EndsWith('>'));
+end;
+
+{ 2.2 X8: AExpr as a prefix and its last segment, split at the last '.' outside `<..>`, when AExpr holds a `<..>`
+  group and every segment is `Name` or `Name<..>` (no call, subscript, dereference or operator):
+  `M.MakeList<TOrder>.First` -> 'M.MakeList<TOrder>' + 'First' + ''. }
+function SplitGenericChain(const AExpr: string; out APrefix, ASegName, ASegArgs: string): Boolean;
+var
+  Segs      : TArray<string>;
+  Name, Args: string;
+begin
+  Result  := False;
+  APrefix := '';
+  ASegName:= '';
+  ASegArgs:= '';
+  var Depth: Integer:= 0;
+  var From : Integer:= 1;
+  var Bad  : Boolean:= not AExpr.Contains('<');
+  Segs:= [];
+  for var I: Integer:= 1 to Length(AExpr) do
+    if AExpr[I] = '<' then Inc(Depth)
+    else if AExpr[I] = '>' then
+    begin
+      Dec(Depth);
+      Bad:= Bad or (Depth < 0);
+    end
+    else if (Depth = 0) and (AExpr[I] = '.') then
+    begin
+      Segs:= Segs + [Copy(AExpr, From, I - From)];
+      From:= I + 1;
+    end
+    else Bad:= Bad or CharInSet(AExpr[I], ['(', ')', '[', ']', '''', '^', '@', '+', '-', '*', '/', '=', ':']);
+  Segs:= Segs + [Copy(AExpr, From, MaxInt)];
+  Bad:= Bad or (Depth <> 0) or (Length(Segs) < 2);
+  for var S: string in Segs do
+    Bad:= Bad or not SplitNameTypeArgs(S, Name, Args);
+  if Bad then Exit;
+  APrefix := Copy(AExpr, 1, From - 2);
+  ASegName:= Name;
+  ASegArgs:= Args;
+  Result  := True;
+end;
+
 // (re-reviewed 2026-11-09 lane 150-RS1: +the KeepArgs nested helper and the kind-10 head-declaration carry,
 // bookkeeping only, no new rung; item 4, lane R4R: the out AText adds no rung and changes no answer -- each
 // existing rung writes the type text it already read before resolving it, and the added branches are that
@@ -11631,6 +12877,15 @@ var
       AText.DeclFile:= ASym.FileId;
       AText.DeclLine:= ASym.StartLine;
     end;
+  end;
+
+  { 2.2 X8: `Base<Args>(..)` names a TYPE: a project generic of the name, else a name that reads as a type
+    (CastHeadReadsAsType) and is no project routine or value -- a generic FUNCTION call `Make<T>(X)` is no cast. }
+  function GenericCastNamesType(const ASite: TReference; const ABase, AArgs: string): Boolean;
+  begin
+    Result:= ResolveTypeNameToSymbol(ABase + AArgs, ASite.FileId) > 0;
+    if not Result then
+      Result:= CastHeadReadsAsType(ABase) and (ABase.Contains('.') or not ProjectDeclaresBare(ASite, ABase));
   end;
 
 begin
@@ -11678,7 +12933,7 @@ begin
   //     rung because a with member is nearer than any local, field or type. It
   //     never handles '' or Self, so kind 1 keeps its answer.
   var WithHandled: Boolean;
-  Result:= TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled);
+  Result:= TypeReceiverThroughWith(ACallRef, AReceiverExpr, WithHandled, AText);
   if WithHandled or (AReceiverExpr = '') or SameText(AReceiverExpr, 'Self') then
   begin
     if not WithHandled then
@@ -11697,6 +12952,25 @@ begin
   end;
 
   ClassId:= Encl.ParentId; // the enclosing routine's owning class (for kinds 2/3)
+
+  // --- Kind 6g (2.2 X8): a cast to a GENERIC instance -- `TList<TOrder>(X)`, `IList<T>(FItems)[0].Name`,
+  //     `TBox<TOrder>(O).Item`. TryParseCastTarget reads no `<..>`, so the cast typed nothing and every member
+  //     after it stayed unbound. The bare cast is the instance (a project generic's symbol, else the library text
+  //     with its arguments); selectors and members after it are the selector walk's (TypeOfSelectorChain).
+  var CastBase, CastArgs, CastRest: string;
+  if SplitGenericCast(AReceiverExpr, CastBase, CastArgs, CastRest) and GenericCastNamesType(ACallRef, CastBase, CastArgs) then
+    if CastRest <> '' then
+    begin
+      Result:= TypeOfSelectorChain(ACallRef, AReceiverExpr, AText);
+      if (Result > 0) or (AText.Text <> '') then Exit;
+    end
+    else if not SameText(NormalizeTypeLeaf(CastBase), 'TArray') then
+    begin
+      Result    := ResolveTypeNameToSymbol(CastBase + CastArgs, ACallRef.FileId);
+      AText.Text:= NormalizeTypeLeaf(CastBase);
+      if Result = 0 then AText.Args:= CastArgs;
+      Exit;
+    end;
 
   // --- Kind 6: cast '(X as TBar).M' / 'TBar(X).M' -> the cast target type.
   //     Kind 11 (X2, resolver 1.14.0-alpha): 'F(...)' / 'F()' whose F is not a
@@ -11770,6 +13044,14 @@ begin
   //     argument group, exactly as a local declared `L: TObjectList<TItem>` does (KeepArgs).
   //     `TArray<T>` stays out: it has no class symbol, and BindExternally binds its `Create` to the
   //     dynamic-array intrinsic from the untyped receiver. Pinned by run_v152_EXTR_resolve.ps1 g1/g2.
+  // --- Kind 14m (2.2 X8): a chain with an explicit generic-METHOD segment on a value, no call or subscript --
+  //     `M.MakeList<TOrder>.First`, `GlobalContainer.RegisterType<TFoo>.Implements<IFoo>`. Before this rung a
+  //     library-typed prefix or a second `<..>` group left the chain untyped, and kind 14 below read
+  //     `GlobalContainer.RegisterType<TFoo>` as a TYPE named RegisterType.
+  var GenHandled: Boolean;
+  Result:= TypeOfGenericChain(ACallRef, AReceiverExpr, GenHandled, AText);
+  if GenHandled then Exit;
+
   var GenBase, GenArgs: string;
   if SplitGenericTypeReceiver(AReceiverExpr, GenBase, GenArgs) and GenBase.Contains('.') then
   begin
@@ -12054,7 +13336,7 @@ begin
   //     already answered. Known gap: a unit-level var of the name found by
   //     TypeOfOrdinaryName wins over a nearer class METHOD of the name.
   var FnText: string;
-  Result:= TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText);
+  Result:= TypeOfFunctionResult(ACallRef, AReceiverExpr, FnText, True);
   if (Result > 0) or ((AText.Text = '') and (FnText <> '')) then AText.Text:= FnText;
   if Result > 0 then Exit;
 
@@ -13833,15 +15115,11 @@ begin
       AddMethodsOnTypeChain(AOwnerType, Name, Matches);
       if Matches.Count > 0 then
       begin
-        { a project generic METHOD: only a result that IS one of its own parameters (bound at the site) }
+        { a project generic METHOD: only a result that names one of its own parameters (bound at the site) --
+          the parameter itself, or (2.2 X8) a generic instance of it, `TList<T>` }
         for var M: TSymbol in Matches do
-        begin
-          var MP: TArray<string>:= GenericParamNames(M.GenericParams);
-          var Bare: Boolean:= False;
-          for var N: string in MP do
-            Bare:= Bare or SameText(Trim(SignatureReturnType(M.Signature)), N);
-          if not Bare then Exit;
-        end;
+          if not TypeTextNamesParam(Trim(SignatureReturnType(M.Signature)), GenericParamNames(M.GenericParams)) then
+            Exit;
         var Owner: TSymbol:= SymbolById(Matches[0].ParentId);
         var OwnerParams: TArray<string>:= GenericParamNames(Owner.GenericParams);
         var Blank: TArray<string>;
@@ -13875,6 +15153,103 @@ begin
   if IdA <> IdB then Exit;
   AText := Sub;
   Result:= DerefPointerAlias(IdA);
+end;
+
+function TCallResolver.TypeOfGenericChain(const ACallRef: TReference; const AReceiverExpr: string;  // dl:ok too-many-exit-points@ae57 -- REVIEWED 2026-12-21 v220 X8: one decline per unprovable step (shape, untyped prefix, no owner text, no oracle answer, site generic, other type at the owner, shadowed name; 8)
+  out AHandled: Boolean; out AText: TRcvTypeText): Int64;
+var
+  Prefix, SegName, SegArgs: string;
+  OwnerText               : TRcvTypeText;
+
+  { the text names a generic parameter of the site's scope: no type here }
+  function NamesSiteGeneric(const AType: string): Boolean;
+  begin
+    Result:= False;
+    for var Part: string in AType.Split(['<', '>', ',', ' '], TStringSplitOptions.ExcludeEmpty) do
+      Result:= Result or ScopeNamesGeneric(ACallRef.EnclosingSymbolId, LowerCase(Part));
+  end;
+
+  { a library type text: its leaf, the argument group riding to the oracle }
+  procedure TakeLibraryText(const AType: string);
+  begin
+    AHandled  := True;
+    AText.Text:= NormalizeTypeLeaf(AType);
+    if AType.Contains('<') then AText.Args:= Copy(AType, Pos('<', AType), MaxInt);
+  end;
+
+  { the LIBRARY owner's type text: a typed value's declared text, a library function's result (`GlobalContainer`),
+    or a name that reads as a type (`TCollections.CreateList<T>`; AIsValue False); '' none }
+  function LibraryOwner(out AOwnerFile: Int64; out AIsValue: Boolean): string;
+  begin
+    Result    := '';
+    AIsValue  := True;
+    AOwnerFile:= ACallRef.FileId;
+    if (Length(FExtraStores) = 0) or (OwnerText.Pending <> '') then Exit;
+    if (OwnerText.Text <> '') and (OwnerText.Head = '') then
+    begin
+      Result:= OwnerText.Text + OwnerText.Args;
+      if OwnerText.DeclFile > 0 then AOwnerFile:= OwnerText.DeclFile;
+    end
+    else if (OwnerText.Head <> '') and IsValidIdent(OwnerText.Head) then
+    begin
+      Result:= LibraryFunctionResultText(ACallRef, OwnerText.Head);
+      if (Result = '') and CastHeadReadsAsType(OwnerText.Head) then
+      begin
+        Result  := OwnerText.Head;
+        AIsValue:= False;
+      end;
+    end;
+  end;
+
+begin
+  Result  := 0;
+  AHandled:= False;
+  AText   := Default(TRcvTypeText);
+  if not SplitGenericChain(AReceiverExpr, Prefix, SegName, SegArgs) or ((SegArgs = '') and not Prefix.Contains('<')) then
+    Exit;
+  var OwnerType: Int64:= TypeReceiver(ACallRef, Prefix, OwnerText);
+  if OwnerType > 0 then
+  begin
+    if SegArgs = '' then
+    begin
+      { a plain member after a generic step (`M.Make<TOrder>.Name`): the selector walk on the owner's type }
+      Result  := TypeOfSelectorChain(ACallRef, SegName, AText, OwnerType);
+      AHandled:= (Result > 0) or (AText.Text <> '');
+      Exit;
+    end;
+    var StepText: string;
+    Result:= GenericCallStep(ACallRef, OwnerType, OwnerText, SegName + SegArgs, StepText);
+    if Result > 0 then
+    begin
+      AHandled  := True;
+      AText.Text:= NormalizeTypeLeaf(StepText);
+    end
+    else if StepText.Contains('<') and not StepText.StartsWith('^') and not NamesSiteGeneric(StepText) then
+      TakeLibraryText(StepText); { `MakeList<TOrder>` -> TList<TOrder>, a library generic instance }
+    Exit;
+  end;
+  var OwnerFile: Int64;
+  var IsValue  : Boolean;
+  var Owner    : string:= LibraryOwner(OwnerFile, IsValue);
+  if Owner = '' then Exit;
+  var Explicit: TArray<string>:= if SegArgs = '' then nil else SplitTypeArgList(Copy(SegArgs, 2, Length(SegArgs) - 2));
+  var Substituted: Boolean;
+  var Sub: string:= FOracle.GenericMemberResultText(Owner, SegName, FileUsesUnits(OwnerFile), Explicit, Substituted);
+  { an untypable step on a VALUE is untyped -- never the generic TYPE `Owner.Name<..>` kind 14 would read, unless
+    the step itself reads as a nested type name (`TInner<T>`) }
+  AHandled:= IsValue and not CastHeadReadsAsType(SegName);
+  if (Sub = '') or Sub.StartsWith('^') or NamesSiteGeneric(Sub) then Exit;
+  var Id: Int64:= ResolveTypeNameToSymbol(Sub, ACallRef.FileId);
+  if Substituted and (Id > 0) then
+  begin
+    if (OwnerFile <> ACallRef.FileId) and (ResolveTypeNameToSymbol(Sub, OwnerFile) <> Id) then Exit;
+    AHandled  := True;
+    AText.Text:= NormalizeTypeLeaf(Sub);
+    Exit(DerefPointerAlias(Id));
+  end;
+  { a project type of the name is not the library's: undecided }
+  if (Id > 0) or ProjectDeclaresTypeName(LowerCase(NormalizeTypeLeaf(Sub))) then Exit;
+  TakeLibraryText(Sub);
 end;
 
 function TCallResolver.ProjectDeclaresTypeName(const ALc: string): Boolean;
@@ -14369,7 +15744,48 @@ begin
   Result:= Step;
 end;
 
-function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@5dcf, cyclomatic-complexity@6b99, cognitive-complexity@9c89 -- one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
+function TCallResolver.HelperChainText(const ASite: TReference; const AHead, AExpr: string; AElement: Boolean): string;
+var
+  Segs    : TArray<string>;
+  HasParen: Boolean;
+  Decl    : TSymbol;
+  Name    : string ;
+  IsCall  : Boolean;
+  StepFile : Int64;
+  StepScope: Int64;
+begin
+  Result:= '';
+  if not SplitChainSegments(AExpr, Segs, HasParen) or (Length(Segs) < 2) or not SameText(Segs[0], AHead) then Exit;
+  var Text: string:= ValueDeclaredText(ASite, AHead, True, Decl);
+  if (Decl.Id <= 0) or (Decl.Kind in METHOD_KINDS) or not IsValidIdent(Text, True)
+     or not TypeTextSameAt(Text, Decl.FileId, Decl.ParentId, ASite.FileId, ASite.EnclosingSymbolId) then Exit;
+  var TextFile: Int64:= Decl.FileId;
+  var SiteUses: TArray<string>:= FileUsesUnits(ASite.FileId);
+  for var K: Integer:= 1 to High(Segs) do
+  begin
+    { a project type's members are ChainDeclaredText's; this walk is for the types the project only helps or uses }
+    if not ReadMemberSegment(Segs[K], Name, IsCall) or (ResolveTypeNameToSymbol(Text, TextFile) > 0) then Exit;
+    var Last: Boolean:= K = High(Segs);
+    var Next: string:= '';
+    var Helper: Int64:= ActiveTypeHelper(ASite, Text);
+    if Helper > 0 then
+    begin
+      Next:= ChainMemberText(Helper, Name, IsCall, StepFile, StepScope);
+      if (Next <> '') and Last and AElement then
+        Next:= CollectionElementOfText(Next, StepFile, StepScope, ASite.FileId, ASite.EnclosingSymbolId)
+      else if (Next <> '') and not TypeTextSameAt(Next, StepFile, StepScope, ASite.FileId, ASite.EnclosingSymbolId) then
+        Next:= '';
+    end
+    else if Length(FExtraStores) > 0 then
+      Next:= FOracle.MemberResultText(Text, Name, FileUsesUnits(TextFile), SiteUses, Last and AElement);
+    if (Next = '') or (not Last and Next.Contains('<')) then Exit;
+    Text    := Next;
+    TextFile:= ASite.FileId; { each step's text names its type at the site, so the next step reads it there }
+  end;
+  Result:= Text;
+end;
+
+function TCallResolver.DecideInlineInitType(const ADecl: TSymbol): string;  // dl:ok too-many-exit-points@a4e7, cyclomatic-complexity@de85, cognitive-complexity@92d5 -- REVIEWED 2026-12-21 v220 X5: + the one-line string form (Copy of a string, a sum led by a string), one more Exit and the nested StringExprText; one Exit per initializer form (for-in, as, index, call), each a decision with its own result (REVIEWED 2026-12-13 L-OPAQUE-REST: +1 Exit for the parenless project-function form; 2026-12-16 EXT170-A: + the library-member form, no new Exit); REVIEWED 2026-12-17 INT-170: one Exit per initializer form (for-in, as, index, call, library member, chain), each a decision with its own result; EXT170-B added the chain form; REVIEWED 2026-12-17 INT-170: one branch per initializer form, read top to bottom; EXT170-B added the chain form
 var
   Lines: TStringList;
   IsFor: Boolean    ;
@@ -14430,11 +15846,63 @@ var
       end
       else if ProjectResultTypes(Text) then Exit(Text);
       if Text = '' then Result:= ChainLibraryText(Site, Head, Expr, IsFor);
+      if (Text = '') and (Result = '') then Result:= HelperChainText(Site, Head, Expr, IsFor); { 2.2 X5 }
     finally
       FWith.Stats       := Saved;
       FIndexDefaultProp := SavedProp;
       FIndexDefaultOwner:= SavedOwner;
     end;
+  end;
+
+  { 2.2 X5: a one-line value that is a string whatever else it holds -- the intrinsic `Copy(T, ..)` of a string T,
+    or a sum whose first operand is a string literal, a string value or a helper chain giving a string. '' otherwise
+    (a project or class-chain `Copy` declines; the operand after the first `+` is not read). }
+  function StringExprText(const ARhs: string; ACol: Integer): string;
+  const
+    STRING_TYPES = '|string|unicodestring|ansistring|widestring|';
+    COPY_HEAD    = 'copy(';
+  var
+    Decl: TSymbol;
+  begin
+    Result:= '';
+    if not ARhs.EndsWith(';') then Exit;
+    var Body: string:= Trim(Copy(ARhs, 1, Length(ARhs) - 1));
+    var Site: TReference:= Default(TReference);
+    Site.FileId           := ADecl.FileId;
+    Site.EnclosingSymbolId:= ADecl.ParentId;
+    Site.StartLine        := ADecl.StartLine;
+    Site.StartCol         := ACol;
+    { the first operand: up to the first `+` or `,` outside quotes and brackets }
+    var IsCopy: Boolean:= StartsText(COPY_HEAD, Body) and IsOneParenGroup(Copy(Body, Length(COPY_HEAD), MaxInt))
+                          and not InlineInitHeadIsValue(Site, Copy(Body, 1, Length(COPY_HEAD) - 1));
+    var From: Integer:= if IsCopy then Length(COPY_HEAD) + 1 else 1;
+    var Stop: Char:= if IsCopy then ',' else '+';
+    var Depth: Integer:= 0;
+    var Quoted: Boolean:= False;
+    var At: Integer:= 0;
+    for var I: Integer:= From to Length(Body) do
+    begin
+      var C: Char:= Body[I];
+      if C = '''' then Quoted:= not Quoted
+      else if Quoted then Continue
+      else if CharInSet(C, ['(', '[']) then Inc(Depth)
+      else if CharInSet(C, [')', ']']) then Dec(Depth)
+      else if (C = Stop) and (Depth = 0) then
+      begin
+        At:= I;
+        Break;
+      end;
+    end;
+    var Operand: string:= if At > From then Trim(Copy(Body, From, At - From)) else '';
+    if Operand = '' then Exit;
+    if not IsCopy and CharInSet(Operand[1], ['''', '#']) then Exit('string');
+    var Dot: Integer:= Pos('.', Operand);
+    var Head: string:= if Dot > 0 then Copy(Operand, 1, Dot - 1) else Operand;
+    if not IsValidIdent(Head) then Exit;
+    Decl:= Default(TSymbol);
+    var Text: string:= if Dot > 0 then HelperChainText(Site, Head, Operand, False) else ValueDeclaredText(Site, Head, False, Decl);
+    if (Decl.Id = ADecl.Id) and (Dot = 0) then Exit;
+    if STRING_TYPES.Contains('|' + LowerCase(Text) + '|') then Result:= Text;
   end;
 
 begin
@@ -14479,6 +15947,11 @@ begin
     var DefTail: string:= Trim(Copy(DefArg, CloseAt + 1, MaxInt));
     if (DefType <> '') and IsIdentChain(DefType.Split(['.'])) and ((DefTail = '') or DefTail.StartsWith(';')) then
       Exit(DefType);
+  end;
+  if AssignAt > 0 then
+  begin
+    var StrText: string:= StringExprText(DefRhs, AssignAt + Length(':=')); { 2.2 X5 }
+    if StrText <> '' then Exit(StrText);
   end;
   var CastType: string;
   if ParseAsInit(Lines, ADecl, CastType) then
@@ -15881,6 +17354,20 @@ begin
   // typing answered 0 (a receiver that TYPED is a value, and a routine missing
   // from its type must not be looked up in a unit instead) and unless the
   // receiver resolves to exactly one unit that nothing nearer shadows.
+  { 4-. 2.2 X6 (b): the latest unit in uses order that declares the name declares a procedural VARIABLE
+    (ELowLevel.FreeAndNil after System.SysUtils): the call goes through it -- identity only, like rung 1c''. }
+  if (Rcv = '') and SameText(ACallRef.Kind, REF_KIND_CALL) then
+  begin
+    Target:= UsedUnitValueWinner(ACallRef);
+    if Target > 0 then
+    begin
+      Result.ReceiverTypeSymbolId:= 0;
+      Result.TargetSymbolId      := Target;
+      Result.Confidence          := 'certain';
+      Result.ValueOnly           := True;
+      Exit;
+    end;
+  end;
   Target:= if Rcv = '' then LookupUnitLevelRoutine(ACallRef.FileId, ACallRef.NameText, ACallRef.StartLine, ArgCount, ArgsKnown, Conf) else LookupUnitQualifiedRoutine(ACallRef, Rcv, TypeId, ArgCount, ArgsKnown, Conf);
   if Target > 0 then
   begin
@@ -15957,7 +17444,9 @@ begin
       FOracle.OwnUses:= nil;
     end;
     if Result.ExternalTarget <> '' then Result.ExternalKind:= FOracle.LastKind // D08 / D10 mark
-    else KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
+    else if not BindCompilerName(ACallRef, Rcv, Result) { 2.2 X3 / X4: a namespace segment, a System intrinsic }
+            and not ((Rcv = '') and BindBareIntrinsic(ACallRef, TypeId, Result)) then { 2.2 X6 (c): `Length(S)` }
+      KeepStoredExternal(ACallRef, Result); { 1.52 EXTR: no library store -> keep, never clear }
     AdoptCopyAnswer(ACallRef, ArgCount, ArgsKnown, Result); { 1.67 COND-ORACLE: an answer from a project copy is local }
     { BindHead typed a head the project could not: that text is the fact now. }
     if (Result.ReceiverTypeText = '') and (RcvType.Text <> '') then
@@ -16427,6 +17916,139 @@ begin
   Result:= FOracle.IsForInIntrinsicType(Trim(ATypeText), FileUsesUnits(AFileId));
 end;
 
+{ 2.2 X3: True when AText is identifiers joined by single dots and nothing else (`X2.Lib`). }
+function IsDottedIdent(const AText: string): Boolean;
+begin
+  Result:= (AText <> '') and IsIdentStart(AText[1]);
+  for var i: Integer:= 2 to Length(AText) do
+    if AText[i] = '.' then
+    begin
+      if (i = Length(AText)) or not IsIdentStart(AText[i + 1]) then Exit(False);
+    end
+    else if not IsIdentPart(AText[i]) then Exit(False);
+end;
+
+const
+  { 2.2 X4: compiler intrinsics written as `System.Name` that System.pas declares nowhere (compiler magic).
+    A routine System.pas DOES declare (`Move`, `UniqueString`) is not here: a library index binds it. }
+  SYSTEM_INTRINSICS: array[0..53] of string = (
+    'Abs', 'Addr', 'Assert', 'Assigned', 'AtomicCmpExchange', 'AtomicDecrement', 'AtomicExchange',
+    'AtomicIncrement', 'Break', 'Chr', 'Concat', 'Continue', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose',
+    'Exclude', 'Exit', 'FillChar', 'Finalize', 'GetTypeKind', 'Halt', 'HasWeakRef', 'Hi', 'High', 'Inc',
+    'Include', 'Initialize', 'Insert', 'IsConstValue', 'IsManagedType', 'Length', 'Lo', 'Low', 'New', 'Odd',
+    'Ord', 'Pi', 'Pred', 'ReturnAddress', 'Round', 'SetLength', 'SetString', 'SizeOf', 'Slice', 'Sqr', 'Str',
+    'Succ', 'Swap', 'Trunc', 'TypeHandle', 'TypeInfo', 'Val');
+
+function TCallResolver.BindCompilerName(const ACallRef: TReference; const ARcv: string;
+  var AEdge: TCallEdge): Boolean;
+begin
+  Result:= False;
+  if (AEdge.TargetSymbolId <> 0) or not IsDottedIdent(ARcv) then Exit;
+  if not (SameText(ACallRef.Kind, REF_KIND_CALL) or SameText(ACallRef.Kind, 'member-access')) then Exit;
+  { X4: `System.Length(S)` -- the call and its member-access twin. }
+  if SameText(ARcv, 'System') then
+    for var Name: string in SYSTEM_INTRINSICS do
+      if SameText(Name, ACallRef.NameText) then
+      begin
+        AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
+        AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
+        Exit(True);
+      end;
+  { X3: a segment of a dotted unit name is a member-access with no call twin; the dotted name so far must be a
+    unit the file names -- in its uses clause, or itself -- or a namespace prefix of one. }
+  if not SameText(ACallRef.Kind, 'member-access') then Exit;
+  var Dotted: string:= ARcv + '.' + ACallRef.NameText;
+  var Lc: string:= LowerCase(Dotted);
+  var Own: string:= LowerCase(ChangeFileExt(ExtractFileName(FStore.GetFilePath(ACallRef.FileId)), ''));
+  for var U: string in FileOwnUses(ACallRef.FileId) + [Own] do
+    if (U = Lc) or U.StartsWith(Lc + '.') then
+    begin
+      AEdge.ExternalTarget:= Dotted;
+      AEdge.ExternalKind  := EXTERNAL_KIND_NAMESPACE;
+      Exit(True);
+    end;
+end;
+
+{ 2.2 X6 (c): an unresolved uses entry in an Embarcadero namespace (or its pre-XE2 bare name) re-declares no compiler
+  intrinsic; any other unresolved unit may. }
+function IsEmbarcaderoUnitName(const ALc: string): Boolean;
+const
+  PREFIXES: array[0..12] of string = ('system.', 'winapi.', 'vcl.', 'data.', 'firedac.', 'xml.', 'soap.', 'web.',
+    'rest.', 'fmx.', 'datasnap.', 'bde.', 'ibx.');
+  BARE: string = '|windows|messages|sysutils|classes|variants|graphics|controls|forms|dialogs|stdctrls|extctrls|' +
+    'comctrls|math|strutils|dateutils|types|typinfo|activex|comobj|shellapi|shlobj|registry|inifiles|syncobjs|' +
+    'contnrs|db|menus|buttons|grids|imglist|commctrl|richedit|multimon|wininet|zlib|sysconst|rtlconsts|uitypes|' +
+    'printers|clipbrd|jpeg|pngimage|mmsystem|winsock|winsock2|ansistrings|widestrings|character|ioutils|rtti|';
+begin
+  Result:= ContainsStr(BARE, '|' + ALc + '|');
+  for var P: string in PREFIXES do
+    Result:= Result or ALc.StartsWith(P);
+end;
+
+function TCallResolver.BindBareIntrinsic(const ACallRef: TReference; ATypeId: Int64; var AEdge: TCallEdge): Boolean;
+begin
+  Result:= False;
+  if (AEdge.TargetSymbolId <> 0) or not SameText(ACallRef.Kind, REF_KIND_CALL) then Exit;
+  var Name: string:= '';
+  for var N: string in SYSTEM_INTRINSICS do
+    if SameText(N, ACallRef.NameText) then Name:= N;
+  if Name = '' then Exit;
+  var Lc: string:= LowerCase(Name);
+  { an ancestor the index does not hold, or a member of the chain, may own the name }
+  if (ATypeId > 0) and (SymbolById(ATypeId).Kind not in [skUnit, skProgram, skPackage])
+     and ((FirstUnresolvedAncestorName(ATypeId) <> '') or ChainDeclaresName(ATypeId, Name)) then Exit;
+  var Host: Int64:= RefUnitFile(ACallRef.FileId);
+  if UnitDeclares(Host, Lc, True) then Exit;
+  for var Slot: TUsesSlot in UsesSlotsOf(Host) do
+  begin
+    var Declares: Boolean:= if Slot.Target > 0 then UnitDeclares(Slot.Target, Lc, True)
+                            else not IsEmbarcaderoUnitName(Slot.Name) and UnresolvedMayDeclare(Slot.Name, Lc);
+    if Declares then Exit;
+  end;
+  AEdge.ExternalTarget:= INTRINSIC_SYSTEM_PREFIX + Name;
+  AEdge.ExternalKind  := EXTERNAL_KIND_INTRINSIC;
+  Result:= True;
+end;
+
+function TCallResolver.UsedUnitValueWinner(const ACallRef: TReference): Int64;
+var
+  Syms: TList<TSymbol>;
+begin
+  Result:= 0;
+  var Lc: string:= LowerCase(ACallRef.NameText);
+  if not FNameToUnitValues.TryGetValue(Lc, Syms) then Exit;
+  var Values: TArray<TSymbol>:= Syms.ToArray;
+  { rung 1 of LookupUnitLevelRoutine: an own-unit routine answers alone }
+  if FNameToRoutines.TryGetValue(Lc, Syms) then
+    for var S: TSymbol in Syms do
+      if DeclInRefUnit(S.FileId, ACallRef.FileId) then Exit;
+  var Host: Int64:= RefUnitFile(ACallRef.FileId);
+  var Line: Integer:= if Host <> ACallRef.FileId then MaxInt else ACallRef.StartLine;
+  if UnitDeclares(Host, Lc, True) then Exit; { an own-unit value or type is not this rung's }
+  var Slots: TArray<TUsesSlot>:= UsesSlotsOf(Host);
+  for var I: Integer:= High(Slots) downto 0 do
+  begin
+    if Slots[I].Line > Line then Continue; { the implementation uses, for a site above them }
+    if Slots[I].Target = 0 then
+    begin
+      if UnresolvedMayDeclare(Slots[I].Name, Lc) then Exit;
+      Continue;
+    end;
+    if not UnitDeclares(Slots[I].Target, Lc, True) then Continue;
+    { the latest declaring unit decides: one interface variable wins, a routine or type ends the search }
+    var Hits: Integer:= 0;
+    var Hit : Int64  := 0;
+    for var V: TSymbol in Values do
+      if (UnitFileOfDecl(V.FileId) = Slots[I].Target) and not SameText(V.Section, 'implementation') then
+      begin
+        Inc(Hits);
+        Hit:= V.Id;
+      end;
+    if (Hits = 1) and (SymbolById(Hit).Kind = skVarDecl) then Result:= Hit;
+    Exit;
+  end;
+end;
+
 function TCallResolver.ForInIntrinsicTarget(const ARef: TReference; const ARcv: string;
   const ARcvType: TRcvTypeText): string;
 begin
@@ -16779,12 +18401,19 @@ begin
 end;
 function TCallResolver.LookupLibraryTypeHelper(const ACallRef: TReference; const ATypeText: string;
   AArgCount: Integer; AArgsKnown: Boolean; out AConfidence: string): Int64;
+begin
+  Result     := 0;
+  AConfidence:= '';
+  var Active: Int64:= ActiveTypeHelper(ACallRef, ATypeText);
+  if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+end;
+
+function TCallResolver.ActiveTypeHelper(const ACallRef: TReference; const ATypeText: string): Int64;
 var
   Helpers: TArray<THelperEdge>;
   Active : Int64;
 begin
-  Result     := 0;
-  AConfidence:= '';
+  Result:= 0;
   if not IsValidIdent(ATypeText) then Exit;
   var Lc: string:= LowerCase(ATypeText);
   if not FLibTypeHelpers.TryGetValue(Lc, Helpers) then
@@ -16803,7 +18432,7 @@ begin
     if Active > 0 then Exit; // a second helper in scope: which one is active rests on uses order
     Active:= Helper.Id;
   end;
-  if Active > 0 then Result:= LookupMethodOnType(Active, ACallRef.NameText, AArgCount, AArgsKnown, AConfidence);
+  Result:= Active;
 end;
 
 end.

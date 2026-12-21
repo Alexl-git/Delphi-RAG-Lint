@@ -98,6 +98,15 @@ procedure PmProbeModule(var pInfo: TPmModuleInfo; const pTimeouts: TPmTimeouts);
 function PmResolveModule(const pKind, pExeDir, pManifestPath: string; const pTimeouts: TPmTimeouts;
   out pInfo: TPmModuleInfo): Boolean;
 
+/// <summary>The status of a module kind, from a table: every kind that ships is "experimental" in 2.x (the whole data-module
+/// feature is opt-in), paradox says why ("generated fixture only"), fake is "test-only".</summary>
+/// <param name="pKind">The module kind (case-insensitive).</param>
+/// <returns>The status text; "experimental" for a kind the table does not name.</returns>
+function PmModuleStatus(const pKind: string): string;
+
+/// <summary>The known kinds with their status (data modules --json: known_kinds).</summary>
+/// <returns>A new array of {kind, status}; the caller owns it.</returns>
+function PmKnownKindsJson: TJSONArray;
 /// <summary>The JSON of a module (data modules --json).</summary>
 /// <param name="pInfo">The module.</param>
 /// <returns>A new object; the caller owns it.</returns>
@@ -296,12 +305,40 @@ begin
   Result := False;
 end;
 
+const
+  KNOWN_KINDS: array[0..4] of record Kind, Status: string end = (
+    (Kind: 'csv'; Status: 'experimental'),
+    (Kind: 'excel'; Status: 'experimental (read only; .xlsx workbooks)'),
+    (Kind: 'firebird'; Status: 'experimental'),
+    (Kind: 'paradox'; Status: 'experimental (generated fixture only; needs an installed BDE)'),
+    (Kind: 'fake'; Status: 'test-only'));
+
+function PmModuleStatus(const pKind: string): string;
+begin
+  Result := 'experimental';
+  for var VKnown in KNOWN_KINDS do
+    if SameText(VKnown.Kind, pKind) then
+      Exit(VKnown.Status);
+end;
+
+function PmKnownKindsJson: TJSONArray;
+begin
+  Result := TJSONArray.Create;
+  for var VKnown in KNOWN_KINDS do
+  begin
+    var VItem := TJSONObject.Create;
+    VItem.AddPair('kind', VKnown.Kind);
+    VItem.AddPair('status', VKnown.Status);
+    Result.AddElement(VItem);
+  end;
+end;
 function PmModuleInfoToJson(const pInfo: TPmModuleInfo): TJSONObject;
 var
   VDriver: TJSONObject;
 begin
   Result := TJSONObject.Create;
   Result.AddPair('kind', pInfo.Kind);
+  Result.AddPair('status', PmModuleStatus(pInfo.Kind));
   Result.AddPair('path', pInfo.Path);
   Result.AddPair('rule', pInfo.Rule);
   Result.AddPair('usable', TJSONBool.Create(pInfo.Usable));

@@ -83,6 +83,7 @@ type
       procedure InlineInfoKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure FindUsagesKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure SymbolSearchKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
+      procedure FindCommandKey(const pContext: IOTAKeyContext; pKeyCode: TShortCut; var pBindingResult: TKeyBindingResult);
       procedure QuickFixUsesKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure ReverseCallTreeKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
       procedure ButterflyKey  (const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);
@@ -119,6 +120,8 @@ begin
   BindingServices.AddKeyBinding( [ShortCut(Ord('I'), [ssCtrl, ssAlt])], InlineInfoKey  , nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('F'), [ssCtrl, ssAlt])], FindUsagesKey  , nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('T'), [ssCtrl, ssAlt])], SymbolSearchKey, nil);
+  { 2.1 N49: Find Command popup. }
+  BindingServices.AddKeyBinding( [ShortCut(Ord('F'), [ssCtrl, ssAlt, ssShift])], FindCommandKey, nil);
   BindingServices.AddKeyBinding( [ShortCut(Ord('U'), [ssCtrl, ssAlt])], QuickFixUsesKey, nil);
   { Batch E Task 3a: fast access to the reverse call tree (Messages window),
     without going through the top drag-lint menu. }
@@ -201,6 +204,12 @@ procedure TDragLintKeyboardBinding.SymbolSearchKey(const Context: IOTAKeyContext
 begin
   InvokeSymbolSearch(nil);
   BindingResult:= krHandled;
+end;
+
+procedure TDragLintKeyboardBinding.FindCommandKey(const pContext: IOTAKeyContext; pKeyCode: TShortCut; var pBindingResult: TKeyBindingResult);
+begin
+  InvokeFindCommand(nil);
+  pBindingResult:= krHandled;
 end;
 
 procedure TDragLintKeyboardBinding.QuickFixUsesKey(const Context: IOTAKeyContext; KeyCode: TShortCut; var BindingResult: TKeyBindingResult);

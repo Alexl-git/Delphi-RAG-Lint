@@ -10,23 +10,23 @@ interface
 uses
   DRagLint.CLI.Common;
 
-/// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphify; --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
+/// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json, or with --format cypher as Cypher statements, or with --format obsidian as a Markdown vault.</summary>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify|cypher|obsidian (obsidian = a Markdown vault folder, --output &lt;dir&gt;, --force into a non-empty one; cypher = the graphify graph as Cypher statements, no --with-report); --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
 /// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
 /// certain call backs (EXTRACTED) and which rest on the name alone (INFERRED).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Common.WithLineEnd, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Graph.BackedPairs, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.Graph.GraphHtmlSource, DRagLint.CLI.Graph.GraphJsonSource, DRagLint.CLI.Graph.GraphMermaidSource (+25 more)</para>
+/// <para>Calls: ChangeFileExt, CharInSet, DRagLint.CLI.Common.WithLineEnd, DRagLint.CLI.Common.WriteStdoutDocument/1, DRagLint.CLI.Graph.BackedPairs, DRagLint.CLI.Graph.CommunityMapFor, DRagLint.CLI.Graph.CommunityNodesJson, DRagLint.CLI.Graph.DoGraph.SanitizeId, DRagLint.CLI.Graph.DoGraph.UnitName, DRagLint.CLI.Graph.GraphHtmlSource (+40 more)</para>
 /// <para>Returns: 2; 0; RenderGraphBundle(Dot.Render, AArgs.RenderDir, 'Unit Graph' + (if RootSubstr &lt;&gt; '' then ' ' + RootSubstr else ''))</para>
-/// <para>Complexity: 23 (cyclomatic, outer body), 123 lines (full implementation)</para>
+/// <para>Complexity: 48 (cyclomatic, outer body), 190 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Common.WithLineEnd"/>
 /// <seealso cref="DRagLint.CLI.Common.WriteStdoutDocument"/>
 /// <seealso cref="DRagLint.CLI.Graph.BackedPairs"/>
-/// <seealso cref="DRagLint.CLI.Graph.DoGraph.SanitizeId"/>
-/// <seealso cref="DRagLint.CLI.Graph.DoGraph.UnitName"/>
+/// <seealso cref="DRagLint.CLI.Graph.CommunityMapFor"/>
+/// <seealso cref="DRagLint.CLI.Graph.CommunityNodesJson"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoGraph(const AArgs: TArgs): Integer;
@@ -95,24 +95,25 @@ function DoTodos(const AArgs: TArgs): Integer;
 implementation
 
 uses
-  DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes,
+  Data.DB, DRagLint.Core.Model, Winapi.Windows, DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, // dl:unit System.Classes accepted -- dupIgnore is the duplicate-handling const that travels with the TStringList this unit fills
   System.IOUtils, System.NetEncoding, System.JSON, System.StrUtils, System.DateUtils,
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher, DRagLint.Graph.Obsidian, DRagLint.CLI.Communities, DRagLint.CLI.GraphInteractive, DRagLint.Graph.Rationale, DRagLint.Index.Manifest;
 
 // --- graph ------------------------------------------------------------------
 
 { The graph documents are TTextSources (row by row): the unit graph of a platform-library index has millions of edges,
   past the 2^30 characters one string concatenation can make. ARows must outlive the source. }
 
-{ The drag-lint.graph/1 object; ARows = one JSON object per edge, ATextNodes = the members of GraphTextNodesJson. }
-function GraphJsonSource(ARows: TStringList; const ATextNodes: string): TTextSource;
+{ The drag-lint.graph/1 object; ARows = one JSON object per edge, ATextNodes = the members of GraphTextNodesJson, AUnitNodes = the
+  "nodes" member of graph --communities ('' = none). }
+function GraphJsonSource(ARows: TStringList; const ATextNodes: string; const AUnitNodes: string = ''): TTextSource;
 var
   TextNodes: string;
 begin
-  TextNodes:= ATextNodes;
+  TextNodes:= AUnitNodes + ATextNodes;
   Result:= procedure(const pEmit: TTextEmit)
     begin
       pEmit('{"schema":"drag-lint.graph/1","edges":[');
@@ -227,15 +228,93 @@ begin
   if Result <> nil then Writeln(ErrOutput, Result.Summary);
 end;
 
-{ graph --format graphify. The report file is written beside the graph, so the two travel together. }
-function WriteGraphify(const AArgs: TArgs): Integer;
+{ graph --communities: the map unit -> community, nil without the flag. AFailed = True (and the reason on stderr) when the index gives none;
+  the caller owns the map. }
+function CommunityMapFor(const AArgs: TArgs; out AFailed: Boolean): TDictionary<string, Integer>;
+begin
+  Result:= nil;
+  AFailed:= False;
+  if not AArgs.GraphCommunities then Exit;
+  var Error: string;
+  Result:= UnitCommunityMap(AArgs.DbPath, Error);
+  if Result = nil then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --communities: ', Error);
+    AFailed:= True;
+  end;
+end;
+
+{ The "nodes" member of the json document: every unit of the edges with its community (-1 = none), in name order; ends with a comma. }
+function CommunityNodesJson(AUnits: TStringList; AMap: TDictionary<string, Integer>): string;
+begin
+  Result:= '"nodes":[';
+  for var i: Integer:= 0 to AUnits.Count - 1 do
+  begin
+    var Community: Integer;
+    if not AMap.TryGetValue(AUnits[i].ToLowerInvariant, Community) then Community:= -1;
+    Result:= Result + (if i = 0 then '' else ',') + '{"id":"' + JsonEscape(AUnits[i]) + '","community":' + IntToStr(Community) + '}';
+  end;
+  Result:= Result + '],';
+end;
+
+{ The whole document of one export: graphify JSON, or its Cypher form. }
+function RenderedDocument(const AGraph: TGraphifyExport; const AFormat: string): string;
+begin
+  var Builder: TStringBuilder:= TStringBuilder.Create;
+  try
+    AGraph.RenderTo(procedure(const pPiece: string) begin Builder.Append(pPiece); end);
+    Result:= if AFormat = 'cypher' then GraphifyToCypher(Builder.ToString) else Builder.ToString;
+  finally
+    Builder.Free;
+  end;
+end;
+
+{ graph --rationale-max: the cap as a number (0 = none); an empty flag is the default cap. }
+function RationaleMaxOf(const AArgs: TArgs; out AFault: string): Integer;
+begin
+  AFault:= '';
+  Result:= RATIONALE_MAX_DEFAULT;
+  if AArgs.GraphRationaleMax = '' then Exit;
+  Result:= StrToIntDef(AArgs.GraphRationaleMax, -1);
+  if Result < 0 then
+  begin
+    AFault:= '--rationale-max takes a number of notes, 0 or more (got "' + AArgs.GraphRationaleMax + '")';
+    Result:= RATIONALE_MAX_DEFAULT;
+  end;
+end;
+
+{ The text of the refusal of --rationale-max, '' when it is fine. }
+function RationaleMaxFault(const AArgs: TArgs): string;
+begin
+  RationaleMaxOf(AArgs, Result);
+end;
+
+{ Notes are masked unless --no-rationale-mask or the setting settings.rationaleMask = false (manifest or .drag-lint.json). }
+function RationaleMaskOn(const AArgs: TArgs): Boolean;
+begin
+  Result:= not AArgs.GraphNoMask;
+  if not Result then Exit;
+  try
+    Result:= TManifestIO.Load(ExtractFilePath(ParamStr(0)), GetCurrentDir).Settings.RationaleMask;
+  except
+    on Exception do Result:= True; { an unreadable manifest keeps the safe default }
+  end;
+end;
+
+{ graph --format graphify. The report file is written beside the graph, so the two travel together.
+  AFormat = cypher writes the same graph as Cypher statements instead of graphify JSON. }
+function WriteGraphify(const AArgs: TArgs; const AFormat: string = 'graphify'): Integer;  // dl:ok too-many-exit-points@b15e -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 const
   REPORT_FILE = 'GRAPH_REPORT.md';
   { graphify refuses a larger file unless GRAPHIFY_MAX_GRAPH_BYTES allows it. }
   READER_LIMIT = Int64(512) * 1024 * 1024;
 begin
-  var Fault: string:= if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
+  var Fault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+      '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else if RationaleMaxFault(AArgs) <> '' then RationaleMaxFault(AArgs)
+    else if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
       '--level takes unit or symbol (got "' + AArgs.GraphLevel + '")'
+    else if (AFormat = 'cypher') and AArgs.GraphReport then '--with-report needs --format graphify'
     else if AArgs.GraphReport and (AArgs.Output = '') then '--with-report writes ' + REPORT_FILE + ' beside the graph; it needs --output <file>'
     else '';
   if Fault <> '' then
@@ -256,12 +335,19 @@ begin
     Docs:= LoadDocLinks(AArgs);
     if Docs = nil then Exit(2);
   end;
+  var Unused: string;
   var Options: TGraphifyOptions;
   Options.Level:= if SameText(AArgs.GraphLevel, 'unit') then glUnit else glSymbol;
   Options.Root:= AArgs.RootForm;
   Options.NameFilter:= AArgs.Name;
   Options.WithMembers:= AArgs.GraphMembers;
   Options.Docs:= Docs;
+  var Failed: Boolean;
+  Options.Communities:= CommunityMapFor(AArgs, Failed);
+  if Failed then Exit(2);
+  Options.Rationale:= not SameText(AArgs.GraphRationale, 'none');
+  Options.RationaleMask:= RationaleMaskOn(AArgs);
+  Options.RationaleMax:= RationaleMaxOf(AArgs, Unused);
   var Graph: TGraphifyExport;
   try
     Graph:= TGraphifyExport.Create(AArgs.DbPath, Options);
@@ -270,17 +356,19 @@ begin
   end;
   try
     Writeln(ErrOutput, Graph.Summary);
+    var Document: string:= RenderedDocument(Graph, AFormat);
     if AArgs.Output = '' then
     begin
-      WriteStdoutDocument(Graph.RenderTo);
+      WriteStdoutDocument(Document);
       Exit(0);
     end;
-    WriteOutputFile(AArgs.Output, Graph.RenderTo);
+    WriteOutputFile(AArgs.Output, Document);
     Writeln('Wrote ', AArgs.Output);
     if TFile.GetSize(AArgs.Output) > READER_LIMIT then
       Writeln(ErrOutput, 'WARNING: the file is above 512 MiB, the default limit of graphify; use --name or --level unit');
   finally
     Graph.Free;
+    Options.Communities.Free;
   end;
   Result:= 0;
   if not AArgs.GraphReport then Exit;
@@ -296,6 +384,51 @@ begin
     ExtractFileName(AArgs.Output) + '`. Library code is left out of this page.' + sLineBreak + sLineBreak + '```text' + sLineBreak +
     Report.TrimRight + sLineBreak + '```' + sLineBreak);
   Writeln('Wrote ', ReportFile);
+end;
+
+{ graph --format obsidian --output <dir>: one Markdown note per unit with [[links]], the community as a tag (map as `drag-lint communities`; a failed map only drops the tags). }
+function WriteObsidianVault(const AArgs: TArgs): Integer;
+begin
+  var Fault: string:= if AArgs.Output = '' then '--format obsidian writes a folder; it needs --output <dir>'
+    else if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport or (AArgs.GraphDocs <> '') then
+      '--level, --root, --members, --with-report and --with-docs do not apply to --format obsidian'
+    else TObsidianVault.OutputFault(AArgs.Output, AArgs.ForceKill);
+  if Fault <> '' then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph ', Fault);
+    Exit(2);
+  end;
+  var Conn: TFDConnection:= TFDConnection.Create(nil);
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  var Vault: TObsidianVault:= TObsidianVault.Create;
+  var Error: string;
+  var Map: TDictionary<string, Integer>:= UnitCommunityMap(AArgs.DbPath, Error);
+  try
+    Vault.Communities:= Map;
+    ConnectReadOnly(Conn, AArgs.DbPath);
+    Q.Connection:= Conn;
+    Q.Sql.Text:= UnitEdgeSql(AArgs.Name <> '');
+    if AArgs.Name <> '' then Q.ParamByName('root').AsString:= '%' + AArgs.Name + '%';
+    Q.Open;
+    var FromPathField: TField:= Q.FieldByName('from_path');
+    var ToPathField: TField:= Q.FieldByName('to_path');
+    var FromIdField: TField:= Q.FieldByName('from_id');
+    var ToIdField: TField:= Q.FieldByName('to_id');
+    while not Q.Eof do
+    begin
+      Vault.AddEdge(ChangeFileExt(ExtractFileName(FromPathField.AsString), ''), FromPathField.AsString, FromIdField.AsInteger,
+        ChangeFileExt(ExtractFileName(ToPathField.AsString), ''), ToPathField.AsString, ToIdField.AsInteger);
+      Q.Next;
+    end;
+    Q.Close;
+    Writeln('Wrote ', Vault.WriteTo(AArgs.Output, Conn), ' notes to ', AArgs.Output);
+    Result:= 0;
+  finally
+    Map.Free;
+    Vault.Free;
+    Q.Free;
+    Conn.Free;
+  end;
 end;
 
 // v0.10: emit a unit-level dependency graph in Graphviz DOT or Mermaid
@@ -316,7 +449,12 @@ var
   Source     : TTextSource   ;
   Rows       : TStringList   ; { the edges of json / html / mermaid, one per row }
   Dot        : TDotGraph     ;
+  GraphMl    : TGraphMlWriter; { graphml: units and links, written at the end }
+  Communities: TDictionary<string, Integer>; { --communities: unit -> community; nil without the flag }
+  UnitNames  : TStringList   ; { --communities, json / html: the units of the edges, for the nodes member }
   Backed     : TDictionary<string, Boolean>; { BackedPairs }
+  Units      : TDictionary<string, Boolean>; { the unit names the graph draws (2.2 G15: where a note can hang) }
+  Notes      : TRationaleNotes;
   TextNodes  : TArray<TGraphTextNode>;
   TextEdges  : TArray<TGraphTextEdge>;
 
@@ -338,7 +476,12 @@ var
 begin
   Rows:= nil;
   Dot:= nil;
+  GraphMl:= nil;
+  Communities:= nil;
+  UnitNames:= nil;
   Backed:= nil;
+  Units:= nil;
+  Notes:= nil;
   if AArgs.DbPath = '' then
   begin
     Writeln('ERROR: graph requires --db');
@@ -350,22 +493,41 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
-  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify']) then
+  var RationaleFault: string:= if (AArgs.GraphRationale <> '') and not MatchText(AArgs.GraphRationale, ['on', 'none']) then
+      '--rationale takes on or none (got "' + AArgs.GraphRationale + '")'
+    else RationaleMaxFault(AArgs);
+  if RationaleFault <> '' then
   begin
-    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json or graphify');
+    Writeln(ErrOutput, 'ERROR: graph ', RationaleFault);
     Exit(2);
   end;
-  if Format = 'graphify' then Exit(WriteGraphify(AArgs));
-  if not MatchText(Format, ['dot', 'mermaid', 'json', 'html']) then
+  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify', 'cypher']) then
   begin
-    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphify (got "', Format, '")');
+    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, graphify or cypher');
+    Exit(2);
+  end;
+  if AArgs.GraphInteractive or (AArgs.GraphNodeLimit <> '') or (AArgs.GraphCommunityScope <> '') or (AArgs.GraphSymbolBudget <> '') then Exit(WriteInteractiveGraph(AArgs, Format)); { v210 G10, v220 G12 }
+  if Format = 'graphify' then Exit(WriteGraphify(AArgs));
+  if Format = 'cypher' then Exit(WriteGraphify(AArgs, Format));
+  if Format = 'obsidian' then Exit(WriteObsidianVault(AArgs));
+  if not MatchText(Format, ['dot', 'mermaid', 'json', 'html', 'graphml']) then
+  begin
+    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphml|graphify|cypher|obsidian (got "', Format, '")');
     Exit(2);
   end;
   if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport then
   begin
-    Writeln(ErrOutput, 'ERROR: graph --level, --root, --members and --with-report need --format graphify');
+    Writeln(ErrOutput, 'ERROR: graph --level, --root, --members and --with-report need --format graphify or cypher');
     Exit(2);
   end;
+  if AArgs.GraphCommunities and (Format = 'mermaid') then
+  begin
+    Writeln(ErrOutput, 'ERROR: graph --communities needs --format dot, json, html, graphml, graphify or cypher');
+    Exit(2);
+  end;
+  var Failed: Boolean;
+  Communities:= CommunityMapFor(AArgs, Failed);
+  if Failed then Exit(2);
   RootSubstr:= AArgs.Name;
 
   Conn:= TFDConnection.Create(nil);
@@ -375,12 +537,23 @@ begin
     Q   .Connection := Conn;
 
     Backed:= BackedPairs(Conn);
+    Units:= TDictionary<string, Boolean>.Create;
     Q.Sql.Text:= UnitEdgeSql(RootSubstr <> '');
     if RootSubstr <> '' then Q.ParamByName('root').AsString:= '%' + RootSubstr + '%';
     Q.Open;
 
-    if Format <> 'dot' then Rows:= TStringList.Create
+    if Format = 'graphml' then GraphMl:= TGraphMlWriter.Create
+    else if Format <> 'dot' then Rows:= TStringList.Create
     else Dot:= TDotGraph.Create('DragLintDeps'); { 1.69 SHOW-GRAPH: shared writer, one node per unit, "xN" = reference count }
+    if GraphMl <> nil then GraphMl.Communities:= Communities;
+    if Dot <> nil then Dot.LegendTitle:= if Communities <> nil then 'Communities' else 'Units';
+    if (Communities <> nil) and (Rows <> nil) then
+    begin
+      UnitNames:= TStringList.Create;
+      UnitNames.Sorted:= True;
+      UnitNames.Duplicates:= dupIgnore;
+      UnitNames.CaseSensitive:= True;
+    end;
 
     while not Q.Eof do
     begin
@@ -389,9 +562,30 @@ begin
       Weight  := Q.FieldByName('weight'   ).AsInteger;
       FromUnit:= UnitName(FromPath);
       ToUnit  := UnitName(ToPath  );
+      Units.AddOrSetValue(FromUnit, True);
+      Units.AddOrSetValue(ToUnit, True);
 
       var Word: string:= if Backed.ContainsKey(Q.FieldByName('from_id').AsString + '>' + Q.FieldByName('to_id').AsString) then 'certain' else 'name-only';
-      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)
+      if UnitNames <> nil then
+      begin
+        UnitNames.Add(FromUnit);
+        UnitNames.Add(ToUnit);
+      end;
+      if Dot <> nil then
+        for var Unit_ in [FromUnit, ToUnit] do
+          if Communities <> nil then
+          begin
+            var Community: Integer;
+            if Communities.TryGetValue(Unit_.ToLowerInvariant, Community) then Dot.AddNode(Unit_, 'community ' + IntToStr(Community), Unit_)
+            else Dot.AddNode(Unit_);
+          end;
+      if Format = 'dot' then Dot.AddWeightedEdge(FromUnit, ToUnit, Weight, Word)  // dl:ok string-if-chain@5812 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
+      else if Format = 'graphml' then
+      begin
+        var Inferred: Boolean;
+        var Score: Double:= DotEdgeConfidence(Word, Inferred);
+        GraphMl.AddLink(FromUnit, FromPath, ToUnit, ToPath, Weight, DotProvenanceName(Inferred), FormatFloat('0.00', Score, TFormatSettings.Invariant));
+      end
       else if Format = 'mermaid' then Rows.Add(System.SysUtils.Format('  %s --|%d|--> %s', [SanitizeId(FromUnit), Weight, SanitizeId(ToUnit)]))
       else
       begin
@@ -405,8 +599,34 @@ begin
       Q.Next;
     end;
 
-    if Format = 'dot' then Source:= Dot.RenderTo
-    else if Format = 'mermaid' then Source:= GraphMermaidSource(Rows)
+    { 2.2 (G15): rationale notes ride along in every format, on unless --rationale none }
+    if not SameText(AArgs.GraphRationale, 'none') then
+    begin
+      var CapNote: string;
+      var MaxFault: string;
+      var CapMax: Integer:= RationaleMaxOf(AArgs, MaxFault);
+      var Drawn: TList<TRationaleNote>:= TList<TRationaleNote>.Create;
+      try
+        for var Note: TRationaleNote in LoadRationaleNotes(Conn, RationaleMaskOn(AArgs)) do
+          if Units.ContainsKey(Note.UnitName) then Drawn.Add(Note);
+        Notes:= CapRationaleNotes(Drawn.ToArray, CapMax, CapNote);
+      finally
+        Drawn.Free;
+      end;
+      if CapNote <> '' then Writeln(ErrOutput, CapNote);
+    end;
+    if Format = 'dot' then  // dl:ok string-if-chain@e450 -- REVIEWED 2026-12-21 v210 INTLINT: a four-way output-format dispatch (dot / graphml / mermaid / json) whose branches have different bodies and side effects; a lookup table would need closures for no gain
+    begin
+      for var Note: TRationaleNote in Notes do
+        if Units.ContainsKey(Note.UnitName) then Dot.AddNote(Note.UnitName + ':' + IntToStr(Note.Line), Note.Marker + ': ' + Note.Text, Note.UnitName);
+      Source:= Dot.RenderTo;
+    end
+    else if Format = 'mermaid' then
+    begin
+      for var Line: string in RationaleMermaid(Notes, Units) do Rows.Add(Line);
+      Source:= GraphMermaidSource(Rows);
+    end
+    else if Format = 'graphml' then Source:= GraphMl.Source()
     else
     begin
       { E-PARITY-GRAPHIFY: the Markdown text nodes and their by-name links ride along. }
@@ -422,8 +642,10 @@ begin
           Docs.Free;
         end;
       end;
-      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson);
-      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges), Source);
+      var NoteJson: string:= RationaleJson(Notes, Units);
+      Source:= GraphJsonSource(Rows, GraphTextNodesJson(TextNodes, TextEdges) + DocJson + (if NoteJson = '' then '' else ',' + NoteJson),
+        if UnitNames <> nil then CommunityNodesJson(UnitNames, Communities) else '');
+      if Format = 'html' then Source:= GraphHtmlSource(Rows, GraphTextNodesHtml(TextNodes, TextEdges) + RationaleHtml(Notes, Units), Source);
     end;
 
     Result:= 0;
@@ -435,8 +657,12 @@ begin
     end
     else WriteStdoutDocument(WithLineEnd(Source));
   finally
+    Units.Free;
     Backed.Free;
     Dot.Free;
+    GraphMl.Free;
+    UnitNames.Free;
+    Communities.Free;
     Rows.Free;
     Q.Free;
     Conn.Free;

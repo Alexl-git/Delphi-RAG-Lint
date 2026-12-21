@@ -1,0 +1,8 @@
+# autodoc__run_doc_cap	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF01 AGREE run
+preview: a "Called from:" line is present	static+runtime	1	
+cap: line ends with "(+11 more)"	static+runtime	1	
+cap: exactly 5 named callers shown	static+runtime	1	
+cap: Caller01 shown (first)	static+runtime	1	
+cap: Caller05 shown (last kept)	static+runtime	1	
+cap: Caller06 NOT shown (past cap)	static+runtime	1	
+json: action = created	static+runtime	1	

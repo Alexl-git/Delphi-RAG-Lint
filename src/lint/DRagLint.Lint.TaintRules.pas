@@ -90,6 +90,7 @@ interface
 
 uses
   System.SysUtils
+  , System.Generics.Collections
   , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- the DF_* kind constants ARE the data_flows contract T0 put in the model; the walker compares exactly those
   , DRagLint.Core.Interfaces
   ;
@@ -335,6 +336,15 @@ type
     /// <summary>Evaluations cut at the walk-depth guard (TAINT_EVAL_DEPTH_CAP memo keys in flight
     /// plus nested row evaluations): that branch answers "unknown" (no hit), never a stack overflow.</summary>
     DepthCaps  : Integer;
+    /// <summary>2.1 N26: store reads of data_flows rows -- one per file of the scope (the prefetch)
+    /// plus one per routine read outside it (library, a non-SQLite store). Before 2.1 this was one per
+    /// routine and kind asked.</summary>
+    RowQueries : Integer;
+    /// <summary>2.1 N26B: data_flows queries the exception check's inner walk made (0 once it reads through the
+    /// outer walk's cache; before N26B it read every file again).</summary>
+    ExcQueries : Integer;
+    /// <summary>2.1 N26B: wall time of the exception check (inside ElapsedMs).</summary>
+    ExcMs      : Int64;
     /// <summary>Wall time of Check.</summary>
     ElapsedMs  : Int64  ;
     /// <summary>True when the project store has no data_flows table, or the table is empty
@@ -342,7 +352,7 @@ type
     /// stale-index note; no findings.</summary>
     StaleIndex : Boolean;
     /// <summary>The stats as the one stderr line the CLI prints under DRAGLINT_DEBUG.</summary>
-    /// <returns>`taint: sinks N, keys N, rows read N, library hops N, hits N, partial keys N, depth caps N, N ms`.</returns>
+    /// <returns>`taint: sinks N, keys N, rows read N, library hops N, hits N, partial keys N, depth caps N, row queries N, N ms`.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunTaintRules (DRagLint.CLI.pas)</para>
@@ -352,6 +362,68 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ToLine: string;
+  end;
+
+  /// <summary>The store reads a taint walk repeats, kept so a second walk over the same stores
+  /// (the exception-taint check's inner walk) does not read them again.</summary>
+  /// <remarks>
+  /// Holds only answers of read-only stores that do not depend on the taint configuration (symbols,
+  /// ancestors, callers, file paths and lines, per-file references, call edges, data_flows rows);
+  /// the walker's memo, sites and catalogue indexes stay per walker. Created by TTaintRules.Check,
+  /// lent to the inner walk, freed with the check. Not thread-safe.
+  /// </remarks>
+  TTaintReadCache = class
+  private
+    FSyms : TDictionary<Int64, TSymbol>;
+    FChildSyms : TDictionary<string, TSymbol>;
+    FAncestors : TDictionary<string, TArray<TTypeAncestor>>;
+    FDescNames : TDictionary<string, TArray<string>>;
+    FExactSyms : TDictionary<string, TArray<TSymbol>>;
+    FCallersOf : TDictionary<Int64, TArray<TResolvedCaller>>;
+    FFieldWrites : TDictionary<string, TArray<TDataFlowRow>>;
+    FGlobalWrites : TDictionary<string, TArray<TDataFlowRow>>;
+    FPaths : TDictionary<string, string>;
+    FLines : TDictionary<string, TArray<string>>;
+    FRefFiles : TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>;
+    FEdges : TDictionary<string, TArray<TCallEdge>>;
+    FEdgeRoutines : TDictionary<string, Boolean>;
+    FRoutineRows : TDictionary<string, TArray<TDataFlowRow>>;
+    FFileRows : TDictionary<Int64, TArray<TDataFlowRow>>;
+  public
+    /// <summary>Symbols by id * 2 + store.</summary>
+    property Syms : TDictionary<Int64, TSymbol> read FSyms;
+    /// <summary>Child symbols by store, parent and name.</summary>
+    property ChildSyms : TDictionary<string, TSymbol> read FChildSyms;
+    /// <summary>Transitive ancestors by store and class id.</summary>
+    property Ancestors : TDictionary<string, TArray<TTypeAncestor>> read FAncestors;
+    /// <summary>Descendant names by store and class name.</summary>
+    property DescNames : TDictionary<string, TArray<string>> read FDescNames;
+    /// <summary>Symbols by store and exact name.</summary>
+    property ExactSyms : TDictionary<string, TArray<TSymbol>> read FExactSyms;
+    /// <summary>Resolved callers by target id.</summary>
+    property CallersOf : TDictionary<Int64, TArray<TResolvedCaller>> read FCallersOf;
+    /// <summary>Field writers by store, name and owners.</summary>
+    property FieldWrites : TDictionary<string, TArray<TDataFlowRow>> read FFieldWrites;
+    /// <summary>Global writers by store and name.</summary>
+    property GlobalWrites : TDictionary<string, TArray<TDataFlowRow>> read FGlobalWrites;
+    /// <summary>File paths by store and file id.</summary>
+    property Paths : TDictionary<string, string> read FPaths;
+    /// <summary>Source lines by store and file id.</summary>
+    property Lines : TDictionary<string, TArray<string>> read FLines;
+    /// <summary>References of a file by site, per file key.</summary>
+    property RefFiles : TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>> read FRefFiles;
+    /// <summary>Call edges by store and reference id.</summary>
+    property Edges : TDictionary<string, TArray<TCallEdge>> read FEdges;
+    /// <summary>Enclosing routines whose edges are loaded.</summary>
+    property EdgeRoutines : TDictionary<string, Boolean> read FEdgeRoutines;
+    /// <summary>data_flows rows per routine and kind, as RowsOf answers.</summary>
+    property RoutineRows : TDictionary<string, TArray<TDataFlowRow>> read FRoutineRows;
+    /// <summary>All rows of the project routines of the prefetched files, by symbol id.</summary>
+    property FileRows : TDictionary<Int64, TArray<TDataFlowRow>> read FFileRows;
+    /// <summary>Constructor: creates the empty dictionaries.</summary>
+    constructor Create;
+    /// <summary>Frees the dictionaries.</summary>
+    destructor Destroy; override;
   end;
 
   /// <summary>The three taint rules over a store's data_flows facts.</summary>
@@ -426,14 +498,23 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
-                           const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>; static;
+                           const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>; overload; static;
+      /// <summary>As Check, over store reads held in ACache (the exception check's inner walk).</summary>
+      /// <param name="AStore">The project store (must not be nil), as in the first overload.</param>
+      /// <param name="ALibStore">The library store, or nil, as in the first overload.</param>
+      /// <param name="AScopeFileIds">files.id of the files being linted, as in the first overload.</param>
+      /// <param name="ACfg">The merged configuration.</param>
+      /// <param name="AStats">Counters for the trace line; zeroed on entry.</param>
+      /// <param name="ACache">Cache of the outer walk; not owned; nil = a private cache.</param>
+      /// <returns>The findings, as the first overload returns them.</returns>
+      class function Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
+                           const ACfg: TTaintConfig; out AStats: TTaintStats; const ACache: TTaintReadCache): TArray<TLintFinding>; overload; static;
   end;
 
 implementation
 
 uses
-  System.Generics.Collections
-  , DRagLint.V156.TAINTEXC  // dl:ok circular-uses@6213 -- REVIEWED LINTFIX-B 2026-11-27: implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
+  DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
   , System.JSON
   , System.IOUtils
@@ -537,6 +618,14 @@ var
   GMissingNoted: Boolean = False;
 
 type
+  { 2.1 N26: a call site of a routine's 'arg' rows -- the key ArgRowsAt groups them by. }
+  TArgSite = record
+    FileId: Int64;
+    Line  : Integer;
+    Col   : Integer;
+    class function Make(AFileId: Int64; ALine, ACol: Integer): TArgSite; static; inline;
+  end;
+
   { One source site reaching the point being evaluated. Path runs source-first. }
   THit = record
     Key    : string ;
@@ -608,6 +697,8 @@ type
   TTaintWalker = class  // dl:ok god-class@700f, high-response@700f, class-too-large@700f -- REVIEWED 2026-10-27: ONE demand-driven fixpoint; its fields are the per-run caches (refs, edges, symbols, rows, memo, stack) every slot evaluator shares, and its methods are the mutually recursive evaluators of plan section 4 (ref, call, slot, callers, field, global). Splitting them would hand the memo and the cycle stack a second owner.; REVIEWED 2026-12-09 LINTPERF2: the per-run read-through caches and the site memo are walker state the mutually recursive evaluators share (see god-class review on this line); moving them out would give the memo a second owner
   private
     FStores      : array[STORE_PROJECT..STORE_LIB] of ISymbolStore;
+    FCache       : TTaintReadCache;  { 2.1 N26B: the store reads; owned only when FOwnsCache }
+    FOwnsCache   : Boolean;
     FCfg         : TTaintConfig;
     FCat         : string;
     FStats       : TTaintStats;
@@ -615,11 +706,13 @@ type
     FStack       : TDictionary<string, Boolean>;
     FSites       : TDictionary<string, Boolean>;
     FSiteMemo    : TDictionary<string, TSummary>;  { 1.68 LINTPERF2: complete value-site answers of this round }
-    FRefs        : TDictionary<string, TArray<TReference>>;
-    FRefFiles    : TDictionary<string, Boolean>;
+    { 2.1 N26: refs of a file by site ((line shl 32) or col), per file key (file id * 2 + store), read once }
+    FRefFiles    : TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>;
+    { 2.1 N26: a routine's 'arg' rows by call site, per routine key (id * 2 + store), RowsOf order }
+    FArgSites    : TObjectDictionary<Int64, TDictionary<TArgSite, TArray<TDataFlowRow>>>;
     FEdges       : TDictionary<string, TArray<TCallEdge>>;
     FEdgeRoutines: TDictionary<string, Boolean>;
-    FSyms        : TDictionary<string, TSymbol>;
+    FSyms        : TDictionary<Int64, TSymbol>; { 2.1 N26: key id * 2 + store }
     FPaths       : TDictionary<string, string>;
     FLines       : TDictionary<string, TArray<string>>;
     FFolderTests : TDictionary<string, TArray<TFolderTest>>;  { FolderTestsOf, per routine }
@@ -628,6 +721,15 @@ type
     FAssignRx    : TRegEx;
     FValueRx     : TRegEx;
     FRoutineRows : TDictionary<string, TArray<TDataFlowRow>>;
+    { 2.1 N26: every data_flows row of the project routines of the files Run has visited, by symbol id,
+      read with ONE query per file (PrefetchFileRows); RowsOf answers a project miss from it. }
+    FFileRows    : TDictionary<Int64, TArray<TDataFlowRow>>;
+    FFileRowsQry : TFDQuery;
+    { 2.1 N26: catalogue entry numbers by the lower-cased last segment of the entry name, catalogue order --
+      NameMatches refuses every entry whose last segment is not the site's name, so only these are asked. }
+    FSrcByName   : TDictionary<string, TArray<Integer>>;
+    FSanByName   : TDictionary<string, TArray<Integer>>;
+    FPrpByName   : TDictionary<string, TArray<Integer>>;
     FMembers     : TDictionary<Int64, Int64>;
     FProjNames   : TDictionary<string, Boolean>;
     FTypeIs      : TDictionary<string, Boolean>;
@@ -729,6 +831,10 @@ type
     function  EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;
     function  MemberOf(ARefId: Int64): Int64;
     function  RowsOf(AStore: Integer; ARoutine: Int64; const AKind: string): TArray<TDataFlowRow>;
+    function  RowsOfUncached(AStore: Integer; ARoutine: Int64; const AKind: string): TArray<TDataFlowRow>;
+    procedure PrefetchFileRows(AFileId: Int64; const ASyms: TArray<TSymbol>);
+    class function EntriesNamed(ADict: TDictionary<string, TArray<Integer>>; const AName: string): TArray<Integer>; static;
+    class procedure IndexEntry(ADict: TDictionary<string, TArray<Integer>>; const AEntryName: string; ANo: Integer); static;
     function  ArgRowsAt(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
                         const AIdx: TArray<Integer>): TArray<TDataFlowRow>;
     function  ProjectHasRoutine(const AName: string): Boolean;
@@ -785,13 +891,29 @@ type
     function  Findings(const X: TSymbol; const ARow: TDataFlowRow; const ARule, ACwe: string; AWeakSink: Boolean;
                        const AHits: TArray<THit>): TArray<TLintFinding>;
   public
-    constructor Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig);
+    constructor Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig; const ACache: TTaintReadCache = nil);
     destructor Destroy; override;
     function Run(const AScopeFileIds: TArray<Int64>): TArray<TLintFinding>;
     property Stats: TTaintStats read FStats;
+    property Cache: TTaintReadCache read FCache;
   end;
 
 { ---- small helpers ---------------------------------------------------------- }
+
+class function TArgSite.Make(AFileId: Int64; ALine, ACol: Integer): TArgSite;
+begin
+  Result.FileId:= AFileId;
+  Result.Line  := ALine;
+  Result.Col   := ACol;
+end;
+
+{ 2.1 N26: one Int64 for a (line, col) position inside a file -- the RefsAt key. }
+function SiteKey(ALine, ACol: Integer): Int64; inline;
+const
+  LINE_SHIFT = 32; { the column fills the low 32 bits }
+begin
+  Result:= (Int64(ALine) shl LINE_SHIFT) or Int64(Cardinal(ACol));
+end;
 
 function LastSeg(const AName: string): string;
 begin
@@ -1109,8 +1231,8 @@ end;
 
 function TTaintStats.ToLine: string;
 begin
-  Result:= Format('taint: sinks %d, keys %d, rows read %d, library hops %d, hits %d, partial keys %d, depth caps %d, %d ms',
-    [Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, ElapsedMs]);
+  Result:= Format('taint: sinks %d, keys %d, rows read %d, library hops %d, hits %d, partial keys %d, depth caps %d, row queries %d, exc queries %d, exc %d ms, %d ms',
+    [Sinks, Keys, RowsRead, LibraryHops, Hits, PartialKeys, DepthCaps, RowQueries, ExcQueries, ExcMs, ElapsedMs]);
 end;
 
 { ---- TTaintRules ------------------------------------------------------------- }
@@ -1221,9 +1343,16 @@ end;
 
 class function TTaintRules.Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
                                  const ACfg: TTaintConfig; out AStats: TTaintStats): TArray<TLintFinding>;
+begin
+  Result:= Check(AStore, ALibStore, AScopeFileIds, ACfg, AStats, nil);
+end;
+
+class function TTaintRules.Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>;
+                                 const ACfg: TTaintConfig; out AStats: TTaintStats; const ACache: TTaintReadCache): TArray<TLintFinding>;
 var
   W : TTaintWalker;
   Sw: TStopwatch;
+  Xw: TStopwatch;
 begin
   AStats:= Default(TTaintStats);
   Result:= nil;
@@ -1233,12 +1362,16 @@ begin
     Exit;
   end;
   Sw:= TStopwatch.StartNew;
-  W:= TTaintWalker.Create(AStore, ALibStore, ACfg);
+  W:= TTaintWalker.Create(AStore, ALibStore, ACfg, ACache);
   try
     Result:= W.Run(AScopeFileIds);
-    TV156TaintExc.UseConfig(ACfg); { v156 FIX-TAINT: the exception check sees the run's merged config (FA-2 request) }
+    Xw:= TStopwatch.StartNew;
+    TV156TaintExc.UseConfig(ACfg);
+    TV156TaintExc.UseCache(W.Cache); { 2.1 N26B: the inner walk reads through the outer walk's store caches } { v156 FIX-TAINT: the exception check sees the run's merged config (FA-2 request) }
     Result:= MergeExcFindings(Result, TV156TaintExc.Check(AStore, ALibStore, AScopeFileIds)); { v156 TAINT-1.1: taint through exceptions (lane FA-2) }
     AStats:= W.Stats;
+    AStats.ExcMs:= Xw.ElapsedMilliseconds;
+    AStats.ExcQueries:= TV156TaintExc.InnerQueries;
   finally
     W.Free;
   end;
@@ -1247,9 +1380,53 @@ end;
 
 { ---- TTaintWalker -------------------------------------------------------------- }
 
-constructor TTaintWalker.Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig);
+{ ---- TTaintReadCache ------------------------------------------------------------ }
+
+constructor TTaintReadCache.Create;
 begin
   inherited Create;
+  FSyms:= TDictionary<Int64, TSymbol>.Create;
+  FChildSyms:= TDictionary<string, TSymbol>.Create;
+  FAncestors:= TDictionary<string, TArray<TTypeAncestor>>.Create;
+  FDescNames:= TDictionary<string, TArray<string>>.Create;
+  FExactSyms:= TDictionary<string, TArray<TSymbol>>.Create;
+  FCallersOf:= TDictionary<Int64, TArray<TResolvedCaller>>.Create;
+  FFieldWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FPaths:= TDictionary<string, string>.Create;
+  FLines:= TDictionary<string, TArray<string>>.Create;
+  FRefFiles:= TObjectDictionary<Int64, TDictionary<Int64, TArray<TReference>>>.Create([doOwnsValues]);
+  FEdges:= TDictionary<string, TArray<TCallEdge>>.Create;
+  FEdgeRoutines:= TDictionary<string, Boolean>.Create;
+  FRoutineRows:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FFileRows:= TDictionary<Int64, TArray<TDataFlowRow>>.Create;
+end;
+
+destructor TTaintReadCache.Destroy;
+begin
+  FFileRows.Free;
+  FRoutineRows.Free;
+  FEdgeRoutines.Free;
+  FEdges.Free;
+  FRefFiles.Free;
+  FLines.Free;
+  FPaths.Free;
+  FGlobalWrites.Free;
+  FFieldWrites.Free;
+  FCallersOf.Free;
+  FExactSyms.Free;
+  FDescNames.Free;
+  FAncestors.Free;
+  FChildSyms.Free;
+  FSyms.Free;
+  inherited Destroy;
+end;
+
+constructor TTaintWalker.Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig; const ACache: TTaintReadCache);
+begin
+  inherited Create;
+  FOwnsCache:= ACache = nil;
+  FCache    := if FOwnsCache then TTaintReadCache.Create else ACache;
   FStores[STORE_PROJECT]:= AStore;
   FStores[STORE_LIB    ]:= ALibStore;
   FCfg         := ACfg;
@@ -1257,19 +1434,26 @@ begin
   FStack       := TDictionary<string, Boolean>.Create;
   FSites       := TDictionary<string, Boolean>.Create;
   FSiteMemo    := TDictionary<string, TSummary>.Create;
-  FRefs        := TDictionary<string, TArray<TReference>>.Create;
-  FRefFiles    := TDictionary<string, Boolean>.Create;
-  FEdges       := TDictionary<string, TArray<TCallEdge>>.Create;
-  FEdgeRoutines:= TDictionary<string, Boolean>.Create;
-  FSyms        := TDictionary<string, TSymbol>.Create;
-  FPaths       := TDictionary<string, string>.Create;
-  FLines       := TDictionary<string, TArray<string>>.Create;
+  FRefFiles    := FCache.RefFiles;
+  FArgSites    := TObjectDictionary<Int64, TDictionary<TArgSite, TArray<TDataFlowRow>>>.Create([doOwnsValues]);
+  FEdges       := FCache.Edges;
+  FEdgeRoutines:= FCache.EdgeRoutines;
+  FSyms        := FCache.Syms;
+  FPaths       := FCache.Paths;
+  FLines       := FCache.Lines;
   FFolderTests := TDictionary<string, TArray<TFolderTest>>.Create;
   FFolderRx    := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
   FDotDotRx    := TRegEx.Create(DOTDOT_GUARD_RX, [roIgnoreCase]);
   FAssignRx    := TRegEx.Create(ANY_ASSIGN_RX, [roIgnoreCase]);
   FValueRx     := TRegEx.Create(VALUE_RX);
-  FRoutineRows := TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FRoutineRows := FCache.RoutineRows;
+  FFileRows    := FCache.FileRows;
+  FSrcByName   := TDictionary<string, TArray<Integer>>.Create;
+  FSanByName   := TDictionary<string, TArray<Integer>>.Create;
+  FPrpByName   := TDictionary<string, TArray<Integer>>.Create;
+  for var No: Integer:= 0 to High(FCfg.Sources) do IndexEntry(FSrcByName, FCfg.Sources[No].Name, No);
+  for var No: Integer:= 0 to High(FCfg.Sanitizers) do IndexEntry(FSanByName, FCfg.Sanitizers[No].Name, No);
+  for var No: Integer:= 0 to High(FCfg.Propagators) do IndexEntry(FPrpByName, FCfg.Propagators[No].Name, No);
   FMembers     := nil;
   FProjNames   := TDictionary<string, Boolean>.Create;
   FTypeIs      := TDictionary<string, Boolean>.Create;
@@ -1280,13 +1464,13 @@ begin
   FLocSyms     := TDictionary<string, TArray<TSymbol>>.Create;
   FMentions    := TDictionary<string, Boolean>.Create;
   FTagIds      := TDictionary<string, TArray<Int64>>.Create;
-  FChildSyms   := TDictionary<string, TSymbol>.Create;
-  FAncestors   := TDictionary<string, TArray<TTypeAncestor>>.Create;
-  FDescNames   := TDictionary<string, TArray<string>>.Create;
-  FExactSyms   := TDictionary<string, TArray<TSymbol>>.Create;
-  FCallersOf   := TDictionary<Int64, TArray<TResolvedCaller>>.Create;
-  FFieldWrites := TDictionary<string, TArray<TDataFlowRow>>.Create;
-  FGlobalWrites:= TDictionary<string, TArray<TDataFlowRow>>.Create;
+  FChildSyms   := FCache.ChildSyms;
+  FAncestors   := FCache.Ancestors;
+  FDescNames   := FCache.DescNames;
+  FExactSyms   := FCache.ExactSyms;
+  FCallersOf   := FCache.CallersOf;
+  FFieldWrites := FCache.FieldWrites;
+  FGlobalWrites:= FCache.GlobalWrites;
   FResolvedAt  := TDictionary<string, TResolved>.Create;
   FInstDone    := TDictionary<Int64, Boolean>.Create;
   FInstRecv    := TDictionary<string, string>.Create;
@@ -1312,15 +1496,12 @@ begin
   FStack.Free;
   FSites.Free;
   FSiteMemo.Free;
-  FRefs.Free;
-  FRefFiles.Free;
-  FEdges.Free;
-  FEdgeRoutines.Free;
-  FSyms.Free;
-  FPaths.Free;
-  FLines.Free;
+  FArgSites.Free;
   FFolderTests.Free;
-  FRoutineRows.Free;
+  FFileRowsQry.Free;
+  FSrcByName.Free;
+  FSanByName.Free;
+  FPrpByName.Free;
   FMembers.Free;
   FProjNames.Free;
   FTypeIs.Free;
@@ -1332,13 +1513,6 @@ begin
   FLocSyms.Free;
   FMentions.Free;
   FTagIds.Free;
-  FChildSyms.Free;
-  FAncestors.Free;
-  FDescNames.Free;
-  FExactSyms.Free;
-  FCallersOf.Free;
-  FFieldWrites.Free;
-  FGlobalWrites.Free;
   FResolvedAt.Free;
   FInstQuery.Free;
   FInstDone.Free;
@@ -1350,15 +1524,16 @@ begin
   FUsesOrder.Free;
   FF1Query.Free;
   FTypeReader.Free;
+  if FOwnsCache then FCache.Free;
   inherited Destroy;
 end;
 
 function TTaintWalker.Sym(AStore: Integer; AId: Int64): TSymbol;
 var
-  K: string;
+  K: Int64;
 begin
   if AId <= 0 then Exit(Default(TSymbol));
-  K:= Format('%d|%d', [AStore, AId]);
+  K:= AId * 2 + AStore;
   if FSyms.TryGetValue(K, Result) then Exit;
   Result:= FStores[AStore].GetSymbolById(AId);
   FSyms.Add(K, Result);
@@ -1468,12 +1643,14 @@ var
   Prev : string;
   Parts: TArray<string>;
   I    : Integer;
+  IndexRx: TRegEx;
 begin
   { innermost index first, until none is left: 'a[b[0]].c' -> 'a[b].c' -> 'a.c' }
+  IndexRx:= TRegEx.Create('\[[^\[\]]*\]');
   S:= ARecv;
   repeat
     Prev:= S;
-    S:= TRegEx.Replace(S, '\[[^\[\]]*\]', '');
+    S:= IndexRx.Replace(S, '');
   until S = Prev;
   Parts:= S.Split(['.']);
   ABase:= if Length(Parts) > 0 then Trim(Parts[0]) else '';
@@ -1674,21 +1851,25 @@ var
   Names : TArray<string>;
   Sink  : string;
   Gate  : string;
+  GuardRx : TRegEx;
+  AssignRx: TRegEx;
 begin
   Result:= False;
+  GuardRx:= TRegEx.Create(EXISTS_GUARD_RX, [roIgnoreCase]);
+  AssignRx:= TRegEx.Create(ASSIGN_LHS_RX);
   Lines:= LinesOf(STORE_PROJECT, X.FileId);
   if (X.ImplStartLine <= 0) or (ARow.DstLine < X.ImplStartLine) or (ARow.DstLine > Length(Lines)) then Exit;
   Code:= CodeOnly(Lines, X.ImplStartLine - 1, ARow.DstLine - 1);
   Last:= High(Code);
   if Last < 0 then Exit;
-  Sink:= TRegEx.Replace(Code[Last], EXISTS_GUARD_RX, '', [roIgnoreCase]);
+  Sink:= GuardRx.Replace(Code[Last], '');
   for I:= 0 to Last do
-    for G in TRegEx.Matches(Code[I], EXISTS_GUARD_RX, [roIgnoreCase]) do
+    for G in GuardRx.Matches(Code[I]) do
     begin
       Names:= [G.Groups[1].Value];
       for J:= I + 1 to Last - 1 do
       begin
-        A:= TRegEx.Match(Code[J], ASSIGN_LHS_RX);
+        A:= AssignRx.Match(Code[J]);
         Gate:= '\b(' + string.Join('|', Names) + ')\b';
         if A.Success and TRegEx.IsMatch(Copy(Code[J], A.Length + 1, MaxInt), Gate, [roIgnoreCase]) then
           Names:= Names + [A.Groups[1].Value];
@@ -1799,8 +1980,10 @@ begin
   Result:= False;
   var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
   if (X.ImplStartLine <= 0) or (ALastLine < X.ImplStartLine) or (ALastLine > Length(Lines)) then Exit;
+  var BreakRx: TRegEx:= TRegEx.Create(BREAK_RX, [roIgnoreCase]);
+  var BreakTestRx: TRegEx:= TRegEx.Create(BREAK_TEST_RX, [roIgnoreCase]);
   for var S: string in CodeOnly(Lines, X.ImplStartLine - 1, ALastLine - 1) do
-    if TRegEx.IsMatch(S, BREAK_RX, [roIgnoreCase]) and TRegEx.IsMatch(S, BREAK_TEST_RX, [roIgnoreCase]) then Exit(True);
+    if BreakRx.IsMatch(S) and BreakTestRx.IsMatch(S) then Exit(True);
 end;
 
 { True when the rule being evaluated takes a value of ASource as harmless: the row names other categories, or the rule is
@@ -1984,7 +2167,9 @@ begin
   if TailCol = 0 then Exit;
   var R: TResolved:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, TailCol, Tail);
   var Weak: Boolean;
-  for var Src: TTaintSourceEntry in FCfg.Sources do
+  for var SrcNo: Integer in EntriesNamed(FSrcByName, R.Name) do
+  begin
+    var Src: TTaintSourceEntry:= FCfg.Sources[SrcNo];
     if SameText(Src.Kind, KIND_READ) and (OwnerSeg(Src.Name) <> '') and NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
       if not Trusts(Src) then
@@ -1996,6 +2181,7 @@ begin
       end;
       Exit(True);
     end;
+  end;
 end;
 
 function TTaintWalker.ShortName(AStore: Integer; const ASym: TSymbol): string;
@@ -2009,23 +2195,25 @@ end;
 
 function TTaintWalker.RefsAt(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<TReference>;
 var
-  FileKey: string;
-  K : string;
+  FileKey: Int64;
+  Sites  : TDictionary<Int64, TArray<TReference>>;
+  K : Int64;
   R : TReference;
   L : TArray<TReference>;
 begin
-  FileKey:= Format('%d|%d', [AStore, AFileId]);
-  if not FRefFiles.ContainsKey(FileKey) then
+  FileKey:= AFileId * 2 + AStore;
+  if not FRefFiles.TryGetValue(FileKey, Sites) then
   begin
-    FRefFiles.Add(FileKey, True);
+    Sites:= TDictionary<Int64, TArray<TReference>>.Create;
+    FRefFiles.Add(FileKey, Sites);
     for R in FStores[AStore].GetReferencesFromFile(AFileId) do
     begin
-      K:= Format('%s|%d|%d', [FileKey, R.StartLine, R.StartCol]);
-      if not FRefs.TryGetValue(K, L) then L:= nil;
-      FRefs.AddOrSetValue(K, L + [R]);
+      K:= SiteKey(R.StartLine, R.StartCol);
+      if not Sites.TryGetValue(K, L) then L:= nil;
+      Sites.AddOrSetValue(K, L + [R]);
     end;
   end;
-  if not FRefs.TryGetValue(Format('%s|%d|%d', [FileKey, ALine, ACol]), Result) then Result:= nil;
+  if not Sites.TryGetValue(SiteKey(ALine, ACol), Result) then Result:= nil;
 end;
 
 function TTaintWalker.EdgesOf(AStore: Integer; AEnclosing, ARefId: Int64): TArray<TCallEdge>;
@@ -2066,29 +2254,109 @@ end;
 
 function TTaintWalker.RowsOf(AStore: Integer; ARoutine: Int64; const AKind: string): TArray<TDataFlowRow>;
 var
-  K   : string;
-  Row : TDataFlowRow;
-  Rows: TArray<TDataFlowRow>;
-  Drop: Boolean;
+  K: string;
 begin
   K:= Format('%d|%d|%s', [AStore, ARoutine, AKind]);
   if FRoutineRows.TryGetValue(K, Result) then Exit;
-  Result:= FStores[AStore].GetDataFlowsOf(ARoutine, AKind);
-  { v156 FIX-TAINT: since 1.56 (B3) the extractor also emits VALUE rows (ValClass int / float /
-    bool ...: an Integer reaching a call argument, Length(S)); a value is not a taint carrier, and
-    ValClass '' is exactly the 1.55 row set. }
-  Drop:= False;
-  for Row in Result do
-    if Row.ValClass <> '' then Drop:= True;
-  if Drop then
-  begin
-    Rows:= nil;
-    for Row in Result do
-      if Row.ValClass = '' then Rows:= Rows + [Row];
-    Result:= Rows;
-  end;
+  Result:= RowsOfUncached(AStore, ARoutine, AKind);
   Inc(FStats.RowsRead, Length(Result));
   FRoutineRows.Add(K, Result);
+end;
+
+{ 2.1 N26: the rows GetDataFlowsOf(ARoutine, AKind) answers, value rows dropped (v156 FIX-TAINT: since
+  1.56 (B3) the extractor also emits VALUE rows -- ValClass int / float / bool ...; a value is not a taint
+  carrier, and ValClass '' is exactly the 1.55 row set). Read without a query when it can be: from the rows
+  Run prefetched for the routine's file, or, for one dst_kind, from the routine's cached rows of every kind.
+  GetDataFlowsOf orders by dst_kind, dst_index, dst_line, dst_col, so the rows of one kind are a run of
+  the all-kinds answer in the same order. }
+function TTaintWalker.RowsOfUncached(AStore: Integer; ARoutine: Int64; const AKind: string): TArray<TDataFlowRow>;
+var
+  Src : TArray<TDataFlowRow>;
+  N   : Integer;
+  Row : TDataFlowRow;
+  Kind: Boolean;
+begin
+  Kind:= AKind <> '';
+  var Held: Boolean:= (AStore = STORE_PROJECT) and FFileRows.TryGetValue(ARoutine, Src);
+  if (not Held) and Kind then Held:= FRoutineRows.TryGetValue(Format('%d|%d|', [AStore, ARoutine]), Src);
+  if not Held then
+  begin
+    Src := FStores[AStore].GetDataFlowsOf(ARoutine, AKind);  // dl:ok index-possibly-out-of-range@536f -- REVIEWED 2026-12-20 N26: AStore is always STORE_PROJECT or STORE_LIB, the walker's own constants (as in Sym / PathOf)
+    Kind:= False;
+    Inc(FStats.RowQueries);
+  end;
+  SetLength(Result, Length(Src));
+  N:= 0;
+  for Row in Src do
+    if (Row.ValClass = '') and ((not Kind) or (Row.DstKind = AKind)) then
+    begin
+      Result[N]:= Row;
+      Inc(N);
+    end;
+  SetLength(Result, N);
+end;
+
+{ 2.1 N26: the entry numbers ADict holds for a site named AName (nil: no entry can match). }
+class function TTaintWalker.EntriesNamed(ADict: TDictionary<string, TArray<Integer>>; const AName: string): TArray<Integer>;
+begin
+  if not ADict.TryGetValue(LowerCase(AName), Result) then Result:= nil;
+end;
+
+{ 2.1 N26: files catalogue entry ANo under the key NameMatches compares first: LastSeg of its name. }
+class procedure TTaintWalker.IndexEntry(ADict: TDictionary<string, TArray<Integer>>; const AEntryName: string; ANo: Integer);
+var
+  Nos: TArray<Integer>;
+begin
+  var Key: string:= LowerCase(LastSeg(AEntryName));
+  if not ADict.TryGetValue(Key, Nos) then Nos:= nil;
+  ADict.AddOrSetValue(Key, Nos + [ANo]);
+end;
+
+{ 2.1 N26: one query for every data_flows row of the symbols of file AFileId (by symbol, whatever file
+  a row names), kept by symbol id for the routines in ASyms (a routine without rows keeps an empty answer). Same order as GetDataFlowsOf per routine:
+  dst_kind, dst_index, dst_line, dst_col, then rowid -- the order the symbol index hands equal keys to
+  the sort. Only for a SQLite project store; otherwise RowsOf queries per routine, as before. }
+procedure TTaintWalker.PrefetchFileRows(AFileId: Int64; const ASyms: TArray<TSymbol>);
+var
+  Rows : TArray<TDataFlowRow>;
+  Group: TDictionary<Int64, TList<TDataFlowRow>>;
+  L    : TList<TDataFlowRow>;
+begin
+  if FStores[STORE_PROJECT] is not TSQLiteSymbolStore then Exit;
+  { 2.1 N26B: a second walk over the same cache finds the file already read }
+  var Held: Boolean:= True;
+  for var Known: TSymbol in ASyms do Held:= Held and FFileRows.ContainsKey(Known.Id);
+  if Held and (Length(ASyms) > 0) then Exit;
+  var Store: TSQLiteSymbolStore:= TSQLiteSymbolStore(FStores[STORE_PROJECT]);
+  if FFileRowsQry = nil then
+  begin
+    FFileRowsQry:= TFDQuery.Create(nil);
+    FFileRowsQry.Connection:= Store.GetConnection;
+    AttachQueryReuse(FFileRowsQry); { 1.70 FIXR1: long-lived; see DRagLint.Storage.SQLite.QUERY_REPREPARE_AT }
+    FFileRowsQry.SQL.Text:= 'SELECT ' + Store.DataFlowSelectCols + ' FROM data_flows ' +
+      'WHERE symbol_id IN (SELECT id FROM symbols WHERE file_id = :f) ' +
+      'ORDER BY symbol_id, dst_kind, dst_index, dst_line, dst_col, rowid';
+  end;
+  FFileRowsQry.ParamByName('f').AsLargeInt:= AFileId;
+  Rows:= Store.ReadDataFlowRows(FFileRowsQry);
+  Inc(FStats.RowQueries);
+  Group:= TObjectDictionary<Int64, TList<TDataFlowRow>>.Create([doOwnsValues]);
+  try
+    for var Row: TDataFlowRow in Rows do
+    begin
+      if not Group.TryGetValue(Row.SymbolId, L) then
+      begin
+        L:= TList<TDataFlowRow>.Create;
+        Group.Add(Row.SymbolId, L);
+      end;
+      L.Add(Row);
+    end;
+    for var S: TSymbol in ASyms do
+      if Group.TryGetValue(S.Id, L) then FFileRows.AddOrSetValue(S.Id, L.ToArray)
+      else FFileRows.AddOrSetValue(S.Id, nil);
+  finally
+    Group.Free;
+  end;
 end;
 
 function TTaintWalker.ArgRowsAt(AStore: Integer; const X: TSymbol; AFileId: Int64; ALine, ACol: Integer;
@@ -2097,9 +2365,24 @@ var
   Row: TDataFlowRow;
 begin
   Result:= nil;
-  for Row in RowsOf(AStore, X.Id, DF_DST_ARG) do
-    if (Row.DstLine = ALine) and (Row.DstCol = ACol) and (Row.FileId = AFileId) and InInts(Row.DstIndex, AIdx) then
-      Result:= Result + [Row];
+  { 2.1 N26: the routine's arg rows are grouped by site once; each site keeps RowsOf order }
+  var Sites: TDictionary<TArgSite, TArray<TDataFlowRow>>;
+  if not FArgSites.TryGetValue(X.Id * 2 + AStore, Sites) then
+  begin
+    Sites:= TDictionary<TArgSite, TArray<TDataFlowRow>>.Create;
+    FArgSites.Add(X.Id * 2 + AStore, Sites);
+    for Row in RowsOf(AStore, X.Id, DF_DST_ARG) do
+    begin
+      var At: TArgSite:= TArgSite.Make(Row.FileId, Row.DstLine, Row.DstCol);
+      var L: TArray<TDataFlowRow>;
+      if not Sites.TryGetValue(At, L) then L:= nil;
+      Sites.AddOrSetValue(At, L + [Row]);
+    end;
+  end;
+  var Here: TArray<TDataFlowRow>;
+  if not Sites.TryGetValue(TArgSite.Make(AFileId, ALine, ACol), Here) then Exit;
+  for Row in Here do
+    if InInts(Row.DstIndex, AIdx) then Result:= Result + [Row];
 end;
 
 class function TTaintWalker.IsRoutine(const S: TSymbol): Boolean;
@@ -2897,7 +3180,9 @@ begin
   end;
   R:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
   { a. a catalogued source (attacker input is no credential: that rule has its own sources, CredRow) }
-  for Src in FCfg.Sources do
+  for var SrcNo: Integer in EntriesNamed(FSrcByName, R.Name) do
+  begin
+    Src:= FCfg.Sources[SrcNo];
     if NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
       if FCat = TAINT_CAT_CRED then Exit;
@@ -2910,6 +3195,7 @@ begin
         Src.Kind, '', Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
       Exit;
     end;
+  end;
   { a2. 1.68 GAPS168 (G-73): the member chained after this call is a catalogued read --
     `Q.FieldByName('N').AsString`, a database column (second-order) source by default }
   if (FCat <> TAINT_CAT_CRED) and ChainTailHit(AStore, X, ARow, Result) then Exit;
@@ -2928,15 +3214,20 @@ begin
     Exit;
   end;
   { b. a sanitizer for this category stops the branch }
-  for San in FCfg.Sanitizers do
+  for var SanNo: Integer in EntriesNamed(FSanByName, R.Name) do
+  begin
+    San:= FCfg.Sanitizers[SanNo];
     if (InStrs(FCat, San.Sanitizes) or InStrs(TAINT_CAT_ALL, San.Sanitizes)) and NameMatches(San.Name, R, ARow.FileId, Weak) then
       Exit;
+  end;
   { b2. a call that names a line break (StringReplace(S, #13#10, ' ', ..)) cleans a mail header }
   if SameText(FCat, TAINT_CAT_MAIL) and TRegEx.IsMatch(R.Name, '^' + BREAK_TEST_RX, [roIgnoreCase])
      and TRegEx.IsMatch(CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol), BREAK_RX, [roIgnoreCase]) then Exit;
   { c. a propagator: the listed arguments at this site (not a path hop: the value
     stays in the same routine) }
-  for Prp in FCfg.Propagators do
+  for var PrpNo: Integer in EntriesNamed(FPrpByName, R.Name) do
+  begin
+    Prp:= FCfg.Propagators[PrpNo];
     if SameText(Prp.ToSlot, SLOT_RESULT) and NameMatches(Prp.Name, R, ARow.FileId, Weak) then
     begin
       Result:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args));
@@ -2945,6 +3236,7 @@ begin
         for I:= 0 to High(Result.Hits) do Result.Hits[I].Weak:= True;
       Exit;
     end;
+  end;
   { c2. a project routine that tests the folder itself hands back a checked path }
   if SameText(FCat, TAINT_CAT_PATH) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and FolderChecked(R.Store, R.Sym, R.Sym.ImplEndLine, SLOT_RESULT) then Exit;
@@ -3216,7 +3508,9 @@ begin
   Result:= Default(TSummary);
   R:= Resolve(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, ARow.SrcName);
   { a source CALL fills its out arguments (ReadLn(S)) }
-  for Src in FCfg.Sources do
+  for var SrcNo: Integer in EntriesNamed(FSrcByName, R.Name) do
+  begin
+    Src:= FCfg.Sources[SrcNo];
     if SameText(Src.Kind, KIND_CALL) and NameMatches(Src.Name, R, ARow.FileId, Weak) then
     begin
       if FCat = TAINT_CAT_CRED then Exit;
@@ -3225,13 +3519,17 @@ begin
         Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
       Exit;
     end;
-  for Prp in FCfg.Propagators do
+  end;
+  for var PrpNo: Integer in EntriesNamed(FPrpByName, R.Name) do
+  begin
+    Prp:= FCfg.Propagators[PrpNo];
     if SameText(Prp.ToSlot, SLOT_OUTPARAM) and (Prp.OutIndex = ARow.SrcIndex) and NameMatches(Prp.Name, R, ARow.FileId, Weak) then
     begin
       Result:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args));
       if R.Found and (R.Store = STORE_PROJECT) then Result:= ViaCall(Result);
       Exit;
     end;
+  end;
   Result:= CallSummary(AStore, X, ARow, R, SLOT_OUTPARAM, ARow.SrcIndex);
 end;
 
@@ -3850,6 +4148,7 @@ var
   Sites   : TList<TSinkSite>;
   SiteIdx : TDictionary<string, Integer>;
   Site    : TSinkSite;
+  FileSyms: TArray<TSymbol>;
 begin
   Result  := nil;
   Routines:= 0;
@@ -3871,10 +4170,12 @@ begin
     begin
       Path:= PathOf(STORE_PROJECT, Fid);
       if Path = '' then Continue;
-      for S in FStores[STORE_PROJECT].FindSymbolsByFile(Path) do
+      FileSyms:= FStores[STORE_PROJECT].FindSymbolsByFile(Path);
+      PrefetchFileRows(Fid, FileSyms);
+      for S in FileSyms do
       begin
         if not IsRoutine(S) or (S.ImplStartLine <= 0) then Continue;
-        FSyms.AddOrSetValue(Format('%d|%d', [STORE_PROJECT, S.Id]), S);
+        FSyms.AddOrSetValue(S.Id * 2 + STORE_PROJECT, S);
         Inc(Routines);
         Rows:= RowsOf(STORE_PROJECT, S.Id, '');
         for var RowNo: Integer:= 0 to High(Rows) do

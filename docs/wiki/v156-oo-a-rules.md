@@ -1,4 +1,4 @@
-# Object-model rules A (lanes OOA-1 and OOA-2, 1.56)
+# Object-model rules A (OOA-1 and OOA-2, 1.56)
 
 Four checks for code that depends on something the compiler accepts silently. They run in `lint` and `lint-all`, in the
 IDE and in VS Code, and all four are on by default. `lint-all` or a store-backed `lint` is needed: they read the index.

@@ -16,7 +16,7 @@ unit DRagLint.Report.TestResults;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections;
+  System.Generics.Collections;
 
 type
   /// <summary>The input formats the reader knows.</summary>
@@ -76,7 +76,7 @@ function TestFormatName(pFormat: TTestFormat): string;
 implementation
 
 uses
-  System.Classes, System.StrUtils, System.Generics.Defaults;
+  System.SysUtils, System.Classes, System.StrUtils, System.Generics.Defaults;
 
 type
   TTrNode = class

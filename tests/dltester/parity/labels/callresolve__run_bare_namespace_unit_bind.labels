@@ -1,0 +1,6 @@
+V the VCL fixture index was built	static+runtime	1	
+Q1  S.Add (uses Classes, one candidate): System.Classes.TStringList.Add (positive control)	static+runtime	1	
+F1  F.Show (uses Forms, namespace Vcl): Vcl.Forms.TCustomForm.Show	static+runtime	1	
+F2  Application.ProcessMessages: Vcl.Forms.TApplication.ProcessMessages	static+runtime	1	
+S1  .dproj namespaces removed after the index, --resolve-only: F.Show still Vcl.Forms (stored DCC_Namespace fact)	static+runtime	1	
+N1  no DCC_Namespace: F.Show stays unbound (negative control -- the tie is real)	static+runtime	1	

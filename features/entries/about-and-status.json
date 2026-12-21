@@ -111,10 +111,10 @@
     }
   ],
   "verified": {
-    "date": "2026-10-30",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.38.0-alpha",
-    "surfaceHash": "e5072ebe21a0d1d32611dc9892a6bcd5e28762a83912ef15d7b397b0d1e3f038"
+    "build": "2.0.0",
+    "surfaceHash": "6fc170e91c2e737a336a77a51598154b9e6b8b9ef8b7533cfacac0c5f49a3697"
   },
   "homeOrder": 60
 }

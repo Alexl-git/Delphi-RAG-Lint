@@ -12,14 +12,54 @@
     {
       "type": "cli",
       "verb": "rules",
-      "example": "drag-lint rules --json"
+      "example": "drag-lint rules --json",
+      "usage": "drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)",
+      "flags": [
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--category",
+          "arg": "<name>"
+        },
+        {
+          "name": "--standard"
+        },
+        {
+          "name": "--rule",
+          "arg": "<id>"
+        },
+        {
+          "name": "--rules-dir",
+          "arg": "<dir>"
+        },
+        {
+          "name": "--target-compiler",
+          "arg": "<ver|auto>"
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>"
+        }
+      ]
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "Which rules were added in the gap wave, and how do I list them?",
+      "command": "drag-lint rules"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
-    "surfaceHash": "60804e6714e32635768d09b27014567bb22ee6302f5794f4d63812b9437b04dd"
+    "build": "2.0.0",
+    "surfaceHash": "3b7ce0d6aff0b59a57aa021323eb69d6172536394663ff2afb916d42e82ae300"
   }
 }

@@ -46,6 +46,7 @@ uses
   DragLint.Plugin.StructureCache,
   DragLint.Plugin.ProcRun,
   DragLint.Plugin.CliAsync,
+  DragLint.Plugin.RefactorRun,
   DragLint.Plugin.RefactorForm,
   System.IOUtils,
   System.RegularExpressions,
@@ -1004,11 +1005,13 @@ begin
   Check('W17 EditViewNotifier: a late code-lens answer repaints the gutter',
     C4Rx(Ev, 'PopulateOnce\(FilePath, S\.ExePath, DbPath, procedure begin ForceGutterRepaint; end\)'));
   var Rf: string:= Plugin('RefactorForm');
-  var RfRuns: Integer:= RxCount(Rf, '\bRunAsync\((Rename|Extract)CmdLine\((True|False)\)');
+  { 2.1 F05: both dialogs are the shared TRefactorDialog; its Preview and Apply each go through Run -> the runner -> RunRefactorCliAsync }
+  var Rd: string:= Plugin('RefactorDialog');
+  var RfRuns: Integer:= RxCount(Rd, '(?m)^  Run\((BuildPreviewCmdLine\(|Cmd,)');
   Check('W19 RefactorForm: preview + apply of both dialogs run the CLI off the main thread (no ReadFile / WaitForSingleObject left)',
-    (RfRuns = 4) and not Rf.Contains('ReadFile(') and not Rf.Contains('WaitForSingleObject(') and Rf.Contains('RunCliAsync('), 'runs=' + IntToStr(RfRuns));  // dl:ok magic-literal@5296 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
+    (RfRuns = 2) and not Rf.Contains('ReadFile(') and not Rf.Contains('WaitForSingleObject(') and Plugin('RefactorRun').Contains('RunCliAsync(') and Rd.Contains('RunRefactorCliAsync('), 'runs=' + IntToStr(RfRuns));  // dl:ok magic-literal@5296 -- REVIEWED 2026-12-07 DTEST5C: timeout / count / expected value ported verbatim from the test program the runner builds (tests\*Tests.dpr); kept identical so the twin asserts exactly what the program asserts
   Check('W20 RefactorForm: neither dialog can close while a run is in flight (the answer is shown, never dropped)',
-    (RxCount(Rf, 'Form\.OnCloseQuery := Handler\.DoCloseQuery;') = 2) and Rf.Contains('CanClose:= not FBusy;'));
+    Rd.Contains('OnCloseQuery:= CloseQueryHandler;') and Rd.Contains('ACanClose:= not FBusy;'));
   var Qn: TArray<string>:= ['JobQueue', 'LspWriteQueue'];
   var Qc: TArray<string>:= ['WORKER_IDLE_RECHECK_MS', 'WRITER_IDLE_RECHECK_MS'];
   for var I: Integer:= 0 to High(Qn) do

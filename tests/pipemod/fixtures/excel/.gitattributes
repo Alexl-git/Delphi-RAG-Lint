@@ -1,0 +1,6 @@
+# generated .xlsx / .xls fixtures: exact bytes (their SHA-256 is in fixture.json)
+*.xlsx binary
+*.xls binary
+
+# golden CSV of the Excel module export (byte-exact: CRLF rows, UTF-8, no BOM)
+golden/*.csv -text

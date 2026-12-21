@@ -60,6 +60,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure UseConfig(const ACfg); static;
+    /// <summary>Hands the store-read cache of the running check's outer walk to the next Check call.</summary>
+    /// <param name="ACache">A DRagLint.Lint.TaintRules.TTaintReadCache (typed TObject: see UseConfig). Not owned;
+    /// valid until the outer check ends; consumed by the next Check.</param>
+    /// <remarks>Without it the inner walk reads every store answer again.</remarks>
+    class procedure UseCache(ACache: TObject); static;
+    /// <summary>data_flows queries the inner walk of the last Check call made.</summary>
+    /// <returns>The inner walk's RowQueries stat; 0 when no inner walk ran.</returns>
+    class function InnerQueries: Integer; static;
     /// <summary>Findings for tainted values carried by an exception object into a handler's sink.</summary>
     /// <param name="AStore">The project index; nil gives no findings.</param>
     /// <param name="ALibStore">The library index; may be nil.</param>
@@ -150,6 +158,7 @@ type
     FSinks   : TList<TTaintSinkEntry>;
     FSinkKeys: TDictionary<string, Boolean>;
     FFiles   : TDictionary<Int64, Boolean>;
+    FCache   : TTaintReadCache;
     function  RoutineIds(const ASql: string; const AKinds: TArray<string>): TArray<Int64>;
     function  RowsOf(ARoutineId: Int64): TArray<TDataFlowRow>;
     procedure CollectHits(const AScopeFileIds: TArray<Int64>);
@@ -157,7 +166,7 @@ type
     procedure CollectLinks(const ARaisers: TArray<Int64>);
     procedure AddSink(const AArg: TDataFlowRow; const ARaised, ARule: string);
   public
-    constructor Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig);
+    constructor Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig; ACache: TTaintReadCache);
     destructor Destroy; override;
     function Execute(const AScopeFileIds: TArray<Int64>): TArray<TLintFinding>;
   end;
@@ -166,6 +175,8 @@ var
   GInside : Boolean = False;
   GCfg    : TTaintConfig;
   GCfgSet : Boolean = False;
+  GCache  : TObject = nil;
+  GInnerQueries: Integer = 0;
 
 function SiteKeyOf(AFileId: Int64; ALine, ACol: Integer; const ARule: string): string;
 begin
@@ -267,9 +278,10 @@ end;
 
 { ---- TExcRun -------------------------------------------------------------------- }
 
-constructor TExcRun.Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig);
+constructor TExcRun.Create(const AStore, ALibStore: ISymbolStore; const ACfg: TTaintConfig; ACache: TTaintReadCache);
 begin
   inherited Create;
+  FCache   := ACache;
   FStore   := AStore;
   FLibStore:= ALibStore;
   FCfg     := ACfg;
@@ -467,8 +479,10 @@ begin
   BySite:= TDictionary<string, TLintFinding>.Create;
   Seen  := TDictionary<string, Boolean>.Create;
   try
-    for F in TTaintRules.Check(FStore, FLibStore, FFiles.Keys.ToArray, Cfg, Stats) do
+    GInnerQueries:= 0;
+    for F in TTaintRules.Check(FStore, FLibStore, FFiles.Keys.ToArray, Cfg, Stats, FCache) do
       BySite.AddOrSetValue(SiteKeyOf(F.FileId, F.StartLine, F.StartCol, F.RuleId), F);
+    GInnerQueries:= Stats.RowQueries;
     for I:= 0 to FHits.Count - 1 do
     begin
       Inner:= nil;
@@ -494,6 +508,16 @@ end;
 
 { ---- TV156TaintExc -------------------------------------------------------------- }
 
+class function TV156TaintExc.InnerQueries: Integer;
+begin
+  Result:= GInnerQueries;
+end;
+
+class procedure TV156TaintExc.UseCache(ACache: TObject);
+begin
+  GCache:= ACache;
+end;
+
 class procedure TV156TaintExc.UseConfig(const ACfg);
 begin
   GCfg   := TTaintConfig(ACfg);
@@ -502,10 +526,14 @@ end;
 
 class function TV156TaintExc.Check(const AStore, ALibStore: ISymbolStore; const AScopeFileIds: TArray<Int64>): TArray<TLintFinding>;
 var
-  Run: TExcRun;
-  Cfg: TTaintConfig;
+  Run  : TExcRun;
+  Cfg  : TTaintConfig;
+  Cache: TObject;
 begin
   Result:= nil;
+  Cache:= GCache; { consumed (or dropped) by this call: the outer walk frees it }
+  GCache:= nil;
+  GInnerQueries:= 0;
   { GInside: the inner walk of step 3 calls this hook again }
   if GInside or (AStore = nil) or (AScopeFileIds = nil) then Exit;
   if (AStore is not TSQLiteSymbolStore) or not AStore.HasDataFlows then Exit;
@@ -513,7 +541,7 @@ begin
   GCfgSet:= False;
   GInside:= True;
   try
-    Run:= TExcRun.Create(AStore, ALibStore, Cfg);
+    Run:= TExcRun.Create(AStore, ALibStore, Cfg, TTaintReadCache(Cache));
     try
       Result:= Run.Execute(AScopeFileIds);
     finally

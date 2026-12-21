@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <Password>Tr0ub4dor</Password>
+    <DCC_Define>DEBUG</DCC_Define>
+    <ApiToken>%API_TOKEN%</ApiToken>
+    <Remote Password="s3cr3tvalue"/>
+  </PropertyGroup>
+</Project>

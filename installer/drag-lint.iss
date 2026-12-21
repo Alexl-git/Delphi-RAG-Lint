@@ -13,7 +13,7 @@
 ;   {app}\bin\vcruntime140.dll  the Microsoft C runtime the tree-sitter DLLs import, app-local
 ;   {app}\bin\casts.castlib, {app}\bin\convrules\   the cast library and rule books, beside the editor and the engine
 ;   {app}\bin\help\dl\index.json   the IDE help line's offline feature list (DragLint.Plugin.HelpIndex)
-;   {app}\bin\modules\         the data modules dl-data-firebird / dl-data-csv (Win64); modules\x86\dl-data-paradox
+;   {app}\bin\modules\         the data modules dl-data-firebird / dl-data-csv / dl-data-excel (Win64); modules\x86\dl-data-paradox
 ;                              (Win32: BDE is 32-bit). The engine finds them there (SPEC-PIPEMOD 5.6); no BDE and no
 ;                              Firebird client ship -- a module names what is missing at run time
 ;   {app}\bin\x64\             the Win64 plugin BPL (64-bit IDE only; a second file
@@ -61,12 +61,14 @@
 #endif
 
 ; INSTALLED LAYOUT V2, phase 4 (docs\superpowers\specs\2026-11-06-installed-layout-v2.md).
-; OFF unless Build-Installer.ps1 -LayoutV2 defines LayoutV2: a setup built without it installs the
-; flat v1 layout exactly as before. With it: the starter manifest goes to {userappdata}\drag-lint
-; (outDir %LOCALAPPDATA%\drag-lint\library), an upgrade from v1 runs `manifest migrate --apply`,
-; and DRAGLINT_LAYOUT=v2 is set for the user until the engine default flips (phase 5).
-; Do NOT ship a -LayoutV2 setup before the plugin lookups (phase 3) and the VM test
-; (installer\VM-TEST-CHECKLIST.md, section L) are done.
+; ON by default since 2.1 (phase 5: the engine default is v2 too, DRAGLINT_LAYOUT=v1 is the way back):
+; the starter manifest goes to {userappdata}\drag-lint (outDir %LOCALAPPDATA%\drag-lint\library) and an
+; upgrade from a flat v1 install runs `manifest migrate --apply`. Build-Installer.ps1 -LayoutV1 defines
+; LayoutV1 and builds the old flat setup (starter manifest beside the engine). Owner VM test:
+; C:\TEMP\DL-2.1-VM-LAYOUT.html (installer\VM-TEST-CHECKLIST.md section L).
+#ifndef LayoutV1
+  #define LayoutV2
+#endif
 
 #define AppName "drag-lint"
 #define IdeVer  "37.0"
@@ -102,10 +104,6 @@ WizardStyle=modern
 LicenseFile={#RepoRoot}\installer\licenses\drag-lint-LICENSE.txt
 UninstallDisplayName={#AppName} {#AppVersion}
 CloseApplications=yes
-#ifdef LayoutV2
-; the user-level DRAGLINT_LAYOUT=v2 below must reach new processes without a log-off
-ChangesEnvironment=yes
-#endif
 RestartApplications=no
 ; (e) code signing: leave disabled until a certificate exists
 ; SignTool=drag-lint $f
@@ -218,10 +216,6 @@ Source: "{#YadfDir}\LICENSE"; DestDir: "{app}\licenses"; DestName: "YADF-LICENSE
 Name: "{group}\DL Console"; Filename: "{app}\bin\dl-console.exe"; WorkingDir: "{userdocs}"; Comment: "A window for every drag-lint command"; Components: console
 
 [Registry]
-#ifdef LayoutV2
-; v2 until the engine default flips (phase 5); removed on uninstall
-Root: HKCU; Subkey: "Environment"; ValueType: string; ValueName: "DRAGLINT_LAYOUT"; ValueData: "v2"; Components: core; Flags: uninsdeletevalue
-#endif
 ; plugin registration: ONE value each, named by our own path; uninstall deletes
 ; exactly that value and never touches other Known Packages entries.
 Root: HKCU; Subkey: "{#IdeKey}\Known Packages";     ValueType: string; ValueName: "{app}\bin\dclDragLintWizard.bpl";     ValueData: "drag-lint IDE plugin"; Components: plugin32; Check: InstallPlugin32; Flags: uninsdeletevalue
@@ -233,10 +227,11 @@ Root: HKCU; Subkey: "{#InstKey}"; ValueType: string; ValueName: "ProtocolRegiste
 
 [Run]
 #ifdef LayoutV2
-; v2 upgrade from a flat v1 install: one-time, explicit migration (owner ruling 2). The engine
-; refuses --apply unless DRAGLINT_LAYOUT=v2, so it is set for this one process; as the original
-; user, so %APPDATA% is theirs. It renames the old file, never deletes it.
-Filename: "{cmd}"; Parameters: "/c set DRAGLINT_LAYOUT=v2&& ""{app}\bin\drag-lint.exe"" manifest migrate --apply"; StatusMsg: "Moving drag-lint.json to the user profile ..."; Components: core; Check: HasV1Manifest; Flags: runhidden runasoriginaluser waituntilterminated
+; v2 upgrade from a flat v1 install: one-time, explicit migration (owner ruling 2). v2 is the engine
+; default since 2.1, so no variable is forced: a user who set DRAGLINT_LAYOUT=v1 gets a refusal (exit 2)
+; and keeps the flat layout. As the original user, so %APPDATA% is theirs. It renames the old file,
+; never deletes it.
+Filename: "{app}\bin\drag-lint.exe"; Parameters: "manifest migrate --apply"; StatusMsg: "Moving drag-lint.json to the user profile ..."; Components: core; Check: HasV1Manifest; Flags: runhidden runasoriginaluser waituntilterminated
 #endif
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "protocol register --handler ""{app}\bin\drag-lint-open.exe"" --force"; StatusMsg: "Registering draglint:// ..."; Tasks: protocol; Check: RegisterProtocol; Flags: runhidden runasoriginaluser waituntilterminated
 Filename: "{app}\bin\drag-lint.exe"; Parameters: "mcp-config --all --engine ""{app}\bin\drag-lint.exe"""; StatusMsg: "Registering the MCP server ..."; Tasks: mcp; Flags: runhidden runasoriginaluser waituntilterminated

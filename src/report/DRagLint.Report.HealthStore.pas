@@ -14,7 +14,8 @@ unit DRagLint.Report.HealthStore;
 interface
 
 uses
-  System.Generics.Collections;
+  System.Generics.Collections,
+  DRagLint.Graph.Community;
 
 const
   /// <summary>Files a project file names in its uses clause, as the index resolved them (an `in 'path'` clause is
@@ -38,9 +39,22 @@ function CommonFolder(const pPaths: TList<string>): string;
 /// <param name="pFormat">text, json or dot ('' = text); anything else = exit 2.</param>
 /// <param name="pText">The formatted report (empty on exit 2).</param>
 /// <param name="pError">The usage error (empty on exit 0).</param>
+/// <param name="pCommunities">The unit communities of the same index for the text and JSON section; Computed = False (the
+/// default) leaves the section out, and with it the isolated units, the questions to ask next and the key paths.</param>
+/// <param name="pCycleGroups">Cycle groups of units in the index (the cycles verb); above 0 adds the cycles question.</param>
 /// <returns>0 = report built; 2 = usage error (no --db, file missing, bad --format).</returns>
 function RunHealthReport(const pDbPath: string; pTop: Integer; const pFormat: string; out pText: string;
-  out pError: string): Integer;
+  out pError: string; const pCommunities: TCommunityResult; pCycleGroups: Integer): Integer; overload;
+
+/// <summary>drag-lint report without the communities section.</summary>
+/// <param name="pDbPath">The project index.</param>
+/// <param name="pTop">Rows per section.</param>
+/// <param name="pFormat">text, json or dot.</param>
+/// <param name="pText">The formatted report.</param>
+/// <param name="pError">The usage error.</param>
+/// <returns>As the overload with communities.</returns>
+function RunHealthReport(const pDbPath: string; pTop: Integer; const pFormat: string; out pText: string;
+  out pError: string): Integer; overload;
 
 implementation
 
@@ -185,7 +199,7 @@ begin
         Inc(Result.Excluded.LibraryFiles);
     end;
     OwnPaths.Sort;
-    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index  // dl:ok nativeint-truncation@fee9 -- REVIEWED 2026-12-15 v169 INT-ROLL6: the own files of one index
+    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index  // dl:ok nativeint-truncation@fee9 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
     Result.Root:= CommonFolder(OwnPaths);
 
     Q.Open(NODES_SQL);
@@ -261,6 +275,12 @@ end;
 
 function RunHealthReport(const pDbPath: string; pTop: Integer; const pFormat: string; out pText: string;
   out pError: string): Integer;
+begin
+  Result:= RunHealthReport(pDbPath, pTop, pFormat, pText, pError, Default(TCommunityResult), 0);
+end;
+
+function RunHealthReport(const pDbPath: string; pTop: Integer; const pFormat: string; out pText: string;
+  out pError: string; const pCommunities: TCommunityResult; pCycleGroups: Integer): Integer;
 var
   Fmt: string;
   Report: THealthReport;
@@ -275,6 +295,9 @@ begin
   if pError <> '' then Exit(2);
   Report:= AnalyzeHealth(LoadHealthInput(pDbPath));
   try
+    Report.Communities:= pCommunities;
+    Report.DbPath:= pDbPath;
+    Report.CycleGroups:= pCycleGroups;
     if Fmt = 'json' then pText:= HealthToJson(Report, pTop)
     else if Fmt = 'dot' then pText:= HealthToDot(Report)
     else pText:= HealthToText(Report, pTop);

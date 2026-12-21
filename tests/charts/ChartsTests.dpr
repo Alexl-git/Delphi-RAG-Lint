@@ -72,6 +72,7 @@ uses
   , ChartsTests.PsSort in 'ChartsTests.PsSort.pas'
   , DRagLint.Charts.Question in '..\..\src\charts\DRagLint.Charts.Question.pas'
   , DRagLint.Charts.Ask in '..\..\src\charts\DRagLint.Charts.Ask.pas'
+  , DRagLint.Charts.Facts in '..\..\src\charts\DRagLint.Charts.Facts.pas'
   , ChartsTests.Question in 'ChartsTests.Question.pas'
   , DRagLint.Charts.Q.TouchesTables in '..\..\src\charts\DRagLint.Charts.Q.TouchesTables.pas'
   , DRagLint.Charts.Q.ShownWhere in '..\..\src\charts\DRagLint.Charts.Q.ShownWhere.pas'

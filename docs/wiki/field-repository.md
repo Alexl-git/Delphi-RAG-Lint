@@ -110,9 +110,10 @@ still updates the other regions of the unit, lists it as
 
 * `--overwrite-edited 4,9` overwrites the hand-edited regions 4 and 9 of every unit of the run; `--overwrite-edited all`
   every one;
-* with `--apply` and stdin a console, `update-orm` asks per region:
+* with `--apply` and BOTH stdin and stderr a console (a person at a terminal), `update-orm` asks per region:
   `WARNING: <file>: region <id> is hand-edited ...  Overwrite it with the generated code? YES overwrite / NO keep it for now [y/N]`.
-  A pipe, a file or no console (a script, an agent, the IDE menu command) never waits: the region is kept and refused.
+  A pipe, a file, no console or a redirected stderr (a script, an agent, a CI step, the IDE menu command) never waits: the
+  region is kept and refused, the refusals are listed and the exit code is 1 after the other units were written.
 
 ### Hand code in a region without a hash (1.66)
 

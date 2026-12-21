@@ -9,7 +9,7 @@ run_doc_p2_sql.ps1 -> DLT.Doc2.P2Sql
 run_doc_p2_store.ps1 -> DLT.Doc2.P2Store
 run_doc_p3_factsdecay.ps1 -> DLT.Doc2.P3FactsDecay
 run_doc_p3_harvest_text.ps1 -> DLT.Doc2.P3HarvestText
-run_doc_p3_indent.ps1 -> DLT.Doc2.P3Indent
+run_doc_p3_indent.ps1 -> DLT.Doc2.P3Indent   (187 tests, check-for-check)   DELETED 2.1 R09 (exe-mode AGREE PASS/PASS, same engine; RED: engine replaced by stub-engine.exe (prints FATAL, exits 3): twin fails 111 of 187 tests, the runner under the same stub fails 110 of 186 checks; the rest are absence / no-edit checks a dead engine satisfies)
 run_doc_p3_mutates.ps1 -> DLT.Doc2.P3Mutates
 run_doc_p3_store19.ps1 -> DLT.Doc2.P3Store19
 run_doc_p3_strip.ps1 -> DLT.Doc2.P3Strip
@@ -20,7 +20,7 @@ run_doc_phantom_call.ps1 -> DLT.Doc2.PhantomCall
 run_doc_recursion_and_seealso.ps1 -> DLT.Doc2.RecursionSeealso
 run_doc_seealso.ps1 -> DLT.Doc2.Seealso
 run_doc_since.ps1 -> DLT.Doc2.Since
-run_v1541_REGTAG.ps1 -> DLT.Doc2.V1541RegTag
+run_v1541_REGTAG.ps1 -> DLT.Doc2.V1541RegTag   (52 tests, check-for-check)   DELETED 2.1 R09 (exe-mode AGREE PASS/PASS, same engine; RED: engine replaced by stub-engine.exe (prints FATAL, exits 3): twin fails 19 of 52 tests, the runner under the same stub fails 19 of 52 checks; the rest are absence / no-edit checks a dead engine satisfies)
 run_doc_reap_cross_project.ps1 -> DLT.Doc2.ReapCrossProject (tests\autotest; 1.67 DOC-REAP-FIX) DELETED 1.70 TESTCONVAP (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 23 of 23)
 run_doc_verb.ps1 -> DLT.Doc2.Verb
 

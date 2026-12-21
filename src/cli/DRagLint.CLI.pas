@@ -94,6 +94,7 @@ uses
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
+  , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
   , DRagLint.Lint.GeneratedCode { DropForGeneratedCode -- FinalizeAndOutput: size / complexity rules skip generator-marked units (v162 ORMGEN5.2 D4) }
@@ -106,10 +107,13 @@ uses
   , DRagLint.CLI.Metrics { v156 W2FRAME: metrics verb (lane MET-1): own flags }
   , DRagLint.CLI.Coverage { v156 G51: import-coverage verb: own flags }
   , DRagLint.CLI.Tests { v210 N20: import-tests and tests verbs: own flags }
+  , DRagLint.Charts.TestShow { v210 N21: context's coverage / test-result line }
+  , DRagLint.CLI.CoverageVerb { v210 N24: coverage verb: own flags, read-only }
   , DRagLint.CLI.Sbom { v156 W2FRAME: sbom verb (lane SBOM-1): own flags }
   , DRagLint.CLI.MapReport { v169 MAPREPORT (G-49b): map-report verb: own flags }
   , DRagLint.CLI.Site { v160 FRAME: site verb (lane SITE): own flags }
   , DRagLint.CLI.Explorer { v200 EXPLFRAME: explorer verb: own flags }
+  , DRagLint.CLI.Communities, DRagLint.Graph.Community { v210 G01: communities verb + report section }
   , DRagLint.CLI.TeamExport { team-export verb: the bundle of a lint-all run }
   , DRagLint.CLI.PrReport { pr-report verb: the pull-request comment of a lint-all run }
   , DRagLint.CLI.TeamSite { team-site verb: own flags }
@@ -241,7 +245,12 @@ uses
   , DRagLint.Refactor   .DeadCode
   , DRagLint.Refactor   .TestStub
   , DRagLint.Refactor   .ExtractMethod
+  , DRagLint.Refactor   .ChangeSignature  { 2.1 R05: change-signature }
+  , DRagLint.CLI.ChangeSignature
   , DRagLint.CLI.Unwith
+  , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
+  , DRagLint.CLI.CreateOverload { 2.1 F15: create-overload }
+  , DRagLint.CLI.ExtractSuperclass   { 2.1 F18: extract-superclass }
   , DRagLint.Query.ExceptionFacts
   , DRagLint.Query.UsageScope { 1.52 FUSCOPE: usages --scope }
   , DRagLint.Refactor.CompileGate
@@ -275,6 +284,7 @@ uses
   , DRagLint.V169.Sonar4  { 1.69 SONAR-4: lint <config file> goes to the secret scan }
   , DRagLint.V200.SqlRules  { 2.0: lint <file.sql> goes to the SQL text rules }
   , DRagLint.V210.SchemaRules  { 2.1: and to the SQL query, procedure and table rules }
+  , DRagLint.V210.SecretFiles  { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
@@ -312,6 +322,7 @@ uses
   , DRagLint.Convert   .UnitRules
   , DRagLint.Query     .Callers    { v(hover bundle): shared with the LSP -- find-callers renders from it }
   , DRagLint.Charts    .AskVerb      { RunAskVerbFromCommandLine: the `ask` verb }
+  , DRagLint.Ai        .Verbs        { RunDescribeVerbFromCommandLine / RunAiCredentialVerbFromCommandLine: the `describe` and `ai-credential` verbs }
   , DRagLint.Core      .ProtocolReg  { RunProtocolVerbFromCommandLine: the `protocol` verb }
   , DRagLint.MCP       .ClientConfig { RunMcpConfigVerbFromCommandLine: the `mcp-config` verb }
   , DRagLint.CLI.Common { TArgs + the shared store / lock / database-resolution helpers (v1511 SPLIT) }
@@ -362,7 +373,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..116] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..120] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -392,8 +403,11 @@ const
     (Name: 'DRAGLINT_HOVER_SETBY_MAX_SECONDS';         Purpose: 'hover Set by: wall-clock cap in seconds, a number > 0 (overrides the built-in HOVER_SETBY_MAX_SECONDS)'),
     (Name: 'DRAGLINT_HOVER_TIMING';                    Purpose: 'LSP: 1 writes one ''hover-timing <section> <ms>'' line per hover section to stderr'),
     (Name: 'DRAGLINT_INDEX_TEST_FAIL_FILE';           Purpose: 'test hook: index fails on the named file'),
+    (Name: 'DRAGLINT_INDEX_TEST_WORKER_FAIL';         Purpose: 'test hook: an index extraction worker fails on the file with this leaf name'),
+    (Name: 'DRAGLINT_INDEX_TEST_WORKER_JITTER';       Purpose: 'test hook: index extraction workers wait up to this many ms per file (0 = off), so they finish out of walk order'),
+    (Name: 'DRAGLINT_INDEX_WORKERS';                  Purpose: 'index: number of extraction workers (as --workers N; capped to the logical processors - 2; 1 or unset = no workers)'),
     (Name: 'DRAGLINT_INDIRECT_LOG';                   Purpose: 'index: 1 prints the indirect-call edges counters line to stdout'),
-    (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch (unset = the default layout)'),
+    (Name: 'DRAGLINT_LAYOUT';                         Purpose: 'installed-layout switch: unset or v2 = layout v2 (the default since 2.1: manifest in %APPDATA%\drag-lint, logs and library in %LOCALAPPDATA%\drag-lint); v1 or any other value = the flat layout beside the exe'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS_TRUST';          Purpose: 'purity stage: 1 = trust library summaries unsoundly (measurement-only arm)'),
     (Name: 'DRAGLINT_LIBRARY_POLL_MS';                Purpose: '--wait-library poll interval in ms (default 30000)'),
@@ -409,6 +423,7 @@ const
     (Name: 'DRAGLINT_MERGE_TEST_HOVER_AFTER_REPLY';   Purpose: 'test hook: the LSP proxy computes hover only after DelphiLSP''s reply is forwarded (1 = on)'),
     (Name: 'DRAGLINT_MERGE_TEST_LINT_DELAY_MS';       Purpose: 'test hook: every LSP diagnostics lint sleeps N ms first'),
     (Name: 'DRAGLINT_MERGE_TEST_SC_WRITE_DELAY_MS';   Purpose: 'test hook: the LSP proxy delays each server-to-client write by N ms'),
+    (Name: 'DRAGLINT_MIGRATE_NOTED';                  Purpose: 'any value silences the layout-v2 "run manifest migrate --apply" note; the engine sets it after printing the note once, so its children stay quiet'),
     (Name: 'DRAGLINT_NO_ALIAS';                       Purpose: '1 = index stores no alias facts (A/B base of the alias extraction, test only)'),
     (Name: 'DRAGLINT_NO_AUTOCREATE';                  Purpose: '1 = a query verb never builds a missing project index on first use'),
     (Name: 'DRAGLINT_NO_BUDGET';                       Purpose: 'lint: any value other than 0 turns the per-rule time budget off for the process (as --no-budget)'),
@@ -695,8 +710,12 @@ end;
 // these helpers that are defined later in the file.
 procedure SizeGuardCheck(const ADbPath: string; ASizeGuardMB: Integer; AForce32: Boolean); forward;
 function DoUnwith(const AArgs: TArgs): Integer; forward;
+function DoMoveMember(const AArgs: TArgs): Integer; forward;
+function DoExtractSuperclass(const AArgs: TArgs): Integer; forward;
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string> = nil; ABaselineMayFail: Boolean = False): Boolean; forward;
 function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>; forward;
+function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out ALeftOut: TArray<string>; const AAlsoProjects: TArray<string>): Boolean; forward;
+function RunEditsGate(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean; out ATouched: Integer; out AGate: TGateOutcome): Boolean; forward;
 procedure WarmRuleCache(const AProjectDb, ALibraryDb: string); forward;
 procedure WarmRuleCacheAfterIndex(const AProjectDb, ALibraryDb: string); forward;
 function RuleCacheLibraryDb(const AArgs: TArgs): string; forward;
@@ -997,6 +1016,9 @@ end;
 const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
+  /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
+  PREVIEW_JSON_VERBS: array[0..12] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -1005,6 +1027,8 @@ const
   NO_MANIFEST_NOTE_VERBS: array[0..13] of string = ('lint', 'lint-all', 'lint-project', 'lint-tree', 'index', 'check-unit',
     'check-ast', 'check-init', 'refresh-findings', 'warm-rule-cache', 'serve', 'lsp', 'resolve-dbs', 'manifest');
   TEAM_EXPORT_VERB = 'team-export';
+  /// <summary>2.1 F01B: the one lint --fix rule whose plan --preview-json prints (refactor-preview/1); every other fix refuses the flag.</summary>
+  PREVIEW_LINT_FIX_RULE = 'extract-constant';
   PR_REPORT_VERB = 'pr-report';
   { The --json note row of the library rules a run could not do: a note, not a finding (no part in --fail-on, the baseline or the exit code). }
   LIBRARY_RULES_ROW = 'library-rules-not-run';
@@ -1093,9 +1117,9 @@ begin
     TManifestIO.QuietNoManifest:= True;
     Exit;
   end;
-  var SelfParsing:= MatchStr(Result.Command, ['ask', 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
-    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests' { v210 N20: DRagLint.CLI.Tests } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
-      'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
+  var SelfParsing:= MatchStr(Result.Command, ['ask', 'describe' { v220 AIDESC2: DRagLint.Ai.Verbs }, 'ai-credential' { v220 AIDESC2 }, 'protocol', 'mcp-config', 'init', 'syntax-count', 'uses-recover',
+    'metrics', 'sbom', 'map-report' { v169 MAPREPORT: DRagLint.CLI.MapReport }, 'happens-before', 'import-coverage', 'import-tests', 'tests', 'coverage' { v210 N20: DRagLint.CLI.Tests } { v156 W2FRAME: DRagLint.CLI.Metrics / .Sbom / .HappensBefore },
+      'site' { v160 FRAME: DRagLint.CLI.Site }, 'explorer' { v200 EXPLFRAME: DRagLint.CLI.Explorer }, 'communities' { v210 G01: DRagLint.CLI.Communities }, 'team-site' { DRagLint.CLI.TeamSite }, 'datamodule' { v167 DATAMOD-1: DRagLint.CLI.DataModule }, 'data' { v167 PIPEMOD-HOST: DRagLint.CLI.Data }]);
   TManifestIO.QuietNoManifest:= SelfParsing or HasSwitch('--quiet') or JsonOutputRequested
     or not MatchStr(Result.Command, NO_MANIFEST_NOTE_VERBS); { GH #31: no lint rules, no lint warning }
   if SelfParsing then Exit;
@@ -1391,6 +1415,34 @@ begin
     end
     else if (A = '--with-report') and (Result.Command = 'graph') then Result.GraphReport:= True
     else if (A = '--members') and (Result.Command = 'graph') then Result.GraphMembers:= True
+    else if (A = '--communities') and (Result.Command = 'graph') then Result.GraphCommunities:= True
+    else if (A = '--interactive') and (Result.Command = 'graph') then Result.GraphInteractive:= True
+    else if (A = '--node-limit') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphNodeLimit:= ParamStr(i);
+    end
+    else if (A = '--community') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphCommunityScope:= ParamStr(i);
+    end
+    else if (A = '--symbol-budget') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphSymbolBudget:= ParamStr(i);
+      end
+    else if (A = '--no-rationale-mask') and (Result.Command = 'graph') then Result.GraphNoMask:= True
+    else if (A = '--rationale-max') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphRationaleMax:= ParamStr(i);
+    end
+    else if (A = '--rationale') and (Result.Command = 'graph') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.GraphRationale:= ParamStr(i);
+    end
     else if (A = '--with-docs') and (Result.Command = 'graph') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1607,6 +1659,8 @@ begin
     else if (A = '--to') and (i < ParamCount) then begin Inc(i); Result.RenameTo:= ParamStr(i); end
     else if A = '--no-backup' then Result.NoBackup:= True
     else if A = '--no-create' then Result.NoCreate:= True
+    // 2.1 F01: refactor-preview/1 -- only the verbs that print it accept it (any other verb: unknown argument, exit 3)
+    else if (A = '--preview-json') and MatchText(Result.Command, PREVIEW_JSON_VERBS) then Result.PreviewJson:= True
     // cycles --fix
     else if (A = '--cycle') and (i < ParamCount) then
     begin
@@ -1655,12 +1709,12 @@ begin
     // AutoFix Chunk 1 (Task 3): single-finding fix targeting (lint --fix)
     else if (A = '--fix-line') and (i < ParamCount) then begin Inc(i); Result.FixLine:= StrToIntDef(ParamStr(i), 0); end
     else if (A = '--fix-rule') and (i < ParamCount) then begin Inc(i); Result.FixRule:= ParamStr(i); end
-    else if (A = '--class') and (Result.Command = 'extract-interface') and (i < ParamCount) then
+    else if (A = '--class') and MatchText(Result.Command, ['extract-interface', 'extract-superclass']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.EiClass:= ParamStr(i);
     end
-    else if (A = '--members') and (Result.Command = 'extract-interface') and (i < ParamCount) then
+    else if (A = '--members') and MatchText(Result.Command, ['extract-interface', 'extract-superclass']) and (i < ParamCount) then
     begin
       Inc(i);
       Result.EiMembers:= ParamStr(i);
@@ -1670,6 +1724,11 @@ begin
       Inc(i);
       Result.EiRetype:= ParamStr(i);
     end
+    else if (A = '--own-unit') and (Result.Command = 'extract-interface') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.EiOwnUnit:= ParamStr(i);
+    end
     else if A = '--reparent-interfaced' then Result.EiReparent:= True
     else if A = '--reparent-interfaced=norefcount' then
     begin
@@ -1677,6 +1736,22 @@ begin
       Result.EiNoRefCount:= True;
     end
     else if A = '--defer' then Result.LiDefer:= True
+    else if (A = '--add') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsAdd:= ParamStr(i);
+    end
+    else if (A = '--remove') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsRemove:= ParamStr(i);
+    end
+    else if (A = '--position') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsPosition:= ParamStr(i);
+    end
+    else if A = '--keep-default' then Result.CsKeepDefault:= True
     else if (A = '--routine') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1688,12 +1763,39 @@ begin
       Result.NpParam:= ParamStr(i);
     end
     else if A = '--show-bound' then Result.NpShowBound:= True
+    else if (A = '--to-unit') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmToUnit:= ParamStr(i);
+    end
+    else if (A = '--to-class') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmToClass:= ParamStr(i);
+    end
+    else if (A = '--via') and (i < ParamCount) and (Result.Command = 'move-member') then
+    begin
+      Inc(i);
+      Result.MmVia:= ParamStr(i);
+    end
+    else if (A = '--widen-visibility') and (Result.Command = 'move-member') then Result.MmWiden:= True
     else if A = '--fix-naming' then Result.FixNaming:= True
     else if (A = '--stand-in-for') and (i < ParamCount) then begin Inc(i); Result.StandInFor:= ParamStr(i); end
     else if A = '--project-rules' then Result.ProjectRules:= True
     else if A = '--include-private' then Result.IncludePrivate:= True
     else if (A = '--target') and (i < ParamCount) then begin Inc(i); Result.Target:= ParamStr(i); end
     else if A = '--uses' then Result.IfrUses:= True
+    else if (A = '--signature') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CoSignature:= ParamStr(i);
+      Result.CoSigGiven:= True;
+    end
+    else if (A = '--body-args') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CoBodyArgs:= ParamStr(i);
+    end
     else if (A = '--max-sites') and (i < ParamCount) then
     begin
       Inc(i);
@@ -1918,7 +2020,7 @@ begin
     else if (A = '--facts') and (i < ParamCount) then Inc(i)
     { 1.70 LSPV-4: verify-edit's own flags; DRagLint.CLI.VerifyEdit reads them from ParamStr }
     else if (A = '--max-dependants') and (i < ParamCount) then Inc(i)
-    else if (A = '--stdin') and (Result.Command = 'verify-edit') then { read there }
+    else if (A = '--stdin') and (Result.Command = 'verify-edit') then Result.FromStdIn:= True
     else if (A = '--ddl') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: DRagLint.CLI.RepoSchema reads it from ParamStr
     else if (A = '--dataset') and (i < ParamCount) then Inc(i) // repo read-dfm: DRagLint.CLI.RepoDfm reads it from ParamStr
     else if (A = '--select') and (i < ParamCount) then Inc(i) // repo seed-fb / refresh-schema: the change-set id file, read from ParamStr
@@ -1929,7 +2031,11 @@ begin
     else if (A = '--kinds') and (i < ParamCount) then Inc(i) // repo describe: ditto
     else if (A = '--fields') and (i < ParamCount) then Inc(i) { v156 FUSAGE: repo field-usage reads it from ParamStr }
     { repo alter-table (1.54): DRagLint.CLI.RepoAlter reads these from ParamStr }
-    else if (A = '--order') and (i < ParamCount) then Inc(i)
+    else if (A = '--order') and (i < ParamCount) then
+    begin
+      Inc(i);
+      Result.CsOrder:= ParamStr(i);
+    end
     else if (A = '--hook') and (i < ParamCount) then Inc(i)
     { v162 LOOKUP-RES: repo lookup-source reads these from ParamStr (DRagLint.CLI.RepoLookup); --form is the FR3-CLI arm above }
     else if A = '--tables' then { repo lookup-source: flag }
@@ -7643,6 +7749,11 @@ begin
       for var CondLine: string in CondRun.Lines do Writeln(CondLine);
     end;
     var CondScope: TArray<string>:= Folders + CondRun.CopyPaths;
+    { 2.1 IDXDIFF2: --resolve-only runs no copy stage (CopyPaths is empty), but the stored copies
+      are meant to be in the index: they are in scope, not "outside the closure". }
+    if (AArgs.ProjectPath <> '') and AArgs.ResolveOnly then
+      for var StoredCopy: TProjectCopyRow in Store.GetProjectCopies do
+        CondScope:= CondScope + [StoredCopy.Path];
     { --prune: drop rows for source that has been deleted, moved or renamed since
       the last run. The incremental walk adds and refreshes but has no notion of
       a file that went away, so without this the linter goes on reporting against
@@ -14371,7 +14482,7 @@ begin
       if AArgs.Apply then
         Reindex:= function(AProjectFile, ADbPath: string): Boolean
           begin
-            Result:= ReindexOwnerProject(AProjectFile, ADbPath);
+            Result:= ReindexOwnerProject(AProjectFile, ADbPath, 'rename', AArgs.LibraryDbs);
           end;
       Plan:= PlanMultiProjectRename(Disc, FindingsInFile(ATargets, Path), ANaming, Reindex, RefactorLibraries(AArgs));
       EmitRenamePlan(Plan, AArgs.AsJson or SameText(AArgs.Format, 'json'));
@@ -14505,6 +14616,31 @@ begin
   Result.AddPair('misra', Arr(ALabels.Misra));
   Result.AddPair('weak' , Arr(ALabels.Weak ));
   Result.AddPair('owasp', Arr(ALabels.Owasp));
+end;
+
+/// <summary>2.1 F01: prints the refactor-preview/1 of a TTextEdit plan (--preview-json) and writes nothing.</summary>
+/// <param name="AVerb">The verb.</param>
+/// <param name="ATarget">What it acts on.</param>
+/// <param name="AEdits">The plan --apply would hand to the applier / the gate.</param>
+/// <returns>The preview's exit code: 0, or 2 when refused.</returns>
+function EmitEditsPreview(const AVerb, ATarget: string; const AEdits: TArray<TTextEdit>): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
+  PreviewAddEdits(P, AEdits);
+  Result:= EmitPreview(P);
+end;
+
+/// <summary>2.1 F01: prints a refused refactor-preview/1 (the verb's own refusal) and writes nothing.</summary>
+/// <param name="AVerb">The verb.</param>
+/// <param name="ATarget">What it acts on.</param>
+/// <param name="ACode">The verb's refusal code.</param>
+/// <param name="AReason">One sentence.</param>
+/// <returns>2 (PREVIEW_EXIT_REFUSED).</returns>
+function EmitRefusedPreview(const AVerb, ATarget, ACode, AReason: string): Integer;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make(AVerb, ATarget, PreviewApplyCmdOfProcess);
+  P.Refuse(ACode, AReason);
+  Result:= EmitPreview(P);
 end;
 
 // 1.52 BK-VERIFY: the rename test seam (DRAGLINT_RENAME_TEST_UNGATED=1, every edit under C:\TEMP / %TEMP% / the
@@ -15229,6 +15365,7 @@ begin
       deferred; the next --fix pass re-lints and applies it.
       tests\autofix\run_fix_overlap_deferred.ps1. }
     var GateRefused: Boolean:= False;
+    var GateLeftOut: TArray<string>:= nil; { 2.1 N32: files the gate's retry left out (their edits are not written) }
     var DeferredOwners: TArray<string>;
     Edits:= DeferConflictingFixes(Edits, DeferredOwners);
     if Length(DeferredOwners) > 0 then
@@ -15271,6 +15408,15 @@ begin
     end
     else if AArgs.VerifyEdits and not AArgs.Apply then
       Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; without --apply nothing is written or checked.');
+    { 2.1 F01B: --preview-json -- refactor-preview/1 of the edits the --apply above would write (extract-constant only), or why none }
+    if AArgs.PreviewJson then
+    begin
+      var PreviewTarget: string:= PREVIEW_LINT_FIX_RULE + ' ' + AArgs.InFile + ':' + IntToStr(AArgs.FixLine);
+      if Length(Edits) > 0 then Exit(EmitEditsPreview('lint', PreviewTarget, Edits));
+      if Length(DeclinedOwners) > 0 then Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_REFUSE_STALE_FILE, DECLINE_STALE_REASON));
+      Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_LINT_FIX_RULE + '-refused',
+        if LastFixRefusal <> '' then LastFixRefusal else 'no literal to extract at that position'));
+    end;
     if AArgs.AsJson or SameText(AArgs.Format, 'json') then
     begin
       { Structured per-finding output so an AI orchestrator can drive fixes
@@ -15314,7 +15460,7 @@ begin
             { 1.61 GATE: listens on the stand-down channel, as the text path below. }
             if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
             try
-              if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, GateTouched, GateAlso) then GateRefused:= True;
+              GateRefused:= not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, GateTouched, GateLeftOut, GateAlso);
             finally
               CloseGateStandDown;
             end;
@@ -15331,7 +15477,8 @@ begin
             JObj.AddPair('line' , TJSONNumber.Create(F.StartLine));
             JObj.AddPair('rule' , F.RuleId);
             JObj.AddPair('fixable', TJSONBool.Create(IsFixableRule(F.RuleId)));
-            JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit and not GateRefused));
+            JObj.AddPair('applied', TJSONBool.Create(AArgs.Apply and HasEdit and not GateRefused and
+              not MatchText(ExpandFileName(F.FilePath), GateLeftOut)));
             JObj.AddPair('preview', TJSONBool.Create((not AArgs.Apply) and HasEdit));
             JObj.AddPair('risky' , TJSONBool.Create(IsRiskyFixRule(F.RuleId)));
             if MatchText(FixOwnerKey(F), DeferredOwners) then JObj.AddPair('deferred', TJSONBool.Create(True));
@@ -15409,16 +15556,20 @@ begin
         suffix rather than reporting them separately. }
       var ApplySkipped: Integer;
       var Touched: Integer;
+      var LeftOutEdits: Integer:= 0;
       if GateWrite then
       begin
         ApplySkipped:= 0;
         { 1.61 GATE: `drag-lint shutdown --db` reaches the build this write waits on (rolled back, exit 1), as B21. }
         if AArgs.DbPath <> '' then OpenGateStandDown('lint --fix', AArgs.DbPath);
         try
-          if not ApplyEditsGated(Edits, 'lint --fix', GateArgs, Touched, GateAlso) then Exit(1);
+          if not ApplyEditsGatedRetry(Edits, 'lint --fix', GateArgs, Touched, GateLeftOut, GateAlso) then Exit(1);
         finally
           CloseGateStandDown;
         end;
+        { 2.1 N32: the left-out files' edits were not written; they count as neither written nor skipped }
+        for var Ed: TTextEdit in Edits do
+          if MatchText(ExpandFileName(Ed.FilePath), GateLeftOut) then Inc(LeftOutEdits);
       end
       else Touched:= TTextEditApplier.Apply(Edits, not AArgs.NoBackup, ApplySkipped);
       { Report EDITS WRITTEN, not fixable FINDINGS. FixCount counts findings and
@@ -15426,7 +15577,9 @@ begin
         overstated the work whenever anything was refused -- it printed
         "autofix: applied 11 fix(es) across 0 file(s), 22 skipped", which is
         self-contradictory on its face: eleven fixes applied to no files. }
-      var Written: Integer:= Length(Edits) - ApplySkipped;
+      var Written: Integer:= Length(Edits) - ApplySkipped - LeftOutEdits;
+      if LeftOutEdits > 0 then
+        DropSuffix:= DropSuffix + Format(', %d edit(s) in %d file(s) left out (compile error)', [LeftOutEdits, Length(GateLeftOut)]);
       if ApplySkipped > 0 then
         SkipSuffix:= Format(', %d %sskipped (stale index)', [NFSkippedTotal + ApplySkipped, IfThen(NFStaleTotal > 0, 'edit(s) ', '')]);
       Writeln(Format('autofix: applied %d edit(s) across %d file(s)%s%s%s%s%s', [Written, Touched, StaleSuffix, SkipSuffix, DropSuffix, DeclineSuffix, (if AArgs.NoBackup then '' else if GateWrite then ' (.BCK backup written)' else ' (.bak written)')]));
@@ -16945,6 +17098,7 @@ begin
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
   Opts.ShowBound   := AArgs.NpShowBound;
+  Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
   Opts.OwnDir      := AnchorDirForDb(AArgs.DbPath); { no --project: the DB's own project bounds the plan }
   if not ExplicitDbsExist(AArgs, 'narrow-param') then Exit(2);
   if NoDbResolved(AArgs.DbPath, 'narrow-param') then Exit(2);
@@ -16960,6 +17114,74 @@ begin
   end;
 end;
 
+/// <summary>drag-lint move-member --name unit.Symbol --to-unit Unit (--plan | --apply [--project P] | --preview-json) --db D:
+/// moves one unit-level routine, const or type to another unit of the project, with the uses entries it needs (2.1 F21).</summary>
+/// <param name="AArgs">Parsed arguments: Name, MmToUnit or MmToClass (+ MmVia), Plan / Apply / PreviewJson, ProjectPath,
+/// NoCompileGate, NoBackup, AsJson. --to-class (2.2 F23) moves a class member to another class instead.</param>
+/// <returns>0 planned or applied; 1 the compile gate refused the write (nothing changed); 2 a refused plan, a usage error,
+/// or --apply with no project to build and no --no-compile-gate.</returns>
+/// <remarks>--apply is gated like extract-method: by --project, else the database's own project, else the project that
+/// names the source file; --no-compile-gate writes unbuilt. The verb listens for a stand-down while it writes.</remarks>
+function DoMoveMember(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@26a3 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
+begin
+  if AArgs.Plan and AArgs.Apply then
+  begin
+    Writeln(ErrOutput, 'ERROR: move-member takes one of --plan and --apply, not both');
+    Exit(2);
+  end;
+  if not (AArgs.Plan or AArgs.Apply or AArgs.PreviewJson) or (AArgs.Apply and AArgs.PreviewJson) then
+  begin
+    Writeln(ErrOutput, 'ERROR: move-member needs exactly one of --plan, --apply and --preview-json');
+    Exit(2);
+  end;
+  if (AArgs.Name = '') or ((AArgs.MmToUnit = '') = (AArgs.MmToClass = '')) or
+    (((AArgs.MmVia <> '') or AArgs.MmWiden) and (AArgs.MmToClass = '')) then
+  begin
+    Writeln(ErrOutput, 'Usage: drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json] [--no-backup] [--no-compile-gate]');
+    Exit(2);
+  end;
+  if not ExplicitDbsExist(AArgs, 'move-member') then Exit(2);
+  if NoDbResolved(AArgs.DbPath, 'move-member') then Exit(2);
+  var Ok: Boolean;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit(2);
+  var Opts:= Default(TMoveMemberRunOptions);
+  Opts.Name       := AArgs.Name;
+  Opts.ToUnit     := AArgs.MmToUnit;
+  Opts.ToClass    := AArgs.MmToClass;
+  Opts.Via        := AArgs.MmVia;
+  Opts.Widen      := AArgs.MmWiden;
+  Opts.Apply      := AArgs.Apply;
+  Opts.PreviewJson:= AArgs.PreviewJson;
+  Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  var Anchor:= AnchorDirForDb(AArgs.DbPath);
+  if Anchor = '' then Anchor:= if AArgs.ProjectPath <> '' then ExtractFileDir(ExpandFileName(AArgs.ProjectPath)) else '';
+  if Anchor <> '' then Opts.Roots:= [Anchor];
+  OpenGateStandDown('move-member', AArgs.DbPath);
+  try
+    Result:= RunMoveMember(Store, Opts,
+      function(const pEdits: TArray<TTextEdit>): TMoveMemberWrite
+      begin
+        var GateArgs:= AArgs;
+        var GateMsg: string;
+        var Verdict:= ResolveFixerGate('move-member', AArgs.ProjectPath, AArgs.DbPath, pEdits[0].FilePath, AArgs.NoCompileGate,
+          GateArgs.ProjectPath, GateMsg);
+        Writeln(ErrOutput, GateMsg);
+        if Verdict = fgvRefused then Exit(mmwNoProject);
+        if Verdict = fgvUnbuilt then
+        begin
+          TTextEditApplier.Apply(pEdits, not AArgs.NoBackup);
+          Exit(mmwWritten);
+        end;
+        var Touched: Integer;
+        if not ApplyEditsGated(pEdits, 'move-member', GateArgs, Touched) then Exit(mmwGateRefused);
+        Writeln(ErrOutput, Format('move-member: the project builds with the move; %d file(s) written; re-index', [Touched]));
+        Result:= mmwWritten;
+      end);
+  finally
+    CloseGateStandDown;
+  end;
+end;
 { The files a set of edits rewrites, with their new bytes: what the compile gate writes and what DelphiLSP verifies. }
 function EditedFiles(const AEdits: TArray<TTextEdit>): TArray<TGateFile>;
 begin
@@ -17009,7 +17231,81 @@ end;
 /// and hint counts of build 1 and build 2, every error line, and the warnings and hints build 2 added.</remarks>
 function ApplyEditsGated(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean): Boolean;
 begin
+  var Gate: TGateOutcome;
+  Result:= RunEditsGate(AEdits, AVerb, AArgs, AAlsoProjects, ABaselineMayFail, ATouched, Gate);
+  if not Result and (Gate.Refusal <> '') then Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
+end;
+
+{ 2.1 N32: the edited files the after-build's error lines name (dcc names a unit by its file name, sometimes with a path);
+  the files of AEdits, expanded, in edit order, each once. }
+function GateErrorFiles(const AEdits: TArray<TTextEdit>; const AGate: TGateOutcome; out AFirstError: TArray<string>): TArray<string>;
+begin
+  Result:= nil;
+  AFirstError:= nil;
+  for var Ed: TTextEdit in AEdits do
+  begin
+    var Full: string:= ExpandFileName(Ed.FilePath);
+    if MatchText(Full, Result) then Continue;
+    for var F: TCompilerFinding in AGate.AfterMessages do
+      if SameText(F.Severity, 'Error') and SameText(ExtractFileName(F.RawPath), ExtractFileName(Full)) then
+      begin
+        Result:= Result + [Full];
+        AFirstError:= AFirstError + [Format('%s(%d): %s %s', [ExtractFileName(F.RawPath), F.LineNo, F.Code, F.Message])];
+        Break;
+      end;
+  end;
+end;
+
+/// <summary>ApplyEditsGated for a multi-file fix pass (2.1 N32): when the after-build fails with a compile error on SOME
+/// of the rewritten files, the gate retries ONCE without those files' edits and keeps the rest when that build is clean.</summary>
+/// <param name="AEdits">The pass's edits, any number of files.</param>
+/// <param name="AVerb">The verb the progress lines, the backup header and the refusal name.</param>
+/// <param name="AArgs">Parsed CLI args, as ApplyEditsGated.</param>
+/// <param name="ATouched">Files written; 0 when refused.</param>
+/// <param name="ALeftOut">The files (expanded paths) whose edits were left out by the retry; nil when the first attempt
+/// was applied or the pass was refused.</param>
+/// <param name="AAlsoProjects">As ApplyEditsGated.</param>
+/// <returns>True when the edits, or all but the left-out files' edits, are on disk and the project builds; False when
+/// refused (the REFUSED line is on stderr and nothing is changed).</returns>
+/// <remarks>The retry runs only on the refusal compile-error, when the error lines name at least one rewritten file and
+/// not all of them; a file that breaks only through another file's edit is not named, so the pass is refused as before.
+/// Each left-out file gets one stderr line `LEFT OUT (compile-error): &lt;verb&gt;: &lt;path&gt;: &lt;first error&gt;`.
+/// A retry that fails too is refused with its own reason; the first attempt was already rolled back.</remarks>
+function ApplyEditsGatedRetry(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; out ATouched: Integer; out ALeftOut: TArray<string>; const AAlsoProjects: TArray<string>): Boolean;
+begin
+  ALeftOut:= nil;
+  var Gate: TGateOutcome;
+  Result:= RunEditsGate(AEdits, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
+  if Result then Exit;
+  var FirstError: TArray<string>:= nil;
+  var Bad: TArray<string>:= nil;
+  if (Gate.Refusal = CGateCompileError) and not Gate.RollbackFailed then Bad:= GateErrorFiles(AEdits, Gate, FirstError);
+  var AllFiles: TArray<string>:= nil;
+  for var Ed: TTextEdit in AEdits do
+    if not MatchText(ExpandFileName(Ed.FilePath), AllFiles) then AllFiles:= AllFiles + [ExpandFileName(Ed.FilePath)];
+  if (Length(Bad) = 0) or (Length(Bad) >= Length(AllFiles)) then
+  begin
+    if Gate.Refusal <> '' then Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
+    Exit;
+  end;
+  var Kept: TArray<TTextEdit>:= nil;
+  for var Ed: TTextEdit in AEdits do
+    if not MatchText(ExpandFileName(Ed.FilePath), Bad) then Kept:= Kept + [Ed];
+  for var I: Integer:= 0 to High(Bad) do
+    Writeln(ErrOutput, 'LEFT OUT (', CGateCompileError, '): ', AVerb, ': ', Bad[I], ': ', FirstError[I]);
+  Writeln(ErrOutput, Format('compile gate: retry without %d file(s): %d edit(s) left', [Length(Bad), Length(Kept)]));
+  Result:= RunEditsGate(Kept, AVerb, AArgs, AAlsoProjects, False, ATouched, Gate);
+  if Result then ALeftOut:= Bad
+  else if Gate.Refusal <> '' then
+    Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail, ' (retry without the left-out file(s))');
+end;
+
+{ The body of ApplyEditsGated without the REFUSED line: AGate is the gate's outcome (Refusal '' when the rewrite itself
+  could not be computed -- that refusal is written here). }
+function RunEditsGate(const AEdits: TArray<TTextEdit>; const AVerb: string; const AArgs: TArgs; const AAlsoProjects: TArray<string>; ABaselineMayFail: Boolean; out ATouched: Integer; out AGate: TGateOutcome): Boolean;
+begin
   ATouched:= 0;
+  AGate:= Default(TGateOutcome);
   var Req:= Default(TGateRequest);
   try
     Req.Files:= EditedFiles(AEdits);
@@ -17039,9 +17335,9 @@ begin
   except
     on EInOutError do Writeln(ErrOutput, 'drag-lint: note: scratch not deleted: ', Req.LogDir);  // best effort: a locked log must not change the result
   end;
+  AGate:= Gate;
   Result:= Gate.Applied;
-  if Result then ATouched:= Length(Gate.Tx.Written)
-  else Writeln(ErrOutput, 'REFUSED (', Gate.Refusal, '): ', AVerb, ': ', Gate.Detail);
+  if Result then ATouched:= Length(Gate.Tx.Written);
 end;
 { E-UNWITH-LINTFIX: `lint --fix --fix-rule with-statement` does not lint: it is `unwith`, which proves each
   `with` binding from the index and writes through the compile gate. No --apply = `unwith --plan`;
@@ -17065,6 +17361,8 @@ begin
   Opts.Reparent    := AArgs.EiReparent;
   Opts.NoRefCount  := AArgs.EiNoRefCount;
   Opts.RetypeConsumer:= AArgs.EiRetype;
+  Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
+  Opts.OwnUnit     := AArgs.EiOwnUnit;
   Opts.Project     := AArgs.ProjectPath;
   Opts.Platform    := AArgs.CheckPlatform;
   Opts.RsVars      := AArgs.CycleRsVars;
@@ -17087,6 +17385,44 @@ begin
   end;
 end;
 
+/// <summary>drag-lint extract-superclass --class C --name TBase --members a,b (--plan | --apply --project P | --preview-json)
+/// --db D [--no-backup] [--no-compile-gate] [--json]: pulls members of a class up into a new base class of the same unit.</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>RunExtractSuperclass's code; 2 on a usage error or a missing DB.</returns>
+/// <remarks>Opens the DB read-only; an --apply run listens for a stand-down (shutdown / Cancel) while the gate builds.</remarks>
+function DoExtractSuperclass(const AArgs: TArgs): Integer;
+begin
+  var Opts:= Default(TExtractSuperclassRunOptions);
+  Opts.ClassRef     := AArgs.EiClass;
+  Opts.BaseName     := AArgs.Name;
+  Opts.Members      := AArgs.EiMembers;
+  Opts.Apply        := AArgs.Apply;
+  Opts.PreviewJson  := AArgs.PreviewJson;
+  Opts.Project      := AArgs.ProjectPath;
+  Opts.Platform     := AArgs.CheckPlatform;
+  Opts.RsVars       := AArgs.CycleRsVars;
+  Opts.BuildTimeout := AArgs.CycleBuildTimeout;
+  Opts.NoBackup     := AArgs.NoBackup;
+  Opts.NoCompileGate:= AArgs.NoCompileGate;
+  Opts.Json         := AArgs.AsJson or SameText(AArgs.Format, 'json') or AArgs.PreviewJson;
+  if Ord(AArgs.Apply) + Ord(AArgs.Plan) + Ord(AArgs.PreviewJson) <> 1 then
+  begin
+    Writeln(ErrOutput, 'ERROR: extract-superclass needs exactly one of --plan, --apply and --preview-json');
+    Exit(2);
+  end;
+  if not ExplicitDbsExist(AArgs, 'extract-superclass') then Exit(2);
+  if NoDbResolved(AArgs.DbPath, 'extract-superclass') then Exit(2);
+  var Ok: Boolean;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit(2);
+  if Opts.Apply and not Opts.NoCompileGate then OpenGateStandDown('extract-superclass', AArgs.DbPath);
+  try
+    Result:= RunExtractSuperclass(Store, Opts);
+  finally
+    CloseGateStandDown;
+  end;
+end;
+
 { lane 146 g3: lazy-init }
 function DoLazyInit(const AArgs: TArgs): Integer;
 begin
@@ -17102,6 +17438,7 @@ begin
   Opts.NoBackup    := AArgs.NoBackup;
   Opts.NoCompile   := AArgs.NoCompile;
   Opts.Defer       := AArgs.LiDefer;
+  Opts.PreviewJson := AArgs.PreviewJson; { 2.1 F01 }
   Opts.Json        := AArgs.AsJson or SameText(AArgs.Format, 'json');
   if not ExplicitDbsExist(AArgs, 'lazy-init') then Exit(2);
   if NoDbResolved(AArgs.DbPath, 'lazy-init') then Exit(2);
@@ -17112,6 +17449,69 @@ begin
   if Opts.Apply then OpenGateStandDown('lazy-init', AArgs.DbPath);
   try
     Result:= RunLazyInit(Store, Opts);
+  finally
+    CloseGateStandDown;
+  end;
+end;
+{ 2.1 F15: what is wrong with a create-overload command line; '' = usable. }
+function CreateOverloadUsageError(const AArgs: TArgs): string;
+begin
+  Result:= '';
+  if (if AArgs.PreviewJson then AArgs.Apply or AArgs.Plan else AArgs.Apply = AArgs.Plan) then
+    Result:= 'ERROR: create-overload needs exactly one of --plan, --apply and --preview-json'
+  else if (AArgs.Name = '') or not AArgs.CoSigGiven then
+    Result:= 'ERROR: create-overload needs --name <routine> --signature "<parameter list>" [--body-args "<a,b>"]'
+  else if AArgs.Apply and (AArgs.ProjectPath = '') and not AArgs.NoCompileGate then
+    Result:= 'ERROR: create-overload --apply needs --project <X.dproj>: the compile gate builds it (or --no-compile-gate to write unbuilt)';
+end;
+
+{ 2.1 F15: writes a create-overload plan: through the compile gate of --project, or unbuilt with --no-compile-gate. }
+function ApplyCreateOverloadEdits(const AArgs: TArgs; const AEdits: TArray<TTextEdit>): Boolean;
+begin
+  var Touched: Integer;
+  var GateArgs:= AArgs;
+  var GateMsg: string;
+  var Verdict:= ResolveFixerGate('create-overload', AArgs.ProjectPath, AArgs.DbPath, '', AArgs.NoCompileGate,
+    GateArgs.ProjectPath, GateMsg);
+  Writeln(ErrOutput, GateMsg);
+  if Verdict = fgvGated then Result:= ApplyEditsGated(AEdits, 'create-overload', GateArgs, Touched)
+  else if Verdict = fgvUnbuilt then Result:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup) > 0
+  else Result:= False;
+end;
+
+{ 2.1 F15: create-overload -- plan (default), --json, --preview-json, or --apply through the compile gate. }
+function DoCreateOverload(const AArgs: TArgs): Integer;
+begin
+  var Usage:= CreateOverloadUsageError(AArgs);
+  if Usage <> '' then
+  begin
+    Writeln(ErrOutput, Usage);
+    Exit(2);
+  end;
+  if not ExplicitDbsExist(AArgs, 'create-overload') or NoDbResolved(AArgs.DbPath, 'create-overload') then Exit(2);
+  var Ok: Boolean;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit(2);
+  var Cfg: TArgs:= AArgs; { the apply closure below captures a copy, not the const parameter }
+  var Opts:= Default(TCreateOverloadRunOptions);
+  Opts.Name       := AArgs.Name;
+  Opts.Signature  := AArgs.CoSignature;
+  Opts.BodyArgs   := AArgs.CoBodyArgs;
+  Opts.Apply      := AArgs.Apply;
+  Opts.PreviewJson:= AArgs.PreviewJson;
+  Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  { the plan may edit the project's own folder only: a routine of a library unit refuses (outside-roots) }
+  var Own:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
+  if Own <> '' then Opts.Roots:= [Own];
+  var Libs:= RefactorLibraries(AArgs);
+  var Lib: ISymbolStore:= if Length(Libs) > 0 then Libs[0] else nil;
+  if Opts.Apply then OpenGateStandDown('create-overload', AArgs.DbPath);
+  try
+    Result:= RunCreateOverload(Opts, Store, Lib,
+      function(const pEdits: TArray<TTextEdit>): Boolean
+      begin
+        Result:= ApplyCreateOverloadEdits(Cfg, pEdits);
+      end);
   finally
     CloseGateStandDown;
   end;
@@ -17212,6 +17612,11 @@ var
 begin
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
+  if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint --preview-json needs --fix --fix-rule ' + PREVIEW_LINT_FIX_RULE + ' and no --apply (refactor-preview/1 is wired for that fix only)');
+    Exit(2);
+  end;
   if AArgs.VerifyEdits then
   begin
     if not AArgs.Fix then
@@ -17275,8 +17680,8 @@ begin
     parser-error. It goes to the secret scan instead, and to nothing else. }
   var IsSql: Boolean:= TV200SqlRules.IsSqlFile(EffPath);  { 2.0: a .sql file goes to the SQL text rules the same way }
   if (EffPath <> '') and TFile.Exists(EffPath) and (IsSql or TSonar4Checks.IsConfigFile(EffPath)) then
-    Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) + TV210SchemaRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath),
-      if IsSql then ExceptRuleId(LaneRulesOff, AArgs.Rule) else nil,
+    Exit(FinalizeAndOutput(AArgs, if IsSql then TV200SqlRules.CheckSqlFile(EffPath) + TV210SchemaRules.CheckSqlFile(EffPath) else TSonar4Checks.ScanConfigFile(EffPath) + TSecretFileChecks.ScanConfigFile(EffPath),
+      ExceptRuleId(LaneRulesOff, AArgs.Rule),
       procedure(ASurv: TArray<TLintFinding>) begin for var CF: TLintFinding in ASurv do Writeln(Format('%s:%d:%d  [%s] %s: %s',
         [CF.FilePath, CF.StartLine, CF.StartCol, CF.Severity, CF.RuleId, CF.Message])); Writeln(Format('%d finding(s)', [Length(ASurv)])); end));
   { --stand-in-for: analyse the snapshot's TEXT under the REAL file's IDENTITY.
@@ -17509,7 +17914,7 @@ begin
         QUIET for the non-fix path, and that gate is load-bearing: a non-quiet
         open prints an index-schema warning to STDOUT, and under `--format sarif`
         that line lands inside the document and stops it parsing
-        (tests/ergonomics/run_pipeline_tests.ps1 pins it). }
+        (the DLTester twin t5bs1, DLT.T5bs1.PipelineTests, pins it). }
       Store:= nil;
       if AArgs.Fix and (AArgs.DbPath <> '') and TFile.Exists(AArgs.DbPath) then
       begin
@@ -18006,7 +18411,7 @@ begin
       if LintGateOpen(NarrowRule, GateKept, LINT_GATE_DEAD_CODE) then
         for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
           EffPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),
-          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore) do
+          Cfg.ThresholdFor('message-chain', 4), FlowStore, FlowFid, FlowLibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       { Clippy-parity wave (L0): the seven new per-file checker units. }
       TraceLintChecker('controlflow');
@@ -18265,7 +18670,7 @@ begin
     STDOUT when the index schema is behind ("index schema vN < vM: run ..."). On a
     plain `lint --db <older-db> --format sarif` that line lands inside the SARIF
     document and it stops being parseable JSON -- caught by
-    tests/ergonomics/run_pipeline_tests.ps1 ("sarif parses" / "sarif version
+    the DLTester twin t5bs1 ("sarif parses" / "sarif version
     2.1.0") when this was first written without the gate. }
   { The store was OPENED HERE and USED 425 LINES EARLIER. See OpenLintStore, which
     now runs before the walk. This site is deliberately left as a no-op comment
@@ -18530,6 +18935,11 @@ begin
   if SameText(AArgs.Format, 'json') then Writeln(TContextBundler.RenderJson(Bundle))
   else if SameText(AArgs.Format, 'raw') then Writeln(TContextBundler.RenderRaw(Bundle))
   else Writeln(TContextBundler.RenderMarkdown(Bundle));
+  if not SameText(AArgs.Format, 'json') and not SameText(AArgs.Format, 'raw') then
+  begin { v210 N21: one dated line when coverage / test results were imported; nothing otherwise }
+    var TestLine:= ContextTestLine(ProjectDb, Bundle.QName);
+    if TestLine <> '' then Writeln(TestLine);
+  end;
   if UsageLogEnabled then
   begin
     var UsagePaths: TArray<string>:= nil;
@@ -21095,6 +21505,11 @@ begin
     else                ActionStr:= 'unknown';
   end;
 
+  { 2.1 F01: the preview is the plan --apply would write; any other action is the verb's refusal. }
+  if AArgs.PreviewJson then
+    Exit(if Res.Action = ehaBuilt then EmitEditsPreview('create-enum-helper', AArgs.QName, Res.Edits)
+      else EmitRefusedPreview('create-enum-helper', AArgs.QName, ActionStr, Res.Message));
+
   Applied:= AArgs.Apply and (Res.Action = ehaBuilt) and (Length(Res.Edits) > 0);
   var GateRefused:= False;
   var GatedWrite:= False;  { B22: the gate keeps .BCK<n> backups, not .bak }
@@ -21286,17 +21701,28 @@ begin
     Exit(False);
   end;
   if Verdict = fgvUnbuilt then
+    ATouched:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup)
+  else
   begin
-    ATouched:= TTextEditApplier.Apply(AEdits, not AArgs.NoBackup);
-    Exit(True);
+    if AArgs.DbPath <> '' then OpenGateStandDown(AVerb, AArgs.DbPath);
+    try
+      Result:= ApplyEditsGated(AEdits, AVerb, GateArgs, ATouched, nil, ABaselineMayFail);
+    finally
+      CloseGateStandDown;
+    end;
+    if not Result then
+    begin
+      AExit:= 1;
+      Exit;
+    end;
   end;
-  if AArgs.DbPath <> '' then OpenGateStandDown(AVerb, AArgs.DbPath);
-  try
-    Result:= ApplyEditsGated(AEdits, AVerb, GateArgs, ATouched, nil, ABaselineMayFail);
-  finally
-    CloseGateStandDown;
+  { 2.1 F01B: the applier refuses a file whole (overlapping or stale edits) and answers 0 files; never report that as a write. }
+  Result:= ATouched > 0;
+  if not Result then
+  begin
+    Writeln(ErrOutput, Format('REFUSED (nothing-written): %s: no file was written -- the edits overlap or no longer match the files.', [AVerb]));
+    AExit:= 1;
   end;
-  if not Result then AExit:= 1;
 end;
 
 // v0.69 D2b: drag-lint find-unit --name <Symbol> --in <file> [--json|--apply|--no-backup] --db <db>
@@ -21466,6 +21892,10 @@ begin
   Store:= OpenReadOnlyStore(AArgs.DbPath, RoOk);
   if not RoOk then Exit(2);
   Edits:= TSafeDeleteRefactoring.Build(Store, AArgs.Name, Reason);
+  { 2.1 F01: --preview-json -- the plan WriteFixerEdits would write, or the refusal }
+  if AArgs.PreviewJson then
+    Exit(if Reason <> '' then EmitRefusedPreview('safe-delete', AArgs.Name, 'safe-delete-refused', Reason)
+      else EmitEditsPreview('safe-delete', AArgs.Name, Edits));
   if Reason <> '' then begin Writeln('REFUSED: ' + Reason); Exit(2); end;
   if Length(Edits) = 0 then begin Writeln('No edit computed.'); Exit(1); end;
   if AArgs.AsJson then
@@ -21517,6 +21947,13 @@ begin
     Exit(2);
   end;
   Edits:= TExtractMethodRefactoring.Build(AArgs.InFile, AArgs.FromLine, AArgs.ToLine, AArgs.Name, Refuse);
+  { 2.1 F01: --preview-json -- the plan the applier / gate would write, or the refusal }
+  if AArgs.PreviewJson then
+  begin
+    var Target: string:= Format('%s:%d-%d', [AArgs.InFile, AArgs.FromLine, AArgs.ToLine]);
+    Exit(if Refuse <> '' then EmitRefusedPreview('extract-method', Target, 'extract-method-refused', Refuse)
+      else EmitEditsPreview('extract-method', Target, Edits));
+  end;
   if Refuse <> '' then begin Writeln(ErrOutput, 'REFUSED: ' + Refuse); Exit(2); end;
   if Length(Edits) = 0 then begin Writeln(ErrOutput, 'No edit computed.'); Exit(1); end;
   if AArgs.AsJson then
@@ -21568,6 +22005,94 @@ begin
   Result:= 0;
 end; // function
 
+{ change-signature: the flags as a planner request; False after the usage / database error is written (exit 2). }
+function ChangeSignatureRequestOf(const AArgs: TArgs; out ARequest: TChangeSignatureRequest): Boolean;
+begin
+  var Flags:= Default(TChangeSignatureFlags);
+  Flags.Name       := AArgs.Name;
+  Flags.Add        := AArgs.CsAdd;
+  Flags.Remove     := AArgs.CsRemove;
+  Flags.Order      := AArgs.CsOrder;
+  Flags.Position   := AArgs.CsPosition;
+  Flags.KeepDefault:= AArgs.CsKeepDefault;
+  var Anchor:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
+  var Usage:= BuildChangeSignatureRequest(Flags, TOwnRoots.Load(Anchor).Roots, ARequest);
+  Result:= False;
+  if AArgs.Apply and AArgs.Plan then Writeln(ErrOutput, 'ERROR: change-signature takes --plan or --apply, not both')
+  else if ExplicitDbsExist(AArgs, 'change-signature') and not NoDbResolved(AArgs.DbPath, 'change-signature') then
+  begin
+    Result:= Usage = '';
+    if not Result then
+    begin
+      Writeln(ErrOutput, 'ERROR: ' + Usage);
+      WriteVerbHelp('change-signature');
+    end;
+  end;
+end;
+
+{ change-signature: a plan that was not applied, as text or one JSON document. }
+procedure PrintChangeSignaturePlan(const APlan: TChangeSignaturePlan; AJson: Boolean);
+begin
+  if AJson then Writeln(ChangeSignaturePlanJson(APlan, False))
+  else
+  begin
+    Writeln(RenderChangeSignaturePlan(APlan));
+    Writeln(Format('Plan: %s %s -- %d edit(s) in %d call site(s). Pass --apply to write.',
+      [APlan.Target, APlan.After, Length(APlan.Edits), Length(APlan.CallSites)]));
+  end;
+end;
+
+/// <summary>drag-lint change-signature --name &lt;QName[/N]&gt; (--add "&lt;decl&gt;=&lt;default&gt;" | --remove &lt;param&gt; |
+/// --order a,b,c) --db &lt;db&gt; [--plan | --apply] [--position N] [--keep-default] [--project &lt;X.dproj&gt;] [--json]
+/// [--no-backup] [--no-compile-gate]: adds, removes or reorders one parameter of a routine, its declaration, its
+/// implementation header and every certain call site (2.1 R05).</summary>
+/// <param name="AArgs">Parsed CLI args.</param>
+/// <returns>0 planned (or applied); 1 the gate rolled the write back; 2 a usage error, a missing or stale DB, a
+/// refusal (stderr: REFUSED (code): reason) or no project to build under --apply.</returns>
+/// <remarks>Plan by default; --apply writes all files or none, through the compile gate unless --no-compile-gate
+/// (as extract-method). The planner refuses rather than guess: ambiguous callers, method-pointer use, a .dfm
+/// handler, an overload collision, an override or interface family, a caller outside the project, a parameter the
+/// body reads. Limits: comments inside a rewritten parameter or argument list are dropped, a multi-line call is
+/// joined onto its first line, and any unresolved reference carrying the routine's name refuses the plan.</remarks>
+function DoChangeSignature(const AArgs: TArgs): Integer;
+begin
+  Result:= 2;
+  var Request: TChangeSignatureRequest;
+  var Ok: Boolean;
+  var Json:= AArgs.AsJson or SameText(AArgs.Format, 'json');
+  if not ChangeSignatureRequestOf(AArgs, Request) then Exit;
+  var Store:= OpenReadOnlyStore(AArgs.DbPath, Ok);
+  if not Ok then Exit;
+  var LibPath:= if Length(AArgs.LibraryDbs) > 0 then AArgs.LibraryDbs[0] else ResolveLibraryDb(AArgs);
+  if (LibPath <> '') and TFile.Exists(LibPath) then
+  begin
+    var LibOk: Boolean;
+    Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
+  end;
+  var Plan:= PlanChangeSignature(Store, Request);
+  var Touched: Integer;
+  { 2.1 F12: --preview-json prints the plan --apply would write (or the planner's refusal) as refactor-preview/1 and writes nothing. }
+  if AArgs.PreviewJson then
+    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason)
+      else EmitEditsPreview('change-signature', Plan.Target, Plan.Edits));
+  if Plan.Refused then
+  begin
+    Writeln(ErrOutput, Format('REFUSED (%s): %s', [ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason]));
+    if Json then Writeln(ChangeSignaturePlanJson(Plan, False));
+  end
+  else if not AArgs.Apply then
+  begin
+    PrintChangeSignaturePlan(Plan, Json);
+    Result:= 0;
+  end
+  else if WriteFixerEdits(Plan.Edits, 'change-signature', AArgs, Plan.Edits[0].FilePath, {pBaselineMayFail=}False, Touched, Result) then
+  begin
+    if Json then Writeln(ChangeSignaturePlanJson(Plan, True))
+    else Writeln(Format('Applied: %s now %s (%d file).', [Plan.Target, Plan.After, Touched]));
+    Result:= 0;
+  end;
+end; // function
+
 /// <summary>drag-lint exception-facts (--target R | --name T) --db D [--json]: which routine raises and
 /// handles which exception type, one row per site. Spec 2026-11-06-raise-handle-type-facts, 3.3.</summary>
 /// <param name="AArgs">Parsed CLI args.</param>
@@ -21602,9 +22127,9 @@ end;
 /// <remarks>Opens the DB read-only; a stale DB refuses. The platform library comes from --library-db, else the manifest.</remarks>
 function DoUnwith(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@b63b -- REVIEWED 2026-11-24 INT-W2: one guard per refused flag combination, in the order --help names them
 begin
-  if AArgs.Apply = AArgs.Plan then
+  if (if AArgs.PreviewJson then AArgs.Apply or AArgs.Plan else AArgs.Apply = AArgs.Plan) then { 2.1 F01: or --preview-json alone }
   begin
-    Writeln(ErrOutput, 'ERROR: unwith needs exactly one of --plan and --apply');
+    Writeln(ErrOutput, 'ERROR: unwith needs exactly one of --plan, --apply and --preview-json');
     Exit(2);
   end;
   if AArgs.Apply and (AArgs.ProjectPath = '') then
@@ -21617,6 +22142,8 @@ begin
     Writeln(ErrOutput, 'ERROR: unwith --line needs --in');
     Exit(2);
   end;
+  if AArgs.PreviewJson and (AArgs.ProjectPath = '') then { 2.1 F01B: apply_cmd must be an --apply that can run }
+    Exit(EmitNoProjectPreview('unwith', if AArgs.InFile = '' then '(project)' else AArgs.InFile));
   if NoDbResolved(AArgs.DbPath, 'unwith') then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then
   begin
@@ -21663,7 +22190,8 @@ begin
   Opts.Platform:= AArgs.CheckPlatform;
   Opts.Db:= AArgs.DbPath;
   Opts.NoBackup:= AArgs.NoBackup;
-  Opts.Json:= AArgs.AsJson or SameText(AArgs.Format, 'json');
+  Opts.PreviewJson:= AArgs.PreviewJson; { 2.1 F01 }
+  Opts.Json:= AArgs.AsJson or SameText(AArgs.Format, 'json') or AArgs.PreviewJson;
   Opts.ExcludeUnder:= AArgs.ExcludeUnder;
   { 1.62 OWED-FIX: an --apply run listens on the stand-down channel: `drag-lint shutdown --db` kills the gate's build
     and rolls the rewrite back (exit 1), as extract-method (B21) and lint --fix (GATE 1.61). }
@@ -23034,6 +23562,35 @@ begin
   Result:= nil;
   Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run');
 end;
+
+/// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
+/// (rule, severity, file_path, start/end line and column, message).</summary>
+/// <param name="AFindings">The per-file findings gathered before the stand-down.</param>
+/// <returns>The array, formatted with an indent of 2.</returns>
+/// <remarks>Project-wide rules and the suppression pass did not run, which the stderr PARTIAL line says.</remarks>
+function PartialFindingsJson(const AFindings: TArray<TLintFinding>): string;
+begin
+  var JArr: TJSONArray:= TJSONArray.Create;
+  try
+    for var F: TLintFinding in AFindings do
+    begin
+      var JObj: TJSONObject:= TJSONObject.Create;
+      JArr.AddElement(JObj);
+      JObj.AddPair('rule', F.RuleId);
+      JObj.AddPair('severity', F.Severity);
+      JObj.AddPair('file_path', F.FilePath);
+      JObj.AddPair('start_line', TJSONNumber.Create(F.StartLine));
+      JObj.AddPair('start_col', TJSONNumber.Create(F.StartCol));
+      JObj.AddPair('end_line', TJSONNumber.Create(F.EndLine));
+      JObj.AddPair('end_col', TJSONNumber.Create(F.EndCol));
+      JObj.AddPair('message', F.Message);
+    end;
+    Result:= JArr.Format(2);
+  finally
+    JArr.Free;
+  end;
+end;
+
 function DoLintAll(const AArgs: TArgs): Integer;
 var
   Dbs      : TArray<string>              ;
@@ -23408,8 +23965,12 @@ begin
     if Length(V151Runs) > V151_PER_ID_MAX then V151Runs:= [''];
   end;
   if not AArgs.NoPreprocess then InstallLintIncludeContexts(Store, FilePaths, AArgs.ProjectPath);
-  { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop. }
-  var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, MarkedRuleIds(FilePaths));
+  { PF E-LINTALL-SLOWER: which OFF flow passes this run keeps, read once for the per-file loop.
+    2.1 N26: the marker scan reads and lower-cases EVERY file of the run (about 14 s on a 600-unit
+    client); FilePaths is fixed from here on and nothing below edits a source before
+    FinalizeAndOutput, so the class-metrics and taint gates reuse this one scan. }
+  var RunMarked: TArray<string>:= MarkedRuleIds(FilePaths);
+  var FlowKeep: TFunc<string, Boolean>:= RuleKeptByRun(AArgs, Cfg, RunMarked);
   V151Wanted:= V151Wanted and LintGateOpen(Nr, FlowKeep, V151Ids); { TAILS168: every v151 id dropped -> no dispatch }
   { DEC-13: lint-all listens for a maintenance stand-down; the scan stops between files.
     1.52 B17: --no-stand-down keeps a measurement run whole -- no channel, so BatchStandDownTaken stays False. }
@@ -23566,7 +24127,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_DEAD_CODE) then
           for F in DRagLint.Diagnostics.DeadCodeChecks.TDeadCodeChecker.Check(
             PasPath, Cfg.ThresholdFor('case-with-too-few-branches', 2), Cfg.ThresholdFor('boolean-expression-complexity', 4), Cfg.ThresholdFor('unit-too-large', 2000),  // dl:ok large-magic-number@489a -- REVIEWED 2026-12-03 INT-165: catalog default thresholds passed through ThresholdFor (the config overrides them)
-            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore) do ScanList.Add(F);
+            Cfg.ThresholdFor('message-chain', 4), Store, ScanFid, LibStore, Cfg.ThresholdFor('unused-parameter-skip-empty-body', 1) <> 0) do ScanList.Add(F);
         ScanMark(35);  // dl:ok magic-literal@4d39, large-magic-number@4d39 -- REVIEWED 2026-12-09 LINTPERF3: profiler scan-slot id of the SCAN_NAMES table, not a quantity; REVIEWED 2026-12-15 v169 INT-ROLL7: SCAN_NAMES slot id, checked against the table
         { Clippy-parity wave (L0): the seven new per-file checker units. }
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_CONTROL_FLOW) then
@@ -23648,7 +24209,13 @@ begin
   if LintStoodAt >= 0 then
   begin
     Writeln(ErrOutput, Format('lint-all: stopped by a maintenance stand-down after %d of %d file(s) -- PARTIAL result (project-wide rules not run); re-run to complete.', [LintStoodAt, Length(FilePaths)]));
-    for F in Findings do Writeln(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
+    { v210 TAILS21B: --json / --format json|sarif kept printing the partial findings as TEXT lines here }
+    if SameText(AArgs.Format, 'sarif') then
+      EmitFindingsDoc(AArgs, DRagLint.Output.Sarif.TSarifWriter.ToJson(Findings, VERSION, SarifMetaLookup(AArgs.RulesDir)))
+    else if IsMachineReadableOutput(AArgs) then
+      EmitFindingsDoc(AArgs, PartialFindingsJson(Findings))
+    else
+      for F in Findings do Writeln(Format('%s:%d:%d  [%s] %s: %s', [F.FilePath, F.StartLine, F.StartCol, F.Severity, F.RuleId, F.Message]));
     Exit(CONTROL_EXIT_STOOD_DOWN);
   end;  { SESSION 25 B2 attribution -- see ScanAdd. Slots are listed in execution
     order and named for the routine that owns them, so a hot slot names the code
@@ -23935,9 +24502,9 @@ begin
   LintPhase('class-metrics');
   if LintRuleWants(Nr, LINT_GATE_CLASS_METRICS) then
     Findings:= Findings + DRagLint.Lint.ClassMetrics.TClassMetrics.Run(Store, Cfg, LintSubRule(Nr, LINT_GATE_CLASS_METRICS),
-      {AOnlyFileId=}0, RuleKeptByRun(AArgs, Cfg, MarkedRuleIds(FilePaths)));  { taint wave T2: store-backed interprocedural taint over every file of the index }
+      {AOnlyFileId=}0, RuleKeptByRun(AArgs, Cfg, RunMarked));  { taint wave T2: store-backed interprocedural taint over every file of the index }
   LintPhase('taint');
-  if LintRuleWants(Nr, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, MarkedRuleIds(FilePaths))) then
+  if LintRuleWants(Nr, LINT_GATE_TAINT) and TaintWanted(RuleKeptByRun(AArgs, Cfg, RunMarked)) then
     Findings:= Findings + RunTaintRules(Store, LibStore, Store.GetAllFileIds, Cfg, LintSubRule(Nr, LINT_GATE_TAINT), '');
   { ADF Task 7: missing-doc -- store-backed (symbol_docs join), so it can only
     run where a store is open; ON by default (see RuleCatalog). }
@@ -24713,14 +25280,14 @@ begin
   if pWriting then
     Req.Reindex:= function(pProject, pDb: string): Boolean
       begin
-        Result:= ReindexOwnerProject(pProject, pDb);
+        Result:= ReindexOwnerProject(pProject, pDb, 'rename', AArgs.LibraryDbs);
       end;
   Result:= RenameAcrossOwners(Req, pProof);
 end;
 
 { Lane 144 item 3: the tail every rename path shares. --plan reports and exits 0; a dry run lists the proved edits and
   notes the rest; --apply refuses whatever is not proved, exit 2, and writes only through the compile gate. }
-function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@592f -- REVIEWED 2026-12-20 SELFLINT2: re-stamped; the routine grew with LINTSPEED, still one dispatch over the rule/fact kinds, splitting adds no clarity
+function FinishRename(const AArgs: TArgs; const pProof: TRenameProof; const pQName: string; pApply: Boolean; const pReach: TRenameReach): Integer; // dl:ok too-many-exit-points@ebfd, cyclomatic-complexity@e423 -- REVIEWED 2026-12-21 v210 INTLINT: guard-clause style dispatch; each Exit is a distinct early refusal or finished branch, merging them would nest the routine deeper
 const
   CRefused = 'ERROR: cannot rename -- ';
 begin
@@ -24735,6 +25302,14 @@ begin
       Writeln(TRenameRefactoring.RenderDryRun(pProof.Edits));
       Writeln(RenderRenamePlan(pProof, pQName, AArgs.RenameTo));
     end;
+    { INTROFIX: the plan reads the manifest library, a write does not (Q17) -- say what --apply needs so a "proved" plan does not end in [no-library] }
+    if (Length(pProof.Refusals) = 0) and (Length(AArgs.LibraryDbs) = 0) and (pQName <> '') then
+    begin
+      var NeedLine:= 'apply needs: --library-db <file> besides --project <X.dproj>; a write reads a library only when it is passed explicitly, ' +
+        'the plan above used the manifest library, and --apply without it refuses [' + CRefuseNoLibrary + ']';
+      if AArgs.AsJson then Writeln(ErrOutput, NeedLine) { stdout stays one JSON document }
+      else Writeln(NeedLine);
+    end;
     if Length(pReach.AlsoProjects) > 0 then
     begin
       var AlsoLine:= 'also: the gate builds ' + string.Join(', ', pReach.AlsoProjects);
@@ -24742,6 +25317,20 @@ begin
       else Writeln(AlsoLine);
     end;
     Exit(0);
+  end;
+  { 2.1 F01: --preview-json -- the very files the gate would get (RenameGateFiles), refused as --apply refuses: a stale
+    ref, or any occurrence not proved. Never reaches the write below, whatever --dry-run says. }
+  if AArgs.PreviewJson then
+  begin
+    var P: TRefactorPreview:= TRefactorPreview.Make('rename', pQName, PreviewApplyCmdOfProcess);
+    var PStale: string:= TRenameRefactoring.StaleEditReason(pProof.Edits);
+    if PStale <> '' then P.Refuse(PREVIEW_REFUSE_STALE_FILE, PStale)
+    else if Length(pProof.Refusals) > 0 then
+      P.Refuse('rename-not-proved', Format('%d occurrence(s) not proved; first: %s', [Length(pProof.Refusals),
+        DRagLint.Refactor.RenameProof.RefusalLine(pProof.Refusals[0])]))
+    else
+      for var GF: TGateFile in RenameGateFiles(pProof.Edits) do PreviewAddRewrite(P, GF.Path, GF.Bytes);
+    Exit(EmitPreview(P));
   end;
   if not pApply or AArgs.AsJson then
     for var R in pProof.Refusals do Writeln(ErrOutput, 'drag-lint: note: ' + RefusalLine(R));
@@ -24845,6 +25434,28 @@ end;
 // v0.24: drag-lint rename --qname Foo.TBar.Baz --to NewName
 //   [--db PATH] [--dry-run] [--no-backup]
 // Resolves the symbol, proves every occurrence (RenameProof), then reports, or applies through the compile gate.
+/// <summary>2.1 F01B: a plain-text rename refusal: the message on stdout, exit 2 (the usage/refusal code).</summary>
+/// <param name="AMessage">The whole line.</param>
+/// <returns>2.</returns>
+function RenameTextRefusal(const AMessage: string): Integer;
+begin
+  Writeln(AMessage);
+  Result:= 2;
+end;
+
+/// <summary>2.1 F01B: a rename refusal that happens before the common tail (reserved word, include-file use, binary .dfm,
+/// name conflict): under --preview-json a refused refactor-preview/1 document, else ERROR: cannot rename -- reason.</summary>
+/// <param name="AArgs">Parsed CLI args (PreviewJson).</param>
+/// <param name="ATarget">The symbol being renamed.</param>
+/// <param name="ACode">The refusal code of the preview document.</param>
+/// <param name="AReason">One sentence.</param>
+/// <returns>2.</returns>
+function RenameRefusal(const AArgs: TArgs; const ATarget, ACode, AReason: string): Integer;
+begin
+  if AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', ATarget, ACode, AReason));
+  Result:= RenameTextRefusal('ERROR: cannot rename -- ' + AReason);
+end;
+
 function DoRename(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@96b9, cyclomatic-complexity@d74f, cognitive-complexity@80cf -- the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch; REVIEWED 2026-11-24 INT-W2: the rename verb, one Exit per refusal, read top to bottom; splitting it is not for a release branch
 var
   Store: ISymbolStore;
@@ -24862,7 +25473,9 @@ begin
         Writeln('ERROR: rename --kind param needs --file --line --col --to');
         Exit   (2                                                          );
       end;
-      if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then begin Writeln(Format('ERROR: "%s" is a reserved word', [AArgs.RenameTo])); Exit(2); end;
+      if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then
+        Exit(if AArgs.PreviewJson then EmitRefusedPreview('rename', AArgs.RenameTo, 'reserved-word', Format('"%s" is a reserved word', [AArgs.RenameTo]))
+          else RenameTextRefusal(Format('ERROR: "%s" is a reserved word', [AArgs.RenameTo])));
       var LocalStore: ISymbolStore:= nil;
       if (AArgs.DbPath <> '') and FileExists(AArgs.DbPath) then
       begin
@@ -24908,24 +25521,16 @@ begin
       var KStore: ISymbolStore:= OpenReadOnlyStore(AArgs.DbPath, KOk);
       if not KOk then Exit(2);
       var Reason: string:= TRenameRefactoring.ConflictReason(KStore, QN, AArgs.RenameTo);
-      if Reason <> '' then
-      begin Writeln('ERROR: cannot rename -- ' + Reason); Exit(2); end;
+      if Reason <> '' then Exit(RenameRefusal(AArgs, QN, if TRenameRefactoring.IsReservedWord(AArgs.RenameTo) then 'reserved-word' else 'name-conflict', Reason));
       { stopgap until 1.22 emits include refs: refuse instead of a partial rename }
       Reason:= TRenameRefactoring.IncludeUseReason(KStore, QN);
-      if Reason <> '' then
-      begin
-        Writeln('ERROR: cannot rename -- ' + Reason);
-        Exit(2);
-      end;
+      if Reason <> '' then Exit(RenameRefusal(AArgs, QN, 'include-file-use', Reason));
       { rename spec 2.2: event bindings are rewritten in TEXT .dfm only }
       Reason:= TRenameRefactoring.BinaryDfmReason(KStore, QN);
-      if Reason <> '' then
-      begin
-        Writeln('ERROR: cannot rename -- ' + Reason);
-        Exit(2);
-      end;
+      if Reason <> '' then Exit(RenameRefusal(AArgs, QN, 'binary-dfm', Reason));
       { a ref that moved on disk after indexing is refused, never retargeted }
       Reason:= TRenameRefactoring.StaleEditReason(TRenameRefactoring.Build(KStore, QN, AArgs.RenameTo));
+      if (Reason <> '') and AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', QN, PREVIEW_REFUSE_STALE_FILE, Reason)); { 2.1 F01 }
       if Reason <> '' then
       begin
         Writeln('ERROR: cannot rename -- ' + Reason);
@@ -24967,18 +25572,11 @@ begin
   if not RoOk then Exit(2);
   { stopgap until 1.22 emits include refs: refuse instead of a partial rename }
   var IncReason: string:= TRenameRefactoring.IncludeUseReason(Store, AArgs.QName);
-  if IncReason <> '' then
-  begin
-    Writeln('ERROR: cannot rename -- ' + IncReason);
-    Exit(2);
-  end;
+  if IncReason <> '' then Exit(RenameRefusal(AArgs, AArgs.QName, 'include-file-use', IncReason));
   IncReason:= TRenameRefactoring.BinaryDfmReason(Store, AArgs.QName);
-  if IncReason <> '' then
-  begin
-    Writeln('ERROR: cannot rename -- ' + IncReason);
-    Exit(2);
-  end;
+  if IncReason <> '' then Exit(RenameRefusal(AArgs, AArgs.QName, 'binary-dfm', IncReason));
   IncReason:= TRenameRefactoring.StaleEditReason(TRenameRefactoring.Build(Store, AArgs.QName, AArgs.RenameTo));
+  if (IncReason <> '') and AArgs.PreviewJson then Exit(EmitRefusedPreview('rename', AArgs.QName, PREVIEW_REFUSE_STALE_FILE, IncReason)); { 2.1 F01 }
   if IncReason <> '' then
   begin
     Writeln('ERROR: cannot rename -- ' + IncReason);
@@ -26483,7 +27081,13 @@ var
       if not LibOk then Result:= nil;
       Writeln(ErrOutput, 'drag-lint: note: cycles --plan reads class ancestry from ' +
         (if Result <> nil then LibPath else '(none: ' + LibPath + ' did not open)'));
-    end;
+    end
+    { v210 TAILS21B (N39): no library named anywhere used to say nothing, and recipe R3 then refused every group whose
+      hub reads an ancestor member, so the run fell back to the planner in silence }
+    else if (LibPath = '') and (Length(AArgs.LibraryDbs) = 0) then
+      Writeln(ErrOutput, 'drag-lint: note: cycles --plan reads no platform library (no drag-lint.json names one, ' +
+        'no --library-db): members a class inherits from a library ancestor stay unknown, so recipe R3 (hub surface) ' +
+        'refuses a group that reads one and the planner''s plan is used instead; pass --library-db <lib.sqlite>');
   end;
 
   { The symbols in A's INTERFACE section that are declared in unit B -- what forces the
@@ -32666,6 +33270,7 @@ begin
       Root.AddPair('local', Item);
       Root.AddPair('logDir', TInstalledLayout.LogDir(EngineDir));
       Root.AddPair('libraryDir', TInstalledLayout.LibraryDir);
+      Root.AddPair('migrationPending', TJSONBool.Create(TInstalledLayout.MigrationPending(EngineDir)));
       Writeln(Root.ToJSON);
     finally
       Root.Free;
@@ -32684,6 +33289,8 @@ begin
   var LibDir:= TInstalledLayout.LibraryDir;
   Writeln('logs:     ', TInstalledLayout.LogDir(EngineDir));
   Writeln('library:  ', if LibDir = '' then '(the manifest''s outDir decides)' else LibDir);
+  if TInstalledLayout.MigrationPending(EngineDir) then
+    Writeln('migrate:  pending -- run "drag-lint manifest migrate --apply" once (moves the exe-side file to %APPDATA%\drag-lint; DBs stay put)');
 end;
 
 { `drag-lint report` (1.69 CHART-REPORT, GDK-2): the codebase health summary -- god nodes, god units, surprising
@@ -32693,7 +33300,8 @@ var
   Text, Err, Fmt: string;
 begin
   Fmt:= if AArgs.RenderDir <> '' then 'dot' else if AArgs.AsJson then 'json' else AArgs.Format;
-  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err);
+  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err, if (Fmt = 'dot') or not FileExists(AArgs.DbPath) then Default(TCommunityResult) else ReportCommunities(AArgs.DbPath),
+    if (Fmt = 'dot') or not FileExists(AArgs.DbPath) then 0 else ReportCycleGroups(AArgs.DbPath)); { v210 G01 communities section, G04 cycles question }
   if Result <> 0 then
   begin
     Writeln(Err);
@@ -33034,6 +33642,8 @@ begin
     else if Args.Command = 'outline'           then Result:= DoOutline         (Args)
     else if Args.Command = 'compare'           then Result:= DoCompare         (Args)
     else if Args.Command = 'ask'               then Result:= RunAskVerbFromCommandLine
+    else if Args.Command = 'describe'          then Result:= RunDescribeVerbFromCommandLine
+    else if Args.Command = 'ai-credential'     then Result:= RunAiCredentialVerbFromCommandLine
     else if Args.Command = 'protocol'          then Result:= RunProtocolVerbFromCommandLine
     else if Args.Command = 'mcp-config'        then Result:= RunMcpConfigVerbFromCommandLine
     else if Args.Command = 'init'              then Result:= RunInitVerbFromCommandLine
@@ -33042,11 +33652,13 @@ begin
     else if Args.Command = 'metrics'           then Result:= RunMetricsVerb { v156 W2FRAME: own flags, DRagLint.CLI.Metrics (lane MET-1) }
     else if Args.Command = 'site'              then Result:= RunSiteVerb { v160 FRAME: own flags, DRagLint.CLI.Site (lane SITE) }
     else if Args.Command = 'explorer'          then Result:= RunExplorerVerb { v200 EXPLFRAME: own flags, DRagLint.CLI.Explorer }
+    else if Args.Command = 'communities'       then Result:= RunCommunitiesVerb { v210 G01: own flags, DRagLint.CLI.Communities }
     else if Args.Command = 'team-site'         then Result:= RunTeamSiteVerb { own flags, DRagLint.CLI.TeamSite }
     else if Args.Command = 'data'              then Result:= RunDataVerb { v167 PIPEMOD-HOST: own flags, DRagLint.CLI.Data }
     else if Args.Command = 'import-coverage'   then Result:= RunCoverageVerb { v156 G51: own flags, DRagLint.CLI.Coverage }
     else if Args.Command = 'import-tests'      then Result:= RunImportTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
     else if Args.Command = 'tests'             then Result:= RunTestsVerb { v210 N20: own flags, DRagLint.CLI.Tests }
+    else if Args.Command = 'coverage'          then Result:= RunCoverageGateVerb { v210 N24: own flags, DRagLint.CLI.CoverageVerb }
     else if Args.Command = 'datamodule'        then Result:= RunDataModuleVerb { v167 DATAMOD-1: own flags, DRagLint.CLI.DataModule (slice D1) }
     else if Args.Command = 'sbom'              then Result:= RunSbomVerb { v156 W2FRAME: own flags, DRagLint.CLI.Sbom (lane SBOM-1) }
     else if Args.Command = 'map-report'        then Result:= RunMapReportVerb { v169 MAPREPORT (G-49b): own flags, DRagLint.CLI.MapReport }
@@ -33085,7 +33697,9 @@ begin
     else if Args.Command = 'find-unit'         then Result:= DoFindUnit        (Args)
     else if Args.Command = 'safe-delete'       then Result:= DoSafeDelete      (Args)
     else if Args.Command = 'extract-method'    then Result:= DoExtractMethod   (Args)
+    else if Args.Command = 'change-signature'  then Result:= DoChangeSignature (Args)
     else if Args.Command = 'unwith'            then Result:= DoUnwith          (Args)
+    else if Args.Command = 'move-member'       then Result:= DoMoveMember      (Args)
     else if Args.Command = 'find-deadcode'     then Result:= DoFindDeadCode    (Args)
     else if Args.Command = 'compile-check'     then Result:= DoCompileCheck    (Args)
     else if Args.Command = 'refresh-findings'  then Result:= DoRefreshFindings (Args)
@@ -33101,7 +33715,9 @@ begin
     else if Args.Command = 'cycles'            then Result:= DoCycles          (Args)
     else if Args.Command = 'narrow-param'      then Result:= DoNarrowParam     (Args)
     else if Args.Command = 'extract-interface' then Result:= DoExtractInterface(Args)
+    else if Args.Command = 'extract-superclass' then Result:= DoExtractSuperclass(Args)
     else if Args.Command = 'lazy-init'         then Result:= DoLazyInit        (Args)
+    else if Args.Command = 'create-overload'   then Result:= DoCreateOverload  (Args)
     else if Args.Command = 'uses-audit'        then Result:= DoUsesAudit       (Args)
     else if Args.Command = 'uses-fix'          then Result:= DoUsesFix         (Args)
     else if Args.Command = 'forms-csv'         then Result:= DoFormsCsv        (Args)
@@ -33121,7 +33737,7 @@ begin
     else if Args.Command = 'dump-call-edges'   then Result:= DoDumpCallEdges   (Args)
     else if Args.Command = 'find-callees'      then Result:= DoFindCallees     (Args)
     else if Args.Command = 'ambiguous-calls'   then Result:= DoAmbiguousCalls  (Args)
-    else if Args.Command = 'call-path'         then Result:= DoCallPath        (Args)
+    else if Args.Command = 'call-path'         then Result:= if Args.IfrUses then DoUsesPath(Args) else DoCallPath(Args)
     else if Args.Command = 'callgraph'         then Result:= DoCallGraph       (Args)
     else if Args.Command = 'reverse-calltree'  then Result:= DoReverseCallTree (Args)
     else if Args.Command = 'proptree'          then Result:= DoPropTree        (Args)

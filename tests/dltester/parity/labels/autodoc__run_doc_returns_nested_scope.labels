@@ -1,0 +1,9 @@
+# autodoc__run_doc_returns_nested_scope	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_returns_nested_scope.ps1.log
+NestedAccum does not appear	static+runtime	1	
+NestedBool does not appear	static+runtime	1	
+NestedCase does not appear	static+runtime	1	
+NestedDeep does not appear	static+runtime	1	
+NestedFwd does not appear	static+runtime	1	
+NestedInt does not appear	static+runtime	1	
+NestedPtr does not appear	static+runtime	1	
+OuterValue IS reported else the mask swallowed the whole body and the checks above pass vacuously	static+runtime	1	

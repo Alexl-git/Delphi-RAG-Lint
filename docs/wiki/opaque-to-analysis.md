@@ -42,6 +42,8 @@ Dispatch into project code through a library virtual or an event is NOT counted 
 
 Without a library index the rule stays SILENT: every RTL and VCL call would read as opaque.
 
+## How many findings are truly opaque (measured 2026-12-20, 2.0.0)
+On a copy of the engine's own index plus the Win64 library index, the rule gave 46 findings. Reading each one's unresolved calls: about 8 findings (17 %) are truly opaque -- a call through a callback parameter or a procedure-typed field (`pEmit`, `pEmitter`, a local `TProc`). The other findings are calls the index could in principle place but does not: string-helper chains on a `var X := ...` local (`Replace`, `StartsWith`, `Substring`, `Split`), and JSON or query calls on a local initialised from a function result (`AddPair`, `Open`, `Free`). So the rate of truly opaque findings is well below the 80 % goal. Treat a finding whose unresolved names are all RTL string or JSON helpers as a gap in the index, not as dynamic code. A fix needs a resolver change (inline `var` typing through helper chains).
 ## How the thresholds were picked
 Measured 2026-11-04 on 1.42.0-alpha indexes, before the thresholds were fixed:
 

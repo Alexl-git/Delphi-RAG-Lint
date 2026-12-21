@@ -1,0 +1,18 @@
+# autotest__run_v163_X6_readers	runtime labels (2.1 PSF10); runner output captured on the private engine, twin DLT.T4e3.V163X6Readers
+X6-1 x61 Filtered is written -> doubt	runtime	1	
+X6-1 positive control: reads-only copy -> proved	runtime	1	
+X6-2 BuildKey TABLE= -> parameter 0	runtime	1	
+X6-2 BuildKey WHERE= -> parameter 1	runtime	1	
+X6-2 BuildSql ' WHERE ' -> parameter 1	runtime	1	
+X6-2 positive control: non-literal format -> doubt	runtime	1	
+X6-3 x63 has unfoldable writes -> doubt	runtime	1	
+X6-3 positive control: foldable-only copy -> proved, four texts	runtime	1	
+X6-5 Q.Open(sql) at 30:5 -> 1	runtime	1	
+X6-5 negative: no call at 29:3 -> doubt (never 0)	runtime	1	
+X6-5 positive control: `Q.Open;` at 30:5 -> 0	runtime	1	
+pre-1.63 (version gate) member -> doubt	runtime	1	
+pre-1.63 (version gate) param -> doubt	runtime	1	
+pre-1.63 (version gate) sqltext -> doubt	runtime	1	
+pre-1.63 (version gate) argcount -> doubt	runtime	1	
+pre-1.63 (index of drag-lint.exe copy) member -> doubt	runtime	1	
+pre-1.63 (index of drag-lint.exe copy) argcount -> doubt	runtime	1	

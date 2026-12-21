@@ -1,0 +1,17 @@
+# autodoc__run_doc_p3_idempotent_edgecases	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_idempotent_edgecases.ps1.log
+A: 2nd apply action=unchanged (marker NOT misclassified as hand-edited by whitespace drift) {"qname":"ws.Add1","file":"C:\\TEMP\\draglint_docp3idemws_43108\\ws.pas","line":7,"action":"unchanged","edits":0,"applied":false}	static+runtime	1	
+A: 2nd apply edits=0 {"qname":"ws.Add1","file":"C:\\TEMP\\draglint_docp3idemws_43108\\ws.pas","line":7,"action":"unchanged","edits":0,"applied":false}	static+runtime	1	
+A: apply #1 exits 0	static+runtime	1	
+A: byte-identical after reindex + 2nd apply	static+runtime	1	
+A: fresh <returns> carries the two-space mined case, marked unit ws;	static+runtime	1	
+A: index exits 0	static+runtime	1	
+A: marker still present (NOT stripped) after the 2nd apply unit ws;	static+runtime	1	
+B: <returns> REFRESHED to carry BOTH mined cases (AValue; 0), marker intact unit dr;	static+runtime	1	
+B: 3rd apply (post-drift) action=unchanged {"qname":"dr.Pick","file":"C:\\TEMP\\draglint_docp3idemdrift_43108\\dr.pas","line":7,"action":"unchanged","edits":0,"applied":false}	static+runtime	1	
+B: 3rd apply edits=0 {"qname":"dr.Pick","file":"C:\\TEMP\\draglint_docp3idemdrift_43108\\dr.pas","line":7,"action":"unchanged","edits":0,"applied":false}	static+runtime	1	
+B: apply #1 exits 0	static+runtime	1	
+B: byte-identical after the post-drift reindex + 3rd apply	static+runtime	1	
+B: fresh <returns> carries ONE mined case (AValue only) unit dr;	static+runtime	1	
+B: index exits 0	static+runtime	1	
+B: post-drift apply actually changed the file (action=extended) {"qname":"dr.Pick","file":"C:\\TEMP\\draglint_docp3idemdrift_43108\\dr.pas","line":7,"action":"extended","edits":2,"applied":true}	static+runtime	1	
+B: post-drift apply exits 0	static+runtime	1	

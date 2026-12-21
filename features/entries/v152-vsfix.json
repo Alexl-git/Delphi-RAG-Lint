@@ -26,10 +26,15 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I fix the finding at the cursor with drag-lint in VS Code or RAD Studio?"
+    }
+  ],
   "verified": {
-    "date": "2026-11-17",
-    "by": "LSP",
-    "build": "1.51.1-alpha",
-    "surfaceHash": "385756770e990c98bb4e3956a564952029cb8600537cbc43385b4c769ba12fba"
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "f299143a04fb34178dc755191f8d048acc5ec4e208ee74ff83924778c405aad2"
   }
 }

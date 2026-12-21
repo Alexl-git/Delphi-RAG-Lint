@@ -1,0 +1,9 @@
+# refactor__run_rename_param	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+param dry-run renames Value->pValue	runtime	1	
+param dry-run hits multiple sites	runtime	1	
+apply without a project refuses [no-project]	runtime	1	
+... and writes nothing	runtime	1	
+apply renamed the param decl	runtime	1	
+apply renamed body uses	runtime	1	
+apply left the type Integer	runtime	1	
+apply did NOT touch interface line is acceptable either way	runtime	1	

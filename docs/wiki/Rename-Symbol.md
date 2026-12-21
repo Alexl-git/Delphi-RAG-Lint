@@ -29,6 +29,14 @@ The dialog passes the platform library index to Preview and Apply (`--library-db
 one the other menu commands use. Without it Apply refuses every symbol that is not local
 to a routine (`no-library`).
 
+**The preview (2.1).** Rename uses the same dialog as every drag-lint refactoring. Fields at the top: `Symbol qname`,
+`New name` and the `Write .bak backup before applying` box. **Preview** runs `rename ... --preview-json` and lists every file the
+rename would rewrite, one row per file, with its change hunks (`@@ -old +new @@`) beside it: what you see is the bytes
+Apply writes. A rename the engine could not prove is shown as a refusal and Apply stays disabled. Editing a field after
+Preview disables Apply until you Preview again, and Apply refuses while a file it would rewrite has unsaved changes in the
+editor (save it first; the dialog never saves for you). Apply runs the preview's own command line, so a rename of a unit that
+several projects compile covers every owner, as the CLI does.
+
 ## Running it from the CLI
 The feature map's Mechanism column marks this row "delegates" -- the menu
 item runs the CLI `rename` verb rather than an in-process edit:

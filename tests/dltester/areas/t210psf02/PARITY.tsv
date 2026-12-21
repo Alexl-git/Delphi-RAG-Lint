@@ -1,0 +1,57 @@
+autodoc__run_doc_p3_indexcoverage	index exits 0	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	ExampleOnlySymbol: symbol found	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	ExampleOnlySymbol: symbol_docs row EXISTS	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	ExampleOnlySymbol: example_text populated	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	SeeAlsoOnlySymbol: symbol found	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	SeeAlsoOnlySymbol: symbol_docs row EXISTS	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	SeeAlsoOnlySymbol: seealso_json populated	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	SinceOnlySymbol: symbol found	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	SinceOnlySymbol: symbol_docs row EXISTS	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	SinceOnlySymbol: since_text populated	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	NoCommentControl: symbol found	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_indexcoverage	NoCommentControl: NO symbol_docs row (control)	TDLT5as5IndexCoverageTest.IndexCoverageCheck	exe	check-for-check
+autodoc__run_doc_p3_mutates	index exits 0	TDLD2P3MutatesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_mutates	PRECONDITION: FillBoth declares one var, one out and one value parameter	TDLD2P3MutatesTest.PreconditionSignature	exe	check-for-check
+autodoc__run_doc_p3_mutates	PRECONDITION: the body carries BOTH the SetLength form and a real indexed write	TDLD2P3MutatesTest.PreconditionBody	exe	check-for-check
+autodoc__run_doc_p3_mutates	apply exits 0	TDLD2P3MutatesTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_mutates	de-vacuator: FillBoth got a doc block at all	TDLD2P3MutatesTest.FillBothGotBlock	exe	check-for-check
+autodoc__run_doc_p3_mutates	de-vacuator: PureAdd got a doc block at all (so "no Mutates line" is a real absence)	TDLD2P3MutatesTest.PureAddGotBlock	exe	check-for-check
+autodoc__run_doc_p3_mutates	1. FillBoth renders a Mutates: line	TDLD2P3MutatesTest.FillBothRendersMutates	exe	check-for-check
+autodoc__run_doc_p3_mutates	1. Mutates: names the OUT parameter as "AReason (out)"	TDLD2P3MutatesTest.OutParamNamed	exe	check-for-check
+autodoc__run_doc_p3_mutates	1. Mutates: names the VAR parameter as "AList (var)"	TDLD2P3MutatesTest.VarParamNamed	exe	check-for-check
+autodoc__run_doc_p3_mutates	2. PureAdd has NO Mutates: line	TDLD2P3MutatesTest.PureAddNoMutates	exe	check-for-check
+autodoc__run_doc_p3_mutates	3. the value parameter AConst appears in NO Mutates: line	TDLD2P3MutatesTest.ValueParamNeverListed	exe	check-for-check
+autodoc__run_doc_p3_mutates	4. symbol_facts.mutates_params is non-empty for FillBoth	TDLD2P3MutatesTest.StoredFillNonEmpty	exe	check-for-check
+autodoc__run_doc_p3_mutates	4. symbol_facts.mutates_params is empty or NULL for PureAdd	TDLD2P3MutatesTest.StoredPureEmpty	exe	check-for-check
+autodoc__run_doc_p3_mutates	5. a second apply after a reindex is byte-identical	TDLD2P3MutatesTest.SecondApplyByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_mutates	5. the Mutates: line survived the second apply	TDLD2P3MutatesTest.MutatesSurvivesSecondApply	exe	check-for-check
+autodoc__run_doc_p3_mutates	ENCODING: the applied file is strict 7-bit ASCII	TDLD2P3MutatesTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_mutates	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLD2P3MutatesTest.EncodingCrlf	exe	check-for-check
+autodoc__run_doc_p3_store19	index exits 0	TDLD2P3Store19Test.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_store19	mutates_params column exists	TDLD2P3Store19Test.MutatesParamsColumnExists	exe	check-for-check
+autodoc__run_doc_p3_store19	mutates_params is TEXT	TDLD2P3Store19Test.MutatesParamsIsText	exe	check-for-check
+autodoc__run_doc_p3_store19	ui_affinity column exists	TDLD2P3Store19Test.UiAffinityColumnExists	exe	check-for-check
+autodoc__run_doc_p3_store19	ui_affinity is TEXT	TDLD2P3Store19Test.UiAffinityIsText	exe	check-for-check
+autodoc__run_doc_p3_store19	touches column exists	TDLD2P3Store19Test.TouchesColumnExists	exe	check-for-check
+autodoc__run_doc_p3_store19	touches is TEXT	TDLD2P3Store19Test.TouchesIsText	exe	check-for-check
+autodoc__run_doc_p3_store19	wiring column exists	TDLD2P3Store19Test.WiringColumnExists	exe	check-for-check
+autodoc__run_doc_p3_store19	wiring is TEXT	TDLD2P3Store19Test.WiringIsText	exe	check-for-check
+autodoc__run_doc_p3_store19	schema_version = 19	TDLD2P3Store19Test.SchemaVersionAtLeast19	exe	check-for-check
+autodoc__run_doc_p3_store19	doc-facts-selftest exits 0	TDLD2P3Store19Test.SelftestExitsZero	exe	check-for-check
+autodoc__run_doc_p3_store19	MUT= line present (MutatesParams)	TDLD2P3Store19Test.MutLinePresent	exe	check-for-check
+autodoc__run_doc_p3_store19	UIA= line present (UiAffinity)	TDLD2P3Store19Test.UiaLinePresent	exe	check-for-check
+autodoc__run_doc_p3_store19	TCH= line present (Touches)	TDLD2P3Store19Test.TchLinePresent	exe	check-for-check
+autodoc__run_doc_p3_store19	WIR= line present (Wiring)	TDLD2P3Store19Test.WirLinePresent	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	CONTROL: one --unit pass documents BOTH members	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	CONTROL: ... and neither block is nested	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	the first apply succeeded (de-vacuator: the pair must actually run)	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	NESTING: Create's doc block does not contain a nested <remarks>	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	NESTING: the file holds as many </remarks> as <remarks> in each block	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	RECOVERY: Ping ends up documented above its OWN declaration	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	RECOVERY: the second command reported success	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	ATTRIBUTION: Create's block carries Create's facts, not Ping's	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	ATTRIBUTION: Ping's block carries Ping's facts, not Create's	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	the --qname pair mined the same facts as the single --unit pass (Create)	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	the --qname pair mined the same facts as the single --unit pass (Ping)	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	ENCODING: the applied file is strict 7-bit ASCII	TDLT5as3StaleAnchorTest.Check	exe	check-for-check
+autodoc__run_doc_p3_stale_anchor	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLT5as3StaleAnchorTest.Check	exe	check-for-check

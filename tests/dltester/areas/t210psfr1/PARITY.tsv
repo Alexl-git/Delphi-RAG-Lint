@@ -1,0 +1,430 @@
+autodoc__run_doc_adjacent_decls	'procedure ProcA;' appears exactly twice (interface + impl, not eaten)	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	A: doc block present directly above ProcA	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	A: doc carries "Doc for A." summary	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	B: doc block (if any) does NOT carry "Doc for A." (no cross-contamination)	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	C: doc block present directly above ProcC (legit 1-blank-line gap)	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	C: doc carries "Doc for C." summary	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	document --apply #1 exits 0	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	exactly ONE occurrence of "Doc for A." in the whole file (no duplication)	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	exactly ONE occurrence of "Doc for C." in the whole file	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	idempotent: file byte-identical after reindex + 2nd apply	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	index exits 0	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	ProcA interface decl still present (not eaten by the collision)	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	ProcB interface decl still present	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_adjacent_decls	ProcC interface decl still present	TDLT5as1AdjacentDeclsTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	... at ERROR severity	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	2nd --fix is byte-identical (idempotent)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	fix refreshed Lookup's managed facts block	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	follow-up fix: ddParamMissing on F still reported (report-only, not silenced)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	follow-up fix: F has no fixable drift remaining either (ddParamMissing is report-only)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	follow-up fix: F is completely untouched (no fixable signal at all)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	follow-up fix: Old param is NOT flagged (F is never regenerated -- no fixable signal to trigger it)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	lint-all emits at least one doc-drift finding	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	Lookup: no fixable drift remains (ddValueButNoReturns was resolved by the mined-return fix)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	preserved Old param keeps its hand prose	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	renamed <param name="Old"> prose is PRESERVED (F untouched)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	renamed-param report-only signal survives (not auto-fixed)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	reports the missing <param> for sig param New (still reported, just not fixable)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	reports the never-raised <exception cref="EFoo">	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	reports the renamed param "Old" as doc-param-not-in-signature	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	reports the spurious <returns> on procedure P	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_drift_rule	v(ADP3 T3): fix does NOT add a <param name="New"> stub anywhere (nothing to say)	TDLT5as1DocDriftRuleTest.Check	exe	check-for-check
+autodoc__run_doc_idempotent	IDEMPOTENT: file bytes identical after run 2 vs run 1	TDLDoc1IdempotentTest.BytesIdentical	exe	check-for-check
+autodoc__run_doc_idempotent	run1: action = created	TDLDoc1IdempotentTest.Run1Created	exe	check-for-check
+autodoc__run_doc_idempotent	run1: applied = true	TDLDoc1IdempotentTest.Run1Applied	exe	check-for-check
+autodoc__run_doc_idempotent	run2: action = unchanged	TDLDoc1IdempotentTest.Run2Unchanged	exe	check-for-check
+autodoc__run_doc_idempotent	run2: applied = false	TDLDoc1IdempotentTest.Run2NotApplied	exe	check-for-check
+autodoc__run_doc_idempotent	run2: edits = 0	TDLDoc1IdempotentTest.Run2NoEdits	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	a hand-written summary with real prose survives verbatim	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	a param that HAS a description is not reported	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	a param the SOURCE describes gets a tag WITH its text D-4's meaning half	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	a param with a genuinely empty body is reported at WARNING severities: warning	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	Frozen's unmarked empty <summary> is gone unmarked = treated as hand-written; an EMPTY one has nothing to preserve	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	its undescribed neighbour AOther STILL gets a tag (structure mirrors the signature) the documenter reflects the code; the linter is what reports the missing description	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	no "has no <param> tag" drift -- the documenter wrote every tag documenter and linter converge; this is the trap ruling D-3 was created to close	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	no empty <returns></returns> anywhere	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	no empty <summary></summary> anywhere	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	no TODO placeholder was substituted for an omitted element the ruling forbids the placeholder as well as the blank	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_omit_empty_elements	once settled, further index+apply passes are byte-identical	TDLT5as1DocOmitEmptyElementsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_decay	1-3. whole-file result is byte-identical to the hand-computed expected text actual length=226 expected length=226	TDLT5as2DecayTest.WholeFileEqualsExpected	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_decay	1. no orphaned bare '///' line anywhere	TDLT5as2DecayTest.NoOrphanTripleSlash	exe	check-for-check
+autodoc__run_doc_p3_decay	1. no stray double-blank-line introduced (Noop2 decl directly follows the interface blank line)	TDLT5as2DecayTest.NoDoubleBlank	exe	check-for-check
+autodoc__run_doc_p3_decay	1. Noop2's marked <summary> line is completely gone	TDLT5as2DecayTest.MarkedSummaryGone	exe	check-for-check
+autodoc__run_doc_p3_decay	2. Kept's hand-written <summary> survives byte-identical	TDLT5as2DecayTest.KeptSummarySurvives	exe	check-for-check
+autodoc__run_doc_p3_decay	4. idempotent: file byte-identical after reindex + 2nd apply	TDLT5as2DecayTest.ByteIdenticalAfterSecondApply	exe	check-for-check
+autodoc__run_doc_p3_decay	4. second apply reports applied=false {"unit":"C:\\TEMP\\draglint_docp3decay_23196\\decay.pas","declCount":2,"docCount":0,"edits":0,"applied":false,"accessorsSkipped":0,"refused":0}	TDLT5as2DecayTest.SecondApplyAppliedFalse	exe	check-for-check
+autodoc__run_doc_p3_decay	4. second apply reports edits=0 {"unit":"C:\\TEMP\\draglint_docp3decay_23196\\decay.pas","declCount":2,"docCount":0,"edits":0,"applied":false,"accessorsSkipped":0,"refused":0}	TDLT5as2DecayTest.SecondApplyEditsZero	exe	check-for-check
+autodoc__run_doc_p3_decay	apply: exactly one edit (Noop2's delete-only span; Kept is unchanged) {"unit":"C:\\TEMP\\draglint_docp3decay_23196\\decay.pas","declCount":2,"docCount":1,"edits":1,"applied":true,"accessorsSkipped":0,"refused":0}	TDLT5as2DecayTest.ApplyExactlyOneEdit	exe	check-for-check
+autodoc__run_doc_p3_decay	document --unit --apply exits 0	TDLT5as2DecayTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_decay	index exits 0	TDLT5as2DecayTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 after --fix: MinableReturn has NO ddValueButNoReturns left (the fix discharged it)	TDLT5as2DriftFixableTest.MinableDischarged	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 after --fix: NoMinableReturn has ZERO fixable findings, so --fix will never revisit it	TDLT5as2DriftFixableTest.NoMinZeroFixable	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 after --fix: NoMinableReturn STILL reports ddValueButNoReturns, still report-only (honest, and no fix loop)	TDLT5as2DriftFixableTest.NoMinStillReported	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 BlankReturnsSlot: ddValueButNoReturns present but REPORT-ONLY (a human blank slot is preserved verbatim)	TDLT5as2DriftFixableTest.BlankReportOnly	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 kept promise: MinableReturn GAINED an engine-written <returns> with the provenance marker	TDLT5as2DriftFixableTest.MinableGainedReturns	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 kept promise: the mined case is the one that was written	TDLT5as2DriftFixableTest.MinableMinedCase	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 MinableReturn: ddValueButNoReturns present and FIXABLE (a return case is minable)	TDLT5as2DriftFixableTest.MinableFixable	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 no false promise: BlankReturnsSlot's empty <returns></returns> survives byte-identical	TDLT5as2DriftFixableTest.BlankByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 no false promise: NoMinableReturn's doc block is byte-identical after --fix	TDLT5as2DriftFixableTest.NoMinByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D2 NoMinableReturn: ddValueButNoReturns present but REPORT-ONLY (nothing minable -> no fix exists)	TDLT5as2DriftFixableTest.NoMinReportOnly	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D3 MarkedReturns: emits at least one row (so the LacksKind check below is not vacuous on an empty result)	TDLT5as2DriftFixableTest.MarkedEmitsRow	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D3 MarkedReturns: NO ddValueButNoReturns at all -- the marked tag demonstrably exists	TDLT5as2DriftFixableTest.MarkedLacksKind	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D3 MarkedReturns' doc block is byte-identical after --fix	TDLT5as2DriftFixableTest.MarkedByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D4 FIXTURE: the remarks-only doc block was located line=48	TDLT5as2DriftFixableTest.RemarksOnlyLocated	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	D4 lint-all --json (before --fix) exits 1 (findings present, no --fail-on override)	TDLT5as2DriftFixableTest.LintAllExitsOne	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D4 lint-all reports the stale facts block on the REMARKS-ONLY decl (summary is NULL there) doc-engine-refresh findings=1	TDLT5as2DriftFixableTest.RemarksOnlyLocated	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	D4 the stale hand-written fact line is GONE after lint-all --fix --apply	TDLT5as2DriftFixableTest.StaleFactGone	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	D4 the stale-block finding is anchored on the REMARKS-ONLY decl's own line, in the fixture file expected doc line 48	TDLT5as2DriftFixableTest.StaleBlockAnchored	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	doc-drift --qname driftfixable.BlankReturnsSlot exits 0	TDLT5as2DriftFixableTest.BlankDriftExit	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	doc-drift --qname driftfixable.MarkedReturns exits 0	TDLT5as2DriftFixableTest.MarkedDriftExit	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	doc-drift --qname driftfixable.MinableReturn exits 0	TDLT5as2DriftFixableTest.MinableDriftExit	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	doc-drift --qname driftfixable.MinableReturn exits 0	TDLT5as2DriftFixableTest.MinableDrift2Exit	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	doc-drift --qname driftfixable.NoMinableReturn exits 0	TDLT5as2DriftFixableTest.NoMinDriftExit	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	doc-drift --qname driftfixable.NoMinableReturn exits 0	TDLT5as2DriftFixableTest.NoMinDrift2Exit	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	every byte written back is 7-bit ASCII nonascii=0	TDLT5as2DriftFixableTest.NoMinByteIdentical	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_drift_fixable	FIXTURE: BlankReturnsSlot's BODY DOES assign Result (so its False verdict is the blank-slot conjunct, not the mining one)	TDLT5as2DriftFixableTest.FixtureBlankBody	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	FIXTURE: both implementation bodies were located (the two checks below cannot pass vacuously)	TDLT5as2DriftFixableTest.FixtureBodiesLocated	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	FIXTURE: NoMinableReturn's BODY assigns neither Result nor Exit(value)	TDLT5as2DriftFixableTest.FixtureNoMinBody	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	idempotency: 2nd lint-all --fix --apply exits 0	TDLT5as2DriftFixableTest.SecondFixExitsZero	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	idempotent: a 2nd lint-all --fix --apply is byte-identical	TDLT5as2DriftFixableTest.SecondFixIdentical	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	index exits 0	TDLT5as2DriftFixableTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	lint-all --fix --apply (fixable subset) exits 0	TDLT5as2DriftFixableTest.FixApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	pre-apply: all three protected doc blocks were located	TDLT5as2DriftFixableTest.PreApplyLocated	exe	check-for-check
+autodoc__run_doc_p3_drift_fixable	re-index after --fix exits 0	TDLT5as2DriftFixableTest.ReindexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_emptytags	1. NoDocs HAS an engine-marked <param> tag with an EMPTY body /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.NoDocsMarkedParam	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	1. NoDocs has NO <summary> tag (nothing to say) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.NoDocsMarkedParam	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	2. NoDocs <returns> carries AUTO_MARK immediately after the opening tag /// <returns><!-- drag-lint:auto -->Integer -- Observed: AValue.</returns>	TDLT5as2EmptyTagsTest.NoDocsReturnsObserved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	2. NoDocs <returns> carries the mined Observed case /// <returns><!-- drag-lint:auto -->Integer -- Observed: AValue.</returns>	TDLT5as2EmptyTagsTest.NoDocsReturnsObserved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	2. NoDocs <returns> line found (mined return case) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.NoDocsMarkedParam	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	3. NoDocs still gets a facts block (Called from: -- proves the whole comment was not dropped) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.NoDocsMarkedParam	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	4. ... and it is now engine-marked, so a mined description can fill it /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.NoDocsMarkedParam	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	4. HumanBlanks <param name="AValue"> STAYS (structure mirrors the signature) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.HumanParamStays	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	4. HumanBlanks empty <summary> is REMOVED (empty sections are omitted) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLT5as2EmptyTagsTest.HumanEmptySummaryRemoved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_emptytags	5. idempotent: file byte-identical after reindex + 2nd apply	TDLT5as2EmptyTagsTest.IdempotentSecondApply	exe	check-for-check
+autodoc__run_doc_p3_emptytags	document --apply #1 exits 0	TDLT5as2EmptyTagsTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_emptytags	HumanBlanks decl found	TDLT5as2EmptyTagsTest.HumanDeclFound	exe	check-for-check
+autodoc__run_doc_p3_emptytags	index exits 0	TDLT5as2EmptyTagsTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_emptytags	NoDocs decl found	TDLT5as2EmptyTagsTest.NoDocsDeclFound	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	1. apply #1: action=created {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":5,"action":"created","edits":1,"applied":true}	TDLD2P3FactsDecayTest.Apply1ActionCreated	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	1. facts-only remarks block written (Called from: factsdecay.Caller)	TDLD2P3FactsDecayTest.FactsBlockWritten	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	2. doc-drift reports ddFactsBlockStale {"kind":"ddFactsBlockStale","detail":"managed facts block is out of date","fixable":true,"line":5}	TDLD2P3FactsDecayTest.DriftReportsStale	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	2. doc-drift reports fixable=true {"kind":"ddFactsBlockStale","detail":"managed facts block is out of date","fixable":true,"line":5}	TDLD2P3FactsDecayTest.DriftFixable	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	3. apply #2: action is NOT extended (D1 -- the two are now distinguishable) {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":10,"action":"removed","edits":1,"applied":true}	TDLD2P3FactsDecayTest.Apply2NotExtended	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	3. apply #2: action=removed (D1 -- a pure deletion is not a repair) {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":10,"action":"removed","edits":1,"applied":true}	TDLD2P3FactsDecayTest.Apply2ActionRemoved	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	3. apply #2: edits=1 (a single delete, nothing reinserted) {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":10,"action":"removed","edits":1,"applied":true}	TDLD2P3FactsDecayTest.Apply2EditsOne	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	4. no /// line directly above Target (comment fully removed)	TDLD2P3FactsDecayTest.NoDocLineAboveTarget	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	4. stale "Called from:" text is gone	TDLD2P3FactsDecayTest.StaleCalledFromGone	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	4. stale fence markers are gone	TDLD2P3FactsDecayTest.FenceMarkersGone	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	4. Target decl found	TDLD2P3FactsDecayTest.TargetDeclFound	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	5. apply #3: action=unchanged {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":5,"action":"unchanged","edits":0,"applied":false}	TDLD2P3FactsDecayTest.Apply3ActionUnchanged	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	5. apply #3: edits=0 {"qname":"factsdecay.Target","file":"C:\\TEMP\\draglint_docp3factsdecay_32528\\factsdecay.pas","line":5,"action":"unchanged","edits":0,"applied":false}	TDLD2P3FactsDecayTest.Apply3EditsZero	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	5. byte-identical after reindex + apply #3	TDLD2P3FactsDecayTest.ByteIdenticalAfterApply3	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	6. text: apply #1 reports created doc: created -- 1 edit(s) applied (.bak written)	TDLD2P3FactsDecayTest.Apply1ActionCreated	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_factsdecay	6. text: apply #2 does NOT say extended (D1) doc: removed -- 1 edit(s) applied (.bak written)	TDLD2P3FactsDecayTest.TextApply2NotExtended	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_factsdecay	6. text: apply #2 reports removed, not extended (D1) doc: removed -- 1 edit(s) applied (.bak written)	TDLD2P3FactsDecayTest.Apply2ActionRemoved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_factsdecay	6. text: index exits 0	TDLD2P3FactsDecayTest.TextIndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	apply #1 exits 0	TDLD2P3FactsDecayTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	apply #2 exits 0	TDLD2P3FactsDecayTest.Apply2ExitsZero	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	index exits 0	TDLD2P3FactsDecayTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_factsdecay	reindex (post-drift) exits 0	TDLD2P3FactsDecayTest.ReindexAfterDriftExitsZero	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	BANNER (de-vacuator): the SECOND paragraph still reached <remarks> /// <summary><!-- drag-lint:auto sum -->Real prose that must become the summary.</summary> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: 2.</returns> | /// <remarks> | /// <!-- drag-lint:auto -->Second paragraph stays remarks prose. | /// <!-- drag-lint:auto BEGIN --> | /// <para>Calls: harvest_text.IsAsciiAlpha</para> | /// <para>Effect-free (proven)</para> | /// <seealso cref="harvest_text.IsAsciiAlpha"/> | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLD2P3HarvestTextTest.BannerSecondParagraphInRemarks	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	BANNER: BannerLed resolved to an interface declaration line line=52	TDLD2P3HarvestTextTest.BannerResolved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	BANNER: no run of dashes survives anywhere in the emitted block /// <summary><!-- drag-lint:auto sum -->Real prose that must become the summary.</summary> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: 2.</returns> | /// <remarks> | /// <!-- drag-lint:auto -->Second paragraph stays remarks prose. | /// <!-- drag-lint:auto BEGIN --> | /// <para>Calls: harvest_text.IsAsciiAlpha</para> | /// <para>Effect-free (proven)</para> | /// <seealso cref="harvest_text.IsAsciiAlpha"/> | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLD2P3HarvestTextTest.BannerSummaryIsProse	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	BANNER: the summary is the PROSE, not the banner rule got=[Real prose that must become the summary.]	TDLD2P3HarvestTextTest.BannerSummaryIsProse	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	COPY: the original // line is still present, unchanged -- ^// First paragraph becomes the summary\.$	TDLD2P3HarvestTextTest.CopyOriginalLine1	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	COPY: the original // line is still present, unchanged -- ^// Second paragraph becomes remarks prose\. It mentions A < B & C > D so the$	TDLD2P3HarvestTextTest.BannerSecondParagraphInRemarks	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	COPY: the original // line is still present, unchanged -- ^// shield and unshield scans; deliberately ASCII-only\.$	TDLD2P3HarvestTextTest.CopyOriginalLine1	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	COPY: the original // line is still present, unchanged -- ^// True for a 7-bit ASCII letter \(A-Z / a-z\)\. Shared by the include-directive$	TDLD2P3HarvestTextTest.CopyOriginalLine1	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	COPY: the original // line is still present, unchanged -- ^// XML escaping is exercised on real content\.$	TDLD2P3HarvestTextTest.CopyOriginalLine1	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	ENCODING: the applied file has no bare LF (CRLF throughout)	TDLD2P3HarvestTextTest.EncodingCrlf	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	ENCODING: the applied file is strict 7-bit ASCII	TDLD2P3HarvestTextTest.EncodingAscii	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	ESCAPE: < and > and & in the harvested prose are escaped /// <summary><!-- drag-lint:auto sum -->First paragraph becomes the summary.</summary> /// <returns><!-- drag-lint:auto -->Integer -- Observed: 1.</returns> /// <remarks> /// <!-- drag-lint:auto -->Second paragraph becomes remarks prose. It mentions A &lt; B &amp; C &gt; /// D so the XML escaping is exercised on real content. /// <!-- drag-lint:auto BEGIN --> /// <para>Calls: harvest_text.IsAsciiAlpha</para> /// <para>Effect-free (proven)</para> /// <seealso cref="harvest_text.IsAsciiAlpha"/> /// <!-- drag-lint:auto END --> /// </remarks>	TDLD2P3HarvestTextTest.BannerSummaryIsProse	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	ESCAPE: nothing is double-escaped (no &amp;lt; / &amp;gt; / &amp;amp;)	TDLD2P3HarvestTextTest.EscapeNoDoubleEscape	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	ESCAPE: the raw characters do NOT survive into the /// prose /// <summary><!-- drag-lint:auto sum -->First paragraph becomes the summary.</summary> /// <returns><!-- drag-lint:auto -->Integer -- Observed: 1.</returns> /// <remarks> /// <!-- drag-lint:auto -->Second paragraph becomes remarks prose. It mentions A &lt; B &amp; C &gt; /// D so the XML escaping is exercised on real content. /// <!-- drag-lint:auto BEGIN --> /// <para>Calls: harvest_text.IsAsciiAlpha</para> /// <para>Effect-free (proven)</para> /// <seealso cref="harvest_text.IsAsciiAlpha"/> /// <!-- drag-lint:auto END --> /// </remarks>	TDLD2P3HarvestTextTest.BannerSummaryIsProse	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	HARVEST: IsAsciiAlpha's summary is the whole comment, wrapped lines joined with single spaces got=[True for a 7-bit ASCII letter (A-Z / a-z). Shared by the include-directive shield and unshield scans; deliberately ASCII-only.]	TDLD2P3HarvestTextTest.HarvestSummaryJoined	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	HARVEST: that summary carries the provenance marker (engine-owned, so --strip and drift can find it) /// <summary><!-- drag-lint:auto sum -->True for a 7-bit ASCII letter (A-Z / a-z). Shared | /// by the include-directive shield and unshield scans; deliberately ASCII-only.</summary> | /// <param name="C"><!-- drag-lint:auto type -->Char</param> | /// <returns><!-- drag-lint:auto -->Boolean -- Observed: ((C &gt;= 'A') and (C &lt;= 'Z')) | /// or ((C &gt;= 'a') and (C &lt;= 'z')).</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// <para>Called from: harvest_text.BannerLed (harvest_text.pas), harvest_text.TwoParagraphs (harvest_text.pas)</para> | /// <para>Effect-free (proven)</para> | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLD2P3HarvestTextTest.HarvestSummaryJoined	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	IDEMPOTENT: a second --apply after a reindex is byte-identical c1=1B54DCCC58B6822464A7E8AFD878135B c2=1B54DCCC58B6822464A7E8AFD878135B	TDLD2P3HarvestTextTest.BannerSummaryIsProse	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	IDEMPOTENT: the harvested summary is still present after the second apply	TDLD2P3HarvestTextTest.IdempotentSummary	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	IsAsciiAlpha resolved to an interface declaration line line=18	TDLD2P3HarvestTextTest.AlphaResolved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	PRECONDITION: IsAsciiAlpha's // comment is TWO wrapped lines (so "joined with single spaces" is testable)	TDLD2P3HarvestTextTest.PreWrappedComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	PRECONDITION: the fixture carries NO /// line before the apply	TDLD2P3HarvestTextTest.PreNoDocLines	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	PRECONDITION: the second paragraph really contains the three characters XML escaping must handle	TDLD2P3HarvestTextTest.PreXmlChars	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	PRECONDITION: two shapes carry a BLANK comment line separating paragraphs	TDLD2P3HarvestTextTest.PreBlankCommentLines	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	PREFIX: every line of every emitted doc region begins with /// after its indentation	TDLD2P3HarvestTextTest.PrefixEveryLine	exe	check-for-check
+autodoc__run_doc_p3_harvest_text	SPLIT (de-vacuator): TwoParagraphs really does render an AUTO_BEGIN fence /// <summary><!-- drag-lint:auto sum -->First paragraph becomes the summary.</summary> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: 1.</returns> | /// <remarks> | /// <!-- drag-lint:auto -->Second paragraph becomes remarks prose. It mentions A &lt; B &amp; C &gt; | /// D so the XML escaping is exercised on real content. | /// <!-- drag-lint:auto BEGIN --> | /// <para>Calls: harvest_text.IsAsciiAlpha</para> | /// <para>Effect-free (proven)</para> | /// <seealso cref="harvest_text.IsAsciiAlpha"/> | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLD2P3HarvestTextTest.BannerSummaryIsProse	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	SPLIT: the harvested remarks prose sits ABOVE the AUTO_BEGIN fence prose=3 begin=5	TDLD2P3HarvestTextTest.SplitProseAboveFence	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	SPLIT: the second paragraph is emitted inside <remarks> /// <summary><!-- drag-lint:auto sum -->First paragraph becomes the summary.</summary> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: 1.</returns> | /// <remarks> | /// <!-- drag-lint:auto -->Second paragraph becomes remarks prose. It mentions A &lt; B &amp; C &gt; | /// D so the XML escaping is exercised on real content. | /// <!-- drag-lint:auto BEGIN --> | /// <para>Calls: harvest_text.IsAsciiAlpha</para> | /// <para>Effect-free (proven)</para> | /// <seealso cref="harvest_text.IsAsciiAlpha"/> | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLD2P3HarvestTextTest.BannerSecondParagraphInRemarks	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	SPLIT: the summary does NOT swallow the second paragraph got=[First paragraph becomes the summary.]	TDLD2P3HarvestTextTest.SplitSummaryNotSwallowing	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	SPLIT: TwoParagraphs' summary is EXACTLY the first paragraph got=[First paragraph becomes the summary.]	TDLD2P3HarvestTextTest.SplitSummaryExact	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_harvest_text	TwoParagraphs resolved to an interface declaration line line=35	TDLD2P3HarvestTextTest.TwoResolved	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_idempotent_edgecases	A: 2nd apply action=unchanged (marker NOT misclassified as hand-edited by whitespace drift) {"qname":"ws.Add1","file":"C:\\TEMP\\draglint_docp3idemws_43108\\ws.pas","line":7,"action":"unchanged","edits":0,"applied":false}	TDLT5as2IdempotentEdgecasesTest.ASecondActionUnchanged	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	A: 2nd apply edits=0 {"qname":"ws.Add1","file":"C:\\TEMP\\draglint_docp3idemws_43108\\ws.pas","line":7,"action":"unchanged","edits":0,"applied":false}	TDLT5as2IdempotentEdgecasesTest.ASecondEditsZero	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	A: apply #1 exits 0	TDLT5as2IdempotentEdgecasesTest.AApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	A: byte-identical after reindex + 2nd apply	TDLT5as2IdempotentEdgecasesTest.AByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	A: fresh <returns> carries the two-space mined case, marked unit ws;	TDLT5as2IdempotentEdgecasesTest.BFreshReturnsOneCase	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_idempotent_edgecases	A: index exits 0	TDLT5as2IdempotentEdgecasesTest.AIndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	A: marker still present (NOT stripped) after the 2nd apply unit ws;	TDLT5as2IdempotentEdgecasesTest.BDriftApplyExitsZero	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_idempotent_edgecases	B: <returns> REFRESHED to carry BOTH mined cases (AValue; 0), marker intact unit dr;	TDLT5as2IdempotentEdgecasesTest.AFreshReturnsKeepsWhitespace	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_idempotent_edgecases	B: 3rd apply (post-drift) action=unchanged {"qname":"dr.Pick","file":"C:\\TEMP\\draglint_docp3idemdrift_43108\\dr.pas","line":7,"action":"unchanged","edits":0,"applied":false}	TDLT5as2IdempotentEdgecasesTest.BThirdActionUnchanged	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	B: 3rd apply edits=0 {"qname":"dr.Pick","file":"C:\\TEMP\\draglint_docp3idemdrift_43108\\dr.pas","line":7,"action":"unchanged","edits":0,"applied":false}	TDLT5as2IdempotentEdgecasesTest.BThirdEditsZero	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	B: apply #1 exits 0	TDLT5as2IdempotentEdgecasesTest.BApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	B: byte-identical after the post-drift reindex + 3rd apply	TDLT5as2IdempotentEdgecasesTest.BByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	B: fresh <returns> carries ONE mined case (AValue only) unit dr;	TDLT5as2IdempotentEdgecasesTest.BFreshReturnsOneCase	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_idempotent_edgecases	B: index exits 0	TDLT5as2IdempotentEdgecasesTest.BIndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	B: post-drift apply actually changed the file (action=extended) {"qname":"dr.Pick","file":"C:\\TEMP\\draglint_docp3idemdrift_43108\\dr.pas","line":7,"action":"extended","edits":2,"applied":true}	TDLT5as2IdempotentEdgecasesTest.BDriftActionExtended	exe	check-for-check
+autodoc__run_doc_p3_idempotent_edgecases	B: post-drift apply exits 0	TDLT5as2IdempotentEdgecasesTest.BDriftApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	1. authored prose SURVIVES --apply (the 53-word deletion is fixed)	TDLT5as2MarkedProseSurvivesTest.ProseSurvives	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	1. it survives as this declaration's own <summary>	TDLT5as2MarkedProseSurvivesTest.SurvivesAsOwnSummary	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	1. the whole authored sentence survives, not just a fragment	TDLT5as2MarkedProseSurvivesTest.WholeSentenceSurvives	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	2. the summary is PRESENT and its AUTO_MARK is DROPPED (ownership moved to the human)	TDLT5as2MarkedProseSurvivesTest.SummaryMarkDropped	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	3. POSITIVE CONTROL: the engine still wrote its facts for the SAME decl in the SAME run	TDLT5as2MarkedProseSurvivesTest.ControlFactsWritten	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	3. POSITIVE CONTROL: those facts are real (Calls: names Helper)	TDLT5as2MarkedProseSurvivesTest.ControlFactsReal	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	4. ...and comes back marked AUTO_SUM -- the legacy bare marker MIGRATES, not freezes	TDLT5as2MarkedProseSurvivesTest.RefMigratesToSumMark	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	4. ...and is no longer under the ambiguous bare AUTO_MARK	TDLT5as2MarkedProseSurvivesTest.RefNotBareMark	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	4. ...and the stale engine text is GONE (the refill really happened)	TDLT5as2MarkedProseSurvivesTest.RefStaleTextGone	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	4. a REFILLABLE marked summary is refreshed from the harvest	TDLT5as2MarkedProseSurvivesTest.RefRefreshed	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	5. idempotent: byte-identical after reindex + 2nd apply	TDLT5as2MarkedProseSurvivesTest.IdempotentSecondApply	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	5. the authored prose is still there after the SECOND apply	TDLT5as2MarkedProseSurvivesTest.ProseSurvivesSecondApply	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	document --unit --apply #1 exits 0	TDLT5as2MarkedProseSurvivesTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	index exits 0	TDLT5as2MarkedProseSurvivesTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	NothingToHarvest decl found	TDLT5as2MarkedProseSurvivesTest.NthDeclFound	exe	check-for-check
+autodoc__run_doc_p3_marked_prose_survives	Refreshable decl found	TDLT5as2MarkedProseSurvivesTest.RefDeclFound	exe	check-for-check
+autodoc__run_doc_p3_markededit	1. Foo <summary> SURVIVES with its typed sentence (D-4: marked + authored = the human's)	TDLT5as2MarkedEditTest.FooSummarySurvives	exe	check-for-check
+autodoc__run_doc_p3_markededit	1. Foo's <summary> is now UNMARKED -- ownership transferred, so the next run cannot re-delete it	TDLT5as2MarkedEditTest.FooSummaryUnmarked	exe	check-for-check
+autodoc__run_doc_p3_markededit	2. Foo <param name="AValue"> SURVIVES with its typed text, unmarked (the one exception)	TDLT5as2MarkedEditTest.FooParamSurvives	exe	check-for-check
+autodoc__run_doc_p3_markededit	3. Foo <returns> is REGENERATED to the mined Observed case, marked	TDLT5as2MarkedEditTest.FooReturnsRegenerated	exe	check-for-check
+autodoc__run_doc_p3_markededit	3. Foo's typed returns sentence does NOT survive (deliberate, plan-sanctioned loss)	TDLT5as2MarkedEditTest.FooTypedReturnsGone	exe	check-for-check
+autodoc__run_doc_p3_markededit	3. no separate Returns: fact line for Foo (mined content is IN the regenerated tag, not duplicated)	TDLT5as2MarkedEditTest.FooNoSeparateReturnsFact	exe	check-for-check
+autodoc__run_doc_p3_markededit	4. Bar gained a fresh MARKED <returns> (mined Observed refill)	TDLT5as2MarkedEditTest.BarFreshMarkedReturns	exe	check-for-check
+autodoc__run_doc_p3_markededit	5. Bar's <returns> marker SURVIVES the repair pass (still engine-owned, not misclassified as hand-edited)	TDLT5as2MarkedEditTest.BarMarkerSurvivesRepair	exe	check-for-check
+autodoc__run_doc_p3_markededit	5. idempotent: file byte-identical after reindex + 2nd apply	TDLT5as2MarkedEditTest.IdempotentSecondApply	exe	check-for-check
+autodoc__run_doc_p3_markededit	Bar decl found	TDLT5as2MarkedEditTest.BarDeclFound	exe	check-for-check
+autodoc__run_doc_p3_markededit	document --unit --apply #1 exits 0	TDLT5as2MarkedEditTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_markededit	Foo decl found	TDLT5as2MarkedEditTest.FooDeclFound	exe	check-for-check
+autodoc__run_doc_p3_markededit	index exits 0	TDLT5as2MarkedEditTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_provenance	context (HandWritten) exits 0	TDLT5as2ProvenanceTest.ContextHandExitsZero	exe	check-for-check
+autodoc__run_doc_p3_provenance	context (Marked) exits 0	TDLT5as2ProvenanceTest.ContextMarkedExitsZero	exe	check-for-check
+autodoc__run_doc_p3_provenance	document --apply #1 exits 0	TDLT5as2ProvenanceTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_provenance	every /// line is 7-bit ASCII	TDLT5as2ProvenanceTest.DocLinesAscii	exe	check-for-check
+autodoc__run_doc_p3_provenance	HandWritten <returns> byte-identical to fixture (NOT adopted/rewritten by the deleted sniff)	TDLT5as2ProvenanceTest.HandReturnsVerbatim	exe	check-for-check
+autodoc__run_doc_p3_provenance	HandWritten <summary> byte-identical to fixture (no marker added)	TDLT5as2ProvenanceTest.HandSummaryVerbatim	exe	check-for-check
+autodoc__run_doc_p3_provenance	HandWritten decl found	TDLT5as2ProvenanceTest.HandDeclFound	exe	check-for-check
+autodoc__run_doc_p3_provenance	HandWritten doc block carries no marker anywhere	TDLT5as2ProvenanceTest.HandNoMarker	exe	check-for-check
+autodoc__run_doc_p3_provenance	HandWritten hand-written prose is not duplicated into a Returns: fact line	TDLT5as2ProvenanceTest.HandNotDuplicated	exe	check-for-check
+autodoc__run_doc_p3_provenance	idempotent: file byte-identical after reindex + 2nd apply	TDLT5as2ProvenanceTest.IdempotentSecondApply	exe	check-for-check
+autodoc__run_doc_p3_provenance	index exits 0	TDLT5as2ProvenanceTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_provenance	Marked <returns> carries exactly one marker	TDLT5as2ProvenanceTest.MarkedReturnsOneMarker	exe	check-for-check
+autodoc__run_doc_p3_provenance	Marked <returns> line found	TDLT5as2ProvenanceTest.MarkedReturnsFound	exe	check-for-check
+autodoc__run_doc_p3_provenance	Marked <returns> marker sits immediately after the opening tag	TDLT5as2ProvenanceTest.MarkedReturnsMarkerAfterTag	exe	check-for-check
+autodoc__run_doc_p3_provenance	Marked decl found	TDLT5as2ProvenanceTest.MarkedDeclFound	exe	check-for-check
+autodoc__run_doc_p3_provenance	T1 review fix (1b): context markdown Remarks keeps the facts TEXT with the fence markers stripped	TDLT5as2ProvenanceTest.ContextRemarksFacts	exe	check-for-check
+autodoc__run_doc_p3_provenance	T1 review fix: context markdown never leaks the AUTO_MARK ownership token	TDLT5as2ProvenanceTest.ContextNoMarkLeak	exe	check-for-check
+autodoc__run_doc_p3_provenance	T1 review fix: context markdown never leaks the marker for hand-written content either	TDLT5as2ProvenanceTest.ContextHandNoMarkLeak	exe	check-for-check
+autodoc__run_doc_p3_provenance	T1 review fix: context markdown shows the cleaned Returns line	TDLT5as2ProvenanceTest.ContextCleanReturns	exe	check-for-check
+autodoc__run_doc_p3_provenance	v(PHASE A3, D-3): Marked HAS a <param name="AText"> tag carrying its TYPE	TDLT5as2ProvenanceTest.MarkedParamCarriesType	exe	check-for-check
+autodoc__run_document_project	document-all: exit 0	TDLD2DocumentProjectTest.DocumentAllExitsZero	exe	check-for-check
+autodoc__run_document_project	document-all: unitA documented	TDLD2DocumentProjectTest.DocumentAllUnitA	exe	check-for-check
+autodoc__run_document_project	document-all: unitB documented	TDLD2DocumentProjectTest.DocumentAllUnitB	exe	check-for-check
+autodoc__run_document_project	facts-only default: Noop NOT documented	TDLD2DocumentProjectTest.NoopNotDocumented	exe	check-for-check
+autodoc__run_document_project	idempotent: unitA byte-identical on 2nd run	TDLD2DocumentProjectTest.IdempotentUnitA	exe	check-for-check
+autodoc__run_document_project	idempotent: unitB byte-identical on 2nd run	TDLD2DocumentProjectTest.IdempotentUnitB	exe	check-for-check
+autodoc__run_document_project	json: declCount = 5	TDLD2DocumentProjectTest.JsonDeclCount	exe	check-for-check
+autodoc__run_document_project	json: docCount = 3	TDLD2DocumentProjectTest.JsonDocCount	exe	check-for-check
+autodoc__run_document_project	json: exit 0	TDLD2DocumentProjectTest.JsonExitsZero	exe	check-for-check
+autodoc__run_document_project	project apply: exit 0	TDLD2DocumentProjectTest.ProjectApplyExitsZero	exe	check-for-check
+autodoc__run_document_project	stubs opt-in: no "TODO" text anywhere in unitA output	TDLD2DocumentProjectTest.StubsNoTodoText	exe	check-for-check
+autodoc__run_document_project	stubs project apply: exit 0	TDLD2DocumentProjectTest.StubsApplyExitsZero	exe	check-for-check
+autodoc__run_document_project	unitA got a managed facts block	TDLD2DocumentProjectTest.UnitAManagedBlock	exe	check-for-check
+autodoc__run_document_project	unitA: Alpha documented (Calls fact)	TDLD2DocumentProjectTest.UnitAAlphaDocumented	exe	check-for-check
+autodoc__run_document_project	unitB got a managed facts block	TDLD2DocumentProjectTest.UnitBManagedBlock	exe	check-for-check
+autodoc__run_document_project	unitB: Compute documented (Calls fact)	TDLD2DocumentProjectTest.UnitBComputeDocumented	exe	check-for-check
+autodoc__run_document_project	v(ADP3 T3): stubs opt-in still does NOT document Noop (genuinely nothing to say)	TDLD2DocumentProjectTest.StubsNoopStillUndocumented	exe	check-for-check
+autodoc__run_document_unit	Add has a facts line above its decl	TDLD2DocumentUnitTest.AddHasFactsLine	exe	check-for-check
+autodoc__run_document_unit	apply #1: exit 0	TDLD2DocumentUnitTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_document_unit	exactly two managed blocks (both methods, not the class)	TDLD2DocumentUnitTest.ExactlyTwoBlocks	exe	check-for-check
+autodoc__run_document_unit	facts-only: class TThing (no facts) NOT documented	TDLD2DocumentUnitTest.ClassNotDocumented	exe	check-for-check
+autodoc__run_document_unit	file has a triple-slash comment	TDLD2DocumentUnitTest.HasTripleSlash	exe	check-for-check
+autodoc__run_document_unit	FLast field found	TDLD2DocumentUnitTest.FieldFound	exe	check-for-check
+autodoc__run_document_unit	has managed facts block (AUTO_BEGIN)	TDLD2DocumentUnitTest.HasManagedBlock	exe	check-for-check
+autodoc__run_document_unit	idempotent: file byte-identical on 2nd run	TDLD2DocumentUnitTest.Idempotent	exe	check-for-check
+autodoc__run_document_unit	json: declCount = 3	TDLD2DocumentUnitTest.JsonDeclCount	exe	check-for-check
+autodoc__run_document_unit	json: docCount = 2	TDLD2DocumentUnitTest.JsonDocCount	exe	check-for-check
+autodoc__run_document_unit	json: exit 0	TDLD2DocumentUnitTest.JsonExitsZero	exe	check-for-check
+autodoc__run_document_unit	private FLast NOT documented	TDLD2DocumentUnitTest.FieldNotDocumented	exe	check-for-check
+autodoc__run_document_unit	Reset has a Calls facts line above its decl	TDLD2DocumentUnitTest.ResetHasCallsLine	exe	check-for-check
+autodoc__run_document_unit	TThing class decl found	TDLD2DocumentUnitTest.ClassDeclFound	exe	check-for-check
+autodoc__run_missing_doc	BARE lint-all (no config/disable) yields ZERO missing-doc findings (OFF by default at runtime)	TDLD2MissingDocTest.BareLintAllZeroMissingDoc	exe	check-for-check
+autodoc__run_missing_doc	BARE lint-all emitted a JSON array (did not error)	TDLD2MissingDocTest.BareLintAllEmitsJsonArray	exe	check-for-check
+autodoc__run_missing_doc	exactly one missing-doc finding	TDLD2MissingDocTest.ExactlyOneFinding	exe	check-for-check
+autodoc__run_missing_doc	exactly-one-finding equals the Undocumented line	TDLD2MissingDocTest.OneFindingIsUndocumentedLine	exe	check-for-check
+autodoc__run_missing_doc	flagged line is Undocumented's declaration line (14)	TDLD2MissingDocTest.FlaggedUndocumentedLine	exe	check-for-check
+autodoc__run_missing_doc	lint-all emitted a JSON array	TDLD2MissingDocTest.EnabledEmitsJsonArray	exe	check-for-check
+autodoc__run_missing_doc	no missing-doc finding on Documented's line (12)	TDLD2MissingDocTest.NoFindingOnDocumented	exe	check-for-check
+autodoc__run_missing_doc	no missing-doc finding on Helper's declaration line (28)	TDLD2MissingDocTest.NoFindingOnHelper	exe	check-for-check
+autodoc__run_missing_doc	no missing-doc finding on Stubbed's declaration line (22)	TDLD2MissingDocTest.NoFindingOnStubbed	exe	check-for-check
+autodoc__run_missing_doc	no missing-doc finding on TThing's declaration line (26)	TDLD2MissingDocTest.NoFindingOnClass	exe	check-for-check
+autodoc__run_missing_doc	the finding is on miss.pas	TDLD2MissingDocTest.FindingOnMissPas	exe	check-for-check
+autofix__run_fix_applied_accounting	apply: applied=true	TDLFixAppliedAccountingTest.ApplyApplied	exe	check-for-check
+autofix__run_fix_applied_accounting	apply: preview=false	TDLFixAppliedAccountingTest.ApplyNotPreview	exe	check-for-check
+autofix__run_fix_applied_accounting	no-edit: applied=false (no edit)	TDLFixAppliedAccountingTest.NoEditNotApplied	exe	check-for-check
+autofix__run_fix_applied_accounting	no-edit: fixable=false	TDLFixAppliedAccountingTest.NoEditNotFixable	exe	check-for-check
+autofix__run_fix_applied_accounting	no-edit: non-fixable finding present	TDLFixAppliedAccountingTest.NoEditFindingPresent	exe	check-for-check
+autofix__run_fix_applied_accounting	off-line begin-end-pair-not-in-finally: applied=true and the file changed	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check (name-matched)
+autofix__run_fix_applied_accounting	off-line create-inside-try: applied=true and the file changed	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check (name-matched)
+autofix__run_fix_applied_accounting	off-line doc-orphan-block: applied=true and the file changed	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check (name-matched)
+autofix__run_fix_applied_accounting	off-line field-by-name-in-loop: applied=true and the file changed	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check (name-matched)
+autofix__run_fix_applied_accounting	off-line swap-without-temp: applied=true and the file changed	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check (name-matched)
+autofix__run_fix_applied_accounting	off-line unprotected-object-free: applied=true and the file changed	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check (name-matched)
+autofix__run_fix_applied_accounting	off-line: applied=true	TDLFixAppliedAccountingTest.OffLineApplied	exe	check-for-check
+autofix__run_fix_applied_accounting	off-line: finding present	TDLFixAppliedAccountingTest.OffLineFindingPresent	exe	check-for-check
+autofix__run_fix_applied_accounting	off-line: fixture has no System.SysUtils	TDLFixAppliedAccountingTest.OffLineFixtureHasNoSysUtils	exe	check-for-check
+autofix__run_fix_applied_accounting	off-line: FreeAndNil inserted	TDLFixAppliedAccountingTest.OffLineFreeAndNilInserted	exe	check-for-check
+autofix__run_fix_applied_accounting	off-line: System.SysUtils added	TDLFixAppliedAccountingTest.OffLineSysUtilsAdded	exe	check-for-check
+autofix__run_fix_applied_accounting	preview: applied=false	TDLFixAppliedAccountingTest.PreviewNotApplied	exe	check-for-check
+autofix__run_fix_applied_accounting	preview: finding present	TDLFixAppliedAccountingTest.PreviewFindingPresent	exe	check-for-check
+autofix__run_fix_applied_accounting	preview: fixable=true	TDLFixAppliedAccountingTest.PreviewFixable	exe	check-for-check
+autofix__run_fix_applied_accounting	preview: preview=true	TDLFixAppliedAccountingTest.PreviewFlag	exe	check-for-check
+autofix__run_fix_overlap_deferred	c1 pass 1: line 12 has both findings, 1 applied + 1 deferred	TDLFixOverlapDeferredTest.OneAppliedOneDeferred	exe	check-for-check (name-matched)
+autofix__run_fix_overlap_deferred	c2 pass 1 output compiles: '  R := ((SameText(S, 'ABC')));'	TDLFixOverlapDeferredTest.OneAppliedOneDeferred	exe	check-for-check (name-matched)
+autofix__run_fix_overlap_deferred	c3 pass 2 applies the deferred redundant-parentheses ('  R := (SameText(S, 'ABC'));')	TDLFixOverlapDeferredTest.OneAppliedOneDeferred	exe	check-for-check (name-matched)
+autofix__run_fix_overlap_deferred	c3 pass 2 output compiles	TDLFixOverlapDeferredTest.Pass2Compiles	exe	check-for-check
+autofix__run_fix_overlap_deferred	c4 control: line 13 (its own conflict) still applies its first fix in pass 1	TDLFixOverlapDeferredTest.ControlLineStillApplies	exe	check-for-check (name-matched)
+autofix__run_fix_respects_config	disabled self-assignment NOT in fix output	TDLFixRespectsConfigTest.DisabledRuleNotReported	exe	check-for-check
+autofix__run_fix_respects_config	enabled redundant-not-not IS in fix output	TDLFixRespectsConfigTest.EnabledRuleReported	exe	check-for-check
+autofix__run_fix_respects_config	redundant-not-not line 14 FIXED (B := Flag;)	TDLFixRespectsConfigTest.EnabledRuleLineFixed	exe	check-for-check
+autofix__run_fix_respects_config	self-assignment line 12 UNCHANGED (X := X;)	TDLFixRespectsConfigTest.DisabledRuleLineUnchanged	exe	check-for-check
+autofix__run_fix_sarif_note	stderr mentions SARIF-not-supported note	TDLFixSarifNoteTest.StderrNotesSarif	exe	check-for-check
+autofix__run_fix_sarif_note	stdout is NOT sarif json ($schema absent)	TDLFixSarifNoteTest.StdoutNotSarif	exe	check-for-check
+autofix__run_fix_unused_local	unused-local: dead variable 'D1' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: dead variable 'D2' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: dead variable 'D3' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: dead variable 'Dead1' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: dead variable 'Dead2' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: dead variable 'DeadHead' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: dead variable 'DeadTail' removed	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: fixed file matches .expected	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check
+autofix__run_fix_unused_local	unused-local: live variable 'Kept1' still declared	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: live variable 'Kept2' still declared	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: live variable 'Live' still declared	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: live variable 'Survivor' still declared	TDLFixUnusedLocalTest.MatchesExpected	exe	check-for-check (name-matched)
+autofix__run_fix_unused_local	unused-local: no orphaned var before begin	TDLFixUnusedLocalTest.NoOrphanVar	exe	check-for-check
+autofix__run_missing_doc_fix	A0 missing-doc finding present on the Undocumented line (25)	TDLFixMissingDocTest.A0FindingPresent	exe	check-for-check
+autofix__run_missing_doc_fix	A1 inserted a /// DocInsight comment	TDLFixMissingDocTest.A1InsertedComment	exe	check-for-check
+autofix__run_missing_doc_fix	A2 inserted a managed drag-lint:auto block	TDLFixMissingDocTest.A2ManagedBlock	exe	check-for-check
+autofix__run_missing_doc_fix	A3 block exists AND has NO <summary> but DOES carry the structural <param>	TDLFixMissingDocTest.A3NoSummaryButParam	exe	check-for-check
+autofix__run_missing_doc_fix	A4 comment carries <returns>	TDLFixMissingDocTest.A4Returns	exe	check-for-check
+autofix__run_missing_doc_fix	A5 comment carries a Called-from fact (CallsIt)	TDLFixMissingDocTest.A5CalledFrom	exe	check-for-check
+autofix__run_missing_doc_fix	A6 the Undocumented decl still exists after the fix	TDLFixMissingDocTest.A6DeclStillExists	exe	check-for-check
+autofix__run_missing_doc_fix	A7 a /// comment precedes the Undocumented decl	TDLFixMissingDocTest.A7CommentPrecedesDecl	exe	check-for-check
+autofix__run_missing_doc_fix	B1 no missing-doc finding on the now-documented decl (idempotent)	TDLFixMissingDocTest.B1NoFindingAfterFix	exe	check-for-check
+autofix__run_missing_doc_fix	B2 2nd single-fix is byte-identical (no-op)	TDLFixMissingDocTest.B2SecondFixNoOp	exe	check-for-check
+autofix__run_missing_doc_fix	C2 Undocumented decl unchanged by the blanket batch, INCLUDING no doc-comment marker inserted (single-fix-only excluded)	TDLFixMissingDocTest.C2BatchLeavesFileAlone	exe	check-for-check
+autofix__run_missing_doc_fix	D1 missing-doc fixable=true	TDLFixMissingDocTest.D1RuleFixable	exe	check-for-check
+autofix__run_missing_doc_fix	FIXTURE: the pristine fixture carries no drag-lint marker	TDLFixMissingDocTest.FixtureHasNoMarker	exe	check-for-check
+autodoc__run_doc_p3_strip	document --stubs --apply exits 0	TDLD2P3StripTest.StubsApplyExitsZero	exe	check-for-check
+autodoc__run_doc_p3_strip	dry-run --strip exits 0	TDLD2P3StripTest.DryRunExitsZero	exe	check-for-check
+autodoc__run_doc_p3_strip	dry-run --strip reports the exact tag/block counts on stdout drag-lint: note: 1 of 1 indexed file(s) changed since this index was built e.g. strip.pas. Answers may be stale -- refresh with: drag-lint index <dir> --db C:\TEMP\draglint_docp3strip_56588\docp3strip.sqlite	TDLD2P3StripTest.DryRunCounts	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_strip	dry-run --strip writes nothing (file unchanged)	TDLD2P3StripTest.DryRunWritesNothing	exe	check-for-check
+autodoc__run_doc_p3_strip	file differs from pre-apply snapshot	TDLD2P3StripTest.FileDiffersFromPristine	exe	check-for-check
+autodoc__run_doc_p3_strip	hand-written <param> survives	TDLD2P3StripTest.HandParamSurvives	exe	check-for-check
+autodoc__run_doc_p3_strip	hand-written <remarks> survives (single-line, untouched)	TDLD2P3StripTest.HandRemarksSurvives	exe	check-for-check
+autodoc__run_doc_p3_strip	hand-written <summary> survives	TDLD2P3StripTest.HandSummarySurvives	exe	check-for-check
+autodoc__run_doc_p3_strip	index exits 0	TDLD2P3StripTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_p3_strip	Mixed gained a managed <returns> tag	TDLD2P3StripTest.MixedGainedReturns	exe	check-for-check
+autodoc__run_doc_p3_strip	no drag-lint:auto marker survives anywhere	TDLD2P3StripTest.NoMarkerSurvives	exe	check-for-check
+autodoc__run_doc_p3_strip	ordinary // comment survives	TDLD2P3StripTest.OrdinaryCommentSurvives	exe	check-for-check
+autodoc__run_doc_p3_strip	Plain gained a fresh managed comment /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLD2P3StripTest.PlainFreshComment	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_strip	Plain gained a managed <returns> tag /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLD2P3StripTest.PlainParamTyped	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_strip	Plain gained an engine-marked <param name="AValue"> tag carrying its TYPE /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLD2P3StripTest.PlainParamTyped	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_strip	Plain gained NO <summary> tag (nothing to say) /// <param name="AValue"><!-- drag-lint:auto type -->Integer</param>	TDLD2P3StripTest.PlainNoSummary	exe	check-for-check (name-matched)
+autodoc__run_doc_p3_strip	ROUND-TRIP: file byte-identical to pre-apply snapshot	TDLD2P3StripTest.RoundTripByteIdentical	exe	check-for-check
+autodoc__run_doc_p3_strip	second strip --apply exits 0	TDLD2P3StripTest.SecondStripExitsZero	exe	check-for-check
+autodoc__run_doc_p3_strip	second strip --apply is a no-op (byte-identical)	TDLD2P3StripTest.SecondStripNoOp	exe	check-for-check
+autodoc__run_doc_p3_strip	strip --apply exits 0	TDLD2P3StripTest.StripApplyExitsZero	exe	check-for-check (name-matched)
+autodoc__run_doc_param_no_description	a routine with no parameters produces none of these	TDLD2ParamNoDescriptionTest.QuietForNoParams	exe	check-for-check
+autodoc__run_doc_param_no_description	AFlag falls back to its DECLARED TYPE (structure that reflects the code)	TDLD2ParamNoDescriptionTest.AFlagFallsBackToType	exe	check-for-check
+autodoc__run_doc_param_no_description	APath got a body harvested from its inline comment	TDLD2ParamNoDescriptionTest.APathHarvested	exe	check-for-check
+autodoc__run_doc_param_no_description	AUntyped (no comment, no type) is the one left with an EMPTY body	TDLD2ParamNoDescriptionTest.AUntypedEmptyBody	exe	check-for-check
+autodoc__run_doc_param_no_description	it does NOT fire for a param that fell back to its declared type	TDLD2ParamNoDescriptionTest.QuietForTyped	exe	check-for-check
+autodoc__run_doc_param_no_description	it does NOT fire for the param whose meaning was harvested	TDLD2ParamNoDescriptionTest.QuietForHarvested	exe	check-for-check
+autodoc__run_doc_param_no_description	it fires for the param with a genuinely empty body (got 1 finding(s) of this rule)	TDLD2ParamNoDescriptionTest.FiresForEmptyBody	exe	check-for-check (name-matched)
+autodoc__run_doc_param_no_description	it is NOT reported as doc-drift doc-drift is a warning and means the doc and the code moved apart	TDLD2ParamNoDescriptionTest.NotReportedAsDrift	exe	check-for-check (name-matched)
+autodoc__run_doc_param_no_description	its severity is warning (severities: warning)	TDLD2ParamNoDescriptionTest.SeverityWarning	exe	check-for-check (name-matched)
+autodoc__run_doc_param_no_description	the rule is in the catalogue	TDLD2ParamNoDescriptionTest.RuleInCatalogue	exe	check-for-check
+autodoc__run_doc_phantom_call	Alpha (nearest decl below the prose) has no Calls: fact	TDLD2PhantomCallTest.AlphaNoCallsFact	exe	check-for-check
+autodoc__run_doc_phantom_call	CallsBeta reports Calls: <qualified> Beta	TDLD2PhantomCallTest.CallsBetaReportsCall	exe	check-for-check
+autodoc__run_doc_phantom_call	document --apply exits 0	TDLD2PhantomCallTest.ApplyExitsZero	exe	check-for-check
+autodoc__run_doc_phantom_call	Gamma has no Calls: fact	TDLD2PhantomCallTest.GammaNoCallsFact	exe	check-for-check
+autodoc__run_doc_phantom_call	index exits 0	TDLD2PhantomCallTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_recursion_and_seealso	CONTROL: --no-seealso removes ONLY the seealso lines, the block survives File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.NoSeealsoKeepsBlock	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	CONTROL: a non-recursive function is NOT marked Recursive File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.NonRecursiveNotMarked	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	CONTROL: calling a SIBLING OVERLOAD is not reported as recursion File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.SiblingOverloadNotRecursion	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	CONTROL: MUTUAL recursion is not claimed (self-loops only) File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.MutualNotClaimed	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	index exits 0	TDLD2RecursionSeealsoTest.IndexExitsZero	exe	check-for-check
+autodoc__run_doc_recursion_and_seealso	RECURSION: a self-recursive function is marked Recursive File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.NonRecursiveNotMarked	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	SEEALSO: --no-seealso suppresses it File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.NoSeealsoSuppresses	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	SEEALSO: <seealso cref> is emitted with NO flag at all (on by default) File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.SeealsoOnByDefault	exe	check-for-check (name-matched)
+autodoc__run_doc_recursion_and_seealso	SEEALSO: the legacy --seealso flag is still accepted and still emits File: C:\TEMP\draglint_doc_recseealso_317ee4f6\recs.pas	TDLD2RecursionSeealsoTest.LegacySeealsoStillEmits	exe	check-for-check (name-matched)
+autodoc__run_doc_seealso	apply (--no-seealso): exit 0	TDLD2SeealsoTest.NoSeealsoExitsZero	exe	check-for-check
+autodoc__run_doc_seealso	apply #1 (--seealso): exit 0	TDLD2SeealsoTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_doc_seealso	DoA (--no-seealso) has NO seealso line	TDLD2SeealsoTest.NoSeealsoNoLine	exe	check-for-check
+autodoc__run_doc_seealso	DoA (--no-seealso) still has managed block	TDLD2SeealsoTest.NoSeealsoKeepsBlock	exe	check-for-check
+autodoc__run_doc_seealso	DoA decl + doc-comment found	TDLD2SeealsoTest.DoABlockFound	exe	check-for-check
+autodoc__run_doc_seealso	DoA has managed facts block	TDLD2SeealsoTest.DoAManagedBlock	exe	check-for-check
+autodoc__run_doc_seealso	DoA seealso cref DoB present	TDLD2SeealsoTest.SeealsoDoB	exe	check-for-check
+autodoc__run_doc_seealso	DoA seealso cref DoC present	TDLD2SeealsoTest.SeealsoDoC	exe	check-for-check
+autodoc__run_doc_seealso	idempotent: file byte-identical on 2nd --seealso run	TDLD2SeealsoTest.IdempotentSecondRun	exe	check-for-check
+autodoc__run_doc_seealso	no ?-tagged cref	TDLD2SeealsoTest.NoUnresolvedCref	exe	check-for-check
+autodoc__run_doc_seealso	seealso count <= 5 (SEEALSO_CAP)	TDLD2SeealsoTest.SeealsoCapped	exe	check-for-check
+autodoc__run_doc_seealso	seealso count is exactly 2 (DoB,DoC)	TDLD2SeealsoTest.SeealsoExactlyTwo	exe	check-for-check
+autodoc__run_doc_seealso	seealso order is sorted (DoB before DoC)	TDLD2SeealsoTest.SeealsoSorted	exe	check-for-check
+autodoc__run_doc_since	apply (--since, git ABSENT): exit 0 (no crash)	TDLD2SinceTest.NoGitExitsZero	exe	check-for-check
+autodoc__run_doc_since	apply (no --since): exit 0	TDLD2SinceTest.NoFlagNoSince	exe	check-for-check (name-matched)
+autodoc__run_doc_since	apply #1 (--since, git present): exit 0	TDLD2SinceTest.Apply1ExitsZero	exe	check-for-check
+autodoc__run_doc_since	DoIt (git absent) has NO <since> line (silent degradation)	TDLD2SinceTest.NoGitNoSince	exe	check-for-check
+autodoc__run_doc_since	DoIt (git absent) still has managed block	TDLD2SinceTest.NoGitKeepsBlock	exe	check-for-check
+autodoc__run_doc_since	DoIt (no --since) has NO <since> line	TDLD2SinceTest.DoItSinceDate	exe	check-for-check (name-matched)
+autodoc__run_doc_since	DoIt (no --since) still has managed block	TDLD2SinceTest.NoFlagKeepsBlock	exe	check-for-check
+autodoc__run_doc_since	DoIt decl + doc-comment found	TDLD2SinceTest.DoItBlockFound	exe	check-for-check
+autodoc__run_doc_since	DoIt has <since> line with date shape	TDLD2SinceTest.DoItSinceDate	exe	check-for-check
+autodoc__run_doc_since	DoIt has managed facts block	TDLD2SinceTest.DoItManagedBlock	exe	check-for-check
+autodoc__run_doc_since	idempotent: file byte-identical on 2nd --since run	TDLD2SinceTest.IdempotentSecondRun	exe	check-for-check
+autodoc__run_doc_verb	apply #1: .bak written	TDLD2VerbTest.Apply1BakWritten	exe	check-for-check
+autodoc__run_doc_verb	apply #1: action = created	TDLD2VerbTest.Apply1ActionCreated	exe	check-for-check
+autodoc__run_doc_verb	apply #1: applied = true	TDLD2VerbTest.Apply1AppliedTrue	exe	check-for-check
+autodoc__run_doc_verb	apply #1: exit 0	TDLD2VerbTest.Apply1ExitZero	exe	check-for-check
+autodoc__run_doc_verb	apply #2: action = unchanged	TDLD2VerbTest.Apply2ActionUnchanged	exe	check-for-check
+autodoc__run_doc_verb	apply #2: applied = false	TDLD2VerbTest.Apply2AppliedFalse	exe	check-for-check
+autodoc__run_doc_verb	apply #2: exit 0	TDLD2VerbTest.Apply2ExitZero	exe	check-for-check
+autodoc__run_doc_verb	bad qname: exit 1	TDLD2VerbTest.BadQnameExitOne	exe	check-for-check
+autodoc__run_doc_verb	bad qname: reports "symbol not found:"	TDLD2VerbTest.BadQnameMessage	exe	check-for-check
+autodoc__run_doc_verb	dry-run: file NOT modified	TDLD2VerbTest.DryRunFileUnchanged	exe	check-for-check
+autodoc__run_doc_verb	dry-run: NO .bak written	TDLD2VerbTest.DryRunNoBak	exe	check-for-check
+autodoc__run_doc_verb	no qname: exit 2	TDLD2VerbTest.NoQnameExitTwo	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	1. apply reports edits=4 for the whole unit (TWO decls repaired x delete+insert) {"unit":"C:\\TEMP\\draglint_docp3unhandledtags_56996\\unhandledtags.pas","declCount":3,"docCount":2,"edits":4,"applied":true,"accessorsSkipped":0,"refused":0}	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	2. HasException's doc-comment span is byte-identical to before the apply	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	3. FIXTURE: exactly one <value> line before the apply	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	3. HasValueTag FIXED (T7): the decl now carries a harvested <summary> where it previously had none	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	3. HasValueTag: exactly ONE <value> tag (preserved, not duplicated)	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	3. HasValueTag: the hand-written <value> line is BYTE-IDENTICAL after the repair (the guard's real job) before=[/// <value>Hand-written; must survive.</value>] after=[/// <value>Hand-written; must survive.</value>]	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. <deprecated/> survives verbatim	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. <example> survives verbatim	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. <seealso> survives verbatim	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. <since> survives verbatim	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. fixed emission order: deprecated -> example -> seealso -> since	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. HasSinceSeeAlsoExampleDeprecated decl + doc-comment found	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	4. the now-empty, now-redundant <remarks></remarks> is correctly gone (omit-when-empty)	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	5. hand-written <exception> survives verbatim	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	5. hand-written <value> survives verbatim (unmodeled tag type)	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	5. the paired marked-empty <returns> is correctly GONE (T3 omit-when-empty: engine-owned and empty)	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	6. idempotent: file byte-identical on a 2nd --stubs --apply cycle	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	document --unit --stubs --apply exits 0	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_p3_unhandledtags	index exits 0	TDLT5as3UnhandledTagsTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedAccum does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedBool does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedCase does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedDeep does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedFwd does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedInt does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	NestedPtr does not appear	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check
+autodoc__run_doc_returns_nested_scope	OuterValue IS reported else the mask swallowed the whole body and the checks above pass vacuously	TDLT5as4DocReturnsNestedScopeTest.Check	exe	check-for-check

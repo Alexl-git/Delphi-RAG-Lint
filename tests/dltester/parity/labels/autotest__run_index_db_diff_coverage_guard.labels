@@ -1,0 +1,3 @@
+control 1: a schema table with its comparison entry removed (<*>) is reported	runtime	1	
+control 2: a new schema table with no entry (<*>) is reported	runtime	1	
+every schema table has a comparison entry in index_db_diff.ps1 (<*> schema tables; uncovered: none)	runtime	1	

@@ -1,0 +1,7 @@
+# autodoc__run_doc_stale_param	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_stale_param.ps1.log
+apply: reports extended	static+runtime	1	
+managed "Old" param DROPPED (not in signature)	static+runtime	1	
+hand-typed "Gone" param KEPT with "param no longer exists" flag	static+runtime	1	
+real param "X" preserved (hand desc "The kept param.")	static+runtime	1	
+facts block inserted (Called from: doc_stale_param.UseHandle)	static+runtime	1	
+no "TODO" text anywhere in the output (legacy sentinel on "Old" was dropped, not re-emitted)	static+runtime	1	

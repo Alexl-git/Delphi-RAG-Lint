@@ -1,0 +1,9 @@
+# autodoc__run_doc_stacked_region_preserves_prose	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF03\scratch\seed\tests__autodoc__run_doc_stacked_region_preserves_prose.ps1.log
+the FIRST block's authored summary survives	static+runtime	1	
+the FIRST block's authored remark survives	static+runtime	1	
+the SECOND block's authored summary survives	static+runtime	1	
+the SECOND block's authored remark survives	static+runtime	1	
+and the engine STILL writes its facts for this declaration	static+runtime	1	
+the ordinary merge wants to write	static+runtime	1	
+the ordinary merge preserves authored prose	static+runtime	1	
+the ordinary merge writes the fact	static+runtime	1	

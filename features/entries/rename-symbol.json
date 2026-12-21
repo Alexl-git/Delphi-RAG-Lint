@@ -12,13 +12,16 @@
     {
       "type": "ide-menu",
       "path": "drag-lint > Refactor > Rename Symbol...",
-      "steps": ["Put the caret on the symbol in the editor (Ctrl+Alt+R)", "Choose drag-lint > Refactor > Rename Symbol...", "Enter the new name and review the affected places", "Confirm; backups are written unless disabled"]
+      "steps": ["Put the caret on the symbol in the editor (Ctrl+Alt+R)", "Choose drag-lint > Refactor > Rename Symbol...", "Enter the new name and click Preview: every file the rename would rewrite is listed with its change hunks", "Apply (enabled for a fully proved preview of the current fields); backups are written unless disabled"]
     },
     {
       "type": "cli",
       "verb": "rename",
       "usage": "drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate",
       "flags": [
+        {
+          "name": "--preview-json"
+        },
         {
           "name": "--kind"
         },
@@ -71,7 +74,7 @@
         }
       ],
       "helpOrder": 59,
-      "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
+      "help": ["  drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>   - cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)", "  drag-lint rename --kind param  --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]  - routine-local rename (param/var autofix)", "  drag-lint rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]   (--in: file the name was asked from; ranks the not-found candidates)", "      (--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)", "      (an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)"]
     }
   ],
   "audience": "both",
@@ -95,9 +98,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-15",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
-    "surfaceHash": "dd93025de6b320ea29f550a90f944fecf52db25153a40b349e9d7767c61bdc5d"
+    "build": "2.0.0",
+    "surfaceHash": "dd9b1061f5ed8e0ae336fd6cc4f85c23165f7233ab1bfb76c61390e8d6bd9cd4"
   }
 }

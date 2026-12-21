@@ -1,4 +1,4 @@
-# Class and literal hygiene rules (lane OO-B, 1.56)
+# Class and literal hygiene rules (OO-B, 1.56)
 
 Four checks (the first two read the project index). `field-could-be-local` and `repeated-string-literal` are OFF by default: name
 them with `--rule` or enable them in the lint config. variant-in-loop is OFF too; dunitx-attribute-hygiene is ON.

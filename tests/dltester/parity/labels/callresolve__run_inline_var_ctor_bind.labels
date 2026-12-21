@@ -1,0 +1,32 @@
+V the fixture index was built	static+runtime	1	
+C1  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+R1  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+R2  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+R3  Bar binds uDefs.TKid.Bar	static+runtime	1	
+R4  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+R5  Ping binds uDefs.TInner.Ping	static+runtime	1	
+R6  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+R7  Put binds uDefs.TBox.Put	static+runtime	1	
+R8  Ping binds uDefs.TInner.Ping	static+runtime	1	
+R9  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+R10  Base binds uDefs.TBase.Base	static+runtime	1	
+S1  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+S2  Ping binds uDefs.TInner.Ping	static+runtime	1	
+S3  Bar binds uDefs.TFoo.Bar	static+runtime	1	
+S4  Ping binds uDefs.TInner.Ping	static+runtime	1	
+N2 a cast after the chain types X as the cast: no edge, type text IThing	static+runtime	1	
+R11 a type the project does not declare: no edge, its NAME is recorded	static+runtime	1	
+R8N TFac.Create is a class FUNCTION: X is a TInner, never a TFac	static+runtime	1	
+N1 two used units declare TAmb: the last-used unit wins -> uAmb2.TAmb.Bar	static+runtime	1	
+N3  Bar stays unbound: a call around the constructor	static+runtime	1	
+N4  Bar stays unbound: a for-in var is the element type	static+runtime	1	
+N5  Bar stays unbound: a self reference is not a type	static+runtime	1	
+N6  Bar stays unbound: a local value shadows the type of the name	static+runtime	1	
+N7  Bar stays unbound: a member the chain does not declare	static+runtime	1	
+N8  Add stays unbound: an unknown head that does not read as a type name	static+runtime	1	
+N9  Bar stays unbound: overloads that disagree on the return type	static+runtime	1	
+N10  Mk stays unbound: a self reference, which must also terminate	static+runtime	1	
+N11  Bar stays unbound: a generic parameter is not a type name	static+runtime	1	
+N12  Bar stays unbound: a procedure yields nothing	static+runtime	1	
+N13  Bar stays unbound: the return type is ambiguous where the local reads it	static+runtime	1	
+N14  Bar stays unbound: a local value shadows the routine of the name	static+runtime	1	

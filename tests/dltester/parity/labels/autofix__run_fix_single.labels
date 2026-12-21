@@ -1,0 +1,16 @@
+# autofix__run_fix_single	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+<*> preview: JSON parses as a non-empty array	static+runtime	2	
+<*> preview: targeted finding present (rule=redundant-parentheses)	static+runtime	2	
+<*> preview: line = 7	static+runtime	2	
+<*> preview: fixable = true	static+runtime	2	
+<*> preview: applied = false	static+runtime	2	
+<*> preview: preview = true	static+runtime	2	
+<*> preview: JSON array has exactly the targeted finding (count=1)	static+runtime	2	
+<*> preview: file NOT modified on disk	static+runtime	2	
+<*> preview: NO .bak written	static+runtime	2	
+<*> apply: targeted finding present	static+runtime	2	
+<*> apply: applied = true	static+runtime	2	
+<*> apply: preview = false	static+runtime	2	
+<*> apply: line 7 parens stripped (" X := (A + B);")	static+runtime	2	
+<*> apply: .bak written	static+runtime	2	
+<*> apply: .bak holds the ORIGINAL ((A + B))	static+runtime	2	

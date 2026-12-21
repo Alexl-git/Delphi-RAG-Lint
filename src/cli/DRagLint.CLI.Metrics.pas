@@ -13,7 +13,7 @@ unit DRagLint.CLI.Metrics;
 interface
 
 uses
-  System.SysUtils,
+  System.SysUtils, // dl:unit System.SysUtils accepted -- fmOpenReadWrite and fmShareDenyWrite are the file-mode consts that travel with the TFileStream this unit opens; SysUtils owns both
   DRagLint.Query.Metrics; // dl:unit DRagLint.Query.Metrics accepted -- metric_not_measured and the two param-group thresholds are what the verb prints and passes on; the metrics unit owns them
 
 /// <summary>Runs the `metrics` verb from the process command line (ParamStr(2) onwards).</summary>
@@ -47,7 +47,7 @@ function MetricsSnapshotLine(const pReport: TMetricsReport; const pSavedAt: stri
 implementation
 
 uses
-  System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Math,
+  System.Classes, System.IOUtils, System.JSON, System.DateUtils, System.Math, // dl:unit System.Classes accepted -- fmCreate and dupIgnore are the stream-mode and list-duplicate consts that travel with the TFileStream / TStringList types this unit uses
   System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, // dl:unit DRagLint.Core.CliError accepted -- the verb reports an unknown flag with the shared cli_err_unknown_flag text every verb uses; the other CliError consts are other verbs' errors
   DRagLint.CLI.HelpText,

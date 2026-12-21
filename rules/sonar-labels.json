@@ -552,6 +552,8 @@
   "schema-unknown-column": {"type": "maintainability"},
   "secret-in-config-file": {"type": "security", "owasp": ["A07:2021"]},
   "secret-literal-value": {"type": "security", "owasp": ["A07:2021"]},
+  "secret-read-not-decrypted": {"type": "security", "owasp": ["A07:2021"]},
+  "secret-value-in-config-file": {"type": "security", "owasp": ["A07:2021"]},
   "seeded-csprng": {"type": "security", "owasp": ["A02:2021"]},
   "self-as-interface-in-constructor": {"type": "reliability"},
   "self-assignment": {"type": "reliability"},

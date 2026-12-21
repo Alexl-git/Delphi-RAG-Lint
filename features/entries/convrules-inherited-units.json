@@ -16,9 +16,20 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "In what order are the rules of inherited units applied?"
+    }
+  ],
+  "access": "standalone-app",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-11-06",
-    "by": "alexanderl",
-    "build": "1.45.0-alpha"
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "63a38130d07194ae26e96be6ba1011813979da3ec2d898ab0c937524b3ec903a"
   }
 }

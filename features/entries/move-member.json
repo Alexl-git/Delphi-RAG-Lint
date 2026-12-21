@@ -1,0 +1,121 @@
+{
+  "id": "move-member",
+  "title": "Move a routine, constant, type or class member",
+  "group": "refactoring",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.1.0",
+  "summary": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
+  "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a member moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; the class may be in another unit, which gains the uses it needs. Callers are not edited. Refusals are named (uses cycle, name clash, self-use, visibility, virtual chain). --apply goes through the compile gate.",
+  "wikiPage": "move-member",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "move-member",
+      "example": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>",
+      "usage": "drag-lint move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]  - move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code",
+      "flags": [
+        {
+          "name": "--name",
+          "arg": "<unit.Symbol>"
+        },
+        {
+          "name": "--to-unit",
+          "arg": "<Unit>"
+        },
+        {
+          "name": "--to-class",
+          "arg": "<Class>"
+        },
+        {
+          "name": "--via",
+          "arg": "<Field>"
+        },
+        {
+          "name": "--widen-visibility"
+        },
+        {
+          "name": "--plan"
+        },
+        {
+          "name": "--apply"
+        },
+        {
+          "name": "--preview-json"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--json"
+        },
+        {
+          "name": "--format",
+          "arg": "json"
+        },
+        {
+          "name": "--no-backup"
+        },
+        {
+          "name": "--no-compile-gate"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>"
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<L>|none"
+        }
+      ]
+    },
+    {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Move Member...",
+      "steps": ["Put the caret on the declaration of a unit-level routine, constant or type", "Choose drag-lint > Refactor > Move Member...; the dialog opens with the qualified name filled in", "Pick the Target unit from the list (the units of the project's index)", "For a class member (method, field, property) set Move to `to class` instead: pick the Target class (ancestors of its class, class types of its fields) and, if several fields have that type, the Via field", "Press Preview: you see the declaration leaving, the body arriving and every uses change, or the refusal with its code", "Press Apply (enabled only after a preview of the current symbol and target); nothing is saved for you, so save the unit first if the dialog says it has unsaved changes", "From a shell: `drag-lint move-member --name <unit.Symbol> --to-unit <Unit> [--apply] --db <db>`"]
+    },
+    {
+      "type": "mcp",
+      "tool": "move_member"
+    }
+  ],
+  "audience": "both",
+  "questions": [
+    {
+      "ask": "What would moving this routine to another unit change, and can it be done safely?",
+      "command": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --plan --db <db>"
+    },
+    {
+      "ask": "How do I move a routine to another unit and keep the project building?",
+      "command": "drag-lint move-member --name <unit.Symbol> --to-unit <Unit> --apply --project <X.dproj> --db <db>"
+    },
+    {
+      "ask": "Can I pull this method up into the base class, or hand it to the class of a field?",
+      "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBar> --plan --db <db>"
+    },
+    {
+      "ask": "Can I pull a private method up into a base class that lives in another unit?",
+      "command": "drag-lint move-member --name <unit.TFoo.Member> --to-class <TBase> --widen-visibility --plan --db <db>"
+    }
+  ],
+  "notes": "2.1 F20 engine + F21 verb; 2.2 F23 class members (--to-class, --via); 2.2 F23C target class in another unit (--widen-visibility); guard areas v210f20 / v210f21 / v220f23 / v220f23c",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.0.0",
+    "surfaceHash": "2fcc4fbb4a2a30ced6341a484b271189a01b0d24f7f6bf3026d477cf58a0c858"
+  }
+}

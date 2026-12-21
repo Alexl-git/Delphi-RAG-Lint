@@ -624,6 +624,7 @@ uses
   , DRagLint.Query.UsageScope { find_usages (1.52 FUSCOPE): the four scopes, shared with the CLI and the LSP }
   , DRagLint.Query.CallPath { shortest_path (1.69 GRAPHIFY-5): the call-path walk, shared with the CLI }
   , DRagLint.MCP.CliTools { 2.1 MCPTOOLS: the tools that are a command-line verb (find_unit, search_text, outline ...) }
+  , DRagLint.MCP.GraphTools { 2.1 G05: god_nodes, get_community, graph_stats }  // dl:ok uses-global-census@3e8b -- REVIEWED 2026-12-21 G05: GRAPH_TOOL_MAX_ROWS, the row cap the tool unit owns and the tool descriptions state
   , DRagLint.Query.HandlerNotes { get_symbol_doc (1.69 FPORM-B): the note of an undocumented form handler }
   ;
 
@@ -733,7 +734,8 @@ const
     + 'BEFORE grepping or reading whole files. Where is X: find_symbol. Who calls X: find_callers; what X calls: '
     + 'find_callees. What a change breaks: get_impact, get_neighbors. Before editing X: get_context_bundle. Which unit to '
     + 'add to uses: find_unit. Message, caption or SQL text: search_text. What a file contains: outline. Who uses a '
-    + 'unit: get_unit_usage. If an answer looks short or empty, or carries a note that files changed, the index may be '
+    + 'unit: get_unit_usage. To see what a refactoring would change without changing it: safe_delete, extract_method, '
+    + 'extract_interface, lazy_init, narrow_param, unwith, create_enum_helper, move_member, create_overload, extract_superclass (plan only, they never write). How to cut a data module into smaller ones (plan only): datamodule_split_plan. If an answer looks short or empty, or carries a note that files changed, the index may be '
     + 'stale: ask index_status, call reindex with the .dproj (it writes the index, never a source file), then ask again '
     + 'rather than falling back to grep silently. Never open the .sqlite file yourself: these tools and the drag-lint '
     + 'command line are the supported ways to read it.';
@@ -1087,6 +1089,27 @@ begin
         + '"calls_only":{"type":"boolean","description":"Walk call edges only, not address-of edges (optional, default false)"},'
         + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["from","to"]}'));
 
+  { 2.1 G05: the graph tools, the same answers as `report --json` and `communities --json`. }
+  Tools.AddElement(ToolDescriptor(
+      'god_nodes', 'The god nodes of the project: the routines (or, with level unit, the units) whose degree is far above '
+        + 'the rest (mean + 3 sd), most connected first, each with fan-in, fan-out and role. The rows of drag-lint report '
+        + '--json. Bounded: at most 200 rows (limit lowers it), with the number omitted by the cap stated.',
+      '{"type":"object","properties":{' + '"limit":{"type":"integer","description":"Rows wanted, 1..200 (optional, default 200)"},'
+        + '"level":{"type":"string","enum":["routine","unit"],"description":"routine (default) or unit"},'
+        + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '}}'));
+
+  Tools.AddElement(ToolDescriptor(
+      'get_community', 'The community (group of units that use each other, found by the Louvain method) that holds a unit '
+        + 'or one of its routines: its label, folder, size, cohesion and members (at most 200, the omitted count stated). '
+        + 'The same members as drag-lint communities --json. An unknown name is found false with an empty list, not an error.',
+      '{"type":"object","properties":{' + '"qname":{"type":"string","description":"Unit name, or a qualified routine or type name (Unit.TClass.Method)"},'
+        + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '},"required":["qname"]}'));
+
+  Tools.AddElement(ToolDescriptor(
+      'graph_stats', 'The size of the project graph at a glance: own files, units, links between them, isolated units, '
+        + 'communities, routines, call edges and the number of god nodes and god units. Counts of drag-lint communities '
+        + '--json and report --json.',
+      '{"type":"object","properties":{' + '"db":{"type":"string","description":"Path to .sqlite database (optional)"}' + '}}'));
   { D1 (wave 148): the raise / handle facts, the same reader and JSON as `exception-facts --json. }
   Tools.AddElement(ToolDescriptor(
       'get_exception_facts', 'Which routine raises and handles which exception type: every raise, re-raise and '
@@ -1200,6 +1223,19 @@ begin
   Tools.AddElement(ToolDescriptor('find_callees'));
   Tools.AddElement(ToolDescriptor('index_status'));
   Tools.AddElement(ToolDescriptor('reindex'));
+  Tools.AddElement(ToolDescriptor('change_signature'));
+  { 2.1 F13: plan-only refactoring tools (refactor-preview/1); they never apply. }
+  Tools.AddElement(ToolDescriptor('safe_delete'));
+  Tools.AddElement(ToolDescriptor('extract_method'));
+  Tools.AddElement(ToolDescriptor('extract_interface'));
+  Tools.AddElement(ToolDescriptor('lazy_init'));
+  Tools.AddElement(ToolDescriptor('narrow_param'));
+  Tools.AddElement(ToolDescriptor('unwith'));
+  Tools.AddElement(ToolDescriptor('create_enum_helper'));
+  Tools.AddElement(ToolDescriptor('move_member')); { 2.1 F21 }
+  Tools.AddElement(ToolDescriptor('create_overload')); { 2.1 F15 }
+  Tools.AddElement(ToolDescriptor('extract_superclass'));
+  Tools.AddElement(ToolDescriptor('datamodule_split_plan'));
 
   Res.AddPair('tools', Tools);
   SendResult(AId, Res);
@@ -1978,6 +2014,34 @@ begin
         SpDepth:= StrToIntDef(Args.GetValue('max_depth').Value, CALL_PATH_DEFAULT_DEPTH);
       var SpCallsOnly:= (Args.GetValue('calls_only') <> nil) and SameText(Args.GetValue('calls_only').Value, 'true');
       ResultText:= ShortestPathText(SpStore, SpFrom, SpTo, Min(Max(SpDepth, 1), CALL_PATH_DEFAULT_DEPTH), SpCallsOnly);
+    end // if
+    else if (ToolName = 'god_nodes') or (ToolName = 'get_community') or (ToolName = 'graph_stats') then
+    begin
+      var GtDb: string:= if Args.GetValue('db') <> nil then Args.GetValue('db').Value
+        else if Length(FDbPaths) > 0 then FDbPaths[0] else '';
+      if (GtDb = '') or not FileExists(GtDb) then
+      begin
+        SendError(AId, JSONRPC_SERVER_ERROR, NoStoreMessage);
+        Exit;
+      end;
+      if ToolName = 'get_community' then
+      begin
+        var GtName: string:= if Args.GetValue('qname') <> nil then Args.GetValue('qname').Value else '';
+        if GtName = '' then
+        begin
+          SendError(AId, JSONRPC_INVALID_PARAMS, 'get_community requires qname');
+          Exit;
+        end;
+        ResultText:= GetCommunityText(GtDb, GtName);
+      end
+      else if ToolName = 'graph_stats' then
+        ResultText:= GraphStatsText(GtDb)
+      else
+      begin
+        var GtLimit:= GRAPH_TOOL_MAX_ROWS;
+        if Args.GetValue('limit') <> nil then GtLimit:= StrToIntDef(Args.GetValue('limit').Value, GRAPH_TOOL_MAX_ROWS);
+        ResultText:= GodNodesText(GtDb, GtLimit, (Args.GetValue('level') <> nil) and SameText(Args.GetValue('level').Value, 'unit'));
+      end;
     end // if
     else if ToolName = 'get_exception_facts' then
     begin

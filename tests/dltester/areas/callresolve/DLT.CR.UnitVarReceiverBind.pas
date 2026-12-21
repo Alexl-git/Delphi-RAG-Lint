@@ -36,6 +36,7 @@ type
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name.</param>
     /// <param name="pTarget">Expected edge target.</param>
+    [Test]
     [TestCase('R1', 'uUse.pas,R1,EnsureLoaded,uDef.TDef.EnsureLoaded')]
     [TestCase('R2', 'uUse.pas,R2,GetTable,uDef.TDef.GetTable')]
     [TestCase('R3', 'uUse.pas,R3,Ping,uUse.TPinger.Ping')]
@@ -46,6 +47,7 @@ type
     /// <param name="pFile">Unit file holding the marker.</param>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
     /// <param name="pName">Call name.</param>
+    [Test]
     [TestCase('N1 a LOCAL GDef of an unindexed type shadows the unit var', 'uUse.pas,N1,EnsureLoaded')]
     [TestCase('N2 two used units export GAmb: absence beats a guess', 'uUse.pas,N2,Ping')]
     [TestCase('N3 a unit-level var uLib shadows unit uLib', 'uShadowUnit.pas,N3,Go')]

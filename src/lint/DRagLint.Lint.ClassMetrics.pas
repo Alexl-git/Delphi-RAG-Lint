@@ -109,7 +109,78 @@ type
     Methods    : TArray<TSymbol>; { method-kind children }
     Fields     : TArray<TSymbol>; { skField children }
     Props      : TArray<TSymbol>; { skProperty children (FP-F2: feature-envy's own state) }
+    MethodIds  : TArray<Int64>  ; { N25: the Ids of Methods, sorted -- EnclosedByOwnMethod's binary search }
   end;
+
+  { N25 (2.1): one file's references, read once per run, with the two subsets the
+    per-class passes scan pre-filtered. Before, ComputeRFC / ComputeCBO /
+    ComputeAllFanIn walked EVERY reference of the file once per class of the file,
+    copying each record (strings included) and re-testing its kind. The subsets
+    keep the file's order, so every dictionary is filled in the same order. }
+  TFileRefs = class
+    Refs       : TArray<TReference>; { GetReferencesFromFile, unchanged }
+    TypeUseIdx : TArray<Integer>   ; { indices of kind 'type_use' with a NameText }
+    TypeUseLow : TArray<string>    ; { LowerCase(NameText) of each TypeUseIdx entry }
+    CallIdx    : TArray<Integer>   ; { indices of kind REF_KIND_CALL with a NameText }
+    CallLow    : TArray<string>    ; { LowerCase(NameText) of each CallIdx entry }
+  end;
+
+  { N25 (2.1): the defProc nodes of one parsed file, collected by ONE tree walk.
+    ComputeLCOM4 and ComputeMiddleMan each walked the whole tree once per class,
+    so a unit with k classes was walked 2k times. Valid while the tree lives:
+    TAstParseCache keeps every tree until Clear, which Run calls last. }
+  TFileProcs = class
+    ProcByLine: TDictionary<Integer, TTSNode>; { 1-based start row -> first defProc there }
+    ProcNodes : TList<TTSNode>               ; { every defProc, depth-first order }
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+  { N25 (2.1): what one TClassMetrics.Run keeps between classes; freed at the end of
+    the run (Procs before TAstParseCache.Clear frees the trees its keys name). }
+  TRunCaches = class
+    Refs : TObjectDictionary<Int64, TFileRefs>   ; { file id -> its refs + pre-filtered subsets }
+    Procs: TObjectDictionary<TTSTree, TFileProcs>; { parsed tree -> its defProc nodes }
+    Want : TDictionary<string, Boolean>          ; { rule id -> WantRule's answer }
+    Cbo  : TDictionary<Int64, Integer>           ; { class id -> ComputeCBO's answer }
+    Anc  : TDictionary<Int64, TArray<TTypeAncestor>>; { class id -> GetTransitiveAncestors }
+    constructor Create;
+    destructor Destroy; override;
+  end;
+
+constructor TFileProcs.Create;
+begin
+  inherited Create;
+  ProcByLine:= TDictionary<Integer, TTSNode>.Create;
+  ProcNodes := TList<TTSNode>.Create;
+end;
+
+destructor TFileProcs.Destroy;
+begin
+  ProcNodes.Free;
+  ProcByLine.Free;
+  inherited Destroy;
+end;
+
+constructor TRunCaches.Create;
+begin
+  inherited Create;
+  Refs := TObjectDictionary<Int64, TFileRefs>.Create([doOwnsValues]);
+  Procs:= TObjectDictionary<TTSTree, TFileProcs>.Create([doOwnsValues]);
+  Want := TDictionary<string, Boolean>.Create;
+  Cbo  := TDictionary<Int64, Integer>.Create;
+  Anc  := TDictionary<Int64, TArray<TTypeAncestor>>.Create;
+end;
+
+destructor TRunCaches.Destroy;
+begin
+  Anc.Free;
+  Cbo.Free;
+  Want.Free;
+  Procs.Free;
+  Refs.Free;
+  inherited Destroy;
+end;
 
 const
   { A class must have at least this many body-bearing methods before the
@@ -191,7 +262,7 @@ var
   ParentOf    : TDictionary<Int64, Int64>        ;
   HasExtParent: TDictionary<Int64, Boolean>      ;
   NocCount    : TDictionary<Int64, Integer>      ;
-  RefsCache   : TDictionary<Int64, TArray<TReference>>;
+  Caches      : TRunCaches                       ; { N25: this run's per-file refs, defProc nodes and WantRule answers }
   { MEASURED, then written -- see RTC. LOCAL to this call, not a unit global,
     because the key carries a FILE ID and file ids are numbered per database: a
     process-lifetime memo would answer one store's question with another's. }
@@ -217,8 +288,12 @@ var
   { --rule narrows; ARuleKept drops what the caller's final filter would drop. }
   function WantRule(const AId: string): Boolean;
   begin
+    { N25: asked about 11 times per class; ARuleKept (the caller's filter: marker
+      list + ShouldKeep) answers the same for an id within one run, so ask it once. }
+    if Caches.Want.TryGetValue(AId, Result) then Exit;
     Result:= ((ARuleId = '') or (ARuleId = AId)) and
              ((not Assigned(ARuleKept)) or ARuleKept(AId));
+    Caches.Want.Add(AId, Result);
   end;
 
   procedure Emit(const AId, AMsg: string; const AInfo: TClassInfo);
@@ -272,26 +347,79 @@ var
     Inc(GBRtc, TStopwatch.GetTimeStamp - T0);
   end;
 
+  { N25: the file's refs, read once; the type_use and call subsets the per-class
+    passes scan are filtered (and lower-cased) here, once per file. }
+  function GetFileRefs(AFileId: Int64): TFileRefs;
+  begin
+    if Caches.Refs.TryGetValue(AFileId, Result) then Exit;
+    Result:= TFileRefs.Create;
+    Caches.Refs.Add(AFileId, Result);
+    Result.Refs:= AStore.GetReferencesFromFile(AFileId);
+    var NT: Integer:= 0;
+    var NC: Integer:= 0;
+    SetLength(Result.TypeUseIdx, Length(Result.Refs));
+    SetLength(Result.TypeUseLow, Length(Result.Refs));
+    SetLength(Result.CallIdx, Length(Result.Refs));
+    SetLength(Result.CallLow, Length(Result.Refs));
+    for var I:= 0 to High(Result.Refs) do
+    begin
+      if Result.Refs[I].NameText = '' then Continue;
+      if SameText(Result.Refs[I].Kind, 'type_use') then
+      begin
+        Result.TypeUseIdx[NT]:= I;
+        Result.TypeUseLow[NT]:= LowerCase(Result.Refs[I].NameText);
+        Inc(NT);
+      end
+      else if SameText(Result.Refs[I].Kind, REF_KIND_CALL) then
+      begin
+        Result.CallIdx[NC]:= I;
+        Result.CallLow[NC]:= LowerCase(Result.Refs[I].NameText);
+        Inc(NC);
+      end;
+    end;
+    SetLength(Result.TypeUseIdx, NT);
+    SetLength(Result.TypeUseLow, NT);
+    SetLength(Result.CallIdx, NC);
+    SetLength(Result.CallLow, NC);
+  end;
+
   function GetRefs(AFileId: Int64): TArray<TReference>;
   begin
-    if not RefsCache.TryGetValue(AFileId, Result) then
-    begin
-      Result:= AStore.GetReferencesFromFile(AFileId);
-      RefsCache.Add(AFileId, Result);
-    end;
+    Result:= GetFileRefs(AFileId).Refs;
   end;
 
   { v0.82: exact ref-attribution -- True if AEnclId (a ref's EnclosingSymbolId, the
     innermost enclosing routine) is one of AInfo's own methods. Replaces the
-    line-range InAnyMethodBody span test with precise enclosing-symbol membership. }
+    line-range InAnyMethodBody span test with precise enclosing-symbol membership.
+    N25: a binary search of the sorted MethodIds; the old for-in over Methods
+    copied a whole TSymbol record per method per reference. }
   function EnclosedByOwnMethod(const AInfo: TClassInfo; AEnclId: Int64): Boolean;
   var
-    M: TSymbol;
+    Idx: Integer;
   begin
-    Result:= False;
-    if AEnclId <= 0 then Exit;
-    for M in AInfo.Methods do
-      if M.Id = AEnclId then Exit(True);
+    Result:= (AEnclId > 0) and TArray.BinarySearch<Int64>(AInfo.MethodIds, AEnclId, Idx);
+  end;
+
+  { N25: the defProc nodes of PF's tree, from one walk per file (see TFileProcs). }
+  function GetFileProcs(const pFile: TParsedFile): TFileProcs;
+
+    procedure CollectDefProcNodes(const ANode: TTSNode);
+    begin
+      if ANode.IsNull then Exit;
+      if ANode.NodeType = 'defProc' then
+      begin
+        var Ln: Integer:= Integer(ANode.StartPoint.row) + 1;
+        if not Result.ProcByLine.ContainsKey(Ln) then Result.ProcByLine.Add(Ln, ANode);
+        Result.ProcNodes.Add(ANode);
+      end;
+      for var C:= 0 to ANode.NamedChildCount - 1 do CollectDefProcNodes(ANode.NamedChild(C));
+    end;
+
+  begin
+    if Caches.Procs.TryGetValue(pFile.Tree, Result) then Exit;
+    Result:= TFileProcs.Create;
+    Caches.Procs.Add(pFile.Tree, Result);
+    CollectDefProcNodes(pFile.Tree.RootNode);
   end;
 
   function InDeclSpan(const AInfo: TClassInfo; ALine: Integer): Boolean;
@@ -378,6 +506,9 @@ var
               if IsMethodKind(K.Kind) then Info.Methods:= Info.Methods + [K]
               else if K.Kind = skField then Info.Fields:= Info.Fields + [K]
               else if K.Kind = skProperty then Info.Props:= Info.Props + [K];
+            SetLength(Info.MethodIds, Length(Info.Methods));
+            for var MI:= 0 to High(Info.Methods) do Info.MethodIds[MI]:= Info.Methods[MI].Id;
+            TArray.Sort<Int64>(Info.MethodIds);
           end;
           if not Inv.ContainsKey(Info.Id) then
           begin
@@ -475,22 +606,35 @@ var
     within the class's method bodies (case-insensitive). }
   function ComputeRFC(const AInfo: TClassInfo): Integer;
   var
-    Refs  : TArray<TReference>       ;
-    R     : TReference              ;
+    FileRefs    : TFileRefs                ;
     Called: TDictionary<string, Boolean>;
   begin
     Called:= TDictionary<string, Boolean>.Create;
     try
-      Refs:= GetRefs(AInfo.FileId);
-      for R in Refs do
-        // v(ADP3 T3i review round 2): REF_KIND_CALL, not a literal -- same
-        // "what kind is a call" question the shared declaration owns.
-        if SameText(R.Kind, REF_KIND_CALL) and (R.NameText <> '') and EnclosedByOwnMethod(AInfo, R.EnclosingSymbolId) then
-          Called.AddOrSetValue(LowerCase(R.NameText), True);
+      FileRefs:= GetFileRefs(AInfo.FileId);
+      { v(ADP3 T3i review round 2): REF_KIND_CALL, not a literal -- same "what kind
+        is a call" question the shared declaration owns. N25: CallIdx is the call
+        refs with a NameText, already filtered by GetFileRefs. }
+      for var K:= 0 to High(FileRefs.CallIdx) do
+        if EnclosedByOwnMethod(AInfo, FileRefs.Refs[FileRefs.CallIdx[K]].EnclosingSymbolId) then
+          Called.AddOrSetValue(FileRefs.CallLow[K], True);
       Result:= Length(AInfo.Methods) + Called.Count;
     finally
       Called.Free;
     end;
+  end;
+
+  { N25: a class's transitive ancestors, read once per run -- ComputeCBO (up to three
+    rules) and ComputeAllFanIn each asked the store for the same class. GCAnc / GBAnc
+    now count the store reads, not the asks. }
+  function Ancestors(AId: Int64): TArray<TTypeAncestor>;
+  begin
+    if Caches.Anc.TryGetValue(AId, Result) then Exit;
+    Inc(GCAnc);
+    var TAnc: Int64:= TStopwatch.GetTimeStamp;
+    Result:= AStore.GetTransitiveAncestors(AId);
+    Inc(GBAnc, TStopwatch.GetTimeStamp - TAnc);
+    Caches.Anc.Add(AId, Result);
   end;
 
   { Efferent coupling: distinct OTHER classes named (type_use) in the class's decl
@@ -501,18 +645,16 @@ var
     Exclude: TDictionary<string, Boolean>;
     Anc    : TArray<TTypeAncestor>       ;
     A      : TTypeAncestor               ;
-    Refs   : TArray<TReference>          ;
-    R      : TReference                  ;
+    FileRefs: TFileRefs                   ;
     Nm     : string                      ;
   begin
+    { N25: high-coupling, fan-out and instability each ask for the same class }
+    if Caches.Cbo.TryGetValue(AInfo.Id, Result) then Exit;
     Coupled:= TDictionary<string, Boolean>.Create;
     Exclude:= TDictionary<string, Boolean>.Create;
     try
       Exclude.AddOrSetValue(LowerCase(AInfo.Name), True);
-      Inc(GCAnc);
-      var TAnc: Int64:= TStopwatch.GetTimeStamp;
-      Anc:= AStore.GetTransitiveAncestors(AInfo.Id);
-      Inc(GBAnc, TStopwatch.GetTimeStamp - TAnc);
+      Anc:= Ancestors(AInfo.Id);
       for A in Anc do
       begin
         if A.Name         <> '' then Exclude.AddOrSetValue(LowerCase(A.Name        ), True);
@@ -521,18 +663,19 @@ var
           which is exactly what an ancestor is defined not to be. }
         if A.ResolvedName <> '' then Exclude.AddOrSetValue(LowerCase(A.ResolvedName), True);
       end;
-      Refs:= GetRefs(AInfo.FileId);
-      for R in Refs do
+      { N25: TypeUseIdx is the type_use refs with a NameText (GetFileRefs). }
+      FileRefs:= GetFileRefs(AInfo.FileId);
+      for var K:= 0 to High(FileRefs.TypeUseIdx) do
       begin
-        if not SameText(R.Kind, 'type_use') then Continue;
-        if R.NameText = '' then Continue;
-        if not (InDeclSpan(AInfo, R.StartLine) or EnclosedByOwnMethod(AInfo, R.EnclosingSymbolId)) then Continue;
-        Nm:= LowerCase(R.NameText);
+        var RI: Integer:= FileRefs.TypeUseIdx[K];
+        if not (InDeclSpan(AInfo, FileRefs.Refs[RI].StartLine) or EnclosedByOwnMethod(AInfo, FileRefs.Refs[RI].EnclosingSymbolId)) then Continue;
+        Nm:= FileRefs.TypeUseLow[K];
         if Exclude.ContainsKey(Nm) then Continue;
-        if RTC(R.NameText, AInfo.FileId) = tcClass then
+        if RTC(FileRefs.Refs[RI].NameText, AInfo.FileId) = tcClass then
           Coupled.AddOrSetValue(Nm, True);
       end;
       Result:= Coupled.Count;
+      Caches.Cbo.Add(AInfo.Id, Result);
     finally
       Exclude.Free;
       Coupled.Free;
@@ -558,8 +701,7 @@ var
     Exclude: TDictionary<string, Boolean>;
     Anc    : TArray<TTypeAncestor>       ;
     A      : TTypeAncestor               ;
-    Refs   : TArray<TReference>          ;
-    R      : TReference                  ;
+    FileRefs: TFileRefs                   ;
     Nm     : string                      ;
     Tgts   : TList<Int64>                ;
     Tid    : Int64                       ;
@@ -576,10 +718,7 @@ var
       Exclude:= TDictionary<string, Boolean>.Create;
       try
         Exclude.AddOrSetValue(LowerCase(Src.Name), True);
-        Inc(GCAnc);
-        var TAnc: Int64:= TStopwatch.GetTimeStamp;
-        Anc:= AStore.GetTransitiveAncestors(Src.Id);
-        Inc(GBAnc, TStopwatch.GetTimeStamp - TAnc);
+        Anc:= Ancestors(Src.Id);
         for A in Anc do
         begin
           if A.Name         <> '' then Exclude.AddOrSetValue(LowerCase(A.Name        ), True);
@@ -587,15 +726,14 @@ var
             Ca and CBO would disagree about what counts as an ancestor. }
           if A.ResolvedName <> '' then Exclude.AddOrSetValue(LowerCase(A.ResolvedName), True);
         end;
-        Refs:= GetRefs(Src.FileId);
-        for R in Refs do
+        FileRefs:= GetFileRefs(Src.FileId);
+        for var K:= 0 to High(FileRefs.TypeUseIdx) do
         begin
-          if not SameText(R.Kind, 'type_use') then Continue;
-          if R.NameText = '' then Continue;
-          if not (InDeclSpan(Src, R.StartLine) or EnclosedByOwnMethod(Src, R.EnclosingSymbolId)) then Continue;
-          Nm:= LowerCase(R.NameText);
+          var RI: Integer:= FileRefs.TypeUseIdx[K];
+          if not (InDeclSpan(Src, FileRefs.Refs[RI].StartLine) or EnclosedByOwnMethod(Src, FileRefs.Refs[RI].EnclosingSymbolId)) then Continue;
+          Nm:= FileRefs.TypeUseLow[K];
           if Exclude.ContainsKey(Nm) then Continue;
-          if RTC(R.NameText, Src.FileId) = tcClass then
+          if RTC(FileRefs.Refs[RI].NameText, Src.FileId) = tcClass then
             Coupled.AddOrSetValue(Nm, True);
         end;
         { each deduped coupled name contributes +1 to every class id it resolves to }
@@ -655,21 +793,6 @@ var
     N, I, J   : Integer                   ;
     UF        : TArray<Integer>           ;
     Roots     : TDictionary<Integer, Boolean>;
-
-    procedure CollectDefProcNodes(const ANode: TTSNode);
-    var
-      C  : Integer;
-      Ln : Integer;
-    begin
-      if ANode.IsNull then Exit;
-      if ANode.NodeType = 'defProc' then
-      begin
-        Ln:= Integer(ANode.StartPoint.row) + 1;
-        if not ProcByLine.ContainsKey(Ln) then ProcByLine.Add(Ln, ANode);
-        ProcNodes.Add(ANode);
-      end;
-      for C:= 0 to ANode.NamedChildCount - 1 do CollectDefProcNodes(ANode.NamedChild(C));
-    end;
 
     { Collects identifiers under ARoot's own body, stopping at any NESTED
       defProc boundary (a local procedure/function) so its identifiers don't
@@ -750,13 +873,14 @@ var
     if PF.Tree = nil then Exit(1); { unparseable -> treat as cohesive }
 
     FieldNames:= TDictionary<string, Boolean>.Create;
-    ProcByLine:= TDictionary<Integer, TTSNode>.Create;
-    ProcNodes := TList<TTSNode>.Create;
+    { N25: the file's defProc nodes, shared by every class of the file (owned by Caches.Procs) }
+    var FP: TFileProcs:= GetFileProcs(PF);
+    ProcByLine:= FP.ProcByLine;
+    ProcNodes := FP.ProcNodes;
     SetLength(IdSets, N);
     SetLength(UF, N);
     try
       for M in AInfo.Fields do FieldNames.AddOrSetValue(LowerCase(M.Name), True);
-      CollectDefProcNodes(PF.Tree.RootNode);
 
       for I:= 0 to N - 1 do
       begin
@@ -783,8 +907,6 @@ var
     finally
       for I:= 0 to N - 1 do
         if IdSets[I] <> nil then IdSets[I].Free;
-      ProcNodes.Free;
-      ProcByLine.Free;
       FieldNames.Free;
     end;
   end;
@@ -814,21 +936,6 @@ var
     Field, Lo : string                    ;
     Cnt, Best : Integer                   ;
     Pair      : TPair<string, Integer>    ;
-
-    procedure CollectDefProcNodes(const ANode: TTSNode);
-    var
-      C  : Integer;
-      Ln : Integer;
-    begin
-      if ANode.IsNull then Exit;
-      if ANode.NodeType = 'defProc' then
-      begin
-        Ln:= Integer(ANode.StartPoint.row) + 1;
-        if not ProcByLine.ContainsKey(Ln) then ProcByLine.Add(Ln, ANode);
-        ProcNodes.Add(ANode);
-      end;
-      for C:= 0 to ANode.NamedChildCount - 1 do CollectDefProcNodes(ANode.NamedChild(C));
-    end;
 
     function FindProcContainingLine(ALine: Integer): TTSNode;
     var
@@ -947,13 +1054,14 @@ var
     if PF.Tree = nil then Exit; { unparseable -> no delegation signal }
 
     FieldNames:= TDictionary<string, Boolean>.Create;
-    ProcByLine:= TDictionary<Integer, TTSNode>.Create;
-    ProcNodes := TList<TTSNode>.Create;
+    { N25: the file's defProc nodes, shared by every class of the file (owned by Caches.Procs) }
+    var FP: TFileProcs:= GetFileProcs(PF);
+    ProcByLine:= FP.ProcByLine;
+    ProcNodes := FP.ProcNodes;
     Groups    := TDictionary<string, Integer>.Create;
     Display   := TDictionary<string, string>.Create;
     try
       for M in AInfo.Fields do FieldNames.AddOrSetValue(LowerCase(M.Name), True);
-      CollectDefProcNodes(PF.Tree.RootNode);
 
       for I:= 0 to High(BodyM) do
       begin
@@ -982,8 +1090,6 @@ var
     finally
       Display.Free;
       Groups.Free;
-      ProcNodes.Free;
-      ProcByLine.Free;
       FieldNames.Free;
     end;
   end;
@@ -1220,7 +1326,7 @@ begin
   ParentOf    := TDictionary<Int64, Int64>.Create;
   HasExtParent:= TDictionary<Int64, Boolean>.Create;
   NocCount    := TDictionary<Int64, Integer>.Create;
-  RefsCache   := TDictionary<Int64, TArray<TReference>>.Create;
+  Caches      := TRunCaches.Create;
   RtcMemo     := TDictionary<string, TTypeCategory>.Create;
   FanIn       := TDictionary<Int64, Integer>.Create;
   Findings    := TList<TLintFinding>.Create;
@@ -1408,7 +1514,7 @@ begin
     ParentOf.Free;
     HasExtParent.Free;
     NocCount.Free;
-    RefsCache.Free;
+    Caches.Free; { before TAstParseCache.Clear frees the trees its Procs keys name }
     RtcMemo.Free;
     FanInSrcFiles.Free;
     FanIn.Free;

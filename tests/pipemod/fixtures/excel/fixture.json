@@ -1,0 +1,13 @@
+{
+  "format": "dl-data excel fixture 1",
+  "generated_by": "XlsxMakeFixture.exe <dir> (tests\\pipemod\\PipeMod.XlsxFixture.pas); deterministic bytes: fixed ZIP time stamp, RTL zlib",
+  "note": "Expected cell values are literals in tests\\pipemod\\XlsxReaderTests.pas, not here.",
+  "files": [
+    {"name": "types.xlsx", "bytes": 7223, "sha256": "EEF871B643589ADBB4C0D33336C874D306F437AD02B7D661702DC710140BC9DD"},
+    {"name": "date1904.xlsx", "bytes": 2316, "sha256": "A4C9C9D888D0B7158F647C227DF77026C7A7375C6E8BE343B1E14DB418C43E30"},
+    {"name": "prefixed.xlsx", "bytes": 2260, "sha256": "0147771A8A91046170731E4473719741E5AF512E10BE31425C3B37C3415367AB"},
+    {"name": "legacy.xls", "bytes": 512, "sha256": "A899FB4496AFA7230C378D5BE03CF3461990994993110FD2DAD3257111081275"},
+    {"name": "protected.xlsx", "bytes": 512, "sha256": "A899FB4496AFA7230C378D5BE03CF3461990994993110FD2DAD3257111081275"},
+    {"name": "notzip.xlsx", "bytes": 27, "sha256": "72CD9ABD3CF44685A9CFCABD70FBA6F1B1CCB837C86521F253BC8042DC4E2E87"}
+  ]
+}

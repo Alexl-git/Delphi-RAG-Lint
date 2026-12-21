@@ -1,0 +1,6 @@
+# preprocess__run_index_include_defines	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF17 AGREE run
+SANITY: all three fixtures were indexed	static+runtime	1	
+RED: viainc.pas parses (include {$DEFINE} reached the unit)	static+runtime	1	
+RED: viainc.pas yields symbols (unit not lost)	static+runtime	1	
+CONTROL+: inlinedef.pas still parses (inline define unaffected)	static+runtime	1	
+CONTROL-: noinc.pas STILL fails (no global seeding, no cross-file leak)	static+runtime	1	

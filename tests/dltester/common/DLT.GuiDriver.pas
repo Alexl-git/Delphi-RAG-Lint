@@ -61,6 +61,30 @@ type
     /// <param name="pName">Control name.</param>
     /// <returns>LB_GETCOUNT.</returns>
     function ListCount(const pName: string): Integer;
+    /// <summary>Number of rows of a list view (report style, also owner-data).</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>LVM_GETITEMCOUNT.</returns>
+    function ViewCount(const pName: string): Integer;
+    /// <summary>Whether a control and all its parents are shown.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>IsWindowVisible.</returns>
+    function Shown(const pName: string): Boolean;
+    /// <summary>Waits until a list view holds at least pCount rows.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pCount">Rows wanted.</param>
+    /// <returns>False on timeout.</returns>
+    function WaitViewCount(const pName: string; pCount: Integer): Boolean;
+    /// <summary>Double-clicks a row of a list view (mouse messages at the row's position).</summary>
+    /// <param name="pName">The list view.</param>
+    /// <param name="pIndex">Zero-based row.</param>
+    /// <remarks>Row positions come from the header height and LVM_GETITEMSPACING, so it works for rows in view only.
+    /// The mouse messages are POSTED, not sent: a list view answers WM_LBUTTONDOWN with a DragDetect loop that waits
+    /// for the button-up in its queue, so a sent button-down never returns while the real mouse stays still (the
+    /// v210r21 hang, 26 min). The double-click handler therefore runs after this returns: poll for its effect.</remarks>
+    procedure DoubleClickRow(const pName: string; pIndex: Integer);
+    /// <summary>Kills the program and everything it started now, from any thread (a test's watchdog).</summary>
+    /// <remarks>A call that is blocked in SendMessage to the program returns once it is gone. Destroy still cleans up.</remarks>
+    procedure KillTree;
     /// <summary>Picks the line of a combo box that starts with pPrefix, as a click would.</summary>
     /// <param name="pName">The combo box.</param>
     /// <param name="pPrefix">Start of the line.</param>
@@ -94,6 +118,20 @@ type
     /// <param name="pName">Control name.</param>
     /// <returns>True for BS_DEFPUSHBUTTON.</returns>
     function IsDefaultButton(const pName: string): Boolean;
+    /// <summary>Whether a check box is ticked.</summary>
+    /// <param name="pName">Control name.</param>
+    /// <returns>BM_GETCHECK = BST_CHECKED.</returns>
+    function IsChecked(const pName: string): Boolean;
+    /// <summary>Chooses an item of the main window menu, as a click on it does.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pItem">Zero-based position of the item in its drop-down.</param>
+    /// <exception cref="EDLGuiDriver">The window has no such menu item.</exception>
+    procedure MenuClick(pTop, pItem: Integer);
+    /// <summary>Whether a main menu item shows a check mark.</summary>
+    /// <param name="pTop">Zero-based position of the top menu.</param>
+    /// <param name="pItem">Zero-based position of the item in its drop-down.</param>
+    /// <returns>MF_CHECKED is set.</returns>
+    function MenuChecked(pTop, pItem: Integer): Boolean;
     /// <summary>Number of nodes of a tree view, collapsed ones included.</summary>
     /// <param name="pName">Control name.</param>
     /// <returns>TVM_GETCOUNT.</returns>
@@ -108,6 +146,10 @@ type
     /// <param name="pPrefix">Start of the leaf's text, case ignored.</param>
     /// <exception cref="EDLGuiDriver">No such leaf.</exception>
     procedure SelectTreeItem(const pName, pPrefix: string);
+    /// <summary>Presses and releases a key in a control, as a user typing into it would (no modifier keys).</summary>
+    /// <param name="pName">Control name.</param>
+    /// <param name="pKey">Virtual key code, e.g. VK_RETURN.</param>
+    procedure PressKey(const pName: string; pKey: Word);
     /// <summary>Live direct child processes of the program.</summary>
     /// <returns>The count.</returns>
     function ChildCount: Integer;
@@ -146,6 +188,7 @@ const
   ANSWER_MS = 1000;
   TREE_TEXT_CHARS = 512;
   BS_TYPE_BITS = $0F;  { the button type is the low nibble of the style }
+  CLICK_X = 12;  // inside the first column of a list view
   WORD_BITS = 16;  // WM_COMMAND wParam: the notification code is the high word
 
 type
@@ -356,6 +399,51 @@ begin
   Result := SendMessage(Control(pName), LB_GETCOUNT, 0, 0);
 end;
 
+function TDLGuiApp.ViewCount(const pName: string): Integer;
+begin
+  Result := SendMessage(Control(pName), LVM_GETITEMCOUNT, 0, 0);
+end;
+
+function TDLGuiApp.Shown(const pName: string): Boolean;
+begin
+  Result := IsWindowVisible(Control(pName));
+end;
+
+function TDLGuiApp.WaitViewCount(const pName: string; pCount: Integer): Boolean;
+begin
+  Result := Poll(
+    function: Boolean
+    begin
+      Result := ViewCount(pName) >= pCount;
+    end);
+end;
+
+procedure TDLGuiApp.DoubleClickRow(const pName: string; pIndex: Integer);
+var
+  H, Header: HWND;
+  R: TRect;
+  Spacing, Y: Integer;
+begin
+  H := Control(pName);
+  Header := SendMessage(H, LVM_GETHEADER, 0, 0);
+  R := Default(TRect);
+  if Header <> 0 then
+    GetWindowRect(Header, R);
+  { LVM_GETITEMSPACING (no pointer, so it works across processes): the row height is its high word }
+  Spacing := HiWord(SendMessage(H, LVM_GETITEMSPACING, 1, 0));
+  Y := (R.Bottom - R.Top) + pIndex * Spacing + Spacing div 2;
+  PostMessage(H, WM_LBUTTONDOWN, MK_LBUTTON, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONDBLCLK, MK_LBUTTON, MakeLong(CLICK_X, Y));
+  PostMessage(H, WM_LBUTTONUP, 0, MakeLong(CLICK_X, Y));
+end;
+
+procedure TDLGuiApp.KillTree;
+begin
+  if FJob <> 0 then
+    TerminateJobObject(FJob, 1);
+end;
+
 function TDLGuiApp.Enabled(const pName: string): Boolean;
 begin
   Result := IsWindowEnabled(Control(pName));
@@ -393,6 +481,35 @@ begin
   Result := (GetWindowLong(Control(pName), GWL_STYLE) and BS_TYPE_BITS) = BS_DEFPUSHBUTTON;
 end;
 
+function TDLGuiApp.IsChecked(const pName: string): Boolean;
+begin
+  Result := SendMessage(Control(pName), BM_GETCHECK, 0, 0) = BST_CHECKED;
+end;
+
+function MenuItemId(pForm: HWND; pTop, pItem: Integer; out pSub: HMENU): UINT;
+begin
+  pSub := GetSubMenu(GetMenu(pForm), pTop);
+  if pSub = 0 then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no menu %d', [pTop]);
+  Result := GetMenuItemID(pSub, pItem);
+  if Result = UINT(-1) then
+    raise EDLGuiDriver.CreateFmt('GuiDriver: no menu item %d/%d', [pTop, pItem]);
+end;
+
+procedure TDLGuiApp.MenuClick(pTop, pItem: Integer);
+var
+  Sub: HMENU;
+begin
+  SendMessage(FForm, WM_COMMAND, MenuItemId(FForm, pTop, pItem, Sub), 0);
+end;
+
+function TDLGuiApp.MenuChecked(pTop, pItem: Integer): Boolean;
+var
+  Sub: HMENU;
+begin
+  MenuItemId(FForm, pTop, pItem, Sub);
+  Result := (GetMenuState(Sub, pItem, MF_BYPOSITION) and MF_CHECKED) <> 0;
+end;
 function TDLGuiApp.TreeCount(const pName: string): Integer;
 begin
   Result := SendMessage(Control(pName), TVM_GETCOUNT, 0, 0);
@@ -467,6 +584,15 @@ begin
     raise EDLGuiDriver.CreateFmt('GuiDriver: %s has no leaf "%s"', [pName, pPrefix]);
   SendMessage(H, TVM_SELECTITEM, TVGN_CARET, Node);
 end;
+procedure TDLGuiApp.PressKey(const pName: string; pKey: Word);
+var
+  H: HWND;
+begin
+  H := Control(pName);
+  SendMessage(H, WM_KEYDOWN, pKey, 0);
+  SendMessage(H, WM_KEYUP, pKey, 0);
+end;
+
 function TDLGuiApp.ChildCount: Integer;
 var
   Snap: THandle;

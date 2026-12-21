@@ -1,0 +1,9 @@
+# plugin__run_procrun_heartbeat	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+H1a exit 0, not killed	static+runtime	1	
+H1b its own output arrived	static+runtime	1	
+H5a ProcRunBeatText named the action while it ran	static+runtime	1	
+H5b and is empty once the run returned	static+runtime	1	
+H2a killed as timed out	static+runtime	1	
+H2b within budget + 2 polls + slack	static+runtime	1	
+H3 exit 0	static+runtime	1	
+H4 killed as timed out	static+runtime	1	

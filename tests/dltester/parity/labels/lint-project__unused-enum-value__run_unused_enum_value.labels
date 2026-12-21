@@ -1,0 +1,18 @@
+# lint-project__unused-enum-value__run_unused_enum_value	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF14\scratch\logs\lint-project__unused-enum-value__run_unused_enum_value.ps1.log
+index exits 0	static+runtime	1	
+run 1 is not vacuous (lint-all returned findings)	static+runtime	1	
+run 1 ON by default: exactly 3 findings	static+runtime	1	
+<*> fires	static+runtime	3	
+message names the type and value	static+runtime	1	
+<*> stays silent	static+runtime	11	
+type-level marker is NOT reported unused	static+runtime	1	
+positive control: a type marker with nothing to suppress IS reported unused	static+runtime	1	
+unhashed type marker: exactly one no-@hash hint, on the type line	static+runtime	1	
+run 2 --rule: same 3 findings	static+runtime	1	
+run 2 --disable: no finding of the rule	static+runtime	1	
+fixture spells the Low/High loop	static+runtime	1	
+fixture spells the type marker	static+runtime	1	
+run 3 Low/High removed -> TIterated.itB fires	static+runtime	1	
+run 3 type marker removed -> tmUnusedA fires	static+runtime	1	
+run 3 type marker removed -> tmUnusedB fires	static+runtime	1	
+run 3 fillers stay silent without any marker	static+runtime	1	

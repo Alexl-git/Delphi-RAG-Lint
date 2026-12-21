@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('V library index built', 'c01')]
     [TestCase('V app index built', 'c02')]
     [TestCase('V the sites were read (>= 6)', 'c03')]

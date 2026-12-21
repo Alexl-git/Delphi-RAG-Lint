@@ -1,0 +1,25 @@
+TDLCrForinElementBindTest.Binds	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 58 of 58
+TDLCrForinElementBindTest.Declines	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 48 of 48
+TDLCrForinElementBindTest.IndexBuilt	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrForinElementBindTest.TextOnly	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 8 of 8
+TDLT5as5EnumValueRefsBindTest.EnumValueRefsCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 82 of 85; the 3 that pass under the stub are negative or file-content checks that no engine output can break, protected by the positive controls of the same twin
+TDLT5as5BareNamespaceUnitBindTest.BareNamespaceCheck	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 6 of 6
+TDLCrWriteRefsBindTest.Check1WriteBinds	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 15 of 15
+TDLCrWriteRefsBindTest.Check2WriteStaysUnbound	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 5 of 5
+TDLCrWriteRefsBindTest.Check3aNoNonMemberRows	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrWriteRefsBindTest.Check3bMemberWritesOwnRow	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrWriteRefsBindTest.Check4LogLinePinsCounters	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrWriteRefsBindTest.Check5ReindexWasScoped	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrWriteRefsBindTest.Check5UsedUnitNowAmbiguous	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrWriteRefsBindTest.Check5WriteStillBinds	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 14 of 14
+TDLT5as4InlineVarCtorBindTest.Check	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 32 of 32
+TDLCrParenlessCallBindTest.Check1StatementCallIsBound	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrParenlessCallBindTest.Check2PositiveReadOwnsCertainEdge	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 7 of 7
+TDLCrParenlessCallBindTest.Check3NoTwinOnStatementCall	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrParenlessCallBindTest.Check4bReadBindsMember	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 4 of 4
+TDLCrParenlessCallBindTest.Check4cOverloadStaysUnbound	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrParenlessCallBindTest.Check4cProcedureValueBindsIdentity	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 7 of 7
+TDLCrParenlessCallBindTest.Check4NotBoundAsCall	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 14 of 14
+TDLCrParenlessCallBindTest.Check5IndexLogCounters	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrParenlessCallBindTest.Check6ScopedReindexUnbinds	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1
+TDLCrParenlessCallBindTest.Check7ConsumerReach	engine replaced by a stub (stub-engine.exe: prints FATAL, exits 3 for any arguments)	failed 1 of 1

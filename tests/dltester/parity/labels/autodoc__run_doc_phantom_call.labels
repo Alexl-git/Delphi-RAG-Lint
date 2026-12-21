@@ -1,0 +1,6 @@
+# autodoc__run_doc_phantom_call	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_phantom_call.ps1.log
+Alpha (nearest decl below the prose) has no Calls: fact	static+runtime	1	
+CallsBeta reports Calls: <qualified> Beta	static+runtime	1	
+document --apply exits 0	static+runtime	1	
+Gamma has no Calls: fact	static+runtime	1	
+index exits 0	static+runtime	1	

@@ -1260,6 +1260,19 @@ type
     /// DeclUses is set aside for it): a repeat answers from the memo. GenericMemberTextCore is the walk.</remarks>
     function GenericMemberText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
       AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
+    /// <summary>2.2 X8: the type a parenless member step (`Owner.Name` / `Owner.Name&lt;TFoo&gt;`) of a library
+    /// type yields -- GenericMemberText, but a concrete result every fitting overload agrees on is answered too
+    /// (`TContainer` + `RegisterType&lt;TFoo&gt;` -> `TRegistration`).</summary>
+    /// <param name="ATypeText">The owner type as written, plain or `Head&lt;Arg, ..&gt;`.</param>
+    /// <param name="AMember">The member name.</param>
+    /// <param name="AUsesUnits">The lower-cased uses of the unit that wrote ATypeText (System is added).</param>
+    /// <param name="AExplicit">Explicit method type arguments, or nil.</param>
+    /// <param name="ASubstituted">True when a generic parameter was replaced: the answer names a site type
+    /// (`TFoo`); False: the answer is a library declaration's own text.</param>
+    /// <returns>The type text; '' on every GenericMemberText decline except "nothing substituted".</returns>
+    /// <remarks>Memoised with GenericMemberText's memo (its own key mark).</remarks>
+    function GenericMemberResultText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
+      const AExplicit: TArray<string>; out ASubstituted: Boolean): string;
     /// <summary>1.69 PERF-INDEX: the uncached walk behind GenericMemberText; same contract.</summary>
     /// <param name="ATypeText">As GenericMemberText.</param>
     /// <param name="AMember">As GenericMemberText.</param>
@@ -1267,10 +1280,16 @@ type
     /// <param name="AIsCall">As GenericMemberText.</param>
     /// <param name="AArgTypes">As GenericMemberText.</param>
     /// <param name="AExplicit">As GenericMemberText.</param>
+    /// <param name="APlainOk">2.2 X8: also answer a concrete result (GenericMemberResultText).</param>
     /// <param name="AIndexed">As GenericMemberText.</param>
+    /// <param name="ASubstituted">As GenericMemberResultText.</param>
     /// <returns>As GenericMemberText.</returns>
+    /// <remarks>2.2 X8: two visible library types of the name and arity (System.Generics.Collections and
+    /// Spring.Collections both declare `TPair&lt;K, V&gt;`) are decided as Delphi does -- the unit used LAST in
+    /// AUsesUnits wins.</remarks>
     function GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
-      AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
+      AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; APlainOk: Boolean;
+      out AIndexed, ASubstituted: Boolean): string;
     /// <summary>1.69 E-RENAME-RESIDUE: every library type name the candidates' result templates write (not a
     /// generic parameter, not a built-in, not TArray) is the same declaration from ASiteUses as from
     /// ADeclUses.</summary>
@@ -1442,6 +1461,7 @@ const
 /// never excludes (it may be a descendant), so an undecidable pick declines. Pure.</remarks>
 function SelectGenericResult(const ACands: TArray<TSymbol>; const AOwnerParams, AOwnerArgs, AExplicit: TArray<string>;
   AIsCall: Boolean; const AArgTypes: TArray<string>; out AIndexed: Boolean): string;
+
 
 /// <summary>1.69 E-RENAME-RESIDUE: the generic parameter NAMES of a declaration, in order (`&lt;K, V&gt;`,
 /// `T: class`, `A; B: record` -> constraints after a group's ':' dropped).</summary>
@@ -3278,8 +3298,37 @@ begin
   Result:= S;
 end;
 
+/// <summary>2.2 X8: SelectGenericResult that may also answer a result substituting NOTHING -- the concrete type
+/// every fitting overload declares (`RegisterType&lt;T&gt;: TRegistration`).</summary>
+/// <param name="ACands">As SelectGenericResult.</param>
+/// <param name="AOwnerParams">As SelectGenericResult.</param>
+/// <param name="AOwnerArgs">As SelectGenericResult.</param>
+/// <param name="AExplicit">As SelectGenericResult.</param>
+/// <param name="AIsCall">As SelectGenericResult.</param>
+/// <param name="AArgTypes">As SelectGenericResult.</param>
+/// <param name="APlainOk">True: a concrete answer is returned too (ASubstituted False); False: exactly
+/// SelectGenericResult.</param>
+/// <param name="AIndexed">As SelectGenericResult.</param>
+/// <param name="ASubstituted">True when a generic parameter was replaced in the answer.</param>
+/// <returns>As SelectGenericResult; with APlainOk also the concrete text all fitting overloads agree on.</returns>
+/// <remarks>Every decline of SelectGenericResult still declines (arity, disagreeing overloads, an unbound method
+/// parameter). Pure.</remarks>
+function SelectGenericResultEx(const ACands: TArray<TSymbol>; const AOwnerParams, AOwnerArgs,
+  AExplicit: TArray<string>; AIsCall: Boolean; const AArgTypes: TArray<string>; APlainOk: Boolean;
+  out AIndexed, ASubstituted: Boolean): string; forward;
+
 function SelectGenericResult(const ACands: TArray<TSymbol>; const AOwnerParams, AOwnerArgs, AExplicit: TArray<string>;
   AIsCall: Boolean; const AArgTypes: TArray<string>; out AIndexed: Boolean): string;
+var
+  Substituted: Boolean;
+begin
+  Result:= SelectGenericResultEx(ACands, AOwnerParams, AOwnerArgs, AExplicit, AIsCall, AArgTypes, False, AIndexed,
+    Substituted);
+end;
+
+function SelectGenericResultEx(const ACands: TArray<TSymbol>; const AOwnerParams, AOwnerArgs,  // dl:ok too-many-parameters@7118 -- REVIEWED 2026-12-21 v220 X8: SelectGenericResult's seven inputs + the plain-answer switch and its out flag; a record would only wrap one private call
+  AExplicit: TArray<string>; AIsCall: Boolean; const AArgTypes: TArray<string>; APlainOk: Boolean;
+  out AIndexed, ASubstituted: Boolean): string;
 
   { The call's arguments against one candidate's parameters: a parameter typed by a method parameter binds it
     from a NAMED argument type (a literal's exact type is not known here; a second, different binding excludes);
@@ -3303,8 +3352,9 @@ function SelectGenericResult(const ACands: TArray<TSymbol>; const AOwnerParams, 
   end;
 
 begin
-  Result  := '';
-  AIndexed:= False;
+  Result      := '';
+  AIndexed    := False;
+  ASubstituted:= False;
   if Length(AOwnerParams) <> Length(AOwnerArgs) then Exit;
   var N     : Integer:= if AIsCall then Length(AArgTypes) else 0;
   var Answer: string := '';
@@ -3342,10 +3392,11 @@ begin
     AnyHit:= AnyHit or Hit;
     AnsIdx:= (S.Kind = skProperty) and HasDirectiveWord(S.Directives, PROPERTY_INDEXED_DIRECTIVE);
   end;
-  if Seen and AnyHit then
+  if Seen and (AnyHit or APlainOk) then
   begin
-    Result  := Answer;
-    AIndexed:= AnsIdx;
+    Result      := Answer;
+    AIndexed    := AnsIdx;
+    ASubstituted:= AnyHit;
   end;
 end;
 
@@ -3463,20 +3514,42 @@ begin
     AIndexed:= Hit[1] = 'I';
     Exit(Copy(Hit, 2, MaxInt));
   end;
-  Result:= GenericMemberTextCore(ATypeText, AMember, AUsesUnits, AIsCall, AArgTypes, AExplicit, AIndexed);
+  var Substituted: Boolean;
+  Result:= GenericMemberTextCore(ATypeText, AMember, AUsesUnits, AIsCall, AArgTypes, AExplicit, False, AIndexed,
+    Substituted);
   FGenMemo.Add(K, (if AIndexed then 'I' else '-') + Result);
 end;
 
-function TLibraryOracle.GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@8668 -- REVIEWED 2026-12-15 PERF-INDEX (renamed from GenericMemberText, body unchanged); 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them
-  AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; out AIndexed: Boolean): string;
+function TLibraryOracle.GenericMemberResultText(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;
+  const AExplicit: TArray<string>; out ASubstituted: Boolean): string;
+const
+  PLAIN_KEY = #3; // GenericMemberText's keys never hold it
+begin
+  var K: string:= PLAIN_KEY + ATypeText + #1 + AMember + #1 + string.Join(',', AUsesUnits) + #1 +
+    string.Join(#2, AExplicit) + #1 + string.Join(',', FOwnUses);
+  var Hit: string;
+  if FGenMemo.TryGetValue(K, Hit) then
+  begin
+    ASubstituted:= Hit[1] = 'S';
+    Exit(Copy(Hit, 2, MaxInt));
+  end;
+  var Indexed: Boolean;
+  Result:= GenericMemberTextCore(ATypeText, AMember, AUsesUnits, False, nil, AExplicit, True, Indexed, ASubstituted);
+  FGenMemo.Add(K, (if ASubstituted then 'S' else '-') + Result);
+end;
+
+function TLibraryOracle.GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@8668, too-many-parameters@b297 -- REVIEWED 2026-12-15 PERF-INDEX (renamed from GenericMemberText, body unchanged); 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them; REVIEWED 2026-12-21 v220 X8: + APlainOk / ASubstituted (the walk behind GenericMemberText and GenericMemberResultText: their inputs plus the plain switch and its out flag) and the uses-order tie, no new exit
+  AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; APlainOk: Boolean;
+  out AIndexed, ASubstituted: Boolean): string;
 const
   MAX_ANCESTOR_HOPS = 8; // a class-parent chain longer than this declines
 var
   C  : TLibCand;
   Why: string  ;
 begin
-  Result  := '';
-  AIndexed:= False;
+  Result      := '';
+  AIndexed    := False;
+  ASubstituted:= False;
   var Text: string:= Trim(ATypeText);
   var Lt  : Integer:= Pos('<', Text);
   var Head: string:= if Lt > 0 then Trim(Copy(Text, 1, Lt - 1)) else Text;
@@ -3484,7 +3557,8 @@ begin
   var Args: TArray<string>:= if Lt > 0 then SplitTopLevel(Copy(Text, Lt + 1, Length(Text) - Lt - 1)) else nil;
   var SiteUses: TArray<string>:= AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'];
   var Decl: TArray<string>:= FDeclUses; { PickType consumes DeclUses: it belongs to the receiver's pick }
-  FDeclUses:= nil;
+  { 2.2 X8: a tie of two visible declarations is decided where the text was written -- the unit used last }
+  FDeclUses:= AUsesUnits;
   try
     if not PickType(Text, SiteUses, C, Why) then Exit;
   finally
@@ -3510,7 +3584,8 @@ begin
       end;
     if Length(Cands) > 0 then
     begin
-      Result:= SelectGenericResult(Cands, Params, Args, AExplicit, AIsCall, AArgTypes, AIndexed);
+      Result:= SelectGenericResultEx(Cands, Params, Args, AExplicit, AIsCall, AArgTypes, APlainOk, AIndexed,
+        ASubstituted);
       if (Result <> '') and not TemplateNamesVisible(Cands, Params, SiteUses,
            LibraryUses(Store, Cands[0].FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit']) then Result:= '';
       Exit;

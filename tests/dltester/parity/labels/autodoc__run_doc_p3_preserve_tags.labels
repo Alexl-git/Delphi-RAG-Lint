@@ -1,0 +1,133 @@
+# autodoc__run_doc_p3_preserve_tags	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.1 R09 AGREE run
+index exits 0	static+runtime	1	
+AllTags apply #1 exits 0	static+runtime	1	
+AllTags apply #1: action=extended (a real facts block was added)	static+runtime	1	
+ExceptionOnlyHasCaller apply #1 exits 0	static+runtime	1	
+ExceptionOnlyHasCaller apply #1: action=extended (the UNGUARDED repair branch ran, not a guard-protected no-op)	static+runtime	1	
+NoExoticTags apply #1 exits 0	static+runtime	1	
+NoExoticTags apply #1: action=unchanged (nothing hand-written to change, nothing fabricated)	static+runtime	1	
+BareDeprecatedOnly apply #1 exits 0	static+runtime	1	
+BareDeprecatedOnly apply #1: action=extended (dispatch-sniff isolation case, genuinely merged)	static+runtime	1	
+AllTags decl + doc-comment found	static+runtime	1	
+AllTags: <summary> survives	static+runtime	1	
+AllTags: <deprecated/> survives	static+runtime	1	
+AllTags: <param> survives	static+runtime	1	
+AllTags: <returns> survives	static+runtime	1	
+AllTags: <exception> survives	static+runtime	1	
+AllTags: <example> survives	static+runtime	1	
+AllTags: <seealso> survives	static+runtime	1	
+AllTags: <since> survives	static+runtime	1	
+AllTags: a real facts block was added (Called from: CallsAllTags)	static+runtime	1	
+ExceptionOnlyHasCaller decl + doc-comment found	static+runtime	1	
+ExceptionOnlyHasCaller: <exception> survives	static+runtime	1	
+ExceptionOnlyHasCaller: a real facts block was added (Called from: CallsExceptionOnly)	static+runtime	1	
+NoExoticTags decl + doc-comment found	static+runtime	1	
+NoExoticTags: <summary> survives	static+runtime	1	
+NoExoticTags: no <exception> fabricated	static+runtime	1	
+NoExoticTags: no <example> fabricated	static+runtime	1	
+NoExoticTags: no <since> fabricated	static+runtime	1	
+NoExoticTags: no <deprecated/> fabricated	static+runtime	1	
+NoExoticTags: no <seealso> fabricated	static+runtime	1	
+BareDeprecatedOnly decl + doc-comment found	static+runtime	1	
+BareDeprecatedOnly: clean, standalone <deprecated/> survives	static+runtime	1	
+BareDeprecatedOnly: NOT nonsensically wrapped in a fabricated <summary> (dispatch sniff genuinely fixed)	static+runtime	1	
+BareDeprecatedOnly: a real facts block was added (Called from: CallsBareDeprecatedOnly)	static+runtime	1	
+every /// line is 7-bit ASCII (cycle 1)	static+runtime	1	
+re-index exits 0	static+runtime	1	
+AllTags apply #2: action=unchanged (stable fixed point)	static+runtime	1	
+ExceptionOnlyHasCaller apply #2: action=unchanged (stable fixed point -- tags survive a SECOND cycle, not just the first)	static+runtime	1	
+NoExoticTags apply #2: action=unchanged	static+runtime	1	
+BareDeprecatedOnly apply #2: action=unchanged (stable fixed point)	static+runtime	1	
+idempotent: whole file byte-identical after the 2nd apply cycle	static+runtime	1	
+AllTags: all five tags still present after a SECOND apply cycle	static+runtime	1	
+ExceptionOnlyHasCaller: <exception> still present after a SECOND apply cycle	static+runtime	1	
+BareDeprecatedOnly: clean <deprecated/> still present, still unwrapped, after a SECOND apply cycle	static+runtime	1	
+strip --apply exits 0	static+runtime	1	
+ROUND-TRIP: whole file byte-identical to the pre-apply fixture	static+runtime	1	
+post-strip: AllTags' hand-written tags all survive	static+runtime	1	
+post-strip: ExceptionOnlyHasCaller's <exception> survives	static+runtime	1	
+post-strip: NoExoticTags' <summary> survives	static+runtime	1	
+post-strip: BareDeprecatedOnly's clean, standalone <deprecated/> survives	static+runtime	1	
+post-strip: no drag-lint:auto marker survives anywhere	static+runtime	1	
+second strip --apply exits 0	static+runtime	1	
+second strip --apply is a no-op (byte-identical)	static+runtime	1	
+scratch2: index exits 0	static+runtime	1	
+DoA apply #1 (--seealso --since) exits 0	static+runtime	1	
+DoA decl + doc-comment found (cycle 1)	static+runtime	1	
+DoA: hand-written <since>1.0-hand</since> survives (cycle 1)	static+runtime	1	
+DoA: hand-written <seealso cref="Unrelated.HandWritten"/> survives (cycle 1)	static+runtime	1	
+DoA: auto <since> (git-derived, DIFFERENT from the hand value) present inside the fence (cycle 1)	static+runtime	1	
+DoA: auto <seealso cref=...DoB"/> present inside the fence (cycle 1)	static+runtime	1	
+DoA: auto <seealso cref=...DoC"/> present inside the fence (cycle 1)	static+runtime	1	
+DoA: hand-written <since> appears exactly once (cycle 1)	static+runtime	1	
+DoA: hand-written <seealso> appears exactly once (cycle 1)	static+runtime	1	
+scratch2: re-index exits 0	static+runtime	1	
+DoA apply #2 (--seealso --since) exits 0	static+runtime	1	
+TRAP 1: whole file byte-identical after a SECOND --seealso --since apply (no growth/duplication)	static+runtime	1	
+TRAP 1: hand-written <since> still appears exactly once (cycle 2, did not double)	static+runtime	1	
+TRAP 1: hand-written <seealso> still appears exactly once (cycle 2, did not double)	static+runtime	1	
+TRAP 1: auto <since> still appears exactly once (cycle 2, did not double)	static+runtime	1	
+TRAP 1: auto <seealso cref=...DoB"/> still appears exactly once (cycle 2, did not double)	static+runtime	1	
+PART 3: re-index exits 0	static+runtime	1	
+<*> apply #1 exits 0	static+runtime	17	
+<*>: full nested content survives verbatim, unmangled (cycle 1)	static+runtime	10	
+<*>: byte-identical after a 2nd apply cycle	static+runtime	10	
+<*>: byte-identical after a 3rd apply cycle (unbounded growth needed 3+ cycles to surface for some nesting shapes)	static+runtime	10	
+<*>: full nested content STILL survives verbatim, unmangled, after 3 cycles	static+runtime	10	
+NestedTagsInSummary apply #1 exits 0	static+runtime	1	
+NestedTagsInSummary decl + doc-comment found (cycle 1)	static+runtime	1	
+NestedTagsInSummary: <summary> line 1 (with its inline <see>) survives verbatim (cycle 1)	static+runtime	1	
+NestedTagsInSummary: <summary> line 2 (with its inline <exception>) survives verbatim (cycle 1)	static+runtime	1	
+CRITICAL 1: the inline <see> cref is NOT promoted to a standalone <seealso> (cycle 1)	static+runtime	1	
+CRITICAL 1: <exception cref="ENested"> appears exactly once -- inside the summary only, no standalone duplicate (cycle 1)	static+runtime	1	
+NestedTagsInSummary apply #2 exits 0	static+runtime	1	
+CRITICAL 1: NestedTagsInSummary byte-identical after a 2nd apply cycle	static+runtime	1	
+NestedTagsInSummary apply #3 exits 0	static+runtime	1	
+CRITICAL 1: NestedTagsInSummary byte-identical after a 3rd apply cycle (growth -- not disappearance -- was the failure mode here, so idempotency across 3 cycles IS the regression test)	static+runtime	1	
+CRITICAL 1: <exception cref="ENested"> STILL appears exactly once after 3 cycles (did not grow to 2 or 3)	static+runtime	1	
+CRITICAL 1: the inline <see> cref is STILL not promoted after 3 cycles	static+runtime	1	
+GappedDeprecatedMessage apply #1 exits 0	static+runtime	1	
+GappedDeprecatedMessage decl + gapped doc-comment found	static+runtime	1	
+IMPORTANT 2: <deprecated>message</deprecated> survives with its MESSAGE intact (not collapsed to a bare tag)	static+runtime	1	
+GappedDeprecatedMessage apply #2: action=unchanged (stable fixed point)	static+runtime	1	
+GappedDeprecatedMessage byte-identical after a 2nd apply cycle	static+runtime	1	
+BareSeeOnly apply #1 exits 0	static+runtime	1	
+BareSeeOnly apply #2: action=unchanged (stable fixed point -- WOULD be "extended" if <see> had been rewritten to <seealso>)	static+runtime	1	
+BareSeeOnly byte-identical after a 2nd apply cycle	static+runtime	1	
+BareSeeOnly decl + doc-comment found (cycle 2, repair path)	static+runtime	1	
+CRITICAL 1 (2nd symptom): bare <see cref> round-trips as <see>, verbatim, once the repair path actually runs (cycle 2)	static+runtime	1	
+CRITICAL 1 (2nd symptom): <see> is NOT silently rewritten to <seealso> (cycle 2)	static+runtime	1	
+ProseMentionsSeeAlso apply #1 exits 0	static+runtime	1	
+IMPORTANT 3: "...mentions <seealso> without any cref..." survives UNTRUNCATED	static+runtime	1	
+ProseMentionsSeed apply #1 exits 0	static+runtime	1	
+IMPORTANT 3: "Grows the <seed> lookup table..." survives UNTRUNCATED	static+runtime	1	
+ProseMentionsDeprecatedSoon apply #1 exits 0	static+runtime	1	
+IMPORTANT 3: "Marks the routine <deprecatedSoon>..." survives UNTRUNCATED	static+runtime	1	
+EmptyExampleSurvives apply #1 exits 0	static+runtime	1	
+EmptyExampleSurvives decl + doc-comment found	static+runtime	1	
+MINOR 1: deliberately empty <example></example> survives (not dropped)	static+runtime	1	
+EmptyExampleSurvives apply #2: action=unchanged (stable fixed point)	static+runtime	1	
+EmptyExampleSurvives byte-identical after a 2nd apply cycle	static+runtime	1	
+every /// line is 7-bit ASCII (PART 3)	static+runtime	1	
+<*>: decl + doc-comment found (cycle 1, not fully deleted)	static+runtime	7	
+<*>: expected content survives (cycle 1)	static+runtime	7	
+<*> apply #2 exits 0	static+runtime	7	
+<*>: decl + doc-comment found (cycle 2 -- the additive-then-merge mechanism the defect itself relied on)	static+runtime	7	
+<*>: final/canonical content present (cycle 2)	static+runtime	7	
+<*>: byte-identical after a 3rd apply cycle (stable fixed point)	static+runtime	7	
+<*>: final/canonical content STILL present after 3 cycles	static+runtime	7	
+NEW IMPORTANT: <DEPRECATED> genuinely recognized, NOT wrapped in a fabricated <summary>	static+runtime	1	
+NEW IMPORTANT: whole comment NOT reduced to just a facts block (the real <summary> is genuinely there)	static+runtime	1	
+v(ADP3 T3f): the malformed seealso fragment now round-trips VERBATIM (was a pinned "unmodeled tag" gap before Task 3f)	static+runtime	1	
+v(ADP3 T3f): ...and exactly once (carried through, never duplicated)	static+runtime	1	
+NEW IMPORTANT: tab-separated <seealso> genuinely recognized, NOT wrapped in a fabricated <summary>	static+runtime	1	
+every /// line is 7-bit ASCII (PART 4)	static+runtime	1	
+STRUCTURAL 1: no standalone <summary> fabricated from the nested one (exactly one <summary> substring, inside the exception)	static+runtime	1	
+STRUCTURAL 1: the nested <param> description is NOT copied into a standalone sibling	static+runtime	1	
+N2 (T3h): "nested returns text" appears exactly ONCE after 3 cycles -- never lifted out as a standalone sibling	static+runtime	1	
+N2 (T3h): the standalone <returns> is the ENGINE's, marked and refilled from the mined case	static+runtime	1	
+N2 (T3h): "nested remarks" appears exactly ONCE after 3 cycles -- never duplicated into the engine's own remarks prose	static+runtime	1	
+N2 (T3h): the engine's <remarks> opens straight onto the fence (no author prose adopted)	static+runtime	1	
+N2 (T3h) ROUND-TRIP: <*> --strip exits 0	static+runtime	2	
+N2 (T3h) ROUND-TRIP: <*> returns to EXACTLY the author's own block	static+runtime	2	
+every /// line is 7-bit ASCII (PART 5)	static+runtime	1	

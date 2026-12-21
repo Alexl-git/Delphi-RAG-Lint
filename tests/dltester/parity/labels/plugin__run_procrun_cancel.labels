@@ -1,0 +1,19 @@
+# plugin__run_procrun_cancel	static+runtime labels; the retired runner's check labels; seed: the 2.1 R10 AGREE run
+1a a cancellable run completes normally when nobody kills it	static+runtime	1	
+1b it published a handle and a pid	static+runtime	1	
+1c the handle is still the CALLER's after the run returned	static+runtime	1	
+1d CloseProcessHandle zeroes the variable	static+runtime	1	
+2a the handle appears while the child is still running	static+runtime	1	
+2b the spawn call had NOT returned when the handle appeared	static+runtime	1	
+2c the published pid is a live process	static+runtime	1	
+3a KillProcess reports success	static+runtime	1	
+3b the process is gone the instant KillProcess returns	static+runtime	1	
+4a the spawn call returns promptly after the kill	static+runtime	1	
+4b the exit code carries the kill marker	static+runtime	1	
+3c a kill that cannot terminate reports FAILURE	static+runtime	1	
+3d and it waited its full budget before saying so	static+runtime	1	
+5a a child spawned with BELOW_NORMAL runs at BELOW_NORMAL	static+runtime	1	
+5b negative control: priority 0 leaves the parent's class	static+runtime	1	
+6 RunCaptureStdout still captures output and the exit code	static+runtime	1	
+7a KillProcess(0) is False, not a crash	static+runtime	1	
+7b killing an already-exited child reports success	static+runtime	1	

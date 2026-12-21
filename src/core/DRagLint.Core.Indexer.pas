@@ -252,6 +252,7 @@ type
         IncRegs    : TArray<TPpIncRegionRow>    ; { 1.69 PP-INC: the branches inside the includes the host entered }
         UnitScopes : TArray<string>             ; { 150 EX3: a .dpr / .dpk: the sibling .dproj's DCC_Namespace }
         Framework  : TArray<string>             ; { 1.69 FWREC-2: and its FrameworkType }
+        DprojRefs  : TArray<string>             ; { 2.1 N28: and the units its .dproj names (DCCReference), full paths }
         Stored     : TArray<Boolean>            ; { per symbol: False = include patch text, gets no row }
         LineCount  : Integer                    ;
         Docs       : TArray<TDocLink>           ; { declarations, ascending SymIdx }
@@ -1198,6 +1199,9 @@ const
   /// <summary>1.69 FWREC-2: project_settings.setting of the framework row (the .dproj
   /// FrameworkType, one row, ordinal 0).</summary>
   PROJECT_SETTING_FRAMEWORK_TYPE = 'FrameworkType';
+  /// <summary>2.1 N28: project_settings.setting of the member rows (the .dproj DCCReference
+  /// list of units, full paths, ordinal = .dproj order). Additive: an older engine never reads it.</summary>
+  PROJECT_SETTING_DCC_REFERENCE = 'DCCReference';
 
 /// <summary>2.1 PARWALK2: names the memory manager the host installed, for the DRAGLINT_PROFILE line
 /// "INDEX WORKERS: N, memory manager: X".</summary>
@@ -1398,6 +1402,68 @@ begin
     Scopes.Free;
     Seen.Free;
   end;
+end;
+
+{ 2.1 N28: the units a .dproj names (<DCCReference Include="x.pas">), full paths against the .dproj folder, in document order,
+  case-insensitively de-duplicated (first wins). A .dcp / .res reference and an Include with a $(macro) are no unit. A missing
+  or unreadable .dproj is no list, never an index failure (the contract of ReadDprojUnitScopes). Stored per .dpr / .dpk
+  (project_settings, setting DCCReference): with the .dpr uses (unit_uses section 'program') it says where membership comes
+  from -- dpr, dproj, or only the uses closure. Reads the file system; thread-safe. }
+function ReadDprojMembers(const ADprojPath: string): TArray<string>;
+var
+  Text: string;
+  Seen: TDictionary<string, Boolean>;
+  Members: TList<string>;
+begin
+  Result:= nil;
+  if (ADprojPath = '') or not TFile.Exists(ADprojPath) then Exit;
+  try
+    Text:= TFile.ReadAllText(ADprojPath);
+  except  // dl:ok try-except-swallowed@4ff4 -- REVIEWED 2026-12-20 N28: same contract as ReadDprojUnitScopes: an unreadable .dproj is no member list, never an index failure
+    on EInOutError do Exit;
+    on EFOpenError do Exit;
+    on EEncodingError do Exit;
+  end;
+  var Folder:= ExtractFilePath(TPath.GetFullPath(ADprojPath));
+  Seen:= TDictionary<string, Boolean>.Create;
+  Members:= TList<string>.Create;
+  try
+    for var M: TMatch in TRegEx.Matches(Text, '<DCCReference\s+Include="([^"]+\.pas)"', [roIgnoreCase]) do
+    begin
+      var Include:= Trim(M.Groups[1].Value);
+      if Include.Contains('$(') then Continue;
+      var Full:= TPath.GetFullPath(TPath.Combine(Folder, Include));
+      if Seen.ContainsKey(LowerCase(Full)) then Continue;
+      Seen.Add(LowerCase(Full), True);
+      Members.Add(Full);
+    end;
+    Result:= Members.ToArray;
+  finally
+    Members.Free;
+    Seen.Free;
+  end;
+end;
+
+{ 2.1 N28: a .dpr / .dpk whose sibling .dproj now says something else than the project_settings rows stored on it (unit scopes,
+  framework, member list). The .dproj has no files row of its own, so an edit of the .dproj alone would leave the program file
+  "up to date" and its rows stale; this makes the up-to-date tests re-parse it. False for every other file and for a program
+  file the index does not hold yet. Reads the .dproj and three settings of one file; called only for program files. }
+function DprojFactsChanged(const AStore: ISymbolStore; const AFilePath: string): Boolean;
+
+  function Same(const ALeft, ARight: TArray<string>): Boolean;
+  begin
+    Result:= string.Join(#0, ALeft) = string.Join(#0, ARight);
+  end;
+
+begin
+  Result:= False;
+  if not MatchText(ExtractFileExt(AFilePath), ['.dpr', '.dpk']) then Exit;
+  var FileId:= AStore.FindFileIdByPath(AFilePath);
+  if FileId <= 0 then Exit;
+  var Dproj:= ChangeFileExt(AFilePath, '.dproj');
+  Result:= not Same(ReadDprojMembers(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_REFERENCE, FileId))
+    or not Same(ReadDprojUnitScopes(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_DCC_NAMESPACE, FileId))
+    or not Same(ReadDprojFrameworkType(Dproj), AStore.GetProjectSettings(PROJECT_SETTING_FRAMEWORK_TYPE, FileId));
 end;
 
 const
@@ -3289,7 +3355,8 @@ begin
     and FIncContexts.TryGetValue(LowerCase(TPath.GetFullPath(AFilePath)), IncRun) and (IncRun.Count > 0);
   if (not HasIncCtx) and ((not FForceReparse) or MayResume)
     and FStore.FileStampIsCurrent(AFilePath, Mtime, TFile.GetSize(AFilePath))
-    and not FStore.IncludeOriginsChanged(AFilePath) then
+    and not FStore.IncludeOriginsChanged(AFilePath)
+    and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28: an edit of the .dproj alone }
   begin
     Inc(FSkippedUpToDate);
     Exit;
@@ -3340,7 +3407,8 @@ begin
     refreshed so the next run takes the plain path. Cannot change what is extracted. }
   if (not HasIncCtx) and ((not FForceReparse) or MayResume)
     and (FStore.FileIsUpToDate(AFilePath, Mtime, Sha) or FStore.FileShaMatches(AFilePath, Sha))
-    and not FStore.IncludeOriginsChanged(AFilePath) then
+    and not FStore.IncludeOriginsChanged(AFilePath)
+    and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28 }
   begin
     if not FStore.FileIsUpToDate(AFilePath, Mtime, Sha) then FStore.RefreshFileMtime(AFilePath, Mtime);
     FStore.RecordFileSize(AFilePath, Length(Source), StampSettled); { arms the stamp fast path above, once settled }
@@ -3837,6 +3905,7 @@ begin
     begin
       AOut.UnitScopes:= ReadDprojUnitScopes(ChangeFileExt(AJob.Path, '.dproj'));
       AOut.Framework := ReadDprojFrameworkType(ChangeFileExt(AJob.Path, '.dproj'));
+      AOut.DprojRefs := ReadDprojMembers(ChangeFileExt(AJob.Path, '.dproj')); { 2.1 N28 }
     end;
     Scope:= TSymbolFactsScope.Create(Syms, LocalIds);
     for var I: Integer:= 0 to High(Syms) do
@@ -4005,6 +4074,7 @@ var
     begin
       FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_NAMESPACE, AFile.UnitScopes);
       FStore.PutProjectSettings(Token, PROJECT_SETTING_FRAMEWORK_TYPE, AFile.Framework);
+      FStore.PutProjectSettings(Token, PROJECT_SETTING_DCC_REFERENCE, AFile.DprojRefs); { 2.1 N28 }
     end;
   end;
 

@@ -1,0 +1,12 @@
+# autodoc__run_doc_p3_decay	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFR1\scratch\seed\tests__autodoc__run_doc_p3_decay.ps1.log
+1-3. whole-file result is byte-identical to the hand-computed expected text actual length=226 expected length=226	static+runtime	1	
+1. no orphaned bare '///' line anywhere	static+runtime	1	
+1. no stray double-blank-line introduced (Noop2 decl directly follows the interface blank line)	static+runtime	1	
+1. Noop2's marked <summary> line is completely gone	static+runtime	1	
+2. Kept's hand-written <summary> survives byte-identical	static+runtime	1	
+4. idempotent: file byte-identical after reindex + 2nd apply	static+runtime	1	
+4. second apply reports applied=false {"unit":"C:\\TEMP\\draglint_docp3decay_23196\\decay.pas","declCount":2,"docCount":0,"edits":0,"applied":false,"accessorsSkipped":0,"refused":0}	static+runtime	1	
+4. second apply reports edits=0 {"unit":"C:\\TEMP\\draglint_docp3decay_23196\\decay.pas","declCount":2,"docCount":0,"edits":0,"applied":false,"accessorsSkipped":0,"refused":0}	static+runtime	1	
+apply: exactly one edit (Noop2's delete-only span; Kept is unchanged) {"unit":"C:\\TEMP\\draglint_docp3decay_23196\\decay.pas","declCount":2,"docCount":1,"edits":1,"applied":true,"accessorsSkipped":0,"refused":0}	static+runtime	1	
+document --unit --apply exits 0	static+runtime	1	
+index exits 0	static+runtime	1	

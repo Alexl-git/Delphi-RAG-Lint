@@ -604,9 +604,10 @@ function TNumUnit.OverflowChecksAt(const ANode: TTSNode): TOverflowChecks;
 begin
   Result:= ocUnknown;
   if FText = '' then FText:= TextOf(FSrc);
+  var OnRx: TRegEx:= TRegEx.Create('\bq\+|\bon\b');
   for var M: TMatch in TRegEx.Matches(Copy(FText, 1, Integer(ANode.StartByte)), RX_OVERFLOW) do
     if not M.Value.StartsWith('{$ifopt') then
-      Result:= if TRegEx.IsMatch(M.Value, '\bq\+|\bon\b') then ocOn else ocOff;
+      Result:= if OnRx.IsMatch(M.Value) then ocOn else ocOff;
 end;
 
 function TNumUnit.TestedBefore(const AExpr: TTSNode): Boolean;

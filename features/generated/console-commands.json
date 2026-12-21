@@ -66,6 +66,11 @@
       "id": "uses-dependencies",
       "title": "Uses and Dependencies",
       "order": 130
+    },
+    {
+      "id": "docs",
+      "title": "Documentation and guides",
+      "order": 140
     }
   ],
   "verbs": [
@@ -1250,7 +1255,7 @@
       "about": "Ask one report question and print the answer as text",
       "wikiPage": "ask",
       "usage": "ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]",
-      "summary": "[--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]\n[--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]\n[--plain] [--open] [--resolve-only]   one report question (46 ids; `ask --help` lists them) as text:\nthe DocInsight remarks block, or with --plain the plain answer. Every question answers in-process\n(no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.\n--question <id> is the same as the positional <question>.\n--since / --min-support: change-coupling only (the history read; the least shared commits of a pair).\n--counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).\n--mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;\nfor findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).",
+      "summary": "[--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]\n[--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]\n[--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:\nthe DocInsight remarks block, or with --plain the plain answer. Every question answers in-process\n(no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.\n--question <id> is the same as the positional <question>.\n--since / --min-support: change-coupling only (the history read; the least shared commits of a pair).\n--coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.\n--counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).\n--mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;\nfor findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).\n--describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).\nOpt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).\nOne OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.\n--describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing.",
       "params": [
         {
           "name": "",
@@ -2432,10 +2437,10 @@
       "groupId": "graphs-reports",
       "entry": "export-graph-dot",
       "title": "Export Graph (DOT)",
-      "about": "Exports the call/reference graph as DOT, Mermaid, JSON or HTML, or (graphify) as one graph.json of resolved units, symbols and links for AI clients",
+      "about": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault",
       "wikiPage": "Export-Graph-DOT",
-      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphify] [--name <root-substr>] [--output <file>] [--render <folder>]",
-      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output\n--with-docs <dir|file|glob> (json, graphify): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)",
+      "usage": "graph --db <file.sqlite> [--format dot|mermaid|json|html|graphml|graphify|cypher|obsidian] [--name <root-substr>] [--output <file>] [--render <folder>]",
+      "summary": "--format graphify [--level unit|symbol] [--root <dir>] [--members] [--with-report]: one graph.json (node-link, as graphify reads it) of resolved uses, ancestors, calls and handlers, each link EXTRACTED | INFERRED | AMBIGUOUS; --with-report adds GRAPH_REPORT.md beside --output; --format cypher takes the same options except --with-report and writes that graph as Cypher statements for Neo4j or FalkorDB, one per line\n--with-docs <dir|file|glob> (json, graphify, cypher): .md / .txt documents outside the index, linked to the units and symbols they name (an exact qualified name = certain, the only match of a name = inferred; an ambiguous name is counted, never guessed)\n--format obsidian --output <dir> [--force] [--name <root-substr>]: a Markdown vault, one note per unit (folder, community, fan-in, fan-out, classes) with [[wikilinks]] for the units it uses and those that use it, the community as a tag, one index.md and a note per community; a non-empty folder is refused (exit 2) unless --force\n--communities (dot, json, html, graphml, graphify, cypher): the community of each unit (Louvain, as `drag-lint communities`) on every node, -1 = none; dot fills one colour per community and adds a legend\n--format html --interactive [--node-limit N] [--community <id>] [--name <part of a path>] [--symbol-budget <KB>]: one self-contained page (no network) of the own units coloured by community; search (/), click a unit for its file, uses and used by, hover, zoom and pan; Open symbols (or double-click) drills into the unit: its classes and routines with their call edges, embedded per unit up to --symbol-budget KB (default 8192; 0 = none); above --node-limit (default 400) one node per community, with a notice; --community keeps the units of one community\n--rationale on|none (dot, mermaid, json, html, graphify; default on): NOTE / WHY / RATIONALE / IMPORTANT / HACK / WARNING / TODO / FIXME / BUG comments become note nodes linked to the code they explain; secret-looking text is masked unless --no-rationale-mask or the setting rationaleMask = false (one comment: DL:UNMASK); a marker comment continued on the next // lines is one note; --rationale-max <n> keeps at most n notes (default 300, 0 = all; rationale class first, what was dropped is named on the error output)",
       "params": [
         {
           "name": "--db",
@@ -2445,9 +2450,9 @@
         },
         {
           "name": "--format",
-          "arg": "dot|mermaid|json|html|graphify",
+          "arg": "dot|mermaid|json|html|graphml|graphify|cypher|obsidian",
           "kind": "enum",
-          "values": ["dot", "mermaid", "json", "html", "graphify"]
+          "values": ["dot", "mermaid", "json", "html", "graphml", "graphify", "cypher", "obsidian"]
         },
         {
           "name": "--name",
@@ -3239,6 +3244,30 @@
       ]
     },
     {
+      "verb": "describe",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "describe --bundle <folder> [--dry-run]",
+      "summary": "add a labelled AI description to an existing chart bundle from its facts.json (same opt-in and privacy rules as ask --describe). Exit 0 described, 1 the model path failed or its answer was rejected (nothing written), 2 refused or usage.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--bundle",
+          "arg": "<folder>",
+          "kind": "path-dir",
+          "required": true
+        },
+        {
+          "name": "--dry-run",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "sql",
       "group": "Maintenance and diagnostics",
       "groupId": "maintenance",
@@ -3302,6 +3331,83 @@
             ["--query"],
             ["--in"]
           ]
+        }
+      ]
+    },
+    {
+      "verb": "ai-credential set",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "ai-credential set --integration describe [--endpoint <url>]",
+      "summary": "the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--integration",
+          "arg": "describe",
+          "kind": "enum",
+          "values": ["describe"],
+          "required": true
+        },
+        {
+          "name": "--endpoint",
+          "arg": "<url>",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "ai-credential clear",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "ai-credential clear --integration describe [--endpoint <url>]",
+      "summary": "the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+      "writes": true,
+      "params": [
+        {
+          "name": "--integration",
+          "arg": "describe",
+          "kind": "enum",
+          "values": ["describe"],
+          "required": true
+        },
+        {
+          "name": "--endpoint",
+          "arg": "<url>",
+          "kind": "value"
+        }
+      ]
+    },
+    {
+      "verb": "ai-credential status",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ai-chart-description",
+      "title": "AI chart description",
+      "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
+      "wikiPage": "ai-chart-description",
+      "usage": "ai-credential status --integration describe [--endpoint <url>]",
+      "summary": "the shared AI credential in Windows Credential Manager (target drag-lint/ai/<integration>/<host>); set reads the key from a prompt or stdin, never from argv; DRAGLINT_AI_KEY is only the headless fallback. Exit 0 done, 1 status finds none, 2 usage.",
+      "params": [
+        {
+          "name": "--integration",
+          "arg": "describe",
+          "kind": "enum",
+          "values": ["describe"],
+          "required": true
+        },
+        {
+          "name": "--endpoint",
+          "arg": "<url>",
+          "kind": "value"
         }
       ]
     },
@@ -3475,7 +3581,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>",
+      "usage": "rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>] [--library-db <lib>] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] --db <db>",
       "summary": "- cross-unit rename, every occurrence proved; --apply refuses what it cannot prove (exit 2) and passes the compile gate; --apply reads a library only with an explicit --library-db (never the manifest library)",
       "params": [
         {
@@ -3509,6 +3615,10 @@
           "name": "--apply",
           "kind": "switch",
           "writes": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch"
         },
         {
           "name": "--no-backup",
@@ -3555,7 +3665,8 @@
         {
           "alternatives": [
             ["--plan"],
-            ["--apply"]
+            ["--apply"],
+            ["--preview-json"]
           ]
         }
       ]
@@ -3568,7 +3679,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--no-backup] [--project <X.dproj>]",
+      "usage": "rename --kind param --in <F> --line <L> --col <C> --to <New> [--db <db>] [--json|--plan|--apply|--preview-json|--no-backup] [--project <X.dproj>]",
       "summary": "- routine-local rename (param/var autofix)",
       "params": [
         {
@@ -3621,6 +3732,10 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
         },
@@ -3634,7 +3749,8 @@
         {
           "alternatives": [
             ["--plan"],
-            ["--apply"]
+            ["--apply"],
+            ["--preview-json"]
           ]
         }
       ]
@@ -3647,7 +3763,7 @@
       "title": "Rename Symbol",
       "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)",
       "wikiPage": "Rename-Symbol",
-      "usage": "rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run] [--no-backup]",
+      "usage": "rename --qname <Foo.TBar.Baz> --to <NewName> [--in <F>] [--db PATH] [--dry-run|--preview-json] [--no-backup]",
       "summary": "(--in: file the name was asked from; ranks the not-found candidates)\n(--qname and --kind symbol refuse, exit 2, and name the file(s) when the old name is used as an identifier in an .inc file: the index records no identifier references inside {$I} included text)\n(an event handler rename also rewrites its text .dfm binding, OnClick = Name; a binary .dfm that holds the name refuses, exit 2, naming the file; other binary or unindexed .dfm files are reported as not rewritten, never skipped silently)",
       "writes": true,
       "params": [
@@ -3678,8 +3794,20 @@
           "kind": "switch"
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--dry-run"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
@@ -4109,7 +4237,7 @@
       "title": "create-enum-helper",
       "about": "Generates a Byte-family record helper (ToByte/FromByte/ToInteger/ FromInteger/ToString/FromString) for an enum type",
       "wikiPage": "create-enum-helper",
-      "usage": "create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "create-enum-helper --qname <TEnum> [--apply|--json|--preview-json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- generate a Byte-family record helper for an enum\n--methods tobyte,frombyte,tointeger,frominteger,tostring,fromstring (default: all 6); --tostring rtti (default, RTTI GetEnumName) or case (explicit case statement)\nidempotent: a helper for the enum already indexed anywhere -> action=exists, no edit",
       "params": [
         {
@@ -4125,6 +4253,10 @@
         },
         {
           "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--preview-json",
           "kind": "switch"
         },
         {
@@ -4171,6 +4303,14 @@
           "name": "--build-timeout",
           "arg": "<s>",
           "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
@@ -4283,7 +4423,7 @@
       "title": "safe-delete",
       "about": "Deletes a symbol if and only if it has zero references in the index",
       "wikiPage": "safe-delete",
-      "usage": "safe-delete --name <QName> [--json|--apply|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]",
+      "usage": "safe-delete --name <QName> [--json|--apply|--preview-json|--no-backup] --db <db> [--project <X.dproj>] [--no-compile-gate] [--rsvars <bat>] [--build-timeout <s>]",
       "summary": "- delete a symbol iff it has zero references",
       "params": [
         {
@@ -4300,6 +4440,10 @@
           "name": "--apply",
           "kind": "switch",
           "writes": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch"
         },
         {
           "name": "--no-backup",
@@ -4330,6 +4474,151 @@
           "arg": "<s>",
           "kind": "int"
         }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "change-signature",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "change-signature",
+      "title": "change-signature",
+      "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site",
+      "wikiPage": "change-signature",
+      "usage": "change-signature --name <QName[/N]> (--add \"<decl>=<default>\" [--position <N>] [--keep-default] | --remove <param> | --order a,b,c) --db <db> [--plan | --apply | --preview-json] [--json|--format text|json] [--no-backup] [--no-compile-gate] [--library-db <db>|none] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "summary": "- add, remove or reorder one parameter at the declaration, the implementation and every certain call site     --plan (default) prints the edits; --apply writes every file or none, through the compile gate (--project, or the project that names the unit; --no-compile-gate writes unbuilt).     --add: the value after = is written at every call site; --position N places it (default last); --keep-default also declares it with that default (last position only).     Refuses (exit 2, stderr REFUSED (code): reason) instead of guessing: ambiguous caller, method pointer, .dfm handler, overload collision, override or interface family, caller outside the project, parameter the body reads, argument holding a call, unparsed site.     Limits: comments inside a rewritten parameter or argument list are dropped; a multi-line call is joined onto its first line; any unresolved reference carrying the routine's name refuses the plan.",
+      "params": [
+        {
+          "name": "--name",
+          "arg": "<QName[/N]>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--add",
+          "arg": "\"<decl>=<default>\"",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--position",
+          "arg": "<N>",
+          "kind": "int",
+          "alternative": true
+        },
+        {
+          "name": "--keep-default",
+          "kind": "switch",
+          "alternative": true
+        },
+        {
+          "name": "--remove",
+          "arg": "<param>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--order",
+          "arg": "a,b,c",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch"
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>|none",
+          "kind": "db"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--add", "--position", "--keep-default"],
+            ["--remove"],
+            ["--order"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--plan"],
+            ["--apply"],
+            ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
       ]
     },
     {
@@ -4340,7 +4629,7 @@
       "title": "extract-method",
       "about": "Pulls a run of statements out of a routine into a new method",
       "wikiPage": "extract-method",
-      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
+      "usage": "extract-method --in <F> --from-line <L1> --to-line <L2> --name <N> [--json|--apply|--preview-json|--no-backup] [--no-compile-gate] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]]",
       "summary": "- pull a statement run into a new method",
       "params": [
         {
@@ -4377,6 +4666,10 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--no-backup",
           "kind": "switch"
         },
@@ -4405,6 +4698,14 @@
           "arg": "<s>",
           "kind": "int"
         }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
+        }
       ]
     },
     {
@@ -4415,7 +4716,7 @@
       "title": "unwith",
       "about": "Removes with blocks, proving every name binds to what it bound before",
       "wikiPage": "unwith",
-      "usage": "unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]",
+      "usage": "unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json]",
       "summary": "- remove with blocks, proved binding by binding",
       "params": [
         {
@@ -4451,6 +4752,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -4510,7 +4817,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {
@@ -4906,7 +5214,7 @@
       "about": "Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them",
       "wikiPage": "Circular-Uses-Report-cycles-fix-plan",
       "usage": "cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]",
-      "summary": "(circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+      "summary": "(circular unit deps; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
       "params": [
         {
           "name": "--db",
@@ -5450,8 +5758,8 @@
       "title": "call-path",
       "about": "Finds the shortest resolved call path from one symbol to another",
       "wikiPage": "call-path",
-      "usage": "call-path --from <A> --to <B> [--max-depth N] [--calls-only] --db PATH [--json]",
-      "summary": "(shortest resolved call path A -> ... -> B; exit 1 = no path)\na hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)\n1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)",
+      "usage": "call-path --from <A> --to <B> [--max-depth N] [--calls-only] [--uses] --db PATH [--json]",
+      "summary": "(shortest resolved call path A -> ... -> B; exit 1 = no path)\na hop also follows an interface method to the methods that implement it (dispatch_edges implements; RB-5)\n1.68: a routine whose ADDRESS is taken there (R.OnPage := Handler, R.Attach(Handler), @Proc) is an address edge: walked by default, skipped with --calls-only (GitHub #24)\n2.1: --uses with two UNIT names = the shortest chain of uses entries A -> ... -> B (why does A depend on B): one line per hop with section (interface first at equal length) and file:line; --json {found, hops[]}; exit 1 = no chain, 2 = a unit not in the index",
       "params": [
         {
           "name": "--from",
@@ -5472,6 +5780,10 @@
         },
         {
           "name": "--calls-only",
+          "kind": "switch"
+        },
+        {
+          "name": "--uses",
           "kind": "switch"
         },
         {
@@ -6637,10 +6949,10 @@
       "groupId": "maintenance",
       "entry": "installed-layout-v2",
       "title": "manifest where / migrate (installed layout v2)",
-      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default",
+      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Layout v2 is the default since 2.1",
       "wikiPage": "installed-layout-v2",
       "usage": "manifest where [--manifest <path>] [--json]",
-      "summary": "(read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then with DRAGLINT_LAYOUT=v2 the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. Creates, moves and renames nothing)",
+      "summary": "(read-only: which drag-lint.json, log folder and library folder this engine resolves, and each lookup rung. Order: explicit DRAGLINT_MANIFEST / --manifest, then (layout v2, the default since 2.1; DRAGLINT_LAYOUT=v1 turns it off) the file in %APPDATA%\\drag-lint, then beside the exe. Also the local .drag-lint.json found from the working folder (JSON key local: path, indexes, effect): one that declares \"indexes\" replaces the resolved file's indexes block whole -- sections are never merged -- and one without it only overrides settings / docs keys. JSON key migrationPending (text: a migrate: line) is true while a v2 engine still reads the exe-side file. Creates, moves and renames nothing)",
       "params": [
         {
           "name": "--manifest",
@@ -6659,10 +6971,10 @@
       "groupId": "maintenance",
       "entry": "installed-layout-v2",
       "title": "manifest where / migrate (installed layout v2)",
-      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Installed layout v2, off by default",
+      "about": "Shows which drag-lint.json this engine reads and why; moves the exe-side one to %APPDATA% once (renamed, never deleted). Layout v2 is the default since 2.1",
       "wikiPage": "installed-layout-v2",
       "usage": "manifest migrate [--apply] [--dry-run] [--json]",
-      "summary": "(one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply and DRAGLINT_LAYOUT=v2 writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites. Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
+      "summary": "(one-time, installed layout v2 phase 2: without --apply (or with --dry-run, which overrides --apply) plans and touches nothing; with --apply under layout v2 (the default; refused with DRAGLINT_LAYOUT=v1) writes %APPDATA%\\drag-lint\\drag-lint.json with outDir and relative includes made absolute, so every DB stays put, then RENAMES the exe-side file to drag-lint.json.migrated-<date>. Never deletes, never overwrites; the engine never runs it by itself, it only prints a one-line note per run until it is done (DRAGLINT_MIGRATE_NOTED silences it). Exit 0 done / would / nothing to do, 2 refused, 1 failed)",
       "params": [
         {
           "name": "--apply",
@@ -8918,7 +9230,7 @@
       "about": "For each lookup field of a form: the dataset that holds its table unfiltered, proved from the DFM and the index, ranked, or the tier fallback",
       "wikiPage": "repo-lookup-source",
       "usage": "repo lookup-source (--table <T> | --form <file.dfm> | --tables) [--field <Dataset.Field>] (--repo <file> | --project <project file>) [--db <index>] [--server-unit <file>] [--explain] [--fail-on blocked|ranked] [--json]",
-      "summary": "(which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the server cache unit of the --impl orm3 lookup layer whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)",
+      "summary": "(which dataset each lookup field of a form takes its values from: the holders of DESTTABLE in the form, its ancestors, its frames, the project's data modules (index) and code-created datasets named by fieldrepo.lookup.loaders or auto-detected (a load command + LoadFromStream on one parameter); --server-unit = the server cache unit of the --impl orm lookup layer whose region DL-LOOKUP-TABLES proves the server route per table; DFM test + code proof over the project index; PROVED / ACCEPTED (a dl:ok lookup-source-filtered review) / RANKED / LAYER (fieldrepo.lookup.tier fallback) / BLOCKED; --table alone = every holder of a table, --tables = the lookup tables of the repository; writes nothing; exit 1 bad arguments or a read error, 2 only with --fail-on)",
       "params": [
         {
           "name": "--table",
@@ -9397,10 +9709,10 @@
       "groupId": "maintenance",
       "entry": "repo-gen-lookup-layer",
       "title": "Generate the lookup layer interface unit from the field repository",
-      "about": "Writes DLLookupLayerIntf.pas (and with --impl orm3 its implementation units) into a client folder; dry run by default, backup on --apply",
+      "about": "Writes DLLookupLayerIntf.pas (and with --impl orm its implementation units) into a client folder; dry run by default, backup on --apply",
       "wikiPage": "repo-gen-lookup-layer",
-      "usage": "repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm3] [--table <T,...>] [--apply [--no-backup]] [--json]",
-      "summary": "(writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm3 also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)",
+      "usage": "repo gen-lookup-layer (--repo <file> | --project <project file>) --client-dir <folder> [--server-dir <folder>] [--impl none|orm] [--table <T,...>] [--apply [--no-backup]] [--json]",
+      "summary": "(writes the lookup layer interface unit DLLookupLayerIntf.pas into --client-dir; --impl orm also the implementation units, refused with exit 1 when --client-dir is in \\COMMON\\OBJECTS; no --apply = dry run; a changed file gets a backup unless --no-backup; exit 1 missing --client-dir / folder / write error, 2 usage)",
       "params": [
         {
           "name": "--repo",
@@ -9429,9 +9741,9 @@
         },
         {
           "name": "--impl",
-          "arg": "none|orm3",
+          "arg": "none|orm",
           "kind": "enum",
-          "values": ["none", "orm3"]
+          "values": ["none", "orm"]
         },
         {
           "name": "--table",
@@ -10265,7 +10577,7 @@
       "about": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
       "wikiPage": "data-modules",
       "usage": "data modules [--json]",
-      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.",
+      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read only, .xlsx; paradox: generated fixture only, needs an installed BDE), fake is test-only.",
       "params": [
         {
           "name": "--json",
@@ -10459,7 +10771,7 @@
       "about": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
       "wikiPage": "data-modules",
       "usage": "data discard --job-dir <export folder> [--json]",
-      "summary": "deletes the folder only when its journal says this job\ncreated it and it holds nothing an export does not write.\nNo credential on the command line: --conn / --password are refused; the connection is a JSON object\nin a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job\n(exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,\n3 unknown flag, 4 = stood down (stop-now --db <output folder>); data resume continues the job.",
+      "summary": "deletes the folder only when its journal says this job\ncreated it and it holds nothing an export does not write.\nNo verb names an existing database or a non-empty folder as a write target (E_TARGET_NOT_NEW, exit 2);\nimport (later) only into a NEW or job-owned target. --via-modules of repo regen-build stays opt-in.\nNo credential on the command line: --conn / --password are refused; the connection is a JSON object\nin a file or an environment variable, a password comes from stdin. Ctrl+C cancels a running job\n(exit 2, E_CANCELLED, resumable). Exit 0 done, 1 done with module warnings, 2 refused / failed / usage,\n3 unknown flag, 4 = stood down (stop-now --db <output folder>); data resume continues the job.",
       "writes": true,
       "params": [
         {
@@ -10573,7 +10885,7 @@
       "about": "Summarises the health of a project's own code: god nodes, god units and surprising cross-folder connections, library stubs excluded",
       "wikiPage": "report",
       "usage": "report --db <file.sqlite> [--limit N] [--format text|json|dot] [--json] [--output <file>] [--render <folder>]",
-      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls); --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
+      "summary": "(codebase health of the OWN code, library stubs excluded: god nodes (distinct callers + callees >= max(10, mean + 3 sd), role hub|widely-used|orchestrator), god units, surprising connections between folders (against-flow: the minor direction, <= 1/10 of the other; rare-link: two folders of >= 5 routines joined by <= 2 calls), communities (the unit groups of the communities verb: size, cohesion, label, members), a graph header line (nodes, edges, communities, library excluded), cross-community links (the only link between two communities, weight <= 2) as a third kind of surprise, the isolated units (no own unit uses them, they use none), questions to ask next (drag-lint commands that run as written: ask butterfly on the top 3 god nodes, call-path per surprising pair, cycles --plan, ask architecture on the biggest community) and the key paths of the top 2 surprising pairs; --format dot / --render = the folder map; report/1 JSON; exit 0, 2 usage)",
       "params": [
         {
           "name": "--db",
@@ -10605,6 +10917,148 @@
           "name": "--render",
           "arg": "<folder>",
           "kind": "path-dir"
+        }
+      ]
+    },
+    {
+      "verb": "communities",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "communities",
+      "title": "communities",
+      "about": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each",
+      "wikiPage": "communities",
+      "usage": "communities --db <file.sqlite> [--level unit|routine] [--resolution <r>] [--exclude-hubs] [--limit <n>] [--algorithm louvain|leiden] [--stability] [--json] [--output <file>]",
+      "summary": "groups of the OWN units that use and call each other (Louvain method, the pass Project Explorer splits large folders with;\nlibrary excluded as in report). Link weight per unit pair: 2 for a uses entry + floor(log2(certain calls)) + 1 (calls add 8 at most);\nthe project file is no node. --level routine: one node per own routine, weight 1 per certain call. --resolution (default 1.0):\nhigher = smaller groups. --exclude-hubs leaves out the nodes linked to more than a fifth of all nodes. Per community: id (0 = largest),\nsize, cohesion (weight inside / all weight that touches it), label (most used member's unit + the folder all members share),\nmembers (most used first, --limit per community, default 20; a cut list says how many it omitted). Units without a link are counted\nas isolated. Same index -> byte-identical output, whatever order the index holds the files in. --json: schema communities/1.\n--algorithm leiden (default louvain): Louvain moves + the Leiden refinement, so no community is ever disconnected (no random\nchoice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score\n(per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).\nExit 0 = written; 1 = index unreadable or file not writable; 2 = usage, no index or no own units; 3 = unknown flag.",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--level",
+          "arg": "unit|routine",
+          "kind": "enum",
+          "values": ["unit", "routine"]
+        },
+        {
+          "name": "--resolution",
+          "arg": "<r>",
+          "kind": "value"
+        },
+        {
+          "name": "--exclude-hubs",
+          "kind": "switch"
+        },
+        {
+          "name": "--limit",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--algorithm",
+          "arg": "louvain|leiden",
+          "help": "--algorithm leiden (default louvain): Louvain moves + the Leiden refinement, so no community is ever disconnected (no random choice: same index -> same bytes). --stability adds modularity, the count of disconnected communities and a stability score (per community and weighted overall: mean best Jaccard overlap with the communities found at 0.75, 0.9, 1.1 and 1.25 x the resolution).",
+          "kind": "enum",
+          "values": ["louvain", "leiden"]
+        },
+        {
+          "name": "--stability",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--output",
+          "arg": "<file>",
+          "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "datamodule split",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "datamodule-split",
+      "title": "datamodule split --plan",
+      "about": "Proposes how to cut one data module into smaller modules: parts, the units to rewrite, the core that stays, and why a cut is refused. Plan only, writes nothing",
+      "wikiPage": "datamodule-split",
+      "usage": "datamodule split (<module> | --name <module>) --plan [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--json | --format text|json]",
+      "summary": "2.2, plan only (nothing is written): how to cut one data module into smaller modules. <module> as in\nreport. Components that belong together (master / detail, lookups, a data source and its dataset)\nare one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections,\ntransactions and update objects that several atoms name stay in the original module (core). Output:\nper part its components, event handlers, routines and the consumers to rewrite, then the core and\nthe refusals: single-part (nothing to split), shared-handler, cross-part-code (a routine naming a\ncomponent of another part, with its line), inherited-module, not-a-datamodule. A refused plan is\nstill printed. JSON: module, class, unit, threshold, ok, core, core_code, parts[] (index, name,\ncomponents, consumers, handlers, routines), refusals[] (code, subject, line, detail).\nExit 0 = a plan that can be applied; 1 = a refused plan, or no such module; 2 = usage (no --plan,\nno module, --threshold not 0..1, no --db / --project, no index); 3 = unknown flag.",
+      "params": [
+        {
+          "name": "",
+          "arg": "<module>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--name",
+          "arg": "<module>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true
+        },
+        {
+          "name": "--threshold",
+          "arg": "N",
+          "kind": "int"
+        },
+        {
+          "name": "--db",
+          "arg": "<project.sqlite>",
+          "kind": "db",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["<module>"],
+            ["--name"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--db"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
         }
       ]
     },
@@ -11131,6 +11585,50 @@
       ]
     },
     {
+      "verb": "coverage",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "coverage",
+      "title": "coverage",
+      "about": "Shows how many lines the tests run per unit, only for lines changed since a revision (coverage of new code), and fails a build under a limit",
+      "wikiPage": "coverage",
+      "usage": "coverage --db <file.sqlite> [--by unit|routine] [--under <pct>] [--changed-since <rev>] [--fail-under <pct>] [--json]",
+      "summary": "see wiki page: coverage",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--by",
+          "arg": "unit|routine",
+          "kind": "enum",
+          "values": ["unit", "routine"]
+        },
+        {
+          "name": "--under",
+          "arg": "<pct>",
+          "kind": "value"
+        },
+        {
+          "name": "--changed-since",
+          "arg": "<rev>",
+          "kind": "value"
+        },
+        {
+          "name": "--fail-under",
+          "arg": "<pct>",
+          "kind": "value"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "create-enum-helper",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
@@ -11247,6 +11745,123 @@
       ]
     },
     {
+      "verb": "create-overload",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "create-overload",
+      "title": "Create Overload: a second routine of the same name whose body calls the original",
+      "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
+      "wikiPage": "create-overload",
+      "usage": "create-overload --name <QName[/N]> --signature \"<parameter list>\" [--body-args \"<a,b>\"] --db <db> (--plan | --apply --project <X.dproj> | --preview-json) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <db>|none] [--no-compile-gate] [--no-backup] [--json|--format text|json]",
+      "summary": "see wiki page: create-overload",
+      "params": [
+        {
+          "name": "--name",
+          "arg": "<QName[/N]>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--signature",
+          "arg": "\"<parameter list>\"",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--body-args",
+          "arg": "\"<a,b>\"",
+          "kind": "value"
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>|none",
+          "kind": "db"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "kind": "enum",
+          "values": ["text", "json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--apply", "--project"],
+            ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "extract-interface",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
@@ -11254,12 +11869,12 @@
       "title": "Extract an interface from the members used (scratch + compile gate)",
       "about": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate",
       "wikiPage": "extract-interface",
-      "usage": "extract-interface --class <name> (--plan | --apply --project <X.dproj>) --db <db> [--members <a,b>] [--name <IFoo>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "summary": "see wiki page: extract-interface",
       "params": [
         {
           "name": "--class",
-          "arg": "<name>",
+          "arg": "<name>[,<name>...]",
           "kind": "value",
           "required": true
         },
@@ -11284,6 +11899,12 @@
           "alternative": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
           "name": "--db",
           "arg": "<db>",
           "kind": "db",
@@ -11297,6 +11918,11 @@
         {
           "name": "--name",
           "arg": "<IFoo>",
+          "kind": "value"
+        },
+        {
+          "name": "--own-unit",
+          "arg": "<UnitName>",
           "kind": "value"
         },
         {
@@ -11353,6 +11979,120 @@
           "required": true,
           "alternatives": [
             ["--plan"],
+            ["--apply", "--project"],
+            ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "extract-superclass",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-superclass",
+      "title": "extract-superclass",
+      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate",
+      "wikiPage": "extract-superclass",
+      "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
+      "summary": "see wiki page: extract-superclass",
+      "params": [
+        {
+          "name": "--class",
+          "arg": "<unit.TFoo>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--name",
+          "arg": "<TBase>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--members",
+          "arg": "<a,b,c>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--preview-json"],
             ["--apply", "--project"]
           ]
         },
@@ -11736,7 +12476,7 @@
       "title": "Prepare heavy initialization for lazy loading (first phase)",
       "about": "Names what an initialization section does; --apply moves its body verbatim into a run-once routine, through a scratch build and the compile gate",
       "wikiPage": "lazy-init",
-      "usage": "lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj>) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
+      "usage": "lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]",
       "summary": "see wiki page: lazy-init",
       "params": [
         {
@@ -11769,6 +12509,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -11839,7 +12585,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {
@@ -11907,7 +12654,7 @@
       "groupId": "refactoring",
       "entry": "lint-fix-compile-gate",
       "title": "Lint --fix through the compile gate",
-      "about": "lint --fix --apply --project X.dproj goes through the compile gate (1.51); since 1.66 build 2 must prove it compiled every rewritten unit, else REFUSED",
+      "about": "lint --fix --apply --project X.dproj writes through the compile gate; build 2 must prove every rewritten unit (1.66); 2.1 retries without a file that fails",
       "wikiPage": "lint-fix-compile-gate",
       "usage": "lint --in <f.pas> --db <db> --fix --apply --project <X.dproj> [--compile-gate | --no-compile-gate] [--fix-line <L> --fix-rule <id>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]",
       "summary": "see wiki page: lint-fix-compile-gate",
@@ -12219,7 +12966,7 @@
       "title": "Extract constant (manual fix for magic literals)",
       "about": "Turns one number or string literal into a named constant and replaces every occurrence in the unit; manual fix of the magic-literal rules",
       "wikiPage": "v152-extract-constant",
-      "usage": "lint --in <F> [--db <db>] --enable <rule> --fix --fix-rule <rule> --fix-line <n> [--col <c>] [--name <ident>] [--apply] [--project <X.dproj>]",
+      "usage": "lint --in <F> [--db <db>] --enable <rule> --fix --fix-rule <rule> --fix-line <n> [--col <c>] [--name <ident>] [--apply|--preview-json] [--project <X.dproj>]",
       "summary": "- extract the literal at line n (column c) into a named constant and replace every occurrence in the unit; <rule> = extract-constant (any number or string literal, OFF by default, reports only when its fix is asked for), magic-literal, large-magic-number or case-magic-numbers; risky, manual only (a batch --fix withholds it); report on stderr\nsee wiki page: v152-extract-constant",
       "params": [
         {
@@ -12272,9 +13019,21 @@
           "writes": true
         },
         {
+          "name": "--preview-json",
+          "kind": "switch"
+        },
+        {
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file"
+        }
+      ],
+      "exclusive": [
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--preview-json"]
+          ]
         }
       ]
     },
@@ -13009,6 +13768,143 @@
       ]
     },
     {
+      "verb": "move-member",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "move-member",
+      "title": "Move a routine, constant, type or class member",
+      "about": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
+      "wikiPage": "move-member",
+      "usage": "move-member --name <unit.Symbol> (--to-unit <Unit> | --to-class <Class> [--via <Field>] [--widen-visibility]) (--plan | --apply [--project <X.dproj>] | --preview-json) --db <db> [--json|--format json] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none]",
+      "summary": "- move one unit-level routine, const or type to another unit (with the uses entries it needs), or one class member to another class of the same or another unit (pull-up to an ancestor, or to the class of a field with a delegate left behind; across units the target unit gains the uses entries it needs, cycle checked, and --widen-visibility makes a member another unit could not see public); refuses with a named code\nsee wiki page: move-member",
+      "params": [
+        {
+          "name": "--name",
+          "arg": "<unit.Symbol>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--to-unit",
+          "arg": "<Unit>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--to-class",
+          "arg": "<Class>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--via",
+          "arg": "<Field>",
+          "kind": "value",
+          "alternative": true
+        },
+        {
+          "name": "--widen-visibility",
+          "kind": "switch",
+          "alternative": true
+        },
+        {
+          "name": "--plan",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "required": true,
+          "alternative": true,
+          "writes": true
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "kind": "path-file",
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--db",
+          "arg": "<db>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "kind": "enum",
+          "values": ["json"]
+        },
+        {
+          "name": "--no-backup",
+          "kind": "switch"
+        },
+        {
+          "name": "--no-compile-gate",
+          "kind": "switch"
+        },
+        {
+          "name": "--platform",
+          "arg": "<p>",
+          "kind": "enum",
+          "values": ["win32", "win64"]
+        },
+        {
+          "name": "--rsvars",
+          "arg": "<bat>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--build-timeout",
+          "arg": "<s>",
+          "kind": "int"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<L>|none",
+          "kind": "db"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--to-unit"],
+            ["--to-class", "--via", "--widen-visibility"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--plan"],
+            ["--apply", "--project"],
+            ["--preview-json"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--json"],
+            ["--format"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "narrow-param",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
@@ -13016,7 +13912,7 @@
       "title": "Narrow parameter types (compile-gated)",
       "about": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate",
       "wikiPage": "narrow-param",
-      "usage": "narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj>) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
+      "usage": "narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]",
       "summary": "see wiki page: narrow-param",
       "params": [
         {
@@ -13055,6 +13951,12 @@
           "name": "--project",
           "arg": "<X.dproj>",
           "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--preview-json",
+          "kind": "switch",
           "required": true,
           "alternative": true
         },
@@ -13120,7 +14022,8 @@
           "required": true,
           "alternatives": [
             ["--plan"],
-            ["--apply", "--project"]
+            ["--apply", "--project"],
+            ["--preview-json"]
           ]
         },
         {
@@ -14045,6 +14948,1112 @@
           ]
         }
       ]
+    }
+  ],
+  "menus": [
+    {
+      "path": "drag-lint > About",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "about-and-status",
+      "title": "About and Status",
+      "about": "The plugin's status window -- versions, connection health, and which indexes are actually in use"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Add Missing Units to uses (whole unit)...",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "add-missing-units-to-uses-whole-unit",
+      "title": "Add Missing Units to uses (whole unit)",
+      "about": "The whole-unit form of the undeclared-identifier quick-fix: resolves every unresolved name in a unit at once and adds the units that declare them"
+    },
+    {
+      "path": "drag-lint > Refactor > Allow a Finding on This Line...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "allow",
+      "title": "allow",
+      "about": "Records a dl:ok review of one finding, so it stops being reported without being fixed"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "ask",
+      "title": "ask",
+      "about": "Ask one report question and print the answer as text"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Auto-Document Whole Project...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "auto-document-whole-project",
+      "title": "Auto-Document Whole Project",
+      "about": "Writes DocInsight documentation into every public declaration a project owns"
+    },
+    {
+      "path": "drag-lint > Bookmarks > List Bookmarks in This Unit...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Bookmarks > Go to Bookmark...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Bookmarks > Strip Bookmarks from This Unit...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Bookmarks > Restore Bookmarks...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "bookmarks-ide",
+      "title": "Bookmarks (IDE)",
+      "about": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Graph (Butterfly)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "butterfly",
+      "title": "butterfly",
+      "about": "Composes a symbol's callers (upward wing) and callees (downward wing) into one combined chart in a single command"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Graph (Butterfly)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "call-graph-butterfly",
+      "title": "Call Graph (Butterfly)",
+      "about": "Shows callers and callees of one symbol together in a single \"butterfly\" view"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Path Between Two Routines...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "call-path",
+      "title": "call-path",
+      "about": "Finds the shortest resolved call path from one symbol to another"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "callgraph",
+      "title": "callgraph",
+      "about": "Prints an N-deep resolved call tree for a symbol, in either direction"
+    },
+    {
+      "path": "drag-lint > Refactor > Change Signature...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "change-signature",
+      "title": "change-signature",
+      "about": "Adds, removes or reorders one parameter of a routine at its declaration, implementation and every certain call site"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "chart-questions",
+      "title": "Chart questions",
+      "about": "Every chart question of the Reports submenu and drag-lint ask, imported from REPORT_QUESTIONS"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "charts-and-the-ide",
+      "title": "Charts and the IDE",
+      "about": "Ask a chart question, open the answer, read a round-trip trace, jump to RAD Studio"
+    },
+    {
+      "path": "drag-lint > Analyze > Check Initialization of Identifier at Cursor...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "check-init",
+      "title": "check-init",
+      "about": "Answers whether a variable or field is set before a given use on every execution (SET / NEVER-SET / MAY-BE-UNSET)"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "circular-dependency-report",
+      "title": "Circular Dependency Report (worked example)",
+      "about": "A worked example: a real four-unit uses cycle, and the report drag-lint produces for it"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Circular Uses Report (cycles + fix plan)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "circular-uses-report-cycles-fix-plan",
+      "title": "Circular Uses Report (cycles + fix plan)",
+      "about": "Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Class Surface...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "class-surface",
+      "title": "Class Surface",
+      "about": "Shows the public surface of a class: its members and signatures, without the method bodies"
+    },
+    {
+      "path": "drag-lint > Find Command...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "command-search",
+      "title": "Command Search",
+      "about": "One box that finds every command and menu item by substring, initials (abc) or wildcard (*a*b*c*); a matched group shows as a tree"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Communities...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "communities",
+      "title": "communities",
+      "about": "Finds the groups of own units (or routines) that use and call each other, with the Louvain method: size, cohesion, a label and the members of each"
+    },
+    {
+      "path": "drag-lint > Reports > Compare a Saved Report or Chart with Current Code...",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "compare",
+      "title": "Compare a report with current code",
+      "about": "Reruns a saved or pasted report and shows before / delta / after"
+    },
+    {
+      "path": "drag-lint > Compile Buffer (unsaved)",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "compile-buffer-unsaved",
+      "title": "Compile Buffer (unsaved)",
+      "about": "Compiles a project with the current editor buffer's unsaved content in place of its file on disk, from a temporary shadow folder, without writing any real file"
+    },
+    {
+      "path": "drag-lint > Compile Dependents",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "compile-dependents",
+      "title": "Compile Dependents",
+      "about": "Check the units that depend on the one being edited now, instead of waiting for the automatic quiet-period pass (lint-tree tier 3)"
+    },
+    {
+      "path": "drag-lint > Compile & Diagnose",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "compile-diagnose",
+      "title": "Compile & Diagnose",
+      "about": "Compiles a project or unit and folds the compiler's errors and warnings into drag-lint findings"
+    },
+    {
+      "path": "drag-lint > Code Quality > Compiler Hints...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "compiler-hints",
+      "title": "Compiler Hints",
+      "about": "Uses query hints to surface compiler hint/warning findings that have been imported into the index, filtered by code or severity"
+    },
+    {
+      "path": "drag-lint > Convert Components > Convert Selected Component(s)...",
+      "group": "Component conversion",
+      "groupId": "component-conversion",
+      "entry": "convert-components",
+      "title": "Convert Components",
+      "about": "Opens ConvRulesEditor on the components selected in the form designer"
+    },
+    {
+      "path": "drag-lint > Convert Components > Convert All of This Type on the Form...",
+      "group": "Component conversion",
+      "groupId": "component-conversion",
+      "entry": "convert-components",
+      "title": "Convert Components",
+      "about": "Opens ConvRulesEditor on the components selected in the form designer"
+    },
+    {
+      "path": "drag-lint > Convert Components > Open Conversion Editor...",
+      "group": "Component conversion",
+      "groupId": "component-conversion",
+      "entry": "convert-components",
+      "title": "Convert Components",
+      "about": "Opens ConvRulesEditor on the components selected in the form designer"
+    },
+    {
+      "path": "drag-lint > Refactor > Enum Record Helper (symbol)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "create-enum-helper",
+      "title": "create-enum-helper",
+      "about": "Generates a Byte-family record helper (ToByte/FromByte/ToInteger/ FromInteger/ToString/FromString) for an enum type"
+    },
+    {
+      "path": "drag-lint > Refactor > Create Overload...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "create-overload",
+      "title": "Create Overload: a second routine of the same name whose body calls the original",
+      "about": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Fix Circular Uses Mechanically (dry run)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "cycles-fix",
+      "title": "Cycles fix (mechanical, compile-gated)",
+      "about": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "deps-report",
+      "title": "deps-report",
+      "about": "Produces a third-party dependency rollup from an index: which external units/libraries an indexed codebase depends on"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Doc Comment Stub (symbol)...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-comment-stub-symbol",
+      "title": "Doc Comment Stub (symbol)",
+      "about": "Uses generate-docs to produce a doc-comment stub for one qualified symbol"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Forget Documentation Project Tag...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-forget",
+      "title": "doc-forget",
+      "about": "Reap or rename the project tags on inbound and Registered as: documentation facts; a dry run unless told to apply"
+    },
+    {
+      "path": "drag-lint > Generate & Export > List Documentation Project Tags",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "doc-forget",
+      "title": "doc-forget",
+      "about": "Reap or rename the project tags on inbound and Registered as: documentation facts; a dry run unless told to apply"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Auto-Document Every Indexed Unit...",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "document-all",
+      "title": "document-all",
+      "about": "Documents every public declaration in every indexed unit, with no project scope"
+    },
+    {
+      "path": "drag-lint > Reports",
+      "group": "Diagrams and charts",
+      "groupId": "diagrams-charts",
+      "entry": "drag-lint-chart-panel",
+      "title": "drag-lint Chart panel",
+      "about": "Report charts open in a dockable drag-lint Chart window inside the IDE (drag-lint-view.exe, WebView2): tabs, click to the line, recentre, back / forward"
+    },
+    {
+      "path": "drag-lint > drag-lint Graph (dockable)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-graph-dockable",
+      "title": "drag-lint Graph (dockable)",
+      "about": "Opens the drag-lint graph viewer as a dockable window inside the IDE, so it can sit beside Structure"
+    },
+    {
+      "path": "drag-lint > drag-lint Options...",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-options",
+      "title": "drag-lint Options",
+      "about": "The plugin's settings dialog for drag-lint: lets you browse and toggle the lint rule catalog"
+    },
+    {
+      "path": "drag-lint > drag-lint Panel (dockable)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "drag-lint-panel-dockable",
+      "title": "drag-lint Panel (dockable)",
+      "about": "Opens the main drag-lint dockable tool window inside the IDE"
+    },
+    {
+      "path": "drag-lint > Help > Effect Summary Legend",
+      "group": "Documentation",
+      "groupId": "documentation",
+      "entry": "effect-summary-legend",
+      "title": "Effect Summary Legend",
+      "about": "The purity analysis writes a short token string for every routine it judges -- symbolfacts.effectsummary in the index"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Project Explorer...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "explorer",
+      "title": "Project Explorer",
+      "about": "Writes one offline HTML page that shows the units, classes and routines of a project by area, with links to the source"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Export Enums (Delphi const)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-enums-delphi-const",
+      "title": "Export Enums (Delphi const)",
+      "about": "Uses export enums with --format delphi-const to dump indexed enum types as Delphi const declarations"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Export Graph (DOT)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-graph-dot",
+      "title": "Export Graph (DOT)",
+      "about": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Interactive Graph...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-graph-dot",
+      "title": "Export Graph (DOT)",
+      "about": "Exports the graph as DOT, Mermaid, JSON, HTML (or interactive), graphify, GraphML, Cypher for Neo4j / FalkorDB, or an Obsidian vault"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Export to Obsidian...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "export-to-obsidian",
+      "title": "Export to Obsidian",
+      "about": "Uses export obsidian to write the indexed project out as a set of Obsidian vault markdown pages"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Interface...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-interface",
+      "title": "Extract an interface from the members used (scratch + compile gate)",
+      "about": "Declares an interface from the members of a class the project uses and adds it to the class; --apply through a scratch build and the compile gate"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Method (selection)... (Ctrl+Alt+M)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-method",
+      "title": "extract-method",
+      "about": "Pulls a run of statements out of a routine into a new method"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Superclass...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "extract-superclass",
+      "title": "extract-superclass",
+      "about": "Pulls members of a class up into a new base class of the same unit, proved by the compile gate"
+    },
+    {
+      "path": "drag-lint > Field Repository > Open Field Repository Editor...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Refresh Schema from Database...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > FDMemTable from CSV...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate / Update ORM Source...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate DataService Units...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Param Array Assistant...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read Field Info from Dataset",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read Field Info from All Datasets on Form",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Write Field Info into Dataset...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Copy Grid Columns to Grid...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read from Grid or Layout",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Read from All Grids on This Form",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Write to Grid or Layout...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate Calculated-Field Handlers...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Generate Grid Column Events...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Field Repository > Lookup Sources of This Form...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository-forms",
+      "title": "Field repository: fields of a form in the IDE",
+      "about": "Reads the datasets and grids of the form in the editor into the field repository, or writes persistent fields and grid columns back; checked first"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > What This Routine Calls (callees)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-callees",
+      "title": "find-callees",
+      "about": "Lists the resolved outgoing calls of one routine, plus the library-bound ones"
+    },
+    {
+      "path": "drag-lint > Code Quality > Find Dead Code...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "find-dead-code",
+      "title": "Find Dead Code",
+      "about": "Scans the index for code with no references -- candidates to delete"
+    },
+    {
+      "path": "drag-lint > Code Quality > Find Undocumented (public)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-undocumented-public",
+      "title": "Find Undocumented (public)",
+      "about": "Uses query find to list indexed symbols filtered by documentation state, kind, or visibility"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Find Unit for Symbol (add to uses)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-unit",
+      "title": "find-unit",
+      "about": "Finds which indexed unit declares a symbol, and adds that unit to a file's uses clause"
+    },
+    {
+      "path": "drag-lint > Find Usages...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > This symbol",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > Project",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > Group",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Find Usages > Everywhere",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "find-usages",
+      "title": "Find Usages",
+      "about": "Lists every reference to the symbol under the editor caret, in one of four scopes: this bound symbol (default), project, group or everywhere"
+    },
+    {
+      "path": "drag-lint > Format Whole Project with YADF...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "format-whole-project-with-yadf",
+      "title": "Format Whole Project with YADF",
+      "about": "Runs YADF formatting across a project's files, with indexing involved as part of the same action"
+    },
+    {
+      "path": "drag-lint > Format with YADF",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "format-with-yadf",
+      "title": "Format with YADF",
+      "about": "Reformats one Pascal unit by driving the external YADF formatter"
+    },
+    {
+      "path": "drag-lint > Full Compile Sweep",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "full-compile-sweep",
+      "title": "Full Compile Sweep",
+      "about": "Recompiles every unit of a project (a forced full build, refresh-findings --full) and refreshes its stored compiler findings"
+    },
+    {
+      "path": "drag-lint > Reports > Forms for testers (CSV)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "generate-test-helper-csv",
+      "title": "Forms for testers (CSV)",
+      "about": "A CSV of a project's forms, one row per form, telling a tester how to reach each one from the main form"
+    },
+    {
+      "path": "drag-lint > Compile Buffer (unsaved)",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "ghost-check",
+      "title": "ghost-check",
+      "about": "Compiles a project with one or more units' content temporarily replaced by their unsaved editor buffers, then restores the original files unchanged"
+    },
+    {
+      "path": "drag-lint > Go to Definition",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "go-to-definition",
+      "title": "Go to Definition",
+      "about": "Jumps the editor caret to the declaration of the symbol under the cursor"
+    },
+    {
+      "path": "drag-lint > Refactor > Helpers of Type...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "helpers-of",
+      "title": "helpers-of",
+      "about": "Lists record/class helper edges targeting a given type, anywhere in the index"
+    },
+    {
+      "path": "drag-lint > Hover at Cursor",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "hover-at-cursor",
+      "title": "Hover at Cursor",
+      "about": "Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers"
+    },
+    {
+      "path": "drag-lint > Help > Help on a feature...",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "ide-help-line",
+      "title": "Help line (DL page)",
+      "about": "Type part of a feature name on the DL page, pick a match (with its menu path) and open that feature's help page at the configured help root"
+    },
+    {
+      "path": "drag-lint > Help > All features (web)",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "ide-help-line",
+      "title": "Help line (DL page)",
+      "about": "Type part of a feature name on the DL page, pick a match (with its menu path) and open that feature's help page at the configured help root"
+    },
+    {
+      "path": "drag-lint > Help > IDE Menu Reference",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "ide-menu-reference",
+      "title": "IDE Menu Reference",
+      "about": "What every item in the drag-lint menu does"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Impact / Blast Radius (symbol)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "impact-blast-radius-symbol",
+      "title": "Impact / Blast Radius (symbol)",
+      "about": "Reports what would be affected if a chosen symbol changes -- the set of code to retest"
+    },
+    {
+      "path": "drag-lint > Refactor > Lazy Initialization...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "lazy-init",
+      "title": "Prepare heavy initialization for lazy loading (first phase)",
+      "about": "Names what an initialization section does; --apply moves its body verbatim into a run-once routine, through a scratch build and the compile gate"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Library Drift Check...",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "library-drift-check",
+      "title": "Library Drift Check",
+      "about": "Flags registered library roots that have source on disk but nothing in the index"
+    },
+    {
+      "path": "drag-lint > Code Quality > Project Structure Rules (god-class, layering...)...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "lint-project",
+      "title": "lint-project",
+      "about": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Migrate Index DBs to _D-RAG...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "migrate-dbs",
+      "title": "migrate-dbs",
+      "about": "Moves project index databases into each project's own D-RAG folder, matching the current index layout"
+    },
+    {
+      "path": "drag-lint > Refactor > Move Member...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "move-member",
+      "title": "Move a routine, constant, type or class member",
+      "about": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason"
+    },
+    {
+      "path": "drag-lint > Refactor > Narrow Parameter Type...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "narrow-param",
+      "title": "Narrow parameter types (compile-gated)",
+      "about": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "outline",
+      "title": "outline",
+      "about": "Prints the file-scoped symbol outline for one Pascal unit"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Shrink Index (purge locals)...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "purge-locals",
+      "title": "purge-locals",
+      "about": "A size escape hatch for an index database that has grown too large: it drops local-variable and parameter symbols and runs VACUUM to reclaim space"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Ancestors of Type (full chain)...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-ancestors",
+      "title": "query ancestors",
+      "about": "Resolves the transitive class/interface hierarchy of a type"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Descendants of Class...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-descendants",
+      "title": "query descendants",
+      "about": "The reverse of query ancestors: lists every class that descends from a given ancestor, across all scanned databases"
+    },
+    {
+      "path": "drag-lint > Find Usages...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "query-find-callers",
+      "title": "query find-callers",
+      "about": "Lists callers of a routine by name, with an option to restrict results to precise, resolved callers"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "quick-fix-add-unit-for-inline-hint-h2443-at-cursor",
+      "title": "Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor",
+      "about": "The same idea as the undeclared-identifier quick-fix, but for compiler hint H2443 -- an inline routine whose declaring unit is not in scope"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "quick-fix-add-unit-for-undeclared-at-cursor-ctrl-alt-u",
+      "title": "Quick-Fix: Add Unit for Undeclared at Cursor (Ctrl+Alt+U)",
+      "about": "Finds which unit declares the identifier under the caret and adds that unit to the current unit's uses clause"
+    },
+    {
+      "path": "drag-lint > Refactor > Convert Public Field to Property at Cursor",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "quick-fix-convert-public-field-to-property-at-cursor",
+      "title": "Quick-Fix: Convert Public Field to Property at Cursor",
+      "about": "Rewrites a public field under the caret as a property"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Rebuild Index for This Project",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "rebuild-index-for-this-project",
+      "title": "Rebuild Index for This Project",
+      "about": "Walks a project's .dproj compile closure and (re)builds its index"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Reconcile Project Members (.dpr/.dproj)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "reconcile-project-members-dpr-dproj",
+      "title": "Reconcile Project Members (.dpr/.dproj)",
+      "about": "Lists every unit a project uses that is neither a project member nor in the library, judges each one (project unit or third-party) and fixes it either way"
+    },
+    {
+      "path": "drag-lint > Refactor",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "refactoring-overview",
+      "title": "Refactoring overview",
+      "about": "One page for every refactoring: its Refactor menu item, command-line verb, MCP tool, preview and apply behaviour, and common refusals"
+    },
+    {
+      "path": "drag-lint > Refactor > Rename Symbol...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "rename-symbol",
+      "title": "Rename Symbol",
+      "about": "Renames a symbol across the whole indexed project; LSP rename: the renameCompileGate setting builds the edits on a scratch mirror first (1.66)"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "reverse-call-tree-clickable-messages-window",
+      "title": "Reverse Call Tree (clickable, Messages window)",
+      "about": "The same reverse call tree, rendered into the IDE's Messages window so each line navigates to the caller"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "reverse-call-tree-who-calls-this-n-deep",
+      "title": "Reverse Call Tree (who calls this, N-deep)",
+      "about": "Builds the tree of callers of a chosen symbol, transitively, to a chosen depth"
+    },
+    {
+      "path": "drag-lint > Code Quality > Run Lint All (Full Report)...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "run-lint-all-full-report",
+      "title": "Run Lint All (Full Report)",
+      "about": "Runs the whole rule catalog against a project's indexed code and reports every surviving finding -- the overall project health check"
+    },
+    {
+      "path": "drag-lint > Refactor > Safe Delete Symbol...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "safe-delete",
+      "title": "safe-delete",
+      "about": "Deletes a symbol if and only if it has zero references in the index"
+    },
+    {
+      "path": "drag-lint > Code Quality > Scan TODOs / FIXMEs...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "scan-todos-fixmes",
+      "title": "Scan TODOs / FIXMEs",
+      "about": "Scans source for TODO/FIXME/HACK/XXX/REVIEW/NOTE markers"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Graph (Butterfly)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Call Tree (callers or callees)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Interface Implementors...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show as Graph > Circular Uses (cycles, edge to break in red)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Show Graph (unit dependencies)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-as-graph",
+      "title": "Show as Graph",
+      "about": "Draws the graph-shaped reports (call graph, call tree, implementors, unit graph, circular uses) as a picture"
+    },
+    {
+      "path": "drag-lint > Show Completion",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "show-completion",
+      "title": "Show Completion",
+      "about": "Shows an index-backed completion list at the editor caret"
+    },
+    {
+      "path": "drag-lint > Index & Maintenance > Show Resolved DBs (debug)...",
+      "group": "Indexing",
+      "groupId": "indexing",
+      "entry": "show-resolved-dbs-debug",
+      "title": "Show Resolved DBs (debug)",
+      "about": "Prints which database(s) drag-lint would actually use for a given project, file, or platform, without running a real query"
+    },
+    {
+      "path": "drag-lint > Show Signature Help",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "show-signature-help",
+      "title": "Show Signature Help",
+      "about": "Shows parameter help for the call being typed at the editor caret"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "show-structure",
+      "title": "Show Structure",
+      "about": "Shows a structural outline of the current unit"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Show Wiring (Spring4D DI + DFM events)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "show-wiring-spring4d-di-dfm-events",
+      "title": "Show Wiring (Spring4D DI + DFM events)",
+      "about": "Surfaces bindings the compiler does not make obvious: Spring4D container registrations and DFM event hookups for a type"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Editor integration",
+      "groupId": "editor-integration",
+      "entry": "structure-live-metrics",
+      "title": "Live routine metrics (Structure form)",
+      "about": "Shows the length and cyclomatic complexity of the routine under the caret, from the index"
+    },
+    {
+      "path": "drag-lint > Show Structure",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "structure-new-only",
+      "title": "New findings only (Structure form)",
+      "about": "Shows only the findings of the current unit that the saved lint baseline does not hold; judges the editor buffer, so unsaved edits count"
+    },
+    {
+      "path": "drag-lint > Symbol Search...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "symbol-search",
+      "title": "Symbol Search",
+      "about": "Searches symbols by part of their name across the indexed projects"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Symbol Slice...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "symbol-slice",
+      "title": "Symbol Slice",
+      "about": "Shows the slice of code relevant to one symbol: its declaration, body, and immediate context"
+    },
+    {
+      "path": "drag-lint > Code Quality > Run Lint All (Full Report)...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "target-compiler",
+      "title": "Target compiler (--target-compiler)",
+      "about": "Names the Delphi the code is for: lint drops advice needing a newer compiler; index parses `VER<N>0` / `CompilerVersion` branches for it"
+    },
+    {
+      "path": "drag-lint > Code Quality > Top Symbols (fan-in)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "top-symbols-fan-in",
+      "title": "Top Symbols (fan-in)",
+      "about": "Ranks indexed symbols by fan-in -- how many places reference them"
+    },
+    {
+      "path": "drag-lint > Inspect Symbol > Type at Cursor",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "type-at-cursor",
+      "title": "Type at Cursor",
+      "about": "Resolves the static type of the expression under the editor caret"
+    },
+    {
+      "path": "drag-lint > Generate & Export > Unit Test Stub (symbol)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "unit-test-stub-symbol",
+      "title": "Unit Test Stub (symbol)",
+      "about": "Uses generate-test to produce a unit-test skeleton for one qualified symbol"
+    },
+    {
+      "path": "drag-lint > Refactor > Remove with Statement...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "unwith",
+      "title": "unwith",
+      "about": "Removes with blocks, proving every name binds to what it bound before"
+    },
+    {
+      "path": "drag-lint > Find Usages...",
+      "group": "Search and navigation",
+      "groupId": "search-navigation",
+      "entry": "usages",
+      "title": "usages",
+      "about": "Finds usage sites of a symbol in one of four scopes (this bound symbol, project, group, everywhere), with a choice of report width"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses Audit -- interface->impl moves + unused...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "uses-audit-interface-impl-moves-unused-this-unit",
+      "title": "Uses Audit -- interface->impl moves + unused (this unit)",
+      "about": "For one unit, reports which uses entries could move from the interface section to implementation, and which are unused entirely"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "uses-cleanup-preview-compiler-verified-this-unit",
+      "title": "Uses Cleanup Preview (compiler-verified, this unit)",
+      "about": "The removals a Uses Audit suggests, but verified by actually compiling"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "uses-deps-tab",
+      "title": "Uses & Deps Tab",
+      "about": "Open the Uses & Deps tab to review uses-clause fixes and apply them"
+    },
+    {
+      "path": "drag-lint > Uses & Dependencies > Uses Report (CSV)...",
+      "group": "Graphs and reports",
+      "groupId": "graphs-reports",
+      "entry": "uses-report-csv",
+      "title": "Uses Report (CSV)",
+      "about": "Exports the project's unit-dependency data as a CSV file"
+    },
+    {
+      "path": "drag-lint > Code Quality > Disable Rule...",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v152-disable-rule",
+      "title": "Disable rule (this line, this unit, this project)",
+      "about": "Silence one lint rule for a line (dl:ok marker), a unit or the project (rule_overrides in drag-lint-lint.json), with a reason and date; rules enable undoes it"
+    },
+    {
+      "path": "drag-lint > Refactor > Extract Constant (literal at cursor)...",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "v152-extract-constant",
+      "title": "Extract constant (manual fix for magic literals)",
+      "about": "Turns one number or string literal into a named constant and replaces every occurrence in the unit; manual fix of the magic-literal rules"
+    },
+    {
+      "path": "drag-lint > Code Quality > Fix with drag-lint (finding at cursor)",
+      "group": "Refactoring and code generation",
+      "groupId": "refactoring",
+      "entry": "v152-vsfix",
+      "title": "Fix with drag-lint (VS Code and RAD Studio)",
+      "about": "Fix the finding at the cursor, all of one rule, or every fixable finding in a file: VS Code code actions and menus, plus a RAD Studio menu entry"
     }
   ]
 }

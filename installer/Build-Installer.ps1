@@ -12,9 +12,9 @@
   Nothing is installed and nothing is deployed; the only output is the setup exe.
 
   -DryRun prints the defines and the checks without running ISCC.
-  -LayoutV2 builds the installed-layout-v2 setup (phase 4; manifest in %APPDATA%). OFF by
-  default: without it the setup installs the flat v1 layout. Not for release before the
-  plugin lookups (phase 3) and the VM test (VM-TEST-CHECKLIST.md section L).
+  Installed layout v2 (manifest in %APPDATA%\drag-lint) is the DEFAULT setup since 2.1 (phase 5).
+  -LayoutV1 builds the old flat-layout setup instead (starter manifest beside the engine).
+  -LayoutV2 is still accepted and changes nothing (it was the opt-in before 2.1).
 #>
 param(
   [string] $EngineDir   = 'C:\Projects\Delphi-RAG-lint\third_party\dll-win64',
@@ -29,7 +29,8 @@ param(
   [string] $Iscc        = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe',
   [string] $IsccLog     = '',  # when given, ISCC runs verbosely and its output (one line per packed file) goes there
   [switch] $DryRun,
-  [switch] $LayoutV2
+  [switch] $LayoutV2,  # accepted for old scripts: v2 is the default since 2.1
+  [switch] $LayoutV1
 )
 $ErrorActionPreference = 'Stop'
 $repo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
@@ -114,7 +115,7 @@ $defines = [ordered]@{
   GraphvizBin = $GraphvizBin; RepoRoot = $repo; OutDir = $OutDir
   ToolsDir = $ToolsDir; HelpIndex = $HelpIndex; VcRedistDir = $VcRedistDir
 }
-if ($LayoutV2) { $defines['LayoutV2'] = '1' }
+if ($LayoutV1) { $defines['LayoutV1'] = '1' }   # 2.1: drag-lint.iss defines LayoutV2 unless LayoutV1 is set
 "drag-lint installer $version"
 $defines.GetEnumerator() | ForEach-Object { "  /D{0}={1}" -f $_.Key, $_.Value }
 if ($DryRun) { 'dry run: all sources present, ISCC not run'; return }

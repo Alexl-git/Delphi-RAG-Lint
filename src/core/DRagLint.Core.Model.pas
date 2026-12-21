@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.0.0';
+  DRAGLINT_VERSION = '2.0.1';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -364,7 +364,7 @@ const
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, before the 1.70 release; resolver only, no schema change): R1 -- SystemDeclOf
     collapses a System class's forward + full declaration (TObject casts bind again) and a cast binds a type whose unit
     an UNRESOLVED uses entry names ('uses Classes' -> System.Classes.TComponent). }
-  DRAGLINT_EXTRACTOR_VERSION = '2.0.0';
+  DRAGLINT_EXTRACTOR_VERSION = '2.1.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -671,7 +671,7 @@ const
     EXT170-B chain-typed inline / for-in variables, LIBSPEED AdoptResolvedRows (scopes the calls pass of a seeded run). }
   { 1.70.0 -> 1.70.1 (2026-12-18, FIXR1, riding the 1.70.1 extractor bump): R1 forward + full System declaration is one
     type (SystemDeclOf); VisibleCastType accepts a unit an unresolved uses entry names (UsesNamesUnit). }
-  DRAGLINT_RESOLVER_VERSION = '2.0.0';
+  DRAGLINT_RESOLVER_VERSION = '2.1.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
@@ -4348,6 +4348,15 @@ const
   /// <summary>refs.external_kind of a compiler intrinsic call (`TBytes.Create(1, 2)`):
   /// external_target is a synthetic built-in name that no index declares (D08).</summary>
   EXTERNAL_KIND_INTRINSIC = 'intrinsic';
+  /// <summary>refs.external_kind of a member-access that is a NAMESPACE SEGMENT of a dotted unit name
+  /// (`Lib` in `X2.Lib.Strs.F`, `AnsiStrings` in `System.AnsiStrings.StrComp`): no member of anything.
+  /// external_target is the dotted name up to and including the segment -- a unit or a namespace prefix
+  /// of one the file's uses clause names (2.2 X3).</summary>
+  EXTERNAL_KIND_NAMESPACE = 'namespace';
+  /// <summary>The synthetic built-in target prefix of a compiler intrinsic written with the `System.`
+  /// qualifier (`System.Length`, `System.FillChar`): followed by the intrinsic's name. A NAME, never a
+  /// symbol row -- the compiler declares these routines nowhere (2.2 X4).</summary>
+  INTRINSIC_SYSTEM_PREFIX = 'System.@intrinsic.';
   /// <summary>The synthetic built-in target of a dynamic-array constructor call. A NAME, never
   /// a symbol row: dead-code / unused-symbol rules see no declaration to judge, and the `@`
   /// keeps it from matching any real qualified name.</summary>
@@ -4547,6 +4556,18 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
+
+const
+  /// <summary>2.1 N29: names a doc or hover line shows of a routine's SQL table list before ' (+N more)'.</summary>
+  SQL_TABLE_DISPLAY_CAP = 8;
+
+/// <summary>2.1 N29: the display form of a stored SQL table list (TSymbolFacts.SqlReads / SqlWrites). The index stores
+/// every table, ', '-separated; a doc, hover or purity line shows the first SQL_TABLE_DISPLAY_CAP of them and
+/// ' (+N more)'.</summary>
+/// <param name="ACsv">The stored list, names separated by ', '; '' for none.</param>
+/// <returns>ACsv itself when it names at most SQL_TABLE_DISPLAY_CAP tables, else the first ones and ' (+N more)'.</returns>
+/// <remarks>Pure. A table name never holds a comma, so splitting on ', ' (the stored separator) is exact.</remarks>
+function SqlTablesDisplay(const ACsv: string): string;
 
 /// <summary>1.68 READ168 (GitHub #24): the SQL predicate a reader that means "calls" adds over
 /// the call_edges alias AAlias -- `(<alias>.edge_kind IS NULL)` -- so a site that only takes a
@@ -5423,6 +5444,15 @@ end;
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+end;
+
+function SqlTablesDisplay(const ACsv: string): string;
+begin
+  var Parts: TArray<string>:= ACsv.Split([', ']);
+  if Length(Parts) <= SQL_TABLE_DISPLAY_CAP then
+    Exit(ACsv);
+  Result:= string.Join(', ', Copy(Parts, 0, SQL_TABLE_DISPLAY_CAP)) +
+    Format(' (+%d more)', [Length(Parts) - SQL_TABLE_DISPLAY_CAP]);
 end;
 
 function CallsOnlyEdgeSql(const AAlias: string; AHasEdgeKind: Boolean): string;

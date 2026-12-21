@@ -1,0 +1,12 @@
+# preprocess__run_expr	static+runtime labels; the retired runner's check labels; seed: the 2.1 R13 AGREE run
+defined(WIN64) with WIN64 defined -> true	static+runtime	1	
+defined(LINUX) with WIN64 defined -> false	static+runtime	1	
+defined(WIN64) and defined(UNICODE) both defined -> true	static+runtime	1	
+defined(WIN64) and defined(LINUX) -> false	static+runtime	1	
+not defined(LINUX) -> true	static+runtime	1	
+bare WIN64 -> true	static+runtime	1	
+bare LINUX -> false	static+runtime	1	
+CompilerVersion >= 37 (numeric=37) -> true	static+runtime	1	
+CompilerVersion >= 38 (numeric=37) -> false	static+runtime	1	
+(defined(LINUX) or defined(WIN64)) -> true	static+runtime	1	
+garbage @#$% -> false (conservative)	static+runtime	1	

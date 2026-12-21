@@ -65,10 +65,21 @@
     }
   ],
   "audience": "both",
+  "questions": [
+    {
+      "ask": "How do I adopt the existing ORM regions of a unit into the repository?",
+      "command": "drag-lint repo adopt-regions"
+    }
+  ],
+  "access": "cli-only",
+  "accessReviewed": {
+    "date": "2026-12-21",
+    "by": "ENGINE"
+  },
   "verified": {
-    "date": "2026-12-03",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "520896b237c5aff4a31e2cabaca0f0ebbd6f932f5d46c936eb53cf86fe5cb48a"
+    "build": "2.0.0",
+    "surfaceHash": "cec76f13261e8f909f7d472d5bb4fb2fb2759d688c08914ad0a3a95108c76142"
   }
 }

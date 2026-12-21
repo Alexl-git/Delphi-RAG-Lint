@@ -1,0 +1,12 @@
+# autofix__run_fix_stale_index_guard	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF04 AGREE run
+stale-guard: index exits 0	static+runtime	1	
+stale-guard: db built	static+runtime	1	
+stale-guard: shifted file has ` else` at the stale reference line 25	static+runtime	1	
+stale-guard: file differs from the original only in letter case (no corruption)	static+runtime	1	
+stale-guard: no identifier glued onto the '<*>' keyword	static+runtime	5	
+stale-guard: `if not Err then` still intact	static+runtime	1	
+stale-guard: bare `else` line still intact	static+runtime	1	
+stale-guard: `end.` still intact	static+runtime	1	
+stale-guard: glyActive still present at both sites (any casing)	static+runtime	1	
+stale-guard: the stale-position skip is reported	static+runtime	1	
+stale-guard: exit code 0	static+runtime	1	

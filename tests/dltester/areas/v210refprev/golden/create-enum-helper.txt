@@ -1,0 +1,71 @@
+file RpUnit.pas ansi crlf
+@@ -7,6 +7,16 @@
+ type
+   TRpColor = (rcRed, rcGreen, rcBlue);
+ 
++  TRpColorHelper = record helper for TRpColor
++    public
++      function ToByte: Byte;
++      function ToInteger: Integer;
++      function ToString: string;
++      class function FromByte(const AValue: Byte): TRpColor; static;
++      class function FromInteger(const AValue: Integer): TRpColor; static;
++      class function FromString(const AValue: string): TRpColor; static;
++  end;
++
+   TRpPoint = record
+     X: Integer;
+     Y: Integer;
+@@ -18,6 +28,52 @@
+ 
+ implementation
+ 
++uses System.TypInfo;
++
++{ TRpColorHelper }
++
++function TRpColorHelper.ToByte: Byte;
++begin
++  Result := Ord(Self);
++end;
++
++function TRpColorHelper.ToInteger: Integer;
++begin
++  Result := Ord(Self);
++end;
++
++class function TRpColorHelper.FromByte(const AValue: Byte): TRpColor;
++begin
++  case AValue of
++    Ord(rcRed): Result := rcRed;
++    Ord(rcGreen): Result := rcGreen;
++    Ord(rcBlue): Result := rcBlue;
++  else
++    Result := rcRed;
++  end;
++end;
++
++class function TRpColorHelper.FromInteger(const AValue: Integer): TRpColor;
++begin
++  case AValue of
++    Ord(rcRed): Result := rcRed;
++    Ord(rcGreen): Result := rcGreen;
++    Ord(rcBlue): Result := rcBlue;
++  else
++    Result := rcRed;
++  end;
++end;
++
++function TRpColorHelper.ToString: string;
++begin
++  Result := GetEnumName(TypeInfo(TRpColor), Ord(Self));
++end;
++
++class function TRpColorHelper.FromString(const AValue: string): TRpColor;
++begin
++  Result := TRpColor(GetEnumValue(TypeInfo(TRpColor), AValue));
++end;
++
+ procedure RpDead;
+ begin
+   Writeln('never called');

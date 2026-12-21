@@ -40,15 +40,23 @@ function isPageCurrent(page, db, exe) {
 // The page offers RAD Studio and VS Code for its source links; start with VS Code. No such choice: unchanged.
 function preselectVsCode(html) { return html.replace('<option value="vscode:', '<option selected value="vscode:'); }
 
-function failureText(result) {
-  const reason = /^(?:ERROR: )?explorer: ([^\r\n]*)/m.exec(result.out);
+// What the flow writes: Project Explorer by default; 2.2 adds the interactive graph page (lib\graphpage.js).
+const EXPLORER_KIND = {
+  verb: 'explorer', title: 'Project Explorer', progress: 'writing Project Explorer', ext: PAGE_EXT, since: '2.0',
+  argv: (db, out) => ['explorer', '--db', db, '--output', out], transform: preselectVsCode,
+};
+
+function failureText(result, kind) {
+  const k = kind || EXPLORER_KIND;
+  const reason = new RegExp('^(?:ERROR: )?' + k.verb + ': ([^\\r\\n]*)', 'm').exec(result.out);
   if (reason) return reason[1];
-  if (result.code === 2) return 'this engine is too old for Project Explorer. Version 2.0 or later is needed.';
+  if (result.code === 2 || (k !== EXPLORER_KIND && result.code === 3)) return 'this engine is too old for ' + k.title + '. Version ' + k.since + ' or later is needed.';
   return 'the engine ended with exit code ' + result.code + '. ' + result.out.trim();
 }
 
 // o: project, exe; run(argv, title) -> {code, out}; ask(text, buttons) -> the button or undefined; fail(text); open(file) -> false = refused
 async function openExplorer(o) {
+  const kind = o.kind || EXPLORER_KIND;
   const found = parseDb(await o.run(['resolve-dbs', '--project', o.project, '--json'], 'finding the index'), o.project);
   if (found.error) { o.fail(found.error); return; }
   const db = found.db;
@@ -71,15 +79,16 @@ async function openExplorer(o) {
     const r = await o.run(['index', '--project', o.project, '--db', db], 'updating the index of ' + name);
     if (r.code !== 0) { o.fail('the index of ' + name + ' could not be updated. ' + r.out.trim().slice(-500)); return; }
   }
-  const page = path.join(path.dirname(db), path.parse(db).name + PAGE_EXT);
+  const page = path.join(path.dirname(db), path.parse(db).name + kind.ext);
   if (!isPageCurrent(page, db, o.exe)) {
     const tmp = page + '.tmp'; // a stopped run must not leave half a page that looks current
-    const r = await o.run(['explorer', '--db', db, '--output', tmp], 'writing Project Explorer');
-    if (r.code !== 0) { o.fail(failureText(r)); return; }
-    fs.writeFileSync(tmp, preselectVsCode(fs.readFileSync(tmp, 'latin1')), 'latin1');
+    const r = await o.run(kind.argv(db, tmp), kind.progress);
+    if (r.code !== 0) { o.fail(failureText(r, kind)); return; }
+    if (kind.captureOut) fs.writeFileSync(tmp, r.out, 'latin1');
+    else if (kind.transform) fs.writeFileSync(tmp, kind.transform(fs.readFileSync(tmp, 'latin1')), 'latin1');
     fs.renameSync(tmp, page);
   }
   if (!await o.open(page)) o.fail('the browser did not open. The page is ' + page);
 }
 
-module.exports = { COMMAND, projectFrom, parseDb, changedFiles, isPageCurrent, preselectVsCode, failureText, openExplorer };
+module.exports = { COMMAND, EXPLORER_KIND, projectFrom, parseDb, changedFiles, isPageCurrent, preselectVsCode, failureText, openExplorer };

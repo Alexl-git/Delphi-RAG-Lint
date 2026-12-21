@@ -1,0 +1,14 @@
+# plugin__run_v152_FUSCOPE_menu	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\R14\scratch\seed\tests__plugin__run_v152_FUSCOPE_menu.ps1.log
+P0 the command table declares EditorParent	static+runtime	1	
+C1 the unit is in the .dpk and the .dproj	static+runtime	1	
+C2 four rows, captions in menu order	static+runtime	1	
+C3 the ids sort in menu order (the table sorts by Id)	static+runtime	1	
+C4 main menu: under drag-lint > Find Usages; editor: drag-lint > Find Usages	static+runtime	1	
+C5 the four clicks ask the panel in symbol / project / group / everywhere	static+runtime	1	
+E1 the editor menu nests an EditorParent row (own category + .Items)	static+runtime	1	
+E2 the registry path names the editor submenu	static+runtime	1	
+F1 the panel has the four-scope combo	static+runtime	1	
+F2 the dock tab's width switch is the scope switch	static+runtime	1	
+F3 the CLI query passes --scope and the caret	static+runtime	1	
+F4 the LSP query is scoped	static+runtime	1	
+F5 Find Usages from the menu / Ctrl+Alt+F binds at the caret	static+runtime	1	

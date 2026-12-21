@@ -2,7 +2,7 @@
   PipeModLayout.ps1 -- dot-source it. The ONE description of where the data modules (1.67 PIPEMOD, SPEC-PIPEMOD
   sections 5.6 and 9) live beside an engine, and the checks every staging / packing / installer step runs on it.
 
-    <engine dir>\modules\dl-data-<kind>.exe        PE32+ (x64)  firebird, csv
+    <engine dir>\modules\dl-data-<kind>.exe        PE32+ (x64)  firebird, csv, excel
     <engine dir>\modules\x86\dl-data-paradox.exe   PE32  (x86)  BDE is 32-bit only
 
   dl-data-fake.exe is TEST-ONLY: never staged, packed or installed. Engine discovery (SPEC 5.6) probes exactly these two
@@ -23,6 +23,7 @@
 $script:PipeModShipped = @(
   [pscustomobject]@{ Kind = 'firebird'; Platform = 'Win64'; Machine = 'x64'; Rel = 'modules\dl-data-firebird.exe' }
   [pscustomobject]@{ Kind = 'csv';      Platform = 'Win64'; Machine = 'x64'; Rel = 'modules\dl-data-csv.exe' }
+  [pscustomobject]@{ Kind = 'excel';    Platform = 'Win64'; Machine = 'x64'; Rel = 'modules\dl-data-excel.exe' }
   [pscustomobject]@{ Kind = 'paradox';  Platform = 'Win32'; Machine = 'x86'; Rel = 'modules\x86\dl-data-paradox.exe' }
 )
 $script:PipeModTestOnly = 'dl-data-fake'

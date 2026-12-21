@@ -36,20 +36,29 @@ type
     /// <summary>graph --with-docs: documents outside the index, already resolved against the same index; nil = none.
     /// The caller owns it; it is read during Create only.</summary>
     Docs: TDocLinks;
+    /// <summary>graph --communities: lower-case unit name -> community id; nil = no community field. A node whose unit is not in it
+    /// (an external or a document node, an unlinked unit) gets -1. The caller owns it; it is read while rendering.</summary>
+    Communities: TDictionary<string, Integer>;
+    /// <summary>2.2 (G15): True adds the rationale notes (NOTE / WHY / HACK / TODO comments) as nodes linked to the code they explain.</summary>
+    Rationale: Boolean;
+    /// <summary>True masks secret-looking tokens in the note text; a comment holding DL:UNMASK is kept as written.</summary>
+    RationaleMask: Boolean;
+    /// <summary>The most notes to draw (rationale class first); 0 = all. A cap that drops notes is said on the error output.</summary>
+    RationaleMax: Integer;
   end;
 
   /// <summary>One loaded graphify export: read the index once, then write the document as often as needed.</summary>
   /// <remarks>
   /// Not thread-safe. Holds nodes and links in memory, no connection after Create returns.
   /// <!-- drag-lint:auto BEGIN -->
-  /// <para>Used by: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+  /// <para>Used by: DRagLint.CLI.Graph.RenderedDocument (DRagLint.CLI.Graph.pas) ?, DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
   /// <para>Used in units: DRagLint.CLI.Graph</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
   TGraphifyExport = class  // dl:ok high-response@7d00 -- one job, one document: each loader reads one table into the node and link lists that only this class sees
   strict private
     type
-      TRelation = (grImports, grInherits, grContains, grMethod, grCaseOf, grCalls, grReferences);
+      TRelation = (grImports, grInherits, grContains, grMethod, grCaseOf, grCalls, grReferences, grRationaleFor);
       { Weakest first: the strongest site decides what a link says. }
       TConfidence = (gcAmbiguous, gcInferred, gcExtracted);
       TNode = record
@@ -61,6 +70,11 @@ type
         Line: Integer;
         IsDocument: Boolean;
         IsExternal: Boolean;
+        IsRationale: Boolean;
+        Marker: string;      { rationale node: NOTE, WHY ... }
+        MarkerClass: string; { rationale | work }
+        NoteText: string;
+        AnchorKind: string;
       end;
       TSite = record
         Confidence: TConfidence;
@@ -121,6 +135,8 @@ type
       FUnresolvedCalls: Integer;
       FLibraryCalls: Integer;
       FSelfLinks: Integer;
+      FRationaleCount: Integer;
+      FWorkCount: Integer;
       FDocCounts: string;   { graph --with-docs: TDocLinks.CountsJson; '' = no documents asked }
     function NewId(const pText: string): string;
     function AddNode(const pNode: TNode): Integer;
@@ -146,9 +162,11 @@ type
     procedure LinkIndirect;
     procedure LoadDocuments(pConn: TFDConnection);
     procedure LoadDocLinks;
+    procedure LoadRationale(pConn: TFDConnection);
     procedure SelectAndSort;
     function HeaderJson: string;
-    class function NodeJson(const pNode: TNode): string; static;
+    function CommunityOf(const pNode: TNode): Integer;
+    function NodeJson(const pNode: TNode): string;
     function LinkJson(const pLink: TLink): string;
   public
     /// <summary>Reads the index.</summary>
@@ -158,14 +176,14 @@ type
     /// FireDAC raises when the file is not a drag-lint index.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
-    /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadCalls, DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments, DRagLint.Report.Graphify.TGraphifyExport.LoadFiles, DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage, DRagLint.Report.Graphify.TGraphifyExport.LoadIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadSymbols, DRagLint.Report.Graphify.TGraphifyExport.LoadUses, DRagLint.Report.Graphify.TGraphifyExport.SelectAndSort, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
+    /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadCalls, DRagLint.Report.Graphify.TGraphifyExport.LoadDocLinks, DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments, DRagLint.Report.Graphify.TGraphifyExport.LoadFiles, DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage, DRagLint.Report.Graphify.TGraphifyExport.LoadIndirect, DRagLint.Report.Graphify.TGraphifyExport.LoadSymbols, DRagLint.Report.Graphify.TGraphifyExport.LoadUses, DRagLint.Report.Graphify.TGraphifyExport.SelectAndSort, DRagLint.Storage.FileMembership.ConnectReadOnly, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0</para>
     /// <para>constructor</para>
     /// <para>Touches: file system</para>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LinkIndirect"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadCalls"/>
+    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadDocLinks"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadDocuments"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadFiles"/>
-    /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LoadHeritage"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     constructor Create(const pDbPath: string; const pOptions: TGraphifyOptions);
@@ -176,7 +194,7 @@ type
     /// <remarks>
     /// Repeatable: every call emits the same text, so it serves as a TTextSource.
     /// <!-- drag-lint:auto BEGIN -->
-    /// <para>Called from: DRagLint.CLI.Graph.WriteGraphify (DRagLint.CLI.Graph.pas)</para>
+    /// <para>Called from: DRagLint.CLI.Graph.RenderedDocument (DRagLint.CLI.Graph.pas)</para>
     /// <para>Calls: DRagLint.Report.Graphify.TGraphifyExport.HeaderJson, DRagLint.Report.Graphify.TGraphifyExport.LinkJson, DRagLint.Report.Graphify.TGraphifyExport.NodeJson, pEmit, System.Generics.Collections.TList.GetItem</para>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.HeaderJson"/>
     /// <seealso cref="DRagLint.Report.Graphify.TGraphifyExport.LinkJson"/>
@@ -206,6 +224,7 @@ uses
   FireDAC.Stan.Param,
   FireDAC.DApt,
   DRagLint.Core.Model,
+  DRagLint.Graph.Rationale,
   DRagLint.Query.TextNodes,
   DRagLint.Report.HealthStore,
   DRagLint.Storage.FileMembership;
@@ -219,7 +238,8 @@ const
   RELATION_BITS = 4;
   FIRST_SUFFIX = 2;
   LAST_ASCII = #126;
-  RELATION_NAMES: array[0..6] of string = ('imports', 'inherits', 'contains', 'method', 'case_of', 'calls', 'references');
+  RELATION_NAMES: array[0..7] of string = ('imports', 'inherits', 'contains', 'method', 'case_of', 'calls', 'references',
+    'rationale_for');
   CONFIDENCE_NAMES: array[0..2] of string = ('AMBIGUOUS', 'INFERRED', 'EXTRACTED');
   UNIT_KINDS: array[0..3] of string = ('unit', 'program', 'package', 'library');
   CLASS_KINDS: array[0..2] of string = ('class', 'interface', 'record');
@@ -397,6 +417,7 @@ begin
     LinkIndirect;
     LoadDocuments(Conn);
     LoadDocLinks;
+    if FOptions.Rationale then LoadRationale(Conn);
   finally
     Query.Free;
     Conn.Free;
@@ -831,6 +852,37 @@ begin
   end;
 end;
 
+{ 2.2 (G15): one node per note (file_type rationale), a rationale_for link to the symbol its comment is anchored to: its own
+  node, else its nearest exported owner's, else its file's (at unit level always the file). Every link is EXTRACTED: the
+  anchor is a stored fact of the index. }
+procedure TGraphifyExport.LoadRationale(pConn: TFDConnection);
+begin
+  var CapNote: string;
+  var Notes: TRationaleNotes:= LoadRationaleNotes(pConn, FOptions.RationaleMask, FOptions.RationaleMax, CapNote);
+  if CapNote <> '' then Writeln(ErrOutput, CapNote);
+  for var Note: TRationaleNote in Notes do
+  begin
+    var Target: Integer:= if Note.AnchorSymbol <> 0 then NodeOfSymbol(Note.AnchorSymbol) else -1;
+    if Target < 0 then Target:= NodeOfFile(Note.FileId);
+    if Target < 0 then Continue;
+    var Node: TNode:= Default(TNode);
+    Node.Path:= FNodes[Target].Path;
+    Node.Id:= NewId(Format('%s/rationale/l%d', [Node.Path, Note.Line]));
+    Node.Caption:= ShortCaption(Note.Text);
+    Node.QName:= FNodes[Target].QName;
+    Node.Kind:= 'rationale';
+    Node.Line:= Note.Line;
+    Node.IsRationale:= True;
+    Node.Marker:= Note.Marker;
+    Node.MarkerClass:= Note.MarkerClass;
+    Node.NoteText:= Note.Text;
+    Node.AnchorKind:= Note.AnchorKind;
+    var At: Integer:= AddNode(Node);
+    AddLink(At, Target, grRationaleFor, SiteAt(Note.Line, WORD_CERTAIN));
+    if Note.MarkerClass = 'work' then Inc(FWorkCount) else Inc(FRationaleCount);
+  end;
+end;
+
 { Applies the name filter, then fixes the order: nodes by id, links by the ids of their ends and the relation. }
 procedure TGraphifyExport.SelectAndSort;
 begin
@@ -879,7 +931,7 @@ begin
   SetLength(Counts, Length(RELATION_NAMES));
   for var At: Integer in FLinkOrder do Inc(Counts[Ord(FLinks[At].Relation)]);
   var Relations: TArray<string>;
-  for var i: Integer:= 0 to High(RELATION_NAMES) do Relations:= Relations + [Format('"%s":%d', [RELATION_NAMES[i], Counts[i]])];
+  for var i: Integer:= 0 to High(RELATION_NAMES) - (if FRationaleCount + FWorkCount = 0 then 1 else 0) do Relations:= Relations + [Format('"%s":%d', [RELATION_NAMES[i], Counts[i]])];
   var IsUnit: Boolean:= FOptions.Level = glUnit;
   Result:= Format('{"schema_version":%d,"drag_lint":{"format":"drag-lint.graphify/1","project":%s,"level":"%s","filter":%s,' +
     '"newest_source":%s,"fingerprint":"%s","node_count":%d,"link_count":%d,"relations":{%s},',
@@ -891,17 +943,28 @@ begin
     (if IsUnit then '"type","routine","enum_value",' else '') +
     (if FOptions.WithMembers and not IsUnit then '' else '"field","property",') + '"local_var","param","const","var"],' +
     (if FDocCounts = '' then '' else '"doc_links":' + FDocCounts + ',') +
+    (if FRationaleCount + FWorkCount = 0 then '' else Format('"rationale":{"rationale":%d,"work":%d},', [FRationaleCount, FWorkCount])) +
     Format('"no_link":{"unresolved_calls":%d,"library_calls":%d,"unresolved_uses":%d,"unresolved_ancestors":%d}}}',
     [FUnresolvedCalls, FLibraryCalls, FUnresolvedUses, FUnresolvedAncestors]);
 end;
 
-class function TGraphifyExport.NodeJson(const pNode: TNode): string;
+function TGraphifyExport.NodeJson(const pNode: TNode): string;
 begin
   Result:= '{"id":' + Quoted(pNode.Id) + ',"label":' + Quoted(pNode.Caption) + ',"file_type":"' +
-    (if pNode.IsDocument then 'document' else 'code') + '","source_file":' + Quoted(pNode.Path) +
+    (if pNode.IsRationale then 'rationale' else if pNode.IsDocument then 'document' else 'code') + '","source_file":' + Quoted(pNode.Path) +
     (if pNode.Line > 0 then ',"source_location":"L' + IntToStr(pNode.Line) + '"' else '') +
     (if pNode.IsExternal then ',"external":true,"pascal_external":true' else '') +
-    ',"dl_kind":' + Quoted(pNode.Kind) + ',"dl_qname":' + Quoted(pNode.QName) + '}';
+    ',"dl_kind":' + Quoted(pNode.Kind) + ',"dl_qname":' + Quoted(pNode.QName) +
+    (if pNode.IsRationale then ',"dl_marker":' + Quoted(pNode.Marker) + ',"dl_marker_class":' + Quoted(pNode.MarkerClass) +
+      ',"dl_text":' + Quoted(pNode.NoteText) + ',"dl_anchor":' + Quoted(pNode.AnchorKind) else '') +
+    (if FOptions.Communities = nil then '' else ',"community":' + IntToStr(CommunityOf(pNode))) + '}';
+end;
+
+{ The community of the unit a node lies in; -1 = none (see TGraphifyOptions.Communities). }
+function TGraphifyExport.CommunityOf(const pNode: TNode): Integer;
+begin
+  if (pNode.IsDocument or pNode.IsExternal or not FOptions.Communities.TryGetValue(ChangeFileExt(ExtractFileName(pNode.Path.Replace('/', '\')), '').ToLowerInvariant, Result)) then
+    Result:= -1;
 end;
 
 { dl_qname = the qualified name of the target. }

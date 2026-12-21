@@ -1,0 +1,11 @@
+# lint-project__assert-side-effect__run_assert_side_effect	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF13 AGREE run
+c0 OFF by default	static+runtime	1	
+c0b run 1 is real (findings overall)	static+runtime	1	
+c1 exactly five findings	static+runtime	1	
+c2 Pop with p0	static+runtime	1	
+c3 Bump with s	static+runtime	1	
+c4 NextId with g	static+runtime	1	
+c5 wrapped message argument	static+runtime	1	
+c5b parenless call	static+runtime	1	
+c6 witness names GNext	static+runtime	1	
+c7 controls silent	static+runtime	1	

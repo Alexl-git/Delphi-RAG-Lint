@@ -31,7 +31,7 @@ unit DRagLint.Charts.AskVerb;
 interface
 
 uses
-  DRagLint.Charts.ReportHeader, DRagLint.Charts.Producer;
+  DRagLint.Charts.ReportHeader, DRagLint.Charts.Producer, DRagLint.Ai.Credentials, DRagLint.Ai.Describe;
 
 const
   /// <summary>Exit code: answered.</summary>
@@ -91,6 +91,8 @@ type
     Since        : string;
     /// <summary>--min-support, as typed: change-coupling's minimum shared commits.</summary>
     MinSupport   : string;
+    /// <summary>--coverage-db: risk's index that holds the imported coverage and test results (the test project's); '' = --db.</summary>
+    CoverageDb   : string;
     /// <summary>--out-root: where the bundle folder is made; '' = %TEMP%\drag-lint-reports.</summary>
     OutRoot      : string;
     /// <summary>--pairs-file: the report-pairs.json; '' = ResolveReportPairsFile.</summary>
@@ -104,6 +106,16 @@ type
     Plain        : Boolean;
     /// <summary>--open: open the bundle's index.html.</summary>
     Open         : Boolean;
+    /// <summary>--describe: after the chart is drawn, add a labelled AI description (aiDescribe must be on in settings.json).</summary>
+    Describe     : Boolean;
+    /// <summary>--describe-dry-run: print exactly what would be sent to the model and where; send and write nothing.</summary>
+    DescribeDryRun: Boolean;
+    /// <summary>The model transport; nil = the real OpenAI-compatible HTTP one. Not a command-line flag (tests set it).</summary>
+    DescribeTransport: IAiTransport;
+    /// <summary>The credential store; nil = Windows Credential Manager. Not a command-line flag (tests set it).</summary>
+    DescribeStore: IAiCredentialStore;
+    /// <summary>The settings.json holding aiDescribe; '' = %APPDATA%\drag-lint\settings.json. Not a command-line flag (tests set it).</summary>
+    SettingsPath : string;
     /// <summary>--resolve-only: print the indexes it would use and stop.</summary>
     ResolveOnly  : Boolean;
     /// <summary>--help / -h.</summary>
@@ -228,7 +240,7 @@ uses
   , DRagLint.Core.CliError  // dl:unit DRagLint.Core.CliError accepted -- the stale-index reason constant travels with CliErrorLine, which formats it
   , DRagLint.Charts.DocInsight, DRagLint.Charts.Render
   , DRagLint.Charts.Question
-  , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs
+  , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
   ;
 
 const
@@ -264,7 +276,9 @@ begin
     '         [--depth N] [--cap N] [--surface-cap N] [--control <C>] [--max-rows N]',
     '         [--mode write|read|both|density|severity|full|data-flow]   (who-writes / who-reads; findings-map; round-trip: which picture)',
     '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
+    '         [--coverage-db <idx>]   (risk: the index that holds import-coverage / import-tests, the test project''s)',
     '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]',
+    '         [--describe] [--describe-dry-run]   (an opt-in, labelled AI paragraph beside the chart; off unless aiDescribe.enabled; see drag-lint describe)',
     '  <question>: ' + string.Join(', ', QuestionIds),
     '  --question <id>: the same as the positional <question>.',
     '  Default output: the DocInsight /// <remarks> block; --plain: the plain answer (header, COMMAND, BUNDLE, INDEX, text).',
@@ -276,15 +290,15 @@ end;
 type
   { Every flag `ask` takes; FLAG_NAMES spells them. }
   TAskFlag = (afQuestion, afTarget, afTo, afProject, afIn, afDb, afServerDb, afSqlDb, afCounterpartDb, afControl,
-    afMode, afDepth, afCap, afSurfaceCap, afMaxRows, afSince, afMinSupport, afOutRoot, afPairsFile, afAllowStale, afPlain, afOpen,
-    afResolveOnly, afHelp, afHelpShort);
+    afMode, afDepth, afCap, afSurfaceCap, afMaxRows, afSince, afMinSupport, afCoverageDb, afOutRoot, afPairsFile, afAllowStale, afPlain, afOpen,
+    afDescribe, afDescribeDryRun, afResolveOnly, afHelp, afHelpShort);
 
 const
   FLAG_NAMES: array[TAskFlag] of string = ('--question', '--target', '--to', '--project', '--in', '--db', '--server-db',
-    '--sql-db', '--counterpart-db', '--control', '--mode', '--depth', '--cap', '--surface-cap', '--max-rows', '--since', '--min-support', '--out-root',
-    '--pairs-file', '--allow-stale', '--plain', '--open', '--resolve-only', '--help', '-h');
+    '--sql-db', '--counterpart-db', '--control', '--mode', '--depth', '--cap', '--surface-cap', '--max-rows', '--since', '--min-support', '--coverage-db', '--out-root',
+    '--pairs-file', '--allow-stale', '--plain', '--open', '--describe', '--describe-dry-run', '--resolve-only', '--help', '-h');
   INT_FLAGS = [afDepth, afCap, afSurfaceCap, afMaxRows, afMinSupport];
-  SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afResolveOnly, afHelp, afHelpShort];
+  SWITCH_FLAGS = [afAllowStale, afPlain, afOpen, afDescribe, afDescribeDryRun, afResolveOnly, afHelp, afHelpShort];
 
 function FindFlag(const pText: string; out pFlag: TAskFlag): Boolean;
 begin
@@ -304,6 +318,8 @@ begin
     afAllowStale : pArgs.AllowStale:= True;
     afPlain      : pArgs.Plain:= True;
     afOpen       : pArgs.Open:= True;
+    afDescribe   : pArgs.Describe:= True;
+    afDescribeDryRun: pArgs.DescribeDryRun:= True;
     afResolveOnly: pArgs.ResolveOnly:= True;
   else
     pArgs.Help:= True;
@@ -330,6 +346,7 @@ begin
     afMaxRows      : pArgs.MaxRows:= pValue;
     afSince        : pArgs.Since:= pValue;
     afMinSupport   : pArgs.MinSupport:= pValue;
+    afCoverageDb   : pArgs.CoverageDb:= pValue;
     afOutRoot      : pArgs.OutRoot:= pValue;
   else
     pArgs.PairsFile:= pValue;
@@ -403,6 +420,7 @@ begin
   AddArg(Result, 'MaxRows', pArgs.MaxRows);
   AddArg(Result, 'Since', pArgs.Since);
   AddArg(Result, 'MinSupport', pArgs.MinSupport);
+  AddArg(Result, 'CoverageDb', if pArgs.CoverageDb <> '' then ExpandFileName(pArgs.CoverageDb) else '');
 end;
 
 function AnswerLines(const pText: string): TArray<string>;
@@ -637,6 +655,21 @@ begin
   if Trim(pArgs.Target) = '' then
     raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, 'name the target: --target <T>');
 
+  var DescribeCtx:= Default(TAiDescribeContext);
+  if pArgs.Describe or pArgs.DescribeDryRun then
+  begin
+    { the settings are read BEFORE any work: off (the default) writes nothing and exits 2 naming the setting }
+    var SettingsError: string;
+    DescribeCtx.Settings:= LoadAiDescribeSettings(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, SettingsError);
+    DescribeCtx.Transport:= pArgs.DescribeTransport;
+    DescribeCtx.Store:= pArgs.DescribeStore;
+    if SettingsError <> '' then
+      raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, SettingsError);
+    var Refusal:= AiDescribeRefusal(DescribeCtx.Settings);
+    if (Refusal <> '') and not pArgs.DescribeDryRun then
+      raise EAskStop.CreateCode(ASK_VERB_EXIT_SETUP, '--describe: ' + Refusal);
+  end;
+
   R:= Default(TAskRun);
   R.Args:= pArgs;
   R.Args.Question:= Id;
@@ -682,6 +715,21 @@ begin
   var Shown:= if (Id = Q_PATH) and (pArgs.ToRoutine <> '') then pArgs.Target + ' -> ' + pArgs.ToRoutine else pArgs.Target;
   for var L in FormatAskAnswer(Id, Shown, Prod.Text, pArgs.Plain, Now) do pOut(L);
   Result:= ASK_VERB_EXIT_ANSWERED;
+  if (pArgs.Describe or pArgs.DescribeDryRun) and (Prod.BundlePath <> '') then
+  begin
+    var Problems: TArray<string>:= [];
+    var Code:= DescribeBundle(Prod.BundlePath, DescribeCtx, pArgs.DescribeDryRun,
+      procedure(pLine: string)
+      begin
+        pOut(pLine);
+      end,
+      procedure(pLine: string)
+      begin
+        Problems:= Problems + [pLine];
+      end);
+    if Code <> AI_EXIT_OK then
+      raise EAskStop.CreateCode(Code, string.Join(CRLF, Problems));
+  end;
 end;
 
 function RunAsk(const pArgs: TAskVerbArgs; const pProducer: IReportProducer;

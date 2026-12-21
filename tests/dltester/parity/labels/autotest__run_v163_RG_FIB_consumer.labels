@@ -1,0 +1,33 @@
+# autotest__run_v163_RG_FIB_consumer	runtime labels (2.1 PSF10); runner output captured on the private engine, twin DLT.T4e10.V163RgFibConsumer
+A0 FibTests.dpr builds	runtime	1	
+A1 unit tests: SUMMARY present, fail=0, exit 0	runtime	1	
+B1 restore of the schema-8 fixture	runtime	1	
+B2 backup gives the fixture back byte for byte bar #DLREPO 12, META_VALUE=12 and the empty DL_DATASET_HOMES, DL_FIELD_PROVENANCE and DL_GRID_VIEW_EVENTS trailers (FIB_VERSION kept)	runtime	1	
+B3 positive control: the fixture carries three FIB_VERSION lines	runtime	1	
+C1 gen-fib-consumer writes 8 units + 4 forms (exit 0 each)	runtime	1	
+C2 two runs give identical bytes (12 files)	runtime	1	
+C3 every file is 7-bit ASCII with CRLF	runtime	1	
+C4 repo check-const: every consumer is current	runtime	1	
+C5 dcc32: the probe compiles against the 8 generated units	runtime	1	
+C6 dcc32: the probe exits 0 (every self-check ok)	runtime	1	
+C7 dcc32: probe output equals probe-expected.txt (8 lines)	runtime	1	
+C5 dcc64: the probe compiles against the 8 generated units	runtime	1	
+C6 dcc64: the probe exits 0 (every self-check ok)	runtime	1	
+C7 dcc64: probe output equals probe-expected.txt (8 lines)	runtime	1	
+D1 no --table -> exit 2	runtime	1	
+D2 DL_META (not a FIB$ table) -> exit 2	runtime	1	
+D3 unknown table -> exit 2	runtime	1	
+D4 bad --mode -> exit 2	runtime	1	
+D5 --unit not an identifier -> exit 2	runtime	1	
+D6 no --output -> exit 2	runtime	1	
+D7 missing output folder -> exit 2	runtime	1	
+D8 dfm with --unit other than the file name -> exit 2	runtime	1	
+D9 no refused call wrote a file	runtime	1	
+D10 missing repository -> exit 1	runtime	1	
+E0 the scratch FIB$ database exists	runtime	1	
+E1 repo import-fb exits 0	runtime	1	
+E2 DL_FIELDS_INFO T1|F1 FIB_VERSION=4	runtime	1	
+E3 DL_FIELDS_INFO T1|F2 (FIB$VERSION NULL) has no FIB_VERSION	runtime	1	
+E4 DL_DATASETS_INFO 1 FIB_VERSION=6	runtime	1	
+E5 DL_ERROR_MESSAGES INTEG_1 FIB_VERSION=9	runtime	1	
+E6 DL_ENUMVALUES imported (1 row)	runtime	1	

@@ -1,0 +1,51 @@
+# plugin__run_index_job	static+runtime labels; the retired runner's check labels; seed: the 2.1 R10 AGREE run
+1a it is an incremental project index	static+runtime	1	
+1b and it is NOT a rebuild	static+runtime	1	
+1c the project file is the target, not the saved file	static+runtime	1	
+1d the db is passed explicitly	static+runtime	1	
+1e the platform is passed when known	static+runtime	1	
+2a an unknown platform is left out entirely	static+runtime	1	
+2b POSITIVE CONTROL: the rest of the command survives	static+runtime	1	
+3 every path with a space is quoted	static+runtime	1	
+4a the key names the database	static+runtime	1	
+4b two saves in the same project collapse to ONE job	static+runtime	1	
+4c POSITIVE CONTROL: a different project does NOT collapse	static+runtime	1	
+5a the job carries the incremental command line	static+runtime	1	
+5b it coalesces on the database	static+runtime	1	
+5c it has a bounded timeout	static+runtime	1	
+5d the key is non-empty	static+runtime	1	
+5e it is titled for the status bar	static+runtime	1	
+5f it is not streaming -- no progress marquee on every save	static+runtime	1	
+6a POSITIVE CONTROL: a unique owner is the target	static+runtime	1	
+6b ... with no refusal reason	static+runtime	1	
+6c no owner -> nothing is written, whatever DB is to hand	static+runtime	1	
+6d ... and the reason names the project	static+runtime	1	
+6e two claimants -> refuse, never choose	static+runtime	1	
+6f ... and the reason says so	static+runtime	1	
+6g no active project -> nothing is written	static+runtime	1	
+6h ... and the reason says so	static+runtime	1	
+6i a unique match with a blank DB is still a refusal	static+runtime	1	
+7a POSITIVE CONTROL: a save with no project DB still yields a job	static+runtime	1	
+7b it is a reindex job (GReindexDoneHook re-lints after it)	static+runtime	1	
+7c it indexes the SAVED FILE into the given DB, deep	static+runtime	1	
+7d it is NOT a project or rebuild run	static+runtime	1	
+7e it coalesces (non-empty key)	static+runtime	1	
+7f it has the bounded index timeout	static+runtime	1	
+7g it names the file for the status bar	static+runtime	1	
+7h a re-save of the same file collapses (case-insensitive)	static+runtime	1	
+7i POSITIVE CONTROL: a different file does NOT collapse	static+runtime	1	
+7j it never collides with the project key for the same DB	static+runtime	1	
+7k a >1024-char command line is carried whole	static+runtime	1	
+9a POSITIVE CONTROL: a queued project job -> project action	static+runtime	1	
+9b a queued job wins over a fallback DB	static+runtime	1	
+9c no job, a covering DB -> per-file fallback	static+runtime	1	
+9d no job and no covering DB -> nothing started	static+runtime	1	
+9e only sraNone suppresses the message	static+runtime	1	
+8a the save job is a jkReindex, so GReindexDoneHook re-lints it	static+runtime	1	
+8b ... and carries no OnDone of its own (the hook is the one re-lint path)	static+runtime	1	
+8c POSITIVE CONTROL: Assigned(OnDone) can be true on a job	static+runtime	1	
+9a exit 2 + lock refusal text -> "index busy ... the next save retries", not "failed" (148 XP3: nothing retries by itself)	static+runtime	1	
+9b the finishing-lock variant is busy too	static+runtime	1	
+9c POSITIVE CONTROL: exit 2 without the lock text is a failure	static+runtime	1	
+9d exit 0 is done	static+runtime	1	
+9e exit 3 keeps its code	static+runtime	1	

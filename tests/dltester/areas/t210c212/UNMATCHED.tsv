@@ -1,0 +1,44 @@
+lint-project__ref-type-rules__run_ref_type_rules	<*> fires on exactly the TRIGGER-<*> lines		0
+lint-project__ref-type-rules__run_ref_type_rules	<*> has a trigger and a control in the fixture		0
+lint-project__ast-f1-operands__run_ast_f1_operands	<*> fires on exactly the TRIGGER-<*> lines		0
+lint-project__ast-f1-operands__run_ast_f1_operands	<*> has a trigger and a control in the fixture		0
+lint-project__ast-f1-operands__run_ast_f1_operands	no ref_types table: <*> answers no TRIGGER line		0
+lint-project__ast-f1-operands__run_ast_f1_operands	no index: <*> answers no TRIGGER line		0
+lint-project__ast-f1-operands__run_ast_f1_operands	today's logic stands <*>: TODAY-FLOAT still fires		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: cross-unit fixture FIRES enum-helper-separate-units		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: message names the helper unit (ModeHelperUnit)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: message names the enum unit (Mode)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: message names the helper type (TModeHelper)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: message names the enum type (TMode)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-project: cross-unit fixture FIRES enum-helper-separate-units		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: same-unit fixture -> NO enum-helper-separate-units finding		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-project: same-unit fixture -> NO enum-helper-separate-units finding		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: genuine TMode/TModeHelper pair still FIRES (identity match preserved)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: unrelated ModeUnrelated.pas TMode produces NO finding (symbol-id match kills the FP)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-all: exactly 1 finding total (genuine pair only, no FP duplicate)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-project: unrelated ModeUnrelated.pas TMode produces NO finding		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	lint-project: exactly 1 finding total (genuine pair only, no FP duplicate)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	catalog: enum-helper-separate-units is registered		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	catalog: enum-helper-separate-units is ON by default (default_enabled=true)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	BARE lint-all (no config/disable) FIRES enum-helper-separate-units (ON by default at runtime)		0
+lint-project__enum-helper-separate-units__run_enum_helper_separate_units	BARE lint-project (no config/disable/--rule) FIRES enum-helper-separate-units (ON by default at runtime)		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4: a uses-fragment include reports no parser-error / syntax-error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 control: a real syntax error in an include used as code still reports both rules		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 control: a fragment included in a uses clause AND as code still reports both rules		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 index: the fragment progress line was printed (shape)		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 index: no DIAG parse error for a uses-fragment include		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 index: the fragment counts 0 errors on its progress line		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 index control: an include used as code keeps its DIAG parse error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 index control: a fragment also included as code keeps its DIAG parse error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 lint <file>: a uses-fragment include reports no parser-error / syntax-error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 lint <file> control: an include used as code still reports both rules		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M4 lint <file> control: a fragment also included as code still reports both rules		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order (shape): fragorder walks the fragment before its host		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order (shape): fragordboth walks the uses host before the code host		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order: a fragment walked before its host has no DIAG parse error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order: ... and counts 0 errors on its progress line		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order control: an include walked before its CODE host keeps its DIAG parse error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order: a fragment a LATER host includes as code keeps its DIAG parse error		0
+lint-project__cycle-edge-in-include__run_include_false_positives	order (agreement): lint-all reports that fragment too		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M3: UnB (references TUnRec from the include of UnA) is not flagged		0
+lint-project__cycle-edge-in-include__run_include_false_positives	M3 control: UnC (uses UnA, references nothing) is still flagged		0

@@ -1,0 +1,8 @@
+V the fixture index was built	static+runtime	1	
+B1 uA (Windows, Graphics) BBitmap.Free: System.TObject.Free rows=2 [call rcv=BBitmap ext=System.TObject.Free] [member-access rcv=BBitmap ext=System.TObject.Free]	runtime	1	
+B5 uA BBitmap.Canvas: Vcl.Graphics.TBitmap.Canvas rows=1 [member-access rcv=BBitmap ext=Vcl.Graphics.TBitmap.Canvas]	runtime	1	
+B6 uA BBitmap.Canvas.Lock (chain head, pending step): Vcl.Graphics.TCustomCanvas.Lock rows=2 [call rcv=BBitmap.Canvas ext=Vcl.Graphics.TCustomCanvas.Lock] [member-access rcv=BBitmap.Canvas ext=Vcl.Graphics.TCustomCanvas.Lock]	runtime	1	
+G3 uA FPlain: TList (no generic args): System.Classes.TList.Add rows=2 [call rcv=FPlain ext=System.Classes.TList.Add] [member-access rcv=FPlain ext=System.Classes.TList.Add]	runtime	1	
+B2 uB (Graphics, Windows) B.bmWidth: Winapi.Windows.tagBITMAP.bmWidth rows=1 [member-access rcv=B ext=Winapi.Windows.tagBITMAP.bmWidth]	runtime	1	
+B3 uC interface field FBmp (impl uses not visible): System.TObject.Free rows=2 [call rcv=FBmp ext=System.TObject.Free] [member-access rcv=FBmp ext=System.TObject.Free]	runtime	1	
+B4 uC implementation local L: Winapi.Windows.tagBITMAP.bmWidth rows=1 [member-access rcv=L ext=Winapi.Windows.tagBITMAP.bmWidth]	runtime	1	

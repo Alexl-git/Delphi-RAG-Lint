@@ -17,7 +17,40 @@
     {
       "type": "cli",
       "verb": "metrics",
-      "example": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json"
+      "example": "drag-lint metrics --db <db> --level routine --in <file> --top 0 --json",
+      "usage": "drag-lint metrics --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]",
+      "flags": [
+        {
+          "name": "--db",
+          "arg": "<db>"
+        },
+        {
+          "name": "--level"
+        },
+        {
+          "name": "--in",
+          "arg": "<path prefix>"
+        },
+        {
+          "name": "--top",
+          "arg": "<n>"
+        },
+        {
+          "name": "--save"
+        },
+        {
+          "name": "--trend"
+        },
+        {
+          "name": "--halstead"
+        },
+        {
+          "name": "--duplication"
+        },
+        {
+          "name": "--json"
+        }
+      ]
     }
   ],
   "audience": "both",
@@ -28,9 +61,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-27",
+    "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "1.56.0-alpha",
-    "surfaceHash": "ef0ba6e61e926594bb7c2e1e71fa5a0ee7b2e766c5f2585ab1521461310875d7"
+    "build": "2.0.0",
+    "surfaceHash": "75084be492756d82309c90616702603c275a66ea74b356838874fe953f1044f9"
   }
 }

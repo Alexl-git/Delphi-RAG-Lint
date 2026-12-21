@@ -196,6 +196,14 @@ begin
   Result:= Default(TGateOutcome);
   GGateVerb:= if pReq.Verb <> '' then pReq.Verb else GGateVerb;
   GRsVars  := pReq.RsVars;
+  { 2.2 D07: a new file that exists refuses before the scratch build (ApplyGated checks it again, on the same terms) }
+  for var F in pReq.NewFiles do
+    if TFile.Exists(F.Path) or TDirectory.Exists(F.Path) then
+    begin
+      Result.Refusal:= CGateFileExists;
+      Result.Detail := Format('the rewrite creates %s, which exists already; nothing written', [F.Path]);
+      Exit;
+    end;
   if not CompilerAvailable then
   begin
     Result.Refusal:= CGateCompilerUnavailable;
@@ -220,11 +228,20 @@ begin
         Originals.Add(Into, TFile.ReadAllBytes(Into));
         TFile.WriteAllBytes(Into, F.Bytes);
       end;
+      var Created: TArray<string>:= nil;
+      for var F in pReq.NewFiles do
+      begin
+        var Into:= TPath.Combine(Mirror, Copy(ExpandFileName(F.Path), Length(Root) + 1, MaxInt));
+        TDirectory.CreateDirectory(ExtractFilePath(Into));  // dl:ok taint-path-traversal@e727 -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
+        TFile.WriteAllBytes(Into, F.Bytes);  // dl:ok taint-path-traversal@59a7 -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
+        Created:= Created + [Into];
+      end;
       var MirrorProj:= TPath.Combine(Mirror, Copy(ExpandFileName(pReq.Project), Length(Root) + 1, MaxInt));
       var Errors:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-after');
       if Length(Errors) > 0 then
       begin
         for var Pair in Originals do TFile.WriteAllBytes(Pair.Key, Pair.Value);
+        for var P in Created do TFile.Delete(P);  // dl:ok taint-path-traversal@0db5 -- REVIEWED 2026-12-21 v210 INTLINT: the path root is the Delphi install folder read from the registry (TStudioEnv.ReadRegistryRoot), a trusted machine setting, not user input
         var Plain:= BuildMirror(MirrorProj, pReq.Platform, Scratch, 'scratch-baseline');
         Result.Refusal:= if Length(Plain) = 0 then CScratchCompileError else CScratchUnusable;
         Result.Detail := Format('the scratch build refused (%d line(s), first: %s); nothing written', [Length(Errors), Errors[0]]);
@@ -277,6 +294,7 @@ begin
     try
       var Paths:= Copy(pIndexedFiles);
       for var F in pReq.Files do Paths:= Paths + [F.Path];
+      for var F in pReq.NewFiles do Paths:= Paths + [F.Path];
       Root:= MirrorProject(FoldersOf(pReq.Project, Paths), Mirror);
       var MReq:= pReq;
       MReq.Project := if Root <> '' then IntoMirror(Root, Mirror, pReq.Project) else '';
@@ -284,8 +302,11 @@ begin
       MReq.AlsoProjects:= nil;
       MReq.LogDir  := TPath.Combine(Scratch, CProofGateFolder);
       MReq.Files   := Copy(pReq.Files);
+      MReq.NewFiles:= Copy(pReq.NewFiles);
       for var I:= 0 to High(MReq.Files) do
         if MReq.Project <> '' then MReq.Files[I].Path:= IntoMirror(Root, Mirror, pReq.Files[I].Path);
+      for var I:= 0 to High(MReq.NewFiles) do
+        if MReq.Project <> '' then MReq.NewFiles[I].Path:= IntoMirror(Root, Mirror, pReq.NewFiles[I].Path);
       if (MReq.Project = '') or not TFile.Exists(MReq.Project) then
       begin
         Result.Refusal:= CScratchUnavailable;

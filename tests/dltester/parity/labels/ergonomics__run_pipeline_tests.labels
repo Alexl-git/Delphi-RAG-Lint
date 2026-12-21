@@ -1,0 +1,17 @@
+sarif parses	runtime	1	
+sarif version 2.1.0	runtime	1	
+sarif has used-before-assignment	runtime	1	
+sarif carries a CERT taxonomy and a relationship for used-before-assignment (EXP33-C)	runtime	1	
+fail-on error => 0 (only warning)	runtime	1	
+fail-on warning => 1	runtime	1	
+fail-on none => 0	runtime	1	
+severity bump => fail-on error trips	runtime	1	
+summary line parses in both runs	runtime	1	
+disabled rule drops finding	runtime	1	
+un-disabled run still has it	runtime	1	
+disable removes exactly one finding	runtime	1	
+baseline suppresses known finding	runtime	1	
+lint-all --json stdout parses with no preamble	runtime	1	
+lint-all --json stdout starts at the array	runtime	1	
+lint-all --json stdout has no scanning banner	runtime	1	
+lint-all banner is still printed (text mode)	runtime	1	

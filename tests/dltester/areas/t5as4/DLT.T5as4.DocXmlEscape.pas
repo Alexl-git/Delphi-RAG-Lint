@@ -23,6 +23,7 @@ type
     [TearDownFixture] procedure TearDownFixture;
     /// <summary>One runner Check.</summary>
     /// <param name="pId">Check id.</param>
+    [Test]
     [TestCase('apply #1: exit 0', 'c1')]
     [TestCase('has managed facts block (AUTO_BEGIN)', 'c2')]
     [TestCase('message is XML-escaped in managed block', 'c3')]
