@@ -170,6 +170,8 @@ uses
   DragLint.Plugin.StructureCache in '..\..\src\delphi-plugin\DragLint.Plugin.StructureCache.pas',
   DragLint.Plugin.CliAsync in '..\..\src\delphi-plugin\DragLint.Plugin.CliAsync.pas',
   DragLint.Plugin.RefactorForm in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorForm.pas',
+  DragLint.Plugin.BookmarksCore in '..\..\src\delphi-plugin\DragLint.Plugin.BookmarksCore.pas',
+  DLT.Area.T210psf15 in 'areas\t210psf15\DLT.Area.T210psf15.pas',
   DLT.Area.T5cs3 in 'areas\t5cs3\DLT.Area.T5cs3.pas',
   DragLint.Plugin.ReportText in '..\..\src\delphi-plugin\DragLint.Plugin.ReportText.pas',
   DragLint.Plugin.SurfaceSplit in '..\..\src\delphi-plugin\DragLint.Plugin.SurfaceSplit.pas',

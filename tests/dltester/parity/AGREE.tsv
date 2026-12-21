@@ -1631,3 +1631,4 @@ plugin__run_lsp_nonblocking	3899eb40a	PASS	PASS	exe
 plugin__run_procrun_empty_exe	3899eb40a	PASS	PASS	exe
 plugin__run_procrun_heartbeat	3899eb40a	PASS	PASS	exe
 plugin__run_procrun_standdown	3899eb40a	PASS	PASS	exe
+plugin__run_bookmarks_core	3899eb40a	PASS	PASS	exe

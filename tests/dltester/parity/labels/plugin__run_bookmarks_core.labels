@@ -1,0 +1,21 @@
+# plugin__run_bookmarks_core	static+runtime labels; the retired runner's check labels; seed: the 2.1 PSF15 AGREE run
+1a list command	static+runtime	1	
+1b find by code	static+runtime	1	
+1c strip dry run uses --output and no --apply	static+runtime	1	
+1d strip apply	static+runtime	1	
+1e restore apply	static+runtime	1	
+2a list answer parses past the stderr line	static+runtime	1	
+2b three rows	static+runtime	1	
+2c row fields	static+runtime	1	
+2d tagged row	static+runtime	1	
+2e pick text, user	static+runtime	1	
+2f pick text, tagged	static+runtime	1	
+2g positive control: an error text is not a list	static+runtime	1	
+2h an empty array is a list with no rows	static+runtime	1	
+3a strip answer parses	static+runtime	1	
+3b strip count	static+runtime	1	
+3c restore answer parses	static+runtime	1	
+3d restore counts	static+runtime	1	
+3e files are distinct, case-insensitively	static+runtime	1	
+3f positive control: an error text has no counts	static+runtime	1	
+4a sidecar path is per user, stamped	static+runtime	1	

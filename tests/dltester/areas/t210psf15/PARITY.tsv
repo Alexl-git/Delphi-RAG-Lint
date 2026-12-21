@@ -250,3 +250,23 @@ plugin__run_procrun_standdown	S3c the child is gone	TDLT5cs3ProcrunStanddownTest
 plugin__run_procrun_standdown	S4a PROCRUN_CANCELLED_EXIT_CODE	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
 plugin__run_procrun_standdown	S4b at once (no grace)	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
 plugin__run_procrun_standdown	S4c the plain cancelled line, no stand-down	TDLT5cs3ProcrunStanddownTest.T5cs3ProcrunStanddownCheck	exe	check-for-check
+plugin__run_bookmarks_core	1a list command	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	1b find by code	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	1c strip dry run uses --output and no --apply	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	1d strip apply	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	1e restore apply	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2a list answer parses past the stderr line	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2b three rows	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2c row fields	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2d tagged row	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2e pick text, user	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2f pick text, tagged	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2g positive control: an error text is not a list	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	2h an empty array is a list with no rows	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	3a strip answer parses	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	3b strip count	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	3c restore answer parses	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	3d restore counts	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	3e files are distinct, case-insensitively	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	3f positive control: an error text has no counts	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
+plugin__run_bookmarks_core	4a sidecar path is per user, stamped	TDLT210psf15BookmarksCoreTest.T210psf15BookmarksCoreCheck	exe	check-for-check
