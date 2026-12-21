@@ -2844,7 +2844,11 @@ begin
     Result:= IndexDefaultTarget(ATypeText, APending, AUsesUnits + ['system', 'sysinit'], AReason)
   else if PickTypeOrHelper(ATypeText, AUsesUnits + ['system', 'sysinit'], AUsesUnits + ['system', 'sysinit'], C, AReason)
           and StepPending(C, APending, AUsesUnits + ['system', 'sysinit'], AReason) then
-    Result:= MemberOf(C, AMember, AKind, AReason)
+  begin
+    { 2.3 XRES23D: a visible helper of the type that declares AMember hides the type's own member. }
+    if not HelperMemberWins(C, AMember, AKind, AUsesUnits + ['system', 'sysinit'], Result, AReason) then
+      Result:= MemberOf(C, AMember, AKind, AReason);
+  end
   else if (AReason = R_AMBIGUOUS) and (APending = '') then
   begin
     Result:= AgreedMember(ATypeText, AMember, AKind, AUsesUnits + ['system', 'sysinit']);
@@ -2875,7 +2879,11 @@ var
   function Finish(const AText: string): string;
   begin
     ATypeText:= AText + (if Pending <> '' then '.' + Pending else '');
-    Result   := if StepPending(C, Pending, Visible, AReason) then MemberOf(C, AMember, AKind, AReason) else '';
+    Result:= '';
+    if not StepPending(C, Pending, Visible, AReason) then Exit;
+    { 2.3 XRES23D: a visible helper of the type that declares AMember hides the type's own member. }
+    if not HelperMemberWins(C, AMember, AKind, Visible, Result, AReason) then
+      Result:= MemberOf(C, AMember, AKind, AReason);
   end;
 
 begin
