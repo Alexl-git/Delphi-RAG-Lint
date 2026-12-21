@@ -25,7 +25,7 @@ type
     /// <param name="pId">Check name.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
-    procedure T1UiThreadTypedCheck(const pId: string);
+    procedure T1UiThreadTypedPsf14Check(const pId: string);
   end;
 
 implementation
@@ -120,13 +120,13 @@ begin
   FRec.Free;
 end;
 
-procedure TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck(const pId: string);
+procedure TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check(const pId: string);
 begin
   FRec.AssertCheck(pId);
 end;
 
 initialization
-  TC4Registry.Add('T1UiThreadTypedCheck', ['ui-access-in-thread-typed fires on exactly the TRIGGER-UIT lines', 'the fixture has triggers and controls', 'a call hop prints the whole path and the witness', 'a hop into another unit names the witness file', 'a direct finding names the type and the root', 'no ancestry in the library: only the Application and Screen globals answer', 'a project TControl and TTask are not the VCL ones', 'a never-constructed thread class: labelled and a hint', 'a constructed thread class: a warning, no label', 'a plain lint-all: the rule ships ON', '--disable switches it off', '--enable switches it on', 'lint <file> --rule answers that file only', 'the control DB really has no ref_types', 'no ref_types table (an index older than 1.44): the rule answers nothing']);
+  TC4Registry.Add('T1UiThreadTypedPsf14Check', ['ui-access-in-thread-typed fires on exactly the TRIGGER-UIT lines', 'the fixture has triggers and controls', 'a call hop prints the whole path and the witness', 'a hop into another unit names the witness file', 'a direct finding names the type and the root', 'no ancestry in the library: only the Application and Screen globals answer', 'a project TControl and TTask are not the VCL ones', 'a never-constructed thread class: labelled and a hint', 'a constructed thread class: a warning, no label', 'a plain lint-all: the rule ships ON', '--disable switches it off', '--enable switches it on', 'lint <file> --rule answers that file only', 'the control DB really has no ref_types', 'no ref_types table (an index older than 1.44): the rule answers nothing']);
   TDUnitX.RegisterTestFixture(TDLT210psf14UiThreadTypedTest);
 
 end.

@@ -25,7 +25,7 @@ type
     /// <param name="pId">Check name.</param>
     [Test]
     [TestCaseProvider('DLTC4Checks')]
-    procedure T1QuitFromThreadCheck(const pId: string);
+    procedure T1QuitFromThreadPsf14Check(const pId: string);
   end;
 
 implementation
@@ -99,13 +99,13 @@ begin
   FRec.Free;
 end;
 
-procedure TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck(const pId: string);
+procedure TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check(const pId: string);
 begin
   FRec.AssertCheck(pId);
 end;
 
 initialization
-  TC4Registry.Add('T1QuitFromThreadCheck', ['quit-from-thread fires on exactly the TRIGGER-QF lines', 'the fixture has triggers and controls', 'the message names the entry and the call', 'a never-constructed thread class: labelled and a hint', 'a constructed thread class: a warning, no label', 'a plain lint-all: the rule ships OFF', '--disable keeps it off', 'a project TThread and TTask are not the RTL ones (no library): nothing fires', 'the control DB really has no ref_types', 'no ref_types table: the rule answers nothing']);
+  TC4Registry.Add('T1QuitFromThreadPsf14Check', ['quit-from-thread fires on exactly the TRIGGER-QF lines', 'the fixture has triggers and controls', 'the message names the entry and the call', 'a never-constructed thread class: labelled and a hint', 'a constructed thread class: a warning, no label', 'a plain lint-all: the rule ships OFF', '--disable keeps it off', 'a project TThread and TTask are not the RTL ones (no library): nothing fires', 'the control DB really has no ref_types', 'no ref_types table: the rule answers nothing']);
   TDUnitX.RegisterTestFixture(TDLT210psf14QuitFromThreadTest);
 
 end.

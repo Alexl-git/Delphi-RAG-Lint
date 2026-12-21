@@ -1,14 +1,14 @@
 lint-project__objleak-interproc__run_objleak_interproc	objleak-interproc (leak via non-owning at 12; clean via owning at 19)	TDLT5bs2ObjleakInterprocTest.T1ObjleakInterprocCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	<*> fires on exactly the TRIGGER-QF lines	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	the fixture has triggers and controls	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	the message names the entry and the call	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	a never-constructed thread class: labelled and a hint	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	a constructed thread class: a warning, no label	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	a plain lint-all: the rule ships OFF	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	--disable keeps it off	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	a project TThread and TTask are not the RTL ones (no library): nothing fires	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	the control DB really has no ref_types	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
-lint-project__quit-from-thread__run_quit_from_thread	no ref_types table: the rule answers nothing	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	<*> fires on exactly the TRIGGER-QF lines	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	the fixture has triggers and controls	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	the message names the entry and the call	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a never-constructed thread class: labelled and a hint	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a constructed thread class: a warning, no label	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a plain lint-all: the rule ships OFF	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	--disable keeps it off	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	a project TThread and TTask are not the RTL ones (no library): nothing fires	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	the control DB really has no ref_types	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
+lint-project__quit-from-thread__run_quit_from_thread	no ref_types table: the rule answers nothing	TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	exe	check-for-check
 lint__run_doc_drift_exception_fps	SANITY index exits 0	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
 lint__run_doc_drift_exception_fps	SANITY/CONTROL-2 ExecSwallow (swallowing catch-all) still reports EDbErr	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
 lint__run_doc_drift_exception_fps	CONTROL-1 ExecNarrow (on EBar do raise; cref EBaz) still reported	TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	exe	check-for-check
@@ -754,21 +754,21 @@ lint-project__read-never-assigned__run_read_never_assigned	run 2 --disable: no f
 lint-project__read-never-assigned__run_read_never_assigned	fixture spells '<*>'	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
 lint-project__read-never-assigned__run_read_never_assigned	run 3: 5 triggers + 5 positive controls	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
 lint-project__read-never-assigned__run_read_never_assigned	run 3 <*> fires once its write is gone	TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	<*> fires on exactly the TRIGGER-UIT lines	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	the fixture has triggers and controls	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a call hop prints the whole path and the witness	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a hop into another unit names the witness file	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a direct finding names the type and the root	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	no ancestry in the library: only the Application and Screen globals answer	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a project TControl and TTask are not the VCL ones	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a never-constructed thread class: labelled and a hint	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a constructed thread class: a warning, no label	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	a plain lint-all: the rule ships ON	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	--disable switches it off	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	--enable switches it on	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	lint <file> --rule answers that file only	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	the control DB really has no ref_types	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
-lint-project__ui-thread-typed__run_ui_thread_typed	no ref_types table (an index older than 1.44): the rule answers nothing	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	<*> fires on exactly the TRIGGER-UIT lines	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	the fixture has triggers and controls	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a call hop prints the whole path and the witness	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a hop into another unit names the witness file	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a direct finding names the type and the root	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	no ancestry in the library: only the Application and Screen globals answer	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a project TControl and TTask are not the VCL ones	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a never-constructed thread class: labelled and a hint	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a constructed thread class: a warning, no label	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	a plain lint-all: the rule ships ON	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	--disable switches it off	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	--enable switches it on	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	lint <file> --rule answers that file only	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	the control DB really has no ref_types	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
+lint-project__ui-thread-typed__run_ui_thread_typed	no ref_types table (an index older than 1.44): the rule answers nothing	TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	exe	check-for-check
 lint-project__unused-enum-value__run_unused_enum_value	index exits 0	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
 lint-project__unused-enum-value__run_unused_enum_value	run 1 is not vacuous (lint-all returned findings)	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check
 lint-project__unused-enum-value__run_unused_enum_value	run 1 ON by default: exactly 3 findings	TDLT5bs2UnusedEnumValueTest.T1UnusedEnumValueCheck	exe	check-for-check

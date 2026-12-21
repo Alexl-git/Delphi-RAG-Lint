@@ -34,7 +34,7 @@ E''1: all FOUR tags survive when TWO different tags each have a surplus	static+r
 E''2: each of the four appears exactly once	static+runtime	1	
 E''3: all four tags stay in the order the AUTHOR wrote them	static+runtime	1	
 E'1 (<*>): the FIRST <remarks> survives	static+runtime	2	
-E'2 (<*>) PINNED LOSS: the SURPLUS <remarks> is still dropped -- retracting it cannot reach a fixed point (see IsRetractableSurplusContainer)	static+runtime	2	
+E'2 (<*>) REVERSED by v210 DOCAPPLY (was PINNED LOSS): the SURPLUS <remarks> now survives -- twin check E-2	static+runtime	2	
 E'3 (<*>): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)	static+runtime	2	
 F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled	static+runtime	1	
 F2: no standalone <exception> was fabricated from the nested one (exactly one <exception)	static+runtime	1	

@@ -69,6 +69,7 @@ const
   RULE_CFG = 'secret-value-in-config-file';
   RULE_SRC = 'secret-read-not-decrypted';
   FIRE_MARK = '// FIRE';
+  PASSWORD_LINE = 3; { secrets.ini: Password=Tr0ub4dor }
 
 function TDLTV210N41RulesTest.Lines(const pRule, pPath: string; pEnable: Boolean): string;
 begin

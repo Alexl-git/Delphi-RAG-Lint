@@ -134,7 +134,7 @@ autodoc__run_doc_p3_tagoccurrence	E''1: all FOUR tags survive when TWO different
 autodoc__run_doc_p3_tagoccurrence	E''2: each of the four appears exactly once	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
 autodoc__run_doc_p3_tagoccurrence	E''3: all four tags stay in the order the AUTHOR wrote them	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
 autodoc__run_doc_p3_tagoccurrence	E'1 (<*>): the FIRST <remarks> survives	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
-autodoc__run_doc_p3_tagoccurrence	E'2 (<*>) PINNED LOSS: the SURPLUS <remarks> is still dropped -- retracting it cannot reach a fixed point (see IsRetractableSurplusContainer)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
+autodoc__run_doc_p3_tagoccurrence	E'2 (<*>) REVERSED by v210 DOCAPPLY (was PINNED LOSS): the SURPLUS <remarks> now survives -- twin check E-2	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
 autodoc__run_doc_p3_tagoccurrence	E'3 (<*>): exactly ONE <remarks> element is emitted (nothing duplicated in exchange)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
 autodoc__run_doc_p3_tagoccurrence	F1: the tag nested inside a GENUINELY STANDALONE <summary> survives verbatim, unmangled	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check
 autodoc__run_doc_p3_tagoccurrence	F2: no standalone <exception> was fabricated from the nested one (exactly one <exception)	TDLT5as3TagOccurrenceTest.TagOccurrenceCheck	exe	check-for-check

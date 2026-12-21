@@ -7,11 +7,11 @@ TDLT5bs2UnusedGlobalTest.T1UnusedGlobalCheck	the engine replaced by a no-op stub
 TDLT5bs2UnusedPrivateTest.T1UnusedPrivateCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 4 of 9; runner failed 1 (exit 1)
 TDLT5bs2DocDriftExceptionFpsTest.T1DocDriftExceptionFpsCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 7 of 13; runner failed 1 (exit 1)
 TDLT3s8StoreTestsTest.T1StoreCase	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 17 of 17; runner failed 17 (exit 1)
-TDLT210psf14QuitFromThreadTest.T1QuitFromThreadCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 10 of 10; runner failed 4 (exit 1)
+TDLT210psf14QuitFromThreadTest.T1QuitFromThreadPsf14Check	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 10 of 10; runner failed 4 (exit 1)
 TDLT210psf14ReadNeverAssignedTypedTest.T1ReadNeverAssignedTypedCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 9 of 9; runner failed 4 (exit 1)
 TDLT210psf14ReadNeverAssignedTest.T1ReadNeverAssignedCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 16 of 42; runner failed 16 (exit 1)
 TDLT210psf14T2TypesTest.T1T2TypesCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 5 of 5; runner exited 1 on its single verdict
-TDLT210psf14UiThreadTypedTest.T1UiThreadTypedCheck	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 15 of 15; runner failed 10 (exit 1)
+TDLT210psf14UiThreadTypedTest.T1UiThreadTypedPsf14Check	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 15 of 15; runner failed 10 (exit 1)
 TDLMiscMspSplitArglistTest.CallPackingFires	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 2 of 3; runner failed 1 (exit 1)
 TDLLintFixturesTest.Fixture	the engine replaced by a no-op stub drag-lint.exe (no output)	twin failed 447 of 536 fixtures; runner failed the same 447 of 536 (exit 1)
 TDLT210psf14LintConfigTestsTest.T1LintConfigTestsCheck	src\lint\DRagLint.Lint.Config.pas with the default list ['cx', 'dx'] changed to ['cx', 'dxx']	twin failed 3 of 87 (IR4 + its exit-0 test + 1 dependent); runner failed 2 of 85 and exited 1
