@@ -124,8 +124,8 @@
     "version": "2.0.1"
   },
   "features/communities.md": {
-    "hash": "3d30027ad880c966787f09f7093bcd4205f8dd1268fa42f41bcf71a60758d835",
-    "version": "2.0.1"
+    "hash": "06316b8692f88adfeacbef463513c460c0d3bccdacfe6aaf4b4da61356e669cb",
+    "version": "2.1.0"
   },
   "features/compare.md": {
     "hash": "c97eb47d7a6fecb2573cc324988738c52c7f93c3640bd75dcf14296d294fc922",
@@ -308,8 +308,8 @@
     "version": "2.0.1"
   },
   "features/data-modules.md": {
-    "hash": "2c8d03927302befb184181a835a852aee20ab2b0b94ebe619a696f013b0eebc9",
-    "version": "2.0.1"
+    "hash": "fa5b626ff41856b6039647cd67aca7a1637a238c93558f5f822fb26e3d23fece",
+    "version": "2.1.0"
   },
   "features/data-shape-rules.md": {
     "hash": "422517b8d142b0f2c2805a68a3def298c054fe70b50ececc97a5c204251ce864",
@@ -464,8 +464,8 @@
     "version": "2.0.1"
   },
   "features/export-graph-dot.md": {
-    "hash": "f8eebad5ed6599105cfc29ab9febdeb215ba94cd29e5e4e1dca566abed727703",
-    "version": "2.0.1"
+    "hash": "bb8f708fbb1aa0efae45de3ed5dac698e238a48ac89a17922d53fcf7ee5d4a06",
+    "version": "2.1.0"
   },
   "features/export-to-obsidian.md": {
     "hash": "606e35959e781c54cd332992d5f544ed30fadc794aad65242f92fc10e6eb8067",
@@ -872,8 +872,8 @@
     "version": "2.0.1"
   },
   "features/move-member.md": {
-    "hash": "53a60e739b46fc01e3d2eb708706781d3d77144b1dee9aec26be169bdd377a7d",
-    "version": "2.0.1"
+    "hash": "3f5084a328383b4ec7c02fdf3d8e792a108ddcde8abcb2be9cbcbf7450aa1748",
+    "version": "2.1.0"
   },
   "features/multi-project-rename.md": {
     "hash": "f644d4e7e1c8791e7d69b9d7aba8599fc45a985be93426148ab848df4e32d772",

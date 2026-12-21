@@ -53,7 +53,7 @@ the context of an AI model. Let it read `GRAPH_REPORT.md` first, cut a part with
 
 The same sources give the same bytes: nothing in the file depends on the time of the run.
 
-## Rationale notes: on in every format (2.2)
+## Rationale notes: on in every format (2.1)
 
 Comments that open with NOTE, WHY, RATIONALE, IMPORTANT, HACK, WARNING, TODO, FIXME or BUG (in capitals, or followed by `:` or
 `(`, with text after them) are drawn as **note nodes** next to the code they explain, in `graphify` (node `file_type`
