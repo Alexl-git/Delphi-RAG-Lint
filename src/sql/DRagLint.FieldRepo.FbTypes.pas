@@ -48,7 +48,8 @@ function FbTypeEntries: TArray<TFbTypeEntry>;  // dl:ok unused-public-symbol@0d3
 /// <param name="pSubType">RDB$FIELD_SUB_TYPE; NULL is passed as 0.</param>
 /// <param name="pAccessor">The accessor; '' when the result is False.</param>
 /// <returns>False when the sub_type is not 0 or 1 or the key has no entry (TableTools
-/// raised in both cases).</returns>
+/// raised in both cases). Exception (v220 SCHEMANUM): the integer types 7 / 8 / 16 with sub_type
+/// 1 (NUMERIC) or 2 (DECIMAL) are scaled decimals and give True with accessor 'AsBCD'.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.FieldRepo.SchemaSeed.TSeedRun.ComputeValues (DRagLint.FieldRepo.SchemaSeed.pas)</para>
@@ -65,7 +66,8 @@ function TryFbFieldAccessor(pType, pSubType: Integer; out pAccessor: string): Bo
 /// <param name="pSubType">RDB$FIELD_SUB_TYPE; NULL is passed as 0.</param>
 /// <param name="pLength">RDB$FIELD_LENGTH; a CHAR(1) OCTETS (type 14, sub_type 1,
 /// length 1) maps to 'Byte' instead of 'TBytes'.</param>
-/// <param name="pVarType">The Delphi type; '' when the result is False.</param>
+/// <param name="pVarType">The Delphi type; '' when the result is False; 'TBCD' for NUMERIC / DECIMAL
+/// (types 7 / 8 / 16, sub_type 1 / 2).</param>
 /// <returns>False under the same conditions as TryFbFieldAccessor.</returns>
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
