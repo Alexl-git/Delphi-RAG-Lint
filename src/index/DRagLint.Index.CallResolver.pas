@@ -11795,14 +11795,15 @@ begin
 end;
 
 { 1.65 EXT165-RES X5: a segment as the library oracle steps it -- AName, then the subscript marks of AMarks from
-  index AFrom on (TLibraryOracle.StepPending reads the arity of each); '' when a mark from AFrom on is a dereference
-  (`^`): the oracle steps subscripts only. }
+  index AFrom on (TLibraryOracle.StepPending reads the arity of each). 2.2 R22B (X9): a dereference mark (`^`) is
+  dropped -- the oracle reads a library pointer type as its pointee when it picks the next type
+  (PickTypeOrHelper), so `TypeData^.RecSize` steps as `TypeData.RecSize`; a pointer to a pointer still declines
+  there (its pointee is itself a pointer). }
 function OraclePendingSegment(const AName: string; const AMarks: TArray<string>; AFrom: Integer): string;
 begin
   Result:= AName;
   for var I: Integer:= AFrom to High(AMarks) do
-    if AMarks[I] = '^' then Exit('')
-    else Result:= Result + AMarks[I]; // dl:ok concat-in-loop@d313 -- 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
+    if AMarks[I] <> '^' then Result:= Result + AMarks[I]; // dl:ok concat-in-loop@0a0f -- REVIEWED 2026-12-21 v220 R22B: still one short mark per selector; 1.65 X5: one short mark per selector of ONE receiver segment (a handful at most)
 end;
 
 { The parameter names of a generic_params text, in order (constraints after a ':' dropped). }
@@ -12234,6 +12235,13 @@ var
     TextFile := Member.FileId;
     TextScope:= Member.ParentId;
     Result   := (Member.Id > 0) and (TypeText <> '');
+    { 2.2 R22B (X9): a field declared `Sub: record .. end` (variant parts too) is its own type -- its fields are
+      its children, so `P^.Sub.Code.Tree` walks on, as TypeReceiverCore's plain chain does (1.68 ANONREC) }
+    if Result and (DeclaredTypeId(TypeText, Member, Member.FileId) = Member.Id) then
+    begin
+      TypeId  := Member.Id;
+      TypeText:= '';
+    end;
   end;
 
   { 149-RB1 (146 b3 p3): a CALL head `F()[0]` / `F(A)[0]^` -- one identifier, ONE paren group, then selectors

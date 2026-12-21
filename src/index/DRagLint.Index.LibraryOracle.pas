@@ -2241,9 +2241,32 @@ begin
   var Ptrs: TArray<TLibCand>:= [];
   for var A: TLibCand in InQualifier(ATypeText, VisibleOf(Cached(FAliases, Leaf, [skTypeAlias], False), ATypeUses)) do
     if Trim(A.Sig).StartsWith('^') then Ptrs:= Ptrs + [A];
+  { 2.2 R22B (X9): System is in scope before every unit a file uses, so a pointer alias a used unit declares hides
+    System's of the same name (`PTypeInfo`: System.TypInfo's, not System's) }
+  if Length(Ptrs) > 1 then
+  begin
+    var Used: TArray<TLibCand>:= [];
+    for var A: TLibCand in Ptrs do
+      if A.UnitStem <> IMPLICIT_ROOT_UNIT then Used:= Used + [A];
+    if Length(Used) = 1 then Ptrs:= Used;
+  end;
   if Length(Ptrs) = 1 then
   begin
     var Pointee: string:= Trim(Copy(Trim(Ptrs[0].Sig), 2, MaxInt));
+    { 2.2 R22B (X9): the pointee is named where the alias is declared, and that unit's own types come before
+      everything it uses (`PTypeInfo = ^TTypeInfo` in System.TypInfo is System.TypInfo.TTypeInfo, not System's) }
+    if IsIdent(Pointee) then
+    begin
+      var Own: TArray<TLibCand>:= [];
+      for var C: TLibCand in Cached(FTypes, NormalizeTypeLeaf(Pointee), TYPE_KINDS, True) do
+        if (C.Store = Ptrs[0].Store) and (C.FileId = Ptrs[0].FileId) then Own:= Own + [C];
+      if Length(Own) = 1 then
+      begin
+        ACand  := Own[0];
+        AReason:= '';
+        Exit(True);
+      end;
+    end;
     if (Pointee <> '') and not Pointee.StartsWith('^') then
       Exit(PickType(Pointee, LibraryUses(Ptrs[0].Store, Ptrs[0].FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit'], ACand, AReason));
   end;
