@@ -29,10 +29,11 @@ type
   strict private
     FCode: string;
   public
-    /// <summary>Creates the refusal.</summary>
+    /// <summary>Creates the refusal; its message is FILE: CODE: TEXT.</summary>
+    /// <param name="pFileName">The file it is about.</param>
     /// <param name="pCode">Refusal code (lower case, dash-separated).</param>
-    /// <param name="pMessage">Text for the user; it starts with the code.</param>
-    constructor Create(const pCode, pMessage: string);
+    /// <param name="pMessage">Text for the user.</param>
+    constructor Create(const pFileName, pCode, pMessage: string);
     /// <summary>The refusal code.</summary>
     property Code: string read FCode;
   end;
@@ -411,12 +412,20 @@ type
     FPos: Integer;
     FBinaryHeader: TBytes;
     FBinaryBytes: TBytes;
-    FBinary: Boolean;
-    /// <summary>Index of the last object inside pObject (pObject itself when it has none).</summary>
+    FIsBinary: Boolean;
+    /// <summary>Index of the last object inside an object.</summary>
+    /// <param name="pObject">Index in FObjects.</param>
+    /// <returns>The last index whose block lies inside pObject's; pObject itself when it has none.</returns>
     function LastInside(pObject: Integer): Integer;
-    /// <summary>True when an inline object other than pTop encloses pObject, up to and including pTop.</summary>
+    /// <summary>Whether an inline frame owns an object.</summary>
+    /// <param name="pObject">Index in FObjects.</param>
+    /// <param name="pTop">Where the walk up the parents stops (included); -1 = the root.</param>
+    /// <returns>True when an inline object encloses pObject (pObject itself not counted), up to and including pTop.</returns>
     function InFrame(pObject, pTop: Integer): Boolean;
     /// <summary>Raises EDfmWriteRefusal with the file name in the message.</summary>
+    /// <param name="pCode">Refusal code.</param>
+    /// <param name="pMessage">Text for the user.</param>
+    /// <exception cref="EDfmWriteRefusal">Always.</exception>
     procedure Refuse(const pCode, pMessage: string);
     /// <exception cref="EDfmWriteError"><!-- drag-lint:auto exc -->via DRagLint.FieldRepo.DfmWrite.TDfmwBuffer.Fail: :</exception>
     /// <remarks>
@@ -838,7 +847,7 @@ type
     /// <exception cref="EDfmWriteError">The edited text does not convert to binary.</exception>
     function FileBytes: TBytes;
     /// <summary>True when the document was opened from a binary DFM (CreateAny).</summary>
-    property IsBinary: Boolean read FBinary;
+    property IsBinary: Boolean read FIsBinary;
     /// <summary>Properties (collection items included) whose value names a component outside a string.</summary>
     /// <param name="pName">Component name.</param>
     /// <returns>`Component.Property` per reference, the component's own properties excluded.</returns>
@@ -1477,7 +1486,7 @@ var
 /// <seealso cref="System.SysUtils.Exception.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DfmTextToBinary(const pText: TBytes): TBytes;  // dl:ok unused-public-symbol@ff0a -- REVIEWED 2026-11-23 DFMWFIX: tests/fieldrepo/DfmWriteTests.dpr calls it; outside this project index
+function DfmTextToBinary(const pText: TBytes): TBytes;
 
 /// <summary>A DFM string literal as the IDE writes it (quotes, #nnn, continuation lines).</summary>
 /// <param name="pValue">The string.</param>
@@ -2482,15 +2491,10 @@ end;
 
 { ---- 2.2 D06: subtree move, binary DFM through text ---- }
 
-constructor EDfmWriteRefusal.Create(const pCode, pMessage: string);
+constructor EDfmWriteRefusal.Create(const pFileName, pCode, pMessage: string);
 begin
-  inherited Create(pMessage);
+  inherited Create(pFileName + ': ' + pCode + ': ' + pMessage);
   FCode := pCode;
-end;
-
-function RefusalOf(const pFileName, pCode, pMessage: string): EDfmWriteRefusal;
-begin
-  Result := EDfmWriteRefusal.Create(pCode, pFileName + ': ' + pCode + ': ' + pMessage);
 end;
 
 function BytesEqual(const pA, pB: TBytes): Boolean;
@@ -2527,11 +2531,11 @@ begin
   end;
   Inc(Result, SizeOf(Word));
   if Result + SizeOf(VSize) > Length(pBytes) then
-    raise RefusalOf(pFileName, 'binary-header', 'the resource header is cut short');
+    raise EDfmWriteRefusal.Create(pFileName, 'binary-header', 'the resource header is cut short');
   Move(pBytes[Result], VSize, SizeOf(VSize));
   Inc(Result, SizeOf(VSize));
   if (Int64(VSize) <> Length(pBytes) - Result) or not StartsWithBytes(Copy(pBytes, Result, Length(BINARY_SIGNATURE)), BINARY_SIGNATURE) then
-    raise RefusalOf(pFileName, 'binary-header', 'the resource header does not state the size of the stream after it');
+    raise EDfmWriteRefusal.Create(pFileName, 'binary-header', 'the resource header does not state the size of the stream after it');
 end;
 
 function TDfmwBuffer.Removed(pPos: Integer; pAtStart: Boolean): Boolean;
@@ -2569,7 +2573,7 @@ end;
 
 procedure TDfmDocument.Refuse(const pCode, pMessage: string);
 begin
-  raise RefusalOf(FileName, pCode, pMessage);
+  raise EDfmWriteRefusal.Create(FileName, pCode, pMessage);
 end;
 
 constructor TDfmDocument.CreateAny(const pBytes: TBytes; const pFileName: string);
@@ -2600,9 +2604,9 @@ begin
     VIn.Free;
   end;
   if not BytesEqual(DfmTextToBinary(VText), Copy(pBytes, VAt, Length(pBytes) - VAt)) then
-    raise RefusalOf(pFileName, 'binary-roundtrip', 'the RTL text of the stream does not convert back to the same bytes');
+    raise EDfmWriteRefusal.Create(pFileName, 'binary-roundtrip', 'the RTL text of the stream does not convert back to the same bytes');
   Create(VText, pFileName);
-  FBinary := True;
+  FIsBinary := True;
   FBinaryHeader := Copy(pBytes, 0, VAt);
   FBinaryBytes := pBytes;
 end;
@@ -2702,7 +2706,7 @@ var
   VSize: Cardinal;
 begin
   VText := Output;
-  if not FBinary then
+  if not FIsBinary then
     Exit(VText);
   if BytesEqual(VText, Bytes) then
     Exit(FBinaryBytes);
