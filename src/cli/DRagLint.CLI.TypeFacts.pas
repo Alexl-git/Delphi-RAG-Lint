@@ -1,0 +1,782 @@
+unit DRagLint.CLI.TypeFacts;
+
+{ 2.2 LSPS01 (slice S1 of docs\superpowers\specs\2026-12-22-lsp-typed-rules-design.md): the `typefacts` verb.
+
+  Reads the index, chooses the sites the index cannot type (never "every ref" by default), asks DelphiLSP a hover for
+  each, falls back to a definition request only when the hover carries no declaration link, and stores the answers in
+  the typefacts SIDECAR (DRagLint.LSP.TypeFactsStore). The index is read-only here. A re-run asks only the sites whose
+  fact is missing or stale (file, declaration file, settings or DelphiLSP changed).
+
+  Exit: 0 complete; 2 NOT CHECKED (no DelphiLSP, no .delphilsp.json, handshake failed, bad arguments); 3 INCOMPLETE
+  (budget, --max-sites, timeouts, DelphiLSP gone after one restart). Never "clean" for a run that did not finish. }
+
+interface
+
+uses
+    System.SysUtils
+  , DRagLint.CLI.Common
+  ;
+
+type
+  /// <summary>Raised for a bad typefacts argument (exit 2).</summary>
+  ETypeFactsUsage = class(Exception);
+
+  /// <summary>Which sites a run asks.</summary>
+  /// <remarks>tsDoubtful = the index's untyped receivers in project code (spec 3.2 item 1); tsAll = every name ref of
+  /// project code (measurement only).</remarks>
+  TTypeFactsSites = (tsDoubtful, tsAll);
+
+  /// <summary>Options of one typefacts run; 0 / '' selects the default.</summary>
+  TTypeFactsOptions = record
+    /// <summary>The index DB (read-only).</summary>
+    DbPath       : string;
+    /// <summary>The .dproj or .dpr; its member units are "project code".</summary>
+    ProjectPath  : string;
+    /// <summary>The .delphilsp.json; '' = beside the project.</summary>
+    ConfigPath   : string;
+    /// <summary>The sidecar; '' = TypeFactsPathFor(DbPath).</summary>
+    FactsPath    : string;
+    /// <summary>DelphiLSP executable; '' = the installed Studio's.</summary>
+    DelphiLspExe : string;
+    /// <summary>32 or 64 (default 64).</summary>
+    DelphiLspBits: Integer;
+    /// <summary>LSP frame trace file; '' = none.</summary>
+    TraceFile    : string;
+    /// <summary>Which sites.</summary>
+    Sites        : TTypeFactsSites;
+    /// <summary>Most sites asked in this run (0 = no cap); the rest count as unasked (INCOMPLETE).</summary>
+    MaxSites     : Integer;
+    /// <summary>Run budget in seconds (default 300).</summary>
+    BudgetS      : Integer;
+    /// <summary>Wait per request after the first (default 5000 ms).</summary>
+    TimeoutMs    : Integer;
+    /// <summary>Wait for the first request of a session (default 30000 ms).</summary>
+    FirstTimeoutMs: Integer;
+    /// <summary>Wait for initialize (default 60000 ms).</summary>
+    HandshakeMs  : Integer;
+    /// <summary>Hover requests in flight at once (default 1).</summary>
+    InFlight     : Integer;
+    /// <summary>Empty the sidecar first.</summary>
+    Rebuild      : Boolean;
+    /// <summary>Print the sites and stop; DelphiLSP is not started.</summary>
+    DryRun       : Boolean;
+    /// <summary>One JSON object instead of the summary line.</summary>
+    Json         : Boolean;
+  end;
+
+  /// <summary>Counts of one run.</summary>
+  TTypeFactsCounts = record
+    /// <summary>Sites chosen from the index.</summary>
+    Sites   : Integer;
+    /// <summary>Hover requests sent.</summary>
+    Asked   : Integer;
+    /// <summary>Answered with a declaration line.</summary>
+    Answered: Integer;
+    /// <summary>Answered null / empty.</summary>
+    Null    : Integer;
+    /// <summary>Failed or timed out.</summary>
+    Error   : Integer;
+    /// <summary>Not asked: the site's line is gone or the file unreadable.</summary>
+    Skipped : Integer;
+    /// <summary>A valid fact was already stored.</summary>
+    Cached  : Integer;
+    /// <summary>A stored fact was stale and was asked again.</summary>
+    Stale   : Integer;
+    /// <summary>Not asked because of the budget, --max-sites or a lost DelphiLSP.</summary>
+    Unasked : Integer;
+    /// <summary>Definition requests sent (hover without a link).</summary>
+    Definitions: Integer;
+    /// <summary>DelphiLSP restarts.</summary>
+    Restarts: Integer;
+  end;
+
+/// <summary>The site SELECT of a site class.</summary>
+/// <param name="pSites">The class.</param>
+/// <returns>SQL returning path, line, col, name ordered by path, line, col.</returns>
+/// <remarks>tsDoubtful is the population of the 2.0 recount (call / member-access refs with a receiver text and no
+/// symbol, no external target, no receiver type, no ref_types row on the receiver, no call edge, no member access).</remarks>
+function TypeFactsSiteSql(pSites: TTypeFactsSites): string;
+
+/// <summary>The project member files: the .dproj's DCCReference units and main source, or the .dpr and its `in` units.</summary>
+/// <param name="pProject">A .dproj or .dpr.</param>
+/// <returns>Full paths, lower case.</returns>
+function ProjectMemberFiles(const pProject: string): TArray<string>;
+
+/// <summary>The summary line of a run.</summary>
+/// <param name="pState">COMPLETE, INCOMPLETE, NOT CHECKED or DRY RUN.</param>
+/// <param name="pCounts">The counts.</param>
+/// <returns>typefacts: STATE sites=.. asked=.. answered=.. null=.. error=.. skipped=.. cached=.. stale=.. unasked=..</returns>
+function TypeFactsSummary(const pState: string; const pCounts: TTypeFactsCounts): string;
+
+/// <summary>Runs a typefacts collection.</summary>
+/// <param name="pOpts">The options.</param>
+/// <returns>0 complete, 2 not checked, 3 incomplete.</returns>
+function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;
+
+/// <summary>CLI entry of `typefacts`: reads the verb's own flags from ParamStr.</summary>
+/// <param name="pArgs">The parsed common arguments.</param>
+/// <returns>The exit code of RunTypeFacts; 2 for a usage error.</returns>
+function RunTypeFactsVerb(const pArgs: TArgs): Integer;
+
+implementation
+
+uses
+    System.Classes
+  , System.Generics.Collections
+  , System.Generics.Defaults
+  , System.IOUtils
+  , System.JSON
+  , System.RegularExpressions
+  , System.Diagnostics
+  , DRagLint.Charts.Index
+  , DRagLint.LSP.Proxy // dl:unit DRagLint.LSP.Proxy accepted -- ResolveDelphiLspPath and LSP_BITS_32 / LSP_BITS_64, as verify-index
+  , DRagLint.LSP.VerifyClient
+  , DRagLint.LSP.TypeFacts
+  , DRagLint.LSP.TypeFactsStore
+  ;
+
+const
+  EXIT_NOT_CHECKED = 2;
+  EXIT_INCOMPLETE  = 3;
+  DEFAULT_BUDGET_S = 300;
+  DEFAULT_TIMEOUT  = 5000;
+  DEFAULT_FIRST_MS = 30000;
+  DEFAULT_HANDSHAKE_MS = 60000;
+  MAX_TIMEOUTS_IN_ROW = 3;
+  MS_PER_S = 1000;
+  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all');
+  STATE_COMPLETE = 'COMPLETE';
+  STATE_INCOMPLETE = 'INCOMPLETE';
+  STATE_NOT_CHECKED = 'NOT CHECKED';
+
+type
+  TSite = record
+    Path: string;
+    Line: Integer;
+    Col : Integer;
+    Name: string;
+  end;
+
+{ ---- pure ------------------------------------------------------------------------------- }
+
+function TypeFactsSiteSql(pSites: TTypeFactsSites): string;
+begin
+  if pSites = tsAll then
+    Exit('SELECT f.path AS path, r.start_line AS line, r.start_col AS col, MIN(r.name_text) AS name ' +
+      'FROM refs r JOIN files f ON f.id = r.file_id ' +
+      'WHERE r.inc_variant = 0 AND r.kind IN (''call'',''read'',''write'',''member-access'',''type_use'') ' +
+      'GROUP BY f.path, r.start_line, r.start_col ORDER BY f.path, r.start_line, r.start_col');
+  Result:=
+    'SELECT f.path AS path, r.start_line AS line, r.start_col AS col, r.name_text AS name ' +
+    'FROM refs r JOIN files f ON f.id = r.file_id ' +
+    'LEFT JOIN ref_receivers x ON x.ref_id = r.id ' +
+    'WHERE r.inc_variant = 0 AND r.kind IN (''call'',''member-access'') AND COALESCE(r.receiver_text, '''') <> '''' ' +
+    'GROUP BY r.file_id, r.start_line, r.start_col, r.name_text ' +
+    'HAVING MAX(r.symbol_id IS NOT NULL OR r.external_target IS NOT NULL OR COALESCE(r.receiver_type_text, '''') <> '''' ' +
+    'OR EXISTS (SELECT 1 FROM ref_types t WHERE t.ref_id = x.receiver_ref_id) ' +
+    'OR EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id) ' +
+    'OR EXISTS (SELECT 1 FROM member_accesses ma WHERE ma.ref_id = r.id)) = 0 ' +
+    'ORDER BY f.path, r.start_line, r.start_col';
+end;
+
+function ProjectMemberFiles(const pProject: string): TArray<string>;
+var
+  Text: string;
+  Dir : string;
+  Pat : string;
+  Main: string;
+begin
+  Result:= nil;
+  Dir:= ExtractFilePath(ExpandFileName(pProject));
+  Text:= TFile.ReadAllText(pProject);
+  if SameText(ExtractFileExt(pProject), '.dproj') then
+  begin
+    Pat:= '<DCCReference\s+Include="([^"]+)"';
+    Main:= TRegEx.Match(Text, '<MainSource>([^<]+)</MainSource>').Groups[1].Value;
+    if Main = '' then Main:= ChangeFileExt(ExtractFileName(pProject), '.dpr');
+    Result:= Result + [ExpandFileName(Dir + Main).ToLower];
+  end
+  else
+  begin
+    Pat:= '\bin\s+''([^'']+)''';
+    Result:= Result + [ExpandFileName(pProject).ToLower];
+  end;
+  for var M: TMatch in TRegEx.Matches(Text, Pat, [roIgnoreCase]) do
+    Result:= Result + [ExpandFileName(Dir + M.Groups[1].Value).ToLower];
+end;
+
+function TypeFactsSummary(const pState: string; const pCounts: TTypeFactsCounts): string;
+begin
+  Result:= Format('typefacts: %s sites=%d asked=%d answered=%d null=%d error=%d skipped=%d cached=%d stale=%d unasked=%d',
+    [pState, pCounts.Sites, pCounts.Asked, pCounts.Answered, pCounts.Null, pCounts.Error, pCounts.Skipped, pCounts.Cached,
+     pCounts.Stale, pCounts.Unasked]);
+end;
+
+{ ---- the run ---------------------------------------------------------------------------- }
+
+type
+  { One collection run: the session, the sidecar and the counters. }
+  TTypeFactsRun = class
+  strict private
+    FOpts     : TTypeFactsOptions;
+    FStore    : TTypeFactsStore;
+    FClient   : TLspVerifyClient;
+    FExe      : string;
+    FSett     : string;
+    FSettHash : string;
+    FLspVer   : string;
+    FHashes   : TDictionary<string, string>;
+    FWatch    : TStopwatch;
+    FFirst    : Boolean;
+    FInRow    : Integer;
+    FLost     : Boolean;
+    FBudgetHit: Boolean;
+    function HashOf(const pPath: string): string;
+    function IsValid(const pFact: TTypeFact): Boolean;
+    function StartClient: string;
+    function NextTimeout: Integer;
+    function HoverParams(const pUri: string; const pSite: TSite): TJSONObject;
+    procedure Opened(const pUri, pText: string);
+    procedure Closed(const pUri: string);
+    procedure Take(var pFact: TTypeFact; pRes: TJSONValue; const pErr: string; pOk: Boolean);
+    procedure AskFile(const pSites: TArray<TSite>; const pText: string);
+    procedure NoteTimeout(const pErr: string);
+    function Recover: Boolean;
+  public
+    Counts: TTypeFactsCounts;
+    StartError: string;
+    constructor Create(const pOpts: TTypeFactsOptions; const pExe, pSett: string);
+    destructor Destroy; override;
+    procedure Collect(const pSites: TArray<TSite>);
+    property Lost: Boolean read FLost;
+    property BudgetHit: Boolean read FBudgetHit;
+    property Exe: string read FExe;
+  end;
+
+constructor TTypeFactsRun.Create(const pOpts: TTypeFactsOptions; const pExe, pSett: string);
+begin
+  inherited Create;
+  FOpts:= pOpts;
+  FExe:= pExe;
+  FSett:= pSett;
+  FSettHash:= TextHash(pSett);
+  FLspVer:= ExtractFileName(pExe) + '@' + IntToStr(TFile.GetSize(pExe)) + '@' +
+    FormatDateTime('yyyymmddhhnnss', TFile.GetLastWriteTimeUtc(pExe));
+  FHashes:= TDictionary<string, string>.Create;
+  FStore:= TTypeFactsStore.Create(pOpts.FactsPath);
+  if pOpts.Rebuild then FStore.Clear;
+  FWatch:= TStopwatch.StartNew;
+end;
+
+destructor TTypeFactsRun.Destroy;
+begin
+  if FClient <> nil then
+  begin
+    FClient.Shutdown;
+    FClient.Free;
+  end;
+  FStore.Free;
+  FHashes.Free;
+  inherited;
+end;
+
+function TTypeFactsRun.HashOf(const pPath: string): string;
+begin
+  if pPath = '' then Exit('');
+  if not FHashes.TryGetValue(pPath.ToLower, Result) then
+  begin
+    Result:= FileContentHash(pPath);
+    FHashes.Add(pPath.ToLower, Result);
+  end;
+end;
+
+{ Spec 3.3: a fact counts only while the site file, the declaration file, the settings and the DelphiLSP still match.
+  Error outcomes are never valid (they are asked again). }
+function TTypeFactsRun.IsValid(const pFact: TTypeFact): Boolean;
+begin
+  Result:= (pFact.Outcome <> tfoError) and (pFact.FileHash = HashOf(pFact.FilePath)) and
+    (pFact.SettingsHash = FSettHash) and (pFact.LspVersion = FLspVer) and
+    ((pFact.DeclPath = '') or (pFact.DeclHash = HashOf(pFact.DeclPath)));
+end;
+
+function TTypeFactsRun.StartClient: string;
+begin
+  FClient:= TLspVerifyClient.Create(FExe, FOpts.TraceFile);
+  Result:= FClient.Handshake(FSett, ExtractFilePath(ExpandFileName(FOpts.ProjectPath)), FOpts.HandshakeMs);
+  FFirst:= True;
+  FInRow:= 0;
+end;
+
+function TTypeFactsRun.NextTimeout: Integer;
+begin
+  Result:= if FFirst then FOpts.FirstTimeoutMs else FOpts.TimeoutMs;
+end;
+
+function TTypeFactsRun.HoverParams(const pUri: string; const pSite: TSite): TJSONObject;
+var
+  Doc   : TJSONObject;
+  PosObj: TJSONObject;
+begin
+  Doc:= TJSONObject.Create;
+  Doc.AddPair('uri', pUri);
+  PosObj:= TJSONObject.Create;
+  PosObj.AddPair('line', TJSONNumber.Create(pSite.Line - 1));
+  PosObj.AddPair('character', TJSONNumber.Create(pSite.Col - 1));
+  Result:= TJSONObject.Create;
+  Result.AddPair('textDocument', Doc);
+  Result.AddPair('position', PosObj);
+end;
+
+procedure TTypeFactsRun.Opened(const pUri, pText: string);
+var
+  Doc: TJSONObject;
+  Par: TJSONObject;
+begin
+  Doc:= TJSONObject.Create;
+  Doc.AddPair('uri', pUri);
+  Doc.AddPair('languageId', 'delphi');
+  Doc.AddPair('version', TJSONNumber.Create(1));
+  Doc.AddPair('text', pText);
+  Par:= TJSONObject.Create;
+  Par.AddPair('textDocument', Doc);
+  FClient.Notify('textDocument/didOpen', Par);
+end;
+
+procedure TTypeFactsRun.Closed(const pUri: string);
+var
+  Doc: TJSONObject;
+  Par: TJSONObject;
+begin
+  Doc:= TJSONObject.Create;
+  Doc.AddPair('uri', pUri);
+  Par:= TJSONObject.Create;
+  Par.AddPair('textDocument', Doc);
+  FClient.Notify('textDocument/didClose', Par);
+end;
+
+procedure TTypeFactsRun.NoteTimeout(const pErr: string);
+begin
+  if pErr = 'timeout' then Inc(FInRow) else FInRow:= 0;
+end;
+
+{ Spec 3.1: after 3 timeouts in a row or the process gone, restart once; the second time the run stops (INCOMPLETE). }
+function TTypeFactsRun.Recover: Boolean;
+begin
+  Result:= (FInRow < MAX_TIMEOUTS_IN_ROW) and FClient.Alive;
+  if Result then Exit;
+  if Counts.Restarts > 0 then
+  begin
+    FLost:= True;
+    Exit;
+  end;
+  Inc(Counts.Restarts);
+  FClient.Shutdown;
+  FreeAndNil(FClient);
+  Result:= StartClient = '';
+  if not Result then FLost:= True;
+end;
+
+procedure TTypeFactsRun.Take(var pFact: TTypeFact; pRes: TJSONValue; const pErr: string; pOk: Boolean);
+begin
+  if not pOk then
+  begin
+    pFact.Outcome:= tfoError;
+    pFact.Detail:= pErr;
+    Inc(Counts.Error);
+    Exit;
+  end;
+  FInRow:= 0;
+  pFact.Detail:= '';
+  if ParseHoverReply(pRes, pFact) then Inc(Counts.Answered) else Inc(Counts.Null);
+end;
+
+procedure TTypeFactsRun.AskFile(const pSites: TArray<TSite>; const pText: string);
+var
+  Facts  : TArray<TTypeFact>;
+  Pending: TDictionary<Integer, Integer>;
+  Next   : Integer;
+  Id     : Integer;
+  Res    : TJSONValue;
+  Err    : string;
+  Uri    : string;
+  Ok     : Boolean;
+begin
+  Uri:= PathToUri(pSites[0].Path);
+  SetLength(Facts, Length(pSites));
+  for var i: Integer:= 0 to High(pSites) do
+  begin
+    Facts[i]:= Default(TTypeFact);
+    Facts[i].FilePath:= pSites[i].Path;
+    Facts[i].FileHash:= HashOf(pSites[i].Path);
+    Facts[i].Line:= pSites[i].Line;
+    Facts[i].Col:= pSites[i].Col;
+    Facts[i].Name:= pSites[i].Name;
+    Facts[i].SettingsHash:= FSettHash;
+    Facts[i].LspVersion:= FLspVer;
+    Facts[i].Outcome:= tfoError;
+    Facts[i].Detail:= 'unasked';
+  end;
+  Opened(Uri, pText);
+  Pending:= TDictionary<Integer, Integer>.Create;
+  try
+    Next:= 0;
+    while (Next <= High(pSites)) or (Pending.Count > 0) do
+    begin
+      while (Next <= High(pSites)) and (Pending.Count < FOpts.InFlight) and not FBudgetHit do
+      begin
+        if FWatch.ElapsedMilliseconds > Int64(FOpts.BudgetS) * MS_PER_S then
+        begin
+          FBudgetHit:= True;
+          Break;
+        end;
+        if FClient.SendRequest('textDocument/hover', HoverParams(Uri, pSites[Next]), Id, Err) then
+        begin
+          Pending.Add(Id, Next);
+          Inc(Counts.Asked);
+        end
+        else
+          Take(Facts[Next], nil, Err, False);
+        Inc(Next);
+      end;
+      if Pending.Count = 0 then Break;
+      Ok:= FClient.AwaitAny(NextTimeout, Id, Res, Err);
+      try
+        if Ok and Pending.ContainsKey(Id) then
+        begin
+          FFirst:= False;
+          var K: Integer:= Pending[Id];
+          Pending.Remove(Id);
+          Take(Facts[K], Res, Err, Res <> nil);
+        end
+        else if not Ok then
+        begin
+          { a timeout or a dead server fails every request still in flight }
+          for var K in Pending.Values do Take(Facts[K], nil, Err, False);
+          Pending.Clear;
+          NoteTimeout(Err);
+          var Before: Integer:= Counts.Restarts;
+          if not Recover then Break;
+          if Counts.Restarts > Before then Opened(Uri, pText);   { a new DelphiLSP has not seen the file }
+        end;
+      finally
+        Res.Free;
+      end;
+    end;
+  finally
+    Pending.Free;
+  end;
+  { hovers without a declaration link: one definition each, synchronously }
+  if not FLost then
+    for var i: Integer:= 0 to High(Facts) do
+      if (Facts[i].Outcome = tfoAnswered) and (Facts[i].DeclPath = '') then
+      begin
+        Inc(Counts.Definitions);
+        if FClient.Request('textDocument/definition', HoverParams(Uri, pSites[i]), FOpts.TimeoutMs, Res, Err) then
+        try
+          ParseDefinitionReply(Res, Facts[i]);
+        finally
+          Res.Free;
+        end;
+      end;
+  if (FClient <> nil) and not FLost then Closed(Uri);
+  FStore.BeginBatch;
+  try
+    for var i: Integer:= 0 to High(Facts) do
+    begin
+      if Facts[i].Detail = 'unasked' then
+      begin
+        Inc(Counts.Unasked);
+        Continue;
+      end;
+      Facts[i].DeclHash:= HashOf(Facts[i].DeclPath);
+      FStore.Put(Facts[i]);
+    end;
+  finally
+    FStore.EndBatch;
+  end;
+end;
+
+procedure TTypeFactsRun.Collect(const pSites: TArray<TSite>);
+var
+  Fact  : TTypeFact;
+  Todo  : TArray<TSite>;
+  Group : TArray<TSite>;
+  Lines : TArray<string>;
+  Text  : string;
+  i     : Integer;
+  Cap   : Integer;
+  Taken : Integer;
+begin
+  Counts.Sites:= Length(pSites);
+  Todo:= nil;
+  for var S in pSites do
+    if FStore.Find(S.Path, S.Line, S.Col, Fact) then
+    begin
+      if IsValid(Fact) then Inc(Counts.Cached)
+      else
+      begin
+        Inc(Counts.Stale);
+        Todo:= Todo + [S];
+      end;
+    end
+    else
+      Todo:= Todo + [S];
+  Cap:= if FOpts.MaxSites > 0 then FOpts.MaxSites else MaxInt;
+  Taken:= 0;
+  i:= 0;
+  while i <= High(Todo) do
+  begin
+    Group:= nil;
+    var Path: string:= Todo[i].Path;
+    while (i <= High(Todo)) and SameText(Todo[i].Path, Path) do
+    begin
+      Group:= Group + [Todo[i]];
+      Inc(i);
+    end;
+    if FLost or FBudgetHit or (Taken >= Cap) then
+    begin
+      Inc(Counts.Unasked, Length(Group));
+      Continue;
+    end;
+    try
+      Text:= TFile.ReadAllText(Path);
+      Lines:= Text.Replace(#13, '').Split([#10]);
+    except
+      on Exception do Lines:= nil;
+    end;
+    var Askable: TArray<TSite>:= nil;
+    for var S in Group do
+      if (S.Line < 1) or (S.Line > Length(Lines)) then Inc(Counts.Skipped)
+      else if Taken >= Cap then Inc(Counts.Unasked)
+      else
+      begin
+        Askable:= Askable + [S];
+        Inc(Taken);
+      end;
+    if Length(Askable) = 0 then Continue;
+    if FClient = nil then
+    begin
+      StartError:= StartClient;
+      if StartError <> '' then Exit;
+    end;
+    AskFile(Askable, Text);
+  end;
+end;
+
+{ ---- setup ------------------------------------------------------------------------------ }
+
+function Fail(const pState, pMsg: string; pCode: Integer): Integer;
+begin
+  Writeln(ErrOutput, 'typefacts: ', pState, ': ', pMsg);
+  Result:= pCode;
+end;
+
+function SettingsOf(const pConfig: string): string;
+var
+  Json: TJSONValue;
+  Sett: TJSONValue;
+begin
+  Result:= '';
+  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));
+  try
+    if Json is not TJSONObject then Exit;
+    Sett:= TJSONObject(Json).GetValue('settings');
+    if Sett is TJSONObject then Result:= Sett.ToJSON;
+  finally
+    Json.Free;
+  end;
+end;
+
+function LoadSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
+var
+  Idx    : TChartsIndex;
+  Rows   : TObjectList<TIndexRow>;
+  Members: TDictionary<string, Boolean>;
+  S      : TSite;
+begin
+  Result:= nil;
+  Members:= TDictionary<string, Boolean>.Create;
+  Idx:= TChartsIndex.Create(pOpts.DbPath);
+  try
+    for var M in ProjectMemberFiles(pOpts.ProjectPath) do Members.AddOrSetValue(M, True);
+    Rows:= Idx.Query(TypeFactsSiteSql(pOpts.Sites));
+    try
+      for var R in Rows do
+      begin
+        S.Path:= R.S('path');
+        if not Members.ContainsKey(ExpandFileName(S.Path).ToLower) then Continue;  { third-party / library: never asked }
+        S.Line:= R.I('line');
+        S.Col:= R.I('col');
+        S.Name:= R.S('name');
+        Result:= Result + [S];
+      end;
+    finally
+      Rows.Free;
+    end;
+  finally
+    Idx.Free;
+    Members.Free;
+  end;
+end;
+
+procedure Report(const pOpts: TTypeFactsOptions; const pState, pExe: string; const pCounts: TTypeFactsCounts; pMs: Int64);
+var
+  Doc: TJSONObject;
+begin
+  if not pOpts.Json then
+  begin
+    Writeln(TypeFactsSummary(pState, pCounts));
+    Writeln(Format('typefacts: facts=%s definitions=%d restarts=%d in-flight=%d ms=%d',
+      [pOpts.FactsPath, pCounts.Definitions, pCounts.Restarts, pOpts.InFlight, pMs]));
+    Exit;
+  end;
+  Doc:= TJSONObject.Create;
+  try
+    Doc.AddPair('verb', 'typefacts');
+    Doc.AddPair('state', pState);
+    Doc.AddPair('sitesClass', SITE_NAMES[pOpts.Sites]);
+    Doc.AddPair('facts', pOpts.FactsPath);
+    Doc.AddPair('delphiLsp', pExe);
+    for var P in [TPair<string, Integer>.Create('sites', pCounts.Sites), TPair<string, Integer>.Create('asked', pCounts.Asked),
+      TPair<string, Integer>.Create('answered', pCounts.Answered), TPair<string, Integer>.Create('null', pCounts.Null),
+      TPair<string, Integer>.Create('error', pCounts.Error), TPair<string, Integer>.Create('skipped', pCounts.Skipped),
+      TPair<string, Integer>.Create('cached', pCounts.Cached), TPair<string, Integer>.Create('stale', pCounts.Stale),
+      TPair<string, Integer>.Create('unasked', pCounts.Unasked), TPair<string, Integer>.Create('definitions', pCounts.Definitions),
+      TPair<string, Integer>.Create('restarts', pCounts.Restarts), TPair<string, Integer>.Create('inFlight', pOpts.InFlight)] do
+      Doc.AddPair(P.Key, TJSONNumber.Create(P.Value));
+    Doc.AddPair('ms', TJSONNumber.Create(pMs));
+    Writeln(Doc.ToJSON);
+  finally
+    Doc.Free;
+  end;
+end;
+
+function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;
+var
+  Opts : TTypeFactsOptions;
+  Sites: TArray<TSite>;
+  Sett : string;
+  Exe  : string;
+  Run  : TTypeFactsRun;
+  State: string;
+  Watch: TStopwatch;
+begin
+  Watch:= TStopwatch.StartNew;
+  Opts:= pOpts;
+  if Opts.BudgetS <= 0 then Opts.BudgetS:= DEFAULT_BUDGET_S;
+  if Opts.TimeoutMs <= 0 then Opts.TimeoutMs:= DEFAULT_TIMEOUT;
+  { an explicit --timeout-ms holds for the first request too; the default gives the first one 30 s (project load) }
+  if Opts.FirstTimeoutMs <= 0 then Opts.FirstTimeoutMs:= if pOpts.TimeoutMs > 0 then Opts.TimeoutMs else DEFAULT_FIRST_MS;
+  if Opts.HandshakeMs <= 0 then Opts.HandshakeMs:= DEFAULT_HANDSHAKE_MS;
+  if Opts.InFlight <= 0 then Opts.InFlight:= 1;
+  if (Opts.DbPath = '') or not TFile.Exists(Opts.DbPath) then
+    Exit(Fail(STATE_NOT_CHECKED, 'index not found: ' + Opts.DbPath, EXIT_NOT_CHECKED));
+  if (Opts.ProjectPath = '') or not TFile.Exists(Opts.ProjectPath) then
+    Exit(Fail(STATE_NOT_CHECKED, 'give --project <x.dproj|x.dpr>: its member units are the code that is asked', EXIT_NOT_CHECKED));
+  if Opts.FactsPath = '' then Opts.FactsPath:= TypeFactsPathFor(Opts.DbPath);
+  try
+    Sites:= LoadSites(Opts);
+  except
+    on E: Exception do Exit(Fail(STATE_NOT_CHECKED, 'cannot read the index: ' + E.Message, EXIT_NOT_CHECKED));
+  end;
+  if Opts.DryRun then
+  begin
+    var C: TTypeFactsCounts:= Default(TTypeFactsCounts);
+    C.Sites:= Length(Sites);
+    for var S in Sites do Writeln(Format('%s(%d,%d) %s', [S.Path, S.Line, S.Col, S.Name]));
+    Report(Opts, 'DRY RUN', '', C, Watch.ElapsedMilliseconds);
+    Exit(0);
+  end;
+  if Opts.ConfigPath = '' then Opts.ConfigPath:= ChangeFileExt(Opts.ProjectPath, '.delphilsp.json');
+  if not TFile.Exists(Opts.ConfigPath) then
+    Exit(Fail(STATE_NOT_CHECKED, 'no .delphilsp.json: ' + Opts.ConfigPath +
+      ' -- open the project once in RAD Studio (it writes the file), or give --delphi-lsp-config <file>', EXIT_NOT_CHECKED));
+  try
+    Sett:= SettingsOf(Opts.ConfigPath);
+  except
+    on E: Exception do Exit(Fail(STATE_NOT_CHECKED, 'cannot read ' + Opts.ConfigPath + ': ' + E.Message, EXIT_NOT_CHECKED));
+  end;
+  if Sett = '' then Exit(Fail(STATE_NOT_CHECKED, 'no "settings" object in ' + Opts.ConfigPath, EXIT_NOT_CHECKED));
+  Exe:= ResolveDelphiLspPath(Opts.DelphiLspExe, if Opts.DelphiLspBits = LSP_BITS_32 then LSP_BITS_32 else LSP_BITS_64);
+  if (Exe = '') or not TFile.Exists(Exe) then
+    Exit(Fail(STATE_NOT_CHECKED, 'no DelphiLSP: ' + (if Exe <> '' then Exe else Opts.DelphiLspExe) +
+      ' not found (typed facts need RAD Studio''s DelphiLSP.exe; give --delphi-lsp <exe>)', EXIT_NOT_CHECKED));
+  try
+    Run:= TTypeFactsRun.Create(Opts, Exe, Sett);
+  except
+    on E: Exception do Exit(Fail(STATE_NOT_CHECKED, 'cannot open ' + Opts.FactsPath + ': ' + E.Message, EXIT_NOT_CHECKED));
+  end;
+  try
+    Run.Collect(Sites);
+    if Run.StartError <> '' then
+      Exit(Fail(STATE_NOT_CHECKED, 'DelphiLSP did not start: ' + Run.StartError, EXIT_NOT_CHECKED));
+    State:= if Run.Lost or Run.BudgetHit or (Run.Counts.Unasked > 0) or (Run.Counts.Error > 0) then STATE_INCOMPLETE
+      else STATE_COMPLETE;
+    Report(Opts, State, Exe, Run.Counts, Watch.ElapsedMilliseconds);
+    if Run.BudgetHit then Writeln(ErrOutput, 'typefacts: budget of ', Opts.BudgetS, ' s reached; run again to ask the rest');
+    if Run.Lost then Writeln(ErrOutput, 'typefacts: DelphiLSP stopped answering after one restart');
+    Result:= if State = STATE_COMPLETE then 0 else EXIT_INCOMPLETE;
+  finally
+    Run.Free;
+  end;
+end;
+
+{ ---- CLI entry -------------------------------------------------------------------------- }
+
+function FlagValue(const pFlag: string; out pValue: string): Boolean;
+begin
+  Result:= False;
+  pValue:= '';
+  for var i: Integer:= 1 to ParamCount - 1 do
+    if ParamStr(i) = pFlag then
+    begin
+      pValue:= ParamStr(i + 1);
+      Exit(True);
+    end;
+end;
+
+function FlagInt(const pFlag: string; pDefault: Integer): Integer;
+var
+  Text: string;
+begin
+  Result:= pDefault;
+  if not FlagValue(pFlag, Text) then Exit;
+  if not TryStrToInt(Text, Result) or (Result < 0) then
+    raise ETypeFactsUsage.CreateFmt('%s must be a whole number of at least 0, got: %s', [pFlag, Text]);
+end;
+
+function RunTypeFactsVerb(const pArgs: TArgs): Integer;
+var
+  Opts: TTypeFactsOptions;
+  Text: string;
+begin
+  Opts:= Default(TTypeFactsOptions);
+  Opts.DbPath:= pArgs.DbPath;
+  Opts.ProjectPath:= pArgs.ProjectPath;
+  Opts.DelphiLspExe:= pArgs.LspDelphiExe;
+  Opts.DelphiLspBits:= pArgs.LspDelphiBits;
+  Opts.TraceFile:= pArgs.LspTraceFile;
+  Opts.Rebuild:= pArgs.Rebuild;
+  Opts.DryRun:= pArgs.DryRun;
+  Opts.Json:= pArgs.AsJson or SameText(pArgs.Format, 'json');
+  try
+    Opts.TimeoutMs:= FlagInt('--timeout-ms', 0);
+    Opts.MaxSites:= FlagInt('--max-sites', 0);
+    Opts.BudgetS:= FlagInt('--budget-s', 0);
+    Opts.InFlight:= FlagInt('--in-flight', 0);
+    FlagValue('--delphi-lsp-config', Opts.ConfigPath);
+    FlagValue('--facts', Opts.FactsPath);
+    if FlagValue('--sites', Text) then
+    begin
+      if SameText(Text, 'all') then Opts.Sites:= tsAll
+      else if SameText(Text, 'doubtful') then Opts.Sites:= tsDoubtful
+      else raise ETypeFactsUsage.Create('--sites takes doubtful or all, got: ' + Text +
+        ' (rule site classes arrive with the typed rules)');
+    end;
+  except
+    on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));
+  end;
+  Result:= RunTypeFacts(Opts);
+end;
+
+end.

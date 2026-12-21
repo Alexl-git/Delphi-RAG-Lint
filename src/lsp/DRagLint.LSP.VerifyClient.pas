@@ -50,6 +50,7 @@ type
     FLastError: string;
     FOnServerRequest: TFunc<string, TJSONValue, string>;
     FOnNotification: TProc<string, TJSONValue>;
+    FLastResponseId: Integer;
     /// <param name="pTag"><!-- drag-lint:auto type -->const string</param>
     /// <param name="pBody"><!-- drag-lint:auto type -->const string</param>
     /// <remarks>
@@ -233,6 +234,22 @@ type
     /// </remarks>
     function Request(const pMethod: string; pParams: TJSONValue; pTimeoutMs: Integer;
       out pResult: TJSONValue; out pError: string): Boolean;
+    /// <summary>2.2 LSPS01: sends a request without waiting, so several can be in flight (typefacts --in-flight).</summary>
+    /// <param name="pMethod">LSP method name.</param>
+    /// <param name="pParams">Owned by the call (freed after sending); nil omits params.</param>
+    /// <param name="pId">The id the response will carry.</param>
+    /// <param name="pError">On failure: why it could not be written.</param>
+    /// <returns>True when the request was written.</returns>
+    /// <remarks>Collect the answers with AwaitAny; Request must not be called while answers are outstanding (it drops
+    /// responses with other ids).</remarks>
+    function SendRequest(const pMethod: string; pParams: TJSONValue; out pId: Integer; out pError: string): Boolean;
+    /// <summary>2.2 LSPS01: waits for the next response to ANY request sent with SendRequest.</summary>
+    /// <param name="pTimeoutMs">Wall-clock wait.</param>
+    /// <param name="pId">The id of the response that arrived; -1 when none.</param>
+    /// <param name="pResult">Its result (cloned; caller frees; may be TJSONNull); nil for an error response.</param>
+    /// <param name="pError">The error message of an error response, or 'timeout' / 'server exited'.</param>
+    /// <returns>True when a response (result or error) arrived; pId names it.</returns>
+    function AwaitAny(pTimeoutMs: Integer; out pId: Integer; out pResult: TJSONValue; out pError: string): Boolean;
     /// <summary>Sends a notification. pParams is owned by the call; nil omits params.</summary>
     /// <param name="pMethod">LSP method name.</param>
     /// <param name="pParams">Params object, owned by the call; nil omits params.</param>
@@ -345,6 +362,7 @@ const
   CR               = 13;
   LF               = 10;
   KIND_OTHER       = 0;
+  AWAIT_ANY        = -1;   { ProcessFrame: accept the response of any id (AwaitAny) }
   KIND_RESPONSE    = 1;
   KIND_FAILED      = 2;
   FILE_URI         = 'file:///';
@@ -605,7 +623,9 @@ begin
       else if Assigned(FOnNotification) then FOnNotification(Obj.GetValue<string>('method'), Obj.GetValue('params'));
       Exit;
     end;
-    if (IdVal = nil) or (IdVal is not TJSONNumber) or (TJSONNumber(IdVal).AsInt <> pAwaitId) then Exit;
+    if (IdVal = nil) or (IdVal is not TJSONNumber) then Exit;
+    if (pAwaitId <> AWAIT_ANY) and (TJSONNumber(IdVal).AsInt <> pAwaitId) then Exit;
+    FLastResponseId:= TJSONNumber(IdVal).AsInt;
     ErrVal:= Obj.GetValue('error');
     if ErrVal <> nil then
     begin
@@ -660,6 +680,55 @@ begin
     Kind:= ProcessFrame(Body, Id, pResult, pError);
     if Kind = KIND_RESPONSE then Exit(True);
     if Kind = KIND_FAILED then Exit;
+  end;
+end;
+
+function TLspVerifyClient.SendRequest(const pMethod: string; pParams: TJSONValue; out pId: Integer;
+  out pError: string): Boolean;
+var
+  Msg: TJSONObject;
+begin
+  Result:= False;
+  pError:= '';
+  pId:= FNextId;
+  Inc(FNextId);
+  Msg:= TJSONObject.Create;
+  try
+    Msg.AddPair('jsonrpc', '2.0');
+    Msg.AddPair('id', TJSONNumber.Create(pId));
+    Msg.AddPair('method', pMethod);
+    if pParams <> nil then Msg.AddPair('params', pParams);
+    try
+      Send(Msg.ToJSON);
+      Result:= True;
+    except
+      on E: ELspClientError do pError:= E.Message;
+    end;
+  finally
+    Msg.Free;
+  end;
+end;
+
+function TLspVerifyClient.AwaitAny(pTimeoutMs: Integer; out pId: Integer; out pResult: TJSONValue;
+  out pError: string): Boolean;
+var
+  Deadline: UInt64;
+  Body    : string;
+  Kind    : Integer;
+begin
+  pId:= -1;
+  pResult:= nil;
+  Deadline:= GetTickCount64 + UInt64(pTimeoutMs);
+  while True do
+  begin
+    if not ReadFrame(Deadline, Body, pError) then Exit(False);
+    FLastResponseId:= -1;
+    Kind:= ProcessFrame(Body, AWAIT_ANY, pResult, pError);
+    if Kind in [KIND_RESPONSE, KIND_FAILED] then
+    begin
+      pId:= FLastResponseId;
+      Exit(True);
+    end;
   end;
 end;
 
