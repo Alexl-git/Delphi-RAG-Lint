@@ -67,7 +67,7 @@ type
 implementation
 
 uses
-  System.SysUtils, System.Classes, System.IOUtils, System.Generics.Defaults;
+  System.SysUtils, System.Classes, System.IOUtils, System.StrUtils, System.Generics.Defaults;
 
 const
   INDEX_FILE = 'index.md';
