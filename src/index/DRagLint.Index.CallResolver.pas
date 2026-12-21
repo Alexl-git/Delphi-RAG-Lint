@@ -7707,45 +7707,61 @@ end;
   unchanged -- when any candidate has a Variant, PChar, Pointer, var / out parameter or a NAMED type other than a
   dynamic array (TBytes, TCharArray, TArray<..>) at such a position -- it may alias string (ovlshape
   DriveNamedStr) -- or a signature misaligned with its arity. Narrowing only. }
+type
+  { 2.2 X2: what one parameter is to a string argument (StringParamFit). }
+  TStringParamFit = (spString, spOther, spDoubt);
+
+{ 2.2 X2: spString for a string-family value / const parameter; spOther for one a string is never passed to as it
+  is (an open or dynamic array, Char, a number, Boolean); spDoubt where Delphi's ranking is not modelled -- var /
+  out, Variant, PChar, Pointer, a NAMED type that may alias string as far as the text tells (`TMyText = string`;
+  only TBytes / TCharArray / TArray<..> are known arrays), a group with no `modifier:type` shape. }
+function StringParamFit(const AParamKey: string): TStringParamFit;
+begin
+  var Colon   : Integer     := Pos(':', AParamKey);
+  var Modifier: string      := Copy(AParamKey, 1, Colon - 1);
+  var TypeKey : string      := Copy(AParamKey, Colon + 1, MaxInt);
+  var Family  : TParamFamily:= ParamFamily(TypeKey);
+  var KnownArray: Boolean:= StartsStr('tarray<', TypeKey) or StartsStr('array', TypeKey)
+    or MatchStr(Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt), ['tbytes', 'tchararray']);
+  Result:=
+    if (Colon = 0) or (Modifier = 'var') or (Modifier = 'out') or (Family in [pfVariant, pfPChar, pfPointer])
+       or ((Family = pfOther) and not KnownArray) then spDoubt
+    else if Family = pfString then spString
+    else spOther;
+end;
+
 procedure PreferStringOverloads(AFit: TList<TSymbol>; const AShapes: TArray<TArgShape>; AArgCount: Integer);
 var
   Keep     : TList<TSymbol>;
   Params   : TArray<string>;
   Lo, Hi   : Integer;
   AllString: Boolean;
+  Doubt    : Boolean;
 begin
   if AFit.Count < 2 then Exit;
-  Keep:= TList<TSymbol>.Create;
+  Doubt:= False;
+  Keep := TList<TSymbol>.Create;
   try
     for var S: TSymbol in AFit do
     begin
-      Params:= ParamTypeKey(S.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
-      if not SignatureArityRange(S.Signature, Lo, Hi) or (Length(Params) <> Hi) or (AArgCount > Hi) then Exit;
+      Params   := ParamTypeKey(S.Signature).Split([';'], TStringSplitOptions.ExcludeEmpty);
+      Doubt    := not SignatureArityRange(S.Signature, Lo, Hi) or (Length(Params) <> Hi) or (AArgCount > Hi);
       AllString:= True;
-      for var i: Integer:= 0 to AArgCount - 1 do
+      var i: Integer:= 0;
+      while not Doubt and (i < AArgCount) do
+      begin
         if AShapes[i] in [asStrLit, asStrVar] then
         begin
-          var Colon: Integer:= Pos(':', Params[i]);
-          if Colon = 0 then Exit;
-          var Modifier: string:= Copy(Params[i], 1, Colon - 1);
-          var TypeKey: string:= Copy(Params[i], Colon + 1, MaxInt);
-          if (Modifier = 'var') or (Modifier = 'out') then Exit;
-          case ParamFamily(TypeKey) of
-            pfString: ;
-            pfVariant, pfPChar: Exit;
-            { a NAMED type may alias string as far as the text tells (`TMyText = string`): only a dynamic array
-              is known not to be one }
-            pfOther: if StartsStr('tarray<', TypeKey) or StartsStr('array', TypeKey)
-                        or MatchStr(Copy(TypeKey, LastDelimiter('.', TypeKey) + 1, MaxInt), ['tbytes', 'tchararray']) then
-                       AllString:= False
-                     else Exit;
-            pfPointer: Exit;
-          else AllString:= False;
-          end;
+          var Fit: TStringParamFit:= StringParamFit(Params[i]);
+          Doubt    := Fit = spDoubt;
+          AllString:= AllString and (Fit = spString);
         end;
+        Inc(i);
+      end;
+      if Doubt then Break;
       if AllString then Keep.Add(S);
     end;
-    if (Keep.Count > 0) and (Keep.Count < AFit.Count) then
+    if not Doubt and (Keep.Count > 0) and (Keep.Count < AFit.Count) then
     begin
       AFit.Clear;
       AFit.AddRange(Keep);
