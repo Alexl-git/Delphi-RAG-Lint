@@ -109,6 +109,28 @@ add up to the records read, and lists the last two:
 The summary also counts the indexed routines that have no record. Among them are inline routines, and routines that the
 linker left out because nothing calls them. They score as 0% covered in `ask risk`, and so do the unknown ones.
 
+## Example: one unit, end to end
+
+A real run, the files are in `tests\fixtures\v210n48`. The unit is `DLT.Json` (248 lines, 12 routines); the program is a
+32-bit console program that calls its parsers once:
+
+```
+dcc32 -B -GD -V -$O- -$D+ -$L+ DLTJsonCov.dpr
+CodeCoverage.exe -e DLTJsonCov.exe -m DLTJsonCov.map -ife -u DLT.Json -sd <source folder> -od out -xml -xmllines
+drag-lint index <source folder> --db json.sqlite
+drag-lint import-coverage --in out\CodeCoverage_Summary.xml --db json.sqlite
+```
+
+```
+import-coverage: 12 routine record(s) read (delphicodecoverage) -> json.sqlite.coverage.json
+matched: 12 of 12 record(s), to 12 routine(s); did not match: 0; unknown: 0
+indexed routines without a record: 0 of 12
+line data: 76 of 93 line(s) ran, in 1 file(s)
+```
+
+The tool itself says 82% (76/93) lines; the two figures are the same data. The tool needs no installer: unpack
+`DelphiCodeCoverage_1_0_15.zip` from the project's GitHub releases and run `Win32\CodeCoverage.exe`.
+
 ## When nothing ran
 
 A report in which every figure is 0% is imported, with a warning (on stderr, or as `warning` with `--json`). If the tests
