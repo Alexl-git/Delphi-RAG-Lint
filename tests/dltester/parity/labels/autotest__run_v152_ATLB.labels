@@ -1,0 +1,18 @@
+# autotest__run_v152_ATLB	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+component ctor: hides-ancestor-virtual fires at line 22	static+runtime	1	
+component ctor: positive control -- rule disabled, no finding	static+runtime	1	
+component-create-without-override is NOT a catalog id (refused duplicate)	static+runtime	1	
+debug-display-placeholder is a catalog id	static+runtime	1	
+fixture folder indexed	static+runtime	1	
+UOwn.pas: member-could-be-private fires at line 16	static+runtime	1	
+UOwn.pas: member-could-be-private fires at line 17	static+runtime	1	
+UOwn.pas: member-could-be-private silent at line 18	static+runtime	1	
+UOwn.pas: member-could-be-private silent at line 19	static+runtime	1	
+UOwn.pas: member-could-be-private silent at line 20	static+runtime	1	
+UOwn.pas: member-could-be-private silent at line 21	static+runtime	1	
+UOwn.pas: member-could-be-private silent at line 23	static+runtime	1	
+UOwn.pas: member-could-be-private silent at line 26	static+runtime	1	
+UShared.pas: member-could-be-private silent at line 13	static+runtime	1	
+default OFF: no member-could-be-private finding without --rule	static+runtime	1	
+control: UShared without dl:shared is reported	static+runtime	1	
+control: UsedElsewhere reported once no other file references it	static+runtime	1	

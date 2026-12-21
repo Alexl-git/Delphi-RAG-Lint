@@ -9,7 +9,6 @@ run_rename_same_name_handlers.ps1	DLT.T4cs5.RenameSameNameHandlers	t4cs5	30 test
 run_rename_unresolved_by_name.ps1	DLT.T4cs5.RenameUnresolvedByName	t4cs5	11 tests	twin (11 tests, 1:1)
 run_repo_cli_schema.ps1	DLT.T4cs5.RepoCliSchema	t4cs5	32 tests	twin (32 tests, 1:1)
 run_resolution_kind.ps1	DLT.T4cs5.ResolutionKind	t4cs5	16 tests	twin (16 tests, 1:1)
-run_resolver_version_guard.ps1	DLT.T4cs5.ResolverVersionGuard	t4cs5	7 tests	twin (7 tests, 1:1)
 run_sleep_in_vcl_scope.ps1	DLT.T4cs5.SleepInVclScope	t4cs5	3 tests	twin (3 tests, 1:1)
 run_v151_CMP_store_rules.ps1	DLT.T4cs5.V151CmpStoreRules	t4cs5	14 tests	twin (14 tests, 1:1)
 run_v151_DFMA_form_rules.ps1	DLT.T4cs5.V151DfmaFormRules	t4cs5	25 tests	twin (25 tests, 1:1)

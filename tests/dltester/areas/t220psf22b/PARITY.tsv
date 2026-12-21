@@ -1,0 +1,253 @@
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseAdjacent's interface declaration resolved to a line line=15	TDLT5as2HarvestScanTest.FxCaseAdjacent	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseBlankGap's interface declaration resolved to a line line=19	TDLT5as2HarvestScanTest.FxCaseBlankGap	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseBanner's interface declaration resolved to a line line=22	TDLT5as2HarvestScanTest.FxCaseBanner	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseCommentedCode's interface declaration resolved to a line line=25	TDLT5as2HarvestScanTest.FxCaseCommentedCode	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseNoComment's interface declaration resolved to a line line=27	TDLT5as2HarvestScanTest.FxCaseNoComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseEmptyComment's interface declaration resolved to a line line=30	TDLT5as2HarvestScanTest.FxCaseEmptyComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseNestedBrace's interface declaration resolved to a line line=34	TDLT5as2HarvestScanTest.FxCaseNestedBrace	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseAlreadyDoc's interface declaration resolved to a line line=37	TDLT5as2HarvestScanTest.FxCaseAlreadyDoc	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseTrailer's implementation declaration resolved to a line line=62	TDLT5as2HarvestScanTest.FxCaseTrailer	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: CaseAfterEnd's implementation declaration resolved to a line line=71	TDLT5as2HarvestScanTest.FxCaseAfterEnd	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CONTROL: every invocation exited 0 and printed a parseable REASON= line	TDLT5as2HarvestScanTest.ControlParsed	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CONTROL: the observed verdicts cover more than one value	TDLT5as2HarvestScanTest.ControlDistinct	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAdjacent (a plain adjacent header comment) -> ACCEPTED got=ACCEPTED lines=1 raw=[// Accepted: a plain adjacent header comment.]	TDLT5as2HarvestScanTest.VerdictCaseAdjacent	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseBlankGap (separated from the declaration by a blank line) -> ACCEPTED got=ACCEPTED lines=1 raw=[// Accepted: separated from the declaration by a blank line.]	TDLT5as2HarvestScanTest.VerdictCaseBlankGap	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseBanner (a separator rule is decoration, not prose) -> BANNER got=BANNER lines=1 raw=[// -----------------------------------------------------------------]	TDLT5as2HarvestScanTest.VerdictCaseBanner	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseCommentedCode (dead code parked in a comment) -> COMMENTEDCODE got=COMMENTEDCODE lines=1 raw=[// Result := ComputeSomething(A, B);]	TDLT5as2HarvestScanTest.VerdictCaseCommentedCode	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseNoComment (nothing but code above the declaration) -> NONE got=NONE lines=0 raw=[]	TDLT5as2HarvestScanTest.VerdictCaseNoComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseEmptyComment (a bare // with no content) -> EMPTY got=EMPTY lines=1 raw=[//]	TDLT5as2HarvestScanTest.VerdictCaseEmptyComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseNestedBrace (a { } comment whose own text contains a brace) -> NESTEDBRACE got=NESTEDBRACE lines=2 raw=[{ Legacy note: an unbalanced { brace / survived a copy-paste and is still in here. }]	TDLT5as2HarvestScanTest.VerdictCaseNestedBrace	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAlreadyDoc (the block above is already DocInsight -- not a harvest candidate) -> NONE got=NONE lines=0 raw=[]	TDLT5as2HarvestScanTest.VerdictCaseAlreadyDoc	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseTrailer (the comment hugs end; and a blank line separates it from the declaration) -> TRAILER got=TRAILER lines=1 raw=[// Trailer: this note closes CaseCommentedCode above.]	TDLT5as2HarvestScanTest.VerdictCaseTrailer	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAfterEnd (same stop keyword, opposite layout -- blank after end;, comment adjacent) -> ACCEPTED got=ACCEPTED lines=4 raw=[// Accepted: a note that introduces CaseAfterEnd. Its scan stops at the same / // closing keyword CaseTrailer's does, with the opposite layout -- a blank line / // after that keyword, and this comment adjacent to the declaration -- so the / // tie-breaker must accept here where it rejected there.]	TDLT5as2HarvestScanTest.VerdictCaseAfterEnd	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAdjacent: the accepted block is exactly ONE line	TDLT5as2HarvestScanTest.AdjacentOneLine	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAdjacent: the raw text carries the comment it harvested	TDLT5as2HarvestScanTest.AdjacentRawCarries	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAdjacent: START/END delimit the comment line in the file, and the source there is that comment	TDLT5as2HarvestScanTest.AdjacentStartEnd	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseBlankGap: the accepted block is the comment alone -- the separating blank line is not part of it	TDLT5as2HarvestScanTest.BlankGapCommentAlone	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseNoComment: NONE reports an empty block and zeroed line numbers lines=0 start=0 end=0	TDLT5as2HarvestScanTest.NoneCaseNoComment	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CaseAlreadyDoc: NONE reports an empty block and zeroed line numbers lines=0 start=0 end=0	TDLT5as2HarvestScanTest.NoneCaseAlreadyDoc	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CONTROL: the shipped fixture is 7-bit ASCII (so the scratch copy's byte is the only one)	TDLT5as2HarvestScanTest.ControlFixtureAscii	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	CONTROL: the scratch copy really carries exactly ONE byte >= 128	TDLT5as2HarvestScanTest.ControlOneHighByte	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	NONASCII: the same comment, plus one Latin-1 byte, is rejected	TDLT5as2HarvestScanTest.NonAsciiRejected	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	PROBE: a missing --file exits 2	TDLT5as2HarvestScanTest.ProbeMissingFileExit2	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	PROBE: a --line past end-of-file is NONE, not a crash	TDLT5as2HarvestScanTest.ProbeLineBeyondEof	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: AnonHost's indexed impl span 297..303 CONTAINS the anonymous method's Result (line 301)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: LocalHost's indexed impl span 305..314 CONTAINS the local routine Twice's Result (line 309)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: the nested routine Twice IS indexed, with an impl span of its own	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: Twice's span lies INSIDE LocalHost's, so a mask failure would still surface	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: PrevIdx's indexed impl span 255..260 CONTAINS a Dec(Result) mutation lines=70,259	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: Accum's indexed impl span 262..269 CONTAINS a self-referential Result := Result + x lines=70,89,151,268,350,362	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: MultiLineRhs's RHS spans TWO physical lines inside its indexed span (no ';' on the first, one on the second)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: OneLiner's Result assignment is followed by 'end' BEFORE the line's first ';'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: NestedCallRhs's RHS is ONE physical line, nested, with a space after the open paren, ending in ';'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: DefaultCfg assigns all SIX Result.<Field> members inside its indexed span	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: InlineProcVar declares a PARAMETERISED PROCEDURAL-TYPE local (the 'function' keyword, no body) inside its indexed span	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: ParamlessProcVar declares a PARAMETERLESS procedural-type VAR inside its indexed span, with NO parentheses to disarm the detector span=324..330 lines=326	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: LocalProcTypeDecl declares a PARAMETERLESS procedural-type local TYPE inside its indexed span, with NO parentheses to disarm the detector span=332..340 lines=334	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): the index holds TWO DISTINCT qualified names whose SIMPLE name is both `Same`	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TAlpha.Same 380..383 immediately precedes TBeta.Same 385..388, and the line above TAlpha.Same's header is BLANK above=[] header=[class function TAlpha.Same(A: Integer): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: BraceCommentInc's indexed impl span 342..346 CONTAINS Inc(Result) inside a {...} comment lines=344	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: BraceCommentSelfRef's indexed impl span 348..352 CONTAINS a self-referential Result := inside a {...} comment lines=350	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: ParenStarSetLength's indexed impl span 354..358 CONTAINS SetLength(Result, ..) inside a (*..*) comment lines=356	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION: StrLiteralResult's indexed impl span 360..363 CONTAINS 'Result := Result + 1' inside a STRING LITERAL lines=362	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	<*> resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: exactly NINETEEN ///-prefixed "Observed:" lines in the applied file	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL: <*> still renders an Observed: line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MUTATION: PrevIdx emits NO Observed: at all (Dec(Result) makes the seed a false claim) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MUTATION: PrevIdx emits a TYPE-ONLY <returns> (declared type, no mined claim) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MUTATION: the sentence that used to ship for PrevIdx -- 'Observed: AFrom.' -- is nowhere in the file	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MUTATION: Accum emits NO Observed: at all (a self-referential RHS leaks an intermediate) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MUTATION: Accum emits a TYPE-ONLY <returns> (declared type, no mined claim) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MUTATION: the sentence that used to ship for Accum -- 'Observed: 0; Result + AItems[I].' -- is nowhere in the file	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CAPTURE: MultiLineRhs emits NO Observed: (its RHS does not end on its line)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CAPTURE: MultiLineRhs emits a TYPE-ONLY <returns> (no partial mined claim)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CAPTURE: no <returns> anywhere ships the unbalanced fragment "(A &gt; 0) and"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CAPTURE: OneLiner renders exactly "A * 3" -- the block keyword ends the RHS	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CAPTURE: OneLiner's <returns> LINE leaks no raw block syntax ("end", "else", a second "Result :=")	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NESTED: AnonHost renders exactly its OWN return, "F(ACfg) + 1"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NESTED: LocalHost renders exactly its OWN return, "Twice(A) + 1"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NESTED: '<*>' (a nested routine's own Result) appears in NO doc comment in the file	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NESTED: '<*>' (a nested routine's own Result) appears in NO doc comment in the file	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	GUARD: InlineProcVar's procedural-type local did not swallow its body -- it still renders "F(A) + 9"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	GUARD: ParamlessProcVar's PARAMETERLESS procedural-type var did not swallow its body -- it still renders "F() + A"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	GUARD: LocalProcTypeDecl's local procedural TYPE did not swallow its body -- it still renders "G() + A"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CALLS: AnonHost's anonymous method is not a callee -- its Calls: line is exactly "F"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CALLS: InlineProcVar's procedural-type declaration is not a callee -- its Calls: line is exactly "F"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CALLS: the applied file renders Calls: lines at all (the bound for the absence below)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CALLS: no Calls: line in the file names a ROUTINE KEYWORD as a callee (K24)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SPAN-BASELINE: ClassLag (a class method -- its body's FIRST token is `class`) renders exactly "A + 41" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A + 41.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SPAN-BASELINE: ForeignA (the routine a doctored ForeignB span lands in) renders exactly "A * 7" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A * 7.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SPAN-BASELINE: ForeignB (the victim of that doctored span) renders exactly "A - 7" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A - 7.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SPAN-BASELINE: TAlpha.Same (the routine a doctored TBeta.Same span lands in -- SAME simple name) renders exactly "A * 11" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A * 11.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SPAN-BASELINE: TBeta.Same (the victim of that doctored span) renders exactly "A * 22" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A * 22.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NOT-CODE: BraceCommentInc renders "A + 100" -- an Inc(Result) parked in a {...} comment mutates nothing	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NOT-CODE: ParenStarSetLength renders "'p' + IntToStr(A)" -- a SetLength(Result, ..) in a (*..*) comment mutates nothing	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NOT-CODE: StrLiteralResult renders the WHOLE Format call -- "Result := Result + 1" inside a literal is prose, not a mutation	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NOT-CODE: BraceCommentSelfRef names its real return A + 200 and NOTHING from the comment (K23, closed)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	NOT-CODE: BraceCommentSelfRef's block exists and carries NO "Result + 1" from inside the comment	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CAPTURE: NestedCallRhs renders the WHOLE nested call, never a "ConcatPath(" fragment	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: DefaultCfg's doc block was written at all (so the checks below are not over an absent block)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: DefaultCfg emits NO Observed: -- Result.<Field> := is not a return value	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: DefaultCfg emits a TYPE-ONLY <returns> (member assignment still yields no mined claim)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: no <returns> line in the file enumerates the member '<*>'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: no <returns> line in the file enumerates the member '<*>'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: no <returns> line in the file enumerates the member '<*>'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: no <returns> line in the file enumerates the member '<*>'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: no <returns> line in the file enumerates the member '<*>'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	MEMBERS: no <returns> line in the file enumerates the member '<*>'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	HOVER: AnonHost's hover returns the SAME single expression autodoc rendered	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	HOVER: PrevIdx's hover returns NOTHING, exactly as its <returns> was suppressed	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	IDEMPOTENT: a second --apply after a reindex is byte-identical	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	every emitted /// line is 7-bit ASCII	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): PlainSum's TRUE span starts on its header line 240, and the line above it is BLANK above=[] header=[function PlainSum(A, B: Integer): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (lag): with its TRUE span, PlainSum hovers exactly 'A + B' returns=A + B	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the UPDATE moved exactly ONE PlainSum row back by a line rowcount=1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): PlainSum's span now READS 239..243 -- one line before the header, ending where it did was=240..243 now=239..243	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the FIRST token of PlainSum's lagged body is 'function' lead=function	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	LAG: PlainSum (a plain routine -- RED before the fix) still hovers exactly 'A + B' with a span that starts one line early returns=A + B	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): AnonHost's TRUE span starts on its header line 297, and the line above it is BLANK above=[] header=[function AnonHost(const ACfg: TCfg): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (lag): with its TRUE span, AnonHost hovers exactly 'F(ACfg) + 1' returns=F(ACfg) + 1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the UPDATE moved exactly ONE AnonHost row back by a line rowcount=1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): AnonHost's span now READS 296..303 -- one line before the header, ending where it did was=297..303 now=296..303	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the FIRST token of AnonHost's lagged body is 'function' lead=function	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	LAG: AnonHost (a host whose ANONYMOUS method opens after its own begin -- RED before the fix) still hovers exactly 'F(ACfg) + 1' with a span that starts one line early returns=F(ACfg) + 1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): LocalHost's TRUE span starts on its header line 305, and the line above it is BLANK above=[] header=[function LocalHost(A: Integer): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (lag): with its TRUE span, LocalHost hovers exactly 'Twice(A) + 1' returns=Twice(A) + 1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the UPDATE moved exactly ONE LocalHost row back by a line rowcount=1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): LocalHost's span now READS 304..314 -- one line before the header, ending where it did was=305..314 now=304..314	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the FIRST token of LocalHost's lagged body is 'function' lead=function	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	LAG: LocalHost (a host with a NAMED nested routine -- green before the fix, kept as its control) still hovers exactly 'Twice(A) + 1' with a span that starts one line early returns=Twice(A) + 1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): ClassLag's TRUE span starts on its header line 365, and the line above it is BLANK above=[] header=[class function TBox.ClassLag(A: Integer): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (lag): with its TRUE span, ClassLag hovers exactly 'A + 41' returns=A + 41	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the UPDATE moved exactly ONE ClassLag row back by a line rowcount=1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): ClassLag's span now READS 364..368 -- one line before the header, ending where it did was=365..368 now=364..368	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the FIRST token of ClassLag's lagged body is 'class' lead=class	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	LAG: ClassLag (a CLASS method, whose body's first token is `class` -- RED at 55bcdaf, "returns":[]) still hovers exactly 'A + 41' with a span that starts one line early returns=A + 41	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	LAG: AnonHost's lagged span still masks its nested routine -- 'AInner.Beta' is not among its returns returns=F(ACfg) + 1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	LAG: LocalHost's lagged span still masks its nested routine -- 'X * 5' is not among its returns returns=Twice(A) + 1	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): ForeignA 370..373 precedes ForeignB 375..378, and the line above ForeignA's header is BLANK above=[] header=[function ForeignA(A: Integer): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (foreign): with its TRUE span, ForeignA hovers exactly 'A * 7' returns=A * 7	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (foreign): with its TRUE span, ForeignB hovers exactly 'A - 7' returns=A - 7	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): the UPDATE moved exactly ONE ForeignB row	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): ForeignB's span now READS 369..378 -- it begins one line ABOVE ForeignA's header and COVERS ForeignA's body was=375..378 now=369..378	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): ForeignA's own 'Result := A * 7' (line 372) lies INSIDE ForeignB's doctored span lines=372	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	FOREIGN: ForeignB does NOT adopt ForeignA's return value "A * 7"	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	FOREIGN: ForeignB hovers NOTHING AT ALL over a span that heads another routine -- absence over wrong	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	FOREIGN: exactly ONE ///-prefixed "Observed:" line in the file names "A * 7" -- ForeignA's own, and no other	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TAlpha.Same 380..383 precedes TBeta.Same 385..388, and the line above TAlpha.Same's header is BLANK above=[] header=[class function TAlpha.Same(A: Integer): Integer;]	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): the header the anchor lands on declares TAlpha.Same, whose LAST dotted component is TBeta.Same's simple name	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (same-name): with its TRUE span, returns.TAlpha.Same hovers exactly 'A * 11' returns=A * 11	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	CONTROL (same-name): with its TRUE span, returns.TBeta.Same hovers exactly 'A * 22' returns=A * 22	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): the UPDATE moved exactly ONE row, TBeta.Same's	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TBeta.Same's span now READS 379..388 -- one line ABOVE TAlpha.Same's header, COVERING TAlpha.Same's body -- and TAlpha.Same's own span is UNTOUCHED beta was=385..388 now=379..388 alpha=380..383	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TAlpha.Same's own 'Result := A * 11' (line 382) lies INSIDE TBeta.Same's doctored span lines=382	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SAME-NAME: TBeta.Same does NOT adopt TAlpha.Same's return value "A * 11" -- a matching SIMPLE name is not a matching routine	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SAME-NAME: TBeta.Same hovers its OWN value "A * 22" or NOTHING AT ALL -- never the same-named neighbour's	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_returns	SAME-NAME: exactly ONE ///-prefixed "Observed:" line in the file names "A * 11" -- TAlpha.Same's own, and no other	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A: index exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A: query --name Combine exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A FIXTURE: strip_collision.Combine resolves to exactly TWO rows	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A: document --qname --apply exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A FIXTURE: both overload declarations are present after --apply	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A FIXTURE: the two declarations are on CONSECUTIVE lines (no blank/comment between them)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A FIXTURE: an engine-owned comment sits directly above the FIRST overload	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A FIXTURE: the SECOND overload has NO comment line directly above it (its own declaration line is what sits there)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A: re-index before strip exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A: document --qname --strip --apply exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A CRITICAL: reports the NON-DOUBLED counts (tagsRemoved:2, blocksRemoved:1, edits:1)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A: skippedCount/skippedFiles are ALWAYS present in --json, even when 0/empty	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A CRITICAL: the FIRST overload declaration SURVIVES intact	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A CRITICAL: the SECOND overload declaration SURVIVES intact (this is what the un-deduplicated union deleted)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A CRITICAL: the implementation keyword SURVIVES (the doubled delete ate past it in the unfixed code)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A CRITICAL: both implementation bodies SURVIVE	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A ROUND-TRIP: file is BYTE-IDENTICAL to the pre-apply pristine fixture	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A IDEMPOTENT: re-index before the second strip exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A IDEMPOTENT: the second strip --apply itself exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	A IDEMPOTENT: a second strip --apply is byte-identical (no further change)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: index exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B FIXTURE: dup.Widget resolves across exactly TWO files	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: document --unit (X) --apply exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: document --unit (Y) --apply exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B FIXTURE: BOTH files independently gained an engine marker	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: re-index before strip exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: query --name Widget (pre-strip ordering probe) exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B FIXTURE: the ordering probe returned at least one row with a non-empty file property	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: document --qname --strip --apply exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: the summary line names exactly ONE file path (Syms[0]'s own)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B IMPORTANT: a note names how many OTHER matches in how many OTHER files were skipped	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B IMPORTANT 2: the NAMED file (X) was stripped back to pristine	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B IMPORTANT 2: the OTHER file (Y) was NOT touched -- still carries its own marker, byte-identical to right after its own --apply	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B: the JSON-mode re-check of the same strip exits 0	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B IMPORTANT: --json also reports skippedCount:1	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_strip_collision	B IMPORTANT: --json skippedFiles names the OTHER file (Y)	TDLT5as3StripCollisionTest.Check	exe	check-for-check
+autodoc__run_doc_p3_harvest_scan	FIXTURE: {0}'s {1} declaration resolved to a line	TDLT5as2HarvestScanTest.FxCaseAdjacent	exe	check-for-check (static-only label: the format string of the per-case line)
+autodoc__run_doc_p3_harvest_scan	{0} ({1}) -> {2}	TDLT5as2HarvestScanTest.VerdictCaseAdjacent	exe	check-for-check (static-only label: the format string of the per-case line)
+autodoc__run_doc_p3_harvest_scan	{0}: NONE reports an empty block and zeroed line numbers	TDLT5as2HarvestScanTest.NoneCaseNoComment	exe	check-for-check (static-only label: the format string of the per-case line)
+autodoc__run_doc_p3_returns	PRECONDITION: {0}'s indexed impl span {1}..{2} CONTAINS {3} (line {4})	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION: {0}'s indexed impl span {1}..{2} CONTAINS {3}	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION: {0} declares {1} inside its indexed span, with NO parentheses to disarm the detector	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TAlpha.Same {0}..{1} immediately precedes TBeta.Same {2}..{3}, and the line above TAlpha.Same's header is BLANK	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	{0} resolved to an interface declaration line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	MUTATION: {0} emits NO Observed: at all ({1})	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	MUTATION: {0} emits a TYPE-ONLY <returns> (declared type, no mined claim)	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	MUTATION: the sentence that used to ship for {0} -- '{1}' -- is nowhere in the file	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	SPAN-BASELINE: {0} ({1}) renders exactly	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (lag): {0}'s TRUE span starts on its header line {1}, and the line above it is BLANK	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	CONTROL (lag): with its TRUE span, {0} hovers exactly '{1}'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the UPDATE moved exactly ONE {0} row back by a line	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (lag): {0}'s span now READS {1}..{2} -- one line before the header, ending where it did	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (lag): the FIRST token of {0}'s lagged body is '{1}'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	LAG: {0} ({1}) still hovers exactly '{2}' with a span that starts one line early	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	LAG: {0}'s lagged span still masks its nested routine -- '{1}' is not among its returns	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): ForeignA {0}..{1} precedes ForeignB {2}..{3}, and the line above ForeignA's header is BLANK	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	CONTROL (foreign): with its TRUE span, {0} hovers exactly '{1}'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): ForeignB's span now READS {0}..{1} -- it begins one line ABOVE ForeignA's header and COVERS ForeignA's body	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (foreign): ForeignA's own 'Result := A * 7' (line {0}) lies INSIDE ForeignB's doctored span	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TAlpha.Same {0}..{1} precedes TBeta.Same {2}..{3}, and the line above TAlpha.Same's header is BLANK	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	CONTROL (same-name): with its TRUE span, {0} hovers exactly '{1}'	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TBeta.Same's span now READS {0}..{1} -- one line ABOVE TAlpha.Same's header, COVERING TAlpha.Same's body -- and TAlpha.Same's own span is UNTOUCHED	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_returns	PRECONDITION (same-name): TAlpha.Same's own 'Result := A * 11' (line {0}) lies INSIDE TBeta.Same's doctored span	TDLT5as5ReturnsTest.ReturnsCheck	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_strip_collision	A: every emitted /// line is 7-bit ASCII	TDLT5as3StripCollisionTest.Check	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_strip_collision	B IMPORTANT 2: the NAMED file (Y) was stripped back to pristine	TDLT5as3StripCollisionTest.Check	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_strip_collision	B IMPORTANT 2: the OTHER file (X) was NOT touched -- still carries its own marker, byte-identical to right after its own --apply	TDLT5as3StripCollisionTest.Check	exe	check-for-check (static-only label, arm not printed in the seed run)
+autodoc__run_doc_p3_strip_collision	B IMPORTANT: --json skippedFiles names the OTHER file (X)	TDLT5as3StripCollisionTest.Check	exe	check-for-check (static-only label, arm not printed in the seed run)

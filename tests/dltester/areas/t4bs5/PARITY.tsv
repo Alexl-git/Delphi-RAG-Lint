@@ -6,7 +6,6 @@ autotest__run_v152_BK-TOOLING	B27 run_hermetic_engine_guard passes	TDLT4bs5BkToo
 autotest__run_v152_BK-TOOLING	B37 default run from this tree passes	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 default run finishes in under 90 s	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B37 CONTROL a lone-LF .pas is reported	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
-autotest__run_v152_BK-TOOLING	B46 run_resolver_version_guard accepts -Exe	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B46 run_check_init_handlers -Exe has a non-empty default	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B28 CONTROL engine without the key loads the local defaults file	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check
 autotest__run_v152_BK-TOOLING	B28 engine with settings.ignoreLocalConfig loads NO local defaults file	TDLT4bs5BkToolingTest.T1BkToolingCheck	exe	check-for-check

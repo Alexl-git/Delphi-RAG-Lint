@@ -7,7 +7,7 @@
     B28  an engine whose own drag-lint.json says settings.ignoreLocalConfig reads no .drag-lint.json found by
          walking up from the CWD; the same engine WITHOUT the key still does (control).
     B37  run_encoding_guard.ps1 from a worktree finishes in under 90 s and still flags a lone LF (control).
-    B46  run_resolver_version_guard.ps1 accepts -Exe; run_check_init_handlers.ps1 -Exe has a non-empty default.
+    B46  run_check_init_handlers.ps1 -Exe has a non-empty default.
   Parameters: -Exe engine for B28 (default: this tree's fresh Debug build).  Exit 0 = all pass.
 #>
 [CmdletBinding()]
@@ -64,8 +64,6 @@ try {
 
   # ---- B46 ----------------------------------------------------------------------------------------
   Write-Host '== B46 -Exe parameters ==' -ForegroundColor Cyan
-  $o3 = (& { $ErrorActionPreference = 'Continue'; & pwsh -NoProfile -File (Join-Path $PSScriptRoot 'run_resolver_version_guard.ps1') -Exe 'C:\does\not\matter.exe' 2>&1 | ForEach-Object { "$_" } }) -join "`n"
-  Check 'B46 run_resolver_version_guard accepts -Exe' (($o3 -notmatch 'parameter cannot be found|positional parameter') -and ($LASTEXITCODE -eq 0))
   $ast = [Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot 'run_check_init_handlers.ps1'), [ref]$null, [ref]$null)
   $pe  = $ast.ParamBlock.Parameters | Where-Object { $_.Name.VariablePath.UserPath -eq 'Exe' }
   $def = if ($pe.DefaultValue) { $pe.DefaultValue.Extent.Text } else { '' }

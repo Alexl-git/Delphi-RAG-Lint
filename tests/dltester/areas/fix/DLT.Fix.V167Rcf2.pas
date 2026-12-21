@@ -43,6 +43,9 @@ type
     /// <summary>R4 + W: thresholds "tab-character.tab-width" = 4 reaches the message and the fix.</summary>
     [Test]
     procedure TabWidthFour;
+    /// <summary>R5: a sibling .dfm with TABs and trailing blanks draws no tab-character / trailing-whitespace finding, while the .pas line with a TAB reports both rules (the run is live).</summary>
+    [Test]
+    procedure SiblingDfmSilent;
   end;
 
 implementation
@@ -52,6 +55,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.Generics.Collections,
+  System.StrUtils,
   DLT.Engine,
   DLT.Paths,
   DLT.WorkDir,
@@ -221,6 +225,36 @@ begin
   end;
 end;
 
+procedure TDLFixV167Rcf2Test.SiblingDfmSilent;
+begin
+  var Work: string:= TDLWorkDir.New('v167rcf2d');
+  try
+    var Pas: string:= TPath.Combine(Work, 'FrmRcf.pas');
+    TDLWorkDir.WriteAsciiCrlf(Pas, 'unit FrmRcf;'#10#10'interface'#10#10'implementation'#10#10'{$R *.dfm}'#10#9#10'end.'#10);
+    TDLWorkDir.WriteAsciiCrlf(TPath.Combine(Work, 'FrmRcf.dfm'), 'object Form1: TForm1'#10#9'Left = 0  '#10'  Top = 0'#9#10'end'#10);
+    var Cfg: string:= TPath.Combine(Work, 'tt.config.json');
+    TDLWorkDir.WriteAsciiCrlf(Cfg, '{ "enabled": ["tab-character", "trailing-whitespace"] }');
+    var OnPas: Integer:= 0;
+    var OnDfm: Integer:= 0;
+    var V: TJSONValue:= TFix.JsonFrom(TDLEngine.Run(['lint', Pas, '--config', Cfg, '--json'], Work).StdOut, '[');
+    try
+      if V is TJSONArray then
+        for var E: TJSONValue in TJSONArray(V) do
+          if (E is TJSONObject) and MatchText(TJSONObject(E).GetValue<string>('rule', ''), ['tab-character', 'trailing-whitespace']) then
+          begin
+            var Path: string:= TJSONObject(E).GetValue<string>('file_path', '');
+            if Path.EndsWith('.pas', True) then Inc(OnPas)
+            else if Path.EndsWith('.dfm', True) then Inc(OnDfm);
+          end;
+    finally
+      V.Free;
+    end;
+    Assert.AreEqual(2, OnPas, 'R5 the .pas line with a TAB reports both rules (the run is live)');
+    Assert.AreEqual(0, OnDfm, 'R5 no tab-character / trailing-whitespace finding on the sibling .dfm');
+  finally
+    TDLWorkDir.Drop(Work);
+  end;
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLFixV167Rcf2Test);
 

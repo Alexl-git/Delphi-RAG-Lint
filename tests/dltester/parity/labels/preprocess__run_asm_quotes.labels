@@ -1,0 +1,12 @@
+# preprocess__run_asm_quotes	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__preprocess__run_asm_quotes.ps1.log
+asm_quotes: Length(output) == Length(input)	static+runtime	1	
+asm_quotes: ORACLE-DIFF Pascal bytes === JS bytes	static+runtime	1	SKIP-ARM skipped in the seed run
+asm_quotes: dquoted apostrophe does NOT swallow {$ENDIF} (var ok1 survives)	static+runtime	1	
+stray_quote: Length(output) == Length(input)	static+runtime	1	
+stray_quote: ORACLE-DIFF Pascal bytes === JS bytes	static+runtime	1	SKIP-ARM skipped in the seed run
+stray_quote: stray quote is line-bounded (var ok3 survives)	static+runtime	1	
+dir_in_string: Length(output) == Length(input)	static+runtime	1	
+dir_in_string: ORACLE-DIFF Pascal bytes === JS bytes	static+runtime	1	SKIP-ARM skipped in the seed run
+dir_in_string: directive inside '...' still ignored (bad absent)	static+runtime	1	
+dir_in_string: post-string code active (ok2 present)	static+runtime	1	
+ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	runtime	1	SKIP-ARM skipped in the seed run

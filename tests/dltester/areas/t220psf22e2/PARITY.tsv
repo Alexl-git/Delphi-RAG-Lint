@@ -1,0 +1,38 @@
+plugin__run_plugin_fix_command	with-statement needs a project	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	nested-with needs a project	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	with-hides-outer-symbol needs a project	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	naming rule does not	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	apply line names --project	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	preview line names --project, no --apply	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	no project: no --project flag (other rules unchanged)	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	with fix, no project: blocked with a message	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	with fix, project known: not blocked	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	other rule, no project: not blocked	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	FixCommandTests over the real unit	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	positive control: the stub (old behaviour) fails the test	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	FixMarker uses the unit and passes the active project	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	StructureForm routes the with rules through the project branch	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_fix_command	the package contains the unit	TDLT5cs3PluginFixCommandTest.T5cs3PluginFixCommandCheck	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	1 OFF: engine dir then BPL dir	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	2 OFF, no engine: BPL dir only	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	3a v2: the roaming file, once	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	3b v2: RootDir is the roaming folder	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	4 v2, no roaming file: today's two paths	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	5 explicit honoured with the layout OFF	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	6a OFF: %NAME% stays literal	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	6b v2: %NAME% expanded	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	7a v2, roaming manifest, no outDir: LOCALAPPDATA library	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	7b v2, exe-side manifest, no outDir: none	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	7c OFF, roaming path, no outDir: none	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	8a OFF: write beside the engine	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	8b v2, no manifest anywhere: write the roaming file	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	ManifestPathsTests over the real unit	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	positive control: the stub (old behaviour) fails the test	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	ManifestPathBesideEngine asks the resolver	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	TryLoadManifest parses against the resolver RootDir	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	ManifestLibraryDbFor probes PluginManifestCandidates	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	ManifestLibraryDbFor reads outDir like the engine	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	ManifestPathForWrite asks the write target	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	no hand-built drag-lint.json path left in DbResolver	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	no hand-built drag-lint.json path left in OptionsFrames	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check
+plugin__run_plugin_manifest_layout_v2	the package contains the unit	TDLT5cs3PluginManifestLayoutV2Test.T5cs3PluginManifestLayoutV2Check	exe	check-for-check

@@ -1,0 +1,10 @@
+# autotest__run_encoding_guard_barecr_control	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP\scratch\seed4\tests__autotest__run_encoding_guard_barecr_control.ps1.log
+A: clean CRLF tree has a bare-CR check	static+runtime	1	
+A: ... and it PASSES	static+runtime	1	
+A: guard exit 0 on the clean tree	static+runtime	1	
+B: bare CR mid-line -> the check FAILS	static+runtime	1	
+B: guard exit 1	static+runtime	1	
+B: the offender is named	static+runtime	1	
+C: trailing bare CR (last byte) -> the check FAILS	static+runtime	1	
+D: tracked offender, -Repo without a trailing backslash -> FAILS	static+runtime	1	
+E: the same tree given WITH a trailing backslash -> FAILS too	static+runtime	1	

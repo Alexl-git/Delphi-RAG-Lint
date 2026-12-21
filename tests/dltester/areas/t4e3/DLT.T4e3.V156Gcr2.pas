@@ -1,7 +1,7 @@
 unit DLT.T4e3.V156Gcr2;
 
 /// <summary>Twin of run_v156_GCR2.ps1 : DfmReadGcr2Tests.exe (U0/U1, built gated) plus repo read-dfm over the GCR2 fixture (module in another folder X0..X5, inherited module datasets I0..I6, dry run D1), source checks S1/S2 and the CONI runner S3; 29 checks -> 29 tests.</summary>
-/// <remarks>Port of run_v156_GCR2.ps1 (DTEST4E slice 3): the unit-test exe is built through the dcc gate (DLT.T4e.Dcc) into the scratch folder; the engine is the lane's private copy (TDLPaths.EngineExe) and reads only a scratch .dlrepo. S3 runs run_v156_CONI.ps1 as a child pwsh with the same engine. Category t4e3.</remarks>
+/// <remarks>Port of run_v156_GCR2.ps1 (DTEST4E slice 3): the unit-test exe is built through the dcc gate (DLT.T4e.Dcc) into the scratch folder; the engine is the lane's private copy (TDLPaths.EngineExe) and reads only a scratch .dlrepo. S3 runs the retired run_v156_CONI.ps1 twin (DLT.T4fS10.V156Coni, 42 tests) as a child of this exe with the same engine. Category t4e3.</remarks>
 
 interface
 
@@ -75,11 +75,11 @@ end;
 
 procedure RunConi(pSeq: TT4e3Seq; const pWork: string);
 begin
-  var C: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_v156_CONI.ps1'), '-Exe', TDLPaths.EngineExe],
-    pWork, CONI_TIMEOUT_MS);
-  var I7: Integer:= TT4e3.CountLines(C.Both, '^\[PASS\] I7 ');
-  var Fails: Integer:= TT4e3.CountLines(C.Both, '^\[FAIL\]');
-  pSeq.Add((C.ExitCode = 0) and (I7 = 1) and (Fails = 0), Format('exit=%d I7=%d fails=%d %s', [C.ExitCode, I7, Fails, TT4e3.LastLine(C.Both, '^\[FAIL\]')]));
+  // 2.2 PSF22A2: run_v156_CONI.ps1 is retired into its twin DLT.T4fS10.V156Coni (42 tests, I7 among them); a child of this exe runs only that unit
+  var C: TDLProcResult:= TDLProcess.Run(ParamStr(0), ['--run:DLT.T4fS10.V156Coni', '--exitbehavior:Continue'], pWork, CONI_TIMEOUT_MS);
+  var Passed: Integer:= TT4e3.CountLines(C.Both, '^Tests Passed\s*:\s*42\s*$');
+  var Bad: Integer:= TT4e3.CountLines(C.Both, '^Tests (Failed|Errored)\s*:\s*[1-9]');
+  pSeq.Add((C.ExitCode = 0) and (Passed = 1) and (Bad = 0), Format('exit=%d passed42=%d bad=%d %s', [C.ExitCode, Passed, Bad, TT4e3.LastLine(C.Both, '^Tests (Failed|Errored)')]));
 end;
 
 procedure Run(pSeq: TT4e3Seq; const pWork: string);

@@ -1,7 +1,7 @@
 program FixCommandTests;
 {$APPTYPE CONSOLE}
 { 1.52.2 FIXIDE: the IDE "Fix it" command line for the with rules carries --project, and a with fix with no project is refused up front.
-  Run by tests\plugin\run_plugin_fix_command.ps1 (which also builds it over a stub that omits --project: that run MUST fail). }
+  Run by the DLTester twin DLT.T5cs3.PluginFixCommand (which also builds it over a stub that omits --project: that run MUST fail). }
 uses
   System.SysUtils,
   System.StrUtils,

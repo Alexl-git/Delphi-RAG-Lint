@@ -1,0 +1,4 @@
+# preprocess__run_oracle_corpus	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__preprocess__run_oracle_corpus.ps1.log
+<*>: Length(Pascal output) == Length(input) [OFFSET-IDENTITY INVARIANT]	static+runtime	6	
+<*>: ORACLE-DIFF Pascal bytes === JS bytes (byte-for-byte)	static+runtime	6	SKIP-ARM skipped in the seed run
+ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	runtime	1	SKIP-ARM skipped in the seed run

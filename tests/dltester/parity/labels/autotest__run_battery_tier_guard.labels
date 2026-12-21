@@ -1,0 +1,18 @@
+# autotest__run_battery_tier_guard	static+runtime labels; the retired runner's check labels; seed: the 2.2 PSF22C AGREE run
+T1 manifest exists	static+runtime	1	
+T1 every runner in exactly one tier	static+runtime	1	
+T1 weekly tier not empty	static+runtime	1	
+T1 release tier not empty	static+runtime	1	
+T2 an unlisted new runner is reported	static+runtime	1	
+T2 a runner listed twice is reported	static+runtime	1	
+T2 a tier other than release|weekly is reported	static+runtime	1	
+T2 a stale row is reported	static+runtime	1	
+T2 an empty weekly tier is reported	static+runtime	1	
+T3 -List -Tier release|weekly|all exit 0	static+runtime	1	
+T3 release and weekly lists are disjoint	static+runtime	1	
+T3 release + weekly = all	static+runtime	1	
+T3 every runner -Tier release lists is a release row	static+runtime	1	
+T3 the default tier is release	static+runtime	1	
+T3 the header prints the tier and the count it skipped	static+runtime	1	
+T4 -Include without -Tier selects a weekly runner	static+runtime	1	
+T4 -Include with -Tier release leaves it out (refuses an empty selection, exit 2)	static+runtime	1	

@@ -93,6 +93,16 @@ type
     /// <returns>One message per violation; empty = P5 holds.</returns>
     class function CheckP5(const pHits: TArray<TDLP5Hit>; const pAllowRows: TArray<TArray<string>>;
       const pRepoRoot: string): TArray<string>;
+    /// <summary>P5 with the helper-test exception (owner ruling 2026-12-21): a twin unit named in
+    /// PWSH-SPAWN-ALLOWED.txt may name the PS exe, a twin of a runner that is NOT in that file may not.</summary>
+    /// <param name="pHits">ScanTree (or planted) hits.</param>
+    /// <param name="pAllowRows">PWSH-ALLOW.tsv rows (the unchanged rule for every other unit).</param>
+    /// <param name="pRepoRoot">Root that unit and helper paths are relative to (unit paths are below tests\dltester).</param>
+    /// <param name="pSpawnRows">PWSH-SPAWN-ALLOWED.txt rows: RULING date text, MAX-RUNNERS n, RUNNER runner helper why, TWIN runner unit why.</param>
+    /// <param name="pTwinnedLines">Every area TWINNED.txt line; a row "run_x.ps1 -> DLT.Unit" proves the unit is that runner's twin.</param>
+    /// <returns>One message per violation; empty = P5 holds.</returns>
+    class function CheckP5Spawn(const pHits: TArray<TDLP5Hit>; const pAllowRows: TArray<TArray<string>>;
+      const pRepoRoot: string; const pSpawnRows: TArray<TArray<string>>; const pTwinnedLines: TArray<string>): TArray<string>;
   end;
 
 const
@@ -106,6 +116,14 @@ const
   DLT_P5_KIND_PENDING = 'PENDING';
   /// <summary>PWSH-ALLOW.tsv row that caps PENDING rows.</summary>
   DLT_P5_MAX_PENDING = 'MAX-PENDING';
+  /// <summary>PWSH-SPAWN-ALLOWED.txt row that dates the owner ruling.</summary>
+  DLT_P5_SPAWN_RULING = 'RULING';
+  /// <summary>PWSH-SPAWN-ALLOWED.txt kind: RUNNER TAB run_x.ps1 TAB helper-path TAB why names a runner whose twin may spawn the PS helper.</summary>
+  DLT_P5_SPAWN_KIND_RUNNER = 'RUNNER';
+  /// <summary>PWSH-SPAWN-ALLOWED.txt kind: TWIN TAB run_x.ps1 TAB unit-below-tests\dltester TAB why is the twin unit that may name the PS exe.</summary>
+  DLT_P5_SPAWN_KIND_TWIN = 'TWIN';
+  /// <summary>PWSH-SPAWN-ALLOWED.txt row that caps the RUNNER rows.</summary>
+  DLT_P5_SPAWN_MAX = 'MAX-RUNNERS';
 
 implementation
 
@@ -133,6 +151,10 @@ const
   ALLOW_KIND = 1;
   ALLOW_SUBJECT = 2;
   ALLOW_WHY = 3;
+  SPAWN_MIN_COLS = 4;
+  SPAWN_RUNNER = 1;
+  SPAWN_TARGET = 2;
+  SPAWN_WHY = 3;
   ENGINE_EXE_TOKEN = 'engine=exe';
   RUN_START = 'RUN-START';
   { Spelled in two halves so this unit's own literals never trip the scan. }
@@ -400,6 +422,84 @@ begin
   end;
 end;
 
+class function TDLParityP4P5.CheckP5Spawn(const pHits: TArray<TDLP5Hit>; const pAllowRows: TArray<TArray<string>>;
+  const pRepoRoot: string; const pSpawnRows: TArray<TArray<string>>; const pTwinnedLines: TArray<string>): TArray<string>;
+begin
+  Result:= [];
+  var Runners: THashSet<string>:= THashSet<string>.Create;
+  var Units: THashSet<string>:= THashSet<string>.Create;
+  var HitUnits: THashSet<string>:= THashSet<string>.Create;
+  try
+    var MaxRunners: Integer:= 0;
+    var Ruling: Boolean:= False;
+    for var Row: TArray<string> in pSpawnRows do
+    begin
+      var Kind: string:= Row[0].Trim;
+      if SameText(Kind, DLT_P5_SPAWN_RULING) then
+      begin
+        Ruling:= (Length(Row) >= 3) and TRegEx.IsMatch(Row[1].Trim, '^\d{4}-\d\d-\d\d$') and (Row[2].Trim <> '');
+        Continue;
+      end;
+      if SameText(Kind, DLT_P5_SPAWN_MAX) then
+      begin
+        if Length(Row) >= 2 then MaxRunners:= StrToIntDef(Row[1].Trim, 0);
+        Continue;
+      end;
+      if Length(Row) < SPAWN_MIN_COLS then
+      begin
+        Result:= Result + [Format('P5 spawn-list row has %d column(s), want %d: %s', [Length(Row), SPAWN_MIN_COLS, string.Join(' | ', Row)])];
+        Continue;
+      end;
+      var Runner: string:= Row[SPAWN_RUNNER].Trim;
+      var Target: string:= Row[SPAWN_TARGET].Trim;
+      if Row[SPAWN_WHY].Trim = '' then Result:= Result + [Format('P5 spawn-list %s %s: empty why', [Kind, Runner])];
+      if not TRegEx.IsMatch(Runner, '^run_[A-Za-z0-9_]+\.ps1$') then
+        Result:= Result + [Format('P5 spawn-list %s: runner must be a bare run_*.ps1 name', [Runner])];
+      if SameText(Kind, DLT_P5_SPAWN_KIND_RUNNER) then
+      begin
+        Runners.Add(Runner.ToLower);
+        if (Target = '') or not TFile.Exists(TPath.Combine(pRepoRoot, Target)) then
+          Result:= Result + [Format('P5 spawn-list %s: helper %s does not exist (the exception is for twins of a PS HELPER that stays)', [Runner, Target])];
+      end
+      else if SameText(Kind, DLT_P5_SPAWN_KIND_TWIN) then
+      begin
+        if not TFile.Exists(TPath.Combine(TPath.Combine(pRepoRoot, 'tests\dltester'), Target)) then
+          Result:= Result + [Format('P5 spawn-list %s: twin unit %s does not exist', [Runner, Target])];
+        var Linked: Boolean:= False;
+        var UnitName: string:= TPath.GetFileNameWithoutExtension(Target);
+        for var L: string in pTwinnedLines do
+          if L.StartsWith(Runner + ' ->') and (Pos(UnitName, L) > 0) then Linked:= True;
+        if not Linked then
+          Result:= Result + [Format('P5 spawn-list %s: no TWINNED.txt row "%s -> ...%s" ties the unit to the runner', [Runner, Runner, UnitName])];
+        Units.Add(Target.ToLower);
+      end
+      else
+        Result:= Result + [Format('P5 spawn-list %s: kind "%s" is neither %s nor %s', [Runner, Kind, DLT_P5_SPAWN_KIND_RUNNER, DLT_P5_SPAWN_KIND_TWIN])];
+    end;
+    for var Row: TArray<string> in pSpawnRows do
+      if (Length(Row) >= SPAWN_MIN_COLS) and SameText(Row[0].Trim, DLT_P5_SPAWN_KIND_TWIN)
+        and not Runners.Contains(Row[SPAWN_RUNNER].Trim.ToLower) then
+        Result:= Result + [Format('P5 spawn-list %s: a TWIN row whose runner is not an allowed RUNNER row', [Row[SPAWN_RUNNER].Trim])];
+    if (Length(pSpawnRows) > 0) and not Ruling then
+      Result:= Result + [Format('P5 spawn-list: missing a %s row (ruling date and text)', [DLT_P5_SPAWN_RULING])];
+    if Runners.Count > MaxRunners then
+      Result:= Result + [Format('P5 spawn-list: %d RUNNER row(s) over %s %d (the cap only goes down)', [Runners.Count, DLT_P5_SPAWN_MAX, MaxRunners])];
+    var Rest: TArray<TDLP5Hit>:= [];
+    for var H: TDLP5Hit in pHits do
+    begin
+      var U: string:= H.UnitPath.ToLower;
+      if Units.Contains(U) then HitUnits.Add(U) else Rest:= Rest + [H];
+    end;
+    for var U: string in Units do
+      if not HitUnits.Contains(U) then
+        Result:= Result + [Format('P5 spawn-list %s: stale row (the unit no longer names the PS exe; delete the row)', [U])];
+    Result:= Result + CheckP5(Rest, pAllowRows, pRepoRoot);
+  finally
+    HitUnits.Free;
+    Units.Free;
+    Runners.Free;
+  end;
+end;
 initialization
   ExeLiteral:= TRegEx.Create(EXE_PATTERN);
 

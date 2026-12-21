@@ -15,3 +15,6 @@ R1b no compiler hint or warning in uORDERS / uORDERS_SERVER	static+runtime	1
 R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip	static+runtime	1	
 R1c OrmEnumRun built	static	1	SKIP-ARM not printed in the seed run
 no exception	static	1	SKIP-ARM not printed in the seed run
+R1a the generated units compile with the stubs	static+runtime	1	
+R1b no compiler hint or warning in uORDERS / uORDERS_SERVER	static+runtime	1	
+R1c OrmEnumRun: Initialize Low(T), stream by byte, round trip	static+runtime	1	

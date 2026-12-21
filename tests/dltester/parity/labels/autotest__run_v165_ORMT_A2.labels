@@ -19,3 +19,6 @@ R1b no compiler hint or warning in the generated units	static+runtime	1
 R1c OrmTemplateRun: setters, stream round trip, Initialize	static+runtime	1	
 R1c OrmTemplateRun built	static	1	SKIP-ARM not printed in the seed run
 no exception	static	1	SKIP-ARM not printed in the seed run
+R1a the generated units compile with the stubs (object units and the _SERVER units)	static+runtime	1	
+R1b no compiler hint or warning in the generated units	static+runtime	1	
+R1c OrmTemplateRun: setters, stream round trip, Initialize	static+runtime	1	

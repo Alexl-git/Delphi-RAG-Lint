@@ -1,2 +1,0 @@
-run_textedit_encoding	needs compiler (dcc) -- deferred 1.67 (builds EncodingHarness.dpr with dcc64)
-run_textedit_sameline	needs compiler (dcc) -- deferred 1.67 (builds SameLineHarness.dpr with dcc64)

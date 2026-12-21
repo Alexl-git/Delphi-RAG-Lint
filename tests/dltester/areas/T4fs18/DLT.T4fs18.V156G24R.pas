@@ -1,7 +1,7 @@
 unit DLT.T4fs18.V156G24R;
 
-/// <summary>Twin of run_v156_G24R.ps1: the OFF-by-default rule member-could-be-private also proposes the tighter visibilities (private to strict private, protected to strict private / strict protected, public to protected). Fixture tests\autotest\fixtures\v156-G24R: a line ending in { (+) } must carry a tightening finding, { (-) } must not, the proposed target is the right one, the old finding is unchanged, no member gets two findings, the rule is silent without --rule, a copy without the descendant unit loses the descendant-only findings, and run_v152_ATLB.ps1 (the guard of the existing findings) still passes.</summary>
-/// <remarks>32 checks as the runner (the fires / silent marker loops expanded: 5 + 14 lines of the fixture; ids carry the line number, the volatile "(got: ...)" list is in the failure detail). The engines run with the repo root as cwd, as the runner does (Set-Location). The last check SPAWNS the 1.52 guard (powershell running tests\autotest\run_v152_ATLB.ps1 -Exe &lt;engine&gt;) as the runner does; its subject lives under tests\, so no PWSH-ALLOW row (listed in h3-STATE.txt). Category T4fs18.</remarks>
+/// <summary>Twin of run_v156_G24R.ps1: the OFF-by-default rule member-could-be-private also proposes the tighter visibilities (private to strict private, protected to strict private / strict protected, public to protected). Fixture tests\autotest\fixtures\v156-G24R: a line ending in { (+) } must carry a tightening finding, { (-) } must not, the proposed target is the right one, the old finding is unchanged, no member gets two findings, the rule is silent without --rule, a copy without the descendant unit loses the descendant-only findings, and the existing 1.52 findings (fixture v152-ATLB markers, in-process; the retired run_v152_ATLB.ps1 runner is covered fully by DLT.T4cs6.Atlb) still hold.</summary>
+/// <remarks>32 checks as the runner (the fires / silent marker loops expanded: 5 + 14 lines of the fixture; ids carry the line number, the volatile "(got: ...)" list is in the failure detail). The engines run with the repo root as cwd, as the runner does (Set-Location). The last check no longer spawns powershell (2.2 PSF22F2): it re-checks the v152-ATLB markers in-process. Category T4fs18.</remarks>
 
 interface
 
@@ -45,10 +45,8 @@ uses
 const
   RuleName = 'member-could-be-private';
   TightPattern = 'strict private|strict protected|could be protected';
-  AtlbPattern = 'run_v152_ATLB: all passed';
   FiresId = 'UTight.pas: tightening fires at line ';
   SilentId = 'UTight.pas: tightening silent at line ';
-  AtlbTimeoutMs = 600000;  { 10 min: hard limit of the spawned 1.52 guard }
 
 type
   TFind = record
@@ -230,11 +228,31 @@ begin
       LineOf.Free;
     end;
 
-    // control: the v152 guard of the existing findings still passes
-    var V152: TDLProcResult:= TDLProcess.Run('powershell.exe', ['-NoProfile', '-File', TDLPaths.Repo('tests\autotest\run_v152_ATLB.ps1'), '-Exe', Exe],
-      Fx.Work, AtlbTimeoutMs);
-    FRec.Add('control: run_v152_ATLB.ps1 (existing findings) passes', TH3.Rx(V152.Both, AtlbPattern), V152.Both);
-  finally
+    // control: the existing (1.52 ATLB) findings still fire on their own fixture. In-process, no spawned runner.
+    var AtlbSrc: string:= Fx.P('atlb');
+    Fx.CopyFixture('tests\autotest\fixtures\v152-ATLB', 'atlb');
+    var DbB: string:= Fx.P('b.sqlite');
+    TH3.Index(Fx, Exe, AtlbSrc, DbB);
+    var FB: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbB), '--rule', RuleName, '--json']);
+    var AtlbOk: Boolean:= True;
+    var AtlbDetail: string:= '';
+    for var U: string in ['UOwn.pas', 'UShared.pas'] do
+    begin
+      var AtlbGot: TArray<Integer>:= LinesOf(RowsOf(FB, U));
+      var AtlbLines: TArray<string>:= TFile.ReadAllLines(TPath.Combine(AtlbSrc, U));
+      for var N: Integer:= 0 to High(AtlbLines) do
+        if TRegEx.IsMatch(AtlbLines[N], '\{ \(\+\) \}\s*$') and not HasLine(AtlbGot, N + 1) then
+        begin
+          AtlbOk:= False;
+          AtlbDetail:= AtlbDetail + U + ' misses line ' + IntToStr(N + 1) + '; ';
+        end
+        else if TRegEx.IsMatch(AtlbLines[N], '\{ \(-\) \}\s*$') and HasLine(AtlbGot, N + 1) then
+        begin
+          AtlbOk:= False;
+          AtlbDetail:= AtlbDetail + U + ' reports silent line ' + IntToStr(N + 1) + '; ';
+        end;
+    end;
+    FRec.Add('control: ATLB fixture v152-ATLB (existing findings) passes', AtlbOk and (Length(FB) > 0), AtlbDetail + 'findings=' + IntToStr(Length(FB)));  finally
     Fx.Free;
   end;
 end;
@@ -259,7 +277,7 @@ initialization
     'control: OwnFilePublic keeps the old ''could be private'' finding (line *)', 'control: no member gets two findings',
     'default OFF: no member-could-be-private finding without --rule', 'control: ForKids silent once UKid.pas is gone',
     'control: ForKidsPublic silent once UKid.pas is gone', 'control: FOnlyOwn still reported (no dependence on UKid)',
-    'control: run_v152_ATLB.ps1 (existing findings) passes']);
+    'control: ATLB fixture v152-ATLB (existing findings) passes']);
   TDUnitX.RegisterTestFixture(TDLT4fs18V156G24RTest);
 
 end.

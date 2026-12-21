@@ -360,4 +360,4 @@ autotest__run_v156_G24R	default OFF: no member-could-be-private finding without 
 autotest__run_v156_G24R	control: ForKids silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
 autotest__run_v156_G24R	control: ForKidsPublic silent once UKid.pas is gone	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
 autotest__run_v156_G24R	control: FOnlyOwn still reported (no dependence on UKid)	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
-autotest__run_v156_G24R	control: run_v152_ATLB.ps1 (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check
+autotest__run_v156_G24R	control: ATLB fixture v152-ATLB (existing findings) passes	TDLT4fs18V156G24RTest.T1S18G24RCheck	exe	check-for-check

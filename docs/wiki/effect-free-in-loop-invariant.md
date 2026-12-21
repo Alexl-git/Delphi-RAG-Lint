@@ -36,4 +36,4 @@ Both of these must hold.
 
 It assumes no other thread writes what the callee reads, and that a property getter has no effect (`property-getter-with-effect` looks for those).
 
-Guard: `tests\lint-project\effect-rules\run_effect_rules.ps1` (fixture `uLoopInv.pas`).
+Guard: DLTester `DLT.T5bs1.EffectRules` (fixture `tests\lint-project\effect-rules\uLoopInv.pas`).
