@@ -1,0 +1,6 @@
+# autotest__run_v1511_CLI_b16_rule_list_narrows	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+list findings == union of the two single-id runs	static+runtime	1	
+control: the union is not empty (the check can fail)	static+runtime	1	
+list run < 2 x the slower single-id run (<*>s < <*>s)	static+runtime	1	
+list run derived no --shared-db peer (no whole lint-all of a sibling -- possibly REAL -- DB)	static+runtime	1	
+text report: circular-uses is NOT REPORTED, not "none detected"	static+runtime	1	
