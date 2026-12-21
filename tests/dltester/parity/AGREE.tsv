@@ -1947,3 +1947,8 @@ autotest__run_v165_ORMTC_enum_bytetag	acb152d7d	PASS	PASS	exe
 autotest__run_v165_ORMT_A1	acb152d7d	PASS	PASS	exe
 autotest__run_v165_ORMT_A2	acb152d7d	PASS	PASS	exe
 autotest__run_v165_ORMT_A3	acb152d7d	PASS	PASS	exe
+autotest__run_cond_select	dedf454b0	PASS	PASS	exe
+autotest__run_cond_select_guard	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_b4_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c1_guarded_dcc	dedf454b0	PASS	PASS	exe
+autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe

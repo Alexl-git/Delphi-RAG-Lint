@@ -8,7 +8,6 @@ MAX-PENDING	34
 areas\t2o1\DLT.T2o1.ViewhostStage.pas	SUBJECT	build\stage-engine.ps1	runs the engine stage script on a fake repo
 areas\t3s5\DLT.T3s5.Common.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
 areas\t4ds5\DLT.T4ds5.ThirdpartyHeadGuard.pas	SUBJECT	build\check-thirdparty-head.ps1	runs the third-party head check
-areas\t4e6\DLT.T4e6.CyclefixF5FieldDcc.pas	SUBJECT	tools\follow-cycle-plan.ps1	runs the cycle-plan follower
 areas\t4e8\DLT.T4e8.ScoreCyclePlaybookSelftest.pas	SUBJECT	tools\score-cycle-playbook.ps1	runs the playbook scorer self-test
 areas\hyg\DLT.Hyg.Shards.pas	PENDING	hyg	runs tests\dltester\run_dltester.ps1 (retires with X01)
 areas\t2c1\DLT.T2c1.ConceptSearch.pas	PENDING	t2c1	runs tests\autotest\concept_search_drop_tables.ps1
@@ -42,7 +41,6 @@ areas\T4fs19\DLT.T4fs19.HoldOwners.pas	SUBJECT	build\stage-engine.ps1	runs the e
 areas\T4fs18\DLT.T4fs18.V156G24R.pas	PENDING	T4fs18	runs tests\autotest\run_v152_ATLB.ps1 as the control (powershell.exe)
 areas\T4fs19\DLT.T4fs19.DltesterShards.pas	PENDING	T4fs19	runs tests\dltester\run_dltester.ps1 and build_dltester.ps1 (retires with X01)
 areas\T4fs19\DLT.T4fs19.LintConcurrent.pas	PENDING	T4fs19	runs tests\lint\run_lint_tests.ps1
-areas\t4fS10\DLT.T4fS10.CondSelectGuard.pas	PENDING	t4fS10	runs tests\autotest\run_cond_select.ps1 against a planted engine
 areas\t4fs11\DLT.T4fs11.CliFollowupsGuard.pas	PENDING	t4fs11	dot-sources tests\autotest\g8-common.ps1 (Get-ExeStartFailureHint)
 areas\t4fs13\DLT.T4fs13.V1523WorkdirCleanup.pas	PENDING	t4fs13	runs tests\autotest\lib\WorkDirCleanup.ps1 and run_cyclefix_dryrun.ps1
 areas\t4fs9\DLT.T4fs9.ReparseAcceptanceSelftest.pas	SUBJECT	tools\reparse_acceptance.ps1	drives the re-parse acceptance tool on scratch DBs (the script is the subject)
