@@ -177,6 +177,8 @@ type
       { 2.1 FACTSPEED3: every class by lower-cased name, (id, file id) in the order ClassByName's query
         answered one name (path NOCASE, start_line, id); nil until the first ClassByName of a Run. }
       FClassesByName: TObjectDictionary<string, TList<TPair<Int64, Int64>>>;
+      { 2.2 PERF22B: IsClassRefTypeName's one probe, prepared on its first use and reopened per distinct name. }
+      FClassRefQ: TFDQuery;
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -592,7 +594,8 @@ uses
   FireDAC.Stan.Param,
   DRagLint.Core.Model,          // dl:unit DRagLint.Core.Model accepted -- RESOLUTION_DIRECTIVE / IMPLEMENTS_DIRECTIVE: the directive tokens the parser writes travel with the model
   DRagLint.Analysis.Purity,     { LexCallArguments -- the shared argument lexer }
-  DRagLint.Index.CallResolver;  { SignatureArityRange, ParamTypeKey -- read-only reuse }
+  DRagLint.Index.CallResolver,  { SignatureArityRange, ParamTypeKey -- read-only reuse }
+  DRagLint.Storage.SQLite;      { 2.2 PERF22B: TFastRows -- LoadTypes' whole-library reads }
 
 const
   CHAIN_MAX_DEPTH    = 64; // a deeper class chain is a cycle in bad data
@@ -645,6 +648,7 @@ end;
 
 destructor TDispatchResolver.Destroy;
 begin
+  FClassRefQ.Free;
   FClassesByName.Free;
   FEdgeKeys.Free;
   FArgs.Free;
@@ -665,89 +669,75 @@ end;
 
 procedure TDispatchResolver.LoadTypes;
 var
-  Q    : TFDQuery;
-  M    : TMeth;
-  List : TList<TMeth>;
-  FldId, FldKind, FldGen, FldPar, FldName, FldSig, FldVirt, FldDir, FldOrd, FldAnc: TField;
+  R   : TFastRows;
+  M   : TMeth;
+  List: TList<TMeth>;
 begin
-  Q:= TFDQuery.Create(nil);
+  { 2.2 PERF22B: three front-to-back reads of a whole-library row set (half a million method rows), stepped raw on
+    the connection's sqlite3 handle (TFastRows; was a forward-only TFDQuery: FACTSPEED3). Columns by position. }
+  R:= TFastRows.Create(FConn, 'SELECT id, kind, name, generic_params FROM symbols WHERE kind IN (''class'', ''interface'')');
   try
-    Q.Connection:= FConn;
-    { 2.1 FACTSPEED3: three forward-only reads of a whole-library row set (half a million method rows);
-      FireDAC keeps no row cache for them. }
-    Q.FetchOptions.Unidirectional:= True;
-    Q.FetchOptions.RowsetSize    := LOAD_ROWSET;
-    Q.SQL.Text  := 'SELECT id, kind, name, generic_params FROM symbols WHERE kind IN (''class'', ''interface'')';
-    Q.Open;
-    FldId  := Q.FieldByName('id');
-    FldKind:= Q.FieldByName('kind');
-    FldGen := Q.FieldByName('generic_params');
-    FldName:= Q.FieldByName('name');
-    while not Q.Eof do
+    while R.Next do
     begin
-      FKindOf.AddOrSetValue(FldId.AsLargeInt, FldKind.AsString);
-      if FldKind.AsString = 'interface' then
+      var Id  : Int64 := R.Int(0);
+      var Kind: string:= R.Text(1);
+      FKindOf.AddOrSetValue(Id, Kind);
+      if Kind = 'interface' then
       begin
-        FGenericOf.AddOrSetValue(FldId.AsLargeInt, Trim(FldGen.AsString) <> '');
-        FIntfName.AddOrSetValue(FldId.AsLargeInt, LowerCase(FldName.AsString));
+        FGenericOf.AddOrSetValue(Id, Trim(R.Text(3)) <> '');
+        FIntfName.AddOrSetValue(Id, LowerCase(R.Text(2)));
       end;
-      Q.Next;
     end;
-    Q.Close;
-    Q.SQL.Text:=
-      'SELECT s.id, s.parent_id, s.name, s.signature, s.is_virtual, s.directives FROM symbols s ' +
-      'JOIN symbols p ON p.id = s.parent_id ' +
-      'WHERE p.kind IN (''class'', ''interface'') ' +
-      'AND s.kind IN (''method'', ''procedure'', ''function'', ''constructor'', ''destructor'') ORDER BY s.id';
-    Q.Open;
-    FldId  := Q.FieldByName('id');
-    FldPar := Q.FieldByName('parent_id');
-    FldName:= Q.FieldByName('name');
-    FldSig := Q.FieldByName('signature');
-    FldVirt:= Q.FieldByName('is_virtual');
-    FldDir := Q.FieldByName('directives');
-    while not Q.Eof do
+  finally
+    R.Free;
+  end;
+  R:= TFastRows.Create(FConn,
+    'SELECT s.id, s.parent_id, s.name, s.signature, s.is_virtual, s.directives FROM symbols s ' +
+    'JOIN symbols p ON p.id = s.parent_id ' +
+    'WHERE p.kind IN (''class'', ''interface'') ' +
+    'AND s.kind IN (''method'', ''procedure'', ''function'', ''constructor'', ''destructor'') ORDER BY s.id');
+  try
+    while R.Next do
     begin
-      M.Id       := FldId.AsLargeInt;
-      M.Name     := LowerCase(FldName.AsString);
-      M.Signature:= FldSig.AsString;
-      M.IsVirtual:= FldVirt.AsInteger = 1;
-      M.Override_:= ContainsText(' ' + FldDir.AsString + ' ', ' override ');
+      var Parent: Int64 := R.Int(1);
+      var Dirs  : string:= ' ' + R.Text(5) + ' ';
+      M.Id       := R.Int(0);
+      M.Name     := LowerCase(R.Text(2));
+      M.Signature:= R.Text(3);
+      M.IsVirtual:= R.Int(4) = 1;
+      M.Override_:= ContainsText(Dirs, ' override ');
       { A method-resolution clause row is not a member: keep it out of the
         by-name pool and record the mapping it declares instead. }
-      if ContainsText(' ' + FldDir.AsString + ' ', ' ' + RESOLUTION_DIRECTIVE + ' ') and M.Name.Contains('.') then
+      if ContainsText(Dirs, ' ' + RESOLUTION_DIRECTIVE + ' ') and M.Name.Contains('.') then
       begin
-        AddClause(FldPar.AsLargeInt, M.Name, M.Signature);
-        Q.Next;
+        AddClause(Parent, M.Name, M.Signature);
         Continue;
       end;
-      if not FMethods.TryGetValue(FldPar.AsLargeInt, List) then
+      if not FMethods.TryGetValue(Parent, List) then
       begin
         List:= TList<TMeth>.Create;
-        FMethods.Add(FldPar.AsLargeInt, List);
+        FMethods.Add(Parent, List);
       end;
       List.Add(M);
-      Q.Next;
     end;
-    Q.Close;
-    { Ancestors: ordinal 0 of a CLASS is its parent class (an unresolved row is
-      recorded as 0 so the walk can tell "library ancestor" from "no ancestor");
-      every resolved row naming an INTERFACE is an implemented / inherited
-      interface, whatever its ordinal. }
-    Q.SQL.Text:= 'SELECT symbol_id, ordinal, ancestor_symbol_id FROM type_ancestors ORDER BY symbol_id, ordinal';
-    Q.Open;
-    FldId  := Q.FieldByName('symbol_id');
-    FldOrd := Q.FieldByName('ordinal');
-    FldAnc := Q.FieldByName('ancestor_symbol_id');
-    while not Q.Eof do
+  finally
+    R.Free;
+  end;
+  { Ancestors: ordinal 0 of a CLASS is its parent class (an unresolved row is
+    recorded as 0 so the walk can tell "library ancestor" from "no ancestor");
+    every resolved row naming an INTERFACE is an implemented / inherited
+    interface, whatever its ordinal. }
+  R:= TFastRows.Create(FConn, 'SELECT symbol_id, ordinal, ancestor_symbol_id FROM type_ancestors ORDER BY symbol_id, ordinal');
+  try
+    while R.Next do
     begin
-      var Sym:= FldId.AsLargeInt;
-      var Anc:= if FldAnc.IsNull then Int64(0) else FldAnc.AsLargeInt;
+      var Sym:= R.Int(0);
+      var Anc:= if R.IsNull(2) then Int64(0) else R.Int(2);
       var SymKind, AncKind: string;
       if FKindOf.TryGetValue(Sym, SymKind) then
       begin
         if not FKindOf.TryGetValue(Anc, AncKind) then AncKind:= '';
-        if (FldOrd.AsInteger = 0) and (SymKind = 'class') and (AncKind <> 'interface') then
+        if (R.Int(1) = 0) and (SymKind = 'class') and (AncKind <> 'interface') then
           FParentOf.AddOrSetValue(Sym, Anc);
         if AncKind = 'interface' then
         begin
@@ -760,10 +750,9 @@ begin
           IL.Add(Anc);
         end;
       end;
-      Q.Next;
     end;
   finally
-    Q.Free;
+    R.Free;
   end;
 end;
 
@@ -1153,7 +1142,6 @@ end;
 function TDispatchResolver.IsClassRefTypeName(const ATypeText: string; ACache: TDictionary<string, Boolean>): Boolean;
 var
   Name: string;
-  Q   : TFDQuery;
 begin
   Name:= LowerCase(LastSegment(Trim(ATypeText)));
   if not IsBareName(Name) then Exit(False);
@@ -1161,20 +1149,21 @@ begin
   Result:= False;
   { One probe per distinct name (ACache): it rides idx_symbols_name_nocase, which a whole-table read
     of the class-reference kinds cannot (symbols has no kind index; measured slower, FACTSPEED3). }
-  Q:= TFDQuery.Create(nil);
-  try
-    Q.Connection:= FConn;
+  if FClassRefQ = nil then
+  begin
+    FClassRefQ:= TFDQuery.Create(nil);
+    FClassRefQ.Connection:= FConn;
     { 'classref' after the 1.25.0 re-parse; a pre-E1 row is a 'type' whose
       signature is the class-of text. Both mean the same declaration. }
-    Q.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND (kind = ''classref'' ' +
-                 'OR (kind = ''type'' AND signature LIKE ''class of %'')) LIMIT 1';
-    Q.ParamByName('n').AsWideString:= Name;
-    Inc(FNameQueries);
-    Q.Open;
-    Result:= not Q.IsEmpty;
-  finally
-    Q.Free;
+    FClassRefQ.SQL.Text:= 'SELECT 1 FROM symbols WHERE name = :n COLLATE NOCASE AND (kind = ''classref'' ' +
+                          'OR (kind = ''type'' AND signature LIKE ''class of %'')) LIMIT 1';
   end;
+  FClassRefQ.Close;
+  FClassRefQ.ParamByName('n').AsWideString:= Name;
+  Inc(FNameQueries);
+  FClassRefQ.Open;
+  Result:= not FClassRefQ.IsEmpty;
+  FClassRefQ.Close;
   { 1.67 TAILS167 R6: any case, like the project query above -- the answer is
     cached under the LOWER-CASED name, so it must not depend on the spelling met
     first. The exact lookup retried NOCASE only when no row at all was spelled
@@ -1384,6 +1373,9 @@ begin
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
+    { 2.2 PERF22B: forward-only, as LoadTypes' reads -- both reads below go front to back once. }
+    Q.FetchOptions.Unidirectional:= True;
+    Q.FetchOptions.RowsetSize    := LOAD_ROWSET;
     { Params of every routine some call edge targets, in declaration order: the
       parser emits one param row per name at its own position. Never id order: an
       in-place re-parse keeps old ids (1.70 K1). }
