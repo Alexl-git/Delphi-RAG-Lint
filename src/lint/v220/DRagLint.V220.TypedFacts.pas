@@ -134,10 +134,6 @@ procedure NoteTypedRulesRan;
 /// <returns>Whether the coverage line applies to this run.</returns>
 function TypedRulesRan: Boolean;
 
-/// <summary>The counts since ResetTypedCounts.</summary>
-/// <returns>Used, stale and missing.</returns>
-function TypedCounts: TTypedCounts;
-
 /// <summary>The lint-all coverage line of the typed rules.</summary>
 /// <param name="pIndexDb">The index DB of the run.</param>
 /// <returns>`typed rules: N facts, S stale, M sites without a fact`, or `typed rules: no facts (DelphiLSP not run)` when the
@@ -194,7 +190,7 @@ var
   Sett: TJSONValue;
 begin
   Result:= '';
-  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));
+  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));  // dl:ok taint-path-traversal@9ea0 -- REVIEWED 2026-12-21 LSPS3: the .delphilsp.json is the file the operator names (--delphi-lsp-config) or the one recorded by their own typefacts run; a local CLI run, no privilege boundary
   try
     if Json is not TJSONObject then Exit;
     Sett:= TJSONObject(Json).GetValue('settings');
@@ -224,10 +220,7 @@ begin
   FRows:= TTypeFactsStore(FStore).Count;
   { what the facts must still match; a file that is not here (a build server) cannot be compared and is not held against the facts }
   Cfg:= TTypeFactsStore(FStore).GetMeta(META_CONFIG);
-  if (Cfg <> '') and TFile.Exists(Cfg) then
-  begin
-    FSettHash:= TextHash(SettingsJsonOf(Cfg));
-  end;
+  if (Cfg <> '') and TFile.Exists(Cfg) then FSettHash:= TextHash(SettingsJsonOf(Cfg));
   Exe:= TTypeFactsStore(FStore).GetMeta(META_EXE);
   if (Exe <> '') and TFile.Exists(Exe) then FLspIdent:= LspIdentityOf(Exe);
 end;
@@ -348,6 +341,7 @@ begin
   end;
 end;
 
+{ The counts since ResetTypedCounts. }
 function TypedCounts: TTypedCounts;
 begin
   GLock.Enter;
@@ -369,6 +363,24 @@ end;
 
 { ---- sites ---------------------------------------------------------------------------------- }
 
+{ Call.AsXxx: the accessor identifier when the call is the left side of a dot. }
+function AccessorOf(const pCall: TTSNode; out pAccess: TTSNode): Boolean;
+var
+  Dot: TTSNode;
+begin
+  pAccess:= Default(TTSNode);
+  Dot:= pCall.Parent;
+  Result:= (not Dot.IsNull) and (Dot.NodeType = KIND_DOT) and (Dot.ChildByField('lhs').EndByte = pCall.EndByte) and
+    (Dot.ChildByField('rhs').NodeType = KIND_IDENT);
+  if Result then pAccess:= Dot.ChildByField('rhs');
+end;
+
+{ Two nodes are the same syntax node. }
+function SameNode(const pLeft, pRight: TTSNode): Boolean;
+begin
+  Result:= pLeft = pRight;
+end;
+
 type
   TAssign = record
     Name   : string;
@@ -385,7 +397,6 @@ type
     FAssigns: TList<TAssign>;
     function Txt(const pNode: TTSNode): string;
     function FieldCall(const pCall: TTSNode; out pMember: TTSNode; out pField: string): Boolean;
-    function AccessorOf(const pCall: TTSNode; out pAccess: TTSNode): Boolean;
     procedure Site(pKind: TTypedSiteKind; const pNode: TTSNode; const pRoutine: TTSNode);
     procedure OnCall(const pNode: TTSNode; const pWith: TArray<string>; const pRoutine: TTSNode);
     procedure OnAssign(const pNode: TTSNode; const pRoutine: TTSNode);
@@ -448,18 +459,6 @@ begin
   Result:= True;
 end;
 
-{ Call.AsXxx: the accessor identifier when the call is the left side of a dot. }
-function TCollector.AccessorOf(const pCall: TTSNode; out pAccess: TTSNode): Boolean;
-var
-  Dot: TTSNode;
-begin
-  pAccess:= Default(TTSNode);
-  Dot:= pCall.Parent;
-  Result:= (not Dot.IsNull) and (Dot.NodeType = KIND_DOT) and (Dot.ChildByField('lhs').EndByte = pCall.EndByte) and
-    (Dot.ChildByField('rhs').NodeType = KIND_IDENT);
-  if Result then pAccess:= Dot.ChildByField('rhs');
-end;
-
 procedure TCollector.Site(pKind: TTypedSiteKind; const pNode: TTSNode; const pRoutine: TTSNode);
 var
   S: TTypedSite;
@@ -482,7 +481,7 @@ var
   S: TTypedSite;
 begin
   { a bare call: the entity is the name itself, not Q.FieldByName }
-  if (Length(pWith) = 0) or not FieldCall(pNode, Member, Field) or (not (Member.Parent = pNode)) then Exit;
+  if (Length(pWith) = 0) or not FieldCall(pNode, Member, Field) or (not SameNode(Member.Parent, pNode)) then Exit;
   Site(tskWithCall, Member, pRoutine);
   S:= FSites.Last;
   S.FieldName:= Field;

@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "typefacts",
       "example": "drag-lint typefacts --project <x.dproj> --db <db>",
-      "usage": "drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+      "usage": "drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|rules|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
       "flags": [
         {
           "name": "--project",
@@ -81,7 +81,7 @@
       "command": "drag-lint typefacts --project <x.dproj> --db <db>"
     }
   ],
-  "notes": "experimental: slices S0+S1 of the 2.2 typed-rules design; the typed rules that read the facts come later. Needs RAD Studio's DelphiLSP and the project's .delphilsp.json.",
+  "notes": "experimental: slices S0+S1+S3 of the 2.2 typed-rules design: --sites rules asks the places schema-type-mismatch, schema-precision-loss and nullable-read-as-value judge. Needs RAD Studio's DelphiLSP and the project's .delphilsp.json.",
   "access": "cli-only",
   "accessReviewed": {
     "date": "2026-12-21",
@@ -91,6 +91,6 @@
     "date": "2026-12-21",
     "by": "ENGINE",
     "build": "2.0.0",
-    "surfaceHash": "ed31c83f2303c110c471f9952973b30121dad2deb917f0585933aedfbba43e48"
+    "surfaceHash": "2b18f73ef043abbb508344447ac6b416930fe0c48a26bf1446233afda621033a"
   }
 }

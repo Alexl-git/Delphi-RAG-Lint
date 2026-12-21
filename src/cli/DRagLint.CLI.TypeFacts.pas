@@ -37,6 +37,7 @@ uses
   , DRagLint.LSP.VerifyClient
   , DRagLint.LSP.TypeFacts
   , DRagLint.LSP.TypeFactsStore
+  , DRagLint.V220.TypedFacts
   ;
 
 type
@@ -46,7 +47,7 @@ type
   /// <summary>Which sites a run asks.</summary>
   /// <remarks>tsDoubtful = the index's untyped receivers in project code (spec 3.2 item 1); tsAll = every name ref of
   /// project code (measurement only).</remarks>
-  TTypeFactsSites = (tsDoubtful, tsAll);
+  TTypeFactsSites = (tsDoubtful, tsAll, tsRules);
 
   /// <summary>Options of one typefacts run; 0 / '' selects the default.</summary>
   TTypeFactsOptions = record
@@ -121,7 +122,7 @@ const
   DEFAULT_HANDSHAKE_MS = 60000;
   MAX_TIMEOUTS_IN_ROW = 3;
   MS_PER_S = 1000;
-  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all');
+  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all', 'rules');
   STATE_COMPLETE = 'COMPLETE';
   STATE_INCOMPLETE = 'INCOMPLETE';
   STATE_NOT_CHECKED = 'NOT CHECKED';
@@ -237,11 +238,13 @@ begin
   FExe:= pExe;
   FSett:= pSett;
   FSettHash:= TextHash(pSett);
-  FLspVer:= ExtractFileName(pExe) + '@' + IntToStr(TFile.GetSize(pExe)) + '@' +
-    FormatDateTime('yyyymmddhhnnss', TFile.GetLastWriteTimeUtc(pExe));
+  FLspVer:= LspIdentityOf(pExe);
   FHashes:= TDictionary<string, string>.Create;
   FStore:= TTypeFactsStore.Create(pOpts.FactsPath);
   if pOpts.Rebuild then FStore.Clear;
+  { what a later lint compares a fact against (spec 3.3): the settings file and the DelphiLSP the answers were given under }
+  FStore.SetMeta('config_path', ExpandFileName(pOpts.ConfigPath));
+  FStore.SetMeta('lsp_exe', pExe);
   FWatch:= TStopwatch.StartNew;
 end;
 
@@ -549,19 +552,27 @@ begin
 end;
 
 function SettingsOf(const pConfig: string): string;
-var
-  Json: TJSONValue;
-  Sett: TJSONValue;
 begin
-  Result:= '';
-  Json:= TJSONObject.ParseJSONValue(TFile.ReadAllText(pConfig, TEncoding.UTF8));
-  try
-    if Json is not TJSONObject then Exit;
-    Sett:= TJSONObject(Json).GetValue('settings');
-    if Sett is TJSONObject then Result:= Sett.ToJSON;
-  finally
-    Json.Free;
-  end;
+  Result:= SettingsJsonOf(pConfig);
+end;
+
+{ --sites rules: the places the typed schema rules judge (a FieldByName in a with body, a variable that holds a field), found in the
+  member units of the project by the same collector the rules use. }
+function RuleSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
+var
+  S: TSite;
+begin
+  Result:= nil;
+  for var M in ProjectMemberFiles(pOpts.ProjectPath) do
+    if SameText(ExtractFileExt(M), '.pas') and TFile.Exists(M) then
+      for var T in CollectTypedSites(M) do
+      begin
+        S.Path:= M;
+        S.Line:= T.Line;
+        S.Col:= T.Col;
+        S.Name:= T.Name;
+        Result:= Result + [S];
+      end;
 end;
 
 function LoadSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
@@ -572,6 +583,7 @@ var
   S      : TSite;
 begin
   Result:= nil;
+  if pOpts.Sites = tsRules then Exit(RuleSites(pOpts));
   Members:= TDictionary<string, Boolean>.Create;
   Idx:= TChartsIndex.Create(pOpts.DbPath);
   try
@@ -747,8 +759,8 @@ begin
     begin
       if SameText(Text, 'all') then Opts.Sites:= tsAll
       else if SameText(Text, 'doubtful') then Opts.Sites:= tsDoubtful
-      else raise ETypeFactsUsage.Create('--sites takes doubtful or all, got: ' + Text +
-        ' (rule site classes arrive with the typed rules)');
+      else if SameText(Text, 'rules') then Opts.Sites:= tsRules
+      else raise ETypeFactsUsage.Create('--sites takes doubtful, rules or all, got: ' + Text);
     end;
   except
     on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));

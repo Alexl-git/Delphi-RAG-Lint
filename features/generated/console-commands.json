@@ -13911,7 +13911,7 @@
       "title": "typefacts",
       "about": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
       "wikiPage": "typefacts",
-      "usage": "typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+      "usage": "typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|rules|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
       "summary": "see wiki page: typefacts",
       "writes": true,
       "params": [
@@ -13929,9 +13929,9 @@
         },
         {
           "name": "--sites",
-          "arg": "doubtful|all",
+          "arg": "doubtful|rules|all",
           "kind": "enum",
-          "values": ["doubtful", "all"]
+          "values": ["doubtful", "rules", "all"]
         },
         {
           "name": "--max-sites",

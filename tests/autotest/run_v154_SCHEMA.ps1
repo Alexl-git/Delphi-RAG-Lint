@@ -160,7 +160,7 @@ $dcu = Join-Path $WorkDir 'dcu'
 New-Item -ItemType Directory $dcu | Out-Null
 # mirrors the CLI .dproj's DCC_UnitSearchPath (same list as DLTester DLT.TwinTool.V154SqlText)
 $units = (@('preprocess','core','context','diagnostics','doc','forms','index','lint','lsp','mcp','output','parser','project','query','refactor',
-  'report','resolver','sql','storage','workspace','analysis','cli','lint\v151','lint\v152','lint\v153','lint\v154') | ForEach-Object { "..\src\$_" }) -join ';'
+  'report','resolver','sql','storage','workspace','analysis','cli','lint\v151','lint\v152','lint\v153','lint\v154','lint\v220') | ForEach-Object { "..\src\$_" }) -join ';'
 $bat = Join-Path $WorkDir 'build.bat'
 $lines = @('@echo off', ('call "{0}"' -f $rs), ('cd /d "{0}"' -f $tests),
   ('dcc64 -B "-NSSystem;System.Win;Winapi;Data;FireDAC" -U"{0};..\third_party\delphi-tree-sitter" -E"{1}" -N0"{2}" V154SchemaFactsRetryTests.dpr' -f $units, $WorkDir, $dcu),
