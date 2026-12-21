@@ -19,15 +19,15 @@ uses
 
 const
   /// <summary>Index of the interface-name field in the spec BuildExtractInterfaceSpec returns.</summary>
-  EI_FIELD_NAME = 0;
+  EI_FIELD_NAME = 0;  // dl:ok unused-global@3029 -- named by the DLTester area v210f08, which is not part of the plugin project
   /// <summary>Index of the member checklist.</summary>
-  EI_FIELD_MEMBERS = 1;
+  EI_FIELD_MEMBERS = 1;  // dl:ok unused-global@0f73 -- named by the DLTester area v210f08, which is not part of the plugin project
   /// <summary>Index of the "own unit" toggle + unit name field.</summary>
-  EI_FIELD_OWN_UNIT = 2;
+  EI_FIELD_OWN_UNIT = 2;  // dl:ok unused-global@ed91 -- named by the DLTester area v210f08, which is not part of the plugin project
   /// <summary>Index of the reparent combo.</summary>
-  EI_FIELD_REPARENT = 3;
+  EI_FIELD_REPARENT = 3;  // dl:ok unused-global@f68f -- named by the DLTester area v210f08, which is not part of the plugin project
   /// <summary>Index of the retype-consumer edit (present for ONE class only).</summary>
-  EI_FIELD_RETYPE = 4;
+  EI_FIELD_RETYPE = 4;  // dl:ok unused-global@485f -- named by the DLTester area v210f08, which is not part of the plugin project
   /// <summary>Reparent combo value: leave the class's parent alone.</summary>
   EI_REPARENT_NONE = '';
   /// <summary>Reparent combo value: TObject base becomes TInterfacedObject (the engine flag itself).</summary>
@@ -46,6 +46,13 @@ type
     Kind: string;
   end;
 
+  /// <summary>One class of the current unit, as the class picker lists it.</summary>
+  TEiClassRow = record
+    /// <summary>The class name as the outline gives it (no unit prefix).</summary>
+    Name: string;
+    /// <summary>The caret line lies inside the class declaration: pre-checked in the picker.</summary>
+    Checked: Boolean;
+  end;
   /// <summary>A parsed extract-interface/1 plan.</summary>
   /// <remarks>Value type. Valid = False: ParseError says why. Refused: the plan itself is a refusal (RefusalKind /
   /// RefusalReason) and Members is empty.</remarks>
@@ -69,12 +76,12 @@ type
 /// <summary>The default interface name: I + the first class's name without its leading T.</summary>
 /// <param name="pClasses">The chosen classes (a unit prefix is ignored).</param>
 /// <returns>'IFoo' for TFoo; '' for no class.</returns>
-function DefaultInterfaceName(const pClasses: TArray<string>): string;
+function DefaultInterfaceName(const pClasses: TArray<string>): string;  // dl:ok unused-public-symbol@a259 -- named by the DLTester area v210f08, which is not part of the plugin project
 
 /// <summary>The --class argument for the chosen classes.</summary>
 /// <param name="pClasses">The class names.</param>
 /// <returns>The names joined by comma ('TA,TB'); empty names are skipped.</returns>
-function JoinClasses(const pClasses: TArray<string>): string;
+function JoinClasses(const pClasses: TArray<string>): string;  // dl:ok unused-public-symbol@bb96 -- named by the DLTester area v210f08, which is not part of the plugin project
 
 /// <summary>The command line that asks the engine for the plan (the member candidates).</summary>
 /// <param name="pBase">The spec from NewIdeRefactorSpec: ExePath and FixedArgs (--db).</param>
@@ -88,6 +95,11 @@ function EiPlanCmdLine(const pBase: TRefactorDialogSpec; const pClasses: TArray<
 /// open brace to the last close brace.</param>
 /// <returns>The plan; Valid = False with ParseError for no JSON or another schema.</returns>
 function ParseEiPlan(const pOutput: string): TEiPlan;
+/// <summary>The classes of a unit from `outline --in <file> --db <db> --json`, for the class picker.</summary>
+/// <param name="pOutlineJson">The outline output: a JSON array of rows with kind, name, line, end_line.</param>
+/// <param name="pCaretLine">1-based caret line in the unit; the class whose line range holds it is Checked.</param>
+/// <returns>One row per row of kind `class`, in file order; empty for output that is not a JSON array.</returns>
+function ParseOutlineClasses(const pOutlineJson: string; pCaretLine: Integer): TArray<TEiClassRow>;
 
 /// <summary>The shared dialog's spec for extracting an interface.</summary>
 /// <param name="pBase">The spec from NewIdeRefactorSpec (exe, db, title).</param>
@@ -103,6 +115,7 @@ implementation
 
 uses
   System.SysUtils,
+  System.Math,
   System.JSON;
 
 const
@@ -155,7 +168,7 @@ begin
   if Last <= First then Exit(InvalidPlan('the engine printed no JSON plan: ' + Trim(pOutput)));
   var Root: TJSONValue:= TJSONObject.ParseJSONValue(Copy(pOutput, First, Last - First + 1));
   try
-    if not (Root is TJSONObject) then Exit(InvalidPlan('the engine output is not a JSON object'));
+    if Root is not TJSONObject then Exit(InvalidPlan('the engine output is not a JSON object'));
     var O: TJSONObject:= TJSONObject(Root);
     if O.GetValue<string>('schema', '') <> EI_SCHEMA then Exit(InvalidPlan('not an ' + EI_SCHEMA + ' document'));
     Result:= Default(TEiPlan);
@@ -184,6 +197,34 @@ begin
   end;
 end;
 
+function ParseOutlineClasses(const pOutlineJson: string; pCaretLine: Integer): TArray<TEiClassRow>;
+begin
+  Result:= nil;
+  { stderr notes may precede the array: it starts at the first line that begins with an open bracket }
+  var First: Integer:= 1;
+  if not pOutlineJson.StartsWith('[') then
+  begin
+    First:= Pos(#10'[', pOutlineJson);
+    if First = 0 then Exit;
+    Inc(First);
+  end;
+  var Root: TJSONValue:= TJSONObject.ParseJSONValue(Copy(pOutlineJson, First, MaxInt));
+  try
+    if Root is not TJSONArray then Exit;
+    for var E: TJSONValue in TJSONArray(Root) do
+      if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('kind', '') = 'class') then
+      begin
+        var Row: TEiClassRow;
+        Row.Name:= TJSONObject(E).GetValue<string>('name', '');
+        var L: Integer:= TJSONObject(E).GetValue<Integer>('line', 0);
+        var LEnd: Integer:= TJSONObject(E).GetValue<Integer>('end_line', 0);
+        Row.Checked:= InRange(pCaretLine, L, LEnd);
+        if Row.Name <> '' then Result:= Result + [Row];
+      end;
+  finally
+    Root.Free;
+  end;
+end;
 function BuildExtractInterfaceSpec(const pBase: TRefactorDialogSpec; const pClasses: TArray<string>;
   const pProject: string; const pPlan: TEiPlan): TRefactorDialogSpec;
 begin

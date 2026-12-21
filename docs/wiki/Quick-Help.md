@@ -512,6 +512,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * Exception facts in the editor: lsp textDocument/codeLens
 * Exception facts in the editor: lsp textDocument/hover
 * Exception facts in the editor: lsp workspace/executeCommand
+* Extract an interface from the members used (scratch + compile gate): host 'Editor' (the caption is verified, the host is declared)
 * Extract constant (manual fix for magic literals): host 'Editor' (the caption is verified, the host is declared)
 * Feature registry: procedure docs\wiki\Feature-Registry.md
 * Find Usages: host 'Editor' (the caption is verified, the host is declared)

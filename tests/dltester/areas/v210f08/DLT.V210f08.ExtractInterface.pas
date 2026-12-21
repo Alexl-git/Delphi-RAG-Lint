@@ -50,6 +50,8 @@ type
     [Test] procedure EngineRefusalTextIsShown;
     /// <summary>Headless form: an engine refusal INSIDE a refactor-preview/1 (own-unit-exists) shows code + reason.</summary>
     [Test] procedure PreviewRefusalIsShown;
+    /// <summary>The outline parser keeps only classes (records, routines skipped) in file order; the class whose line range holds the caret is pre-checked; no caret class -> none checked; non-JSON -> empty.</summary>
+    [Test] procedure OutlineClassesCaretClassChecked;
   end;
 
 implementation
@@ -286,6 +288,25 @@ begin
   finally
     F.Free;
   end;
+end;
+
+procedure TDLV210F08ExtractInterfaceTest.OutlineClassesCaretClassChecked;
+const
+  OUTLINE = '[{"kind":"unit","name":"U","line":1,"end_line":90},' +
+    '{"kind":"class","name":"TA","line":10,"end_line":20},' +
+    '{"kind":"record","name":"RR","line":22,"end_line":25},' +
+    '{"kind":"class","name":"TB","line":30,"end_line":40},' +
+    '{"kind":"function","name":"F","line":50,"end_line":55}]';
+begin
+  var R: TArray<TEiClassRow>:= ParseOutlineClasses(OUTLINE, 35);
+  Assert.AreEqual(2, Integer(Length(R)), 'classes only');
+  Assert.AreEqual('TA', R[0].Name);
+  Assert.IsFalse(R[0].Checked, 'caret is not in TA');
+  Assert.AreEqual('TB', R[1].Name);
+  Assert.IsTrue(R[1].Checked, 'caret line 35 is in TB');
+  R:= ParseOutlineClasses(OUTLINE, 60);
+  Assert.IsFalse(R[0].Checked or R[1].Checked, 'no caret class -> none checked');
+  Assert.AreEqual(0, Integer(Length(ParseOutlineClasses('not json', 1))));
 end;
 
 initialization

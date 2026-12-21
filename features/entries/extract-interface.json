@@ -10,6 +10,17 @@
   "wikiPage": "extract-interface",
   "surfaces": [
     {
+      "type": "ide-menu",
+      "path": "drag-lint > Refactor > Extract Interface...",
+      "steps": ["Open the unit and put the caret in the class", "Choose drag-lint > Refactor > Extract Interface...", "In the class list tick one or more classes (the caret class is pre-ticked) and press OK", "In the dialog untick members to leave out, optionally tick Own unit, press Preview and read the diff, then press Apply", "Apply needs the active project; without one only Preview works"]
+    },
+    {
+      "type": "ide-context",
+      "host": "Editor",
+      "caption": "drag-lint > Extract Interface...",
+      "steps": ["Put the caret in a class", "Right-click in the editor, open the drag-lint submenu and choose Extract Interface...", "Pick the classes and use the dialog as described under Refactor > Extract Interface..."]
+    },
+    {
       "type": "cli",
       "verb": "extract-interface",
       "example": "drag-lint extract-interface --class <name> --plan --db <db>",
@@ -80,9 +91,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-20",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
-    "surfaceHash": "4ad9edae89b45df697219294293408755b5619b9531ad80e44179a9e14bcfe28"
+    "build": "2.0.0",
+    "surfaceHash": "d892262cf171d78aaceb4328d6c57a284df786ac5078697492bfb7b36a2c847f"
   }
 }
