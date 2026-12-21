@@ -1672,6 +1672,43 @@ begin
     and (lBad[1] = 'z.md: not produced'), string.Join(' | ', lBad));
 end;
 
+{ QSCOUNT: Quick-Start's rule count is a dl:registry block filled from rules --json. RED first: the count
+  line did not exist; a stale hand number in the block must be rewritten, and a check-mode run must report it. }
+procedure TestQuickStartRuleCount(const pRepo: string);
+const
+  STALE = '<!-- dl:registry:begin rule-count -->'#13#10'* stale **1 lint rules**'#13#10;
+var
+  lDir, lPage, lText: string;
+  lW: TOutputWriter;
+  lR: TOutputResult;
+  lTotal: string;
+begin
+  Check('Wiki.RuleCountLineText', QuickStartRuleCountLine(731) = '* It checks your code with **731 lint rules**.'#13#10,
+    QuickStartRuleCountLine(731));
+  lDir := FreshDir('qscount');
+  TDirectory.Copy(GoldenRepo(pRepo), lDir);
+  lPage := TPath.Combine(lDir, 'docs\wiki\Quick-Start.md');
+  ForceDirectories(ExtractFilePath(lPage));
+  TFile.WriteAllText(lPage, '# Quick Start'#13#10 + STALE + '<!-- dl:registry:end rule-count -->'#13#10, TEncoding.ASCII);
+  lW := TOutputWriter.Create(lDir, True, False);
+  try
+    BuildWiki(lDir, lW, GoldenEngine(pRepo));
+    lR := lW.Finish;
+  finally
+    lW.Free;
+  end;
+  Check('Wiki.StaleRuleCountIsReportedInCheckMode', string.Join('|', lR.Changed).Contains('Quick-Start.md'), string.Join('|', lR.Changed));
+  lW := TOutputWriter.Create(lDir, False, False);
+  try
+    BuildWiki(lDir, lW, GoldenEngine(pRepo));
+    lW.Finish;
+  finally
+    lW.Free;
+  end;
+  lText := TFile.ReadAllText(lPage);
+  lTotal := TJSONObject(TJSONObject(TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(GoldenFile(pRepo, 'engine'), 'rules.json')))).GetValue('summary')).GetValue('total').Value;
+  Check('Wiki.RuleCountBlockHoldsLiveTotal', lText.Contains('**' + lTotal + ' lint rules**') and not lText.Contains('**1 lint rules**'), lText);
+end;
 procedure TestMarkedBlock;
 var
   lMsg: string;
@@ -4412,6 +4449,7 @@ begin
       TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
       TestCheckDCoversAllOutputs(lRepo);
       TestWikiCwdIndependent(lRepo);
+      TestQuickStartRuleCount(lRepo);
       TestMarkedBlockNoMarkers;
       TestSeededImporterAndFileChecks(lRepo);
       TestSinceOverride(lRepo);

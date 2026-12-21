@@ -6,7 +6,10 @@ About ten minutes from a download to your first answers. This page is the short 
 
 * It reads your Delphi project once and keeps a **local index** (a SQLite file, no cloud, no AI inside).
 * No LLM calls in analysis, indexing, linting or charts. The only allowed model call is the opt-in, labelled description layer (aiDescribe): one OpenAI-compatible endpoint, off by default, behind IAiTransport, credentials only through the shared AI credential store (Windows Credential Manager).
-* From that index it answers "where is X", "who calls X", "what breaks if I change X" in milliseconds, and checks your code with **724 lint rules**.
+* From that index it answers "where is X", "who calls X", "what breaks if I change X" in milliseconds.
+<!-- dl:registry:begin rule-count -->
+* It checks your code with **731 lint rules**.
+<!-- dl:registry:end rule-count -->
 * You use it from the **RAD Studio 13 menu**, from the **command line**, from the stand-alone **DL Console** window, or through an **AI agent** (MCP).
 
 ## 2. Download and install
