@@ -11,7 +11,7 @@ uses
   DRagLint.CLI.Common;
 
 /// <summary>drag-lint graph: the unit-level dependency graph in Graphviz DOT, Mermaid, JSON or HTML, one edge per referring -> defining file, weighted by reference count; or, with --format graphify, the resolved units, symbols and links as one node-link graph.json.</summary>
-/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify; --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
+/// <param name="AArgs">--db and --format dot|mermaid|json|html|graphml|graphify|cypher (cypher = the graphify graph as Cypher statements, no --with-report); --level, --root, --members and --with-report belong to graphify; --with-docs &lt;dir|file|glob&gt; (json and graphify) adds the documents outside the index and the units and symbols they name.</param>
 /// <returns>0 on success; nonzero on a usage error or a missing index.</returns>
 /// <remarks>
 /// The edges of dot, mermaid, json and html match names. json and dot say which of them a resolved uses, ancestor or
@@ -100,7 +100,7 @@ uses
   System.RegularExpressions, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, TreeSitter, DRagLint.Storage.FileMembership,
   DRagLint.Query.TextNodes, DRagLint.Charts.ArchDiagram, DRagLint.Report.DotGraph, DRagLint.CLI.GraphRender,
-  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML;
+  DRagLint.Report.Graphify, DRagLint.Report.HealthStore, DRagLint.Graph.DocLinks, DRagLint.Graph.GraphML, DRagLint.Graph.Cypher;
 
 // --- graph ------------------------------------------------------------------
 
@@ -227,8 +227,21 @@ begin
   if Result <> nil then Writeln(ErrOutput, Result.Summary);
 end;
 
-{ graph --format graphify. The report file is written beside the graph, so the two travel together. }
-function WriteGraphify(const AArgs: TArgs): Integer;
+{ The whole document of one export: graphify JSON, or its Cypher form. }
+function RenderedDocument(const AGraph: TGraphifyExport; const AFormat: string): string;
+begin
+  var Builder: TStringBuilder:= TStringBuilder.Create;
+  try
+    AGraph.RenderTo(procedure(const pPiece: string) begin Builder.Append(pPiece); end);
+    Result:= if AFormat = 'cypher' then GraphifyToCypher(Builder.ToString) else Builder.ToString;
+  finally
+    Builder.Free;
+  end;
+end;
+
+{ graph --format graphify. The report file is written beside the graph, so the two travel together.
+  AFormat = cypher writes the same graph as Cypher statements instead of graphify JSON. }
+function WriteGraphify(const AArgs: TArgs; const AFormat: string = 'graphify'): Integer;
 const
   REPORT_FILE = 'GRAPH_REPORT.md';
   { graphify refuses a larger file unless GRAPHIFY_MAX_GRAPH_BYTES allows it. }
@@ -236,6 +249,7 @@ const
 begin
   var Fault: string:= if (AArgs.GraphLevel <> '') and not MatchText(AArgs.GraphLevel, ['unit', 'symbol']) then
       '--level takes unit or symbol (got "' + AArgs.GraphLevel + '")'
+    else if (AFormat = 'cypher') and AArgs.GraphReport then '--with-report needs --format graphify'
     else if AArgs.GraphReport and (AArgs.Output = '') then '--with-report writes ' + REPORT_FILE + ' beside the graph; it needs --output <file>'
     else '';
   if Fault <> '' then
@@ -270,12 +284,13 @@ begin
   end;
   try
     Writeln(ErrOutput, Graph.Summary);
+    var Document: string:= RenderedDocument(Graph, AFormat);
     if AArgs.Output = '' then
     begin
-      WriteStdoutDocument(Graph.RenderTo);
+      WriteStdoutDocument(Document);
       Exit(0);
     end;
-    WriteOutputFile(AArgs.Output, Graph.RenderTo);
+    WriteOutputFile(AArgs.Output, Document);
     Writeln('Wrote ', AArgs.Output);
     if TFile.GetSize(AArgs.Output) > READER_LIMIT then
       Writeln(ErrOutput, 'WARNING: the file is above 512 MiB, the default limit of graphify; use --name or --level unit');
@@ -352,20 +367,21 @@ begin
     Exit(2);
   end;
   Format:= if (AArgs.Format <> '') and (AArgs.RenderDir = '') then LowerCase(AArgs.Format) else 'dot'; { --render draws the dot }
-  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify']) then
+  if (AArgs.GraphDocs <> '') and not MatchText(Format, ['json', 'graphify', 'cypher']) then
   begin
-    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json or graphify');
+    Writeln(ErrOutput, 'ERROR: graph --with-docs needs --format json, graphify or cypher');
     Exit(2);
   end;
   if Format = 'graphify' then Exit(WriteGraphify(AArgs));
+  if Format = 'cypher' then Exit(WriteGraphify(AArgs, Format));
   if not MatchText(Format, ['dot', 'mermaid', 'json', 'html', 'graphml']) then
   begin
-    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphml|graphify (got "', Format, '")');
+    Writeln('ERROR: graph supports --format dot|mermaid|json|html|graphml|graphify|cypher (got "', Format, '")');
     Exit(2);
   end;
   if (AArgs.GraphLevel <> '') or (AArgs.RootForm <> '') or AArgs.GraphMembers or AArgs.GraphReport then
   begin
-    Writeln(ErrOutput, 'ERROR: graph --level, --root, --members and --with-report need --format graphify');
+    Writeln(ErrOutput, 'ERROR: graph --level, --root, --members and --with-report need --format graphify or cypher');
     Exit(2);
   end;
   RootSubstr:= AArgs.Name;
