@@ -61,7 +61,7 @@ uses
 
 const
   PROG = 'X7Fx';
-  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-21 v220 X7: the platform library DB lives at this fixed machine path; read only
+  LIBRARY_DB = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@6392 -- REVIEWED 2026-12-21 v220 X7: the platform library DB lives at this fixed machine path; read only
   MS_PER_MIN = 60000;
   STEP_TIMEOUT_MS = 5 * MS_PER_MIN;
   MSG_LEN = 900;
@@ -108,7 +108,7 @@ begin
       '--library-db', LIBRARY_DB]);
     if not TFile.Exists(FDb) then
       raise EX7Setup.Create('index made no db: ' + Copy(Ix.Both, 1, MSG_LEN));
-  except  // dl:ok try-except-swallowed -- REVIEWED 2026-12-21 v220 X7: not swallowed: FSetupError keeps the message and every test asserts it is empty first
+  except  // dl:ok try-except-swallowed@2db5 -- REVIEWED 2026-12-21 v220 X7: not swallowed: FSetupError keeps the message and every test asserts it is empty first
     on E: Exception do
       FSetupError:= E.Message;
   end;
