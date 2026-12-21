@@ -15,6 +15,22 @@ line are the supported ways to read it.
 | `index_status` | Is the index up to date? | none | `info` |
 | `reindex` | Bring the index up to date | **`project`**, `dry_run` | `index --project` |
 
+## Plan-only refactoring tools
+
+Seven more tools show what a refactoring would change and never change it. Each runs its verb with `--preview-json` and returns one `refactor-preview/1` document: the files and unified hunks, `apply_cmd` (the command line that applies it, to be run by the user), or `refused` with a named code. They take no `apply`, `plan` or `project` argument: passing one is refused with `-32602`, and no source file is written.
+
+| Tool | Question | Arguments (required in bold) | Command line |
+|---|---|---|---|
+| `safe_delete` | Preview (never apply) deleting a symbol that has zero references | **`name`** | `safe-delete` |
+| `extract_method` | Preview pulling a statement run into a new method | **`in`**, **`from_line`**, **`to_line`**, **`name`** | `extract-method` |
+| `extract_interface` | Preview an interface extracted from a class | **`class`** or `classes`*, `members`, `name`, `reparent_interfaced`, `reparent_norefcount`, `retype_consumer`, `own_unit`* | `extract-interface` |
+| `lazy_init` | Preview lazy initialisation of the fields of a unit | **`unit`** or **`all`**, `name`, `defer` | `lazy-init` |
+| `narrow_param` | Preview narrowing a parameter type | **`routine`** or **`all`**, `param`, `show_bound` | `narrow-param` |
+| `unwith` | Preview removing with blocks | `in`, `line` | `unwith` |
+| `create_enum_helper` | Preview a record helper for an enum | **`qname`**, `methods`, `tostring` | `create-enum-helper` |
+
+`extract_interface` already carries the options of the coming multi-class extraction: `classes` (several source classes) and `own_unit` (the interface in its own unit). Until they ship, a call that uses one returns a `refactor-preview/1` document refused with the code `not-yet-supported`.
+
 Every tool also takes `db`, the index to ask instead of the served one. `find_unit` with `db` still asks
 the served library indexes, because the unit that declares a symbol is often a library unit.
 
@@ -29,7 +45,7 @@ unit is already used, rows were left out.
   not contain a double quote.
 
 ## Reading and writing
-Six of the tools only read. `find_unit` returns the edit and never applies it. `reindex` writes the index
+Thirteen of the tools only read. `find_unit` returns the edit and never applies it. `reindex` writes the index
 and never a source file. It runs only when called, parses only the files that changed, and refuses:
 
 * an index that belongs to another project, or that is not a project index;

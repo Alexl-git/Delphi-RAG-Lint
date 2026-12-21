@@ -1,7 +1,8 @@
 unit DRagLint.MCP.CliTools;
 
 { The MCP tools that ARE a command-line verb: find_unit, search_text, outline, get_unit_usage,
-  find_callees, index_status and reindex.
+  find_callees, index_status and reindex, and seven plan-only refactoring tools (safe_delete, extract_method,
+  extract_interface, lazy_init, narrow_param, unwith, create_enum_helper) that return refactor-preview/1.
 
   Each one runs this same engine as a child process with the verb's own switches and hands back the
   verb's own --json document. That is deliberate: the verbs write to the console, and a second
@@ -9,7 +10,7 @@ unit DRagLint.MCP.CliTools;
   (TOOLS / ARGS) is the only place a tool or an argument is declared; the JSON schema a client sees,
   the argument check and the command line are all derived from it.
 
-  No tool here can write a source file: --apply is never passed, and a value holding a double quote
+  No tool here can write a source file: --apply is never passed (a refactoring tool passes --preview-json), and a value holding a double quote
   is refused, because the RTL's ParamStr ends a quoted argument at the next quote whatever precedes
   it, so such a value could smuggle in a switch. Only reindex writes, and only an index. }
 
@@ -96,11 +97,12 @@ uses
   ;
 
 type
-  TArgKind = (akText, akFlag, akCount);
+  TArgKind = (akText, akFlag, akCount, akLine);
 
   TToolSpec = record
     Name: string;
     Verb: string; { the command line up to the arguments, already split by blanks }
+    Preview: Boolean; { a plan-only refactoring: runs the verb with --preview-json, answers refactor-preview/1 }
     Help: string;
   end;
 
@@ -122,6 +124,19 @@ const
   T_FIND_CALLEES = 'find_callees'  ;
   T_INDEX_STATUS = 'index_status'  ;
   T_REINDEX      = 'reindex'       ;
+  T_SAFE_DELETE  = 'safe_delete'   ;
+  T_EXTRACT_METHOD = 'extract_method';
+  T_EXTRACT_INTF = 'extract_interface';
+  T_LAZY_INIT    = 'lazy_init'     ;
+  T_NARROW_PARAM = 'narrow_param'  ;
+  T_UNWITH       = 'unwith'        ;
+  T_ENUM_HELPER  = 'create_enum_helper';
+
+  { The extract_interface options F26 will honour; until it merges they are refused by name. }
+  A_CLASSES  = 'classes'  ;
+  A_OWN_UNIT = 'own_unit' ;
+  REFUSE_NOT_YET = 'not-yet-supported';
+  PREVIEW_SCHEMA = 'refactor-preview/1';
 
   A_DB     = 'db'   ;
   A_LIMIT  = 'limit';
@@ -131,7 +146,7 @@ const
   LIMIT_DEFAULT = 100;
   LIMIT_MAX     = 500;
 
-  TOOLS: array[0..6] of TToolSpec = (
+  TOOLS: array[0..13] of TToolSpec = (
     (Name: T_FIND_UNIT; Verb: 'find-unit';
      Help: 'USE FOR "which unit must I add to uses for X". Names the unit that declares a symbol and the edit that adds it '
        + 'to the uses clause of one file. Read-only: the edit is returned, never applied. An empty array with a note means the '
@@ -159,10 +174,38 @@ const
      Help: 'WRITES THE INDEX (never a source file). Brings the index of one project up to date: an incremental run that parses only '
        + 'the files that changed. Call it when index_status says files-changed, or after editing. It refuses an index that '
        + 'belongs to another project or is not a project index, and one that needs a full rebuild; the refusal names the command. '
-       + 'Returns the end of the run''s log.')
+       + 'Returns the end of the run''s log.'),
+    (Name: T_SAFE_DELETE; Verb: 'safe-delete'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "can I delete this symbol, and what would change". Safe Delete previews removing '
+       + 'a symbol that has zero references. Returns a refactor-preview/1 document (verb, target, files with unified hunks, '
+       + 'apply_cmd, or refused with a named code). To apply, run the apply_cmd on the command line.'),
+    (Name: T_EXTRACT_METHOD; Verb: 'extract-method'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "pull these lines into a new method". Previews extracting a statement run '
+       + '(from_line..to_line of one file) into a new method named name. Returns a refactor-preview/1 document '
+       + '(files with unified hunks, apply_cmd, or refused with a named code). To apply, run the apply_cmd on the command line.'),
+    (Name: T_EXTRACT_INTF; Verb: 'extract-interface'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "make an interface out of this class". Previews extracting an interface from '
+       + 'one class: all its public members or the ones named in members. classes (several source classes) and own_unit '
+       + '(put the interface in its own unit) are accepted but refused with not-yet-supported until they ship. Returns a '
+       + 'refactor-preview/1 document. To apply, run the apply_cmd on the command line.'),
+    (Name: T_LAZY_INIT; Verb: 'lazy-init'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "make this field lazily initialised". Previews lazy initialisation of the '
+       + 'fields of one unit (unit) or of every unit (all). Returns a refactor-preview/1 document. To apply, run the '
+       + 'apply_cmd on the command line.'),
+    (Name: T_NARROW_PARAM; Verb: 'narrow-param'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "can this parameter have a more general type". Previews narrowing the type of '
+       + 'one parameter of a routine (routine, param) or of every routine (all). Returns a refactor-preview/1 document. '
+       + 'To apply, run the apply_cmd on the command line.'),
+    (Name: T_UNWITH; Verb: 'unwith'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "remove this with statement". Previews removing with blocks, proved binding by '
+       + 'binding, in one file (in, optionally one line) or the whole index. Returns a refactor-preview/1 document. '
+       + 'To apply, run the apply_cmd on the command line.'),
+    (Name: T_ENUM_HELPER; Verb: 'create-enum-helper'; Preview: True;
+     Help: 'PLAN ONLY, never applies. USE FOR "generate a helper for this enum". Previews a Byte-family record helper for one '
+       + 'enum type (qname). Returns a refactor-preview/1 document. To apply, run the apply_cmd on the command line.')
   );
 
-  ARGS: array[0..21] of TArgSpec = (
+  ARGS: array[0..47] of TArgSpec = (
     (Tool: T_FIND_UNIT; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The symbol, bare name (e.g. TStringList)'),
     (Tool: T_FIND_UNIT; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file that needs the symbol'),
     (Tool: T_FIND_UNIT; Name: 'place'; Switch: '--place'; Kind: akText; Help: 'Comma list of library, project, repository: where the unit may be declared (optional, default all)'),
@@ -189,7 +232,40 @@ const
     (Tool: T_FIND_CALLEES; Name: 'calls_only'; Switch: '--calls-only'; Kind: akFlag; Help: 'Leave out routines that are only assigned or passed (optional)'),
 
     (Tool: T_REINDEX; Name: 'project'; Switch: '--project'; Kind: akText; Required: True; Help: 'The .dproj (or .dpr) whose index is brought up to date'),
-    (Tool: T_REINDEX; Name: 'dry_run'; Switch: '--dry-run'; Kind: akFlag; Help: 'Report what would be indexed, write nothing (optional)')
+    (Tool: T_REINDEX; Name: 'dry_run'; Switch: '--dry-run'; Kind: akFlag; Help: 'Report what would be indexed, write nothing (optional)'),
+
+    (Tool: T_SAFE_DELETE; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The qualified name of the symbol to delete (e.g. Unit.TClass.Method)'),
+
+    (Tool: T_EXTRACT_METHOD; Name: 'in'; Switch: '--in'; Kind: akText; Required: True; Help: 'The source file'),
+    (Tool: T_EXTRACT_METHOD; Name: 'from_line'; Switch: '--from-line'; Kind: akLine; Required: True; Help: 'First line of the statement run'),
+    (Tool: T_EXTRACT_METHOD; Name: 'to_line'; Switch: '--to-line'; Kind: akLine; Required: True; Help: 'Last line of the statement run'),
+    (Tool: T_EXTRACT_METHOD; Name: A_NAME; Switch: '--name'; Kind: akText; Required: True; Help: 'The name of the new method'),
+
+    (Tool: T_EXTRACT_INTF; Name: 'class'; Switch: '--class'; Kind: akText; Help: 'The class to extract an interface from; class or classes is required'),
+    (Tool: T_EXTRACT_INTF; Name: 'members'; Switch: '--members'; Kind: akText; Help: 'Comma list of the members to put in the interface (optional, default all public ones)'),
+    (Tool: T_EXTRACT_INTF; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'The interface name, e.g. IFoo (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: 'reparent_interfaced'; Switch: '--reparent-interfaced'; Kind: akFlag; Help: 'Also derive the class from TInterfacedObject (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: 'reparent_norefcount'; Switch: '--reparent-interfaced=norefcount'; Kind: akFlag; Help: 'Derive from a base without reference counting (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: 'retype_consumer'; Switch: '--retype-consumer'; Kind: akText; Help: 'Routine.param whose type becomes the interface (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: A_CLASSES; Switch: ''; Kind: akText; Help: 'Comma list of several source classes. Not yet supported: refused with not-yet-supported (optional)'),
+    (Tool: T_EXTRACT_INTF; Name: A_OWN_UNIT; Switch: ''; Kind: akFlag; Help: 'Put the interface in its own unit. Not yet supported: refused with not-yet-supported (optional)'),
+
+    (Tool: T_LAZY_INIT; Name: 'unit'; Switch: '--unit'; Kind: akText; Help: 'The unit to plan; unit or all is required'),
+    (Tool: T_LAZY_INIT; Name: 'all'; Switch: '--all'; Kind: akFlag; Help: 'Every unit of the index (optional)'),
+    (Tool: T_LAZY_INIT; Name: A_NAME; Switch: '--name'; Kind: akText; Help: 'Only this routine (optional)'),
+    (Tool: T_LAZY_INIT; Name: 'defer'; Switch: '--defer'; Kind: akFlag; Help: 'Defer the initialisation to first use (optional)'),
+
+    (Tool: T_NARROW_PARAM; Name: 'routine'; Switch: '--routine'; Kind: akText; Help: 'Qualified routine name; routine or all is required'),
+    (Tool: T_NARROW_PARAM; Name: 'param'; Switch: '--param'; Kind: akText; Help: 'Only this parameter of the routine (optional)'),
+    (Tool: T_NARROW_PARAM; Name: 'all'; Switch: '--all'; Kind: akFlag; Help: 'Every routine of the index (optional)'),
+    (Tool: T_NARROW_PARAM; Name: 'show_bound'; Switch: '--show-bound'; Kind: akFlag; Help: 'Also list the parameters that are already as narrow as they can be (optional)'),
+
+    (Tool: T_UNWITH; Name: 'in'; Switch: '--in'; Kind: akText; Help: 'Only this source file (optional)'),
+    (Tool: T_UNWITH; Name: 'line'; Switch: '--line'; Kind: akLine; Help: 'Only the with block at this line of in (optional)'),
+
+    (Tool: T_ENUM_HELPER; Name: A_QNAME; Switch: '--qname'; Kind: akText; Required: True; Help: 'The qualified name of the enum type'),
+    (Tool: T_ENUM_HELPER; Name: 'methods'; Switch: '--methods'; Kind: akText; Help: 'Comma list of helper methods to generate (optional)'),
+    (Tool: T_ENUM_HELPER; Name: 'tostring'; Switch: '--tostring'; Kind: akText; Choices: 'rtti,case'; Help: 'How ToString is generated (optional)')
   );
 
   { Every tool takes db; find_callees has a row cap of this unit's own (the verb has no --limit). }
@@ -257,7 +333,7 @@ end;
 
 function CliToolSchema(const pTool: string): string;
 const
-  TYPE_WORDS: array[TArgKind] of string = ('string', 'boolean', 'integer');
+  TYPE_WORDS: array[TArgKind] of string = ('string', 'boolean', 'integer', 'integer');
 var
   Root, Props, Prop: TJSONObject;
   Required, Words  : TJSONArray ;
@@ -274,11 +350,8 @@ begin
       Prop:= TJSONObject.Create;
       Props.AddPair(A.Name, Prop);
       Prop.AddPair('type', TYPE_WORDS[A.Kind]);
-      if A.Kind = akCount then
-      begin
-        Prop.AddPair('minimum', TJSONNumber.Create(1));
-        Prop.AddPair('maximum', TJSONNumber.Create(LIMIT_MAX));
-      end;
+      if A.Kind in [akCount, akLine] then Prop.AddPair('minimum', TJSONNumber.Create(1));
+      if A.Kind = akCount then Prop.AddPair('maximum', TJSONNumber.Create(LIMIT_MAX));
       if A.Choices <> '' then
       begin
         Words:= TJSONArray.Create;
@@ -314,6 +387,9 @@ begin
     akCount:
       if (pValue is not TJSONNumber) or not TryStrToInt(pValue.Value, Count) or not InRange(Count, 1, LIMIT_MAX) then
         Result:= Format('%s must be a whole number from 1 to %d', [pArg.Name, LIMIT_MAX]);
+    akLine:
+      if (pValue is not TJSONNumber) or not TryStrToInt(pValue.Value, Count) or (Count < 1) then
+        Result:= pArg.Name + ' must be a whole number from 1';
   end;
 end;
 
@@ -336,7 +412,15 @@ begin
     if not MatchStr(P.JsonString.Value, Known) then
       Exit(Format('unknown argument "%s"; it accepts: %s', [P.JsonString.Value, string.Join(', ', Known)]));
   if (pTool = T_FIND_CALLEES) and (pArgs.GetValue(A_QNAME) = nil) and (pArgs.GetValue(A_NAME) = nil) then
-    Result:= 'requires qname or name';
+    Result:= 'requires qname or name'
+  else if (pTool = T_EXTRACT_INTF) and (pArgs.GetValue('class') = nil) and (pArgs.GetValue(A_CLASSES) = nil) then
+    Result:= 'requires class or classes'
+  else if (pTool = T_LAZY_INIT) and (pArgs.GetValue('unit') = nil) and (pArgs.GetValue('all') is not TJSONTrue) then
+    Result:= 'requires unit or all'
+  else if (pTool = T_NARROW_PARAM) and (pArgs.GetValue('routine') = nil) and (pArgs.GetValue('all') is not TJSONTrue) then
+    Result:= 'requires routine or all'
+  else if (pTool = T_UNWITH) and (pArgs.GetValue('line') <> nil) and (pArgs.GetValue('in') = nil) then
+    Result:= 'line requires in';
 end;
 
 { The argument in double quotes. Not the CommandLineToArgvW escaping: the engine reads ParamStr,
@@ -360,10 +444,11 @@ begin
       for var S: string in pServed do
         if (PlaceOfDb(S) = spLibrary) and not SameText(S, Given) then Dbs:= Dbs + [S];
   end;
-  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX]) then Dbs:= Copy(Dbs, 0, 1);
+  if MatchStr(pTool, [T_INDEX_STATUS, T_REINDEX, T_SAFE_DELETE, T_ENUM_HELPER]) then Dbs:= Copy(Dbs, 0, 1);
+  if pTool = T_EXTRACT_METHOD then Dbs:= nil; { the verb takes no --db }
   Result:= '';
   for var D: string in Dbs do
-    if pTool <> T_FIND_CALLEES then Result:= Result + ' --db ' + Quoted(D)
+    if not MatchStr(pTool, [T_FIND_CALLEES, T_EXTRACT_INTF, T_LAZY_INIT, T_NARROW_PARAM, T_UNWITH]) then Result:= Result + ' --db ' + Quoted(D)
     else if Result = '' then Result:= ' --db ' + Quoted(D)
     else if PlaceOfDb(D) = spLibrary then
     begin
@@ -389,6 +474,7 @@ begin
       akText : if V <> nil then Result:= Result + ' ' + A.Switch + ' ' + Quoted(V.Value);
       akFlag : if V is TJSONTrue then Result:= Result + ' ' + A.Switch;
       akCount: Result:= Result + ' ' + A.Switch + ' ' + IntToStr(LimitOf(pArgs));
+      akLine : if V <> nil then Result:= Result + ' ' + A.Switch + ' ' + V.Value;
     end;
   end;
   Result:= Result + DbSwitches(pTool, pArgs, pServed);
@@ -498,6 +584,57 @@ begin
   Result.Note:= LogTail(Run.StdErr);
 end;
 
+{ A plan-only refactoring: the verb with --preview-json, never --apply. Exit 2 is the verb's own refusal and prints a
+  document too; a text that is not a document is a refused argument as for every other tool. }
+function RunPreview(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
+begin
+  Result:= Default(TCliToolAnswer);
+  var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --preview-json', READ_TIMEOUT_MS);
+  Result.Text:= Trim(Run.StdOut);
+  var Doc: TJSONValue:= TJSONObject.ParseJSONValue(Result.Text);
+  try
+    if Doc is not TJSONObject then
+    begin
+      Result.ArgError:= Trim(Trim(Run.StdErr) + sLineBreak + Result.Text);
+      Result.Text:= '';
+      Exit;
+    end;
+  finally
+    Doc.Free;
+  end;
+  Result.Note:= Copy(Trim(Run.StdErr), 1, NOTE_MAX_CHARS);
+end;
+
+{ The refactor-preview/1 document of a refusal this unit makes itself, before any verb runs. }
+function RefusedPreview(const pVerb, pTarget, pCode, pReason: string): string;
+var
+  Doc, Refused: TJSONObject;
+begin
+  Doc:= TJSONObject.Create;
+  try
+    Doc.AddPair('schema', PREVIEW_SCHEMA);
+    Doc.AddPair('verb', pVerb);
+    Doc.AddPair('target', pTarget);
+    Refused:= TJSONObject.Create;
+    Refused.AddPair('code', pCode);
+    Refused.AddPair('reason', pReason);
+    Doc.AddPair('refused', Refused);
+    Doc.AddPair('files', TJSONArray.Create);
+    Doc.AddPair('apply_cmd', '');
+    Result:= Doc.ToJSON;
+  finally
+    Doc.Free;
+  end;
+end;
+
+{ extract_interface options that wait for the multi-class / own-unit extension: '' when none is used. }
+function ExtractInterfaceNotYet(pArgs: TJSONObject): string;
+begin
+  Result:= '';
+  if pArgs.GetValue(A_CLASSES) <> nil then Result:= A_CLASSES + ' (several source classes)'
+  else if pArgs.GetValue(A_OWN_UNIT) is TJSONTrue then Result:= A_OWN_UNIT + ' (the interface in its own unit)';
+end;
+
 function RunCliTool(const pTool: string; pArgs: TJSONObject; const pServed: TArray<string>): TCliToolAnswer;
 var
   LeftOut: Integer;
@@ -506,7 +643,17 @@ begin
   Result.ArgError:= ArgsError(pTool, pArgs);
   if Result.ArgError <> '' then Exit;
   if pTool = T_REINDEX then Exit(RunReindex(pArgs, pServed));
-
+  if pTool = T_EXTRACT_INTF then
+  begin
+    var NotYet: string:= ExtractInterfaceNotYet(pArgs);
+    if NotYet <> '' then
+    begin
+      Result.Text:= RefusedPreview('extract-interface', pArgs.GetValue<string>('class', pArgs.GetValue<string>(A_CLASSES, '')),
+        REFUSE_NOT_YET, NotYet + ' is not supported yet; extract one class with class and members');
+      Exit;
+    end;
+  end;
+  if SpecOf(pTool).Preview then Exit(RunPreview(pTool, pArgs, pServed));
   var Run: TProcessResult:= RunVerb(VerbLine(pTool, pArgs, pServed) + ' --json', READ_TIMEOUT_MS);
   var Said: string:= Trim(Run.StdErr);
   if Run.ExitCode = EXIT_USAGE then
