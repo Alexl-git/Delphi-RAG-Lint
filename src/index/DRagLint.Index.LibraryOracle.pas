@@ -103,6 +103,7 @@ type
         compares this, so the exact-spelling tier is the set the exact-case lookup returned. }
       Spelling: string;
       HelpsId : Int64;          // 2.3 XRES23H: a HELPER's helped type as its store resolved it (0 = known by name only)
+      Helps   : string;         // 2.3 XRES23J: a HELPER's helped type name, lower case as looked up ('' = not a helper)
     end;
     { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
       cross stores only through a project copy (the overlay store, SetShadow). }
@@ -131,6 +132,8 @@ type
     FAdmits   : TDictionary<string, Boolean>;  // Key(store, file id) -> Admits
     FCopies   : TDictionary<string, TArray<TSymbol>>; // Key(store, library type id) -> CopyRows
     FLastLocalId: Int64;
+    FLastHelps  : string;      // 2.3 XRES23J: LastHelps
+    FLastHelper : string;      // 2.3 XRES23J: LastHelper
     FStats    : TOracleStats;
     FTypes    : TDictionary<string, TArray<TLibCand>>;
     FValues   : TDictionary<string, TArray<TLibCand>>;
@@ -901,6 +904,8 @@ type
     /// </remarks>
     function MemberOf(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
       out AReason: string): string;
+    { 2.3 XRES23J: LastHelps / LastHelper from ACand (both '' when ACand is no helper) }
+    procedure NoteHelper(const ACand: TLibCand);
     /// <summary>2.3 XRES23D: a member of a library TYPE that a visible library helper of that type declares itself
     /// (`TGUID.NewGuid`, System.SysUtils.TGuidHelper) -- in Delphi the helper's member hides the type's.</summary>
     /// <param name="ACand">The library type the member is asked of (never itself a helper).</param>
@@ -1104,6 +1109,15 @@ type
     /// it. The answer's qualified name is the copy's; a resolve pass that writes edges into the
     /// project index binds this id instead of the name (TCallResolver.AdoptCopyAnswer).</remarks>
     property LastLocalId: Int64 read FLastLocalId;
+    /// <summary>2.3 XRES23J: the helped type name (lower case, the LongInt / LongWord aliases folded) when the last
+    /// answer of Bind / BindHead is a member found on a library HELPER; '' when it is the type's own member or no
+    /// helper's.</summary>
+    /// <remarks>Read right after the call it describes; each call that resets LastLocalId resets it. With
+    /// LastHelper it lets the resolver apply the project half of Delphi's one-active-helper rule
+    /// (TCallResolver's ProjectHelperHides): this oracle sees only library helpers.</remarks>
+    property LastHelps: string read FLastHelps;
+    /// <summary>2.3 XRES23J: the name of the helper behind LastHelps ('' with it).</summary>
+    property LastHelper: string read FLastHelper;
     /// <summary>Binds a receiver whose HEAD identifier no project rung typed: in Delphi's
     /// order, a member inherited by the enclosing class from AScopeType, a routine of a used
     /// unit the whole chain names (`System.SysUtils.DeleteFile`), a library type, a library
@@ -2216,6 +2230,7 @@ begin
   Result      := '';
   FLastKind   := '';
   FLastLocalId:= 0;
+  NoteHelper(Default(TLibCand));
   if (Length(FStores) > 0) and SameText(AMember, 'Create') and GenericHead
      and IsDynArrayType(AReceiver, AUsesUnits + [IMPLICIT_ROOT_UNIT, 'sysinit'], 0) then
     Result:= Count(INTRINSIC_DYNARRAY_CREATE, R_INTRINSIC);
@@ -2279,6 +2294,7 @@ begin
       C.Kind    := S.Kind;
       C.Sig     := S.Signature;
       C.HelpsId := H.TargetSymbolId;
+      C.Helps   := K;
       Result:= Result + [C];
     end;
   end;
@@ -2369,6 +2385,7 @@ begin
   Result:= if (AKind = ekMemberAccess) and DeclaringMember(Seen[0], AMember, Hit, HitStore) and (Hit.Kind = skConstDecl)
            then Hit.QualifiedName else MemberOf(Seen[0], AMember, AKind, Why);
   if Result = '' then Exit;
+  NoteHelper(Seen[0]);
   AReason  := Why;
   ATypeText:= Seen[0].Name;
 end;
@@ -2812,8 +2829,10 @@ var
   HitStore: Integer;
 begin
   AReason:= '';
+  NoteHelper(Default(TLibCand));
   if DeclaringMember(ACand, AMember, Hit, HitStore) then
   begin
+    NoteHelper(ACand);
     if Hit.Kind in (if AKind = ekMemberAccess then OK_ACCESS else OK_CALL) then
     begin
       NoteLocal(HitStore, Hit);
@@ -2828,8 +2847,15 @@ begin
       Exit(Hit.QualifiedName);
     end;
   end;
+  NoteHelper(Default(TLibCand));
   AReason:= R_NO_MEMBER;
   Result := '';
+end;
+
+procedure TLibraryOracle.NoteHelper(const ACand: TLibCand);
+begin
+  FLastHelps := ACand.Helps;
+  FLastHelper:= if ACand.Helps <> '' then ACand.Name else '';
 end;
 
 function TLibraryOracle.HelperMemberWins(const ACand: TLibCand; const AMember: string; AKind: TExternalKind;
@@ -2897,6 +2923,7 @@ begin
   Result      := '';
   AReason     := '';
   FLastLocalId:= 0;
+  NoteHelper(Default(TLibCand));
   if Length(FStores) = 0 then AReason:= R_NO_STORE
   else if AMember = REF_NAME_INDEX_ACCESS then
     Result:= IndexDefaultTarget(ATypeText, APending, AUsesUnits + ['system', 'sysinit'], AReason)
@@ -2949,6 +2976,7 @@ begin
   AReason     := '';
   ATypeText   := '';
   FLastLocalId:= 0;
+  NoteHelper(Default(TLibCand));
   { 2.3 XRES23H: DeclUses, when set, is the SITE's uses for the head's own pick (rung 2) -- not the scope type's. }
   var HeadDecl: TArray<string>:= FDeclUses;
   FDeclUses:= nil;
@@ -3064,6 +3092,7 @@ begin
   Result      := '';
   AReason     := '';
   FLastLocalId:= 0;
+  NoteHelper(Default(TLibCand));
   if Length(FStores) = 0 then Exit(Count('', R_NO_STORE));
   var Visible: TArray<string>:= AUsesUnits + ['system', 'sysinit'];
   if (AScopeType <> '') and PickType(AScopeType, Visible, C, Why) and DeclaringMember(C, AName, Hit, HitStore) then
@@ -3151,6 +3180,7 @@ begin
   AKind       := Default(TSymbolKind);
   ASignatures := [];
   FLastLocalId:= 0;
+  NoteHelper(Default(TLibCand));
   if Length(FStores) = 0 then Exit;
   { The enclosing class's library ancestor first, as BindBare does: an inherited member is
     nearer than any unit-level name. 1.69 COND-ORACLE-REST: a member of a project COPY is noted
