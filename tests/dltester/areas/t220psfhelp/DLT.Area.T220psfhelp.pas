@@ -15,6 +15,7 @@ uses
   DLT.T220psfhelp.ExeStartHintGuard,
   DLT.T220psfhelp.EngineHoldGuard,
   DLT.T220psfhelp.ExeFreshnessGuard,
-  DLT.T220psfhelp.EngineCompanionDllsGuard;
+  DLT.T220psfhelp.EngineCompanionDllsGuard,
+  DLT.T220psfhelp.DefaultEngineFallbackGuard;
 
 end.

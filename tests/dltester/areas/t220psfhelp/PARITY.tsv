@@ -209,3 +209,8 @@ autotest__run_engine_companion_dlls_guard	lib\HermeticEngine.ps1 switches on no-
 autotest__run_engine_companion_dlls_guard	lib\DefaultEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	lib\FreshEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
 autotest__run_engine_companion_dlls_guard	lib\EngineCompanions.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	A cyclefix -Exe defaults fall back both ways	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B registry guard carries the fallback block	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B neither engine: GUARD BROKEN naming both paths, exit 1	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B only Debug build: it is chosen	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B both present: deployed wins	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
