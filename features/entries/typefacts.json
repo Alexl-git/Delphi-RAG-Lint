@@ -13,7 +13,7 @@
       "type": "cli",
       "verb": "typefacts",
       "example": "drag-lint typefacts --project <x.dproj> --db <db>",
-      "usage": "drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|rules|all] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
+      "usage": "drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|rules|all | --sites-file <list.txt>] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]",
       "flags": [
         {
           "name": "--project",
@@ -25,6 +25,10 @@
         },
         {
           "name": "--sites"
+        },
+        {
+          "name": "--sites-file",
+          "arg": "<list.txt>"
         },
         {
           "name": "--max-sites",
@@ -90,7 +94,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "2b18f73ef043abbb508344447ac6b416930fe0c48a26bf1446233afda621033a"
+    "build": "2.1.0",
+    "surfaceHash": "d27d6ce47cbb0989a6cbab4e5856bae4cd579f20695e0afe06e7eb15fef43eb7"
   }
 }

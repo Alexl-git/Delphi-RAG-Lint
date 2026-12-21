@@ -2058,6 +2058,7 @@ begin
     else if (A = '--delphi-lsp-config') and (i < ParamCount) then Inc(i)
     { 2.2 LSPS01: typefacts' own flags; DRagLint.CLI.TypeFacts reads their values from ParamStr }
     else if (A = '--sites') and (i < ParamCount) then Inc(i)
+    else if (A = '--sites-file') and (i < ParamCount) then Inc(i)
     else if (A = '--budget-s') and (i < ParamCount) then Inc(i)
     else if (A = '--in-flight') and (i < ParamCount) then Inc(i)
     else if (A = '--facts') and (i < ParamCount) then Inc(i)

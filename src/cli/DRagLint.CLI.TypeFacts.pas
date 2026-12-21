@@ -81,6 +81,8 @@ type
     TraceFile    : string;
     /// <summary>Which sites.</summary>
     Sites        : TTypeFactsSites;
+    /// <summary>--sites-file: a list of file:line:col sites asked INSTEAD of the index's (--sites); '' = none.</summary>
+    SitesFile    : string;
     /// <summary>Most sites asked in this run (0 = no cap); the rest count as unasked (INCOMPLETE).</summary>
     MaxSites     : Integer;
     /// <summary>Run budget in seconds (default 300).</summary>
@@ -662,6 +664,82 @@ begin
   end;
 end;
 
+{ 2.3 TFSITES23: one `file:line:col` line of --sites-file. The path may hold ':' (C:\x.pas:12:5), so the numbers are split from the right. }
+function ParseSiteLine(const pLine: string; const pMembers: TDictionary<string, Boolean>; out pSite: TSite): string;  // dl:ok too-many-exit-points@7e84 -- REVIEWED 2026-12-23 TFSITES23: a guard chain, one Exit per distinct refusal reason of a list line
+var
+  P2, P1  : Integer;
+  Src     : TArray<string>;
+  Full    : string;
+  B, E    : Integer;
+begin
+  Result:= '';
+  P2:= pLine.LastDelimiter(':') + 1;
+  P1:= if P2 > 1 then pLine.Substring(0, P2 - 1).LastDelimiter(':') + 1 else 0;
+  if (P1 < 2) or not TryStrToInt(pLine.Substring(P1, P2 - P1 - 1), pSite.Line) or not TryStrToInt(pLine.Substring(P2), pSite.Col)
+    or (pSite.Line < 1) or (pSite.Col < 1) then
+    Exit('not file:line:col (line and col count from 1)');
+  Full:= ExpandFileName(pLine.Substring(0, P1 - 1));
+  if not TFile.Exists(Full) then Exit('file not found: ' + Full);
+  if not pMembers.ContainsKey(Full.ToLower) then Exit('not a member unit of the project: ' + Full);
+  try
+    Src:= TFile.ReadAllText(Full).Replace(#13, '').Split([#10]);
+  except
+    on E2: Exception do Exit('cannot read ' + Full + ': ' + E2.Message);
+  end;
+  if pSite.Line > Length(Src) then Exit(Format('%s has only %d lines', [Full, Length(Src)]));
+  B:= pSite.Col;
+  if B > Length(Src[pSite.Line - 1]) then Exit('column is past the end of the line');
+  if not CharInSet(Src[pSite.Line - 1][B], ['A'..'Z', 'a'..'z', '0'..'9', '_']) then Exit('no identifier at that position');
+  E:= B;
+  while (B > 1) and CharInSet(Src[pSite.Line - 1][B - 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Dec(B);
+  while (E < Length(Src[pSite.Line - 1])) and CharInSet(Src[pSite.Line - 1][E + 1], ['A'..'Z', 'a'..'z', '0'..'9', '_']) do Inc(E);
+  pSite.Path:= Full;
+  pSite.Name:= Src[pSite.Line - 1].Substring(B - 1, E - B + 1);
+end;
+
+{ 2.3 TFSITES23: the sites of --sites-file; raises ETypeFactsUsage naming the first bad line. Sorted by path so Collect groups a file. }
+function LoadSitesFile(const pOpts: TTypeFactsOptions): TArray<TSite>;
+var
+  Members: TDictionary<string, Boolean>;
+  Seen   : TDictionary<string, Boolean>;
+  Lines  : TArray<string>;
+  S      : TSite;
+  Why    : string;
+begin
+  Result:= nil;
+  if not TFile.Exists(pOpts.SitesFile) then
+    raise ETypeFactsUsage.Create('--sites-file not found: ' + pOpts.SitesFile);
+  try
+    Lines:= TFile.ReadAllLines(pOpts.SitesFile);
+  except
+    on E: Exception do Exception.RaiseOuterException(ETypeFactsUsage.Create('cannot read --sites-file ' + pOpts.SitesFile + ': ' + E.Message));
+  end;
+  Members:= TDictionary<string, Boolean>.Create;
+  Seen:= TDictionary<string, Boolean>.Create;
+  try
+    for var M in ProjectMemberFiles(pOpts.ProjectPath) do Members.AddOrSetValue(M.ToLower, True);
+    for var i: Integer:= 0 to High(Lines) do
+    begin
+      if Lines[i].Trim = '' then Continue;
+      Why:= ParseSiteLine(Lines[i].Trim, Members, S);
+      if Why <> '' then
+        raise ETypeFactsUsage.CreateFmt('--sites-file %s line %d (%s): %s', [pOpts.SitesFile, i + 1, Lines[i].Trim, Why]);
+      if Seen.TryAdd(Format('%s|%d|%d', [S.Path.ToLower, S.Line, S.Col]), True) then Result:= Result + [S];
+    end;
+  finally
+    Seen.Free;
+    Members.Free;
+  end;
+  if Length(Result) = 0 then raise ETypeFactsUsage.Create('--sites-file lists no sites: ' + pOpts.SitesFile);
+  TArray.Sort<TSite>(Result, TComparer<TSite>.Construct(
+    function(const pA, pB: TSite): Integer
+    begin
+      Result:= CompareText(pA.Path, pB.Path);
+      if Result = 0 then Result:= pA.Line - pB.Line;
+      if Result = 0 then Result:= pA.Col - pB.Col;
+    end));
+end;
+
 function LoadSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
 var
   Idx    : TChartsIndex;
@@ -740,7 +818,7 @@ begin
   end;
 end;
 
-function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;  // dl:ok too-many-exit-points@1871 -- REVIEWED 2026-12-21 LSPS01: a guard chain, one Exit per distinct NOT CHECKED reason (index, project, settings file, settings object, executable, sidecar, start)
+function RunTypeFacts(const pOpts: TTypeFactsOptions): Integer;  // dl:ok too-many-exit-points@f6b9 -- REVIEWED 2026-12-23 TFSITES23: a guard chain, one Exit per distinct NOT CHECKED reason (index, project, settings file, settings object, executable, sidecar, start)
 var
   Opts : TTypeFactsOptions;
   Sites: TArray<TSite>;
@@ -763,8 +841,14 @@ begin
   if (Opts.ProjectPath = '') or not TFile.Exists(Opts.ProjectPath) then
     Exit(Fail(STATE_NOT_CHECKED, 'give --project <x.dproj|x.dpr>: its member units are the code that is asked', EXIT_NOT_CHECKED));
   if Opts.FactsPath = '' then Opts.FactsPath:= TypeFactsPathFor(Opts.DbPath);
+  if Opts.SitesFile <> '' then
+    try
+      Sites:= LoadSitesFile(Opts);
+    except
+      on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));
+    end;
   try
-    Sites:= LoadSites(Opts);
+    if Opts.SitesFile = '' then Sites:= LoadSites(Opts);
   except
     on E: Exception do Exit(Fail(STATE_NOT_CHECKED, 'cannot read the index: ' + E.Message, EXIT_NOT_CHECKED));
   end;
@@ -855,6 +939,9 @@ begin
     Opts.InFlight:= FlagInt('--in-flight', 0);
     FlagValue('--delphi-lsp-config', Opts.ConfigPath);
     FlagValue('--facts', Opts.FactsPath);
+    FlagValue('--sites-file', Opts.SitesFile);
+    if (Opts.SitesFile <> '') and FlagValue('--sites', Text) then
+      raise ETypeFactsUsage.Create('--sites-file replaces --sites: give one of them');
     if FlagValue('--sites', Text) then
     begin
       if SameText(Text, 'all') then Opts.Sites:= tsAll
