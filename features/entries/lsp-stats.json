@@ -10,6 +10,10 @@
   "wikiPage": "lsp-stats",
   "surfaces": [
     {
+      "type": "mcp",
+      "tool": "lsp_stats"
+    },
+    {
       "type": "cli",
       "verb": "lsp-stats",
       "example": "drag-lint lsp-stats --db <db>",

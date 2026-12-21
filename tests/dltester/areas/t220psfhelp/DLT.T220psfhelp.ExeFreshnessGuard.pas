@@ -5,7 +5,7 @@ unit DLT.T220psfhelp.ExeFreshnessGuard;
 /// one extra id covers a resolved target outside the two canonical exes). Pure Delphi: the scan of tests\run_*.ps1 for quoted ...\drag-lint.exe
 /// literals (block and line comments stripped, '# exe-freshness: absent' exemption, RunnerDefaultExe call = the tree's dll-win64 exe), the
 /// resolution against the runner dir / repo root / main-checkout remap (W1), the .dproj search-path union (K5), and the mtime comparison are ported
-/// from the runner. 2.3 PSFHELP5 ruling (controller): the coverage floor counts runners retired into a DLTester twin (a parity row
+/// from the runner. 2.3 PSFHELP5 ruling (controller): the coverage floor (95 % since 2.3 INT23B, two controls) counts runners retired into a DLTester twin (a parity row
 /// autotest__run_X whose file is gone) in numerator and denominator, so retiring a runner no longer lowers it. The twin judges the repo it runs in
 /// (DLTESTER_REPO): a stale exe there is the failure the guard exists for. Category t220psfhelp.</remarks>
 
@@ -78,7 +78,10 @@ const
   ID_FOREIGN = 'run from a worktree, no resolved target lies in the MAIN checkout (W1)';
   ID_ATLEAST1 = 'runners resolve at least one exe target';
   ID_K10 = 'the battery starts every runner with the REPO ROOT as CWD (what makes a bare relative exe literal resolve here) (K10)';
-  ID_FLOOR = 'at least 70% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)';
+  FLOOR_PCT = 95;
+  ID_FLOOR = 'at least 95% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)';
+  ID_FLOORB = 'CONTROL: the floor is 95% -- 94 covered of 100 fails it, 95 of 100 meets it (2.3 INT23B)';
+  ID_FLOORT = 'CONTROL: the live counts WITHOUT the twinned runners fall below the floor (the twins carry the coverage, 2.3 INT23B)';
   ID_RESOLVE = 'every extracted exe literal resolves to a concrete path';
   ID_DBG_OLD = REL_DBG + ' is not older than the newest source file';
   ID_DEP_OLD = REL_DEP + ' is not older than the newest source file';
@@ -89,7 +92,16 @@ const
 function CheckIds: TArray<string>;
 begin
   Result:= [ID_DPROJ, ID_K5, ID_DIRS, ID_NEWEST, ID_RDE, ID_RDEC, ID_K11A, ID_K11B, ID_K11C, ID_ABS, ID_ABSS, ID_ABSN, ID_W1A, ID_W1B, ID_W1C,
-    ID_RUNNERS, ID_FOREIGN, ID_ATLEAST1, ID_K10, ID_FLOOR, ID_RESOLVE, ID_DBG_OLD, ID_DEP_OLD, ID_DBG_EX, ID_DEP_EX, ID_OTHER];
+    ID_RUNNERS, ID_FOREIGN, ID_ATLEAST1, ID_K10, ID_FLOOR, ID_FLOORB, ID_FLOORT, ID_RESOLVE, ID_DBG_OLD, ID_DEP_OLD, ID_DBG_EX, ID_DEP_EX, ID_OTHER];
+end;
+
+/// <summary>True when pCovered of pTotal runners reach the coverage floor (FLOOR_PCT percent, integer arithmetic).</summary>
+/// <param name="pCovered">Runners with a resolved exe site plus runners retired into a twin.</param>
+/// <param name="pTotal">Live runners plus runners retired into a twin.</param>
+/// <returns>pCovered * 100 >= pTotal * FLOOR_PCT; False for pTotal = 0.</returns>
+function FloorMet(pCovered, pTotal: Integer): Boolean;
+begin
+  Result:= (pTotal > 0) and (pCovered * 100 >= pTotal * FLOOR_PCT);
 end;
 
 function StripLineComment(const pCode: string): string;
@@ -353,8 +365,9 @@ begin
             end;
         var Num: Integer:= WithResolved + Twinned.Count;
         var Den: Integer:= Length(Runners) + Twinned.Count;
-        var Flr: Integer:= Trunc(Den * 0.70);
-        FRec.Add(ID_FLOOR, Num >= Flr, Format('%d of %d = %d of %d PS runners + %d twinned; floor %d', [Num, Den, WithResolved, Length(Runners), Twinned.Count, Flr]));
+        FRec.Add(ID_FLOOR, FloorMet(Num, Den), Format('%d of %d = %d of %d PS runners + %d twinned; floor %d%%', [Num, Den, WithResolved, Length(Runners), Twinned.Count, FLOOR_PCT]));
+        FRec.Add(ID_FLOORB, (not FloorMet(94, 100)) and FloorMet(95, 100), Format('94/100 met=%s, 95/100 met=%s', [BoolToStr(FloorMet(94, 100), True), BoolToStr(FloorMet(95, 100), True)]));
+        FRec.Add(ID_FLOORT, (Twinned.Count > 0) and not FloorMet(WithResolved, Length(Runners)), Format('%d of %d PS runners alone, %d twinned dropped', [WithResolved, Length(Runners), Twinned.Count]));
       finally
         Twinned.Free;
       end;

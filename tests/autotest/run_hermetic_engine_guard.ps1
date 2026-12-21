@@ -39,8 +39,6 @@ $Reported = @(
   'DLTester DLT.T4gs3.RunFlagVerbMap'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
   # (2.3 STALENAMES: run_v166_ORMT2_B, run_v152_FIXLIB and run_v167_TAILS167_LINT were retired into DLTester twins; their entries are gone.)
-  'run_cond_select_guard.ps1'      # builds its OWN planted engine folder WITHOUT the source manifest (check I1 asserts that)
-  'run_cond_select.ps1'            # ManifestGuard.ps1 refuses a manifest that names real DBs; the phrase is the refusal advice
   'DLTester DLT.T170a.LintDisablePrunes'     # 1.68.3 TAILS review: the phrase is a comment saying the ratio no longer depends on the exe-side drag-lint.json (TAILS168 #1)
 )
 

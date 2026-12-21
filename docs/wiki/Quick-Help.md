@@ -393,6 +393,7 @@ One line per feature, grouped as on [Features](Features), with the short help an
 ## Editor integration
 
 * **DL Console (stand-alone window)** (experimental) -- Runs every drag-lint command from a stand-alone window, without the IDE plugin. Read this when you cannot load the IDE plugin (Delphi 5 to 10.x, or no IDE at all) and do not want to type command lines. dl-console.exe opens a project, finds its index database, lists every command of the engine in use with one field per parameter, shows the exact command line, runs it while the window stays usable, and can cancel it. communities with --json lists its groups (id, size, cohesion, label); a graph run with --interactive and --output opens the page it wrote in the default browser. [More](dl-console)
+* **DL Console: MCP tools tab** (experimental) -- Starts the engine's MCP server from the DL Console, lists its tools and calls one from a form. Read this when you want to see what an MCP tool answers for your project without an AI assistant. The MCP tools tab of dl-console.exe starts drag-lint serve for the open database, lists the tools, draws a form for the one you pick, calls it and shows the answer; Stop ends the server. [More](dl-console-mcp-tab)
 * **drag-lint Graph (dockable)** -- Opens the drag-lint graph viewer as a dockable window inside the IDE, so it can sit beside Structure. Read this when you want the graph viewer to stay docked in the IDE, for example beside the Structure form, instead of floating. Choose drag-lint > drag-lint Graph (dockable); it needs the plugin loaded and drag_lint_graph.exe deployed beside it. [More](drag-lint-Graph-dockable)
 * **drag-lint Graph** -- This page documents the "View > Tool Windows > drag-lint Graph" menu entry -- the drag-lint graph viewer. Read this when you want the call/reference graph viewer from RAD Studio standard Tool Windows menu. It opens the same window as drag-lint Graph (dockable), served by the IDE plugin, and needs drag_lint_graph.exe deployed beside the plugin. [More](drag-lint-Graph)
 * **drag-lint Options** -- The plugin's settings dialog for drag-lint: lets you browse and toggle the lint rule catalog. Read this when you want to see which lint rules exist, which are on by default and which have an auto-fix, or to turn rules on and off. Open it from the drag-lint menu; it loads the catalog the same way as drag-lint rules --json. [More](drag-lint-Options)
@@ -528,6 +529,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * Create helper class: host 'Structure form' (the caption is verified, the host is declared)
 * Curate rule books: menu 'File > Curate...' inside ConvRulesEditor.exe
 * Cycles fix (mechanical, compile-gated): host 'Structure form' (the caption is verified, the host is declared)
+* DL Console: MCP tools tab: menu 'MCP tools' inside dl-console.exe
 * Database regeneration: plan, build and verify: procedure docs\wiki\repo-regen-db.md
 * Disable rule (this line, this unit, this project): host 'Editor' (the caption is verified, the host is declared)
 * Document it: host 'Structure form' (the caption is verified, the host is declared)

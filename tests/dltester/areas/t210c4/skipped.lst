@@ -1,2 +1,1 @@
-run_docs_surface_harvest_lib.ps1	skipped: tests a PowerShell library (tools\docs-surface-harvest) plus featuregen; there is no engine behaviour to twin, the runner stays until the parity-gate plan decides
 run_repo_cli_seed_live.ps1	skipped: needs an embedded or live Firebird 4 scratch database made by lib\FirebirdScratch.ps1 plus fbclient.dll on PATH (a machine state the twin cannot make without the shared scratch-Firebird helper)

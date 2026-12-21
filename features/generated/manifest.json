@@ -38905,14 +38905,18 @@
       "status": "experimental",
       "since": "2.2.0",
       "summary": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
-      "intro": "Experimental verb (2.2): compares the DelphiLSP answers typefacts stored with the index, no model and no DelphiLSP start. Reports the sites DL left unbound that the compiler resolved (grouped cast, generic, with, inline-var, chain, intrinsic, other, with counts and examples), the sites where DL and DelphiLSP name different declarations, and keeps the counts per project and DL version in the index (lsp_stats_trend) so a release shows whether DL closed gaps.",
+      "intro": "Experimental verb (2.2): compares the DelphiLSP answers typefacts stored with the index, no model and no DelphiLSP start. Reports the sites DL left unbound that the compiler resolved (grouped cast, generic, with, inline-var, chain, intrinsic, other, with counts and examples), the sites where DL and DelphiLSP name different declarations (built-in and namespace sites count as agreement; --library-db adds library-bound ones), and keeps the counts per project and DL version in the index (lsp_stats_trend) so a release shows whether DL closed gaps.",
       "wikiPage": "lsp-stats",
       "surfaces": [
+        {
+          "type": "mcp",
+          "tool": "lsp_stats"
+        },
         {
           "type": "cli",
           "verb": "lsp-stats",
           "example": "drag-lint lsp-stats --db <db>",
-          "usage": "drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--no-record] [--trend] [--json]",
+          "usage": "drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--library-db <db>] [--no-record] [--trend] [--json]",
           "flags": [
             {
               "name": "--db",
@@ -38935,6 +38939,10 @@
               "arg": "<label>"
             },
             {
+              "name": "--library-db",
+              "arg": "<db>"
+            },
+            {
               "name": "--no-record"
             },
             {
@@ -38944,10 +38952,6 @@
               "name": "--json"
             }
           ]
-        },
-        {
-          "type": "mcp",
-          "tool": "lsp_stats"
         }
       ],
       "audience": "agent",
@@ -38972,7 +38976,7 @@
         "date": "2026-12-21",
         "by": "ENGINE",
         "build": "2.1.0",
-        "surfaceHash": "a6c377bf951c1d08a51b23259d82e2b0d68f50ffeae896f82f5170d34e704830"
+        "surfaceHash": "a7f9046e52f214c17f0d10c71df95b0f888c9ec00252fb83fe398b3eb201cd60"
       }
     },
     {
@@ -39454,6 +39458,31 @@
         "by": "ENGINE",
         "build": "2.0.1",
         "surfaceHash": "84a4a3fd84a6edf8077fb646799d9ef9bcc0be36bc638768c356cf9009648ff4"
+      }
+    },
+    {
+      "id": "dl-console-mcp-tab",
+      "title": "DL Console: MCP tools tab",
+      "group": "editor-integration",
+      "owner": "ENGINE",
+      "status": "experimental",
+      "since": "2.2.0",
+      "summary": "Starts the engine's MCP server from the DL Console, lists its tools and calls one from a form",
+      "intro": "Read this when you want to see what an MCP tool answers for your project without an AI assistant. The MCP tools tab of dl-console.exe starts drag-lint serve for the open database, lists the tools, draws a form for the one you pick, calls it and shows the answer; Stop ends the server.",
+      "wikiPage": "dl-console-mcp-tab",
+      "surfaces": [
+        {
+          "type": "exe",
+          "name": "dl-console.exe",
+          "menu": "MCP tools"
+        }
+      ],
+      "audience": "human",
+      "verified": {
+        "date": "2026-12-21",
+        "by": "ENGINE",
+        "build": "2.1.0",
+        "surfaceHash": "48010085445d6ecbe44a975bad821a04b4983666d074ab8c506dc7bfcc3c363b"
       }
     },
     {

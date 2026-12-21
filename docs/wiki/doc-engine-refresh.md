@@ -32,8 +32,8 @@ that member inside the routine whose external target is that routine, or has non
 library (`--library-db` or the manifest) declares it. The fresh render of a project index cannot list such
 a callee, so before 2.3 the block read as stale with `names facts in unit(s) this index does not hold`
 (3,217 of 4,010 findings on drag-lint itself; 965 remain, mostly an indexer `GetItem` or a for-in enumerator the body never names). A library entry the body no longer names, a name the
-library does not declare, or a unit neither index holds still reports. `lint <file> --rule
-doc-engine-refresh` now runs the rule (before 2.3 it needed `--project-rules` and answered 0).
+library does not declare, or a unit neither index holds still reports.
+`lint <file> --rule doc-engine-refresh` now runs the rule (before 2.3 it needed `--project-rules` and answered 0).
 
 ## Clearing it
 
