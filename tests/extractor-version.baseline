@@ -1402,4 +1402,6 @@
 # 2026-12-18 v170 FIXR1-2: hash-only re-pin under the same unreleased 1.70.1 bump -- Storage.SQLite's long-lived statements re-prepare every QUERY_REPREPARE_USES uses (AttachQueryReuse: FireDAC FExecuteCount overflow). No row written differently.
 # 2026-12-20 freeze 2.0.0 : extractor version -> 2.0.0 for the 2.0.0 release (one bump, every index re-parses / re-resolves once; freeze-2.0.ps1).
 # superseded: 1.70.1-alpha|4e7cd9c140546598ab9a23662f6ef677c6b7bea140ad80d338b548956888fb05
-2.0.0|76e695f235ceaa5b1d1d718d2342e395309f788d9a983d47ec64b207589204e5
+#   2026-12-21 v210 FACTSPEED2: hash moved WITHOUT a bump: Storage.SQLite PutExtFacts routes each row by whether its foreign keys changed (upsert without FK columns, else the full one); the rows written are the same: 81/81 tables identical to the old engine, an update equals a fresh build.
+# superseded (same 2.0.0, re-pinned without a bump): 2.0.0|76e695f235ceaa5b1d1d718d2342e395309f788d9a983d47ec64b207589204e5
+2.0.0|0651c10c36d74d6c92a6b4f37a87ad13bae3e85cbaf2c261faced813e530ef6e
