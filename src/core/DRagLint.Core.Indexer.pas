@@ -251,12 +251,16 @@ type
       { 1.71 PARWALK: an extraction worker. Takes files from the shared queue until it is shut down. }
       TExtractWorker = class(TThread)
       strict private
-        FTodo: TThreadedQueue<TPending>;
-        FWake: TEvent;
+        FTodo    : TThreadedQueue<TPending>;
+        FWake    : TEvent;
+        FJitterMs: Integer ; { 2.1 PARWALK2 test seam DRAGLINT_INDEX_TEST_WORKER_JITTER: 0 = off }
+        FFailLeaf: string  ; { 2.1 PARWALK2 test seam DRAGLINT_INDEX_TEST_WORKER_FAIL: '' = off }
+        FSeed    : Cardinal; { the jitter's own generator: System.Random is not thread-safe }
       protected
         procedure Execute; override;
       public
-        constructor Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent);
+        constructor Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent; AJitterMs: Integer;
+          const AFailLeaf: string; ASeed: Cardinal);
       end;
       { What the two halves of ExtractFile share. }
       TFileText = record
@@ -1149,6 +1153,14 @@ const
   /// FrameworkType, one row, ordinal 0).</summary>
   PROJECT_SETTING_FRAMEWORK_TYPE = 'FrameworkType';
 
+var
+  /// <summary>2.1 PARWALK2: the memory manager the host installed, by name, for the DRAGLINT_PROFILE line
+  /// "INDEX WORKERS: N, memory manager: X". '' = the host installed none (the line then says "replaced"
+  /// when another unit did, else "rtl").</summary>
+  /// <remarks>Set once by the host at start (the CLI: "process heap" when DRagLint.CLI.HeapMM switched);
+  /// read in this unit's finalization.</remarks>
+  GIndexMemoryManagerName: string;
+
 implementation
 
 uses
@@ -1173,6 +1185,7 @@ uses
 
 const
   BYTES_PER_KB = 1024; { GH #26: the size-skip warning and OversizeSkipped entries report whole KB }
+  JITTER_SEED_STEP = 7919; { 2.1 PARWALK2: one jitter seed per worker (a prime; small, so no overflow check fires) }
 
 type
   /// <summary>INCRPP: passes every used-unit lookup of ONE host's preprocess on to the
@@ -2443,6 +2456,8 @@ var
   GProfExtract, GProfStore: Int64;
   { 1.71 PARWALK: wall clock of IndexFolder's real pass, its drain included (extract above sums the workers). }
   GProfWalkWall: Int64;
+  { 2.1 PARWALK2: the worker count the last SetWorkers settled on (DRAGLINT_PROFILE "INDEX WORKERS"). }
+  GProfWorkers: Integer = 1;
   { 1.71 PARSPLIT: the shares of 'store' that the old 'facts' bucket hid. }
   GProfFlowsPut, GProfExtPut, GProfComplete: Int64;
 
@@ -4163,10 +4178,14 @@ begin
   end;
 end;
 
-constructor TIndexer.TExtractWorker.Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent);
+constructor TIndexer.TExtractWorker.Create(ATodo: TThreadedQueue<TPending>; AWake: TEvent; AJitterMs: Integer;
+  const AFailLeaf: string; ASeed: Cardinal);
 begin
-  FTodo:= ATodo;
-  FWake:= AWake;
+  FTodo    := ATodo;
+  FWake    := AWake;
+  FJitterMs:= AJitterMs;
+  FFailLeaf:= AFailLeaf;
+  FSeed    := ASeed or 1;
   inherited Create(False);
 end;
 
@@ -4180,6 +4199,15 @@ begin
       if P = nil then Break;
       var T: Int64:= ProfNow;
       try
+        if FJitterMs > 0 then
+        begin
+          FSeed:= FSeed xor (FSeed shl 13);
+          FSeed:= FSeed xor (FSeed shr 17);
+          FSeed:= FSeed xor (FSeed shl 5);
+          TThread.Sleep(FSeed mod Cardinal(FJitterMs + 1)); { test seam: workers finish out of walk order }
+        end;
+        if (FFailLeaf <> '') and SameText(ExtractFileName(P.Job.Path), FFailLeaf) then
+          raise EIndexWorkerFailed.Create('forced worker failure (DRAGLINT_INDEX_TEST_WORKER_FAIL)'); { test seam }
         TIndexer.ExtractFile(P.Job, P.Parts);
       except
         on E: Exception do { never an EStandDownTaken: that one is raised on the main thread only }
@@ -4202,11 +4230,17 @@ begin
   if FTodo <> nil then Exit; { once }
   FWorkers:= Max(1, Min(AWorkers, TThread.ProcessorCount - 2));
   FQueueCapBytes:= Int64(if AQueueMB > 0 then AQueueMB else 32) * BYTES_PER_KB * BYTES_PER_KB;
+  GProfWorkers:= FWorkers;
   if FWorkers <= 1 then Exit;
+  { 2.1 PARWALK2 test seams (DLTester area v210parwalk): a random delay of up to N ms before each
+    extraction, so workers finish out of walk order; and a forced failure for one file leaf name. }
+  var Jitter: Integer:= StrToIntDef(GetEnvironmentVariable('DRAGLINT_INDEX_TEST_WORKER_JITTER'), 0);
+  var FailLeaf: string:= GetEnvironmentVariable('DRAGLINT_INDEX_TEST_WORKER_FAIL');
   FWake:= TEvent.Create(nil, False, False, '');
   FTodo:= TThreadedQueue<TPending>.Create(MaxInt, INFINITE, INFINITE);
   FPool:= TObjectList<TThread>.Create(True);
-  for var I: Integer:= 1 to FWorkers do FPool.Add(TExtractWorker.Create(FTodo, FWake));
+  for var I: Integer:= 1 to FWorkers do
+    FPool.Add(TExtractWorker.Create(FTodo, FWake, Jitter, FailLeaf, Cardinal(I) * JITTER_SEED_STEP));
 end;
 
 function TIndexer.Workers: Integer;
@@ -4534,6 +4568,11 @@ begin
     Writeln(ErrOutput, Format('INDEX WALK: %d file(s) left as they were in %.2f s; parsed file(s), whole: %.2f s',
                               [GProfSkippedFiles, GProfWholeSkipped / Freq, GProfWholeParsed / Freq]));
   if GProfFiles = 0 then Exit;
+  { 2.1 PARWALK2: the host names its own manager (the CLI: "process heap"); else IsMemoryManagerSet tells
+    whether some other unit replaced the RTL one (EurekaLog, FastMM) }
+  Writeln(ErrOutput, Format('INDEX WORKERS: %d, memory manager: %s',
+    [GProfWorkers, if GIndexMemoryManagerName <> '' then GIndexMemoryManagerName
+                   else if IsMemoryManagerSet then 'replaced' else 'rtl']));
   Writeln(ErrOutput, Format('INDEX PROFILE (%d files)', [GProfFiles]));
   Line('read/pre'  , GProfPre     );
   Line('parse'     , GProfParse   );

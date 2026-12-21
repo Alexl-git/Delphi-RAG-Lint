@@ -91,6 +91,7 @@ implementation
 uses
   DRagLint.Core.FileTime,
   Winapi.Windows
+  , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
@@ -33176,6 +33177,8 @@ var
   Command: string;
 begin
   Command:= '';
+  if DRagLint.CLI.HeapMM.HeapMemoryManagerInstalled then
+    DRagLint.Core.Indexer.GIndexMemoryManagerName:= 'process heap'; { 2.1 PARWALK2: the profile line names it }
   try
     Result:= RunCommand(Command);
   finally
