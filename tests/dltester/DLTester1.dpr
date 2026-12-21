@@ -541,6 +541,7 @@ uses
   DLT.Area.V220d12c in 'areas\v220d12c\DLT.Area.V220d12c.pas',
   DLT.V220d12c.DmSplitDescendants in 'areas\v220d12c\DLT.V220d12c.DmSplitDescendants.pas',
   DLT.Area.V220d05 in 'areas\v220d05\DLT.Area.V220d05.pas',
+  DLT.Area.V220explsite2 in 'areas\v220explsite2\DLT.Area.V220explsite2.pas',
   DragLint.Plugin.GhostDfm in '..\..\src\delphi-plugin\DragLint.Plugin.GhostDfm.pas',
   DLT.Area.V220d11 in 'areas\v220d11\DLT.Area.V220d11.pas',
   DLT.Area.V220aidesc1 in 'areas\v220aidesc1\DLT.Area.V220aidesc1.pas',
