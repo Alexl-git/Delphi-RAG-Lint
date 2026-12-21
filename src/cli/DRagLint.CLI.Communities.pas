@@ -27,10 +27,17 @@ function RunCommunitiesVerb: Integer;
 /// <returns>A computed result, or Computed = False with the reason in Note when the index cannot give one.</returns>
 function ReportCommunities(const pDbPath: string): TCommunityResult;
 
+/// <summary>The number of cycle groups of units in an index, as the cycles verb counts them: the cycles question of
+/// `report`.</summary>
+/// <param name="pDbPath">The project index.</param>
+/// <returns>The groups; 0 when there is none or the index cannot be read.</returns>
+function ReportCycleGroups(const pDbPath: string): Integer;
+
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
+  System.SysUtils, System.IOUtils, DRagLint.CLI.HelpText, DRagLint.CLI.Common, DRagLint.Report.CyclePlan,
+  System.Generics.Collections, DRagLint.Explorer.Types, DRagLint.Explorer.Store;  // dl:ok uses-global-census@cddb -- REVIEWED 2026-12-21 G01: EXPLORER_NONE, the no-position value the explorer model owns
 
 const
   CVerb = 'communities';
@@ -217,6 +224,27 @@ begin
       Result:= Default(TCommunityResult);
       Result.Note:= E.Message;
     end;
+  end;
+end;
+
+function ReportCycleGroups(const pDbPath: string): Integer;
+begin
+  Result:= 0;
+  try
+    var Ok: Boolean;
+    var Store:= OpenReadOnlyStore(pDbPath, Ok, True);
+    if Ok then
+    begin
+      var Groups:= ComputeSccs(Store);
+      try
+        Result:= Groups.Count;
+      finally
+        Groups.Free;
+      end;
+    end;
+  except
+    on Exception do
+      Result:= 0;
   end;
 end;
 

@@ -86,6 +86,13 @@ With communities the report also carries (all absent when they are not computed)
   units (in key order, the link has no direction here) and the first unit's file. JSON rows add `from_community` and
   `to_community`; `pair_calls` holds the link weight. Two links between the same pair of communities are not "the only
   link": no row.
+* **questions to ask next** and **key paths** (G04, no AI): drag-lint command lines built from what the report found, each
+  one read-only and runnable as written (`--db` names this index): `ask butterfly --target <god node>` for the top 3 god
+  nodes; `call-path --from A --to B --max-depth 8` for each surprising pair (folder kinds first, then cross-community;
+  capped by `--limit`); `cycles --plan` when the units form a cycle; `ask architecture --target <unit>` for the biggest
+  community. A section is left out when it has no row. The key paths are the first two surprising pairs as a path: a
+  surprise is a direct link, so each is one hop (a call, or a uses link between two communities); the `call-path` line
+  asks the index the same. JSON: `next_questions[{kind, command, why}]`, `key_paths[{from, to, via, hops, path[]}]`.
 * **isolated units**: own units no own unit uses and that use no own unit. Not dead code -- the project file may name
   them. Capped by `--limit` like the other sections, with the "omitted" line (JSON `isolated{total, omitted, rows}`).
 
@@ -117,14 +124,16 @@ rule the first nine drag-lint god nodes were tree-sitter's `TTSNodeHelper` acces
   "communities": [ { "id", "size", "cohesion", "inside", "outside", "label", "folder", "omitted",
                      "members": [ ] } ],
   "stats":    { "nodes", "edges", "communities", "library_excluded" },
-  "isolated": { "total", "omitted", "rows": [ "unit name" ] } }
+  "isolated": { "total", "omitted", "rows": [ "unit name" ] },
+  "next_questions": [ { "kind", "command", "why" } ],
+  "key_paths": [ { "from", "to", "via", "hops", "path": [ ] } ] }
 ```
 
-`communities`, `stats` and `isolated` are present only when the communities are computed; `surprising` rows may then
+`communities`, `stats`, `isolated`, `next_questions` and `key_paths` are present only when the communities are computed (the last two also need a row); `surprising` rows may then
 also have reason `cross-community`.
 
 ## See also
 
 [overview](Overview-first-turn) (the first-turn index summary), [cycles](Circular-Uses-Report-cycles-fix-plan), [arch-diagram](arch-diagram),
 [Show as Graph](Show-as-Graph). Source: `src\report\DRagLint.Report.Health.pas` (metrics),
-`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester areas `v169chartreport`, `v210community` (the communities section), `v210g03` (header, cross-community, isolated).
+`DRagLint.Report.HealthStore.pas` (own code vs library). Tests: DLTester areas `v169chartreport`, `v210community` (the communities section), `v210g03` (header, cross-community, isolated), `v210g04` (questions, key paths).

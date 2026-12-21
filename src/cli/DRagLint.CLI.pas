@@ -32688,7 +32688,8 @@ var
   Text, Err, Fmt: string;
 begin
   Fmt:= if AArgs.RenderDir <> '' then 'dot' else if AArgs.AsJson then 'json' else AArgs.Format;
-  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err, if (Fmt = 'dot') or not FileExists(AArgs.DbPath) then Default(TCommunityResult) else ReportCommunities(AArgs.DbPath)); { v210 G01: communities section }
+  Result:= RunHealthReport(AArgs.DbPath, if AArgs.LimitGiven then AArgs.Limit else 0, Fmt, Text, Err, if (Fmt = 'dot') or not FileExists(AArgs.DbPath) then Default(TCommunityResult) else ReportCommunities(AArgs.DbPath),
+    if (Fmt = 'dot') or not FileExists(AArgs.DbPath) then 0 else ReportCycleGroups(AArgs.DbPath)); { v210 G01 communities section, G04 cycles question }
   if Result <> 0 then
   begin
     Writeln(Err);
