@@ -90,8 +90,9 @@ type
     function LookupInUnit(const AUnit, AName: string; out AValue: TPPValue): TPPNameKind;
     /// <summary>YADF6: whether a miss in LookupInUnit proves anything about the
     /// platform library.</summary>
-    /// <returns>True when at least one library DB could be opened; False when the
-    /// run has no library at all, so a miss only means nobody could be asked.</returns>
+    /// <returns>True when at least one library DB could be opened, or (2.3 G4LIBDECL) when
+    /// the source holds System itself (a walk of the RTL); False when the run has no
+    /// library at all, so a miss only means nobody could be asked.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Core.Indexer.TRecordingUnitSource.HasLibraryEvidence (DRagLint.Core.Indexer.pas), DRagLint.Index.Closure.TCountingUnitSource.HasLibraryEvidence (DRagLint.Index.Closure.pas), DRagLint.Preprocess.LibraryMissKind (DRagLint.Preprocess.pas)</para>
@@ -497,6 +498,9 @@ var
   D: TPPDecl;
 begin
   if AName = '' then Exit;
+  { 2.3 G4LIBDECL: the implementation body of an interface routine (procedure X; begin .. end)
+    must not turn the exported declaration into a private one: ExportedDecls would drop it. }
+  if (not FInInterface) and FDecls.TryGetValue(LowerCase(AName), D) and D.InInterface then Exit;
   D:= Default(TPPDecl);
   D.Name       := AName;
   D.IsTrueConst:= AIsTrueConst;

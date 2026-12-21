@@ -4812,6 +4812,17 @@ begin
           this section may prune and strand rows a rebuild should have removed. }
         for F in DroppedRoots do
           if TDirectory.Exists(F) or TFile.Exists(F) then EvictRoots:= EvictRoots + [F];
+        { 2.3 G4LIBDECL: IF Declared(X) / IF X = n name units of the SAME walk; answer them from those
+          units' source, as dcc does, instead of the no-evidence heuristic (no DB is asked: the
+          section's own DB is the one being written). BuildPlanItem restores the outer source. }
+        if APreprocess then
+        begin
+          var WalkFiles: TArray<string>:= nil;
+          for F in WalkRoots do
+            if TDirectory.Exists(F) then WalkFiles:= WalkFiles + Indexer.AdmittedFiles(F, True)
+            else if TFile.Exists(F) then WalkFiles:= WalkFiles + [F];
+          InstallPPUnitSource(SectionProfile, nil, nil).AddUnitFiles(WalkFiles, nil);
+        end;
         for F in WalkRoots do
         begin
           if TDirectory.Exists(F) then begin Indexer.IndexFolder(F, True); EvictRoots:= EvictRoots + [F]; end

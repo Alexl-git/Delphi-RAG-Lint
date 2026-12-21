@@ -4720,6 +4720,13 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function VisitedFiles: TArray<string>;
+    /// <summary>2.3 G4LIBDECL: the files a walk of APath WOULD index, without indexing any.</summary>
+    /// <param name="APath">The folder to walk.</param>
+    /// <param name="ARecursive">Descend into sub folders.</param>
+    /// <returns>Every file the walk admits (the walk filter, the exclude roots and the ignore files
+    /// applied exactly as IndexFolder applies them), in walk order.</returns>
+    /// <remarks>Uses IndexFolder's count-only pass, so the two can never disagree. Stores nothing.</remarks>
+    function AdmittedFiles(const APath: string; ARecursive: Boolean): TArray<string>;
     // v0.42: register a directory whose subtree must NOT be scanned (used for
     // cross-dictionary dedup -- e.g. exclude folders already covered by the
     // library or active-project indexes). Repeatable.
