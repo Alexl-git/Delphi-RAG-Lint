@@ -828,8 +828,8 @@
     "version": "1.70.0-alpha"
   },
   "features/no-user-defaults.md": {
-    "hash": "287f8d141224cd8f6f4960a83faee5378814378cd31702577e96bff39efaff55",
-    "version": "1.70.0-alpha"
+    "hash": "b62fa255c45cdcbbbfd9d2a78413c017ad0d9e48ef6cfeb9294c97085b8ebe73",
+    "version": "2.0.0"
   },
   "features/opaque-to-analysis.md": {
     "hash": "4afac369f23cff2c3f241989492dffc0e9aa6b537deda0743932ec91291aed9e",
@@ -938,6 +938,10 @@
   "features/quick-fix-convert-public-field-to-property-at-cursor.md": {
     "hash": "f74cd0945e909d54e2db7d01f6ee4dc56a1b8b41690c801e4b286367ee648676",
     "version": "1.68.3-alpha"
+  },
+  "features/quick-start.md": {
+    "hash": "910e6743895374d4c494aed22d540ff0fc047e034cabb799efee6fec4b413f5e",
+    "version": "2.0.0"
   },
   "features/read-never-assigned.md": {
     "hash": "6b6b0d08d1983109976715d8656eee706ffed71c2465ef0f94d854059a00232d",

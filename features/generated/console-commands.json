@@ -66,6 +66,11 @@
       "id": "uses-dependencies",
       "title": "Uses and Dependencies",
       "order": 130
+    },
+    {
+      "id": "docs",
+      "title": "Documentation and guides",
+      "order": 140
     }
   ],
   "verbs": [

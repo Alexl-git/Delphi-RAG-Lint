@@ -478,6 +478,10 @@ One line per feature, grouped as on [Features](Features), with the short help an
 * **Auto uses on save (VS Code)** -- VS Code adds a missing unit to uses on save (source.addMissingImports); dropping an unused unit on save is opt-in and gated. Read this when you want the uses clause to fix itself on save in VS Code. Saving adds the one unambiguous unit that declares an undeclared name; an ambiguous name stays a light-bulb choice. Removal of a dead import on save is off by default (enable it in the [pascal] editor.codeActionsOnSave block) and lands only once the index has caught up with the buffer. There is no while-typing mode. [More](vscode-extension)
 * **Missing unit in uses (unit-missing-from-uses)** -- Lint rule: names the unit that declares an undeclared identifier and adds it to the interface or implementation uses clause, cycle-checked. Read this when the IDE says Undeclared identifier for a name another unit declares (CodeSite without CodeSiteLogging in uses). The rule names the unit and the clause -- interface when the name is used there, else implementation -- checks the new uses edge for a circular unit reference first, and fixes it from Ctrl+Alt+U, the LSP light bulb or lint --fix --apply. [More](unit-missing-from-uses)
 
+## Documentation and guides
+
+* **Quick Start (10 minutes)** -- A ten-minute path from download to the first index, lint, search, chart and AI-agent answer. Read this first. It walks through installing drag-lint, indexing your project, linting, finding symbols and callers, drawing a chart, wiring an AI agent and using the DL Console, with a link to the full page for each step. [More](Quick-Start)
+
 ## Declared, not harvested
 
 The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The surfaces below are declared by their entries and exercised only by the periodic review; a green battery does not prove them.
@@ -559,6 +563,7 @@ The guard verifies CLI verbs, menu captions, MCP tools, scripts and pages. The s
 * Project settings: procedure docs\wiki\project-settings.md
 * Qualify #convert quick fix: menu 'Convert tab > Qualify #convert...' inside ConvRulesEditor.exe
 * Qualify #convert quick fix: menu 'Convert tab > Qualify all...' inside ConvRulesEditor.exe
+* Quick Start (10 minutes): procedure docs/wiki/Quick-Start.md
 * Reindex project: menu 'Conversion > Reindex project' inside ConvRulesEditor.exe
 * Rename across every project that compiles a shared unit: host 'Structure form' (the caption is verified, the host is declared)
 * Rescan this unit: host 'Structure form' (the caption is verified, the host is declared)
