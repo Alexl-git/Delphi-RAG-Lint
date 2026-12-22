@@ -7,3 +7,6 @@ function-result-ignored 17
 !function-result-ignored 18
 !function-result-ignored 19
 !function-result-ignored 20
+# SPLITVAR23: a function with an out parameter the caller passes is not 'ignored'; a pure function still fires.
+!function-result-ignored 31
+function-result-ignored 32

@@ -1323,7 +1323,23 @@ var
           Nm:= LowerCase(Trim(NodeStr(NameN)));
           DotPos:= LastDelimiter('.', Nm);         { strip 'TClass.' qualifier }
           if DotPos > 0 then Nm:= Copy(Nm, DotPos + 1, MaxInt);
-          if Nm <> '' then LocalFunctions.AddOrSetValue(Nm, True);
+          if Nm <> '' then
+          begin
+            { value False = some overload has a var/out parameter: the caller may
+              be using the call for that output, so the result is not ignored. }
+            var HasOut: Boolean:= False;
+            var ArgsN: TTSNode:= N.ChildByField('args');
+            if not ArgsN.IsNull then
+              for var AI: Integer:= 0 to ArgsN.NamedChildCount - 1 do
+                if ArgsN.NamedChild(AI).NodeType = 'declArg' then
+                  for var AJ: Integer:= 0 to ArgsN.NamedChild(AI).ChildCount - 1 do
+                    if (ArgsN.NamedChild(AI).Child(AJ).NodeType = 'kVar')
+                       or (ArgsN.NamedChild(AI).Child(AJ).NodeType = 'kOut') then
+                      HasOut:= True;
+            var PrevV: Boolean;
+            if LocalFunctions.TryGetValue(Nm, PrevV) and (not PrevV) then HasOut:= True;
+            LocalFunctions.AddOrSetValue(Nm, not HasOut);
+          end;
         end;
       end;
     end;
@@ -2659,7 +2675,8 @@ var
         if (not Ent.IsNull) and (Ent.NodeType = 'identifier') then
         begin
           var CName: string:= LowerCase(Trim(NodeStr(Ent)));
-          if (CName <> '') and LocalFunctions.ContainsKey(CName) then
+          var PlainFn: Boolean;
+          if (CName <> '') and LocalFunctions.TryGetValue(CName, PlainFn) and PlainFn then
             EmitAt(N, 'function-result-ignored',
               Format('Result of function "%s" is ignored', [Trim(NodeStr(Ent))]), 'hint');
         end

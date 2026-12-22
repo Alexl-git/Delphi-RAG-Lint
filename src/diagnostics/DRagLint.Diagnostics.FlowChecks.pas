@@ -6000,7 +6000,8 @@ var
                       begin
                         { this store overwrites Tgt; if a prior used lifetime exists
                           and the new value will be read, the local serves two roles }
-                        if ReadSinceDef[Tgt] and LiveAfter[I][Tgt] then
+                        { an rhs that reads Tgt (S := S.Replace(..)) continues the SAME lifetime }
+                        if ReadSinceDef[Tgt] and LiveAfter[I][Tgt] and (Reads.IndexOf(Tgt) < 0) then
                         begin
                           ROW := Integer(It.Node.StartPoint.Row) + 1;
                           COL := Integer(It.Node.StartPoint.Column) + 1;
