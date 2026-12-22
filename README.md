@@ -230,7 +230,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | What is wrong with this file? | `drag-lint lint <U.pas>` |
 | ...with the whole project? | `drag-lint lint-all --db <db>` |
 | ...only on what changed since a revision? | `drag-lint lint-all --db <db> --changed-since <rev>` (git or hg; refuses with exit 2 instead of guessing: unknown revision, no working copy) |
-| Record that a finding was reviewed | `drag-lint allow <U.pas> --fix-line <L> --fix-rule <id> --apply` (re-stamp after re-reading: add `--reason "REVIEWED <yyyy-mm-dd> <why>"`; one quoted string, never split at a comma) |
+| Record that a finding was reviewed | `drag-lint allow <U.pas> --fix-line <L> --fix-rule <id> --apply` (re-stamp after re-reading: add `--reason "REVIEWED <yyyy-mm-dd> <why>"`; one quoted string, never split at a comma). A stale marker is re-hashed in place with `--fix-rule review-marker-stale --fix-line <marker line>` (reason kept, REVIEWED stamp dropped). |
 | Repair what the linter can repair | `drag-lint lint-all --db <db> --fix` (preview), then `--fix --apply` |
 
 > **An explicit `--db` must exist.** If any path you pass is not there, the verb
