@@ -4,5 +4,9 @@
   "severity": "hint",
   "enabled": false,
   "message": "Empty block comment ({ } or (* *)) -- delete it or write the comment (Sonar S4663).",
-  "warn_capture": "warn"
+  "warn_capture": "warn",
+  "exclude_if_preceded_by": [
+    "(\\}|\\*\\))[ \\t]*\\r?\\n[ \\t]*$",
+    "\\A\\s*\\z"
+  ]
 }

@@ -256,7 +256,7 @@ const
   // Union over every platform: a symbol live on ANY target is not dead code.
   // VER<nnn> and CPU* are matched by pattern in IsCompilerPredefined instead.
   // FRAMEWORK_VCL / FRAMEWORK_FMX are set by the build from <FrameworkType>.
-  PREDEFINED: array[0..40] of string = (
+  PREDEFINED: array[0..41] of string = (
     'dcc', 'conditionalexpressions', 'unicode', 'nativecode', 'console',
     'mswindows', 'win32', 'win64',
     'macos', 'macos32', 'macos64', 'osx', 'osx32', 'osx64',
@@ -265,7 +265,8 @@ const
     'linux', 'linux32', 'linux64', 'posix', 'posix32', 'posix64',
     'assembler', 'autorefcount', 'nextgen', 'weakref', 'weakinstref',
     'weakintfref', 'externallinker', 'elf', 'pic', 'underscoreimportname',
-    'align_stack', 'pc_mapped_exceptions', 'framework_vcl', 'framework_fmx');
+    'align_stack', 'pc_mapped_exceptions', 'framework_vcl', 'framework_fmx',
+    'implicitbuilding');
 
 type
   // Symbol set: lowercased key -> the spelling first seen (for suggestions).
@@ -710,6 +711,9 @@ begin
 
     for FilePath in AFiles do
     begin
+      // A .dpk header is read by the IDE, which defines IMPLICITBUILDING and its
+      // own package symbols: no symbol tested there is dead code.
+      if SameText(ExtractFileExt(FilePath), '.dpk') then Continue;
       UnitDefs.Clear;
       Visited.Clear;
       Tests.Clear;

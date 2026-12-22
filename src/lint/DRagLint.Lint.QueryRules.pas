@@ -1120,7 +1120,8 @@ begin
     end;
     Cur:= Cur.Parent;
   end;
-  if Integer(APicked.StartByte) <= StartB then Exit;
+  { A node at byte 0 has an empty window: a pattern that tests "nothing but blanks before the node" (a file-top match) must still run. }
+  if (Integer(APicked.StartByte) <= StartB) and (StartB > 0) then Exit;
   Window:= '';
   TailWindow:= '';
   for Pat in FExcludePrecededBy do
