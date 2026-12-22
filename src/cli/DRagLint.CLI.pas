@@ -33437,6 +33437,29 @@ begin
     end;
 end;
 
+{ 2.3 LSPPROXYSRC23: the proxy's per-file used-unit source -- MakeLspLintUnitScope over the DB list resolved lazily
+  on the first lint (DbPaths, else the consumer-DB resolution the merge uses), keyed by the owning project DB the
+  merge server names. }
+function MakeProxyLintUnitScope(const pArgs: TArgs): DRagLint.LSP.Proxy.TLspProxyUnitScope;
+var
+  Snapshot: TArgs;
+  Inner   : DRagLint.LSP.Server.TLspLintUnitScope;
+begin
+  Snapshot:= pArgs;
+  Inner   := nil;
+  Result:=
+    function(const APath, AProjectDb: string): IInterface
+    var
+      Db: DRagLint.LSP.Server.TLspDbSet;
+    begin
+      if not Assigned(Inner) then
+        Inner:= MakeLspLintUnitScope(Snapshot, if Length(Snapshot.DbPaths) > 0 then Snapshot.DbPaths else ResolveConsumerDbs(Snapshot));
+      Db:= Default(DRagLint.LSP.Server.TLspDbSet);
+      Db.ProjectDb:= AProjectDb;
+      Result:= Inner(APath, Db);
+    end;
+end;
+
 { LSP-1 CORE: plain `lsp`'s per-file context DB resolver -- the SAME
   ResolveConsumerDbs + SplitConsumerDbs a `--project X --platform P` read verb
   runs (so `resolve-dbs --project X --platform P` names the same pair), over a
@@ -34153,6 +34176,7 @@ begin
         ProxyOpt.DbPaths         := Args.DbPaths;
         ProxyOpt.ResolveDbs      := MakeConsumerDbResolver(Args);   { P0 review I1: lazy, on the merge worker }
         ProxyOpt.PrepareLint     := MakeLspLintSetup(Args);         { C14: plain lsp's lint setup, lazily }
+        ProxyOpt.LintUnitScope   := MakeProxyLintUnitScope(Args);   { 2.3 LSPPROXYSRC23: per-file used-unit source }
         { v165 LSP-B: the proxy listens on the maintenance control channel too, so
           `stop-now` (and stage-engine.ps1 / a re-parse) can stand down a VS Code or
           IDE proxy that holds the index open. Up to 1.64 only plain lsp listened. The
