@@ -1137,7 +1137,7 @@ begin
   for var R in FStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
   begin
     var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) then Continue;
+    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
     if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
   end;
   Result:= True;
