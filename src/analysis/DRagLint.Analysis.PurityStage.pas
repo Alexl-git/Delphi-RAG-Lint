@@ -1755,10 +1755,11 @@ begin
   end;
   { 1.67 (PARSE2 REQ-1): a 'call' ref with no edge whose refs.symbol_id is a TYPE is an identity-only
     hard cast -- `TMyEnum(I)` (enum-cast stream), `PDoubleBytes(AMemory)` (routine-local cast rung).
-    A cast runs nothing; BoundCall already treats a type target the same way. }
-  if (ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS) then Exit;
-  if IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines) then Exit;
-  if IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) then Exit;
+    A cast runs nothing; BoundCall already treats a type target the same way. Purity axioms,
+    unfollowed for-in members and read-only fact calls (2.3 TSFACTS23) score nothing either. }
+  if ((ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS))
+     or IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines)
+     or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) then Exit;
   if BuiltinSummary(ARef.NameText, B) then
   begin
     U:= Default(TCalleeUse);
