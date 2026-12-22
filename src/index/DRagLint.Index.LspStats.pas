@@ -135,7 +135,7 @@ function LspStatsJson(const pReport: TLspStatsReport; const pProject, pDlVersion
 /// <param name="pReport">The report whose counts are stored.</param>
 procedure RecordLspStats(const pConn: TFDCustomConnection; const pProject, pDlVersion: string; const pReport: TLspStatsReport);
 
-/// <summary>The stored runs of a project, oldest DL version first.</summary>
+/// <summary>The stored runs of a project in recorded order (run time, then insertion id); the label is shown as is and never sorted.</summary>
 /// <param name="pConn">The index connection.</param>
 /// <param name="pProject">Project label.</param>
 /// <returns>The rows; empty when the table does not exist or holds none for the project.</returns>
@@ -617,25 +617,6 @@ begin
      pReport.Kinds[lskInlineVar].Count, pReport.Kinds[lskChain].Count, pReport.Kinds[lskIntrinsic].Count, pReport.Kinds[lskOther].Count]);
 end;
 
-{ -1 / 0 / 1: dotted numeric segments compare as numbers, anything else as text. }
-function CompareVersion(const pA, pB: string): Integer;
-begin
-  var SA: TArray<string>:= pA.Split(['.', '-']);
-  var SB: TArray<string>:= pB.Split(['.', '-']);
-  for var I: Integer:= 0 to Max(Length(SA), Length(SB)) - 1 do
-  begin
-    var A: string:= if I < Length(SA) then SA[I] else '';
-    var B: string:= if I < Length(SB) then SB[I] else '';
-    var NA, NB: Integer;
-    if TryStrToInt(A, NA) and TryStrToInt(B, NB) then
-    begin
-      if NA <> NB then Exit(if NA < NB then -1 else 1);
-    end
-    else if A <> B then Exit(if CompareText(A, B) < 0 then -1 else 1);
-  end;
-  Result:= 0;
-end;
-
 function ReadLspTrend(const pConn: TFDCustomConnection; const pProject: string): TArray<TLspTrendRow>;
 var
   Q: TFDQuery;
@@ -646,7 +627,7 @@ begin
   try
     Q.Connection:= pConn;
     Q.SQL.Text:= 'SELECT dl_version, run_at, facts, used, agree, gaps, conflicts, gap_cast, gap_generic, gap_with, gap_inline_var, ' +
-      'gap_chain, gap_intrinsic, gap_other FROM lsp_stats_trend WHERE project = :p';
+      'gap_chain, gap_intrinsic, gap_other FROM lsp_stats_trend WHERE project = :p ORDER BY run_at, rowid';
     Q.ParamByName('p').AsString:= pProject;
     Q.Open;
     while not Q.Eof do
@@ -666,11 +647,6 @@ begin
   finally
     Q.Free;
   end;
-  TArray.Sort<TLspTrendRow>(Result, TComparer<TLspTrendRow>.Construct(
-    function(const pL, pR: TLspTrendRow): Integer
-    begin
-      Result:= CompareVersion(pL.DlVersion, pR.DlVersion);
-    end));
 end;
 
 function Signed(pValue: Integer): string;

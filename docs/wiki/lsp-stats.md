@@ -51,8 +51,8 @@ When nothing disagrees the report is the counts line followed by `-- no disagree
 
 A report run stores its counts in the table `lsp_stats_trend` of the index DB (created on first use, written by this
 verb only, never by the indexer): one row per project (the DB's base name) and DL version (`--dl-version <label>`,
-default the engine's version; a second run with the same label replaces the row). `--trend` lists the rows, oldest
-version first, with the change in gaps and conflicts against the row before, so each release shows whether DL closed
+default the engine's version; a second run with the same label replaces the row). `--trend` lists the rows in the order they were recorded (run time, then insertion; the label is shown as is, never sorted),
+with the change in gaps and conflicts against the row before, so each release shows whether DL closed
 gaps. `index --rebuild` recreates the DB and drops the table; run `lsp-stats` again after it.
 
 The facts are what they were when asked: compare two versions with the same sidecar (`--facts <file>`), otherwise a
