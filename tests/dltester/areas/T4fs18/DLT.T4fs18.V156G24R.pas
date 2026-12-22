@@ -128,7 +128,8 @@ begin
 
     var Ix: TDLProcResult:= TH3.Index(Fx, Exe, Src, DbA);
     FRec.Add('fixture folder indexed (exit *)', (Ix.ExitCode = 0) and TFile.Exists(DbA), 'exit ' + IntToStr(Ix.ExitCode));
-    var F: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbA), '--rule', RuleName, '--json']);
+    Fx.Put('cfg.json', '{"params":{"member-could-be-private":{"suggest-strict":true}}}');  // MEMBERPRIV23: the strict forms (G-24) are opt-in
+    var F: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbA), '--config', Fx.P('cfg.json'), '--rule', RuleName, '--json']);
     var Rows: TArray<TFind>:= RowsOf(F, 'UTight.pas');
     var TightRows: TArray<TFind>:= nil;
     var TightLines: TArray<Integer>:= nil;
@@ -219,7 +220,7 @@ begin
       TFile.Delete(TPath.Combine(Src, 'UKid.pas'));
       var DbB: string:= Fx.P('b.sqlite');
       TH3.Index(Fx, Exe, Src, DbB);
-      var F2: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbB), '--rule', RuleName, '--json']);
+      var F2: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbB), '--config', Fx.P('cfg.json'), '--rule', RuleName, '--json']);
       var T2: TArray<Integer>:= LinesOf(RowsOf(F2, 'UTight.pas'));
       FRec.Add('control: ForKids silent once UKid.pas is gone', not HasLine(T2, LineFor('ForKids')));
       FRec.Add('control: ForKidsPublic silent once UKid.pas is gone', not HasLine(T2, LineFor('ForKidsPublic')));
@@ -233,7 +234,7 @@ begin
     Fx.CopyFixture('tests\autotest\fixtures\v152-ATLB', 'atlb');
     var DbB: string:= Fx.P('b.sqlite');
     TH3.Index(Fx, Exe, AtlbSrc, DbB);
-    var FB: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbB), '--rule', RuleName, '--json']);
+    var FB: TArray<TFind>:= Findings(Fx, Exe, ['lint-all', '--db', TT4fDb.Guard(DbB), '--config', Fx.P('cfg.json'), '--rule', RuleName, '--json']);
     var AtlbOk: Boolean:= True;
     var AtlbDetail: string:= '';
     for var U: string in ['UOwn.pas', 'UShared.pas'] do

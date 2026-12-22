@@ -371,6 +371,9 @@ type
     /// <remarks>Validated as a (dotted) Pascal identifier on load; anything else raises
     /// ELintConfigError, because the text is pasted into source by the fix.</remarks>
     IndexGuardExceptionClass: string;
+    /// <summary>member-could-be-private: also propose the strict forms (private to strict private, protected to strict protected / strict private), from "params" -> "member-could-be-private" -> "suggest-strict" (true / false). False when absent.</summary>
+    /// <remarks>Off by default (1.7 MEMBERPRIV23, gap G-24): a private member is already tight enough for the default advice, which only reports visibility WIDER than private.</remarks>
+    MemberPrivateSuggestStrict: Boolean;
     /// <summary>Conditional symbols the ifdef-undefined-symbol rule treats as
     /// defined, from the top-level "ifdef_allow" string array. For defines set
     /// in third-party .inc files the project never includes directly (a
@@ -1459,6 +1462,13 @@ begin
         raise ELintConfigError.Create('config: params.index-possibly-out-of-range.exception_class must be a Pascal class name');
       IndexGuardExceptionClass:= IxObj.GetValue('exception_class').Value;
     end;
+  end;
+  { MEMBERPRIV23: params -> member-could-be-private -> suggest-strict (JSON true / false) }
+  if (AObj.GetValue('params') is TJSONObject) and ((AObj.GetValue('params') as TJSONObject).GetValue('member-could-be-private') is TJSONObject) then
+  begin
+    var MpObj: TJSONObject:= (AObj.GetValue('params') as TJSONObject).GetValue('member-could-be-private') as TJSONObject;
+    if MpObj.GetValue('suggest-strict') <> nil then
+      MemberPrivateSuggestStrict:= SameText(MpObj.GetValue('suggest-strict').Value, 'true');
   end;
   { taint wave T2: the `taint` object is merged by TTaintRules.LoadConfig }
   if AObj.GetValue('taint') is TJSONObject then
