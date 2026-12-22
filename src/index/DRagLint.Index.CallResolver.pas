@@ -14519,7 +14519,12 @@ begin
         Inc(FWith.Stats.CallBound);
       end
       else
+      begin
+        { 2.3 INT23F (T4fs18 r2): a resolve-only pass without a library keeps the target a
+          library run wrote for this site (1.52 EXTR: no library store -> keep, never clear). }
+        KeepStoredExternal(ACallRef, AEdge);
         Inc(FWith.Stats.CallDeclined);
+      end;
     end;
   end;
   if Result then Exit;
