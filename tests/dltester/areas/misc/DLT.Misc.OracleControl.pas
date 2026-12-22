@@ -31,6 +31,7 @@ implementation
 uses
   System.IOUtils,
   System.SysUtils,
+  Winapi.Windows,
   DUnitX.Exceptions,
   DLT.Misc,
   DLT.Paths,
@@ -71,7 +72,17 @@ begin
   end;
   var Fixture: string:= TDLPaths.Repo('tests\preprocess\fixtures\asm_quotes.pas');
   var PascalOut: string:= TMisc.Pre(Fixture, [], FWork);
-  var JsOut: string:= TMisc.OracleAt(Fake, Fixture, [], FWork);
+  { 2.3 ORACLEVEND23: lib\render.js prefers env DRAGLINT_PP_ORACLE over its sibling oracle folder;
+    unset it for the child so the fake root's oracle is the one that answers. }
+  var EnvOracle: string:= GetEnvironmentVariable('DRAGLINT_PP_ORACLE');
+  SetEnvironmentVariable('DRAGLINT_PP_ORACLE', nil);
+  var JsOut: string;
+  try
+    JsOut:= TMisc.OracleAt(Fake, Fixture, [], FWork);
+  finally
+    if EnvOracle <> '' then
+      SetEnvironmentVariable('DRAGLINT_PP_ORACLE', PChar(EnvOracle));
+  end;
   Assert.AreEqual('WRONG ANSWER', JsOut, 'the fake oracle really answered (the control is live)');
   Assert.WillRaise(
     procedure

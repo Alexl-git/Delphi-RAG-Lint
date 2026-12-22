@@ -646,12 +646,8 @@ autotest__run_v165_GAPS_c14_sealed	9b112ddb4	PASS	PASS	exe
 autotest__run_v165_LAZYQ	9b112ddb4	PASS	PASS	exe
 autotest__run_v152_FIXLIB	9b112ddb4	PASS	PASS	exe
 autotest__run_v165_ORMQ	a8d58ebc5	PASS	PASS	exe
-autotest__run_v165_ORMT_A1	a8d58ebc5	PASS	PASS	exe
-autotest__run_v165_ORMT_A2	a8d58ebc5	PASS	PASS	exe
-autotest__run_v165_ORMT_A3	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_ORMT_B	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_ORMT_T3	a8d58ebc5	PASS	PASS	exe
-autotest__run_v165_ORMTC_enum_bytetag	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCA_loopfix	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCA	a8d58ebc5	PASS	PASS	exe
 autotest__run_v165_RCB	a8d58ebc5	PASS	PASS	exe
@@ -673,7 +669,6 @@ autotest__run_with_hiding_rule	7998fffdc	PASS	PASS	exe
 autotest__run_with_self_prop	e600f48a1	PASS	PASS	exe
 autotest__run_witness_flag_tiering	e600f48a1	PASS	PASS	exe
 autotest__run_with_fix_after_proof	9caf4c55c	PASS	PASS	exe
-autotest__run_v161_SITE2_depth	80128a4ea	PASS	PASS	exe
 autotest__run_v163_FOLDRES_subscript	80128a4ea	PASS	PASS	exe
 autotest__run_v163_FOLDSTORE_bigunit	80128a4ea	PASS	PASS	exe
 autotest__run_v163_fp_tail_facts	80128a4ea	PASS	PASS	exe
