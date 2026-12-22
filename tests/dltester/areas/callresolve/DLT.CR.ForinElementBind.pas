@@ -98,6 +98,10 @@ type
     [TestCase('R9 for-in over A.Property', 'R9,Bar,uDefs.TFoo.Bar')]
     [TestCase('R10 var U := A.Field', 'R10,Bar,uDefs.TFoo.Bar')]
     [TestCase('R11 for-in over A.ListField', 'R11,Bar,uDefs.TFoo.Bar')]
+    { 2.3 INT23C: NF16B was a decline until XRES23J typed `for var X in [A, B]` from same-typed elements. D is a
+      TFoo (a class, not an ordinal), so [D, D] is an array constructor, not a set; dcc64 37.0 compiles
+      `for var X in [D, D] do X.Bar` with X: TFoo, so the bind to uDefs.TFoo.Bar is right (marker name kept). }
+    [TestCase('NF16B an array constructor of same-typed elements types X (2.3 XRES23J)', 'NF16B,Bar,uDefs.TFoo.Bar')]
     procedure Binds(const pMarker, pName, pTarget: string);
     /// <summary>No edge, receiver type text kept as written (an element type outside the project).</summary>
     /// <param name="pMarker">Marker comment of the fixture line.</param>
@@ -131,7 +135,6 @@ type
     [TestCase('NF13 a local const shadows the unit var', 'NF13,Bar')]
     [TestCase('NF15 a used unit declares a routine of the name', 'NF15,Bar')]
     [TestCase('NF16 for var I := 0 to n is no for-in', 'NF16,Bar')]
-    [TestCase('NF16B an array constructor is not a bare identifier', 'NF16B,Bar')]
     [TestCase('NF16C a selector is not a bare identifier', 'NF16C,Bar')]
     [TestCase('NF17 an untyped collection local', 'NF17,Bar')]
     [TestCase('NF19 a string is no array', 'NF19,Bar')]

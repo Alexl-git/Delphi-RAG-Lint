@@ -3814,7 +3814,7 @@ begin
   FGenMemo.Add(K, (if ASubstituted then 'S' else '-') + Result);
 end;
 
-function TLibraryOracle.GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@8668, too-many-parameters@b297 -- REVIEWED 2026-12-15 PERF-INDEX (renamed from GenericMemberText, body unchanged); 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them; REVIEWED 2026-12-21 v220 X8: + APlainOk / ASubstituted (the walk behind GenericMemberText and GenericMemberResultText: their inputs plus the plain switch and its out flag) and the uses-order tie, no new exit
+function TLibraryOracle.GenericMemberTextCore(const ATypeText, AMember: string; const AUsesUnits: TArray<string>;  // dl:ok too-many-exit-points@be33, too-many-parameters@b297 -- REVIEWED 2026-12-15 PERF-INDEX (renamed from GenericMemberText, body unchanged); 2026-12-13 E-RENAME-RESIDUE: one decline per unprovable step (no instance, no type, arity, member kind, ancestor edge); a found flag would only hide them; REVIEWED 2026-12-21 v220 X8: + APlainOk / ASubstituted (the walk behind GenericMemberText and GenericMemberResultText: their inputs plus the plain switch and its out flag) and the uses-order tie, no new exit; INT23C: re-hashed (11 exits, unchanged since v220 X8)
   AIsCall: Boolean; const AArgTypes, AExplicit: TArray<string>; APlainOk: Boolean;
   out AIndexed, ASubstituted: Boolean): string;
 const
