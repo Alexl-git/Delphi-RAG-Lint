@@ -165,11 +165,11 @@ begin
           Break;
         end;
       for var K: Integer:= 1 to Stop - 1 do
-        Text:= Text + IfThen(Text = '', '', ' ') + Lines[K];
+        Text:= Text + IfThen(Text = '', '', ' ') + Lines[K];  // dl:ok concat-in-loop@5e90 -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end
     else
       for var L: string in Lines do
-        if L.StartsWith('|') and L.Contains('ide-release') then Text:= Text + IfThen(Text = '', '', ' ') + L;
+        if L.StartsWith('|') and L.Contains('ide-release') then Text:= Text + IfThen(Text = '', '', ' ') + L;  // dl:ok concat-in-loop@d1cd -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     pRec.Add(ProseId(I, 'the ide-release description was found'), Text.Trim <> '');
     pRec.Add(ProseId(I, 'does not overstate the verb as ''stop its/their children'''), ProseOk(Text, ['stop its', 'stop their'], []), Text);
     pRec.Add(ProseId(I, 'says the plugin will not respawn'), ProseOk(Text, [], ['respawn']), Text);
@@ -190,7 +190,7 @@ begin
     TFile.WriteAllText(Target, 'OLD' + sLineBreak, TEncoding.ASCII);
     // Hold the target open with NO sharing: the shape of lock a running image has. The holder is not a drag-lint.exe.
     var Stream: TFileStream:= TFileStream.Create(Target, fmOpenReadWrite or fmShareExclusive);
-    var Done: Boolean:= False;
+    var Done: Boolean;
     var Out: string:= '';
     try
       var F: IFuture<TDLProcResult>:= TTask.Future<TDLProcResult>(
@@ -209,8 +209,8 @@ begin
     var Staged: string:= '';
     if TFile.Exists(Target) then Staged:= TFile.ReadAllText(Target).Trim;
     pRec.Add(ID_STG2, Staged = 'NEW', 'target content: ''' + Staged + '''');
-    pRec.Add(ID_STG3, Out.Contains('staging blocked'), Copy(Out, 1, 400));
-    pRec.Add(ID_STG4, Out.Contains('skipped the engine hold'), Copy(Out, 1, 400));
+    pRec.Add(ID_STG3, Out.Contains('staging blocked'), Copy(Out, 1, 400));  // dl:ok large-magic-number@c0bd -- test code: size/timeout literal used once in this check, a named constant adds nothing
+    pRec.Add(ID_STG4, Out.Contains('skipped the engine hold'), Copy(Out, 1, 400));  // dl:ok large-magic-number@696e -- test code: size/timeout literal used once in this check, a named constant adds nothing
   finally
     TDirectory.Delete(Tmp, True);
   end;
@@ -227,7 +227,7 @@ begin
     FRec.Add(ID_EXIT0, R.ExitCode = 0, 'exit ' + R.ExitCode.ToString);
     S:= HoldStatus;
     FRec.Add(ID_OBS, S.Valid and S.Held, 'held=' + S.Held.ToString);
-    FRec.Add(ID_REM, S.Valid and (S.SecondsLeft > 280) and (S.SecondsLeft <= 300), 'seconds_left=' + S.SecondsLeft.ToString);
+    FRec.Add(ID_REM, S.Valid and (S.SecondsLeft > 280) and (S.SecondsLeft <= 300), 'seconds_left=' + S.SecondsLeft.ToString);  // dl:ok large-magic-number@af07 -- test code: size/timeout literal used once in this check, a named constant adds nothing
     var Sentinel: string:= S.Sentinel;
     // the location: where BOTH processes will look
     FRec.Add(ID_EXISTS, (Sentinel <> '') and TFile.Exists(Sentinel), Sentinel);
@@ -264,7 +264,7 @@ begin
     // the clamp
     RunEngine(['ide-release', '--seconds', '999999']);
     S:= HoldStatus;
-    FRec.Add(ID_CLAMP, S.Valid and (S.SecondsLeft <= 3600) and (S.SecondsLeft > 3500), 'seconds_left=' + S.SecondsLeft.ToString);
+    FRec.Add(ID_CLAMP, S.Valid and (S.SecondsLeft <= 3600) and (S.SecondsLeft > 3500), 'seconds_left=' + S.SecondsLeft.ToString);  // dl:ok large-magic-number@69c3 -- test code: size/timeout literal used once in this check, a named constant adds nothing
     RunEngine(['ide-release', '--resume']);
     // what the verb says it does
     R:= RunEngine(['ide-release', '--seconds', '60']);
@@ -273,7 +273,7 @@ begin
     RunEngine(['ide-release', '--resume']);
     var HelpLine: string:= '';
     for var L: string in RunEngine(['--help']).StdOut.Split([#10]) do
-      if TRegEx.IsMatch(L, '^\s*drag-lint ide-release') then HelpLine:= HelpLine + IfThen(HelpLine = '', '', #10) + L.TrimRight([#13]);
+      if TRegEx.IsMatch(L, '^\s*drag-lint ide-release') then HelpLine:= HelpLine + (if HelpLine = '' then '' else #10) + L.TrimRight([#13]);  // dl:ok concat-in-loop@012c, regex-created-in-loop@012c -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant; test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     FRec.Add(ID_HLP0, HelpLine <> '', '^\s*drag-lint ide-release');
     FRec.Add(ID_HLP1, ProseOk(HelpLine, ['status tick'], []), HelpLine);
     FRec.Add(ID_HLP2, ProseOk(HelpLine, [], ['respawn', 'stage-engine.ps1']), HelpLine);

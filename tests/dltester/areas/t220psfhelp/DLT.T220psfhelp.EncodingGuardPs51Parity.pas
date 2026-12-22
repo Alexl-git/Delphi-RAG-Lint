@@ -67,9 +67,9 @@ begin
     for var L: string in Lines do
     begin
       if L.StartsWith('ENCODING GUARD: ') then Result.Verdict:= L;
-      var M: TMatch:= TRegEx.Match(L, 'files scanned \((\d+)\)');
+      var M: TMatch:= TRegEx.Match(L, 'files scanned \((\d+)\)');  // dl:ok regex-created-in-loop@eb8d -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
       if M.Success and (Result.Scanned < 0) then Result.Scanned:= StrToInt(M.Groups[1].Value);
-      if TRegEx.IsMatch(L, '^\s*\[FAIL\]') then Result.Fails:= Result.Fails + L.Trim + ' | ';
+      if TRegEx.IsMatch(L, '^\s*\[FAIL\]') then Result.Fails:= Result.Fails + L.Trim + ' | ';  // dl:ok regex-created-in-loop@1c15 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     end;
   finally
     Lines.Free;

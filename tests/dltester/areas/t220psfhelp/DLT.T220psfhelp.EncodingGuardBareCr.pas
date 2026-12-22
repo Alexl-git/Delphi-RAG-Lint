@@ -68,7 +68,7 @@ begin
   try
     Lines.Text:= pOut;
     for var L: string in Lines do
-      if TRegEx.IsMatch(L, NEEDLE) then Result:= Result + [L];
+      if TRegEx.IsMatch(L, NEEDLE) then Result:= Result + [L];  // dl:ok regex-created-in-loop@6439 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
   finally
     Lines.Free;
   end;

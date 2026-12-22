@@ -150,8 +150,8 @@ begin
       var Full: string:= Code;
       Code:= StripLineComment(Code);
       if Trim(Code) = '' then Continue;
-      var Absent: Boolean:= TRegEx.IsMatch(Copy(Full, Length(Code) + 1, MaxInt), '#.*\bexe-freshness:\s*absent\b');
-      for var M: TMatch in TRegEx.Matches(Code, '["'']([^"'']*[\\/]drag-lint\.exe)["'']', [roIgnoreCase]) do
+      var Absent: Boolean:= TRegEx.IsMatch(Copy(Full, Length(Code) + 1, MaxInt), '#.*\bexe-freshness:\s*absent\b');  // dl:ok regex-created-in-loop@ae92 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+      for var M: TMatch in TRegEx.Matches(Code, '["'']([^"'']*[\\/]drag-lint\.exe)["'']', [roIgnoreCase]) do  // dl:ok regex-created-in-loop@e4aa -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
       begin
         var Site: TExeSite;
         Site.Line:= N;
@@ -159,7 +159,7 @@ begin
         Site.Absent:= Absent;
         L.Add(Site);
       end;
-      if TRegEx.IsMatch(Code, RDE_CALL) then
+      if TRegEx.IsMatch(Code, RDE_CALL) then  // dl:ok regex-created-in-loop@1ffd -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
       begin
         var Site: TExeSite;
         Site.Line:= N;
@@ -192,9 +192,9 @@ end;
 
 function ToThisCheckout(const pFull, pBase, pMain: string): string;
 begin
-  if (pMain <> '') and pFull.StartsWith(pMain + '\', True) then
-    Result:= TPath.GetFullPath(TPath.Combine(pBase, Copy(pFull, Length(pMain) + 2, MaxInt)))
-  else Result:= pFull;
+  Result:= if (pMain <> '') and pFull.StartsWith(pMain + '\', True) then
+    TPath.GetFullPath(TPath.Combine(pBase, Copy(pFull, Length(pMain) + 2, MaxInt)))
+  else pFull;
 end;
 
 /// <summary>Main checkout root when pRepo is a linked worktree (.git is a file naming ...\.git\worktrees\X), else ''.</summary>
@@ -215,7 +215,7 @@ begin
   Result:= TFile.GetLastWriteTime(pExe) < pNewest;
 end;
 
-procedure TDLT220psfhelpExeFreshnessGuardTest.SetupFixture;
+procedure TDLT220psfhelpExeFreshnessGuardTest.SetupFixture;  // dl:ok cyclomatic-complexity@405d -- flat sequence of independent assertions, no nesting; splitting would only scatter one check
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= ExcludeTrailingPathDelimiter(TPath.GetFullPath(TDLPaths.RepoRoot));
@@ -279,12 +279,12 @@ begin
     FRec.Add(ID_ABSN, (Length(AbsN) = 1) and not AbsN[0].Absent);
 
     // W1
-    var W1Hit: string:= ToThisCheckout('C:\MainRepo\third_party\dll-win64\' + EXE_NAME, 'C:\Lane\wt', 'C:\MainRepo');
-    var W1Peer: string:= ToThisCheckout('C:\MainRepo2\third_party\dll-win64\' + EXE_NAME, 'C:\Lane\wt', 'C:\MainRepo');
-    var W1Main: string:= ToThisCheckout('C:\MainRepo\third_party\dll-win64\' + EXE_NAME, 'C:\MainRepo', '');
-    FRec.Add(ID_W1A, W1Hit = 'C:\Lane\wt\third_party\dll-win64\' + EXE_NAME, W1Hit);
-    FRec.Add(ID_W1B, W1Peer = 'C:\MainRepo2\third_party\dll-win64\' + EXE_NAME, W1Peer);
-    FRec.Add(ID_W1C, W1Main = 'C:\MainRepo\third_party\dll-win64\' + EXE_NAME, W1Main);
+    var W1Hit: string:= ToThisCheckout('C:\MainRepo\third_party\dll-win64\' + EXE_NAME, 'C:\Lane\wt', 'C:\MainRepo');  // dl:ok hardcoded-absolute-path@2b01 -- synthetic path literal fed to a pure path-classification routine, never touches the file system
+    var W1Peer: string:= ToThisCheckout('C:\MainRepo2\third_party\dll-win64\' + EXE_NAME, 'C:\Lane\wt', 'C:\MainRepo');  // dl:ok hardcoded-absolute-path@fdd2 -- synthetic path literal fed to a pure path-classification routine, never touches the file system
+    var W1Main: string:= ToThisCheckout('C:\MainRepo\third_party\dll-win64\' + EXE_NAME, 'C:\MainRepo', '');  // dl:ok hardcoded-absolute-path@4ccd -- synthetic path literal fed to a pure path-classification routine, never touches the file system
+    FRec.Add(ID_W1A, W1Hit = 'C:\Lane\wt\third_party\dll-win64\' + EXE_NAME, W1Hit);  // dl:ok hardcoded-absolute-path@7d54 -- synthetic path literal fed to a pure path-classification routine, never touches the file system
+    FRec.Add(ID_W1B, W1Peer = 'C:\MainRepo2\third_party\dll-win64\' + EXE_NAME, W1Peer);  // dl:ok hardcoded-absolute-path@05ee -- synthetic path literal fed to a pure path-classification routine, never touches the file system
+    FRec.Add(ID_W1C, W1Main = 'C:\MainRepo\third_party\dll-win64\' + EXE_NAME, W1Main);  // dl:ok hardcoded-absolute-path@d669 -- synthetic path literal fed to a pure path-classification routine, never touches the file system
 
     var MainRoot: string:= MainRootOf(Repo);
     var Runners: TArray<string>:= TDirectory.GetFiles(TPath.Combine(Repo, 'tests'), 'run_*.ps1', TSearchOption.soAllDirectories);
@@ -360,7 +360,7 @@ begin
           for var PF: string in TDirectory.GetFiles(AreasDir, 'PARITY.tsv', TSearchOption.soAllDirectories) do
             for var PL: string in TFile.ReadAllLines(PF) do
             begin
-              var M: TMatch:= TRegEx.Match(PL, '^autotest__(run_[A-Za-z0-9_]+)\t');
+              var M: TMatch:= TRegEx.Match(PL, '^autotest__(run_[A-Za-z0-9_]+)\t');  // dl:ok regex-created-in-loop@6fed -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
               if M.Success and not Live.ContainsKey(LowerCase(M.Groups[1].Value)) then Twinned.AddOrSetValue(LowerCase(M.Groups[1].Value), True);
             end;
         var Num: Integer:= WithResolved + Twinned.Count;
@@ -383,7 +383,7 @@ begin
         var Ok: Boolean:= TFile.Exists(Full) and (not HasNewest or not IsOlder(Full, Newest));
         if SameText(Rel, REL_DBG) then OldDbg:= OldDbg and Ok
         else if SameText(Rel, REL_DEP) then OldDep:= OldDep and Ok
-        else if not Ok then OtherBad:= OtherBad + ' ' + Rel;
+        else if not Ok then OtherBad:= OtherBad + ' ' + Rel;  // dl:ok concat-in-loop@e9d6 -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
       end;
       FRec.Add(ID_OTHER, OtherBad = '', OtherBad);
       var DbgP: string:= TPath.Combine(Repo, REL_DBG);
