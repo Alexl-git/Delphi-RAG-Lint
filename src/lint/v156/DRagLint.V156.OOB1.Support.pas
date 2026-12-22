@@ -133,6 +133,37 @@ begin
   end;
 end;
 
+{ The source lines of a file; nil when it cannot be read. }
+function ReadLinesOf(const APath: string): TArray<string>;
+begin
+  Result:= nil;
+  try
+    if TFile.Exists(APath) then Result:= TFile.ReadAllLines(APath);
+  except
+    on Exception do
+    Result:= nil;
+  end;
+end;
+
+{ True when the literal at (ALine, ACol) stands in an external clause: external 'x.dll' name 'Foo'. The clause is the text since
+  the last semicolon before the literal (at most two lines back); a literal of an unreadable file is kept. }
+function InExternalClause(const ALines: TArray<string>; ALine, ACol: Integer): Boolean;
+const
+  CLAUSE_LINES = 2;
+begin
+  Result:= False;
+  if not InRange(ALine, 1, Length(ALines)) then Exit;
+  var Clause: string:= Copy(ALines[ALine - 1], 1, ACol - 1);
+  var Back: Integer:= 1;
+  while (not Clause.Contains(';')) and (Back <= CLAUSE_LINES) and (ALine - Back >= 1) do
+  begin
+    Clause:= ALines[ALine - Back - 1] + ' ' + Clause;
+    Inc(Back);
+  end;
+  Clause:= Copy(Clause, LastDelimiter(';', Clause) + 1, MaxInt);
+  Result:= TRegEx.IsMatch(Clause, '\bexternal\b', [roIgnoreCase]);
+end;
+
 function RoutineHasAnonymous(const ALines: TArray<string>; AFromLine, AToLine: Integer): Boolean;
 begin
   Result:= True;  { unreadable source: not provable, stay silent }
@@ -278,9 +309,17 @@ begin
     begin
       var Path: string:= AStore.GetFilePath(FileId);
       if LowerCase(ExtractFileName(Path)).Contains('test') then Continue;
+      var Lines: TArray<string>:= nil;  // read when the file has a long literal
+      var LinesRead: Boolean:= False;
       for var L: TStringLiteral in AStore.GetLiteralsByKind(FileId, 'literal') do
       begin
         if (L.Source <> 'pas') or (Length(L.Text) < MIN_LITERAL_LEN) then Continue;
+        if not LinesRead then
+        begin
+          Lines:= ReadLinesOf(Path);
+          LinesRead:= True;
+        end;
+        if InExternalClause(Lines, L.StartLine, L.StartCol) then Continue;
         var N: Integer;
         if not Counts.TryGetValue(L.Text, N) then N:= 0;
         Counts.AddOrSetValue(L.Text, N + 1);

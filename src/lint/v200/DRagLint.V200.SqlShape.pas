@@ -153,7 +153,9 @@ const
   LONG_KEYWORD = 4;        // a shorter left word is too often the start of an ordinary name
   NULL_WORD = 'NULL';
   FORMAT_SPEC = '^%(\d+:)?-?(\d+|\*)?(\.(\d+|\*))?[sduefgnmxpSDUEFGNMXP]';
-  QUOTED_SPEC = '^%(\d+:)?[sd](?![A-Za-z])';  // the same inside a quoted pattern: '%s%%', not '%smith'
+  HOLE_SHOWN = '<expr>';  // how a computed part of a pattern reads in a message
+  KEY_COLUMN = '(^|_)(id|key|pk|guid|uuid)$';  // a column name that stands for an indexed key
+  QUOTED_SPEC ='^%(\d+:)?[sd](?![A-Za-z])';  // the same inside a quoted pattern: '%s%%', not '%smith'
 
   PAIRS: array[0..9] of string = ('<>', '!=', '^=', '~=', '<=', '>=', '||', '::', ':=', '=>');
   EQUALITY: array[0..4] of string = ('=', '<>', '!=', '^=', '~=');
@@ -469,15 +471,64 @@ begin
   if Result then AIssue:= Issue(sikInsertNoColumns, TokenAt(ATokens, Verb), Table, AnsiDequotedStr(Table.Text, '"'));
 end;
 
-{ LIKE '%x'. '%s' may be a Format place holder and NOT LIKE never uses an index: both are silent. }
+{ id = :id: a key column compared for equality with a parameter, a number or a text. }
+function IsKeyEquality(const ATokens: TSqlTokens; AEq: Integer): Boolean;
+begin
+  var Column: TSqlToken:= TokenAt(ATokens, AEq - 1);
+  var Value : TSqlToken:= TokenAt(ATokens, AEq + 1);
+  Result:= (Column.Kind in [stkWord, stkQuoted]) and (Value.Kind in [stkParam, stkNumber, stkString])
+    and TRegEx.IsMatch(AnsiDequotedStr(Column.Text, '"'), KEY_COLUMN, [roIgnoreCase]);
+end;
+
+{ A key column AND-ed with the LIKE (same WHERE group, no OR between): the key narrows the rows, so the wildcard scans few. }
+function KeyEqualityBeside(const ATokens: TSqlTokens; ALike: Integer): Boolean;
+begin
+  Result:= False;
+  var Depth: Integer:= 0;
+  for var I: Integer:= ALike - 1 downto 0 do  // back to the start of the group
+  begin
+    var Token: TSqlToken:= TokenAt(ATokens, I);
+    if Token.IsSymbol(')') then Inc(Depth)
+    else if Token.IsSymbol('(') then
+    begin
+      if Depth = 0 then Break;
+      Dec(Depth);
+    end
+    else if Depth = 0 then
+    begin
+      if Token.IsWord('OR') then Exit(False);
+      if Token.IsWord('WHERE') then Break;
+      if Token.IsSymbol('=') and IsKeyEquality(ATokens, I) then Exit(True);
+    end;
+  end;
+  Depth:= 0;
+  for var I: Integer:= ALike + 1 to High(ATokens) do  // forward to the end of the group
+  begin
+    var Token: TSqlToken:= TokenAt(ATokens, I);
+    if Token.IsSymbol('(') then Inc(Depth)
+    else if Token.IsSymbol(')') then
+    begin
+      if Depth = 0 then Break;
+      Dec(Depth);
+    end
+    else if Depth = 0 then
+    begin
+      if InWords(Token, ['OR', 'GROUP', 'ORDER', 'HAVING', 'UNION']) then Break;
+      if Token.IsSymbol('=') and IsKeyEquality(ATokens, I) then Exit(True);
+    end;
+  end;
+end;
+
+{ LIKE '%x'. '%s' may be a Format place holder, NOT LIKE never uses an index and a key equality AND-ed beside it narrows the scan: all silent. }
 function LeadingWildcard(const ATokens: TSqlTokens; ALike: Integer; out AIssue: TSqlIssue): Boolean;
 begin
   AIssue:= Default(TSqlIssue);
   var Value: TSqlToken:= TokenAt(ATokens, ALike + 1);
   if TokenAt(ATokens, ALike - 1).IsWord('NOT') or (Value.Kind <> stkString) then Exit(False);
+  if KeyEqualityBeside(ATokens, ALike) then Exit(False);
   var Pattern: string:= Copy(Value.Text, PAIR, MaxInt);
   Result:= Pattern.StartsWith('%') and (not TRegEx.IsMatch(Pattern, QUOTED_SPEC));
-  if Result then AIssue:= Issue(sikLeadingWildcard, TokenAt(ATokens, ALike), Value, Value.Text);
+  if Result then AIssue:= Issue(sikLeadingWildcard, TokenAt(ATokens, ALike), Value, Value.Text.Replace(SQL_HOLE, HOLE_SHOWN));
 end;
 { The check the word at AAt asks for. }
 function IssueAt(const ATokens: TSqlTokens; AAt: Integer; out AIssue: TSqlIssue): Boolean;

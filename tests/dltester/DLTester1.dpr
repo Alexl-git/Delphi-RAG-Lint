@@ -604,6 +604,7 @@ uses
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220r22b in 'areas\v220r22b\DLT.Area.V220r22b.pas',
   DLT.Area.V220r22d in 'areas\v220r22d\DLT.Area.V220r22d.pas',
+  DLT.Area.V230sqllike23 in 'areas\v230sqllike23\DLT.Area.V230sqllike23.pas',
   DLT.V220r22d.ListElement in 'areas\v220r22d\DLT.V220r22d.ListElement.pas',
   DLT.Area.V220r22e in 'areas\v220r22e\DLT.Area.V220r22e.pas',
   DLT.Area.V220lsps2 in 'areas\v220lsps2\DLT.Area.V220lsps2.pas',
