@@ -252,6 +252,7 @@
   "float-equality-comparison": {"type": "reliability"},
   "float-loop-counter": {"type": "reliability"},
   "for-bound-modified-in-body": {"type": "reliability"},
+  "for-reversed-bounds": {"type": "reliability"},
   "foreign-form-control-access": {"type": "maintainability"},
   "form-access-before-create": {"type": "reliability"},
   "form-autocreate-and-manual": {"type": "reliability"},

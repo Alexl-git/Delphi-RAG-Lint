@@ -1,0 +1,8 @@
+{
+  "id": "for-reversed-bounds",
+  "severity": "warning",
+  "category": "bug-patterns",
+  "enabled": false,
+  "message": "Ascending 'to' loop whose start is not below its end (for I := Count - 1 to 0, for I := 10 to 1) -- the body runs zero times or once; 'downto' was meant. OFF by default.",
+  "warn_capture": "warn"
+}

@@ -677,6 +677,7 @@ uses
   DLT.Area.V230taint23 in 'areas\v230taint23\DLT.Area.V230taint23.pas',
   DLT.V230taint23.ArgvQuote in 'areas\v230taint23\DLT.V230taint23.ArgvQuote.pas',
   DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas';
+  DLT.Area.V230forreverse23 in 'areas\v230forreverse23\DLT.Area.V230forreverse23.pas';
 
 const
   EXIT_FAILED = 1;
