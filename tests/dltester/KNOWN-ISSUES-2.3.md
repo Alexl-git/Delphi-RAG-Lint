@@ -13,6 +13,7 @@ a 2.3 defect or a stale pin. What is still red is listed here with its date and 
 | v230sha2x23 S1 | positive control 0 in exe mode | The test reads in-process counters; it now runs the engine in process (RunInProc). |
 | v210r22 HelpGuard | 3 new params without help text | `document --library-db`, `lsp-stats --library-db`, `typefacts --sites-file` added to help-gaps.txt (same 2.3-tail practice as INT22B's +54). |
 | t4e2 FeaturegenTests | Help.FrozenBannerPreserved | The 2.3 `document` help line (`--library-db` accepted and ignored) re-frozen in help-verb-reference-1.33.0.txt. |
+| t4cs5 resolver guard (after RTLFACTS23) | PurityStage is resolve surface; hash 80d12234 -> 951e1a7c | Hash-only re-pin in the same unreleased 2.3.0 resolver (resolver-version.baseline history line). t4cs5 275/275, callresolve 1170, t4cs2, t4cs4, v231rtlfacts23, v230puritywit, v230tsfacts23 green. |
 | t2g1, t4as5, t4gs3, t220psfhelp, t170l, t4fs4, v1691mergeproxy, v170proxytwins2, v210r21, v220d01, v220lsps01, v220lsps1t, v220lsps8, v230repoanchor23, v230tfsites23, t4e6 | red in the full run | Green on re-run (INT23D tail fixes ea1bf871f, stub + switch prepared, load). |
 
 ## Still red
