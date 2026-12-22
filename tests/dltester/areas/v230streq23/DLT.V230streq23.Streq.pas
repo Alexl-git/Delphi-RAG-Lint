@@ -108,4 +108,4 @@ initialization
   TC4Registry.Add('V230streq23Check', ['index', 'seq_casenorm', 'seq_const', 'seq_assert', 'seq_control', 'seq_member']);
   TDUnitX.RegisterTestFixture(TDLTV230streq23StreqTest);
 
-end.
+end.

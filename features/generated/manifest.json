@@ -48823,6 +48823,26 @@
         "wikiAnchor": "createprocess-readonly-commandline"
       },
       {
+        "id": "rule.credential-compared-to-literal",
+        "title": "credential-compared-to-literal",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Hard-coded credential check (CWE-798) -- a password / secret / PIN / token value is compared to a string literal; the secret ships in the... (security, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule credential-compared-to-literal"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "credential-compared-to-literal"
+      },
+      {
         "id": "rule.credential-exposure",
         "title": "credential-exposure",
         "group": "linting",
@@ -51203,6 +51223,26 @@
         "wikiAnchor": "epsilon-compare-without-abs"
       },
       {
+        "id": "rule.epsilon-too-small",
+        "title": "epsilon-too-small",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Float comparison Abs(A - B) < epsilon with an epsilon at or below 1E-300 (MinDouble, 5E-324) -- never true for real values (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule epsilon-too-small"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "epsilon-too-small"
+      },
+      {
         "id": "rule.equals-constant-result",
         "title": "equals-constant-result",
         "group": "linting",
@@ -52063,6 +52103,26 @@
         "wikiAnchor": "for-bound-modified-in-body"
       },
       {
+        "id": "rule.for-reversed-bounds",
+        "title": "for-reversed-bounds",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Ascending 'to' loop whose start is not below its end (for I := Count - 1 to 0, for I := 10 to 1) -- the body runs zero times or once;... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule for-reversed-bounds"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "for-reversed-bounds"
+      },
+      {
         "id": "rule.foreign-form-control-access",
         "title": "foreign-form-control-access",
         "group": "linting",
@@ -52241,6 +52301,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "format-argument-count"
+      },
+      {
+        "id": "rule.format-specifier-invalid",
+        "title": "format-specifier-invalid",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time (bug-patterns, error)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule format-specifier-invalid"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "format-specifier-invalid"
       },
       {
         "id": "rule.format-specifier-type-mismatch",
@@ -53303,6 +53383,26 @@
         "wikiAnchor": "inconsistent-lock-protection"
       },
       {
+        "id": "rule.index-before-bounds-check",
+        "title": "index-before-bounds-check",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "The element access comes before the test that bounds its index in this and/or chain -- put the bound test first (it short-circuits le... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule index-before-bounds-check"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "index-before-bounds-check"
+      },
+      {
         "id": "rule.index-loop-to-for-in",
         "title": "index-loop-to-for-in",
         "group": "linting",
@@ -53921,6 +54021,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "kdf-low-iterations"
+      },
+      {
+        "id": "rule.label-accelerator-without-focuscontrol",
+        "title": "label-accelerator-without-focuscontrol",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "A label caption has an accelerator (&Name) but no FocusControl -- Alt+letter does nothing (bug-patterns, info)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule label-accelerator-without-focuscontrol"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "label-accelerator-without-focuscontrol"
       },
       {
         "id": "rule.large-magic-number",
@@ -55543,6 +55663,26 @@
         "wikiAnchor": "nil-returning-call-dereferenced"
       },
       {
+        "id": "rule.nil-test-does-not-leave",
+        "title": "nil-test-does-not-leave",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Reference tested for nil, the branch does not leave, and it is dereferenced after (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule nil-test-does-not-leave"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "nil-test-does-not-leave"
+      },
+      {
         "id": "rule.nonminimal-bool",
         "title": "nonminimal-bool",
         "group": "linting",
@@ -57103,6 +57243,26 @@
         "wikiAnchor": "referenced-never-set"
       },
       {
+        "id": "rule.regex-class-suspicious-range",
+        "title": "regex-class-suspicious-range",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Regular-expression character-class range spans characters of different kinds ([A-z], [a-Z], [+-.]) -- it silently matches punctuation... (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule regex-class-suspicious-range"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "regex-class-suspicious-range"
+      },
+      {
         "id": "rule.regex-created-in-loop",
         "title": "regex-created-in-loop",
         "group": "linting",
@@ -58081,6 +58241,26 @@
         "audience": "both",
         "parent": "lint-rules",
         "wikiAnchor": "schema-unknown-column"
+      },
+      {
+        "id": "rule.screen-cursor-not-restored",
+        "title": "screen-cursor-not-restored",
+        "group": "linting",
+        "owner": "ENGINE",
+        "status": "shipped",
+        "since": "0.2.0-alpha",
+        "summary": "Screen.Cursor set to a busy cursor and not restored in a finally: an exception or Exit leaves the hourglass on (bug-patterns, warning)",
+        "wikiPage": "rules",
+        "surfaces": [
+          {
+            "type": "cli",
+            "verb": "lint",
+            "example": "drag-lint lint <file.pas> --rule screen-cursor-not-restored"
+          }
+        ],
+        "audience": "both",
+        "parent": "lint-rules",
+        "wikiAnchor": "screen-cursor-not-restored"
       },
       {
         "id": "rule.secret-in-config-file",

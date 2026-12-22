@@ -721,6 +721,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [cors-allow-any-origin](rules#cors-allow-any-origin) -- security, warning
 * [create-inside-try](rules#create-inside-try) -- resource-lifetime, warning, fixable
 * [createprocess-readonly-commandline](rules#createprocess-readonly-commandline) -- bug-patterns, warning
+* [credential-compared-to-literal](rules#credential-compared-to-literal) -- security, warning
 * [credential-exposure](rules#credential-exposure) -- security, warning
 * [credential-in-url-or-header](rules#credential-in-url-or-header) -- security, warning
 * [criticalsection-not-released](rules#criticalsection-not-released) -- bug-patterns, error, fixable
@@ -840,6 +841,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [enum-raw-literal](rules#enum-raw-literal) -- bug-patterns, hint
 * [enum-read-inside-with](rules#enum-read-inside-with) -- bug-patterns, warning
 * [epsilon-compare-without-abs](rules#epsilon-compare-without-abs) -- bug-patterns, warning
+* [epsilon-too-small](rules#epsilon-too-small) -- bug-patterns, warning
 * [equals-constant-result](rules#equals-constant-result) -- bug-patterns, warning
 * [equals-unrelated-types](rules#equals-unrelated-types) -- bug-patterns, warning
 * [equals-without-gethashcode](rules#equals-without-gethashcode) -- bug-patterns, warning
@@ -883,6 +885,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [float-equality-comparison](rules#float-equality-comparison) -- bug-patterns, warning, fixable
 * [float-loop-counter](rules#float-loop-counter) -- bug-patterns, warning
 * [for-bound-modified-in-body](rules#for-bound-modified-in-body) -- bug-patterns, warning
+* [for-reversed-bounds](rules#for-reversed-bounds) -- bug-patterns, warning
 * [foreign-form-control-access](rules#foreign-form-control-access) -- structure, hint
 * [form-access-before-create](rules#form-access-before-create) -- bug-patterns, warning
 * [form-autocreate-and-manual](rules#form-autocreate-and-manual) -- bug-patterns, warning
@@ -892,6 +895,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [form-object-without-field](rules#form-object-without-field) -- bug-patterns, hint
 * [form-resource-missing](rules#form-resource-missing) -- bug-patterns, warning
 * [format-argument-count](rules#format-argument-count) -- bug-patterns, error
+* [format-specifier-invalid](rules#format-specifier-invalid) -- bug-patterns, error
 * [format-specifier-type-mismatch](rules#format-specifier-type-mismatch) -- bug-patterns, error
 * [format-string-not-formatted](rules#format-string-not-formatted) -- bug-patterns, info, fixable
 * [free-of-owned-item](rules#free-of-owned-item) -- resource-lifetime, warning
@@ -945,6 +949,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [implicit-ansi-string-conversion](rules#implicit-ansi-string-conversion) -- bug-patterns, warning
 * [implicit-package-import](rules#implicit-package-import) -- structure, warning
 * [inconsistent-lock-protection](rules#inconsistent-lock-protection) -- bug-patterns, warning
+* [index-before-bounds-check](rules#index-before-bounds-check) -- bug-patterns, warning
 * [index-loop-to-for-in](rules#index-loop-to-for-in) -- modernize, hint, fixable
 * [index-possibly-out-of-range](rules#index-possibly-out-of-range) -- bug-patterns, warning, fixable
 * [indexof-result-unchecked](rules#indexof-result-unchecked) -- bug-patterns, warning
@@ -976,6 +981,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [is-not-operator](rules#is-not-operator) -- modernize, hint, fixable
 * [is-prefix-not-boolean](rules#is-prefix-not-boolean) -- naming, info
 * [kdf-low-iterations](rules#kdf-low-iterations) -- security, warning
+* [label-accelerator-without-focuscontrol](rules#label-accelerator-without-focuscontrol) -- bug-patterns, info
 * [large-magic-number](rules#large-magic-number) -- bug-patterns, info, fixable
 * [large-stack-local](rules#large-stack-local) -- complexity, info
 * [layering-violation](rules#layering-violation) -- project-wide, warning
@@ -1057,6 +1063,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [nil-check-wrong-variable](rules#nil-check-wrong-variable) -- bug-patterns, warning
 * [nil-comparison](rules#nil-comparison) -- bug-patterns, info, fixable
 * [nil-returning-call-dereferenced](rules#nil-returning-call-dereferenced) -- bug-patterns, warning
+* [nil-test-does-not-leave](rules#nil-test-does-not-leave) -- bug-patterns, warning
 * [nonminimal-bool](rules#nonminimal-bool) -- dead-code, info, fixable
 * [noreturn-contract](rules#noreturn-contract) -- bug-patterns, warning
 * [not-assigned-interface](rules#not-assigned-interface) -- data-flow, warning
@@ -1135,6 +1142,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [redundant-not-not](rules#redundant-not-not) -- dead-code, info, fixable
 * [redundant-parentheses](rules#redundant-parentheses) -- dead-code, hint, fixable
 * [referenced-never-set](rules#referenced-never-set) -- dead-code, warning
+* [regex-class-suspicious-range](rules#regex-class-suspicious-range) -- bug-patterns, warning
 * [regex-created-in-loop](rules#regex-created-in-loop) -- refactoring, hint
 * [regex-redos-literal](rules#regex-redos-literal) -- security, warning
 * [registry-hklm-write](rules#registry-hklm-write) -- platform, info
@@ -1184,6 +1192,7 @@ One line per rule, linking the rule reference. Counts: see [Features](Features#l
 * [schema-required-not-set](rules#schema-required-not-set) -- project-wide, warning
 * [schema-type-mismatch](rules#schema-type-mismatch) -- project-wide, warning
 * [schema-unknown-column](rules#schema-unknown-column) -- project-wide, warning
+* [screen-cursor-not-restored](rules#screen-cursor-not-restored) -- bug-patterns, warning
 * [secret-in-config-file](rules#secret-in-config-file) -- security, warning
 * [secret-literal-value](rules#secret-literal-value) -- security, warning
 * [secret-read-not-decrypted](rules#secret-read-not-decrypted) -- security, warning

@@ -15,7 +15,7 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (731 lint rules, 545 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (740 lint rules, 546 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -227,6 +227,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | Find by meaning / doc prose (name unknown)? | `drag-lint query --concept "<words>" --db <db>` |
 | Which files reference unit `U`? | `drag-lint query unit-usage --unit U --db <db>` |
 | Which database covers this file? | `drag-lint resolve-dbs --in <U.pas>` |
+| Re-hash a stale review marker? | `drag-lint allow <U.pas> --fix-line <L> --fix-rule review-marker-stale --apply` |
 | What is wrong with this file? | `drag-lint lint <U.pas>` |
 | ...with the whole project? | `drag-lint lint-all --db <db>` |
 | ...only on what changed since a revision? | `drag-lint lint-all --db <db> --changed-since <rev>` (git or hg; refuses with exit 2 instead of guessing: unknown revision, no working copy) |
@@ -967,7 +968,7 @@ be written and writes nothing. This verb replaces `Register-DragLintProtocol.ps1
 |---|---:|---|
 | [Indexing](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#indexing) | 22 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#indexing) |
 | [Search and navigation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#search-and-navigation) | 41 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#search-and-navigation) |
-| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 146 (+ 732 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
+| [Linting](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#linting) | 147 (+ 740 rules, 166 fixable) | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#linting) |
 | [Documentation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#documentation) | 14 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#documentation) |
 | [Refactoring and code generation](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#refactoring-and-code-generation) | 31 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#refactoring-and-code-generation) |
 | [Component conversion](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Features#component-conversion) | 26 | [Quick Help](https://github.com/Alexl-git/Delphi-RAG-Lint/wiki/Quick-Help#component-conversion) |
@@ -1180,7 +1181,7 @@ Win64 build.
 
 #### Lint
 
-**731 rules across 22 categories -- 576 built-in + 155 external `.scm`, 545
+**740 rules across 22 categories -- 582 built-in + 158 external `.scm`, 546
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1504,11 +1505,11 @@ CLI-only verbs).
 | `datamodule_split_plan` | How a data module would split into smaller ones, plan only (2.1); `name`, `threshold`: the JSON of `datamodule split --plan --json` |
 | `datamodule_split_preview` | Preview moving one part of a data module into a new module (plan only, never applies; 2.2); `name`, `part`, `project`, `threshold`: the refactor-preview/1 JSON of `datamodule split --part N --preview-json` |
 
-### Lint rule pack (732 rules)
+### Lint rule pack (740 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **731 rules across 22 categories -- 576
-built-in and 155 external `.scm`, 545 enabled by default, and 161 with an
+external `.scm`). Today: **740 rules across 22 categories -- 582
+built-in and 158 external `.scm`, 546 enabled by default, and 166 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 
 | Rule id | Severity | Description |

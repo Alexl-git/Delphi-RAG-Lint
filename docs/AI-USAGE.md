@@ -83,6 +83,7 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
 | Find by meaning / doc prose (name unknown)? | `drag-lint query --concept "<words>" --db <db>` |
 | Which files reference unit `U`? | `drag-lint query unit-usage --unit U --db <db>` |
 | Which database covers this file? | `drag-lint resolve-dbs --in <U.pas>` |
+| Re-hash a stale review marker? | `drag-lint allow <U.pas> --fix-line <L> --fix-rule review-marker-stale --apply` |
 | What is wrong with this file? | `drag-lint lint <U.pas>` |
 | ...with the whole project? | `drag-lint lint-all --db <db>` (`--library-db <lib>|none` names the library; a missing file refuses) |
 | ...only on what changed since a revision? | `drag-lint lint-all --db <db> --changed-since <rev>` (git or hg; refuses with exit 2 instead of guessing: unknown revision, no working copy) |
