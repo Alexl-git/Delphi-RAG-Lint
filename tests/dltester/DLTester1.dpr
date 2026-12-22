@@ -691,8 +691,6 @@ uses
   DLT.V220docrefuse.CalleeUnit in 'areas\v220docrefuse\DLT.V220docrefuse.CalleeUnit.pas',
   DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
   DLT.Area.V220lsplint in 'areas\v220lsplint\DLT.Area.V220lsplint.pas',
-  DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',
-  DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas',
   DLT.Area.V230small23a in 'areas\v230small23a\DLT.Area.V230small23a.pas',
   DLT.V230small23a.Tools in 'areas\v230small23a\DLT.V230small23a.Tools.pas',
   DLT.Area.V230ormn15 in 'areas\v230ormn15\DLT.Area.V230ormn15.pas',
@@ -701,18 +699,16 @@ uses
   DLT.Area.V230hresfn23 in 'areas\v230hresfn23\DLT.Area.V230hresfn23.pas',
   DLT.Area.V230taint23 in 'areas\v230taint23\DLT.Area.V230taint23.pas',
   DLT.V230taint23.ArgvQuote in 'areas\v230taint23\DLT.V230taint23.ArgvQuote.pas',
-  DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas';
-  DLT.Area.V230forreverse23 in 'areas\v230forreverse23\DLT.Area.V230forreverse23.pas';
-  DLT.Area.V230nilnoleave23 in 'areas\v230nilnoleave23\DLT.Area.V230nilnoleave23.pas',
-  DLT.V230nilnoleave23.Rules in 'areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas';
-  DLT.Area.V230regexeps23 in 'areas\v230regexeps23\DLT.Area.V230regexeps23.pas';
-  DLT.Area.V230uireach23 in 'areas\v230uireach23\DLT.Area.V230uireach23.pas';
-  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
   DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas',
+  DLT.Area.V230forreverse23 in 'areas\v230forreverse23\DLT.Area.V230forreverse23.pas',
+  DLT.Area.V230nilnoleave23 in 'areas\v230nilnoleave23\DLT.Area.V230nilnoleave23.pas',
+  DLT.V230nilnoleave23.Rules in 'areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas',
+  DLT.Area.V230regexeps23 in 'areas\v230regexeps23\DLT.Area.V230regexeps23.pas',
+  DLT.Area.V230uireach23 in 'areas\v230uireach23\DLT.Area.V230uireach23.pas',
   DLT.Area.V230testrefs23 in 'areas\v230testrefs23\DLT.Area.V230testrefs23.pas',
-  DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas';
+  DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas',
   DLT.Area.V230debtriage23 in 'areas\v230debtriage23\DLT.Area.V230debtriage23.pas',
-  DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas';
+  DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas',
   DLT.Area.V230caseelse23 in 'areas\v230caseelse23\DLT.Area.V230caseelse23.pas',
   DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas';
 

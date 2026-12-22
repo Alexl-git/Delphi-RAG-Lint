@@ -774,7 +774,7 @@ type
       /// </remarks>
       class function CheckLoopAtMostOnce(const AFile: string): TArray<TLintFinding>;
       /// <summary>Checks a Format('literal', [literals]) call for two faults: the conversion
-      /// specifier count not matching the argument count (format-argument-count), a malformed conversion in the literal (format-specifier-invalid: %q, a trailing %, %-, %.d), and a literal
+      /// specifier count not matching the argument count (format-argument-count), a malformed conversion in the literal (format-specifier-invalid: %q, a trailing %, %-; '%.d' is precision 0 and valid), and a literal
       /// argument whose type is incompatible with its specifier family (format-specifier-type-mismatch).</summary>
       /// <param name="AFile">Path to the .pas source file to analyse.</param>
       /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
@@ -9232,9 +9232,8 @@ var
       begin
         Inc(J);
         if (J <= Length(Body)) and (Body[J] = '*') then Inc(J)
-        else if (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) then
-          while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J)
-        else Exit(Copy(Body, I, J - I + 1));  { '.' with no precision }
+        else  { INT23F ruling: '.' with no digits is precision 0 -- Delphi's Format accepts '%.d' }
+          while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
       end;
       if (J > Length(Body)) or (not CharInSet(Body[J], TYPES)) then Exit(Copy(Body, I, J - I + 1));
       I:= J + 1;

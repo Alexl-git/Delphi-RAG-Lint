@@ -1,6 +1,6 @@
 unit HardcodedStringV230Exc;
 
-{ v230 HARDSTR23: in a UI unit a literal passed straight to an exception constructor is silent; UI text still fires. }
+{ v230 HARDSTR23: in a UI unit a literal passed to an exception constructor still fires (INT23F: the raise E*.Create exemption is held for the owner; message classes carry UI text), like UI text. }
 
 interface
 

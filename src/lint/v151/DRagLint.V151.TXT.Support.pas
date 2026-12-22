@@ -541,9 +541,6 @@ begin
   if (Length(ASegs) < 2) or not StartsText('Create', ASegs[High(ASegs)]) then Exit;
   for I:= Low(CDevExceptions) to High(CDevExceptions) do
     if SameText(ASegs[High(ASegs) - 1], CDevExceptions[I]) then Exit(True);
-  { v230 HARDSTR23: any exception class (Exception, E + upper-case name) named before the Create* call. }
-  Result:= SameText(ASegs[High(ASegs) - 1], 'Exception')
-    or ((Length(ASegs[High(ASegs) - 1]) > 1) and (ASegs[High(ASegs) - 1][1] = 'E') and ASegs[High(ASegs) - 1][2].IsUpper);
 end;
 
 { Q19 (1.52.2): a receiver segment that names a logger (FLog, Logger, AppLog, CodeSite). }

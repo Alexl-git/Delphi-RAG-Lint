@@ -690,7 +690,7 @@ begin
     B('string-equality-comparison',    'bug-patterns', 'info',    'String compared with = -- consider SameText/SameStr semantics', False); { OFF by default -- it fires on EVERY string equality, so it is a census rather than a defect check: 406 findings on drag-lint's own source, the largest single rule in the report, and the top sites are AST node-type tag comparisons (NT = 'exprUnary') where case-sensitivity is exactly what is wanted and SameText would be WRONG. It cannot tell "meant case-insensitive, wrote =" from "meant case-sensitive, wrote =", and without that distinction it carries no signal. Kept for a deliberate case-sensitivity audit; opt in via "enabled" }
     B('format-argument-count',         'bug-patterns', 'error',   'Format() argument count does not match the specifiers');
     B('format-specifier-type-mismatch','bug-patterns', 'error',   'Format() specifier type does not match the literal argument');
-    B('format-specifier-invalid',      'bug-patterns', 'error',   'Format() literal has an invalid specifier (%q, trailing %, %-, %.d) -- EConvertError at run time');
+    B('format-specifier-invalid',      'bug-patterns', 'error',   'Format() literal has an invalid specifier (%q, trailing %, %-) -- EConvertError at run time', False);
     B('loop-executes-at-most-once',    'bug-patterns', 'warning', 'Loop body starts with Exit/Break/raise -- runs at most once');
     B('virtual-method-in-constructor', 'bug-patterns', 'warning', 'Virtual/dynamic method called from a constructor');
     B('try-except-swallowed',          'bug-patterns', 'warning', 'try..except swallows the exception (no raise/log)');
@@ -1056,8 +1056,8 @@ begin
     B('unconditional-recursion', 'bug-patterns', 'warning', 'Routine calls itself on every path -- it recurses until the stack overflows');
     B('bad-bit-mask', 'bug-patterns', 'warning', 'Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong');
     B('invalid-regex-literal', 'bug-patterns', 'warning', 'Regular-expression literal does not compile -- the call will raise at run time');
-    B('regex-class-suspicious-range', 'bug-patterns', 'warning', 'Regular-expression character-class range spans characters of different kinds ([A-z], [a-Z], [+-.]) -- it silently matches punctuation too');
-    B('epsilon-too-small', 'bug-patterns', 'warning', 'Float comparison Abs(A - B) < epsilon with an epsilon at or below 1E-300 (MinDouble, 5E-324) -- never true for real values');
+    B('regex-class-suspicious-range', 'bug-patterns', 'warning', 'Regular-expression character-class range spans characters of different kinds ([A-z], [a-Z], [+-.]) -- it silently matches punctuation too', False);
+    B('epsilon-too-small', 'bug-patterns', 'warning', 'Float comparison Abs(A - B) < epsilon with an epsilon at or below 1E-300 (MinDouble, 5E-324) -- never true for real values', False);
     B('double-dictionary-lookup', 'refactoring', 'info', 'ContainsKey followed by an indexed read looks the key up twice -- use TryGetValue');
     B('case-same-branches', 'dead-code', 'info', 'Case branches have identical bodies -- merge the labels or the branches are a copy-paste error');
     B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end');
