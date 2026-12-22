@@ -61,19 +61,19 @@ begin
     TFile.WriteAllText(TPath.Combine(Dir, 'AncestryNameCollisionTests.dpr'), Text.Replace('''..\src\', '''' + TDLPaths.Repo('src') + '\'), TEncoding.ASCII);
     var B: TDLProcResult:= TT4eDcc.Dcc64(Dir, 'AncestryNameCollisionTests.dpr', TT4e6.CliDccArgs);
     var Built: Boolean:= B.StdOut.Contains('BUILD_EXITCODE=0');
-    FRec.Add('the harness compiles (dcc64)', Built, TrimRight(Copy(B.StdOut, 1, 400)));
+    FRec.Add('the harness compiles (dcc64)', Built, TrimRight(Copy(B.StdOut, 1, 400)));  // dl:ok large-magic-number@6d56 -- test code: size/timeout literal used once in this check, a named constant adds nothing
     var Out: string:= '';
     var Code: Integer:= -1;
     if Built then
     begin
       TT4e6.CopyTreeSitterDlls(TPath.Combine(Dir, 'bin'));
-      var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(Dir, 'bin\AncestryNameCollisionTests.exe'), [], TPath.Combine(Dir, 'bin'), 120000);
+      var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(Dir, 'bin\AncestryNameCollisionTests.exe'), [], TPath.Combine(Dir, 'bin'), 120000);  // dl:ok large-magic-number@80ab -- test code: size/timeout literal used once in this check, a named constant adds nothing
       Out:= R.StdOut;
       Code:= R.ExitCode;
     end;
     for var Id: string in CheckIds do
       if (Id <> 'the harness compiles (dcc64)') and not Id.StartsWith('the harness exits') then
-        FRec.Add(Id, TRegEx.IsMatch(Out, '(?m)^PASS\s+' + TRegEx.Escape(Id) + '\s*$'), Copy(Out, 1, 400));
+        FRec.Add(Id, TRegEx.IsMatch(Out, '(?m)^PASS\s+' + TRegEx.Escape(Id) + '\s*$'), Copy(Out, 1, 400));  // dl:ok large-magic-number@37c3 -- test code: size/timeout literal used once in this check, a named constant adds nothing
     FRec.Add('the harness exits 0 with a summary line of 0 failed', (Code = 0) and TRegEx.IsMatch(Out, '(\d+) passed, 0 failed'), 'exit=' + IntToStr(Code));
   finally
     Fx.Free;
