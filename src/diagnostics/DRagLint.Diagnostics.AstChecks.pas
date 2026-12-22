@@ -3534,14 +3534,15 @@ var
              or EndsText('.ToUpper', Head) or EndsText('.ToLower', Head)
              or EndsText('.ToUpperInvariant', Head) or EndsText('.ToLowerInvariant', Head);
   end;
-  { 2.3 STREQ23: an identifier written as a named tag constant (RESOLVED_BY_CALL, N_IDENT): at least two characters, only
+  { 2.3 STREQ23: an identifier written as a named tag constant (RESOLVED_BY_CALL, N_IDENT): at least 4 characters or an underscore, only
     A-Z / 0-9 / underscore, starting with a letter. A constant's value is exact by design, so SameText is not wanted. }
   function OperandIsNamedConst(const N: TTSNode): Boolean;
   begin
     Result:= False;
     if N.IsNull or (N.NodeType <> 'identifier') then Exit;
     var Txt: string:= Trim(NodeStr(N));
-    if (Length(Txt) < 2) or not CharInSet(Txt[1], ['A'..'Z']) then Exit;
+    if (Length(Txt) < 4) and (Pos('_', Txt) = 0) then Exit;  // S1 / S2 are variables, not tag constants
+    if not CharInSet(Txt[1], ['A'..'Z']) then Exit;
     for var C in Txt do
       if not CharInSet(C, ['A'..'Z', '0'..'9', '_']) then Exit;
     Result:= True;

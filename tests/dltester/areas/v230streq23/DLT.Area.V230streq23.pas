@@ -7,6 +7,6 @@ interface
 implementation
 
 uses
-  DLT.V230streq23.RuleFps;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V230streq23.Streq;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
