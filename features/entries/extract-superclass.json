@@ -96,7 +96,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "5ad4d8b78e47d50345c5a5f55c83ea330912984e711f9cd2165deb9fb2c4ea32"
+    "build": "2.1.0",
+    "surfaceHash": "1e6614ccb9b7d7f0d626c7b42582648033a01be7b30c56405a81b4932895540d"
   }
 }
