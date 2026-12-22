@@ -339,6 +339,8 @@
   "interface-without-guid": {},
   "interfaced-object-nil-leak": {"cwe": ["CWE-401"], "cert": ["MEM31-C"]},
   "invalid-regex-literal": {},
+  "regex-class-suspicious-range": {},
+  "epsilon-too-small": {},
   "invisible-char": {"cwe": ["CWE-1007"], "weak": ["CWE-1007"]},
   "is-always-true": {"cwe": ["CWE-571"]},
   "is-never-true": {"cwe": ["CWE-570"]},

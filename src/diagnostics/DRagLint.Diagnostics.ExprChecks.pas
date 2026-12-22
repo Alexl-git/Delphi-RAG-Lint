@@ -290,14 +290,21 @@ begin
   end;
 end;
 
-{ Kind of a plain range endpoint: 1 digit, 2 upper, 3 lower, 4 punctuation, 0 other. }
+const
+  KIND_NONE  = 0;
+  KIND_DIGIT = 1;
+  KIND_UPPER = 2;
+  KIND_LOWER = 3;
+  KIND_PUNCT = 4;
+
+{ Kind of a plain range endpoint: digit, upper, lower, punctuation, or none. }
 function RangeEndKind(C: Char): Integer;
 begin
-  if CharInSet(C, ['0'..'9']) then Result:= 1
-  else if CharInSet(C, ['A'..'Z']) then Result:= 2
-  else if CharInSet(C, ['a'..'z']) then Result:= 3
-  else if (C > ' ') and (C < #127) then Result:= 4
-  else Result:= 0;
+  Result:= KIND_NONE;
+  if CharInSet(C, ['0'..'9']) then Result:= KIND_DIGIT
+  else if CharInSet(C, ['A'..'Z']) then Result:= KIND_UPPER
+  else if CharInSet(C, ['a'..'z']) then Result:= KIND_LOWER
+  else if CharInSet(C, [#33..#126]) then Result:= KIND_PUNCT;
 end;
 
 { True when a character-class range lo-hi spans characters the author did not mean: endpoints of
@@ -308,8 +315,8 @@ var
 begin
   KLo:= RangeEndKind(ALo);
   KHi:= RangeEndKind(AHi);
-  if (KLo = 0) or (KHi = 0) then Exit(False);
-  if (KLo = 4) and (KHi = 4) then Exit(not ((ALo = '!') and (AHi = '~')));
+  if (KLo = KIND_NONE) or (KHi = KIND_NONE) then Exit(False);
+  if (KLo = KIND_PUNCT) and (KHi = KIND_PUNCT) then Exit(not ((ALo = '!') and (AHi = '~')));
   Result:= KLo <> KHi;
 end;
 
@@ -348,7 +355,7 @@ begin
           if I = 0 then Exit;
           Inc(I, 2);
         end
-        else if LoOk and (APat[I] = '-') and (I < N) and (APat[I + 1] <> ']') and (APat[I + 1] <> '\') and (APat[I + 1] <> '[') then
+        else if LoOk and (APat[I] = '-') and (I < N) and (not CharInSet(APat[I + 1], [']', '\', '['])) then
         begin
           if RangeIsSuspicious(Lo, APat[I + 1]) then Exit(True);
           LoOk:= False;
@@ -452,6 +459,8 @@ var
     PatIdx, I, K: Integer;
   begin
     Result:= False;
+    AArg:= Default(TTSNode);
+    APat:= '';
     Ent:= N.ChildByField('entity');
     Args:= N.ChildByField('args');
     if Ent.IsNull or Args.IsNull then Exit;
@@ -493,8 +502,8 @@ var
     end;
     if Bad then
       EmitAt(Arg, 'invalid-regex-literal',
-        'Regular-expression literal does not compile; the call raises at run time', 'warning')
-    else if RegexHasSuspiciousRange(Pat) then
+        'Regular-expression literal does not compile; the call raises at run time', 'warning');
+    if RegexHasSuspiciousRange(Pat) then
       EmitAt(Arg, 'regex-class-suspicious-range',
         'Character-class range spans characters of different kinds (for example [A-z] also matches [ \ ] ^ _ and the backtick); write the ranges apart', 'warning');
   end;
@@ -504,14 +513,17 @@ var
   var
     Op, L, R: TTSNode;
     OpTxt: string;
+    Hit: Boolean;
   begin
     Op:= N.ChildByField('operator');
     if Op.IsNull then Exit;
     OpTxt:= Trim(NodeText(Op, Src));
     L:= Unparen(N.ChildByField('lhs'));
     R:= Unparen(N.ChildByField('rhs'));
-    if ((OpTxt = '<') or (OpTxt = '<=')) and IsAbsOfDifference(L, Src) and IsTinyEpsilon(R, Src)
-       or ((OpTxt = '>') or (OpTxt = '>=')) and IsAbsOfDifference(R, Src) and IsTinyEpsilon(L, Src) then
+    Hit:= False;
+    if (OpTxt = '<') or (OpTxt = '<=') then Hit:= IsAbsOfDifference(L, Src) and IsTinyEpsilon(R, Src)
+    else if (OpTxt = '>') or (OpTxt = '>=') then Hit:= IsAbsOfDifference(R, Src) and IsTinyEpsilon(L, Src);
+    if Hit then
       EmitAt(N, 'epsilon-too-small',
         'Comparison epsilon is smaller than any real difference, so the test is never true; use a tolerance such as 1E-9 (SameValue)', 'warning');
   end;

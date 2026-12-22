@@ -103,4 +103,7 @@ begin
     'end.']);
 end;
 
+initialization
+  TDUnitX.RegisterTestFixture(TDLV230RegexEpsTest);
+
 end.
