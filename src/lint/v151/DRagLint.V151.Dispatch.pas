@@ -291,6 +291,7 @@ uses
   , DRagLint.V210.ThreadRules
   , DRagLint.V210.LockRules
   , DRagLint.V210.SecretFiles
+  , DRagLint.V230.LabelFocus
   , DRagLint.V200.RuleSec2
   , DRagLint.V171.RuleRes
   , DRagLint.V210.Modern
@@ -490,6 +491,8 @@ begin
     Lane('LOCKS',    TV210LockRules.Catalog, TV210LockRules.CheckFile, NoFileCheck, NoBytesCheck, NoProjectCheck),
     // 2.1 N41: secrets by key name in config files (project-wide) and secret reads with no decryption (per file); both OFF.
     Lane('SECFILES', TV210SecretFilesRules.Catalog, TV210SecretFilesRules.CheckFile, NoFileCheck, NoBytesCheck, TV210SecretFilesRules.CheckProject),
+    // 2.3 LABELFOCUS23: label-accelerator-without-focuscontrol (form file only).
+    Lane('LABELFOCUS', TV230LabelFocusRules.Catalog, NoFileCheck, TV230LabelFocusRules.CheckDfm, NoBytesCheck, NoProjectCheck),
     // v200 security rules: data-sized allocations, kernel-object access, authorization of privileged actions.
     Lane('RULESEC2', TV200RuleSec2Rules.Catalog, TV200RuleSec2Rules.CheckFile, NoFileCheck, NoBytesCheck, TV200RuleSec2Rules.CheckProject),
     // v171 lane RULERES: field-object-overwritten, guarded-variable-reassigned, local-time-as-instant (all need --db).

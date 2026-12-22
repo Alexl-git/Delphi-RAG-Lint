@@ -345,6 +345,7 @@
   "is-not-operator": {},
   "is-prefix-not-boolean": {},
   "kdf-low-iterations": {"cwe": ["CWE-916"]},
+  "label-accelerator-without-focuscontrol": {},
   "large-magic-number": {"cwe": ["CWE-1106"]},
   "large-stack-local": {"cert": ["MEM05-C"], "weak": ["MEM05-C"]},
   "layering-violation": {"cwe": ["CWE-1054"]},

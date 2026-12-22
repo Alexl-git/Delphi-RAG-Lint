@@ -471,6 +471,7 @@ uses
   DLT.Area.V210refxc in 'areas\v210refxc\DLT.Area.V210refxc.pas',
   DLT.Area.V210n42b in 'areas\v210n42b\DLT.Area.V210n42b.pas',
   DLT.Area.V210n41 in 'areas\v210n41\DLT.Area.V210n41.pas',
+  DLT.Area.V230labelfocus23 in 'areas\v230labelfocus23\DLT.Area.V230labelfocus23.pas',
   DLT.Area.V210r21 in 'areas\v210r21\DLT.Area.V210r21.pas',
   DLT.Area.V210refprev in 'areas\v210refprev\DLT.Area.V210refprev.pas',
   DLT.V210refprev.Model in 'areas\v210refprev\DLT.V210refprev.Model.pas',
