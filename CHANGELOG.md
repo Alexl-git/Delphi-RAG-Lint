@@ -27,6 +27,7 @@ Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the f
 - lsp edges: a DelphiLSP fact that names a method by its implementation line (`procedure TFoo.Bar;` below `implementation`) now binds to that method; before, every method with a separate body was `no-target` (a 9-call demo: `bound=0` -> `bound=6`, all 9 callers exact). Two routines whose bodies start on that line still bind nothing. No re-parse: the next `index` binds them.
 
 ### Other
+- Indexing (library / folder walk): `{$IF Declared(X)}` reads False only when every unit it searches could answer. A compiler type such as `PAnsiChar`, a unit named without its scope (`HTTPApp` for `Web.HTTPApp`) and a used unit outside the walk no longer drop guarded code (Velthuis.BigIntegers `NoAnsi`, IdHTTPWebBrokerBridge `TIdHTTPAppResponseStream`).
 - `document` warns when `--library-db` is missing.
 - `ask`: the AI-describe settings file is read once per path; a malformed settings.json warns once (also without `--describe`); the facts sent to the model are capped.
 - `extract-superclass` copies to the base unit only the project units the moved members reference.

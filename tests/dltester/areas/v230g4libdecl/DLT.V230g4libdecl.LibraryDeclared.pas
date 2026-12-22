@@ -25,6 +25,7 @@ type
   strict private
     FLib    : string;
     FFold   : string;
+    FFix    : string;
     FLog    : string;
     FOldLocal: string;
     FOldReg : string;
@@ -39,6 +40,11 @@ type
     /// <summary>Folder walk without System: the used unit's constant and symbol are answered;
     /// an absent name keeps the no-evidence answer (System could declare it).</summary>
     [Test] procedure L2_FolderWithoutSystemKeepsNoEvidence;
+    /// <summary>2.3 DECLFIX23: in the library walk WITH System, a miss proves absence only when it is a miss: a
+    /// compiler intrinsic (PAnsiChar, not in System.pas) is declared, a unit named by its unscoped name
+    /// (HTTPApp for Web.HTTPApp) is answered from its source, and a name searched in a used unit the walk
+    /// does not hold keeps the no-evidence answer. A name missing from units all held stays False.</summary>
+    [Test] procedure L3_LibraryMissProvesOnlyAbsence;
   end;
 
 implementation
@@ -53,14 +59,33 @@ uses
 const
   LocalEnv  = 'LOCALAPPDATA';
   RegEnv    = 'DRAGLINT_TEST_BDS_REGISTRY';
-  ProbesSql = 'select name from symbols where name like ''Probe%'' order by 1';
+  ProbesSql = 'select name from symbols where name like ''Probe%'' or name like ''Fix%'' order by 1';
 
 { The probe symbols of one DB, one per line, in name order. }
 function Probes(const pExe, pCwd, pDb: string): string;
 begin
   var Names: TArray<string>:= nil;
   for var Line: string in TT4.OutOf(pExe, pCwd, ['sql', '--query', ProbesSql, '--db', pDb]).Split([#13, #10]) do
-    if Line.Trim.StartsWith('Probe') then Names:= Names + [Line.Trim + ';'];
+  begin
+    if Line.Trim.StartsWith('Probe') or Line.Trim.StartsWith('Fix') then
+    begin
+      Names:= Names + [Line.Trim + ';'];
+    end;
+  end;
+  Result:= string.Join('', Names);
+end;
+
+{ DECLFIX23: the names of pRows (a Probes result) that start with pPrefix, in the same form. }
+function OnlyPrefix(const pRows, pPrefix: string): string;
+begin
+  var Names: TArray<string>:= nil;
+  for var S: string in pRows.Split([';'], TStringSplitOptions.ExcludeEmpty) do
+  begin
+    if S.StartsWith(pPrefix) then
+    begin
+      Names:= Names + [S + ';'];
+    end;
+  end;
   Result:= string.Join('', Names);
 end;
 
@@ -80,6 +105,29 @@ begin
     'implementation', 'end.']);
 end;
 
+{ DECLFIX23: Web.G4Http declares TG4Stream; G4Fix uses it by its unscoped name and tests an intrinsic. }
+function ScopedUnit: string;
+begin
+  Result:= TT4.L(['unit Web.G4Http;', 'interface', 'type', '  TG4Stream = class', '  end;', 'implementation', 'end.']);
+end;
+
+function FixUnit: string;
+begin
+  Result:= TT4.L(['unit G4Fix;', 'interface', 'uses G4Http;',
+    '{$IF NOT DECLARED(PAnsiChar)}', '{$DEFINE G4NoAnsi}', '{$IFEND}',
+    '{$IFNDEF G4NoAnsi}', 'procedure FixAnsi;', '{$ENDIF}',
+    '{$IF DECLARED(TG4Stream)}', 'procedure FixScoped;', '{$IFEND}',
+    '{$IF DECLARED(G4NotThere2)}', 'procedure FixScopedNot;', '{$IFEND}',
+    'implementation', 'end.']);
+end;
+
+function OutsideUnit: string;
+begin
+  Result:= TT4.L(['unit G4Out;', 'interface', 'uses G4NotInWalk;',
+    '{$IF DECLARED(TG4Elsewhere)}', 'procedure FixOutside;', '{$IFEND}',
+    'implementation', 'end.']);
+end;
+
 procedure TDLV230G4LibDeclTest.SetupFixture;
 begin
   var Fx: TC4Fx:= TC4Fx.Create('v230-g4libdecl');
@@ -90,6 +138,9 @@ begin
     Fx.Put('lib\System.pas', TT4.L(['unit System;', 'interface', 'implementation', 'end.']));
     Fx.Put('lib\G4Lib.pas', LibUnit);
     Fx.Put('lib\G4Use.pas', UseUnit);
+    Fx.Put('lib\Web.G4Http.pas', ScopedUnit);
+    Fx.Put('lib\G4Fix.pas', FixUnit);
+    Fx.Put('lib\G4Out.pas', OutsideUnit);
     Fx.Put('fold\G4Lib.pas', LibUnit);
     Fx.Put('fold\G4Use.pas', UseUnit);
     TDirectory.CreateDirectory(Fx.P('out'));
@@ -106,8 +157,10 @@ begin
     SetEnvironmentVariable(LocalEnv, PChar(Fx.P('local')));
     SetEnvironmentVariable(RegEnv, PChar(Fx.P('bds-registry.json')));
     FLog:= TT4.OutOf(Eng, Root, ['index', '--all', '--jobs', '1']);
-    FLib := Probes(Eng, Root, Fx.P('out\library-Win32.sqlite'));
+    var LibRows: string:= Probes(Eng, Root, Fx.P('out\library-Win32.sqlite'));
+    FLib := OnlyPrefix(LibRows, 'Probe');
     FFold:= Probes(Eng, Root, Fx.P('out\fold.sqlite'));
+    FFix := OnlyPrefix(LibRows, 'Fix');
   finally
     Fx.Free;
   end;
@@ -127,6 +180,11 @@ end;
 procedure TDLV230G4LibDeclTest.L2_FolderWithoutSystemKeepsNoEvidence;
 begin
   Assert.AreEqual('ProbeConst;ProbeDecl;ProbeNot;', FFold, 'folder walk without System.pas: ' + FLog);
+end;
+
+procedure TDLV230G4LibDeclTest.L3_LibraryMissProvesOnlyAbsence;
+begin
+  Assert.AreEqual('FixAnsi;FixOutside;FixScoped;', FFix, 'library walk, misses that prove nothing: ' + FLog);
 end;
 
 initialization

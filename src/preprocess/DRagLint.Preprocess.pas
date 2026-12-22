@@ -1274,7 +1274,10 @@ begin
         begin
           if Src = nil then Exit(LibraryMissKind(Src, Numeric));
           Result:= Src.LookupInUnit(Copy(AName, 1, P - 1), Copy(AName, P + 1, MaxInt), AValue);
-          if Result = pnkUnknown then Result:= LibraryMissKind(Src, Numeric);
+          if Result in [pnkUnknown, pnkNoEvidence] then
+          begin
+            Result:= LibraryMissKind(if Result = pnkNoEvidence then IPPUnitSource(nil) else Src, Numeric);
+          end;
           Exit;
         end;
         if Ctx.Scanner.TryGet(AName, D) then
@@ -1286,13 +1289,19 @@ begin
         end;
         if Src = nil then Exit(LibraryMissKind(Src, Numeric));
         U:= Ctx.Scanner.UsedUnits;
+        { 2.3 DECLFIX23: a miss proves absence only when every unit searched could answer; one
+          unit nobody could ask (pnkNoEvidence) keeps the no-evidence answer for the whole name. }
+        var Unasked: Boolean:= False;
         for var I: Integer:= High(U) downto 0 do
         begin
           Result:= Src.LookupInUnit(U[I], AName, AValue);
-          if Result <> pnkUnknown then Exit;
+          Unasked:= Unasked or (Result = pnkNoEvidence);
+          if Result not in [pnkUnknown, pnkNoEvidence] then Exit;
         end;
         Result:= Src.LookupInUnit('System', AName, AValue);
-        if Result = pnkUnknown then Result:= LibraryMissKind(Src, Numeric);
+        Unasked:= Unasked or (Result = pnkNoEvidence);
+        if Result not in [pnkUnknown, pnkNoEvidence] then Exit;
+        Result:= LibraryMissKind(if Unasked then IPPUnitSource(nil) else Src, Numeric);
       end;
     Ctx.Lookup:= Lookup;
     Ctx.Scanner.OnEvalConst:=

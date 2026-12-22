@@ -364,6 +364,7 @@ implementation
 
 uses
   System.IOUtils,
+  System.StrUtils,
   DRagLint.Core.Model,
   DRagLint.Core.Encoding,
   DRagLint.Storage.SQLite,
@@ -374,6 +375,17 @@ const
   // bounds a pathological (or cyclic) chain.
   MAX_EVAL_DEPTH = 16;
   SYSTEM_UNIT = 'System';
+  { 2.3 DECLFIX23: names the compiler declares in System that System.pas never spells out. A walk that
+    answers System from its source must not read them as absent: IF not Declared(PAnsiChar). }
+  COMPILER_INTRINSICS: TArray<string> = [
+    'Byte', 'ShortInt', 'SmallInt', 'Word', 'Integer', 'Cardinal', 'LongInt', 'LongWord', 'Int64',
+    'UInt64', 'NativeInt', 'NativeUInt', 'FixedInt', 'FixedUInt', 'Boolean', 'ByteBool', 'WordBool',
+    'LongBool', 'Char', 'AnsiChar', 'WideChar', 'PChar', 'PAnsiChar', 'PWideChar', 'String',
+    'AnsiString', 'WideString', 'UnicodeString', 'ShortString', 'Real', 'Real48', 'Single', 'Double',
+    'Extended', 'Comp', 'Currency', 'Pointer', 'Variant', 'OleVariant', 'Text', 'Abs', 'Addr',
+    'Assigned', 'Chr', 'Concat', 'Copy', 'Dec', 'Default', 'Delete', 'Dispose', 'Exclude', 'Exit',
+    'Finalize', 'High', 'Inc', 'Include', 'Initialize', 'Insert', 'Length', 'Low', 'New', 'Odd', 'Ord',
+    'Pred', 'Round', 'SetLength', 'SizeOf', 'Succ', 'Trunc', 'TypeInfo', 'Write', 'Writeln'];
 
 constructor TPPUnitSourceResolver.Create(const AProfile: TDefineProfile; const ASearchPaths, AProjectDbs, ALibraryDbs: TArray<string>);
 begin
@@ -471,6 +483,22 @@ begin
         Result:= '';
       end;
     if Result <> '' then Break;
+  end;
+  { 2.3 DECLFIX23: a walk with no library DB names a unit by its unscoped name (uses HTTPApp for
+    Web.HTTPApp), as the unit scope names let dcc do. Taken only when exactly one walk unit matches. }
+  if (Result = '') and (Length(FLibStores) = 0) and not Key.Contains('.') then
+  begin
+    var Matches: Integer:= 0;
+    var Hit: string:= '';
+    for var Pair: TPair<string, string> in FUnitFiles do
+    begin
+      if (Pair.Value <> '') and Pair.Key.EndsWith('.' + Key) then
+      begin
+        Inc(Matches);
+        Hit:= Pair.Value;
+      end;
+    end;
+    Result:= if Matches = 1 then Hit else '';
   end;
   FUnitFiles.AddOrSetValue(Key, Result); // '' = negative cache
 end;
@@ -619,7 +647,14 @@ begin
     begin
       if FInProgress.ContainsKey(Key) then Exit; // a uses cycle: the unit is mid-scan
       Decls:= Scan(Key, Path);
-      if not Decls.TryGetValue(LowerCase(AName), D) then Exit;
+      if not Decls.TryGetValue(LowerCase(AName), D) then
+      begin
+        if SameText(AUnit, SYSTEM_UNIT) and MatchText(AName, COMPILER_INTRINSICS) then
+        begin
+          Result:= pnkDeclared;
+        end;
+        Exit;
+      end;
       if D.IsTypedConst then Result:= pnkTypedConst
       else if not (D.IsTrueConst and D.HasValue) then Result:= pnkDeclared
       else
@@ -629,6 +664,9 @@ begin
       end;
       Exit;
     end;
+    { 2.3 DECLFIX23: no source and no library DB for the unit: nobody could answer, so a miss here
+      proves nothing (a walk unit's uses of a unit outside the walk). }
+    if Length(FLibStores) = 0 then Exit(pnkNoEvidence);
     if not FAnswers.TryGetValue(Key + '.' + LowerCase(AName), A) then
     begin
       A:= AskLibrary(AUnit, AName);
@@ -637,7 +675,10 @@ begin
     AValue:= A.Value;
     Result:= A.Kind;
   finally
-    if Result = pnkUnknown then Inc(FUnknownAnswers);
+    if Result in [pnkUnknown, pnkNoEvidence] then
+    begin
+      Inc(FUnknownAnswers);
+    end;
     FLock.Leave;
   end;
 end;
