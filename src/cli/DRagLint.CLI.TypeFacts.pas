@@ -665,7 +665,7 @@ begin
 end;
 
 { 2.3 TFSITES23: one `file:line:col` line of --sites-file. The path may hold ':' (C:\x.pas:12:5), so the numbers are split from the right. }
-function ParseSiteLine(const pLine, pProjDir: string; const pMembers: TDictionary<string, Boolean>; out pSite: TSite): string;  // dl:ok too-many-exit-points@7e84 -- REVIEWED 2026-12-23 TFSITES23: a guard chain, one Exit per distinct refusal reason of a list line
+function ParseSiteLine(const pLine, pProjDir: string; const pMembers: TDictionary<string, Boolean>; out pSite: TSite): string;  // dl:ok too-many-exit-points@23c9 -- REVIEWED 2026-12-23 TFSITES23/TFLIBSITE23: a guard chain, one Exit per distinct refusal reason of a list line
 var
   P2, P1  : Integer;
   Src     : TArray<string>;

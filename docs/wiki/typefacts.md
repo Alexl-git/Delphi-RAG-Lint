@@ -15,7 +15,7 @@ drag-lint typefacts --project <x.dproj> --db <db> --sites-file <list.txt>   # as
 
 ## What is asked
 
-`--sites-file <list.txt>` (2.3) replaces the choice from the index: one `file:line:col` per line (1-based, the path may hold a drive colon), blank lines skipped, repeated lines asked once. It exists so a measurement can ask DelphiLSP exactly the sites a resolver change touched. A line that is not `file:line:col`, names a missing file, a unit that is not a member of the project, a line or column outside the file, or a position with no identifier is refused before DelphiLSP starts (exit 2, the list line and the reason named, no sidecar written). It cannot be combined with `--sites`.
+`--sites-file <list.txt>` (2.3) replaces the choice from the index: one `file:line:col` per line (1-based, the path may hold a drive colon), blank lines skipped, repeated lines asked once. It exists so a measurement can ask DelphiLSP exactly the sites a resolver change touched. A line that is not `file:line:col`, names a missing file, a unit inside the project folder that is not a member of the project, a line or column outside the file, or a position with no identifier is refused before DelphiLSP starts (exit 2, the list line and the reason named, no sidecar written). It cannot be combined with `--sites`. A file outside the project folder (a library or third-party source, for example System.Generics.Collections.pas) is asked too: DelphiLSP opens it with the project search path, so a resolver gain in library source can be checked.
 
 Only units of the project itself: the `.dproj`'s `DCCReference` units and main source, or the `.dpr` and its `in`
 units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and

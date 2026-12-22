@@ -215,27 +215,26 @@ var
   F  : TTypeFact;
   Lib: string;
 begin
-  Lib:= TPath.Combine(TPath.GetTempPath, dl-v230tflib- + IntToStr(GetCurrentProcessId));
+  Lib:= TPath.Combine(TPath.GetTempPath, 'dl-v230tflib-' + IntToStr(GetCurrentProcessId));
   TDirectory.CreateDirectory(Lib);
   try
-    TFile.WriteAllText(TPath.Combine(Lib, LibGen.pas), SRC_UNIT.Replace(FxUnit, LibGen), TEncoding.ASCII);
-    FFx.Put(SCRIPT_FILE, TFile.ReadAllText(FFx.P(SCRIPT_FILE)) + HOVER_KEY.Replace(FxUnit, LibGen) + #90#9 + HOVER_LINKED + LF);
-    FFx.Put(LIST_FILE, TPath.Combine(Lib, LibGen.pas) + :9:18 + LF);
-    var R: TC4Res:= Run([--sites-file, FFx.P(LIST_FILE)]);
+    TFile.WriteAllText(TPath.Combine(Lib, 'LibGen.pas'), SRC_UNIT.Replace('FxUnit', 'LibGen'), TEncoding.ASCII);
+    FFx.Put(SCRIPT_FILE, TFile.ReadAllText(FFx.P(SCRIPT_FILE)) + HOVER_KEY.Replace('FxUnit', 'LibGen') + #9'0'#9 + HOVER_LINKED + LF);
+    FFx.Put(LIST_FILE, TPath.Combine(Lib, 'LibGen.pas') + ':9:18' + LF);
+    var R: TC4Res:= Run(['--sites-file', FFx.P(LIST_FILE)]);
     Assert.AreEqual(0, R.Code, R.Out);
-    Assert.AreEqual(1, R.J.GetValue<Integer>(answered), R.Out);
+    Assert.AreEqual(1, R.J.GetValue<Integer>('answered'), R.Out);
     var Store: TTypeFactsStore:= TTypeFactsStore.Create(FFx.P(FACTS));
     try
-      Assert.IsTrue(Store.Find(TPath.Combine(Lib, LibGen.pas), SITE_LINE, SITE_COL, F), the library site has its fact);
+      Assert.IsTrue(Store.Find(TPath.Combine(Lib, 'LibGen.pas'), SITE_LINE, SITE_COL, F), 'the library site has its fact');
     finally
       Store.Free;
     end;
-    Assert.AreEqual(GetFullPath, F.Name);
+    Assert.AreEqual('GetFullPath', F.Name);
   finally
     TDirectory.Delete(Lib, True);
   end;
 end;
-
 initialization
   TDUnitX.RegisterTestFixture(TDLV230SitesFileTest);
 
