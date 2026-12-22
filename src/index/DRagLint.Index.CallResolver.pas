@@ -7367,6 +7367,7 @@ var
   Path : string;
   Bytes: TBytes;
   Txt  : string;
+  Stamp: TSourceStamp;
 begin
   var PfMark: Int64:= ProfBegin(cpsLinesOf); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
@@ -7400,12 +7401,13 @@ begin
         Deliberately NOT "skip the file": resolution still runs, because a
         name-based rung can still be right. Only the receiver WRITE is withheld,
         which is the part that destroys information. }
+      Stamp:= SourceStampOf(Path);
       Bytes:= TFile.ReadAllBytes(Path);
       // ANSI: source files are strict 7-bit ASCII / CP125x, matching Doc.Facts.
       Txt  := TEncoding.ANSI.GetString(Bytes);
       if not FStore.FileIsUpToDate(Path,
                FileMTimeUnix(Path),
-               THashSHA2.GetHashString(Txt)) then
+               SourceSha256(Path, Stamp, Txt)) then
         FStaleFiles.AddOrSetValue(AFileId, True);
       Result.Text:= Txt;
     except  // dl:ok try-except-swallowed@576a, bare-except@576a -- REVIEWED 2026-11-19 SLZ-MARK: best-effort probe or file read with a documented fallback; the handler assigns that fallback or exits, so no result is lost silently

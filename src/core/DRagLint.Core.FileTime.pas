@@ -195,10 +195,47 @@ function FileMTimeUnix(const APath: string): Int64;
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LibraryDbStamp(const pLibPath: string): string;implementation
+function LibraryDbStamp(const pLibPath: string): string;
+
+type
+  /// <summary>A file's identity as the shared source-hash memo sees it: the raw 100-ns write FILETIME and the size.</summary>
+  TSourceStamp = record
+    /// <summary>False when the file could not be stat'ed; such a stamp is never memoised.</summary>
+    Valid  : Boolean;
+    /// <summary>Raw FILETIME of the last write (not the unix-second form).</summary>
+    Written: UInt64;
+    /// <summary>Size in bytes.</summary>
+    Size   : Int64;
+  end;
+
+/// <summary>2.3 SHA2X23: stats a file for the shared source-hash memo. Call it BEFORE reading the bytes.</summary>
+/// <param name="APath">Full path of the file about to be read.</param>
+/// <returns>The stamp; Valid = False when the file cannot be stat'ed. Never raises.</returns>
+/// <remarks>Taken before the read on purpose: a write between stat and read leaves a stamp that no later
+/// stat can equal, so the memo can only miss, never answer for other bytes.</remarks>
+function SourceStampOf(const APath: string): TSourceStamp;
+
+/// <summary>2.3 SHA2X23: the SHA-256 hex of a source file's ANSI text, hashed once per (path, stamp) and shared.</summary>
+/// <param name="APath">Full path (case-insensitive key).</param>
+/// <param name="AStamp">SourceStampOf(APath), taken before AText was read.</param>
+/// <param name="AText">The file's bytes decoded as ANSI -- exactly what the indexer hashes.</param>
+/// <returns>THashSHA2.GetHashString(AText); from the memo when the same path was hashed at the same stamp.</returns>
+/// <remarks>The call-site resolvers (calls, dispatch, indirect) each probe the same files per run; this makes
+/// the second and third probe free. Thread-safe. Entries live until SourceShaClear.</remarks>
+function SourceSha256(const APath: string; const AStamp: TSourceStamp; const AText: string): string;
+
+/// <summary>2.3 SHA2X23: forgets every memoised hash. Called when a resolve pass chain starts and ends.</summary>
+procedure SourceShaClear;
+
+/// <summary>2.3 SHA2X23: how many SourceSha256 calls hashed and how many reused a memoised hash, since process start.</summary>
+/// <param name="AHashed">Out: calls that ran SHA-256.</param>
+/// <param name="AReused">Out: calls answered from the memo.</param>
+procedure SourceShaCounts(out AHashed, AReused: Int64);  // dl:ok unused-public-symbol@0e9f -- REVIEWED 2026-12-21 SHA2X23: read by the DLTester area v230sha2x23, which no project index covers
+
+implementation
 
 uses
-  Winapi.Windows, System.SysUtils, System.Classes, System.Hash, System.Generics.Collections;
+  Winapi.Windows, System.SysUtils, System.Classes, System.Hash, System.SyncObjs, System.Generics.Collections;
 
 const
   { 100-ns intervals between 1601-01-01 (the FILETIME epoch) and 1970-01-01. }
@@ -414,5 +451,90 @@ const
 begin
   Result:= LowerCase(pLibPath) + '|' + FileStamp(pLibPath) + '|' + WalStamp(pLibPath + '-wal');
 end;
+
+type
+  TSourceShaEntry = record
+    Written: UInt64;
+    Size   : Int64;
+    Sha    : string;
+  end;
+
+var
+  GShaLock   : TCriticalSection;
+  GShaMemo   : TDictionary<string, TSourceShaEntry>;
+  GShaHashed : Int64;
+  GShaReused : Int64;
+
+function SourceStampOf(const APath: string): TSourceStamp;
+var
+  Attr: TWin32FileAttributeData;
+begin
+  Result:= Default(TSourceStamp);
+  if GetFileAttributesEx(PChar(APath), GetFileExInfoStandard, @Attr) and (Attr.dwFileAttributes and FILE_ATTRIBUTE_DIRECTORY = 0) then
+  begin
+    Result.Valid  := True;
+    Result.Written:= (UInt64(Attr.ftLastWriteTime.dwHighDateTime) shl DWORD_BITS) or Attr.ftLastWriteTime.dwLowDateTime;
+    Result.Size   := (Int64(Attr.nFileSizeHigh) shl DWORD_BITS) or Attr.nFileSizeLow;
+  end;
+end;
+
+function SourceSha256(const APath: string; const AStamp: TSourceStamp; const AText: string): string;
+var
+  Key  : string;
+  Entry: TSourceShaEntry;
+begin
+  Key:= LowerCase(APath);
+  if AStamp.Valid then
+  begin
+    GShaLock.Enter;
+    try
+      if GShaMemo.TryGetValue(Key, Entry) and (Entry.Written = AStamp.Written) and (Entry.Size = AStamp.Size) then
+      begin
+        TInterlocked.Increment(GShaReused);
+        Exit(Entry.Sha);
+      end;
+    finally
+      GShaLock.Leave;
+    end;
+  end;
+  Result:= THashSHA2.GetHashString(AText);
+  TInterlocked.Increment(GShaHashed);
+  if AStamp.Valid then
+  begin
+    Entry.Written:= AStamp.Written;
+    Entry.Size   := AStamp.Size;
+    Entry.Sha    := Result;
+    GShaLock.Enter;
+    try
+      GShaMemo.AddOrSetValue(Key, Entry);
+    finally
+      GShaLock.Leave;
+    end;
+  end;
+end;
+
+procedure SourceShaClear;
+begin
+  GShaLock.Enter;
+  try
+    GShaMemo.Clear;
+  finally
+    GShaLock.Leave;
+  end;
+end;
+
+procedure SourceShaCounts(out AHashed, AReused: Int64);
+begin
+  AHashed:= TInterlocked.Read(GShaHashed);
+  AReused:= TInterlocked.Read(GShaReused);
+end;
+
+initialization
+  GShaLock:= TCriticalSection.Create;
+  GShaMemo:= TDictionary<string, TSourceShaEntry>.Create;
+
+finalization
+  GShaMemo.Free;
+  GShaLock.Free;
 
 end.

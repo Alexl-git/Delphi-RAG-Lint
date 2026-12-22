@@ -871,6 +871,7 @@ var
   Desc     : TObjectDictionary<Int64, TList<Int64>>;
   OfClass  : TObjectDictionary<Int64, TList<Integer>>;
   CallersOf: TObjectDictionary<Int64, TList<Int64>>;
+  OfClassName: TObjectDictionary<string, TList<Integer>>;
   Queue    : TQueue<Integer>;
   I, K     : Integer;
   F        : TSymbolFacts;
@@ -931,6 +932,7 @@ begin
   Desc     := TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
   OfClass  := TObjectDictionary<Int64, TList<Integer>>.Create([doOwnsValues]);
   CallersOf:= TObjectDictionary<Int64, TList<Int64>>.Create([doOwnsValues]);
+  OfClassName:= TObjectDictionary<string, TList<Integer>>.Create([doOwnsValues]);
   Queue    := TQueue<Integer>.Create;
   try
     for var Fid in Scope.FileIds do ScopeFile.AddOrSetValue(Fid, True);
@@ -986,6 +988,15 @@ begin
           OfClass.Add(FClassOf[I], IxList);
         end;
         IxList.Add(I);
+        { 2.2 PERF22C: the same routines keyed by class and lower-cased name, so the closure below finds an heir's
+          routines of one name without a SameText over every routine of the heir (~1 s on a library scope). }
+        var Key: string:= IntToStr(FClassOf[I]) + ':' + LowerCase(FRoutines[I].Name);
+        if not OfClassName.TryGetValue(Key, IxList) then
+        begin
+          IxList:= TList<Integer>.Create;
+          OfClassName.Add(Key, IxList);
+        end;
+        IxList.Add(I);
       end;
     for var C in OfClass.Keys do
       for var Anc in AncestorsOf(C) do
@@ -1007,13 +1018,17 @@ begin
         for var C in IdList do
           if FIndexOf.TryGetValue(C, K) then Mark(K);
       if (FClassOf[I] <> 0) and Desc.TryGetValue(FClassOf[I], IdList) then
+      begin
+        { The heirs' routines named like this one (SameText = ASCII case-insensitive = LowerCase equality). }
+        var Nm: string:= LowerCase(FRoutines[I].Name);
         for var D in IdList do
-          if OfClass.TryGetValue(D, IxList) then
-            for var R in IxList do
-              if SameText(FRoutines[R].Name, FRoutines[I].Name) then Mark(R);
+          if OfClassName.TryGetValue(IntToStr(D) + ':' + Nm, IxList) then
+            for var R in IxList do Mark(R);
+      end;
     end;
   finally
     Queue.Free;
+    OfClassName.Free;
     CallersOf.Free;
     OfClass.Free;
     Desc.Free;

@@ -215,6 +215,10 @@ type
       FExtraConns: TArray<TFDConnection>;
       FQueries   : TObjectDictionary<string, TFDQuery>;
       FSyms      : TDictionary<Int64, TSymInfo>;
+      { 2.2 PERF22C: memos of AncestorOf and of the .dfm chain walks (RoutineInChain 'r', SlotOfComponentEvent
+        's'). The resolver only reads the index, so a walk answers the same every time it is asked. }
+      FAncestors : TDictionary<Int64, Int64>;
+      FChainMemo : TDictionary<string, Int64>;
       FLines     : TDictionary<Int64, TArray<string>>;
       FStaleFiles: TDictionary<Int64, Boolean>;
       FProcTypes : TDictionary<string, Boolean>;
@@ -734,6 +738,12 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function SlotOfComponentEvent(const AClassName, APropName: string): Int64;
+    /// <summary>2.2 PERF22C: SlotOfComponentEvent's walk, unmemoized (SlotOfComponentEvent keeps its answer per
+    /// class and property name).</summary>
+    /// <param name="AClassName">The component class name the .dfm object names.</param>
+    /// <param name="APropName">The event property; not empty.</param>
+    /// <returns>The slot id; 0 for none.</returns>
+    function SlotOfComponentEventUncached(const AClassName, APropName: string): Int64;
     /// <summary><!-- drag-lint:auto sum -->`OnClick = Button1Click` in a .dfm: the
     /// handler is the method of the form class (the class the root object names, declared
     /// in the .pas beside the .dfm). The framework fires the event, so the row has no
@@ -1108,6 +1118,8 @@ begin
   FExtraConns := AExtraConns;
   FQueries    := TObjectDictionary<string, TFDQuery>.Create([doOwnsValues]);
   FSyms       := TDictionary<Int64, TSymInfo>.Create;
+  FAncestors  := TDictionary<Int64, Int64>.Create;
+  FChainMemo  := TDictionary<string, Int64>.Create;
   FLines      := TDictionary<Int64, TArray<string>>.Create;
   FStaleFiles := TDictionary<Int64, Boolean>.Create;
   FProcTypes  := TDictionary<string, Boolean>.Create;
@@ -1128,6 +1140,8 @@ begin
   FProcTypes.Free;
   FStaleFiles.Free;
   FLines.Free;
+  FChainMemo.Free;
+  FAncestors.Free;
   FSyms.Free;
   FQueries.Free;
   inherited Destroy;
@@ -1209,9 +1223,10 @@ end;
   TDispatchResolver.LinesOf: line / col of the index are only valid for the bytes it parsed. }
 function TIndirectCallResolver.LinesOf(AFileId: Int64): TArray<string>;  // dl:ok duplicate-code@fcfd -- same shape over different fields or sources; a shared helper would need more parameters than it saves, and this lane must not change extraction or checker structure
 var
-  Path: string;
-  Txt : string;
-  SL  : TStringList;
+  Path : string;
+  Txt  : string;
+  SL   : TStringList;
+  Stamp: TSourceStamp;
 begin
   if FLines.TryGetValue(AFileId, Result) then Exit;
   Result:= [];
@@ -1223,10 +1238,9 @@ begin
       FStaleFiles.AddOrSetValue(AFileId, True);
       Exit;
     end;
+    Stamp:= SourceStampOf(Path);
     Txt:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
-    if not FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), THashSHA2.GetHashString(Txt)) then
-      FStaleFiles.AddOrSetValue(AFileId, True)
-    else
+    if FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), SourceSha256(Path, Stamp, Txt)) then
     begin
       SL:= TStringList.Create;
       try
@@ -1236,7 +1250,9 @@ begin
         SL.Free;
       end;
       FLines.AddOrSetValue(AFileId, Result);
-    end;
+    end
+    else
+      FStaleFiles.AddOrSetValue(AFileId, True);
   except // dl:ok try-except-swallowed@c7b1 -- not swallowed: the file is RECORDED stale and every site in it is counted (Stale)
     on E: EInOutError do FStaleFiles.AddOrSetValue(AFileId, True);
     on E: EFOpenError do FStaleFiles.AddOrSetValue(AFileId, True);
@@ -1429,6 +1445,7 @@ function TIndirectCallResolver.AncestorOf(AClassId: Int64): Int64;
 var
   Q: TFDQuery;
 begin
+  if FAncestors.TryGetValue(AClassId, Result) then Exit;
   Result:= 0;
   Q:= Query(SQL_ANCESTOR);
   Q.ParamByName('s').AsLargeInt:= AClassId;
@@ -1442,6 +1459,7 @@ begin
   finally
     Q.Close;
   end;
+  FAncestors.Add(AClassId, Result);
 end;
 
 { What the bare name AName means inside routine AEnclosingId of file AFileId, by Delphi scope
@@ -1897,6 +1915,8 @@ var
   Cls  : Int64;
   Depth: Integer;
 begin
+  var Key: string:= 'r' + IntToStr(AClassId) + #1 + AName;
+  if FChainMemo.TryGetValue(Key, Result) then Exit;
   Result:= 0;
   Cls   := AClassId;
   Depth := 0;
@@ -1909,12 +1929,23 @@ begin
     Cls:= AncestorOf(Cls);
     Inc(Depth);
   end;
+  FChainMemo.Add(Key, Result);
 end;
 
 { The slot behind event property APropName of the component class AClassName, when that class is
   the only class of that name in this index: the field the property reads / writes, else the
   property; 0 for a library component. }
 function TIndirectCallResolver.SlotOfComponentEvent(const AClassName, APropName: string): Int64;
+begin
+  Result:= 0;
+  if APropName = '' then Exit;
+  var Key: string:= 's' + AClassName + #1 + APropName;
+  if FChainMemo.TryGetValue(Key, Result) then Exit;
+  Result:= SlotOfComponentEventUncached(AClassName, APropName);
+  FChainMemo.Add(Key, Result);
+end;
+
+function TIndirectCallResolver.SlotOfComponentEventUncached(const AClassName, APropName: string): Int64;
 var
   Cls     : Int64;
   MemberId: Int64;
@@ -1923,7 +1954,6 @@ var
   Member  : TSymInfo;
 begin
   Result:= 0;
-  if APropName = '' then Exit;
   Cls:= ClassNamed(AClassName, '', ByName);
   MemberId:= 0;
   Depth:= 0;
