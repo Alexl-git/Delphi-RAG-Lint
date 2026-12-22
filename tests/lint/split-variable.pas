@@ -42,4 +42,29 @@ begin
   WriteLn(x);
 end;
 
+{ NOT split-variable (SPLITVAR23 FP1): linear self-referential store -- the rhs
+  reads the variable, so it continues the SAME lifetime. }
+function SelfRef(a: string): string;
+var
+  s: string;
+begin
+  s := a;
+  WriteLn(s);
+  s := s + 'x';
+  WriteLn(s);
+  Result := s;
+end;
+
+{ FIRES (control): two unrelated assignments to one temp still split. }
+function StillSplits(a, b: Integer): Integer;
+var
+  t: Integer;
+begin
+  t := a;
+  WriteLn(t);
+  t := b;
+  WriteLn(t);
+  Result := t;
+end;
+
 end.

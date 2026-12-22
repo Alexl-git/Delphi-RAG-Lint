@@ -8,3 +8,7 @@ split-variable 17
 # read, NOT split-variable.
 !split-variable 40
 !split-variable 41
+# SelfRef (SPLITVAR23): rhs reads s -> same lifetime, no split.
+!split-variable 53
+# StillSplits (SPLITVAR23 control): unrelated reassignment still splits.
+split-variable 65

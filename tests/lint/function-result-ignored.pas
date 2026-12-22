@@ -19,4 +19,16 @@ begin
   DoStuff(5);
   if Compute(5) > 0 then Y := 1;
 end;
+function TryGet(K: Integer; out V: Integer): Boolean;
+begin
+  V := K;
+  Result := True;
+end;
+
+procedure Q;
+var V: Integer;
+begin
+  TryGet(1, V);
+  Compute(6);
+end;
 end.
