@@ -134,10 +134,45 @@ function SearchLocationText(const AFilePath: string; ALine: Integer): string;
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ParseUsagesScopeNote(const AJson: string): string;
+const
+  /// <summary>BuildSearchCmd ATextMode: the substring match (the Text mode box's second entry).</summary>
+  TEXT_MODE_SUBSTRING = 1;
+  /// <summary>BuildSearchCmd ATextMode: the any-order match (the Text mode box's third entry).</summary>
+  TEXT_MODE_ANY_ORDER = 2;
+
+/// <summary>The engine command line of one search (Symbol, Text or Usages), the user's query quoted as ONE argument.</summary>
+/// <param name="AExe">Engine path; always quoted.</param>
+/// <param name="AKind">'Symbol', 'Text' or anything else for Usages.</param>
+/// <param name="AQuery">The text the user typed; may hold double quotes or trailing backslashes.</param>
+/// <param name="ATextMode">Text kind only: 1 = --substring, 2 = --any-order, else exact.</param>
+/// <param name="ATextSource">Text kind only: '' for any source, else the --source word.</param>
+/// <param name="AUsagesOpts">Usages kind only: ' --width <word>' plus the ' --scope ...' text from SearchUsagesScopeArgs.</param>
+/// <param name="ADbArgs">The ' --db ...' text (empty or leading space).</param>
+/// <returns>The command line; the query survives CommandLineToArgvW as exactly one argument (a quote cannot split argv).</returns>
+function BuildSearchCmd(const AExe, AKind, AQuery: string; ATextMode: Integer; const ATextSource, AUsagesOpts, ADbArgs: string): string;
 implementation
 
 uses
-  System.JSON, System.Generics.Collections;
+  System.JSON, System.Generics.Collections,
+  DragLint.Plugin.RefactorDialogModel; // QuoteCmdArg: CommandLineToArgvW quoting, the one copy the plugin shares
+
+function BuildSearchCmd(const AExe, AKind, AQuery: string; ATextMode: Integer; const ATextSource, AUsagesOpts, ADbArgs: string): string;
+begin
+  if AKind = 'Symbol' then
+    Result:= Format('"%s" query --name %s%s --json', [AExe, QuoteCmdArg(AQuery), ADbArgs])
+  else if AKind = 'Text' then
+  begin
+    Result:= Format('"%s" query --text %s', [AExe, QuoteCmdArg(AQuery)]);
+    case ATextMode of
+      TEXT_MODE_SUBSTRING: Result:= Result + ' --substring';
+      TEXT_MODE_ANY_ORDER: Result:= Result + ' --any-order';
+    end;
+    if ATextSource <> '' then Result:= Result + ' --source ' + ATextSource;
+    Result:= Result + ADbArgs + ' --json';
+  end
+  else
+    Result:= Format('"%s" usages --name %s%s%s --format json', [AExe, QuoteCmdArg(AQuery), AUsagesOpts, ADbArgs]);
+end;
 
 function SearchScopeWord(AIndex: Integer): string;
 begin
