@@ -620,7 +620,9 @@ uses
   DLT.Area.V230xres23d in 'areas\v230xres23d\DLT.Area.V230xres23d.pas',
   DLT.Area.V230xres23f in 'areas\v230xres23f\DLT.Area.V230xres23f.pas',
   DLT.Area.V230xres23g in 'areas\v230xres23g\DLT.Area.V230xres23g.pas',
-  DLT.Area.V230xres23h in 'areas\v230xres23h\DLT.Area.V230xres23h.pas';
+  DLT.Area.V230xres23h in 'areas\v230xres23h\DLT.Area.V230xres23h.pas',
+  DLT.Area.V230xres23i in 'areas\v230xres23i\DLT.Area.V230xres23i.pas',
+  DLT.V230xres23i.NamedPtr in 'areas\v230xres23i\DLT.V230xres23i.NamedPtr.pas';
 
 const
   EXIT_FAILED = 1;

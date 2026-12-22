@@ -16600,6 +16600,17 @@ var
     Result:= '';
     var Rcv: TRcvTypeText;
     var RcvType: Int64:= TypeReceiver(ASite, CompactCodeText(AExpr), Rcv);
+    { 2.3 XRES23I: the receiver ladder steps THROUGH a named pointer (`P.F` on `P: PFoo` reads TFoo), but the VALUE
+      is the pointer: a declared text naming a pointer alias whose pointee is the reached type keeps the pointer
+      (`var W := PtrValue; W^[1].F`), when that name types the same pointer at the var; else the pointee as before }
+    if (RcvType > 0) and not IsFor and (Rcv.Pending = '') then { an empty Rcv.Text resolves to no type }
+    begin
+      var PtrFile: Int64:= if Rcv.DeclFile > 0 then Rcv.DeclFile else ASite.FileId;
+      var PtrType: Int64:= ResolveTypeNameToSymbol(Rcv.Text, PtrFile);
+      if (PtrType > 0) and (PtrType <> RcvType) and (DerefPointerAlias(PtrType) = RcvType)
+         and SameAtVar(SymbolById(PtrType).Name, PtrType, ASite.FileId, False) then
+        RcvType:= PtrType;
+    end;
     var Text: string:= if RcvType > 0 then SymbolById(RcvType).Name else Rcv.Text;
     var Pending: string:= if RcvType > 0 then '' else Rcv.Pending;
     { a chain nothing in this index names (`TEncoding.UTF8.GetString(B).Split(..)`): the oracle's HEAD -- a library
