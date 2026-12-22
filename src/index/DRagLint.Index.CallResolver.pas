@@ -16330,6 +16330,31 @@ begin
   Result   := not (ATypeText.Contains('{') or ATypeText.Contains('//') or ATypeText.Contains('(*'));
 end;
 
+{ 2.3 XRES23J: `Name in [A, B, ...] do` at ADecl -- a for-in over an open-array literal whose elements are plain
+  identifiers; AElems are their tokens (lower case, with line and column). False for any other form: an empty
+  literal, an element that is a literal, a call or a chain. }
+function ParseForInLiteral(ALines: TStringList; const ADecl: TSymbol; out AElems: TArray<TCodeTok>): Boolean;
+const
+  MAX_INIT_LINES = 16;
+  OPEN_TOK = 2; // name, in, [, elements..., ], do
+begin
+  Result:= False;
+  AElems:= [];
+  var Toks: TArray<TCodeTok>:= CodeTokens(ALines, ADecl.StartLine, ADecl.StartCol,
+    Min(ADecl.StartLine + MAX_INIT_LINES, ALines.Count), MaxInt);
+  if (Length(Toks) <= OPEN_TOK + 1) or (Toks[0].Text <> LowerCase(ADecl.Name)) or (Toks[1].Text <> 'in')
+     or (Toks[OPEN_TOK].Text <> '[') then Exit;
+  var I: Integer:= OPEN_TOK + 1;
+  while I + 1 <= High(Toks) do
+  begin
+    if not IsValidIdent(Toks[I].Text) then Exit;
+    AElems:= AElems + [Toks[I]];
+    if Toks[I + 1].Text = ']' then Exit((I + 2 <= High(Toks)) and (Toks[I + 2].Text = 'do'));
+    if Toks[I + 1].Text <> ',' then Exit;
+    Inc(I, 2);
+  end;
+end;
+
 { 1.70 EXT170-B: the last segment of a chain apart from what stands before it. False for one segment or an unbalanced text. }
 function SplitLastSegment(const AExpr: string; out APrefix, ALast: string): Boolean;
 var
@@ -16759,6 +16784,28 @@ var
     if STRING_TYPES.Contains('|' + LowerCase(Text) + '|') then Result:= Text;
   end;
 
+  { 2.3 XRES23J: `for var X in [A, B] do` -- the elements' one declared type, named alike here and where each
+    element is declared; '' when an element is no value in scope or two elements differ. }
+  function LiteralElementText(const AElems: TArray<TCodeTok>): string;
+  var
+    Decl: TSymbol;
+  begin
+    Result:= '';
+    var Site: TReference:= Default(TReference);
+    Site.FileId           := ADecl.FileId;
+    Site.EnclosingSymbolId:= ADecl.ParentId;
+    for var E: TCodeTok in AElems do
+    begin
+      Site.StartLine:= E.Line;
+      Site.StartCol := E.Col;
+      Decl:= Default(TSymbol);
+      var Text: string:= ValueDeclaredText(Site, Copy(Lines[E.Line - 1], E.Col, Length(E.Text)), False, Decl);
+      if (Text = '') or (Decl.Id = ADecl.Id) or ((Result <> '') and not SameText(Text, Result))
+         or not TypeTextSameAt(Text, Decl.FileId, Decl.ParentId, ADecl.FileId, ADecl.ParentId) then Exit('');
+      Result:= Text;
+    end;
+  end;
+
 begin
   var PfMark: Int64:= ProfBegin(cpsDecideInlineInitType); { 151 PF: DRAGLINT_PROFILE_CALLS }
   try
@@ -16789,6 +16836,8 @@ begin
     var Built: string;
     if (Result = '') and ParseForInConstructed(Lines, ADecl, Built) then
       Result:= CollectionElementOfText(Built, ADecl.FileId, ADecl.ParentId, ADecl.FileId, ADecl.ParentId);
+    var Elems: TArray<TCodeTok>;
+    if (Result = '') and ParseForInLiteral(Lines, ADecl, Elems) then Result:= LiteralElementText(Elems);
     Exit;
   end;
   { 149-RB1 (146 b3): `var X := Default(T);` on one line is a T -- the intrinsic, unless the project declares a
@@ -18626,24 +18675,27 @@ begin
   end;
 end;
 
-{ 2.3 XRES23E (R22E A5): AMember, bound by BindHead on the library helper AHelper of the built-in type named by
-  the head AHeadLc (`Integer.MaxValue` -> TIntegerHelper), may be hidden: a PROJECT helper for that type can be the
-  one Delphi activates at a site in AFileId -- one helper per type, the nearest in scope wins. True (decline) when
-  a project helper is declared in AFileId itself, or its unit is in AFileId's uses and that order does not prove
-  the library helper's unit comes later. A project helper in no unit the file uses is not in scope; one in a
-  project copy of the library unit itself (an indexed RTL copy) is the library helper, not a second one. False
-  for any other binding (a type head binding its own member, `TObject.ClassName`). }
-function ProjectHelperHides(const AStore: ISymbolStore; AFileId: Int64; const AHeadLc, AHelper, AMember: string): Boolean;
+{ 2.3 XRES23J -- THE helper-scope rule (XRES23E's A5 for a built-in head, made one rule with XRES23D's
+  HelperMemberWins): Delphi activates ONE helper per type at a site, the nearest in scope. Among LIBRARY helpers the
+  oracle decides (HelperMemberWins: a visible library helper declaring the member hides the type's own; two visible
+  ones decline); this routine is the PROJECT half, applied to every oracle answer whatever the receiver -- a typed
+  value (`I.Size`, I: Integer; `G.ToString`, G: TGUID), a type name (`TGUID.NewGuid`) or a built-in head
+  (`Integer.MaxValue`). AMember was bound on the library helper AHelper of the type AHelpsLc (the oracle's
+  LastHelper / LastHelps; the member is the helper's own, its last-but-one segment AHelper). True (decline) when a
+  project helper for that type is declared in AFileId itself, or its unit is in AFileId's uses and that order does
+  not prove the library helper's unit comes later. A project helper in no unit the file uses is not in scope; one
+  in a project copy of the library unit itself (an indexed RTL copy) is the library helper, not a second one.
+  False for a type's own member (AHelpsLc = ''): an active helper that lacks a member leaves the type's own. }
+function ProjectHelperHides(const AStore: ISymbolStore; AFileId: Int64; const AHelpsLc, AHelper, AMember: string): Boolean;
 const
   MEMBER_OF_TYPE_SEGS = 2; // `<unit>.<helper>.<member>`: the last two segments follow the unit
 begin
   Result:= False;
   var Parts: TArray<string>:= AMember.Split(['.']);
-  if (Length(Parts) <= MEMBER_OF_TYPE_SEGS) or (AHelper = '') or not IsSystemBuiltinTypeName(AHeadLc)
-     or SameText(AHelper, AHeadLc) or not SameText(Parts[High(Parts) - 1], AHelper) then Exit;
+  if (Length(Parts) <= MEMBER_OF_TYPE_SEGS) or (AHelper = '') or (AHelpsLc = '')
+     or not SameText(Parts[High(Parts) - 1], AHelper) then Exit;
   var LibUnitLc: string:= LowerCase(string.Join('.', Parts, 0, Length(Parts) - MEMBER_OF_TYPE_SEGS));
-  var TypeLc: string:= if AHeadLc = 'longint' then 'integer' else if AHeadLc = 'longword' then 'cardinal' else AHeadLc;
-  var Helpers: TArray<THelperEdge>:= AStore.FindHelpersOfType(TypeLc);
+  var Helpers: TArray<THelperEdge>:= AStore.FindHelpersOfType(AHelpsLc);
   if Length(Helpers) = 0 then Exit;
   var SiteUses: TArray<string>:= [];
   for var U: TUnitUse in AStore.GetUnitUsesForFile(AFileId) do SiteUses:= SiteUses + [LowerCase(U.UnitName)];
@@ -18699,6 +18751,14 @@ var
   { 2.3 XRES23H: an untyped head -- a tie between library types of the name (ORM3 CLIENT Blueprint4: Spring.TArray
     beside System.Generics.Collections.TArray, both visible) is decided by the SITE's uses, the unit used LAST
     winning (Delphi); BindHead hands DeclUses to the head's own pick only. }
+  { 2.3 XRES23J: the oracle's answer AAnswer, unless it is a library helper's member that a project helper of the
+    same type may hide at this site (ProjectHelperHides -- one rule for every receiver shape) }
+  function InHelperScope(const AAnswer: string): string;
+  begin
+    Result:= if ProjectHelperHides(FStore, ACallRef.FileId, FOracle.LastHelps, FOracle.LastHelper, AAnswer) then ''
+             else AAnswer;
+  end;
+
   function BindScopedHead: string;
   begin
     FOracle.DeclUses:= SiteUsesInOrder(ACallRef);
@@ -18707,6 +18767,12 @@ var
         Reason, HeadText);
     finally
       FOracle.DeclUses:= nil;
+    end;
+    { 2.3 XRES23E / XRES23J: a hidden helper member types no receiver either }
+    if (Result <> '') and (InHelperScope(Result) = '') then
+    begin
+      Result  := '';
+      HeadText:= '';
     end;
     if HeadText <> '' then AText.Text:= HeadText;
   end;
@@ -18791,7 +18857,7 @@ begin
         Anc:= Trim(Alias.Signature);
     end;
     if (Anc = '') or ChainDeclaresName(ProjId, First) then Exit;
-    Exit(FOracle.Bind(Anc, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason));
+    Exit(InHelperScope(FOracle.Bind(Anc, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason)));
   end;
   if AText.Text <> '' then
   begin
@@ -18817,7 +18883,8 @@ begin
     ProfEnd(cpsDeclUses, PfDecl);
     FOracle.DeclUses:= DeclUses;
     try
-      Exit(FOracle.Bind(AText.Text + AText.Args, AText.Pending, ACallRef.NameText, Kind, FileUsesUnits(ACallRef.FileId), Reason));
+      Exit(InHelperScope(FOracle.Bind(AText.Text + AText.Args, AText.Pending, ACallRef.NameText, Kind,
+        FileUsesUnits(ACallRef.FileId), Reason)));
     finally
       FOracle.DeclUses:= nil;
     end;
@@ -18835,17 +18902,7 @@ begin
     it, a visible library helper of it first. }
   if FNameToUnitValues.ContainsKey(HeadLc)
      or (ProjectDeclaresTypeName(HeadLc) and not LibraryTypeInScope(ACallRef, HeadLc)) then Exit; { 1.67 COPYBIND-167: a copy's type is the library's }
-  var TextBeforeHead: string:= AText.Text;
   Result:= BindScopedHead;
-  { 2.3 XRES23E (R22E A5): a member of a built-in type's library helper (`Integer.MaxValue`) declines when a
-    project helper for that type may be the active one (ProjectHelperHides); the receiver text stays as it was
-    (INT23: BindScopedHead already took the helper's text) }
-  if ProjectHelperHides(FStore, ACallRef.FileId, HeadLc, HeadText, Result) then
-  begin
-    Result     := '';
-    HeadText   := '';
-    AText.Text := TextBeforeHead;
-  end;
   finally
     ProfEnd(cpsBindExternally, PfMark);
   end;
