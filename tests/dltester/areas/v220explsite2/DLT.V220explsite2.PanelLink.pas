@@ -24,6 +24,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   Winapi.Windows,
   System.SysUtils,
   System.IOUtils,
@@ -63,16 +64,16 @@ end;
 
 procedure TDLExplorerPanelLinkTest.ScriptParses;
 begin
-  var Node:= 'C:\Program Files\nodejs\node.exe';
+  var Node:= 'C:\Program Files\nodejs\node.exe';  // dl:ok hardcoded-absolute-path@090d -- REVIEWED 2026-12-21 LZ22-7: fixture value
   if not FileExists(Node) then
     Assert.Pass('SKIP: node is not installed');
   var Page:= PageWith(LINKS);
   var Scripts:= TRegEx.Matches(Page, '<script>(.*?)</script>', [roSingleLine]);
   Assert.IsTrue(Scripts.Count > 0, 'control: the page has script');
-  var File_:= TPath.Combine(TPath.GetTempPath, 'v220explsite2-' + IntToStr(GetCurrentProcessId) + '.js');
+  var File_:= TPath.Combine(TDLTemp.NewTestDir('v220explsite2', 'panellink'), 'v220explsite2-' + IntToStr(GetCurrentProcessId) + '.js');
   try
     TFile.WriteAllText(File_, Scripts[Scripts.Count - 1].Groups[1].Value, TEncoding.UTF8);
-    var Res:= TDLProcess.Run(Node, ['--check', File_], TPath.GetTempPath, 30000);
+    var Res:= TDLProcess.Run(Node, ['--check', File_], TDLTemp.NewTestDir('v220explsite2', 'panellink'), 30000);  // dl:ok large-magic-number@4cc9 -- REVIEWED 2026-12-21 LZ22-7: fixture value
     Assert.AreEqual(0, Res.ExitCode, Res.Both);
   finally
     TFile.Delete(File_);

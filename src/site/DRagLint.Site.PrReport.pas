@@ -109,7 +109,7 @@ function PrCoverageFails(const pCoverage: TPrCoverage): Boolean;
 /// <param name="pOccurrence">1 for the first finding of that portable fingerprint in the report, 2 for the next, and so on.</param>
 /// <returns>32 lower-case hex digits: the MD5 of the portable fingerprint, a hash sign and the occurrence. The same input always
 /// gives the same value; GitLab merges findings with equal fingerprints, which the occurrence prevents.</returns>
-function GitLabFingerprint(const pPortable: string; pOccurrence: Integer): string;
+function GitLabFingerprint(const pPortable: string; pOccurrence: Integer): string;  // dl:ok unused-public-symbol@396b -- REVIEWED 2026-12-21: public contract of the unit: pinned directly by the PrReport tests (not in this project's closure)
 
 /// <summary>The GitLab Code Quality report of the new findings.</summary>
 /// <param name="pReport">The inputs; only Selection.New is used.</param>
@@ -117,7 +117,7 @@ function GitLabFingerprint(const pPortable: string; pOccurrence: Integer): strin
 /// severity (critical for error, major for warning, minor for info, info for hint) and location.path / location.lines.begin.
 /// '[]' plus LF when nothing is new.</returns>
 /// <remarks>Deterministic. 7-bit ASCII: other characters are written as \u escapes. Not capped: GitLab lists them.</remarks>
-function BuildPrGitLab(const pReport: TPrReport): string;
+function BuildPrGitLab(const pReport: TPrReport): string;  // dl:ok unused-public-symbol@6df0 -- REVIEWED 2026-12-21: public contract: tests call it directly, BuildPrComment delegates to it
 
 /// <summary>The comment.</summary>
 /// <param name="pReport">The inputs.</param>
@@ -149,7 +149,9 @@ begin
   if SameText(pName, 'github') then
     pFormat:= pfGitHub;
   if SameText(pName, 'gitlab') then
+  begin
     pFormat:= pfGitLab;
+  end;
 end;
 
 function SelectPrFindings(const pCurrent: TArray<TTeamFinding>; const pChanged: TArray<Boolean>; pHasPrevious: Boolean;
@@ -243,11 +245,11 @@ end;
 { A JSON string literal, ASCII only: quote, backslash, controls and everything above 126 as escapes; line breaks become one space. }
 function JsonText(const pText: string): string;
 begin
-  var Flat:= pText.Replace(#13#10, ' ').Replace(#13, ' ').Replace(#10, ' ');
-  var Text:= TStringBuilder.Create;
+  var Flat: string:= pText.Replace(#13#10, ' ').Replace(#13, ' ').Replace(#10, ' ');
+  var Text: TStringBuilder:= TStringBuilder.Create;
   try
     Text.Append('"');
-    for var C in Flat do
+    for var C: Char in Flat do
       case C of
         '"': Text.Append('\"');
         '\': Text.Append('\\');
@@ -272,17 +274,22 @@ end;
 
 function BuildPrGitLab(const pReport: TPrReport): string;
 begin
-  var New_:= pReport.Selection.New;
+  var New_: TArray<TTeamFinding>:= pReport.Selection.New;
   if Length(New_) = 0 then
+  begin
     Exit('[]' + LF);
-  var Seen:= TDictionary<string, Integer>.Create;
-  var Text:= TStringBuilder.Create;
+  end;
+  var Seen: TDictionary<string, Integer>:= TDictionary<string, Integer>.Create;
+  var Text: TStringBuilder:= TStringBuilder.Create;
   try
     Text.Append('[').Append(LF);
-    for var I:= 0 to High(New_) do
+    for var I: Integer:= 0 to High(New_) do
     begin
-      var Occurrence:= 0;
-      Seen.TryGetValue(New_[I].Fingerprint, Occurrence);
+      var Occurrence: Integer:= 0;
+      if not Seen.TryGetValue(New_[I].Fingerprint, Occurrence) then
+      begin
+        Occurrence:= 0;
+      end;
       Inc(Occurrence);
       Seen.AddOrSetValue(New_[I].Fingerprint, Occurrence);
       Text.Append('{"description":').Append(JsonText(if New_[I].Message <> '' then New_[I].Message else New_[I].Rule))
@@ -303,19 +310,25 @@ end;
 function BuildPrComment(const pReport: TPrReport): string;
 begin
   if pReport.Format = pfGitLab then
+  begin
     Exit(BuildPrGitLab(pReport));
-  var New_:= pReport.Selection.New;
-  var Fixed:= pReport.Selection.Fixed;
-  var FindingsFail:= PrFails(New_, pReport.FailOn);
-  var CoverageFails:= PrCoverageFails(pReport.Coverage);
-  var Fails:= FindingsFail or CoverageFails;
-  var Headline:= if Length(New_) = 0 then 'drag-lint: no new findings' else 'drag-lint: ' + Count(Length(New_), 'new finding');
+  end;
+  var New_: TArray<TTeamFinding>:= pReport.Selection.New;
+  var Fixed: TArray<TTeamFinding>:= pReport.Selection.Fixed;
+  var FindingsFail: Boolean:= PrFails(New_, pReport.FailOn);
+  var CoverageFails: Boolean:= PrCoverageFails(pReport.Coverage);
+  var Fails: Boolean:= FindingsFail or CoverageFails;
+  var Headline: string:= if Length(New_) = 0 then 'drag-lint: no new findings' else 'drag-lint: ' + Count(Length(New_), 'new finding');
   var Reasons: TArray<string>:= nil;
   if FindingsFail then
+  begin
     Reasons:= Reasons + ['a new finding is ' + Plain(LowerCase(pReport.FailOn)) + ' or worse'];
+  end;
   if CoverageFails then
+  begin
     Reasons:= Reasons + ['new-code coverage is under ' + PercentText(pReport.Coverage.Min) + '%'];
-  var Status:= if Fails then 'Status: **fail** (' + string.Join('; ', Reasons) + ')' else 'Status: **pass**';
+  end;
+  var Status: string:= if Fails then 'Status: **fail** (' + string.Join('; ', Reasons) + ')' else 'Status: **pass**';
   Result:= PR_MARKER_OPEN + TeamFileName(pReport.Project) + ' -->' + LF;
   if pReport.Format = pfGitHub then
     Result:= Result + (if Fails then '> [!CAUTION]' else '> [!NOTE]') + LF + '> ' + Headline + LF + '>' + LF + '> ' + Status + LF
@@ -323,10 +336,12 @@ begin
     Result:= Result + '## ' + Headline + LF + LF + Status + LF;
   Result:= Result + LF + Format('Project %s, changes since `%s`.', [Plain(pReport.Project), pReport.Base.Replace('`', '').Replace(#13, ' ').Replace(#10, ' ')]) + LF;
   if pReport.Coverage.Checked then
+  begin
     Result:= Result + LF + 'New-code coverage: ' + (if pReport.Coverage.Counted = 0 then 'no changed line can run' else
       Format('%d of %d changed lines ran (%s%%)', [pReport.Coverage.Covered, pReport.Coverage.Counted,
       Format('%.1f', [pReport.Coverage.Covered * PR_PERCENT / pReport.Coverage.Counted], TFormatSettings.Invariant)])) +
       ', minimum ' + PercentText(pReport.Coverage.Min) + '%.' + LF;
+  end;
   if Length(New_) > 0 then
     Result:= Result + LF + '### New findings on changed lines' + LF + LF + Listed(New_, 'new findings');
   if pReport.HasPrevious and (Length(Fixed) > 0) then

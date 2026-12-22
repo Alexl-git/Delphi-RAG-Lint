@@ -180,7 +180,7 @@ end;
 
 procedure TDLV210DocLinksTest.PdfIsNameAndTitleOnly;
 begin
-  ForceDirectories(FFx.P('docs'));
+  ForceDirectories(FFx.P('docs'));  // dl:ok ignored-must-use-result@f192 -- REVIEWED 2026-12-21 LZ22-7: test setup, a failed call surfaces at the next read or write
   TFile.WriteAllBytes(FFx.P('docs\design.pdf'), TEncoding.ASCII.GetBytes('%PDF-1.4 TWidget'#10'<< /Title (Design \(draft\) Notes) >>') + [0, 1, 2]);
   var Docs: TDocLinks:= TDocLinks.Create;
   try

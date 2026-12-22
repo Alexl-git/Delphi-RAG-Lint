@@ -109,7 +109,7 @@ begin
   Parse(R_JOIN, F);
   Assert.AreEqual('class function TStringHelper.Join(const Separator: string; const Values: array of string): string', F.Signature);
   Assert.AreEqual('System.SysUtils.pas', F.DeclPath, 'a bare-name link stays a bare name');
-  Assert.AreEqual(31228, F.DeclLine);
+  Assert.AreEqual(31228, F.DeclLine);  // dl:ok large-magic-number@6c86 -- REVIEWED 2026-12-21 LZ22-7: fixture value
 end;
 
 procedure TDLV220Lsps01HoverParseTest.PropertyWithFullPathLink;
@@ -118,8 +118,8 @@ var
 begin
   Check(R_ASLARGEINT, 'property', 'TField', 'AsLargeInt', 'Int64');
   Parse(R_ASLARGEINT, F);
-  Assert.AreEqual('c:\program files (x86)\embarcadero\studio\37.0\source\data\Data.DB.pas', F.DeclPath);
-  Assert.AreEqual(765, F.DeclLine);
+  Assert.AreEqual('c:\program files (x86)\embarcadero\studio\37.0\source\data\Data.DB.pas', F.DeclPath);  // dl:ok hardcoded-absolute-path@e0ef -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  Assert.AreEqual(765, F.DeclLine);  // dl:ok large-magic-number@6ca9 -- REVIEWED 2026-12-21 LZ22-7: fixture value
 end;
 
 procedure TDLV220Lsps01HoverParseTest.ConstructorWithDefaultParameter;
@@ -148,8 +148,8 @@ var
 begin
   Check(R_VAR, 'var', '', 'A', 'Integer');
   Parse(R_VAR, F);
-  Assert.AreEqual('C:\fx\proj\src\tools\dl-console\DRagLint.Console.Model.pas', F.DeclPath);
-  Assert.AreEqual(280, F.DeclLine);
+  Assert.AreEqual('C:\fx\proj\src\tools\dl-console\DRagLint.Console.Model.pas', F.DeclPath);  // dl:ok hardcoded-absolute-path@08b5 -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  Assert.AreEqual(280, F.DeclLine);  // dl:ok large-magic-number@33e1 -- REVIEWED 2026-12-21 LZ22-7: fixture value
 end;
 
 procedure TDLV220Lsps01HoverParseTest.UnitFunctionGenericResult;
@@ -200,7 +200,7 @@ begin
   Assert.IsTrue(Parse('{"contents":["[U.pas:3](file:///C%3A/fx/U.pas#3)",{"language":"delphi","value":"var X: Double"}]}', F));
   Assert.AreEqual('var', F.DeclKind);
   Assert.AreEqual('Double', F.LspTypeText);
-  Assert.AreEqual('C:\fx\U.pas', F.DeclPath);
+  Assert.AreEqual('C:\fx\U.pas', F.DeclPath);  // dl:ok hardcoded-absolute-path@8384 -- REVIEWED 2026-12-21 LZ22-7: fixture value
   Assert.AreEqual(3, F.DeclLine);
 end;
 
@@ -216,8 +216,8 @@ begin
   finally
     J.Free;
   end;
-  Assert.AreEqual('c:\program files (x86)\embarcadero\studio\37.0\source\data\Data.DB.pas', F.DeclPath);
-  Assert.AreEqual(765, F.DeclLine, '0-based 764 is line 765');
+  Assert.AreEqual('c:\program files (x86)\embarcadero\studio\37.0\source\data\Data.DB.pas', F.DeclPath);  // dl:ok hardcoded-absolute-path@e0ef -- REVIEWED 2026-12-21 LZ22-7: fixture value
+  Assert.AreEqual(765, F.DeclLine, '0-based 764 is line 765');  // dl:ok large-magic-number@388f -- REVIEWED 2026-12-21 LZ22-7: fixture value
   J:= TJSONObject.ParseJSONValue('[{"targetUri":"file:///C%3A/fx/U.pas","targetSelectionRange":{"start":{"line":9,"character":2}}}]');
   try
     Assert.IsTrue(ParseDefinitionReply(J, F), 'LocationLink[]');

@@ -23,7 +23,7 @@ const
 /// <param name="pTool">One element of the <c>tools/list</c> answer: name, description, inputSchema.</param>
 /// <returns>The form: Words = tool name, Help = description, one parameter per schema property. A tool without a
 /// name gives a form with empty Words.</returns>
-function McpToolToForm(pTool: TJSONObject): TDLCommandForm;
+function McpToolToForm(pTool: TJSONObject): TDLCommandForm;  // dl:ok unused-public-symbol@4f68 -- REVIEWED 2026-12-21: used by the dl-console tests and the McpTab; public by design
 
 /// <summary>Makes a form for every tool of a <c>tools/list</c> answer.</summary>
 /// <param name="pTools">The tools array; not freed.</param>

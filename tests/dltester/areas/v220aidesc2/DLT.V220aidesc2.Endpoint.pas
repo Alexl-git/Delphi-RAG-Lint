@@ -77,7 +77,7 @@ uses
   DRagLint.Charts.Facts;
 
 const
-  FACTS = '{'#10'  "schema": "dl-chart-facts/1",'#10'  "question": "who-calls",'#10'  "target": {"id": "n0", "qname": "A.Leaf"},'#10 +
+  FACTS = '{'#10'  "schema": "dl-chart-facts/2",'#10'  "question": "who-calls",'#10'  "target": {"id": "n0", "qname": "A.Leaf"},'#10 +
     '  "counts": {"nodes": 2, "edges": 1, "shown": 2, "hidden": 0},'#10'  "nodes": ['#10 +
     '    {"id": "n0", "qname": "A.Leaf", "kind": "procedure", "unit": "A", "file": "A.pas", "line": 6, "hop": 0},'#10 +
     '    {"id": "n1", "qname": "B.Top", "kind": "procedure", "unit": "B", "file": "B.pas", "line": 8, "hop": 1}'#10'  ],'#10 +

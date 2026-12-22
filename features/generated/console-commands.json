@@ -1263,7 +1263,7 @@
       "about": "Ask one report question and print the answer as text",
       "wikiPage": "ask",
       "usage": "ask <question> --target <T> [--project <P.dproj> | --in <U.pas> | --db <idx>] [--to <B>] [--server-db <idx>]",
-      "summary": "[--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]\n[--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale]\n[--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:\nthe DocInsight remarks block, or with --plain the plain answer. Every question answers in-process\n(no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.\n--question <id> is the same as the positional <question>.\n--since / --min-support: change-coupling only (the history read; the least shared commits of a pair).\n--coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.\n--counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).\n--mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;\nfor findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).\n--describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).\nOpt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).\nOne OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.\n--describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing.",
+      "summary": "[--sql-db <idx>] [--counterpart-db <idx>] [--depth N] [--cap N] [--surface-cap N] [--control <C>]\n[--mode write|read|both|density|severity|full|data-flow] [--max-rows N] [--since <rev|YYYY-MM-DD>] [--min-support N] [--coverage-db <idx>] [--out-root <dir>] [--pairs-file <f.json>] [--allow-stale] [--dl-only]\n[--plain] [--open] [--resolve-only] [--describe] [--describe-dry-run]   one report question (46 ids; `ask --help` lists them) as text:\nthe DocInsight remarks block, or with --plain the plain answer. Every question answers in-process\n(no PowerShell). Exit 0 answered, 1 refused, 2 setup, 3 stale index.\ncall edges (2.2): stderr says \"edges: dl N, lsp M, facts coverage X %\"; --dl-only draws the chart from the DL edges alone (lsp edges from DelphiLSP facts hidden)\n--question <id> is the same as the positional <question>.\n--since / --min-support: change-coupling only (the history read; the least shared commits of a pair).\n--coverage-db: risk only; the index (the test project's) that holds import-coverage / import-tests, when --db is the production project. Coverage and the last test result show with their date.\n--counterpart-db: the other index of crosses-boundary, sent-not-handled and architecture-delta (--db is the AFTER index).\n--mode: write|read|both for who-writes / who-reads; density|severity for findings-map (1.66); full|data-flow for round-trip (1.69). --to: the second routine of path;\nfor findings-map an older lint-all --json document (new / fixed findings per unit, 1.66).\n--describe: after the chart is drawn, add an AI-written paragraph beside it (description.ai.md, a labelled box in index.html, meta.json aiDescription).\nOpt-in and OFF by default: needs \"aiDescribe\": {\"enabled\": true, \"model\": ...} in %APPDATA%\\drag-lint\\settings.json (exit 2 naming the setting otherwise).\nOne OpenAI-compatible endpoint (default http://localhost:11434/v1, Ollama); a non-local endpoint also needs allowRemote. The model sees the facts packet (facts.json), never source.\n--describe-dry-run: print exactly what would be sent and where (the key shows as Bearer ***); send and write nothing.",
       "params": [
         {
           "name": "",
@@ -1547,8 +1547,8 @@
       "title": "Copy All Diagnostics",
       "about": "Puts every lint finding for the current unit onto the clipboard, starting from the Structure form",
       "wikiPage": "Copy-All-Diagnostics",
-      "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget]",
-      "summary": "[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
+      "usage": "lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule <id>|help] [--disable id1,id2] [--rules-dir <dir>] [--json] [--labels] [--no-preprocess] [--library-db <lib.sqlite>] [--build-config <name>] [--no-budget] [--dl-only]",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row with an \"edges\" object); a finding only a DelphiLSP-bound (lsp) call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone (CI); --baseline refuses a baseline of the other edge mode (exit 2)\n[--db <index.sqlite>]  (a store enables the type-aware and ancestry checks, and the project\nrules for this file, incl. the ON opt-in discarded-effect-free-result; the OFF opt-in ones run only under --rule)\n<path> may be a FOLDER: every scanned .pas/.inc/.dpr gets the same checks as lint <file> (their union)\n[--output <file>]: with --json or --format sarif the document is written to the file instead of stdout (a note on stderr).\n[--project-rules]  (also run doc-drift/missing-doc for this file -- OFF by default:\nthey rebuild facts PER DECL, ~16ms each, and can exceed the IDE's 8s budget)\n[--stand-in-for <realpath>]  (analyse <path>'s TEXT as though it were <realpath>:\nfor editor buffers snapshotted to a temp file -- fixes store membership, file id,\nunit-name and the reported path)",
       "params": [
         {
           "name": "",
@@ -1605,6 +1605,10 @@
         },
         {
           "name": "--no-budget",
+          "kind": "switch"
+        },
+        {
+          "name": "--dl-only",
           "kind": "switch"
         }
       ]
@@ -1853,8 +1857,8 @@
       "title": "Fix all in project",
       "about": "Applies autofixes for every fixable finding across the whole project, starting from the Structure form",
       "wikiPage": "Fix-all-in-project",
-      "usage": "lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>]",
-      "summary": "--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
+      "usage": "lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]",
+      "summary": "call edges (2.2): stderr ends with \"edges: dl N, lsp M, facts coverage X %\" (--json, once lsp edges or facts are in play: a \"lint-edges\" note row); a finding only an lsp call edge makes ends in [lsp] (JSON \"via\": \"lsp\"); --dl-only reads the DL edges alone; --baseline refuses a baseline of the other edge mode (exit 2)\n--output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\\drag-lint\\reports\\<db base name>\\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).\n--fix [--fix-naming] [--apply]: autofix every unit, as lint --fix (dry run without --apply)\n--rule <id>[,<id>...]: RUN and report ONLY those rules (1.51.1: a comma list narrows execution and derives no --shared-db peers, as one id does); naming an OFF-by-default rule opts it in\nfor the run (no --enable needed) -- the same contract as lint and lint-project.\n--quiet: suppress per-file progress lines written to stderr\non a --db the manifest does not register (a copy), the dl:shared marker-peer pass is skipped with one stderr note and sibling DBs resolve to same-named copies beside --db, or, for a copy inside a _D-RAG folder of a git worktree (1.58), to the siblings at the same relative place under the worktree root (else could not check); --shared-db <db> still runs (1.51.1).\n--project <.dproj|.dpr>: report ONLY on the units that project compiles\n(its compile closure + their .dfm siblings). Use it when one folder holds\nseveral projects, or when the DB spans more than the project you are reviewing.\ntaint-sql-injection / taint-command-injection / taint-path-traversal / taint-deserialization / taint-html-output / taint-log / taint-format-string / taint-open-redirect / taint-regex-injection / taint-ssrf / taint-mail-header / taint-weak-crypto (taint-log, the three v167 ids, taint-ssrf (1.69, CWE-918: the URL of TIdHTTP / THTTPClient / TNetHTTPClient requests), taint-mail-header (2.1, CWE-93) and taint-weak-crypto (2.2, CWE-327 / CWE-295: a cipher name or a certificate check) OFF by default; name them with --rule) / credential-exposure (a password, API key or token in a log, an exception text or a file) (store-backed): walk the index's data_flows\nfacts from a catalogued source to a sink; catalogues rules\\taint-sources|sinks|propagators.json, extended by the\n\"taint\" object of drag-lint-lint.json: sources sinks propagators sanitizers disable max_depth lib_depth max_rounds\nfollow_ambiguous weak_receiver_regex weak_severity_drop max_paths_per_sink second_order.\n--fix [--apply]: AUTOFIX every fixable finding across the whole project.\nDRY RUN WITHOUT --apply. This is what the Structure form's right-click\n\"Fix all in project\" runs. It can rewrite many files at once -- dry-run first.",
       "params": [
         {
           "name": "--profile",
@@ -1944,6 +1948,10 @@
           "name": "--counterpart-db",
           "arg": "<db>",
           "kind": "db"
+        },
+        {
+          "name": "--dl-only",
+          "kind": "switch"
         }
       ]
     },
@@ -3486,18 +3494,18 @@
       "title": "AI chart description",
       "about": "An opt-in, labelled AI-written paragraph beside a chart, written from its facts.json only, through one OpenAI-compatible endpoint",
       "wikiPage": "ai-chart-description",
-      "usage": "document --qname <Foo.TBar.Baz> --describe-in-remarks <bundle> [--apply|--no-backup] [--db PATH]",
+      "usage": "document --describe-in-remarks <bundle> --qname <Foo.TBar.Baz> [--apply|--no-backup] [--db PATH]",
       "summary": "copy a described chart's labelled AI text into the symbol's DocInsight block as an <ai-description> element (one \"AI-written (model, date, facts sha):\" line per sentence); autodoc and --strip keep it. No model call. Exit 0 written / dry run, 1 no doc block to add to, 2 refused (layer off, bundle without description or changed, other symbol).",
       "params": [
         {
-          "name": "--qname",
-          "arg": "<Foo.TBar.Baz>",
+          "name": "--describe-in-remarks",
+          "arg": "<bundle>",
           "kind": "value",
           "required": true
         },
         {
-          "name": "--describe-in-remarks",
-          "arg": "<bundle>",
+          "name": "--qname",
+          "arg": "<Foo.TBar.Baz>",
           "kind": "value",
           "required": true
         },
@@ -5305,7 +5313,7 @@
       "about": "Finds uses cycles among indexed units and, on request, proposes a followable refactoring plan to break them",
       "wikiPage": "Circular-Uses-Report-cycles-fix-plan",
       "usage": "cycles --db <file.sqlite> [--edges] [--causes] [--hub] [--plan [--no-hub-surface | --hub-surface] [--apply] [--project <X.dproj>]] [--f2047 [--unit <stem>]] [--fix --project <X.dproj> [--hub-surface | --no-hub-surface] [--stall-exit-min <minutes>] [--cycle <n> | --unit <stem>] [--part a|b|all] [--apply] [--no-backup] [--no-reindex] [--no-compile] [--shadow-out <dir>] [--rsvars <path>] [--build-timeout <s>]] [--ctor-wide] [--format json|text|dot] [--output <file>] [--render <folder>] [--library-db <lib.sqlite>] [--platform win32|win64] [--rules-dir <dir>]",
-      "summary": "(circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
+      "summary": "(circular unit deps; a group made only of conditional library copies (a cycle of the compiled closure that lives inside a library, no project edit can break it) is listed after the project cycles under the heading library-copy cycles (not fixable here), counted apart in the summary line and tagged copy_only:true in --format json; --plan tags its heading '(library-copy cycle -- not fixable here)', adds a Groups: count line and plans no procedure for it; --hub = per group its hub units (removal leaves the rest acyclic): edges, ref weights and surfaces per side, dead uses; read-only, no planner; --f2047 = only the interface-only cycles dcc rejects with F2047: units, each interface edge with the symbols forcing it, and the next --plan / --fix commands; --unit <stem> (the name in dcc's message) narrows it, a unit in no such cycle is exit 0 with a note; --format json = [{units[],edges[{from,to,symbols[]}],plan,fix}]; --ctor-wide = the wider constructor-inversion whitelist for --plan / --fix (off by default); --fix = the mechanical cycle fix for ONE group (the first mechanical one, or --cycle / --unit; text names the groups it did not plan): dry run = verdict + cycle-fix/1 JSON, no source written, stages the result in a shadow tree (default C:\\TEMP\\draglint_cyclefix_<pid>\\, deleted at exit unless a message of the run cites a file in it, then kept and named on stderr; --shadow-out names another, never deleted) and builds the untouched (baseline; the staged result is built only by --apply) project (msbuild /p:Config=Debug for --platform, default the project's active platform, else win32) unless --no-compile, exit 0 mechanical / 1 refused / 2 error; --apply writes it (.BCK<n> backups unless --no-backup), builds, re-indexes unless --no-reindex and re-runs cycles against the prediction, exit 0 written and verified (or written with --no-reindex, unverified) / 1 refused, rolled back after a compile error or build timeout, or written but not verified / 2 error: a write or build failed part-way (rolled back, project not changed, or the rollback failure is named) or bad flags; a rollback restores the sources, not the DCUs the failed build wrote: rebuild after a rollback; --apply --no-compile is exit 2; --rsvars <path> = the Studio build environment the compile gate calls (default: the Studio the registry or BDS names; forwarded to every --part all iteration; a missing file is exit 2); --build-timeout <s> = whole seconds one build may take (default 0 = no limit; forwarded to every --part all iteration; anything but a whole number >= 0 is exit 2); a stand-down request (drag-lint shutdown --db <db>, or the IDE's Cancel) kills the build, rolls an --apply back and exits 1 (\"cancelled -- rolled back\"); --part all needs --apply, refuses --no-reindex; --plan = mechanical refactoring playbook: moves, uses edits, new-unit text, checklist + predicted output, and a \"Fix it\" block per group (the exact --fix dry-run and --apply commands; --project names the project in them, else <your.dproj>); --library-db / --platform name the platform library --plan reads class ancestry from (default: the manifest's library for the build platform: --platform, else the --project's active platform, else win32; --library-db none = no library); --rules-dir is forwarded to every --part all iteration; --plan --hub-surface = recipe R3 for a group with exactly one hub read through one global (spec P2): a new leaf unit <Hub>.Hub with an interface of the members the spokes read through the global, the hub class implements it, receiver-only rewrite in the spokes, the hub's free routines through R1 pointers in <Hub>.Hub; the dry run is the playbook with R3 + the --hub block in place of Part A for such a group -- without the switch when R3 predicts that the group breaks (since 1.51 the --plan dry run; since 1.52 also --plan --apply, --fix and the --causes --format json fix object; --no-hub-surface = the planner for every group, the default before 1.52; --hub-surface = R3 also for a group it cannot break) --, --causes --format json gives R3's fix{part:r3} without the planner and names the gated cycles --fix --hub-surface dry-run / --apply commands; --fix with R3 (1.51.1) writes one group through the same compile gate as --fix: baseline build, write under .BCK<n> backups, build after the edit, rollback on a new error, re-index + verify (cycle-fix/1 part r3, recipe hub-surface; refusal hub-surface-group-stays); --plan --apply writes ONE group (.BCK<n> backups unless --no-backup) without a compile gate: build after it, or use --fix, which gates the same edit; --format json --causes adds per-group fix{available,part,dry_run,apply,edges[],reason,followup} and edges[] with each edge's surface: members read, writes, construction, class methods, routine + signature types); --format dot / --render draw each group as a ring and mark \"fix breaks this\" on every edge the default --plan / --fix removes: R3's spoke->hub edges where R3 breaks the group, else the planner's; --no-hub-surface = the planner's everywhere",
       "params": [
         {
           "name": "--db",
@@ -11125,8 +11133,8 @@
       "title": "datamodule split",
       "about": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback",
       "wikiPage": "datamodule-split",
-      "usage": "datamodule split (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json | --format text|json]",
-      "summary": "2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.\n--plan (nothing is written): components that belong together (master / detail, lookups, a data source and its\ndataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions\nand update objects that several atoms name stay in the original module (core). Output: per part its components,\nevent handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,\ncross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,\nclass, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,\nroutines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.\n--part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a\nrefactor-preview/1 document (new unit and .dfm, the module, consumers, .dpr, .dproj); nothing is written; its apply_cmd\nis the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).\n--part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure\nrestores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.\n--no-backup writes no .BCK / recovery.txt; --rsvars names the rsvars.bat of the Studio; --platform defaults to win64.\nRefusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),\ngrouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =\napplied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.\nExit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.",
+      "usage": "datamodule split (<module> | --name <module>) (--plan | --part N (--preview-json | --apply)) [--threshold N] (--db <project.sqlite> | --project <x.dproj>) [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json | --format text|json]",
+      "summary": "2.2: how to cut one data module into smaller modules, and move one part out. <module> as in report.\n--plan (nothing is written): components that belong together (master / detail, lookups, a data source and its\ndataset) are one atom; atoms used by the same units and .dfm files merge while their similarity (Jaccard) is\n>= --threshold (0 to 1, default 0.5; 0 = one part, 1 = only identical users merge). Connections, transactions\nand update objects that several atoms name stay in the original module (core). Output: per part its components,\nevent handlers, routines and the consumers to rewrite, then the core and the refusals: single-part, shared-handler,\ncross-part-code (with its line), inherited-module, has-descendants, not-a-datamodule. A refused plan is still printed. JSON: module,\nclass, unit, threshold, ok, plan_hash, core, core_code, parts[] (index, name, components, consumers, handlers,\nroutines), refusals[] (code, subject, line, detail). Exit 0 = a plan that can be applied; 1 = a refused plan, or no such module.\n--part N --preview-json (needs --project <x.dproj>): the edits of moving part N into <Module>Part<N> as a\nrefactor-preview/1 document (new unit and .dfm, the module, consumers, .dpr, .dproj); nothing is written; its apply_cmd\nis the same command with --apply and --plan-hash; exit 0 = can be applied, 2 = refused (refused.code).\n--part N --apply --project <x.dproj>: builds the project, writes every file or none, builds again, and on a failure\nrestores the tree byte- and mtime-exact. --plan-hash H: refuse (stale-plan) when the plan is not the one reviewed.\n--no-backup writes no .BCK / recovery.txt; --rsvars <path> names the Studio build environment batch; --platform defaults to win64.\nRefusals also: no-such-part, name-taken, not-auto-created, project-file, dynamic-reference (with, a cast, FindComponent),\ngrouped-declaration, nested-component, core-links-part, local-shadow, unit-private-reference. Exit of --apply: 0 =\napplied, 1 = the compile gate refused, 2 = a named refusal or a failed rollback.\nExit 2 also = usage (no mode, --part without a mode or a number, --threshold not 0..1, no --project, no --db / --project, no index); 3 = unknown flag.",
       "params": [
         {
           "name": "",
@@ -11200,7 +11208,7 @@
         },
         {
           "name": "--rsvars",
-          "arg": "<rsvars.bat>",
+          "arg": "<path>",
           "kind": "path-file"
         },
         {
@@ -11425,8 +11433,8 @@
       "title": "pr-report",
       "about": "Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it",
       "wikiPage": "pr-report",
-      "usage": "pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>]",
-      "summary": "[--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]\nruns lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a\ncount) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new\n(a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line\n(<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step\nposts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).\n--format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines\n(from import-coverage line data) to the comment and fails the status under <pct>.\n--rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.\nExit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.",
+      "usage": "pr-report --project <x.dproj> [--db <db>] --base <rev> --output <comment file> [--previous <bundle.zip>] [--dl-only]",
+      "summary": "--dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like\n[--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all]\nruns lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a\ncount) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new\n(a change that only moves code reports nothing) and the findings it lost are listed as fixed. A hidden first line\n(<!-- drag-lint-pr-report:<project> -->) lets the build step replace its earlier comment. drag-lint does NOT post: the build step\nposts the file with the platform's own command line or token. Message text is escaped (no tag, link or @mention).\n--format gitlab writes a GitLab Code Quality report (a JSON array of the new findings) instead of a comment. --min-new-coverage <pct> adds the coverage of the changed lines\n(from import-coverage line data) to the comment and fails the status under <pct>.\n--rule, --changed-since, --baseline, --write-baseline and --fix are refused: the comment is made from the whole result.\nExit 0 = written, status pass; 1 = written, status fail (a new finding reaches --fail-on, or the new-code coverage is under --min-new-coverage); 2 = usage, no repository or base, unreadable --previous, no imported line coverage for --min-new-coverage; 3 = unknown flag.",
       "writes": true,
       "params": [
         {
@@ -11456,6 +11464,11 @@
           "name": "--previous",
           "arg": "<bundle.zip>",
           "kind": "value"
+        },
+        {
+          "name": "--dl-only",
+          "help": "--dl-only: lint-all reads the DL edges alone (2.2); a --previous bundle made with the other edge mode (dl / dl+lsp) is refused (exit 2), so new and fixed are counted like with like [--format markdown|github|gitlab] [--min-new-coverage <pct>] [--fail-on error|warning|info|hint|none] [the configuration flags of lint-all] runs lint-all and writes the text of a pull-request comment: the new findings on lines changed since --base (20 at most, then a count) and the status pass | fail. --previous names the team-export zip of the base revision: a finding it already holds is not new",
+          "kind": "switch"
         }
       ]
     },
@@ -12192,10 +12205,10 @@
       "groupId": "refactoring",
       "entry": "extract-superclass",
       "title": "extract-superclass",
-      "about": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate",
+      "about": "Pulls members of a class up into a new base class of the same unit, a new unit or an existing unit, proved by the compile gate",
       "wikiPage": "extract-superclass",
       "usage": "extract-superclass --class <unit.TFoo> --name <TBase> --members <a,b,c> (--plan | --preview-json | --apply --project <X.dproj>) --db <db> [--base-unit <Unit>] [--no-backup] [--no-compile-gate] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--json|--format json]",
-      "summary": "^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a unit name that exists (base-unit-exists); TBase into an EXISTING unit is not offered\n^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass plans the same-unit form only\nsee wiki page: extract-superclass",
+      "summary": "^ Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses it lacks, and refuses with base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it\n^ Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)\nsee wiki page: extract-superclass",
       "params": [
         {
           "name": "--class",
@@ -13959,6 +13972,58 @@
       ]
     },
     {
+      "verb": "lsp-stats",
+      "group": "Compiler integration",
+      "groupId": "compiler",
+      "entry": "lsp-stats",
+      "title": "lsp-stats",
+      "about": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
+      "wikiPage": "lsp-stats",
+      "usage": "lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--no-record] [--trend] [--json]",
+      "summary": "see wiki page: lsp-stats",
+      "writes": true,
+      "params": [
+        {
+          "name": "--db",
+          "arg": "PATH",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--facts",
+          "arg": "<file>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--examples",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--limit",
+          "arg": "<n>",
+          "kind": "int"
+        },
+        {
+          "name": "--dl-version",
+          "arg": "<label>",
+          "kind": "value"
+        },
+        {
+          "name": "--no-record",
+          "kind": "switch"
+        },
+        {
+          "name": "--trend",
+          "kind": "switch"
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
       "verb": "migrate-dbs",
       "group": "Indexing",
       "groupId": "indexing",
@@ -15582,7 +15647,7 @@
       "groupId": "refactoring",
       "entry": "extract-superclass",
       "title": "extract-superclass",
-      "about": "Pulls members of a class up into a new base class of the same unit or a new unit, proved by the compile gate"
+      "about": "Pulls members of a class up into a new base class of the same unit, a new unit or an existing unit, proved by the compile gate"
     },
     {
       "path": "drag-lint > Field Repository > Open Field Repository Editor...",

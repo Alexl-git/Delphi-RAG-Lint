@@ -319,6 +319,7 @@ uses
   DLT.Area.V170blibspeed2 in 'areas\v170blibspeed2\DLT.Area.V170blibspeed2.pas',
   DragLint.Plugin.SymbolRow in '..\..\src\delphi-plugin\DragLint.Plugin.SymbolRow.pas',
   DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
+  DLT.Area.V220isoguard in 'areas\v220isoguard\DLT.Area.V220isoguard.pas',
   DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas',
   DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas',
   DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
@@ -485,6 +486,7 @@ uses
   DLT.Area.V210f21 in 'areas\v210f21\DLT.Area.V210f21.pas',
   DLT.Area.T210c212 in 'areas\t210c212\DLT.Area.T210c212.pas',
   DLT.Area.T210psf14 in 'areas\t210psf14\DLT.Area.T210psf14.pas',
+  DLT.Area.T220psf22a2 in 'areas\t220psf22a2\DLT.Area.T220psf22a2.pas',
   DragLint.Plugin.BookmarksCore in '..\..\src\delphi-plugin\DragLint.Plugin.BookmarksCore.pas',
   DLT.Area.T210psf15 in 'areas\t210psf15\DLT.Area.T210psf15.pas',
   DLT.Area.V210autofixc in 'areas\v210autofixc\DLT.Area.V210autofixc.pas',
@@ -568,6 +570,7 @@ uses
   DLT.Area.V220x2 in 'areas\v220x2\DLT.Area.V220x2.pas',
   DLT.Area.V220x6 in 'areas\v220x6\DLT.Area.V220x6.pas',
   DLT.Area.V220x8 in 'areas\v220x8\DLT.Area.V220x8.pas',
+  DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
@@ -629,7 +632,16 @@ uses
   DLT.V230xres23j.HelperScope in 'areas\v230xres23j\DLT.V230xres23j.HelperScope.pas',
   DLT.Area.V230xres23k in 'areas\v230xres23k\DLT.Area.V230xres23k.pas',
   DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
-  DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas';
+  DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas',
+  DLT.Area.T220psf22f in 'areas\t220psf22f\DLT.Area.T220psf22f.pas',
+  DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas',
+  DLT.Area.V220lsps6 in 'areas\v220lsps6\DLT.Area.V220lsps6.pas',
+  DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas',
+  DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas',
+  DLT.Area.V220docrefuse in 'areas\v220docrefuse\DLT.Area.V220docrefuse.pas',
+  DLT.V220docrefuse.CalleeUnit in 'areas\v220docrefuse\DLT.V220docrefuse.CalleeUnit.pas',
+  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
+  DLT.Area.V220lsplint in 'areas\v220lsplint\DLT.Area.V220lsplint.pas';
 
 const
   EXIT_FAILED = 1;

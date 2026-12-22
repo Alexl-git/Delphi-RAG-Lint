@@ -21,7 +21,7 @@ type
 
 implementation
 
-procedure TCopyBase.Run;
+procedure TCopyBase.Run;  // dl:ok empty-procedure-body@4fc5 -- REVIEWED 2026-12-21 LZ22-7: fixture value
 begin
 end;
 

@@ -42,7 +42,7 @@ unit DRagLint.Refactor.DmSplitApply;
 interface
 
 uses
-  System.SysUtils, DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@1a82 -- DmSplit's records and refusal codes are the contract this unit consumes; its other globals are not needed here
+  System.SysUtils, DRagLint.Refactor.DmSplit, DRagLint.Refactor.CompileGate, DRagLint.Refactor.Preview;  // dl:ok uses-global-census@1a82 -- REVIEWED 2026-12-21 DmSplit's records and refusal codes are the contract this unit consumes; its other globals are not needed here
 
 const
   /// <summary>Refusal: the index knows no data module of that name.</summary>
@@ -166,8 +166,9 @@ const
 type
   { a TDfmDocument whose text may be edited at byte offsets (TDfmwBuffer.Edit is strict protected) }
   TSplitDfm = class(TDfmDocument)
-  public
+  private
     function TextNow: string;
+  public
     procedure Replace(pPos, pLen: Integer; const pText: string);
   end;
 
@@ -190,7 +191,7 @@ type
   end;
 
   { the work of one DmSplitApplyEdits call }
-  TSplitBuilder = class  // dl:ok high-response@515b -- one builder per apply run, its steps are its methods (plan, names, members, stale, units, dfms, unit, dfm, project); splitting it would only pass its state around
+  TSplitBuilder = class  // dl:ok high-response@515b -- REVIEWED 2026-12-21 one builder per apply run, its steps are its methods (plan, names, members, stale, units, dfms, unit, dfm, project); splitting it would only pass its state around; REVIEWED 2026-12-21 leaf builder: it depends on the units it drives and nothing depends on it, by design
   strict private
     FReq: TDmSplitApplyRequest;
     FIndex: TChartsIndex;
@@ -431,7 +432,7 @@ end;
 { a file's bytes, one character per byte }
 function ReadText(const pPath: string): string;
 begin
-  Result:= BytesText(TFile.ReadAllBytes(pPath));  // dl:ok taint-path-traversal@17c8 -- the paths are the project's own units from the index; reading them is the refactor's job
+  Result:= BytesText(TFile.ReadAllBytes(pPath));  // dl:ok taint-path-traversal@17c8 -- REVIEWED 2026-12-21 the paths are the project's own units from the index; reading them is the refactor's job
 end;
 
 function TSplitBuilder.CurrentText(const pPath: string): string;
@@ -453,7 +454,7 @@ begin
   var Model: TDataModuleModel:= TDataModuleModel.Create(FIndex);
   try
     var Report: TDataModuleReport:= Model.Find(FReq.Module);
-    if Report = nil then
+    if not Assigned(Report) then
     begin
       Refuse(DMSPLIT_REFUSE_NOT_FOUND, FReq.Module, NO_LINE, 'the index has no data module of that name');
       Exit;
@@ -838,7 +839,7 @@ begin
 end;
 
 { the module's unit: moved declarations and bodies out; the new unit's text }
-procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@e7cf -- one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
+procedure TSplitBuilder.SplitUnit;  // dl:ok cyclomatic-complexity@e7cf -- REVIEWED 2026-12-21 one pass over the moved members (declaration lines, visibility sections, bodies, comments) and one over the staying code; each slice-1 refusal sits beside the edit it guards
 var
   Gone: TArray<Boolean>;
 begin
@@ -882,7 +883,7 @@ begin
         var BodyFrom: Integer:= Src.Starts[BTop];
         var BodyTo: Integer:= if Mem.ImplEnd < LineCount then Src.Starts[Mem.ImplEnd + 1] else Length(Text) + 1;
         var Needs: Boolean;
-        Bodies:= Bodies + MovedCode(Text, BodyFrom, BodyTo, Needs) + Eol;
+        Bodies:= Bodies + MovedCode(Text, BodyFrom, BodyTo, Needs) + Eol;  // dl:ok concat-in-loop@d6b3 -- REVIEWED 2026-12-21 one append per moved member of one data module (tens at most), not a hot loop
         NeedsOrig:= NeedsOrig or Needs;
         for var L: Integer:= BTop to Mem.ImplEnd do Gone[L]:= True;
         if (Mem.ImplEnd < LineCount) and (Trim(Lines[Mem.ImplEnd]) = '') then Gone[Mem.ImplEnd + 1]:= True;

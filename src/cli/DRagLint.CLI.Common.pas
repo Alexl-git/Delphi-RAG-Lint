@@ -57,6 +57,8 @@ type
       True; '' otherwise. Named wherever that db decides a write or a refusal,
       because the user typed no --db (INBOX 2026-09-29 items 4b/5). }
     DbConfigFile    : string        ;
+    { 2.2 ISOGUARD: the .drag-lint.json LoadConfigDefaults applied (a "db" or "project" key); '' when none. }
+    DefaultsFile    : string        ;
     { True while ProjectPath holds ONLY a "project" key from a .drag-lint.json.
       A --project on the command line clears it; a POSITIONAL .dpr/.dproj/.dpk
       then wins over the key too (X-11, ApplyPositionalProjectPrecedence). }
@@ -398,6 +400,8 @@ type
     // in relay form it answers nothing itself.
     LspProxy    : Boolean; // --proxy
     LspDelphiBits: Integer;  // --delphi-lsp-bits <32|64> (0 = not given = 64)
+    LspStatsTrend: Boolean;   // lsp-stats --trend
+    LspStatsNoRecord: Boolean; // lsp-stats --no-record
     LspDelphiExe: string;  // --delphi-lsp <path>  ('' = resolve from the installed Studio)
     LspNoProjectSettings: Boolean; // --no-project-settings (1.70: the proxy gives DelphiLSP no .delphilsp.json settings)
     LspTraceFile: string;  // --trace <file>       ('' = no trace, the default)
@@ -1297,6 +1301,18 @@ procedure ReportNotFound(const AArgs: TArgs; const AMsg: string);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const ATarget: string): Boolean;
+
+/// <summary>2.2 ISOGUARD (owner: fail closed): refuses a WRITE whose target came from a defaults
+/// file when this engine is a stray copy.</summary>
+/// <param name="AVerb">Verb named in the message (index, repo migrate).</param>
+/// <param name="AKey">The defaults key that chose the target (db, project).</param>
+/// <param name="AConfigFile">The .drag-lint.json that held the key.</param>
+/// <returns>True = refused (message on stderr; the caller exits ISOGUARD_EXIT, 2, and writes nothing).
+/// False when the engine is deployed (exe under third_party\dll-win32|dll-win64), installed (EngineIsInstalled) or isolated.</returns>
+/// <remarks>A machine-wide C:\Projects\.drag-lint.json names real databases; an engine copy staged in
+/// C:\TEMP or a lane folder used to write them (incident 2026-12-05, 5 DBs). Reads stay allowed.
+/// An explicit --db never reaches this check (it clears the config flag). Touches: stderr.</remarks>
+function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
 
 /// <summary>The command that builds one plan section's database, as the
 /// resolve-dbs never-built NOTE advises it.</summary>
@@ -2420,6 +2436,17 @@ procedure ReportNotFound(const AArgs: TArgs; const AMsg: string);
 begin
   ReportNotFoundFor(AArgs.AsJson, AMsg);
 end; // procedure
+
+function StrayEngineConfigWriteRefused(const AVerb, AKey, AConfigFile: string): Boolean;
+begin
+  var EngineDir: string:= ExtractFilePath(ParamStr(0));
+  Result:= not (TManifestIO.EngineIsDeployed(EngineDir) or TManifestIO.EngineIsInstalled(EngineDir) or TManifestIO.IsIsolated(EngineDir));
+  if not Result then Exit;
+  Writeln(ErrOutput, Format('ERROR: %s: refusing to write -- the "%s" key of %s chose the target, and this engine (%s) is neither ' +
+    'the deployed build (third_party\dll-win32 or dll-win64), an installed engine (layout v2 / Program Files) nor isolated ("isolated": true in its own drag-lint.json). ' +
+    'Pass --db <file.sqlite> (or --repo <file>) explicitly, or add "isolated": true to this engine''s drag-lint.json. ' +
+    'Nothing was written; exit 2.', [AVerb, AKey, AConfigFile, EngineDir]));
+end;
 
 function ConfigDbRedirectsWrite(const AVerb: string; const AArgs: TArgs; const ATarget: string): Boolean;
 begin

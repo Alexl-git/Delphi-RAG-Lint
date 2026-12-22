@@ -83,6 +83,11 @@ type
     ConfigDigest: string;
     /// <summary>False when the run had no library index (fewer findings can be made then).</summary>
     HasLibrary: Boolean;
+    /// <summary>2.2 LSPLINT: the call edges the findings were made with, dl or dl+lsp; '' in a bundle from before 2.2
+    /// (every edge then was a DL edge).</summary>
+    EdgeMode: string;
+    /// <summary>2.2 LSPLINT: the facts coverage (percent) of EdgeMode; -1 when the bundle records none.</summary>
+    FactsCoverage: Integer;
     /// <summary>True when the working copy differed from the revision.</summary>
     LocalChanges: Boolean;
     /// <summary>The findings, sorted by path, line, rule and fingerprint.</summary>
@@ -262,6 +267,11 @@ begin
     Root.AddPair('rule_count', TJSONNumber.Create(pBundle.RuleCount));
     Root.AddPair('config_digest', pBundle.ConfigDigest);
     Root.AddPair('library_index', TJSONBool.Create(pBundle.HasLibrary));
+    if pBundle.EdgeMode <> '' then { 2.2 LSPLINT: pr-report --previous compares like with like }
+    begin
+      Root.AddPair('edge_mode', pBundle.EdgeMode);
+      Root.AddPair('facts_coverage', TJSONNumber.Create(pBundle.FactsCoverage));
+    end;
     Result:= Root.ToJSON;
   finally
     Root.Free;
@@ -409,6 +419,8 @@ begin
     pBundle.RuleCount:= Root.GetValue<Integer>('rule_count', 0);
     pBundle.ConfigDigest:= Root.GetValue<string>('config_digest', '');
     pBundle.HasLibrary:= Root.GetValue<Boolean>('library_index', True);
+    pBundle.EdgeMode:= Root.GetValue<string>('edge_mode', '');
+    pBundle.FactsCoverage:= Root.GetValue<Integer>('facts_coverage', -1);
   finally
     Root.Free;
   end;

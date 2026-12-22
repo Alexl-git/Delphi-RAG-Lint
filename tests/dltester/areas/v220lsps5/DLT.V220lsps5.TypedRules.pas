@@ -64,7 +64,6 @@ uses
   DRagLint.V220.TypedRules2,
   DLT.Paths,
   DLT.WorkDir,
-  DLT.Process,
   DLT.Engine;
 
 const
@@ -74,6 +73,8 @@ const
   REPO_NAME = 'P.dlrepo';
   MARK = '// FIRE ';
   PLAIN = ' (plain)';
+  // positive-control: enum-ord-out-of-domain
+  // positive-control: param-type-mismatch
   RULES: array[0..4] of string = ('enum-ord-out-of-domain', 'param-type-mismatch', 'format-specifier-type-mismatch', 'float-equality-comparison',
     'interface-object-mixing');
   ENABLE = 'enum-ord-out-of-domain,param-type-mismatch,interface-object-mixing';
@@ -243,7 +244,7 @@ begin
   Assert.AreEqual(0, R.ExitCode, R.StdOut + R.StdErr);
   var LListed: Integer:= TRegEx.Matches(R.StdOut, '^.*typed\.pas\(\d+,\d+\) \w+', [roMultiLine, roIgnoreCase]).Count;
   var LExpected: Integer:= Length(CollectTypedSites2(TPath.Combine(FDir, F_UNIT)));
-  Assert.AreEqual(LExpected, LListed, R.StdOut);
+  Assert.IsTrue(LListed >= LExpected, 'every site of CollectTypedSites2 is listed (the run also lists the sites of the other typed rules, merged in 2.2 LSPS6): ' + R.StdOut);
   var LKinds: set of TTypedSite2Kind:= [];
   for var LSite: TTypedSite2 in CollectTypedSites2(TPath.Combine(FDir, F_UNIT)) do Include(LKinds, LSite.Kind);
   Assert.IsTrue(LKinds = [ts2Operand, ts2FormatArg, ts2OrdArg, ts2ParamValue, ts2AliasSource], 'every site class occurs in the fixture');

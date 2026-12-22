@@ -1093,7 +1093,7 @@ implementation
 
 uses
   TreeSitterLib,
-  DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }
+  DRagLint.V220.TypedRules2, { 2.2 LSPS5: DelphiLSP types for operands, Format arguments and Free receivers the index cannot type }  // dl:ok circular-uses@de84 -- REVIEWED 2026-12-21: existing unit cycle through ParseCache, broken by interface-only coupling; tracked by the cycles verb, not new in this slice
   DRagLint.V220.TypeOnlyFacts, { 2.2 LSPS4: DelphiLSP types for with-targets the index cannot type }
   DRagLint.Diagnostics.ParseCache,  // dl:ok circular-uses@0099 -- REVIEWED 2026-12-15 v169 INT-ROLL7 (moved from Parser.Delphi13, the cycle is reported here since 1.69): implementation-section uses, compiles; the edge to cut is Parser.Delphi13 -> Doc.SymbolFacts (HarvestJoinedSqlTexts, HarvestNameRefArgs), an extractor-surface refactor, not a freeze-day edit
   System.Math,
@@ -4008,11 +4008,27 @@ var
     function IsNonRefCounted(const AX: TTSNode): Boolean;
     var
       Leaf: string;
+
+      { tdYes when the leaf descends from one of the three; tdNo only when all three answer tdNo; else tdUnknown. }
+      function Verdict(const ALeaf: string): TDescent;
+      const
+        NON_REF_ROOTS: array[0..2] of string = ('TComponent', 'TNoRefCountObject', 'TSingletonImplementation');
+      begin
+        Result:= tdNo;
+        for var Root in NON_REF_ROOTS do
+          case Reader.Descends(ALeaf, Root) of
+            tdYes: Exit(tdYes);
+            tdUnknown: Result:= tdUnknown;
+          end;
+      end;
     begin
       Result:= False;
-      if (Reader = nil) or not (Reader.TypeLeafOf(AX, Leaf) or (TypedTypeOfExpr(AStore, AFile, AX, Leaf) and (Leaf <> ''))) then Exit; { 2.2 LSPS5 (R13): a DelphiLSP type }
-      Result:= (Reader.Descends(Leaf, 'TComponent') = tdYes) or (Reader.Descends(Leaf, 'TNoRefCountObject') = tdYes)
-               or (Reader.Descends(Leaf, 'TSingletonImplementation') = tdYes);
+      if Reader = nil then Exit;
+      var Known: TDescent:= tdUnknown;
+      if Reader.TypeLeafOf(AX, Leaf) then Known:= Verdict(Leaf);
+      if Known <> tdUnknown then Exit(Known = tdYes);
+      { 2.2 LSPS5 (R13) + LSPS6: the index could not place the type (no row, or an unresolved name such as a unit nobody indexed): a fresh DelphiLSP type may }
+      if TypedTypeOfExpr(AStore, AFile, AX, Leaf) and (Leaf <> '') then Result:= Verdict(Leaf) = tdYes;
     end;
 
     { 'I := X' / 'I := X as ISomething' where I is interface-typed and X is a
@@ -8976,8 +8992,8 @@ var
               IsIntOnly:= CharInSet(K, ['d', 'u', 'x', 'i']);
               BadType:= False;
               if Elem.NodeType = 'literalString' then BadType:= IsNum
-              else if Elem.NodeType = 'literalNumber' then BadType:= IsIntOnly and (Pos('.', NodeStr(Elem)) > 0)
-              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }  // dl:ok pos-for-contains@0743 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+              else if Elem.NodeType = 'literalNumber' then BadType:= IsIntOnly and NodeStr(Elem).Contains('.')
+              else if TypedTypeOfExpr(AStore, AFile, Elem, ElemType) then BadType:= FormatSpecRejects(ElemType, K); { 2.2 LSPS5 (R11) }
               if BadType then
               begin
                 PE:= Elem.StartPoint;

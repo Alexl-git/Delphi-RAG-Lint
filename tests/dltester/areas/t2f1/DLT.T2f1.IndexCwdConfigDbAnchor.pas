@@ -38,7 +38,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.Hash,
-  DLT.T2f1.Common;
+  DLT.T2f1.Common,
+  DLT.T4e4.Common;
 
 function Stamp(const pPath: string): string;
 begin
@@ -78,7 +79,10 @@ begin
     FRec.Add('A2b', Stamp(Other) = Before, Stamp(Other));
     var Honoured: string:= Fx.P('honoured.sqlite');
     Fx.Put('src\.drag-lint.json', '{"db": "' + Honoured.Replace('\', '/') + '"}');
-    TT2f.Eng(Fx, ['index', Fx.P('src')], Fx.P('src'));
+    { 2.2 ISOGUARD: a db a defaults file chose is written only by a DEPLOYED (or isolated) engine, and the in-process
+      engine is the tester exe, so this one runs a spawned copy laid out like third_party\dll-win64. }
+    var Deployed: string:= TT4.PrivateEngine(Fx, 'repo\third_party\dll-win64');
+    TT4.OutOf(Deployed, Fx.P('src'), ['index', Fx.P('src')]);
     FRec.Add('A3', TFile.Exists(Honoured), 'the config db of the target folder was not honoured');
   finally
     Fx.Free;

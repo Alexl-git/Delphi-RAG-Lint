@@ -47,7 +47,7 @@ type
     /// by section; the class's unit uses the new unit; with a project the .dpr and .dproj register it.</summary>
     [Test] procedure BaseUnit_IsPlanned;
     /// <summary>--base-unit refusals: names-source-unit (a pulled body reads a constant of the class's unit),
-    /// visibility-narrows (a protected member read outside the class in its unit), base-unit-exists, and a nested class;
+    /// visibility-narrows (a protected member read outside the class in its unit), an existing unit that plans, and a nested class;
     /// each with a control that plans.</summary>
     [Test] procedure BaseUnit_Refusals;
     /// <summary>Each newly allowed shape applied through the compile gate: exit 0, written, and the project builds.</summary>
@@ -69,7 +69,7 @@ const
   CRLF = #13#10;
   SERVE_MS = 180000;
   APPLY_MS = 600000;
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-21 LZ22-8: fixed RAD Studio 37.0 install path: the test builds a fixture with the installed compiler
   RL_UNIT = 'RlUnit.pas';
   BASE_UNIT = 'RlMoverBase';
 
@@ -221,7 +221,8 @@ begin
   Assert.Contains(P.Reason, 'RunRl');
   Assert.AreEqual('none', ExtractSuperclassRefusalCode(Plan('RlUnit.TPeek', 'TPeekBase', ['FSeen']).Refusal),
     'control: protected stays visible inside one unit');
-  Assert.AreEqual('base-unit-exists', ExtractSuperclassRefusalCode(Plan('RlUnit.TMover', 'TMoverBase', ['FCount'], 'RlHelp').Refusal));
+  { 2.2 REFLIM2: a unit the index knows is an EXISTING base unit (planned into it); base-unit-exists is now a file the index lacks (v220reflim2) }
+  Assert.AreEqual('none', ExtractSuperclassRefusalCode(Plan('RlUnit.TMover', 'TMoverBase', ['FCount'], 'RlHelp').Refusal));
   Assert.AreEqual('nested-class', ExtractSuperclassRefusalCode(Plan('RlUnit.TOuter.TInner', 'TInnerBase', ['FDeep'], BASE_UNIT).Refusal));
 end;
 
@@ -243,7 +244,8 @@ begin
     var Output: string;
     var Extra: TArray<string>:= nil;
     if C[4] <> '' then Extra:= ['--base-unit', C[4]];
-    Assert.AreEqual(0, Gate(C[0], C[1], C[2], C[3], Extra, Output), C[0] + ': ' + Output);
+    var Code: Integer:= Gate(C[0], C[1], C[2], C[3], Extra, Output);
+    Assert.AreEqual(0, Code, C[0] + ': ' + Output);
     Assert.Contains(Output, 'applied', C[0] + ': it says it applied');
     Assert.Contains(TFile.ReadAllText(TPath.Combine(Dir, RL_UNIT), TEncoding.ASCII), C[5], C[0] + ': written');
     if C[4] <> '' then

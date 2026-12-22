@@ -17,7 +17,7 @@ const
   /// This unit is the right home because it is the one both sides already use:
   /// DRagLint.LSP.Server uses Core.Model, and CLI uses LSP.Server, so a
   /// constant here reaches both with no new dependency and no cycle.</remarks>
-  DRAGLINT_VERSION = '2.1.0';
+  DRAGLINT_VERSION = '2.2.0';
 
   /// <summary>The identity of what this build EXTRACTS from a byte sequence.
   /// Part of the indexer fingerprint; <see cref="DRAGLINT_VERSION"/> is not.
@@ -228,7 +228,7 @@ const
     * parser: ref-gap G6, a member read off a call-rooted receiver (H.Names().FLeaf)
       now emits a refs row (Parser.Delphi13.IsCallRootedReceiver, complement of G5),
       so ref_types, member_accesses and call_edges grow for those shapes. Guards
-      run_ref_type_helpers, run_facts_ref_types. The resolver code is unchanged. }
+      DLTester twin of run_ref_type_helpers (retired 2.2), run_facts_ref_types. The resolver code is unchanged. }
   { 1.32.0 -> 1.33.0 (2026-11-07, 1.46, lane/146-int -- ONE bump for the wave, over 1.45 which never deployed):
     * grammar b12b539: a final `external L name '...'` with no `;` parses (E-SHLOBJ-PARSE, lane b2).
     * parser: refs for `inherited X`, property specifiers (property-spec), `for .. in` iterators, record-constant
@@ -389,7 +389,7 @@ const
   /// fix, and the calls resolve executed in THREE of them -- incremental scope
   /// is decided by changed FILES, and a changed resolver is not a changed file.
   /// <para>The surface is scoped BY FUNCTION, in tests\resolver-surface.txt, and
-  /// guarded by tests\autotest\run_resolver_version_guard.ps1.</para>
+  /// guarded by the DLTester twin DLT.T4cs5.ResolverVersionGuard (area t4cs5; run_resolver_version_guard.ps1 retired 2.2).</para>
   /// </remarks>
   /// <para>1.1.0-alpha -&gt; 1.2.0-alpha (2026-09-09): PickAncestorCandidateByScope
   /// gained rule 0 -- content-identical copies of one declaration collapse to a
@@ -3166,6 +3166,11 @@ type
       each source-first and sink-last. Empty when there is one path (Path says it). Serialised to
       `--format json` as `paths` only when it holds 2+ paths; never to the rule cache. }
     Paths: TArray<TArray<TLintLocation>>;
+    { 2.2 LSPLINT: 'lsp' when the finding exists only because of a call edge bound from a DelphiLSP fact (the same
+      run with DL edges alone has no finding of this rule at this position); '' otherwise (zeroed by Default).
+      Serialised to `--format json` as `via` only when set, and shown as ` [lsp]` on a text line; never to the
+      rule cache. }
+    Via: string;
 
     /// <summary>A finding positioned on a symbol's declaration name.</summary>
     /// <param name="pRuleId">Rule id the finding reports under.</param>
@@ -4584,6 +4589,22 @@ function CallSiteRefKindSql(const ARefAlias: string): string;
 /// </remarks>
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 
+/// <summary>2.2 EXTRNREAD: whether a refs.external_kind marks an external_target that is NOT a library routine
+/// or member the library DB declares: EXTERNAL_KIND_INTRINSIC (a synthetic `System.@intrinsic.Name`, no declaration
+/// anywhere) or EXTERNAL_KIND_NAMESPACE (a unit / namespace prefix, no member of anything).</summary>
+/// <param name="AKind">refs.external_kind as stored ('' / NULL for a routine target).</param>
+/// <returns>True for 'intrinsic' and 'namespace', compared case-insensitively; False for '' and every other kind.</returns>
+/// <remarks>Pure. A reader that treats external_target as a library routine (a callers list, a library-symbol
+/// count, a library lookup) asks this first. Keep ExternalRoutineOnlySql in step.</remarks>
+function ExternalKindIsNoRoutine(const AKind: string): Boolean;
+
+/// <summary>2.2 EXTRNREAD: the SQL predicate a reader that means "a library routine or member" adds over the refs
+/// alias ARefAlias -- `(<alias>.external_kind IS NULL OR <alias>.external_kind NOT IN ('intrinsic', 'namespace'))`.</summary>
+/// <param name="ARefAlias">The refs table alias, no dot.</param>
+/// <returns>The parenthesised predicate; its two kinds are the ones ExternalKindIsNoRoutine answers True for.</returns>
+/// <remarks>Pure. Needs a DB with refs.external_kind (every index since wave 147).</remarks>
+function ExternalRoutineOnlySql(const ARefAlias: string): string;
+
 const
   /// <summary>2.1 N29: names a doc or hover line shows of a routine's SQL table list before ' (+N more)'.</summary>
   SQL_TABLE_DISPLAY_CAP = 8;
@@ -5471,6 +5492,17 @@ end;
 function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 begin
   Result:= AKind in [skProcedure, skFunction, skMethod, skConstructor, skDestructor];
+end;
+
+function ExternalKindIsNoRoutine(const AKind: string): Boolean;
+begin
+  Result:= SameText(AKind, EXTERNAL_KIND_INTRINSIC) or SameText(AKind, EXTERNAL_KIND_NAMESPACE);
+end;
+
+function ExternalRoutineOnlySql(const ARefAlias: string): string;
+begin
+  Result:= Format('(%s.external_kind IS NULL OR %s.external_kind NOT IN (%s, %s))',
+    [ARefAlias, ARefAlias, QuotedStr(EXTERNAL_KIND_INTRINSIC), QuotedStr(EXTERNAL_KIND_NAMESPACE)]);
 end;
 
 function SqlTablesDisplay(const ACsv: string): string;

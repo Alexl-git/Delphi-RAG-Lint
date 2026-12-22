@@ -1,0 +1,30 @@
+autotest__run_encoding_guard_barecr_control	A: clean CRLF tree has a bare-CR check	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	A: ... and it PASSES	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	A: guard exit 0 on the clean tree	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	B: bare CR mid-line -> the check FAILS	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	B: guard exit 1	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	B: the offender is named	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	C: trailing bare CR (last byte) -> the check FAILS	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	D: tracked offender, -Repo without a trailing backslash -> FAILS	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_barecr_control	E: the same tree given WITH a trailing backslash -> FAILS too	TDLT220psfhelpEncodingGuardBareCrTest.BareCrCheck	exe	auto 1.00
+autotest__run_encoding_guard_ps51_parity	P1 same verdict	TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck	exe	auto 1.00
+autotest__run_encoding_guard_ps51_parity	P2 same number of files scanned	TDLT220psfhelpEncodingGuardPs51ParityTest.Ps51ParityCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	B control: stale copy differs from source before the call	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	C decoy exe (not the build output) -> $false	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	C decoy neighbours untouched	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A build-output exe -> $true	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A tree-sitter dll staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A casts.castlib staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A sqlite3.dll staged	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A changed rule refreshed	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A orphan rule removed	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	A rules mirror equals source set	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_engine_companions_guard	D second call is idempotent	TDLT220psfhelpEngineCompanionsGuardTest.EngineCompanionsCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	A staged exe + dll + castlib + rules	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	B CONTROL: an existing deployed exe is left alone	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	C CONTROL: no build, nothing staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	E worktree: a staged exe that differs from the build is replaced by the build, even when it is NEWER	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	F CONTROL: worktree with the build already staged -> nothing restaged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	G1 the build folder's drag-lint.json is NOT staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00

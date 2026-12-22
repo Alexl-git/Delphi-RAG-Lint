@@ -21,7 +21,7 @@ type
     function Stub: string;
     procedure Script(const pHover: string);
     function Collect: TC4Res;
-    function Num(const pR: TC4Res; const pKey: string): Integer;
+    class function Num(const pR: TC4Res; const pKey: string): Integer;
     function StubStarts: Integer;
   public
     /// <summary>The project, its index and its settings file.</summary>
@@ -105,7 +105,7 @@ begin
   Result:= FFx.Run(['typefacts', '--project', FFx.P('Fx.dpr'), '--db', FFx.P(DB), '--delphi-lsp', Stub, '--json']);
 end;
 
-function TDLV220Lsps1tTailsTest.Num(const pR: TC4Res; const pKey: string): Integer;
+class function TDLV220Lsps1tTailsTest.Num(const pR: TC4Res; const pKey: string): Integer;
 begin
   Result:= -1;
   Assert.IsNotNull(pR.J, 'a JSON answer; ' + pR.Out);

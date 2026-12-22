@@ -96,7 +96,7 @@ uses
   DRagLint.Charts.Facts;
 
 const
-  FACTS = '{'#10'  "schema": "dl-chart-facts/1",'#10'  "question": "who-calls",'#10'  "target": {"id": "n0", "qname": "A.Leaf"},'#10 +
+  FACTS = '{'#10'  "schema": "dl-chart-facts/2",'#10'  "question": "who-calls",'#10'  "target": {"id": "n0", "qname": "A.Leaf"},'#10 +
     '  "engine": "2.2.0",'#10'  "index": {"fingerprint": "f1", "stale": false},'#10'  "params": {"depth": 3, "cap": 16},'#10 +
     '  "counts": {"nodes": 3, "edges": 3, "shown": 3, "hidden": 0},'#10'  "nodes": ['#10 +
     '    {"id": "n0", "qname": "A.Leaf", "kind": "procedure", "unit": "A", "file": "src/A.pas", "line": 6, "hop": 0},'#10 +

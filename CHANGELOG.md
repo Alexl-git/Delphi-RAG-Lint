@@ -8,11 +8,15 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - **Call resolution** (library): a member after a hard cast to a library type whose name does not start with T/I/E/P plus a capital (`TcxGridDBColumn(X).DataBinding.FieldName`, `TsgDXFViewport(E).Box.TopLeft`) now binds through the library index, and so does every further step of the chain. Before, the cast type was dropped and the whole chain stayed unbound. Needs a re-resolve. A project built without a library index is unchanged.
 - Call resolution: a bare call to a routine marked `overload` is picked from the overloads of its own unit AND of the units it uses that are also marked `overload` (Delphi ranks them as one set) -- `IfThen(C, 'a', 'b')` beside an own `IfThen(Boolean, Boolean, Boolean)` now binds System.StrUtils.IfThen; a tie across units is marked ambiguous. A member reached through a library generic instance whose argument is the site's own type parameter (`TComparer<T>.Default.Compare` inside a generic class) binds the member of the generic declaration. Resolver version moves with the 2.3 bump; existing indexes need `index --resolve-only`.
 
-## v2.2.0 -- unreleased
+## v2.2.0 -- 2026-12-21
 
+Extraction (extractor 2.2.0) and resolution (resolver 2.2.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges.
+
+- **lsp-stats** (new verb, experimental): the deterministic DL-versus-DelphiLSP disagreement report from the `typefacts` sidecar -- gaps by site kind with counts and examples, conflicts with both answers, and the counts per project and DL version in the new index table `lsp_stats_trend` (written by the report, not the indexer; `--trend` reads it). No model call, no DelphiLSP start, no extractor change.
 - **lsp edges** (experimental): after `typefacts`, `index` binds the call sites its own resolver left unbound from the DelphiLSP answers (new last stage `lsp-edges`; column `call_edges.resolved_by`, added only with the first such edge). `query find-callers`, `usages`, `impact`, `context` and the MCP tools include them, tagged `[lsp]` / `"resolved_by": "lsp"`; new flag `--dl-only` (MCP `dl_only`) answers from the DL edges alone. Without a typefacts sidecar nothing changes. Resolver version moves with the 2.2 bump; no re-parse.
 - **nullable-read-as-value** (new lint rule, OFF by default, warning): a nullable column read through `AsInteger` / `AsFloat` / `AsDateTime` / `AsBoolean` with no `IsNull` check in the routine -- NULL reads as 0, False or 1899-12-30. `schema-type-mismatch`, `schema-precision-loss` and this rule also judge a `FieldByName` in a `with` block of several targets and a variable that holds a field, when a `typefacts` fact confirms the type; `lint-all` ends with one stderr line, `typed rules: N facts, S stale, M sites without a fact` (or `typed rules: no facts (DelphiLSP not run)`). `typefacts --sites rules` asks exactly those sites.
 - The schema banner and the old-repository line are said once per run, not once per process (an in-process host that lints twice heard them once).
+- **lint, lint-all and charts on DL + lsp edges** (experimental): every `lint`, `lint-all` and `ask` run prints `edges: dl N, lsp M, facts coverage X %` on stderr (`--json`: a `lint-edges` note row once lsp edges, facts or `--dl-only` are in play; without them the JSON document is unchanged); a finding that exists only because of an lsp edge ends in `[lsp]` (JSON `"via": "lsp"`; measured by a quiet DL-only pass, run only when the index holds lsp edges); `--write-baseline` and team-export bundles record the edge mode, and a `--baseline` or `pr-report --previous` of the other mode is refused (exit 2); `--dl-only` now works on `lint`, `lint-all`, `pr-report` and `ask` (every reader of the run hides the lsp edges). Without lsp edges the findings are unchanged; the census line / row is the only addition.
 - **schema-precision-loss** (new lint rule, OFF by default, warning): a field read that loses digits of its column -- `AsInteger` on a BIGINT or a NUMERIC with decimals, `AsFloat` on a DECFLOAT(34) or a NUMERIC(p,s) with p > 15, `AsSingle` on INTEGER and wider, `AsCurrency` past 4 decimals; only where the dataset states its table. The FireDAC behaviour behind each message is pinned by a test.
 - `lint` / `lint-all --repo <file.dlrepo>`: the field repository of the schema rules for one run (two projects can share one repository); a repository older than this engine is named once on stderr with `run repo migrate --apply`.
 ### Data modules
@@ -20,18 +24,46 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `typefacts --sites rules` (experimental): also asks the positions the typed rules read -- with targets, cast operands, the sides of an assignment. `with-hides-outer-symbol`, `unsafe-typecast-without-is` and `assignment-narrows` use a fresh answer where the index cannot type the name; no sidecar, no fact, a stale fact or a function = silent, as before. `di-impl-not-implementing` already covers the Spring4D `Implements` case without DelphiLSP.
 - `repo read-origins` (new `repo` sub-verb): the schema rules now reach memory tables a class owns and a pipe or stream fills. It traces each fill in the project index and records it as DL_DATASET_ORIGINS rows under the home `@Class.Field` (dry run unless `--apply`, repository schema 12); `schema-type-mismatch` / `schema-precision-loss` / `schema-unknown-column` read a `FieldByName` of such a table as a column of the ONE table every fill names -- two tables, an SQL text or an unknown fill give no link, a field name never picks a table. A request built as `'TABLE=' + SOME_TABLE` is read through the unit constant (its value must be one plain name); a variable or a call stays unlinked.
 
-## v2.1.0 -- 2026-12-21
-## v2.2.0 -- unreleased
-
 ### Refactoring
 - `change-signature` no longer drops comments: a block comment inside a kept argument moves with that argument; any other comment in a rewritten parameter or argument list (a `//` comment or a directive in the arguments, a comment on a removed argument, any comment in a rewritten header) refuses with the new code `comment-in-list`. An added parameter named `Result` on a function or `Self` on a method refuses (`bad-request`; they are the implicit locals, E2004) even when the body never names them. Method resolution clauses stay refused (`family-mismatch`), now pinned at `--apply`.
-
-## v2.2.0 -- unreleased
-
-### Refactoring
-- `extract-superclass` plans generic classes (the base repeats the type parameters and constraints, the class inherits `TBase<T>`), classes nested in another type (the base goes into the same nested type block) and class helpers (the base is a helper for the same type, the helper inherits it). New `--base-unit <Unit>`: the base class and the pulled implementations go into a NEW unit next to the class's unit, which then uses it; with `--project` the `.dpr` and `.dproj` register it, all in one compile-gate run. New refusal codes for `--base-unit`: `names-source-unit`, `visibility-narrows`, `base-unit-exists`. `generic-class` and `nested-class` now refuse only with `--base-unit`.
+- `extract-superclass` plans generic classes (the base repeats the type parameters and constraints, the class inherits `TBase<T>`), classes nested in another type (the base goes into the same nested type block) and class helpers (the base is a helper for the same type, the helper inherits it). New `--base-unit <Unit>`: the base class and the pulled implementations go into a NEW unit next to the class's unit, which then uses it; with `--project` the `.dpr` and `.dproj` register it, all in one compile-gate run. New refusal codes for `--base-unit`: `names-source-unit`, `visibility-narrows`, `base-unit-exists`. `--base-unit` also names an EXISTING unit of the index: it takes the base class in its interface, the pulled bodies in its implementation and the uses it lacks, and refuses with the new code `base-unit-cycle` when that would close a uses cycle; the MCP tool `extract_superclass` takes `base_unit`. `generic-class` and `nested-class` now refuse only with `--base-unit`.
 - `create-overload` walks ancestor classes and implemented interfaces the project index does not hold through the library index (`--library-db`): a library ancestor routine with the same parameter list refuses (`overload-collision`), a library interface that does not declare the routine no longer refuses, one that does refuses (`interface-method`).
-## v2.1.0 -- unreleased
+
+### Lint and rules
+- New, OFF by default: `enum-ord-out-of-domain` and `param-type-mismatch`; `format-specifier-type-mismatch`, `float-equality-comparison` and `interface-object-mixing` read DelphiLSP type facts at operands the index cannot type (`typefacts --sites rules` lists their sites).
+- `lsp --proxy --typefacts-on-save --db <index>` (experimental): on each save the proxy asks its own DelphiLSP a hover at the unit's doubtful sites (one request in flight, 2 s per save, same sidecar and keys as `typefacts`); the replies never reach the editor.
+- `lint-all --rule X --fix --apply` repairs only rule X's doc edits; a declaration whose drift also belongs to another rule is left alone and named.
+- `allow` warns on a stray bare word (a quoting slip was silent); a re-allow `--reason` that extends a shared marker's reason replaces it instead of repeating it.
+- `lint <dir>` prints a heartbeat on stderr every 10 s (`lint: done/total files (pct%), current: file`; `DRAGLINT_LINT_HEARTBEAT_SECS`).
+- `pr-report --min-new-coverage <pct>` (coverage of the changed lines from the `import-coverage` sidecar; exit 1 under the limit, 2 without line data or with stale coverage) and `pr-report --format gitlab` (Code Quality JSON with stable fingerprints); the wiki page has a sample `.gitlab-ci.yml`.
+
+### Documentation, cycles and graphs
+- `document --apply --only-stale` rewrites only the inside of existing `drag-lint:auto` blocks: no block added or removed, every line outside the markers unchanged.
+- `document --qname X --describe-in-remarks <bundle>`: the AI description lines of a chart survive later autodoc runs inside the DocInsight remarks.
+- `cycles` and `cycles --plan` list cycles that exist only through conditional library copies apart, under "library-copy cycles (not fixable here)" (`copy_only: true` in `--json`); output without such copies is unchanged.
+- `graph --with-docs` also reads `.sql`, `.ini` and `.json` files (a bare identifier links on a unique match), shows a `.pdf` as a name and title node, and draws them in `--format html`.
+- AI chart description: the facts packet is `dl-chart-facts/2` (zones, per-node certainty, call-site lines); its byte cap is 128 KiB, set with `aiDescribe.maxFactsBytes`.
+
+### IDE and DL Console
+- `drag-lint > Refactor > Split Data Module...`: a Part picker fed by the plan, preview and apply through the shared refactor dialog.
+- `Tools > Options > drag-lint > AI description`: endpoint settings, Set key / Clear key, "Show what would be sent"; the Reports window gets `Describe (AI)...` and `Copy AI text` (visible only when the feature is on).
+- Code explorer details name the wiki page of the area, unit or class they show.
+- DL Console: a new `MCP tools` tab (start the server, list the tools, fill a tool form, call it, stop).
+
+### Call resolution (resolver 2.2.0)
+- Record fields after a pointer dereference and library pointer types; receivers typed through call chains (same-result overload sets, helper results, `Low`/`High`, `Copy`, `Unit.F` results, inline variables); a bare inherited `First` / `Last` of a library generic list ancestor; members of built-in simple type names (`Integer.MaxValue`, `string.Join`) through their library helper.
+
+### Fixes
+- Readers of external targets (`find-callers`, `--receiver-type`, `typeat`, `usages`, report external calls) no longer take an intrinsic or namespace row for a library routine.
+- The doc-engine refusal guard judges a lost `Calls:` callee by the caller's build, not by inactive code in the callee's unit (library callees such as `Sleep` or `Format` were refused).
+- `datamodule split --plan` no longer counts another object's same-named component as a touch, and refuses a module whose class has descendants (`has-descendants`).
+- Firebird `NUMERIC` / `DECIMAL` columns map to `AsBCD` / `TBCD`.
+- The compile gate reuses a clean build as the next run's baseline (keyed on the source tree and what the build reads outside it, 12 h; `DRAGLINT_GATE_NO_BASELINE_CACHE=1` turns it off).
+- The `isolated` manifest key fails closed (misplaced or not a boolean = isolated, with a warning); a stray engine copy refuses to index into a target a defaults file chose.
+- Conditional-select library copies depend only on content, not on build state or file times.
+- Paradox data module verified on 69 real legacy tables.
+
+## v2.1.0 -- 2026-12-21
 
 Extraction (extractor 2.1.0) and resolution (resolver 2.1.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its call edges (generic-method chains, casts to generic instances, `with` over library types, argument types in overload choice).
 

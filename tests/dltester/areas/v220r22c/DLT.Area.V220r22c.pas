@@ -10,6 +10,6 @@ interface
 implementation
 
 uses
-  DLT.V220r22c.ChainTypes;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 R22C: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220r22c.ChainTypes;  // dl:ok unused-unit-in-uses@82f5 -- REVIEWED 2026-12-21 R22C: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

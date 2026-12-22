@@ -1,0 +1,22 @@
+# autotest__run_cyclefix_c1_guarded_dcc	static+runtime labels; the twin's check ids (1:1 with the runner's Check lines, same count); seed: the 2.2 PSF22C2 AGREE run
+s0	static+runtime	1	
+guardedas prep.base	static+runtime	1	
+guardedas prep.edit	static+runtime	1	
+guardedas 0	static+runtime	1	
+guardedas 1	static+runtime	1	
+guardedas 2	static+runtime	1	
+guardedas 3	static+runtime	1	
+guardedas 4	static+runtime	1	
+guardedas 5	static+runtime	1	
+guardedcast prep.base	static+runtime	1	
+guardedcast prep.edit	static+runtime	1	
+guardedcast 0	static+runtime	1	
+guardedcast 1	static+runtime	1	
+guardedcast 2	static+runtime	1	
+guardedcast 3	static+runtime	1	
+guardedcast 4	static+runtime	1	
+guardedcast 5	static+runtime	1	
+pc0	static+runtime	1	
+pc1	static+runtime	1	
+pc2	static+runtime	1	
+z1	static+runtime	1	

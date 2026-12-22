@@ -1,0 +1,16 @@
+# preprocess__run_include_resolve	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__preprocess__run_include_resolve.ps1.log
+resolve: parent subdir Common/ found (var ok survives)	static+runtime	1	
+resolve: uses_eldefs Length invariant	static+runtime	1	
+resolve: uses_eldefs ORACLE-DIFF Pascal === JS	static+runtime	1	SKIP-ARM skipped in the seed run
+resolve: two levels up found (var ok2 survives)	static+runtime	1	
+resolve: uses_defs Length invariant	static+runtime	1	
+resolve: uses_defs ORACLE-DIFF Pascal === JS	static+runtime	1	SKIP-ARM skipped in the seed run
+resolve: nearest-first picks NEAR copy (usednear survives)	static+runtime	1	
+resolve: nearest-first does NOT pick FAR copy (usedfar absent)	static+runtime	1	
+resolve: shadow Length invariant	static+runtime	1	
+resolve: shadow nearest-first ORACLE-DIFF Pascal === JS	static+runtime	1	SKIP-ARM skipped in the seed run
+resolve: unresolvable blanked 1:1 (Length invariant, no throw)	static+runtime	1	
+resolve: unresolvable ORACLE-DIFF Pascal === JS	static+runtime	1	SKIP-ARM skipped in the seed run
+resolve: --no-near-search does NOT find ../Common (var ok absent)	static+runtime	1	
+resolve: --no-near-search Length invariant	static+runtime	1	
+ORACLE-DIFF checks not run -- the JS preprocessor is not in C:\TEMP\claude\lanes\v171\PSF22A\wt\tests\preprocess\oracle\preprocessor (see tests\preprocess\oracle\README.md)	runtime	1	SKIP-ARM skipped in the seed run

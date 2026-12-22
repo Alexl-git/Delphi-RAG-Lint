@@ -284,7 +284,7 @@ begin
           Tools.Free;
         end;
         TThread.Queue(nil, procedure begin ShowTools(Forms); end);
-      except  // dl:ok try-except-swallowed@7513 -- not swallowed: the message goes to the window through Queue (ShowFailure)
+      except  // dl:ok try-except-swallowed@7513 -- REVIEWED 2026-12-21: not swallowed: the message goes to the window through Queue (ShowFailure)
         on E: Exception do
         begin
           Fail := E.Message;
@@ -330,7 +330,7 @@ begin
           Content := Res.GetValue(KEY_CONTENT);
           if Content is TJSONArray then
             for Part in TJSONArray(Content) do
-              Text := Text + Part.GetValue<string>(KEY_TEXT, '') + sLineBreak;
+              Text := Text + Part.GetValue<string>(KEY_TEXT, '') + sLineBreak;  // dl:ok concat-in-loop@a51f -- REVIEWED 2026-12-21: a handful of text parts of one tool result; O(n^2) is irrelevant
           if Text = '' then
             Text := Res.ToJSON;
           if Res.GetValue<Boolean>(KEY_IS_ERROR, False) then
@@ -339,7 +339,7 @@ begin
           Res.Free;
         end;
         TThread.Queue(nil, procedure begin ShowAnswer(Text); end);
-      except  // dl:ok try-except-swallowed@e5cc -- not swallowed: the message goes to the window through Queue (ShowFailure)
+      except  // dl:ok try-except-swallowed@e5cc -- REVIEWED 2026-12-21: not swallowed: the message goes to the window through Queue (ShowFailure)
         on E: Exception do
         begin
           Fail := E.Message;

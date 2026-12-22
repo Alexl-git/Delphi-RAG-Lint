@@ -405,7 +405,10 @@ begin
   var ProjCfg: string:= TPath.Combine(FProj, '.drag-lint.json');
   Put(ProjCfg, '{'#10'  "db": "' + JEsc(FCfgDb) + '"'#10'}');
   FHello2Stamp:= TT4s12.Stamp(FHello2Db);
-  var Rc: TRun:= Eng(FExe1, FProj, ['index', '--project', TPath.Combine(FProj, 'Hello2.dpr')]);
+  { 2.2 ISOGUARD: a db a defaults file chose is written only by a DEPLOYED (or isolated) engine; a scratch copy is a
+    stray engine and refuses (exit 2), so this check runs a copy laid out like third_party\dll-win64 (as t2f1 A3). }
+  var Deployed: string:= TT4s12.EngineCopy(TPath.Combine(FRoot, 'repo\third_party\dll-win64'));
+  var Rc: TRun:= Eng(Deployed, FProj, ['index', '--project', TPath.Combine(FProj, 'Hello2.dpr')]);
   FRec.Add(Id6dA, Same(DbLine(Rc.Text), FCfgDb) and TFile.Exists(FCfgDb), 'exit=' + Rc.Code.ToString + ' Database=[' + DbLine(Rc.Text) + ']');
   FRec.Add(Id6dB, FHello2Stamp = TT4s12.Stamp(FHello2Db), FHello2Stamp + ' -> ' + TT4s12.Stamp(FHello2Db));
   TFile.Delete(ProjCfg);

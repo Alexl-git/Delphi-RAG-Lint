@@ -45,6 +45,18 @@ type
     /// <param name="pWhy">Out: the reason when not.</param>
     /// <returns>True when both exist.</returns>
     class function OracleOk(out pWhy: string): Boolean;
+    /// <summary>OracleOk against an explicit preprocess root (the folder holding lib\render.js and oracle\preprocessor); the default root is tests\preprocess of this repo.</summary>
+    /// <param name="pRoot">Preprocess root.</param>
+    /// <param name="pWhy">Out: the reason when not.</param>
+    /// <returns>True when node and oracle\preprocessor\preprocess.js under pRoot exist.</returns>
+    class function OracleOkAt(const pRoot: string; out pWhy: string): Boolean;
+    /// <summary>Oracle against an explicit preprocess root (see OracleOkAt).</summary>
+    /// <param name="pRoot">Preprocess root.</param>
+    /// <param name="pFile">Absolute fixture path.</param>
+    /// <param name="pExtra">Extra arguments after the file.</param>
+    /// <param name="pWork">Working directory.</param>
+    /// <returns>The oracle stdout.</returns>
+    class function OracleAt(const pRoot, pFile: string; const pExtra: array of string; const pWork: string): string;
     /// <summary>Renders a fixture through the JS oracle (lib\render.js).</summary>
     /// <param name="pFile">Absolute fixture path.</param>
     /// <param name="pExtra">Extra arguments after the file.</param>
@@ -118,25 +130,34 @@ end;
 
 class function TMisc.OracleOk(out pWhy: string): Boolean;
 begin
+  Result:= OracleOkAt(TDLPaths.Repo('tests\preprocess'), pWhy);
+end;
+
+class function TMisc.OracleOkAt(const pRoot: string; out pWhy: string): Boolean;
+begin
   pWhy:= '';
   if FileSearch('node.exe', GetEnvironmentVariable('PATH')) = '' then
     pWhy:= 'node is not on PATH';
-  if not TFile.Exists(TDLPaths.Repo('tests\preprocess\oracle\preprocessor\preprocess.js')) then
+  if not TFile.Exists(TPath.Combine(pRoot, 'oracle\preprocessor\preprocess.js')) then
     pWhy:= pWhy + (if pWhy = '' then '' else '; ') + 'the JS preprocessor is not in tests\preprocess\oracle\preprocessor';
   Result:= pWhy = '';
 end;
 
 class function TMisc.Oracle(const pFile: string; const pExtra: array of string; const pWork: string): string;
 begin
+  Result:= OracleAt(TDLPaths.Repo('tests\preprocess'), pFile, pExtra, pWork);
+end;
+
+class function TMisc.OracleAt(const pRoot, pFile: string; const pExtra: array of string; const pWork: string): string;
+begin
   var Node: string:= FileSearch('node.exe', GetEnvironmentVariable('PATH'));
   if Node = '' then
     raise EInvalidOpException.Create('node not found');
-  var Args: TArray<string>:= [TDLPaths.Repo('tests\preprocess\lib\render.js'), pFile];
+  var Args: TArray<string>:= [TPath.Combine(pRoot, 'lib\render.js'), pFile];
   for var A: string in pExtra do
     Args:= Args + [A];
   Result:= TDLProcess.Run(Node, Args, pWork).StdOut;
 end;
-
 class function TMisc.LintRules(const pFile, pWork: string; const pExtra: array of string): TArray<string>;
 begin
   var Args: TArray<string>:= ['lint', pFile];

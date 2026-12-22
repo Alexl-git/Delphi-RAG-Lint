@@ -3,5 +3,5 @@ unit DLT.Area.V220d08;
 interface
 implementation
 uses
-  DLT.V220d08.SplitApply;
+  DLT.V220d08.SplitApply;  // dl:ok unused-unit-in-uses@bfbe -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 end.

@@ -60,6 +60,8 @@ type
     MaxTokens  : Integer;
     /// <summary>Connect / response timeout in seconds.</summary>
     TimeoutSec : Integer;
+    /// <summary>Byte cap of the facts packet ask builds (aiDescribe.maxFactsBytes); default 131072 (128 KiB).</summary>
+    MaxFactsBytes: Integer;
   end;
 
   /// <summary>One HTTP request of the transport.</summary>
@@ -162,7 +164,7 @@ function PrivacyLeaks(const pBody: string): TArray<string>;
 /// <param name="pAnswer">The model's text.</param>
 /// <param name="pFactsJson">The packet it was written from.</param>
 /// <returns>Ok with the ASCII-folded text, or the reason it was rejected (empty, too long, no citation, unknown id,
-/// an uncited sentence that carries a number or a node name).</returns>
+/// an uncited sentence that carries a number or a node name, or a packet that is not schema dl-chart-facts/2).</returns>
 function ValidateDescription(const pAnswer, pFactsJson: string): TAiValidation;
 
 /// <summary>Reads the answer out of an OpenAI-compatible chat response.</summary>
@@ -231,6 +233,7 @@ begin
   Result.SendPaths:= aspRelative;
   Result.MaxTokens:= DEFAULT_MAX_TOKENS;
   Result.TimeoutSec:= DEFAULT_TIMEOUT_SEC;
+  Result.MaxFactsBytes:= FACTS_MAX_BYTES;
 end;
 
 function LoadAiDescribeSettings(const pPath: string; out pError: string): TAiDescribeSettings;
@@ -272,6 +275,7 @@ begin
         Result.SendPaths:= if SameText(S, 'basename') then aspBasename else if SameText(S, 'none') then aspNone else aspRelative;
       if Sec.TryGetValue<Integer>('maxTokens', N) and (N > 0) then Result.MaxTokens:= N;
       if Sec.TryGetValue<Integer>('timeoutSec', N) and (N > 0) then Result.TimeoutSec:= N;
+      if Sec.TryGetValue<Integer>('maxFactsBytes', N) and (N > 0) then Result.MaxFactsBytes:= N;
     end;
   finally
     Root.Free;
@@ -440,6 +444,14 @@ begin
     var Root:= TJSONObject.ParseJSONValue(pFactsJson);
     try
       var Nodes: TJSONArray:= nil;
+      var Schema: string:= '';
+      if Root is TJSONObject then
+        (Root as TJSONObject).TryGetValue<string>('schema', Schema);
+      if Schema <> FACTS_SCHEMA then
+      begin
+        Result.Reason:= 'the facts packet is schema ''' + Schema + ''', not ' + FACTS_SCHEMA;
+        Exit;
+      end;
       if (Root is TJSONObject) and (Root as TJSONObject).TryGetValue<TJSONArray>('nodes', Nodes) then
         for var Item in Nodes do
           if Item is TJSONObject then

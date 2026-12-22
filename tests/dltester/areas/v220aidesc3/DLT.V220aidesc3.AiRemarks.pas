@@ -121,7 +121,7 @@ begin
   begin
     var LBody:= L.TrimLeft.Substring(Length(DOC_PREFIX)).Trim;
     if LBody = pOpen then LIn:= True;
-    if LIn then Result:= Result + (if Result = '' then '' else #13#10) + L;
+    if LIn then Result:= Result + (if Result = '' then '' else #13#10) + L;  // dl:ok concat-in-loop@8b3a -- REVIEWED 2026-12-21 LZ22-7: test helper joins a handful of fixture strings, quadratic cost is irrelevant
     if LIn and (LBody = pClose) then Exit;
   end;
   if LIn then Result:= '';
@@ -169,7 +169,7 @@ end;
 procedure TDLV220AiRemarksTest.MakeBundle(const pName, pTarget, pOther: string);
 begin
   Assert.IsTrue(ForceDirectories(FFx.P(pName)), 'bundle folder');
-  FFx.Put(pName + '\facts.json', '{'#10'  "schema": "dl-chart-facts/1",'#10'  "question": "what-calls",'#10 +
+  FFx.Put(pName + '\facts.json', '{'#10'  "schema": "dl-chart-facts/2",'#10'  "question": "what-calls",'#10 +
     '  "target": {"id": "n0", "qname": "' + pTarget + '"},'#10 +
     '  "counts": {"nodes": 2, "edges": 1, "shown": 2, "hidden": 0},'#10'  "nodes": ['#10 +
     '    {"id": "n0", "qname": "' + pTarget + '", "kind": "method", "unit": "uAiKeep", "file": "uAiKeep.pas", "line": 9, "hop": 0},'#10 +

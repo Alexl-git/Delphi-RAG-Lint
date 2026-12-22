@@ -128,7 +128,7 @@ end;
   or, with --no-compile-gate, as is. }
 procedure Apply(const pStore: ISymbolStore; const pOpts: TExtractSuperclassRunOptions; var pV: TXsVerdict);
 begin
-  if (pV.Plan.BaseUnitPath <> '') and TFile.Exists(pV.Plan.BaseUnitPath) then
+  if (pV.Plan.BaseUnitText <> '') and TFile.Exists(pV.Plan.BaseUnitPath) then
   begin
     pV.Code:= CCodeNotApplicable;
     pV.Reason:= Format('%s exists now', [pV.Plan.BaseUnitPath]);
@@ -138,7 +138,7 @@ begin
   begin
     pV.Touched:= TTextEditApplier.Apply(pV.Plan.Edits, not pOpts.NoBackup);
     pV.Applied:= pV.Touched > 0;
-    if pV.Applied and (pV.Plan.BaseUnitPath <> '') then
+    if pV.Applied and (pV.Plan.BaseUnitText <> '') then
     begin
       TFile.WriteAllBytes(pV.Plan.BaseUnitPath, UnitBytes(pV.Plan.BaseUnitText));
       Inc(pV.Touched);
@@ -179,7 +179,7 @@ begin
     Gated:= Gated + [G];
   end;
   var Created: TArray<TGateFile>:= nil;
-  if pV.Plan.BaseUnitPath <> '' then
+  if pV.Plan.BaseUnitText <> '' then
   begin
     var G: TGateFile;
     G.Path:= pV.Plan.BaseUnitPath;
@@ -276,7 +276,7 @@ begin
     else
     begin
       PreviewAddEdits(P, V.Plan.Edits);
-      if V.Plan.BaseUnitPath <> '' then PreviewAddCreate(P, V.Plan.BaseUnitPath, UnitBytes(V.Plan.BaseUnitText));
+      if V.Plan.BaseUnitText <> '' then PreviewAddCreate(P, V.Plan.BaseUnitPath, UnitBytes(V.Plan.BaseUnitText));
     end;
     Exit(EmitPreview(P));
   end;

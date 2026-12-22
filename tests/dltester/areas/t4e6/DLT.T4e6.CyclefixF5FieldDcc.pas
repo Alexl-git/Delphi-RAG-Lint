@@ -5,8 +5,8 @@ unit DLT.T4e6.CyclefixF5FieldDcc;
 /// tools\follow-cycle-plan.ps1, compiles and the program prints byte-for-byte what the untouched build printed. Also holds
 /// TT4e6F5Demo, the per-tree script shared with the run_cyclefix_b4_dcc.ps1 twin.</summary>
 /// <remarks>FIXDCC: each tree is written into a TT4e6Fx scratch folder; every msbuild runs through TT4e6.GatedBat (one TT4eDcc
-/// slot) with the runner's exact msbuild line; index / `cycles` run in-process on scratch DBs; the follower is the repo's own
-/// tools\follow-cycle-plan.ps1 in a spawned pwsh (the tool under test). The program's stdout is compared as decoded text, not
+/// slot) with the runner's exact msbuild line; index / `cycles` run in-process on scratch DBs; the follower is DLT.T170ag.Follow,
+/// the native port of tools\follow-cycle-plan.ps1 (2.2 PSF22C2: no pwsh child). The program's stdout is compared as decoded text, not
 /// base64 bytes. rsvars.bat missing -> the runner's SKIP text for every id.
 /// Trees demo + memberread (7 checks each) + positive control (2): 16 checks -> 16 tests. Category t4e6.</remarks>
 
@@ -92,7 +92,8 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc,
+  DLT.T170ag.Follow;
 
 const
   DEMO = 'docs\examples\circular-uses-demo';
@@ -223,9 +224,9 @@ begin
   var Plan: string:= Cycles(Dproj, pTag + '-plan', ['--plan'], PlanFile, PlanExit);
   FRec.Add(Ids[1], (PlanExit = 0) and not C4Rx(Plan, 'refused: base-class'), 'exit=' + PlanExit.ToString);
 
-  var Fo: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\follow-cycle-plan.ps1'),
-    '-PlanFile', PlanFile, '-Cycle', '1', '-Root', Result], FFx.Work);
-  FRec.Add(Ids[2], Fo.ExitCode = 0, TRegEx.Replace(Fo.Both.Trim, '\r?\n', ' | '));
+  var FoOut: string;
+  var FoExit: Integer:= TCycleFollow.Run(PlanFile, 1, Result, False, FoOut);
+  FRec.Add(Ids[2], FoExit = 0, TRegEx.Replace(FoOut.Trim, '\r?\n', ' | '));
   FRec.Add(Ids[3], pCheck3Ok(TFile.ReadAllText(TPath.Combine(Result, 'Customers.pas'))));
   var AfterFile: string;
   var AfterExit: Integer;

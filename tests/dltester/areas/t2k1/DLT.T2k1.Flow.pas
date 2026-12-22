@@ -64,7 +64,7 @@ type
     procedure K1Fix2aCheck(const pId: string);
   end;
 
-  /// <summary>run_v156_G24R.ps1 twin (PARTIAL: the run_v152_ATLB.ps1 control is not twinned).</summary>
+  /// <summary>run_v156_G24R.ps1 twin (the retired run_v152_ATLB.ps1 control is repointed in-process, see T4fs18).</summary>
   [TestFixture]
   [Category('t2k1')]
   TDLT2k1G24rTest = class

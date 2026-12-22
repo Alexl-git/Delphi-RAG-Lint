@@ -272,6 +272,24 @@ end;
 { Loads one side from a path: a chart (folder with graph.dot, or a .dot) through
   LoadGraphSource, anything else as text. A path whose extension says nothing is
   decided by its content. }
+{ 2.2 LSPLINT: the 'edges: dl N, lsp M, facts coverage X %' census every chart run prints on stderr is run metadata, like
+  the asked-on header: a saved answer that caught stderr too must compare equal to one that did not. }
+function WithoutEdgeCensus(const pText: string): string;
+const
+  CENSUS_PREFIX = 'edges: dl ';
+begin
+  if not pText.Contains(CENSUS_PREFIX) then Exit(pText);
+  var Kept: TStringBuilder:= TStringBuilder.Create;
+  try
+    for var L: string in pText.Split([#10]) do
+      if not L.TrimLeft.StartsWith(CENSUS_PREFIX) then Kept.Append(L).Append(#10);
+    Result:= Kept.ToString;
+    if not pText.EndsWith(#10) then SetLength(Result, Length(Result) - 1);
+  finally
+    Kept.Free;
+  end;
+end;
+
 function LoadSide(const pPath: string; out pText, pSvg: string; out pFormat: TChartsFormat;
   out pWhy: string): Boolean;
 begin
@@ -294,7 +312,7 @@ begin
   else
   begin
     try
-      pText:= ReadTextFile(pPath);
+      pText:= WithoutEdgeCensus(ReadTextFile(pPath));
     except
       on E: Exception do
       begin

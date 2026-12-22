@@ -64,6 +64,8 @@ const
   FX = 'tests\fixtures\v167\autofix\';
   { the strict uses-not-alphabetical policy (threshold 0) the RC-F3 fixtures were written for, copied beside each copy }
   STRICT_CFG = FX + 'strict\drag-lint-lint.json';
+  // positive-control: consecutive-declaration-section
+  // positive-control: uses-not-alphabetical
   RULE_IDS: array[0..3] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section',
     'uses-not-alphabetical');
   ON_NOW: array[0..2] of string = ('consecutive-declaration-section', 'empty-declaration-section', 'legacy-initialization-section');

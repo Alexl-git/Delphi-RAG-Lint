@@ -757,6 +757,9 @@ const
     'LEFT JOIN symbols enc ON enc.id = r.enclosing_symbol_id ' +
     'WHERE r.name_text = :n2 COLLATE NOCASE AND r.kind IN (''call'', ''member-access'') ' +
     '  AND COALESCE(r.external_target, '''') <> '''' ' +
+    { 2.2 EXTRNREAD: an 'intrinsic' target (`System.@intrinsic.Length`) or a 'namespace' segment is no library
+      routine a caller of the name reaches. }
+    '  AND %s ' +
     '  AND NOT EXISTS (SELECT 1 FROM call_edges x WHERE x.ref_id = r.id) ' +
     'ORDER BY 1, 2, 3';
 begin
@@ -768,7 +771,7 @@ begin
   try
     Q.Connection:= TSQLiteSymbolStore(Obj).GetConnection;
     Q.ResourceOptions.MacroCreate:= False;
-    Q.SQL.Text:= Format(SQL_SITES, [CallsOnlyEdgeSql('ce', TSQLiteSymbolStore(Obj).HasCallEdgeKind)]); { 1.68: call sites only }
+    Q.SQL.Text:= Format(SQL_SITES, [CallsOnlyEdgeSql('ce', TSQLiteSymbolStore(Obj).HasCallEdgeKind), ExternalRoutineOnlySql('r')]); { 1.68: call sites only }
     Q.ParamByName('n' ).AsString:= Trim(AName);
     Q.ParamByName('n2').AsString:= Trim(AName);
     Q.Open;

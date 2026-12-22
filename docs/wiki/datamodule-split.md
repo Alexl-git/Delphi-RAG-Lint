@@ -106,7 +106,7 @@ and the plan's hash added, so running it applies exactly what the document shows
 
 ```
 drag-lint datamodule split <module> --part N --apply --project <x.dproj> [--db <project.sqlite>] [--threshold N]
-  [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64] [--json]
+  [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64] [--json]
 ```
 
 The new module is `<Module>Part<N>` in `u<Module>Part<N>.pas` / `.dfm` beside the module's unit; the module's own unit and

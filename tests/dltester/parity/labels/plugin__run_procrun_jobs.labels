@@ -1,0 +1,22 @@
+# plugin__run_procrun_jobs	static+runtime labels; PSF22E 2026-12-21 (runner PASS lines)
+1  KillProcess on an exited child answers True	runtime	1	
+2a grandchild was observed	runtime	1	
+2b KillProcess answers True	runtime	1	
+2c grandchild is gone when KillProcess returns	runtime	1	
+2d the killed run returns promptly	runtime	1	
+3a streaming quick child ran	runtime	1	
+3b streaming exit 0	runtime	1	
+3c every line arrives, CR stripped	runtime	1	
+4a streaming grandchild was observed	runtime	1	
+4b streaming run returns within timeout + 2 s	runtime	1	
+4c streaming timeout reported distinctly	runtime	1	
+4d last line names the timeout	runtime	1	
+4e streaming tree is gone	runtime	1	
+5a cancelled run returns within the bound	runtime	1	
+5b cancel reported distinctly	runtime	1	
+5c cancelled tree is gone	runtime	1	
+5d pre-set cancel returns at once	runtime	1	
+5e pre-set cancel spawns nothing	runtime	1	
+6a the queued job is running (grandchild observed)	runtime	1	
+6b queue Free returns within the bound	runtime	1	
+6c the running job's tree is gone	runtime	1	

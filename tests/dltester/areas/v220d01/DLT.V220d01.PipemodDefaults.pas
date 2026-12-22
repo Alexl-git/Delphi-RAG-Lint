@@ -103,7 +103,7 @@ begin
     var Help: string:= Fx.Run(['--help']).Out;
     FRec.Add('H1', Help.Contains(HELP_IMPORT), 'help lacks: ' + HELP_IMPORT);
     var Mods: string:= Fx.Run(['data', 'modules', '--json']).Out;
-    FRec.Add('M1', StatusOf(Mods, 'paradox').StartsWith('experimental'), Mods);
+    FRec.Add('M1', StatusOf(Mods, 'paradox').StartsWith('verified'), Mods);
     FRec.Add('M2', StatusOf(Mods, 'csv').StartsWith('experimental'), Mods);
     FRec.Add('M3', StatusOf(Mods, 'fake') = 'test-only', Mods);
     var Target: string:= Fx.P('existing.fdb');

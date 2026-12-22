@@ -4,7 +4,7 @@
   "group": "compiler",
   "owner": "ENGINE",
   "status": "experimental",
-  "since": "2.1.0",
+  "since": "2.2.0",
   "summary": "Asks DelphiLSP the static type of names the index cannot type and keeps the answers in a sidecar beside the index",
   "intro": "Experimental verb (2.2 typed rules, first slices): chooses the doubtful sites of the project's own units, asks DelphiLSP a hover for each (a definition only when the hover has no link), stores the facts in <db base>.typefacts.sqlite and re-asks only missing or stale sites; the index is read-only.",
   "wikiPage": "typefacts",
@@ -90,7 +90,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.1.0",
     "surfaceHash": "2b18f73ef043abbb508344447ac6b416930fe0c48a26bf1446233afda621033a"
   }
 }

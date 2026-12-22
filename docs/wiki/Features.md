@@ -316,6 +316,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Thread safety rules](thread-safety-rules) | `lint`; `lint-all` |  |
 | [Type-level dl:ok review](Type-Level-Review-Marker) | procedure: `docs\wiki\Type-Level-Review-Marker.md` |  |
 | [type-name-prefix: expected letter from the ancestor chain](Type-Name-Prefix-Origin) | `lint`; `lint-all`; `lint` |  |
+| [Typed lint rules (DelphiLSP types)](typed-rules) | procedure: `docs\wiki\typed-rules.md` | experimental |
 | [Typing and ownership lint rules (casts, Self as interface, destructors)](typing-and-ownership-rules) | `lint-all`; `lint` |  |
 | [unit-used-by-no-unit rule; unit-not-in-dpr outside the project roots](v152-proj2) | `lint-all` |  |
 | [unused-parameter on stubs, duplicate-global-decl wording](unused-parameter-stub-210) | `lint-all` |  |
@@ -503,6 +504,7 @@ Compile, fold compiler output into findings, preprocess.
 | [ghost-check](ghost-check) | `ghost-check`; drag-lint > Compile Buffer (unsaved) |  |
 | [ghost-recover](ghost-recover) | `ghost-recover`; About window: Recover Buffer-Compile Files |  |
 | [Import Build Log](Import-Build-Log) | About window: Import Build Log...; `import-log` |  |
+| [lsp-stats](lsp-stats) | `lsp-stats` | experimental |
 | [preprocess-file](preprocess-file) | `preprocess-file` |  |
 | [project-facts](Features) | `project-facts` |  |
 | [Recover Buffer-Compile Files](Recover-Buffer-Compile-Files) | About window: Recover Buffer-Compile Files |  |

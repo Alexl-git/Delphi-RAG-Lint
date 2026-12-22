@@ -301,7 +301,8 @@ begin
   Assert.AreEqual(Db, Stub.Options.DbOverride);
   Assert.IsTrue(Stub.Options.AllowStale, 'freshness is checked before the producer runs');
   Assert.AreEqual(FTempDir, Stub.Options.OutRoot);
-  Assert.AreEqual('who-reads --target "U.TA.FB"', BuildCommandLine(Stub.Command));
+  { 2.2 AIDESCCAP: with no --facts-max-bytes the cap of the AI settings (default 131072) is passed on }
+  Assert.IsTrue(BuildCommandLine(Stub.Command).StartsWith('who-reads --target "U.TA.FB" --facts-max-bytes '), BuildCommandLine(Stub.Command));
 end;
 
 procedure TAskVerbTests.PlainOutputIsTheProducersAnswer;

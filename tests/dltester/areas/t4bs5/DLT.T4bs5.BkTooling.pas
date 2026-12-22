@@ -1,7 +1,7 @@
 unit DLT.T4bs5.BkTooling;
 
-/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; run_resolver_version_guard.ps1 accepts -Exe and run_check_init_handlers.ps1 -Exe has a non-empty default; an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
-/// <remarks>PARTIAL: 11 of the runner's 12 checks. The B27 check (run_hermetic_engine_guard.ps1 passes) is NOT twinned: the runner is RED on the lane tip because that guard flags six newer guards (run_cond_select_guard, run_cond_select, run_v152_FIXLIB, run_v167_ORM167_O2_lint, run_v167_RG_D, run_v167_TAILS167_LINT) as relying on an absent manifest without Get-HermeticEngine. The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
+/// <summary>Twin of run_v152_BK-TOOLING.ps1 (1.52 BK-TOOLING, B13 B27 B28 B37 B46): the DFM corpus A/B comparator (tools\dfm\compare-corpus.ps1) accepts a clean pair and rejects a regression / a fixture that still fails / a short run; run_encoding_guard.ps1 passes from this tree in under 90 s and flags a lone LF; run_check_init_handlers.ps1 -Exe has a non-empty default (the B46 -Exe check of the resolver guard went with its retirement, 2.2 PSF22E2: the guard is native and takes no -Exe); an engine whose manifest says settings.ignoreLocalConfig loads no .drag-lint.json from the cwd (the same engine without the key does).</summary>
+/// <remarks>PARTIAL: 10 of the runner's 11 checks (12 before the resolver guard B46 check was dropped from both). The B27 check (run_hermetic_engine_guard.ps1 passes) is NOT twinned: the runner is RED on the lane tip because that guard flags six newer guards (run_cond_select_guard, run_cond_select, run_v152_FIXLIB, run_v167_ORM167_O2_lint, run_v167_RG_D, run_v167_TAILS167_LINT) as relying on an absent manifest without Get-HermeticEngine. The script subjects run in pwsh children; the B28 engine copies are scratch folders beside a written drag-lint.json. Category t4bs5.</remarks>
 
 interface
 
@@ -114,9 +114,6 @@ end;
 
 procedure TDLT4bs5BkToolingTest.ArmB46(pFx: TC4Fx);
 begin
-  var R: TDLProcResult:= TT5.Pwsh(pFx, 'tests\autotest\run_resolver_version_guard.ps1', ['-Exe', 'C:\does\not\matter.exe']);  // dl:ok hardcoded-absolute-path@2cf3 -- REVIEWED 2026-12-06 DTEST4B: literal data of the runner check (fixture text or tool path the runner names), not opened as a path by the twin
-  var O: string:= R.Both;
-  FRec.Add('B46 run_resolver_version_guard accepts -Exe', not TT4s.Rx(O, 'parameter cannot be found|positional parameter') and (R.ExitCode = 0), 'exit=' + IntToStr(R.ExitCode));
   TFile.WriteAllText(pFx.P('ast.ps1'), AstScript, TEncoding.ASCII);
   var D: string:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', pFx.P('ast.ps1'), TT4s.Repo('tests\autotest\run_check_init_handlers.ps1')], pFx.Work).StdOut.Trim;
   var M: TMatch:= TRegEx.Match(D, 'DEFAULT=\[(.*)\]');
@@ -180,7 +177,7 @@ initialization
   TC4Registry.Add('T1BkToolingCheck', ['B13 clean pair (B fixes b + both fixtures) passes', 'B13 CONTROL a regression in B is rejected',
     'B13 CONTROL a fixture that still fails in B is rejected', 'B13 CONTROL a short run (different file set) is rejected',
     'B37 default run from this tree passes', 'B37 default run finishes in under 90 s', 'B37 CONTROL a lone-LF .pas is reported',
-    'B46 run_resolver_version_guard accepts -Exe', 'B46 run_check_init_handlers -Exe has a non-empty default',
+    'B46 run_check_init_handlers -Exe has a non-empty default',
     'B28 CONTROL engine without the key loads the local defaults file', 'B28 engine with settings.ignoreLocalConfig loads NO local defaults file']);
   TDUnitX.RegisterTestFixture(TDLT4bs5BkToolingTest);
 

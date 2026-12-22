@@ -172,7 +172,7 @@ function Check([string]$Name, [bool]$Ok, [string]$Detail = '') {
   if (-not $Ok) { $script:Failed = $true }
 }
 
-$Repo = (Resolve-Path $Repo).Path.TrimEnd('\')  # a trailing backslash shifts every relative path below (control: ..._barecr_control.ps1 E)
+$Repo = (Resolve-Path $Repo).Path.TrimEnd('\')  # a trailing backslash shifts every relative path below (control: DLT.T220psfhelp.EncodingGuardBareCr E)
 Write-Host '== source byte guard (H1) ==' -ForegroundColor Cyan
 
 # --- fixtures that violate the rule ON PURPOSE ------------------------------
@@ -181,7 +181,7 @@ Write-Host '== source byte guard (H1) ==' -ForegroundColor Cyan
 # a baseline records drift and is supposed to shrink; these are permanent.
 $DeliberateFixtures = [ordered]@{
   'tests/preprocess/fixtures/bom_main.pas' =
-    'tests\preprocess\run_bom.ps1 asserts this file STARTS with EF BB BF and that the preprocessor blanks those 3 bytes without moving any offset. Removing the BOM deletes the test.'
+    'DLTester DLT.Misc.Bom (twin of the retired tests\preprocess\run_bom.ps1) asserts this file STARTS with EF BB BF and that the preprocessor blanks those 3 bytes without moving any offset. Removing the BOM deletes the test.'
   # wave 149 DF: the non-ASCII identifier IS the test subject (object btn<U-umlaut>ber in a
   # Windows-1252 .dfm and in a UTF-8+BOM .dfm; the .pas pairs declare the same fields).
   # the DLTester twin DLT.D2b1.DfmNonasciiIdentifier (run_dfm_nonascii_identifier.ps1 retired 1.70) asserts the DFM extractor stores the FULL
@@ -401,7 +401,7 @@ if ($badCr.Count -gt 0) {
   Write-Host '        ^ a stray #13 inside a line (or ending a file). A scripted edit that' -ForegroundColor Yellow
   Write-Host '          splits on LF and rejoins, or a CR-only paste, leaves one; the diff, dcc' -ForegroundColor Yellow
   Write-Host '          and a green battery do not show it. Positive control:' -ForegroundColor Yellow
-  Write-Host '          run_encoding_guard_barecr_control.ps1.' -ForegroundColor Yellow
+  Write-Host '          DLTester DLT.T220psfhelp.EncodingGuardBareCr.' -ForegroundColor Yellow
 }
 
 Check 'no BOM in any source file' ($badBom.Count -eq 0) "($($badBom.Count) offender(s))"

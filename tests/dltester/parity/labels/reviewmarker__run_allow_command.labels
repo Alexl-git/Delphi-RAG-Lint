@@ -1,0 +1,33 @@
+# reviewmarker__run_allow_command	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22A\scratch\seedlogs\tests__reviewmarker__run_allow_command.ps1.log
+baseline reports try-except-swallowed	static+runtime	1	
+dry-run exits 0	static+runtime	1	
+dry-run previews the new line	static+runtime	1	
+dry-run leaves the file byte-identical	static+runtime	1	
+apply exits 0	static+runtime	1	
+apply records the rule	static+runtime	1	
+apply clears the finding	static+runtime	1	
+file stays 7-bit ASCII	static+runtime	1	
+file keeps CRLF only	static+runtime	1	
+file keeps its final newline	static+runtime	1	
+apply leaves no trailing space	static+runtime	1	
+re-allow of a valid marker is a byte no-op	static+runtime	1	
+unknown rule id exits 2	static+runtime	1	
+review-marker-stale cannot be allowed	static+runtime	1	
+<*> cannot be allowed (exit 2, says why)	static+runtime	5	
+line past EOF exits 2	static+runtime	1	
+missing --fix-line exits 2	static+runtime	1	
+no refusal touched the file	static+runtime	1	
+two rules merge into one dl:ok comment	static+runtime	1	
+edited line re-reports the finding	static+runtime	1	
+stale re-allow rewrites the marker	static+runtime	1	
+stale re-allow clears the finding	static+runtime	1	
+stale re-allow keeps both rules	static+runtime	1	
+neighbour keeps its stale hash	static+runtime	1	
+L3 stale stamped re-allow exits 0	static+runtime	1	
+L3 re-hash drops the old REVIEWED stamp	static+runtime	1	
+L3 re-hash keeps the rest of the reason	static+runtime	1	
+L3 the command says the stamp was dropped	static+runtime	1	
+L3b <*> -> 'reason' (got '<*>')	static+runtime	6	
+L3b control: stamp then text -> 'logged upstream' (got '<*>')	static+runtime	1	
+L3b control: an unstamped reason is untouched (got '<*>')	static+runtime	1	
+L3b control: ...and its marker was re-hashed	static+runtime	1	

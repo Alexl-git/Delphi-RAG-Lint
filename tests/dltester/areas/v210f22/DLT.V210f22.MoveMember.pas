@@ -68,7 +68,7 @@ end;
 procedure TDLV210F22MoveMemberTest.TargetComboHoldsUnitsAndIsRequired;
 begin
   var S: TRefactorDialogSpec:= SpecFor('uA.Foo', ['uB', 'uC']);
-  Assert.AreEqual(5, Integer(Length(S.Fields)));
+  Assert.AreEqual(6, Integer(Length(S.Fields)));
   Assert.IsTrue(S.Fields[2].Kind = rfkCombo);
   Assert.AreEqual(2, Integer(Length(S.Fields[2].Items)));
   Assert.AreEqual('Target unit', MissingRequiredField(S.Fields, ['uA.Foo', 'to unit', '']));

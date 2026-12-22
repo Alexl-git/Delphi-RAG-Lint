@@ -1,0 +1,4 @@
+# autotest__run_v1511_lint_phase_budget	static+runtime labels; the retired runner's check labels (= the twin's test ids); seed: the 2.2 PSF22F AGREE run
+the profile run printed [lint-phase] lines	static+runtime	1	
+budget: every phase <= <*> s, total <*> s <= <*> s	static+runtime	1	
+control: a 0.0001 s threshold fails the same table	static+runtime	1	

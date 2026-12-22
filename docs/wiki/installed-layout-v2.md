@@ -104,3 +104,32 @@ The setup installs layout v2 by default: a fresh install puts the starter manife
 upgrade from a flat install runs `manifest migrate --apply` for the installing user. `Build-Installer.ps1 -LayoutV1`
 builds the old flat setup. A clean-VM check of install, migrate and `--target-compiler 5` is the owner's step
 (`installer\VM-TEST-CHECKLIST.md` section L).
+
+## Isolated engine copies (what "isolated" reads)
+
+A private engine copy whose own `drag-lint.json` (beside the exe) holds the top-level boolean `"isolated": true` reads
+ONLY that file: no `.drag-lint.json` found by walking up from the working folder (so no `(loaded defaults from ...)`
+line, and no machine-wide `<parent folder>\.drag-lint.json`), and no `%APPDATA%` manifest. Only `DRAGLINT_MANIFEST` / `--manifest` can
+replace it. Three ways to get the banner anyway, all setup mistakes rather than engine behaviour: the copy has NO
+`drag-lint.json` beside the exe (then it is not isolated); the key sits inside `"settings"` or is the string `"true"`
+(2.2 ISOGUARD: both now FAIL CLOSED, see below); or the exe run is not the copy you configured. Check with
+`drag-lint manifest where --json`, which names the local-config effect (`ignored (isolated)`). Guards: DLTester area
+`v170cfgiso` (isolated skips local defaults, with a non-isolated control that still loads them).
+
+### Fail closed (2.2 ISOGUARD, owner decision)
+
+* **A misplaced or mistyped `isolated` key isolates, loudly.** `"isolated"` under `"settings"`, or any top-level value
+  that is not a JSON boolean (`"true"`, `1`), is treated as `"isolated": true` and prints one stderr warning per run:
+
+  `WARNING: <file>: ... Treating this engine as "isolated": true (fail closed). Fix: write "isolated": true as a top-level key of that file, outside "settings" -- or delete the key.`
+  Never silently as false. A top-level `false`
+  stays false (no warning).
+* **A stray engine never writes a db a defaults file chose.** An engine whose exe is NOT in a repo's deployed
+  `third_party\dll-win32` / `dll-win64` folder and that is not isolated refuses to WRITE (`index`, and
+  `repo migrate --apply` on a repository the `"project"` key chose) a target that came from a machine-wide
+  `.drag-lint.json` in a parent folder of the project: exit code **2**, stderr
+  `ERROR: index: refusing to write -- the "db" key of <file> chose the target ...`, nothing written. Pass `--db <file.sqlite>` (or `--repo`) explicitly, or make
+  the copy isolated. Reads, an explicit `--db`, a deployed-layout engine and an isolated engine are unaffected.
+  Guards: DLTester area `v220isoguard` (each refusal has a writing positive control).
+
+  An engine that setup installed is never stray: layout v2 on and its manifest resolving to `%APPDATA%\drag-lint\drag-lint.json`, or an exe folder under Program Files / Program Files (x86) / `%LOCALAPPDATA%`, writes a defaults-file db as before.

@@ -10,6 +10,6 @@ interface
 implementation
 
 uses
-  DLT.V220lsps1t.Tails;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 LSPS1T: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220lsps1t.Tails;  // dl:ok unused-unit-in-uses@9fde -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

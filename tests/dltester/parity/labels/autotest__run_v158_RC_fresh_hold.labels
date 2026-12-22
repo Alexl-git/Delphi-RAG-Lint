@@ -1,0 +1,11 @@
+# autotest__run_v158_RC_fresh_hold  runtime labels (every [PASS] line of the runner)
+(a) unheld: moved	static+runtime	1	
+(a) unheld: no hold was written	static+runtime	1	
+(b) positive control: the holder blocks a plain move	static+runtime	1	
+(b) held, honoured: moved	static+runtime	1	
+(b) a hold was written	static+runtime	1	
+(b) and cleared after the move	static+runtime	1	
+(c) held, ignored: refused	static+runtime	1	
+(c) nothing half-moved	static+runtime	1	
+(c) the hold was cleared	static+runtime	1	
+(d) reparse-libraries -Fresh calls Move-LibraryAside	static+runtime	1	

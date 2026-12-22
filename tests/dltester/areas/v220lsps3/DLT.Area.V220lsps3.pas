@@ -8,6 +8,6 @@ interface
 implementation
 
 uses
-  DLT.V220lsps3.TypedSchema;
+  DLT.V220lsps3.TypedSchema;  // dl:ok unused-unit-in-uses@a9d9 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

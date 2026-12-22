@@ -58,7 +58,10 @@ uses
   System.SysUtils, System.JSON, System.Generics.Collections, System.Generics.Defaults,
   DRagLint.Core.CliError, DRagLint.Core.Interfaces,
   DRagLint.Index.Manifest, DRagLint.CLI.Common, DRagLint.CLI.HelpText,
-  DRagLint.Charts.Index, DRagLint.Charts.DataModule, DRagLint.Query.DfmRefs, DRagLint.Refactor.DmSplit,
+  DRagLint.Charts.Index,
+  DRagLint.Charts.DataModule, // dl:unit DRagLint.Charts.DataModule accepted
+  DRagLint.Query.DfmRefs,
+  DRagLint.Refactor.DmSplit, // dl:unit DRagLint.Refactor.DmSplit accepted
   DRagLint.Refactor.DmSplitApply, DRagLint.CLI.DataModuleSplit;
 
 const
@@ -73,7 +76,7 @@ const
   CFirstArg = 2; // ParamStr(1) is the verb
   CUsage = 'usage: drag-lint datamodule report <module> | list [--all] | split (<module> | --name <module>) --plan [--threshold N] ' +
     '(--db <project.sqlite> | --project <x.dproj>) [--json] | split <module> --part N (--preview-json | --apply) --project <x.dproj> ' +
-    '[--db <project.sqlite>] [--threshold N] [--plan-hash H] [--no-backup] [--rsvars <rsvars.bat>] [--platform win32|win64]';
+    '[--db <project.sqlite>] [--threshold N] [--plan-hash H] [--no-backup] [--rsvars <path>] [--platform win32|win64]';
   CFormatJson = 'json';
   CNone = '(none)';
 

@@ -1,0 +1,12 @@
+# autotest__run_engine_companions_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP\scratch\seed4\tests__autotest__run_engine_companions_guard.ps1.log
+B control: stale copy differs from source before the call	static+runtime	1	
+C decoy exe (not the build output) -> $false	static+runtime	1	
+C decoy neighbours untouched	static+runtime	1	
+A build-output exe -> $true	static+runtime	1	
+A tree-sitter dll staged	static+runtime	1	
+A casts.castlib staged	static+runtime	1	
+A sqlite3.dll staged	static+runtime	1	
+A changed rule refreshed	static+runtime	1	
+A orphan rule removed	static+runtime	1	
+A rules mirror equals source set	static+runtime	1	
+D second call is idempotent	static+runtime	1	

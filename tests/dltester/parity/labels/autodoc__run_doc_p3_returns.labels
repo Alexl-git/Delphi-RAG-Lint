@@ -1,0 +1,132 @@
+# autodoc__run_doc_p3_returns	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22B\scratch\seed\tests__autodoc__run_doc_p3_returns.ps1.log
+PRECONDITION: {0}'s indexed impl span {1}..{2} CONTAINS {3} (line {4})	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION: the nested routine Twice IS indexed, with an impl span of its own	static+runtime	1	
+PRECONDITION: Twice's span lies INSIDE LocalHost's, so a mask failure would still surface	static+runtime	1	
+PRECONDITION: {0}'s indexed impl span {1}..{2} CONTAINS {3}	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION: MultiLineRhs's RHS spans TWO physical lines inside its indexed span (no ';' on the first, one on the second)	static+runtime	1	
+PRECONDITION: OneLiner's Result assignment is followed by 'end' BEFORE the line's first ';'	static+runtime	1	
+PRECONDITION: NestedCallRhs's RHS is ONE physical line, nested, with a space after the open paren, ending in ';'	static+runtime	1	
+PRECONDITION: DefaultCfg assigns all SIX Result.<Field> members inside its indexed span	static+runtime	1	
+PRECONDITION: InlineProcVar declares a PARAMETERISED PROCEDURAL-TYPE local (the 'function' keyword, no body) inside its indexed span	static+runtime	1	
+PRECONDITION: {0} declares {1} inside its indexed span, with NO parentheses to disarm the detector	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (same-name): the index holds TWO DISTINCT qualified names whose SIMPLE name is both `Same`	static+runtime	1	
+PRECONDITION (same-name): TAlpha.Same {0}..{1} immediately precedes TBeta.Same {2}..{3}, and the line above TAlpha.Same's header is BLANK	static	1	SKIP-ARM not printed in the seed run
+<*> resolved to an interface declaration line	static+runtime	23	
+{0} resolved to an interface declaration line	static	1	SKIP-ARM not printed in the seed run
+CONTROL: exactly NINETEEN ///-prefixed "Observed:" lines in the applied file	static+runtime	1	
+CONTROL: <*> still renders an Observed: line	static+runtime	19	
+MUTATION: {0} emits NO Observed: at all ({1})	static	1	SKIP-ARM not printed in the seed run
+MUTATION: {0} emits a TYPE-ONLY <returns> (declared type, no mined claim)	static	1	SKIP-ARM not printed in the seed run
+MUTATION: the sentence that used to ship for {0} -- '{1}' -- is nowhere in the file	static	1	SKIP-ARM not printed in the seed run
+CAPTURE: MultiLineRhs emits NO Observed: (its RHS does not end on its line)	static+runtime	1	
+CAPTURE: MultiLineRhs emits a TYPE-ONLY <returns> (no partial mined claim)	static+runtime	1	
+CAPTURE: no <returns> anywhere ships the unbalanced fragment "(A &gt; 0) and"	static+runtime	1	
+CAPTURE: OneLiner renders exactly "A * 3" -- the block keyword ends the RHS	static+runtime	1	
+CAPTURE: OneLiner's <returns> LINE leaks no raw block syntax ("end", "else", a second "Result :=")	static+runtime	1	
+NESTED: AnonHost renders exactly its OWN return, "F(ACfg) + 1"	static+runtime	1	
+NESTED: LocalHost renders exactly its OWN return, "Twice(A) + 1"	static+runtime	1	
+NESTED: '<*>' (a nested routine's own Result) appears in NO doc comment in the file	static+runtime	2	
+GUARD: InlineProcVar's procedural-type local did not swallow its body -- it still renders "F(A) + 9"	static+runtime	1	
+GUARD: ParamlessProcVar's PARAMETERLESS procedural-type var did not swallow its body -- it still renders "F() + A"	static+runtime	1	
+GUARD: LocalProcTypeDecl's local procedural TYPE did not swallow its body -- it still renders "G() + A"	static+runtime	1	
+CALLS: AnonHost's anonymous method is not a callee -- its Calls: line is exactly "F"	static+runtime	1	
+CALLS: InlineProcVar's procedural-type declaration is not a callee -- its Calls: line is exactly "F"	static+runtime	1	
+CALLS: the applied file renders Calls: lines at all (the bound for the absence below)	static+runtime	1	
+CALLS: no Calls: line in the file names a ROUTINE KEYWORD as a callee (K24)	static+runtime	1	
+SPAN-BASELINE: {0} ({1}) renders exactly	static	1	SKIP-ARM not printed in the seed run
+NOT-CODE: BraceCommentInc renders "A + 100" -- an Inc(Result) parked in a {...} comment mutates nothing	static+runtime	1	
+NOT-CODE: ParenStarSetLength renders "'p' + IntToStr(A)" -- a SetLength(Result, ..) in a (*..*) comment mutates nothing	static+runtime	1	
+NOT-CODE: StrLiteralResult renders the WHOLE Format call -- "Result := Result + 1" inside a literal is prose, not a mutation	static+runtime	1	
+NOT-CODE: BraceCommentSelfRef names its real return A + 200 and NOTHING from the comment (K23, closed)	static+runtime	1	
+NOT-CODE: BraceCommentSelfRef's block exists and carries NO "Result + 1" from inside the comment	static+runtime	1	
+CAPTURE: NestedCallRhs renders the WHOLE nested call, never a "ConcatPath(" fragment	static+runtime	1	
+MEMBERS: DefaultCfg's doc block was written at all (so the checks below are not over an absent block)	static+runtime	1	
+MEMBERS: DefaultCfg emits NO Observed: -- Result.<Field> := is not a return value	static+runtime	1	
+MEMBERS: DefaultCfg emits a TYPE-ONLY <returns> (member assignment still yields no mined claim)	static+runtime	1	
+MEMBERS: no <returns> line in the file enumerates the member '<*>'	static+runtime	6	
+HOVER: AnonHost's hover returns the SAME single expression autodoc rendered	static+runtime	1	
+HOVER: PrevIdx's hover returns NOTHING, exactly as its <returns> was suppressed	static+runtime	1	
+IDEMPOTENT: a second --apply after a reindex is byte-identical	static+runtime	1	
+every emitted /// line is 7-bit ASCII	static+runtime	1	
+PRECONDITION (lag): {0}'s TRUE span starts on its header line {1}, and the line above it is BLANK	static	1	SKIP-ARM not printed in the seed run
+CONTROL (lag): with its TRUE span, {0} hovers exactly '{1}'	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (lag): the UPDATE moved exactly ONE {0} row back by a line	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (lag): {0}'s span now READS {1}..{2} -- one line before the header, ending where it did	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (lag): the FIRST token of {0}'s lagged body is '{1}'	static	1	SKIP-ARM not printed in the seed run
+LAG: {0} ({1}) still hovers exactly '{2}' with a span that starts one line early	static	1	SKIP-ARM not printed in the seed run
+LAG: {0}'s lagged span still masks its nested routine -- '{1}' is not among its returns	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (foreign): ForeignA {0}..{1} precedes ForeignB {2}..{3}, and the line above ForeignA's header is BLANK	static	1	SKIP-ARM not printed in the seed run
+CONTROL (foreign): with its TRUE span, {0} hovers exactly '{1}'	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (foreign): the UPDATE moved exactly ONE ForeignB row	static+runtime	1	
+PRECONDITION (foreign): ForeignB's span now READS {0}..{1} -- it begins one line ABOVE ForeignA's header and COVERS ForeignA's body	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (foreign): ForeignA's own 'Result := A * 7' (line {0}) lies INSIDE ForeignB's doctored span	static	1	SKIP-ARM not printed in the seed run
+FOREIGN: ForeignB does NOT adopt ForeignA's return value "A * 7"	static+runtime	1	
+FOREIGN: ForeignB hovers NOTHING AT ALL over a span that heads another routine -- absence over wrong	static+runtime	1	
+FOREIGN: exactly ONE ///-prefixed "Observed:" line in the file names "A * 7" -- ForeignA's own, and no other	static+runtime	1	
+PRECONDITION (same-name): TAlpha.Same {0}..{1} precedes TBeta.Same {2}..{3}, and the line above TAlpha.Same's header is BLANK	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (same-name): the header the anchor lands on declares TAlpha.Same, whose LAST dotted component is TBeta.Same's simple name	static+runtime	1	
+CONTROL (same-name): with its TRUE span, {0} hovers exactly '{1}'	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (same-name): the UPDATE moved exactly ONE row, TBeta.Same's	static+runtime	1	
+PRECONDITION (same-name): TBeta.Same's span now READS {0}..{1} -- one line ABOVE TAlpha.Same's header, COVERING TAlpha.Same's body -- and TAlpha.Same's own span is UNTOUCHED	static	1	SKIP-ARM not printed in the seed run
+PRECONDITION (same-name): TAlpha.Same's own 'Result := A * 11' (line {0}) lies INSIDE TBeta.Same's doctored span	static	1	SKIP-ARM not printed in the seed run
+SAME-NAME: TBeta.Same does NOT adopt TAlpha.Same's return value "A * 11" -- a matching SIMPLE name is not a matching routine	static+runtime	1	
+SAME-NAME: TBeta.Same hovers its OWN value "A * 22" or NOTHING AT ALL -- never the same-named neighbour's	static+runtime	1	
+SAME-NAME: exactly ONE ///-prefixed "Observed:" line in the file names "A * 11" -- TAlpha.Same's own, and no other	static+runtime	1	
+PRECONDITION: AnonHost's indexed impl span 297..303 CONTAINS the anonymous method's Result (line 301)	runtime	1	
+PRECONDITION: LocalHost's indexed impl span 305..314 CONTAINS the local routine Twice's Result (line 309)	runtime	1	
+PRECONDITION: PrevIdx's indexed impl span 255..260 CONTAINS a Dec(Result) mutation lines=70,259	runtime	1	
+PRECONDITION: Accum's indexed impl span 262..269 CONTAINS a self-referential Result := Result + x lines=70,89,151,268,350,362	runtime	1	
+PRECONDITION: ParamlessProcVar declares a PARAMETERLESS procedural-type VAR inside its indexed span, with NO parentheses to disarm the detector span=324..330 lines=326	runtime	1	
+PRECONDITION: LocalProcTypeDecl declares a PARAMETERLESS procedural-type local TYPE inside its indexed span, with NO parentheses to disarm the detector span=332..340 lines=334	runtime	1	
+PRECONDITION (same-name): TAlpha.Same 380..383 immediately precedes TBeta.Same 385..388, and the line above TAlpha.Same's header is BLANK above=[] header=[class function TAlpha.Same(A: Integer): Integer;]	runtime	1	
+PRECONDITION: BraceCommentInc's indexed impl span 342..346 CONTAINS Inc(Result) inside a {...} comment lines=344	runtime	1	
+PRECONDITION: BraceCommentSelfRef's indexed impl span 348..352 CONTAINS a self-referential Result := inside a {...} comment lines=350	runtime	1	
+PRECONDITION: ParenStarSetLength's indexed impl span 354..358 CONTAINS SetLength(Result, ..) inside a (*..*) comment lines=356	runtime	1	
+PRECONDITION: StrLiteralResult's indexed impl span 360..363 CONTAINS 'Result := Result + 1' inside a STRING LITERAL lines=362	runtime	1	
+MUTATION: PrevIdx emits NO Observed: at all (Dec(Result) makes the seed a false claim) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+MUTATION: PrevIdx emits a TYPE-ONLY <returns> (declared type, no mined claim) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <param name="AFrom"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+MUTATION: the sentence that used to ship for PrevIdx -- 'Observed: AFrom.' -- is nowhere in the file	runtime	1	
+MUTATION: Accum emits NO Observed: at all (a self-referential RHS leaks an intermediate) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+MUTATION: Accum emits a TYPE-ONLY <returns> (declared type, no mined claim) /// <param name="AItems"><!-- drag-lint:auto type -->const TArray&lt;Integer&gt;</param> | /// <returns><!-- drag-lint:auto type -->Integer</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+MUTATION: the sentence that used to ship for Accum -- 'Observed: 0; Result + AItems[I].' -- is nowhere in the file	runtime	1	
+SPAN-BASELINE: ClassLag (a class method -- its body's FIRST token is `class`) renders exactly "A + 41" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A + 41.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+SPAN-BASELINE: ForeignA (the routine a doctored ForeignB span lands in) renders exactly "A * 7" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A * 7.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+SPAN-BASELINE: ForeignB (the victim of that doctored span) renders exactly "A - 7" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A - 7.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+SPAN-BASELINE: TAlpha.Same (the routine a doctored TBeta.Same span lands in -- SAME simple name) renders exactly "A * 11" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A * 11.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+SPAN-BASELINE: TBeta.Same (the victim of that doctored span) renders exactly "A * 22" with its TRUE span /// <param name="A"><!-- drag-lint:auto type -->Integer</param> | /// <returns><!-- drag-lint:auto -->Integer -- Observed: A * 22.</returns> | /// <remarks> | /// <!-- drag-lint:auto BEGIN --> | /// Called from: returns.Driver (returns.pas) | /// Effect-free (proven) | /// <!-- drag-lint:auto END --> | /// </remarks>	runtime	1	
+PRECONDITION (lag): PlainSum's TRUE span starts on its header line 240, and the line above it is BLANK above=[] header=[function PlainSum(A, B: Integer): Integer;]	runtime	1	
+CONTROL (lag): with its TRUE span, PlainSum hovers exactly 'A + B' returns=A + B	runtime	1	
+PRECONDITION (lag): the UPDATE moved exactly ONE PlainSum row back by a line rowcount=1	runtime	1	
+PRECONDITION (lag): PlainSum's span now READS 239..243 -- one line before the header, ending where it did was=240..243 now=239..243	runtime	1	
+PRECONDITION (lag): the FIRST token of PlainSum's lagged body is 'function' lead=function	runtime	1	
+LAG: PlainSum (a plain routine -- RED before the fix) still hovers exactly 'A + B' with a span that starts one line early returns=A + B	runtime	1	
+PRECONDITION (lag): AnonHost's TRUE span starts on its header line 297, and the line above it is BLANK above=[] header=[function AnonHost(const ACfg: TCfg): Integer;]	runtime	1	
+CONTROL (lag): with its TRUE span, AnonHost hovers exactly 'F(ACfg) + 1' returns=F(ACfg) + 1	runtime	1	
+PRECONDITION (lag): the UPDATE moved exactly ONE AnonHost row back by a line rowcount=1	runtime	1	
+PRECONDITION (lag): AnonHost's span now READS 296..303 -- one line before the header, ending where it did was=297..303 now=296..303	runtime	1	
+PRECONDITION (lag): the FIRST token of AnonHost's lagged body is 'function' lead=function	runtime	1	
+LAG: AnonHost (a host whose ANONYMOUS method opens after its own begin -- RED before the fix) still hovers exactly 'F(ACfg) + 1' with a span that starts one line early returns=F(ACfg) + 1	runtime	1	
+PRECONDITION (lag): LocalHost's TRUE span starts on its header line 305, and the line above it is BLANK above=[] header=[function LocalHost(A: Integer): Integer;]	runtime	1	
+CONTROL (lag): with its TRUE span, LocalHost hovers exactly 'Twice(A) + 1' returns=Twice(A) + 1	runtime	1	
+PRECONDITION (lag): the UPDATE moved exactly ONE LocalHost row back by a line rowcount=1	runtime	1	
+PRECONDITION (lag): LocalHost's span now READS 304..314 -- one line before the header, ending where it did was=305..314 now=304..314	runtime	1	
+PRECONDITION (lag): the FIRST token of LocalHost's lagged body is 'function' lead=function	runtime	1	
+LAG: LocalHost (a host with a NAMED nested routine -- green before the fix, kept as its control) still hovers exactly 'Twice(A) + 1' with a span that starts one line early returns=Twice(A) + 1	runtime	1	
+PRECONDITION (lag): ClassLag's TRUE span starts on its header line 365, and the line above it is BLANK above=[] header=[class function TBox.ClassLag(A: Integer): Integer;]	runtime	1	
+CONTROL (lag): with its TRUE span, ClassLag hovers exactly 'A + 41' returns=A + 41	runtime	1	
+PRECONDITION (lag): the UPDATE moved exactly ONE ClassLag row back by a line rowcount=1	runtime	1	
+PRECONDITION (lag): ClassLag's span now READS 364..368 -- one line before the header, ending where it did was=365..368 now=364..368	runtime	1	
+PRECONDITION (lag): the FIRST token of ClassLag's lagged body is 'class' lead=class	runtime	1	
+LAG: ClassLag (a CLASS method, whose body's first token is `class` -- RED at 55bcdaf, "returns":[]) still hovers exactly 'A + 41' with a span that starts one line early returns=A + 41	runtime	1	
+LAG: AnonHost's lagged span still masks its nested routine -- 'AInner.Beta' is not among its returns returns=F(ACfg) + 1	runtime	1	
+LAG: LocalHost's lagged span still masks its nested routine -- 'X * 5' is not among its returns returns=Twice(A) + 1	runtime	1	
+PRECONDITION (foreign): ForeignA 370..373 precedes ForeignB 375..378, and the line above ForeignA's header is BLANK above=[] header=[function ForeignA(A: Integer): Integer;]	runtime	1	
+CONTROL (foreign): with its TRUE span, ForeignA hovers exactly 'A * 7' returns=A * 7	runtime	1	
+CONTROL (foreign): with its TRUE span, ForeignB hovers exactly 'A - 7' returns=A - 7	runtime	1	
+PRECONDITION (foreign): ForeignB's span now READS 369..378 -- it begins one line ABOVE ForeignA's header and COVERS ForeignA's body was=375..378 now=369..378	runtime	1	
+PRECONDITION (foreign): ForeignA's own 'Result := A * 7' (line 372) lies INSIDE ForeignB's doctored span lines=372	runtime	1	
+PRECONDITION (same-name): TAlpha.Same 380..383 precedes TBeta.Same 385..388, and the line above TAlpha.Same's header is BLANK above=[] header=[class function TAlpha.Same(A: Integer): Integer;]	runtime	1	
+CONTROL (same-name): with its TRUE span, returns.TAlpha.Same hovers exactly 'A * 11' returns=A * 11	runtime	1	
+CONTROL (same-name): with its TRUE span, returns.TBeta.Same hovers exactly 'A * 22' returns=A * 22	runtime	1	
+PRECONDITION (same-name): TBeta.Same's span now READS 379..388 -- one line ABOVE TAlpha.Same's header, COVERING TAlpha.Same's body -- and TAlpha.Same's own span is UNTOUCHED beta was=385..388 now=379..388 alpha=380..383	runtime	1	
+PRECONDITION (same-name): TAlpha.Same's own 'Result := A * 11' (line 382) lies INSIDE TBeta.Same's doctored span lines=382	runtime	1	

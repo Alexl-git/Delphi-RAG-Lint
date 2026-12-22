@@ -25,6 +25,8 @@ type
     [Test] procedure ClassQueryAndParser;
     /// <summary>The headless form switches the target controls with the mode, and a mode change makes a preview stale.</summary>
     [Test] procedure FormSwitchesControlsAndRunsToClassPreview;
+    /// <summary>The Widen visibility box maps to --widen-visibility, only checked and only in mode 'to class'; its field is on in that mode alone.</summary>
+    [Test] procedure WidenVisibilityBoxMapsToFlag;
   end;
 
 implementation
@@ -93,6 +95,22 @@ begin
   Assert.AreEqual('TBase', Classes[0]);
   Assert.IsFalse(ParseMoveMemberClasses('nope', Classes));
   Assert.AreEqual(0, Integer(Length(Classes)));
+end;
+
+procedure TDLV220F23BMoveToClassTest.WidenVisibilityBoxMapsToFlag;
+const
+  PREFIX = '"C:\e\drag-lint.exe" move-member --db C:\d\p.sqlite --name uA.TFoo.M ';
+begin
+  Assert.AreEqual(PREFIX + '--to-class TBar --widen-visibility --preview-json',
+    BuildPreviewCmdLine(SpecFor, ['uA.TFoo.M', MOVE_MODE_CLASS, '', 'TBar', '', '1']));
+  Assert.AreEqual(PREFIX + '--to-class TBar --preview-json',
+    BuildPreviewCmdLine(SpecFor, ['uA.TFoo.M', MOVE_MODE_CLASS, '', 'TBar', '', '']), 'unchecked: no flag');
+  Assert.AreEqual(PREFIX + '--to-unit uB --preview-json',
+    BuildPreviewCmdLine(SpecFor, ['uA.TFoo.M', MOVE_MODE_UNIT, 'uB', '', '', '1']), 'mode to unit: the box is off, no flag');
+  var Fields: TArray<TRefactorField>:= SpecFor.Fields;
+  Assert.AreEqual('Widen visibility', Fields[5].Caption);
+  Assert.AreEqual('--widen-visibility', Fields[5].Flag);
+  Assert.IsFalse(Fields[5].Required);
 end;
 
 procedure TDLV220F23BMoveToClassTest.FormSwitchesControlsAndRunsToClassPreview;

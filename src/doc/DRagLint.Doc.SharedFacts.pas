@@ -318,6 +318,8 @@ type
     /// False: with no index there is nothing to vouch with, and the caller's
     /// existing behaviour stands.</param>
     /// <param name="AUnitPath"><!-- drag-lint:auto type -->const string</param>
+    /// <param name="ACallerQName">The documented declaration's qualified name, handed to
+    /// CallsLostUnseen with AUnitPath; '' = unknown (the stricter callee-unit test).</param>
     /// <returns>True to withhold the `fixable` flag.</returns>
     /// <remarks>
     /// <para>THIS ANSWERS "CAN I VOUCH FOR THE DELETION", NOT "IS THERE DRIFT".
@@ -369,7 +371,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function RegenerationDropsUnvouchable(const AStored, AFresh: string;
-      const AStore: ISymbolStore; const AUnitPath: string): Boolean;
+      const AStore: ISymbolStore; const AUnitPath: string; const ACallerQName: string = ''): Boolean;
 
     /// <summary>Orders one rendered inbound entry against another.</summary>
     /// <param name="X">A rendered entry, e.g. 'A.B.Foo (A.B.pas)'.</param>
@@ -450,15 +452,28 @@ type
     /// Nil answers ''.</param>
     /// <param name="AStoredBody">The stored managed block body (StoredBlockBody).</param>
     /// <param name="AMergedBody">The managed block body about to be written.</param>
+    /// <param name="ACallerPath">The documented declaration's file as the index
+    /// spells it (GetFilePath). '' = unknown: the callee unit's build is judged
+    /// instead (the pre-2.2 test, stricter).</param>
+    /// <param name="ACallerQName">The documented declaration's qualified name.
+    /// '' = unknown, as for ACallerPath.</param>
     /// <returns>The lost entries, comma separated; '' when nothing unseen is lost.</returns>
     /// <remarks>
     /// Only a DOTTED entry (`uB.Q`) is judged: a bare name (an RTL routine, a
-    /// local) carries no unit to look up. An entry whose unit the index holds (and
-    /// whose build of it compiles out nothing that could hold the entry) is
-    /// ordinary drift and is reaped. An entry whose unit the index does not hold
-    /// is a fact the chosen DB cannot see, so the writer must not delete it: the
-    /// caller refuses the declaration and says so. Inbound labels are kept by
-    /// ReconcileContent instead; this is the outbound half.
+    /// local) carries no unit to look up. An entry whose unit the index holds, and
+    /// whose call the CALLER's build does not compile out (no inactive branch
+    /// overlapping the caller's declaration or body, or none naming its member),
+    /// is ordinary drift and is reaped. An entry
+    /// whose unit the index does not hold is a fact the chosen DB cannot see, so
+    /// the writer must not delete it: the caller refuses the declaration and says
+    /// so. Inbound labels are kept by ReconcileContent instead; this is the
+    /// outbound half.
+    /// <para>2.2 DOCREFUSE: inactive code in the CALLEE's unit is no evidence --
+    /// it cannot hide a call another unit makes. Judging it refused every lost
+    /// System.SysUtils callee (its POSIX branches name Sleep, Trim, Format ...):
+    /// 16 declarations on the SELFLINT2 run. Guard: DLTester
+    /// DLT.V220docrefuse.CalleeUnit; B7 of DLT.Doc2.ReapCrossProject is the
+    /// compiled-out-call control.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.Doc.Document.TDocumenter.BuildForSymbol (DRagLint.Doc.Document.pas), DRagLint.Doc.SharedFacts.TSharedFacts.RegenerationDropsUnvouchable (DRagLint.Doc.SharedFacts.pas)</para>
     /// <para>Calls: DRagLint.Doc.SharedFacts.UnitVouchable, System.Generics.Collections.TDictionary.AddOrSetValue, System.Generics.Collections.TDictionary.ContainsKey, System.Generics.Collections.TDictionary.Create/0, System.StrUtils.IfThen, System.StrUtils.StartsStr, System.SysUtils.LowerCase/1, System.SysUtils.Trim, System.SysUtils.TStringHelper.Contains/1, System.SysUtils.TStringHelper.Split/1</para>
@@ -471,7 +486,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function CallsLostUnseen(const AStore: ISymbolStore; const AStoredBody,
-      AMergedBody: string): string; static;
+      AMergedBody, ACallerPath, ACallerQName: string): string; static;
 
     /// <summary>True when a declaration's inbound lists (`Called from:`,
     /// `Used by:`, `Used in units:`) must be rendered WHOLE -- no
@@ -2460,6 +2475,71 @@ begin
   Result:= False;
 end;
 
+{ 2.2 DOCREFUSE: UnitVouchable for an OUTBOUND (`Calls:`) entry -- the entry is the
+  CALLEE, the documented declaration in ACallerPath is the caller.
+
+  The held-unit test is UnitVouchable's (exact unit, else the dotted-prefix walk; a
+  '(file.pas)' part is final). The hide test is not: MayHideEntry reads the inactive
+  code of the ENTRY's unit, which for an inbound entry is the caller's code (right)
+  and for an outbound one is the callee's (wrong). A POSIX branch of
+  System.SysUtils.pas that names Sleep cannot hide a Sleep call made in
+  DRagLint.Core.ControlChannel; only an inactive branch of the caller's own file can
+  (DOC-REAP-FIX B7: Mid's Work call under IFDEF PROJ_X). So the entry may be hidden
+  when the caller's declaration or body (ACallerQName in ACallerPath; every overload
+  of that name, so never laxer) overlaps an inactive branch and that build's
+  inactive text names the entry's member, or cannot be read. Caller unknown or not
+  found in the index: the callee-unit test, as before (stricter). }
+function CalleeVouchable(const AStore: ISymbolStore; const AEntry, ACallerPath, ACallerQName: string): Boolean;
+var
+  Names  : TDictionary<string, Byte>;
+  FileIds: TArray<Int64>;
+  F      : Int64;
+  Code   : TInactiveCode;
+  Key, S : string;
+  Member : string;
+  Found  : Boolean;
+  I      : Integer;
+begin
+  Key:= '';
+  if UnitInClosure(AStore, AEntry) then Key:= EntryUnitKey(AEntry)
+  else
+  begin
+    S:= WithoutConfidence(BareEntry(AEntry));
+    if S.Contains('(') then Exit(False);
+    S:= LowerCase(S);
+    Names:= ClosureNames(AStore);
+    for I:= 1 to Length(S) do
+      if (S[I] = '.') and Names.ContainsKey(Copy(S, 1, I - 1)) then
+      begin
+        Key:= Copy(S, 1, I - 1);
+        Break;
+      end;
+    if Key = '' then Exit(False);
+  end;
+
+  Found:= False;
+  if (ACallerPath <> '') and (ACallerQName <> '') and
+     ClosureFiles(AStore).TryGetValue(LowerCase(TPath.GetFileNameWithoutExtension(ACallerPath)), FileIds) then
+  begin
+    Member:= EntryMember(EntryQName(AEntry), Key);
+    for F in FileIds do
+      if SameText(AStore.GetFilePath(F), ACallerPath) then
+        for var Caller: TSymbol in AStore.FindSymbolsByQualifiedName(ACallerQName) do
+          if Caller.FileId = F then
+          begin
+            Found:= True;
+            Code:= InactiveCode(AStore, F);
+            if Code.Unreadable then Exit(False);
+            if (RangesOverlap(Code.Ranges, Caller.StartLine, Caller.EndLine) or
+                RangesOverlap(Code.Ranges, Caller.ImplStartLine, Caller.ImplEndLine)) and
+               ((Member = '') or TRegEx.IsMatch(Code.Text, '\b' + LowerCase(Member) + '\b')) then
+              Exit(False);
+          end;
+  end;
+  if not Found then Exit(not MayHideEntry(AStore, AEntry, Key));
+  Result:= True;
+end;
+
 { How many times ALabel occurs in AText.
 
   EXISTS FOR ONE JOB: telling BlockDrifted that a block carries the SAME inbound
@@ -2496,7 +2576,7 @@ begin
 end;
 
 class function TSharedFacts.CallsLostUnseen(const AStore: ISymbolStore; const AStoredBody,
-  AMergedBody: string): string;
+  AMergedBody, ACallerPath, ACallerQName: string): string;
 const
   CALLS_PATTERN = 'Calls:\s*([^<\r\n]*)</para>';
   UNSEEN_MORE   = '(+';
@@ -2523,7 +2603,7 @@ begin
       var T: string:= Trim(TRegEx.Replace(Trim(E), '\s*\(\+\d+ more\)$', ''));
       if (T = '') or (not T.Contains('.')) or StartsStr(UNSEEN_MORE, T) then Continue;
       if Kept.ContainsKey(LowerCase(T)) then Continue;
-      if UnitVouchable(AStore, T) then Continue;
+      if CalleeVouchable(AStore, T, ACallerPath, ACallerQName) then Continue;
       Result:= Result + IfThen(Result = '', '', ', ') + T;
     end;
   finally
@@ -2739,7 +2819,7 @@ begin
 end;
 
 class function TSharedFacts.RegenerationDropsUnvouchable(const AStored, AFresh: string;
-  const AStore: ISymbolStore; const AUnitPath: string): Boolean;
+  const AStore: ISymbolStore; const AUnitPath: string; const ACallerQName: string): Boolean;
 begin
   Result:= False;
   if AStore = nil then Exit;
@@ -2753,7 +2833,7 @@ begin
     so the fresh render's list is the one the writer would write. Before the
     `dl:shared` exit below: that exit's reasoning (the merge keeps the entries)
     holds for inbound labels only. }
-  if CallsLostUnseen(AStore, AStored, AFresh) <> '' then Exit(True);
+  if CallsLostUnseen(AStore, AStored, AFresh, AUnitPath, ACallerQName) <> '' then Exit(True);
 
   { A MARKED UNIT IS ALREADY SAFE, AND SAYING OTHERWISE BREAKS IT.
 

@@ -116,8 +116,12 @@ type
     DescribeStore: IAiCredentialStore;
     /// <summary>The settings.json holding aiDescribe; '' = %APPDATA%\drag-lint\settings.json. Not a command-line flag (tests set it).</summary>
     SettingsPath : string;
+    /// <summary>The byte cap of the facts packet (aiDescribe.maxFactsBytes); 0 = the default. Read from settings.json by the verb, not a command-line flag.</summary>
+    FactsMaxBytes: Integer;
     /// <summary>--resolve-only: print the indexes it would use and stop.</summary>
     ResolveOnly  : Boolean;
+    /// <summary>2.2 LSPLINT --dl-only: the chart reads DL call edges alone (the lsp edges of DelphiLSP facts are hidden).</summary>
+    DlOnly       : Boolean;
     /// <summary>--help / -h.</summary>
     Help         : Boolean;
   end;
@@ -241,6 +245,7 @@ uses
   , DRagLint.Charts.DocInsight, DRagLint.Charts.Render
   , DRagLint.Charts.Question
   , DRagLint.Charts.Producer.Delphi, DRagLint.Charts.Pairs, DRagLint.Charts.Tools
+  , DRagLint.CLI.EdgeMode { 2.2 LSPLINT: --dl-only and the edge census line every chart run prints }
   ;
 
 const
@@ -277,7 +282,7 @@ begin
     '         [--mode write|read|both|density|severity|full|data-flow]   (who-writes / who-reads; findings-map; round-trip: which picture)',
     '         [--since <rev|YYYY-MM-DD>] [--min-support N]   (change-coupling: the history read, and the least shared commits of a pair)',
     '         [--coverage-db <idx>]   (risk: the index that holds import-coverage / import-tests, the test project''s)',
-    '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only]',
+    '         [--out-root <dir>] [--pairs-file <report-pairs.json>] [--allow-stale] [--plain] [--open] [--resolve-only] [--dl-only]',
     '         [--describe] [--describe-dry-run]   (an opt-in, labelled AI paragraph beside the chart; off unless aiDescribe.enabled; see drag-lint describe)',
     '  <question>: ' + string.Join(', ', QuestionIds),
     '  --question <id>: the same as the positional <question>.',
@@ -364,7 +369,8 @@ begin
   while I <= High(pArgv) do
   begin
     var A:= pArgv[I];
-    if FindFlag(A, F) and (F in SWITCH_FLAGS) then
+    if A = '--dl-only' then pArgs.DlOnly:= True { 2.2 LSPLINT }
+    else if FindFlag(A, F) and (F in SWITCH_FLAGS) then
       ApplySwitch(pArgs, F)
     else if FindFlag(A, F) then
     begin
@@ -421,6 +427,8 @@ begin
   AddArg(Result, 'Since', pArgs.Since);
   AddArg(Result, 'MinSupport', pArgs.MinSupport);
   AddArg(Result, 'CoverageDb', if pArgs.CoverageDb <> '' then ExpandFileName(pArgs.CoverageDb) else '');
+  if pArgs.FactsMaxBytes > 0 then
+    AddArg(Result, 'FactsMaxBytes', IntToStr(pArgs.FactsMaxBytes));
 end;
 
 function AnswerLines(const pText: string): TArray<string>;
@@ -672,6 +680,12 @@ begin
 
   R:= Default(TAskRun);
   R.Args:= pArgs;
+  if R.Args.FactsMaxBytes = 0 then
+  begin
+    { the packet is built on every ask, so its byte cap is read whether or not --describe was given; a bad file keeps the default }
+    var CapError: string;
+    R.Args.FactsMaxBytes:= LoadAiDescribeSettings(if pArgs.SettingsPath <> '' then pArgs.SettingsPath else DragLintSettingsPath, CapError).MaxFactsBytes;
+  end;
   R.Args.Question:= Id;
   R.Engine:= if pArgs.Engine <> '' then pArgs.Engine else ParamStr(0);
   R.NeedServer:= MatchStr(Id, [Q_ROUND_TRIP, Q_LANDS_WHERE]);
@@ -696,6 +710,9 @@ begin
     Exit(ASK_VERB_EXIT_ANSWERED);
   end;
   R.CheckFreshness(pErr);
+  { 2.2 LSPLINT: --dl-only hides the lsp edges from every reader of the chart; the census says which edges it read }
+  SetDlOnlyEdges(pArgs.DlOnly);
+  pErr(TakeEdgeCensus(R.Args.DbPath).Line);
 
   var Opts:= DefaultProduceOptions;
   Opts.EnginePath:= R.Engine;
@@ -757,6 +774,7 @@ begin
       Result:= ASK_VERB_EXIT_REFUSED;
     end;
   end;
+  SetDlOnlyEdges(False); { 2.2 LSPLINT: an in-process host's next run starts with every edge }
 end;
 
 function RunAskVerbFromCommandLine: Integer;

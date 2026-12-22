@@ -88,7 +88,7 @@ end;
 
 procedure TDLV220Perf22bTest.B1_PurityLoadReadsRaw;
 var
-  Db: string;
+  Db: string;  // dl:ok local-only-out-arg@9f25 -- REVIEWED 2026-12-21 LZ22-8: the out argument is the call under test; the value is checked through the returned rows
 begin
   var Before: Int64:= TSQLiteSymbolStore.BulkDataSetReads;
   var Out_: string:= IndexFixture(Db);

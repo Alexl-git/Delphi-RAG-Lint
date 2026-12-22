@@ -9,6 +9,6 @@ interface
 implementation
 
 uses
-  DLT.V220r22b.DerefCast;  // area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V220r22b.DerefCast;  // dl:ok unused-unit-in-uses@bf49 -- REVIEWED 2026-12-21 LZ22-8: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

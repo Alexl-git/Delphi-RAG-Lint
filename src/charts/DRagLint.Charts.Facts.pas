@@ -26,8 +26,8 @@ const
   FACTS_JSON = 'facts.json';
   /// <summary>Most nodes a packet lists; beyond it the packet keeps the target, then the nearest rows.</summary>
   FACTS_MAX_NODES = 300;
-  /// <summary>Most bytes a packet may take; beyond it nodes are dropped, nearest rows kept, and a note says so.</summary>
-  FACTS_MAX_BYTES = 65536;
+  /// <summary>Default most bytes a packet may take (128 KiB since 2.2, owner 2026-12-21; was 64 KiB); beyond it nodes are dropped, nearest rows kept, and a note says so. Configurable: settings.json aiDescribe.maxFactsBytes, TFactsInput.MaxBytes.</summary>
+  FACTS_MAX_BYTES = 131072;
 
 type
   /// <summary>Looks up the call site of one 'calls' edge.</summary>
@@ -60,6 +60,8 @@ type
     DbPath       : string;
     /// <summary>Overrides the DbPath lookup (tests, other sources); nil = use DbPath.</summary>
     SiteOf       : TFactsSiteOf;
+    /// <summary>The byte cap of this packet; 0 = FACTS_MAX_BYTES (the aiDescribe.maxFactsBytes setting reaches here through ask).</summary>
+    MaxBytes     : Integer;
   end;
 
 /// <summary>Builds the facts packet of one chart.</summary>
@@ -323,7 +325,7 @@ end;
 
 { the packet with the first pKeep nodes of pOrder (indices into pNodes) listed }
 function Render(const pIn: TFactsInput; const pNodes: TArray<TFactsNode>; const pModel: TGraphModel;
-  const pNewOf: TDictionary<string, Integer>; const pOrder: TArray<Integer>; pKeep: Integer; const pSiteOf: TFactsSiteOf): string;
+  const pNewOf: TDictionary<string, Integer>; const pOrder: TArray<Integer>; pKeep, pMaxBytes: Integer; const pSiteOf: TFactsSiteOf): string;
 begin
   var Kept:= TDictionary<Integer, Boolean>.Create;
   var ZoneIds:= TDictionary<string, string>.Create(TStringComparer.Ordinal);
@@ -398,7 +400,7 @@ begin
     SB.Append('  "notes": [');
     if pKeep < Length(pNodes) then
       SB.Append(JStr(Format('%d more node(s) not listed (kept %d nearest of %d; caps %d nodes, %d bytes)',
-        [Length(pNodes) - pKeep, pKeep, Length(pNodes), FACTS_MAX_NODES, FACTS_MAX_BYTES])));
+        [Length(pNodes) - pKeep, pKeep, Length(pNodes), FACTS_MAX_NODES, pMaxBytes])));
     SB.Append('],').Append(LF);
     SB.Append('  "refusal": null').Append(LF);
     SB.Append('}').Append(LF);
@@ -470,11 +472,12 @@ begin
         Query.Connection:= (Store as TSQLiteSymbolStore).GetConnection;
         SiteOf:= IndexSiteOf(Query);
       end;
-      Result:= Render(pIn, Nodes, Model, NewOf, Order, Keep, SiteOf);
-      while (Length(Result) > FACTS_MAX_BYTES) and (Keep > 1) do
+      var MaxBytes:= if pIn.MaxBytes > 0 then pIn.MaxBytes else FACTS_MAX_BYTES;
+      Result:= Render(pIn, Nodes, Model, NewOf, Order, Keep, MaxBytes, SiteOf);
+      while (Length(Result) > MaxBytes) and (Keep > 1) do
       begin
         Keep:= Keep div 2;
-        Result:= Render(pIn, Nodes, Model, NewOf, Order, Keep, SiteOf);
+        Result:= Render(pIn, Nodes, Model, NewOf, Order, Keep, MaxBytes, SiteOf);
       end;
     finally
       Query.Free;

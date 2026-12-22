@@ -9,6 +9,6 @@ interface
 implementation
 
 uses
-  DLT.V220cyctag.Listing;
+  DLT.V220cyctag.Listing;  // dl:ok unused-unit-in-uses@5b70 -- REVIEWED 2026-12-21 LZ22-7: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.

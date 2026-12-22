@@ -44,7 +44,7 @@ type
     [TestCase('R11 a type the project does not declare: no edge, its NAME is recorded', 'c18')]
     [TestCase('R8N TFac.Create is a class FUNCTION: X is a TInner, never a TFac', 'c19')]
     [TestCase('N1 two used units declare TAmb: the last-used unit wins -> uAmb2.TAmb.Bar', 'c20')]
-    [TestCase('N3  Bar stays unbound: a call around the constructor', 'c21')]
+    [TestCase('N3  Bar stays unbound: a call around the constructor types X as F''s TObject result', 'c21')]
     [TestCase('N4  Bar stays unbound: a for-in var is the element type', 'c22')]
     [TestCase('N5  Bar stays unbound: a self reference is not a type', 'c23')]
     [TestCase('N6  Bar stays unbound: a local value shadows the type of the name', 'c24')]
@@ -77,10 +77,11 @@ type
     Target: string;
   end;
 
-  /// <summary>One unbound trap: marker and called name.</summary>
+  /// <summary>One unbound trap: marker, called name and the receiver type text the site must carry ('' = untyped).</summary>
   TTrapCase = record
     Marker: string;
     Name: string;
+    Rtt: string;
   end;
 
 const
@@ -101,18 +102,18 @@ const
     (Marker: 'S3'; Name: 'Bar'; Target: 'uDefs.TFoo.Bar'),
     (Marker: 'S4'; Name: 'Ping'; Target: 'uDefs.TInner.Ping'));
   TRAPS: array[0..11] of TTrapCase = (
-    (Marker: 'N3'; Name: 'Bar'),
-    (Marker: 'N4'; Name: 'Bar'),
-    (Marker: 'N5'; Name: 'Bar'),
-    (Marker: 'N6'; Name: 'Bar'),
-    (Marker: 'N7'; Name: 'Bar'),
-    (Marker: 'N8'; Name: 'Add'),
-    (Marker: 'N9'; Name: 'Bar'),
-    (Marker: 'N10'; Name: 'Mk'),
-    (Marker: 'N11'; Name: 'Bar'),
-    (Marker: 'N12'; Name: 'Bar'),
-    (Marker: 'N13'; Name: 'Bar'),
-    (Marker: 'N14'; Name: 'Bar'));
+    (Marker: 'N3'; Name: 'Bar'; Rtt: 'TObject'),
+    (Marker: 'N4'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N5'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N6'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N7'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N8'; Name: 'Add'; Rtt: ''),
+    (Marker: 'N9'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N10'; Name: 'Mk'; Rtt: ''),
+    (Marker: 'N11'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N12'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N13'; Name: 'Bar'; Rtt: ''),
+    (Marker: 'N14'; Name: 'Bar'; Rtt: ''));
 
 /// <summary>CallAt: the call rows (receiver type text, bound target) of one marked line of uUse.pas.</summary>
 function CallAt(const pDb, pWork, pUse, pMarker, pName: string): TDLSqlResult;
@@ -440,7 +441,7 @@ begin
   var N1: TDLSqlResult:= CallAt(Db, Work, Use, 'N1', 'Bar');
   FRec.Add('c20', (N1.RowCount = 1) and SameText(N1.Cell(0, 'tq'), 'uAmb2.TAmb.Bar'), 'N1');
   for var I: Integer:= 0 to High(TRAPS) do
-    FRec.Add(Format('c%.2d', [21 + I]), UnboundWith(CallAt(Db, Work, Use, TRAPS[I].Marker, TRAPS[I].Name), ''), TRAPS[I].Marker);  // dl:ok large-magic-number@7c62, magic-literal@7c62 -- REVIEWED 2026-12-07 DTEST5A runner expected value
+    FRec.Add(Format('c%.2d', [21 + I]), UnboundWith(CallAt(Db, Work, Use, TRAPS[I].Marker, TRAPS[I].Name), TRAPS[I].Rtt), TRAPS[I].Marker);  // dl:ok large-magic-number@ca4a, magic-literal@ca4a -- REVIEWED 2026-12-07 DTEST5A runner expected value (re-stamped 2026-12-21 INT22C: TRAPS[I].Rtt)
 end;
 
 procedure TDLT5as4InlineVarCtorBindTest.TearDownFixture;

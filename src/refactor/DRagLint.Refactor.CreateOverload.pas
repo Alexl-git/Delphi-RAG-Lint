@@ -732,7 +732,7 @@ begin
     var Conn:= pConn;
     for var Pass:= 0 to 1 do
     begin
-      if (Pass = 1) and ((Length(Ids) > 0) or (FLibConn = nil) or (Conn = FLibConn)) then Break;
+      if (Pass = 1) and ((Length(Ids) > 0) or (not Assigned(FLibConn)) or (Conn = FLibConn)) then Break;
       if Pass = 1 then Conn:= FLibConn;
       var Q:= OpenCsQuery(Conn, 'SELECT id, kind, COALESCE(heritage, '''') FROM symbols WHERE name = :a COLLATE NOCASE ' +
         'AND kind IN (''class'', ''interface'') ORDER BY id', [Name]);

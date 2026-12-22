@@ -77,19 +77,38 @@ const
   BTN_W = 110;
   CRED_TIMEOUT_MS = 30000;
   DRY_TIMEOUT_MS = 60000;
-  EXIT_NONE = 1;
   PRIVACY_H = 64;
+  CTRL_W = 430;
+  CHECK_H = 20;
+  LABEL_H = 16;
+  EDIT_H = 22;
+  BTN_H = 24;
+  LABEL_DY = 4;
+  LABEL_GAP = 20;
+  COMBO_W = 140;
+  NUM_W = 80;
+  HINT_H = 30;
+  HINT_ROW = 40;
+  DRY_BTN_W = 170;
+  FRAME_W = 460;
+  FRAME_H = 420;
 
 function FileOfSettings: string;
 begin
   Result:= AiSettingsFilePath(GetEnvironmentVariable('APPDATA'));
 end;
 
+/// <summary>The one place a control gets its pixel box: the options page is a fixed-size panel inside the IDE's own Options dialog.</summary>
+procedure Place(pCtrl: TControl; pX, pY, pW, pH: Integer);
+begin
+  pCtrl.SetBounds(pX, pY, pW, pH);
+end;
+
 function NewLabel(pParent: TWinControl; const pCaption: string; pY: Integer): TLabel;
 begin
   Result:= TLabel.Create(pParent);
   Result.Parent:= pParent;
-  Result.SetBounds(MARGIN, pY + 4, LABEL_W, 16);
+  Place(Result, MARGIN, pY + LABEL_DY, LABEL_W, LABEL_H);
   Result.Caption:= pCaption;
 end;
 
@@ -97,14 +116,14 @@ function NewEdit(pParent: TWinControl; pY: Integer): TEdit;
 begin
   Result:= TEdit.Create(pParent);
   Result.Parent:= pParent;
-  Result.SetBounds(EDIT_X, pY, EDIT_W, 22);
+  Place(Result, EDIT_X, pY, EDIT_W, EDIT_H);
 end;
 
 function NewButton(pParent: TWinControl; const pCaption: string; pX, pY, pW: Integer; pClick: TNotifyEvent): TButton;
 begin
   Result:= TButton.Create(pParent);
   Result.Parent:= pParent;
-  Result.SetBounds(pX, pY, pW, 24);
+  Place(Result, pX, pY, pW, BTN_H);
   Result.Caption:= pCaption;
   Result.OnClick:= pClick;
 end;
@@ -112,75 +131,75 @@ end;
 procedure TDLAiOptionsFrame.BuildControls;
 var
   Y: Integer;
-  FHolder: TPanel;
+  Holder: TPanel;
 begin
-  Width:= 460;
-  Height:= 420;
-  FHolder:= TPanel.Create(Self);
-  FHolder.Parent:= Self;
-  FHolder.Align:= alClient;
-  FHolder.BevelOuter:= bvNone;
+  Width:= FRAME_W;
+  Height:= FRAME_H;
+  Holder:= TPanel.Create(Self);
+  Holder.Parent:= Self;
+  Holder.Align:= alClient;
+  Holder.BevelOuter:= bvNone;
   Y:= MARGIN;
-  FCbEnabled:= TCheckBox.Create(FHolder);
-  FCbEnabled.Parent:= FHolder;
-  FCbEnabled.SetBounds(MARGIN, Y, 430, 20);
+  FCbEnabled:= TCheckBox.Create(Holder);
+  FCbEnabled.Parent:= Holder;
+  Place(FCbEnabled, MARGIN, Y, CTRL_W, CHECK_H);
   FCbEnabled.Caption:= 'Enable AI-written chart descriptions (off by default)';
   Inc(Y, ROW);
-  FLblPolicy:= TLabel.Create(FHolder);
-  FLblPolicy.Parent:= FHolder;
-  FLblPolicy.SetBounds(MARGIN, Y, 430, 16);
+  FLblPolicy:= TLabel.Create(Holder);
+  FLblPolicy.Parent:= Holder;
+  Place(FLblPolicy, MARGIN, Y, CTRL_W, LABEL_H);
   FLblPolicy.Font.Color:= clMaroon;
-  Inc(Y, ROW - 6);
-  NewLabel(FHolder, 'Endpoint', Y);
-  FEdEndpoint:= NewEdit(FHolder, Y);
+  Inc(Y, LABEL_GAP);
+  NewLabel(Holder, 'Endpoint', Y);
+  FEdEndpoint:= NewEdit(Holder, Y);
   Inc(Y, ROW);
-  NewLabel(FHolder, 'Model', Y);
-  FEdModel:= NewEdit(FHolder, Y);
+  NewLabel(Holder, 'Model', Y);
+  FEdModel:= NewEdit(Holder, Y);
   Inc(Y, ROW);
-  FCbRemote:= TCheckBox.Create(FHolder);
-  FCbRemote.Parent:= FHolder;
-  FCbRemote.SetBounds(MARGIN, Y, 430, 20);
+  FCbRemote:= TCheckBox.Create(Holder);
+  FCbRemote.Parent:= Holder;
+  Place(FCbRemote, MARGIN, Y, CTRL_W, CHECK_H);
   FCbRemote.Caption:= 'Allow a remote (non-local) endpoint';
   Inc(Y, ROW);
-  NewLabel(FHolder, 'Send paths', Y);
-  FCbPaths:= TComboBox.Create(FHolder);
-  FCbPaths.Parent:= FHolder;
+  NewLabel(Holder, 'Send paths', Y);
+  FCbPaths:= TComboBox.Create(Holder);
+  FCbPaths.Parent:= Holder;
   FCbPaths.Style:= csDropDownList;
-  FCbPaths.SetBounds(EDIT_X, Y, 140, 22);
+  Place(FCbPaths, EDIT_X, Y, COMBO_W, EDIT_H);
   FCbPaths.Items.CommaText:= 'relative,basename,none';
   Inc(Y, ROW);
-  NewLabel(FHolder, 'Max tokens', Y);
-  FEdMaxTok:= NewEdit(FHolder, Y);
-  FEdMaxTok.Width:= 80;
+  NewLabel(Holder, 'Max tokens', Y);
+  FEdMaxTok:= NewEdit(Holder, Y);
+  FEdMaxTok.Width:= NUM_W;  // dl:ok control-fixed-bounds@77d6 -- REVIEWED 2026-12-21 AIDESC4: four-digit number box on the fixed-size options page the IDE hosts
   FEdMaxTok.NumbersOnly:= True;
   Inc(Y, ROW);
-  NewLabel(FHolder, 'Timeout (s)', Y);
-  FEdTimeout:= NewEdit(FHolder, Y);
-  FEdTimeout.Width:= 80;
+  NewLabel(Holder, 'Timeout (s)', Y);
+  FEdTimeout:= NewEdit(Holder, Y);
+  FEdTimeout.Width:= NUM_W;  // dl:ok control-fixed-bounds@fbae -- REVIEWED 2026-12-21 AIDESC4: three-digit number box on the fixed-size options page the IDE hosts
   FEdTimeout.NumbersOnly:= True;
   Inc(Y, ROW);
-  NewLabel(FHolder, 'API key', Y);
-  NewButton(FHolder, 'Set key...', EDIT_X, Y, BTN_W, HandleSetKey);
-  NewButton(FHolder, 'Clear key', EDIT_X + BTN_W + MARGIN, Y, BTN_W, HandleClearKey);
+  NewLabel(Holder, 'API key', Y);
+  NewButton(Holder, 'Set key...', EDIT_X, Y, BTN_W, HandleSetKey);
+  NewButton(Holder, 'Clear key', EDIT_X + BTN_W + MARGIN, Y, BTN_W, HandleClearKey);
   Inc(Y, ROW);
-  FLblKey:= TLabel.Create(FHolder);
-  FLblKey.Parent:= FHolder;
-  FLblKey.SetBounds(MARGIN, Y, 430, 16);
-  Inc(Y, ROW - 6);
-  var Hint:= TLabel.Create(FHolder);
-  Hint.Parent:= FHolder;
-  Hint.SetBounds(MARGIN, Y, 430, 30);
+  FLblKey:= TLabel.Create(Holder);
+  FLblKey.Parent:= Holder;
+  Place(FLblKey, MARGIN, Y, CTRL_W, LABEL_H);
+  Inc(Y, LABEL_GAP);
+  var Hint:= TLabel.Create(Holder);
+  Hint.Parent:= Holder;
+  Place(Hint, MARGIN, Y, CTRL_W, HINT_H);
   Hint.WordWrap:= True;
   Hint.Caption:= 'The key is stored in Windows Credential Manager. DRAGLINT_AI_KEY in the environment is only the headless '
     + 'fallback and is less secure. A local endpoint such as Ollama needs no key.';
-  Inc(Y, 40);
-  var Privacy:= TLabel.Create(FHolder);
-  Privacy.Parent:= FHolder;
-  Privacy.SetBounds(MARGIN, Y, 430, PRIVACY_H);
+  Inc(Y, HINT_ROW);
+  var Privacy:= TLabel.Create(Holder);
+  Privacy.Parent:= Holder;
+  Place(Privacy, MARGIN, Y, CTRL_W, PRIVACY_H);
   Privacy.WordWrap:= True;
   Privacy.Caption:= AI_PAGE_PRIVACY_SENTENCE;
   Inc(Y, PRIVACY_H + MARGIN);
-  NewButton(FHolder, 'Show what would be sent', MARGIN, Y, 170, HandleDryRun);
+  NewButton(Holder, 'Show what would be sent', MARGIN, Y, DRY_BTN_W, HandleDryRun);
 end;
 
 procedure TDLAiOptionsFrame.LoadControls;

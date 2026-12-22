@@ -21,6 +21,7 @@ uses
   DLT.T5bs1.FinalizationAfterDependency,
   DLT.T5bs1.GlobalSetInInitializationNeverFreed,
   DLT.T5bs1.HeavyInitializationProperty,
+  DLT.T5bs1.HeavyInitialization,
   DLT.T5bs1.EnumHelperSeparateUnits,
   DLT.T5bs1.EnumOrdinalPersisted,
   DLT.T5bs1.CycleEdgeInInclude,

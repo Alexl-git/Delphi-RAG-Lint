@@ -44,7 +44,7 @@ cycle of the closure, but it lives inside a library, so no project edit can brea
 groups listed, after the project cycles, under the heading `library-copy cycles (not fixable here):`; the first line
 counts them apart (`1 circular unit group(s) found (plus 1 library-copy group(s)):`); `--format json` marks each
 with `copy_only: true` (the key is absent on a project cycle, and a project with no such group prints exactly what
-it printed before). A group with even one project unit is a project cycle. `--fix` verification already ignores
+it printed before). A group with even one project unit is a project cycle. `--plan` tags such a group's heading `(library-copy cycle -- not fixable here)`, prints a `Groups: N project cycle(s), M library-copy cycle(s)` line under its introduction (only when a copy-only group exists) and plans no procedure for it; cycle numbers do not change. `--fix` verification already ignores
 these groups.
 
 ## What `--plan` gives you

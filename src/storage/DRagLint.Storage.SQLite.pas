@@ -1538,6 +1538,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function RawSymbolRows(const ASql, AName: string; AId: Int64; ABindName: Boolean; ARows: TList<TSymbol>): Boolean;
+      /// <summary>2.2 PERF22C: FileIsUpToDate's probe on a kept raw statement.</summary>
+      /// <param name="APath">As FileIsUpToDate.</param>
+      /// <param name="AMtimeUnix">As FileIsUpToDate.</param>
+      /// <param name="ASha">As FileIsUpToDate.</param>
+      /// <param name="AUpToDate">The answer, when the result is True.</param>
+      /// <returns>False when the connection has no raw handle or the step failed: ask the TFDQuery.</returns>
+      function RawFileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string; out AUpToDate: Boolean): Boolean;
       /// <summary>1.70 LIBSPEED: finalizes the statements of RawSymbolRows / GetFilePath. Runs on every close of
       /// the connection (FConn.BeforeDisconnect): SQLite refuses to close a handle that still owns a statement.</summary>
       /// <param name="Sender">The connection; unused.</param>
@@ -6331,6 +6338,11 @@ type
       /// connection had no raw statement), process-wide. A diagnostic counter only: a test reads its delta over a
       /// run.</summary>
       class var BulkDataSetReads: Int64;  // dl:ok mutable-global-variable@76d1 -- REVIEWED 2026-12-21 PERF22B: a diagnostic counter that only DLTester reads
+      /// <summary>2.2 PERF22C: FindChildSymbolByName, FindSymbolsByKind and FileIsUpToDate calls answered through a
+      /// TFDQuery (the connection had no raw statement), process-wide. A diagnostic counter only: a test reads its
+      /// delta over a run.</summary>
+      /// <remarks>PERF22C also counts DumpCallerTargets and FindParamAndLocalBriefs in BulkDataSetReads.</remarks>
+      class var PointDataSetReads: Int64;  // dl:ok mutable-global-variable@d0b2 -- REVIEWED 2026-12-21 PERF22C: a diagnostic counter that only DLTester reads
       /// <param name="AClassName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AAncestorName"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AFileId"><!-- drag-lint:auto type -->Int64</param>
@@ -7423,6 +7435,7 @@ uses
   , FireDAC.Phys.SQLiteCli     { 1.70 LIBSPEED: psqlite3_stmt + the result codes (RawSymbolRows) }
   , FireDAC.Stan.Util          { 1.70 LIBSPEED: FDDisableFPExc, as FireDAC brackets its own steps }
   , FireDAC.Phys.SQLiteWrapper { 1.68 EXT168-STORE: TSQLiteDatabase.InTransaction = sqlite3_get_autocommit (no-tx masking) }
+  , DRagLint.Storage.FastRows  { 2.2 PERF22C: DumpCallerTargets / FindParamAndLocalBriefs step raw }
   , DRagLint.Storage.Schema  // dl:unit DRagLint.Storage.Schema accepted -- the DDL constants exist only for this store: Migrate is their one reader, so they travel together
   , DRagLint.Storage.FileMembership { HeaderSaysWal: the read-only Connect names the journal mode the file already has }
   , DRagLint.Core.Versions { REBUILD_IN_PROGRESS_META_KEY: ClearAllFiles stamps it (B-23) }
@@ -13260,6 +13273,10 @@ function TSQLiteSymbolStore.FileIsUpToDate(const APath: string; AMtimeUnix: Int6
 var
   Q: TFDQuery;
 begin
+  { 2.2 PERF22C: the same statement kept and stepped raw (the dispatch / indirect / call resolvers probe every
+    call-site file once per run); the TFDQuery below only without a raw handle. }
+  if RawFileIsUpToDate(APath, AMtimeUnix, ASha, Result) then Exit;
+  AtomicIncrement(PointDataSetReads);
   Q:= TFDQuery.Create(nil);
   try
     Q.Connection:= FConn;
@@ -16824,30 +16841,28 @@ end; // function
 
 function TSQLiteSymbolStore.DumpCallerTargets: TArray<TCallerTarget>;
 var
-  Q   : TFDQuery;
   List: TList<TCallerTarget>;
   Row : TCallerTarget;
 begin
   List:= TList<TCallerTarget>.Create;
-  Q:= TFDQuery.Create(nil);
+  { 1.67 (READ168 REQ-3): CallerRoutinesOf's predicate -- call edges only, no 'address' edge.
+    2.2 PERF22C: stepped raw (TFastRows): the whole graph on a library is millions of pairs. }
+  var R: TFastRows:= TFastRows.Create(FConn,
+    'SELECT DISTINCT r.enclosing_symbol_id, e.target_symbol_id FROM call_edges e ' +
+    'JOIN refs r ON r.id = e.ref_id ' +
+    'WHERE r.enclosing_symbol_id IS NOT NULL AND e.target_symbol_id <> 0 ' +
+    'AND ' + CallsOnlyEdgeSql('e', HasCallEdgeKind));
   try
-    Q.Connection:= FConn;
-    { 1.67 (READ168 REQ-3): CallerRoutinesOf's predicate -- call edges only, no 'address' edge. }
-    Q.SQL.Text:= 'SELECT DISTINCT r.enclosing_symbol_id, e.target_symbol_id FROM call_edges e ' +
-                 'JOIN refs r ON r.id = e.ref_id ' +
-                 'WHERE r.enclosing_symbol_id IS NOT NULL AND e.target_symbol_id <> 0 ' +
-                 'AND ' + CallsOnlyEdgeSql('e', HasCallEdgeKind);
-    Q.Open;
-    while not Q.Eof do
+    if not R.IsRaw then AtomicIncrement(BulkDataSetReads);
+    while R.Next do
     begin
-      Row.CallerId:= Q.Fields[0].AsLargeInt;
-      Row.TargetId:= Q.Fields[1].AsLargeInt;
+      Row.CallerId:= R.Int(0);
+      Row.TargetId:= R.Int(1);
       List.Add(Row);
-      Q.Next;
     end;
     Result:= List.ToArray;
   finally
-    Q.Free;
+    R.Free;
     List.Free;
   end; // try
 end; // function
@@ -19579,6 +19594,10 @@ type
     constructor Create(ADb: TSQLiteDatabase; const ASql: string);
     destructor Destroy; override;
     function Bind(const AName: string; AId: Int64; ABindName: Boolean): Boolean;
+    function BindIdText(AId: Int64; const AText: string): Boolean;
+    function BindTextAt(AIndex: Integer; const AText: string): Boolean;
+    function BindIntAt(AIndex: Integer; AValue: Int64): Boolean;
+    function HasRow(out AOk: Boolean): Boolean;
     function SymbolRows(ARows: TList<TSymbol>): Boolean;
     function RefRows(AFileId: Int64; out ARows: TArray<TReference>): Boolean;
     function UnplacedCallRows(AEnclosingSymbolId: Int64; out ARows: TArray<TReference>): Boolean;
@@ -19632,6 +19651,39 @@ begin
   if FStmt = nil then Exit(False);
   Result:= SQLITE_OK = (if ABindName then FLib.Fsqlite3_bind_text(FStmt, 1, PByte(PChar(AName)), Length(AName) * SizeOf(Char), SQLITE_TRANSIENT)
                         else FLib.Fsqlite3_bind_int64(FStmt, 1, AId));
+end;
+
+{ 2.2 PERF22C: parameter AIndex (1-based) = AText. }
+function TRawStatement.BindTextAt(AIndex: Integer; const AText: string): Boolean;
+begin
+  Result:= (FStmt <> nil) and
+    (FLib.Fsqlite3_bind_text(FStmt, AIndex, PByte(PChar(AText)), Length(AText) * SizeOf(Char), SQLITE_TRANSIENT) = SQLITE_OK);
+end;
+
+{ 2.2 PERF22C: parameter AIndex (1-based) = AValue. }
+function TRawStatement.BindIntAt(AIndex: Integer; AValue: Int64): Boolean;
+begin
+  Result:= (FStmt <> nil) and (FLib.Fsqlite3_bind_int64(FStmt, AIndex, AValue) = SQLITE_OK);
+end;
+
+{ 2.2 PERF22C: ?1 = AId, ?2 = AText (a statement may name ?2 more than once). }
+function TRawStatement.BindIdText(AId: Int64; const AText: string): Boolean;
+begin
+  Result:= BindIntAt(1, AId) and BindTextAt(2, AText);
+end;
+
+{ 2.2 PERF22C: whether a step answers a row (the statement is reset after). }
+function TRawStatement.HasRow(out AOk: Boolean): Boolean;
+begin
+  var FpExc: NativeUInt:= FDDisableFPExc;
+  try
+    var Code: Integer:= FLib.Fsqlite3_step(FStmt);
+    Result:= Code = SQLITE_ROW;
+    AOk   := Result or (Code = SQLITE_DONE);
+  finally
+    FLib.Fsqlite3_reset(FStmt);
+    FDResetFPExc(FpExc);
+  end;
 end;
 
 function TRawStatement.Text(ACol: Integer): string;
@@ -19895,6 +19947,19 @@ function TSQLiteSymbolStore.RawSymbolRows(const ASql, AName: string; AId: Int64;
 begin
   var St: TRawStatement:= RawStatement(FConn, FRawStmts, ASql);
   Result:= (St <> nil) and St.Bind(AName, AId, ABindName) and St.SymbolRows(ARows);
+end;
+
+function TSQLiteSymbolStore.RawFileIsUpToDate(const APath: string; AMtimeUnix: Int64; const ASha: string;
+  out AUpToDate: Boolean): Boolean;
+const
+  P_PATH = 1; P_MTIME = 2; P_SHA = 3;  { ?1 ?2 ?3 below }
+begin
+  AUpToDate:= False;
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts,
+    'SELECT 1 FROM files WHERE LOWER(path) = LOWER(?1) AND mtime_unix = ?2 AND sha256 = ?3');
+  Result:= (St <> nil) and St.BindTextAt(P_PATH, NormalizeStoredPath(APath)) and St.BindIntAt(P_MTIME, AMtimeUnix) and
+    St.BindTextAt(P_SHA, ASha);
+  if Result then AUpToDate:= St.HasRow(Result);
 end;
 
 procedure TSQLiteSymbolStore.DropRawStatements(Sender: TObject);
@@ -20724,6 +20789,9 @@ begin
         R.ExternalTarget:= ExtF.AsString; { 1.52 EXTGAPS: usages --name <library qname> }
         var XkF: TField:= Q.FindField('external_kind'); // D08 / D10: what the external name is
         if (XkF <> nil) and not XkF.IsNull then R.ExternalKind:= XkF.AsString;
+        { 2.2 EXTRNREAD: a 'namespace' row is a segment of a dotted unit name, not a call into a library: the site
+          stays a name match (it still carries its target for `usages --name <unit>`). }
+        if SameText(R.ExternalKind, EXTERNAL_KIND_NAMESPACE) then R.Resolution:= RESOLUTION_NAME_ONLY;
       end
       else if R.SymbolId <> 0 then R.Resolution:= RESOLUTION_EXACT
       else
@@ -21868,6 +21936,8 @@ end; // function
 
 function TSQLiteSymbolStore.FindSymbolsByKind(const AKind: string; APublicOnly: Boolean;
   ALimit: Integer): TArray<TSymbol>;
+const
+  P_KIND = 1; P_PUBLIC = 2; P_LIMIT = 3;  { ?1 ?2 ?3 of the raw statement }
 var
   Acc: TList<TSymbol>;
 begin
@@ -21879,6 +21949,18 @@ begin
   if SameText(AKind, 'param') or SameText(AKind, 'local_var') then AtomicIncrement(ParamLocalByKindReads);
   Acc:= TList<TSymbol>.Create;
   try
+    { 2.2 PERF22C: FQFindSymbolsByKind's statement, stepped raw (the purity load reads every 'type' row: ~1 s of
+      TDataSet rows on a library); the TFDQuery only without a raw handle. }
+    var St: TRawStatement:= RawStatement(FConn, FRawStmts,
+      'SELECT s.* FROM symbols s WHERE s.kind = ?1 ' +
+      '  AND (?2 = 0 OR (s.modifiers IS NULL OR (s.modifiers NOT LIKE ''%private%'' AND ' +
+      '           s.modifiers NOT LIKE ''%protected%''))) LIMIT ?3');
+    if (St <> nil) and St.BindTextAt(P_KIND, AKind) and St.BindIntAt(P_PUBLIC, Ord(APublicOnly)) and
+       St.BindIntAt(P_LIMIT, ALimit) and
+       St.SymbolRows(Acc) then
+      Exit(Acc.ToArray);
+    Acc.Clear;
+    AtomicIncrement(PointDataSetReads);
     if FQFindSymbolsByKind.Active then FQFindSymbolsByKind.Close;
     FQFindSymbolsByKind.ParamByName('kind').AsWideString:= AKind;
     FQFindSymbolsByKind.ParamByName('publicOnly').AsInteger:= Ord(APublicOnly);
@@ -22201,10 +22283,29 @@ end;
 function TSQLiteSymbolStore.FindChildSymbolByName(AParentId: Int64; const AName: string): TSymbol;
 begin
   Result:= Default(TSymbol);
+  { 2.2 PERF22C: FQFindChildByName's statement, stepped raw (the purity stage asks once per bare `inherited;` and
+    ancestor: a TDataSet Open each was ~3 s of a one-file library update); the TFDQuery only without a raw handle. }
+  var St: TRawStatement:= RawStatement(FConn, FRawStmts,
+    'SELECT * FROM symbols WHERE parent_id = ?1 AND name = ?2 COLLATE NOCASE ' +
+    'ORDER BY (CASE WHEN name = ?2 THEN 0 ELSE 1 END), start_line, start_col, id LIMIT 1');
+  if (St <> nil) and St.BindIdText(AParentId, AName) then
+  begin
+    var Rows: TList<TSymbol>:= TList<TSymbol>.Create;
+    try
+      if St.SymbolRows(Rows) then
+      begin
+        if Rows.Count > 0 then Result:= Rows[0];
+        Exit;
+      end;
+    finally
+      Rows.Free;
+    end;
+  end;
   if FQFindChildByName.Active then FQFindChildByName.Close;
   FQFindChildByName.ParamByName('pid' ).AsLargeInt:= AParentId;
   FQFindChildByName.ParamByName('name').AsWideString  := AName;
   FQFindChildByName.ParamByName('exact').AsWideString := AName;
+  AtomicIncrement(PointDataSetReads);
   FQFindChildByName.Open;
   try
     if not FQFindChildByName.IsEmpty then Result:= ReadSymbolFromQuery(FQFindChildByName);
@@ -28814,42 +28915,41 @@ end;
 { The contract lives on ISymbolStore.FindParamAndLocalBriefs. One scan instead of two whole-row reads;
   ORDER BY id is the rowid order FindSymbolsByKind's unordered scan returns. }
 procedure TSQLiteSymbolStore.FindParamAndLocalBriefs(out AParams, ALocals: TArray<TSymbol>);
+const
+  C_ID = 0; C_KIND = 1; C_PARENT = 2; C_NAME = 3; C_LINE = 4; C_COL = 5;  { the SELECT list below }
 var
-  Q   : TFDQuery;
   P, L: TList<TSymbol>;
 begin
   P:= TList<TSymbol>.Create;
   L:= TList<TSymbol>.Create;
-  Q:= TFDQuery.Create(nil);
+  { 2.2 PERF22C: stepped raw (TFastRows), not a TDataSet row per row: about a million rows on a library. }
+  var R: TFastRows:= TFastRows.Create(FConn, 'SELECT id, kind, parent_id, name, start_line, start_col FROM symbols ' +
+    'WHERE kind IN (''param'', ''local_var'') ORDER BY id');
   try
-    Q.Connection:= FConn;
-    Q.FetchOptions.Unidirectional:= True;
-    Q.FetchOptions.RowsetSize    := 1000;
-    Q.SQL.Text:= 'SELECT id, kind, parent_id, name, start_line, start_col FROM symbols ' +
-                 'WHERE kind IN (''param'', ''local_var'') ORDER BY id';
-    Q.Open;
-    var FId  : TField:= Q.Fields[0];
-    var FKind: TField:= Q.Fields[1];
-    var FPar : TField:= Q.Fields[2];
-    var FName: TField:= Q.Fields[3];
-    var FLine: TField:= Q.Fields[4];
-    var FCol : TField:= Q.Fields[5];
-    while not Q.Eof do
+    if not R.IsRaw then AtomicIncrement(BulkDataSetReads);
+    var Kind: string:= '';
+    var KindEnum: TSymbolKind:= Default(TSymbolKind);
+    while R.Next do
     begin
       var S: TSymbol:= Default(TSymbol);
-      S.Id       := FId.AsLargeInt;
-      S.Kind     := TSymbolKind.FromText(FKind.AsString);
-      S.ParentId := if FPar.IsNull then -1 else FPar.AsLargeInt;
-      S.Name     := FName.AsString;
-      S.StartLine:= FLine.AsInteger;
-      S.StartCol := FCol.AsInteger;
+      S.Id:= R.Int(C_ID);
+      var K: string:= R.Text(C_KIND);
+      if (Kind = '') or (K <> Kind) then
+      begin
+        KindEnum:= TSymbolKind.FromText(K);
+        Kind    := K;
+      end;
+      S.Kind     := KindEnum;
+      S.ParentId := if R.IsNull(C_PARENT) then -1 else R.Int(C_PARENT);
+      S.Name     := R.Text(C_NAME);
+      S.StartLine:= Integer(R.Int(C_LINE));
+      S.StartCol := Integer(R.Int(C_COL));
       if S.Kind = skParam then P.Add(S) else L.Add(S);
-      Q.Next;
     end;
     AParams:= P.ToArray;
     ALocals:= L.ToArray;
   finally
-    Q.Free;
+    R.Free;
     L.Free;
     P.Free;
   end;
