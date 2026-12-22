@@ -20,7 +20,11 @@ drag-lint typefacts --project <x.dproj> --db <db> --sites-file <list.txt>   # as
 Only units of the project itself: the `.dproj`'s `DCCReference` units and main source, or the `.dpr` and its `in`
 units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and
 `member-access` references that have a receiver and no symbol, no external target, no receiver type, no receiver type
-row, no call edge and no member access in the index. `--sites rules` adds the positions the typed rules read (below):
+row, no call edge and no member access in the index. Any receiver type text excludes a site, also the
+description the DL resolver keeps for a chain it could not type (`TDictionary.Items[].Next`, `TPair.Value`), and a
+call with no receiver (a bare name in a `with` body) is not chosen either: such sites are asked by `--sites all` or a
+`--sites-file` list (2.3 LSPEDGE23 measured it: on a 9-call demo the default asked 1 site, none of the 5 the DL
+resolver left name-only). `--sites rules` adds the positions the typed rules read (below):
 the last name of every `with` target, of the operand of every `TName(x)` shaped cast and of both sides of a `:=` that is not a
 bare local. It also takes the places the typed schema rules judge (2.2): a `FieldByName` / `FindField` in a `with` body and a variable that is read through an `As<Type>` accessor after being assigned from one -- the same collector the rules use, so a site is asked exactly where it is judged (see `nullable-read-as-value`). `--sites all` takes every name reference of the project units and exists to measure DelphiLSP, not for daily use.
 

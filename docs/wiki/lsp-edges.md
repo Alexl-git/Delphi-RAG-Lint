@@ -67,6 +67,13 @@ answer names a routine of the project, as an **lsp edge**.
   declaration's file changed since `typefacts` asked, the fact is stale and binds
   nothing (`stale=` on the stage line) until `typefacts` asks again. Deleting the
   sidecar drops every lsp edge on the next `index`.
+* **The target is the one routine at the fact's declaration line (2.3).** DelphiLSP
+  names a method with a separate body by its implementation line (`procedure
+  TFoo.Bar;` below `implementation`), not the interface line; a routine matches when
+  its declaration or its implementation starts on that line, in that file, under the
+  site's name. Two such routines (overload bodies written on one line) bind nothing
+  (`no-target=`). Before 2.3 only the declaration line matched, so every method call
+  answered with its body line was `no-target`.
 * **Nothing changes without facts.** An index that never saw a sidecar has the
   same tables, rows and answers as before 2.2. The `call_edges.resolved_by`
   column is added only with the first lsp edge (NULL = a DL edge).
