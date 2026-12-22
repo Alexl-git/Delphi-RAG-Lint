@@ -505,7 +505,7 @@ begin
   begin
     var LStmt: string:= Trim(LPart);
     if LStmt = '' then Continue;
-    if not (LStmt.StartsWith('result') and (Pos(':=', LStmt) > 0)) then Exit;
+    if not (LStmt.StartsWith('result') and LStmt.Contains(':=')) then Exit;
     Inc(LCount);
   end;
   Result:= LCount > 0;

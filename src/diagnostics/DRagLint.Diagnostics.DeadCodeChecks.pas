@@ -1609,11 +1609,9 @@ var
     end;
 
     ArgsNode:= HdrNode.ChildByField('args');
-    if ArgsNode.IsNull then Exit;
-
     { One-parameter converter (BoolToStr(B)): a function whose only parameter is the Boolean maps it to a
       value; that is a conversion, not a flag selecting between two behaviors. }
-    if StartsText('function', Trim(NodeStr(HdrNode))) and (CountDeclaredParams(ArgsNode) = 1) then Exit;
+    if ArgsNode.IsNull or (StartsText('function', Trim(NodeStr(HdrNode))) and (CountDeclaredParams(ArgsNode) = 1)) then Exit;
 
     BodyNode:= ADefProc.ChildByField('body');
     if BodyNode.IsNull then Exit;
