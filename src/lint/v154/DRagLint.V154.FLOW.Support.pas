@@ -875,7 +875,7 @@ type
     /// <seealso cref="DRagLint.V154.FLOW.Support.TFlowRun.CalleeParams"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    function SetsParam(const AUse: TTSNode; ARecord: Boolean): Boolean;
+    function SetsParam(const AUse: TTSNode; ARecord: Boolean; APointer: Boolean = False): Boolean;
     /// <param name="ARoutine"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AName"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="ARecord"><!-- drag-lint:auto type -->Boolean</param>
@@ -891,7 +891,7 @@ type
     /// <seealso cref="System.Generics.Collections.TEnumerator.DoGetCurrent"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    procedure CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean);
+    procedure CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean; APointer: Boolean = False);
     /// <param name="ANode"><!-- drag-lint:auto type -->const TTSNode</param>
     /// <param name="AOwnName"><!-- drag-lint:auto type -->const string</param>
     /// <returns><!-- drag-lint:auto -->TTSNode -- Observed: Default(TTSNode);
@@ -2501,9 +2501,17 @@ begin
   end;
 end;
 
+{ A pointer type spelling: ^T, Pointer, or a P-prefixed type (PDouble, PByte). }
+function PointerType(const AType: string): Boolean;
+begin
+  Result:= (AType <> '') and ((AType[1] = '^') or SameText(AType, 'pointer'));
+  if Result or (Length(AType) < 2) then Exit;
+  Result:= CharInSet(AType[1], ['P', 'p']) and CharInSet(AType[2], ['A'..'Z']);
+end;
+
 { AUse sets the parameter: assigned, Inc / Dec'd, or -- for a record -- a field of it Inc / Dec'd or handed to a
   var / out parameter. A plain field assignment (R.X := 1) stays silent on purpose: FlowParams.pas ValueField pins it. }
-function TFlowRun.SetsParam(const AUse: TTSNode; ARecord: Boolean): Boolean;
+function TFlowRun.SetsParam(const AUse: TTSNode; ARecord: Boolean; APointer: Boolean): Boolean;
 var
   Call, Path: TTSNode;
   Args      : TArray<TTSNode>;
@@ -2511,7 +2519,8 @@ var
 begin
   if IsAssignTarget(AUse) then Exit(True);
   Call  := CallOfArgument(AUse);
-  Result:= (not Call.IsNull) and MatchStr(Lower(Call.ChildByField('entity')), INC_CALLS) and (CallArguments(Call)[0] = AUse);
+  { 2.3 PTRWALK23: Inc / Dec walks a by-value pointer parameter by design (ALGLIB) }
+  Result:= (not APointer) and (not Call.IsNull) and MatchStr(Lower(Call.ChildByField('entity')), INC_CALLS) and (CallArguments(Call)[0] = AUse);
   if Result or not ARecord then Exit;
   Path:= PathOf(AUse);
   Call:= CallOfArgument(Path);
@@ -2522,7 +2531,7 @@ begin
     if Args[I] = Path then Exit(CalleeParams(Call).ModeAt(I) in [pmVar, pmOut]);
 end;
 
-procedure TFlowRun.CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean);
+procedure TFlowRun.CheckValueParam(const ARoutine, AName: TTSNode; ARecord: Boolean; APointer: Boolean);
 var
   List: TList<TTSNode>;
   Use : TTSNode;
@@ -2532,7 +2541,7 @@ begin
     AddUses(ARoutine, Text(AName), FSrc, List);
     for Use in List do
     begin
-      if not SetsParam(Use, ARecord) then Continue;
+      if not SetsParam(Use, ARecord, APointer) then Continue;
       Emit(RULE_VALUE_SET, SEVERITY_HINT, Format('The by-value parameter "%s" is used as a local variable: the caller does not see the new value',
         [Text(AName)]), Use);
       Exit;
@@ -2548,7 +2557,7 @@ begin
   for Routine in FRoutines do
     for Arg in Arguments(Routine) do
       if not HasChild(Arg, ['kVar', 'kOut', 'kConst', 'kConstref']) then
-        for Name in DeclaredNames(Arg) do CheckValueParam(Routine, Name, RecordType(LowerCase(Flat(Arg.ChildByField('type')))));
+        for Name in DeclaredNames(Arg) do CheckValueParam(Routine, Name, RecordType(LowerCase(Flat(Arg.ChildByField('type')))), PointerType(Text(Arg.ChildByField('type'))));
 end;
 
 { ---- constant-return ---- }
