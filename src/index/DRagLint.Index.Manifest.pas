@@ -1325,7 +1325,7 @@ begin
   if ARoot = nil then Exit;
   VTop:= ARoot.GetValue('isolated');
   VSettings:= ARoot.GetValue('settings');
-  if VSettings is TJSONObject then VSettings:= TJSONObject(VSettings).GetValue('isolated') else VSettings:= nil;
+  VSettings:= if VSettings is TJSONObject then TJSONObject(VSettings).GetValue('isolated') else nil;
   Problem:= if (VTop <> nil) and (VTop is not TJSONBool) then 'the "isolated" key must be a JSON boolean (true), not ' + VTop.ToJSON
     else if VSettings <> nil then '"isolated" sits under "settings", where the engine does not read it'
     else '';
