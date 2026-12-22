@@ -644,7 +644,7 @@
     "version": "1.68.3-alpha"
   },
   "features/house-style-profiles.md": {
-    "hash": "f13238a183e4caffe6efdacb99238bcb9a838316cd6b514bfa704924e7f01117",
+    "hash": "a31379fbc16a6a0f957cf7b666ac7b2eace5997ed6f6bcb140ebea735449e858",
     "version": "2.2.0"
   },
   "features/hover-at-cursor.md": {
@@ -1292,7 +1292,7 @@
     "version": "1.65.0-alpha"
   },
   "features/taint-analysis.md": {
-    "hash": "f4c2a486707ee55bde730887add5eead317cc41a27212ee52e21d8044f808bc2",
+    "hash": "85a702f84ba427e0f408f6a6e763264c98ecff9c01f6b4cd4660a7d10e8f35ed",
     "version": "2.2.0"
   },
   "features/target-bds-library-path.md": {

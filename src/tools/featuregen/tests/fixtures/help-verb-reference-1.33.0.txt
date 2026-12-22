@@ -306,7 +306,7 @@
     --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).
     --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)
     --enable id1,id2          re-include disabled / off-by-default rules
-    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning; a config profile of the same name wins)
+    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set); a config profile of the same name wins
     --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)
     --write-baseline <file>   record current findings as the baseline and exit 0
   drag-lint workspace index  [--config <.drag-lint-workspace.json>]
