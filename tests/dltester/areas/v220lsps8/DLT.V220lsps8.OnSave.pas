@@ -50,6 +50,8 @@ type
     [Test] procedure T8_TheClientSeesNoCollectorReply;
     /// <summary>A save of an unsaved-to-the-index change (file newer than the index) asks nothing: its positions would not match.</summary>
     [Test] procedure T9_IndexBehindTheFileAsksNothing;
+    /// <summary>A hover without a declaration link gets one definition request; the fact keeps its DeclPath / DeclLine.</summary>
+    [Test] procedure T10_UnlinkedHoverAsksOneDefinition;
   end;
 
 implementation
@@ -73,6 +75,9 @@ const
   HOVER_KEY = 'textDocument/hover@FxUnit.pas:8:17';
   HOVER_LINKED = '{"contents":{"kind":"markdown","value":"[System.IOUtils.pas:812](file:///System.IOUtils.pas#812)\r\n\r\n```\r\n' +
     'class function TPath.GetFullPath(const Path: string): string\r\n```\r\n\r\n"}}';
+  HOVER_UNLINKED = '{"contents":{"kind":"markdown","value":"```\r\nclass function TPath.GetFullPath(const Path: string): string\r\n```\r\n\r\n"}}';
+  DEFINITION_KEY = 'textDocument/definition@FxUnit.pas:8:17';
+  DEFINITION_REPLY = '[{"uri":"file:///C%3A/fx/System.IOUtils.pas","range":{"start":{"line":811,"character":0},"end":{"line":811,"character":5}}}]';
   ID_INIT = 1;
   ID_CLIENT_HOVER = 9;
   SRC_UNIT = 'unit FxUnit;' + LF + 'interface' + LF + 'function Full(const X: string): string;' + LF + 'implementation' + LF + 'uses' + LF +
@@ -264,6 +269,28 @@ begin
   Assert.IsTrue(R.ErrText.Contains('nosites=1'), R.ErrText);
 end;
 
+procedure TDLV220Lsps8OnSaveTest.T10_UnlinkedHoverAsksOneDefinition;
+var
+  F: TTypeFact;
+  Defs: Integer;
+begin
+  FFx.Put(SCRIPT_FILE, 'initialize'#9'0'#9'{"capabilities":{"hoverProvider":true}}' + LF + 'shutdown'#9'0'#9'null' + LF +
+    HOVER_KEY + #9'0'#9 + HOVER_UNLINKED + LF + DEFINITION_KEY + #9'0'#9 + DEFINITION_REPLY + LF);
+  System.SysUtils.DeleteFile(FFx.P(STUB_LOG));
+  var R: TDLProxyRun:= Session(['FxUnit.pas'], []);
+  Defs:= 0;
+  for var L in Log.Split([#10]) do
+    if L.StartsWith('textDocument/definition'#9) then Inc(Defs);
+  Assert.AreEqual(1, Defs, 'one definition for the link-less hover: ' + Log);
+  var Store: TTypeFactsStore:= TTypeFactsStore.Create(FFx.P(FACTS));
+  try
+    Assert.IsTrue(Store.Find(FFx.P('FxUnit.pas'), SITE_LINE, SITE_COL, F), 'the fact; ' + R.ErrText);
+  finally
+    Store.Free;
+  end;
+  Assert.IsTrue(F.DeclPath.EndsWith('System.IOUtils.pas'), 'DeclPath from the definition: "' + F.DeclPath + '"');
+  Assert.AreEqual(812, F.DeclLine);
+end;
 initialization
   TDUnitX.RegisterTestFixture(TDLV220Lsps8OnSaveTest);
 
