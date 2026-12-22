@@ -259,7 +259,7 @@ uses
   System.Character,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:ok uses-global-census@d704 -- test unit: DLT.T4e.Dcc is the shared compile-support unit every DLTester area may use
   DLT.T3s1.Common,
   DLT.T3s9.Common;
 

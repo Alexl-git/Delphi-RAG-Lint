@@ -177,7 +177,7 @@ begin
     E.Routine:= (if P < 0 then '' else T.Substring(P + 2)).Trim;
     Entries:= Entries + [E];
   end;
-  pRec.Add(ID_NONEMPTY, Length(Entries) > 5, IntToStr(Length(Entries)) + ' entry/entries');  // dl:ok magic-literal@b690 -- REVIEWED 2026-12-06 DTEST4C: expected count or literal copied 1:1 from the runner check this test twins
+  pRec.Add(ID_NONEMPTY, Length(Entries) > 5, IntToStr(Length(Entries)) + ' entry/entries');  // dl:ok magic-literal@8cfa -- expected count or literal copied 1:1 from the runner check this test twins
   // hash the surface, sorted by path then routine
   TArray.Sort<TS5Entry>(Entries, TComparer<TS5Entry>.Construct(
     function(const pA, pB: TS5Entry): Integer

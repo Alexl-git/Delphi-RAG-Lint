@@ -133,7 +133,7 @@ end;
 function CountRefs(pFx: TC4Fx; const pDb, pWhere: string): Integer;
 begin
   Result:= -1;
-  var Text: string:= TT3.Go(pFx, ['sql', '--db', pDb, '--query', 'SELECT COUNT(*) FROM refs WHERE ' + pWhere, '--json']).StdOut;
+  var Text: string:= TT3.Go(pFx, ['sql', '--db', pDb, '--query', 'SELECT COUNT(*) FROM refs WHERE ' + pWhere, '--json']).StdOut;  // dl:ok sql-injection-concat@6ff8 -- test helper: pWhere is a literal passed by the calling test, run against a fixture DB
   var M: TMatch:= TRegEx.Match(Text, '"rows"\s*:\s*\[\s*\[\s*(\d+)');
   if M.Success then
     Result:= StrToInt(M.Groups[1].Value);
@@ -165,7 +165,7 @@ begin
     TFile.WriteAllText(TPath.Combine(Build, 'RefTypeHelpersHarness.dpr'), Dpr.Replace('''..\..\..\src\', '''' + TDLPaths.Repo('src') + '\'), TEncoding.ASCII);
     var B: TDLProcResult:= TT4eDcc.Dcc64(Build, 'RefTypeHelpersHarness.dpr', TT4e6.CliDccArgs);
     var Built: Boolean:= B.StdOut.Contains('BUILD_EXITCODE=0');
-    FRec.Add(ID_BUILD, Built, TrimRight(Copy(B.StdOut, 1, 400)));
+    FRec.Add(ID_BUILD, Built, TrimRight(Copy(B.StdOut, 1, 400)));  // dl:ok large-magic-number@59be -- test code: size/timeout literal used once in this check, a named constant adds nothing
 
     var On: TArray<string>:= nil;
     var Off: TArray<string>:= nil;
@@ -173,8 +173,8 @@ begin
     begin
       TT4e6.CopyTreeSitterDlls(TPath.Combine(Build, 'bin'));
       var H: string:= TPath.Combine(Build, 'bin\RefTypeHelpersHarness.exe');
-      On:= TT4e6.Lines(TDLProcess.Run(H, [Db], Build, 120000).Both);
-      Off:= TT4e6.Lines(TDLProcess.Run(H, [Db + '.notable', 'notable'], Build, 120000).Both);
+      On:= TT4e6.Lines(TDLProcess.Run(H, [Db], Build, 120000).Both);  // dl:ok large-magic-number@c7a9 -- test code: size/timeout literal used once in this check, a named constant adds nothing
+      Off:= TT4e6.Lines(TDLProcess.Run(H, [Db + '.notable', 'notable'], Build, 120000).Both);  // dl:ok large-magic-number@d095 -- test code: size/timeout literal used once in this check, a named constant adds nothing
     end;
     var OnText: string:= string.Join(#10, On);
 

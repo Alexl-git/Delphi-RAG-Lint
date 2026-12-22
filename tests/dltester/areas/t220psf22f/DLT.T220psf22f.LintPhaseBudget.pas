@@ -81,12 +81,12 @@ begin
     begin
       var S: Double:= StrToFloat(StringReplace(M.Groups[2].Value, ',', '.', []), TFormatSettings.Invariant);
       Seconds:= Seconds + [S];
-      Names:= Names + M.Groups[1].Value + ' ';
+      Names:= Names + M.Groups[1].Value + ' ';  // dl:ok concat-in-loop@f20d -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
       if S > MAX_PHASE_S then
-        Slow:= Slow + M.Groups[1].Value + ' ';
+        Slow:= Slow + M.Groups[1].Value + ' ';  // dl:ok concat-in-loop@9101 -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end;
 
-    FRec.Add('the profile run printed [lint-phase] lines', Length(Seconds) > 0, 'stderr: ' + Copy(Text, 1, 300));
+    FRec.Add('the profile run printed [lint-phase] lines', Length(Seconds) > 0, 'stderr: ' + Copy(Text, 1, 300));  // dl:ok large-magic-number@27cc -- test code: size/timeout literal used once in this check, a named constant adds nothing
     FRec.Add('budget: every phase <= 15 s, total <= 60 s', Done and (Slow = '') and (Total <= MAX_TOTAL_S),
       'phases over budget: [' + Slow + '] total ' + FloatToStr(Total, TFormatSettings.Invariant) + ' s done=' + BoolToStr(Done, True));
     var Tripped: Boolean:= False;

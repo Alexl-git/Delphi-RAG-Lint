@@ -65,7 +65,7 @@ begin
       Inc(Result);
 end;
 
-procedure TDLT5bs1HeavyInitializationTest.SetupFixture;  // dl:ok cyclomatic-complexity@3c94 -- REVIEWED 2026-12-21 PSF22C: one script transcribed check for check from run_heavy_initialization.ps1; each check id maps to one FRec.Add in run order and shares the scratch state
+procedure TDLT5bs1HeavyInitializationTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t5bs1hi');

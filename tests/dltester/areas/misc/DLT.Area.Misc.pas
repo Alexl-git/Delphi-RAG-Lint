@@ -16,7 +16,7 @@ uses
   DLT.Misc.IncludeResolve,  // dl:ok unused-unit-in-uses@1265 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Misc.IndexIncludeDefines,  // dl:ok unused-unit-in-uses@b84c -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Misc.Lexer,  // dl:ok unused-unit-in-uses@3a7a -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
-  DLT.Misc.OracleControl,  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 PSF22A2: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.Misc.OracleControl,  // dl:ok unused-unit-in-uses@18e3 -- area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Misc.OracleCorpus,  // dl:ok unused-unit-in-uses@eb9c -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Misc.AllowCommand,  // dl:ok unused-unit-in-uses@33c5 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)
   DLT.Misc.AllowRefusesCodelessLine,  // dl:ok unused-unit-in-uses@96b3 -- REVIEWED 2026-12-03 DTEST1b: area manifest: linked for the unit's initialization (DUnitX fixture registration)

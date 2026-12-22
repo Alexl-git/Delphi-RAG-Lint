@@ -80,11 +80,11 @@ begin
   FillChar(SI, SizeOf(SI), 0);
   SI.cb:= SizeOf(SI);
   Result:= 0;
-  if CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW, nil, PChar(pWork), SI, PI) then
+  if CreateProcess(nil, PChar(Cmd), nil, nil, False, CREATE_NO_WINDOW, nil, PChar(pWork), SI, PI) then  // dl:ok unsafe-shellexecute@e19d -- test spawns a command line it built itself from fixture paths, no external input
   begin
     CloseHandle(PI.hThread);
     Result:= PI.hProcess;
-    for var I: Integer:= 1 to 200 do
+    for var I: Integer:= 1 to 200 do  // dl:ok large-magic-number@880e -- test code: size/timeout literal used once in this check, a named constant adds nothing
       if not TFile.Exists(Ready) then
         Sleep(100);
   end;
@@ -97,7 +97,7 @@ begin
   if pProc = 0 then
     Exit;
   TerminateProcess(pProc, 0);
-  WaitForSingleObject(pProc, 10000);
+  WaitForSingleObject(pProc, 10000);  // dl:ok large-magic-number@ffa4 -- test code: size/timeout literal used once in this check, a named constant adds nothing
   CloseHandle(pProc);
 end;
 function Moved(const pPsCommand: string; const pWork: string; const pTimeoutMs: Cardinal): string;
@@ -115,7 +115,7 @@ end;
 function TDLT220psf22a2FreshHoldTest.MoveAside(const pDb: string; pWaitSec: Integer): string;
 begin
   Result:= Moved(Format('$env:LOCALAPPDATA=''%s''; . ''%s''; $r = Move-LibraryAside -LibraryDb ''%s'' -Engine ''%s'' -WaitSec %d; ' +
-    'Write-Output (''RESULT Moved='' + $r.Moved + '' Held='' + $r.Held + '' Error=['' + $r.Error + '']'')', [FAppData, FTool, pDb, TDLPaths.EngineExe, pWaitSec]), FWork, 180000);
+    'Write-Output (''RESULT Moved='' + $r.Moved + '' Held='' + $r.Held + '' Error=['' + $r.Error + '']'')', [FAppData, FTool, pDb, TDLPaths.EngineExe, pWaitSec]), FWork, 180000);  // dl:ok large-magic-number@69ff -- test code: size/timeout literal used once in this check, a named constant adds nothing
 end;
 
 procedure TDLT220psf22a2FreshHoldTest.SetupFixture;
@@ -135,7 +135,7 @@ begin
 
     // (b) an editor that honours the hold
     var B: string:= FakeLib('library-B');
-    var HB: THandle:= StartHolder(FWork, B, Sentinel, True, 40);
+    var HB: THandle:= StartHolder(FWork, B, Sentinel, True, 40);  // dl:ok large-magic-number@588e -- test code: size/timeout literal used once in this check, a named constant adds nothing
     try
       // a plain rename (the runner's probe): refused while the holder has no FILE_SHARE_DELETE
       var Probe: Boolean:= MoveFile(PChar(B), PChar(B + '.probe'));
@@ -148,7 +148,7 @@ begin
       FRec.Add('(b) and cleared after the move', not TFile.Exists(Sentinel));
     finally
       if HB <> 0 then
-        WaitForSingleObject(HB, 10000);
+        WaitForSingleObject(HB, 10000);  // dl:ok large-magic-number@c719 -- test code: size/timeout literal used once in this check, a named constant adds nothing
       StopHolder(HB);
     end;
 

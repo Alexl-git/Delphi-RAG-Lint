@@ -241,12 +241,12 @@ begin
       var AtlbGot: TArray<Integer>:= LinesOf(RowsOf(FB, U));
       var AtlbLines: TArray<string>:= TFile.ReadAllLines(TPath.Combine(AtlbSrc, U));
       for var N: Integer:= 0 to High(AtlbLines) do
-        if TRegEx.IsMatch(AtlbLines[N], '\{ \(\+\) \}\s*$') and not HasLine(AtlbGot, N + 1) then
+        if TRegEx.IsMatch(AtlbLines[N], '\{ \(\+\) \}\s*$') and not HasLine(AtlbGot, N + 1) then  // dl:ok regex-created-in-loop@e8bc -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
         begin
           AtlbOk:= False;
           AtlbDetail:= AtlbDetail + U + ' misses line ' + IntToStr(N + 1) + '; ';
         end
-        else if TRegEx.IsMatch(AtlbLines[N], '\{ \(-\) \}\s*$') and HasLine(AtlbGot, N + 1) then
+        else if TRegEx.IsMatch(AtlbLines[N], '\{ \(-\) \}\s*$') and HasLine(AtlbGot, N + 1) then  // dl:ok regex-created-in-loop@9bd6 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
         begin
           AtlbOk:= False;
           AtlbDetail:= AtlbDetail + U + ' reports silent line ' + IntToStr(N + 1) + '; ';

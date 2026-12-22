@@ -177,7 +177,7 @@ begin
       Inc(Result);
 end;
 
-procedure TDLT4cs1BatteryTierGuardTest.SetupFixture;  // dl:ok cyclomatic-complexity@3c94 -- REVIEWED 2026-12-21 PSF22C: one script transcribed check for check from run_battery_tier_guard.ps1; each check id maps to one FRec.Add in run order and shares the scratch state
+procedure TDLT4cs1BatteryTierGuardTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
   var Fx: TC4Fx:= TC4Fx.Create('t4cs1tierguard');
