@@ -1,3 +1,4 @@
+; DEFAULT OFF (2.3 TP sample 0/20: every hit on DL src + ORM3 is the idiom `(S[I] = c) and (I < Length(S)) and (S[I + 1] = d)`, where I < Length guards S[I+1], not S[I]; see NOTES).
 ; index-before-bounds-check (2.3 IDXBOUND23, research CPP-052): in one `and` / `or` chain an element access
 ; `A[I]` is evaluated BEFORE the test that bounds I -- `(A[I] > 0) and (I < Length(A))`. Delphi short-circuits
 ; left to right, so the access runs first and reads (or raises, with range checks on) past the end; the

@@ -19,7 +19,7 @@ type
     /// <summary>Controls: bound first, another index variable, another array and a bound that is not a bound of the
     /// array are silent.</summary>
     [Test] procedure CheckFirstAndUnrelatedAreSilent;
-    /// <summary>Control: the rule is ON by default and listed by rules --json.</summary>
+    /// <summary>Control: the rule is OFF by default and listed by rules --json.</summary>
     [Test] procedure RuleIsListed;
   end;
 
@@ -33,6 +33,7 @@ uses
 
 const
   HIT = '// HIT';
+  RULE_ROW_CHARS = 400;
 
 // positive-control: index-before-bounds-check
 procedure TDLV230IdxBoundTest.BoundAfterAccessFires;
@@ -80,7 +81,7 @@ begin
     var LAt: Integer:= LRun.StdOut.IndexOf('"index-before-bounds-check"');
     Assert.IsTrue(LAt >= 0, 'rules --json lists index-before-bounds-check');
     var LTail: string:= LRun.StdOut.Substring(LAt, RULE_ROW_CHARS);
-    Assert.IsTrue(LTail.Contains('"default_enabled":true'), 'ON by default: ' + LTail);
+    Assert.IsTrue(LTail.Contains('"default_enabled":false'), 'OFF by default: ' + LTail);
   finally
     TDLWorkDir.Drop(LDir);
   end;
