@@ -190,20 +190,8 @@ begin
   SetEmpty('Searching.');
   Args:= DbArgs;
 
-  if K = 'Symbol' then
-    Cmd:= Format('"%s" query --name "%s"%s --json', [Exe, Q, Args])
-  else if K = 'Text' then
-  begin
-    Cmd:= Format('"%s" query --text "%s"', [Exe, Q]);
-    case FTextMode.ItemIndex of 1: Cmd:= Cmd + ' --substring'; 2: Cmd:= Cmd + ' --any-order'; end;
-    if FTextSource.ItemIndex > 0 then Cmd:= Cmd + ' --source ' + LowerCase(FTextSource.Text);
-    Cmd:= Cmd + Args + ' --json';
-  end
-  else
-  begin
-    Cmd:= Format('"%s" usages --name "%s" --width %s%s%s --format json',
-      [Exe, Q, LowerCase(StringReplace(FWidth.Text, ' ', '-', [rfReplaceAll])), SearchUsagesScopeArgs(FScope.ItemIndex, ActiveGroupFile), Args]);
-  end;
+  Cmd:= BuildSearchCmd(Exe, K, Q, FTextMode.ItemIndex, if FTextSource.ItemIndex > 0 then LowerCase(FTextSource.Text) else '',
+    ' --width ' + LowerCase(StringReplace(FWidth.Text, ' ', '-', [rfReplaceAll])) + SearchUsagesScopeArgs(FScope.ItemIndex, ActiveGroupFile), Args);
 
   { IDE-MAINTHREAD-CLI: this ran on the main thread off a 300 ms debounce, so every
     pause in typing froze the IDE for the length of a query. }

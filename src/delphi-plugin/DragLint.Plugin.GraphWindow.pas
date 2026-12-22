@@ -248,7 +248,7 @@ begin
   FillChar(StartInfo, SizeOf(StartInfo), 0);
   StartInfo.cb:= SizeOf(StartInfo);
 
-  if CreateProcess(nil, PChar(CmdLine), nil, nil, False, 0, nil, PChar(ExtractFilePath(Exe)), StartInfo, FProcInfo) then
+  if CreateProcess(nil, PChar(CmdLine), nil, nil, False, 0, nil, PChar(ExtractFilePath(Exe)), StartInfo, FProcInfo) then  // dl:ok unsafe-shellexecute@5751 -- Exe comes from FindViewerExe: one of two fixed file names, FileExists-checked, in the BPL or engine folder (not user text); CmdLine holds only the handle, pid and DB paths from the settings (a Windows path cannot hold a quote).
   begin
     FHasProc:= True;
     { v0.47: OS force-kills the viewer when the IDE process dies (crash/kill too). }

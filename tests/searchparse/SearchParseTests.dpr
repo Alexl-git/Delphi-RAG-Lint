@@ -2,6 +2,7 @@ program SearchParseTests;
 {$APPTYPE CONSOLE}
 uses
   System.SysUtils,
+  DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.SearchParse in '..\..\src\delphi-plugin\DragLint.Plugin.SearchParse.pas';
 var
   GFail: Integer = 0;
@@ -68,6 +69,12 @@ begin
   Check('scope note: read from the answer', ParseUsagesScopeNote('{"scope":"project","scope_note":"no position binds a symbol"}') = 'no position binds a symbol');
   Check('scope note: absent is empty', ParseUsagesScopeNote(USAGES_JSON) = '');
   Check('scope note: not JSON is empty', ParseUsagesScopeNote('ERROR x') = '');
+  Check('cmd: plain symbol query', BuildSearchCmd('e.exe', 'Symbol', 'Foo', 0, '', '', ' --db "d"') = '"e.exe" query --name Foo --db "d" --json');
+  Check('cmd: quote in symbol query is escaped', BuildSearchCmd('e.exe', 'Symbol', 'a"b', 0, '', '', '') = '"e.exe" query --name "a\"b" --json');
+  Check('cmd: quote in text query is escaped', Pos('--text "say \"hi\""', BuildSearchCmd('e.exe', 'Text', 'say "hi"', 1, 'pas', '', '')) > 0);
+  Check('cmd: text flags kept', BuildSearchCmd('e.exe', 'Text', 'x', 2, 'dfm', '', '') = '"e.exe" query --text x --any-order --source dfm --json');
+  Check('cmd: quote in usages query is escaped', Pos('--name "q\"q" --width narrow', BuildSearchCmd('e.exe', 'Usages', 'q"q', 0, '', ' --width narrow --scope symbol', '')) > 0);
+  Check('cmd: trailing backslash does not eat the closing quote', Pos('--name a\ --json', BuildSearchCmd('e.exe', 'Symbol', 'a\', 0, '', '', '')) > 0);
   if GFail > 0 then begin Writeln(GFail, ' FAILED'); Halt(1); end
   else Writeln('searchparse: all pass');
 end.
