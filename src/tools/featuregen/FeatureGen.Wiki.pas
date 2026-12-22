@@ -39,7 +39,7 @@ function WikiOutputPaths: TArray<string>;
 procedure BuildWiki(const pRepo: string; const pWriter: TOutputWriter; const pEngine: string = '');
 
 /// <summary>The one-line rule-count bullet of the Quick-Start page's rule-count block.</summary>
-/// <param name="pTotal">The live total of "rules --json" (summary.total).</param>
+/// <param name="pTotal">The live total of "rules --json" (summary.total); the line names it rounded DOWN to the hundred ("well over 700" for 731).</param>
 /// <returns>A markdown bullet ending in CRLF, so the block body needs no further newline.</returns>
 function QuickStartRuleCountLine(pTotal: Integer): string;  // dl:ok unused-public-symbol@bd9b -- called by src\tools\featuregen\tests\FeatureGenTests.dpr (Wiki.RuleCountLineText), a project outside this index
 /// <summary>Replaces the body of a dl:registry marked block (Update-MarkedBlock).</summary>
@@ -1302,8 +1302,11 @@ begin
 end;
 
 function QuickStartRuleCountLine(pTotal: Integer): string;
+const
+  ROUND_TO = 100;  // the Quick-Start names the total in whole hundreds
 begin
-  Result := Format('* It checks your code with **%d lint rules**.', [pTotal]) + CRLF;
+  { 2.3 QSCOUNT (owner via WEBSITE 2026-12-22): never an exact count, so the page cannot go stale between releases }
+  Result := Format('* It checks your code with **well over %d lint rules**.', [(pTotal div ROUND_TO) * ROUND_TO]) + CRLF;
 end;
 function UpdateMarkedBlock(const pText, pName, pBody: string): string;
 var

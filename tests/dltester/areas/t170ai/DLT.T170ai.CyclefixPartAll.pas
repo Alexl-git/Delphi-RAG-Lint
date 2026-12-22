@@ -246,7 +246,7 @@ begin
   FRec.Add('a: every iteration wrote files, compiled ok and verified', Good = 2);
   FRec.Add('a: ok = true, exit_code 0', C4IsTrue(R.J, 'ok') and (C4Str(R.J, 'exit_code') = '0'), R.Out);
   var Cyc: string:= CyclesText(A);
-  FRec.Add('a: cycles on the re-indexed DB: group 1 gone, 2 groups left', C4Rx(Cyc, '(?m)^2 circular unit group\(s\) found:') and not C4Rx(Cyc, 'demologger'), Cyc);
+  FRec.Add('a: cycles on the re-indexed DB: group 1 gone, 2 groups left', C4Rx(Cyc, '(?m)^2 circular unit group\(s\) found( \(plus \d+ library-copy group\(s\)\))?:') and not C4Rx(Cyc, 'demologger'), Cyc);
 
   R:= RunFix(A, ['--unit', 'demogageport', '--part', 'all', '--apply'], [], FLib);
   FRec.Add('b: exit 0, 1 iteration, verified', (R.Exit = 0) and OneIterVerified(R), 'exit=' + R.Exit.ToString + ' ' + R.Out);

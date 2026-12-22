@@ -278,8 +278,16 @@ begin
     TT3.Go(Fx, ['index', Code, '--db', TT4fDb.Guard(Proj), '--resolve-only']);
     var Kept: TArray<string>:= X.ExtList(X.GetRefs(Proj));
     var Lost: Integer:= TH2s18.DiffCount(LibExt, Kept);
+    var LostText: string:= '';  { INT23E: name what changed, a bare count could not be triaged }
+    for var S: string in LibExt do
+      if CountEq(Kept, S) = 0 then
+        LostText:= LostText + ' -' + S;  // dl:ok concat-in-loop@e685 -- REVIEWED 2026-12-22 INT23E: failure text over the 13-row external-target list
+    for var S: string in Kept do
+      if CountEq(LibExt, S) = 0 then
+        LostText:= LostText + ' +' + S;  // dl:ok concat-in-loop@fe71 -- REVIEWED 2026-12-22 INT23E: failure text over the 13-row external-target list
     FRec.Add('r2 resolve-only without a library keeps call external targets', (Length(LibExt) > 0) and (Lost = 0),
-      'library-run=' + IntToStr(Length(LibExt)) + ' after=' + IntToStr(Length(Kept)) + ' differing=' + IntToStr(Lost));
+      'library-run=' + IntToStr(Length(LibExt)) + ' after=' + IntToStr(Length(Kept)) + ' differing=' + IntToStr(Lost) +
+      ' changed=[' + LostText + ' ]');
     var Leak: Integer:= 0;
     for var R: TRef in Bare do
       if R.Ext <> '' then

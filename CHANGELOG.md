@@ -31,6 +31,11 @@ Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the f
 - Graph exports: the no-link count leaves out intrinsic and namespace targets.
 - dl-console: fields on the MCP tab no longer share names with the Commands tab.
 - ORM generator: generated `Assign(const pValue)`, a palette comment on `RegisterComponents`, `TBytes` columns copied, and a nil source raises `EConvertError`.
+- `rename --plan`: a bare unbound name inside `with` is decided when the plan-time library proves no with target's chain has it; without a library the reason names the `with`, the ancestor that leaves the index and `--library-db`.
+- `cycles`: with no project cycle the report says "No circular unit dependencies found." also when library-copy groups follow; `cycles --fix` works on the project's groups only (a library-copy group is not fixable here and no longer refuses the run).
+- IDE plugin: the search query is passed to the engine as one argument (quotes and spaces kept).
+- LSP proxy: typefacts-on-save asks for the definition when a hover has no link.
+- Quick-Start page: the rule count reads "well over N lint rules" (total rounded down to the hundred), so it does not go stale.
 - **extract-superclass** (`--base-unit` into an existing unit): a unit the target already lists in its implementation uses and only the pulled method bodies need (for example System.SysUtils) is planned, no longer refused with `unparsed-shape`; a unit the pulled declarations need and the target lists in its implementation uses only is still refused.
 
 ## v2.2.0 -- 2026-12-21

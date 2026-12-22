@@ -68,7 +68,9 @@ begin
   TFile.WriteAllText(TPath.Combine(Src, 'uSh.pas'), SH_UNIT, TEncoding.ANSI);
   var Hashed0, Reused0, Hashed, Reused: Int64;
   SourceShaCounts(Hashed0, Reused0);
-  var Res: TDLRunResult:= TDLEngine.Run(['index', Src, '--db', TPath.Combine(FDir, 'sh.sqlite'), '--library-db', 'none'], FDir);
+  { INT23E: in process on purpose -- SourceShaCounts reads this process's counters, so a spawned engine
+    (the full battery's exe mode) left them at 0 and failed the positive control. }
+  var Res: TDLRunResult:= TDLEngine.RunInProc(['index', Src, '--db', TPath.Combine(FDir, 'sh.sqlite'), '--library-db', 'none'], FDir);
   Assert.AreEqual(0, Res.ExitCode, 'index exits 0');
   SourceShaCounts(Hashed, Reused);
   Assert.IsTrue(Hashed - Hashed0 >= 1, 'positive control: the resolvers probed the file (hashed at least once)');

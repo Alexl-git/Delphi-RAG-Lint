@@ -1797,3 +1797,6 @@ typefacts [typefacts]|--dry-run
 typefacts [typefacts]|--json
 lint [copy-all-diagnostics]|--dl-only
 lint-all [fix-all-in-project]|--dl-only
+document [auto-document-whole-project]|--library-db
+lsp-stats [lsp-stats]|--library-db
+typefacts [typefacts]|--sites-file

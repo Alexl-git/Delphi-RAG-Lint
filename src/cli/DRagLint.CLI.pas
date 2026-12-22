@@ -27824,7 +27824,16 @@ begin
         FixOpts.Json     := SameText(AArgs.Format, 'json');
         FixOpts.HubSurface:= AArgs.HubSurface;
         FixOpts.NoHubSurface:= AArgs.NoHubSurface;
-        FixCode:= RunCycleFix(FixOpts, Store, Sccs, Graph, LibStore);
+        { 2.3 INT23E: a group made only of conditional library copies is "not fixable here" (2.2 CYCTAG);
+          --fix sees the project's groups only, in the order and numbering the text report gives them }
+        var FixSccs:= TList<TArray<string>>.Create;
+        try
+          for var Group in Sccs do
+            if not IsCopyOnlyGroup(Group, CopyUnits) then FixSccs.Add(Group);
+          FixCode:= RunCycleFix(FixOpts, Store, FixSccs, Graph, LibStore);
+        finally
+          FixSccs.Free;
+        end;
       end
       else
       begin
@@ -27981,7 +27990,8 @@ begin
         var ProjectGroups:= Length(Order);
         for var K:= 0 to Sccs.Count - 1 do
           if IsCopyOnlyGroup(Sccs[K], CopyUnits) then Order:= Order + [K];
-        Writeln(CycleCountLine(ProjectGroups, Sccs.Count - ProjectGroups));
+        { 2.3 INT23E: no project cycle reads as none, even when library-copy groups follow under their heading }
+        Writeln(if ProjectGroups = 0 then CCycleNone else CycleCountLine(ProjectGroups, Sccs.Count - ProjectGroups));
         for var OrderIdx:= 0 to High(Order) do
         begin
           i:= Order[OrderIdx];

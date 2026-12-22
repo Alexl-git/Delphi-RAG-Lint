@@ -1683,8 +1683,11 @@ var
   lR: TOutputResult;
   lTotal: string;
 begin
-  Check('Wiki.RuleCountLineText', QuickStartRuleCountLine(731) = '* It checks your code with **731 lint rules**.'#13#10,
+  { 2.3 QSCOUNT (owner via WEBSITE 2026-12-22): never an exact count -- the total rounded DOWN to the hundred }
+  Check('Wiki.RuleCountLineText', QuickStartRuleCountLine(731) = '* It checks your code with **well over 700 lint rules**.'#13#10,
     QuickStartRuleCountLine(731));
+  Check('Wiki.RuleCountLineRoundsDown', QuickStartRuleCountLine(799) = '* It checks your code with **well over 700 lint rules**.'#13#10,
+    QuickStartRuleCountLine(799));
   lDir := FreshDir('qscount');
   TDirectory.Copy(GoldenRepo(pRepo), lDir);
   lPage := TPath.Combine(lDir, 'docs\wiki\Quick-Start.md');
@@ -1707,7 +1710,8 @@ begin
   end;
   lText := TFile.ReadAllText(lPage);
   lTotal := TJSONObject(TJSONObject(TJSONObject.ParseJSONValue(TFile.ReadAllText(TPath.Combine(GoldenFile(pRepo, 'engine'), 'rules.json')))).GetValue('summary')).GetValue('total').Value;
-  Check('Wiki.RuleCountBlockHoldsLiveTotal', lText.Contains('**' + lTotal + ' lint rules**') and not lText.Contains('**1 lint rules**'), lText);
+  Check('Wiki.RuleCountBlockHoldsLiveTotal', lText.Contains(QuickStartRuleCountLine(StrToInt(lTotal))) and not lText.Contains('**1 lint rules**')
+    and not lText.Contains('**' + lTotal + ' lint rules**'), lText);
 end;
 procedure TestMarkedBlock;
 var
