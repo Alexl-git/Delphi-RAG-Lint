@@ -35,8 +35,13 @@
         <SanitizedProjectName>dl_console</SanitizedProjectName>
         <DCC_UnitSearchPath>..\..\core;..\..\delphi-plugin;..\..\project;..\..\lint;..\..\index;..\..\preprocess;..\..\storage;..\..\output;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <VerInfo_Locale>1033</VerInfo_Locale>
-        <DCC_Define>EUREKALOG;EUREKALOG_VER7;$(DCC_Define)</DCC_Define>
         <DCC_MapFile>3</DCC_MapFile>
+    </PropertyGroup>
+    <!-- v230 ELCOND23: EurekaLog only when DL_EUREKALOG=1 (msbuild /p: or environment; build\build_dl_console.bat sets it when
+         ecc32 is installed). Own DCU folder, so switching on / off never links a DCU compiled the other way. -->
+    <PropertyGroup Condition="'$(Base)'!='' and '$(DL_EUREKALOG)'=='1'">
+        <DCC_Define>DL_EUREKALOG;EUREKALOG;EUREKALOG_VER7;$(DCC_Define)</DCC_Define>
+        <DCC_DcuOutput>.\$(Platform)\$(Config)\el</DCC_DcuOutput>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
         <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>

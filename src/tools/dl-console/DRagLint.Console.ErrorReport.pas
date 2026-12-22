@@ -9,7 +9,7 @@ unit DRagLint.Console.ErrorReport;
 /// (<c>--test-names</c>) shows NO dialog: the report is written and the process ends with exit code
 /// <see cref="EXIT_ERROR_LOGGED"/>, so a GUI test never leaves a box on the desktop.
 /// <c>--test-raise</c> raises <see cref="EDLConsoleTestRaise"/> from the main thread's message loop once the window
-/// is up: the proof that a report is written. Without the EUREKALOG define (a build without EurekaLog, e.g. Delphi
+/// is up: the proof that a report is written. Without the DL_EUREKALOG define (a build without EurekaLog, e.g. Delphi
 /// Community Edition) <see cref="TDLErrorReport.Install"/> only arms <c>--test-raise</c>; VCL shows its own box.
 /// The EurekaLog OPTIONS live in dl-console.eof and are injected by ecc32 after msbuild
 /// (build\build_dl_console.bat): an exe built by msbuild alone carries EurekaLog's code without its options and does not start.</remarks>
@@ -45,7 +45,7 @@ type
 implementation
 
 uses
-  {$IFDEF EUREKALOG}
+  {$IFDEF DL_EUREKALOG}
   Winapi.Windows,
   ETypes,
   EException,
@@ -106,7 +106,7 @@ begin
   Result := IncludeTrailingPathDelimiter(LogDir) + LOG_PREFIX + FormatDateTime(LOG_DATE, Date) + LOG_EXT;
 end;
 
-{$IFDEF EUREKALOG}
+{$IFDEF DL_EUREKALOG}
 procedure ReportFileName(const pCustom: Pointer; pInfo: TEurekaExceptionInfo; const pFileType: TEurekaLogFileType;
   var pFileName: string; var pCallNext: Boolean);
 begin
@@ -129,7 +129,7 @@ var
   Raiser: TDLTestRaiser;
   Timer: TTimer;
 begin
-  {$IFDEF EUREKALOG}
+  {$IFDEF DL_EUREKALOG}
   CurrentEurekaLogOptions.SaveLogFile := True;
   CurrentEurekaLogOptions.OutputPath := LogDir;
   RegisterEventCustomFileName(nil, ReportFileName);
