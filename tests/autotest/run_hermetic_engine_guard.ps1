@@ -105,6 +105,34 @@ try {
   $planted = @(Get-MissingRunnerNames @('run_present', 'run_planted_missing.ps1', 'DLTester DLT.X.Y') $fxN)
   Check 'N3 POSITIVE CONTROL a planted missing runner name is reported, a present one and a DLTester entry are not' (($planted.Count -eq 1) -and ($planted[0] -eq 'run_planted_missing.ps1'))
 } finally { [IO.Directory]::Delete($fxN, $true) }
+# ---- 2.3 CATROWS23: fixture COMMENT text must not cite a runner that no longer exists ------------------
+# tests\fixtures\** comments read "Fixture of tests\autotest\run_x.ps1"; after a runner is retired the comment must
+# say "retired runner run_x" (or name the DLTester twin). A bare name reads as live. Same token rule as
+# tests\tools\check-catalog-sync.ps1 (which -Fix rewrites them): run_* token, not preceded by 'retired runner '.
+function Get-StaleFixtureRunnerNames([string]$FixRoot, [string]$Root) {
+  $live = @{}
+  foreach ($f in Get-ChildItem -LiteralPath $Root -Recurse -File -Filter 'run_*' | Where-Object { $_.Extension -in '.ps1', '.bat', '.cmd' }) { $live[$f.BaseName] = $true }
+  $tok = [regex]'(?<!retired runner )\b(run_[A-Za-z0-9_]+(?:-[A-Za-z0-9]+)*)(?:\.ps1|\.bat|\.cmd)?'
+  foreach ($ff in Get-ChildItem -LiteralPath $FixRoot -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -in '.pas', '.dpr', '.inc', '.sql' }) {
+    foreach ($ln in [IO.File]::ReadAllLines($ff.FullName)) {
+      if ($ln -notmatch '(\{|//|\(\*|^\s*--)') { continue }   # comment lines only
+      foreach ($m in $tok.Matches($ln)) {
+        $n = $m.Groups[1].Value
+        if (-not ($live.ContainsKey($n) -or $live.ContainsKey(($n -replace '-.*$', '')))) { '{0}:{1}' -f $ff.Name, $n }
+      }
+    }
+  }
+}
+$staleFx = @(Get-StaleFixtureRunnerNames (Join-Path $TestsRoot 'fixtures') $TestsRoot)
+Check 'N4 no fixture comment names a retired runner as if it were live' ($staleFx.Count -eq 0) ("stale={0} [{1}]" -f $staleFx.Count, (($staleFx | Select-Object -First 8) -join ','))
+$fxC = Join-Path ([IO.Path]::GetTempPath()) ("hermetic_fixnames_fx_$PID")
+[void][IO.Directory]::CreateDirectory("$fxC\fixtures\a")
+try {
+  [IO.File]::WriteAllText("$fxC\run_alive.ps1", "# x`r`n")
+  [IO.File]::WriteAllText("$fxC\fixtures\a\u1.pas", "{ Fixture of run_alive.ps1 }`r`n{ Fixture of retired runner run_gone_ok }`r`n{ Fixture of tests\autotest\run_planted_gone.ps1 }`r`n")
+  $pl = @(Get-StaleFixtureRunnerNames "$fxC\fixtures" $fxC)
+  Check 'N5 POSITIVE CONTROL a planted bare dead runner name in a fixture comment is reported; a live one and a "retired runner" one are not' (($pl.Count -eq 1) -and ($pl[0] -eq 'u1.pas:run_planted_gone'))
+} finally { [IO.Directory]::Delete($fxC, $true) }
 # the HG1 guards that are still PowerShell must call it (1.69 TEST-CONV3 retired DLTester DLT.T4e4.ReconcileBackupName:
 # its DLTester twin DLT.T4e4.ReconcileBackupName runs on the hermetic DLTester engine)
 foreach ($n in 'run_explicit_db_strict','run_index_project_nodb_sibling_guard','run_target_compiler_d5') {

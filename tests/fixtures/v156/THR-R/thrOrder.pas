@@ -1,6 +1,6 @@
 unit thrOrder;
 
-{ Fixture of tests\autotest\run_v156_THR-R.ps1 (1.56 lane THR-R, G-05 lock-order-inversion).
+{ Fixture of DLTester twin DLT.T2m1.ThrR (1.56 lane THR-R, G-05 lock-order-inversion).
   A line that must carry a finding ends with a marker comment `// HIT-<NAME>`; a line that looks
   like one and must stay silent ends with `// QUIET-<NAME>`. The runner finds lines by marker, so
   the file can be edited without renumbering. }

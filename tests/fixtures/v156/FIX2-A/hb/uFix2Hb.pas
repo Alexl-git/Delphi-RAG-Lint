@@ -1,6 +1,6 @@
 unit uFix2Hb;
 
-{ Fixture of tests\autotest\run_v156_FIX2A.ps1 (F2): check-init must not prove YES through a var / out
+{ Fixture of DLTester twin DLT.T2k1.Flow (F2): check-init must not prove YES through a var / out
   argument. One twin per kind: GVarW (var argument), GOutW (out argument), GAsgW (plain assignment, the
   positive control). All three are written and read in the initialization section (no routine body), so
   only the check-init solver can answer. }

@@ -1,7 +1,7 @@
 program InitP3;
 
 // Plan fixture (lane CYC3): the .dpr order decides whether IP3B initializes before IP3A. The guard
-// run_cyclefix_initorder_proof_dcc.ps1 rewrites this uses list for the other two orders.
+// retired runner run_cyclefix_initorder_proof_dcc rewrites this uses list for the other two orders.
 
 {$APPTYPE CONSOLE}
 

@@ -1,6 +1,6 @@
 unit uLinWhere;
 
-{ Fixture of tests\autotest\run_v156_LIN1.ps1 (1.56 lane LIN-1, lineage model; SPEC-LIN 5.2 "uLinWhere").
+{ Fixture of retired runner run_v156_LIN1 (1.56 lane LIN-1, lineage model; SPEC-LIN 5.2 "uLinWhere").
   Never compiled: it is indexed. The tests find their lines by the M-... markers, so lines may move. }
 
 interface

@@ -1,6 +1,6 @@
 unit thrGate2;
 
-{ Fixture of tests\autotest\run_v156_FIX2A.ps1 (F8: lock-order-inversion behind a common gate that is
+{ Fixture of retired runner run_v156_FIX2A (F8: lock-order-inversion behind a common gate that is
   not an exact blocking enter). `// HIT-<NAME>` = exactly one finding on the line; `// QUIET-<NAME>` =
   none. }
 

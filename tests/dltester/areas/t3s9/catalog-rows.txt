@@ -12,4 +12,4 @@ run_v165_fp165_createprocess_quoted.ps1	DLT.T3s9.V165Fp165CreateprocessQuoted	t3
 run_v165_fp165_sql_format.ps1	DLT.T3s9.V165Fp165SqlFormat	t3s9	1 tests	twin (1 test, 1:1; fixture text in areas\t3s9\fixtures)
 run_v165_GAPS_c14_sealed.ps1	DLT.T3s9.V165GapsC14Sealed	t3s9	27 tests	twin (27 tests, 1:1; the runner's -Fixture positive-control switch is not twinned)
 run_v165_LAZYQ.ps1	DLT.T3s9.V165LazyQ	t3s9	10 tests	twin (10 tests, 1:1)
-run_v152_FIXLIB.ps1	DLT.T3s9.V152FixLib	t3s9	7 tests	PARTIAL twin (7 of 9 checks; 'baseline program runs' and '(c) the result compiles and prints what the untouched program printed' need dcc (rsvars + msbuild) and stay in the runner; library via one scratch copy per run)
+run_v152_FIXLIB.ps1	DLT.T3s9.V152FixLib	t3s9	13 tests	PARTIAL twin (7 of 9 checks; 'baseline program runs' and '(c) the result compiles and prints what the untouched program printed' need dcc (rsvars + msbuild) and stay in the runner; library via one scratch copy per run)

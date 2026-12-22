@@ -1,6 +1,6 @@
 unit thrOrder2;
 
-{ Fixture of tests\autotest\run_v156_THR-R.ps1 (1.56 lane THR-R): the other half of the cross-unit
+{ Fixture of DLTester twin DLT.T2m1.ThrR (1.56 lane THR-R): the other half of the cross-unit
   case. thrOrder.GlobalXY takes GLockX then GLockY; GlobalYX here takes them in the opposite order. }
 
 interface

@@ -15,5 +15,5 @@ run_preprocess_core.ps1	DLT.T5cs1.PreprocessCore	t5cs1	15 tests	twin (15 tests, 
 run_rename_param.ps1	DLT.T5cs1.RenameParam	t5cs1	8 tests	twin (8 tests, 1:1; test 8 mirrors the runner constant Assert ($true), asserts nothing)
 run_rename_symbol.ps1	DLT.T5cs1.RenameSymbol	t5cs1	5 tests	twin (5 tests, 1:1)
 run_review_marker_yadf.ps1	DLT.T5cs1.ReviewMarkerYadf	t5cs1	7 tests	twin (7 tests, 1:1; real YADF.exe on a scratch file; every test passes with a SKIP message when YADF is not built (runner: exit 77))
-run_rules_cli_test.ps1	DLT.T5cs1.RulesCliTest	t5cs1	20 tests	twin (20 tests, 1:1; absolute --rules-dir (runner: repo cwd + relative rules))
+run_rules_cli_test.ps1	DLT.T5cs1.RulesCliTest	t5cs1	23 tests	twin (20 tests, 1:1; absolute --rules-dir (runner: repo cwd + relative rules))
 run_textindex_tests.ps1	DLT.T5cs1.TextindexTests	t5cs1	10 tests	twin (10 tests, 1:1; lane engine + scratch copy of tests\textindex (runner: repo-relative engine path))

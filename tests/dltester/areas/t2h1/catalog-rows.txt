@@ -7,11 +7,11 @@ run_studio_root_guard.ps1	DLT.T2h1.StudioRootGuard	t2h1	7 tests	twin green+RED-p
 run_swallow_documented.ps1	DLT.T2h1.SwallowDocumented	t2h1	6 tests	twin green+RED-proven
 run_symbolfacts_inherited_fields.ps1	DLT.T2h1.SymbolfactsInheritedFields	t2h1	15 tests	twin green+RED-proven
 run_taint_depth.ps1	DLT.T2h1.TaintDepth	t2h1	16 tests	twin green+RED-proven
-run_taint_f1.ps1	DLT.T2h1.TaintF1	t2h1	6 tests	twin green+RED-proven
+run_taint_f1.ps1	DLT.T2h1.TaintF1	t2h1	12 tests	twin green+RED-proven
 run_taint_incremental.ps1	DLT.T2h1.TaintIncremental	t2h1	7 tests	twin green+RED-proven
-run_taint_library.ps1	DLT.T2h1.TaintLibrary	t2h1	12 tests	twin green+RED-proven
-run_taint_rules.ps1	DLT.T2h1.TaintRules	t2h1	45 tests	twin green+RED-proven
-run_target_compiler_d5.ps1	DLT.T2h1.TargetCompilerD5	t2h1	16 tests	twin green+RED-proven
-run_target_compiler_guard.ps1	DLT.T2h1.TargetCompilerGuard	t2h1	26 tests	twin green+RED-proven
+run_taint_library.ps1	DLT.T2h1.TaintLibrary	t2h1	17 tests	twin green+RED-proven
+run_taint_rules.ps1	DLT.T2h1.TaintRules	t2h1	69 tests	twin green+RED-proven
+run_target_compiler_d5.ps1	DLT.T2h1.TargetCompilerD5	t2h1	55 tests	twin green+RED-proven
+run_target_compiler_guard.ps1	DLT.T2h1.TargetCompilerGuard	t2h1	54 tests	twin green+RED-proven
 run_test_project_rule_scoping.ps1	DLT.T2h1.TestProjectRuleScoping	t2h1	9 tests	twin green+RED-proven
 run_text_query_adhoc_db.ps1	DLT.T2h1.TextQueryAdhocDb	t2h1	5 tests	twin green+RED-proven

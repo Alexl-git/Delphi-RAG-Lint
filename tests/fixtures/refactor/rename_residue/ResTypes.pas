@@ -1,6 +1,6 @@
 unit ResTypes;
 
-{ Fixture of tests\autotest\run_rename_residue.ps1: a default property, an indexed property, a list descendant. }
+{ Fixture of DLTester twin DLT.T3s4.RenameResidue: a default property, an indexed property, a list descendant. }
 
 interface
 

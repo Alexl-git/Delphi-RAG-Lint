@@ -1,6 +1,6 @@
 unit uNr;
 
-{ Fixture of tests\autotest\run_v161_NORETURN.ps1 (1.61 lane NORETURN, noreturn-contract, falls off the end).
+{ Fixture of DLTester twin DLT.T2o1.Noreturn (1.61 lane NORETURN, noreturn-contract, falls off the end).
   A line that must report carries the FIRE marker; every other line must stay silent. }
 
 interface

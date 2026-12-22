@@ -3,7 +3,7 @@ run_battery_logcount_guard.ps1	DLT.T4cs1.BatteryLogcountGuard	t4cs1	4 tests	twin
 run_battery_prepare_guard.ps1	DLT.T4cs1.BatteryPrepareGuard	t4cs1	4 tests	twin (4 tests, 1:1; static text checks)
 run_battery_pwsh7_guard.ps1	DLT.T4cs1.BatteryPwsh7Guard	t4cs1	5 tests	twin (5 tests, 1:1; the runner is RED without DRAGLINT_DOT (run_battery.ps1 prints a NOTE line before the PS5 refusal); the twin pins DRAGLINT_DOT for its children when unset)
 run_battery_stderr_guard.ps1	DLT.T4cs1.BatteryStderrGuard	t4cs1	8 tests	twin (8 tests, 1:1)
-run_battery_temp_growth_guard.ps1	DLT.T4cs1.BatteryTempGrowthGuard	t4cs1	3 tests	twin (3 tests, 1:1; P2 dl-* added 1.69 INBOX3; drives the script -Snapshot / -Compare modes with the child TEMP in the scratch folder instead of the runner self-test)
+run_battery_temp_growth_guard.ps1	DLT.T4cs1.BatteryTempGrowthGuard	t4cs1	4 tests	twin (3 tests, 1:1; P2 dl-* added 1.69 INBOX3; drives the script -Snapshot / -Compare modes with the child TEMP in the scratch folder instead of the runner self-test)
 run_battery_timeout_budget_guard.ps1	DLT.T4cs1.BatteryTimeoutBudgetGuard	t4cs1	4 tests	twin (4 tests, 1:1)
 run_cli_flag_audit_help_surface.ps1	DLT.T4cs1.CliFlagAuditHelpSurface	t4cs1	4 tests	twin (4 tests, 1:1)
 run_cli_narrowing_is_reported.ps1	DLT.T4cs1.CliNarrowingIsReported	t4cs1	18 tests	twin (18 tests, 1:1; private engine copy + own drag-lint.json; 4b-4d are recorded red instead of skipped when no list parses)

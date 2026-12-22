@@ -1,6 +1,6 @@
 unit uMetCalc;
 
-{ Fixture of tests\autotest\run_v156_MET1.ps1 (1.56 lane MET-1): the repeated parameter
+{ Fixture of retired runner run_v156_MET1 (1.56 lane MET-1): the repeated parameter
   group pLeft / pTop / pWidth occurs in four routines with four names (G-58), pHeight
   joins it in three of them. PairOnly shares only two parameters and is in no group. }
 
