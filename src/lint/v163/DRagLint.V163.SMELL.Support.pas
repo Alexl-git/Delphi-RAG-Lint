@@ -139,6 +139,9 @@ const
     'shortint', 'smallint', 'longint', 'int64', 'byte', 'word', 'longword', 'uint64', 'nativeint',
     'nativeuint', 'int8', 'int16', 'int32', 'uint8', 'uint16', 'uint32', 'single', 'double', 'extended',
     'real', 'currency', 'comp', 'boolean', 'bytebool', 'wordbool', 'longbool', 'tdatetime', 'tdate', 'ttime');
+  /// <summary>primitive-obsession: RTL routines (lower case) a same-named routine mirrors; their loose-primitive signature is fixed by the RTL.</summary>
+  RTL_SIGNATURES: array[0..11] of string = ('doencodedate', 'dodecodedate', 'encodedate', 'encodetime', 'encodedatetime',
+    'decodedate', 'decodetime', 'tryencodedate', 'tryencodetime', 'tryencodedatetime', 'encodedateday', 'encodedateweek');
   MAX_SHOWN_EXPR = 60;
 
 type
@@ -167,6 +170,8 @@ type
     procedure LocalNames(const ARoutine: TTSNode; AOut: TDictionary<string, Boolean>);
     procedure WrittenNames(const ABody: TTSNode; AOut: TDictionary<string, Boolean>);
     function IsPossibleWrite(const AIdent: TTSNode): Boolean;
+    function IsRtlMirror(const AHeader: TTSNode): Boolean;
+    function IsResultBuilder(const AHeader: TTSNode): Boolean;
     function MethodClass(const ARoutine: TTSNode; out AMethod: string): string;
     { replace-temp-with-query }
     class function TempOf(const AAssign: TTSNode): TTSNode; static;
@@ -475,13 +480,44 @@ end;
 
 { ---- primitive-obsession ---- }
 
+{ True when the routine carries the name of an RTL routine whose primitive signature is fixed (DoEncodeDate(Y, M, D)). }
+function TSmellRun.IsRtlMirror(const AHeader: TTSNode): Boolean;
+begin
+  var LName: string:= Low(AHeader.ChildByField(F_NAME));
+  Result:= MatchText(Copy(LName, LastDelimiter('.', LName) + 1, MaxInt), RTL_SIGNATURES);
+end;
+
+{ True when the routine is a plain builder: every statement of its body assigns Result or a member of Result (
+  Result:= TFoo.Create(...) forwarding to a constructor, or filling a record). Its parameter list mirrors the thing built. }
+function TSmellRun.IsResultBuilder(const AHeader: TTSNode): Boolean;
+begin
+  Result:= False;
+  if AHeader.Parent.NodeType <> N_ROUTINE then Exit;
+  var LBody: TTSNode:= AHeader.Parent.ChildByField(F_BODY);
+  if LBody.IsNull then Exit;
+  var LText: string:= Low(LBody);
+  if LText.StartsWith('begin') then Delete(LText, 1, Length('begin'));
+  LText:= Trim(LText);
+  if LText.EndsWith('end') then SetLength(LText, Length(LText) - Length('end'));
+  var LParts: TArray<string>:= LText.Split([';']);
+  var LCount: Integer:= 0;
+  for var LPart: string in LParts do
+  begin
+    var LStmt: string:= Trim(LPart);
+    if LStmt = '' then Continue;
+    if not (LStmt.StartsWith('result') and (Pos(':=', LStmt) > 0)) then Exit;
+    Inc(LCount);
+  end;
+  Result:= LCount > 0;
+end;
+
 procedure TSmellRun.CheckSignature(const AHeader: TTSNode);
 var
   LNames: TObjectDictionary<string, TList<string>>;
   LList: TList<string>;
 begin
   var LArgs: TTSNode:= AHeader.ChildByField(F_ARGS);
-  if LArgs.IsNull or Contains(AHeader, K_OVERRIDE) then Exit;
+  if LArgs.IsNull or Contains(AHeader, K_OVERRIDE) or IsRtlMirror(AHeader) or IsResultBuilder(AHeader) then Exit;
   LNames:= TObjectDictionary<string, TList<string>>.Create([doOwnsValues]);
   try
     var LTotal: Integer:= 0;
