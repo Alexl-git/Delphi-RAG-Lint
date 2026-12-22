@@ -588,6 +588,8 @@ uses
   DLT.V230fpfix23c.LibraryCalls in 'areas\v230fpfix23c\DLT.V230fpfix23c.LibraryCalls.pas',
   DLT.Area.V230lintscope23 in 'areas\v230lintscope23\DLT.Area.V230lintscope23.pas',
   DLT.V230lintscope23.CycleMarkers in 'areas\v230lintscope23\DLT.V230lintscope23.CycleMarkers.pas',
+  DLT.Area.V230markscope23 in 'areas\v230markscope23\DLT.Area.V230markscope23.pas',
+  DLT.V230markscope23.Scope in 'areas\v230markscope23\DLT.V230markscope23.Scope.pas',
   DLT.Area.V220exprtype in 'areas\v220exprtype\DLT.Area.V220exprtype.pas',
   DLT.Area.V220r22b in 'areas\v220r22b\DLT.Area.V220r22b.pas',
   DLT.Area.V220r22d in 'areas\v220r22d\DLT.Area.V220r22d.pas',

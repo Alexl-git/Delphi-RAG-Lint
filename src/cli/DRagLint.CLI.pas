@@ -16753,6 +16753,10 @@ function LintUnjudgedMarkerRules(const AArgs: TArgs; AStoreSeen: Boolean): TArra
 begin
   Result:= nil;
   AddAll(['duplicate-code', 'interface-reference-cycle']);
+  { MARKSCOPE23 (2.3): project-wide rules a single-file run never evaluates -- a marker for one is lint-all's to judge. }
+  AddAll(['unit-used-by-no-unit', 'unused-global', 'unused-public-symbol', 'taint-command-injection', 'taint-deserialization',
+    'taint-format-string', 'taint-html-output', 'taint-log', 'taint-mail-header', 'taint-open-redirect', 'taint-path-traversal',
+    'taint-regex-injection', 'taint-sql-injection', 'taint-ssrf', 'taint-weak-crypto']);
   AddAll([SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]);   { 1.53 FR-LINT: silent without a field repository }
   if not (AStoreSeen and LintFileRunsDocRules(AArgs)) then
   begin
