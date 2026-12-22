@@ -49,7 +49,9 @@ unit DRagLint.Lint.TaintRules;
 ///                "args_match": str (optional, 2.2; a regex the call's argument list must match: WinHttpSetOption
 ///                is a sink only for the SECURITY_FLAGS option),
 ///                "signature": str (optional, 2.2; a regex the declaration of the routine that holds the site
-///                must match: a certificate handler names TCertificate / TIdX509) }
+///                must match: a certificate handler names TCertificate / TIdX509),
+///                "no_shell": bool (optional, 2.3; the call takes an argv command line no shell parses:
+///                an "argv" sanitizer clears it) }
 ///                "kind" may also be "outparam" (2.2: the value written to the var / out parameter "name" of
 ///                the routine itself) or "result" (2.2: the routine's Result; "name" is "Result"); both need
 ///                "signature".                                             -> TTaintSinkEntry
@@ -58,7 +60,8 @@ unit DRagLint.Lint.TaintRules;
 ///                "out": int (the outparam position when "to" = "outparam"; else -1) }
 ///                                                                   -> TTaintPropagatorEntry
 ///   SANITIZER  { "name": str, "sanitizes": [ "sql"|"cmd"|"path"|"deser"|"html"|"log"|"fmt"|
-///                "redirect"|"regex"|"all", ... ] }
+///                "redirect"|"regex"|"argv"|"all", ... ] } ("argv", 2.3: argument quoting; stops
+///                taint-command-injection only at a "no_shell" sink that starts no shell)
 ///                                                                    -> TTaintSanitizerEntry
 /// The `taint` object of the lint config MERGES additively: keys "sources", "sinks",
 /// "propagators", "sanitizers" (same row shapes, appended), "disable": [str] (removes a
@@ -168,6 +171,11 @@ const
   TAINT_CAT_SQL   = 'sql';
   /// <summary>Sanitizer category of TAINT_RULE_CMD.</summary>
   TAINT_CAT_CMD   = 'cmd';
+  /// <summary>2.3 sanitizer category: argument quoting (QuoteArg). It stops TAINT_RULE_CMD only at a sink marked
+  /// no_shell whose call text, and the text of the sanitizer's own line, start no shell (cmd /c, powershell).</summary>
+  /// <remarks>A bare name in this category also matches a resolved PROJECT routine of that name: the quoting routine is
+  /// normally the project's own, and is trusted by name, not by what its body does.</remarks>
+  TAINT_CAT_ARGV  = 'argv';
   /// <summary>Sanitizer category of TAINT_RULE_PATH.</summary>
   TAINT_CAT_PATH  = 'path';
   /// <summary>Sanitizer category that stops every rule (StrToInt and friends).</summary>
@@ -245,6 +253,9 @@ type
     SafeLastArg   : string ;
     /// <summary>JSON args_match: a regex the call's argument list must match ('' = any arguments).</summary>
     ArgsMatch     : string ;
+    /// <summary>JSON no_shell (2.3): True = the call takes an argv command line no shell parses (CreateProcess), so an
+    /// "argv" sanitizer (argument quoting) clears it unless the command line itself starts a shell (cmd /c, powershell).</summary>
+    NoShell       : Boolean;
     /// <summary>JSON signature: a regex the declaration of the routine holding the site must match ('' = any
     /// routine; required by the 'outparam' and 'result' kinds).</summary>
     Signature     : string ;
@@ -538,6 +549,7 @@ implementation
 uses
   DRagLint.V156.TAINTEXC  // dl:ok circular-uses@d430 -- REVIEWED LINTFIX-B 2026-11-27 (re-stamped): implementation-only cycle by design (v156 plan settlement, PLAN-HPS 7); see the matching marker in DRagLint.V156.TAINTEXC
   , System.Generics.Defaults
+  , System.Math
   , System.JSON
   , System.IOUtils
   , System.StrUtils
@@ -593,6 +605,9 @@ const
   BREAK_RX = '#(?:13|10|\$0?[DA])(?![0-9A-Fa-f])|\bsLineBreak\b|\bCR\b|\bLF\b|\bCRLF\b|\bEOL\b';
   BREAK_TEST_RX = '\b(?:StringReplace|ReplaceStr|ReplaceText|Replace|Pos|AnsiPos|Contains|ContainsStr|ContainsText'
     + '|ContainsAny|IndexOf|IndexOfAny|CharInSet|Split|SplitString|Remove)\b|\bin\s*\[';
+  { 2.3 TAINT23: a command line that starts a shell, which parses quoted text again (cmd /c, cmd /k, powershell, pwsh,
+    %COMSPEC%): argument quoting is no sanitizer there }
+  SHELL_START_RX = '\bcmd(?:\.exe)?["'']?\s+/[ck]\b|\bpowershell\b|\bpwsh\b|\bcomspec\b';
   { 1.68 FP151-5: `V := ...` at the start of a line; group 1 = V }
   ASSIGN_LHS_RX   = '^\s*([A-Za-z_]\w*)\s*:=';
   CONF_CERTAIN   = 'certain';
@@ -734,6 +749,9 @@ type
     { 2.2 CRYPTOSINK: True while a taint-weak-crypto sink is walked -- a VALUE row (an int or a bool the extractor
       classed, ValClass <> '') carries taint then: the number or flag IS the attacker's choice }
     FValuesCarry : Boolean;
+    { 2.3 TAINT23: True while a taint-command-injection sink marked no_shell, whose call text starts no shell, is
+      walked -- an "argv" sanitizer (argument quoting) stops a branch then. Part of every memo key (CatKey). }
+    FArgvSink    : Boolean;
     FStats       : TTaintStats;
     FMemo        : TDictionary<string, TMemoEntry>;
     FStack       : TDictionary<string, Boolean>;
@@ -778,6 +796,8 @@ type
     FF1Ready     : Boolean;
     FTypeReader  : TExprTypeReader;
     FWeakRegex   : TRegEx;
+    { 2.3 TAINT23: SHELL_START_RX, compiled once }
+    FShellRx     : TRegEx;
     { v200 SEC-012: the name and type patterns of the credential rule }
     FCredName    : TRegEx;
     FCredClean   : TRegEx;
@@ -892,6 +912,8 @@ type
                        const AHolders: TArray<Int64> = nil);
     procedure AddParam(var AAcc: TSummary; AIdx: Integer);
     function  DepthCapped(const AWhere: string): Boolean;
+    function  CatKey: string;
+    function  ArgvQuoted(AStore: Integer; const ASan: TTaintSanitizerEntry; const R: TResolved; const ARow: TDataFlowRow): Boolean;
     function  Enter(const AKey: string; out ASum: TSummary; out AStartCycles: Integer): Boolean;
     procedure Leave(const AKey: string; const ASum: TSummary; AStartCycles: Integer);
     function  EvalRows(AStore: Integer; const X: TSymbol; const ARows: TArray<TDataFlowRow>): TSummary;
@@ -1197,7 +1219,8 @@ begin
       Snk.Cwe           := JStr(O, 'cwe', '');
       Snk.SafeLastArg   := JStr(O, 'safe_last_arg', '');
       Snk.ArgsMatch     := JStr(O, 'args_match', '');
-      Snk.Signature     := JStr(O, 'signature', '');
+      Snk.NoShell       := JBool(O, 'no_shell', False);
+      Snk.Signature    := JStr(O, 'signature', '');
       if MatchText(Snk.Kind, [KIND_OUTPARAM, KIND_RESULT]) and (Snk.Signature = '') then
         raise ELintConfigError.CreateFmt('taint: sink "%s" in %s is kind %s without a signature', [Snk.Id, AWhat, Snk.Kind]);
       if not MatchText(Snk.Rule, [TAINT_RULE_SQL, TAINT_RULE_CMD, TAINT_RULE_PATH, TAINT_RULE_DESER, TAINT_RULE_HTML, TAINT_RULE_LOG,
@@ -1532,6 +1555,7 @@ begin
   FKeyedRead  := TRegEx.Create(KEYED_READ_RX, [roIgnoreCase]);
   FAssignedTo := TRegEx.Create(ASSIGNED_TO_RX);
   if FCfg.WeakReceiverRegex <> '' then FWeakRegex:= TRegEx.Create(FCfg.WeakReceiverRegex, [roIgnoreCase]);
+  FShellRx:= TRegEx.Create(SHELL_START_RX, [roIgnoreCase]);
 end;
 
 destructor TTaintWalker.Destroy;
@@ -3092,6 +3116,28 @@ end;
   previous round's partial answer) and must call Leave. False = ASum is the
   answer: a final memo entry, the partial set of a key on the stack (a cycle),
   or empty at the depth cap. }
+{ 2.3 TAINT23: the category part of a memo key. A walk under a no-shell sink stops at an argv sanitizer and
+  answers differently from the same walk under a shell sink, so the two never share a summary. }
+function TTaintWalker.CatKey: string;
+begin
+  Result:= if FArgvSink then FCat + '+' + TAINT_CAT_ARGV else FCat;
+end;
+
+{ 2.3 TAINT23: ASan is an argv sanitizer (argument quoting) that clears the call R at ARow: the walk is under a
+  no-shell sink (FArgvSink), the name matches -- a bare name also matches the project's own routine -- and the
+  sanitizer's line starts no shell ('cmd /c ' + QuoteArg(S) is parsed by cmd again). }
+function TTaintWalker.ArgvQuoted(AStore: Integer; const ASan: TTaintSanitizerEntry; const R: TResolved; const ARow: TDataFlowRow): Boolean;
+var
+  Weak: Boolean;
+begin
+  if not (FArgvSink and InStrs(TAINT_CAT_ARGV, ASan.Sanitizes)) then Exit(False);
+  Result:= if OwnerSeg(ASan.Name) = '' then SameText(ASan.Name, R.Name) else NameMatches(ASan.Name, R, ARow.FileId, Weak);
+  if not Result then Exit;
+  var Lines: TArray<string>:= LinesOf(AStore, ARow.FileId);
+  if InRange(ARow.SrcLine, 1, Length(Lines)) then
+    Result:= not FShellRx.IsMatch(Lines[ARow.SrcLine - 1]);
+end;
+
 function TTaintWalker.Enter(const AKey: string; out ASum: TSummary; out AStartCycles: Integer): Boolean;
 var
   E   : TMemoEntry;
@@ -3203,7 +3249,7 @@ begin
 end;
 
 { A src 'ref' row: the value of the call / read at (SrcLine, SrcCol) inside X. }
-function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@5c0e, too-many-exit-points@231e -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary
+function TTaintWalker.EvalRef(AStore: Integer; const X: TSymbol; const ARow: TDataFlowRow): TSummary;  // dl:ok cyclomatic-complexity@51bb, too-many-exit-points@26b5 -- REVIEWED 2026-12-20 SELFLINT2: one flat dispatch over the data-flow row source kinds; splitting scatters the shared Result/memo state; REVIEWED 2026-12-20 INT21: same flat dispatch; each arm exits with its summary; REVIEWED 2026-12-21 TAINT23: plus the argv-sanitizer arm
 var
   R   : TResolved;
   Src : TTaintSourceEntry;
@@ -3261,6 +3307,8 @@ begin
   for var SanNo: Integer in EntriesNamed(FSanByName, R.Name) do
   begin
     San:= FCfg.Sanitizers[SanNo];
+    { 2.3 TAINT23: argument quoting at a no-shell sink }
+    if ArgvQuoted(AStore, San, R, ARow) then Exit;
     if (InStrs(FCat, San.Sanitizes) or InStrs(TAINT_CAT_ALL, San.Sanitizes)) and NameMatches(San.Name, R, ARow.FileId, Weak) then
     begin
       { 2.2 CRYPTOSINK: a conversion (StrToIntDef, StrToBool) keeps the attacker's choice of a setting: it carries
@@ -3536,7 +3584,7 @@ var
   Rows: TArray<TDataFlowRow>;
   Row : TDataFlowRow;
 begin
-  Key:= Format('%s|%s|%d|%d|%d', [FCat, ASlot, AStore, T.Id, AOutIdx]);
+  Key:= Format('%s|%s|%d|%d|%d', [CatKey, ASlot, AStore, T.Id, AOutIdx]);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Rows:= nil;
@@ -3642,7 +3690,7 @@ var
   Row   : TDataFlowRow;
   Hop   : TLintLocation;
 begin
-  Key:= Format('%s|param|%d|%d', [FCat, X.Id, AIdx]);
+  Key:= Format('%s|param|%d|%d', [CatKey, X.Id, AIdx]);
   if not Enter(Key, Result, Cyc) then Exit;
   Seen:= TDictionary<string, Boolean>.Create;
   try
@@ -3753,7 +3801,7 @@ begin
         if C.Kind = skClass then Owners:= Owners + [C.Id];
   end;
   Writers:= FieldWritersOf(AStore, Owners, ARow.SrcName);
-  Key:= WritersKey(Format('%s|field|%d|%d|%s', [FCat, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]), X, ARow, Writers);
+  Key:= WritersKey(Format('%s|field|%d|%d|%s', [CatKey, AStore, ARow.OwnerId, LowerCase(ARow.SrcName)]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     for W in Writers do
@@ -3814,7 +3862,7 @@ var
   Q      : Integer;
 begin
   Writers:= GlobalWritersOf(AStore, ARow.SrcName);
-  Key:= WritersKey(Format('%s|global|%d|%s', [FCat, AStore, LowerCase(ARow.SrcName)]), X, ARow, Writers);
+  Key:= WritersKey(Format('%s|global|%d|%s', [CatKey, AStore, LowerCase(ARow.SrcName)]), X, ARow, Writers);
   if not Enter(Key, Result, Cyc) then Exit;
   try
     Decls:= 0;
@@ -4209,6 +4257,7 @@ var
   EntryNo : Integer;
   Rules   : TArray<string>;
   WeakSink: TArray<Boolean>;
+  NoShell : TArray<Boolean>;
   Cwes    : TArray<string>;
   Weak    : Boolean;
   I, K    : Integer;
@@ -4289,6 +4338,7 @@ begin
           { the rules this site is a sink of (a certain entry wins over a weak one) }
           Rules:= nil;
           WeakSink:= nil;
+          NoShell:= nil;
           Cwes:= nil;
           for EntryNo in Entries do
           begin
@@ -4305,8 +4355,13 @@ begin
                 Rules:= Rules + [Entry.Rule];
                 WeakSink:= WeakSink + [Weak];
                 Cwes:= Cwes + [Entry.Cwe];
+                NoShell:= NoShell + [Entry.NoShell];
               end
-              else if not Weak then WeakSink[K]:= False;
+              else
+              begin
+                if not Weak then WeakSink[K]:= False;
+                NoShell[K]:= NoShell[K] and Entry.NoShell;
+              end;
             end;
           end;
           if Rules = nil then Continue;
@@ -4315,10 +4370,14 @@ begin
             Inc(FStats.Sinks);
             FCat:= RuleCategory(Rules[I]);
             FValuesCarry:= SameText(FCat, TAINT_CAT_CRYPTO);
+            { 2.3 TAINT23: a no-shell sink (CreateProcess) whose own call text starts no shell }
+            FArgvSink:= SameText(FCat, TAINT_CAT_CMD) and NoShell[I]
+              and not FShellRx.IsMatch(CallArgText(STORE_PROJECT, Dst.FileId, Dst.DstLine, Dst.DstCol));
             try
               Sum:= EvalSink(S, if FValuesCarry then Group else GroupPlain);
             finally
               FValuesCarry:= False;
+              FArgvSink:= False;
             end;
             Inc(FStats.Hits, Length(Sum.Hits));
             { TAINTDEDUP: every argument row of one call merges into ONE site per rule }
