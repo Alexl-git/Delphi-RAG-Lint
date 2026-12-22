@@ -35,6 +35,7 @@ type
 implementation
 
 uses
+  DLT.Temp,
   System.SysUtils,
   System.Classes,
   System.IOUtils,
@@ -181,7 +182,7 @@ begin
   var Stager: string:= TDLPaths.Repo('build\stage-engine.ps1');
   pRec.Add(ID_STG0, TFile.Exists(Stager), Stager);
   if not TFile.Exists(Stager) then Exit;
-  var Tmp: string:= TPath.Combine(TPath.GetTempPath, 'draglint-stage-' + TGUID.NewGuid.ToString.Replace('{', '').Replace('}', '').Replace('-', ''));
+  var Tmp: string:= TPath.Combine(TDLTemp.NewTestDir('t220psfhelp', 'enginehold'), 'draglint-stage-' + TGUID.NewGuid.ToString.Replace('{', '').Replace('}', '').Replace('-', ''));
   TDirectory.CreateDirectory(Tmp);
   try
     var Fresh: string:= TPath.Combine(Tmp, 'fresh.exe');

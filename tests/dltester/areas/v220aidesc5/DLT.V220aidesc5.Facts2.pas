@@ -174,7 +174,7 @@ end;
 procedure TDLV220Facts2Test.SettingsAreParsedOncePerProcess;
 begin
   var Err: string;
-  var Dir:= TPath.Combine(TPath.GetTempPath, 'dl-v230aicfg-' + TGuid.NewGuid.ToString);
+  var Dir:= TPath.Combine(TDLTemp.NewTestDir('v220aidesc5', 'aicfg'), 'dl-v230aicfg-' + TGuid.NewGuid.ToString);
   TDirectory.CreateDirectory(Dir);
   try
     var P1:= TPath.Combine(Dir, 'a.json');
@@ -201,7 +201,7 @@ end;
 procedure TDLV220Facts2Test.MalformedSettingsGiveOneWarningAndTheDefaultCap;
 begin
   var Err: string;
-  var Path:= TPath.Combine(TPath.GetTempPath, 'dl-v230aicfg-' + TGuid.NewGuid.ToString + '.json');
+  var Path:= TPath.Combine(TDLTemp.NewTestDir('v220aidesc5', 'aicfg'), 'dl-v230aicfg-' + TGuid.NewGuid.ToString + '.json');
   try
     TFile.WriteAllText(Path, '{ "aiDescribe": {"maxFactsBytes": 262144');
     AiSettingsCacheReset;
@@ -229,7 +229,7 @@ end;
 
 procedure TDLV220Facts2Test.AskFactsCapReadsTheSetting;
 begin
-  var Path:= TPath.Combine(TPath.GetTempPath, 'dl-v230aicfg-' + TGuid.NewGuid.ToString + '.json');
+  var Path:= TPath.Combine(TDLTemp.NewTestDir('v220aidesc5', 'aicfg'), 'dl-v230aicfg-' + TGuid.NewGuid.ToString + '.json');
   try
     TFile.WriteAllText(Path, '{"aiDescribe": {"maxFactsBytes": 262144}}');
     AiSettingsCacheReset;
