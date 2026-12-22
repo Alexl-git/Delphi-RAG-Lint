@@ -11,5 +11,11 @@
     <DCCReference Include="uP151Help.pas"><Form>frmP151Help</Form><FormType>dfm</FormType></DCCReference>
     <DCCReference Include="uP151Help2.pas"><Form>frmP151Help2</Form><FormType>dfm</FormType></DCCReference>
     <DCCReference Include="uP151Hooks.pas"/>
+    <DCCReference Include="uP151Late.pas"><Form>frmP151Late</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uP151Late2.pas"><Form>frmP151Late2</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uP151Host.pas"><Form>frmP151Host</Form><FormType>dfm</FormType></DCCReference>
+    <DCCReference Include="uP151LateA.pas"/>
+    <DCCReference Include="uP151LateB.pas"/>
+    <DCCReference Include="uP151LateHooks.pas"/>
   </ItemGroup>
 </Project>

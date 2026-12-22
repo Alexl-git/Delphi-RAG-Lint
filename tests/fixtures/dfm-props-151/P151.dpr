@@ -8,9 +8,16 @@ uses
   uP151Mdi in 'uP151Mdi.pas' {frmP151Mdi},
   uP151Help in 'uP151Help.pas' {frmP151Help},
   uP151Help2 in 'uP151Help2.pas' {frmP151Help2},
-  uP151Hooks in 'uP151Hooks.pas';
+  uP151Hooks in 'uP151Hooks.pas',
+  uP151Late in 'uP151Late.pas' {frmP151Late},
+  uP151Late2 in 'uP151Late2.pas' {frmP151Late2},
+  uP151Host in 'uP151Host.pas' {frmP151Host},
+  uP151LateA in 'uP151LateA.pas',
+  uP151LateB in 'uP151LateB.pas',
+  uP151LateHooks in 'uP151LateHooks.pas';
 begin
   Application.Initialize;
   Application.CreateForm(TfrmP151Main, frmP151Main);
+  Application.CreateForm(TfrmP151Host, frmP151Host);
   Application.Run;
 end.
