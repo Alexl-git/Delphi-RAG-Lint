@@ -3,7 +3,7 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
-## v2.3.0 -- unreleased
+## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.
 
@@ -12,7 +12,7 @@ Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the f
 - Call resolution: a bare call to a routine marked `overload` is picked from the overloads of its own unit AND of the units it uses that are also marked `overload` (Delphi ranks them as one set) -- `IfThen(C, 'a', 'b')` beside an own `IfThen(Boolean, Boolean, Boolean)` now binds System.StrUtils.IfThen; a tie across units is marked ambiguous. A member reached through a library generic instance whose argument is the site's own type parameter (`TComparer<T>.Default.Compare` inside a generic class) binds the member of the generic declaration. Resolver version moves with the 2.3 bump; existing indexes need `index --resolve-only`.
 
 ### Lint
-- `manual-min-max` and `repo-visible-drift` are ON by default (545 rules on by default).
+- `manual-min-max` and `repo-visible-drift` are ON by default (546 rules on by default).
 - `missing-begin-end` no longer reports a one-line `Exit` / `Continue` / `Break` / `raise` body on the same line; `grouped-declaration` no longer counts routine parameters.
 - `string-equality-comparison` skips node-type tags and empty-literal operands.
 - `side-effect-in-short-circuit` names the first real global, field or parameter write as its witness, not an earlier unresolved call.
