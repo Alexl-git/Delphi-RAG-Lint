@@ -580,6 +580,7 @@ uses
   DLT.V230memoex23.MemoChain in 'areas\v230memoex23\DLT.V230memoex23.MemoChain.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
+  DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
   DLT.Area.V220r22c in 'areas\v220r22c\DLT.Area.V220r22c.pas',
   DLT.Area.V220x7 in 'areas\v220x7\DLT.Area.V220x7.pas',
   DLT.Area.V230fpfix23c in 'areas\v230fpfix23c\DLT.Area.V230fpfix23c.pas',

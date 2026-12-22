@@ -120,6 +120,8 @@ type
     procedure ScanSelfWrite(const N: TTSNode; const AProp: string);
     procedure CheckAccessorBody(const ADef: TTSNode);
     function UsesName(const N: TTSNode; const AName: string): Boolean;
+    function HasEarlyExit(const N: TTSNode): Boolean;
+    function IsGuardBound(const AEnd: TTSNode): Boolean;
     procedure CheckLoop(const AFor: TTSNode);
     procedure VisitRoutines(const N: TTSNode);
   public
@@ -740,6 +742,33 @@ begin
     if UsesName(N.NamedChild(I), AName) then Exit(True);
 end;
 
+{ True when the subtree holds an Exit or Break (an early leave of the walk). }
+function TParityRun.HasEarlyExit(const N: TTSNode): Boolean;
+var
+  I: Integer;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  if (N.NodeType = 'identifier') and MatchStr(LowerText(N), ['exit', 'break']) then Exit(True);
+  for I:= 0 to N.NamedChildCount - 1 do
+    if HasEarlyExit(N.NamedChild(I)) then Exit(True);
+end;
+
+{ A named upper-case constant (MAX_DEPTH, DF_RECEIVER_DEPTH) as the upper bound: the project spelling of an iteration cap. }
+function TParityRun.IsGuardBound(const AEnd: TTSNode): Boolean;
+var
+  LText: string;
+  I    : Integer;
+begin
+  Result:= False;
+  if AEnd.IsNull or (AEnd.NodeType <> 'identifier') then Exit;
+  LText:= Trim(NodeStr(AEnd));
+  if Length(LText) < 3 then Exit;
+  for I:= 1 to Length(LText) do
+    if not CharInSet(LText[I], ['A'..'Z', '0'..'9', '_']) then Exit;
+  Result:= True;
+end;
+
 procedure TParityRun.CheckLoop(const AFor: TTSNode);
 var
   Start, Lhs, Body, VarNode: TTSNode;
@@ -760,6 +789,8 @@ begin
         Break;
       end;
   if VarNode.IsNull then Exit;
+  { A bounded walk guard (for G:= 1 to MAX_DEPTH do ... Exit / Break) counts iterations on purpose. }
+  if IsGuardBound(AFor.ChildByField('end')) and HasEarlyExit(Body) then Exit;
   if not UsesName(Body, LowerText(VarNode)) then
     EmitAt(VarNode, 'unused-loop-variable',
       Format('Loop variable "%s" is never used in the loop body', [Trim(NodeStr(VarNode))]), 'hint');

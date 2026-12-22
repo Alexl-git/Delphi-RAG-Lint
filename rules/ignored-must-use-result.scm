@@ -8,8 +8,8 @@
 ; PURE callees only - these routines have effects, so there is no double report) and
 ; stream-read-result-ignored (TStream.Read/Write). Only an unqualified call is judged, so a user
 ; method that happens to share a name (Self.DeleteFile) stays silent.
-; 1.65 RC-C.4: a QUALIFIED statement call is judged too, for a receiver of a dataset or dictionary type: Locate /
-; FindKey / FindField return False when nothing was found, TryGetValue leaves the out value undefined on False.
+; 1.65 RC-C.4: a QUALIFIED statement call is judged too, for a receiver of a dataset type: Locate /
+; FindKey / FindField return False when nothing was found. 2.3 FPFIX23D: TDictionary.TryGetValue is NOT judged (a miss sets the out value to Default(V): the "value or zero" idiom, 41 of 48 self-lint hits).
 ; Seek and Lookup are not listed (no error report to lose).
 ((statement
   (exprCall
@@ -22,8 +22,3 @@
  (#any-of? @m "Locate" "FindKey" "FindField")
  (#declared-type? @recv "(?i)^T\\w*(Query|Table|DataSet|MemTable|ClientDataSet|FDQuery|FDTable|FDMemTable|ADOQuery|ADOTable)$"))
 
-((statement
-  (exprCall
-    entity: (exprDot lhs: (identifier) @recv rhs: (identifier) @m)) @warn)
- (#eq? @m "TryGetValue")
- (#declared-type? @recv "(?i)^T(Object)?Dictionary<"))
