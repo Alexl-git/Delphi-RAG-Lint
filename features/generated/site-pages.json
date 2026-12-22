@@ -8,8 +8,8 @@
     "version": "1.35.1-alpha"
   },
   "features/ai-chart-description.md": {
-    "hash": "901f2f1037ba5016a47abca1c591b0e0f9a073e39fdea955d46dd4013b6d8261",
-    "version": "2.1.0"
+    "hash": "5248bc7c0a55d08ab518c32795d76aa74f237eda39b7341f6f80892db430e605",
+    "version": "2.2.0"
   },
   "features/allow-this-message.md": {
     "hash": "b4f5a4e591acbe4d5652155061fc7b5aeb3f901ce5b81dd460e956d1a13fb55f",
@@ -704,8 +704,8 @@
     "version": "2.1.0"
   },
   "features/installed-layout-v2.md": {
-    "hash": "4ea5384e6c72e015845bd4cdd0c404017cdbfb81847464d2f97e6baafe0c49d6",
-    "version": "2.1.0"
+    "hash": "52fc40af4dc9080ac78d8aca585d778a5ef023581f491eaf9887ed3660a3a025",
+    "version": "2.2.0"
   },
   "features/interface-implementors.md": {
     "hash": "b3959bccc6b01b2473d961e776d2087c293cad7ef521afadbf390f1662b92e33",
@@ -760,8 +760,8 @@
     "version": "2.1.0"
   },
   "features/lint-rules-167.md": {
-    "hash": "e19ec250c5b1eb3d37afbf34b55f33773a90f7c41bdbae9156b9ea45302f4f33",
-    "version": "2.1.0"
+    "hash": "c4d10f2c6ba13892f11dc656d8a71ebf81389d6cdc1371bf383265a1b7f5acde",
+    "version": "2.2.0"
   },
   "features/lint-rules-210-call-order.md": {
     "hash": "b0a181aa58621adbf090216a181e0300060640237332de73b51a4cf4cfcf641b",
@@ -1424,8 +1424,8 @@
     "version": "2.1.0"
   },
   "features/v151-sty-rules.md": {
-    "hash": "5b901e7d18f0ead352da5d10a8335d2719e9045efff2c138d31a8229879ec4fc",
-    "version": "2.1.0"
+    "hash": "506ddc968dd3e582bc420f0ac14aaa88c74dabbecb668e4cb7b2d2aebd36b002",
+    "version": "2.2.0"
   },
   "features/v151-thr-a-rules.md": {
     "hash": "3678f2fdd33e0cea4c2cdf6a947ed0aa8f9f1f057890aaaef9d0c1c0f9137be3",
@@ -1536,8 +1536,8 @@
     "version": "2.0.1"
   },
   "features/v1523-one-file-lint-perf.md": {
-    "hash": "09c163cd1572a3544b698d998141eedc0043aa71e944a6b0ad53c6ed043568ef",
-    "version": "2.1.0"
+    "hash": "ad6d2d7d7bc3031085726aad937cbd33a7df8549260930706b099068eb5e0ae6",
+    "version": "2.2.0"
   },
   "features/v153-symbol-id-reuse.md": {
     "hash": "252150e4a3a990f437b9f092ab15447072075e66619a87bade852c883bebc40b",
