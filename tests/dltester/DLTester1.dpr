@@ -631,7 +631,8 @@ uses
   DLT.Area.V230xres23j in 'areas\v230xres23j\DLT.Area.V230xres23j.pas',
   DLT.V230xres23j.HelperScope in 'areas\v230xres23j\DLT.V230xres23j.HelperScope.pas',
   DLT.Area.V230xres23k in 'areas\v230xres23k\DLT.Area.V230xres23k.pas',
-  DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas';
+  DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
+  DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas';
 
 const
   EXIT_FAILED = 1;

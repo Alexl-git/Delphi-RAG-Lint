@@ -104,6 +104,7 @@ type
       Spelling: string;
       HelpsId : Int64;          // 2.3 XRES23H: a HELPER's helped type as its store resolved it (0 = known by name only)
       Helps   : string;         // 2.3 XRES23J: a HELPER's helped type name, lower case as looked up ('' = not a helper)
+      ImplOnly: Boolean;        // 2.3 XRESHELP23: a HELPER declared in its unit's implementation section
     end;
     { 1.67 COND-ORACLE: one type row of a member lookup chain -- a row of FStores[Store]. A chain can
       cross stores only through a project copy (the overlay store, SetShadow). }
@@ -220,6 +221,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function HelperCands(const ALeaf: string): TArray<TLibCand>;
+    /// <summary>2.3 XRESHELP23: the helpers of the type named ALeaf that are IN SCOPE at a site whose units in scope
+    /// are AVisible -- HelperCands narrowed to the ones the compiler can see there.</summary>
+    /// <param name="ALeaf">The helped type's name (as HelperCands takes it).</param>
+    /// <param name="AVisible">The calling file's units in scope, its uses order kept: for a project copy the list
+    /// starts with the copy's own unit (FileUsesUnits), then System / SysInit last.</param>
+    /// <returns>The helpers in scope; empty when none is.</returns>
+    /// <remarks>A helper is in scope when its unit is named by an entry of AVisible (InUses) the way the compiler
+    /// finds it (ScopeVisible: a namespace-less `Types` is System.Types under namespace System, never
+    /// dxRichEdit.Utils.Types). A helper declared in an IMPLEMENTATION section is visible in its own unit only: a
+    /// library-store one never (a site is a project row, never a library unit), a project copy's (overlay) one only
+    /// when AVisible is that copy's own list (its first entry is the copy's unit).</remarks>
+    function HelpersInScope(const ALeaf: string; const AVisible: TArray<string>): TArray<TLibCand>;
     /// <param name="ATypeText"><!-- drag-lint:auto type -->const string</param>
     /// <param name="ATypeUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
     /// <param name="AHelperUses"><!-- drag-lint:auto type -->const TArray&lt;string&gt;</param>
@@ -2305,10 +2318,23 @@ begin
       C.Sig     := S.Signature;
       C.HelpsId := H.TargetSymbolId;
       C.Helps   := K;
+      C.ImplOnly:= SameText(S.Section, 'implementation');
       Result:= Result + [C];
     end;
   end;
   FHelperTypes.Add(K, Result);
+end;
+
+function TLibraryOracle.HelpersInScope(const ALeaf: string; const AVisible: TArray<string>): TArray<TLibCand>;
+begin
+  Result:= [];
+  var OwnUnit: string:= if Length(AVisible) > 0 then AVisible[0] else '';
+  for var H: TLibCand in HelperCands(ALeaf) do
+  begin
+    var InOwnCopy: Boolean:= (H.Store = FOverlay) and (OwnUnit = H.UnitStem);
+    if InUses(H.UnitStem, AVisible) and ScopeVisible(H.UnitStem, AVisible) and (InOwnCopy or not H.ImplOnly) then
+      Result:= Result + [H];
+  end;
 end;
 
 { A type name no library type answers may still have members: a built-in type's
@@ -2356,7 +2382,7 @@ begin
     if (Pointee <> '') and not Pointee.StartsWith('^') then
       Exit(PickType(Pointee, LibraryUses(Ptrs[0].Store, Ptrs[0].FileId) + [IMPLICIT_ROOT_UNIT, 'sysinit'], ACand, AReason));
   end;
-  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(Leaf), AHelperUses);
+  var Seen: TArray<TLibCand>:= HelpersInScope(Leaf, AHelperUses); { 2.3 XRESHELP23 }
   if Length(Seen) = 1 then
   begin
     ACand  := Seen[0];
@@ -2381,14 +2407,14 @@ var
     var Sig: string:= Trim(Hit.Signature);
     var Eq: Integer:= Pos('=', Sig);
     var StepType: string:= if (Hit.Kind = skConstDecl) and (Eq > 1) then Trim(Copy(Sig, 1, Eq - 1)) else MemberTypeText(Hit);
-    if IsValidIdent(StepType) then Result:= VisibleOf(HelperCands(NormalizeTypeLeaf(StepType)), AVisible);
+    if IsValidIdent(StepType) then Result:= HelpersInScope(NormalizeTypeLeaf(StepType), AVisible);
   end;
 
 begin
   Result:= '';
   var Segs: TArray<string>:= AChain.Split(['.']);
   if (Length(ASeenValues) > 0) or (Length(Segs) > 2) then Exit;
-  var Seen: TArray<TLibCand>:= VisibleOf(HelperCands(NormalizeTypeLeaf(Segs[0])), AVisible);
+  var Seen: TArray<TLibCand>:= HelpersInScope(NormalizeTypeLeaf(Segs[0]), AVisible); { 2.3 XRESHELP23 }
   if (Length(Segs) = 2) and (Length(Seen) = 1) then Seen:= StepHelpers(Seen[0], Trim(Segs[1]));
   if Length(Seen) <> 1 then Exit;
   var Why: string:= '';
@@ -2877,7 +2903,10 @@ begin
   { 2.3 XRES23H: a helper whose store resolved the type it helps helps THAT type only -- ArrayHelper.TArrayHelper
     helps System.Generics.Collections.TArray, never Spring.TArray of the same name. }
   var Seen: TArray<TLibCand>:= [];
-  for var H: TLibCand in VisibleOf(HelperCands(ACand.Name), AVisible) do
+  { 2.3 XRESCHK23 / XRESHELP23: only a helper in scope at the site can hide anything (HelpersInScope) -- one
+    declared in another unit's IMPLEMENTATION section never does (dxXMLReader.TEncodingHelper.Convert never
+    hides TEncoding.Convert), a project copy's one only inside the copy (dxRibbon.TdxBarItemControlHelper). }
+  for var H: TLibCand in HelpersInScope(ACand.Name, AVisible) do
     if (H.HelpsId = 0) or (H.Store <> ACand.Store) or (TArray.IndexOf<Int64>(ACand.Ids, H.HelpsId) >= 0) then
       Seen:= Seen + [H];
   var Declares: Integer:= -1;
