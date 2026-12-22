@@ -263,6 +263,7 @@
   "form-resource-missing": {},
   "format-argument-count": {"cwe": ["CWE-685"], "cert": ["EXP37-C"]},
   "format-specifier-type-mismatch": {"cwe": ["CWE-686"], "cert": ["EXP37-C"]},
+  "format-specifier-invalid": {"cwe": ["CWE-686"], "cert": ["EXP37-C"]},
   "format-string-not-formatted": {},
   "free-of-owned-item": {"cwe": ["CWE-415"], "cert": ["MEM30-C"], "weak": ["MEM30-C"]},
   "free-of-parameter": {"cwe": ["CWE-416"], "weak": ["CWE-416"]},

@@ -774,10 +774,10 @@ type
       /// </remarks>
       class function CheckLoopAtMostOnce(const AFile: string): TArray<TLintFinding>;
       /// <summary>Checks a Format('literal', [literals]) call for two faults: the conversion
-      /// specifier count not matching the argument count (format-argument-count), and a literal
+      /// specifier count not matching the argument count (format-argument-count), a malformed conversion in the literal (format-specifier-invalid: %q, a trailing %, %-, %.d), and a literal
       /// argument whose type is incompatible with its specifier family (format-specifier-type-mismatch).</summary>
       /// <param name="AFile">Path to the .pas source file to analyse.</param>
-      /// <returns>Findings tagged 'format-argument-count' and/or 'format-specifier-type-mismatch'.</returns>
+      /// <returns>Findings tagged 'format-argument-count', 'format-specifier-type-mismatch' and/or 'format-specifier-invalid'.</returns>
       /// <remarks>
       /// Severity error. Requires a literalString format + exprBrackets argument array;
       /// skips silently otherwise. Variable arguments are not type-checked. Pure AST; no DB.
@@ -8943,7 +8943,97 @@ var
     end;
   end;
 
-  procedure Visit(const N: TTSNode);  // dl:ok deep-nesting@e3cf, cognitive-complexity@e58f -- REVIEWED 2026-11-21 SLZ-S04: measured 68 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  { 2.3 FMTSPEC23: the first malformed conversion in a Format literal, or ''. Same literal decoding
+    as SpecKinds (outer quotes, %% escapes); grammar %[N:][-][width|*][.prec|.*]type, type one of
+    d u e f g n m p s x (any case). A literal built with '' escapes inside or with #nn pieces is
+    not decoded here (returns '': better silent than wrong). }
+  function BadSpec(const ALit: string): string;
+  const
+    TYPES = ['d', 'D', 'u', 'U', 'e', 'E', 'f', 'F', 'g', 'G', 'n', 'N', 'm', 'M', 'p', 'P', 's', 'S', 'x', 'X'];
+  var
+    Body: string ;
+    I, J: Integer;
+  begin
+    Result:= '';
+    Body:= ALit;
+    if (Length(Body) < 2) or (Body[1] <> '''') or (Body[Length(Body)] <> '''') then Exit;
+    Body:= Copy(Body, 2, Length(Body) - 2);
+    if StringReplace(Body, '''''', '', [rfReplaceAll]).Contains('''') then Exit;
+    Body:= StringReplace(Body, '''''', '''', [rfReplaceAll]);
+    I:= 1;
+    while I <= Length(Body) do
+    begin
+      if Body[I] <> '%' then
+      begin
+        Inc(I);
+        Continue;
+      end;
+      J:= I + 1;
+      if (J <= Length(Body)) and (Body[J] = '%') then
+      begin
+        I:= J + 1;
+        Continue;
+      end;
+      while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
+      if (J > I + 1) and (J <= Length(Body)) and (Body[J] = ':') then Inc(J) else J:= I + 1; { %N: argument index }
+      if (J <= Length(Body)) and (Body[J] = '-') then Inc(J);
+      if (J <= Length(Body)) and (Body[J] = '*') then Inc(J)
+      else while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J);
+      if (J <= Length(Body)) and (Body[J] = '.') then
+      begin
+        Inc(J);
+        if (J <= Length(Body)) and (Body[J] = '*') then Inc(J)
+        else if (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) then
+          while (J <= Length(Body)) and CharInSet(Body[J], ['0'..'9']) do Inc(J)
+        else Exit(Copy(Body, I, J - I + 1));  { '.' with no precision }
+      end;
+      if (J > Length(Body)) or (not CharInSet(Body[J], TYPES)) then Exit(Copy(Body, I, J - I + 1));
+      I:= J + 1;
+    end;
+  end;
+
+  { 2.3 FMTSPEC23: Format/WideFormat(fmt, ...) and FmtStr(res, fmt, ...) with a malformed literal. }
+  procedure CheckSpecValid(const ACall, AEnt: TTSNode);
+  var
+    AI : Integer;
+    Fmt: TTSNode;
+    Bad: string ;
+    P  : TTSPoint;
+    F  : TLintFinding;
+  begin
+    if AEnt.IsNull or (AEnt.NodeType <> 'identifier') then Exit;
+    AI:= -1;
+    if SameText(NodeStr(AEnt), 'Format') or SameText(NodeStr(AEnt), 'WideFormat') then AI:= 0
+    else if SameText(NodeStr(AEnt), 'FmtStr') then AI:= 1;
+    if AI < 0 then Exit;
+    if ACall.ChildByField('args').IsNull or (ACall.ChildByField('args').NamedChildCount <= AI) then Exit;
+    Fmt:= ACall.ChildByField('args').NamedChild(AI);
+    if Fmt.NodeType <> 'literalString' then Exit;
+    Bad:= BadSpec(NodeStr(Fmt));
+    if Bad = '' then Exit;
+    P:= Fmt.StartPoint;
+    F:= Default(TLintFinding);
+    F.RuleId  := 'format-specifier-invalid';
+    F.Severity:= 'error';
+    F.Message := Format('Format string has an invalid specifier "%s" -- Format raises EConvertError at run time.', [Bad]);
+    F.FilePath:= AFile;
+    F.StartLine:= Integer(P.Row   ) + 1;
+    F.StartCol := TAstParseCache.CharCol(AFile, P);
+    F.EndLine:= F.StartLine;
+    F.EndCol := F.StartCol + 1;
+    Findings.Add(F);
+  end;
+
+  procedure WalkSpec(const N: TTSNode);
+  var
+    I: Integer;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'exprCall' then CheckSpecValid(N, N.ChildByField('entity'));
+    for I:= 0 to N.NamedChildCount - 1 do WalkSpec(N.NamedChild(I));
+  end;
+
+  procedure Visit(const N: TTSNode);  // dl:ok deep-nesting@e3cf, cognitive-complexity@9e86 -- REVIEWED 2026-12-22 FMTSPEC23: re-measured 69 (max 65) after the nested format-specifier-invalid checker was added; design-level finding (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     I, J, AI                 : Integer ;
     Ent, Args, Fmt, Arr, Elem: TTSNode ;
@@ -9040,6 +9130,7 @@ begin
   try
 
     Visit(PF.Tree.RootNode);
+    WalkSpec(PF.Tree.RootNode);
     Result:= Findings.ToArray;
   finally
     Findings.Free;

@@ -263,6 +263,7 @@
   "form-resource-missing": {"type": "reliability"},
   "format-argument-count": {"type": "reliability"},
   "format-specifier-type-mismatch": {"type": "reliability"},
+  "format-specifier-invalid": {"type": "reliability"},
   "format-string-not-formatted": {"type": "reliability"},
   "free-of-owned-item": {"type": "reliability"},
   "free-of-parameter": {"type": "reliability"},
