@@ -204,9 +204,14 @@ const
   NODE_ASSIGNMENT = 'assignment';
   FIELD_LHS = 'lhs';
   { a receiver the rule follows: a name or a dotted chain of names }
+  { rray[1..2] of Byte (a byte-order overlay view of a scalar) }
+  BYTE_ARRAY = '^array\s*\[\s*(\d+)\s*\.\.\s*(\d+)\s*\]\s*of\s+(Byte|AnsiChar|ShortInt)$';
+  SCALAR2: array[0..3] of string = ('Word', 'SmallInt', 'UInt16', 'Int16');
+  SCALAR4: array[0..8] of string = ('Integer', 'Cardinal', 'LongInt', 'LongWord', 'Single', 'DWORD', 'UInt32', 'Int32', 'Float32');
+  SCALAR8: array[0..6] of string = ('Int64', 'UInt64', 'Double', 'Currency', 'Comp', 'TDateTime', 'Float64');
   PLAIN_CHAIN = '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$';
   CANDIDATE_SQL = 'SELECT r.kind, r.start_line, r.start_col, r.receiver_text, r.access_mode, r.enclosing_symbol_id, ' +
-    's.parent_id, x.variant_path, r.name_text FROM refs r JOIN symbol_extras x ON x.symbol_id = r.symbol_id ' +
+    's.parent_id, x.variant_path, r.name_text, s.signature FROM refs r JOIN symbol_extras x ON x.symbol_id = r.symbol_id ' +
     'AND x.variant_path IS NOT NULL AND x.variant_path <> '''' JOIN symbols s ON s.id = r.symbol_id ' +
     'WHERE r.file_id = :f AND r.enclosing_symbol_id IS NOT NULL';
   ROUTINE_SQL = 'SELECT r.kind, r.start_line, r.start_col, r.name_text, r.receiver_text, s.kind, s.parent_id ' +
@@ -225,11 +230,13 @@ type
     Field    : string;
     { access mode '?': an element access V.B[I] -- a write on the left of an assignment, else a read }
     Element  : Boolean;
+    { declared type text of the field: the byte-order overlay test reads it }
+    Sig      : string;
   end;
 
   { One row of CANDIDATE_SQL. }
   TVrpRow = record
-    Kind, Receiver, Mode, Path, Field: string;
+    Kind, Receiver, Mode, Path, Field, Sig: string;
     Line, Col: Integer;
     Enclosing, Parent: Int64;
   end;
@@ -304,6 +311,37 @@ begin
   Result:= TryStrToInt(AStep, Value);
 end;
 
+{ Byte count of an `array[a..b] of Byte` type text, 0 when AText is not one. }
+function ByteArrayLength(const AText: string): Integer;
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(AText, BYTE_ARRAY, [roIgnoreCase]);
+  Result:= if M.Success then StrToIntDef(M.Groups[2].Value, 0) - StrToIntDef(M.Groups[1].Value, 0) + 1 else 0;
+end;
+
+{ Storage size of a scalar type text, 0 when it is not a known scalar. }
+function ScalarSize(const AText: string): Integer;
+begin
+  Result:= 0;
+  if MatchText(AText, SCALAR2) then Result:= 2
+  else if MatchText(AText, SCALAR4) then Result:= 4
+  else if MatchText(AText, SCALAR8) then Result:= 8;
+end;
+
+{ The deliberate byte-order idiom: one field is a byte array, the other a scalar of exactly that many bytes
+  (TWordBytes / TDoubleBytes). Reading the scalar after the bytes were written is the point of the overlay. }
+function IsByteOverlay(const A, B: TVrpEvent): Boolean;
+begin
+  Result:= ((ByteArrayLength(A.Sig) > 0) and (ByteArrayLength(A.Sig) = ScalarSize(B.Sig))) or
+    ((ByteArrayLength(B.Sig) > 0) and (ByteArrayLength(B.Sig) = ScalarSize(A.Sig)));
+end;
+
+{ Two events touch overlapping branches and the overlap is not the byte-order idiom. }
+function Overlays(const A, B: TVrpEvent): Boolean;
+begin
+  Result:= TV166VariantPunningRules.BranchesOverlap(A.Path, B.Path) and not IsByteOverlay(A, B);
+end;
 function SpotKey(ABlock, AItem: Integer): Int64;
 begin
   Result:= (Int64(ABlock) shl ITEM_SHIFT) or AItem;
@@ -373,6 +411,7 @@ begin
       Row.Parent   := Query.Fields[6].AsLargeInt;
       Row.Path     := Query.Fields[7].AsString;
       Row.Field    := Query.Fields[8].AsString;
+      Row.Sig      := Query.Fields[9].AsString;
       List.Add(Row);
       Query.Next;
     end;
@@ -427,7 +466,7 @@ begin
   for W in AGroup.Events do
     if W.Kind in [vkWrite, vkReadWrite] then
       for R in AGroup.Events do
-        if (R.Kind in [vkRead, vkReadWrite]) and TV166VariantPunningRules.BranchesOverlap(W.Path, R.Path) then Exit(True);
+        if (R.Kind in [vkRead, vkReadWrite]) and Overlays(W, R) then Exit(True);
 end;
 
 { The innermost routine body of AProcs that holds ALine. }
@@ -536,7 +575,7 @@ begin
         vkWrite: Writes:= True;
       else
         begin
-          if TV166VariantPunningRules.BranchesOverlap(FEvents[AWrite].Path, FEvents[E].Path) and not FHit.ContainsKey(E) then
+          if Overlays(FEvents[AWrite], FEvents[E]) and not FHit.ContainsKey(E) then
             FHit.Add(E, AWrite);
           Writes:= Writes or (FEvents[E].Kind = vkReadWrite);
         end;
@@ -635,6 +674,7 @@ begin
       Event.Col  := Row.Col;
       Event.Path := Row.Path;
       Event.Field:= Row.Field;
+      Event.Sig  := Row.Sig;
       if Row.Kind = KIND_MEMBER then
       begin
         if not FChain.IsMatch(Row.Receiver) then Continue;

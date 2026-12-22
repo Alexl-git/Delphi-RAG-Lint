@@ -85,7 +85,7 @@ begin
   T.B[2] := Byte(AValue shr 16);
   T.B[3] := Byte(AValue shr 8);
   T.B[4] := Byte(AValue);
-  Result := T.Value;   // FIRE
+  Result := T.Value;   { byte-order overlay (Integer over 4 bytes): silent since 2.3 }
 end;
 
 function LoopPun(ACount: Integer): Integer;
@@ -138,7 +138,7 @@ var
   X: Byte;
 begin
   T.Value := 0;
-  X := T.B[1];   // FIRE
+  X := T.B[1];   { byte-order overlay: silent since 2.3 }
   Result := T.Value + X;
 end;
 
