@@ -15,7 +15,7 @@
 > [Issue](https://github.com/Alexl-git/Delphi-RAG-Lint/issues) with ideas, bugs,
 > or "I wish it could...".
 
-A Delphi code index + linter + refactorer (731 lint rules, 543 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
+A Delphi code index + linter + refactorer (732 lint rules, 543 on by default, 166 auto-fixable) that AI assistants and the IDE query instead of grepping.
 Pure Object Pascal at runtime -- no Python, Node, or Rust. No cloud AI.
 
 **Use it as:** CLI tool &middot; LSP server (Zed / VS Code) &middot; MCP server (Claude / Cursor) &middot; RAD Studio 13 plugin.
@@ -1180,7 +1180,7 @@ Win64 build.
 
 #### Lint
 
-**731 rules across 22 categories -- 576 built-in + 155 external `.scm`, 543
+**732 rules across 22 categories -- 577 built-in + 155 external `.scm`, 543
 enabled by default, 166 with an auto-fix.**
 
 | Command | What it does | Notable flags |
@@ -1504,10 +1504,10 @@ CLI-only verbs).
 | `datamodule_split_plan` | How a data module would split into smaller ones, plan only (2.1); `name`, `threshold`: the JSON of `datamodule split --plan --json` |
 | `datamodule_split_preview` | Preview moving one part of a data module into a new module (plan only, never applies; 2.2); `name`, `part`, `project`, `threshold`: the refactor-preview/1 JSON of `datamodule split --part N --preview-json` |
 
-### Lint rule pack (731 rules)
+### Lint rule pack (732 rules)
 
 Run `drag-lint rules` for the authoritative, always-current catalog (built-in +
-external `.scm`). Today: **731 rules across 22 categories -- 576
+external `.scm`). Today: **732 rules across 22 categories -- 577
 built-in and 155 external `.scm`, 543 enabled by default, and 161 with an
 auto-fix.** The table below is a small sample of the built-in rules:
 

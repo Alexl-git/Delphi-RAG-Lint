@@ -1,6 +1,6 @@
 # Text, message and nil-test rules: calls and tests that do nothing
 
-Seven lint rules for code that compiles cleanly and has no effect, or the wrong one. Each one reads the syntax tree and
+Eight lint rules for code that compiles cleanly and has no effect, or the wrong one. Each one reads the syntax tree and
 reports only what it can prove; when a type, a class or a constant is unknown, it stays silent. An index (`--db`) proves
 more, none of the rules requires it.
 
@@ -18,6 +18,7 @@ drag-lint lint-all --db <project.sqlite> --rule duplicate-dictionary-key,replace
 | `argument-exception-unknown-parameter` | warning | **OFF** | - | no |
 | `nil-check-wrong-variable` | warning | **OFF** | CWE-476 | no |
 | `nested-comment-marker` | warning | **OFF** | - | no |
+| `nil-test-does-not-leave` | warning | **OFF** | CWE-476 | no |
 
 The rules that are OFF found nothing in the 18 000 source files they were measured on, so there is no measured share of
 true hits yet. Turn them on for new code, or with `--rule`.
@@ -89,6 +90,29 @@ compiler says nothing. The rule reports a comment that follows code on its line,
 kind (`{ .. *)`), and that swallowed a statement.
 
 Silent for a block that was commented out on purpose and for comment styles that repeat the opening marker on every line.
+
+## nil-test-does-not-leave
+
+```
+if X = nil then Log('x is nil');   // tested, not handled
+X.Run;                             // still runs with nil
+```
+
+A reference is tested for nil (`X = nil`, `nil = X`, `not Assigned(X)`), the `if` has no `else`, and its branch does not
+handle the nil: it does not leave (`Exit`, `raise`, `Abort`, `Break`, `Continue`, `goto`, a `Raise..` or `Throw..` helper,
+`Assert(False)`), does not assign X, does not pass X to a call (a `var` or `out` parameter may set it) and does not call a
+routine of the same unit that assigns X (a lazy `if FList = nil then CreateList;`) or always raises (a `Refuse(..)`
+helper whose body is `raise E.Create(..)`), and, for a dotted X such as
+`Pages.ActivePage`, does not reach another member of its holder (`Pages.SelectNextPage(True)` may set it). A later statement of the same block
+then dereferences X. The message names the line of that dereference.
+
+Silent when a statement in between assigns X, passes it to a call or tests it again, when the only member reached is
+`Free` or `DisposeOf` (both accept nil), and when the condition holds more than the one test. A use that comes before
+the test is `nil-check-after-dereference`.
+
+Measured on about 2 800 units (two application trees, their third-party sources and drag-lint itself): no finding is
+left. The four it first reported were all handled after all (a helper that always raises, a `Throw..` helper, a lazy
+`Start` of a generic class, a member of the holder) and are silent now.
 
 ## Covered by another rule
 
