@@ -802,6 +802,9 @@ type
     { 151 PF: GetUnitUsesForFile per DECLARING file, read once per pass -- BindExternally's
       DeclUses read it per library-typed receiver (21015 reads, 11.4 s of a CLIENT resolve). }
     FDeclFileUses: TDictionary<Int64, TArray<TUnitUse>>;
+    { 2.3 XRES23K: LibraryTypeLaterInUses per (file, project type) -- a type resolves per mention, the uses list
+      and the oracle answer are the same for every mention in one file. }
+    FLaterLibType: TDictionary<string, Boolean>;
     { 1.69 PERF-INDEX3: SiteUsesInOrder's one-file cache (241k calls on DL, refs arrive file by file) --
       the head (System, SysInit, interface uses), the implementation uses with their start lines, whether
       those lines ascend (then the visible set is a prefix), and the last answer with its prefix length. }
@@ -1355,6 +1358,21 @@ type
     /// <returns>True when the unit that wins is a library unit or a project copy; False when it is a project unit, the
     /// site's own unit declares a type of the name, or no unit in scope declares it.</returns>
     function LibraryTypeInScope(const ACallRef: TReference; const AHeadLc: string): Boolean;
+    /// <summary>2.3 XRES23K: the one project type a name resolves to in a file is HIDDEN there by a library type --
+    /// Delphi's uses order: a type of the same name declared in a library unit listed AFTER the project type's unit
+    /// wins (Spring4D's Spring.Comparers.TComparer before System.Generics.Defaults is the RTL TComparer); a unit
+    /// qualifier that is not the project type's unit names another type (`System.Generics.Defaults.TComparer`).</summary>
+    /// <param name="ACandId">The project type ResolveTypeNameToSymbol picked.</param>
+    /// <param name="AFileId">The file the type text is read in (an include reads its host's uses).</param>
+    /// <param name="AQual">The qualifier written before the name, or ''.</param>
+    /// <returns>True when the library type (or another unit's) wins; False when the project type stays: the file's own
+    /// unit declares it (unqualified, or qualified by that unit), it is nested, no library store is open, or no later
+    /// library unit declares the name.</returns>
+    /// <remarks>The file's interface and implementation uses are read in that order without the site line, so a
+    /// library unit in the implementation uses after an interface-used project unit hides it everywhere (a decline,
+    /// never a wrong pick). Only a library type of the same arity hides (TList&lt;T&gt; and TList are two names), and only one the
+    /// oracle sees from outside its unit (BindTypeName). Cached per file and type (FLaterLibType).</remarks>
+    function LibraryTypeLaterInUses(ACandId, AFileId: Int64; const AQual: string): Boolean;
     /// <summary>1.67 COPYBIND-167: drops from AMatches[AFrom..] every routine declared in a COND-SEL
     /// project copy, when at least one candidate there is declared OUTSIDE the copies.</summary>
     /// <param name="AMatches">The routine candidates of one bare name; edited in place.</param>
@@ -6460,6 +6478,7 @@ begin
   FReceiverStats  := Default(TReceiverStats);
   FFileUses  := TDictionary<Int64, TArray<string>>.Create;
   FDeclFileUses:= TDictionary<Int64, TArray<TUnitUse>>.Create;
+  FLaterLibType:= TDictionary<string, Boolean>.Create;
   FSiteUsesFile:= -1; { 1.69 PERF-INDEX3: no file cached yet }
   FDprUses   := [];
   FDprLoaded := False;
@@ -6588,6 +6607,7 @@ begin
   FLibTypeHelpers.Free;
   FFileUses.Free;
   FDeclFileUses.Free;
+  FLaterLibType.Free;
   FOracle.Free;
   FRows.Ancestors     .Free;
   FRows.Symbols       .Free;
@@ -7153,7 +7173,7 @@ begin
     Result:= 0;
 end;
 
-function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf, cyclomatic-complexity@00ea -- REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (36): 1.71 added the unit-scope and last-used-unit steps of the uses order to the one resolution ladder; a split would pass the candidate list and scope state between halves
+function TCallResolver.ResolveTypeNameToSymbol(const ATypeText: string; ADeclFileId: Int64; AGenericHead: Boolean): Int64;  // dl:ok boolean-flag-parameter@eedf, cyclomatic-complexity@a725 -- REVIEWED 2026-12-21 v230 XRES23K: (39) + one rung after the pick, the uses-order hide (LibraryTypeLaterInUses holds the logic); REVIEWED 2026-12-06 PTR167: AGenericHead tells a head the caller stripped from a generic text (OwnIndexedElementText, the generic-alias head in BindExternally) from a text as written -- the same site-genericity fact FullDeclOverForward / CopyArityMismatch take; a split would copy the 170-line resolution body or need the same flag inside; REVIEWED 2026-12-20 v200 SELFLINT: cyclomatic-complexity (36): 1.71 added the unit-scope and last-used-unit steps of the uses order to the one resolution ladder; a split would pass the candidate list and scope state between halves
 var
   N    : string        ;
   Cands: TList<TSymbol>;
@@ -7399,6 +7419,9 @@ begin
     Result:= FullDeclOverForward(Cands, ADeclFileId, True, LtPos > 0); // 149-RB1: a forward is not a second type
     if Result = 0 then Result:= PickShadowingType(Cands, ADeclFileId, Qual);
   end;
+  { 2.3 XRES23K: the in-scope project type is hidden by a library unit used after its unit (Spring.Comparers'
+    TComparer<T> before System.Generics.Defaults), or by a qualifier naming another unit. }
+  if (InScopeCount > 0) and (Result > 0) and LibraryTypeLaterInUses(Result, ADeclFileId, Qual) then Result:= 0;
   finally
     Kept.Free;
   end;
@@ -13515,10 +13538,35 @@ var
   { 2.2 X8: `Base<Args>(..)` names a TYPE: a project generic of the name, else a name that reads as a type
     (CastHeadReadsAsType) and is no project routine or value -- a generic FUNCTION call `Make<T>(X)` is no cast. }
   function GenericCastNamesType(const ASite: TReference; const ABase, AArgs: string): Boolean;
+
+    { 2.3 XRES23K: the name is a project TYPE only, and the site sees none of them -- each is another unit's
+      implementation-section type (Spring.Comparers' private `IEqualityComparer` record), out of scope, or hidden
+      by a library unit used after its unit. }
+    function OnlyHiddenProjectTypes: Boolean;
+    var
+      Cands  : TList<TSymbol>;
+      ClassId: Int64;
+    begin
+      var Lc: string:= LowerCase(ABase);
+      if not FNameToCands.TryGetValue(Lc, Cands) or FNameToUnitValues.ContainsKey(Lc) or FNameToRoutines.ContainsKey(Lc)
+         or FNameToEnumValues.ContainsKey(Lc) then Exit(False);
+      if (ASite.EnclosingSymbolId > 0) and (RoutineDeclaresName(ASite, ABase)
+         or EnclosingClassChainDeclares(ASite.EnclosingSymbolId, ABase, ClassId)) then Exit(False);
+      for var C: TSymbol in Cands do
+      begin
+        var S: TSymbol:= SymbolById(C.Id);
+        if CandInScope(ASite.FileId, S.FileId)
+           and (DeclInRefUnit(S.FileId, ASite.FileId) or not SameText(S.Section, 'implementation'))
+           and not LibraryTypeLaterInUses(S.Id, ASite.FileId, '') then Exit(False);
+      end;
+      Result:= True;
+    end;
+
   begin
     Result:= ResolveTypeNameToSymbol(ABase + AArgs, ASite.FileId) > 0;
     if not Result then
-      Result:= CastHeadReadsAsType(ABase) and (ABase.Contains('.') or not ProjectDeclaresBare(ASite, ABase));
+      Result:= CastHeadReadsAsType(ABase) and (ABase.Contains('.') or not ProjectDeclaresBare(ASite, ABase)
+        or OnlyHiddenProjectTypes);
   end;
 
 begin
@@ -13712,6 +13760,10 @@ begin
     Result:= ResolveTypeNameToSymbol(GenBase + GenArgs, ACallRef.FileId); { 1.67 COPYBIND-167: with its arguments, so the GENERIC type answers (CopyArityMismatch) }
     AText.Text:= NormalizeTypeLeaf(GenBase);
     if Result = 0 then AText.Args:= GenArgs;
+    { 2.3 XRES23K: a unit qualifier that ruled the project type out (`System.Generics.Defaults.TComparer<T>` in the
+      unit declaring its own TComparer) stays on the text, or the bare leaf finds that project type again }
+    if (Result = 0) and GenBase.Contains('.') and (ResolveTypeNameToSymbol(AText.Text + GenArgs, ACallRef.FileId) > 0) then
+      AText.Text:= Trim(GenBase);
     Exit;
   end;
 
@@ -15939,6 +15991,64 @@ begin
     if not FCopyFiles.ContainsKey(S.FileId) then Exit(True);
 end;
 
+function TCallResolver.LibraryTypeLaterInUses(ACandId, AFileId: Int64; const AQual: string): Boolean;
+const
+  UNIT_KEY = 'unit:'; { FLaterLibType also caches whether the project compiles a unit of the name }
+begin
+  Result:= False;
+  var Cand: TSymbol:= SymbolById(ACandId);
+  var Host: Int64:= RefUnitFile(AFileId);
+  if (Cand.Id <= 0) or (Length(FExtraStores) = 0) then Exit;
+  var Stem: string:= ChangeFileExt(ExtractFileName(FStore.GetFilePath(Cand.FileId)), '');
+  if not SameText(Cand.QualifiedName, Stem + '.' + Cand.Name) then Exit; { nested: visible by its bare name in its class }
+  { the qualifier names the unit, the file's own included (`System.Generics.Defaults.TComparer<T>` in Spring.Comparers) }
+  if AQual <> '' then Exit(not (SameText(Stem, AQual) or EndsText('.' + AQual, Stem)));
+  { the file's own unit declares it; or an alias of the library type of its own name IS that type (Spring's
+    `TValue = Rtti.TValue`) }
+  if DeclInRefUnit(Cand.FileId, AFileId)
+     or ((Cand.Kind = skTypeAlias) and SameText(NormalizeTypeLeaf(Cand.Signature), Cand.Name)) then Exit;
+  var Key: string:= IntToStr(Host) + ':' + IntToStr(ACandId);
+  if FLaterLibType.TryGetValue(Key, Result) then Exit;
+  var UsesList: TArray<TUnitUse>;
+  if not FDeclFileUses.TryGetValue(Host, UsesList) then
+  begin
+    UsesList:= FStore.GetUnitUsesForFile(Host);
+    FDeclFileUses.Add(Host, UsesList);
+  end;
+  var Gen: Integer:= if Trim(Cand.GenericParams) <> '' then 1 else 0; { TList<T> and TList are two names: only the same arity hides }
+  var After: Boolean:= False;
+  for var Impl: Boolean in [False, True] do { interface (or program) uses first, then the implementation uses }
+    for var U: TUnitUse in UsesList do
+      if (U.Section = uusImplementation) = Impl then
+        if SameText(U.UnitName, Stem) or EndsText('.' + U.UnitName, Stem) then After:= True
+        else if After and not Result then
+        begin
+          { a unit the project compiles itself is the project's, whatever a library index of the same sources says
+            (ORM3 CLIENT: Spring4D and EurekaLog are in the platform library AND in the project) -- its types are
+            candidates already }
+          var Lc: string:= LowerCase(U.UnitName);
+          var InProject: Boolean;
+          if not FLaterLibType.TryGetValue(UNIT_KEY + Lc, InProject) then
+          begin
+            InProject:= False;
+            for var S: TSymbol in FStore.FindSymbolsByNameAnyCase(U.UnitName) do
+              InProject:= InProject or (S.Kind = skUnit); { one unit row or several (copies): the project's }
+            FLaterLibType.Add(UNIT_KEY + Lc, InProject);
+          end;
+          var Hider: string:= '';
+          if not InProject then Hider:= FOracle.BindTypeName(Cand.Name, Gen, [Lc], nil, U.UnitName);
+          Result:= Hider <> '';
+          { a library alias of the project type itself names the same type (the library's Spring.Collections
+            `IEnumerable = Spring.IEnumerable`, ORM3 CLIENT indexes Spring but not Spring.Collections) }
+          if Result then
+            for var Store: ISymbolStore in FExtraStores do
+              for var S: TSymbol in Store.FindSymbolsByNameAnyCase(Cand.Name) do
+                if (S.Kind = skTypeAlias) and SameText(S.QualifiedName, Hider)
+                   and (SameText(Trim(S.Signature), Cand.QualifiedName) or SameText(Trim(S.Signature), Cand.Name)) then
+                  Result:= False;
+        end;
+  FLaterLibType.Add(Key, Result);
+end;
 function TCallResolver.LibraryTypeInScope(const ACallRef: TReference; const AHeadLc: string): Boolean;
 var
   Cands: TList<TSymbol>;
@@ -18815,7 +18925,7 @@ begin
            or SameText(ACallRef.Kind, REF_KIND_REC_FIELD) or SameText(ACallRef.Kind, REF_KIND_INDEX_ACCESS) then ekMemberAccess else ekCall;
   ProjId:= 0;
   if AText.Text <> '' then
-    ProjId:= if (ATypeId > 0) and (AText.Pending = '') then ATypeId else ResolveTypeNameToSymbol(AText.Text, ACallRef.FileId)
+    ProjId:= if (ATypeId > 0) and (AText.Pending = '') then ATypeId else ResolveTypeNameToSymbol(AText.Text + AText.Args, ACallRef.FileId) { 2.3 XRES23K: with its arguments, a generic text never takes a non-generic guess }
   else if ATypeId > 0 then
     ProjId:= ATypeId; // Self, a with target
   { 1.67 COPYBIND-167: a type of a COND-SEL project copy is the LIBRARY's -- before 1.67 it was never a

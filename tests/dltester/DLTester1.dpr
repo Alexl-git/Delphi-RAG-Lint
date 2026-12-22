@@ -629,7 +629,9 @@ uses
   DLT.V230xres23e.Chains in 'areas\v230xres23e\DLT.V230xres23e.Chains.pas',
   DLT.V230xres23e.LibHelpers in 'areas\v230xres23e\DLT.V230xres23e.LibHelpers.pas',
   DLT.Area.V230xres23j in 'areas\v230xres23j\DLT.Area.V230xres23j.pas',
-  DLT.V230xres23j.HelperScope in 'areas\v230xres23j\DLT.V230xres23j.HelperScope.pas';
+  DLT.V230xres23j.HelperScope in 'areas\v230xres23j\DLT.V230xres23j.HelperScope.pas',
+  DLT.Area.V230xres23k in 'areas\v230xres23k\DLT.Area.V230xres23k.pas',
+  DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas';
 
 const
   EXIT_FAILED = 1;
