@@ -708,6 +708,8 @@ uses
   DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas',
   DLT.Area.V230testrefs23 in 'areas\v230testrefs23\DLT.Area.V230testrefs23.pas',
   DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas';
+  DLT.Area.V230debtriage23 in 'areas\v230debtriage23\DLT.Area.V230debtriage23.pas',
+  DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas';
 
 const
   EXIT_FAILED = 1;

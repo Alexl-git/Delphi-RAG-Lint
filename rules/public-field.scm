@@ -8,8 +8,16 @@
 ; node's leading keyword -- hence the #not-match? on the whole declClass text.
 ; Legacy 'object' types stay flagged; they are class-like.
 ; Pinned by tests\autotest\run_public_field_records.ps1.
+; FORM DESCENDANTS EXCLUDED (2026-12-21, DEBTRIAGE23, ORM3 SERVER sample: 7 of 20 findings):
+; the IDE form template ships a public { Public declarations } section that holds the
+; form's cross-form state, and the designer never offers a property wizard for it. A class whose
+; ancestor list NAMES TForm / TCustomForm / TFrame / TCustomFrame / TDataModule (optionally unit-qualified,
+; before any further ancestor or interface) is skipped. A form that derives from an intermediate base form is
+; still flagged: the ancestor is not readable from the declaration alone.
+; Pinned by DLTester area v230debtriage23.
 ((declClass
   (declSection
     (kPublic)
     (declField name: (identifier) @warn))) @cls
-  (#not-match? @cls "(?i)^(packed\\s+)?record\\b"))
+  (#not-match? @cls "(?i)^(packed\\s+)?record\\b")
+  (#not-match? @cls "(?i)^class\\s*\\(\\s*(Vcl\\.Forms\\.|FMX\\.Forms\\.|Forms\\.|Vcl\\.Controls\\.)?(TForm|TCustomForm|TFrame|TCustomFrame|TDataModule)\\s*[,)]"))
