@@ -183,6 +183,7 @@ contains
   DragLint.Plugin.ExtractConstSpec in 'DragLint.Plugin.ExtractConstSpec.pas',
   DragLint.Plugin.MoveMemberSpec in 'DragLint.Plugin.MoveMemberSpec.pas',
   DragLint.Plugin.Cmd.MoveMember in 'DragLint.Plugin.Cmd.MoveMember.pas',
+  DragLint.Plugin.CmdQuote in 'DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.RefactorDialogModel in 'DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.RefactorDialog in 'DragLint.Plugin.RefactorDialog.pas',
   DragLint.Plugin.RefactorDialogIde in 'DragLint.Plugin.RefactorDialogIde.pas',

@@ -9,7 +9,7 @@ interface
 
 uses
   DUnitX.TestFramework,
-  DragLint.Plugin.RefactorDialogModel;
+  DragLint.Plugin.RefactorDialogModel, DragLint.Plugin.CmdQuote;
 
 type
   /// <summary>Command line, preview parser, Apply enablement and the headless form.</summary>
