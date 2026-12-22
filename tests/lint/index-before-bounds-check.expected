@@ -1,0 +1,3 @@
+# the access before its bound (9) fires; the bound first (10) must not
+index-before-bounds-check 9
+!index-before-bounds-check 10

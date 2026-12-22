@@ -420,6 +420,7 @@ uses
   DLT.Area.V210sonar16 in 'areas\v210sonar16\DLT.Area.V210sonar16.pas',
   DLT.Area.V210n17 in 'areas\v210n17\DLT.Area.V210n17.pas',
   DLT.Area.V210sonar18 in 'areas\v210sonar18\DLT.Area.V210sonar18.pas',
+  DLT.Area.V230idxbound23 in 'areas\v230idxbound23\DLT.Area.V230idxbound23.pas',
   DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
