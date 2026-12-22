@@ -31,6 +31,9 @@ type
     FAppDataOut: string;
     FAppDataIndexed: Boolean;
     FInstIndexed: Boolean;
+    FStrayWrote: TDictionary<string, Boolean>;
+    FInstalledWrote: TDictionary<string, Boolean>;
+    FExplicitWrote: TDictionary<string, Boolean>;
     procedure RefuseCase(const pVerb: string);
     class procedure ControlCase(const pOut, pWhat, pVerb: string);
   public
@@ -56,6 +59,12 @@ type
     [Test] procedure ControlInstalledLayoutNotRefused;
     /// <summary>Positive control: an explicit --db is never refused by the stray rule, any verb.</summary>
     [Test] procedure ControlExplicitDbNotRefused;
+    /// <summary>A refused stray run leaves the config db byte-identical: the refusal wrote nothing, for every verb.</summary>
+    [Test] procedure StrayRefusalLeavesConfigDbUntouched;
+    /// <summary>Positive control: an installed copy's verb run LANDS a write in the config db (bytes changed), so the not-refused text check cannot pass on a verb that writes nowhere.</summary>
+    [Test] procedure ControlInstalledWriteLanded;
+    /// <summary>Positive control: an explicit --db run LANDS a write in that db (bytes changed), so the not-refused text check cannot pass on a verb that writes nowhere.</summary>
+    [Test] procedure ControlExplicitDbWriteLanded;
     /// <summary>Positive control: an installed copy still writes the config db with index.</summary>
     [Test] procedure ControlInstalledIndexStillWrites;
     /// <summary>An engine under %LOCALAPPDATA%\Temp is stray: index refuses, no db.</summary>
@@ -69,6 +78,7 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Hash,
   Winapi.Windows,
   DLT.T2c4.Common,
   DLT.T4e4.Common;
@@ -81,6 +91,14 @@ const
   STRAY_TEXT = 'neither the deployed build';
   VERBS: array[0..6] of string = ('purge-locals', 'fb-snapshot', 'refresh-findings', 'reconcile-project',
     'compile-check', 'test-store-freshness', 'proptree');
+  { Verbs whose run against the scratch project changes the db bytes. fb-snapshot (no Firebird here) and proptree
+    (no form in the fixture) write nowhere by construction and keep only the not-refused text control. }
+  WRITERS: array[0..4] of string = ('purge-locals', 'refresh-findings', 'reconcile-project', 'compile-check',
+    'test-store-freshness');
+  { Same minus purge-locals: an installed copy running it against the scratch config db is refused by the separate
+    tree-ownership rule (its output names it), so it has no landed write to assert there. }
+  INSTALLED_WRITERS: array[0..3] of string = ('refresh-findings', 'reconcile-project', 'compile-check',
+    'test-store-freshness');
 
 { Runs pExe with the neutral environment plus pLocal / pRoaming as LOCALAPPDATA / APPDATA ('' = untouched). }
 function RunEnv(const pExe, pCwd, pLocal, pRoaming: string; const pArgs: array of string): string;
@@ -106,6 +124,12 @@ begin
     SetEnvironmentVariable('LOCALAPPDATA', PChar(Saved[3]));
     SetEnvironmentVariable('APPDATA', PChar(Saved[4]));
   end;
+end;
+
+{ MD5 of the db file ('' when missing): any change means a verb wrote it. }
+function DbDigest(const pDb: string): string;
+begin
+  if TFile.Exists(pDb) then Result:= THashMD5.GetHashStringFromFile(pDb) else Result:= '';
 end;
 
 { A scratch engine whose drag-lint.json is pManifest; pSub may carry a folder prefix. }
@@ -166,11 +190,21 @@ begin
     FStray:= TDictionary<string, string>.Create;
     FInstalled:= TDictionary<string, string>.Create;
     FExplicit:= TDictionary<string, string>.Create;
+    FStrayWrote:= TDictionary<string, Boolean>.Create;
+    FInstalledWrote:= TDictionary<string, Boolean>.Create;
+    FExplicitWrote:= TDictionary<string, Boolean>.Create;
+    TFile.Copy(CfgDb, Explicit);
     for var V: string in VERBS do
     begin
+      var Before: string:= DbDigest(CfgDb);
       FStray.Add(V, RunEnv(Stray, Cwd, '', '', VerbArgs(V, Proj, '')));
+      FStrayWrote.Add(V, DbDigest(CfgDb) <> Before);
+      Before:= DbDigest(CfgDb);
       FInstalled.Add(V, RunEnv(Installed, Cwd, Local, '', VerbArgs(V, Proj, '')));
+      FInstalledWrote.Add(V, DbDigest(CfgDb) <> Before);
+      Before:= DbDigest(Explicit);
       FExplicit.Add(V, RunEnv(Stray, Cwd, '', '', VerbArgs(V, Proj, Explicit)));
+      FExplicitWrote.Add(V, DbDigest(Explicit) <> Before);
     end;
 
     { tightened exemption: index into the config db by an engine under LOCALAPPDATA\Temp, and by a stray copy with a real APPDATA manifest }
@@ -199,6 +233,9 @@ begin
   FStray.Free;
   FInstalled.Free;
   FExplicit.Free;
+  FStrayWrote.Free;
+  FInstalledWrote.Free;
+  FExplicitWrote.Free;
 end;
 
 procedure TDLV230IsoGuard2Test.RefuseCase(const pVerb: string);
@@ -262,6 +299,24 @@ begin
     ControlCase(Got(FExplicit, V), 'explicit --db', V);
     Assert.IsFalse(Got(FExplicit, V).Contains('write-back skipped'), 'explicit-db proptree skipped write-back: ' + Got(FExplicit, V));
   end;
+end;
+
+procedure TDLV230IsoGuard2Test.StrayRefusalLeavesConfigDbUntouched;
+begin
+  for var V: string in VERBS do
+    Assert.IsFalse(FStrayWrote[V], V + ': a refused stray run changed the config db');
+end;
+
+procedure TDLV230IsoGuard2Test.ControlInstalledWriteLanded;
+begin
+  for var V: string in INSTALLED_WRITERS do
+    Assert.IsTrue(FInstalledWrote[V], V + ': the installed run did not change the config db: ' + Got(FInstalled, V));
+end;
+
+procedure TDLV230IsoGuard2Test.ControlExplicitDbWriteLanded;
+begin
+  for var V: string in WRITERS do
+    Assert.IsTrue(FExplicitWrote[V], V + ': the explicit --db run did not change that db: ' + Got(FExplicit, V));
 end;
 
 procedure TDLV230IsoGuard2Test.ControlInstalledIndexStillWrites;
