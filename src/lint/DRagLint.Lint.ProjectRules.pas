@@ -265,6 +265,7 @@ uses
   DRagLint.Lint.DeclBody, { record / class / enum bodies and NormSig / ReferencedNames for duplicate-global-decl -- 1.69 EXT-FP }
   DRagLint.Lint.ReadNeverAssigned, { CollectReadNeverAssigned -- owner request #5b } // dl:unit DRagLint.Lint.ReadNeverAssigned accepted -- READ_NEVER_ASSIGNED_RULE is the rule id the dispatch (WantRule / OptedIn) names; it travels with CollectReadNeverAssigned, the collector this unit calls
   DRagLint.Lint.EffectRules, { the three B-EFFECT purity / ui_affinity readers }
+  DRagLint.Diagnostics.AstChecks, { RoutineAtWritesOnlyMemo -- query-name-with-effect memo exemption (2.3 CQSMEMO23) }
   DRagLint.Lint.AncestorNotInProject, { ancestor-not-in-project (1.42 enum) }
   DRagLint.Lint.OpaqueToAnalysis, { opaque-to-analysis (1.42 opaque) } // dl:unit DRagLint.Lint.OpaqueToAnalysis accepted -- OPAQUE_TO_ANALYSIS_RULE is the rule id the dispatch names; it travels with CollectOpaqueToAnalysis, the collector this unit calls
   DRagLint.Lint.RttiRules, { rtti-unavailable (wave 152b lane RTTI) } // dl:unit DRagLint.Lint.RttiRules accepted -- RTTI_UNAVAILABLE_RULE is the rule id the dispatch names; it travels with the rule unit, as OPAQUE_TO_ANALYSIS_RULE does
@@ -4216,7 +4217,10 @@ end; // function
 /// touch as <c>g</c> and stores no direction); a witness that names a binding
 /// gap (`(unbound`), because the finding could not show its evidence. The stored
 /// witness is the FIRST one only, so a real effect behind such a witness is missed:
-/// absence over a wrong finding. Never raises.</remarks>
+/// absence over a wrong finding. 2.3 CQSMEMO23: a routine whose every proven effect is a lazy MEMO of its own
+/// state (RoutineAtWritesOnlyMemo: guarded write, not self-reading, read back by the answer) or a SQL read, with
+/// no heap / parameter write, no touch or SQL write as its first witness and every resolved callee with a proven
+/// effect passing the same test, never fires either (HasNocaseNameIndex: memo + SELECT). Never raises.</remarks>
 function CollectQueryNameWithEffect(const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   CEffectFreeNotProven = 0;
@@ -4259,6 +4263,37 @@ var
       (StartsStr(CTouches, AWitness) and not ContainsStr(AWitness, CTxnMark)));
   end;
 
+  { 2.3 CQSMEMO23: is every PROVEN effect a lazy memo or a SQL read? No heap or parameter write; a first witness
+    that is no touch and no SQL write (the purity stage adds touches, SQL writes, SQL reads and field writes in that
+    order, so a `reads SQL` / `writes field` first witness means the routine itself touches nothing and writes no
+    SQL); every own non-local write a memo (RoutineAtWritesOnlyMemo, which also refuses SQL-writing text); and every
+    resolved callee with a proven effect passes the same test. A cycle or a chain past CMaxDepth answers False. }
+  function OnlyMemoOrRead(const ASym: TSymbol; const ASum: TEffectSummary; const AWitness: string;
+    ADepth: Integer): Boolean;
+  const
+    CMaxDepth = 8;
+    CSqlRead  = 'reads SQL ';
+    CSqlWrite = 'writes SQL ';
+    CTouches  = 'touches ';
+  begin
+    if (efHeap in ASum.Flags) or (Length(ASum.Params) > 0) or (ADepth > CMaxDepth) then Exit(False);
+    if StartsStr(CTouches, AWitness) or StartsStr(CSqlWrite, AWitness) then Exit(False);
+    if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine) then Exit(False);
+    for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+    begin
+      var CF: TSymbolFacts;
+      if (E.TargetSymbolId = ASym.Id) or not Facts.TryGetValue(E.TargetSymbolId, CF) then Continue;
+      var CSum: TEffectSummary:= TEffectSummary.Decode(CF.EffectSummary);
+      if (CSum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) then Continue;
+      if (CSum.Flags * [efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) and
+         StartsStr(CSqlRead, CF.EffectWitness) then Continue;
+      var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
+      if (CSym.Id <> E.TargetSymbolId) or not OnlyMemoOrRead(CSym, CSum, CF.EffectWitness, ADepth + 1) then
+        Exit(False);
+    end;
+    Result:= True;
+  end;
+
 begin
   Findings:= TList<TLintFinding>.Create;
   Facts   := TDictionary<Int64, TSymbolFacts>.Create;
@@ -4272,6 +4307,7 @@ begin
       var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
       if Sum.Flags * [efGlobal, efHeap, efSelfFields] = [] then Continue;
       if not WitnessShowsChange(Sum, SF.EffectWitness) then Continue;
+      if OnlyMemoOrRead(Sym, Sum, SF.EffectWitness, 0) then Continue;
       var Fd: TLintFinding:= Default(TLintFinding);
       Fd.RuleId    := 'query-name-with-effect';
       Fd.FileId    := Sym.FileId;

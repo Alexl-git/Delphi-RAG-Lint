@@ -1089,6 +1089,30 @@ type
       class function CheckVirtualInConstructor(const AFile: string; const AStore: ISymbolStore = nil; AFileId: Int64 = 0): TArray<TLintFinding>;
   end;
 
+/// <summary>2.3 CQSMEMO23: does a routine change only its own lazy MEMO state? True when every assignment whose
+/// target is not a local, a parameter, Result or the routine's own name is a memo write, and the routine's answer
+/// (a Result / own-name assignment or an Exit value) reads at least one of the written roots. A memo write sits
+/// under a guard that names its root -- an enclosing if / if-else condition, or an earlier top-of-body
+/// <c>if C then Exit..</c> whose condition or exit value names it -- and its right-hand side does not read that
+/// root (a guarded counter is no memo). True as well for a body with no such assignment at all.</summary>
+/// <param name="ADefProc">The routine's defProc node; a null node answers False.</param>
+/// <param name="ASrc">The UTF-8 source the tree was parsed from.</param>
+/// <returns>False on any other write: an unguarded or self-reading one, an in-place writer built-in (Inc, Dec,
+/// Include, Exclude, FillChar, Move, SetLength, FreeAndNil, Delete, Insert, Str) on a non-local, a <c>with</c>
+/// statement (its targets cannot be rooted), or a string literal holding SQL that writes (INSERT, UPDATE, DELETE,
+/// MERGE, REPLACE, UPSERT, CREATE, DROP, ALTER, EXECUTE, TRUNCATE, GRANT).</returns>
+/// <remarks>Syntax only; callees are the caller's business. Nested routines are their own scope and skipped.
+/// Never raises.</remarks>
+function RoutineWritesOnlyMemo(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
+
+/// <summary>2.3 CQSMEMO23: <see cref="RoutineWritesOnlyMemo"/> for the routine whose implementation header starts
+/// on AImplLine of AFile, through the shared parse cache.</summary>
+/// <param name="AFile">The unit's path.</param>
+/// <param name="AImplLine">1-based line of the implementation header (TSymbol.ImplStartLine).</param>
+/// <returns>False when the file does not parse or no routine starts on that line.</returns>
+/// <remarks>Never raises.</remarks>
+function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer): Boolean;
+
 implementation
 
 uses
@@ -6818,6 +6842,228 @@ begin
   end;
 end; // function
 
+{ ---- lazy memo shape (2.3 CQSMEMO23) ------------------------------------------ }
+
+{ The lowercased names of a routine's locals + parameters (declArg / declVar names, never their type names). Does
+  not cross into a nested routine's own scope. }
+procedure CollectRoutineLocals(const ADefProc: TTSNode; const ASrc: TBytes; ANames: TDictionary<string, Boolean>);
+
+  procedure AddIdentsUnder(const N: TTSNode; ATypeBoundary: Integer);
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'identifier' then
+    begin
+      if (ATypeBoundary < 0) or (Integer(N.StartByte) < ATypeBoundary) then
+      begin
+        var Nm: string:= LowerCase(SrcText(N, ASrc));
+        if Nm <> '' then ANames.AddOrSetValue(Nm, True);
+      end;
+      Exit;
+    end;
+    for var I:= 0 to N.NamedChildCount - 1 do AddIdentsUnder(N.NamedChild(I), ATypeBoundary);
+  end;
+
+  procedure WalkDecls(const N: TTSNode);
+  begin
+    if N.IsNull then Exit;
+    if (N.NodeType = 'declArg') or (N.NodeType = 'declVar') then
+    begin
+      var TypeN: TTSNode:= N.ChildByField('type');
+      AddIdentsUnder(N, if TypeN.IsNull then -1 else Integer(TypeN.StartByte));
+      Exit;
+    end;
+    for var I:= 0 to N.NamedChildCount - 1 do
+      if N.NamedChild(I).NodeType <> 'defProc' then WalkDecls(N.NamedChild(I));
+  end;
+
+begin
+  WalkDecls(ADefProc);
+end;
+
+{ The lowercased root of an assignment target: `Self.FCache[I].X` -> 'fcache'. }
+function MemoTargetRoot(const ALhs: string): string;
+begin
+  Result:= LowerCase(Trim(ALhs));
+  if StartsStr('self.', Result) then Result:= Copy(Result, Length('self.') + 1, MaxInt);
+  for var I:= 1 to Length(Result) do
+    if not CharInSet(Result[I], ['a'..'z', '0'..'9', '_']) then Exit(Copy(Result, 1, I - 1));
+end;
+
+{ True when an identifier under N is ARoot (lowercase). }
+function NamesMemoRoot(const N: TTSNode; const ASrc: TBytes; const ARoot: string): Boolean;
+begin
+  if N.IsNull then Exit(False);
+  if N.NodeType = 'identifier' then Exit(SameText(SrcText(N, ASrc), ARoot));
+  for var I:= 0 to N.NamedChildCount - 1 do
+    if NamesMemoRoot(N.NamedChild(I), ASrc, ARoot) then Exit(True);
+  Result:= False;
+end;
+
+{ An `if C then Exit..` whose every ancestor up to ABody is a plain statement list: it runs on every path. }
+function IsTopExitGuard(const AIf, ABody: TTSNode; const ASrc: TBytes): Boolean;
+begin
+  var ThenText: string:= LowerCase(Trim(SrcText(AIf.ChildByField('then'), ASrc)));
+  if not ((ThenText = 'exit') or StartsStr('exit(', ThenText) or StartsStr('exit;', ThenText)) then Exit(False);
+  var P: TTSNode:= AIf.Parent;
+  while (not P.IsNull) and not ((P.StartByte = ABody.StartByte) and (P.EndByte = ABody.EndByte)) do
+  begin
+    if not MatchStr(P.NodeType, ['block', 'statements', 'try']) then Exit(False);
+    P:= P.Parent;
+  end;
+  Result:= not P.IsNull;
+end;
+
+function RoutineWritesOnlyMemo(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
+const
+  CWriterBuiltins: array[0..10] of string = ('Inc', 'Dec', 'Include', 'Exclude', 'FillChar', 'Move', 'SetLength',
+    'FreeAndNil', 'Delete', 'Insert', 'Str');
+  CSqlWrite = '\b(INSERT|UPDATE|DELETE|MERGE|REPLACE|UPSERT|CREATE|DROP|ALTER|EXECUTE|TRUNCATE|GRANT)\b';
+var
+  Locals : TDictionary<string, Boolean>;
+  Guards : TList<TTSNode>;
+  Writes : TList<TTSNode>;
+  Bad    : Boolean;
+  Body   : TTSNode;
+  OwnName: string;
+
+  function IsNonLocal(const ARoot: string): Boolean;
+  begin
+    Result:= (ARoot <> '') and (ARoot <> 'result') and (ARoot <> OwnName) and not Locals.ContainsKey(ARoot);
+  end;
+
+  procedure Walk(const N: TTSNode);
+  begin
+    if N.IsNull or Bad or (N.NodeType = 'defProc') then Exit;
+    if N.NodeType = 'with' then Bad:= True
+    else if (N.NodeType = 'literalString') and TRegEx.IsMatch(SrcText(N, ASrc), CSqlWrite, [roIgnoreCase]) then Bad:= True
+    else if N.NodeType = 'if' then
+    begin
+      if IsTopExitGuard(N, Body, ASrc) then Guards.Add(N);
+    end
+    else if N.NodeType = 'assignment' then
+    begin
+      var Root: string:= MemoTargetRoot(SrcText(N.ChildByField('lhs'), ASrc));
+      if (Root = '') and (Trim(SrcText(N.ChildByField('lhs'), ASrc)) <> '') then Bad:= True
+      else if IsNonLocal(Root) then Writes.Add(N);
+    end
+    else if N.NodeType = 'exprCall' then
+    begin
+      var Entity: TTSNode:= N.ChildByField('entity');
+      var Args  : TTSNode:= N.ChildByField('args');
+      var IsWriter: Boolean:= (not Entity.IsNull) and (Entity.NodeType = 'identifier') and
+        MatchText(SrcText(Entity, ASrc), CWriterBuiltins);
+      if IsWriter and (not Args.IsNull) and (Args.NamedChildCount > 0) and
+         IsNonLocal(MemoTargetRoot(SrcText(Args.NamedChild(0), ASrc))) then
+        Bad:= True;
+    end;
+    for var I:= 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+  end;
+
+  function Guarded(const AAssign: TTSNode; const ARoot: string): Boolean;
+  begin
+    for var G in Guards do
+      if (G.EndByte <= AAssign.StartByte) and (NamesMemoRoot(G.ChildByField('condition'), ASrc, ARoot) or
+         NamesMemoRoot(G.ChildByField('then'), ASrc, ARoot)) then Exit(True);
+    var P: TTSNode:= AAssign.Parent;
+    while (not P.IsNull) and not ((P.StartByte = Body.StartByte) and (P.EndByte = Body.EndByte)) do
+    begin
+      if MatchStr(P.NodeType, ['if', 'ifElse']) and NamesMemoRoot(P.ChildByField('condition'), ASrc, ARoot) then
+        Exit(True);
+      P:= P.Parent;
+    end;
+    Result:= False;
+  end;
+
+  { Does the answer -- a Result / own-name assignment or an Exit(..) value -- read ARoot? }
+  function AnswerReads(const N: TTSNode; const ARoot: string): Boolean;
+  begin
+    if N.IsNull or (N.NodeType = 'defProc') then Exit(False);
+    if N.NodeType = 'assignment' then
+    begin
+      var L: string:= MemoTargetRoot(SrcText(N.ChildByField('lhs'), ASrc));
+      if ((L = 'result') or (L = OwnName)) and NamesMemoRoot(N.ChildByField('rhs'), ASrc, ARoot) then Exit(True);
+    end
+    else if (N.NodeType = 'exprCall') and SameText(Trim(SrcText(N.ChildByField('entity'), ASrc)), 'Exit') and
+      NamesMemoRoot(N.ChildByField('args'), ASrc, ARoot) then
+      Exit(True);
+    for var I:= 0 to N.NamedChildCount - 1 do
+      if AnswerReads(N.NamedChild(I), ARoot) then Exit(True);
+    Result:= False;
+  end;
+
+begin
+  Result:= False;
+  if ADefProc.IsNull then Exit;
+  Body:= ADefProc.ChildByField('body');
+  if Body.IsNull then Exit;
+  var NameN: TTSNode:= ADefProc.ChildByField('header').ChildByField('name');
+  OwnName:= LowerCase(Trim(SrcText(NameN, ASrc)));
+  if OwnName.Contains('.') then OwnName:= Copy(OwnName, OwnName.LastIndexOf('.') + 2, MaxInt);
+  Locals:= TDictionary<string, Boolean>.Create;
+  Guards:= TList<TTSNode>.Create;
+  Writes:= TList<TTSNode>.Create;
+  try
+    CollectRoutineLocals(ADefProc, ASrc, Locals);
+    Bad:= False;
+    Walk(Body);
+    if Bad then Exit;
+    var AnswerSeen: Boolean:= Writes.Count = 0;
+    for var W in Writes do
+    begin
+      var Root: string:= MemoTargetRoot(SrcText(W.ChildByField('lhs'), ASrc));
+      if NamesMemoRoot(W.ChildByField('rhs'), ASrc, Root) or not Guarded(W, Root) then Exit;
+      AnswerSeen:= AnswerSeen or AnswerReads(Body, Root);
+    end;
+    Result:= AnswerSeen;
+  finally
+    Writes.Free;
+    Guards.Free;
+    Locals.Free;
+  end;
+end;
+
+function RoutineAtWritesOnlyMemo(const AFile: string; AImplLine: Integer): Boolean;
+
+  function FindAt(const N: TTSNode; ARow: Integer): TTSNode;
+  begin
+    Result:= Default(TTSNode);
+    if N.IsNull or (Integer(N.StartPoint.Row) > ARow) or (Integer(N.EndPoint.Row) < ARow) then Exit;
+    if (N.NodeType = 'defProc') and (Integer(N.StartPoint.Row) = ARow) then Exit(N);
+    for var I:= 0 to N.NamedChildCount - 1 do
+    begin
+      Result:= FindAt(N.NamedChild(I), ARow);
+      if not Result.IsNull then Exit;
+    end;
+  end;
+
+begin
+  Result:= False;
+  if AImplLine <= 0 then Exit;
+  var PF: TParsedFile:= TAstParseCache.Get(AFile);
+  if PF.Tree = nil then Exit;
+  Result:= RoutineWritesOnlyMemo(FindAt(PF.Tree.RootNode, AImplLine - 1), PF.Src);
+end;
+
+{ A Boolean function named as a command verb (`Save`, `TryLock`, `StartClient`): it does something and reports
+  whether it worked -- a command with status, not a query. The verb must end the name or be followed by a new word. }
+function IsBooleanVerbCommand(const ADefProc: TTSNode; const ASrc: TBytes): Boolean;
+const
+  CVerbs: array[0..39] of string = ('Save', 'Load', 'Try', 'Start', 'Stop', 'Recover', 'Restore', 'Open', 'Close',
+    'Connect', 'Disconnect', 'Execute', 'Exec', 'Run', 'Apply', 'Commit', 'Rollback', 'Post', 'Send', 'Write',
+    'Read', 'Flush', 'Init', 'Initialize', 'Register', 'Unregister', 'Import', 'Export', 'Reset', 'Refresh', 'Lock',
+    'Unlock', 'Acquire', 'Release', 'Install', 'Uninstall', 'Prepare', 'Process', 'Login', 'Attach');
+  CWordStart: TSysCharSet = ['A'..'Z', '_', '0'..'9'];
+begin
+  Result:= False;
+  var Hdr: TTSNode:= ADefProc.ChildByField('header');
+  if Hdr.IsNull or not SameText(Trim(SrcText(Hdr.ChildByField('type'), ASrc)), 'Boolean') then Exit;
+  var Nm: string:= Trim(SrcText(Hdr.ChildByField('name'), ASrc));
+  if Nm.Contains('.') then Nm:= Copy(Nm, Nm.LastIndexOf('.') + 2, MaxInt);
+  for var V in CVerbs do
+    if StartsStr(V, Nm) and ((Length(Nm) = Length(V)) or CharInSet(Nm[Length(V) + 1], CWordStart)) then
+      Exit(True);
+end;
+
 class function TAstChecker.CheckSeparateQueryFromModifier(const AFile: string): TArray<TLintFinding>;
 var
   Src     : TBytes;
@@ -6837,53 +7083,6 @@ var
   function LooksLikeFieldName(const AName: string): Boolean;
   begin
     Result:= (Length(AName) >= 2) and (AName[1] = 'F') and CharInSet(AName[2], ['A'..'Z']);
-  end;
-
-  { Collect the lowercased names of a function's locals + parameters, so an
-    F-prefixed LOCAL (a shadowing local, rare but possible) is not mistaken for a
-    field write. Walks the defProc's declArgs (header) and declVars sections; does
-    NOT descend into nested defProcs (their vars are their own scope). }
-  procedure CollectLocalsAndParams(const ADefProc: TTSNode; ANames: TDictionary<string, Boolean>);
-    procedure AddIdentsUnder(const N: TTSNode; ATypeBoundary: Integer);
-    var I: Integer; Nm: string;
-    begin
-      if N.IsNull then Exit;
-      if N.NodeType = 'identifier' then
-      begin
-        { for declVar/declArg the name identifiers precede the type node; skip
-          identifiers at/after the type start (they name the type, not a var). }
-        if (ATypeBoundary < 0) or (Integer(N.StartByte) < ATypeBoundary) then
-        begin
-          Nm:= LowerCase(NodeStr(N));
-          if Nm <> '' then ANames.AddOrSetValue(Nm, True);
-        end;
-        Exit;
-      end;
-      for I:= 0 to N.NamedChildCount - 1 do AddIdentsUnder(N.NamedChild(I), ATypeBoundary);
-    end;
-    procedure WalkDecls(const N: TTSNode);
-    var I: Integer; TypeN: TTSNode; TB: Integer;
-    begin
-      if N.IsNull then Exit;
-      if (N.NodeType = 'declArg') or (N.NodeType = 'declVar') then
-      begin
-        TypeN:= N.ChildByField('type');
-        TB:= -1;
-        if not TypeN.IsNull then TB:= Integer(TypeN.StartByte);
-        AddIdentsUnder(N, TB);
-        Exit;
-      end;
-      for I:= 0 to N.NamedChildCount - 1 do
-      begin
-        { do not cross into a nested routine's own scope (the top-level call is on
-          ADefProc itself, so a defProc encountered as a descendant is always a
-          nested routine). }
-        if N.NamedChild(I).NodeType = 'defProc' then Continue;
-        WalkDecls(N.NamedChild(I));
-      end;
-    end;
-  begin
-    WalkDecls(ADefProc);
   end;
 
   { True if this defProc header declares a value-returning function (has a return
@@ -6950,8 +7149,11 @@ var
     if Body.IsNull then Exit;
     Locals:= TDictionary<string, Boolean>.Create;
     try
-      CollectLocalsAndParams(ADefProc, Locals);
-      if BodyMutatesField(Body, Locals) then
+      CollectRoutineLocals(ADefProc, Src, Locals);
+      { 2.3 CQSMEMO23: a lazy memo (RoutineWritesOnlyMemo) changes nothing a caller can observe, and a Boolean
+        verb command (Save, TryLock, StartClient) returns the status of what it does: neither is a CQS breach. }
+      if BodyMutatesField(Body, Locals) and not RoutineWritesOnlyMemo(ADefProc, Src) and
+         not IsBooleanVerbCommand(ADefProc, Src) then
       begin
         Hdr:= ADefProc.ChildByField('header');
         P:= Hdr.StartPoint;
