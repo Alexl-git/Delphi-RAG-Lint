@@ -154,7 +154,7 @@ implementation
 
 uses
   System.JSON, System.Generics.Collections,
-  DragLint.Plugin.RefactorDialogModel; // QuoteCmdArg: CommandLineToArgvW quoting, the one copy the plugin shares
+  DragLint.Plugin.CmdQuote; // QuoteCmdArg: CommandLineToArgvW quoting, the one copy the plugin shares
 
 function BuildSearchCmd(const AExe, AKind, AQuery: string; ATextMode: Integer; const ATextSource, AUsagesOpts, ADbArgs: string): string;
 begin

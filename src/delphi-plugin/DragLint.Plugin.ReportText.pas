@@ -426,8 +426,8 @@ function ReportClickQuestion(pSender: TObject; pBoundIndex: Integer; out pQuesti
 /// in-process (all 26 since the CHARTS port).
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DragLint.Plugin.Reports.InvokeReportQuestionAt (DragLint.Plugin.Reports.pas), DragLint.Plugin.Reports.RecentreFromChart (DragLint.Plugin.Reports.pas)</para>
-/// <para>Calls: DragLint.Plugin.ReportText.QuoteCmdArg, Format, Trim</para>
-/// <seealso cref="DragLint.Plugin.ReportText.QuoteCmdArg"/>
+/// <para>Calls: DragLint.Plugin.CmdQuote.QuoteCmdArgAlways, Format, Trim</para>
+/// <seealso cref="DragLint.Plugin.CmdQuote.QuoteCmdArgAlways"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function BuildAskCmdLine(const pEngine, pQuestionId, pTarget, pInFile: string; const pTo: string = '';
@@ -487,6 +487,7 @@ uses
   , System.StrUtils
   , System.JSON
   , System.RegularExpressions
+  , DragLint.Plugin.CmdQuote
   ;
 
 const
@@ -662,47 +663,12 @@ begin
       [pBoundIndex, High(REPORT_QUESTIONS), if pSender = nil then 'nil' else pSender.ClassName]);
 end;
 
-{ Quotes one argument for CreateProcess the way CommandLineToArgvW splits it: n backslashes
-  before an embedded quote become 2n+1, n before the closing quote become 2n, others stay.
-  REFERENCE: the engine's QuoteArg in src\charts\DRagLint.Charts.Process.pas --
-  same rules, reproduced here because the plugin BPL does not link the charts units. }
-function QuoteCmdArg(const pValue: string): string;
-const
-  QUOTE: Char = '"';
-  BACKSLASH: Char = '\';
-var
-  Slashes: Integer;
-begin
-  var SB:= TStringBuilder.Create;
-  try
-    SB.Append(QUOTE);
-    Slashes:= 0;
-    for var C in pValue do
-    begin
-      if C = BACKSLASH then
-        Inc(Slashes)
-      else
-      begin
-        if C = QUOTE then SB.Append(BACKSLASH, Slashes * 2 + 1)
-        else SB.Append(BACKSLASH, Slashes);
-        Slashes:= 0;
-        SB.Append(C);
-      end;
-    end;
-    SB.Append(BACKSLASH, Slashes * 2);
-    SB.Append(QUOTE);
-    Result:= SB.ToString;
-  finally
-    SB.Free;
-  end;
-end;
-
 function BuildAskCmdLine(const pEngine, pQuestionId, pTarget, pInFile: string; const pTo: string = '';
   pOpen: Boolean = True): string;
 begin
-  var ToArg: string:= if Trim(pTo) = '' then '' else ' --to ' + QuoteCmdArg(Trim(pTo));
+  var ToArg: string:= if Trim(pTo) = '' then '' else ' --to ' + QuoteCmdArgAlways(Trim(pTo));
   Result:= Format('%s ask %s --target %s%s --in %s --plain',
-    [QuoteCmdArg(pEngine), pQuestionId, QuoteCmdArg(Trim(pTarget)), ToArg, QuoteCmdArg(pInFile)]);
+    [QuoteCmdArgAlways(pEngine), pQuestionId, QuoteCmdArgAlways(Trim(pTarget)), ToArg, QuoteCmdArgAlways(pInFile)]);
   if pOpen then Result:= Result + ' --open';
 end;
 function AskReportReason(const pOutput: string): string;

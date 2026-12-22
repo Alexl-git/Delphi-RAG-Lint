@@ -2,6 +2,7 @@ program SearchParseTests;
 {$APPTYPE CONSOLE}
 uses
   System.SysUtils,
+  DragLint.Plugin.CmdQuote in '..\..\src\delphi-plugin\DragLint.Plugin.CmdQuote.pas',
   DragLint.Plugin.RefactorDialogModel in '..\..\src\delphi-plugin\DragLint.Plugin.RefactorDialogModel.pas',
   DragLint.Plugin.SearchParse in '..\..\src\delphi-plugin\DragLint.Plugin.SearchParse.pas';
 var

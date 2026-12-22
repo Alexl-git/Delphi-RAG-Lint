@@ -116,7 +116,8 @@ implementation
 uses
   System.SysUtils,
   System.Math,
-  System.JSON;
+  System.JSON,
+  DragLint.Plugin.CmdQuote;
 
 const
   EI_SCHEMA = 'extract-interface/1';

@@ -214,12 +214,6 @@ type
   /// records the line and answers with a canned preview at once.</remarks>
   TRefactorRunner = reference to procedure(const pCmdLine: string; pStallMs: Integer; const pDone: TRefactorRunnerDone);
 
-/// <summary>Quotes one command-line argument the way CommandLineToArgvW reads it back.</summary>
-/// <param name="pArg">The argument.</param>
-/// <returns>pArg unchanged when it is non-empty and holds no space, tab or quote; else quoted, with embedded quotes
-/// and the backslashes before them escaped.</returns>
-function QuoteCmdArg(const pArg: string): string;
-
 /// <summary>The arguments the fields add, in field order (see TRefactorField for the rule).</summary>
 /// <param name="pFields">The field specs (for Flag, Kind and ValueSep).</param>
 /// <param name="pValues">The current values, one per field; a missing value counts as empty.</param>
@@ -286,7 +280,8 @@ implementation
 
 uses
   System.SysUtils,
-  System.JSON;
+  System.JSON,
+  DragLint.Plugin.CmdQuote;
 
 const
   PREVIEW_SCHEMA = 'refactor-preview/1';
@@ -319,35 +314,6 @@ function TRefactorPreviewDoc.Paths: TArray<string>;
 begin
   SetLength(Result, Length(Files));
   for var I: Integer:= 0 to High(Files) do Result[I]:= Files[I].Path;
-end;
-
-function QuoteCmdArg(const pArg: string): string;
-var
-  Slashes: Integer;
-  SB     : TStringBuilder;
-begin
-  if (pArg <> '') and (pArg.IndexOfAny([' ', #9, '"']) < 0) then Exit(pArg);
-  SB:= TStringBuilder.Create;
-  try
-    SB.Append('"');
-    Slashes:= 0;
-    for var C: Char in pArg do
-    begin
-      if C = '\' then
-      begin
-        Inc(Slashes);
-        Continue;
-      end;
-      SB.Append('\', if C = '"' then Slashes * 2 + 1 else Slashes);
-      SB.Append(C);
-      Slashes:= 0;
-    end;
-    SB.Append('\', Slashes * 2);
-    SB.Append('"');
-    Result:= SB.ToString;
-  finally
-    SB.Free;
-  end;
 end;
 
 function ValueAt(const pValues: TArray<string>; pIndex: Integer): string;

@@ -110,7 +110,7 @@ function CredentialStatusText(pExit: Integer): string;
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, System.StrUtils;
+  System.SysUtils, System.IOUtils, System.JSON, System.StrUtils, DragLint.Plugin.CmdQuote;
 
 const
   SECTION_KEY = 'aiDescribe';
@@ -263,7 +263,7 @@ end;
 
 function QuoteArg(const pValue: string): string;
 begin
-  Result:= '"' + pValue + '"';
+  Result:= QuoteCmdArgAlways(pValue);
 end;
 
 function BuildDescribeCmdLine(const pExe, pBundleDir: string; pDryRun: Boolean): string;
