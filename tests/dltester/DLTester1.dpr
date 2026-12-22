@@ -644,7 +644,9 @@ uses
   DLT.Area.V230taint23 in 'areas\v230taint23\DLT.Area.V230taint23.pas',
   DLT.V230taint23.ArgvQuote in 'areas\v230taint23\DLT.V230taint23.ArgvQuote.pas',
   DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
-  DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas';
+  DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas',
+  DLT.Area.V230testrefs23 in 'areas\v230testrefs23\DLT.Area.V230testrefs23.pas',
+  DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas';
 
 const
   EXIT_FAILED = 1;

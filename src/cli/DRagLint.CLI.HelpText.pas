@@ -1031,7 +1031,7 @@ begin
   Writeln('       see wiki page: rule-time-budget');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--project <file.dproj>] [--rule unit-used-by-no-unit|unit-not-in-dpr] (unit-used-by-no-unit: default ON, category project-wide, warning, lint-all only; exempt: initialization section or container registration, a form only when the program code or a FindClass(''TName'') string opens it; unit-not-in-dpr: the whole compile closure minus the library / third-party roots (registry library paths + manifest Library include), units outside the project roots reported on the .dpr)');
   Writeln('       see wiki page: v152-proj2');
-  Writeln('  drag-lint lint-all --db <db> --counterpart-db <db> (the other side''s project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent)');
+  Writeln('  drag-lint lint-all --db <db> --counterpart-db <db> (the other side''s project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent; unused-public-symbol counts its references too, so the test project''s index keeps test-only routines quiet)');
   Writeln('       see wiki page: v169-sonar-4');
   Writeln('  drag-lint lint-all --db <db> [--rule schema-precision-loss] [--repo <file.dlrepo>] (schema-precision-loss: OFF, warning, a field read that loses digits of its column; --repo: the field repository of the schema rules for this run, wins over the project''s fieldRepository; an older repository is named once on stderr)');
   Writeln('       see wiki page: schema-precision-loss');

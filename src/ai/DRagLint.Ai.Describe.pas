@@ -144,10 +144,10 @@ function LoadAiDescribeSettingsCached(const pPath: string; out pError: string): 
 
 /// <summary>How many times LoadAiDescribeSettingsCached really parsed a file since the last reset (the counter the tests read).</summary>
 /// <returns>Parses done.</returns>
-function AiSettingsParseCount: Integer;  // dl:ok unused-public-symbol@0e2b -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220aidesc5.Facts2 can call it; the index covers drag-lint.dproj only, not the test project
+function AiSettingsParseCount: Integer;
 
 /// <summary>Empties the per-process settings cache and zeroes the parse counter.</summary>
-procedure AiSettingsCacheReset;  // dl:ok unused-public-symbol@9a72 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220aidesc5.Facts2 can call it; the index covers drag-lint.dproj only, not the test project
+procedure AiSettingsCacheReset;
 
 /// <summary>The one-line warning for a malformed settings.json, for verbs that do not otherwise need the aiDescribe section.</summary>
 /// <param name="pError">The error LoadAiDescribeSettings returned.</param>

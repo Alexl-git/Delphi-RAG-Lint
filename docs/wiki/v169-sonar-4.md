@@ -55,3 +55,16 @@ The counterpart index is named explicitly per run (owner ruling 2026-12-05: a li
 the flag keeps the rule inside the "this project's DB unless told otherwise" authority rule). Without
 `--counterpart-db` the rule reports nothing. One finding per command, at its first send site; the message counts
 the sending routines.
+
+### The test project as the counterpart (2.3)
+
+unused-public-symbol counts the references of the `--counterpart-db` index as well. Give the test project's index
+and a routine that only the tests call is no longer reported as dead public API; a routine nothing calls still is.
+The match is by routine name, so a same-named routine in the counterpart also counts (the rule only gets quieter).
+
+```
+drag-lint lint-all --db App.sqlite --counterpart-db AppTests.sqlite
+```
+
+Separately, unused-unit-in-uses is silent on a used unit whose initialization section calls
+`RegisterTestFixture`: a DUnitX fixture unit is linked for that registration, not for a symbol.
