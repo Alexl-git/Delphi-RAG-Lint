@@ -150,7 +150,7 @@ type
 /// <param name="pText">The decoded text.</param>
 /// <returns>Lines without breaks; a text ending in a break gets one final empty line; '' gives one empty line.</returns>
 /// <remarks>Pure. Breaks are CRLF, LF or a lone CR.</remarks>
-function SplitPreviewLines(const pText: string): TArray<string>;  // dl:ok unused-public-symbol@c718 -- refactor-preview/1 contract API: F02 (IDE dialog model) and F13 (MCP) consume it; DLTester v210refprev pins it
+function SplitPreviewLines(const pText: string): TArray<string>;
 
 /// <summary>The unified hunks that turn pOld into pNew.</summary>
 /// <param name="pOld">The current text.</param>
@@ -158,7 +158,7 @@ function SplitPreviewLines(const pText: string): TArray<string>;  // dl:ok unuse
 /// <param name="pContext">Context lines around each change.</param>
 /// <returns>Hunks top to bottom; nil when the line lists are equal.</returns>
 /// <remarks>Pure. Line diff by Myers' O(ND) algorithm over SplitPreviewLines of both texts.</remarks>
-function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTEXT_LINES): TArray<TPreviewHunk>;  // dl:ok unused-public-symbol@8f19 -- refactor-preview/1 contract API (F02 / F13 consumers, DLTester v210refprev)
+function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTEXT_LINES): TArray<TPreviewHunk>;
 
 /// <summary>Applies hunks to a text: the inverse of DiffToHunks, used by consumers and the byte-equal check.</summary>
 /// <param name="pOld">The current text.</param>
@@ -169,7 +169,7 @@ function DiffToHunks(const pOld, pNew: string; pContext: Integer = PREVIEW_CONTE
 /// the '+' lines alone, joined by pLineBreak, are the new text.</param>
 /// <returns>False when a context or removed line does not match pOld (the preview is stale); pNew is then ''.</returns>
 /// <remarks>Pure.</remarks>
-function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;  // dl:ok unused-public-symbol@b73b -- refactor-preview/1 contract API: the consumers' hunk applier (F02 / F13), pinned by DLTester v210refprev
+function TryApplyPreviewHunks(const pOld: string; const pHunks: TArray<TPreviewHunk>; const pLineBreak: string;
   out pNew: string; pCreated: Boolean = False): Boolean;
 
 /// <summary>The preview of a TTextEdit plan: the edits applied in memory exactly as TTextEditApplier.Apply would.</summary>

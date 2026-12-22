@@ -728,7 +728,7 @@ type
 /// callers must read as "may match any text".</returns>
 /// <remarks>Never claims a literal it cannot prove: look-arounds, back-references, inline flag groups and
 /// non-ASCII characters all answer nil.</remarks>
-function RegexNeedsOneOf(const APattern: string): TArray<string>;  // dl:ok unused-public-symbol@8220 -- REVIEWED 2026-12-20 v200 LINTSPEED: public for its DLTester area (DLT.V171lintspeed.QueryFilter), outside the project index
+function RegexNeedsOneOf(const APattern: string): TArray<string>;
 
 /// <summary>Per-rule .scm query cost, most expensive first.</summary>
 /// <returns>One entry per rule that ran; empty when DRAGLINT_PROFILE was unset.</returns>

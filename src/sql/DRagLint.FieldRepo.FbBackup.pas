@@ -94,7 +94,7 @@ const
 /// <seealso cref="DRagLint.FieldRepo.FbBackup.RemoteTargetHost"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RemoteFbHost(const pConnection: string): string;  // dl:ok unused-public-symbol@3f08 -- REVIEWED 2026-11-23 ALTERBK: the pure part is the test seam; BackupTests.dpr (outside the indexed project) calls it
+function RemoteFbHost(const pConnection: string): string;
 
 /// <summary>Refuses a connection string whose server is another machine, or that is ambiguous.</summary>
 /// <param name="pConnection">The --connection value.</param>
@@ -159,7 +159,7 @@ function RemoteNameProblem(const pConnection, pBackupName: string): string;
 /// <seealso cref="System.SysUtils.TStringHelper.TrimRight"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ServerBackupFile(const pDatabase, pFolder, pFile: string): string;  // dl:ok unused-public-symbol@ecf2 -- REVIEWED 2026-11-26 v155 INT: public as the test seam of the server path rule; BackupTests.dpr Q2 (outside the indexed project) calls it
+function ServerBackupFile(const pDatabase, pFolder, pFile: string): string;
 
 /// <summary>The IPv4 addresses of this computer: what its own name resolves to.</summary>
 /// <returns>Dotted addresses; empty when the name does not resolve or Winsock does not start.</returns>
@@ -171,7 +171,7 @@ function ServerBackupFile(const pDatabase, pFolder, pFile: string): string;  // 
 /// <seealso cref="System.SysUtils.GetEnvironmentVariable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function OwnAddresses: TArray<string>;  // dl:ok unused-public-symbol@bb41 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
+function OwnAddresses: TArray<string>;
 
 /// <summary>What the attachment check of an opened connection refuses.</summary>
 /// <param name="pHost">The host of the connection string, already found to be this machine ('' = none given).</param>
@@ -192,7 +192,7 @@ function OwnAddresses: TArray<string>;  // dl:ok unused-public-symbol@bb41 -- RE
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RemoteAttachmentHost(const pHost, pAttachment: string): string;  // dl:ok unused-public-symbol@9765 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
+function RemoteAttachmentHost(const pHost, pAttachment: string): string;
 
 /// <summary>The path of a new automatically named backup on the disk of another machine.</summary>
 /// <param name="pDatabase">The database file as the server reports it.</param>
@@ -213,7 +213,7 @@ function RemoteAttachmentHost(const pHost, pAttachment: string): string;  // dl:
 /// <seealso cref="System.SysUtils.LastDelimiter"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RemoteBackupFile(const pDatabase, pFolder: string; pNow: TDateTime): string;  // dl:ok unused-public-symbol@d3a8 -- REVIEWED 2026-11-26 REVFIX: public as a test seam; BackupTests.dpr R0-R3 (outside the indexed project) calls it
+function RemoteBackupFile(const pDatabase, pFolder: string; pNow: TDateTime): string;
 
 /// <summary>The backup folder to use: the command line's, else the project's, else none.</summary>
 /// <param name="pConnection">The --connection value.</param>

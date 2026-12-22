@@ -292,7 +292,7 @@ function DfmFieldKind(const pFieldClass, pFieldKind, pLookup, pCalculated: strin
 /// <seealso cref="DRagLint.FieldRepo.DfmRead.FindFieldClass"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FieldClassAccessor(const pFieldClass: string): string;  // dl:ok unused-public-symbol@bd89 -- REVIEWED 2026-11-23 EVCOLS: lane DFMWRITE checks its class map against it (tests/fieldrepo/DfmWriteTests.dpr); outside this project index
+function FieldClassAccessor(const pFieldClass: string): string;
 
 implementation
 

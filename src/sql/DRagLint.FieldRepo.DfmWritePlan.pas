@@ -301,7 +301,7 @@ function ApplyDfmWrite(const pPlan: TDfmwPlan; const pChosen: TArray<TFrChange>)
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, pVarType: string): string;  // dl:ok unused-public-symbol@7924 -- REVIEWED 2026-11-23 DFMWFIX: tests/fieldrepo/DfmWriteTests.dpr calls it; outside this project index
+function FieldClassForRow(pFieldType, pSubType, pScale: Integer; const pAsType, pVarType: string): string;
 
 implementation
 

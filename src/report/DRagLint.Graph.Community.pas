@@ -193,21 +193,21 @@ function LouvainCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
 /// graph has one node per subgroup and starts from the groups of the moves. It stops when the moves leave every node
 /// alone, the refinement merges nothing, or 50 levels ran; a group whose members are not all linked is then split into
 /// its linked parts. No random choice: the same graph gives the same groups on every run.</remarks>
-function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;  // dl:ok unused-public-symbol@9b17 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
+function LeidenCommunities(const pGraph: TCommunityGraph; out pGroups: Integer;
   pResolution: Integer = COMMUNITY_RESOLUTION_ONE): TArray<Integer>;
 
 /// <summary>Counts the groups whose members are not all linked through members of the same group.</summary>
 /// <param name="pGraph">The graph.</param>
 /// <param name="pGroup">The group of each node.</param>
 /// <returns>The number of such groups; 0 when every group is connected.</returns>
-function DisconnectedCommunities(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>): Integer;  // dl:ok unused-public-symbol@8cb6 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
+function DisconnectedCommunities(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>): Integer;
 
 /// <summary>The modularity of a grouping: Sum over groups of in_c / 2m - r (tot_c / 2m)^2.</summary>
 /// <param name="pGraph">The graph.</param>
 /// <param name="pGroup">The group of each node.</param>
 /// <param name="pResolution">Resolution in thousandths.</param>
 /// <returns>The modularity; 0 for a graph without links.</returns>
-function CommunityModularity(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>;  // dl:ok unused-public-symbol@8381 -- REVIEWED 2026-12-21 G13: public so the DLTester white-box tests (DLT.V220g13.Leiden) can call it; the index covers drag-lint.dproj only, not the test project
+function CommunityModularity(const pGraph: TCommunityGraph; const pGroup: TArray<Integer>;
   pResolution: Integer = COMMUNITY_RESOLUTION_ONE): Double;
 
 /// <summary>Reads an algorithm name, case-blind.</summary>

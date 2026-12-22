@@ -109,7 +109,7 @@ function FormatSpecRejects(const pType: string; pSpec: Char): Boolean;
 /// <param name="pAccessor">AsInteger, AsSmallInt ... (any case).</param>
 /// <param name="pType">The value's type text.</param>
 /// <returns>'' when it fits or either side is not an integer / float kind; else a short reason.</returns>
-function ParamNarrowing(const pAccessor, pType: string): string;  // dl:ok unused-public-symbol@c3fd -- REVIEWED 2026-12-21 LSPS5: public for the DLTester area v220lsps5 (tests are not in the project index)
+function ParamNarrowing(const pAccessor, pType: string): string;
 
 implementation
 

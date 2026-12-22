@@ -164,7 +164,7 @@ const
 /// <returns>Backticked identifiers and dotted chains (Backticked = True), then dotted chains outside the backticks
 /// (Backticked = False), each in order of appearance. A backticked span that is not an identifier or a dotted chain
 /// (code, an expression) gives nothing.</returns>
-function DocNames(const pLine: string): TArray<TDocName>;  // dl:ok unused-public-symbol@56fd -- public for the white-box test area v210doclinks (NamesOfALine)
+function DocNames(const pLine: string): TArray<TDocName>;
 
 implementation
 

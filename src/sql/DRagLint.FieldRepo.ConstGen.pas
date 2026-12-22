@@ -77,7 +77,7 @@ type
 /// <seealso cref="System.SysUtils.TStringBuilder.Clear"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PasStringLiteral(const pText: string; const pContIndent: string = ''): string;  // dl:ok unused-public-symbol@c059 -- REVIEWED 2026-11-23 FR-PRELOAD: the escaping rule, asserted directly by tests/fieldrepo/ConstGenTests.dpr
+function PasStringLiteral(const pText: string; const pContIndent: string = ''): string;
 
 /// <summary>True when pName is a Pascal identifier (letter or underscore, then letters, digits, underscores; 7-bit ASCII).</summary>
 /// <param name="pName">Candidate unit name.</param>

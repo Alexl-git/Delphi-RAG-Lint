@@ -298,7 +298,7 @@ function ObjectKey(const pObject: TRgObject): string;
 /// <seealso cref="System.Generics.Collections.TArray.Sort"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;  // dl:ok unused-public-symbol@620d -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function OrderObjects(const pObjects: TArray<TRgObject>): TArray<TRgObject>;
 
 /// <summary>The statements of file 70-procedural.sql (spec section 3), one string per statement, no terminator.</summary>
 /// <param name="pExtract">The source extract.</param>

@@ -1076,18 +1076,18 @@ procedure EndFactsRunMemo;
 /// <summary>Store reads made by the raise miners' name lookups on this thread since ResetRaiseNameLookups
 /// (a test seam, 2.2 PERF22A).</summary>
 /// <returns>The number of FindSymbolsByExactName calls the two raise-name resolvers issued.</returns>
-function RaiseNameLookups: Integer;  // dl:ok unused-public-symbol@f224 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+function RaiseNameLookups: Integer;
 
 /// <summary>Sets RaiseNameLookups of this thread back to zero.</summary>
-procedure ResetRaiseNameLookups;  // dl:ok unused-public-symbol@a568 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+procedure ResetRaiseNameLookups;
 
 /// <summary>Store reads made by Build's class-relation group (parent, ancestors, siblings, descendant names and
 /// their symbols) on this thread since ResetClassRelationReads (a test seam, 2.2 PERF22A).</summary>
 /// <returns>The number of those reads that went to a store, not to the facts run memo.</returns>
-function ClassRelationReads: Integer;  // dl:ok unused-public-symbol@0f73 -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+function ClassRelationReads: Integer;
 
 /// <summary>Sets ClassRelationReads of this thread back to zero.</summary>
-procedure ResetClassRelationReads;  // dl:ok unused-public-symbol@c50b -- REVIEWED 2026-12-21 PERF22A: diagnostic seam read by DLTester v220perf22a, outside the project index
+procedure ResetClassRelationReads;
 
 /// <summary>True when pSym is the signature-less `external` completion clause of a routine declared in
 /// full just before it (`function InitializeAcl; external advapi32 name 'InitializeAcl';`).</summary>

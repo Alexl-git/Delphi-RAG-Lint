@@ -327,7 +327,7 @@ type
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RcClassOf(const pProp: string): TRcClass;  // dl:ok unused-public-symbol@64f6 -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
+function RcClassOf(const pProp: string): TRcClass;
 
 /// <summary>The identity of a value for grouping (spec 3.5).</summary>
 /// <param name="pProp">Row property: decides how the value is compared.</param>
@@ -347,7 +347,7 @@ function RcClassOf(const pProp: string): TRcClass;  // dl:ok unused-public-symbo
 /// <seealso cref="System.StrUtils.MatchStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RcNormalise(const pProp, pValue: string): string;  // dl:ok unused-public-symbol@6f2b -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
+function RcNormalise(const pProp, pValue: string): string;
 
 /// <summary>Splits a FIELD_PROPS text into its properties.</summary>
 /// <param name="pFieldProps">DL_FIELDS_INFO.FIELD_PROPS (lines `Name = value`, a continued value indented).</param>
@@ -461,7 +461,7 @@ function RcBuildRows(const pFacts: TArray<TRcFact>; const pCurrent: TRcCurrentFu
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RcLineDiff(const pFrom, pTo: string): string;  // dl:ok unused-public-symbol@3709 -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
+function RcLineDiff(const pFrom, pTo: string): string;
 
 /// <summary>The plan hash of a report: SHA-1 over every row (key, status, normalised values).</summary>
 /// <param name="pRows">Every row (not only the listed ones).</param>
@@ -510,7 +510,7 @@ function RcStatusName(pStatus: TRcStatus): string;
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RcListed(const pRow: TRcRow; const pFilter: TRcFilter): Boolean;  // dl:ok unused-public-symbol@6629 -- REVIEWED 2026-12-12 TT-RECON-ENG: public on purpose -- the rule test DLT.V169ttrecon.Rule calls it white-box and the TT-RECON-VIEW lane (grid editor) reuses it
+function RcListed(const pRow: TRcRow; const pFilter: TRcFilter): Boolean;
 
 /// <summary>`<dfm file name> <owner>.<component>` of a source (provenance ORIGIN).</summary>
 /// <param name="pSource"><!-- drag-lint:auto type -->const TRcSource</param>

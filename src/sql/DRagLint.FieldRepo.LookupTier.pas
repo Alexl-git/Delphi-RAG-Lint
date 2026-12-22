@@ -128,7 +128,7 @@ function ReadLookupSettings(pSettings: TProjectSettings): TLookupSettings;
 /// <seealso cref="System.JSON.TJSONValue.ParseJSONValue"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseLookupSettings(const pJson: string): TLookupSettings;  // dl:ok unused-public-symbol@acf2 -- REVIEWED 2026-12-01 INT 3b: public API pinned by its DUnit test project under tests\fieldrepo (outside the cli closure) and by contracts-162
+function ParseLookupSettings(const pJson: string): TLookupSettings;
 
 implementation
 

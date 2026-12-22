@@ -167,7 +167,7 @@ const
 /// <seealso cref="DRagLint.FieldRepo.Handlers.TCalcOrder.Order"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReason: string): Boolean;  // dl:ok unused-public-symbol@2b43 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function CalcRegionContent(const pFields: TArray<TFrhField>; out pContent, pReason: string): Boolean;
 
 /// <summary>Text of a field-event region.</summary>
 /// <param name="pFields">Persistent fields of the dataset.</param>
@@ -252,7 +252,7 @@ function MissingGridEvents(const pRowEvents, pAssigned: TArray<string>): TArray<
 /// <seealso cref="System.StrUtils.IndexText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FieldEventParams(const pEvent: string): string;  // dl:ok unused-public-symbol@57e8 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function FieldEventParams(const pEvent: string): string;
 
 /// <summary>Tests whether a handler runs some code by hand.</summary>
 /// <param name="pText">Unit text.</param>
@@ -273,7 +273,7 @@ function FieldEventParams(const pEvent: string): string;  // dl:ok unused-public
 /// <seealso cref="DRagLint.FieldRepo.HandlersRegions.DlfrRegionUsable"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const pCode: string): Boolean;  // dl:ok unused-public-symbol@e9d0 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function HandlerHoldsCode(const pText, pFile: string; const pJob: TFrhJob; const pCode: string): Boolean;
 
 /// <summary>Brings one region of one handler up to date.</summary>
 /// <param name="pText">Unit text.</param>
@@ -320,7 +320,7 @@ function ApplyHandlerJob(const pText, pFile: string; const pJob: TFrhJob; out pI
 /// <seealso cref="DRagLint.FieldRepo.Handlers.WithoutRegion"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLength>; out pItem: TFrhItem): string;  // dl:ok unused-public-symbol@58b1 -- REVIEWED 2026-11-23 TT-HANDLERS: pure part of the generator, asserted directly by tests/fieldrepo/HandlersTests.dpr; outside this project index
+function ApplyMaxLen(const pText, pTable: string; const pColumns: TArray<TFrhLength>; out pItem: TFrhItem): string;
 
 /// <summary>Plans the handler regions of a form unit.</summary>
 /// <param name="pRepo">Open repository, schema 3.</param>

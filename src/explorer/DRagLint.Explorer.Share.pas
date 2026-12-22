@@ -24,7 +24,7 @@ procedure MakeShareable(var pModel: TExplorerModel);
 /// <summary>Replaces the drive and network paths in a text.</summary>
 /// <param name="pText">Any text.</param>
 /// <returns>The text with '[path]' for each path up to the next blank, quote, bracket or comma; a web address stays.</returns>
-function WithoutPaths(const pText: string): string;  // dl:ok unused-public-symbol@96db -- REVIEWED 2026-12-20 v200 SELFLINT: public so the DLTester test DLT.Explframe.Verb can call it; the index covers drag-lint.dproj only, not the test project
+function WithoutPaths(const pText: string): string;
 
 implementation
 

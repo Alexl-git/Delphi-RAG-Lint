@@ -28,7 +28,7 @@ uses
 /// <seealso cref="System.SysUtils.ExtractFileExt"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function IsCommentFactsFile(const AFilePath: string): Boolean;  // dl:ok unused-public-symbol@8666 -- public on purpose: the parity harness (tests\fixtures\comment-facts-151) and future table readers pick files by it
+function IsCommentFactsFile(const AFilePath: string): Boolean;
 
 /// <summary>The comment rows of one file, in source order.</summary>
 /// <param name="AFilePath">Full path of the file; IsCommentFactsFile decides by

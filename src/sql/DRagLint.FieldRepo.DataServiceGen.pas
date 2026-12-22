@@ -50,7 +50,7 @@ uses
 /// <seealso cref="DRagLint.FieldRepo.DataServiceGen.GenerateDIClientObjectStart"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;  // dl:ok unused-public-symbol@0574 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
+function PlanGenDataService(pRepo: TFDConnection; const pServerDir, pClientDir: string;
   const pTables: TArray<string>; pSaveForm: TOrmSaveForm = osfLegacy; const pResolver: TOrmUnitResolver = nil;
   const pSearchDirs: TArray<string> = nil; pSkipped: TStrings = nil): TArray<TOrmFileChange>;
 

@@ -136,7 +136,7 @@ function TeamFileName(const pName: string): string;
 /// <param name="pStore">The store folder.</param>
 /// <param name="pBundle">The bundle; Project, Branch and Revision are read.</param>
 /// <returns>The full path of its zip.</returns>
-function TeamBundlePath(const pStore: string; const pBundle: TTeamBundle): string;  // dl:ok unused-public-symbol@dc87 -- REVIEWED 2026-12-20 the test of the store layout calls it (v210teamexport)
+function TeamBundlePath(const pStore: string; const pBundle: TTeamBundle): string;
 
 /// <summary>Writes a bundle into the store; an earlier one of the same project, branch and revision is replaced.</summary>
 /// <param name="pStore">The store folder; it is created when it does not exist.</param>

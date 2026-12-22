@@ -41,7 +41,7 @@ type
 /// <seealso cref="DRagLint.FieldRepo.FbTypes.Entry"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FbTypeEntries: TArray<TFbTypeEntry>;  // dl:ok unused-public-symbol@0d37 -- consumed by SchemaSeedTests and lane TTGEN
+function FbTypeEntries: TArray<TFbTypeEntry>;
 
 /// <summary>The TField accessor TableTools writes into FIELD_AS_TYPE ('AsInteger' ...).</summary>
 /// <param name="pType">RDB$FIELD_TYPE.</param>

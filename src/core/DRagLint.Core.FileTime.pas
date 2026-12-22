@@ -230,7 +230,7 @@ procedure SourceShaClear;
 /// <summary>2.3 SHA2X23: how many SourceSha256 calls hashed and how many reused a memoised hash, since process start.</summary>
 /// <param name="AHashed">Out: calls that ran SHA-256.</param>
 /// <param name="AReused">Out: calls answered from the memo.</param>
-procedure SourceShaCounts(out AHashed, AReused: Int64);  // dl:ok unused-public-symbol@0e9f -- REVIEWED 2026-12-21 SHA2X23: read by the DLTester area v230sha2x23, which no project index covers
+procedure SourceShaCounts(out AHashed, AReused: Int64);
 
 implementation
 

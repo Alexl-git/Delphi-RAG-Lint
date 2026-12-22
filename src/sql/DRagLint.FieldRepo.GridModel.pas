@@ -274,7 +274,7 @@ function EncodeColumnEvents(const pEvents: TArray<TFrColumnEvent>): string;
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;  // dl:ok unused-public-symbol@5035 -- REVIEWED v160 INT: public for tests\fieldrepo\GridModelTests.dpr, which this project index does not cover
+function DecodeColumnEvents(const pText: string): TArray<TFrColumnEvent>;
 
 /// <summary>The grid columns the repository holds for one form.</summary>
 /// <param name="pConn">An open repository connection.</param>

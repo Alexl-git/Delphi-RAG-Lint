@@ -207,7 +207,7 @@ function RunRepoRegenVerifyVerb: Integer;
 /// <seealso cref="DRagLint.FieldRepo.RegenBuildFb.RunRegenBuild"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;  // dl:ok unused-public-symbol@482d -- REVIEWED 2026-12-02 v165 RG-B: public test seam: tests\fieldrepo\regen\build\RegenBuildTests.dpr calls it with an argument array; the verb calls it through RunRepoRegenBuildVerb
+function RunRepoRegenBuild(const pArgs: TRegenArgs): Integer;
 
 /// <summary>`drag-lint repo regen-build --plan-dir DIR --target CONN [--source CONN] [--seed-dir D] [--apply | --discard]
 /// [--via-modules] [--json]` (1.65; public since 1.67; --via-modules 1.67, experimental).</summary>

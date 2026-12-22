@@ -200,7 +200,7 @@ type
 /// matches -- the mtime is unix seconds, so a rewrite in the second the index stamped the file keeps it.</para>
 /// <para>Never raises for a missing or unreadable file or folder.</para>
 /// </remarks>
-procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;  // dl:ok unused-public-symbol@6cc4 -- REVIEWED 2026-12-18 LIBSPEED2: public for the DLTester white-box test v170blibspeed2
+procedure SweepStampStates(const AStamps: TArray<TFileStamp>; out AStates: TArray<TStampState>;
   out AListedFolders: Integer);
 
 implementation

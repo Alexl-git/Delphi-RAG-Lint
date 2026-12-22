@@ -127,7 +127,7 @@ type
 /// <seealso cref="System.SysUtils.IntToStr"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function VerifySampleSql(pSample, pSeed: Integer): string;  // dl:ok unused-public-symbol@0956 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function VerifySampleSql(pSample, pSeed: Integer): string;
 
 /// <summary>Location | Location[] | LocationLink[] | null -> locations (AC11); nil, null and [] give no location.</summary>
 /// <param name="pResult">The response's result; not owned.</param>
@@ -142,7 +142,7 @@ function VerifySampleSql(pSample, pSeed: Integer): string;  // dl:ok unused-publ
 /// <seealso cref="System.JSON.TJSONArray.GetEnumerator"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLocation>;  // dl:ok unused-public-symbol@1322 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLocation>;
 
 /// <summary>match / mismatch for a non-empty location list (AC5-AC7); voEmpty for an empty one.</summary>
 /// <param name="pRow">The sampled reference with drag-lint's expected target.</param>
@@ -159,7 +159,7 @@ function ParseDefinitionLocations(const pResult: TJSONValue): TArray<TVerifyLoca
 /// <seealso cref="System.SysUtils.SameText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ClassifyLocations(const pRow: TVerifyRow; const pLocs: TArray<TVerifyLocation>): TVerifyOutcome;  // dl:ok unused-public-symbol@8d0d -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function ClassifyLocations(const pRow: TVerifyRow; const pLocs: TArray<TVerifyLocation>): TVerifyOutcome;
 
 /// <summary>AC10: '' when the line text is usable for the row, else the skip reason ('moved' or 'non-ascii').</summary>
 /// <param name="pRow">The sampled reference.</param>
@@ -185,7 +185,7 @@ function SkipReason(const pRow: TVerifyRow; const pLineText: string): string;  /
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function MismatchRate(const pCounts: TVerifyCounts): Double;  // dl:ok unused-public-symbol@4f1b -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function MismatchRate(const pCounts: TVerifyCounts): Double;
 
 /// <summary>AC12 first line.</summary>
 /// <param name="pDb">DB path shown in the line.</param>
@@ -259,7 +259,7 @@ function ReportJson(const pOpts: TVerifyOptions; const pExe: string; const pCoun
 /// <seealso cref="DRagLint.CLI.VerifyIndex.ResolveSetup"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function RunVerifyIndex(const pOpts: TVerifyOptions): Integer;  // dl:ok unused-public-symbol@82b0 -- REVIEWED 2026-11-23 LSP1-VERB: public so tests\VerifyIndexTests.dpr (a separate program, not in the project) can call the pure function without a process
+function RunVerifyIndex(const pOpts: TVerifyOptions): Integer;
 
 /// <summary>Entry point for the CLI hub: reads the verb's own flags (--sample, --seed, --warmup-ms, --delphi-lsp-config) from ParamStr and runs.</summary>
 /// <param name="pArgs">The parsed command line; DbPath is already resolved by the hub.</param>

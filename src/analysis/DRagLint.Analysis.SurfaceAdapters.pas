@@ -124,7 +124,7 @@ type
 /// <seealso cref="System.SysUtils.TStringHelper.Split"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ParseIndexerFingerprint(const pRaw: string): TIndexerProfile;  // dl:ok unused-public-symbol@1ac6 -- public so the test project tests\SurfaceAdaptersTests.dpr can call it directly (unit test surface); the index covers drag-lint.dproj only, not the test projects -- INT-W2a 2026-11-22
+function ParseIndexerFingerprint(const pRaw: string): TIndexerProfile;
 
 /// <summary>Reads the profile of the index behind <paramref name="pStore"/>.</summary>
 /// <param name="pStore">An open store; must not be nil.</param>

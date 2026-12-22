@@ -114,7 +114,7 @@ function CodeOnly(const pText: string): string;
 /// <seealso cref="System.StrUtils.MatchText"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;  // dl:ok unused-public-symbol@0382 -- REVIEWED v160 INT: public for tests\fieldrepo\OrmGenTests.dpr, which this project index does not cover
+function OrmIsCompilerIntrinsic(const pSymbol: string): Boolean;
 
 /// <summary>The declaring unit of a bare name from the hits ONE index returned for it (v160 ORMGEN3, item 9).</summary>
 /// <param name="pSymbol">The bare name the hits were looked up by.</param>

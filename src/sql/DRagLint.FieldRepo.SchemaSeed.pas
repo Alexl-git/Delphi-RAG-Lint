@@ -140,7 +140,7 @@ function OpenSchemaSources(pFb: TFDConnection): TSchemaSources;  // dl:ok unused
 /// <seealso cref="System.SysUtils.FreeAndNil"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure FreeSchemaSources(var pSources: TSchemaSources);  // dl:ok unused-public-symbol@9833 -- REVIEWED 2026-11-22 FR-SCHEMA: public API of the schema-in-repository feature: used by the CLI / tests / lane FR-LINT, outside this project index
+procedure FreeSchemaSources(var pSources: TSchemaSources);
 
 /// <summary>Computes the change set that brings the repository's schema-derived values in line with a schema model.</summary>
 /// <param name="pRepo">An open repository connection, schema 2; only SELECTs run (a dry run changes no byte).</param>

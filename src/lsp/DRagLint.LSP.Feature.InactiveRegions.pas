@@ -59,7 +59,7 @@ type
 /// the branch's directive and of the directive that closes it).</param>
 /// <returns>0-based inclusive line ranges strictly between the two directives; a branch with no
 /// line between them (both directives on one line or adjacent lines) contributes nothing.</returns>
-function InactiveLineRanges(const ARegions: TArray<TPpRegionRow>): TArray<TLspLineRange>;  // dl:ok unused-public-symbol@5c73 -- REVIEWED 2026-12-13 PP-INC: public so the DLTester area v169ppinc pins it directly (the tester links the engine units; the CLI project alone never calls it from outside)
+function InactiveLineRanges(const ARegions: TArray<TPpRegionRow>): TArray<TLspLineRange>;
 
 /// <summary>The inactive line ranges of an include file from its hosts' answers.</summary>
 /// <param name="AVariants">The include's stored answers (ISymbolStore.GetIncludeRegionVariants).</param>
@@ -68,7 +68,7 @@ function InactiveLineRanges(const ARegions: TArray<TPpRegionRow>): TArray<TLspLi
 /// (several answers: only lines inactive under every one) or 'none' (no answer, or the pinned host
 /// never entered the include).</param>
 /// <returns>0-based inclusive line ranges, merged and sorted.</returns>
-function IncludeInactiveRanges(const AVariants: TArray<TPpIncVariant>; const AHostPath: string; out ASource: string): TArray<TLspLineRange>;  // dl:ok unused-public-symbol@a103 -- REVIEWED 2026-12-13 PP-INC: public so the DLTester area v169ppinc pins it directly (the tester links the engine units; the CLI project alone never calls it from outside)
+function IncludeInactiveRanges(const AVariants: TArray<TPpIncVariant>; const AHostPath: string; out ASource: string): TArray<TLspLineRange>;
 
 implementation
 
