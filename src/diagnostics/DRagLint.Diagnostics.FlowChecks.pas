@@ -63,6 +63,8 @@ type
     /// (local-only-out-arg, dead-store-before-out-arg) and the method by-value replay check
     /// (used-before-assignment since 1.52 EX1) run only when one of their ids is kept; every
     /// other rule is computed regardless. Skipping changes no kept finding.</param>
+    /// <param name="ACaseElseExhaustive">Rule parameter case-else-assumed-exhaustive: True assumes a case without
+    /// else covers every selector value (no path through it that assigns nothing). Default False = unchanged.</param>
     /// <returns>All flow findings for the file.</returns>
     /// <exception cref="EFlowOracleMismatch"><!-- drag-lint:auto exc -->via DRagLint.Diagnostics.FlowChecks.OracleCheck: %s: cached %s but a fresh computation says %s, for key "%s". The; via DRagLint.Diagnostics.FlowChecks.OracleCheckPM: oracle param-mode: cached mode %d but a fresh computation says %d, for</exception>
     /// <exception cref="EListError"><!-- drag-lint:auto exc -->via System.Generics.Collections.TDictionary.Add</exception>
@@ -82,7 +84,8 @@ type
     /// </remarks>
     class function Check(const AFile: string; const AStore: ISymbolStore = nil;
       AFileId: Int64 = 0; const ALibStore: ISymbolStore = nil;
-      const AKeep: TFunc<string, Boolean> = nil): TArray<TLintFinding>;
+      const AKeep: TFunc<string, Boolean> = nil;
+      ACaseElseExhaustive: Boolean = False): TArray<TLintFinding>;
     /// <summary>Seconds accumulated in one named phase of Check. See the
     /// sub-breakdown block in the implementation.</summary>
     /// <param name="APhase"><!-- drag-lint:auto type -->Integer</param>
@@ -4998,7 +5001,7 @@ end;
 
 class function TFlowChecker.Check(const AFile: string; const AStore: ISymbolStore;  // dl:ok method-too-long@1e28, too-many-exit-points@b70c, cyclomatic-complexity@822d, cognitive-complexity@23dd -- REVIEWED 2026-11-21 SLZ-S04: measured 122 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-11-24 INT-W2: measured again after FPBATCH2; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: noreturn oracle, LaterStoreExists and the case-coverage checks added (1.56 - 1.68.2); deferral stands
   AFileId: Int64; const ALibStore: ISymbolStore;
-  const AKeep: TFunc<string, Boolean>): TArray<TLintFinding>;
+  const AKeep: TFunc<string, Boolean>; ACaseElseExhaustive: Boolean): TArray<TLintFinding>;
 var
   PF: TParsedFile;
   WantByValue: Boolean; { by-value-arg-before-assignment is kept by this run }
@@ -5355,7 +5358,7 @@ var
     TickEx := 0;
     Scans := nil;
     if NoRetFacts = nil then NoRetFacts := TNoReturnFacts.Create(AStore, ALibStore, AFileId, AFile, PF.Src);
-    Cfg := TCfgBuilder.Build(AProc, PF.Src, True, NoRetFacts.Oracle());
+    Cfg := TCfgBuilder.Build(AProc, PF.Src, True, NoRetFacts.Oracle(), ACaseElseExhaustive);
     FlowTick(0, TickAt, TickEx);
     Vars := TRoutineVarTable.Build(AProc, PF.Src);
     FlowTick(1, TickAt, TickEx);
