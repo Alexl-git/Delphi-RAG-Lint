@@ -1627,9 +1627,7 @@ autodoc__run_doc_p3_preserve_tags	43231357f	PASS	PASS	exe
 autodoc__run_doc_p3_idempotency_sweep	43231357f	PASS	PASS	exe
 autodoc__run_v1541_REGTAG	43231357f	PASS	PASS	exe
 autodoc__run_doc_p3_residual_lines	43231357f	PASS	PASS	exe
-autodoc__run_doc_project_tags	43231357f	PASS	PASS	exe
 autodoc__run_doc_p3_indent	43231357f	PASS	PASS	exe
-plugin__run_rename_preview_refusals	43231357f	PASS	PASS	exe
 plugin__run_index_job	43231357f	PASS	PASS	exe
 plugin__run_plugin_reference_db	43231357f	PASS	PASS	exe
 plugin__run_procrun_cancel	43231357f	PASS	PASS	exe
@@ -1638,14 +1636,8 @@ plugin__run_plugin_bounded_waits	43231357f	PASS	PASS	exe
 callresolve__run_forin_element_bind	43231357f	PASS	PASS	exe
 callresolve__run_enum_value_refs_bind	43231357f	PASS	PASS	exe
 callresolve__run_bare_namespace_unit_bind	43231357f	PASS	PASS	exe
-callresolve__run_write_refs_bind	43231357f	PASS	PASS	exe
 callresolve__run_inline_var_ctor_bind	43231357f	PASS	PASS	exe
-callresolve__run_parenless_call_bind	43231357f	PASS	PASS	exe
 lint-project__ref-type-rules__run_ref_type_rules	43231357f	PASS	PASS	exe
-lint-project__ui-thread-typed__run_ui_thread_typed	43231357f	PASS	PASS	exe
-lint-project__quit-from-thread__run_quit_from_thread	43231357f	PASS	PASS	exe
-lint-project__ast-f1-operands__run_ast_f1_operands	43231357f	PASS	PASS	exe
-lint-project__enum-helper-separate-units__run_enum_helper_separate_units	43231357f	PASS	PASS	exe
 lint-project__cycle-edge-in-include__run_include_false_positives	43231357f	PASS	PASS	exe
 preprocess__run_expr	67c7607ec	PASS	PASS	exe
 preprocess__run_expr_ext	67c7607ec	PASS	PASS	exe
