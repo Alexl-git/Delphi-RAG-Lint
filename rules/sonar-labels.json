@@ -209,6 +209,7 @@
   "enum-raw-literal": {"type": "reliability"},
   "enum-read-inside-with": {"type": "reliability"},
   "epsilon-compare-without-abs": {"type": "reliability"},
+  "screen-cursor-not-restored": {"type": "reliability"},
   "equals-constant-result": {"type": "reliability"},
   "equals-unrelated-types": {"type": "reliability"},
   "equals-without-gethashcode": {"type": "reliability"},

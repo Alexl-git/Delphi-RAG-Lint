@@ -47,6 +47,7 @@ uses
   , DRagLint.V210.MinMaxConst // dl:unit DRagLint.V210.MinMaxConst accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.CharRange // dl:unit DRagLint.V210.CharRange accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.EpsilonNoAbs // dl:unit DRagLint.V210.EpsilonNoAbs accepted -- rule ids are declared beside their checks; this unit registers those rules
+  , DRagLint.V210.CursorRestore // dl:unit DRagLint.V210.CursorRestore accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.EqualsRules // dl:unit DRagLint.V210.EqualsRules accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.ReplaceNoEffect // dl:unit DRagLint.V210.ReplaceNoEffect accepted -- rule ids are declared beside their checks; this unit registers those rules
   , DRagLint.V210.DuplicateKey // dl:unit DRagLint.V210.DuplicateKey accepted -- rule ids are declared beside their checks; this unit registers those rules
@@ -101,6 +102,7 @@ begin
   Add(RULE_MIN_MAX_CONSTANT, CheckMinMaxConst, 'Nested Min / Max with swapped bounds: the result is always the outer bound');
   Add(RULE_CHAR_RANGE_ALMOST, CheckCharRange, 'Character range misses the last of its class: a..y, A..Y, 0..8');
   Add(RULE_EPSILON_WITHOUT_ABS, CheckEpsilonNoAbs, 'A - B < Eps without Abs is also True when A is far below B', False);
+  Add(RULE_SCREEN_CURSOR_NOT_RESTORED, CheckCursorRestore, 'Screen.Cursor set to a busy cursor and not restored in a finally: an exception or Exit leaves the hourglass on', False);
   Add(RULE_EQUALS_CONSTANT, CheckEqualsConstant, 'Equals override always returns the same answer', False);
   Add(RULE_EQUALS_NO_NIL_CHECK, CheckEqualsNoNil, 'Equals override reads its argument without a nil or class test');
   Add(RULE_EQUALS_UNRELATED, CheckEqualsUnrelated, 'Objects of unrelated classes compared (A.Equals(B), A.ClassType = TFoo): never equal');
