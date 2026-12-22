@@ -576,6 +576,8 @@ uses
   DLT.V230fpfix23b.RuleFps in 'areas\v230fpfix23b\DLT.V230fpfix23b.RuleFps.pas',
   DLT.Area.V230puritywit in 'areas\v230puritywit\DLT.Area.V230puritywit.pas',
   DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
+  DLT.Area.V231rtlfacts23 in 'areas\v231rtlfacts23\DLT.Area.V231rtlfacts23.pas',
+  DLT.V231rtlfacts23.LibFacts in 'areas\v231rtlfacts23\DLT.V231rtlfacts23.LibFacts.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
   DLT.V230memoex23.MemoChain in 'areas\v230memoex23\DLT.V230memoex23.MemoChain.pas',
