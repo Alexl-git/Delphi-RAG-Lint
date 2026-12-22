@@ -77,11 +77,11 @@ begin
   for var L: string in pOut.Split([#10]) do
     if L.Contains(pRule) then
     begin
-      var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');
+      var M: TMatch:= TRegEx.Match(L, '\((\d+),\d+\):|:(\d+):\d+\s+\[');  // dl:ok regex-created-in-loop@22ea -- REVIEWED 2026-12-21 LZ23-3: test helper matches a handful of lint-output lines; compiling per line is irrelevant
       if M.Success then
         for var G: Integer:= 1 to M.Groups.Count - 1 do
-          Result:= Result + M.Groups[G].Value;
-      Result:= Result + ',';
+          Result:= Result + M.Groups[G].Value;  // dl:ok concat-in-loop@ee72 -- REVIEWED 2026-12-21 LZ23-3: test helper over a few lint-output lines; quadratic cost is irrelevant
+      Result:= Result + ',';  // dl:ok concat-in-loop@1b94 -- REVIEWED 2026-12-21 LZ23-3: test helper over a few lint-output lines; quadratic cost is irrelevant
     end;
 end;
 
@@ -114,7 +114,7 @@ begin
     var ScalarLine: Integer:= LineOf(Src, 'and GapScalar(S, 1)');
     FRec.Add('gap_then_global_fires', Hits.Contains(',' + IntToStr(GlobalLine) + ','),
       'GapThenGlobal (unbound LowerCase, then writes GCache) not flagged (line ' + IntToStr(GlobalLine) + '), hits ' +
-      Hits + ' out ' + Copy(Lint.Out, 1, 400));
+      Hits + ' out ' + Copy(Lint.Out, 1, 400));  // dl:ok large-magic-number@33fa -- REVIEWED 2026-12-21 LZ23-3: diagnostic echo length in a test failure message
     var Msg: string:= FindingOf(Lint.Out, CRule, 'GapThenGlobal');
     FRec.Add('gap_then_global_witness', Msg.Contains('GCache') and not Msg.Contains('(unbound'),
       'the finding does not show the global write as its witness: ' + Msg);
