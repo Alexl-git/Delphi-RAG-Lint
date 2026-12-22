@@ -606,6 +606,7 @@ uses
   DLT.V220perf22a.ClassRelations in 'areas\v220perf22a\DLT.V220perf22a.ClassRelations.pas',
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
   DLT.Area.V230g1unitsrc in 'areas\v230g1unitsrc\DLT.Area.V230g1unitsrc.pas',
+  DLT.Area.V230g1lspsrc23 in 'areas\v230g1lspsrc23\DLT.Area.V230g1lspsrc23.pas',
   DLT.Area.V230g3ifdef in 'areas\v230g3ifdef\DLT.Area.V230g3ifdef.pas',
   DLT.Area.V230g4libdecl in 'areas\v230g4libdecl\DLT.Area.V230g4libdecl.pas',
   DLT.Area.V230methcmt in 'areas\v230methcmt\DLT.Area.V230methcmt.pas',

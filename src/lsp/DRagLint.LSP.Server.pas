@@ -194,6 +194,13 @@ type
   /// </remarks>
   TLspContextDbResolver = reference to function(const AProject, APlatform: string): TLspDbSet;
 
+  /// <summary>2.3 G1LSPSRC23: installs the used-unit source of the file being linted (the {$IF} symbol
+  /// table of its owning project DB) and returns a guard that restores the previous source when released.</summary>
+  /// <param name="APath">The file about to be linted.</param>
+  /// <param name="ADbs">Its DB set (TLSPServer.DbSetFor).</param>
+  /// <returns>The guard, or nil when the file has no owning project DB (the startup source then stays).</returns>
+  TLspLintUnitScope = reference to function(const APath: string; const ADbs: TLspDbSet): IInterface;
+
   // Language Server Protocol over stdio with Content-Length framing.
   // Implements the subset that's actually useful when backed by a static
   // symbol index: initialize, shutdown, workspace/symbol,
@@ -382,6 +389,7 @@ type
       { LSP-1 CORE: per-file project context (SPEC.md 1b / 3). }
       FDbResolver    : TLspContextDbResolver;   { nil = the startup store list is the whole universe }
       FExplicitDbs   : Boolean;                 { --db was given: those DBs are the authoritative universe }
+      FLintUnitScope : TLspLintUnitScope;       { 2.3 G1LSPSRC23: nil = every file lints with the startup source }
       FClientProject : string;
       FClientPlatform: string;
       FClientConfig  : string;
@@ -2211,6 +2219,10 @@ type
       /// consulted, the owning store is the project DB and a startup store named
       /// library-&lt;platform&gt; is that platform's library.</summary>
       property ExplicitDbs: Boolean read FExplicitDbs write FExplicitDbs;
+      /// <summary>2.3 G1LSPSRC23: scopes the used-unit source to the linted file's project for the in-process
+      /// lint of PublishDiagnostics; nil = the startup source (ConfigureLspLint) answers every file.</summary>
+      /// <remarks>Set by the CLI before Run. Called on the server's own thread.</remarks>
+      property LintUnitScope: TLspLintUnitScope read FLintUnitScope write FLintUnitScope;
       /// <summary>LSP-1 CORE: the resolved project context of APath (SPEC.md 1b):
       /// startup args &gt; client/IDE &gt; owning .dproj &gt; .dlcontext.json (no
       /// .dproj) &gt; central defaults &gt; Win64 placeholder.</summary>
@@ -7608,8 +7620,15 @@ begin
   var TargetErr: string;
   var Gate: TTargetRuleGate:= TargetGateFor(Path, FileContext(Path), TargetErr);
   FPublishedTarget.AddOrSetValue(LowerCase(Path), Gate.Target);
-  // v0.26: pass FStore so compiler_findings are merged into publishDiagnostics.
-  Diags:= TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore, Gate);
+  { 2.3 G1LSPSRC23: the IF-directive names of THIS file resolve in its own project's units, not in whatever source
+    the startup DB list or the previous file left process-wide; restored right after the lint. }
+  var UnitScope: IInterface:= if Assigned(FLintUnitScope) then FLintUnitScope(Path, DbSetFor(Path, FileContext(Path))) else nil;  // dl:ok write-only-local@efe7 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- the nil assignment in finally releases it, which restores the startup used-unit source
+  try
+    // v0.26: pass FStore so compiler_findings are merged into publishDiagnostics.
+    Diags:= TLspCompletion.BuildDiagnostics(EnsureLinter, Path, FStore, Gate);
+  finally
+    UnitScope:= nil;
+  end;
   if FFullRules then
   begin
     { C1: replace the lint subset (every source='drag-lint' entry) by the full

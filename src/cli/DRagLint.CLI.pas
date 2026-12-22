@@ -7131,6 +7131,7 @@ var
   Folders  : TArray<string>                            ;
   F        : string                                    ;
 begin
+  var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   if (AArgs.Path = '') and (AArgs.ProjectPath = '') and (not AArgs.ScanLibraries) then
   begin
     { 146 k1 / 148 LS: --resolve-only walks nothing, so "requires a <path>" read as a contradiction.
@@ -17772,7 +17773,8 @@ var
   ScannedFiles: TArray<string>              ;
 begin
   BeginSchemaReport;
- SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
+  SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -23943,7 +23945,8 @@ var
 begin
   BeginSchemaReport;
   ResetTypedCounts;
- SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
+  SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
   RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }
@@ -33396,6 +33399,44 @@ begin
     end;
 end;
 
+{ 2.3 G1LSPSRC23: plain `lsp`'s per-file used-unit source (TLSPServer.LintUnitScope). ConfigureLspLint
+  installs ONE source at startup over the whole DB list, first DB first, so a long-lived server answered
+  every file's IF Ver >= 2 from the first project that declares uConsts -- project B linted with A's
+  constants and published a parser-error `lint --db B` does not. Each lint now runs with the owning
+  project DB FIRST, then the rest of the startup list (every lookup the startup source had stays), and
+  the startup source is put back after the lint. A file no project DB owns keeps the startup source.
+  One source is cached (the last owner), so consecutive lints of one project build nothing new.
+  Guard: DLTester DLT.V230g1lspsrc23.LspUnitSource. }
+function MakeLspLintUnitScope(const pArgs: TArgs; const pDbList: TArray<string>): DRagLint.LSP.Server.TLspLintUnitScope;
+var
+  Snapshot: TArgs;
+  LastKey : string;
+  LastSrc : IPPUnitSource;
+  DbList  : TArray<string>;
+begin
+  Snapshot:= pArgs;
+  DbList  := pDbList;
+  LastKey := '';
+  LastSrc := nil;
+  Result:=
+    function(const APath: string; const ADbs: DRagLint.LSP.Server.TLspDbSet): IInterface
+    begin
+      Result:= nil;
+      if Snapshot.NoPreprocess or (ADbs.ProjectDb = '') then Exit;
+      if not SameText(LastKey, ADbs.ProjectDb) then
+      begin
+        var Dbs: TArray<string>:= [ADbs.ProjectDb];
+        for var D: string in DbList do
+          if not SameText(ExpandFileName(D), ExpandFileName(ADbs.ProjectDb)) then Dbs:= Dbs + [D];
+        LastSrc:= TPPUnitSourceResolver.Create(ResolveIndexProfile(Snapshot.ProjectPath, Snapshot.CheckPlatform, ''), nil,
+          Dbs, [LintLibraryDb(Snapshot)]);
+        LastKey:= ADbs.ProjectDb;
+      end;
+      Result:= PPUnitSourceScope;
+      PPSetUnitSource(LastSrc);
+    end;
+end;
+
 { LSP-1 CORE: plain `lsp`'s per-file context DB resolver -- the SAME
   ResolveConsumerDbs + SplitConsumerDbs a `--project X --platform P` read verb
   runs (so `resolve-dbs --project X --platform P` names the same pair), over a
@@ -34171,6 +34212,7 @@ begin
       LSP.StartupTargetCompiler:= Args.TargetCompiler; { 1.38: beats config + context per file }
       LSP.ExplicitDbs    := Length(Args.DbPaths) > 0;            { LSP-1 CORE: per-file context sets }
       LSP.DbResolver     := MakeLspContextDbResolver(Args);
+      LSP.LintUnitScope  := MakeLspLintUnitScope(Args, DbList); { 2.3 G1LSPSRC23 }
       var Ctl: TControlChannel:= nil;
       try
         { docs\PLAN-maintenance-shutdown-channel.md (W3): the maintenance
