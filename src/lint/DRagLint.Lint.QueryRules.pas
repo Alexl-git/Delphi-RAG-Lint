@@ -1834,6 +1834,9 @@ begin
       { a defProc carries its name on the header (declProc), not on itself }
       if Nm.IsNull and (ANodeType = 'defProc') then
         Nm:= Cur.ChildByField('header').ChildByField('name');
+      { an assignment carries its target on lhs: (#in? @cap "assignment" "re") reads the variable written (WEAKHASH23) }
+      if Nm.IsNull and (ANodeType = 'assignment') then
+        Nm:= Cur.ChildByField('lhs');
       if not Nm.IsNull then
         try
           if TRegEx.IsMatch(NodeText(Nm, ASource), ANameRx) then Exit(True);
