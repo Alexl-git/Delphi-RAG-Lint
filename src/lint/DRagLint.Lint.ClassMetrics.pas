@@ -253,7 +253,7 @@ begin
     if Trim(Parts[I]) <> '' then Result:= Result + [Trim(Parts[I])];
 end;
 
-class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@b8ac, routine-nesting-depth@2f46 -- REVIEWED 2026-11-21 SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: the single-file fan-in filter (PERF3.1) was added; deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: design-level finding on a routine whose cyclomatic-complexity deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: 22 nested rule routines of one pass over the same class table; same deferral
+class function TClassMetrics.Run(const AStore: ISymbolStore; const ACfg: TLintConfig;  // dl:ok cyclomatic-complexity@3f25, routine-nesting-depth@2f46 -- REVIEWED 2026-12-21 SPECGEN23: re-measured 34 after the nested IsFormShapedClass leaf-form guard (2 loops, 2 ifs); REVIEWED 2026-11-21 SLZ-S05: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: the single-file fan-in filter (PERF3.1) was added; deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: design-level finding on a routine whose cyclomatic-complexity deferral stands; REVIEWED 2026-12-16 v169 INT-ROLL9: 22 nested rule routines of one pass over the same class table; same deferral
   const ARuleId: string; const AOnlyFileId: Int64;
   const ARuleKept: TFunc<string, Boolean>): TArray<TLintFinding>;
 var
@@ -1276,6 +1276,22 @@ var
       end;
   end;
 
+  { SPECGEN23 (instability): a TForm / TFrame / TDataModule descendant is a leaf by definition -- the VCL
+    instantiates it by name from the DFM, so nothing in the code depends on it and I is always near 100 %. }
+  function IsFormShapedClass(const ACI: TClassInfo): Boolean;
+  const
+    FORM_ROOTS: array[0..4] of string = ('TForm', 'TCustomForm', 'TFrame', 'TCustomFrame', 'TDataModule');
+  begin
+    Result:= IsDesignerFormClass(ACI.Path, ACI.Name);
+    if Result then Exit;
+    for var Anc in Ancestors(ACI.Id) do
+    begin
+      var Short: string:= Copy(Anc.Name, LastDelimiter('.', Anc.Name) + 1, MaxInt);
+      for var Root in FORM_ROOTS do
+        if SameText(Short, Root) then Exit(True);
+    end;
+  end;
+
   { The classes the emit loop visits, in report order. }
   function ClassesToEmit: TArray<TClassInfo>;
   begin
@@ -1468,7 +1484,7 @@ begin
         var Ca: Integer:= 0;
         FanIn.TryGetValue(CI.Id, Ca);
         var Total: Integer:= Ca + Ce;
-        if (Total >= TInstFloor) and (Ce * 100 >= TInstPct * Total) then  // dl:ok magic-literal@5dda -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+        if (Total >= TInstFloor) and not IsFormShapedClass(CI) and (Ce * 100 >= TInstPct * Total) then  // dl:ok magic-literal@e0cc -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
           Emit('instability',
             Format('Unstable: %s has instability I=%d%% (Ce=%d efferent, Ca=%d afferent, >=%d%%) -- depends on many, nothing depends on it; hard to change safely',
                    [CI.Name, (Ce * 100) div Total, Ce, Ca, TInstPct]),  // dl:ok magic-literal@a6b0 -- REVIEWED 2026-11-21 SLZ-S05: literal 100; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
