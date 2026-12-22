@@ -3520,10 +3520,57 @@ var
     var Txt: string:= Trim(NodeStr(N));
     Result:= (Txt = '''''') or SameText(Txt, 'NodeType') or EndsText('.NodeType', Txt);
   end;
-  { 2.3 FPFIX23B: both operands are strings and neither is case-exact: the string-equality-comparison condition. }
+  { 2.3 STREQ23: an operand already case-normalised: a call of UpperCase / LowerCase / AnsiUpperCase / AnsiLowerCase or a
+    `.ToUpper` / `.ToLower` (+Invariant) member. Both sides normalised = the comparison is deliberately case-blind. }
+  function OperandIsCaseNormalised(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull then Exit;
+    var Txt: string:= Trim(NodeStr(N));
+    var Cut: Integer:= Pos('(', Txt);
+    var Head: string:= Txt;
+    if Cut > 0 then Head:= Trim(Copy(Txt, 1, Cut - 1));
+    Result:= MatchText(Head, ['UpperCase', 'LowerCase', 'AnsiUpperCase', 'AnsiLowerCase', 'WideUpperCase', 'WideLowerCase'])
+             or EndsText('.ToUpper', Head) or EndsText('.ToLower', Head)
+             or EndsText('.ToUpperInvariant', Head) or EndsText('.ToLowerInvariant', Head);
+  end;
+  { 2.3 STREQ23: an identifier written as a named tag constant (RESOLVED_BY_CALL, N_IDENT): at least 4 characters or an underscore, only
+    A-Z / 0-9 / underscore, starting with a letter. A constant's value is exact by design, so SameText is not wanted. }
+  function OperandIsNamedConst(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    if N.IsNull or (N.NodeType <> 'identifier') then Exit;
+    var Txt: string:= Trim(NodeStr(N));
+    if (Length(Txt) < 4) and (Pos('_', Txt) = 0) then Exit;  // S1 / S2 are variables, not tag constants
+    if not CharInSet(Txt[1], ['A'..'Z']) then Exit;
+    for var C in Txt do
+      if not CharInSet(C, ['A'..'Z', '0'..'9', '_']) then Exit;
+    Result:= True;
+  end;
+  { 2.3 STREQ23: the comparison sits inside the arguments of an Assert.* call (a test states exact expectations). }
+  function InsideAssertCall(const N: TTSNode): Boolean;
+  begin
+    Result:= False;
+    var Up: TTSNode:= N.Parent;
+    while not Up.IsNull do
+    begin
+      if Up.NodeType = 'exprCall' then
+      begin
+        var Txt: string:= TrimLeft(NodeStr(Up));
+        if StartsText('Assert.', Txt) then Exit(True);
+      end;
+      if (Up.NodeType = 'statement') or (Up.NodeType = 'defProc') or (Up.NodeType = 'defFunc') then Exit;
+      Up:= Up.Parent;
+    end;
+  end;
+  { 2.3 FPFIX23B + STREQ23: both operands are strings and neither is case-exact, a named constant or (as a pair)
+    case-normalised, and the compare is not inside Assert.*: the string-equality-comparison condition. }
   function BothCaseSensitiveStrings(const L, R: TTSNode): Boolean;
   begin
-    Result:= OperandIsString(L) and OperandIsString(R) and not OperandIsCaseExact(L) and not OperandIsCaseExact(R);
+    Result:= OperandIsString(L) and OperandIsString(R) and not OperandIsCaseExact(L) and not OperandIsCaseExact(R)
+             and not OperandIsNamedConst(L) and not OperandIsNamedConst(R)
+             and not (OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R))
+             and not InsideAssertCall(L);
   end;
 
   procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@5395, cognitive-complexity@4d65 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands
