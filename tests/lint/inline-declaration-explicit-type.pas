@@ -12,6 +12,11 @@ uses
   System.Classes,
   System.Generics.Collections;
 
+function Foo(X: Integer): Integer;
+begin
+  Result := X;
+end;
+
 procedure P(L: TStringList);
 begin
   var W := 5;                                 // FIRE
@@ -27,6 +32,11 @@ begin
   var G := TList<Integer>.Create;
   var M := TComponent.Create(nil);
   var N: TStringList := TStringList.Create;
+  var K := TStringList(M);
+  var Z := Default(TPoint);
+  var A := M as TStringList;
+  var F: IUnknown := TInterfacedObject.Create;
+  var U := Foo(R);                            // FIRE
   try
     W := W + V + C + D + R + G.Count + M.Tag + N.Count;
   finally
