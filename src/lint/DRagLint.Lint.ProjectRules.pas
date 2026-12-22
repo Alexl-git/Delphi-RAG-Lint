@@ -3753,6 +3753,20 @@ var
     end;
   end;
 
+  { True for a case over Char / plain ordinals: some arm's first label is a literal (`'a'`, `#9`, `7`, `$1F`), where a
+    type-tag switch names enum members. Such a switch is no polymorphism candidate. }
+  function IsLiteralLabelSwitch(const ACase: TTSNode): Boolean;
+  begin
+    Result:= False;
+    for var I: Integer:= 0 to ACase.NamedChildCount - 1 do
+    begin
+      var Arm: TTSNode:= ACase.NamedChild(I);
+      if Arm.IsNull or (Arm.NodeType <> 'caseCase') or (Arm.NamedChildCount = 0) then Continue;
+      var Lbl: string:= TrimLeft(NodeStr(Arm.NamedChild(0)));
+      if (Lbl <> '') and CharInSet(Lbl[1], ['''', '#', '$', '0'..'9']) then Exit(True);
+    end;
+  end;
+
   { Record one shared-selector case occurrence under its normalised key. }
   procedure RecordSite(const AKey, AOriginal: string; const ACaseNode: TTSNode;
     const AMethodKey: string);
@@ -3810,7 +3824,7 @@ var
           begin Selector:= Sc;
           Break; end;
         end;
-      if (not Selector.IsNull) and (Cur <> '') then
+      if (not Selector.IsNull) and (Cur <> '') and not IsLiteralLabelSwitch(N) then
       begin
         RawSel:= Trim(NodeStr(Selector));
         Key   := NormalizeSelector(RawSel);

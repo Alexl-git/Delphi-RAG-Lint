@@ -42,14 +42,45 @@ begin
     and MatchStr(ANode.Parent.NodeType, ['statement', 'exprCall']);
 end;
 
-{ Jumps under ANode that belong to the loop whose body this is; nested loops and routines are not entered. }
+{ The statement node behind ANode: a `statement` / `exprCall` wrapper around one child is looked through. }
+function Unwrapped(const ANode: TTSNode): TTSNode;
+begin
+  Result:= ANode;
+  while MatchStr(Result.NodeType, ['statement', 'exprCall']) and (Result.NamedChildCount = 1) do Result:= Result.NamedChild(0);
+end;
+
+{ True for a keyword token node (kBegin, kEnd, ...): it is no statement. }
+function IsKeywordNode(const ANode: TTSNode): Boolean;
+begin
+  Result:= (Length(ANode.NodeType) > 1) and (ANode.NodeType[1] = 'k') and CharInSet(ANode.NodeType[2], ['A'..'Z']);
+end;
+
+{ True for a flat guard clause `if Cond then Break;` / `if Cond then Continue;` (no else, the jump is the whole branch). }
+function IsGuard(AUnit: TBugShapeUnit; const ANode: TTSNode): Boolean;
+begin
+  Result:= False;
+  if ANode.NodeType <> 'if' then Exit;
+  var LLast: TTSNode:= Unwrapped(ANode.NamedChild(ANode.NamedChildCount - 1));
+  Result:= (not LLast.IsNull) and IsJump(AUnit, LLast);
+end;
+
+{ Jumps under ANode that belong to the loop whose body this is; nested loops and routines are not entered.
+  Guard clauses at the top of a block (before its first other statement) are not counted. }
 function CountJumps(AUnit: TBugShapeUnit; const ANode: TTSNode): Integer;
 begin
   Result:= 0;
   if ANode.IsNull then Exit;
   if IsJump(AUnit, ANode) then Exit(1);
   if MatchStr(ANode.NodeType, LOOP_TYPES) or MatchStr(ANode.NodeType, SCOPE_TYPES) then Exit;
-  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do Inc(Result, CountJumps(AUnit, ANode.NamedChild(I)));
+  var LLeading: Boolean:= not MatchStr(ANode.NodeType, ['if', 'ifElse']);
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+  begin
+    var LChild: TTSNode:= ANode.NamedChild(I);
+    if (LChild.NodeType = 'comment') or IsKeywordNode(LChild) then Continue;
+    if LLeading and IsGuard(AUnit, Unwrapped(LChild)) then Continue;
+    LLeading:= False;
+    Inc(Result, CountJumps(AUnit, LChild));
+  end;
 end;
 
 function CheckLoopJumps(AUnit: TBugShapeUnit): TArray<TLintFinding>;
