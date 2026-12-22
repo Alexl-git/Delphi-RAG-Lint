@@ -48,8 +48,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
-  Winapi.Windows,
   DLT.Paths,
+  DLT.Temp,
   DRagLint.LSP.TypeFacts,
   DRagLint.LSP.TypeFactsStore;
 
@@ -215,8 +215,7 @@ var
   F  : TTypeFact;
   Lib: string;
 begin
-  Lib:= TPath.Combine(TPath.GetTempPath, 'dl-v230tflib-' + IntToStr(GetCurrentProcessId));
-  TDirectory.CreateDirectory(Lib);
+  Lib:= TDLTemp.NewTestDir('V230tfsites23', 'outside-lib');  { INT23F: the run's temp root, not bare TEMP (t4as5 hygiene) }
   try
     TFile.WriteAllText(TPath.Combine(Lib, 'LibGen.pas'), SRC_UNIT.Replace('FxUnit', 'LibGen'), TEncoding.ASCII);
     FFx.Put(SCRIPT_FILE, TFile.ReadAllText(FFx.P(SCRIPT_FILE)) + HOVER_KEY.Replace('FxUnit', 'LibGen') + #9'0'#9 + HOVER_LINKED + LF);
@@ -232,7 +231,7 @@ begin
     end;
     Assert.AreEqual('GetFullPath', F.Name);
   finally
-    TDirectory.Delete(Lib, True);
+    TDLTemp.DeleteTree(Lib);
   end;
 end;
 initialization

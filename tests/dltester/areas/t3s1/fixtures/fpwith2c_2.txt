@@ -3,7 +3,7 @@ unit uText;
 interface
 
 implementation
-
+uses Vcl.Forms;
 procedure Run(Ini, Q: TObject);
 var
   sTmp: string;

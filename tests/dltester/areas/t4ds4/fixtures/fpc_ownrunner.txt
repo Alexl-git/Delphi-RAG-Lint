@@ -300,3 +300,9 @@ param-type-mismatch	tests\dltester\areas\v220lsps5\DLT.V220lsps5.TypedRules.pas
 nullable-read-as-value	tests\dltester\areas\v220lsps3\DLT.V220lsps3.TypedSchema.pas
 schema-precision-loss	tests\dltester\areas\v220lsps2\DLT.V220lsps2.PrecisionLoss.pas
 nil-test-does-not-leave	tests\dltester\areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas
+screen-cursor-not-restored	tests\dltester\areas\v230cursor23\DLT.V230cursor23.CursorRestore.pas
+regex-class-suspicious-range	tests\dltester\areas\v230regexeps23\DLT.V230regexeps23.Rules.pas
+epsilon-too-small	tests\dltester\areas\v230regexeps23\DLT.V230regexeps23.Rules.pas
+credential-compared-to-literal	tests\dltester\areas\v230pwdlit23\DLT.V230pwdlit23.Rules.pas
+label-accelerator-without-focuscontrol	tests\dltester\areas\v230labelfocus23\DLT.V230labelfocus23.Rules.pas
+for-reversed-bounds	tests\dltester\areas\v230forreverse23\DLT.V230forreverse23.Rules.pas
