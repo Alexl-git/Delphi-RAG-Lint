@@ -382,6 +382,7 @@ const
   OP_IS            = 'is';
   NEGATION_WORD    = 'not';     { FP-F2: `X is not T` / `not T` operand of a guard }
   CONSTRUCTOR_PREFIX = 'create'; { FP-F2: `V := T.Create*(..)` builds V as a T }
+  CRACKER_SUFFIXES: array[0..2] of string = ('access', 'cracker', 'hack'); { FP-18: protected-access idiom class names }
   INHERITED_NEW_INSTANCE = 'inheritednewinstance'; { FP-F2: `Result := inherited NewInstance`, blanks removed }
   ANY_CLASS        = '*';       { FP-F2: guard-key leaf of a value built as the routine's own class }
   ROOT_CLASS       = 'tobject';
@@ -643,6 +644,7 @@ type
       procedure CheckUpcastThenDowncast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CheckRedundantCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CollectGuards(const ANode: TTSNode);
+      function IsOwnCracker(const AOuter: TTypeFacts): Boolean;
       procedure CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);
       procedure CheckCast(const ANode: TTSNode);
       procedure CheckWith(const ANode: TTSNode);
@@ -1416,6 +1418,18 @@ begin
     CollectGuards(ANode.NamedChild(I));
 end;
 
+{ FP-18 (2.3): `TEditAccess(Sender).SelLength` is the protected-member access idiom, not a type test: a cast to a class
+  named *Access / *Cracker / *Hack that this very unit declares is deliberate. A foreign class of that name still fires. }
+function TRefTypeScan.IsOwnCracker(const AOuter: TTypeFacts): Boolean;
+begin
+  Result:= False;
+  if AOuter.SymbolId = 0 then Exit;
+  var Lower: string:= AOuter.Name.ToLower;
+  for var Suffix: string in CRACKER_SUFFIXES do
+    if Lower.EndsWith(Suffix) then
+      Exit(FStore.GetSymbolById(AOuter.SymbolId).FileId = FFileId);
+end;
+
 procedure TRefTypeScan.CheckUnsafeCast(const ANode: TTSNode; const AOuter: TTypeFacts; const AOperand: TTSNode);  // dl:ok too-many-exit-points@199e -- REVIEWED 2026-11-05: guard clauses, each declining a shape the rule cannot prove
 var
   Inner  : TTypeFacts;
@@ -1434,6 +1448,7 @@ begin
   end;
   if (not Source.Known) or (not Source.Facts.IsClass) then Exit;
   if Source.Facts.HasAncestor(AOuter.Name.ToLower) then Exit; { an upcast cannot fail }
+  if IsOwnCracker(AOuter) then Exit;
   var OperandText: string:= Text(AOperand).Trim;
   if FGuards.ContainsKey(OperandText.ToLower + '|' + AOuter.Name.ToLower)
     or FGuards.ContainsKey(OperandText.ToLower + '|' + ANY_CLASS) then Exit;
