@@ -108,7 +108,8 @@ type
     procedure Enqueue(const pPath, pSettingsHash: string);
     procedure Offer(pId: Integer; pReply: TJSONObject);
     procedure Process(const pPath, pSettingsHash: string);
-    function Ask(const pUri: string; const pSite: TLspFactSite; pLimitMs: Integer; out pResult: string; out pFailed: Boolean): Boolean;
+    function AskDefinition(const pUri: string; const pSite: TLspFactSite; pLimitMs: Integer; out pPath: string; out pLine: Integer): Boolean;
+    function Ask(const pMethod, pUri: string; const pSite: TLspFactSite; pLimitMs: Integer; out pResult: string; out pFailed: Boolean): Boolean;
   public
     /// <summary>Starts the worker.</summary>
     /// <param name="pOpts">Sidecar, site source, budget; see TProxyFactsOptions.</param>
@@ -171,6 +172,7 @@ const
   DRAIN_GRACE_MS = 500;
   METHOD_SAVE  = 'textDocument/didSave';
   METHOD_HOVER = 'textDocument/hover';
+  METHOD_DEFINITION = 'textDocument/definition';
 
 function FactsDrainMs(const pOpts: TProxyFactsOptions): Cardinal;
 begin
@@ -444,8 +446,8 @@ begin
     end;
   end;
 end;
-{ One hover: True when a reply arrived in time (pFailed then says whether it was an error reply). }
-function TProxyFactsCollector.Ask(const pUri: string; const pSite: TLspFactSite; pLimitMs: Integer;
+{ One position request (hover or definition): True when a reply arrived in time (pFailed then says whether it was an error reply). }
+function TProxyFactsCollector.Ask(const pMethod, pUri: string; const pSite: TLspFactSite; pLimitMs: Integer;
   out pResult: string; out pFailed: Boolean): Boolean;
 var
   Req   : TJSONObject;
@@ -472,7 +474,7 @@ begin
   try
     Req.AddPair('jsonrpc', '2.0');
     Req.AddPair('id', TJSONNumber.Create(Id));
-    Req.AddPair('method', METHOD_HOVER);
+    Req.AddPair('method', pMethod);
     Req.AddPair('params', Params);
     FLock.Enter;
     try
@@ -503,6 +505,27 @@ begin
   end;
 end;
 
+{ The definition of a link-less hover: sets DeclPath / DeclLine on a location reply; any miss leaves the fact as the hover gave it. }
+function TProxyFactsCollector.AskDefinition(const pUri: string; const pSite: TLspFactSite; pLimitMs: Integer; out pPath: string; out pLine: Integer): Boolean;
+var
+  Json  : string;
+  Failed: Boolean;
+  Probe : TTypeFact;
+begin
+  Result:= False;
+  pPath:= '';
+  pLine:= 0;
+  Probe:= Default(TTypeFact);
+  if not Ask(METHOD_DEFINITION, pUri, pSite, pLimitMs, Json, Failed) or Failed then Exit;
+  var Res: TJSONValue:= TJSONObject.ParseJSONValue(Json);
+  try
+    Result:= ParseDefinitionReply(Res, Probe);
+    pPath:= Probe.DeclPath;
+    pLine:= Probe.DeclLine;
+  finally
+    Res.Free;
+  end;
+end;
 { A fact the stored one may stand in for: same file content, same settings, same DelphiLSP, answered. }
 function StillValid(const pFact: TTypeFact; const pFileHash, pSettingsHash, pLspVersion: string): Boolean;
 begin
@@ -526,6 +549,8 @@ var
   Res     : TJSONValue;
   Limit   : Int64;
   Cached  : Integer;
+  DefPath : string;
+  DefLine : Integer;
 begin
   FLock.Enter;
   try
@@ -596,7 +621,7 @@ begin
       finally
         FLock.Leave;
       end;
-      if not Ask(Uri, S, Integer(Limit), Json, Failed) then
+      if not Ask(METHOD_HOVER, Uri, S, Integer(Limit), Json, Failed) then
       begin
         { no answer in time, or DelphiLSP is gone: stop this unit, count it }
         FLock.Enter;
@@ -629,6 +654,12 @@ begin
             Inc(FCounts.Answered);
           finally
             FLock.Leave;
+          end;
+          { a hover without a declaration link: one definition for the site, as the typefacts verb does }
+          if (Fact.DeclPath = '') and AskDefinition(Uri, S, Integer(Limit), DefPath, DefLine) then
+          begin
+            Fact.DeclPath:= DefPath;
+            Fact.DeclLine:= DefLine;
           end;
         end
         else
