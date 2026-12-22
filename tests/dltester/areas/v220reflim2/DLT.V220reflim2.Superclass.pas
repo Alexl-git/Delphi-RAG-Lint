@@ -148,13 +148,14 @@ begin
   Assert.AreEqual('', P.BaseUnitText, 'nothing is created: the unit exists');
   var Tgt:= Applied(P, 'RxTarget.pas');
   var IfPart: string:= Copy(Tgt, 1, Pos('implementation', Tgt) - 1);
-  Assert.Contains(IfPart, 'System.SysUtils', 'the interface uses it lacked');
+  Assert.DoesNotContain(IfPart, 'System.SysUtils', 'REFLIM3: only the pulled body needs SysUtils, so it is not an interface use');
+  Assert.Contains(Copy(Tgt, Pos('implementation', Tgt), MaxInt), 'System.SysUtils', 'it goes to the implementation uses');
   Assert.Contains(IfPart, 'RxAnc,', 'the ancestor''s unit');
   Assert.Contains(IfPart, 'System.Classes', 'the uses it had stay');
   Assert.Contains(Tgt, 'function Value: Integer;' + CRLF + '  end;' + CRLF + CRLF + 'function RunTarget: Integer;' + CRLF + CRLF +
     'type' + CRLF + '  TMoverBase = class(TRxAnc)' + CRLF + '  protected' + CRLF + '    FCount: Integer;' + CRLF +
     '    function Calc: Integer; virtual;' + CRLF + '  public' + CRLF + '    property Count: Integer read FCount;' + CRLF +
-    '  end;' + CRLF + CRLF + 'implementation' + CRLF + CRLF + 'uses' + CRLF + '  RxHelp;' + CRLF, 'TBase in the interface, before implementation');
+    '  end;' + CRLF + CRLF + 'implementation' + CRLF + CRLF + 'uses' + CRLF + '  RxHelp,' + CRLF + '  System.SysUtils;' + CRLF, 'TBase in the interface, before implementation');
   Assert.Contains(Tgt, 'function TMoverBase.Calc: Integer;' + CRLF + 'begin' + CRLF +
     '  Result:= HelpInc(FCount) + Length(IntToStr(FCount));' + CRLF + 'end;' + CRLF + CRLF + 'end.', 'the body in front of end.');
   var Src:= Applied(P, 'RxUnit.pas');

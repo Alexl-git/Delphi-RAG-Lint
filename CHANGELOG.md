@@ -25,6 +25,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - Graph exports: the no-link count leaves out intrinsic and namespace targets.
 - dl-console: fields on the MCP tab no longer share names with the Commands tab.
 - ORM generator: generated `Assign(const pValue)`, a palette comment on `RegisterComponents`, `TBytes` columns copied, and a nil source raises `EConvertError`.
+- **extract-superclass** (`--base-unit` into an existing unit): a unit the target already lists in its implementation uses and only the pulled method bodies need (for example System.SysUtils) is planned, no longer refused with `unparsed-shape`; a unit the pulled declarations need and the target lists in its implementation uses only is still refused.
 
 ## v2.2.0 -- unreleased
 

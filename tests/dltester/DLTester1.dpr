@@ -632,7 +632,8 @@ uses
   DLT.V230small23a.Tools in 'areas\v230small23a\DLT.V230small23a.Tools.pas',
   DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas',
   DLT.Area.V230ormn15 in 'areas\v230ormn15\DLT.Area.V230ormn15.pas',
-  DLT.V230ormn15.Templates in 'areas\v230ormn15\DLT.V230ormn15.Templates.pas';
+  DLT.V230ormn15.Templates in 'areas\v230ormn15\DLT.V230ormn15.Templates.pas',
+  DLT.Area.V230reflim3 in 'areas\v230reflim3\DLT.Area.V230reflim3.pas';
 
 const
   EXIT_FAILED = 1;
