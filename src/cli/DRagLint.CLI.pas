@@ -15125,8 +15125,24 @@ begin
     if (AArgs.FixLine > 0) or (AArgs.FixRule <> '') then
     begin
       Targeted:= nil;
+      { FIXLINE23: --fix-line names a finding by its START line; when no finding starts there, a line INSIDE a multi-line
+        finding's span picks that finding (the narrowest span when findings nest). }
+      var SpanBest: Integer:= MaxInt;
+      var StartHit: Boolean:= False;
       for F in Survivors do
-        if ((AArgs.FixLine = 0) or (F.StartLine = AArgs.FixLine)) and ((AArgs.FixRule = '') or SameText(F.RuleId, AArgs.FixRule)) then Targeted:= Targeted + [F];
+        if (AArgs.FixLine > 0) and (F.StartLine = AArgs.FixLine) and ((AArgs.FixRule = '') or SameText(F.RuleId, AArgs.FixRule)) then StartHit:= True;
+      for F in Survivors do
+        if (AArgs.FixRule = '') or SameText(F.RuleId, AArgs.FixRule) then
+          if (AArgs.FixLine = 0) or (F.StartLine = AArgs.FixLine) then Targeted:= Targeted + [F]
+          else if (not StartHit) and (F.StartLine < AArgs.FixLine) and (F.EndLine >= AArgs.FixLine) then
+          begin
+            if F.EndLine - F.StartLine < SpanBest then
+            begin
+              SpanBest:= F.EndLine - F.StartLine;
+              Targeted:= [F];
+            end
+            else if F.EndLine - F.StartLine = SpanBest then Targeted:= Targeted + [F];
+          end;
     end
     else Targeted:= Survivors;
 
