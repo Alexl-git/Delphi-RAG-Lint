@@ -352,6 +352,7 @@
   "is-not-operator": {"type": "maintainability"},
   "is-prefix-not-boolean": {"type": "maintainability"},
   "kdf-low-iterations": {"type": "security", "owasp": ["A02:2021"]},
+  "label-accelerator-without-focuscontrol": {"type": "reliability"},
   "large-magic-number": {"type": "reliability"},
   "large-stack-local": {"type": "maintainability"},
   "layering-violation": {"type": "reliability"},

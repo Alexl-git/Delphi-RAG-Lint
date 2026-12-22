@@ -521,6 +521,7 @@
         <DCCReference Include="..\lint\v210\DRagLint.V210.ThreadRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.LockRules.pas"/>
         <DCCReference Include="..\lint\v210\DRagLint.V210.SecretFiles.pas"/>
+        <DCCReference Include="..\lint\v230\DRagLint.V230.LabelFocus.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.HeldFlow.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.LocalTime.pas"/>
         <DCCReference Include="..\lint\v171\DRagLint.V171.RuleRes.pas"/>
