@@ -665,7 +665,7 @@ begin
 end;
 
 { 2.3 TFSITES23: one `file:line:col` line of --sites-file. The path may hold ':' (C:\x.pas:12:5), so the numbers are split from the right. }
-function ParseSiteLine(const pLine: string; const pMembers: TDictionary<string, Boolean>; out pSite: TSite): string;  // dl:ok too-many-exit-points@7e84 -- REVIEWED 2026-12-23 TFSITES23: a guard chain, one Exit per distinct refusal reason of a list line
+function ParseSiteLine(const pLine, pProjDir: string; const pMembers: TDictionary<string, Boolean>; out pSite: TSite): string;  // dl:ok too-many-exit-points@7e84 -- REVIEWED 2026-12-23 TFSITES23: a guard chain, one Exit per distinct refusal reason of a list line
 var
   P2, P1  : Integer;
   Src     : TArray<string>;
@@ -680,7 +680,8 @@ begin
     Exit('not file:line:col (line and col count from 1)');
   Full:= ExpandFileName(pLine.Substring(0, P1 - 1));
   if not TFile.Exists(Full) then Exit('file not found: ' + Full);
-  if not pMembers.ContainsKey(Full.ToLower) then Exit('not a member unit of the project: ' + Full);
+  { 2.3 TFLIBSITE23: a file outside the project folder is a library / third-party source and is asked (DelphiLSP opens it with the project search path); a non-member inside the folder is still a typo. }
+  if not pMembers.ContainsKey(Full.ToLower) and Full.ToLower.StartsWith(pProjDir.ToLower) then Exit('not a member unit of the project: ' + Full);
   try
     Src:= TFile.ReadAllText(Full).Replace(#13, '').Split([#10]);
   except
@@ -721,7 +722,7 @@ begin
     for var i: Integer:= 0 to High(Lines) do
     begin
       if Lines[i].Trim = '' then Continue;
-      Why:= ParseSiteLine(Lines[i].Trim, Members, S);
+      Why:= ParseSiteLine(Lines[i].Trim, IncludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(pOpts.ProjectPath))), Members, S);
       if Why <> '' then
         raise ETypeFactsUsage.CreateFmt('--sites-file %s line %d (%s): %s', [pOpts.SitesFile, i + 1, Lines[i].Trim, Why]);
       if Seen.TryAdd(Format('%s|%d|%d', [S.Path.ToLower, S.Line, S.Col]), True) then Result:= Result + [S];
