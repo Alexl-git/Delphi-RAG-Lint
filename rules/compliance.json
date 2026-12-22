@@ -209,6 +209,7 @@
   "enum-raw-literal": {},
   "enum-read-inside-with": {},
   "epsilon-compare-without-abs": {"cwe": ["CWE-697"], "weak": ["CWE-697"]},
+  "screen-cursor-not-restored": {"cwe": ["CWE-459"], "weak": ["CWE-459"]},
   "equals-constant-result": {"cwe": ["CWE-697"], "weak": ["CWE-697"]},
   "equals-unrelated-types": {"cwe": ["CWE-1024"]},
   "equals-without-gethashcode": {"cwe": ["CWE-581"]},

@@ -265,6 +265,7 @@ uses
   DRagLint.V210.MinMaxConst in '..\lint\v210\DRagLint.V210.MinMaxConst.pas',
   DRagLint.V210.CharRange in '..\lint\v210\DRagLint.V210.CharRange.pas',
   DRagLint.V210.EpsilonNoAbs in '..\lint\v210\DRagLint.V210.EpsilonNoAbs.pas',
+  DRagLint.V210.CursorRestore in '..\lint\v210\DRagLint.V210.CursorRestore.pas',
   DRagLint.V210.EqualsRules in '..\lint\v210\DRagLint.V210.EqualsRules.pas',
   DRagLint.V210.ReplaceNoEffect in '..\lint\v210\DRagLint.V210.ReplaceNoEffect.pas',
   DRagLint.V210.DuplicateKey in '..\lint\v210\DRagLint.V210.DuplicateKey.pas',
