@@ -252,6 +252,21 @@ const
 /// </remarks>
 function IsPurityAxiom(const AName: string): Boolean;
 
+/// <summary>TSFACTS23: whether a call that binds to no project routine is a fact-backed
+/// no-effect call -- a tree-sitter C import that only READS (the whole <c>ts_node_*</c> family
+/// takes its TSNode by value, plus <c>ts_tree_root_node</c>, <c>ts_tree_language</c>,
+/// <c>ts_parser_language</c> and the cursor getters), or <c>TMonitor.Enter</c> /
+/// <c>TMonitor.Exit</c>, a non-observable synchronisation (the lock word is not program state).</summary>
+/// <param name="AName">Bare callee name as written.</param>
+/// <param name="AReceiver">Receiver text as written ('' for a bare call).</param>
+/// <returns>True for a read-only tree-sitter import or a TMonitor Enter / Exit. A mutating import
+/// (<c>ts_tree_cursor_goto_*</c>, <c>ts_parser_parse*</c>, <c>ts_tree_delete</c>, ...) is False and
+/// stays an unbound <c>?</c> gap.</returns>
+/// <remarks>Case-insensitive. Consulted only for a call with no call edge, after the axiom test, so
+/// a project routine of the same name keeps its own summary. Changes stored purity rows on the next
+/// purity run (gaps drop); no extraction change.</remarks>
+function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
+
 /// <summary>Looks up the known effect summary of a compiler intrinsic that
 /// WRITES (spec 5.3, second table): <c>Inc</c>, <c>SetLength</c>, <c>Val</c>,
 /// <c>Dispose</c> and friends. Case-insensitive.</summary>
@@ -642,6 +657,23 @@ begin
   for var Axiom in PURITY_AXIOMS do
     if SameText(AName, Axiom) then Exit(True);
   Result:= False;
+end;
+
+function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
+const
+  TS_READ_PREFIX = 'ts_node_';
+  TS_READ_NAMES: array[0..6] of string = (
+    'ts_tree_root_node', 'ts_tree_language', 'ts_parser_language',
+    'ts_tree_cursor_current_node', 'ts_tree_cursor_current_field_name',
+    'ts_tree_cursor_current_field_id', 'ts_tree_cursor_current_depth');
+  MONITOR_TYPE = 'TMonitor';
+begin
+  if StartsText(TS_READ_PREFIX, AName) then Exit(True);
+  for var N in TS_READ_NAMES do
+    if SameText(AName, N) then Exit(True);
+  var Rcv: string:= Trim(AReceiver);
+  Result:= (SameText(AName, 'Enter') or SameText(AName, 'Exit'))
+           and (SameText(Rcv, MONITOR_TYPE) or EndsText('.' + MONITOR_TYPE, Rcv));
 end;
 
 function BuiltinSummary(const AName: string; out ASummary: TEffectSummary): Boolean;

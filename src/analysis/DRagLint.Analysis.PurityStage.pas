@@ -1743,6 +1743,7 @@ begin
     A cast runs nothing; BoundCall already treats a type target the same way. }
   if (ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS) then Exit;
   if IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines) then Exit;
+  if IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) then Exit;
   if BuiltinSummary(ARef.NameText, B) then
   begin
     U:= Default(TCalleeUse);
