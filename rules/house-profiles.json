@@ -9,8 +9,8 @@
         "nil-comparison": { "prefer": "equals" }
       }
     },
-    "orm3-house": {
-      "_why": "Measured on the application's COMMON + CLIENT sources (2.3): X = nil 216 vs Assigned 135; inline vars 31 in all (pre-inline style, rule left as is); one-name declarations 31569 vs grouped 335 (grouped-declaration matches the house, kept); resourcestring 9 (no localisation).",
+    "compact-house": {
+      "_why": "A generic compact style (2.3, owner ruling 2026-12-22: no project-named profile in the public repo): a jump or one statement on the THEN / DO line is allowed, = nil / <> nil preferred over Assigned, one name per declaration kept (grouped-declaration stays on), no localisation (hardcoded-string off). Measured on a large client/server application: X = nil 216 vs Assigned 135, one-name declarations 31569 vs grouped 335.",
       "disabled": ["hardcoded-string"],
       "params": {
         "missing-begin-end": { "allow-same-line": true },

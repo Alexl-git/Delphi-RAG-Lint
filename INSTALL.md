@@ -533,6 +533,14 @@ section 2a).
 stderr: `rules\` is not beside the exe. Move it back, or pass
 `--rules-dir <path>`.
 
+### Contributors: the preprocessor oracle is absent
+
+The Delphi test battery (DLTester) compares drag-lint's preprocessor with the reference preprocessor of the
+grammar repository (tree-sitter-delphi13). It is not vendored into this repository: point the environment
+variable `DRAGLINT_PP_ORACLE` at the `preprocessor` folder of a sibling checkout, e.g.
+`set DRAGLINT_PP_ORACLE=C:\Projects\tree-sitter-delphi13\preprocessor`. Without the grammar repository the
+oracle is absent: the checks that need it report "oracle absent" instead of a verdict, and every other test runs
+as usual. Users of the engine never need it.
 ## 9. Uninstall
 
 1. Stop every running engine (section 8, "used by another process").

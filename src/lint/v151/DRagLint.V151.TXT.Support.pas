@@ -97,7 +97,9 @@ function TxtSanitizeUtf8(const AUtf8: TBytes): TBytes;
 /// <seealso cref="DRagLint.V151.TXT.Support.IsIdChar"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);
+/// <param name="AMessageExceptions">2.3 owner ruling: the hardcoded-string.message-exceptions rule param, a comma list of exception classes whose text is shown to users; a raise of one stays FLAGGED even when it descends from a programmer-error class. Empty by default.</param>
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>;
+  const AMessageExceptions: string = '');
 
 /// <summary>Compares the start of ASource with the header template of AFilePath: the lint config
 /// key "header" when it is set (INBOX-151 #18), else drag-lint-header.txt.</summary>
@@ -129,6 +131,7 @@ implementation
 uses
   System.Character
   , System.IOUtils
+  , System.RegularExpressions
   , System.StrUtils
   ;
 
@@ -528,19 +531,51 @@ begin
 end;
 
 { v163 FP-TAIL163 (PROBE3 (b)): exception classes that report a programming error; their message is
-  for the developer, never shown as UI text. The callee chain must end in a Create* constructor. }
-function ProgrammerErrorRaise(const ASegs: TArray<string>): Boolean;
+  for the developer, never shown as UI text. 2.3 owner ruling (HARDSTR23, 2026-12-22): these and their
+  descendants declared in the scanned unit (EFoo = class(EArgumentException)) are exempt; a class named in
+  AMessageExceptions (hardcoded-string.message-exceptions, comma list) is a message class shown to users
+  and stays flagged, whatever it descends from. Every other exception class stays flagged. }
+function ProgrammerErrorClasses(const ASource, AMessageExceptions: string): TArray<string>;
 const
   CDevExceptions: array[0..10] of string = ('EArgumentException', 'EArgumentNilException',
     'EArgumentOutOfRangeException', 'ENotImplemented', 'ENotSupportedException', 'EInvalidOperation',
     'EInvalidOpException', 'EAssertionFailed', 'EInvalidPointer', 'EInvalidCast', 'EAbstractError');
+  CClassDecl = '(?i)\b([A-Za-z_]\w*)\s*=\s*class\s*\(\s*(?:\w+\.)*(\w+)';
 var
-  I: Integer;
+  Known: TList<string>;
+  Pairs: TArray<TArray<string>>;
+  Grew: Boolean;
+begin
+  Known:= TList<string>.Create;
+  try
+    for var Name: string in CDevExceptions do Known.Add(LowerCase(Name));
+    Pairs:= nil;
+    for var M: TMatch in TRegEx.Matches(ASource, CClassDecl) do
+      Pairs:= Pairs + [[LowerCase(M.Groups[1].Value), LowerCase(M.Groups[2].Value)]];
+    repeat
+      Grew:= False;
+      for var P: TArray<string> in Pairs do
+        if Known.Contains(P[1]) and not Known.Contains(P[0]) then
+        begin
+          Known.Add(P[0]);
+          Grew:= True;
+        end;
+    until not Grew;
+    for var Msg: string in AMessageExceptions.Split([',']) do
+      Known.Remove(LowerCase(Trim(Msg)));
+    Result:= Known.ToArray;
+  finally
+    Known.Free;
+  end;
+end;
+
+{ The callee chain ends in a Create* constructor of a class in AProgErr (lower case, ProgrammerErrorClasses). }
+function ProgrammerErrorRaise(const ASegs, AProgErr: TArray<string>): Boolean;
 begin
   Result:= False;
   if (Length(ASegs) < 2) or not StartsText('Create', ASegs[High(ASegs)]) then Exit;
-  for I:= Low(CDevExceptions) to High(CDevExceptions) do
-    if SameText(ASegs[High(ASegs) - 1], CDevExceptions[I]) then Exit(True);
+  for var Name: string in AProgErr do
+    if SameText(ASegs[High(ASegs) - 1], Name) then Exit(True);
 end;
 
 { Q19 (1.52.2): a receiver segment that names a logger (FLog, Logger, AppLog, CodeSite). }
@@ -551,7 +586,7 @@ begin
 end;
 
 { AChain is the dotted callee text before a '(' (e.g. 'FLog.Info'). }
-function ExcludedCallee(const AChain: string): Boolean;
+function ExcludedCallee(const AChain: string; const AProgErr: TArray<string>): Boolean;
 var
   Segs: TArray<string>;
   I: Integer;
@@ -559,7 +594,7 @@ begin
   Segs:= AChain.Split(['.']);
   Result:= False;
   if Length(Segs) = 0 then Exit;
-  if ExcludedLastSegment(Segs[High(Segs)]) or ProgrammerErrorRaise(Segs) then Exit(True);
+  if ExcludedLastSegment(Segs[High(Segs)]) or ProgrammerErrorRaise(Segs, AProgErr) then Exit(True);
   for I:= 0 to High(Segs) - 1 do
     if LoggerReceiver(Segs[I]) or SqlReceiver(Segs[I]) or SameText(Segs[I], 'Assert') then Exit(True);
 end;
@@ -677,7 +712,8 @@ begin
     Result:= False;
 end;
 
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@6eb7, cognitive-complexity@6355, too-many-locals@cb16, boolean-flag-parameter@ba38 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state; REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>;
+  const AMessageExceptions: string);  // dl:ok deep-nesting@2330, cyclomatic-complexity@6eb7, cognitive-complexity@6355, too-many-locals@cb16, boolean-flag-parameter@ba38 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state; REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 var
   S: string;
   I, N, Line, LineStart, Depth, J, StartLine, StartCol, NTodo, NHard, K: Integer;
@@ -686,8 +722,10 @@ var
   Parens: TList<string>;
   Pending: TList<TLintFinding>;
   PrecededByDot, InExcluded, Closed, StmtSql, StmtPlus: Boolean;
+  ProgErr: TArray<string>;
 begin
   if AWantHard and HardstrUnitExempt(ASource, AFilePath) then AWantHard:= False;
+  ProgErr:= if AWantHard then ProgrammerErrorClasses(ASource, AMessageExceptions) else nil;
   S:= ASource;
   N:= Length(S);
   I:= 1; Line:= 1; LineStart:= 1; Depth:= 0; NTodo:= 0; NHard:= 0;  // dl:ok multiple-statements-per-line@e733 -- REVIEWED 2026-11-14 v151 INT: compact state reset in a scanner step, kept on one line like its siblings
@@ -760,7 +798,7 @@ begin
           begin
             InExcluded:= CodeLocationOutsideDialog(Content, Parens);
             for var LItem in Parens do
-              if ExcludedCallee(LItem) then InExcluded:= True;
+              if ExcludedCallee(LItem, ProgErr) then InExcluded:= True;
             if not InExcluded then
             begin
               Snippet:= Copy(Content, 1, CSNIPPET_MAX);

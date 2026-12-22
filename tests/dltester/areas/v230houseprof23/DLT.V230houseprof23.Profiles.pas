@@ -1,6 +1,6 @@
 unit DLT.V230houseprof23.Profiles;
 
-/// <summary>2.3 house-style profiles (lane HOUSEPROF23): --profile dl-house / orm3-house and the rule params
+/// <summary>2.3 house-style profiles (lane HOUSEPROF23): --profile dl-house / compact-house and the rule params
 /// missing-begin-end allow-same-line and nil-comparison prefer=equals.</summary>
 /// <remarks>Category v230houseprof23. Each case writes its fixture into its own folder, indexes it and removes it.
 /// Fixture lines carry a trailing `// tag`; the assertions find the line by tag, not by number.</remarks>
@@ -21,7 +21,7 @@ type
     [Test] procedure DlHouseSameLine;
     /// <summary>The params work from a project config too (no profile); a malformed value is refused.</summary>
     [Test] procedure ConfigParams;
-    /// <summary>A profile's disabled list beats --enable (hardcoded-string); orm3-house keeps grouped-declaration,
+    /// <summary>A profile's disabled list beats --enable (hardcoded-string); compact-house keeps grouped-declaration,
     /// dl-house drops it.</summary>
     [Test] procedure ProfileDisabledLists;
   end;
@@ -141,10 +141,10 @@ begin
   Assert.IsFalse(Hit(LDl, 'hardcoded-string', 'h-str'), 'dl-house: hardcoded-string off despite --enable: ' + LDl);
   Assert.IsFalse(Hit(LDl, 'grouped-declaration', 'g-grouped'), 'dl-house: grouped-declaration off: ' + LDl);
 
-  var LOrm: string:= LintFixture(['--profile', 'orm3-house'], '', LExit);
-  Assert.IsFalse(Hit(LOrm, 'hardcoded-string', 'h-str'), 'orm3-house: hardcoded-string off: ' + LOrm);
-  Assert.IsTrue(Hit(LOrm, 'grouped-declaration', 'g-grouped'), 'orm3-house: grouped-declaration kept: ' + LOrm);
-  Assert.IsFalse(Hit(LOrm, 'missing-begin-end', 's-then'), 'orm3-house: same-line body silent: ' + LOrm);
+  var LOrm: string:= LintFixture(['--profile', 'compact-house'], '', LExit);
+  Assert.IsFalse(Hit(LOrm, 'hardcoded-string', 'h-str'), 'compact-house: hardcoded-string off: ' + LOrm);
+  Assert.IsTrue(Hit(LOrm, 'grouped-declaration', 'g-grouped'), 'compact-house: grouped-declaration kept: ' + LOrm);
+  Assert.IsFalse(Hit(LOrm, 'missing-begin-end', 's-then'), 'compact-house: same-line body silent: ' + LOrm);
 end;
 
 initialization

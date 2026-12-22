@@ -1,1 +1,1 @@
-{ "enabled": ["hardcoded-string"] }
+{ "enabled": ["hardcoded-string"], "params": { "hardcoded-string": { "message-exceptions": "EMyShownArgError" } } }

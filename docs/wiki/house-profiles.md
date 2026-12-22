@@ -37,6 +37,17 @@ name in the project's `drag-lint-lint.json` (`profiles`) wins.
 Measured on this repository with the five rules on: 68,687 findings without the profile, 24,136
 with it (all `missing-begin-end` on a next-line body).
 
+`compact-house` (a generic compact style; measured on a large client/server application:
+`X = nil` 216 vs `Assigned` 135, one-name declarations 31569 vs grouped 335):
+
+| Entry | Why |
+|---|---|
+| `missing-begin-end` `allow-same-line: true` | a jump or one statement on the `then` / `do` line is allowed |
+| `nil-comparison` `prefer: equals` | `= nil` / `<> nil` preferred over `Assigned` |
+| `hardcoded-string` off | no localisation |
+
+`grouped-declaration` stays on: one name per declaration is that style.
+
 ## Rule parameters in a project config
 
 The same parameters work without a profile:

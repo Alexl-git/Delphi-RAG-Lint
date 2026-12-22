@@ -192,7 +192,8 @@ begin
     begin
       Src:= TEncoding.UTF8.GetString(TxtSanitizeUtf8(Utf8));
       if ACtx.Wants('todo-comment') or ACtx.Wants('hardcoded-string') then
-        TxtScanText(Src, AFilePath, ACtx.Wants('todo-comment'), ACtx.Wants('hardcoded-string'), Found);
+        TxtScanText(Src, AFilePath, ACtx.Wants('todo-comment'), ACtx.Wants('hardcoded-string'), Found,
+          ACtx.Cfg.RuleParam('hardcoded-string', 'message-exceptions', ''));  { 2.3 owner ruling HARDSTR23 }
       if ACtx.Wants('file-header') then
         TxtCheckHeader(Src, AFilePath, ACtx.Cfg.StringOption(STROPT_HEADER, ''), ACtx.Cfg.ConfigDir, Found);
     end;
