@@ -181,7 +181,7 @@ type
     /// <summary>Opt-in (default False = the historic shape): when True a case WITHOUT an else arm is assumed
     /// exhaustive, so the selector-matches-nothing edge to the join is not emitted. Rule parameter
     /// case-else-assumed-exhaustive; set once by TCfgBuilder.Build.</summary>
-    CaseElseExhaustive: Boolean;  // dl:ok public-field@c3e1 -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
+    CaseElseExhaustive: Boolean;  // dl:ok public-field@547f -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
     PruneConstLoops: Boolean;  // dl:ok public-field@22e9 -- same record-style public state as Src/Skipped/ForVars; set once by TCfgBuilder.Build
     /// <summary><!-- drag-lint:auto sum -->TCfg</summary>
     /// <remarks>
@@ -1062,7 +1062,7 @@ begin
   end;
 end;
 
-function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@5324, method-too-long@951f, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@7998, cognitive-complexity@cff8 -- too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
+function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@5324, method-too-long@951f, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@c7a7, cognitive-complexity@3887 -- too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
 var
   K, EntTxt: string;
   Cond, ThenN, ElseN, StartN, EntityN, IterN, LhsN: TTSNode;

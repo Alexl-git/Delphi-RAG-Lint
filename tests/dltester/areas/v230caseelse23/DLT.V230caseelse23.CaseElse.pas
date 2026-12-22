@@ -78,6 +78,7 @@ begin
 end;
 
 initialization
+  TC4Registry.Add('V230CaseElseCheck', ['index exit 0', 'markers', 'default: case without else read fires', 'default: case with else silent', 'default: real read fires', 'default: beside-case real read fires', 'param on: case without else silent', 'param on: case with else silent', 'param on: real read still fires', 'param on: beside-case real read still fires']);
   TDUnitX.RegisterTestFixture(TDLTV230CaseElseTest);
 
 end.
