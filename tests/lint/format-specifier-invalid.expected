@@ -1,0 +1,16 @@
+# format-specifier-invalid: a Format/WideFormat/FmtStr literal with a malformed conversion (%q, trailing %, %-, %*, %.d) raises EConvertError at run time. Valid forms (%%, %0:s, %-10s, %*d, %.*f, %m) and a non-literal format stay silent.
+format-specifier-invalid 13
+format-specifier-invalid 14
+format-specifier-invalid 15
+format-specifier-invalid 16
+format-specifier-invalid 17
+format-specifier-invalid 18
+!format-specifier-invalid 25
+!format-specifier-invalid 26
+!format-specifier-invalid 27
+!format-specifier-invalid 28
+!format-specifier-invalid 29
+!format-specifier-invalid 30
+!format-specifier-invalid 31
+!format-specifier-invalid 32
+!format-specifier-invalid 33
