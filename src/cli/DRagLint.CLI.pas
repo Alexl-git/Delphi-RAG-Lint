@@ -16132,8 +16132,8 @@ const
     emit site adds nothing here -- the ids are already listed. }
   LINT_GATE_CONTROL_FLOW: array[0..5] of string = (
     'loop-condition-invariant', 'for-bound-modified-in-body', 'infinite-loop-no-exit', 'redundant-continue-exit', 'else-after-exit', 'unconditional-recursion');
-  LINT_GATE_EXPR: array[0..4] of string = (
-    'bad-bit-mask', 'invalid-regex-literal', 'double-dictionary-lookup', 'case-same-branches', 'misleading-indentation');
+  LINT_GATE_EXPR: array[0..6] of string = (
+    'bad-bit-mask', 'invalid-regex-literal', 'regex-class-suspicious-range', 'epsilon-too-small', 'double-dictionary-lookup', 'case-same-branches', 'misleading-indentation');
   LINT_GATE_DECL: array[0..2] of string = (
     'missing-const-param', 'local-shadows-field', 'method-could-be-static');
   LINT_GATE_SIZE: array[0..2] of string = (

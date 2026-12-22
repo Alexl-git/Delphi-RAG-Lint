@@ -343,6 +343,8 @@
   "interface-without-guid": {"type": "maintainability"},
   "interfaced-object-nil-leak": {"type": "reliability"},
   "invalid-regex-literal": {"type": "reliability"},
+  "regex-class-suspicious-range": {"type": "reliability"},
+  "epsilon-too-small": {"type": "reliability"},
   "invisible-char": {"type": "security", "owasp": ["A04:2021"]},
   "is-always-true": {"type": "reliability"},
   "is-never-true": {"type": "reliability"},

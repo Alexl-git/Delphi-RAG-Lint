@@ -682,6 +682,7 @@ uses
   DLT.Area.V230forreverse23 in 'areas\v230forreverse23\DLT.Area.V230forreverse23.pas';
   DLT.Area.V230nilnoleave23 in 'areas\v230nilnoleave23\DLT.Area.V230nilnoleave23.pas',
   DLT.V230nilnoleave23.Rules in 'areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas';
+  DLT.Area.V230regexeps23 in 'areas\v230regexeps23\DLT.Area.V230regexeps23.pas';
 
 const
   EXIT_FAILED = 1;

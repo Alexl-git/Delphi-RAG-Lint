@@ -11,6 +11,12 @@ unit DRagLint.Diagnostics.ExprChecks;
     invalid-regex-literal   : TRegEx.Create / IsMatch / Match / Matches / Replace / Split
                               given a PURE string-literal pattern that System.RegularExpressions
                               refuses to compile (checked by compiling it).
+    regex-class-suspicious-range : a character class range [A-z], [a-Z], [0-z] (mixed kinds) or [+-.] (punctuation to
+                              punctuation) in a pure string-literal pattern of the same calls; it silently takes
+                              the punctuation between the endpoints. [!-~], escaped endpoints and a leading or
+                              trailing - are not ranges.
+    epsilon-too-small       : Abs(A - B) < E (or <=, or the mirrored > / >=) where E is MinDouble, MinSingle,
+                              MinExtended or a literal at or below 1E-300: the difference is never that small.
     double-dictionary-lookup: if D.ContainsKey(K) [and ...] then ... D[K] / D.Items[K] read ...
                               -- two hash lookups, TryGetValue does one. Only reads count;
                               key expressions containing a call are skipped.
@@ -284,6 +290,125 @@ begin
   end;
 end;
 
+const
+  KIND_NONE  = 0;
+  KIND_DIGIT = 1;
+  KIND_UPPER = 2;
+  KIND_LOWER = 3;
+  KIND_PUNCT = 4;
+
+{ Kind of a plain range endpoint: digit, upper, lower, punctuation, or none. }
+function RangeEndKind(C: Char): Integer;
+begin
+  Result:= KIND_NONE;
+  if CharInSet(C, ['0'..'9']) then Result:= KIND_DIGIT
+  else if CharInSet(C, ['A'..'Z']) then Result:= KIND_UPPER
+  else if CharInSet(C, ['a'..'z']) then Result:= KIND_LOWER
+  else if CharInSet(C, [#33..#126]) then Result:= KIND_PUNCT;
+end;
+
+{ True when a character-class range lo-hi spans characters the author did not mean: endpoints of
+  two different kinds (letter case, digit to letter), or punctuation to punctuation (not !-~). }
+function RangeIsSuspicious(ALo, AHi: Char): Boolean;
+var
+  KLo, KHi: Integer;
+begin
+  KLo:= RangeEndKind(ALo);
+  KHi:= RangeEndKind(AHi);
+  if (KLo = KIND_NONE) or (KHi = KIND_NONE) then Exit(False);
+  if (KLo = KIND_PUNCT) and (KHi = KIND_PUNCT) then Exit(not ((ALo = '!') and (AHi = '~')));
+  Result:= KLo <> KHi;
+end;
+
+{ True when a regular-expression pattern holds a character class with a suspicious range. }
+function RegexHasSuspiciousRange(const APat: string): Boolean;
+var
+  I, N: Integer;
+  Lo: Char;
+  LoOk: Boolean;
+begin
+  Result:= False;
+  N:= Length(APat);
+  I:= 1;
+  while I <= N do
+  begin
+    if APat[I] = '\' then Inc(I, 2)
+    else if APat[I] <> '[' then Inc(I)
+    else
+    begin
+      Inc(I);
+      if (I <= N) and (APat[I] = '^') then Inc(I);
+      if (I <= N) and (APat[I] = ']') then Inc(I);
+      LoOk:= False;
+      Lo:= #0;
+      while (I <= N) and (APat[I] <> ']') do
+      begin
+        if APat[I] = '\' then
+        begin
+          LoOk:= False;
+          Inc(I, 2);
+        end
+        else if (APat[I] = '[') and (I < N) and (APat[I + 1] = ':') then
+        begin
+          LoOk:= False;
+          I:= PosEx(':]', APat, I + 2);
+          if I = 0 then Exit;
+          Inc(I, 2);
+        end
+        else if LoOk and (APat[I] = '-') and (I < N) and (not CharInSet(APat[I + 1], [']', '\', '['])) then
+        begin
+          if RangeIsSuspicious(Lo, APat[I + 1]) then Exit(True);
+          LoOk:= False;
+          Inc(I, 2);
+        end
+        else
+        begin
+          Lo:= APat[I];
+          LoOk:= True;
+          Inc(I);
+        end;
+      end;
+      Inc(I);
+    end;
+  end;
+end;
+
+{ True when N is MinDouble / MinSingle / MinExtended or a number literal in (0, 1E-300]. }
+function IsTinyEpsilon(const N: TTSNode; const ASrc: TBytes): Boolean;
+var
+  T: string;
+  V: Extended;
+begin
+  Result:= False;
+  if N.IsNull then Exit;
+  T:= Trim(NodeText(N, ASrc));
+  if N.NodeType = 'literalNumber' then
+  begin
+    var FS: TFormatSettings:= TFormatSettings.Invariant;
+    Result:= TryStrToFloat(T, V, FS) and (V > 0) and (V <= 1E-300);
+  end
+  else
+    Result:= SameText(T, 'MinDouble') or SameText(T, 'MinSingle') or SameText(T, 'MinExtended')
+      or SameText(T, 'System.MinDouble');
+end;
+
+{ True when N is Abs(X - Y). }
+function IsAbsOfDifference(const N: TTSNode; const ASrc: TBytes): Boolean;
+var
+  Ent, Args, Arg, Op: TTSNode;
+begin
+  Result:= False;
+  if N.IsNull or (N.NodeType <> 'exprCall') then Exit;
+  Ent:= N.ChildByField('entity');
+  Args:= N.ChildByField('args');
+  if Ent.IsNull or Args.IsNull then Exit;
+  if not SameText(Trim(NodeText(Ent, ASrc)), 'Abs') then Exit;
+  if Args.NamedChildCount <> 1 then Exit;
+  Arg:= Unparen(Args.NamedChild(0));
+  if Arg.IsNull or (Arg.NodeType <> 'exprBinary') then Exit;
+  Op:= Arg.ChildByField('operator');
+  Result:= (not Op.IsNull) and (Trim(NodeText(Op, ASrc)) = '-');
+end;
 class function TExprChecker.Check(const AFile: string; const ACfg: TLintConfig;  // dl:ok unused-parameter@ae41 -- REVIEWED 2026-10-27: gate-fixed checker signature shared by all LINT_GATE_* checkers; these rules need no config
   const AStore: ISymbolStore; AFileId: Int64; const ALibStore: ISymbolStore): TArray<TLintFinding>;
 var
@@ -325,14 +450,17 @@ var
         'warning');
   end;
 
-  { ---- invalid-regex-literal ---- }
-  procedure CheckRegex(const N: TTSNode);
+  { The pattern argument of a TRegEx.Create / IsMatch / Match / Matches / Replace / Split call when it is a
+    non-empty pure string literal. }
+  function RegexPatternArg(const N: TTSNode; out AArg: TTSNode; out APat: string): Boolean;
   var
-    Ent, Args, Arg: TTSNode;
-    EntTxt, Pat: string;
+    Ent, Args: TTSNode;
+    EntTxt: string;
     PatIdx, I, K: Integer;
-    Bad: Boolean;
   begin
+    Result:= False;
+    AArg:= Default(TTSNode);
+    APat:= '';
     Ent:= N.ChildByField('entity');
     Args:= N.ChildByField('args');
     if Ent.IsNull or Args.IsNull then Exit;
@@ -343,18 +471,28 @@ var
          or EntTxt.EndsWith('tregex.split') then PatIdx:= 1
     else Exit;
     K:= 0;
-    Arg:= Default(TTSNode);
+    AArg:= Default(TTSNode);
     for I:= 0 to Args.NamedChildCount - 1 do
       if Args.NamedChild(I).NodeType <> 'comment' then
       begin
         if K = PatIdx then
         begin
-          Arg:= Args.NamedChild(I);
+          AArg:= Args.NamedChild(I);
           Break;
         end;
         Inc(K);
       end;
-    if (not PureStringLiteral(Arg, Src, Pat)) or (Pat = '') then Exit;
+    Result:= PureStringLiteral(AArg, Src, APat) and (APat <> '');
+  end;
+
+  { ---- invalid-regex-literal, regex-class-suspicious-range ---- }
+  procedure CheckRegex(const N: TTSNode);
+  var
+    Arg: TTSNode;
+    Pat: string;
+    Bad: Boolean;
+  begin
+    if not RegexPatternArg(N, Arg, Pat) then Exit;
     Bad:= False;
     try
       // TRegEx.Create is lazy; the pattern compiles on first use, so force it.
@@ -365,6 +503,29 @@ var
     if Bad then
       EmitAt(Arg, 'invalid-regex-literal',
         'Regular-expression literal does not compile; the call raises at run time', 'warning');
+    if RegexHasSuspiciousRange(Pat) then
+      EmitAt(Arg, 'regex-class-suspicious-range',
+        'Character-class range spans characters of different kinds (for example [A-z] also matches [ \ ] ^ _ and the backtick); write the ranges apart', 'warning');
+  end;
+
+  { ---- epsilon-too-small ---- }
+  procedure CheckEpsilon(const N: TTSNode);
+  var
+    Op, L, R: TTSNode;
+    OpTxt: string;
+    Hit: Boolean;
+  begin
+    Op:= N.ChildByField('operator');
+    if Op.IsNull then Exit;
+    OpTxt:= Trim(NodeText(Op, Src));
+    L:= Unparen(N.ChildByField('lhs'));
+    R:= Unparen(N.ChildByField('rhs'));
+    Hit:= False;
+    if (OpTxt = '<') or (OpTxt = '<=') then Hit:= IsAbsOfDifference(L, Src) and IsTinyEpsilon(R, Src)
+    else if (OpTxt = '>') or (OpTxt = '>=') then Hit:= IsAbsOfDifference(R, Src) and IsTinyEpsilon(L, Src);
+    if Hit then
+      EmitAt(N, 'epsilon-too-small',
+        'Comparison epsilon is smaller than any real difference, so the test is never true; use a tolerance such as 1E-9 (SameValue)', 'warning');
   end;
 
   { ---- double-dictionary-lookup ---- }
@@ -531,7 +692,11 @@ var
     T: string;
   begin
     T:= N.NodeType;
-    if T = 'exprBinary' then CheckBitMask(N)
+    if T = 'exprBinary' then
+    begin
+      CheckBitMask(N);
+      CheckEpsilon(N);
+    end
     else if T = 'exprCall' then CheckRegex(N)
     else if (T = 'if') or (T = 'ifElse') then CheckDoubleLookup(N)
     else if T = 'case' then CheckCase(N);
