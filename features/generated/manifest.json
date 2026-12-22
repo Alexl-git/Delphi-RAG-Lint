@@ -13737,6 +13737,46 @@
       }
     },
     {
+      "id": "lint-rules-230",
+      "title": "Lint rules added in 2.3: regex range, epsilon, Format, credential, cursor",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.3.0",
+      "summary": "Five OFF rules: suspicious regex range, epsilon too small, invalid Format specifier, hard-coded credential compare, busy cursor without finally",
+      "intro": "Read this to see what regex-class-suspicious-range, epsilon-too-small, format-specifier-invalid, credential-compared-to-literal and screen-cursor-not-restored report, what keeps each one silent, and why each is still OFF.",
+      "wikiPage": "lint-rules-230",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint MyUnit.pas --rule regex-class-suspicious-range"
+        }
+      ],
+      "audience": "both",
+      "questions": [
+        {
+          "ask": "Which rules were added in 2.3 and are OFF by default?",
+          "command": "drag-lint rules --json"
+        },
+        {
+          "ask": "How do I run one of them on a unit?",
+          "command": "drag-lint lint <path> --rule screen-cursor-not-restored"
+        }
+      ],
+      "access": "cli-only",
+      "accessReviewed": {
+        "date": "2026-12-22",
+        "by": "ENGINE"
+      },
+      "verified": {
+        "date": "2026-12-22",
+        "by": "ENGINE",
+        "build": "2.3.0",
+        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+      }
+    },
+    {
       "id": "lint-rules-210-call-order",
       "title": "Lint rules for error codes, call order and lost objects",
       "group": "linting",
