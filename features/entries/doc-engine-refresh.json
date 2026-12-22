@@ -24,7 +24,8 @@
         },
         {
           "name": "--fix-rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "the id of the rule whose finding is fixed or allowed (with --fix-line)."
         }
       ]
     }

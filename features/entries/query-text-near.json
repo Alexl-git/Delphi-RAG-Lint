@@ -17,21 +17,26 @@
       "flags": [
         {
           "name": "--text",
-          "arg": "\"<phrase>\""
+          "arg": "\"<phrase>\"",
+          "summary": "phrase searched for in messages, captions and SQL error strings."
         },
         {
           "name": "--near",
-          "arg": "<QName>"
+          "arg": "<QName>",
+          "summary": "the symbol the search is centred on."
         },
         {
           "name": "--hops",
-          "arg": "1..3"
+          "arg": "1..3",
+          "summary": "how many hops to follow (1 to 3)."
         },
         {
-          "name": "--hops-uses"
+          "name": "--hops-uses",
+          "summary": "count hops over uses edges."
         },
         {
-          "name": "--near-boost"
+          "name": "--near-boost",
+          "summary": "rank results near the given symbol higher."
         },
         {
           "name": "--db"

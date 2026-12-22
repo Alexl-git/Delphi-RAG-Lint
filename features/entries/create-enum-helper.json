@@ -15,50 +15,63 @@
       "usage": "drag-lint create-enum-helper --qname <TEnum> [--apply|--json|--no-backup] [--no-compile-gate] [--methods <csv>] [--tostring rtti|case] [--db PATH] [--project <X.dproj> [--platform <p>] [--rsvars <bat>] [--build-timeout <s>]] - generate a Byte-family record helper for an enum",
       "flags": [
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
           "name": "--qname",
-          "arg": "<TEnum>"
+          "arg": "<TEnum>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--no-compile-gate"
+          "name": "--no-compile-gate",
+          "summary": "skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build."
         },
         {
           "name": "--methods",
-          "arg": "<csv>"
+          "arg": "<csv>",
+          "summary": "comma list of helper methods to generate."
         },
         {
-          "name": "--tostring"
+          "name": "--tostring",
+          "summary": "how the generated ToString is written: rtti (via RTTI) or case (a case statement)."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 64,

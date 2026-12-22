@@ -18,7 +18,8 @@
       "flags": [
         {
           "name": "--table",
-          "arg": "<T>"
+          "arg": "<T>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--repo",
@@ -30,18 +31,22 @@
         },
         {
           "name": "--form",
-          "arg": "<F>"
+          "arg": "<F>",
+          "summary": "the form (.dfm file) the command works on."
         },
         {
           "name": "--view",
-          "arg": "<V>"
+          "arg": "<V>",
+          "summary": "name of the database view the command works on."
         },
         {
           "name": "--kinds",
-          "arg": "<list>"
+          "arg": "<list>",
+          "summary": "comma list of kinds."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 123,

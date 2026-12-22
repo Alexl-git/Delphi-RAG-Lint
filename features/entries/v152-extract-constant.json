@@ -25,21 +25,33 @@
         },
         {
           "name": "--col",
-          "arg": "<c>"
+          "arg": "<c>",
+          "summary": "column number (1-based) of the position the command works on."
         },
         {
           "name": "--name",
-          "arg": "<ident>"
+          "arg": "<ident>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--apply"
         },
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--project",
           "arg": "<X.dproj>"
+        },
+        {           "name": "--enable",
+          "arg": "<rule>",
+          "summary": "comma list of rule ids switched on for this run (also rules that are off by default)."
+        },
+        {
+          "name": "--enable",
+          "arg": "<rule>",
+          "summary": "comma list of rule ids switched on for this run (also rules that are off by default)."
         }
       ]
     },

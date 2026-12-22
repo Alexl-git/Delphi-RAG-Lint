@@ -26,38 +26,48 @@
         },
         {
           "name": "--code-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated source files are written to (and, for an update, read back from)."
         },
         {
           "name": "--server-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the SERVER sources the generator writes to."
         },
         {
           "name": "--client-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the CLIENT sources the generator writes to."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
-          "name": "--include-edited"
+          "name": "--include-edited",
+          "summary": "also regions that were edited."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
-          "name": "--no-manifest"
+          "name": "--no-manifest",
+          "summary": "do not write the run manifest (the list of generated files and their hashes); the next update cannot tell edited files from generated ones."
         }
       ],
       "helpOrder": 136,

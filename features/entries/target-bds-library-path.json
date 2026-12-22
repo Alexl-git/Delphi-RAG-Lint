@@ -103,10 +103,12 @@
         },
         {
           "name": "--build-config",
-          "arg": "<Release|Debug|name>"
+          "arg": "<Release|Debug|name>",
+          "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
         },
         {
-          "name": "--no-preprocess"
+          "name": "--no-preprocess",
+          "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
         }
       ]
     }

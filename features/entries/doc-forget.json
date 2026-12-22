@@ -16,27 +16,34 @@
       "flags": [
         {
           "name": "--scope",
-          "arg": "<file.pas|dir>"
+          "arg": "<file.pas|dir>",
+          "summary": "file or folder the entry applies to; default: the whole project."
         },
         {
           "name": "--project",
-          "arg": "<Tag>"
+          "arg": "<Tag>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--rename",
-          "arg": "<Tag>"
+          "arg": "<Tag>",
+          "summary": "rename a tag or column, written Old=New."
         },
         {
-          "name": "--untagged"
+          "name": "--untagged",
+          "summary": "only symbols that carry no tag."
         },
         {
-          "name": "--list-tags"
+          "name": "--list-tags",
+          "summary": "list the tags found."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         }
       ],
       "helpOrder": 63,

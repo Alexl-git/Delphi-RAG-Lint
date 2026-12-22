@@ -19,23 +19,28 @@
         },
         {
           "name": "--project",
-          "arg": "<x.dproj>"
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--base",
-          "arg": "<rev>"
+          "arg": "<rev>",
+          "summary": "the base revision the report compares against."
         },
         {
           "name": "--output",
-          "arg": "<comment file>"
+          "arg": "<comment file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--previous",
-          "arg": "<bundle.zip>"
+          "arg": "<bundle.zip>",
+          "summary": "the previous report bundle to compare with."
         },
         {
           "name": "--format",

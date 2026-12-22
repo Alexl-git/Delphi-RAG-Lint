@@ -21,7 +21,8 @@
         },
         {
           "name": "--repo",
-          "arg": "<file.dlrepo>"
+          "arg": "<file.dlrepo>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         }
       ]
     },
@@ -37,7 +38,8 @@
         },
         {
           "name": "--repo",
-          "arg": "<file.dlrepo>"
+          "arg": "<file.dlrepo>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         }
       ]
     }

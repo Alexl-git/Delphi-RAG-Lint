@@ -22,36 +22,45 @@
       "flags": [
         {
           "name": "--fix-line",
-          "arg": "<L>"
+          "arg": "<L>",
+          "summary": "line number of the finding to fix or allow (with --fix-rule)."
         },
         {
           "name": "--fix-rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "the id of the rule whose finding is fixed or allowed (with --fix-line)."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--rules-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
         },
         {
           "name": "--config",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
           "name": "--profile",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         },
         {
-          "name": "--enable"
+          "name": "--enable",
+          "summary": "comma list of rule ids switched on for this run (also rules that are off by default)."
         },
         {
-          "name": "--disable"
+          "name": "--disable",
+          "summary": "comma list of rule ids switched off for this run."
         },
         {
           "name": "--stand-in-for",
-          "arg": "<realpath>"
+          "arg": "<realpath>",
+          "summary": "the real path of the file when the text being linted is a temporary copy."
         }
       ]
     }

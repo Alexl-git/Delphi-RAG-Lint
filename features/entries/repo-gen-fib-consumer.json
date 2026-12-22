@@ -25,11 +25,13 @@
         },
         {
           "name": "--table",
-          "arg": "<DL_ or FIB$ table>"
+          "arg": "<DL_ or FIB$ table>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--mode",
-          "arg": "const|dfm"
+          "arg": "const|dfm",
+          "summary": "the generation mode of the verb (const or dfm for the generators; the verb's own values otherwise)."
         },
         {
           "name": "--unit",
@@ -41,7 +43,8 @@
         },
         {
           "name": "--output",
-          "arg": "<file.pas>"
+          "arg": "<file.pas>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ],
       "helpOrder": 130,

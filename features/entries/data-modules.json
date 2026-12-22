@@ -16,26 +16,32 @@
       "flags": [
         {
           "name": "--kind",
-          "arg": "<k>"
+          "arg": "<k>",
+          "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
         },
         {
           "name": "--conn-file",
-          "arg": "<file.json>"
+          "arg": "<file.json>",
+          "summary": "JSON file holding the connection settings (never the password)."
         },
         {
           "name": "--conn-env",
-          "arg": "<VAR>"
+          "arg": "<VAR>",
+          "summary": "name of the environment variable holding the connection string."
         },
         {
-          "name": "--password-stdin"
+          "name": "--password-stdin",
+          "summary": "read the database password from stdin instead of the connection string or environment."
         },
         {
           "name": "--table",
-          "arg": "<T>[,...]"
+          "arg": "<T>[,...]",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--describe",
-          "arg": "<table>"
+          "arg": "<table>",
+          "summary": "list the columns of this table."
         },
         {
           "name": "--output",
@@ -43,7 +49,8 @@
         },
         {
           "name": "--job-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "the export folder of the job (holds its manifest and progress)."
         },
         {
           "name": "--batch-rows",
@@ -60,7 +67,8 @@
           "name": "--verbose"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 139,

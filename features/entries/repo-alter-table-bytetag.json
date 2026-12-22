@@ -16,23 +16,28 @@
       "usage": "drag-lint repo alter-table --to-bytetag --in <enum-candidates.json> --map \"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\" [--select <ids|all|file>] --output <folder>",
       "flags": [
         {
-          "name": "--to-bytetag"
+          "name": "--to-bytetag",
+          "summary": "convert the column to a byte tag."
         },
         {
           "name": "--in",
-          "arg": "<enum-candidates.json>"
+          "arg": "<enum-candidates.json>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--map",
-          "arg": "\"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\""
+          "arg": "\"<T.C>[=<TEnum>][:<CODE>=<BYTE>,...][;...]\"",
+          "summary": "enum mapping rule, one or more T.COLUMN=TEnum[:CODE=BYTE,...] items separated by semicolons."
         },
         {
           "name": "--select",
-          "arg": "<ids|all|file>"
+          "arg": "<ids|all|file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
           "name": "--output",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ]
     }

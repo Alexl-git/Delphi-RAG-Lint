@@ -44,7 +44,8 @@
         },
         {
           "name": "--target-compiler",
-          "arg": "<ver|auto>"
+          "arg": "<ver|auto>",
+          "summary": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches."
         },
         {
           "name": "--max-file-kb",
@@ -81,18 +82,31 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<Foo.Bar>"
+          "arg": "<Foo.Bar>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--line",
-          "arg": "N"
+          "arg": "N",
+          "summary": "line number (1-based) of the position the command works on."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {           "name": "--project",
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         }
       ]
     },
@@ -103,14 +117,17 @@
       "usage": "drag-lint resolve-dbs [--platform win32|win64]   (library-<Platform>-<Compiler>.sqlite, e.g. library-Win64-D13.sqlite; a NOTE when only the legacy library-<Platform>.sqlite exists)",
       "flags": [
         {
-          "name": "--platform"
+          "name": "--platform",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--config",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     },
@@ -122,10 +139,12 @@
       "flags": [
         {
           "name": "--config",
-          "arg": "<drag-lint.json>"
+          "arg": "<drag-lint.json>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         }
       ]
     },

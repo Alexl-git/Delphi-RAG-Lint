@@ -16,14 +16,16 @@
       "flags": [
         {
           "name": "--name",
-          "arg": "<module>"
+          "arg": "<module>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--plan"
         },
         {
           "name": "--threshold",
-          "arg": "<N>"
+          "arg": "<N>",
+          "summary": "the limit above which the command reports or splits."
         },
         {
           "name": "--db",
@@ -45,25 +47,31 @@
           "arg": "<N>"
         },
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--plan-hash",
-          "arg": "<H>"
+          "arg": "<H>",
+          "summary": "the hash of the plan, to stop when it changed."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--rsvars",
-          "arg": "<rsvars.bat>"
+          "arg": "<rsvars.bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--platform",
-          "arg": "win32|win64"
+          "arg": "win32|win64",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         }
       ],
       "helpOrder": 142,

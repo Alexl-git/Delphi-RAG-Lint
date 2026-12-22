@@ -32,25 +32,41 @@
       "flags": [
         {
           "name": "--at",
-          "arg": "<file>:<line>[:<col>]"
+          "arg": "<file>:<line>[:<col>]",
+          "summary": "the position file:line[:col] the question is asked at."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--explain"
+          "name": "--explain",
+          "summary": "explain in text how each answer was reached."
         },
         {
           "name": "--max-routines",
-          "arg": "N"
+          "arg": "N",
+          "summary": "analyse no more than N routines."
         },
         {
           "name": "--max-seconds",
-          "arg": "S"
+          "arg": "S",
+          "summary": "stop the analysis after S seconds and report what was found so far."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--qname",
+          "arg": "<QName>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         }
       ],
       "help": ["  drag-lint check-init <QName>|--qname <QName> [--at <file>:<line>[:<col>]] --db <db> [--json|--format json] [--explain] [--max-routines N] [--max-seconds S]   (is a variable or field set before every use? SET / NEVER-SET / MAY-BE-UNSET / UNKNOWN-CALLEE; exit 0 = all SET, 1 = otherwise, 2 = error)"]

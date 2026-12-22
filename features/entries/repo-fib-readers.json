@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--project",
@@ -27,11 +28,13 @@
           "name": "--all"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ],
       "helpOrder": 129,

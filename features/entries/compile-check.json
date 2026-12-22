@@ -16,14 +16,17 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "helpOrder": 71,

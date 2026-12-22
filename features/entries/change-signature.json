@@ -16,64 +16,91 @@
       "flags": [
         {
           "name": "--name",
-          "arg": "<QName[/N]>"
+          "arg": "<QName[/N]>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--add",
-          "arg": "\"<decl>=<default>\""
+          "arg": "\"<decl>=<default>\"",
+          "summary": "new parameter, written \"<decl>=<default>\"."
         },
         {
           "name": "--position",
-          "arg": "<N>"
+          "arg": "<N>",
+          "summary": "new 0-based position of the parameter."
         },
         {
-          "name": "--keep-default"
+          "name": "--keep-default",
+          "summary": "keep the old signature as a forwarding overload."
         },
         {
           "name": "--remove",
-          "arg": "<param>"
+          "arg": "<param>",
+          "summary": "remove the entry instead of adding it."
         },
         {
           "name": "--order",
-          "arg": "a,b,c"
+          "arg": "a,b,c",
+          "summary": "new order of the parameters or columns, comma separated."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--plan"
+          "name": "--plan",
+          "summary": "print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--no-compile-gate"
+          "name": "--no-compile-gate",
+          "summary": "skip the compile check after the edit; the result is then unverified. Default: the edit is compiled and rolled back when it breaks the build."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
+        },
+        {
+          "name": "--format",
+          "arg": "text|json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>|none",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         }
       ],
       "helpOrder": 68,

@@ -16,7 +16,8 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<projDb.sqlite>"
+          "arg": "<projDb.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 58,

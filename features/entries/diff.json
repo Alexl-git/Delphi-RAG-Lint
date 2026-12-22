@@ -16,10 +16,12 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<old.sqlite>"
+          "arg": "<old.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 36,

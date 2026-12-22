@@ -17,13 +17,16 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<P.dproj>"
+          "arg": "<P.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 10,

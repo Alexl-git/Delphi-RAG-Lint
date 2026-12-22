@@ -16,7 +16,8 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<Foo.Bar>"
+          "arg": "<Foo.Bar>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--name",
@@ -24,11 +25,13 @@
           "summary": "the bare routine name (the find-callers spelling); every routine of that name is a target"
         },
         {
-          "name": "--calls-only"
+          "name": "--calls-only",
+          "summary": "follow call edges only; ignore the type and uses edges."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--library-db",
@@ -36,7 +39,8 @@
           "summary": "the library index to bind library-bound callees against at read time (a second --db does the same)"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 86,

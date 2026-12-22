@@ -16,28 +16,35 @@
       "flags": [
         {
           "name": "--from",
-          "arg": "<A>"
+          "arg": "<A>",
+          "summary": "the start of the operation: the old name, the source symbol or the start point of a path, as the verb states."
         },
         {
           "name": "--to",
-          "arg": "<B>"
+          "arg": "<B>",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
           "name": "--max-depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "deepest level followed."
         },
         {
-          "name": "--calls-only"
+          "name": "--calls-only",
+          "summary": "follow call edges only; ignore the type and uses edges."
         },
         {
-          "name": "--uses"
+          "name": "--uses",
+          "summary": "follow uses-clause edges as well."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 88,

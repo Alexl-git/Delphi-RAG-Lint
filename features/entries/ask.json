@@ -24,27 +24,33 @@
         },
         {
           "name": "--target",
-          "arg": "<T>"
+          "arg": "<T>",
+          "summary": "the symbol, type or unit the command asks about."
         },
         {
           "name": "--project",
-          "arg": "<P.dproj>"
+          "arg": "<P.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--in",
-          "arg": "<U.pas>"
+          "arg": "<U.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--db",
-          "arg": "<idx>"
+          "arg": "<idx>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--to",
-          "arg": "<B>"
+          "arg": "<B>",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
           "name": "--server-db",
-          "arg": "<idx>"
+          "arg": "<idx>",
+          "summary": "the index of the server project the question is asked against."
         },
         {
           "name": "--sql-db",

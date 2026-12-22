@@ -16,17 +16,30 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--config",
-          "arg": "<lint.json>"
+          "arg": "<lint.json>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {           "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         }
       ],
       "helpOrder": 24,

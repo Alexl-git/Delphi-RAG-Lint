@@ -28,10 +28,21 @@
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--json"
+        },
+        {
+          "name": "--in",
+          "arg": "<file.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
+        },
+        {
+          "name": "--project",
+          "arg": "<file.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         }
       ],
       "helpOrder": 106,

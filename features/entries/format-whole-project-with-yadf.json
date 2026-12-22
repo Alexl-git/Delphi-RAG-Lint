@@ -21,13 +21,16 @@
       "flags": [
         {
           "name": "--yadf-path",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "path of the YADF formatter used for the formatting."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--diff"
+          "name": "--diff",
+          "summary": "print a diff of the changes instead of writing them."
         }
       ],
       "helpOrder": 81,

@@ -16,23 +16,29 @@
       "flags": [
         {
           "name": "--seconds",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how long, in seconds, the setting holds."
         },
         {
           "name": "--owner",
-          "arg": "NAME"
+          "arg": "NAME",
+          "summary": "name the suspension is held for."
         },
         {
-          "name": "--resume"
+          "name": "--resume",
+          "summary": "resume the earlier suspension of the IDE plugin's index runs."
         },
         {
-          "name": "--all"
+          "name": "--all",
+          "summary": "process every project or section of the manifest instead of one."
         },
         {
-          "name": "--status"
+          "name": "--status",
+          "summary": "print the current state and exit."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 52,

@@ -16,17 +16,21 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<file.pas>"
+          "arg": "<file.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--add-project",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "add this project to the shared unit."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 20,

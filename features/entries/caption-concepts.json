@@ -17,29 +17,45 @@
       "flags": [
         {
           "name": "--concept",
-          "arg": "<words>"
+          "arg": "<words>",
+          "summary": "search by concept, a few words describing the meaning."
         },
         {
           "name": "--place",
-          "arg": "<list>"
+          "arg": "<list>",
+          "summary": "where a new unit may live: library, project or repository; default: all three are searched."
         },
         {
           "name": "--links",
-          "arg": "N"
+          "arg": "N",
+          "summary": "number of links followed."
         },
         {
           "name": "--limit",
-          "arg": "N"
+          "arg": "N",
+          "summary": "stop after N rows (default: the verb's own limit); a truncated list says so."
         },
         {
           "name": "--kind",
-          "arg": "<k,...>"
+          "arg": "<k,...>",
+          "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--db"
+          "name": "--db",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+        },
+        {           "name": "--name-like",
+          "arg": "<substring>",
+          "summary": "only names containing this text."
+        },
+        {
+          "name": "--name-like",
+          "arg": "<substring>",
+          "summary": "only names containing this text."
         }
       ]
     }

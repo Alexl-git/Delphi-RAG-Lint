@@ -16,14 +16,17 @@
       "flags": [
         {
           "name": "--map",
-          "arg": "<file.map>"
+          "arg": "<file.map>",
+          "summary": "enum mapping rule, one or more T.COLUMN=TEnum[:CODE=BYTE,...] items separated by semicolons."
         },
         {
           "name": "--top",
-          "arg": "N"
+          "arg": "N",
+          "summary": "show only the N highest entries."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 142,

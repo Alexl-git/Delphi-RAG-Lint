@@ -21,20 +21,25 @@
       "flags": [
         {
           "name": "--qname",
-          "arg": "<Foo.TBar>"
+          "arg": "<Foo.TBar>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--include-impl"
+          "name": "--include-impl",
+          "summary": "also look in the implementation section."
         },
         {
-          "name": "--all-visibility"
+          "name": "--all-visibility",
+          "summary": "include private and protected members."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "helpOrder": 43,

@@ -17,11 +17,13 @@
       "flags": [
         {
           "name": "--unit",
-          "arg": "<UnitName>"
+          "arg": "<UnitName>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
           "name": "--in",
-          "arg": "<file.pas>"
+          "arg": "<file.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--db"

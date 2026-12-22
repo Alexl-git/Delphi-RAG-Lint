@@ -21,14 +21,17 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--watch"
+          "name": "--watch",
+          "summary": "keep running and re-index when a source file changes, until stopped."
         },
         {
           "name": "--interval",
-          "arg": "N"
+          "arg": "N",
+          "summary": "seconds between two scans while --watch runs; default: the verb's own."
         },
         {
           "name": "--library-db",
@@ -70,6 +73,31 @@
         },
         {
           "name": "--include-only"
+        },
+        {
+          "name": "--jobs",
+          "arg": "<n>",
+          "summary": "number of parallel jobs."
+        },
+        {
+          "name": "--no-preprocess",
+          "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
+        },
+        {
+          "name": "--scan-libraries-win",
+          "summary": "scan the Win32 and Win64 library and browsing paths of the install."
+        },
+        {
+          "name": "--scan-libraries-all",
+          "summary": "scan all library and browsing paths of every installed platform."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--resolve-only",
+          "summary": "run only the resolve pass over the files already parsed; no parsing."
         }
       ],
       "helpOrder": 1,
@@ -88,20 +116,59 @@
           "name": "--apply"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--no-backup"
         },
         {
-          "name": "--migrate-pure"
+          "name": "--migrate-pure",
+          "summary": "also move documentation of pure forwarding routines to their target."
         },
         {
-          "name": "--only-stale"
+          "name": "--only-stale",
+          "summary": "only symbols whose documentation is older than the code."
         },
         {
           "name": "--db",
           "arg": "PATH"
+        },
+        {
+          "name": "--reindex",
+          "summary": "refresh the index before the command runs."
+        },
+        {
+          "name": "--stubs",
+          "summary": "also write documentation stubs for symbols that have none."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--unit",
+          "arg": "<file.pas>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
+        },
+        {
+          "name": "--include-accessors",
+          "summary": "also document the property getter and setter routines."
+        },
+        {
+          "name": "--document-third-party",
+          "summary": "also document units that live outside the project folder."
+        },
+        {
+          "name": "--project",
+          "arg": "<p.dpr|.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         }
       ],
       "helpOrder": 61,

@@ -15,7 +15,8 @@
       "usage": "drag-lint usages --name <X> | --in <file> --line <L> [--col <C>] [--scope symbol|project|group|everywhere] [--group <x.groupproj>] [--width narrow|wide|very-wide] [--db <path>] [--dl-only] [--depth N] [--format json|--json] [--limit N] [--rw] [--in <file> [--no-create]] [--library-db <lib.sqlite>]",
       "flags": [
         {
-          "name": "--dl-only"
+          "name": "--dl-only",
+          "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
         },
         {
           "name": "--name",
@@ -40,21 +41,25 @@
         },
         {
           "name": "--limit",
-          "arg": "N"
+          "arg": "N",
+          "summary": "stop after N rows (default: the verb's own limit); a truncated list says so."
         },
         {
           "name": "--rw"
         },
         {
           "name": "--in",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--library-db",
-          "arg": "<lib.sqlite>"
+          "arg": "<lib.sqlite>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--no-create"
+          "name": "--no-create",
+          "summary": "do not create the index when it is missing; report instead."
         },
         {
           "name": "--scope",
@@ -62,15 +67,18 @@
         },
         {
           "name": "--group",
-          "arg": "<x.groupproj>"
+          "arg": "<x.groupproj>",
+          "summary": "a .groupproj whose projects are searched."
         },
         {
           "name": "--line",
-          "arg": "<L>"
+          "arg": "<L>",
+          "summary": "line number (1-based) of the position the command works on."
         },
         {
           "name": "--col",
-          "arg": "<C>"
+          "arg": "<C>",
+          "summary": "column number (1-based) of the position the command works on."
         }
       ],
       "helpOrder": 5,

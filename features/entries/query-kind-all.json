@@ -26,10 +26,20 @@
           "name": "--json"
         },
         {
-          "name": "--case-sensitive"
+          "name": "--case-sensitive",
+          "summary": "match case exactly; default: case-insensitive."
         },
         {
-          "name": "--exact"
+          "name": "--exact",
+          "summary": "match the name exactly (no prefix or substring match)."
+        },
+        {
+          "name": "--substring",
+          "summary": "match the name as a substring."
+        },
+        {
+          "name": "--any-order",
+          "summary": "match the words in any order."
         }
       ],
       "helpOrder": 2,

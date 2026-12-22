@@ -16,24 +16,30 @@
       "flags": [
         {
           "name": "--unit",
-          "arg": "<real.pas>"
+          "arg": "<real.pas>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
           "name": "--buffer",
-          "arg": "<buf>"
+          "arg": "<buf>",
+          "summary": "file holding the current (unsaved) editor text; the on-disk file is used for everything else."
         },
         {
           "name": "--overlays",
-          "arg": "<manifest>"
+          "arg": "<manifest>",
+          "summary": "manifest of the overlay files."
         },
         {
-          "name": "--platform"
+          "name": "--platform",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
-          "name": "--in-place"
+          "name": "--in-place",
+          "summary": "rewrite the file in place."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "helpOrder": 74,

@@ -20,19 +20,23 @@
       "usage": "drag-lint impact --qname <Foo.Bar> [--db <file.sqlite> | --all-projects [--platform win32|win64] [--config <manifest>]] [--depth N] [--format text|json] [--dl-only]",
       "flags": [
         {
-          "name": "--dl-only"
+          "name": "--dl-only",
+          "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
         },
         {
           "name": "--qname",
-          "arg": "<Foo.Bar>"
+          "arg": "<Foo.Bar>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--depth",
-          "arg": "N"
+          "arg": "N",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
           "name": "--format"
@@ -42,11 +46,13 @@
         },
         {
           "name": "--platform",
-          "arg": "win32|win64"
+          "arg": "win32|win64",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--config",
-          "arg": "<manifest>"
+          "arg": "<manifest>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         }
       ],
       "helpOrder": 40,

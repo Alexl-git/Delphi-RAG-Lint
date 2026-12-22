@@ -20,57 +20,96 @@
       "usage": "drag-lint rename --kind symbol --name <QName> --to <New> [--json|--plan|--apply|--no-backup] [--project <X.dproj>] [--library-db <lib>] --db <db> - cross-unit rename, proved per occurrence; --apply passes the compile gate",
       "flags": [
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
-          "name": "--kind"
+          "name": "--kind",
+          "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
         },
         {
           "name": "--name",
-          "arg": "<QName>"
+          "arg": "<QName>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--to",
-          "arg": "<New>"
+          "arg": "<New>",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--plan"
+          "name": "--plan",
+          "summary": "print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--library-db",
-          "arg": "<lib>"
+          "arg": "<lib>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
-          "name": "--no-compile"
+          "name": "--no-compile",
+          "summary": "do not run the compiler at all; the edit is written unchecked."
+        },
+        {
+          "name": "--qname",
+          "arg": "<Foo.TBar.Baz>",
+          "summary": "the fully qualified symbol (Unit.TType.Member) the command works on; unambiguous where --name is not."
+        },
+        {
+          "name": "--in",
+          "arg": "<F>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
+        },
+        {
+          "name": "--line",
+          "arg": "<L>",
+          "summary": "line number (1-based) of the position the command works on."
+        },
+        {
+          "name": "--col",
+          "arg": "<C>",
+          "summary": "column number (1-based) of the position the command works on."
+        },
+        {
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         }
       ],
       "helpOrder": 59,

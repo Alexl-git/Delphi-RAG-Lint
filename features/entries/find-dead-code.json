@@ -20,14 +20,17 @@
       "usage": "drag-lint find-deadcode [--kind method|function|...] [--include-private] [--db PATH]",
       "flags": [
         {
-          "name": "--kind"
+          "name": "--kind",
+          "summary": "limit to one symbol kind (class, record, interface, function, procedure, method, property, field, const, type, unit...)."
         },
         {
-          "name": "--include-private"
+          "name": "--include-private",
+          "summary": "also private symbols."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 70,

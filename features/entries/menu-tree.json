@@ -16,26 +16,39 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--root",
-          "arg": "<QName>"
+          "arg": "<QName>",
+          "summary": "folder scanned for the project files; default: the current folder."
         },
         {
-          "name": "--with-dfm"
+          "name": "--with-dfm",
+          "summary": "also read the .dfm files of the project."
         },
         {
           "name": "--format",
-          "arg": "text|json|paths"
+          "arg": "text|json|paths",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--output",
-          "arg": "<f>"
+          "arg": "<f>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
+        },
+        {           "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 110,
@@ -48,26 +61,39 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--registry",
-          "arg": "<features dir>"
+          "arg": "<features dir>",
+          "summary": "the features folder holding the registry entries."
         },
         {
-          "name": "--with-dfm"
+          "name": "--with-dfm",
+          "summary": "also read the .dfm files of the project."
         },
         {
           "name": "--format",
-          "arg": "text|json"
+          "arg": "text|json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--output",
-          "arg": "<f>"
+          "arg": "<f>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
+        },
+        {           "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
+        },
+        {
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 111,

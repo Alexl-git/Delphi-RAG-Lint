@@ -18,19 +18,23 @@
       "flags": [
         {
           "name": "--before",
-          "arg": "<folder|file>"
+          "arg": "<folder|file>",
+          "summary": "the folder or file of the state before the change."
         },
         {
           "name": "--after",
-          "arg": "<folder|file>"
+          "arg": "<folder|file>",
+          "summary": "the folder or file of the state after the change."
         },
         {
           "name": "--run",
-          "arg": "<run id|run folder|manifest>"
+          "arg": "<run id|run folder|manifest>",
+          "summary": "the run to use: a run id, its folder or its manifest file."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
           "name": "--repo",
@@ -41,7 +45,8 @@
           "arg": "<project file>"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 137,
@@ -56,11 +61,13 @@
       "flags": [
         {
           "name": "--run",
-          "arg": "<run id|run folder|manifest>"
+          "arg": "<run id|run folder|manifest>",
+          "summary": "the run to use: a run id, its folder or its manifest file."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
           "name": "--repo",
@@ -71,10 +78,12 @@
           "arg": "<project file>"
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 138,

@@ -15,66 +15,83 @@
       "usage": "drag-lint unwith --db <db> [--in <F> [--line <N>]] (--plan | --apply --project <X.dproj>) [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--library-db <L>|none] [--exclude-under <dir>]... [--no-backup] [--build-config <c>] [--no-preprocess] [--json|--format json] - remove with blocks, proved binding by binding",
       "flags": [
         {
-          "name": "--preview-json"
+          "name": "--preview-json",
+          "summary": "print the planned edits as JSON (files, ranges, new text) instead of applying them; nothing is written."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--in",
-          "arg": "<F>"
+          "arg": "<F>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--line",
-          "arg": "<N>"
+          "arg": "<N>",
+          "summary": "line number (1-based) of the position the command works on."
         },
         {
-          "name": "--plan"
+          "name": "--plan",
+          "summary": "print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
           "name": "--library-db",
-          "arg": "<L>|none"
+          "arg": "<L>|none",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
           "name": "--exclude-under",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "skip everything under this folder."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--build-config",
-          "arg": "<c>"
+          "arg": "<c>",
+          "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
         },
         {
-          "name": "--no-preprocess"
+          "name": "--no-preprocess",
+          "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
         },
         {
           "name": "--format",
-          "arg": "json"
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ],
       "helpOrder": 69,

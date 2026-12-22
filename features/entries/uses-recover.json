@@ -16,15 +16,18 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--hpp-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder of the C++ headers that are searched."
         },
         {
           "name": "--library-db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
           "name": "--map",
@@ -38,7 +41,8 @@
           "name": "--apply"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 8,

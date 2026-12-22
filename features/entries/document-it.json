@@ -42,7 +42,8 @@
         },
         {
           "name": "--library-db",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         }
       ]
     }

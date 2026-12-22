@@ -15,23 +15,29 @@
       "usage": "drag-lint context --task \"verb qname\" [--db <file.sqlite>] [--format md|json|raw] [--no-docs] [--full-surface] [--library-db <library.sqlite>] [--dl-only] (AI-ready symbol bundle: doc + class surface + the target body + capped callers. When the task phrase matches a dl:wiki topic ALIAS, up to 2 topics ride along as a \"## Wiki\" section -- suppressed by --no-docs. A qname that resolves to nothing now exits 1 and SAYS so)",
       "flags": [
         {
-          "name": "--dl-only"
+          "name": "--dl-only",
+          "summary": "use only edges drag-lint itself resolved; drop edges that came from DelphiLSP."
         },
         {
-          "name": "--task"
+          "name": "--task",
+          "summary": "the task in the form \"verb qname\", for example \"modify TFoo.Bar\"."
         },
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
-          "name": "--no-docs"
+          "name": "--no-docs",
+          "summary": "leave the documentation text out of the result."
         },
         {
-          "name": "--full-surface"
+          "name": "--full-surface",
+          "summary": "include the whole surface with form and component members."
         },
         {
           "name": "--max-callers",
@@ -47,7 +53,8 @@
         },
         {
           "name": "--library-db",
-          "arg": "<library.sqlite>"
+          "arg": "<library.sqlite>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         }
       ],
       "helpOrder": 45,

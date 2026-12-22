@@ -60,7 +60,8 @@
           "name": "--format"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--output",
@@ -68,7 +69,8 @@
         },
         {
           "name": "--render",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the rendered graph (SVG and the dot source) is written to; needs Graphviz."
         },
         {
           "name": "--db",
@@ -123,7 +125,8 @@
         },
         {
           "name": "--stall-exit-min",
-          "arg": "<minutes>"
+          "arg": "<minutes>",
+          "summary": "stop the run with exit code 4 when it makes no progress for this many minutes; 0 = never."
         },
         {
           "name": "--cycle",
@@ -154,7 +157,8 @@
           "arg": "<s>"
         },
         {
-          "name": "--ctor-wide"
+          "name": "--ctor-wide",
+          "summary": "include constructors in the analysis."
         },
         {
           "name": "--format"

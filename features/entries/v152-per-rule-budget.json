@@ -16,7 +16,8 @@
       "flags": [
         {
           "name": "--config",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
           "name": "--no-budget"

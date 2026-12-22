@@ -17,10 +17,12 @@
       "flags": [
         {
           "name": "--since",
-          "arg": "yyyy-mm-dd"
+          "arg": "yyyy-mm-dd",
+          "summary": "only entries from this date (yyyy-mm-dd) on."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "help": ["  drag-lint gain               [--since yyyy-mm-dd] [--json]   (counted savings: sums %LOCALAPPDATA%\\drag-lint\\usage.log -- one line per context / query / find-callers run, written best effort; DRAGLINT_USAGE_LOG=0 turns the log off -- per verb and per day: tokens_returned, tokens_avoided = source bytes the answer stood in for / 4, ratio)"]

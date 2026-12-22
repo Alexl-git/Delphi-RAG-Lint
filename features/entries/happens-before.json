@@ -17,30 +17,37 @@
       "flags": [
         {
           "name": "--a",
-          "arg": "<event>"
+          "arg": "<event>",
+          "summary": "the first event of the ordering question."
         },
         {
           "name": "--b",
-          "arg": "<event>"
+          "arg": "<event>",
+          "summary": "the second event of the ordering question."
         },
         {
           "name": "--preset",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "named preset of the question."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--max-routines",
-          "arg": "N"
+          "arg": "N",
+          "summary": "analyse no more than N routines."
         },
         {
           "name": "--max-seconds",
-          "arg": "S"
+          "arg": "S",
+          "summary": "stop the analysis after S seconds and report what was found so far."
         }
       ],
       "helpOrder": 128,

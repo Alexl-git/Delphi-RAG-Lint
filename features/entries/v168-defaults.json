@@ -53,7 +53,8 @@
           "name": "--json"
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--rules-dir",

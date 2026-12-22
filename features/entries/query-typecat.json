@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--name",
-          "arg": "<type>"
+          "arg": "<type>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--db"

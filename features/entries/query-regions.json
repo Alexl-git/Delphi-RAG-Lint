@@ -18,14 +18,17 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<path|tail|mask>"
+          "arg": "<path|tail|mask>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--region",
-          "arg": "<id|key|mask>"
+          "arg": "<id|key|mask>",
+          "summary": "the region to select: an id, a key or a mask."
         },
         {
-          "name": "--list"
+          "name": "--list",
+          "summary": "list the available entries and exit; nothing else runs."
         },
         {
           "name": "--db"

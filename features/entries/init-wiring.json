@@ -17,16 +17,20 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<file.dproj>"
+          "arg": "<file.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--home-dir"
+          "name": "--home-dir",
+          "summary": "the user home folder holding the drag-lint files."
         },
         {
-          "name": "--appdata-dir"
+          "name": "--appdata-dir",
+          "summary": "the application data folder used for state files."
         }
       ],
       "helpOrder": 112,

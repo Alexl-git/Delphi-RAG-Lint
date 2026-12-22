@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--dfm",
-          "arg": "<file.dfm>"
+          "arg": "<file.dfm>",
+          "summary": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project)."
         },
         {
           "name": "--unit",
@@ -29,32 +30,39 @@
         },
         {
           "name": "--table",
-          "arg": "<TABLE>"
+          "arg": "<TABLE>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--columns",
-          "arg": "<names>"
+          "arg": "<names>",
+          "summary": "comma list of the grid columns."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--select",
-          "arg": "<id file>"
+          "arg": "<id file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
           "name": "--dry-run"
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 118,

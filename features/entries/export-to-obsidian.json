@@ -22,14 +22,17 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--output-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder the result files are written to."
         },
         {
-          "name": "--open"
+          "name": "--open",
+          "summary": "open the result in the default application when done."
         }
       ],
       "helpOrder": 31,

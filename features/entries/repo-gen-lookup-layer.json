@@ -25,28 +25,35 @@
         },
         {
           "name": "--client-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the CLIENT sources the generator writes to."
         },
         {
           "name": "--server-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the SERVER sources the generator writes to."
         },
         {
           "name": "--impl",
-          "arg": "none|orm"
+          "arg": "none|orm",
+          "summary": "implementation style: none or orm."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 125,

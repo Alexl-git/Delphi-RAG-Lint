@@ -17,46 +17,58 @@
       "flags": [
         {
           "name": "--profile",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         },
         {
           "name": "--target-compiler",
-          "arg": "<ver|auto>"
+          "arg": "<ver|auto>",
+          "summary": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches."
         },
         {
           "name": "--rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules."
         },
         {
-          "name": "--disable"
+          "name": "--disable",
+          "summary": "comma list of rule ids switched off for this run."
         },
         {
           "name": "--rules-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--labels"
+          "name": "--labels",
+          "summary": "print the finding's rule label (the short text) in front of each message."
         },
         {
-          "name": "--no-preprocess"
+          "name": "--no-preprocess",
+          "summary": "parse the file as written, without evaluating {$IFDEF} / {$IF} branches."
         },
         {
           "name": "--library-db",
-          "arg": "<lib.sqlite>"
+          "arg": "<lib.sqlite>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
           "name": "--build-config",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
         },
         {
-          "name": "--no-budget"
+          "name": "--no-budget",
+          "summary": "no time or size budget: the run takes as long as it needs."
         },
         {
           "name": "--db",
-          "arg": "<index.sqlite>"
+          "arg": "<index.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--output",

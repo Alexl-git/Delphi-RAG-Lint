@@ -22,18 +22,22 @@
       "flags": [
         {
           "name": "--doc-tag",
-          "arg": "X"
+          "arg": "X",
+          "summary": "only symbols whose documentation carries this tag."
         },
         {
           "name": "--doc-contains",
-          "arg": "Y"
+          "arg": "Y",
+          "summary": "only symbols whose documentation contains this text."
         },
         {
           "name": "--decl-contains",
-          "arg": "Z"
+          "arg": "Z",
+          "summary": "only symbols whose declaration contains this text."
         },
         {
-          "name": "--no-docs"
+          "name": "--no-docs",
+          "summary": "leave the documentation text out of the result."
         },
         {
           "name": "--kind",
@@ -41,14 +45,17 @@
         },
         {
           "name": "--name",
-          "arg": "N"
+          "arg": "N",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--unit",
-          "arg": "U"
+          "arg": "U",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
-          "name": "--public"
+          "name": "--public",
+          "summary": "only public and published symbols."
         },
         {
           "name": "--db"

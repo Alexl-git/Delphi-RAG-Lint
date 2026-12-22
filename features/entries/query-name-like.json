@@ -29,6 +29,15 @@
         },
         {
           "name": "--exact"
+        },
+        {
+          "name": "--no-create",
+          "summary": "do not create the index when it is missing; report instead."
+        },
+        {
+          "name": "--project",
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         }
       ]
     }

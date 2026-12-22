@@ -15,11 +15,13 @@
       "usage": "drag-lint fb-snapshot --connection \"Database=...;User=...;Password=...;DriverID=FB\" --db <sql.sqlite>",
       "flags": [
         {
-          "name": "--connection"
+          "name": "--connection",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--db",
-          "arg": "<sql.sqlite>"
+          "arg": "<sql.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 57,

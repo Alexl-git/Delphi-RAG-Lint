@@ -16,19 +16,23 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<x.dproj>"
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--output",
-          "arg": "<file.cdx.json>"
+          "arg": "<file.cdx.json>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--exe",
-          "arg": "<delivered.exe>"
+          "arg": "<delivered.exe>",
+          "summary": "the delivered executable the bill of materials is built for."
         },
         {
           "name": "--app-version",
-          "arg": "<v>"
+          "arg": "<v>",
+          "summary": "version string recorded in the bill of materials."
         },
         {
           "name": "--db",

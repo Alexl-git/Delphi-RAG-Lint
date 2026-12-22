@@ -25,11 +25,13 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         }
       ]
     },
@@ -41,17 +43,21 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         }
       ]
     },
@@ -62,18 +68,22 @@
       "usage": "drag-lint repo import-fb --connection \"<Firebird connection string>\" (--repo <file> | --project <project file>) [--replace] (copy the FIB$ registry tables; ALIGNMENT -2 becomes NULL; read-only on Firebird; --replace writes a before-import text backup first; exit 1 failure, 2 schema drift)",
       "flags": [
         {
-          "name": "--connection"
+          "name": "--connection",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--replace"
+          "name": "--replace",
+          "summary": "replace an existing target (database file or restored data) instead of refusing."
         }
       ]
     },
@@ -84,29 +94,36 @@
       "usage": "drag-lint repo seed-fb (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (fill an EMPTY repository from the Firebird schema or a DDL script; prints the change set and writes nothing unless --apply or --select; read-only on Firebird)",
       "flags": [
         {
-          "name": "--connection"
+          "name": "--connection",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--ddl",
-          "arg": "<file.sql>"
+          "arg": "<file.sql>",
+          "summary": "DDL script file(s), separated by semicolons, run to create or refresh the schema."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--select",
-          "arg": "<id file>"
+          "arg": "<id file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     },
@@ -117,29 +134,36 @@
       "usage": "drag-lint repo refresh-schema (--connection \"<Firebird connection string>\" | --ddl <file.sql>[;...]) (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json] (re-read the schema into a filled repository as a change set: new and changed values are checked, vanished ones are unchecked deletes; hand-edited columns are never touched; no --apply = dry run; --select <id file> writes exactly the listed ids; schema 8: also column position, own default, COMPUTED BY, identity, precision, charset, collation, COMMENT ON text, CHECK text, constraint index, sequence options, tables (global temporary, external) and indices, then DL_META schema_facts_version = 8 once every fact change is applied)",
       "flags": [
         {
-          "name": "--connection"
+          "name": "--connection",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--ddl",
-          "arg": "<file.sql>"
+          "arg": "<file.sql>",
+          "summary": "DDL script file(s), separated by semicolons, run to create or refresh the schema."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--select",
-          "arg": "<id file>"
+          "arg": "<id file>",
+          "summary": "file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     },
@@ -151,19 +175,23 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--format",
-          "arg": "text|sql|zip"
+          "arg": "text|sql|zip",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ]
     },
@@ -175,21 +203,26 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<backup file>"
+          "arg": "<backup file>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--format"
+          "name": "--format",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
         },
         {
-          "name": "--replace"
+          "name": "--replace",
+          "summary": "replace an existing target (database file or restored data) instead of refusing."
         }
       ]
     },
@@ -201,15 +234,18 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<csv file>"
+          "arg": "<csv file>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--name",
-          "arg": "<Name>"
+          "arg": "<Name>",
+          "summary": "symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate."
         },
         {
           "name": "--output",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         }
       ]
     },
@@ -221,65 +257,82 @@
       "flags": [
         {
           "name": "--in",
-          "arg": "<unit.pas>"
+          "arg": "<unit.pas>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--dfm",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project)."
         },
         {
           "name": "--project",
-          "arg": "<X.dproj>"
+          "arg": "<X.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--all"
+          "name": "--all",
+          "summary": "process every project or section of the manifest instead of one."
         },
         {
           "name": "--only",
-          "arg": "<unit,...>"
+          "arg": "<unit,...>",
+          "summary": "run only the named sections (comma list of project or manifest section names)."
         },
         {
           "name": "--query",
-          "arg": "<Name>"
+          "arg": "<Name>",
+          "summary": "the SQL SELECT statement to run read-only against the index."
         },
         {
           "name": "--table",
-          "arg": "<Name>"
+          "arg": "<Name>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--step-size",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "the number of parameters per generated step."
         },
         {
           "name": "--progress-form",
-          "arg": "<Form>"
+          "arg": "<Form>",
+          "summary": "the form that shows the progress."
         },
         {
-          "name": "--prepare-queries"
+          "name": "--prepare-queries",
+          "summary": "generate the prepared queries too."
         },
         {
-          "name": "--plan"
+          "name": "--plan",
+          "summary": "print the plan of the refactoring (the edits it would make, in order) and stop; nothing is written."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--rsvars",
-          "arg": "<bat>"
+          "arg": "<bat>",
+          "summary": "path of rsvars.bat of the RAD Studio install used for the compile gate; default: the newest install found."
         },
         {
           "name": "--build-timeout",
-          "arg": "<s>"
+          "arg": "<s>",
+          "summary": "seconds the compile gate may run before it is stopped and the edit counts as unverified; default: the verb's built-in limit."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     },
@@ -291,43 +344,54 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--code-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated source files are written to (and, for an update, read back from)."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--library-db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
-          "name": "--no-manifest"
+          "name": "--no-manifest",
+          "summary": "do not write the run manifest (the list of generated files and their hashes); the next update cannot tell edited files from generated ones."
         }
       ]
     },
@@ -339,59 +403,74 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--code-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated source files are written to (and, for an update, read back from)."
         },
         {
           "name": "--server-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the SERVER sources the generator writes to."
         },
         {
           "name": "--client-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the CLIENT sources the generator writes to."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--save-form",
-          "arg": "legacy|current"
+          "arg": "legacy|current",
+          "summary": "how a form is saved after the edit: legacy (text .dfm) or current."
         },
         {
           "name": "--overwrite-edited",
-          "arg": "<id,...|all>"
+          "arg": "<id,...|all>",
+          "summary": "regenerate files that were edited by hand: a comma list of ids or all."
         },
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--library-db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
-          "name": "--no-manifest"
+          "name": "--no-manifest",
+          "summary": "do not write the run manifest (the list of generated files and their hashes); the next update cannot tell edited files from generated ones."
         }
       ]
     },
@@ -403,42 +482,53 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--code-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated source files are written to (and, for an update, read back from)."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
-          "name": "--fix-callers"
+          "name": "--fix-callers",
+          "summary": "update the callers as well."
         },
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
-          "name": "--no-manifest"
+          "name": "--no-manifest",
+          "summary": "do not write the run manifest (the list of generated files and their hashes); the next update cannot tell edited files from generated ones."
         }
       ]
     },
@@ -450,54 +540,68 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--server-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the SERVER sources the generator writes to."
         },
         {
           "name": "--client-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the CLIENT sources the generator writes to."
         },
         {
           "name": "--code-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated source files are written to (and, for an update, read back from)."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
-          "name": "--save-form"
+          "name": "--save-form",
+          "summary": "how a form is saved after the edit: legacy (text .dfm) or current."
         },
         {
           "name": "--db",
-          "arg": "<index>"
+          "arg": "<index>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--library-db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "a second index (platform library) consulted for symbols this project index cannot resolve; repeatable. A path that is no file is refused, exit 2."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
           "name": "--run-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the run (manifest, plans, logs) kept between the generation steps."
         },
         {
-          "name": "--no-manifest"
+          "name": "--no-manifest",
+          "summary": "do not write the run manifest (the list of generated files and their hashes); the next update cannot tell edited files from generated ones."
         }
       ]
     },
@@ -509,14 +613,17 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         }
       ]
     },
@@ -551,29 +658,36 @@
       "flags": [
         {
           "name": "--from",
-          "arg": "<table>"
+          "arg": "<table>",
+          "summary": "the start of the operation: the old name, the source symbol or the start point of a path, as the verb states."
         },
         {
           "name": "--to",
-          "arg": "<table>"
+          "arg": "<table>",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
-          "name": "--stats"
+          "name": "--stats",
+          "summary": "print statistics instead of the list."
         },
         {
           "name": "--depth",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "how many levels of the call or uses graph to follow (default: the verb's own limit)."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     },
@@ -585,30 +699,37 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--unit",
-          "arg": "<UnitName>"
+          "arg": "<UnitName>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
           "name": "--output",
-          "arg": "<file.pas>"
+          "arg": "<file.pas>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--datamodule",
-          "arg": "<Name>"
+          "arg": "<Name>",
+          "summary": "name of the data module the generator works on."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         }
       ]
     },
@@ -620,15 +741,18 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--unit-file",
-          "arg": "<file.pas>"
+          "arg": "<file.pas>",
+          "summary": "the unit file (.pas) the command works on."
         }
       ]
     },
@@ -640,25 +764,31 @@
       "flags": [
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--tests-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated tests are written to."
         },
         {
           "name": "--table",
-          "arg": "<T,...>"
+          "arg": "<T,...>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         }
       ]
     },
@@ -698,7 +828,8 @@
       "usage": "drag-lint repo <init|info|import-fb|seed-fb|refresh-schema|backup|restore|gen-memtable|gen-param-array|gen-orm|update-orm|upgrade-orm-headers|gen-dataservice|migrate|check|paths|gen-const|check-const|read-dfm> (--repo <file> | --project <project file>) [--connection \"<Firebird connection string>\"] [--ddl <file.sql>[;...]] [--select <file>] [--in <file>] [--output <file>] [--name <Name>] [--replace] [--apply] [--dry-run] [--json] [--unit <UnitName>] [--datamodule <Name>] [--unit-file <file.pas>] [--dfm <file.dfm>[;...]] [--dataset <Name>] [--direction dfm-to-repo] [--from <table>] [--to <table>] [--depth <n>] [--stats] [--format text|sql|zip] [--db <project index>] [--library-db <library index>]   (the field repository: one SQLite file per database; Firebird is only read; gen-param-array needs no repository)",
       "flags": [
         {
-          "name": "--all"
+          "name": "--all",
+          "summary": "process every project or section of the manifest instead of one."
         },
         {
           "name": "--apply"
@@ -708,7 +839,8 @@
           "arg": "<s>"
         },
         {
-          "name": "--project-dfms"
+          "name": "--project-dfms",
+          "summary": "discover the .dfm files from the project instead of naming them."
         },
         {
           "name": "--dfm",
@@ -750,19 +882,23 @@
         },
         {
           "name": "--unit",
-          "arg": "<UnitName>"
+          "arg": "<UnitName>",
+          "summary": "unit the command is limited to, by name (without .pas) or by file name."
         },
         {
           "name": "--datamodule",
-          "arg": "<Name>"
+          "arg": "<Name>",
+          "summary": "name of the data module the generator works on."
         },
         {
           "name": "--dataset",
-          "arg": "<Name>"
+          "arg": "<Name>",
+          "summary": "name of the dataset (TFDQuery / TFDMemTable component) of the form the command works on."
         },
         {
           "name": "--direction",
-          "arg": "dfm-to-repo"
+          "arg": "dfm-to-repo",
+          "summary": "which way to follow the call graph: callers (who calls it) or callees (what it calls)."
         },
         {
           "name": "--unit-file",
@@ -785,7 +921,8 @@
           "arg": "<project index>"
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
           "name": "--format",
@@ -808,14 +945,16 @@
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--replace"
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--prepare-queries"
@@ -849,11 +988,13 @@
         },
         {
           "name": "--from",
-          "arg": "<table>"
+          "arg": "<table>",
+          "summary": "the start of the operation: the old name, the source symbol or the start point of a path, as the verb states."
         },
         {
           "name": "--to",
-          "arg": "<table>"
+          "arg": "<table>",
+          "summary": "the target of the operation: the new name, the destination symbol or the end point of a path, as the verb states."
         },
         {
           "name": "--depth",

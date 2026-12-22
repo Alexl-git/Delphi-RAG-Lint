@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<file.dproj>"
+          "arg": "<file.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
@@ -25,7 +26,8 @@
         },
         {
           "name": "--build-config",
-          "arg": "<Release|Debug|name>"
+          "arg": "<Release|Debug|name>",
+          "summary": "build configuration (Debug, Release or a custom name) whose defines and paths are used when the project is parsed; default: the project's active one."
         }
       ]
     }

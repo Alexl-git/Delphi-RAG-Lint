@@ -17,62 +17,78 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<x.dproj|x.dpr>"
+          "arg": "<x.dproj|x.dpr>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--sites"
+          "name": "--sites",
+          "summary": "which call sites to examine: doubtful, rules or all."
         },
         {
           "name": "--sites-file",
-          "arg": "<list.txt>"
+          "arg": "<list.txt>",
+          "summary": "text file listing the sites to examine, one per line."
         },
         {
           "name": "--max-sites",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "look at no more than N call sites per symbol."
         },
         {
           "name": "--budget-s",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "time budget in seconds."
         },
         {
           "name": "--timeout-ms",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "milliseconds the command waits for DelphiLSP before it gives up on that question; default: the verb's own."
         },
         {
           "name": "--in-flight",
-          "arg": "<n>"
+          "arg": "<n>",
+          "summary": "maximum number of requests in flight."
         },
         {
           "name": "--facts",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the type-facts file (typefacts output) to read."
         },
         {
-          "name": "--rebuild"
+          "name": "--rebuild",
+          "summary": "discard the index content and rebuild it from scratch instead of updating it incrementally."
         },
         {
           "name": "--delphi-lsp-config",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "a .delphilsp.json file passed to DelphiLSP instead of the one found next to the project."
         },
         {
           "name": "--delphi-lsp",
-          "arg": "<exe>"
+          "arg": "<exe>",
+          "summary": "full path of the DelphiLSP.exe to use; default: found in the RAD Studio bin folder."
         },
         {
-          "name": "--delphi-lsp-bits"
+          "name": "--delphi-lsp-bits",
+          "summary": "use the 32 or 64 bit DelphiLSP of the install; default: the bitness of drag-lint itself."
         },
         {
           "name": "--trace",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "write a detailed trace of the run to this file, for a bug report."
         },
         {
-          "name": "--dry-run"
+          "name": "--dry-run",
+          "summary": "only report what would be done; nothing is written, started or changed."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ]
     }

@@ -16,23 +16,28 @@
       "flags": [
         {
           "name": "--project",
-          "arg": "<x.dproj>"
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--output",
-          "arg": "<store folder>"
+          "arg": "<store folder>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--revision",
-          "arg": "<rev>"
+          "arg": "<rev>",
+          "summary": "the revision (hg or git) the export is taken at."
         },
         {
           "name": "--commit-time",
-          "arg": "<iso time>"
+          "arg": "<iso time>",
+          "summary": "commit time (ISO) the export is stamped with."
         },
         {
           "name": "--branch",

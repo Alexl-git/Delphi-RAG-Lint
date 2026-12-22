@@ -32,7 +32,8 @@
         },
         {
           "name": "--reason",
-          "arg": "<text>"
+          "arg": "<text>",
+          "summary": "why: free text recorded with the entry; give the whole text as ONE quoted argument."
         },
         {
           "name": "--rules-dir",

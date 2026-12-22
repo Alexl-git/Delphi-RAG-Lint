@@ -16,30 +16,37 @@
       "usage": "drag-lint rules [--json] [--category <name>] [--standard cwe|cert|misra] [--rule <id>[,<id>]] [--rules-dir <dir>] [--target-compiler <ver|auto> [--project <.dproj>]] - list every lint rule (catalog; each labelled rule shows its CWE/CERT/MISRA ids, --json adds `compliance` and needs_compiler / compat_since / target_active; --standard lists only rules labelled under it; --rule <id>[,<id>] lists only those rules, an unknown id is exit 2)",
       "flags": [
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--category",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "only rules of this category."
         },
         {
-          "name": "--standard"
+          "name": "--standard",
+          "summary": "only rules mapped to this standard: cwe, cert or misra."
         },
         {
           "name": "--rule",
-          "arg": "<id>"
+          "arg": "<id>",
+          "summary": "rule id (or a comma list of ids) the command is limited to; ids come from drag-lint rules."
         },
         {
           "name": "--rules-dir",
-          "arg": "<dir>"
+          "arg": "<dir>",
+          "summary": "folder holding the rule definition files; default: rules\\ next to the exe."
         },
         {
           "name": "--target-compiler",
-          "arg": "<ver|auto>"
+          "arg": "<ver|auto>",
+          "summary": "Delphi version the sources are parsed for (for example 37.0) or auto to read it from the project; decides {$IFDEF VER..} branches."
         },
         {
           "name": "--project",
-          "arg": "<.dproj>"
+          "arg": "<.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         }
       ]
     },

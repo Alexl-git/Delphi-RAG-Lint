@@ -21,29 +21,36 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<project.sqlite>"
+          "arg": "<project.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--project",
-          "arg": "<x.dproj>"
+          "arg": "<x.dproj>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
           "name": "--output",
-          "arg": "<file.html>"
+          "arg": "<file.html>",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--findings",
-          "arg": "<lint.json>"
+          "arg": "<lint.json>",
+          "summary": "the lint findings file (JSON) shown in the explorer."
         },
         {
           "name": "--changes-since",
-          "arg": "<rev|YYYY-MM-DD>"
+          "arg": "<rev|YYYY-MM-DD>",
+          "summary": "only what changed since this revision or date."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--no-source-links"
+          "name": "--no-source-links",
+          "summary": "leave the links to the source out."
         },
         {
           "name": "--wiki",

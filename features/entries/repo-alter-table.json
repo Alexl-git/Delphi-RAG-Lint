@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--table",
-          "arg": "<T>"
+          "arg": "<T>",
+          "summary": "name of the database table the generator or check works on, as written in the repository."
         },
         {
           "name": "--direction",
@@ -25,67 +26,82 @@
         },
         {
           "name": "--connection",
-          "arg": "<Firebird connection string>"
+          "arg": "<Firebird connection string>",
+          "summary": "FireDAC connection string of the Firebird database, e.g. \"Database=host:/path.fdb;User_Name=SYSDBA;Password=...;DriverID=FB\"."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "the Delphi project (.dproj) whose compile closure and index database the command works on."
         },
         {
-          "name": "--safe-path"
+          "name": "--safe-path",
+          "summary": "use the conservative generation path (fewer assumptions, slower)."
         },
         {
           "name": "--rename",
-          "arg": "<OLD=NEW[,...]>"
+          "arg": "<OLD=NEW[,...]>",
+          "summary": "rename a tag or column, written Old=New."
         },
         {
           "name": "--order",
-          "arg": "<A,B,...>"
+          "arg": "<A,B,...>",
+          "summary": "new order of the parameters or columns, comma separated."
         },
         {
           "name": "--hook",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "the hook name the entry is attached to."
         },
         {
           "name": "--code-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the generated source files are written to (and, for an update, read back from)."
         },
         {
           "name": "--server-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the SERVER sources the generator writes to."
         },
         {
           "name": "--client-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder of the CLIENT sources the generator writes to."
         },
         {
           "name": "--select",
           "arg": "<id file>"
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
           "name": "--dry-run"
         },
         {
           "name": "--backup-dir",
-          "arg": "<folder>"
+          "arg": "<folder>",
+          "summary": "folder the backup copies are written to; default: next to the repository."
         },
         {
           "name": "--backup-name",
-          "arg": "<name>"
+          "arg": "<name>",
+          "summary": "name of the backup set; default: a time stamp."
         },
         {
           "name": "--verify",
-          "arg": "<full|quick>"
+          "arg": "<full|quick>",
+          "summary": "how a backup is verified: full (restore and compare) or quick (checksum only)."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 119,

@@ -15,11 +15,13 @@
       "usage": "drag-lint helpers-of <T> [--json] --db <db> - list record/class helper edges targeting type T anywhere in the index",
       "flags": [
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
           "name": "--db",
-          "arg": "<db>"
+          "arg": "<db>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         }
       ],
       "helpOrder": 65,

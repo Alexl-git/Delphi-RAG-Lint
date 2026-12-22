@@ -16,24 +16,30 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
           "name": "--in",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "where to look: a file, a folder, a unit tail or a mask; default: the whole project index."
         },
         {
           "name": "--feature",
-          "arg": "<a,b>|all"
+          "arg": "<a,b>|all",
+          "summary": "the syntax feature (comma list) or all."
         },
         {
-          "name": "--per-file"
+          "name": "--per-file",
+          "summary": "count per file."
         },
         {
-          "name": "--hits"
+          "name": "--hits",
+          "summary": "list the hits, not only the counts."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 6,

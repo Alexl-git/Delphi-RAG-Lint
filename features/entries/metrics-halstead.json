@@ -16,7 +16,8 @@
       "usage": "drag-lint metrics --db <db> [--level routine,class,unit,folder|all] [--in <path prefix>] [--top <n>] [--save] [--trend] [--halstead] [--duplication] [--json]",
       "flags": [
         {
-          "name": "--halstead"
+          "name": "--halstead",
+          "summary": "include the Halstead measures (volume, difficulty, effort) per routine."
         }
       ]
     }

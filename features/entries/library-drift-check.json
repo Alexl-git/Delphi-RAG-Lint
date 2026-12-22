@@ -21,14 +21,17 @@
       "flags": [
         {
           "name": "--platform",
-          "arg": "<p>"
+          "arg": "<p>",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
           "name": "--config",
-          "arg": "<path>"
+          "arg": "<path>",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 108,

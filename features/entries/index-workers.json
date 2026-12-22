@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--workers",
-          "arg": "N"
+          "arg": "N",
+          "summary": "number of parallel parse workers; default: from the CPU count."
         }
       ]
     }

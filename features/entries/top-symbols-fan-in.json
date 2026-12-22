@@ -21,17 +21,21 @@
       "flags": [
         {
           "name": "--db",
-          "arg": "<file.sqlite>"
+          "arg": "<file.sqlite>",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--by"
+          "name": "--by",
+          "summary": "the measure the ranking is ordered by (fanin)."
         },
         {
           "name": "--limit",
-          "arg": "N"
+          "arg": "N",
+          "summary": "stop after N rows (default: the verb's own limit); a truncated list says so."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 32,

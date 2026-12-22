@@ -20,7 +20,8 @@
       "usage": "drag-lint todos [<path>] [--json] (TODO/FIXME/HACK/XXX/REVIEW/NOTE scanner)",
       "flags": [
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 34,

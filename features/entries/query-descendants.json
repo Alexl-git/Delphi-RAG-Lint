@@ -17,7 +17,8 @@
       "flags": [
         {
           "name": "--of",
-          "arg": "<ancestor>"
+          "arg": "<ancestor>",
+          "summary": "the ancestor type whose descendants (or the descendant whose ancestors) are listed."
         },
         {
           "name": "--db"

@@ -15,29 +15,51 @@
       "usage": "drag-lint document-all [--profile <name>] [--stubs|--apply|--json|--format json|--no-backup|--include-accessors|--only-stale|--document-third-party|--migrate-pure] [--db PATH] - document every public decl in every indexed unit (no project scope)",
       "flags": [
         {
-          "name": "--stubs"
+          "name": "--stubs",
+          "summary": "also write documentation stubs for symbols that have none."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change; without it the command is a dry run that prints what it would do and touches nothing."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         },
         {
-          "name": "--no-backup"
+          "name": "--no-backup",
+          "summary": "do not keep a .bak copy of a file the command rewrites (use only under version control)."
         },
         {
-          "name": "--include-accessors"
+          "name": "--include-accessors",
+          "summary": "also document the property getter and setter routines."
         },
         {
-          "name": "--only-stale"
+          "name": "--only-stale",
+          "summary": "only symbols whose documentation is older than the code."
         },
         {
-          "name": "--migrate-pure"
+          "name": "--migrate-pure",
+          "summary": "also move documentation of pure forwarding routines to their target."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
+        },
+        {
+          "name": "--document-third-party",
+          "summary": "also document units that live outside the project folder."
+        },
+        {
+          "name": "--format",
+          "arg": "json",
+          "summary": "output format of the report (text, json, markdown, csv, html or a graph format, as the verb offers); default: text."
+        },
+        {
+          "name": "--profile",
+          "arg": "<name>",
+          "summary": "named rule profile (a set of enabled rules and severities) from the rules directory."
         }
       ],
       "helpOrder": 62,

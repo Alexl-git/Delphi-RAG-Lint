@@ -38,7 +38,8 @@
         },
         {
           "name": "--output",
-          "arg": "F"
+          "arg": "F",
+          "summary": "file the result is written to (the format follows the extension where the verb offers several); default: stdout or a name next to the input."
         },
         {
           "name": "--calls-only"

@@ -16,20 +16,25 @@
       "flags": [
         {
           "name": "--dproj",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the .dproj file of the project."
         },
         {
-          "name": "--platform"
+          "name": "--platform",
+          "summary": "target platform of the index or library, win32 or win64; default: the project's own platform."
         },
         {
-          "name": "--config"
+          "name": "--config",
+          "summary": "configuration file (JSON) that replaces the default one found next to the project or the exe."
         },
         {
           "name": "--db",
-          "arg": "PATH"
+          "arg": "PATH",
+          "summary": "the index database to read (or write); default: the project database resolved from the current folder. See resolve-dbs."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the result as JSON on stdout instead of the text form, for scripts and agents."
         }
       ],
       "helpOrder": 100,
