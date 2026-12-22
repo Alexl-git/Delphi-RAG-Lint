@@ -475,6 +475,12 @@ type
     function DecideChain(pType, pFromFile: Int64; out pKind, pWhy: string): TChainVerdict;
     function EnclosingClass(pSym: Int64): Int64;
     function InWith(const pPath: string; pLine, pByteCol: Integer): Boolean;
+    function WithChainLacks(pType: Int64; out pWhy: string): Boolean;
+    function BareScopeIsTarget(const pRow: TRefRow; out pWhy: string): Boolean;
+    function ScopeNameFree(const pRow: TRefRow; out pWhy: string): Boolean;
+    function FileUsesFile(pFile, pTarget: Int64): Boolean;
+    function DecideBareInWith(const pTok: TTok; const pRow: TRefRow; out pWhy: string): Boolean;
+    function IndexResolvedWithLibrary: Boolean;
     function PropertyOwnerAt(pFileId: Int64; pLine: Integer): Int64;
     class function IsSpecifierToken(const pText: string; pStart: Integer): Boolean; static;
     function DecideInherited(pFileId: Int64; pLine: Integer; out pKind, pWhy: string): TChainVerdict;
@@ -1120,6 +1126,242 @@ begin
     var AtOrAfterStart:= (pLine > S.StartLine) or ((pLine = S.StartLine) and (pByteCol >= S.StartCol));
     var BeforeEnd     := (pLine < S.EndLine) or ((pLine = S.EndLine) and (pByteCol < S.EndCol));
     if AtOrAfterStart and BeforeEnd then Exit(True);
+  end;
+end;
+
+{ 2.3.1 RENAMELIB23: True when no level of pType's chain can supply FOld to a bare name: no project level, no helper
+  declares it, and where the chain leaves the project the library proves the rest (TObject / IInterface at a project
+  root) does not declare it either. False with pWhy naming the level that might, or the evidence that is missing. }
+function TProver.WithChainLacks(pType: Int64; out pWhy: string): Boolean;
+begin
+  Result:= False;
+  pWhy:= '';
+  var Cur:= pType;
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT ancestor_name, ancestor_symbol_id FROM type_ancestors WHERE symbol_id = :i ORDER BY ordinal LIMIT 1';
+    var ParamI:= Q.ParamByName('i');
+    for var Depth:= 1 to CMaxChainDepth do
+    begin
+      var T:= SymRow(Cur);
+      if (T.Id = 0) or SameText(T.Kind, CKindAlias) then
+      begin
+        pWhy:= Format('the type %s is not one project class', [if T.Id = 0 then '?' else T.QName]);
+        Exit;
+      end;
+      if HelperDeclares(T.Id, FOld) or (Length(Members(T.Id, FOld)) > 0) then
+      begin
+        pWhy:= Format('%s or a helper of it declares "%s"', [T.QName, FOld]);
+        Exit;
+      end;
+      Q.Close;
+      ParamI.AsLargeInt:= T.Id;
+      Q.Open;
+      var AncName:= if Q.Eof then '' else Q.Fields[0].AsString;
+      var AncId:= if Q.Eof then 0 else Q.Fields[1].AsLargeInt;
+      if (AncId > 0) and not (SameText(SymRow(AncId).Kind, CKindInterface) and not SameText(T.Kind, CKindInterface)) then
+      begin
+        Cur:= AncId;
+        Continue;
+      end;
+      if (AncName = '') or (AncId > 0) then
+        AncName:= if SameText(T.Kind, CKindInterface) then 'IInterface' else 'TObject';
+      var LibKind: string;
+      if Length(FLibs) = 0 then
+        pWhy:= Format('%s descends from %s, which this index does not hold; whether %s declares "%s" needs the platform ' +
+          'library: pass --library-db <file>, or index with --library-db', [T.QName, AncName, AncName, FOld])
+      else if not LibKindOf(AncName, LibKind) then
+        pWhy:= Format('%s descends from %s, which neither index holds', [T.QName, AncName])
+      else if LibChainDeclares(AncName, FOld) then
+        pWhy:= Format('%s descends from %s, and the library declares "%s" on that chain', [T.QName, AncName, FOld])
+      else
+        Result:= True;
+      Exit;
+    end;
+    pWhy:= Format('the chain of %s is deeper than %d levels', [SymRow(pType).QName, CMaxChainDepth]);
+  finally
+    Q.Free;
+  end;
+end;
+
+{ 2.3.1 RENAMELIB23: with every with target proved silent on FOld, True when the bare name at pRow can only mean the
+  target: the target is unit-level and visible from the site's file (its own unit or a used one), no local, parameter
+  or nested routine of the enclosing routines and no project symbol outside a type shares the name, Self's chain
+  (in a method) cannot supply it, and the library declares no "FOld" outside a type. }
+function TProver.BareScopeIsTarget(const pRow: TRefRow; out pWhy: string): Boolean;
+begin
+  Result:= False;
+  pWhy:= '';
+  var TargetFile: Int64:= 0;
+  for var G in FGroup.Values do
+    if SameText(SymRow(G.ParentId).Kind, CKindUnit) then
+      TargetFile:= G.FileId
+    else
+      pWhy:= Format('%s is not unit-level, so only a with target or Self could supply it', [FQName]);
+  if (pWhy <> '') or (TargetFile = 0) or not ScopeNameFree(pRow, pWhy) then Exit;
+  if Length(FLibs) = 0 then
+    pWhy:= Format('whether a library unit declares "%s" needs the platform library: pass --library-db <file>', [FOld])
+  else if LibAny('SELECT 1 FROM symbols s LEFT JOIN symbols p ON p.id = s.parent_id WHERE s.name = :n COLLATE NOCASE ' +
+            'AND s.kind NOT IN (' + CNotLocal + ') AND (p.id IS NULL OR p.kind NOT IN (' + CTypeKinds + ')) LIMIT 1', FOld) then
+    pWhy:= Format('the library declares a "%s" outside any type: a used unit could supply it', [FOld])
+  else if (TargetFile <> pRow.FileId) and not FileUsesFile(pRow.FileId, TargetFile) then
+    pWhy:= Format('this unit does not use the unit of %s', [FQName])
+  else
+    Result:= True;
+end;
+
+{ 2.3.1 RENAMELIB23: True when no local, parameter or nested routine of the routines enclosing pRow, no project symbol
+  outside a type and (in a method) no level of Self's chain shares FOld; False with pWhy naming the one that does. }
+function TProver.ScopeNameFree(const pRow: TRefRow; out pWhy: string): Boolean;
+begin
+  Result:= False;
+  pWhy:= '';
+  var Chain:= TDictionary<Int64, Boolean>.Create;
+  try
+    var SelfCls: Int64:= 0;
+    var Cur:= pRow.Enclosing;
+    for var Depth:= 1 to CMaxChainDepth do
+    begin
+      var S:= SymRow(Cur);
+      if IsClassKind(S.Kind) then SelfCls:= S.Id;
+      if (S.Id = 0) or not MatchText(S.Kind, CRoutineKinds) then Break;
+      Chain.AddOrSetValue(S.Id, True);
+      Cur:= S.ParentId;
+    end;
+    for var S in ReadSyms('name = :n COLLATE NOCASE', FOld) do
+    begin
+      if FGroup.ContainsKey(S.Id) then Continue;
+      var Elsewhere:= not Chain.ContainsKey(S.ParentId);
+      if Elsewhere and (MatchText(S.Kind, [CKindParam, CKindLocal]) or IsClassKind(SymRow(S.ParentId).Kind)) then Continue;
+      pWhy:= Format('%s (%s) could answer the bare name here too', [S.QName, S.Kind]);
+      Exit;
+    end;
+    if (SelfCls > 0) and not WithChainLacks(SelfCls, pWhy) then
+      pWhy:= 'Self: ' + pWhy
+    else
+      Result:= True;
+  finally
+    Chain.Free;
+  end;
+end;
+
+{ 2.3.1 RENAMELIB23: True when the file pFile names the unit of pTarget in a uses clause. }
+function TProver.FileUsesFile(pFile, pTarget: Int64): Boolean;
+begin
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT 1 FROM unit_uses WHERE file_id = :f AND target_file_id = :t LIMIT 1';
+    Q.ParamByName('f').AsLargeInt:= pFile;
+    Q.ParamByName('t').AsLargeInt:= pTarget;
+    Q.Open;
+    Result:= not Q.Eof;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ 2.3.1 RENAMELIB23: a bare unbound name inside the BODY of one or more `with` statements. An index resolved without
+  the library leaves it unbound when a with target's chain leaves the project (the resolver may not fall through what
+  it cannot see). True when every head of every enclosing with has a project type whose chain is proved silent on
+  FOld (WithChainLacks) and the scope beyond proves the target (BareScopeIsTarget). False with pWhy naming the with
+  and the missing evidence. }
+function TProver.DecideBareInWith(const pTok: TTok; const pRow: TRefRow; out pWhy: string): Boolean;
+var
+  Src: TBytes;
+  Withs: TArray<TTSNode>;
+
+  function CharCol(const pNode: TTSNode; pEnd: Boolean): Integer;
+  begin
+    Result:= if pEnd then Utf8ByteColToCharCol(Src, pNode.EndByte, pNode.EndPoint.Column) + 1
+             else Utf8ByteColToCharCol(Src, pNode.StartByte, pNode.StartPoint.Column) + 1;
+  end;
+
+  function Covers(const pNode: TTSNode): Boolean;
+  begin
+    var SL:= Integer(pNode.StartPoint.Row) + 1;
+    var EL:= Integer(pNode.EndPoint.Row) + 1;
+    var AtOrAfterStart:= (pTok.Line > SL) or ((pTok.Line = SL) and (pTok.ByteCol >= CharCol(pNode, False)));
+    var BeforeEnd:= (pTok.Line < EL) or ((pTok.Line = EL) and (pTok.ByteCol < CharCol(pNode, True)));
+    Result:= AtOrAfterStart and BeforeEnd;
+  end;
+
+  procedure Collect(const pNode: TTSNode);
+  begin
+    if pNode.IsNull or not Covers(pNode) then Exit;
+    if (pNode.NodeType = 'with') and not pNode.ChildByField('body').IsNull and Covers(pNode.ChildByField('body')) then
+      Withs:= Withs + [pNode];
+    for var I:= 0 to pNode.NamedChildCount - 1 do Collect(pNode.NamedChild(I));
+  end;
+
+  function HeadType(const pHead: TTSNode): Int64;
+  begin
+    var Q:= TFDQuery.Create(nil);
+    try
+      Q.Connection:= FConn;
+      Q.SQL.Text:= 'SELECT t.type_symbol_id FROM refs r JOIN ref_types t ON t.ref_id = r.id ' +
+                   'WHERE r.file_id = :f AND r.end_line = :l AND r.end_col = :c AND t.type_symbol_id > 0';
+      Q.ParamByName('f').AsLargeInt:= pTok.FileId;
+      Q.ParamByName('l').AsInteger:= Integer(pHead.EndPoint.Row) + 1;
+      Q.ParamByName('c').AsInteger:= CharCol(pHead, True);
+      Q.Open;
+      Result:= if Q.Eof then 0 else Q.Fields[0].AsLargeInt;
+      Q.Next;
+      if not Q.Eof then Result:= 0; { two typed refs end there: not one head type }
+    finally
+      Q.Free;
+    end;
+  end;
+
+begin
+  Result:= False;
+  pWhy:= '';
+  Withs:= nil;
+  var PF:= TAstParseCache.Get(pTok.Path);
+  if PF.Tree = nil then Exit;
+  Src:= PF.Src;
+  Collect(PF.Tree.RootNode);
+  if Withs = nil then Exit;
+  for var W in Withs do
+    for var I:= 0 to W.ChildCount - 1 do
+    begin
+      var C:= W.Child(I);
+      if C.NodeType = 'kDo' then Break;
+      if (C.NodeType = 'kWith') or (C.NodeType = ',') or (C.NodeType = 'comment') then Continue;
+      var HeadText:= Trim(TEncoding.UTF8.GetString(Src, C.StartByte, C.EndByte - C.StartByte));
+      var Where:= Format('inside `with %s do` (line %d): ', [HeadText, Integer(W.StartPoint.Row) + 1]);
+      var Ty:= HeadType(C);
+      if Ty <= 0 then
+      begin
+        pWhy:= Where + Format('the with target "%s" has no one project type in the index', [HeadText]);
+        Exit;
+      end;
+      if not WithChainLacks(Ty, pWhy) then
+      begin
+        pWhy:= Where + pWhy;
+        Exit;
+      end;
+    end;
+  if not BareScopeIsTarget(pRow, pWhy) then
+  begin
+    pWhy:= 'every with target is proved not to declare "' + FOld + '", but ' + pWhy;
+    Exit;
+  end;
+  Result:= True;
+end;
+
+{ 2.3.1 RENAMELIB23: True when the index's resolve pass read a library (schema_meta external_stores). }
+function TProver.IndexResolvedWithLibrary: Boolean;
+begin
+  var Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text:= 'SELECT 1 FROM schema_meta WHERE key = ''external_stores'' AND value LIKE ''[{%'' LIMIT 1';
+    Q.Open;
+    Result:= not Q.Eof;
+  finally
+    Q.Free;
   end;
 end;
 
@@ -1935,7 +2177,24 @@ begin
   if not FHasFacts then
     Refuse(CRefuseNoFacts, pTok.Path, pTok.Line, pTok.Col, Prefix + 'the index predates ref_receivers: run index --resolve-only')
   else if pRow.ReceiverText = '' then
-    Refuse(CRefuseBareUnbound, pTok.Path, pTok.Line, pTok.Col, Prefix + 'no receiver, and the resolver bound it to nothing')
+  begin
+    { 2.3.1 RENAMELIB23: inside a with, decide from the with targets' chains and the scope beyond, or say which
+      evidence is missing. }
+    if InWith(pTok.Path, pTok.Line, pTok.ByteCol) then
+    begin
+      if DecideBareInWith(pTok, pRow, Why) then
+      begin
+        AddEdit(pTok.Path, pTok.Line, pTok.Col);
+        Inc(FTyped);
+      end
+      else
+        Refuse(CRefuseBareUnbound, pTok.Path, pTok.Line, pTok.Col, Prefix + 'no receiver, and the resolver bound it to nothing' +
+          (if Why <> '' then '; ' + Why else ''));
+    end
+    else
+      Refuse(CRefuseBareUnbound, pTok.Path, pTok.Line, pTok.Col, Prefix + 'no receiver, and the resolver bound it to nothing' +
+        (if IndexResolvedWithLibrary then '' else ' (this index was resolved without a library: index --library-db <file> may bind it)'));
+  end
   else if (pRow.ReceiverType <= 0) and (SpecType <= 0) and (pRow.ElementText = '') and not IsPlainTypeName(pRow.ReceiverTypeText) and LeavesIntoLibrary(pRow) then
   begin
     Inc(FTyped);
