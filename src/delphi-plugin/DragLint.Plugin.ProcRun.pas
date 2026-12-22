@@ -777,7 +777,7 @@ begin
     WideCmd:= ACmdLine;
     UniqueString(WideCmd);
     { Suspended, so the child cannot spawn anything before it is in the job. }
-    if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, ACreationFlags or CREATE_SUSPENDED,
+    if not CreateProcessW(nil, PWideChar(WideCmd), nil, nil, True, ACreationFlags or CREATE_SUSPENDED,  // dl:ok taint-command-injection@9e69 -- REVIEWED 2026-12-21 TAINT23: no shell (lpApplicationName nil, argv only); the command line runs the drag-lint engine on text the same user typed into its own process (dl-console -engine switch, IDE search box), no privilege boundary; QuoteArg-quoted arguments are cleared by the argv sanitiser
                           nil, nil, SI, PI) then
     begin
       CloseHandle(WritePipe);
