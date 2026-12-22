@@ -1,6 +1,6 @@
 unit DLT.T4cs5.V151LibfxLibEffects;
 
-/// <summary>Twin of run_v151_LIBFX_lib_effects.ps1 (E-BIND-LIB-EFFECTS): the purity stage takes a library routine's stored effect summary for a call whose resolved external_target names it, ON by default from the DB's own external_stores meta (DRAGLINT_LIBRARY_EFFECTS=0 turns it off for one run). c1 OFF: Wrap stays `?` and side-effect-in-short-circuit is silent (the switch, not the fixture, makes c2); c2 ON: Wrap carries g and the rule fires once on the `AFlag and Wrap()` line; c3 SumWrap keeps `?`; c4 a virtual library member stays `?` without g; c5 FreeWrap takes no h; c6 the stage reports the call refs that took a library summary.</summary>
+/// <summary>Twin of run_v151_LIBFX_lib_effects.ps1 (E-BIND-LIB-EFFECTS): the purity stage takes a library routine's stored effect summary for a call whose resolved external_target names it, ON by default from the DB's own external_stores meta (DRAGLINT_LIBRARY_EFFECTS=0 turns it off for one run). c1 OFF: Wrap stays `?` and side-effect-in-short-circuit is silent (the switch, not the fixture, makes c2); c2 ON: Wrap carries g and the rule fires once on the `AFlag and Wrap()` line; c3 SumWrap is effect-free: the fixture library is a folder index, parsed deep, so PlainSum's verdict is a proof (2.3.1 RTLFACTS23; a --shallow library keeps `?`, DLT.V231rtlfacts23.LibFacts); c4 a virtual library member stays `?` without g; c5 FreeWrap takes no h; c6 the stage reports the call refs that took a library summary.</summary>
 /// <remarks>6 runner checks -> 6 tests, 1:1. The library DB is a SCRATCH index of the committed fixture lib\LibFxLib.pas, never a real library DB. The env switch is set for the child processes of this run only and restored. Spawned engine. Category t4cs5.</remarks>
 
 interface
@@ -43,7 +43,7 @@ const
   SWITCH = 'DRAGLINT_LIBRARY_EFFECTS';
   RULE = 'side-effect-in-short-circuit';
   IDS: array[0..5] of string = ('c1 OFF: Wrap is ? and side-effect-in-short-circuit is silent', 'c2 ON: Wrap carries g, side-effect-in-short-circuit fires once at the AFlag and Wrap() line',
-    'c3 ON: SumWrap keeps ?, CheckPure silent', 'c4 ON: VirtWrap stays ? without g', 'c5 ON: FreeWrap takes no h', 'c6 ON: the stage reports the library call refs it took');
+    'c3 ON: SumWrap is effect-free (deep library), CheckPure silent', 'c4 ON: VirtWrap stays ? without g', 'c5 ON: FreeWrap takes no h', 'c6 ON: the stage reports the library call refs it took');
 
 /// <summary>The runner's Has-Flag: the comma-separated summary holds the flag as a whole item.</summary>
 function HasFlag(const pSummary, pFlag: string): Boolean;
@@ -116,9 +116,9 @@ begin
       for var F: TTwinFind in OnHits do
         if F.Msg.Contains('SumWrap') then
           SumHit:= True;
-      FRec.Add(IDS[2], HasFlag(Get(On, 'LibFxUse.SumWrap'), '?') and not SumHit, 'got ''' + Get(On, 'LibFxUse.SumWrap') + '''');
+      FRec.Add(IDS[2], On.ContainsKey('LibFxUse.SumWrap') and (Get(On, 'LibFxUse.SumWrap') = '') and not SumHit, 'got ''' + Get(On, 'LibFxUse.SumWrap') + '''');
       FRec.Add(IDS[3], not HasFlag(Get(On, 'LibFxUse.VirtWrap'), 'g') and HasFlag(Get(On, 'LibFxUse.VirtWrap'), '?'), 'got ''' + Get(On, 'LibFxUse.VirtWrap') + '''');
-      FRec.Add(IDS[4], not HasFlag(Get(On, 'LibFxUse.FreeWrap'), 'h') and HasFlag(Get(On, 'LibFxUse.FreeWrap'), '?'), 'got ''' + Get(On, 'LibFxUse.FreeWrap') + '''');
+      FRec.Add(IDS[4], On.ContainsKey('LibFxUse.FreeWrap') and not HasFlag(Get(On, 'LibFxUse.FreeWrap'), 'h'), 'got ''' + Get(On, 'LibFxUse.FreeWrap') + '''');
       FRec.Add(IDS[5], S5Cx(LogOn, 'purity library effects -- [1-9]\d* call ref\(s\) took a library summary'), '');
     finally
       Off.Free;

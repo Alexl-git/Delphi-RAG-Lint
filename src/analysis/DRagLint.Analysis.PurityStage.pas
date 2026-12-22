@@ -102,9 +102,12 @@ type
     /// nil means a library-bound call is an unbound `?`. Set, a call whose stored external_target
     /// names a non-virtual library routine takes that routine's stored summary, `h` excluded
     /// (a library routine freeing its own temporaries is not an effect on the caller).</summary>
-    /// <remarks>Every library summary also keeps `?`, unless LibraryEffectsTrustFree: the
-    /// library is parsed shallow (no read/write refs), so its effect_free = 1 proves nothing and
-    /// a project routine never becomes effect-free through a library callee. A virtual or
+    /// <remarks>A library summary from a shallow-parsed file also keeps `?`, unless
+    /// LibraryEffectsTrustFree: a shallow file has no read refs, so its effect_free = 1 proves
+    /// nothing and a project routine never becomes effect-free through such a callee. 2.3.1
+    /// RTLFACTS23: when every overload of the target sits in a library file that carries usage facts
+    /// (a read or member-access ref: an `index --deep` library), the stored verdict is taken as it
+    /// is -- effect-free stays effect-free, its own `?` stays `?`, no `?` is added. A virtual or
     /// interface member stays `?` (the override is not the body we see). The CLI sets it before
     /// each Run (by default from the DB's external_stores) and clears it after; read-only use of
     /// the store, same thread. Measured on four project DBs: no rule count changed
@@ -276,6 +279,7 @@ type
     FLibBound    : Integer;
     FLibRoutine  : Int64;
     FLibTargets  : TDictionary<Int64, string>;
+    FLibDeep     : TDictionary<Int64, Boolean>; // library file id -> it carries usage facts (LibFileIsDeep)
     FProcTypes   : TNameSet;   // lower-case names of plain procedural types, not reference-to
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
@@ -340,6 +344,7 @@ type
     procedure BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
       function LibCallee(const AQName: string): TLibCallee;
+    function LibFileIsDeep(AFileId: Int64): Boolean;
     function LibraryCall(AIndex: Integer; const ARef: TReference; AUses: TList<TCalleeUse>): Boolean;
     procedure CallRef(AIndex: Integer; const ARef: TReference; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
@@ -397,6 +402,7 @@ begin
   FUnbound    := TDictionary<string, Integer>.Create;
   FLibCallees := TDictionary<string, TLibCallee>.Create;
   FLibTargets := TDictionary<Int64, string>.Create;
+  FLibDeep    := TDictionary<Int64, Boolean>.Create;
   FProcTypes  := NewSet;
   FEmptySet   := NewSet;
   FEmptyMap   := NewMap;
@@ -405,6 +411,7 @@ end;
 destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
+  FLibDeep.Free;
   FLibTargets.Free;
   FLibCallees.Free;
   FUnbound.Free;
@@ -1640,6 +1647,7 @@ begin
   var Lib: ISymbolStore:= TPurityStage.LibraryEffects;
   var Virt: Boolean:= False;
   var Seen: Boolean:= False;
+  var AllDeep: Boolean:= True;
   Changed:= False;
   for var S: TSymbol in Lib.FindSymbolsByQualifiedName(AQName) do
   begin
@@ -1654,6 +1662,7 @@ begin
     var F: TSymbolFacts:= Lib.GetSymbolFacts(S.Id);
     if (not F.Present) or (F.BodyLoc <= 0) then Continue;
     Seen:= True;
+    if not LibFileIsDeep(S.FileId) then AllDeep:= False;
     var D: TEffectSummary:= TEffectSummary.Decode(F.EffectSummary);
     for var Flag:= Low(TEffectFlag) to High(TEffectFlag) do
       { h stays out: a library routine's own temporaries read as "frees storage" and every caller
@@ -1662,9 +1671,28 @@ begin
     for var K in D.Params do Result.Sum.AddParam(K, 'library ' + AQName, Changed);
   end;
   Result.Usable:= Seen and not Virt;
-  if not TPurityStage.LibraryEffectsTrustFree then
+  { 2.3.1 RTLFACTS23: a verdict from a deep-parsed library file is a proof (its own `?`, if any, came
+    through the loop above); one shallow overload makes the joined verdict a gap again. }
+  if not (TPurityStage.LibraryEffectsTrustFree or AllDeep) then
     Result.Sum.AddFlag(efUnknown, 'library ' + AQName + ' (shallow parse)', Changed);
   FLibCallees.Add(LowerKey(AQName), Result);
+end;
+
+{ 2.3.1 RTLFACTS23: True when the library file AFileId carries usage facts -- a read or member-access
+  ref, which only an `index --deep` parse emits. A shallow (library-mode) parse records calls and a few
+  write refs (1479 in the 2.2 Win64 platform library, 0 read, 0 member), so a write ref proves nothing:
+  the routine's reads were never seen and its effect_free = 1 is no proof. Cached per file. }
+function TPurityRun.LibFileIsDeep(AFileId: Int64): Boolean;
+begin
+  if FLibDeep.TryGetValue(AFileId, Result) then Exit;
+  Result:= False;
+  for var R: TReference in TPurityStage.LibraryEffects.GetReferencesFromFile(AFileId) do
+    if (R.Kind = REF_KIND_READ) or (R.Kind = REF_KIND_MEMBER) then
+    begin
+      Result:= True;
+      Break;
+    end;
+  FLibDeep.Add(AFileId, Result);
 end;
 
 { True when ARef was taken over as a library use. The use rides the built-in path of the
