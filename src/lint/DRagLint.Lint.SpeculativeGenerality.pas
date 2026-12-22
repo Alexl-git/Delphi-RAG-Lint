@@ -55,6 +55,58 @@ uses
 const
   SEVERITY_HINT = 'hint';
   KIND_INTERFACE = 'interface';
+  KIND_CLASS = 'class';
+  { source-line markers of a Spring4D container registration or lookup of an interface }
+  CONTAINER_MARKERS: array[0..4] of string =
+    ('RegisterType<', 'RegisterInstance<', 'RegisterFactory<', 'Implements<', 'Resolve<');
+
+{ The symbol id of the interface declared at ASite, 0 when the index has no such row. }
+function BaseSymbolId(const AStore: ISymbolStore; const ASite: TMetricSite): Int64;
+begin
+  Result:= 0;
+  for var Sym in AStore.FindSymbolsByFile(ASite.FilePath) do
+    if (Sym.StartLine = ASite.Line) and SameText(Sym.QualifiedName, ASite.Name) then Exit(Sym.Id);
+end;
+
+{ True when the interface descends from a project interface whose implementing classes are more than the one heir:
+  the single heir is then one member of a family (an ORM contract, a DI or mock seam), not speculation. }
+function InSharedFamily(const AStore: ISymbolStore; ABaseId: Int64; const AHeir: TMetricSite): Boolean;
+begin
+  Result:= False;
+  var HeirShort: string:= Copy(AHeir.Name, LastDelimiter('.', AHeir.Name) + 1, MaxInt);
+  for var Anc in AStore.GetTransitiveAncestors(ABaseId) do
+  begin
+    if not Anc.Resolved or (Anc.SymbolId <= 0) then Continue;
+    if AStore.GetFilePath(AStore.GetSymbolById(Anc.SymbolId).FileId) = '' then Continue;
+    for var Impl in AStore.FindDescendantNamesOfKind(Anc.Name, KIND_CLASS) do
+      if not SameText(Impl, AHeir.Name) and not SameText(Impl, HeirShort) then Exit(True);
+  end;
+end;
+
+{ True when a reference to the interface sits on a source line that registers or resolves it through the container. }
+function IsContainerResolved(const AStore: ISymbolStore; ABaseId: Int64): Boolean;
+begin
+  Result:= False;
+  for var Ref in AStore.FindReferencesTo(ABaseId) do
+  begin
+    var Path: string:= AStore.GetFilePath(Ref.FileId);
+    if (Path = '') or not TFile.Exists(Path) then Continue;
+    var Lines: TArray<string>:= TFile.ReadAllLines(Path);
+    if (Ref.StartLine < 1) or (Ref.StartLine > Length(Lines)) then Continue;
+    for var Marker in CONTAINER_MARKERS do
+      if Lines[Ref.StartLine - 1].Contains(Marker) then Exit(True);
+  end;
+end;
+
+{ ORM contract / DI / mock seam: an interface (not a class) that belongs to a family or is container-resolved. }
+function IsSeamInterface(const AStore: ISymbolStore; const AItem: TSingleHeir): Boolean;
+begin
+  Result:= False;
+  if not SameText(AItem.Kind, KIND_INTERFACE) then Exit;
+  var BaseId: Int64:= BaseSymbolId(AStore, AItem.Base);
+  if BaseId <= 0 then Exit;
+  Result:= InSharedFamily(AStore, BaseId, AItem.Heir) or IsContainerResolved(AStore, BaseId);
+end;
 
 function CollectSpeculativeGenerality(const AStore: ISymbolStore): TArray<TLintFinding>;
 var
@@ -73,6 +125,7 @@ begin
   try
     for var Item in Report.SingleHeirs do
     begin
+      if IsSeamInterface(AStore, Item) then Continue;
       Fd:= Default(TLintFinding);
       Fd.RuleId   := SPECULATIVE_GENERALITY_RULE;
       Fd.FilePath := Item.Base.FilePath;
