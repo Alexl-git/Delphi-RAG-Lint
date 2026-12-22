@@ -1563,6 +1563,26 @@ var
       if SubtreeUsesIdentInCondition(N.NamedChild(I), ALower) then Exit(True);
   end;
 
+  { Number of parameter names declared by the declArg children of AArgs (names before the type). }
+  function CountDeclaredParams(const AArgs: TTSNode): Integer;
+  var I, J: Integer; Arg, TypeN, Id: TTSNode; TypeStart: Integer;
+  begin
+    Result:= 0;
+    for I:= 0 to AArgs.NamedChildCount - 1 do
+    begin
+      Arg:= AArgs.NamedChild(I);
+      if Arg.NodeType <> 'declArg' then Continue;
+      TypeN:= Arg.ChildByField('type');
+      TypeStart:= MaxInt;
+      if not TypeN.IsNull then TypeStart:= Integer(TypeN.StartByte);
+      for J:= 0 to Arg.NamedChildCount - 1 do
+      begin
+        Id:= Arg.NamedChild(J);
+        if (Id.NodeType = 'identifier') and (Integer(Id.StartByte) < TypeStart) then Inc(Result);
+      end;
+    end;
+  end;
+
   { Check one defProc for boolean-flag-parameter findings: a Boolean-typed
     parameter whose identifier drives an if/while/repeat condition or a case
     selector in the body -- it selects behavior rather than carrying data
@@ -1605,7 +1625,9 @@ var
     end;
 
     ArgsNode:= HdrNode.ChildByField('args');
-    if ArgsNode.IsNull then Exit;
+    { One-parameter converter (BoolToStr(B)): a function whose only parameter is the Boolean maps it to a
+      value; that is a conversion, not a flag selecting between two behaviors. }
+    if ArgsNode.IsNull or (StartsText('function', Trim(NodeStr(HdrNode))) and (CountDeclaredParams(ArgsNode) = 1)) then Exit;
 
     BodyNode:= ADefProc.ChildByField('body');
     if BodyNode.IsNull then Exit;

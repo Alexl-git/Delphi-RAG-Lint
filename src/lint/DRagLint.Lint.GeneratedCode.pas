@@ -55,14 +55,14 @@ uses
   System.SysUtils, System.IOUtils, System.StrUtils, System.Math, System.SyncObjs, System.Generics.Collections;
 
 const
-  SIZE_RULES: array[0..7] of string = ('cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
+  SIZE_RULES: array[0..8] of string = ('too-many-bool-fields', 'cyclomatic-complexity', 'cognitive-complexity', 'god-class', 'duplicate-code',
     'unit-too-large', 'method-too-long', 'class-too-large', 'high-response');
-  UNIT_RULES: array[0..2] of string = ('god-class', 'unit-too-large', 'high-response');
+  UNIT_RULES: array[0..3] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response');
   { NOISEFIX-167: a unit of the OLDER DB-RAD generator carries REGION 'DB-RAD <id>' start lines with no
     hash (ORM3 COMMON\OBJECTS u*.PAS, CLIENT u*_CLIENT.PAS, SERVER u*_SERVER.PAS); their regions are mostly empty
     placeholders, so the region-line test cannot see the template code. In such a unit these rules drop unit-wide
     (ORM3 noise audit: god-class 4/9, high-response 5/6, duplicate-code 7/8 of the FPs). }
-  LEGACY_UNIT_RULES: array[0..3] of string = ('god-class', 'unit-too-large', 'high-response', 'duplicate-code');
+  LEGACY_UNIT_RULES: array[0..4] of string = ('too-many-bool-fields', 'god-class', 'unit-too-large', 'high-response', 'duplicate-code');
   REGION_MARK = '{$REGION ''DB-RAD ';
   HASH_MARK = ' hash=';
   HASH_WINDOW = 40;

@@ -677,6 +677,7 @@ uses
   DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas',
   DLT.Area.V230houseprof23 in 'areas\v230houseprof23\DLT.Area.V230houseprof23.pas',
   DLT.V230houseprof23.Profiles in 'areas\v230houseprof23\DLT.V230houseprof23.Profiles.pas',
+  DLT.Area.V230smells23 in 'areas\v230smells23\DLT.Area.V230smells23.pas',
   DLT.Area.T220psf22f in 'areas\t220psf22f\DLT.Area.T220psf22f.pas',
   DLT.Area.V220reflim2 in 'areas\v220reflim2\DLT.Area.V220reflim2.pas',
   DLT.Area.V220lsps6 in 'areas\v220lsps6\DLT.Area.V220lsps6.pas',
