@@ -29,6 +29,28 @@ begin
   lMd5.Free;
 end;
 
+function CacheKeyFor(const pFile: string): string;
+begin
+  Result := THashSHA1.GetHashString(pFile);
+end;
+
+function GitLabFingerprint(const pText: string): string;
+begin
+  Result := THashMD5.GetHashString(pText);
+end;
+
+procedure DigestUses(const pFile: string);
+var
+  lKey, lFileId, lDigest, lSignature, lToken, lSigningKey: string;
+begin
+  lKey := THashSHA1.GetHashString(pFile);
+  lFileId := THashMD5.GetHashString(pFile);
+  lDigest := THashMD5.GetHashString(pFile);  {FIRE}
+  lSignature := THashSHA1.GetHashString(pFile);  {FIRE}
+  lToken := THashMD5.GetHashString(pFile);  {FIRE}
+  lSigningKey := THashMD5.GetHashString(pFile);  {FIRE}
+  Fetch(THashMD5.GetHashString(pFile));  {FIRE}
+end;
 function CheckPassword(const pPassword: string): string;
 begin
   // weak-hash-for-secret owns MD5 / SHA-1 inside a secret-handling routine: no second finding here
