@@ -306,7 +306,8 @@ begin
     var Rc: Integer:= TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Fx.Db]).ExitCode;
     FRec.Add('indexed', (Rc = 0) and FileExists(Fx.Db), 'index exit code ' + IntToStr(Rc));
     var Rows: TArray<TTwinFind>:= nil;
-    for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--rule', Rule]) do
+    Fx.Put('cfg.json', '{"params":{"member-could-be-private":{"suggest-strict":true}}}');  // MEMBERPRIV23: the strict forms (G-24) are opt-in
+    for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Fx.Db, '--config', Fx.P('cfg.json'), '--rule', Rule]) do
       if (F.Rule = Rule) and SameText(F.FileName, 'UTight.pas') then
         Rows:= Rows + [F];
     var Tight: TArray<Integer>:= nil;
@@ -376,7 +377,7 @@ begin
       var Db2: string:= Fx.P('b.sqlite');
       TTwinKit.Eng(Fx, ['index', Fx.P('src'), '--db', Db2]);
       var T2: TArray<Integer>:= nil;
-      for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Db2, '--rule', Rule]) do
+      for var F: TTwinFind in TTwinKit.Lint(Fx, ['lint-all', '--db', Db2, '--config', Fx.P('cfg.json'), '--rule', Rule]) do
         if (F.Rule = Rule) and SameText(F.FileName, 'UTight.pas') then
           T2:= T2 + [F.Line];
       var Ll: Integer:= 0;

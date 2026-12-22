@@ -98,7 +98,7 @@ type
     /// <seealso cref="DRagLint.Core.Interfaces.ISymbolStore.GetSymbolById"/>
     /// <!-- drag-lint:auto END -->
     /// </remarks>
-    class function FindTighter(const AStore, ALibStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>; static;
+    class function FindTighter(const AStore, ALibStore: ISymbolStore; const ARuleId: string; ASuggestStrict: Boolean): TArray<TLintFinding>; static;
   end;
 
   /// <summary>1.52 BK-ATTRRULES (B48): evaluates debug-display-placeholder on one indexed file --
@@ -722,7 +722,7 @@ begin
       L.Add(TR);
     end;
 end;
-class function TMemberPrivacy.FindTighter(const AStore, ALibStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>;
+class function TMemberPrivacy.FindTighter(const AStore, ALibStore: ISymbolStore; const ARuleId: string; ASuggestStrict: Boolean): TArray<TLintFinding>;
 var
   Cands   : TList<TTightCand>;
   Wanted  : TDictionary<string, Boolean>;
@@ -804,7 +804,7 @@ begin
       var L: TList<TTightRef>;
       if not RefsOf.TryGetValue(C.Key, L) then Continue;
       var Target: string:= TightTarget(AStore, C.Sym, C.Cls, L, EncCache);
-      if Target = '' then Continue;
+      if (Target = '') or (not ASuggestStrict and (Pos('strict', Target) = 1)) then Continue;  { MEMBERPRIV23: strict forms only on request }
       var IsPublic: Boolean:= Trim(LowerCase(C.Sym.Modifiers)) = 'public';
       var F: TLintFinding:= Default(TLintFinding);
       F.RuleId    := ARuleId;
