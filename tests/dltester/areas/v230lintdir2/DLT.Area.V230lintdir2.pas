@@ -9,6 +9,6 @@ interface
 implementation
 
 uses
-  DLT.V230lintdir2.DbOpens;  // dl:ok unused-unit-in-uses -- REVIEWED 2026-12-21 LINTDIR2: area manifest: linked for the unit's initialization (DUnitX fixture registration)
+  DLT.V230lintdir2.DbOpens;  // dl:ok unused-unit-in-uses@7100 -- REVIEWED 2026-12-21 LZ23-3: area manifest: linked for the unit's initialization (DUnitX fixture registration)
 
 end.
