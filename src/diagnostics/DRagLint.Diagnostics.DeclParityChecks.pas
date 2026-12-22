@@ -122,6 +122,11 @@ type
     function UsesName(const N: TTSNode; const AName: string): Boolean;
     function HasEarlyExit(const N: TTSNode): Boolean;
     function IsGuardBound(const AEnd: TTSNode): Boolean;
+    class function RoutineOf(const N: TTSNode): TTSNode; static;
+    class function IsPointerTypeText(const AType: string): Boolean; static;
+    function DeclaredPointer(const AScope: TTSNode; const AName: string): Boolean;
+    function AdvancesPointer(const ANode, AScope: TTSNode): Boolean;
+    function AnyPointerIdent(const ANode, AScope: TTSNode): Boolean;
     procedure CheckLoop(const AFor: TTSNode);
     procedure VisitRoutines(const N: TTSNode);
   public
@@ -769,6 +774,78 @@ begin
   Result:= True;
 end;
 
+{ The innermost enclosing defProc of N (the root when there is none). }
+class function TParityRun.RoutineOf(const N: TTSNode): TTSNode;
+begin
+  Result:= N;
+  while (not Result.Parent.IsNull) and (Result.NodeType <> 'defProc') do Result:= Result.Parent;
+end;
+
+{ True for a pointer type spelling: ^T, Pointer, or a P-prefixed type (PDouble, PByte, PChar). }
+class function TParityRun.IsPointerTypeText(const AType: string): Boolean;
+var
+  S: string;
+begin
+  S:= Trim(AType);
+  Result:= (S <> '') and ((S[1] = '^') or SameText(S, 'pointer'));
+  if Result or (Length(S) < 2) then Exit;
+  Result:= CharInSet(S[1], ['P', 'p']) and CharInSet(S[2], ['A'..'Z']);
+end;
+
+{ True when AScope declares AName (parameter or variable) with a pointer type. }
+function TParityRun.DeclaredPointer(const AScope: TTSNode; const AName: string): Boolean;
+var
+  Ty, C: TTSNode;
+  I    : Integer;
+begin
+  Result:= False;
+  if AScope.IsNull then Exit;
+  if MatchStr(AScope.NodeType, ['declArg', 'declVar']) then
+  begin
+    Ty:= AScope.ChildByField('type');
+    if (not Ty.IsNull) and IsPointerTypeText(NodeStr(Ty)) then
+      for I:= 0 to AScope.NamedChildCount - 1 do
+      begin
+        C:= AScope.NamedChild(I);
+        if (C.NodeType = 'identifier') and (Integer(C.StartByte) < Integer(Ty.StartByte)) and (LowerText(C) = AName) then Exit(True);
+      end;
+  end;
+  for I:= 0 to AScope.NamedChildCount - 1 do
+    if DeclaredPointer(AScope.NamedChild(I), AName) then Exit(True);
+end;
+
+{ True when an identifier under ANode names a pointer-typed declaration of AScope. }
+function TParityRun.AnyPointerIdent(const ANode, AScope: TTSNode): Boolean;
+var
+  I: Integer;
+begin
+  Result:= False;
+  if ANode.IsNull then Exit;
+  if (ANode.NodeType = 'identifier') and DeclaredPointer(AScope, LowerText(ANode)) then Exit(True);
+  for I:= 0 to ANode.NamedChildCount - 1 do
+    if AnyPointerIdent(ANode.NamedChild(I), AScope) then Exit(True);
+end;
+
+{ 2.3 PTRWALK23: True when the subtree advances a pointer each pass -- Inc / Dec of a pointer-typed name, or
+  P := <expression using P> for a pointer-typed P. The loop counter then only counts passes of a pointer walk. }
+function TParityRun.AdvancesPointer(const ANode, AScope: TTSNode): Boolean;
+var
+  I   : Integer;
+  Lhs : TTSNode;
+begin
+  Result:= False;
+  if ANode.IsNull then Exit;
+  if (ANode.NodeType = 'exprCall') and MatchStr(LowerText(ANode.ChildByField('entity')), ['inc', 'dec'])
+    and AnyPointerIdent(ANode, AScope) then Exit(True);
+  if ANode.NodeType = 'assignment' then
+  begin
+    Lhs:= ANode.ChildByField('lhs');
+    if (not Lhs.IsNull) and (Lhs.NodeType = 'identifier') and DeclaredPointer(AScope, LowerText(Lhs))
+      and UsesName(ANode.ChildByField('rhs'), LowerText(Lhs)) then Exit(True);
+  end;
+  for I:= 0 to ANode.NamedChildCount - 1 do
+    if AdvancesPointer(ANode.NamedChild(I), AScope) then Exit(True);
+end;
 procedure TParityRun.CheckLoop(const AFor: TTSNode);
 var
   Start, Lhs, Body, VarNode: TTSNode;
@@ -791,7 +868,8 @@ begin
   if VarNode.IsNull then Exit;
   { A bounded walk guard (for G:= 1 to MAX_DEPTH do ... Exit / Break) counts iterations on purpose. }
   if IsGuardBound(AFor.ChildByField('end')) and HasEarlyExit(Body) then Exit;
-  if not UsesName(Body, LowerText(VarNode)) then
+  { 2.3 PTRWALK23: a counted pointer walk (Inc(P) / P:= P + 1 on a pointer-typed name each pass) counts passes only. }
+  if (not UsesName(Body, LowerText(VarNode))) and (not AdvancesPointer(Body, RoutineOf(AFor))) then
     EmitAt(VarNode, 'unused-loop-variable',
       Format('Loop variable "%s" is never used in the loop body', [Trim(NodeStr(VarNode))]), 'hint');
 end;
