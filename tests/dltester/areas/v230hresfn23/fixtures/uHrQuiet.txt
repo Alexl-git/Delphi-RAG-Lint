@@ -1,0 +1,20 @@
+unit uHrQuiet;
+
+interface
+
+procedure Run;
+
+implementation
+
+uses
+  uHrSrc;
+
+procedure Run;
+var
+  N: Integer;
+begin
+  N := Open(3);
+  if N <> 0 then Exit;
+end;
+
+end.
