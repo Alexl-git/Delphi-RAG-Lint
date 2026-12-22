@@ -18730,7 +18730,7 @@ begin
       begin
         TraceLintChecker('flow');
         for F in DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(EffPath, FlowStore, FlowFid, FlowLibStore,
-                   GateKept) do
+                   GateKept, Cfg.ThresholdFor('case-else-assumed-exhaustive', 0) <> 0) do
           if (NarrowRule = '') or (NarrowRule = F.RuleId) then Findings:= Findings + [F];
       end;
       { v0.68: naming-convention prefix rules (config-driven). The store enables
@@ -24560,7 +24560,7 @@ begin
         if LintGateOpen(Nr, FlowKeep, ['virtual-method-in-constructor']) then
           ScanAdd(28, DRagLint.Diagnostics.AstChecks.TAstChecker.CheckVirtualInConstructor(PasPath, Store, ScanFid)); { v12 (M1): cross-unit }  // dl:ok magic-literal@7458, large-magic-number@7458 -- REVIEWED 2026-12-20 v200 LINTSPEED: ScanAdd slot number of the SCAN_NAMES table, like every sibling line
         if LintGateOpen(Nr, FlowKeep, LINT_GATE_FLOW) then
-          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@969d, large-magic-number@969d -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
+          ScanAdd(29, DRagLint.Diagnostics.FlowChecks.TFlowChecker.Check(PasPath, Store, ScanFid, LibStore, FlowKeep, Cfg.ThresholdFor('case-else-assumed-exhaustive', 0) <> 0)); { M2: flow checks, store-exact managed types, ownership via library store }  // dl:ok magic-literal@969d, large-magic-number@969d -- REVIEWED 2026-11-08 profiler scan-slot id of the ScanAdd table, not a quantity; REVIEWED 2026-12-20 v200 LINTSPEED: re-stamped, the line only takes the file id from ScanFid now
         { with-hides-outer-symbol: the SAME library store, and it is not
           optional here -- the owner's own case (Width/Height on a form)
           lives on TCustomForm, which no project index can resolve. }

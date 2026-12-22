@@ -178,6 +178,10 @@ type
     /// <summary>Opt-in (default False = the historic shape): when True, while-True and until-False loops
     /// get no test-exit edge, so only a Break reaches the follow block. Set by lint callers via
     /// TCfgBuilder.Build(..., True): the flow lint and, since 1.42, the index-time dataflow facts (CFG-CONSTLOOP).</summary>
+    /// <summary>Opt-in (default False = the historic shape): when True a case WITHOUT an else arm is assumed
+    /// exhaustive, so the selector-matches-nothing edge to the join is not emitted. Rule parameter
+    /// case-else-assumed-exhaustive; set once by TCfgBuilder.Build.</summary>
+    CaseElseExhaustive: Boolean;  // dl:ok public-field@547f -- same record-style public state as PruneConstLoops; set once by TCfgBuilder.Build
     PruneConstLoops: Boolean;  // dl:ok public-field@22e9 -- same record-style public state as Src/Skipped/ForVars; set once by TCfgBuilder.Build
     /// <summary><!-- drag-lint:auto sum -->TCfg</summary>
     /// <remarks>
@@ -286,6 +290,7 @@ type
     /// <param name="ASrc">The unit's source bytes (for identifier text).</param>
     /// <param name="APruneConstLoops">True: while-True / until-False loops get no test-exit edge
     /// (see TCfg.PruneConstLoops). False (default) keeps the historic shape (refactorings).</param>
+    /// <param name="ACaseElseExhaustive">True: a case without else gets no selector-matches-nothing edge (see TCfg.CaseElseExhaustive). Default False.</param>
     /// <param name="ANoReturnCall">Optional oracle for calls that never return (the stored
     /// noreturn fact of the index, see DRagLint.V156.FACTA.Support.TNoReturnFacts); nil = none.</param>
     /// <returns><!-- drag-lint:auto -->TCfg -- Observed: TCfg.Create.</returns>
@@ -310,7 +315,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class function Build(const AProc: TTSNode; const ASrc: TBytes; APruneConstLoops: Boolean = False;
-      const ANoReturnCall: TCfgNoReturnCall = nil): TCfg;
+      const ANoReturnCall: TCfgNoReturnCall = nil; ACaseElseExhaustive: Boolean = False): TCfg;
   end;
 
 /// <summary>Collect every `defProc` node anywhere under ARoot.</summary>
@@ -1057,7 +1062,7 @@ begin
   end;
 end;
 
-function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@5324, method-too-long@951f, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@7998, cognitive-complexity@cff8 -- too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
+function TBuilderState.EmitStmt(ACur: Integer; const ANode: TTSNode): Integer;  // dl:ok too-many-locals@5324, method-too-long@951f, deep-nesting@ab51, too-many-exit-points@563f, cyclomatic-complexity@c7a7, cognitive-complexity@3887 -- too-many-locals: measured 26 locals (max 25), method-too-long: measured 571 lines (max 250), deep-nesting: measured 6 deep (max 5), too-many-exit-points: measured 19 Exits (max 5), cyclomatic-complexity: measured 121 (max 30), cognitive-complexity: measured 236 (max 65); one walker routine, a split is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22; re-measured 2026-11-27 (v156 FA-2: the except-else arm, +8 lines, same review)
 var
   K, EntTxt: string;
   Cond, ThenN, ElseN, StartN, EntityN, IterN, LhsN: TTSNode;
@@ -1213,7 +1218,7 @@ begin
         Leaving it would keep exactly the assigns-nothing path this fix exists
         to remove, and function-result-not-set would go on firing. }
     end
-    else
+    else if not (Cfg.CaseElseExhaustive and (Cfg.Blocks[ACur].Succ.Count > 0)) then
       Cfg.Blocks[ACur].AddSucc(JoinIdx); { no else -> an unmatched selector skips to the join }
     Exit(JoinIdx);
   end;
@@ -1652,7 +1657,7 @@ end;
 { TCfgBuilder }
 
 class function TCfgBuilder.Build(const AProc: TTSNode; const ASrc: TBytes; APruneConstLoops: Boolean;
-  const ANoReturnCall: TCfgNoReturnCall): TCfg;
+  const ANoReturnCall: TCfgNoReturnCall; ACaseElseExhaustive: Boolean): TCfg;
 var
   St: TBuilderState;
   Body: TTSNode;
@@ -1662,6 +1667,7 @@ begin
   Result.RoutineNode := AProc;
   Result.Src := ASrc;
   Result.PruneConstLoops := APruneConstLoops;
+  Result.CaseElseExhaustive := ACaseElseExhaustive;
   if AProc.IsNull then Exit;
   { 1.52 EXTGAPS: a program's MAIN BLOCK (`begin ... end.` of a .dpr) is its own body -- the
     data_flows pass hands the block node itself; every other caller hands a defProc. }
