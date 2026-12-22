@@ -1432,4 +1432,6 @@
 #   2026-12-21 INT22B: PERF22C 36524c006 changes Storage.SQLite, Index.DispatchResolver, Index.IndirectCalls and Analysis.PurityStage (raw SQLite statements + per-run caches; the rows written are the same: index_db_diff IDENTICAL x3 on the lane) and LZ22-1/2/4/6/8 LoopZero edits (begin/end, Assigned, case else, markers) -- no parse/emit change; hash-only within the one 2.2.0 bump.
 # superseded (same version, re-pinned without a bump): 2.2.0|eb4af97a8628dc021cd0d7fc0820b93ac44906293c44083e3f0268c408a4a50f
 #   2026-12-21 INT22B: LSPLINT b7bcf228c adds TFinding.Via (lint output only, never stored by index) to Core.Model and the --dl-only TEMP VIEW over call_edges to Storage.FileMembership (installed only on reader connections while GDlOnlyEdgeShadow is set by lint / lint-all / ask; index never sets it) -- no parse/emit change; hash-only within the one 2.2.0 bump.
-2.2.0|25e84a9c2a81833868c0761cacd145e4490a2eb61224a8568ce2956bbd011e4c
+# superseded: 2.2.0|25e84a9c2a81833868c0761cacd145e4490a2eb61224a8568ce2956bbd011e4c
+#   2026-12-21 2.2.0 -> 2.3.0 (INT23D, ONE extractor bump for 2.3): G1UNITSRC, G3IFDEF, G4LIBDECL, METHCMT, METHBODY23 change what the indexer extracts; the 2.3 resolver group (XRES23A-K, XRESHELP23, TSFACTS23, PURITYWIT23, SHA2X23) and the 2.2.0 main merge ride it. Every index re-parses once.
+2.3.0|39f098eac43f1542b379f67db54a6a2e74506b8ad6928e98c0d6f5a6068ce7d9

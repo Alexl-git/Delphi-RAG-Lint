@@ -858,7 +858,9 @@
 #   2026-12-21 2.1.0 -> 2.2.0 (INT22, ONE bump for the 2.2 resolver group): R22B X9 pointer deref, R22C overload chain steps / helper tails / Low-High-Copy results / N44 inline var typing, R22D inherited First/Last of a library generic list, R22E X11 simple-type helpers, LSPS7P resolved_by + lsp-edges, PERF22B fast-row loads (rows identical).
 # superseded (same version, re-pinned without a bump): 2.2.0|59d1729aaed2f6b5837d2e558964b222fd6587cfccfedc7c8a2c18e61076bd53
 #   2026-12-21 INT22B: PERF22C 36524c006 changes Index.DispatchResolver / Index.IndirectCalls (raw SQLite statements and per-run caches in the same resolve passes; index_db_diff IDENTICAL x3 on the lane) -- no resolution change, hash-only within the one 2.2.0 bump.
-2.2.0|9034e595ec3a39da31e779607632d60cbb42f9a2625067a48fd2cb54fb70920e
+# superseded: 2.2.0|9034e595ec3a39da31e779607632d60cbb42f9a2625067a48fd2cb54fb70920e
+#   2026-12-21 2.2.0 -> 2.3.0 (INT23D, ONE bump for the 2.3 resolver group, riding the 2.3.0 extractor bump): XRES23A-K, XRESHELP23 + XRESCHK23, TSFACTS23 + PURITYWIT23 (Purity.pas), SHA2X23 (SQLite / FileTime hashing), and the 2.2.0 main merge (DOCREFUSE, PERF22C).
+2.3.0|80d122346af320be1f3df71232e8d935aedd6f5bd8e2c220b20d5a97f816a578
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

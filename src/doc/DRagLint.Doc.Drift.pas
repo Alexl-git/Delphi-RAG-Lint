@@ -1187,7 +1187,7 @@ var
   LibAsked: Boolean;
 begin
   Result:= False;
-  var Lost: string:= TSharedFacts.CallsLostUnseen(AStore, AStored, AFresh);
+  var Lost: string:= TSharedFacts.CallsLostUnseen(AStore, AStored, AFresh, AUnitPath, ASym.QualifiedName);
   if Lost = '' then Exit;
   Lib:= nil;
   LibAsked:= False;

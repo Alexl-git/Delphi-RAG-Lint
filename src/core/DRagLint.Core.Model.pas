@@ -368,7 +368,11 @@ const
     cond-select copies into a project index is decided by content only -- a library unit is current when its bytes and
     its includes' bytes match the library's files.sha256 rows (was: any include newer than parsed_at), and the
     selection stamp hashes bytes and the search path, not mtimes. Every project index re-selects its copies once. }
-  DRAGLINT_EXTRACTOR_VERSION = '2.2.0';
+  { 2.2.0 -> 2.3.0 (2026-12-21, INT23D: ONE bump for the 2.3 lanes, with DRAGLINT_RESOLVER_VERSION 2.3.0): G1UNITSRC
+    (the unit a source file declares), G3IFDEF (conditional branches the preprocessor parses), G4LIBDECL (library
+    declarations), METHCMT (method comments) and METHBODY23 (method bodies) change what the indexer extracts; the
+    resolver group (XRES23A-K, XRESHELP23, TSFACTS23, PURITYWIT23, SHA2X23) rides the same re-parse. }
+  DRAGLINT_EXTRACTOR_VERSION = '2.3.0';
   /// <summary>The identity of what this build DERIVES from parses it already
   /// has -- call_edges, type_ancestors, type_helpers and unit_uses targets.
   /// Deliberately SEPARATE from <see cref="DRAGLINT_EXTRACTOR_VERSION"/>.</summary>
@@ -680,7 +684,11 @@ const
     overload chain steps, project-helper tails, Low/High/Copy intrinsic results, N44 inline var typing; R22D bare
     inherited First/Last of a library generic list ancestor; R22E X11 simple-type helpers (LibraryOracle.SimpleTypeHelper);
     LSPS7P call_edges.resolved_by + lsp-edges stage; PERF22B fast-row loads (rows identical). }
-  DRAGLINT_RESOLVER_VERSION = '2.2.0';
+  { 2.2.0 -> 2.3.0 (2026-12-21, INT23D, ONE bump for the 2.3 resolver group, riding the 2.3.0 extractor bump):
+    XRES23A-K (library hard-cast chains, overload picks across used units, helper scope, named pointers, type
+    shadowing, for-in literal typing), XRESHELP23 + XRESCHK23 (LibraryOracle helper rows), TSFACTS23 + PURITYWIT23
+    (purity stage facts and witnesses), SHA2X23 (SQLite / file-time hashing on the resolve path). }
+  DRAGLINT_RESOLVER_VERSION = '2.3.0';
   /// <summary>Hidden per-project folder holding everything drag-lint keeps for
   /// one Delphi project: its index, its drag-lint-project.json, its reports, and
   /// the ghost-compile journal that first created the folder.</summary>
