@@ -232,6 +232,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Gap-wave lint rules](gap-wave-rules) | `rules` |  |
 | [Global set in initialization and never freed (lint rule)](global-set-in-initialization-never-freed) | `lint-all` |  |
 | [Heavy work in an initialization section (lint rule)](heavy-initialization) | `lint-all` |  |
+| [House-style profiles](house-profiles) | procedure: `docs\wiki\house-profiles.md` |  |
 | [Identifier case mismatch (lint rule)](identifier-case-mismatch) | `lint-all` |  |
 | [Implicit ANSI conversion and inconsistent lock rules](v169-rch1-rules) | `lint`; `lint` |  |
 | [Index-backed form and call rules](v167-rc-g4) | `lint-all`; `lint`; `lint`; `lint` |  |

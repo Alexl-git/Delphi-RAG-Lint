@@ -1,0 +1,21 @@
+{
+  "_about": "Built-in house-style profiles for --profile <name> (2.3). A profile MERGES into the project config: its disabled list appends (and beats --enable), its params set the rule parameters. A config profile of the same name wins. Not a rule sidecar: no id key.",
+  "profiles": {
+    "dl-house": {
+      "_why": "Measured on this repo's src (2.3): X = nil / X <> nil 9442 vs Assigned 478; inline var with an explicit type 13327 vs inferred 10693; one-name declarations 41322 vs grouped 4317; resourcestring 2 (no localisation); then + same-line body 42407 vs next-line 34851.",
+      "disabled": ["inline-declaration-explicit-type", "grouped-declaration", "hardcoded-string"],
+      "params": {
+        "missing-begin-end": { "allow-same-line": true },
+        "nil-comparison": { "prefer": "equals" }
+      }
+    },
+    "orm3-house": {
+      "_why": "Measured on the application's COMMON + CLIENT sources (2.3): X = nil 216 vs Assigned 135; inline vars 31 in all (pre-inline style, rule left as is); one-name declarations 31569 vs grouped 335 (grouped-declaration matches the house, kept); resourcestring 9 (no localisation).",
+      "disabled": ["hardcoded-string"],
+      "params": {
+        "missing-begin-end": { "allow-same-line": true },
+        "nil-comparison": { "prefer": "equals" }
+      }
+    }
+  }
+}
