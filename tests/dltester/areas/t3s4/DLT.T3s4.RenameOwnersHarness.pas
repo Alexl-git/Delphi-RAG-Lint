@@ -38,12 +38,12 @@ uses
   System.Generics.Collections,
   DRagLint.Core.Interfaces,
   DRagLint.Storage.SQLite,
-  DRagLint.Index.Freshness,  // dl:ok used-unit-not-resolvable@ed97 -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
-  DRagLint.Storage.FileMembership,  // dl:ok used-unit-not-resolvable@b5dc -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
-  DRagLint.Index.Manifest,  // dl:ok used-unit-not-resolvable@1a28 -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
-  DRagLint.Project.Coherence,  // dl:ok used-unit-not-resolvable@dc5a -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
-  DRagLint.Refactor.MultiProjectRename,  // dl:ok used-unit-not-resolvable@09eb -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
-  DRagLint.Refactor.TextEdit,  // dl:ok used-unit-not-resolvable@4f10 -- REVIEWED 2026-12-05 DTEST3: engine unit found through DLTester1 search path (src), not a .dpr member; the tester builds and links it
+  DRagLint.Index.Freshness,
+  DRagLint.Storage.FileMembership,
+  DRagLint.Index.Manifest,
+  DRagLint.Project.Coherence,
+  DRagLint.Refactor.MultiProjectRename,
+  DRagLint.Refactor.TextEdit,
   DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s4.Common;
