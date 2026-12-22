@@ -14772,6 +14772,20 @@ end;
 /// lint-all wrote.</remarks>
 function CycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
 
+/// <summary>LINTSCOPE23: the per-unit circular-uses findings `lint FILE` would report on the OTHER units of each
+/// reported cycle, kept only where the finding's line carries a circular-uses review (dl:ok or drag-lint:ignore).</summary>
+/// <param name="AFindings">lint-all's findings before the marker pass; its circular-uses findings name the cycles.</param>
+/// <param name="AStore">The project index; nil returns nothing.</param>
+/// <returns>One finding per reviewed non-anchor unit, at the line and with the message `lint FILE` uses; empty when
+/// no cycle is reported or no member carries a review.</returns>
+/// <remarks>lint-all reports a cycle once, at its anchor unit, so without these a review on any other unit of the
+/// cycle matched nothing there and was called review-marker-unused -- while `lint FILE` on that unit needed it
+/// (and lint-all --fix would delete it). Fed to the marker pass, each is suppressed by a verifying review (marker
+/// used), or re-reported with review-marker-stale when the review does not verify: what `lint FILE` reports on that
+/// line. A unit WITHOUT a review adds nothing, so lint-all keeps one finding per cycle (H2). Where the anchor's own
+/// review verifies, `lint FILE` drops the member finding and so does this (marker unused in both scopes).</remarks>
+function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -14937,6 +14951,8 @@ begin
   { Config is loaded BEFORE the marker pass only for review-marker-reason-
     unreviewed's age limit; the filter that USES the config stays at step 1. }
   Cfg:= LoadLintConfig(AArgs);
+  { LINTSCOPE23: a review on a non-anchor unit of a cycle is judged as `lint FILE` judges it. }
+  if SameText(AArgs.Command, 'lint-all') then AFindings:= AFindings + ReviewedCycleMemberFindings(AFindings, AStore);
   var Accepted: TArray<TLintFinding>:= nil;
   var AcceptedList: TList<TLintFinding>:= if Assigned(GLintRunSink) then TList<TLintFinding>.Create else nil;
   try
@@ -17169,6 +17185,23 @@ begin
     end;
   finally
     Sccs.Free;
+  end;
+end;
+
+function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>;
+const
+  CRule = 'circular-uses';
+begin
+  Result:= nil;
+  for var F: TLintFinding in CycleMemberFindings(AFindings, AStore) do
+  begin
+    if (F.StartLine < 1) or not TFile.Exists(F.FilePath) then Continue;
+    var Lines: TArray<string>:= TFile.ReadAllLines(F.FilePath);
+    if F.StartLine > Length(Lines) then Continue;
+    var Reviewed: Boolean:= TReviewMarkers.IgnoreDirectiveCovers(Lines[F.StartLine - 1], CRule);
+    for var M: TReviewMarker in TReviewMarkers.Parse(Lines[F.StartLine - 1]) do
+      Reviewed:= Reviewed or SameText(M.RuleId, CRule);
+    if Reviewed then Result:= Result + [F];
   end;
 end;
 { lane 144: the platform library a rewrite's proof reads, read-only and silent on stdout (a JSON document follows):
