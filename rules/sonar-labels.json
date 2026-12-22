@@ -317,6 +317,7 @@
   "implicit-package-import": {"type": "maintainability"},
   "inconsistent-lock-protection": {"type": "reliability"},
   "index-loop-to-for-in": {"type": "maintainability"},
+  "index-before-bounds-check": {"type": "reliability"},
   "index-possibly-out-of-range": {"type": "reliability"},
   "indexof-result-unchecked": {"type": "reliability"},
   "infinite-loop-no-exit": {"type": "reliability"},
