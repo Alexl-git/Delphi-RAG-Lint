@@ -427,6 +427,7 @@
   "new-object-read-and-dropped": {"type": "reliability"},
   "nil-check-after-dereference": {"type": "reliability"},
   "nil-check-wrong-variable": {"type": "reliability"},
+  "nil-test-does-not-leave": {"type": "reliability"},
   "nil-comparison": {"type": "reliability"},
   "nil-returning-call-dereferenced": {"type": "reliability"},
   "nonminimal-bool": {"type": "reliability"},

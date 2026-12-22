@@ -427,6 +427,7 @@
   "new-object-read-and-dropped": {"cwe": ["CWE-401"], "cert": ["MEM31-C"]},
   "nil-check-after-dereference": {"cwe": ["CWE-476"], "cert": ["EXP34-C"], "weak": ["EXP34-C"]},
   "nil-check-wrong-variable": {"cwe": ["CWE-476"]},
+  "nil-test-does-not-leave": {"cwe": ["CWE-476"]},
   "nil-comparison": {},
   "nil-returning-call-dereferenced": {"cwe": ["CWE-476"], "cert": ["EXP34-C"]},
   "nonminimal-bool": {"cwe": ["CWE-1041"]},
