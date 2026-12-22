@@ -17,6 +17,7 @@ type
   TIntList = TList<Integer>;  // MISS
   TFooClass = class of TFoo;  // MISS
   TFooPtr = ^TFoo;  // MISS
+  WTS_INFO_CLASS = _WTS_INFO_CLASS;  // MISS
 
 implementation
 

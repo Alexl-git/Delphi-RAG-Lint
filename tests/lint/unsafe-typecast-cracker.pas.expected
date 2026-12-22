@@ -1,0 +1,5 @@
+# protected-access crackers declared in this unit (12 TMyAccess, 13 TEditCracker) stay silent;
+# a cast to a plain local class (14 TPlain) still fires.
+unsafe-typecast-without-is 14
+!unsafe-typecast-without-is 12
+!unsafe-typecast-without-is 13
