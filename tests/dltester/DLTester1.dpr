@@ -631,6 +631,8 @@ uses
   DLT.Area.V220cryptosink in 'areas\v220cryptosink\DLT.Area.V220cryptosink.pas',
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',
   DLT.V230fpfix23a.Rules in 'areas\v230fpfix23a\DLT.V230fpfix23a.Rules.pas',
+  DLT.Area.V230houseprof23 in 'areas\v230houseprof23\DLT.Area.V230houseprof23.pas',
+  DLT.V230houseprof23.Profiles in 'areas\v230houseprof23\DLT.V230houseprof23.Profiles.pas',
   DLT.Area.T220psf22f in 'areas\t220psf22f\DLT.Area.T220psf22f.pas',
   DLT.Area.T220psfhelp in 'areas\t220psfhelp\DLT.Area.T220psfhelp.pas',
   DLT.Area.V220lspstats in 'areas\v220lspstats\DLT.Area.V220lspstats.pas',

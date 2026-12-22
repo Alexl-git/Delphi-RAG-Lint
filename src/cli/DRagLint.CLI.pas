@@ -97,6 +97,7 @@ uses
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
 , DRagLint.Core.Encoding { EnsureUtf8Bytes -- ApplyLineMarkers reads a file the way the rules did }
   , DRagLint.Lint.MarkerHash { MarkerVerdict / ExpectedHash -- ApplyLineMarkers: versioned routine-metric markers (v1511 Y4) }
+  , DRagLint.Lint.HouseStyle { THouseStyleFilter -- FinalizeAndOutput: house-style params (2.3 HOUSEPROF23) }
   , DRagLint.Lint.GeneratedCode { DropForGeneratedCode -- FinalizeAndOutput: size / complexity rules skip generator-marked units (v162 ORMGEN5.2 D4) }
   , DRagLint.Query.SyntaxCountVerb { syntax-count verb (GAP-SYNTAXQ, 1.42) }
   , DRagLint.Query.Regions { 1.56 IDX-U: outline region rows }
@@ -13493,7 +13494,12 @@ begin
   NoteNoLintConfig(Path, AArgs.ProjectPath, AnchorDb);
   Result:= TLintConfig.Load(Path, Profile);
   if IsComplianceProfile(Profile) and not Result.UserProfileFound then
-    ApplyComplianceProfile(Result, Profile, AArgs.RulesDir);
+    ApplyComplianceProfile(Result, Profile, AArgs.RulesDir)
+  else if (Profile <> '') and not Result.UserProfileFound then
+    { 2.3 HOUSEPROF23: a built-in house-style profile (dl-house, ...) from rules\house-profiles.json; a config
+      profile of the same name wins, as for the compliance profiles }
+    Result.ApplyHouseProfile(TPath.Combine(if AArgs.RulesDir <> '' then AArgs.RulesDir
+      else TPath.Combine(ExtractFilePath(ParamStr(0)), 'rules'), HOUSE_PROFILES_FILE), Profile);
   if AArgs.Disable <> '' then Result.AddDisabled(AArgs.Disable.Split([',', ' ', ';']));
   if AArgs.Enable  <> '' then Result.AddEnabled (AArgs.Enable .Split([',', ' ', ';']));
   if ProjSettings <> nil then Result.ApplyProjectSettings(ProjSettings.AsBool('taint.envSource'));
@@ -15004,10 +15010,13 @@ begin
     Writeln(ErrOutput, Format('target-compiler: %d (%s) -- %d modernize rule(s) gated, %d compat rule(s) on',
       [GRunTargetGate.Target, CompilerDisplayName(GRunTargetGate.Target), Length(GRunTargetGate.Gated), Length(GRunTargetGate.CompatOn)]));
   var SurvivorList: TList<TLintFinding>:= TList<TLintFinding>.Create; { v165 LAZYQ: a per-finding array append was quadratic }
+  { 2.3 HOUSEPROF23: the house-style params (missing-begin-end allow-same-line, nil-comparison prefer=equals) }
+  var HouseFilter: THouseStyleFilter:= THouseStyleFilter.Create(Cfg);
   try
     for F in AFindings do
     begin
       if DRagLint.Lint.GeneratedCode.DropForGeneratedCode(F.RuleId, F.FilePath, F.StartLine) then Continue;  { v162 ORMGEN5.2 D4: generated code is exempt from the size / complexity rules only }
+      if HouseFilter.Active and HouseFilter.Drops(F) then Continue;
       if (AArgs.RuleList <> '') and not MatchText(F.RuleId, AArgs.RuleList.Split([','])) then Continue;
       if (AArgs.Rule <> '') and not SameText(F.RuleId, AArgs.Rule)
          and not (StartsText('review-marker-', F.RuleId) and ContainsText(F.Message, '"' + AArgs.Rule + '"')) then Continue;
@@ -15052,6 +15061,7 @@ begin
           're-stamp them with `allow`, or list them with --enable %s.', [RemeasuredSeen, RULE_MARKER_REMEASURED]));
     end;
   finally
+    HouseFilter.Free;
     SurvivorList.Free;
   end;
 

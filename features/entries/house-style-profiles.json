@@ -1,0 +1,36 @@
+{
+  "id": "house-style-profiles",
+  "title": "House-style profiles",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.3.0",
+  "summary": "--profile dl-house: style rules the code base does not follow off, rule params missing-begin-end allow-same-line and nil-comparison prefer=equals",
+  "intro": "Read this when an all-rules lint run floods with style findings that are simply how the code base is written. One --profile switch states the house style instead of a dl:ok marker per line; the same params work from a project config.",
+  "wikiPage": "house-profiles",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "docs\\wiki\\house-profiles.md"
+    }
+  ],
+  "audience": "both",
+  "aliases": ["allow-same-line", "dl-house", "house-profiles.json", "prefer=equals"],
+  "questions": [
+    {
+      "ask": "Lint the whole project in the house style",
+      "command": "drag-lint lint-all --db <db> --profile dl-house"
+    },
+    {
+      "ask": "Accept a same-line if body without a profile",
+      "command": "add \"params\": { \"missing-begin-end\": { \"allow-same-line\": true } } to drag-lint-lint.json"
+    }
+  ],
+  "access": "cli-only",
+  "verified": {
+    "date": "2026-12-21",
+    "by": "ENGINE",
+    "build": "2.1.0",
+    "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
+  }
+}

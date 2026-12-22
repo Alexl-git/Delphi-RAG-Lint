@@ -456,6 +456,7 @@ uses
   DRagLint.Lint.SpeculativeGenerality in '..\lint\DRagLint.Lint.SpeculativeGenerality.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
   DRagLint.Lint.RepairTime in '..\lint\DRagLint.Lint.RepairTime.pas', { v162 LOOKUP-SPEC commit 1, lane Q2RULES }
   DRagLint.Lint.GeneratedCode in '..\lint\DRagLint.Lint.GeneratedCode.pas', { v162 ORMGEN5 }
+  DRagLint.Lint.HouseStyle in '..\lint\DRagLint.Lint.HouseStyle.pas', { 2.3 HOUSEPROF23 }
   DRagLint.CLI.RepoFieldUsage in 'DRagLint.CLI.RepoFieldUsage.pas',
   DRagLint.CLI.RepoEnumCand in 'DRagLint.CLI.RepoEnumCand.pas',
   DRagLint.CLI.RepoEnumGen in 'DRagLint.CLI.RepoEnumGen.pas',

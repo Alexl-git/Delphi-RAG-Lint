@@ -45,6 +45,20 @@ const
   /// (disallowed-dfm-property). Kept as the fallback of the dedicated key
   /// "disallowed"."dfm_properties" (INBOX-151 #3).</summary>
   DFM_POLICY_PREFIX = 'dfm:';
+  /// <summary>The built-in house-style profiles file, in the rules folder (2.3 HOUSEPROF23).</summary>
+  HOUSE_PROFILES_FILE = 'house-profiles.json';
+  /// <summary>missing-begin-end parameter: true accepts a body on the same line as its then / else / do.</summary>
+  PARAM_ALLOW_SAME_LINE = 'allow-same-line';
+  /// <summary>nil-comparison parameter: 'assigned' (default, the rule fires) or 'equals' (X = nil is the house style).</summary>
+  PARAM_PREFER = 'prefer';
+  /// <summary>The nil-comparison prefer value that accepts X = nil / X &lt;&gt; nil.</summary>
+  PREFER_EQUALS = 'equals';
+  /// <summary>The nil-comparison prefer default: Assigned(X) is preferred.</summary>
+  PREFER_ASSIGNED = 'assigned';
+  /// <summary>Rule id of the nil-comparison style rule.</summary>
+  RULE_NIL_COMPARISON = 'nil-comparison';
+  /// <summary>Rule id of the opt-in missing-begin-end style rule (ShouldKeep lets it win over redundant-begin-end).</summary>
+  RULE_MISSING_BEGIN_END = 'missing-begin-end';
 
 type
   /// <summary>Raised by TLintConfig.Load when a config key is present but malformed
@@ -285,6 +299,9 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure ApplyV152Keys(const AObj: TJSONObject);
+    { 2.3 HOUSEPROF23: stores every scalar of params -> rule -> name for RuleParam and checks the values of
+      missing-begin-end.allow-same-line (true / false) and nil-comparison.prefer (assigned / equals). }
+    procedure ApplyRuleParams(const AParams: TJSONObject);
     /// <summary>Parses the "disallowed" block into DisallowedMethods / Types / Names /
     /// DfmProperties.</summary>
     /// <param name="ABlock">The "disallowed" JSON object.</param>
@@ -745,6 +762,22 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure SetStringOption(const AName, AValue: string);
+    /// <summary>A rule parameter from the config's "params" object: params -> rule id -> name.</summary>
+    /// <param name="ARuleId">The rule id, case-insensitive.</param>
+    /// <param name="AName">The parameter name, case-insensitive.</param>
+    /// <param name="ADefault">Returned when neither the config nor the applied profile sets it.</param>
+    /// <returns>The parameter as text (a JSON true reads 'true'), else ADefault.</returns>
+    /// <remarks>2.3 HOUSEPROF23. Stored among the string options under 'param:&lt;rule&gt;:&lt;name&gt;'; a
+    /// profile sets it the same way, so the later write wins.</remarks>
+    function RuleParam(const ARuleId, AName, ADefault: string): string;
+    /// <summary>Applies one built-in house-style profile from a profiles file to this config.</summary>
+    /// <param name="AFile">The profiles file (rules\house-profiles.json); a missing file applies nothing.</param>
+    /// <param name="AProfile">The profile name, case-insensitive.</param>
+    /// <returns>True when the file names the profile and it was applied.</returns>
+    /// <exception cref="ELintConfigError">Raised when the profile holds a malformed value (as a config would).</exception>
+    /// <remarks>2.3 HOUSEPROF23. The profile MERGES into the config (its lists append, its params replace), so a
+    /// project's own enabled / disabled lists stay; a "disabled" entry beats --enable, as in a config.</remarks>
+    function ApplyHouseProfile(const AFile, AProfile: string): Boolean;
     /// <summary>The form-file property policy of disallowed-dfm-property: every
     /// "dfm_properties" entry, then every "names" entry that starts with 'dfm:' (prefix removed).</summary>
     /// <returns>Entries whose Name is Class.Property[=Value]; empty when neither key has one.</returns>
@@ -1130,7 +1163,6 @@ const
   TYPE_PREFIX_MSG_MARK = ' should start with the "';
   TYPE_PREFIX_MSG_TAIL = '" prefix';
   TYPE_PREFIX_GAP_MARK = 'is in neither the project nor the library index';
-  RULE_MISSING_BEGIN_END   = 'missing-begin-end';   { the opt-in style rule ShouldKeep lets win }
   RULE_REDUNDANT_BEGIN_END = 'redundant-begin-end'; { its default-on opposite }
 
 function TypePrefixFindingMessage(const AKindWord, AName, APrefix: string): string;
@@ -1415,7 +1447,9 @@ begin
   end;
   if AObj.GetValue('naming') is TJSONObject then
     ApplyNamingObject(AObj.GetValue('naming') as TJSONObject);
-  { string rule params (1.52 IDXRANGE): params -> <rule id> -> <name>. Only the index guard's class today. }
+  { string rule params (1.52 IDXRANGE): params -> <rule id> -> <name>. 2.3 HOUSEPROF23: every scalar is kept
+    for RuleParam; the house-style params are checked here so a misspelt value fails loudly. }
+  if AObj.GetValue('params') is TJSONObject then ApplyRuleParams(AObj.GetValue('params') as TJSONObject);
   if (AObj.GetValue('params') is TJSONObject) and ((AObj.GetValue('params') as TJSONObject).GetValue('index-possibly-out-of-range') is TJSONObject) then
   begin
     var IxObj: TJSONObject:= (AObj.GetValue('params') as TJSONObject).GetValue('index-possibly-out-of-range') as TJSONObject;
@@ -1694,6 +1728,52 @@ begin
     end;
   FStrNames := FStrNames  + [AName ];
   FStrValues:= FStrValues + [AValue];
+end;
+
+function TLintConfig.RuleParam(const ARuleId, AName, ADefault: string): string;
+begin
+  Result:= StringOption('param:' + ARuleId + ':' + AName, ADefault);
+end;
+
+procedure TLintConfig.ApplyRuleParams(const AParams: TJSONObject);
+begin
+  for var RulePair: TJSONPair in AParams do
+  begin
+    if (RulePair.JsonValue is not TJSONObject) then Continue;
+    var RuleId: string:= RulePair.JsonString.Value;
+    for var P: TJSONPair in (RulePair.JsonValue as TJSONObject) do
+    begin
+      if (P.JsonValue is TJSONObject) or (P.JsonValue is TJSONArray) then Continue;
+      var Name: string:= P.JsonString.Value;
+      var Value: string:= LowerCase(Trim(P.JsonValue.Value));
+      if SameText(RuleId, RULE_MISSING_BEGIN_END) and SameText(Name, PARAM_ALLOW_SAME_LINE)
+         and not MatchText(Value, ['true', 'false']) then
+        raise ELintConfigError.CreateFmt('config: params.%s.%s must be true or false, not "%s"', [RuleId, Name, Value]);
+      if SameText(RuleId, RULE_NIL_COMPARISON) and SameText(Name, PARAM_PREFER)
+         and not MatchText(Value, [PREFER_ASSIGNED, PREFER_EQUALS]) then
+        raise ELintConfigError.CreateFmt('config: params.%s.%s must be %s or %s, not "%s"',
+          [RuleId, Name, PREFER_ASSIGNED, PREFER_EQUALS, Value]);
+      SetStringOption('param:' + RuleId + ':' + Name, Value);
+    end;
+  end;
+end;
+
+function TLintConfig.ApplyHouseProfile(const AFile, AProfile: string): Boolean;
+begin
+  Result:= False;
+  if (AProfile = '') or (AFile = '') or not TFile.Exists(AFile) then Exit;
+  var RootVal: TJSONValue:= TJSONObject.ParseJSONValue(TFile.ReadAllText(AFile, TEncoding.UTF8));
+  try
+    if (RootVal is not TJSONObject) or ((RootVal as TJSONObject).GetValue('profiles') is not TJSONObject) then Exit;
+    for var Pair: TJSONPair in ((RootVal as TJSONObject).GetValue('profiles') as TJSONObject) do
+      if SameText(Pair.JsonString.Value, AProfile) and (Pair.JsonValue is TJSONObject) then
+      begin
+        ApplyConfigObject(Pair.JsonValue as TJSONObject, False);
+        Exit(True);
+      end;
+  finally
+    RootVal.Free;
+  end;
 end;
 
 function TLintConfig.DfmPolicyEntries: TArray<TDisallowedEntry>;
