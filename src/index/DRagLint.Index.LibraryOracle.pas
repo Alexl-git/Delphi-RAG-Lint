@@ -2851,8 +2851,13 @@ begin
   { 2.3 XRES23H: a helper whose store resolved the type it helps helps THAT type only -- ArrayHelper.TArrayHelper
     helps System.Generics.Collections.TArray, never Spring.TArray of the same name. }
   var Seen: TArray<TLibCand>:= [];
+  { 2.3 XRESCHK23: a helper declared in another unit's IMPLEMENTATION section is visible to no other unit
+    (TYU1B), so it hides nothing -- dxXMLReader.TEncodingHelper.Convert never hides TEncoding.Convert. Only a
+    LIBRARY-store helper is skipped: the calling file is a project row, so a library unit is never the caller's
+    own unit; a project copy (the overlay store) may be the caller itself (dxRibbon.TdxBarItemControlHelper). }
   for var H: TLibCand in VisibleOf(HelperCands(ACand.Name), AVisible) do
-    if (H.HelpsId = 0) or (H.Store <> ACand.Store) or (TArray.IndexOf<Int64>(ACand.Ids, H.HelpsId) >= 0) then
+    if ((H.HelpsId = 0) or (H.Store <> ACand.Store) or (TArray.IndexOf<Int64>(ACand.Ids, H.HelpsId) >= 0))
+      and ((H.Store = FOverlay) or not SameText(FStores[H.Store].GetSymbolById(H.Ids[0]).Section, 'implementation')) then
       Seen:= Seen + [H];
   var Declares: Integer:= -1;
   for var I: Integer:= 0 to High(Seen) do

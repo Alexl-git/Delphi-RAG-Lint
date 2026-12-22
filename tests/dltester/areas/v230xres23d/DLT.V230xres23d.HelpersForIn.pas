@@ -11,7 +11,8 @@ unit DLT.V230xres23d.HelpersForIn;
 /// receiver whose generic declaration is known binds whether or not the arguments are concrete; a member's TYPE that
 /// names a type parameter types the next step only when the argument is concrete at the site, so a member of the
 /// bare parameter (`.Value.Touch` with Value: TValue) never binds. Controls (green before and after): CC1 CC2 DC1 EC1.
-/// Negatives: CN1 DN1 EN1 EN2. Category v230xres23d.</remarks>
+/// Negatives: CN1 DN1 EN1 EN2; HN1 HN2 (XRESCHK23: a helper declared in another unit's implementation section is visible
+/// to no other unit and hides nothing). Category v230xres23d.</remarks>
 
 interface
 
@@ -72,6 +73,12 @@ type
     [Test] procedure EN1BareParameterThroughAliasStaysUnbound;
     /// <summary>EN2 NEGATIVE `PNode(FNode).Value.Touch` (Value: TValue): unbound.</summary>
     [Test] procedure EN2BareParameterThroughPointerStaysUnbound;
+    /// <summary>HN1 NEGATIVE (XRESCHK23) `E.Convert(..)` on a TEncoding instance: dxXMLReader.TEncodingHelper is declared in
+    /// that unit's IMPLEMENTATION section, visible to no other unit, so it hides nothing -- System.SysUtils.TEncoding.Convert.</summary>
+    [Test] procedure HN1ImplementationHelperDoesNotHideInstanceMember;
+    /// <summary>HN2 NEGATIVE (XRESCHK23) `TEncoding.Convert(..)` through the type name: the same implementation-section helper
+    /// hides nothing -- System.SysUtils.TEncoding.Convert.</summary>
+    [Test] procedure HN2ImplementationHelperDoesNotHideTypeNameMember;
   end;
 
 implementation
@@ -107,6 +114,9 @@ const
   LINE_LIST = 71;
   LINE_CONTAINS = 73;
   LINE_GUID = 74;
+  LINE_ENC_INSTANCE = 76;
+  LINE_ENC_TYPE = 77;
+  ENC_CONVERT = 'System.SysUtils.TEncoding.Convert';
   KIND_CALL = 'call';
   KIND_MEMBER = 'member-access';
   HELPER = 'XrdHelper.TXrdArrayHelper.';
@@ -268,6 +278,18 @@ procedure TDLV230xres23dTest.EN2BareParameterThroughPointerStaysUnbound;
 begin
   Assert.AreEqual('', FSetupError, 'setup');
   Assert.AreEqual(UNBOUND, Site(LINE_PTR_VALUE, 'Touch', KIND_CALL), 'PNode(FNode).Value.Touch');
+end;
+
+procedure TDLV230xres23dTest.HN1ImplementationHelperDoesNotHideInstanceMember;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.AreEqual(ENC_CONVERT + NO_EDGE, Site(LINE_ENC_INSTANCE, 'Convert', KIND_MEMBER), 'E.Convert');
+end;
+
+procedure TDLV230xres23dTest.HN2ImplementationHelperDoesNotHideTypeNameMember;
+begin
+  Assert.AreEqual('', FSetupError, 'setup');
+  Assert.AreEqual(ENC_CONVERT + NO_EDGE, Site(LINE_ENC_TYPE, 'Convert', KIND_MEMBER), 'TEncoding.Convert');
 end;
 
 initialization

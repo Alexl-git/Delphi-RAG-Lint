@@ -5,7 +5,7 @@ unit XrdCases;
 interface
 
 uses
-  System.SysUtils, System.Generics.Collections, XrdHelper;
+  System.SysUtils, System.Generics.Collections, XrdHelper, dxXMLReader;
 
 type
   TXrdItem = class
@@ -72,6 +72,9 @@ begin
   D.Values.ToArray[0].Touch;
   TArray.Contains<Integer>(AI, 1);
   TGUID.NewGuid;
+  var E: TEncoding:= TEncoding.UTF8;
+  E.Convert(E, E, nil);
+  TEncoding.Convert(E, E, nil);
 end;
 
 end.
