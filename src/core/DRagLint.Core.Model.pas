@@ -4591,7 +4591,7 @@ function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 /// <returns>True for 'intrinsic' and 'namespace', compared case-insensitively; False for '' and every other kind.</returns>
 /// <remarks>Pure. A reader that treats external_target as a library routine (a callers list, a library-symbol
 /// count, a library lookup) asks this first. Keep ExternalRoutineOnlySql in step.</remarks>
-function ExternalKindIsNoRoutine(const AKind: string): Boolean;
+function ExternalKindIsNoRoutine(const AKind: string): Boolean;  // dl:ok unused-public-symbol@ebf7 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box tests can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>2.2 EXTRNREAD: the SQL predicate a reader that means "a library routine or member" adds over the refs
 /// alias ARefAlias -- `(<alias>.external_kind IS NULL OR <alias>.external_kind NOT IN ('intrinsic', 'namespace'))`.</summary>
