@@ -45,6 +45,8 @@ uses
   DLT.T2d1.Common;
 
 const
+  /// The demo project has exactly three cycles, as the retired runner pinned.
+  DEMO_CYCLES = 3;
   ID_ORACLE = 'demo oracle exists';
   ID_INDEXED = 'demo indexed';
   ID_RAN = 'demo cycles --plan ran';
@@ -118,9 +120,19 @@ begin
   var InExpected, WantFence: Boolean;
   InExpected:= False;
   WantFence:= False;
+  var ReCycle: TRegEx:= TRegEx.Create('^## Cycle (\d+): ');
+  var ReGroup: TRegEx:= TRegEx.Create('^  \[\d+ units\] ');
+  var ReStep: TRegEx:= TRegEx.Create('^### Step (\d+):');
+  var ReItem: TRegEx:= TRegEx.Create('^\d+\. `');
+  var ReNewUnit: TRegEx:= TRegEx.Create('^#### `([^`]+)` -> `');
+  var ReEditFile: TRegEx:= TRegEx.Create('^#### `([^`]+)`  \(');
+  var ReProjFile: TRegEx:= TRegEx.Create('\.dpr(oj)?$');
+  var ReEdit: TRegEx:= TRegEx.Create('^E\d+\. ');
+  var ReDpr: TRegEx:= TRegEx.Create('\.dpr$');
+  var ReDproj: TRegEx:= TRegEx.Create('\.dproj$');
   for var L: string in pText.Replace(#13#10, #10).Split([#10]) do
   begin
-    var M: TMatch:= TRegEx.Match(L, '^## Cycle (\d+): ');
+    var M: TMatch:= ReCycle.Match(L);
     if M.Success then
     begin
       Cur:= TCycleFacts.Create;
@@ -143,11 +155,11 @@ begin
     begin
       if L = '```' then
         InExpected:= False
-      else if TRegEx.IsMatch(L, '^  \[\d+ units\] ') then
+      else if ReGroup.IsMatch(L) then
         Inc(Cur.Groups);
       Continue;
     end;
-    M:= TRegEx.Match(L, '^### Step (\d+):');
+    M:= ReStep.Match(L);
     if M.Success then
     begin
       Sect:= 'step' + M.Groups[1].Value;
@@ -165,9 +177,9 @@ begin
       WantFence:= True;
       Continue;
     end;
-    if Sect = 'step1' then
+    if Sect = 'step1' then  // dl:ok string-if-chain@1bb6 -- REVIEWED 2026-12-22 INT23E: each section branch has its own body (counter, list or dictionary), a lookup would only move the branches
     begin
-      if TRegEx.IsMatch(L, '^\d+\. `') then
+      if ReItem.IsMatch(L) then
         Inc(Cur.Items);
     end
     else if Sect = 'step2' then
@@ -177,29 +189,29 @@ begin
     end
     else if Sect = 'step3' then
     begin
-      M:= TRegEx.Match(L, '^#### `([^`]+)` -> `');
+      M:= ReNewUnit.Match(L);
       if M.Success then
         Cur.NewUnits.Add(M.Groups[1].Value);
     end
     else if Sect = 'step4' then
     begin
-      M:= TRegEx.Match(L, '^#### `([^`]+)`  \(');
+      M:= ReEditFile.Match(L);
       if M.Success then
       begin
         FileName:= M.Groups[1].Value;
         Cur.Counts.AddOrSetValue(FileName, 0);
-        if not TRegEx.IsMatch(FileName, '\.dpr(oj)?$') then
+        if not ReProjFile.IsMatch(FileName) then
           Cur.Edits.Add(FileName);
       end
-      else if (FileName <> '') and TRegEx.IsMatch(L, '^E\d+\. ') then
+      else if (FileName <> '') and ReEdit.IsMatch(L) then
         Cur.Counts[FileName]:= Cur.Counts[FileName] + 1;
     end;
   end;
   for var C: TCycleFacts in Result.Values do
     for var K: string in C.Counts.Keys do
-      if TRegEx.IsMatch(K, '\.dpr$') then
+      if ReDpr.IsMatch(K) then
         C.Dpr:= C.Counts[K]
-      else if TRegEx.IsMatch(K, '\.dproj$') then
+      else if ReDproj.IsMatch(K) then
         C.Dproj:= C.Counts[K];
 end;
 
@@ -238,13 +250,13 @@ begin
       var T: TCycleFacts;
       if not Facts.TryGetValue(N, T) then
       begin
-        Result:= Result + 'cycle ' + N.ToString + ' not rendered; ';
+        Result:= Result + 'cycle ' + N.ToString + ' not rendered; ';  // dl:ok concat-in-loop@2bab -- REVIEWED 2026-12-22 INT23E: failure text of a test check, one append per mismatching cycle of a three-cycle demo
         Continue;
       end;
       var DumpEdits: string:= '';
       for var E: string in DumpVal(Line, 'edits').Split(['|']) do
         if (E <> '') and not E.EndsWith(':0') then
-          DumpEdits:= DumpEdits + (if DumpEdits = '' then '' else '|') + E;
+          DumpEdits:= DumpEdits + (if DumpEdits = '' then '' else '|') + E;  // dl:ok concat-in-loop@2a99 -- REVIEWED 2026-12-22 INT23E: a handful of edit counts per cycle; joins one comparison string
       var Pred: Integer:= if T.Groups < 0 then 0 else T.Groups - (Facts.Count - 1);
       var Keys: TArray<string>:= ['items', 'decisions', 'newunits', 'dpr', 'dproj', 'predicted'];
       var Want: TArray<string>:= [T.Items.ToString, T.Decisions.ToString, string.Join('|', T.NewUnits.ToStringArray), T.Dpr.ToString,
@@ -320,14 +332,14 @@ begin
   pRec.Add(ID_PC1, Actual <> Broken, '(byte ' + Mid.ToString + ')');
   var Facts: TObjectDictionary<Integer, TCycleFacts>:= ParseFacts(Actual);
   try
-    pRec.Add(ID_DUMP, (Length(Dump) = 3) and (Facts.Count = 3), 'dump=' + Length(Dump).ToString + ' text=' + Facts.Count.ToString);  // dl:ok magic-literal@6f2b -- REVIEWED 2026-12-21 CYCRUN23: the demo has exactly three cycles, as the runner pins
+    pRec.Add(ID_DUMP, (Length(Dump) = DEMO_CYCLES) and (Facts.Count = DEMO_CYCLES), 'dump=' + Length(Dump).ToString + ' text=' + Facts.Count.ToString);
   finally
     Facts.Free;
   end;
   var Bad: string:= PlanData(Actual, Dump);
   pRec.Add(ID_ARRAYS, Bad = '', Bad);
   var Ids: TArray<string>:= [ID_C1, ID_C2, ID_C3];
-  for var K: Integer:= 1 to 3 do  // dl:ok magic-literal@a09e -- REVIEWED 2026-12-21 CYCRUN23: cycle ordinals 1..3 of the demo
+  for var K: Integer:= 1 to DEMO_CYCLES do
   begin
     var L: string:= DumpFor(Dump, K);
     pRec.Add(Ids[K - 1], (DumpVal(L, 'verdict') = 'mechanical') and (DumpVal(L, 'refusals') = ''),

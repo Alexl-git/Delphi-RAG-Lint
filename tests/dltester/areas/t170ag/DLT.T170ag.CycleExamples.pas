@@ -159,7 +159,7 @@ begin
 end;
 
 { One verbatim block: the three checks. }
-procedure CheckVerbatim(pRec: TC4Rec; const pEx: TExample; const pArgText, pFence, pRunDir, pWork: string; const pLines: TArray<string>;
+procedure CheckVerbatim(pRec: TC4Rec; const pEx: TExample; const pArgText, pFence, pRunDir, pWork: string; const pLines: TArray<string>;  // dl:ok too-many-parameters@2223 -- REVIEWED 2026-12-22 INT23E: test check helper fed from one marker parse; a record would only rename the arguments
   pOpen, pClose: Integer);
 begin
   var Exit0: Integer;
@@ -193,7 +193,7 @@ begin
 end;
 
 { One excerpt block: the two checks. }
-procedure CheckExcerpt(pRec: TC4Rec; const pEx: TExample; const pArgText, pRunDir, pWork: string; const pLines: TArray<string>;
+procedure CheckExcerpt(pRec: TC4Rec; const pEx: TExample; const pArgText, pRunDir, pWork: string; const pLines: TArray<string>;  // dl:ok too-many-parameters@6aff -- REVIEWED 2026-12-22 INT23E: test check helper fed from one marker parse; a record would only rename the arguments
   pOpen, pClose: Integer);
 begin
   var Exit0: Integer;
@@ -234,9 +234,11 @@ begin
   var Lines: TArray<string>:= TFile.ReadAllText(DocPath).Replace(#13#10, #10).Split([#10]);
   var Markers: Integer:= 0;
   var I: Integer:= 0;
+  var ReMarker: TRegEx:= TRegEx.Create('^<!--\s*dl:(verbatim|excerpt)-cycles\s+(.*?)\s*-->\s*$');
+  var ReFence: TRegEx:= TRegEx.Create('^(`{3,})');
   while I < Length(Lines) do
   begin
-    var M: TMatch:= TRegEx.Match(Lines[I], '^<!--\s*dl:(verbatim|excerpt)-cycles\s+(.*?)\s*-->\s*$');
+    var M: TMatch:= ReMarker.Match(Lines[I]);
     if not M.Success then
     begin
       Inc(I);
@@ -244,7 +246,7 @@ begin
     end;
     Inc(Markers);
     var Open: Integer:= I + 1;
-    var FM: TMatch:= TRegEx.Match(if Open < Length(Lines) then Lines[Open] else '', '^(`{3,})');
+    var FM: TMatch:= ReFence.Match(if Open < Length(Lines) then Lines[Open] else '');
     if not FM.Success then
     begin
       pRec.Add(pEx.Name + ': marker ''' + M.Groups[2].Value + ''' is followed by a fence', False, 'line ' + (Open + 1).ToString);
