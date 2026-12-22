@@ -7,7 +7,7 @@ interface
 procedure Work(AName: string);
 
 implementation
-
+uses Vcl.Forms;
 procedure Work(AName: string);
 var
   Msg, Sql: string;
