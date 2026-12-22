@@ -146,6 +146,9 @@ const
   CRoutineKinds: array[0..4] of string = ('method', 'function', 'procedure', 'constructor', 'destructor');
   CFormExts: array[0..1] of string = ('.dfm', '.fmx');
   CKwGroup         = 4;      // the header regex's group of abstract / sealed / helper
+  CBuiltinTypes: array[0..21] of string = ('Integer', 'Cardinal', 'Int64', 'UInt64', 'Boolean', 'string', 'Byte', 'Word',
+    'Double', 'Single', 'Extended', 'Char', 'AnsiString', 'Pointer', 'Real', 'Currency', 'SmallInt', 'ShortInt',
+    'LongInt', 'LongWord', 'NativeInt', 'TObject');  // names the System unit always supplies: no uses entry is needed for them
 
 type
   /// <summary>One member of the class, as the index has it.</summary>
@@ -226,6 +229,10 @@ type
     function ReachesByInterface(pFrom, pTo: Int64): Boolean;
     function UnitFileId(const pUnit: string): Int64;
     procedure CheckTargetCycles(const pAdded: TArray<string>);
+    procedure AddUnitsOfSymbol(pSet: TDictionary<string, Boolean>; pSymbol: Int64);
+    procedure AddUnitsOfRange(pSet: TDictionary<string, Boolean>; pLo, pHi: Integer);
+    procedure CollectPulledUnits(pDecl, pBody: TDictionary<string, Boolean>);
+    function DeclNeedsUnknownUnit: Boolean;
     function PullImplementations: TArray<string>;
     procedure PlanExistingUnit(var pPlan: TExtractSuperclassPlan);
     procedure CheckSourceUnitNames;
@@ -1295,6 +1302,100 @@ end;
 { An EXISTING unit of the index takes TBase: a type block in front of its implementation, the pulled bodies in front of
   its initialization / finalization or end., the uses it lacks; the class's unit uses it. Every edit is computed against the
   file as it is, so the edits of one file never overlap. }
+{ Adds the unit(s) (name and qualified name, lower case) that declare symbol pSymbol. }
+procedure TXsPlanner.AddUnitsOfSymbol(pSet: TDictionary<string, Boolean>; pSymbol: Int64);
+begin
+  var Q:= Query('SELECT u.name, COALESCE(u.qualified_name, '''') FROM symbols s JOIN symbols u ON u.file_id = s.file_id ' +
+    'AND u.kind = ''unit'' WHERE s.id = :a', [pSymbol]);
+  try
+    while not Q.Eof do
+    begin
+      pSet.AddOrSetValue(LowerCase(Q.Fields[0].AsString), True);
+      if Q.Fields[1].AsString <> '' then pSet.AddOrSetValue(LowerCase(Q.Fields[1].AsString), True);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ The units the references on lines pLo..pHi of the class's unit are declared in. A reference the index could not bind
+  (no target, no library name) counts every unit that declares a symbol of that name: the planner never drops a use it
+  cannot rule out. }
+procedure TXsPlanner.AddUnitsOfRange(pSet: TDictionary<string, Boolean>; pLo, pHi: Integer);
+begin
+  if pLo = 0 then Exit;
+  var Q:= Query('SELECT r.name_text, COALESCE(NULLIF(c.target_symbol_id, 0), r.symbol_id, 0) AS t, ' +
+    'COALESCE(r.external_target, '''') AS ext FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id ' +
+    'WHERE r.file_id = :a AND r.start_line BETWEEN :b AND :c', [FFileId, pLo, pHi]);
+  try
+    while not Q.Eof do
+    begin
+      var T:= Q.Fields[1].AsLargeInt;
+      if T <> 0 then AddUnitsOfSymbol(pSet, T)
+      else if Q.Fields[2].AsString = '' then
+      begin
+        var N:= Query('SELECT DISTINCT u.name, COALESCE(u.qualified_name, '''') FROM symbols s JOIN symbols u ON u.file_id = s.file_id ' +
+          'AND u.kind = ''unit'' WHERE s.name = :a COLLATE NOCASE', [Q.Fields[0].AsString]);
+        try
+          while not N.Eof do
+          begin
+            pSet.AddOrSetValue(LowerCase(N.Fields[0].AsString), True);
+            if N.Fields[1].AsString <> '' then pSet.AddOrSetValue(LowerCase(N.Fields[1].AsString), True);
+            N.Next;
+          end;
+        finally
+          N.Free;
+        end;
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+end;
+
+{ pDecl: the units the pulled declarations (and the new base's ancestors) need; pBody: the units only a pulled body needs. }
+procedure TXsPlanner.CollectPulledUnits(pDecl, pBody: TDictionary<string, Boolean>);
+begin
+  for var A in FAncestors do
+    if A.SymbolId <> 0 then AddUnitsOfSymbol(pDecl, A.SymbolId);
+  for var M in FMembers do
+    if M.Pulled then
+    begin
+      AddUnitsOfRange(pDecl, M.StartLine, M.EndLine);
+      if M.IsRoutine then AddUnitsOfRange(pBody, M.ImplLine, M.ImplEnd);
+    end;
+end;
+
+{ True when the pulled declarations may need a unit the index does not know (a library unit): an ancestor outside the
+  index, or a reference on a pulled declaration line that binds to nothing and is not a built-in type name. A pulled
+  declaration that names only built-ins and project symbols needs no library unit; a body may (that is the
+  implementation uses). }
+function TXsPlanner.DeclNeedsUnknownUnit: Boolean;
+begin
+  Result:= False;
+  for var A in FAncestors do
+    if A.SymbolId = 0 then Exit(True);
+  for var M in FMembers do
+  begin
+    if not M.Pulled or (M.StartLine = 0) then Continue;
+    var Q:= Query('SELECT r.name_text, COALESCE(NULLIF(c.target_symbol_id, 0), r.symbol_id, 0), COALESCE(r.external_target, '''') ' +
+      'FROM refs r LEFT JOIN call_edges c ON c.ref_id = r.id WHERE r.file_id = :a AND r.start_line BETWEEN :b AND :c',
+      [FFileId, M.StartLine, M.EndLine]);
+    try
+      while not Q.Eof do
+      begin
+        if (Q.Fields[1].AsLargeInt = 0) and not MatchText(Q.Fields[0].AsString, CBuiltinTypes)
+          and not Q.Fields[2].AsString.StartsWith('System.@intrinsic', True) then Exit(True);
+        Q.Next;
+      end;
+    finally
+      Q.Free;
+    end;
+  end;
+end;
+
 procedure TXsPlanner.PlanExistingUnit(var pPlan: TExtractSuperclassPlan);
 begin
   var Tgt:= TMaskedSource.Create(FTargetPath);
@@ -1319,14 +1420,36 @@ begin
     var TgtAll:= AllUsesUnits(Tgt.Masked);
     var AddIf: TArray<string>:= nil;
     var AddImpl: TArray<string>:= nil;
-    for var U in SrcIf do
-      if SameText(U, FReq.BaseUnit) or MatchText(U, TgtIf) then Continue
-      else if MatchText(U, TgtAll) then
-        Refuse(xsrUnparsedShape, '%s lists %s in its implementation uses and the pulled declarations need it in the interface: ' +
-          'move it to the interface uses first', [ExtractFileName(FTargetPath), U])
-      else AddIf:= AddIf + [U];
-    for var U in AllUsesUnits(FSrc.Masked) do
-      if not MatchText(U, SrcIf) and not SameText(U, FReq.BaseUnit) and not MatchText(U, TgtAll) then AddImpl:= AddImpl + [U];
+    { only the project units the pulled code references (a library unit cannot be ruled out: it stays) }
+    var NeedDecl:= TDictionary<string, Boolean>.Create;
+    var NeedBody:= TDictionary<string, Boolean>.Create;
+    try
+      CollectPulledUnits(NeedDecl, NeedBody);
+      var UnknownInDecl:= DeclNeedsUnknownUnit;
+      for var U in SrcIf do
+      begin
+        var Known:= UnitFileId(U) <> 0;
+        var InDecl:= if Known then NeedDecl.ContainsKey(LowerCase(U)) else UnknownInDecl;
+        var InBody:= not Known or NeedBody.ContainsKey(LowerCase(U));  { a library unit a body may need cannot be ruled out }
+        if SameText(U, FReq.BaseUnit) or MatchText(U, TgtIf) or not (InDecl or InBody) then Continue;
+        if not InDecl then
+        begin
+          if not MatchText(U, TgtAll) then AddImpl:= AddImpl + [U];
+        end
+        else if MatchText(U, TgtAll) then
+          Refuse(xsrUnparsedShape, '%s lists %s in its implementation uses and the pulled declarations need it in the interface: ' +
+            'move it to the interface uses first', [ExtractFileName(FTargetPath), U])
+        else AddIf:= AddIf + [U];
+      end;
+      for var U in AllUsesUnits(FSrc.Masked) do
+      begin
+        var Needed:= (UnitFileId(U) = 0) or NeedDecl.ContainsKey(LowerCase(U)) or NeedBody.ContainsKey(LowerCase(U));
+        if Needed and not MatchText(U, SrcIf) and not SameText(U, FReq.BaseUnit) and not MatchText(U, TgtAll) then AddImpl:= AddImpl + [U];
+      end;
+    finally
+      NeedBody.Free;
+      NeedDecl.Free;
+    end;
     CheckTargetCycles(AddIf);
     var Bodies:= PullImplementations;
     AddLineChange(FTargetPath, T0, WithLines(T0, Eol, ImplIdx, ['type'] + BaseLines));

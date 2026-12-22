@@ -6,7 +6,7 @@ unit DLT.T5as3.StripParamkeep;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
+  DUnitX.TestFramework,
   DLT.T5as3.Common;
 
 type

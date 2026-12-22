@@ -1,0 +1,6 @@
+# autotest__run_default_engine_fallback_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP5\scratch\run_default_engine_fallback_guard-base.log
+A cyclefix -Exe defaults fall back both ways	static+runtime	1	
+B registry guard carries the fallback block	static+runtime	1	
+B neither engine: GUARD BROKEN naming both paths, exit 1	static+runtime	1	
+B only Debug build: it is chosen	static+runtime	1	
+B both present: deployed wins	static+runtime	1	

@@ -1,7 +1,7 @@
 program FinP3;
 
 // Plan fixture (lane FINPROOF): the .dpr order decides whether FP3B is finalized after FP3A. The guard
-// run_cyclefix_final_order_proof_dcc.ps1 rewrites this uses list for the other two orders.
+// retired runner run_cyclefix_final_order_proof_dcc rewrites this uses list for the other two orders.
 
 {$APPTYPE CONSOLE}
 

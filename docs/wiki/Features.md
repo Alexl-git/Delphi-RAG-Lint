@@ -149,7 +149,7 @@ Find symbols, callers, callees, text and types in the index.
 
 Rules, autofix, suppression markers and project-wide checks.
 
-**731 rules. 166 have an auto-fix. 543 are on by default.** 576 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
+**731 rules. 166 have an auto-fix. 545 are on by default.** 576 are built-in checks; 155 are external tree-sitter `.scm` rules you can read and extend in `rules\`. Run `drag-lint rules` for the always-current catalogue.
 
 | Category | Rules | With auto-fix |
 |---|---:|---:|
@@ -504,7 +504,7 @@ Compile, fold compiler output into findings, preprocess.
 | [ghost-check](ghost-check) | `ghost-check`; drag-lint > Compile Buffer (unsaved) |  |
 | [ghost-recover](ghost-recover) | `ghost-recover`; About window: Recover Buffer-Compile Files |  |
 | [Import Build Log](Import-Build-Log) | About window: Import Build Log...; `import-log` |  |
-| [lsp-stats](lsp-stats) | `lsp-stats` | experimental |
+| [lsp-stats](lsp-stats) | `mcp lsp_stats`; `lsp-stats` | experimental |
 | [preprocess-file](preprocess-file) | `preprocess-file` |  |
 | [project-facts](Features) | `project-facts` |  |
 | [Recover Buffer-Compile Files](Recover-Buffer-Compile-Files) | About window: Recover Buffer-Compile Files |  |
@@ -527,6 +527,7 @@ The RAD Studio plugin, the language server, MCP and workspaces.
 | Feature | Surfaces | Status |
 |---|---|---|
 | [DL Console (stand-alone window)](dl-console) | `dl-console.exe` | experimental |
+| [DL Console: MCP tools tab](dl-console-mcp-tab) | `dl-console.exe` (MCP tools) | experimental |
 | [drag-lint Graph (dockable)](drag-lint-Graph-dockable) | drag-lint > drag-lint Graph (dockable) |  |
 | [drag-lint Graph](drag-lint-Graph) | View > Tool Windows > drag-lint Graph |  |
 | [drag-lint Options](drag-lint-Options) | drag-lint > drag-lint Options... |  |

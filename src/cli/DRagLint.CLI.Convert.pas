@@ -417,6 +417,16 @@ begin
   end;
 end;
 
+{ proptree opens writable by default (best-effort memoization). 2.3 ISOGUARD2: --no-write-back, or a stray engine copy
+  on a db a defaults file chose (NOTE on stderr), means a read-only open. }
+function PropTreeReadOnly(const AArgs: TArgs): Boolean;
+begin
+  Result:= AArgs.NoWriteBack;
+  if Result or not (AArgs.DbFromConfig and EngineIsStray) then Exit;
+  Writeln(ErrOutput, 'NOTE: proptree: write-back skipped -- the "db" key of ', AArgs.DbConfigFile, ' chose the database and this engine copy is not the deployed, an installed or an isolated engine. Pass --db to write.');
+  Result:= True;
+end;
+
 function DoPropTree(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@a4f2 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 9 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   Dbs   : TArray<string>  ;
@@ -498,6 +508,7 @@ begin
   Store:= nil;
   Found:= False;
   Tree := Default(TPropTree);
+  var ReadOnlyOnly: Boolean:= PropTreeReadOnly(AArgs);
   for Db in Dbs do
   begin
     if not TFile.Exists(Db) then Continue;
@@ -508,7 +519,7 @@ begin
     // open that fails (locked / read-only file / stale schema) falls back to
     // read-only so resolution still works -- memoization is best-effort.
     var CandidateStore: ISymbolStore;
-    if AArgs.NoWriteBack then CandidateStore:= OpenReadOnlyStore(Db, RoOk)
+    if ReadOnlyOnly then CandidateStore:= OpenReadOnlyStore(Db, RoOk)
     else
     begin
       CandidateStore:= OpenWritableStore(Db, RoOk);

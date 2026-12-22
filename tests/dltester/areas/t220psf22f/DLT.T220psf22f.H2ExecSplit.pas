@@ -36,7 +36,7 @@ uses
 function NewDb: string;
 begin
   Result:= TPath.Combine(TDLTemp.NewTestDir('t220psf22f', 'h2exec'), 'h2exec-' + TGUID.NewGuid.ToString.Substring(1, 8) + '.sqlite');
-  TH2.Exec(Result, 'CREATE TABLE t(k INTEGER, v TEXT)');
+  TH2.Exec(Result, 'CREATE TABLE t(k INTEGER, v TEXT)');  // dl:ok sql-table-without-primary-key@4dce -- scratch table in a throwaway in-memory database, only the exec split is under test
 end;
 
 procedure TDLT220psf22fH2ExecSplitTest.SemicolonInLiteralIsKept;

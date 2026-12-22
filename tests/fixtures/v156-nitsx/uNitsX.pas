@@ -1,6 +1,6 @@
 unit uNitsX;
 
-{ Fixture of tests\autotest\run_v156_NITSX.ps1 (1.56 lane NITS-X, REV-1 nits 8 and 9): the kind of
+{ Fixture of DLTester twin DLT.T2m1.Nitsx (1.56 lane NITS-X, REV-1 nits 8 and 9): the kind of
   an identifier argument (const = declared a constant HERE, ident = not declared in this file) and
   the decoded value of a string argument. Index-only: it need not compile. }
 

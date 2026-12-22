@@ -281,7 +281,7 @@ const
   CALLS_SQL = 'SELECT COALESCE(r.enclosing_symbol_id, 0), r.file_id, e.target_symbol_id, e.confidence, MIN(r.start_line), COUNT(*) ' +
     'FROM call_edges e JOIN refs r ON r.id = e.ref_id GROUP BY 1, 2, 3, 4';
   CALLS_WITHOUT_LINK_SQL = 'SELECT COUNT(*), COUNT(r.external_target) FROM refs r WHERE r.kind = ''call'' AND NOT EXISTS ' +
-    '(SELECT 1 FROM call_edges e WHERE e.ref_id = r.id)';
+    '(SELECT 1 FROM call_edges e WHERE e.ref_id = r.id) AND %s';  { the %s is ExternalRoutineOnlySql('r'): an intrinsic or a namespace has no routine to link, so it is neither unresolved nor library }
 
 { Runs pSql and calls pRow at each of its rows. }
 procedure EachRow(pQuery: TFDQuery; const pSql: string; const pRow: TProc);
@@ -769,7 +769,7 @@ begin
       AddLink(Caller, NodeOfSymbol(pQuery.Fields[2].AsLargeInt), grCalls, SiteAt(pQuery.Fields[4].AsInteger, Word,
         (if Word = WORD_CERTAIN then gcExtracted else gcAmbiguous), 'call', pQuery.Fields[5].AsInteger));
     end);
-  EachRow(pQuery, CALLS_WITHOUT_LINK_SQL, procedure
+  EachRow(pQuery, Format(CALLS_WITHOUT_LINK_SQL, [ExternalRoutineOnlySql('r')]), procedure
     begin
       FLibraryCalls:= pQuery.Fields[1].AsInteger;
       FUnresolvedCalls:= pQuery.Fields[0].AsInteger - FLibraryCalls;

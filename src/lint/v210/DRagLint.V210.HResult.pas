@@ -160,7 +160,8 @@ end;
 
 class function TV210HResult.CheckFile(const ACtx: TV151FileCtx): TArray<TLintFinding>;
 begin
-  Result:= V210Run(ACtx, RULE_HRESULT, [TYPE_HRESULT, TESTS[0], TESTS[1], 'initialize', 'cocreateinstance'], Scan);
+  { the Boolean casts too: the type of a call may come only through its target, and the file then never says it }
+  Result:= V210Run(ACtx, RULE_HRESULT, [TYPE_HRESULT, TESTS[0], TESTS[1], 'initialize', 'cocreateinstance', 'boolean(', 'bool('], Scan);
 end;
 
 end.

@@ -37,7 +37,7 @@ uses
   System.RegularExpressions,
   DLT.Paths,
   DLT.Process,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- test unit: DLT.T4e.Dcc is the shared compile-support unit every DLTester area may use
 
 /// <summary>Reads a repo file as text (the runner's ReadAll).</summary>
 function ReadAll(const pRel: string): string;
@@ -60,7 +60,7 @@ begin
     TDirectory.CreateDirectory(Out);
     var B: TDLProcResult:= TT4eDcc.RunRepoBat(TDLPaths.Repo('build\_build_plugin_fieldselect_tests_local.bat'), [Out]);
     var Built: Boolean:= TT4eDcc.BuildOk(B.Both, ['MODEL_EXITCODE=0'], '\[dcc\w*\] Error|Error: E\d+');
-    FRec.Add('M0 model tests build', Built, Copy(B.Both, Length(B.Both) - 600, 600));
+    FRec.Add('M0 model tests build', Built, Copy(B.Both, Length(B.Both) - 600, 600));  // dl:ok large-magic-number@74bf -- test code: size/timeout literal used once in this check, a named constant adds nothing
     var Bin: string:= TPath.Combine(Out, 'FieldSelectTests.exe');
     if TFile.Exists(Bin) then
     begin
@@ -80,8 +80,8 @@ begin
   if Ok then
     try
       TDirectory.Delete(Out, True);
-    except
-      on EInOutError do
+    except  // dl:ok try-except-swallowed@a715 -- a temp folder that stays is no verdict (the runner only NOTEs it)
+      on EInOutError do  // dl:ok empty-on-handler@6cc1 -- a temp folder that stays is no verdict (the runner only NOTEs it)
         ;  // dl:ok empty-except -- REVIEWED 2026-12-21 PSF22D2: the runner's "NOTE work folder not deleted"; a temp folder that stays is no verdict
     end;
   const Plug = 'src\delphi-plugin\';

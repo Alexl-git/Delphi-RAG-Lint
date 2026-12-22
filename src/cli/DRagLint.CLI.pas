@@ -419,7 +419,7 @@ const
     (Name: 'DRAGLINT_LIBRARY_EFFECTS';                Purpose: 'purity stage: 0 = no library effect summaries for the run; a path = that library DB (measurements); unset = the first opening external_stores library'),
     (Name: 'DRAGLINT_LIBRARY_EFFECTS_TRUST';          Purpose: 'purity stage: 1 = trust library summaries unsoundly (measurement-only arm)'),
     (Name: 'DRAGLINT_LIBRARY_POLL_MS';                Purpose: '--wait-library poll interval in ms (default 30000)'),
-    (Name: 'DRAGLINT_LINT_HEARTBEAT_SECS';             Purpose: '`lint <dir>` progress line on stderr: seconds between two lines (default 10)'),
+    (Name: 'DRAGLINT_LINT_HEARTBEAT_SECS';            Purpose: 'lint <dir> progress line to stderr at most every N seconds (default 10; 0 = one line per file)'),
     (Name: 'DRAGLINT_LSP_REINDEX_EXE';                Purpose: 'test hook: the exe the LSP reindex runs'),
     (Name: 'DRAGLINT_LSP_TEST_MARK_INCOMPLETE';       Purpose: 'test hook: LSP marks its answer incomplete'),
     (Name: 'DRAGLINT_LSP_TEST_RAISE';                 Purpose: 'test hook: LSP raises inside a request'),
@@ -2065,6 +2065,7 @@ begin
     else if (A = '--delphi-lsp-config') and (i < ParamCount) then Inc(i)
     { 2.2 LSPS01: typefacts' own flags; DRagLint.CLI.TypeFacts reads their values from ParamStr }
     else if (A = '--sites') and (i < ParamCount) then Inc(i)
+    else if (A = '--sites-file') and (i < ParamCount) then Inc(i)
     else if (A = '--budget-s') and (i < ParamCount) then Inc(i)
     else if (A = '--in-flight') and (i < ParamCount) then Inc(i)
     else if (A = '--facts') and (i < ParamCount) then Inc(i)
@@ -14822,6 +14823,20 @@ end;
 /// lint-all wrote.</remarks>
 function CycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
 
+/// <summary>LINTSCOPE23: the per-unit circular-uses findings `lint FILE` would report on the OTHER units of each
+/// reported cycle, kept only where the finding's line carries a circular-uses review (dl:ok or drag-lint:ignore).</summary>
+/// <param name="AFindings">lint-all's findings before the marker pass; its circular-uses findings name the cycles.</param>
+/// <param name="AStore">The project index; nil returns nothing.</param>
+/// <returns>One finding per reviewed non-anchor unit, at the line and with the message `lint FILE` uses; empty when
+/// no cycle is reported or no member carries a review.</returns>
+/// <remarks>lint-all reports a cycle once, at its anchor unit, so without these a review on any other unit of the
+/// cycle matched nothing there and was called review-marker-unused -- while `lint FILE` on that unit needed it
+/// (and lint-all --fix would delete it). Fed to the marker pass, each is suppressed by a verifying review (marker
+/// used), or re-reported with review-marker-stale when the review does not verify: what `lint FILE` reports on that
+/// line. A unit WITHOUT a review adds nothing, so lint-all keeps one finding per cycle (H2). Where the anchor's own
+/// review verifies, `lint FILE` drops the member finding and so does this (marker unused in both scopes).</remarks>
+function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>; forward;
+
 function FinalizeAndOutput(const AArgs: TArgs; AFindings: TArray<TLintFinding>; const ADefaultDisabled: TArray<string>; const AEmitText: TProc<TArray<TLintFinding>>;
   const AStore: ISymbolStore = nil; const AScannedFiles: TArray<string> = nil;
   const APrimaryDb: string = ''; const AWalkSkipped: TArray<string> = nil;
@@ -15001,6 +15016,8 @@ begin
   { Config is loaded BEFORE the marker pass only for review-marker-reason-
     unreviewed's age limit; the filter that USES the config stays at step 1. }
   Cfg:= LoadLintConfig(AArgs);
+  { LINTSCOPE23: a review on a non-anchor unit of a cycle is judged as `lint FILE` judges it. }
+  if SameText(AArgs.Command, 'lint-all') then AFindings:= AFindings + ReviewedCycleMemberFindings(AFindings, AStore);
   var Accepted: TArray<TLintFinding>:= nil;
   var AcceptedList: TList<TLintFinding>:= if Assigned(GLintRunSink) then TList<TLintFinding>.Create else nil;
   try
@@ -16781,6 +16798,15 @@ begin
     if ACfg.ShouldKeep(Id, {ADefaultDisabled=}not MatchText(Id, LINT_FILE_OPTIN_ON)) then Result:= Result + [Id];
 end;
 
+{ FPFIX23C (2.3): does this `lint <file>` run the doc rules (doc-drift family, missing-doc)? With
+  --project-rules, or when --rule names one of them: `lint X --rule doc-engine-refresh` answered "0 finding(s)"
+  for a rule it never ran while lint-all reported the block (SELFLZ22, DRagLint.Analysis.Cfg.pas:97). Same
+  exception the OptedIn-gated project rules make for the one --rule names. }
+function LintFileRunsDocRules(const AArgs: TArgs): Boolean;
+begin
+  Result:= AArgs.ProjectRules or MatchText(AArgs.Rule, LINT_GATE_DOC_DRIFT) or SameText(AArgs.Rule, 'missing-doc');
+end;
+
 /// <summary>The rule ids a `lint` run does not evaluate the way lint-all does, so
 /// a dl:ok naming one of them cannot be judged unused by that run.</summary>
 /// <param name="AArgs">The run's arguments (--project-rules, --project).</param>
@@ -16812,7 +16838,7 @@ begin
   Result:= nil;
   AddAll(['duplicate-code', 'interface-reference-cycle']);
   AddAll([SCHEMA_MAXLEN_DRIFT_RULE, SCHEMA_LENGTH_BOUND_RULE]);   { 1.53 FR-LINT: silent without a field repository }
-  if not (AStoreSeen and AArgs.ProjectRules) then
+  if not (AStoreSeen and LintFileRunsDocRules(AArgs)) then
   begin
     AddAll(LINT_GATE_DOC_DRIFT);
     AddAll(['missing-doc']);
@@ -16861,6 +16887,26 @@ begin
     [ADone, ATotal, (if ATotal > 0 then (ADone * CPercentFull) div ATotal else 0), ACurrent]));
   Flush(ErrOutput);
 end; // procedure
+/// <summary>Does the index at ADb hold AFile? In a lint <dir> run (AProbes <> nil) the answer comes from one
+/// kept-open reader per DB, so a directory of N files opens each candidate DB once, not N times (LINTDIR2);
+/// a single-file run (AProbes = nil) keeps the one-shot DbContainsFile.</summary>
+/// <param name="AProbes">The run's probes keyed by lower-cased DB path; created on demand. nil = one-shot.</param>
+/// <param name="ADb">Full path of the candidate index.</param>
+/// <param name="AFile">Absolute path of the file asked about.</param>
+/// <returns>The same answer as DbContainsFile.</returns>
+/// <remarks>The caller owns AProbes and frees it (doOwnsValues) when the run ends.</remarks>
+function LintDirDbContains(AProbes: TObjectDictionary<string, TDbMembershipProbe>; const ADb, AFile: string): Boolean;
+begin
+  if AProbes = nil then Exit(DbContainsFile(ADb, AFile));
+  var Probe: TDbMembershipProbe;
+  if not AProbes.TryGetValue(LowerCase(ADb), Probe) then
+  begin
+    Probe:= TDbMembershipProbe.Create(ADb);
+    AProbes.Add(LowerCase(ADb), Probe);
+  end;
+  Result:= Probe.Contains(AFile);
+end; // function
+
 procedure TraceLintChecker(const AName: string);
 begin
   if GetEnvironmentVariable('DRAGLINT_DEBUG') <> '' then
@@ -17226,6 +17272,23 @@ begin
     end;
   finally
     Sccs.Free;
+  end;
+end;
+
+function ReviewedCycleMemberFindings(const AFindings: TArray<TLintFinding>; const AStore: ISymbolStore): TArray<TLintFinding>;
+const
+  CRule = 'circular-uses';
+begin
+  Result:= nil;
+  for var F: TLintFinding in CycleMemberFindings(AFindings, AStore) do
+  begin
+    if (F.StartLine < 1) or not TFile.Exists(F.FilePath) then Continue;
+    var Lines: TArray<string>:= TFile.ReadAllLines(F.FilePath);
+    if F.StartLine > Length(Lines) then Continue;
+    var Reviewed: Boolean:= TReviewMarkers.IgnoreDirectiveCovers(Lines[F.StartLine - 1], CRule);
+    for var M: TReviewMarker in TReviewMarkers.Parse(Lines[F.StartLine - 1]) do
+      Reviewed:= Reviewed or SameText(M.RuleId, CRule);
+    if Reviewed then Result:= Result + [F];
   end;
 end;
 { lane 144: the platform library a rewrite's proof reads, read-only and silent on stdout (a JSON document follows):
@@ -18262,6 +18325,8 @@ begin
       per file (a store open + a config read cost ~10 ms a file; N01 measured ~0.5 s/file on a
       5319-file directory). Single-file runs keep the one-shot path. }
     var DirStores   : TDictionary<string, ISymbolStore> := nil;
+    var DirProbes   : TObjectDictionary<string, TDbMembershipProbe> := nil;
+    var DirOpens0   : Integer                           := MembershipOpenCount;
     var DirConsumers: TArray<string>                    := nil;
     var DirConsumersDone: Boolean                       := False;
     var DirCfg      : TLintConfig;
@@ -18276,6 +18341,7 @@ begin
     if LintDirMode then
     begin
       DirStores := TDictionary<string, ISymbolStore>.Create;
+      DirProbes := TObjectDictionary<string, TDbMembershipProbe>.Create([doOwnsValues]);
       DirPending:= TObjectDictionary<string, TList<TLintFinding>>.Create([doOwnsValues]);
       DirOut    := TList<TLintFinding>.Create;
       for var PT: string in PerFileTargets do DirPending.AddOrSetValue(LowerCase(PT), TList<TLintFinding>.Create);
@@ -18362,7 +18428,7 @@ begin
       var FlowIdent: string := IfThen(StandInLogical <> '', StandInLogical, EffPath);
       var FlowAbs  : string := ExpandFileName(FlowIdent);
       var FlowDb   : string := '';
-      if TFile.Exists(AArgs.DbPath) and DbContainsFile(AArgs.DbPath, FlowAbs) then
+      if TFile.Exists(AArgs.DbPath) and LintDirDbContains(DirProbes, AArgs.DbPath, FlowAbs) then
         FlowDb:= AArgs.DbPath;
       if FlowDb = '' then
       begin
@@ -18372,7 +18438,7 @@ begin
           DirConsumersDone:= LintDirMode;
         end;
         for var FlowC: string in DirConsumers do
-          if TFile.Exists(FlowC) and DbContainsFile(FlowC, FlowAbs) then
+          if TFile.Exists(FlowC) and LintDirDbContains(DirProbes, FlowC, FlowAbs) then
           begin FlowDb:= FlowC; Break; end;
       end;
       if (FlowDb <> '') and TFile.Exists(FlowDb) then
@@ -18869,7 +18935,7 @@ begin
           SibOwned.Free;
         end;
       end;
-      if (FlowStore <> nil) and (FlowFid > 0) and AArgs.ProjectRules then
+      if (FlowStore <> nil) and (FlowFid > 0) and LintFileRunsDocRules(AArgs) then
       begin
         var DocDb: string := if FlowDb <> '' then FlowDb else AArgs.DbPath;
         if LintRuleWants(NarrowRule, LINT_GATE_DOC_DRIFT) then
@@ -18902,9 +18968,15 @@ begin
         Findings:= nil;
       end;
     end; // for PerFile
-    if LintDirMode then Findings:= DirOut.ToArray;
+    if LintDirMode then
+    begin
+      Findings:= DirOut.ToArray;
+      if GetEnvironmentVariable('DRAGLINT_PROFILE') <> '' then
+        Writeln(ErrOutput, Format('  [lint-dir] membership-db-opens %d (files %d)', [MembershipOpenCount - DirOpens0, DirTotal]));
+    end;
     finally
       EffPath:= LintRoot;
+      DirProbes.Free;
       DirStores.Free;
       DirPending.Free;
       DirOut.Free;
@@ -18981,7 +19053,7 @@ begin
     else if FlowStoreSeen then
       Writeln(ErrOutput,
         'drag-lint: note: project rules ran for this file. STILL NOT reported here: ' +
-        (if AArgs.ProjectRules then '' else 'doc-drift/missing-doc (pass --project-rules), ') +
+        (if LintFileRunsDocRules(AArgs) then '' else 'doc-drift/missing-doc (pass --project-rules), ') +
         'cross-file ' +
         'duplicate-code, interface-reference-cycle, exception-class enrichment, and ' +
         'unit-not-in-dpr without --project.')
@@ -19031,7 +19103,7 @@ begin
   { Here, not in the shared FinalizeAndOutput: --project-rules is a per-file
     `lint` flag, and lint-all / lint-project / check-ast reach that routine too
     (run_flag_verb_map caught the note pointing them at a flag they lack). }
-  if AArgs.Fix and AArgs.Apply and (not AArgs.ProjectRules) then
+  if AArgs.Fix and AArgs.Apply and (not LintFileRunsDocRules(AArgs)) then
     Writeln(ErrOutput, 'drag-lint: note: --fix --apply without --project-rules: doc-drift/missing-doc findings are not produced, so no doc fixes are applied.');
   { v1511 R10: a one-file --fix was silent that some rules are judged only by lint-all, so
     neither their findings nor a review-marker-unused on a dl:ok naming them is fixed by
@@ -21652,6 +21724,10 @@ var
 begin
   Result:= CheckDocStripStubsConflict(AArgs);
   if Result <> 0 then Exit;
+  { 2.3 SMALL23A: document never opens a library index (OpenExtraStores reads extra --db only); say so instead of ignoring the flag silently. }
+  if (Length(AArgs.LibraryDbs) > 0) and not ((Length(AArgs.LibraryDbs) = 1) and SameText(AArgs.LibraryDbs[0], 'none')) then
+    Writeln(ErrOutput, 'document: WARNING: --library-db is ignored: document reads only the --db index(es) and never opens a library index ' +
+      '(a call or type the project index cannot resolve is judged from that index alone; give a second --db to add another project index).');
   TSharedFacts.MigrateLegacyPure:= AArgs.DocMigratePure; { all three forms route through here }
 
   if AArgs.ProjectPath <> '' then Exit(DoDocumentProject(AArgs));
@@ -26141,6 +26217,8 @@ var
   FilePath : string             ;
 begin
   if not ExplicitDbsExist(AArgs, 'compile-check') then Exit(2);
+  { 2.3 ISOGUARD2: compile-check records findings in the db; a config-chosen one is not written by a stray engine. }
+  if AArgs.DbFromConfig and StrayEngineConfigWriteRefused('compile-check', 'db', AArgs.DbConfigFile) then Exit(2);
   Target:= AArgs.Target;
   if Target = '' then Target:= AArgs.QName; // fallback: --qname used as target
   if Target = '' then begin Writeln('Usage: drag-lint compile-check <target.dproj or target.pas> ' + '[--db PATH] [--format json|text]'); Exit(2); end;
@@ -31868,6 +31946,7 @@ var
 begin
   Result:= 1;
   if AArgs.DbPath = '' then begin Writeln('ERROR: test-store-freshness requires --db'); Exit(2); end;
+  if AArgs.DbFromConfig and StrayEngineConfigWriteRefused('test-store-freshness', 'db', AArgs.DbConfigFile) then Exit(2);
   if not TFile.Exists(AArgs.DbPath) then begin Writeln('ERROR: database not found: ', AArgs.DbPath); Exit(2); end;
 
   Store:= TSQLiteSymbolStore.Create(AArgs.DbPath);

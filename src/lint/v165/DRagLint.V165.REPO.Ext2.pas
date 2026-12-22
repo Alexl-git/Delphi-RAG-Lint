@@ -16,8 +16,10 @@ unit DRagLint.V165.REPO.Ext2;
     repo-constraint-without-message A19 a UNIQUE / CHECK / FK constraint of a table the project uses with no DL_ERROR_MESSAGES row
 
   A18 repo-lookup-source-missing is NOT here: it needs the `@layer` fact, which the index does not carry (see the lane report).
-  Project-wide (lint-all). Findings of A11-A13, A15, A16 sit in the .dfm; A17 and A19 are repository-only and sit at line 1 of the
-  repository file (FileId 0). Suppressible through DL_EXCEPTIONS (rule id, dataset key, table, field, property) and `dl:ok`.
+  Project-wide (lint-all). Findings of A11-A13, A15, A16 sit in the .dfm; A17 and A19 are repository-only: they sit on the source line that
+  declares their table (UpdateTableName / TableName of the first dataset naming it in a .dfm, else the first field / grid column
+  bound to it) with the repository file named in the message, and fall back to line 1 of the binary repository file (FileId 0)
+  with that reason only when no form line is known (REPOANCHOR23, 2.3). Suppressible through DL_EXCEPTIONS (rule id, dataset key, table, field, property) and `dl:ok`.
   No extraction fact is needed. Called only by DRagLint.V151.Dispatch (INT adds the lane). }
 
 interface
@@ -110,6 +112,10 @@ type
     /// <returns>Findings; nil when none, when no repository is configured or readable, or when the project has no form.</returns>
     /// <remarks>
     /// Reads the index and the repository read-only. Unresolved or conflicting tables and unknown fields are skipped, never guessed.
+    /// repo-field-unused and repo-constraint-without-message anchor on the .dfm line of the first dataset that names their table
+    /// (UpdateOptions.UpdateTableName, else TableName, else the object line), else on the first field / grid column bound to it, and
+    /// name the repository file in the message; line 1 of the repository file, with the reason in the message, only when no form
+    /// line is known for the table.
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.Dispatch.BuildLanes (DRagLint.V151.Dispatch.pas)</para>
     /// <para>Calls: Default, DRagLint.V151.Api.TV151ProjectCtx.Wants, DRagLint.V164.RepoFacts.ILintRepoFacts.RepoFile, DRagLint.V164.RepoFacts.LintRepoFactsOf, DRagLint.V164.RepoFacts.RepoFormsOf, DRagLint.V165.REPO.Ext2.CheckConstraints, DRagLint.V165.REPO.Ext2.CheckForm, DRagLint.V165.REPO.Ext2.CheckUnused, System.Generics.Collections.TDictionary.Create/0, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.ToArray</para>
@@ -169,6 +175,8 @@ const
   PROP_FIELD_EDIT = 'EditFormat';
   PROP_COLUMN_DISPLAY = 'Properties.DisplayFormat';
   PROP_COLUMN_EDIT = 'Properties.EditFormat';
+  PROP_UPDATE_TABLE = 'UpdateOptions.UpdateTableName';
+  PROP_TABLE_NAME = 'TableName';
 
 type
   { Everything one form pass needs. }
@@ -177,6 +185,12 @@ type
     Form: IRepoForm;
     Found: TList<TLintFinding>;
     Want: array[0..6] of Boolean;
+    { Upper-case table -> a finding positioned on the dataset that names that table in a .dfm (REPOANCHOR23); the
+      repository-only rules A17 / A19 anchor there instead of on the binary repository file. First dataset wins. }
+    Anchors: TDictionary<string, TLintFinding>;
+    { Upper-case table -> a finding on the first field / grid column bound to it, for a table no dataset of the forms
+      names (columns of views wired in another module). Used only when Anchors has no entry. }
+    BoundAnchors: TDictionary<string, TLintFinding>;
   end;
 
 class procedure TV165RepoExt2Rules.Catalog(const ADecls: TList<TV151RuleDecl>);
@@ -190,7 +204,7 @@ begin
   ADecls.Add(V151Rule(RULE_DISPLAYFORMAT_DRIFT, CATEGORY, SEVERITY,
     'DisplayFormat / EditFormat of a field or grid column differs from the field repository', False));
   ADecls.Add(V151Rule(RULE_VISIBLE_DRIFT, CATEGORY, SEVERITY,
-    'Visible of a field or grid column disagrees with the VISIBLE flag of the field repository', False));
+    'Visible of a field or grid column disagrees with the VISIBLE flag of the field repository', True));  // ON since 2.3: RULEON23 sample 20/20 TP on ORM3
   ADecls.Add(V151Rule(RULE_FIELD_UNUSED, CATEGORY, SEVERITY,
     'Field repository field that no control, grid column, lookup, persistent field or code of the project uses', False));
   ADecls.Add(V151Rule(RULE_CONSTRAINT_NO_MESSAGE, CATEGORY, SEVERITY,
@@ -439,6 +453,30 @@ begin
       [pFact.EnumType, Length(VMembers), Length(VRows), pKey.Table, pKey.Field])));
 end;
 
+{ Records where the table of pKey is declared in source. First choice: the UpdateTableName (else TableName, else object)
+  line of the dataset pKey names in this form. Second choice, kept only until a dataset is found: the object line of pComp
+  itself, the field or grid column bound to the table (a column of a view wired in another module has no dataset here). }
+procedure NoteAnchor(const pPass: TPass; const pComp: TRepoDfmComponent; const pKey: TRepoKey);
+var
+  VComp: TRepoDfmComponent;
+  VTable: string;
+begin
+  VTable := UpperCase(pKey.Table);
+  if pPass.Anchors.ContainsKey(VTable) then
+    Exit;
+  if pKey.Dataset <> '' then
+    for VComp in pPass.Form.Components do
+      if SameText(VComp.Name, pKey.Dataset) and (VComp.Line > 0) then
+      begin
+        pPass.Anchors.Add(VTable, MakeFinding('', pPass.Form, VComp,
+          if VComp.Value(PROP_UPDATE_TABLE) <> '' then PROP_UPDATE_TABLE else PROP_TABLE_NAME, ''));
+        pPass.BoundAnchors.Remove(VTable);
+        Exit;
+      end;
+  if (pComp.Line > 0) and not pPass.BoundAnchors.ContainsKey(VTable) then
+    pPass.BoundAnchors.Add(VTable, MakeFinding('', pPass.Form, pComp, '', ''));
+end;
+
 procedure CheckForm(const pPass: TPass; const pStore: ISymbolStore; const pEnumDone: TDictionary<string, Boolean>;
   const pTouched, pDeclared: TDictionary<string, Boolean>);
 var
@@ -453,6 +491,7 @@ begin
     if not FieldFact(pPass, VComp, VKey, VFact) then
       Continue;
     pTouched.AddOrSetValue(UpperCase(VKey.Table), True);
+    NoteAnchor(pPass, VComp, VKey);
     if VComp.Role = rdrField then
       pDeclared.AddOrSetValue(UpperCase(VKey.Table + KEY_SEP + VKey.Field), True);
     if pPass.Want[2] then
@@ -469,13 +508,23 @@ end;
 
 { ---- A17 / A19: repository only ---- }
 
-function RepoFinding(const pRule, pRepoFile, pMessage: string): TLintFinding;
+{ A17 / A19 finding about pTable: on the source line that declares the table (NoteAnchor: dataset, else the first bound
+  field / column), the repository file named in the message; only when no source line is known, on line 1 of the
+  repository file, with that reason. }
+function RepoFinding(const pPass: TPass; const pRule, pRepoFile, pTable, pMessage: string): TLintFinding;
 begin
+  if pPass.Anchors.TryGetValue(UpperCase(pTable), Result) or pPass.BoundAnchors.TryGetValue(UpperCase(pTable), Result) then
+  begin
+    Result.RuleId := pRule;
+    Result.Message := Format('%s (field repository %s)', [pMessage, ExtractFileName(pRepoFile)]);
+    Exit;
+  end;
   Result := Default(TLintFinding);
   Result.RuleId := pRule;
   Result.FilePath := pRepoFile;
   Result.Severity := SEVERITY;
-  Result.Message := pMessage;
+  Result.Message := Format('%s; no form line of the project names or binds %s, so the finding sits on the field repository',
+    [pMessage, pTable]);
   Result.StartLine := 1;
   Result.EndLine := 1;
   Result.StartCol := 1;
@@ -538,7 +587,7 @@ begin
         Continue;
       if (FieldUseKinds(IndexConnection(pStore), VFact.Field) <> []) or Silenced(pPass.Facts, RULE_FIELD_UNUSED, '', VFact.Table, VFact.Field, '') then
         Continue;
-      pPass.Found.Add(RepoFinding(RULE_FIELD_UNUSED, pRepoFile,
+      pPass.Found.Add(RepoFinding(pPass, RULE_FIELD_UNUSED, pRepoFile, VFact.Table,
         Format('%s.%s is in the field repository but no control, grid column, lookup, persistent field or code of the project uses it',
           [VFact.Table, VFact.Field])));
     end;
@@ -574,7 +623,7 @@ begin
       VTable := VQuery.Fields[1].AsString;
       VKind := VQuery.Fields[2].AsString;
       if pTouched.ContainsKey(UpperCase(VTable)) and not Silenced(pPass.Facts, RULE_CONSTRAINT_NO_MESSAGE, '', VTable, '', VName) then
-        pPass.Found.Add(RepoFinding(RULE_CONSTRAINT_NO_MESSAGE, pRepoFile,
+        pPass.Found.Add(RepoFinding(pPass, RULE_CONSTRAINT_NO_MESSAGE, pRepoFile, VTable,
           Format('%s constraint %s of %s has no DL_ERROR_MESSAGES row; the user sees the raw database error', [VKind, VName, VTable])));
       VQuery.Next;
     end;
@@ -616,6 +665,8 @@ begin
   VEnumDone := TDictionary<string, Boolean>.Create;
   VTouched := TDictionary<string, Boolean>.Create;
   VDeclared := TDictionary<string, Boolean>.Create;
+  VPass.Anchors := TDictionary<string, TLintFinding>.Create;
+  VPass.BoundAnchors := TDictionary<string, TLintFinding>.Create;
   try
     for VForm in VForms do
     begin
@@ -628,6 +679,8 @@ begin
       CheckConstraints(VPass, VPass.Facts.RepoFile, VTouched);
     Result := VPass.Found.ToArray;
   finally
+    VPass.BoundAnchors.Free;
+    VPass.Anchors.Free;
     VDeclared.Free;
     VTouched.Free;
     VEnumDone.Free;

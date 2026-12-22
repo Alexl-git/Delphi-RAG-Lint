@@ -228,7 +228,7 @@ const
     * parser: ref-gap G6, a member read off a call-rooted receiver (H.Names().FLeaf)
       now emits a refs row (Parser.Delphi13.IsCallRootedReceiver, complement of G5),
       so ref_types, member_accesses and call_edges grow for those shapes. Guards
-      DLTester twin of run_ref_type_helpers (retired 2.2), run_facts_ref_types. The resolver code is unchanged. }
+      DLTester twins TDLT220psf22fRefTypeHelpersTest (run_ref_type_helpers, retired 2.2) and DLT.T2e2.FactsRefTypes (run_facts_ref_types, retired 1.70). The resolver code is unchanged. }
   { 1.32.0 -> 1.33.0 (2026-11-07, 1.46, lane/146-int -- ONE bump for the wave, over 1.45 which never deployed):
     * grammar b12b539: a final `external L name '...'` with no `;` parses (E-SHLOBJ-PARSE, lane b2).
     * parser: refs for `inherited X`, property specifiers (property-spec), `for .. in` iterators, record-constant
@@ -4596,7 +4596,7 @@ function CanBeCallTarget(AKind: TSymbolKind): Boolean;
 /// <returns>True for 'intrinsic' and 'namespace', compared case-insensitively; False for '' and every other kind.</returns>
 /// <remarks>Pure. A reader that treats external_target as a library routine (a callers list, a library-symbol
 /// count, a library lookup) asks this first. Keep ExternalRoutineOnlySql in step.</remarks>
-function ExternalKindIsNoRoutine(const AKind: string): Boolean;
+function ExternalKindIsNoRoutine(const AKind: string): Boolean;  // dl:ok unused-public-symbol@ebf7 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box tests can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>2.2 EXTRNREAD: the SQL predicate a reader that means "a library routine or member" adds over the refs
 /// alias ARefAlias -- `(<alias>.external_kind IS NULL OR <alias>.external_kind NOT IN ('intrinsic', 'namespace'))`.</summary>

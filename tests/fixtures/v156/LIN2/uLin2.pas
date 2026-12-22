@@ -1,6 +1,6 @@
 unit uLin2;
 
-{ Fixture of tests\autotest\run_v156_LIN2.ps1 (1.56 lane LIN-2: read-dfm marks derived fields; SPEC-LIN 3.1, 3.3).
+{ Fixture of retired runner run_v156_LIN2 (1.56 lane LIN-2: read-dfm marks derived fields; SPEC-LIN 3.1, 3.3).
   Never compiled: it is indexed and read by `repo read-dfm`.
   TOTAL  derived direct: QTY, PRICE (home table ORDERS) and CUSTOMERS.DISCOUNT -> one DL_FIELD_INPUTS row
   NET    derived direct from the home table only -> no DL_FIELD_INPUTS row

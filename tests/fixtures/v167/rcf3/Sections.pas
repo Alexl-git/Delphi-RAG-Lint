@@ -1,6 +1,6 @@
 unit Sections;
 
-{ consecutive-declaration-section fixture (PLAN-RULES-167 F3.1). Expected findings: see run_v167_RCF3.ps1 }
+{ consecutive-declaration-section fixture (PLAN-RULES-167 F3.1). Expected findings: see retired runner run_v167_RCF3 }
 
 interface
 

@@ -28,3 +28,189 @@ autotest__run_deployed_engine_stage_guard	F CONTROL: worktree with the build alr
 autotest__run_deployed_engine_stage_guard	G1 the build folder's drag-lint.json is NOT staged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
 autotest__run_deployed_engine_stage_guard	G2 worktree restage: exe replaced, dll-win64 manifest bytes unchanged	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
 autotest__run_deployed_engine_stage_guard	D prepare_battery.ps1 calls the stage	TDLT220psfhelpDeployedEngineStageGuardTest.DeployedStageCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	harvest lib present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Get-HelpVerbList sees a planted verb line and not a continuation	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Get-CaptionKey folds && and ...	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch accepts a doc prefix of a live caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	Test-CaptionKeyMatch rejects an unrelated key	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	live captions harvested (>= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	a real caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	an invented caption is absent	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	a Reports catalog caption is present	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	a Cmd152 command-unit caption is present (Cmd.FixMarker)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	and they are not main-menu captions (-ExcludeDialogButtons)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	menu items assigned with .Caption := still are (control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: a TMenuItem caption stays a menu caption (positive control)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: TButton (multi-var decl), TBitBtn (inline var) and TSpeedButton (.Create) captions are dialog buttons	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	synthetic: and none of them is a menu caption	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	docs-sync no longer defines its own Get-CaptionKey	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	docs-sync dot-sources the lib	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	featuregen dump-live succeeds	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	both harvests are non-trivial (verbs >= 20, captions >= 40)	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	help verbs: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_docs_surface_harvest_lib	menu captions: PowerShell lib == featuregen port	TDLT220psfhelpDocsSurfaceHarvestLibTest.HarvestLibCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_find_callers_callback_reach is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_generate_test_stub_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_hover_bundle_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lint_project_scope_active_config_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_query_callers_shared_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_text_query_adhoc_db is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_resolution_kind is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_full_rules_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_schema is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_remove_unused_imports_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lintall_json_stdout_clean is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_json_stdout_parses_on_stale_index is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_missing_uses_code_action_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_busy_beat_guard names the load failure (0xC000007B or 0xC0000135) when the exe cannot start	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_config_defaults_source_named is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_config_rule_key_scope is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_context_type_surface is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_convert_apply_backup_set is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_dpr_uses_ignores_comments is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_enum_bare_read_scoped is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_enum_read_inside_with is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_enum_scoped_decline is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_exception_class_naming is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_exception_unit_writer is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_implicit_self_inherited_cross_unit is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_index_halfread_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lint_duplicate_global_decl is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lint_global_only_uses_edge is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lint_rule_narrows_checkers is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lint_uses_global_census is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lint_walk_scope_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lintall_infers_project_for_unit_not_in_dpr is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lintall_rule_enables is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_c15_server_fixes_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_c9_preprocess_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_loose_open_scaling_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_semantic_tokens_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_lsp_semantic_tokens_lone_cr_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_menu_drift_app is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_menu_tree_dxbar is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_menu_tree_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_menu_tree_tests is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_ownroots_default_note is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_repo_ownroots_tracked is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_serve_multidb_warning_guard is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_unit_missing_from_uses is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_unit_usage_degrades is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_unused_unit_enum_values is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_unused_unit_helpers is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_usages_field_access is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_wiki_blocks is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	run_with_hiding_rule is retired with frozen labels, not lost	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	at least one listed guard still runs (all retired: delete this runner)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_exe_start_hint_guard	helper: ordinary exit code gives no hint (negative control)	TDLT220psfhelpExeStartHintGuardTest.ExeStartHintCheck	exe	auto 1.00
+autotest__run_engine_hold	with nothing set, --status reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	ide-release exits 0	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the hold is then observable	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and it reports a plausible remaining time	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the sentinel actually exists on disk	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	it is under %LOCALAPPDATA%, not %TEMP%	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	--resume exits 0	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and the hold is gone	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the sentinel file is removed too	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	clearing a hold that does not exist is a success	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an UNPARSEABLE sentinel reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an EMPTY sentinel reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an EXPIRED sentinel reports NOT held	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and the expired sentinel is tidied away	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	negative control: --status can still report TRUE	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	an absurd --seconds is clamped to an hour, not honoured	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	runtime output does not claim a status tick	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	runtime output names the refusal and the killer	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the --help line for ide-release exists	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	--help does not claim a status tick	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	--help says the plugin will not respawn, and who does the killing	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	README.md: the ide-release description was found	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	README.md: does not overstate the verb as 'stop its/their children'	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	README.md: says the plugin will not respawn	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\AI-USAGE.md: the ide-release description was found	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\AI-USAGE.md: does not overstate the verb as 'stop its/their children'	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\AI-USAGE.md: says the plugin will not respawn	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\wiki\ide-release.md: the ide-release description was found	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\wiki\ide-release.md: does not overstate the verb as 'stop its/their children'	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	docs\wiki\ide-release.md: says the plugin will not respawn	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	positive control: the OLD wording is rejected	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	positive control: text missing "respawn" is rejected	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	positive control: correct text still passes both	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the recovery script is present	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	the recovery finished rather than hanging	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	it staged the file once the lock was released	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	and it said the target was locked rather than failing silently	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_engine_hold	it did not try to launch a fresh file that is not an executable image	TDLT220psfhelpEngineHoldGuardTest.EngineHoldCheck	exe	auto 1.00
+autotest__run_exe_freshness	CLI .dproj present	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	search-path parse reads EVERY build configuration, not just the first (K5)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	source dirs read from the .dproj search path	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	newest source file located	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	a RunnerDefaultExe.ps1 call is an exe site naming this tree's dll-win64 exe (1.66 TAILS166)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	CONTROL: a RunnerDefaultExe.ps1 call inside a comment is not a site	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	a # inside a STRING LITERAL does not hide a following exe literal (K11)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	a # that really does start a comment still hides the rest of the line (K11)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	code before a trailing comment counts, the comment after it does not (K11)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	a line marked "# exe-freshness: absent" yields an EXEMPT literal (B-33 #6)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	the marker inside a STRING does not exempt (positive control, B-33 #6)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	the marker exempts its own line only, not the next one (positive control, B-33 #6)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	a rooted literal in the MAIN checkout resolves to THIS checkout's copy from a worktree (W1)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	CONTROL: a sibling directory sharing the main root as a PREFIX is not remapped (W1)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	CONTROL: in the main checkout itself (no main root) a rooted literal is unchanged (W1)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	runners enumerated	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	run from a worktree, no resolved target lies in the MAIN checkout (W1)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	runners resolve at least one exe target	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	the battery starts every runner with the REPO ROOT as CWD (what makes a bare relative exe literal resolve here) (K10)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	at least 70% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	every extracted exe literal resolves to a concrete path	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	src\cli\Win64\Debug\drag-lint.exe is not older than the newest source file	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	third_party\dll-win64\drag-lint.exe is not older than the newest source file	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	src\cli\Win64\Debug\drag-lint.exe exists (canonical build output)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_exe_freshness	third_party\dll-win64\drag-lint.exe exists (canonical build output)	TDLT220psfhelpExeFreshnessGuardTest.ExeFreshnessCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	full folder passes	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	exe alone FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	message names tree-sitter and sqlite3	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	full copy minus tree-sitter DLLs FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	missing exe FAILS	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	-RequireConfig: folder without drag-lint.json FAILS (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	-RequireConfig: folder with drag-lint.json passes	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	Assert-EngineCompanions -RequireConfig: exits non-zero without the config	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	exe alone: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	no tree-sitter: exit non-zero, loud, does not continue	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	full copy: exit 0 and continues	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	returns the copied exe path	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	copies DLLs, tool exes, castlib	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	copies rules\	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	skips *.bak*	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	copy passes the companion check	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 default copy runs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 default copy has NO drag-lint.json (the planted manifest stays behind)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 ... and still has the exe + companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 positive control: -IncludeManifest <a manifest the caller wrote> puts THAT file beside the copy	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 -IncludeManifest naming the SOURCE folder's own drag-lint.json is refused	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	M5 -IncludeManifest naming a third_party\dll-win*\drag-lint.json is refused	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	SEM_FAILCRITICALERRORS set	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	SEM_NOOPENFILEERRORBOX set	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	stage-engine exit 0	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	stale drag-lint-config.exe refreshed	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	newer deployed drag_lint_graph.exe NOT downgraded	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	drag-lint.exe itself staged	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	stale drag-lint-config.exe refreshed from src\config\Win64\<Config> by default (no -ToolsSourceDir)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	build_draglint_win64.bat stages the engine through stage-engine.ps1 (tool refresh rides on it)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	scanner flags a synthetic exe-alone copy (positive control)	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	scanner accepts exe + dll copy	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	no script copies drag-lint.exe without DLLs	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	prepare_battery asserts companions + has -KeepDeployedExe	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	run_docs_sync_guard validates -Exe companions	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\HermeticEngine.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\DefaultEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\FreshEngineExe.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_engine_companion_dlls_guard	lib\EngineCompanions.ps1 switches on no-popup mode	TDLT220psfhelpEngineCompanionDllsGuardTest.CompanionDllsCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	A cyclefix -Exe defaults fall back both ways	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B registry guard carries the fallback block	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B neither engine: GUARD BROKEN naming both paths, exit 1	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B only Debug build: it is chosen	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00
+autotest__run_default_engine_fallback_guard	B both present: deployed wins	TDLT220psfhelpDefaultEngineFallbackGuardTest.DefaultEngineCheck	none	auto 1.00

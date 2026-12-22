@@ -48,7 +48,7 @@ const
   CIdNone = 5;
   CIdBoth = 6;
   CIdUnknown = 7;
-  CExpectedTools = 44;  // 2.2 INT22: +datamodule_split_preview (D09); INT21: live tools/list count (id text "28" kept for the parity labels); 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st; 2.1: the 7 of DRagLint.MCP.CliTools
+  CExpectedTools = 45;  // 2.3 SMALL23A: lsp_stats is the 45th (the pin read 43 while the engine already listed 44: datamodule_split_plan / _preview); INT21: live tools/list count (id text "28" kept for the parity labels); 1.52: check_init is the 20th tool; 1.69: shortest_path is the 21st; 2.1: the 7 of DRagLint.MCP.CliTools
 
 /// <summary>The `count` member of a facts answer (0 when the text is not a JSON object).</summary>
 function FactsCount(const pText: string): Integer;

@@ -1,6 +1,6 @@
 unit System.SysUtils;
 
-{ Fixture of tests\autotest\run_v156_FA1.ps1 (1.56 lane FA-1): a stand-in for the Delphi 13 RTL
+{ Fixture of DLTester twin DLT.T2j1.Fa (1.56 lane FA-1): a stand-in for the Delphi 13 RTL
   unit, which declares these routines with the noreturn directive. Index-only. }
 
 interface

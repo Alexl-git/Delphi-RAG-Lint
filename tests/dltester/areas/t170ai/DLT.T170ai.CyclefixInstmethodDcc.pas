@@ -1,7 +1,7 @@
 unit DLT.T170ai.CyclefixInstmethodDcc;
 
 /// <summary>Twin of run_cyclefix_instmethod_dcc.ps1 (plan B2, R2m, lane W6-cyc4): the member hand-over plan that carries INSTANCE methods as
-/// interface methods is planned, followed (tools\follow-cycle-plan.ps1), COMPILED, and the program behaves exactly as before, virtual dispatch
+/// interface methods is planned, followed (native DLT.T170ag.Follow), COMPILED, and the program behaves exactly as before, virtual dispatch
 /// included (a descendant overrides Reset; after the cut the consumer calls Reset through the extracted interface); a positive control takes
 /// `procedure Reset` out of the leaf interface and the build must then fail.</summary>
 /// <remarks>Check for check with the runner (9 checks: 0..6, pc0, pc1). Fixture tests\fixtures\cyclefix\instmethod copied twice into a
@@ -43,6 +43,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
+  DLT.T170ag.Follow,
   DLT.T4e6.Common,
   DLT.T170ai.Common;
 
@@ -105,8 +106,7 @@ begin
       TFile.WriteAllBytes(PlanFile, TEncoding.UTF8.GetBytes(PlanRes.Out));
       FRec.Add(C_2, (PlanRes.Code = 0) and PlanRes.Out.Contains('by **member hand-over through an extracted interface**') and PlanRes.Out.Contains(RESET_LINE),
         'exit=' + PlanRes.Code.ToString);
-      var Fo: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\follow-cycle-plan.ps1'), '-PlanFile', PlanFile, '-Cycle',
-        '1', '-Root', Work], Fx.Work);
+      var Fo: TDLProcResult:= TCycleFollow.RunAsProc(PlanFile, 1, Work);
       FRec.Add(C_3, Fo.ExitCode = 0, OneLine(Fo.Both));
       var Db2: string:= Fx.P('after.sqlite');
       Fx.Run(['index', '--project', Wd, '--db', Db2]);

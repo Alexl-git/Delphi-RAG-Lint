@@ -10,9 +10,12 @@ come in later slices. Status experimental: the verb, its counts and the sidecar 
 drag-lint typefacts --project <x.dproj|x.dpr> --db <db>                 # ask the doubtful sites, store the facts
 drag-lint typefacts --project <x.dproj> --db <db> --dry-run              # list the sites, start nothing
 drag-lint typefacts --project <x.dproj> --db <db> --sites all --max-sites 2000   # measurement only
+drag-lint typefacts --project <x.dproj> --db <db> --sites-file <list.txt>   # ask exactly the listed sites
 ```
 
 ## What is asked
+
+`--sites-file <list.txt>` (2.3) replaces the choice from the index: one `file:line:col` per line (1-based, the path may hold a drive colon), blank lines skipped, repeated lines asked once. It exists so a measurement can ask DelphiLSP exactly the sites a resolver change touched. A line that is not `file:line:col`, names a missing file, a unit that is not a member of the project, a line or column outside the file, or a position with no identifier is refused before DelphiLSP starts (exit 2, the list line and the reason named, no sidecar written). It cannot be combined with `--sites`.
 
 Only units of the project itself: the `.dproj`'s `DCCReference` units and main source, or the `.dpr` and its `in`
 units. Third-party and library units are never asked. `--sites doubtful` (default) chooses the `call` and

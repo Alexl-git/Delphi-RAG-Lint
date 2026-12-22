@@ -103,10 +103,10 @@ begin
       'dcc64 -B -Q -E"' + OutDir + '" -N0"' + Dcu + '" -U"' + StubDir + '" FixCommandTests.dpr', 'echo BUILD_EXITCODE=%ERRORLEVEL%']);
     if not B.Both.Contains('BUILD_EXITCODE=0') then
     begin
-      Check('positive control: the stub (old behaviour) fails the test (stub build failed: ' + B.Both.Substring(Max(0, Length(B.Both) - 300)) + ')', False);
+      Check('positive control: the stub (old behaviour) fails the test (stub build failed: ' + B.Both.Substring(Max(0, Length(B.Both) - 300)) + ')', False);  // dl:ok large-magic-number@08f7 -- test code: size/timeout literal used once in this check, a named constant adds nothing
       Exit;
     end;
-    var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(OutDir, 'FixCommandTests.exe'), [], OutDir, 120000);
+    var R: TDLProcResult:= TDLProcess.Run(TPath.Combine(OutDir, 'FixCommandTests.exe'), [], OutDir, 120000);  // dl:ok large-magic-number@040e -- test code: size/timeout literal used once in this check, a named constant adds nothing
     Check('positive control: the stub (old behaviour) fails the test', R.ExitCode <> 0);
   finally
     Fx.Free;

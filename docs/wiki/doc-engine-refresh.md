@@ -24,6 +24,17 @@ Why the split: on a large application (measured for 1.60) 10 of 10 sampled `doc-
 were stale engine blocks and none came from a code change, so the warning
 drowned the findings a person has to act on.
 
+### Library calls the project index cannot render (2.3)
+
+A `Calls:` entry for a library routine (`System.Generics.Collections.TList.Create/0`,
+`System.SysUtils.SameText/2`) is not drift when the body still names it: a call, member access or read of
+that member inside the routine whose external target is that routine, or has none and the platform
+library (`--library-db` or the manifest) declares it. The fresh render of a project index cannot list such
+a callee, so before 2.3 the block read as stale with `names facts in unit(s) this index does not hold`
+(3,217 of 4,010 findings on drag-lint itself; 965 remain, mostly an indexer `GetItem` or a for-in enumerator the body never names). A library entry the body no longer names, a name the
+library does not declare, or a unit neither index holds still reports.
+`lint <file> --rule doc-engine-refresh` now runs the rule (before 2.3 it needed `--project-rules` and answered 0).
+
 ## Clearing it
 
 ```

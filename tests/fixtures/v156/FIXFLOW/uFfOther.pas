@@ -1,6 +1,6 @@
 unit uFfOther;
 
-{ Fixture of tests\autotest\run_v156_FIXFLOW.ps1 (1.56 lane FIX-FLOW): the noreturn callee lives
+{ Fixture of DLTester twin DLT.T2k1.Flow (1.56 lane FIX-FLOW): the noreturn callee lives
   in ANOTHER unit than its caller, directive on the interface declaration only. }
 
 interface

@@ -160,7 +160,7 @@ begin
   SI.hStdError := NulErr;
   CmdLine := '"' + pExe + '" ' + pArgs;
   UniqueString(CmdLine);
-  Ok := CreateProcess(nil, PChar(CmdLine), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil, SI, PI);
+  Ok := CreateProcess(nil, PChar(CmdLine), nil, nil, True, CREATE_NO_WINDOW or CREATE_SUSPENDED, nil, nil, SI, PI);  // dl:ok taint-command-injection@0810 -- REVIEWED 2026-12-21 FP: no shell; only caller passes serve --db + QuoteArg(path); source is own ParamStr (RPCTAINT23)
   CloseHandle(InRead);
   CloseHandle(OutWrite);
   if NulErr <> INVALID_HANDLE_VALUE then

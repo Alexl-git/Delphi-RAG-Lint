@@ -11022,6 +11022,7 @@ begin
       [C.Overrides, C.Implements, C.ClassRefArgs, C.Delegates, C.NoBase, C.External, C.NoImpl, C.Generic, C.Indirect, C.Stale,
        C.Unread, ResolveSecs(T0)]));
   finally
+    SourceShaClear; { 2.3 SHA2X23: the chain's last consumer (indirect edges) is done }
     QE.Free;
     Res.Free;
   end;
@@ -28065,6 +28066,7 @@ begin
   TReadCandidates:= 0;
   TReadBound     := 0;
   Streamed:= 0;
+  SourceShaClear; { 2.3 SHA2X23: a new calls -> dispatch -> indirect chain; the three resolvers share one hash per call-site file }
   Resolver:= TCallResolver.Create(Self, AExtraStores); // prepare name/scope maps ONCE
   except
     FConn.Rollback;

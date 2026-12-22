@@ -1,0 +1,41 @@
+# autotest__run_engine_companion_dlls_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP5\scratch\run_engine_companion_dlls_guard-base.log
+full folder passes	static+runtime	1	
+exe alone FAILS (positive control)	static+runtime	1	
+message names tree-sitter and sqlite3	static+runtime	1	
+full copy minus tree-sitter DLLs FAILS (positive control)	static+runtime	1	
+missing exe FAILS	static+runtime	1	
+no -RequireConfig: folder without drag-lint.json still passes (old behaviour kept)	static+runtime	1	
+-RequireConfig: folder without drag-lint.json FAILS (positive control)	static+runtime	1	
+-RequireConfig: folder with drag-lint.json passes	static+runtime	1	
+Assert-EngineCompanions -RequireConfig: exits non-zero without the config	static+runtime	1	
+exe alone: exit non-zero, loud, does not continue	static+runtime	1	
+no tree-sitter: exit non-zero, loud, does not continue	static+runtime	1	
+full copy: exit 0 and continues	static+runtime	1	
+returns the copied exe path	static+runtime	1	
+copies DLLs, tool exes, castlib	static+runtime	1	
+copies rules\	static+runtime	1	
+skips *.bak*	static+runtime	1	
+copy passes the companion check	static+runtime	1	
+M5 default copy runs	static+runtime	1	
+M5 default copy has NO drag-lint.json (the planted manifest stays behind)	static+runtime	1	
+M5 ... and still has the exe + companions	static+runtime	1	
+M5 positive control: -IncludeManifest <a manifest the caller wrote> puts THAT file beside the copy	static+runtime	1	
+M5 -IncludeManifest naming the SOURCE folder's own drag-lint.json is refused	static+runtime	1	
+M5 -IncludeManifest naming a third_party\dll-win*\drag-lint.json is refused	static+runtime	1	
+SEM_FAILCRITICALERRORS set	static+runtime	1	
+SEM_NOOPENFILEERRORBOX set	static+runtime	1	
+stage-engine exit 0	static+runtime	1	
+stale drag-lint-config.exe refreshed	static+runtime	1	
+newer deployed drag_lint_graph.exe NOT downgraded	static+runtime	1	
+drag-lint.exe itself staged	static+runtime	1	
+stale drag-lint-config.exe refreshed from src\config\Win64\<Config> by default (no -ToolsSourceDir)	static+runtime	1	
+build_draglint_win64.bat stages the engine through stage-engine.ps1 (tool refresh rides on it)	static+runtime	1	
+scanner flags a synthetic exe-alone copy (positive control)	static+runtime	1	
+scanner accepts exe + dll copy	static+runtime	1	
+no script copies drag-lint.exe without DLLs	static+runtime	1	
+prepare_battery asserts companions + has -KeepDeployedExe	static+runtime	1	
+run_docs_sync_guard validates -Exe companions	static+runtime	1	
+lib\HermeticEngine.ps1 switches on no-popup mode	static+runtime	1	
+lib\DefaultEngineExe.ps1 switches on no-popup mode	static+runtime	1	
+lib\FreshEngineExe.ps1 switches on no-popup mode	static+runtime	1	
+lib\EngineCompanions.ps1 switches on no-popup mode	static+runtime	1	

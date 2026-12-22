@@ -43,6 +43,8 @@ type
     [Test] procedure RepoP3Red;
     /// <summary>P6: every DELETED runner is gone, kept its labels and has an exe-mode AGREE row.</summary>
     [Test] procedure RepoP6Agree;
+    /// <summary>P9: AGREE.tsv holds no duplicate runner key.</summary>
+    [Test] procedure RepoP9AgreeUnique;
     /// <summary>P7: tests\ holds no more .ps1 files than PS-COUNT.txt.</summary>
     [Test] procedure RepoP7Ratchet;
     /// <summary>P8: no partial word on a DELETED runner's rows.</summary>
@@ -93,6 +95,10 @@ type
     [Test] procedure P6SameKnownRedAgrees;
     /// <summary>P6 RED: a DELETED runner whose .labels file is missing.</summary>
     [Test] procedure P6LabelsMissing;
+    /// <summary>P9 RED: a second AGREE row for the same key and mode.</summary>
+    [Test] procedure P9DuplicateAgreeKey;
+    /// <summary>P9 control: the same key in another mode is not a duplicate.</summary>
+    [Test] procedure P9SameKeyOtherModeIsFine;
     /// <summary>P7 RED: one .ps1 more than PS-COUNT.txt.</summary>
     [Test] procedure P7OneMorePs1;
     /// <summary>P7 RED: PS-COUNT.txt missing.</summary>
@@ -254,6 +260,12 @@ begin
   Assert.AreEqual('', Joined(V), 'P6:'#13#10 + Joined(V));
 end;
 
+procedure TDLParityRepoTest.RepoP9AgreeUnique;
+begin
+  var V: TArray<string>:= FChecker.CheckP9;
+  Assert.AreEqual('', Joined(V), 'P9:'#13#10 + Joined(V));
+end;
+
 procedure TDLParityRepoTest.RepoP7Ratchet;
 begin
   var V: TArray<string>:= FChecker.CheckP7;
@@ -314,6 +326,7 @@ begin
     Assert.AreEqual('', Joined(C.CheckP6), 'P6');
     Assert.AreEqual('', Joined(C.CheckP7), 'P7');
     Assert.AreEqual('', Joined(C.CheckP8), 'P8');
+    Assert.AreEqual('', Joined(C.CheckP9), 'P9');
   finally
     C.Free;
   end;
@@ -492,6 +505,28 @@ begin
   var C: TDLParityChecker:= Checker;
   try
     ExpectRed(C.CheckP7, 'PS-COUNT.txt', 'P7');
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TDLParitySelfTest.P9DuplicateAgreeKey;
+begin
+  Put('tests\dltester\parity\AGREE.tsv', KEY_GONE + #9'abc123'#9'PASS'#9'PASS'#9'exe' + #13#10 + KEY_GONE + #9'def456'#9'PASS'#9'PASS'#9'exe' + #13#10);
+  var C: TDLParityChecker:= Checker;
+  try
+    ExpectRed(C.CheckP9, KEY_GONE, 'P9');
+  finally
+    C.Free;
+  end;
+end;
+
+procedure TDLParitySelfTest.P9SameKeyOtherModeIsFine;
+begin
+  Put('tests\dltester\parity\AGREE.tsv', KEY_GONE + #9'abc123'#9'PASS'#9'PASS'#9'exe' + #13#10 + KEY_GONE + #9'abc123'#9'PASS'#9'PASS'#9'none' + #13#10);
+  var C: TDLParityChecker:= Checker;
+  try
+    Assert.AreEqual('', Joined(C.CheckP9), 'P9');
   finally
     C.Free;
   end;

@@ -183,6 +183,9 @@ type
     /// <summary>P8 no partial words: a DELETED runner's TWINNED row and the Mode / Note of its PARITY rows hold no PARTIAL, EDITOR-ONLY, UNTWINNED or NOT twinned.</summary>
     /// <returns>Violations.</returns>
     function CheckP8: TArray<string>;
+    /// <summary>P9 AGREE uniqueness: no two AGREE.tsv rows share the same runner key and mode (a merge union can append a second row for a key; the P6 lookup then silently accepts either).</summary>
+    /// <returns>Violations, one per duplicated key.</returns>
+    function CheckP9: TArray<string>;
     /// <summary>The runner keys in scope (those with a .labels file).</summary>
     property Keys: TArray<string> read FKeys;
   end;
@@ -190,6 +193,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.IOUtils,
   System.Types,
   System.StrUtils,
@@ -493,6 +497,25 @@ begin
     end;
     if not Ok then
       Result:= Result + [D.Area + ': DELETED ' + K + ' has no exe-mode AGREE.tsv row with PASS/PASS or the same KNOWN-RED on both sides'];
+  end;
+end;
+
+function TDLParityChecker.CheckP9: TArray<string>;
+begin
+  Result:= nil;
+  var Seen: TStringList:= TStringList.Create;
+  try
+    Seen.CaseSensitive:= False;
+    for var Fs: TArray<string> in TDLParity.ReadTsv(TPath.Combine(FRoot, DLP_AGREE_FILE)) do
+    begin
+      var Id: string:= Field(Fs, 0) + TAB + Field(Fs, COL_4);
+      if Seen.IndexOf(Id) >= 0 then
+        Result:= Result + ['AGREE.tsv: duplicate key ' + Field(Fs, 0) + ' (mode ' + Field(Fs, COL_4) + ')']
+      else
+        Seen.Add(Id);
+    end;
+  finally
+    Seen.Free;
   end;
 end;
 

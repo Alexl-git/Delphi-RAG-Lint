@@ -205,8 +205,10 @@ uses
 
 const
   { every symbol the templates name -> its unit (the TableTools / ORM3 runtime layout) }
-  DEFAULT_UNITS: array [0 .. 83] of array [0 .. 1] of string = (
+  DEFAULT_UNITS: array [0 .. 84] of array [0 .. 1] of string = (
     ('Format', 'System.SysUtils'), ('Exception', 'System.SysUtils'), ('Trim', 'System.SysUtils'),
+    { 2.3 ORMN15: region 5 refuses a nil interface }
+    ('EConvertError', 'System.SysUtils'),
     ('SysErrorMessage', 'System.SysUtils'), ('TEncoding', 'System.SysUtils'), ('TBytes', 'System.SysUtils'),
     ('StrToDate', 'System.SysUtils'), ('StrToTime', 'System.SysUtils'), ('StrToDateTime', 'System.SysUtils'),
     ('FormatSettings', 'System.SysUtils'), ('IntToStr', 'System.SysUtils'), ('Now', 'System.SysUtils'),

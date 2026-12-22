@@ -85,7 +85,7 @@ type
     /// '^key=value$' form, value as is (diaglist harness).</param>
     /// <returns>The map; the caller frees it.</returns>
     class function KeyValues(const pText: string; pLoose: Boolean): TDictionary<string, string>;
-    /// <summary>Runs tools\follow-cycle-plan.ps1 (the tool under test) in a spawned pwsh.</summary>
+    /// <summary>Follows the plan with the native port DLT.T170ag.Follow (no pwsh child).</summary>
     /// <param name="pPlanFile">Plan file (stdout of `cycles --plan`).</param>
     /// <param name="pCycle">Cycle number.</param>
     /// <param name="pRoot">Tree to edit.</param>
@@ -176,6 +176,7 @@ uses
   System.NetEncoding,
   System.RegularExpressions,
   DLT.Paths,
+  DLT.T170ag.Follow,
   DLT.T4e.Dcc;  // dl:ok uses-global-census@7525 -- REVIEWED 2026-12-08 DTEST4E-LINT: test twin: build helpers use t4e_rsvars / t4e_build_timeout_ms from DLT.T4e.Dcc by design, not a travels-together pair
 
 const
@@ -331,8 +332,7 @@ end;
 
 class function TT4e8.Follow(const pPlanFile: string; pCycle: Integer; const pRoot, pWork: string): TDLProcResult;
 begin
-  Result:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\follow-cycle-plan.ps1'), '-PlanFile', pPlanFile,
-    '-Cycle', pCycle.ToString, '-Root', pRoot], pWork);
+  Result:= TCycleFollow.RunAsProc(pPlanFile, pCycle, pRoot);
 end;
 
 class function TT4e8.Sha1(const pPath: string): string;

@@ -1,6 +1,6 @@
 unit SiteFar;
 
-{ Fixture of tests\autotest\run_v161_SITE2_depth.ps1: a unit unrelated to the edited one. }
+{ Fixture of DLTester twin DLT.T3s2.Site2Depth: a unit unrelated to the edited one. }
 
 interface
 

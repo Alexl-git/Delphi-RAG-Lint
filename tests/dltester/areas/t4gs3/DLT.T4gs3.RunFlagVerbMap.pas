@@ -11,7 +11,7 @@ unit DLT.T4gs3.RunFlagVerbMap;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-06 DTEST4G: DUnitX is resolved by the DLTester build search path; the lint DB is indexed with --library-db none
+  DUnitX.TestFramework,
   DLT.T2c4.Common;
 
 type

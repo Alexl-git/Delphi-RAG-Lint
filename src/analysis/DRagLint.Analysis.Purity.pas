@@ -37,12 +37,16 @@ type
   TEffectFlags = set of TEffectFlag;
 
   /// <summary>A routine's effect summary (spec 3.1): the set of flags plus the
-  /// 0-based ordinals of the parameters it writes through, and the FIRST
-  /// blocker recorded as a human-readable witness.</summary>
+  /// 0-based ordinals of the parameters it writes through, and ONE blocker
+  /// recorded as a human-readable witness: the first PROVEN write (global,
+  /// own field or parameter) once one exists, else the first blocker.</summary>
   /// <remarks>
   /// Invariants: <c>Params</c> is ascending and distinct; <c>Witness</c>
-  /// is set by the first <c>AddFlag</c>/<c>AddParam</c> that changes the summary
-  /// and never overwritten. A zero-initialised record is the bottom element
+  /// is set by the first <c>AddFlag</c>/<c>AddParam</c> that changes the summary;
+  /// a GAP witness (set by <c>efUnknown</c>, <c>WitnessIsGap</c>) is replaced once,
+  /// by the first <c>efGlobal</c> / <c>efSelfFields</c> / parameter witness, and a
+  /// proven witness is never overwritten (2.3 PURITYWIT23: a <c>'g,?'</c> summary
+  /// showed <c>'calls X (unbound)'</c> and hid the global write). A zero-initialised record is the bottom element
   /// (effect-free). Arity is NOT checked here -- the stage enforces
   /// <c>k &lt; ParamCount</c> before calling <c>AddParam</c>.
   /// <!-- drag-lint:auto BEGIN -->
@@ -54,6 +58,8 @@ type
     Flags  : TEffectFlags;
     Params : TArray<Integer>;
     Witness: string;
+    /// <summary>True while <c>Witness</c> came from an <c>efUnknown</c> blocker (a gap in the proof).</summary>
+    WitnessIsGap: Boolean;
     /// <summary>True when no flag is set and no parameter is written.</summary>
     /// <returns><c>(Flags = []) and (Length(Params) = 0)</c>.</returns>
     /// <remarks>
@@ -245,6 +251,21 @@ const
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function IsPurityAxiom(const AName: string): Boolean;
+
+/// <summary>TSFACTS23: whether a call that binds to no project routine is a fact-backed
+/// no-effect call -- a tree-sitter C import that only READS (the whole <c>ts_node_*</c> family
+/// takes its TSNode by value, plus <c>ts_tree_root_node</c>, <c>ts_tree_language</c>,
+/// <c>ts_parser_language</c> and the cursor getters), or <c>TMonitor.Enter</c> /
+/// <c>TMonitor.Exit</c>, a non-observable synchronisation (the lock word is not program state).</summary>
+/// <param name="AName">Bare callee name as written.</param>
+/// <param name="AReceiver">Receiver text as written ('' for a bare call).</param>
+/// <returns>True for a read-only tree-sitter import or a TMonitor Enter / Exit. A mutating import
+/// (<c>ts_tree_cursor_goto_*</c>, <c>ts_parser_parse*</c>, <c>ts_tree_delete</c>, ...) is False and
+/// stays an unbound <c>?</c> gap.</returns>
+/// <remarks>Case-insensitive. Consulted only for a call with no call edge, after the axiom test, so
+/// a project routine of the same name keeps its own summary. Changes stored purity rows on the next
+/// purity run (gaps drop); no extraction change.</remarks>
+function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
 
 /// <summary>Looks up the known effect summary of a compiler intrinsic that
 /// WRITES (spec 5.3, second table): <c>Inc</c>, <c>SetLength</c>, <c>Val</c>,
@@ -605,7 +626,11 @@ procedure TEffectSummary.AddFlag(AFlag: TEffectFlag; const AWitness: string; var
 begin
   if AFlag in Flags then Exit;
   Include(Flags, AFlag);
-  if Witness = '' then Witness:= AWitness;
+  if (Witness = '') or (WitnessIsGap and (AFlag in [efGlobal, efSelfFields])) then
+  begin
+    Witness:= AWitness;
+    WitnessIsGap:= AFlag = efUnknown;
+  end;
   AChanged:= True;
 end;
 
@@ -617,7 +642,11 @@ begin
   while (I < Length(Params)) and (Params[I] < AOrdinal) do Inc(I);
   if (I < Length(Params)) and (Params[I] = AOrdinal) then Exit;
   Insert(AOrdinal, Params, I);
-  if Witness = '' then Witness:= AWitness;
+  if (Witness = '') or WitnessIsGap then
+  begin
+    Witness:= AWitness;
+    WitnessIsGap:= False;
+  end;
   AChanged:= True;
 end;
 
@@ -628,6 +657,23 @@ begin
   for var Axiom in PURITY_AXIOMS do
     if SameText(AName, Axiom) then Exit(True);
   Result:= False;
+end;
+
+function IsReadOnlyFactCall(const AName, AReceiver: string): Boolean;
+const
+  TS_READ_PREFIX = 'ts_node_';
+  TS_READ_NAMES: array[0..6] of string = (
+    'ts_tree_root_node', 'ts_tree_language', 'ts_parser_language',
+    'ts_tree_cursor_current_node', 'ts_tree_cursor_current_field_name',
+    'ts_tree_cursor_current_field_id', 'ts_tree_cursor_current_depth');
+  MONITOR_TYPE = 'TMonitor';
+begin
+  if StartsText(TS_READ_PREFIX, AName) then Exit(True);
+  for var N in TS_READ_NAMES do
+    if SameText(AName, N) then Exit(True);
+  var Rcv: string:= Trim(AReceiver);
+  Result:= (SameText(AName, 'Enter') or SameText(AName, 'Exit'))
+           and (SameText(Rcv, MONITOR_TYPE) or EndsText('.' + MONITOR_TYPE, Rcv));
 end;
 
 function BuiltinSummary(const AName: string; out ASummary: TEffectSummary): Boolean;

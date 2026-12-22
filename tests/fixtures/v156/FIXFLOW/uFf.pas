@@ -1,6 +1,6 @@
 unit uFf;
 
-{ Fixture of tests\autotest\run_v156_FIXFLOW.ps1. A line marked FIRE must report the rule named
+{ Fixture of retired runner run_v156_FIXFLOW. A line marked FIRE must report the rule named
   after it; every other line must stay silent. }
 
 interface

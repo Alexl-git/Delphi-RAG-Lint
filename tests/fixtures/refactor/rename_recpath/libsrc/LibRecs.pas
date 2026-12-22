@@ -1,6 +1,6 @@
 unit LibRecs;
 
-// NOT part of the project: the miniature platform library of run_rename_recpath.ps1.
+// NOT part of the project: the miniature platform library of retired runner run_rename_recpath.
 
 interface
 

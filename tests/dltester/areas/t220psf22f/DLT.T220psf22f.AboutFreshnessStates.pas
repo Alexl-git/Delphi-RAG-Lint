@@ -38,7 +38,6 @@ uses
   System.Generics.Defaults,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.Process,
   DLT.T3s1.Common,
   DLT.T4fs16.H2Common;
 
@@ -105,7 +104,7 @@ begin
     if not TRegEx.IsMatch(Body, R[0]) then
     begin
       Result:= False;
-      pWhy:= pWhy + R[1] + '; ';
+      pWhy:= pWhy + R[1] + '; ';  // dl:ok concat-in-loop@127d -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
     end;
 end;
 

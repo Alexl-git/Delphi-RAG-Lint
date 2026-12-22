@@ -6,14 +6,18 @@
   "status": "experimental",
   "since": "2.2.0",
   "summary": "Where DL and DelphiLSP disagree: gaps by site kind, conflicts, and the trend per DL version",
-  "intro": "Experimental verb (2.2): compares the DelphiLSP answers typefacts stored with the index, no model and no DelphiLSP start. Reports the sites DL left unbound that the compiler resolved (grouped cast, generic, with, inline-var, chain, intrinsic, other, with counts and examples), the sites where DL and DelphiLSP name different declarations, and keeps the counts per project and DL version in the index (lsp_stats_trend) so a release shows whether DL closed gaps.",
+  "intro": "Experimental verb (2.2): compares the DelphiLSP answers typefacts stored with the index, no model and no DelphiLSP start. Reports the sites DL left unbound that the compiler resolved (grouped cast, generic, with, inline-var, chain, intrinsic, other, with counts and examples), the sites where DL and DelphiLSP name different declarations (built-in and namespace sites count as agreement; --library-db adds library-bound ones), and keeps the counts per project and DL version in the index (lsp_stats_trend) so a release shows whether DL closed gaps.",
   "wikiPage": "lsp-stats",
   "surfaces": [
+    {
+      "type": "mcp",
+      "tool": "lsp_stats"
+    },
     {
       "type": "cli",
       "verb": "lsp-stats",
       "example": "drag-lint lsp-stats --db <db>",
-      "usage": "drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--no-record] [--trend] [--json]",
+      "usage": "drag-lint lsp-stats --db PATH [--facts <file>] [--examples <n>] [--limit <n>] [--dl-version <label>] [--library-db <db>] [--no-record] [--trend] [--json]",
       "flags": [
         {
           "name": "--db",
@@ -34,6 +38,10 @@
         {
           "name": "--dl-version",
           "arg": "<label>"
+        },
+        {
+          "name": "--library-db",
+          "arg": "<db>"
         },
         {
           "name": "--no-record"
@@ -68,7 +76,7 @@
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "16ff6517cbc19b59a1ea8f727fa09cc50ce1afb418fa22a8e22cc31c43e1e190"
+    "build": "2.1.0",
+    "surfaceHash": "a7f9046e52f214c17f0d10c71df95b0f888c9ec00252fb83fe398b3eb201cd60"
   }
 }

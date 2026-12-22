@@ -1755,9 +1755,11 @@ begin
   end;
   { 1.67 (PARSE2 REQ-1): a 'call' ref with no edge whose refs.symbol_id is a TYPE is an identity-only
     hard cast -- `TMyEnum(I)` (enum-cast stream), `PDoubleBytes(AMemory)` (routine-local cast rung).
-    A cast runs nothing; BoundCall already treats a type target the same way. }
-  if (ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS) then Exit;
-  if IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines) then Exit;
+    A cast runs nothing; BoundCall already treats a type target the same way. Purity axioms,
+    unfollowed for-in members and read-only fact calls (2.3 TSFACTS23) score nothing either. }
+  if ((ARef.SymbolId > 0) and (SymbolById(ARef.SymbolId).Kind in CAST_KINDS))
+     or IsPurityAxiom(ARef.NameText) or UnfollowedForInSite(ARef, ALines)
+     or IsReadOnlyFactCall(ARef.NameText, ARef.ReceiverText) then Exit;
   if BuiltinSummary(ARef.NameText, B) then
   begin
     U:= Default(TCalleeUse);
@@ -2233,8 +2235,9 @@ begin
 end;
 
 { AIndex's summary rebuilt in WITNESS order -- local, then the uses that leave
-  the component in call order, then the in-component uses nearest a source --
-  and finally every use, so the flags are complete. }
+  the component in call order, then (while the witness is empty or only a gap)
+  the in-component uses nearest a source -- and finally every use, so the flags
+  are complete. }
 function TPurityRun.CanonicalSummaryOf(AIndex: Integer): TEffectSummary;
 var
   Changed: Boolean;
@@ -2246,7 +2249,7 @@ begin
   Changed:= False;
   for var J:= 0 to High(FUses[AIndex]) do
     if FContrib[AIndex][J] and not SameComp(AIndex, J) then ApplyUse(AIndex, J, Result, Changed);
-  if Result.Witness = '' then
+  if (Result.Witness = '') or Result.WitnessIsGap then
   begin
     Best:= MaxInt;
     for var J:= 0 to High(FUses[AIndex]) do

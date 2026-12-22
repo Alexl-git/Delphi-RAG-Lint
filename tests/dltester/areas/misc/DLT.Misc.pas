@@ -57,6 +57,19 @@ type
     /// <param name="pWork">Working directory.</param>
     /// <returns>The oracle stdout.</returns>
     class function OracleAt(const pRoot, pFile: string; const pExtra: array of string; const pWork: string): string;
+    /// <summary>Pure core of OracleOk: why the oracle is unusable for a given node lookup and preprocessor folder.</summary>
+    /// <param name="pNodeFound">True when node.exe was found on PATH.</param>
+    /// <param name="pPreprocessJs">Full path where preprocess.js must exist.</param>
+    /// <returns>Empty when usable, else the reasons.</returns>
+    class function OracleWhy(pNodeFound: Boolean; const pPreprocessJs: string): string;
+    /// <summary>FAILS the running test when the oracle is unusable (an absent oracle is never a pass).</summary>
+    /// <param name="pNodeFound">True when node.exe was found on PATH.</param>
+    /// <param name="pPreprocessJs">Full path where preprocess.js must exist.</param>
+    /// <exception cref="ETestFailure">The oracle is absent.</exception>
+    class procedure RequireOracleAt(pNodeFound: Boolean; const pPreprocessJs: string);
+    /// <summary>RequireOracleAt for this checkout (node on PATH, tests\preprocess\oracle\preprocessor\preprocess.js).</summary>
+    /// <exception cref="ETestFailure">The oracle is absent.</exception>
+    class procedure RequireOracle;
     /// <summary>Renders a fixture through the JS oracle (lib\render.js).</summary>
     /// <param name="pFile">Absolute fixture path.</param>
     /// <param name="pExtra">Extra arguments after the file.</param>
@@ -128,19 +141,51 @@ begin
   Result:= TDLEngine.Run(Args, pWork).StdOut;
 end;
 
+const
+  ORACLE_JS = 'tests\preprocess\oracle\preprocessor\preprocess.js';
+
+/// Path where preprocess.js must exist: env DRAGLINT_PP_ORACLE (a folder; no fallback when set, so a
+/// bad value fails closed) else the in-repo copy. lib\render.js reads the same env.
+function OracleJs: string;
+begin
+  var Dir: string:= GetEnvironmentVariable('DRAGLINT_PP_ORACLE');
+  if Dir <> '' then
+    Result:= TPath.Combine(Dir, 'preprocess.js')
+  else
+    Result:= TDLPaths.Repo(ORACLE_JS);
+end;
+
+class function TMisc.OracleWhy(pNodeFound: Boolean; const pPreprocessJs: string): string;
+begin
+  Result:= '';
+  if not pNodeFound then
+    Result:= 'node is not on PATH';
+  if not TFile.Exists(pPreprocessJs) then
+    Result:= Result + (if Result = '' then '' else '; ') + 'oracle absent: ' + pPreprocessJs;
+end;
+
 class function TMisc.OracleOk(out pWhy: string): Boolean;
 begin
-  Result:= OracleOkAt(TDLPaths.Repo('tests\preprocess'), pWhy);
+  pWhy:= OracleWhy(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', OracleJs);
+  Result:= pWhy = '';
 end;
 
 class function TMisc.OracleOkAt(const pRoot: string; out pWhy: string): Boolean;
 begin
-  pWhy:= '';
-  if FileSearch('node.exe', GetEnvironmentVariable('PATH')) = '' then
-    pWhy:= 'node is not on PATH';
-  if not TFile.Exists(TPath.Combine(pRoot, 'oracle\preprocessor\preprocess.js')) then
-    pWhy:= pWhy + (if pWhy = '' then '' else '; ') + 'the JS preprocessor is not in tests\preprocess\oracle\preprocessor';
+  pWhy:= OracleWhy(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', TPath.Combine(pRoot, 'oracle\preprocessor\preprocess.js'));
   Result:= pWhy = '';
+end;
+
+class procedure TMisc.RequireOracleAt(pNodeFound: Boolean; const pPreprocessJs: string);
+begin
+  var Why: string:= OracleWhy(pNodeFound, pPreprocessJs);
+  if Why <> '' then
+    Assert.Fail('ORACLE ABSENT (a skipped comparison is not a passed one): ' + Why);
+end;
+
+class procedure TMisc.RequireOracle;
+begin
+  RequireOracleAt(FileSearch('node.exe', GetEnvironmentVariable('PATH')) <> '', OracleJs);
 end;
 
 class function TMisc.Oracle(const pFile: string; const pExtra: array of string; const pWork: string): string;

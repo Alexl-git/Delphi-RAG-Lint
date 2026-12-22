@@ -42,7 +42,7 @@ uses
 const
   CDiscard = 'discarded-effect-free-result';
   CQuery = 'query-name-with-effect';
-  CWantQuery = 2;
+  CWantQuery = 3;  { 2.3 PURITYWIT23: GetAndBump, GetLog and HasGap (its global write is now the stored witness) }
 
 function FirstLine(const pFile, pPattern: string): Integer;
 begin
@@ -120,7 +120,8 @@ begin
     FRec.Add('a12(sql read)', MatchesMask(SFind, 'g,* ~ reads SQL T') and (TT5.CountLike(Q, '*FindRow*') = 0), SFind);
     FRec.Add('a13(touch)', MatchesMask(MPath, 'g,* ~ touches file system') and (TT5.CountLike(Q, '*GetPath*') = 0), MPath);
     var SGap: string:= StoredFact(Fx, 'HasGap');
-    FRec.Add('a14(gap witness)', MatchesMask(SGap, 'g,* ~ *(unbound)') and (TT5.CountLike(Q, '*HasGap*') = 0), SGap);
+    { 2.3 PURITYWIT23: the unbound Nobody(1) comes first, but the stored witness is now the proven write, so the finding shows its evidence. }
+    FRec.Add('a14(gap witness)', MatchesMask(SGap, 'g,* ~ writes GGap*') and (TT5.CountLike(Q, '*HasGap*') = 1), SGap);
   finally
     Fx.Free;
   end;

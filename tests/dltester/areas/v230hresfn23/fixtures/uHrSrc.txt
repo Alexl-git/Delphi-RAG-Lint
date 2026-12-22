@@ -1,0 +1,20 @@
+unit uHrSrc;
+
+interface
+
+function Open(A: Integer): HRESULT;
+function Plain(A: Integer): Integer;
+
+implementation
+
+function Open(A: Integer): HRESULT;
+begin
+  Result := A;
+end;
+
+function Plain(A: Integer): Integer;
+begin
+  Result := A;
+end;
+
+end.

@@ -41,8 +41,8 @@ type
     procedure GetFrom(AValue: Integer);
     { 14.2 control: its summary carries 'g', from a SQL READ only. }
     function FindRow: Integer;
-    { 14.2 control: a real write of a unit variable behind a stored witness that
-      names a binding gap -- the finding could not show its evidence. }
+    { 14.2 control: a real write of a unit variable after a binding gap; since
+      2.3 the stored witness names the write, so the finding shows its evidence. }
     function HasGap: Boolean;
   end;
 

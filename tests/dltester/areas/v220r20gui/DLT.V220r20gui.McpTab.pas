@@ -29,6 +29,9 @@ type
     [Test] procedure Gui_McpCallShowsAnswer;
     /// <summary>Stop ends the server: the list empties and Call tool goes off.</summary>
     [Test] procedure Gui_McpStopEndsServer;
+    /// <summary>With a command form on the Commands tab and a tool form on the MCP tab, each field is found by its own
+    /// name (Commands prm--*, MCP mcp--*); typing in one leaves the other.</summary>
+    [Test] procedure Gui_McpFieldNamesDoNotClashWithCommands;
   end;
 
 implementation
@@ -47,6 +50,8 @@ const
   MIN_TOOLS = 10;
   FIND_SYMBOL = 'find_symbol';
   SYMBOL = 'SmallHello';
+  CMD_VALUE = 'FromCommands';
+  MIN_COMMANDS = 200;
 
 function TDLTV220r20guiMcpTabTest.Scratch(const pFile: string): string;
 begin
@@ -102,9 +107,9 @@ begin
     Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
     Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
     App.SelectItem('lstMcpTools', FIND_SYMBOL);
-    Assert.IsTrue(App.WaitControl('prm--name'), 'the form of the tool is drawn: ' + App.Text('lblMcpState'));
+    Assert.IsTrue(App.WaitControl('mcp--name'), 'the form of the tool is drawn: ' + App.Text('lblMcpState'));
     Assert.IsTrue(App.Enabled('btnMcpCall'), 'Call is on once a tool is picked');
-    App.SetText('prm--name', SYMBOL);
+    App.SetText('mcp--name', SYMBOL);
     App.Click('btnMcpCall');
     Assert.IsTrue(App.WaitText('memMcpResult', SYMBOL), App.Text('lblMcpState') + #13#10 + App.Text('memMcpResult'));
     Assert.IsTrue(App.WaitText('lblMcpState', 'call done'), App.Text('lblMcpState'));
@@ -127,6 +132,29 @@ begin
     Assert.AreEqual(0, App.ListCount('lstMcpTools'), 'the list is empty');
     Assert.IsFalse(App.Enabled('btnMcpCall'), 'Call is off');
     Assert.IsTrue(App.Enabled('btnMcpStart'), 'Start is on again');
+  finally
+    App.Free;
+  end;
+end;
+
+procedure TDLTV220r20guiMcpTabTest.Gui_McpFieldNamesDoNotClashWithCommands;
+var
+  App: TDLGuiApp;
+begin
+  App := TDLGuiApp.Create(FExe, ['--test-names', '--engine', TDLPaths.EngineExe, '--project', FProject]);
+  try
+    Assert.IsTrue(App.WaitText('edtDb', DB_FILE), App.Text('lblStatus'));
+    Assert.IsTrue(App.WaitTreeCount('trvCommands', MIN_COMMANDS), 'list');
+    App.SelectTreeItem('trvCommands', 'query --name');
+    App.SetText('prm--name', CMD_VALUE);
+    App.Click('btnMcpStart');
+    Assert.IsTrue(App.WaitListCount('lstMcpTools', MIN_TOOLS), App.Text('lblMcpState'));
+    Assert.IsTrue(App.WaitText('lblMcpState', ' tools'), App.Text('lblMcpState'));
+    App.SelectItem('lstMcpTools', FIND_SYMBOL);
+    Assert.IsTrue(App.WaitControl('mcp--name'), 'the tool form field has its own name: ' + App.Text('lblMcpState'));
+    App.SetText('mcp--name', SYMBOL);
+    Assert.AreEqual(SYMBOL, App.Text('mcp--name'), 'MCP field');
+    Assert.AreEqual(CMD_VALUE, App.Text('prm--name'), 'the Commands field kept its own text');
   finally
     App.Free;
   end;

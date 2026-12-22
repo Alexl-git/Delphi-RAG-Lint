@@ -6,7 +6,7 @@ unit DLT.T170p.Chb1;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-18 TESTCONVP: DUnitX is a library unit outside the scratch lint index, as in every other area unit
+  DUnitX.TestFramework,
   DLT.T2c4.Common;
 
 type

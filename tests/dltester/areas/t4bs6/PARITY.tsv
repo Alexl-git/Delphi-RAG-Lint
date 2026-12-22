@@ -75,10 +75,8 @@ autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L8: near rules silent (othe
 autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L9: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
 autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L16: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
 autotest__run_v167_RCG1_rules	overlap ctor-dtor-name L17: near rules silent (others: destructor-without-override)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
-autotest__run_v167_RCG1_rules	grouped-declaration has firing controls (4 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
+autotest__run_v167_RCG1_rules	grouped-declaration has firing controls (2 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
 autotest__run_v167_RCG1_rules	overlap grouped-declaration L8: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
-autotest__run_v167_RCG1_rules	overlap grouped-declaration L12: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
-autotest__run_v167_RCG1_rules	overlap grouped-declaration L17: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
 autotest__run_v167_RCG1_rules	overlap grouped-declaration L19: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
 autotest__run_v167_RCG1_rules	legacy-object-type has firing controls (1 >= 1)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check
 autotest__run_v167_RCG1_rules	overlap legacy-object-type L6: near rules silent (others: none)	TDLT4bs6Rcg1RulesTest.T1Rcg1RulesCheck	exe	check-for-check

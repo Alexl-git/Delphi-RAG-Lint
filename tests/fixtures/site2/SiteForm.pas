@@ -1,6 +1,6 @@
 unit SiteForm;
 
-{ Fixture of tests\autotest\run_v161_SITE2_depth.ps1: a form whose button is wired in its .dfm. }
+{ Fixture of DLTester twin DLT.T3s2.Site2Depth: a form whose button is wired in its .dfm. }
 
 interface
 

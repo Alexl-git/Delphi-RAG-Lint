@@ -99,18 +99,19 @@ const
 /// inside a with block), inline-var (receiver declared by an inline var / for var), intrinsic (compiler routine, no
 /// receiver), chain (receiver is a call result or a dotted path), else other. Checked in that order.</returns>
 /// <remarks>Deterministic and heuristic: a lexical class for grouping, not a type judgement.</remarks>
-function ClassifyLspSite(const pLines: TArray<string>; pLine, pCol: Integer; const pName: string): TLspSiteKind;
+function ClassifyLspSite(const pLines: TArray<string>; pLine, pCol: Integer; const pName: string): TLspSiteKind;  // dl:ok unused-public-symbol@2b61 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220lspstats.Report can call it; the index covers drag-lint.dproj only, not the test project
 
 /// <summary>Compares the stored DelphiLSP facts with the DL index.</summary>
 /// <param name="pConn">The index connection (read only here).</param>
 /// <param name="pFactsPath">The typefacts sidecar of the index.</param>
 /// <param name="pExamples">Examples kept per gap kind (default 3 when 0).</param>
 /// <param name="pConflictLimit">Conflicts listed (all are counted); 0 = 50.</param>
+/// <param name="pLibraryDbs">Library indexes (as --library-db): a site DL bound to a library NAME (refs.external_target) agrees when a library declares that name where DelphiLSP says; nil = none.</param>
 /// <param name="pReport">The result; zero when there is no sidecar.</param>
 /// <returns>False when the sidecar does not exist (nothing compared).</returns>
 /// <exception cref="ETypeFactsStore">The sidecar has another schema version.</exception>
 function BuildLspStats(const pConn: TFDCustomConnection; const pFactsPath: string; pExamples, pConflictLimit: Integer;
-  out pReport: TLspStatsReport): Boolean;
+  const pLibraryDbs: TArray<string>; out pReport: TLspStatsReport): Boolean;
 
 /// <summary>The report as text: one counts line, then gaps by kind and the conflicts; nothing more when there is no
 /// disagreement.</summary>
@@ -134,7 +135,7 @@ function LspStatsJson(const pReport: TLspStatsReport; const pProject, pDlVersion
 /// <param name="pReport">The report whose counts are stored.</param>
 procedure RecordLspStats(const pConn: TFDCustomConnection; const pProject, pDlVersion: string; const pReport: TLspStatsReport);
 
-/// <summary>The stored runs of a project, oldest DL version first.</summary>
+/// <summary>The stored runs of a project in recorded order (run time, then insertion id); the label is shown as is and never sorted.</summary>
 /// <param name="pConn">The index connection.</param>
 /// <param name="pProject">Project label.</param>
 /// <returns>The rows; empty when the table does not exist or holds none for the project.</returns>
@@ -158,6 +159,8 @@ uses
     System.IOUtils
   , System.Math
   , System.JSON
+  , Data.DB
+  , DRagLint.Core.Model // dl:unit DRagLint.Core.Model accepted -- EXTERNAL_KIND_INTRINSIC / EXTERNAL_KIND_NAMESPACE, the kinds the resolver stores
   , System.RegularExpressions
   , System.Generics.Collections
   , System.Generics.Defaults
@@ -178,6 +181,12 @@ const
     'UNION SELECT s.qualified_name, f.path, s.start_line, s.impl_start_line, s.impl_end_line FROM refs r ' +
     'JOIN call_edges e ON e.ref_id = r.id JOIN symbols s ON s.id = e.target_symbol_id JOIN files f ON f.id = s.file_id ' +
     'WHERE r.file_id = :p AND r.start_line = :l AND r.start_col = :c AND r.kind IN (''call'', ''member-access'')%s';
+  SQL_SITE_EXTERNAL =
+    'SELECT r.external_kind, r.external_target FROM refs r WHERE r.file_id = :p AND r.start_line = :l AND r.start_col = :c ' +
+    'AND r.kind IN (''call'', ''member-access'') AND r.symbol_id IS NULL AND r.external_target IS NOT NULL AND r.external_target <> ''''';
+  SQL_LIBRARY_DECL =
+    'SELECT f.path, s.start_line, s.impl_start_line, s.impl_end_line FROM symbols s JOIN files f ON f.id = s.file_id ' +
+    'WHERE s.qualified_name = :q COLLATE NOCASE';
   SQL_SITE_EXISTS =
     'SELECT COUNT(*) FROM refs r WHERE r.file_id = :p ' +
     'AND r.start_line = :l AND r.start_col = :c AND r.kind IN (''call'', ''member-access'')';
@@ -290,8 +299,84 @@ begin
   pCache.Add(LowerCase(pPath), Result);
 end;
 
+{ True when a declaration at pPath:pLine (implementation span pImplStart..pImplEnd, NULL = none) is the routine DelphiLSP names:
+  the same file and either the declaration line or the implementation span holds DelphiLSP's line. }
+function SameRoutine(const pFact: TTypeFact; const pPath: string; pLine: Integer; const pImplStart, pImplEnd: TField): Boolean;
+begin
+  Result:= SameText(pPath, pFact.DeclPath) and ((pLine = pFact.DeclLine)
+    or (not pImplStart.IsNull and (pFact.DeclLine >= pImplStart.AsInteger) and (pFact.DeclLine <= Max(pImplStart.AsInteger, pImplEnd.AsInteger))));
+end;
+
+{ refs.external_kind is a lazy column: an index written before it existed has none (and no external_target worth reading). }
+function ExternalKindColumn(const pConn: TFDCustomConnection): Boolean;
+begin
+  Result:= pConn.ExecSQLScalar('SELECT COUNT(*) FROM pragma_table_info(''refs'') WHERE name = ''external_kind''') > 0;
+end;
+
+{ Opens one library index. ReadWrite like the report's own index connection: a ReadOnly SQLite connection to a WAL database
+  without its -shm answers "disk I/O error"; nothing is written to it. }
+function OpenLibrary(const pPath: string): TFDConnection;
+begin
+  Result:= TFDConnection.Create(nil);
+  try
+    Result.Params.Values['DriverID']:= 'SQLite';
+    Result.Params.Values['Database']:= pPath;
+    Result.Params.Values['OpenMode']:= 'ReadWrite';
+    Result.Params.Values['LockingMode']:= 'Normal';
+    Result.Params.Values['StringFormat']:= 'Unicode';
+    Result.Connected:= True;
+  except
+    Result.Free;
+    raise;
+  end;
+end;
+
+{ True when a library index declares the qualified name pQName at the routine DelphiLSP names. }
+function LibraryDeclares(const pLibs: TArray<TFDConnection>; pQuery: TFDQuery; const pQName: string; const pFact: TTypeFact): Boolean;
+begin
+  Result:= False;
+  var QParam: TFDParam:= pQuery.ParamByName('q');
+  for var Lib: TFDConnection in pLibs do
+  begin
+    pQuery.Connection:= Lib;
+    QParam.AsString:= pQName;
+    pQuery.Open;
+    try
+      while not pQuery.Eof do
+      begin
+        if SameRoutine(pFact, pQuery.Fields[0].AsString, pQuery.Fields[1].AsInteger, pQuery.Fields[2], pQuery.Fields[3]) then Exit(True);
+        pQuery.Next;
+      end;
+    finally
+      pQuery.Close;
+    end;
+  end;
+end;
+
+{ A gap site DL stored as library-bound: a compiler intrinsic or a namespace segment (no routine anywhere; DelphiLSP's
+  answer is that built-in or unit), or a library routine name a --library-db declares where DelphiLSP says. }
+function ExternalAgrees(pQuery, pLibQuery: TFDQuery; const pLibs: TArray<TFDConnection>; pFileId: Int64; const pFact: TTypeFact): Boolean;
+begin
+  Result:= False;
+  pQuery.ParamByName('p').AsLargeInt:= pFileId;
+  pQuery.ParamByName('l').AsInteger:= pFact.Line;
+  pQuery.ParamByName('c').AsInteger:= pFact.Col;
+  pQuery.Open;
+  try
+    while not pQuery.Eof do
+    begin
+      var Kind: string:= pQuery.Fields[0].AsString;
+      if (Kind = EXTERNAL_KIND_INTRINSIC) or (Kind = EXTERNAL_KIND_NAMESPACE) then Exit(True);
+      if (Kind = '') and (Length(pLibs) > 0) and LibraryDeclares(pLibs, pLibQuery, pQuery.Fields[1].AsString, pFact) then Exit(True);
+      pQuery.Next;
+    end;
+  finally
+    pQuery.Close;
+  end;
+end;
+
 function BuildLspStats(const pConn: TFDCustomConnection; const pFactsPath: string; pExamples, pConflictLimit: Integer;
-  out pReport: TLspStatsReport): Boolean;
+  const pLibraryDbs: TArray<string>; out pReport: TLspStatsReport): Boolean;
 var
   Facts : TArray<TTypeFact>;
   Hashes: TDictionary<string, string>;
@@ -300,6 +385,9 @@ var
   Exists: TFDQuery;
   FileIdQ: TFDQuery;
   FileIds: TDictionary<string, Int64>;
+  ExtQ  : TFDQuery;
+  LibQ  : TFDQuery;
+  Libs  : TArray<TFDConnection>;
 begin
   pReport:= Default(TLspStatsReport);
   if not FileExists(pFactsPath) then Exit(False);
@@ -318,7 +406,15 @@ begin
   Exists:= TFDQuery.Create(nil);
   FileIdQ:= TFDQuery.Create(nil);
   FileIds:= TDictionary<string, Int64>.Create;
+  ExtQ:= TFDQuery.Create(nil);
+  LibQ:= TFDQuery.Create(nil);
+  Libs:= nil;
   try
+    for var LibPath: string in pLibraryDbs do
+      if TFile.Exists(LibPath) and not SameText(LibPath, 'none') then Libs:= Libs + [OpenLibrary(LibPath)];
+    ExtQ.Connection:= pConn;
+    ExtQ.SQL.Text:= if ExternalKindColumn(pConn) then SQL_SITE_EXTERNAL else '';
+    LibQ.SQL.Text:= SQL_LIBRARY_DECL;
     FileIdQ.Connection:= pConn;
     FileIdQ.SQL.Text:= 'SELECT id FROM files WHERE path = :p COLLATE NOCASE LIMIT 1';
     Dl.Connection:= pConn;
@@ -376,14 +472,14 @@ begin
         begin
           Row.DlTargets:= Row.DlTargets + [Format('%s (%s:%d)', [Dl.Fields[0].AsString, Dl.Fields[1].AsString, Dl.Fields[2].AsInteger])];
           { DelphiLSP's hover goes to the body: the declaration line OR the routine's implementation span is the same routine }
-          if SameText(Dl.Fields[1].AsString, F.DeclPath) and ((Dl.Fields[2].AsInteger = F.DeclLine)
-            or (not Dl.Fields[3].IsNull and (F.DeclLine >= Dl.Fields[3].AsInteger) and (F.DeclLine <= Max(Dl.Fields[3].AsInteger, Dl.Fields[4].AsInteger)))) then Same:= True;
+          if SameRoutine(F, Dl.Fields[1].AsString, Dl.Fields[2].AsInteger, Dl.Fields[3], Dl.Fields[4]) then Same:= True;
           Dl.Next;
         end;
       finally
         Dl.Close;
       end;
-      if Length(Row.DlTargets) = 0 then
+      if (Length(Row.DlTargets) = 0) and (ExtQ.SQL.Text <> '') and ExternalAgrees(ExtQ, LibQ, Libs, FileId, F) then Inc(pReport.Agree)
+      else if Length(Row.DlTargets) = 0 then
       begin
         Inc(pReport.Gaps);
         var K: TLspSiteKind:= ClassifyLspSite(ReadLines(F.FilePath, Lines), F.Line, F.Col, F.Name);
@@ -398,6 +494,9 @@ begin
       end;
     end;
   finally
+    for var Lib: TFDConnection in Libs do Lib.Free;
+    LibQ.Free;
+    ExtQ.Free;
     FileIds.Free;
     FileIdQ.Free;
     Exists.Free;
@@ -518,25 +617,6 @@ begin
      pReport.Kinds[lskInlineVar].Count, pReport.Kinds[lskChain].Count, pReport.Kinds[lskIntrinsic].Count, pReport.Kinds[lskOther].Count]);
 end;
 
-{ -1 / 0 / 1: dotted numeric segments compare as numbers, anything else as text. }
-function CompareVersion(const pA, pB: string): Integer;
-begin
-  var SA: TArray<string>:= pA.Split(['.', '-']);
-  var SB: TArray<string>:= pB.Split(['.', '-']);
-  for var I: Integer:= 0 to Max(Length(SA), Length(SB)) - 1 do
-  begin
-    var A: string:= if I < Length(SA) then SA[I] else '';
-    var B: string:= if I < Length(SB) then SB[I] else '';
-    var NA, NB: Integer;
-    if TryStrToInt(A, NA) and TryStrToInt(B, NB) then
-    begin
-      if NA <> NB then Exit(if NA < NB then -1 else 1);
-    end
-    else if A <> B then Exit(if CompareText(A, B) < 0 then -1 else 1);
-  end;
-  Result:= 0;
-end;
-
 function ReadLspTrend(const pConn: TFDCustomConnection; const pProject: string): TArray<TLspTrendRow>;
 var
   Q: TFDQuery;
@@ -547,7 +627,7 @@ begin
   try
     Q.Connection:= pConn;
     Q.SQL.Text:= 'SELECT dl_version, run_at, facts, used, agree, gaps, conflicts, gap_cast, gap_generic, gap_with, gap_inline_var, ' +
-      'gap_chain, gap_intrinsic, gap_other FROM lsp_stats_trend WHERE project = :p';
+      'gap_chain, gap_intrinsic, gap_other FROM lsp_stats_trend WHERE project = :p ORDER BY run_at, rowid';
     Q.ParamByName('p').AsString:= pProject;
     Q.Open;
     while not Q.Eof do
@@ -567,11 +647,6 @@ begin
   finally
     Q.Free;
   end;
-  TArray.Sort<TLspTrendRow>(Result, TComparer<TLspTrendRow>.Construct(
-    function(const pL, pR: TLspTrendRow): Integer
-    begin
-      Result:= CompareVersion(pL.DlVersion, pR.DlVersion);
-    end));
 end;
 
 function Signed(pValue: Integer): string;

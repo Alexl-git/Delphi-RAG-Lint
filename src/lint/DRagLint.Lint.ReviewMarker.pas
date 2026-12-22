@@ -1134,16 +1134,23 @@ end;
   appended (INT-W2b: a neighbour rule's review is never dropped). The new text contains the replaced one, so nothing is lost. }
 function ExtendOrAppendReason(const AReason, ANewReason: string): string;
 var
-  Segs: TArray<string>;
+  Segs   : TArray<string>;
+  SegText: string         ;
+  NewText: string         ;
 begin
-  Segs:= AReason.Split(['; ']);
+  Segs   := AReason.Split(['; ']);
+  NewText:= TReviewMarkers.WithoutReviewStamp(ANewReason);
   for var K: Integer:= 0 to High(Segs) do
-    if (Segs[K] <> '') and ANewReason.StartsWith(Segs[K]) and
-       ((Length(ANewReason) = Length(Segs[K])) or CharInSet(ANewReason[Length(Segs[K]) + 1], [',', ';', ' ', '.', ':'])) then
+  begin
+    { ALLOWREASON23: compared WITHOUT the REVIEWED stamp, so the same text re-stamped with a newer date replaces the segment. }
+    SegText:= TReviewMarkers.WithoutReviewStamp(Segs[K]);
+    if (SegText <> '') and NewText.StartsWith(SegText) and
+       ((Length(NewText) = Length(SegText)) or CharInSet(NewText[Length(SegText) + 1], [',', ';', ' ', '.', ':'])) then
     begin
       Segs[K]:= ANewReason;
       Exit(string.Join('; ', Segs));
     end;
+  end;
   Result:= AReason + '; ' + ANewReason;
 end;
 

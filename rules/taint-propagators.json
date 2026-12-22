@@ -59,6 +59,7 @@
   "sanitizers": [
     {"name": "QuotedStr", "sanitizes": ["sql"]},
     {"name": "AnsiQuotedStr", "sanitizes": ["sql"]},
+    {"name": "QuoteArg", "sanitizes": ["argv"]},
     {"name": "StrToInt", "sanitizes": ["all"]},
     {"name": "StrToInt64", "sanitizes": ["all"]},
     {"name": "StrToIntDef", "sanitizes": ["all"]},

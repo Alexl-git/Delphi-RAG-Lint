@@ -14,7 +14,6 @@ RUNNER	run_encoding_guard_ps51_parity.ps1	tests\autotest\run_encoding_guard.ps1	
 RUNNER	run_docs_sync_guard.ps1	tests\autotest\lib\DocsSurfaceHarvest.ps1	docs guard; its twin already ports the harvest lib to Delphi (no spawn needed, listed by the owner ruling)
 RUNNER	run_engine_hold.ps1	build\stage-engine.ps1	tests the stage-engine hold sentinel
 RUNNER	run_deployed_engine_stage_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Initialize-DeployedEngineStage
-RUNNER	run_exe_freshness.ps1	tests\autotest\lib\RunnerDefaultExe.ps1	tests the runners default-exe freshness helpers
 RUNNER	run_exe_start_hint_guard.ps1	tests\autotest\g8-common.ps1	tests the no-DLL start hint through the g8 runner helpers
 RUNNER	run_engine_companion_dlls_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Test-/Assert-EngineCompanions and Copy-EngineFolder
 RUNNER	run_engine_companions_guard.ps1	tests\autotest\lib\EngineCompanions.ps1	tests Initialize-EngineCompanions
@@ -24,3 +23,8 @@ TWIN	run_encoding_guard_barecr_control.ps1	areas\t220psfhelp\DLT.T220psfhelp.Com
 TWIN	run_encoding_guard_ps51_parity.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_engine_companions_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
 TWIN	run_deployed_engine_stage_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
+TWIN	run_docs_surface_harvest_lib.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
+TWIN	run_exe_start_hint_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
+TWIN	run_engine_hold.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
+TWIN	run_engine_companion_dlls_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit
+TWIN	run_default_engine_fallback_guard.ps1	areas\t220psfhelp\DLT.T220psfhelp.Common.pas	the twin spawns the PS helper through the shared Common unit

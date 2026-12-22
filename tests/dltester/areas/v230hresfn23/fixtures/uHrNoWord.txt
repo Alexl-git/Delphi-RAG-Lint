@@ -1,0 +1,21 @@
+unit uHrNoWord;
+
+interface
+
+procedure Run;
+
+implementation
+
+uses
+  uHrSrc;
+
+procedure Run;
+var
+  N: Integer;
+begin
+  if Boolean(Open(1)) then Exit; // FIRE call cast, the file never says the type name
+  if BOOL(Plain(2)) then N := 1; // QUIET plain integer
+  N := Open(3);
+end;
+
+end.

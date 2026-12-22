@@ -5,8 +5,31 @@ your version and the new one. What stays stable: "Stability" in README.md.
 
 ## v2.3.0 -- unreleased
 
+### Call resolution
 - **Call resolution** (library): a member after a hard cast to a library type whose name does not start with T/I/E/P plus a capital (`TcxGridDBColumn(X).DataBinding.FieldName`, `TsgDXFViewport(E).Box.TopLeft`) now binds through the library index, and so does every further step of the chain. Before, the cast type was dropped and the whole chain stayed unbound. Needs a re-resolve. A project built without a library index is unchanged.
 - Call resolution: a bare call to a routine marked `overload` is picked from the overloads of its own unit AND of the units it uses that are also marked `overload` (Delphi ranks them as one set) -- `IfThen(C, 'a', 'b')` beside an own `IfThen(Boolean, Boolean, Boolean)` now binds System.StrUtils.IfThen; a tie across units is marked ambiguous. A member reached through a library generic instance whose argument is the site's own type parameter (`TComparer<T>.Default.Compare` inside a generic class) binds the member of the generic declaration. Resolver version moves with the 2.3 bump; existing indexes need `index --resolve-only`.
+
+### Lint
+- `manual-min-max` and `repo-visible-drift` are ON by default (545 rules on by default).
+- `missing-begin-end` no longer reports a one-line `Exit` / `Continue` / `Break` / `raise` body on the same line; `grouped-declaration` no longer counts routine parameters.
+- `string-equality-comparison` skips node-type tags and empty-literal operands.
+- `side-effect-in-short-circuit` names the first real global, field or parameter write as its witness, not an earlier unresolved call.
+- `doc-engine-refresh` no longer calls a comment stale for library calls listed under `Calls:`; `lint <file> --rule doc-engine-refresh` now runs the rule.
+- `lint <dir>` opens each index once for the membership probe instead of once per file.
+- The stray-engine guard also covers `purge-locals`, `fb-snapshot`, `refresh-findings`, `reconcile-project`, `compile-check` and `test-store-freshness`.
+
+### lsp-stats
+- A site DL stored as a compiler intrinsic or namespace segment counts as agree; `--library-db <db>` also agrees a site bound to a name that library declares.
+- Opens the index read-only. New read-only MCP tool `lsp_stats` (runs `lsp-stats --no-record --json`).
+
+### Other
+- `document` warns when `--library-db` is missing.
+- `ask`: the AI-describe settings file is read once per path; a malformed settings.json warns once (also without `--describe`); the facts sent to the model are capped.
+- `extract-superclass` copies to the base unit only the project units the moved members reference.
+- Graph exports: the no-link count leaves out intrinsic and namespace targets.
+- dl-console: fields on the MCP tab no longer share names with the Commands tab.
+- ORM generator: generated `Assign(const pValue)`, a palette comment on `RegisterComponents`, `TBytes` columns copied, and a nil source raises `EConvertError`.
+- **extract-superclass** (`--base-unit` into an existing unit): a unit the target already lists in its implementation uses and only the pulled method bodies need (for example System.SysUtils) is planned, no longer refused with `unparsed-shape`; a unit the pulled declarations need and the target lists in its implementation uses only is still refused.
 
 ## v2.2.0 -- 2026-12-21
 

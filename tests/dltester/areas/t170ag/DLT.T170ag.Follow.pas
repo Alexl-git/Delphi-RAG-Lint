@@ -13,6 +13,9 @@ unit DLT.T170ag.Follow;
 
 interface
 
+uses
+  DLT.Process;
+
 type
   /// <summary>The follower.</summary>
   TCycleFollow = class
@@ -25,6 +28,13 @@ type
     /// <param name="pOut">The script's output lines joined by LF (a malformed plan: `ERROR: ` and the reason).</param>
     /// <returns>0 = applied (or dry run clean), 1 = malformed plan or I/O error, 2 = REFUSE (nothing written).</returns>
     class function Run(const pPlanFile: string; pCycle: Integer; const pRoot: string; pDryRun: Boolean; out pOut: string): Integer;
+
+    /// <summary>Run with the shape of the old pwsh child: the follower applied for real (no dry run), its result as a TDLProcResult.</summary>
+    /// <param name="pPlanFile">The plan text file.</param>
+    /// <param name="pCycle">The cycle to follow.</param>
+    /// <param name="pRoot">Root directory, or '' for none.</param>
+    /// <returns>ExitCode as Run; StdOut = Run's output; StdErr empty, so Both = the output.</returns>
+    class function RunAsProc(const pPlanFile: string; pCycle: Integer; const pRoot: string): TDLProcResult;
   end;
 
 implementation
@@ -396,6 +406,12 @@ begin
   finally
     Out.Free;
   end;
+end;
+
+class function TCycleFollow.RunAsProc(const pPlanFile: string; pCycle: Integer; const pRoot: string): TDLProcResult;
+begin
+  Result:= Default(TDLProcResult);
+  Result.ExitCode:= Run(pPlanFile, pCycle, pRoot, False, Result.StdOut);
 end;
 
 end.

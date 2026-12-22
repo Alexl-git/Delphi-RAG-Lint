@@ -10,5 +10,5 @@ run_named_arg_ownership.ps1	DLT.T2g1.NamedArgOwnership	t2g1	12 tests	twin green+
 run_named_arg_readers.ps1	DLT.T2g1.NamedArgReaders	t2g1	5 tests	twin green+RED-proven
 run_naming_autofix.ps1	DLT.T2g1.NamingAutofix	t2g1	42 tests	twin green+RED-proven
 run_naming_fix_stale_position.ps1	DLT.T2g1.NamingFixStalePosition	t2g1	6 tests	twin green+RED-proven
-run_naming_prefix_autofix.ps1	DLT.T2g1.NamingPrefixAutofix	t2g1	45 tests	twin green+RED-proven
+run_naming_prefix_autofix.ps1	DLT.T2g1.NamingPrefixAutofix	t2g1	46 tests	twin green+RED-proven
 run_nested_call_resolution.ps1	DLT.T2g1.NestedCallResolution	t2g1	15 tests	twin green+RED-proven

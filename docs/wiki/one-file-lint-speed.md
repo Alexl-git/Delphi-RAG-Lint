@@ -30,3 +30,12 @@ With a cold rule cache Export went from 48.5 s to 29.7 s. The findings are byte-
 - To see the stage times yourself: set `DRAGLINT_PROFILE=1` and run the lint.
 - Guard: `DLTester DLT.T4ds5.UnusedPublicOwnUnitPerf` fails when the stage takes
   more than 1 s on the big file again.
+
+## Directory runs (`lint <dir>`, 2.3)
+
+- `lint <dir> --db X` asks each candidate index whether it holds the file from ONE kept-open read-only
+  connection per index for the whole run, not one open per file. `DRAGLINT_PROFILE=1` prints
+  `[lint-dir] membership-db-opens N (files M)`; N is one per candidate index, not M.
+- `DRAGLINT_LINT_HEARTBEAT_SECS=<n>` sets the stderr progress line of a directory run
+  (`lint: <done>/<total> files (<pct>%), current: <file>`): default every 10 s, 0 = every file.
+  stdout (`--json`, `--format sarif`) never carries it.

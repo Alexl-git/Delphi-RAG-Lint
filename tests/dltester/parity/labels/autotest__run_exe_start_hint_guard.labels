@@ -1,0 +1,55 @@
+# autotest__run_exe_start_hint_guard	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP3\scratch\run_exe_start_hint_guard-base.log
+run_find_callers_callback_reach is retired with frozen labels, not lost	static+runtime	1	
+run_generate_test_stub_guard is retired with frozen labels, not lost	static+runtime	1	
+run_hover_bundle_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lint_project_scope_active_config_guard is retired with frozen labels, not lost	static+runtime	1	
+run_query_callers_shared_guard is retired with frozen labels, not lost	static+runtime	1	
+run_text_query_adhoc_db is retired with frozen labels, not lost	static+runtime	1	
+run_resolution_kind is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_full_rules_guard is retired with frozen labels, not lost	static+runtime	1	
+run_schema is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_remove_unused_imports_code_action_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lintall_json_stdout_clean is retired with frozen labels, not lost	static+runtime	1	
+run_json_stdout_parses_on_stale_index is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_missing_uses_code_action_guard is retired with frozen labels, not lost	static+runtime	1	
+run_busy_beat_guard names the load failure (0xC000007B or 0xC0000135) when the exe cannot start	static+runtime	1	
+run_config_defaults_source_named is retired with frozen labels, not lost	static+runtime	1	
+run_config_rule_key_scope is retired with frozen labels, not lost	static+runtime	1	
+run_context_type_surface is retired with frozen labels, not lost	static+runtime	1	
+run_convert_apply_backup_set is retired with frozen labels, not lost	static+runtime	1	
+run_dpr_uses_ignores_comments is retired with frozen labels, not lost	static+runtime	1	
+run_enum_bare_read_scoped is retired with frozen labels, not lost	static+runtime	1	
+run_enum_read_inside_with is retired with frozen labels, not lost	static+runtime	1	
+run_enum_scoped_decline is retired with frozen labels, not lost	static+runtime	1	
+run_exception_class_naming is retired with frozen labels, not lost	static+runtime	1	
+run_exception_unit_writer is retired with frozen labels, not lost	static+runtime	1	
+run_implicit_self_inherited_cross_unit is retired with frozen labels, not lost	static+runtime	1	
+run_index_halfread_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lint_duplicate_global_decl is retired with frozen labels, not lost	static+runtime	1	
+run_lint_global_only_uses_edge is retired with frozen labels, not lost	static+runtime	1	
+run_lint_rule_narrows_checkers is retired with frozen labels, not lost	static+runtime	1	
+run_lint_uses_global_census is retired with frozen labels, not lost	static+runtime	1	
+run_lint_walk_scope_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lintall_infers_project_for_unit_not_in_dpr is retired with frozen labels, not lost	static+runtime	1	
+run_lintall_rule_enables is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_c15_server_fixes_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_c9_preprocess_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_loose_open_scaling_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_semantic_tokens_guard is retired with frozen labels, not lost	static+runtime	1	
+run_lsp_semantic_tokens_lone_cr_guard is retired with frozen labels, not lost	static+runtime	1	
+run_menu_drift_app is retired with frozen labels, not lost	static+runtime	1	
+run_menu_tree_dxbar is retired with frozen labels, not lost	static+runtime	1	
+run_menu_tree_guard is retired with frozen labels, not lost	static+runtime	1	
+run_menu_tree_tests is retired with frozen labels, not lost	static+runtime	1	
+run_ownroots_default_note is retired with frozen labels, not lost	static+runtime	1	
+run_repo_ownroots_tracked is retired with frozen labels, not lost	static+runtime	1	
+run_serve_multidb_warning_guard is retired with frozen labels, not lost	static+runtime	1	
+run_unit_missing_from_uses is retired with frozen labels, not lost	static+runtime	1	
+run_unit_usage_degrades is retired with frozen labels, not lost	static+runtime	1	
+run_unused_unit_enum_values is retired with frozen labels, not lost	static+runtime	1	
+run_unused_unit_helpers is retired with frozen labels, not lost	static+runtime	1	
+run_usages_field_access is retired with frozen labels, not lost	static+runtime	1	
+run_wiki_blocks is retired with frozen labels, not lost	static+runtime	1	
+run_with_hiding_rule is retired with frozen labels, not lost	static+runtime	1	
+at least one listed guard still runs (all retired: delete this runner)	static+runtime	1	
+helper: ordinary exit code gives no hint (negative control)	static+runtime	1	

@@ -1190,9 +1190,10 @@ end;
 
 function TDispatchResolver.LinesOf(AFileId: Int64): TArray<string>;
 var
-  Path: string;
-  Txt : string;
-  SL  : TStringList;
+  Path : string;
+  Txt  : string;
+  SL   : TStringList;
+  Stamp: TSourceStamp;
 begin
   if FLines.TryGetValue(AFileId, Result) then Exit;
   Result:= [];
@@ -1206,10 +1207,9 @@ begin
     end;
     { Same probe as TCallResolver.LinesOf: the index's line/col are only valid
       for the bytes it parsed. ANSI, as the indexer hashed them. }
+    Stamp:= SourceStampOf(Path);
     Txt:= TEncoding.ANSI.GetString(TFile.ReadAllBytes(Path));
-    if not FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), THashSHA2.GetHashString(Txt)) then
-      FStaleFiles.AddOrSetValue(AFileId, True)
-    else
+    if FStore.FileIsUpToDate(Path, FileMTimeUnix(Path), SourceSha256(Path, Stamp, Txt)) then
     begin
       SL:= TStringList.Create;
       try
@@ -1219,7 +1219,9 @@ begin
         SL.Free;
       end;
       FLines.AddOrSetValue(AFileId, Result);
-    end;
+    end
+    else
+      FStaleFiles.AddOrSetValue(AFileId, True);
   except // dl:ok try-except-swallowed@c7b1 -- not swallowed: the file is RECORDED stale and every site in it is counted (Stale)
     on E: EInOutError do FStaleFiles.AddOrSetValue(AFileId, True);
     on E: EFOpenError do FStaleFiles.AddOrSetValue(AFileId, True);

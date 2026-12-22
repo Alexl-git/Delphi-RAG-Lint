@@ -94,7 +94,7 @@ end;
 function ReducersAgree(pA: TDictionary<string, string>): Boolean;
 begin
   Result:= True;
-  for var I: Integer:= 0 to 11 do  // dl:ok magic-literal@a0r1 -- REVIEWED 2026-12-21 PSF22E2: the corpus size of x16_part_a.ps1
+  for var I: Integer:= 0 to 11 do  // dl:ok magic-literal@a853 -- the corpus size of x16_part_a.ps1
   begin
     var V: string;
     if not pA.TryGetValue('S' + IntToStr(I), V) then

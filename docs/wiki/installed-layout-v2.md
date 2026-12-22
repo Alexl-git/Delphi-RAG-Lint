@@ -132,4 +132,6 @@ replace it. Three ways to get the banner anyway, all setup mistakes rather than 
   the copy isolated. Reads, an explicit `--db`, a deployed-layout engine and an isolated engine are unaffected.
   Guards: DLTester area `v220isoguard` (each refusal has a writing positive control).
 
-  An engine that setup installed is never stray: layout v2 on and its manifest resolving to `%APPDATA%\drag-lint\drag-lint.json`, or an exe folder under Program Files / Program Files (x86) / `%LOCALAPPDATA%`, writes a defaults-file db as before.
+  An engine that setup installed is never stray: its exe folder is under Program Files / Program Files (x86) / `%LOCALAPPDATA%` (but not `%LOCALAPPDATA%\Temp`), and it writes a defaults-file db as before. A real `%APPDATA%\drag-lint\drag-lint.json` alone exempts nothing: the exe folder must be an install root (2.3 ISOGUARD2).
+
+  **2.3 ISOGUARD2: the same refusal covers every other verb that writes a defaults-file db** -- `purge-locals`, `fb-snapshot`, `refresh-findings`, `reconcile-project` (with a db), `compile-check` and `test-store-freshness` stop with exit **2** (`ERROR: <verb>: refusing to write -- the "db" key of <file> chose the target ...`). `proptree` keeps answering from that db but skips its write-back memoization and says so (`NOTE: proptree: write-back skipped ...`). An explicit `--db` and an installed or isolated engine are unaffected. Guards: DLTester area `v230isoguard2`.

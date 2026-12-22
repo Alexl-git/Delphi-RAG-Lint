@@ -1018,7 +1018,7 @@ end;
 { the i / u pair of TestAssignUpgrade (unit level since REVFIX-166: TestNonAsciiRewriters plans the same pair) }
 const
   I_OLD ='unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure AssignI(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
-  I_NEW = 'unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure Assign(const IValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
+  I_NEW = 'unit iORDERS;'#13#10'interface'#13#10'type'#13#10'  ImcORDERS = interface(IMicObject)'#13#10'    procedure Assign(const pValue: ImcORDERS);'#13#10'  end;'#13#10'end.'#13#10;
   U_HEAD = 'unit uORDERS;'#13#10'interface'#13#10'type'#13#10'  TmcORDERS = class(TMicObjectBase<ImcORDERS>, ImcORDERS)'#13#10'  published'#13#10;
   U_DECL_OLD = '     procedure Assign(Source: TPersistent); override;'#13#10'     procedure Initialize; override;'#13#10'     procedure AssignI(const Value: ImcORDERS);'#13#10;
   U_DECL_NEW = '     procedure Assign(Source: TPersistent); overload; override;'#13#10'     procedure Initialize; override;'#13#10'  public'#13#10'     procedure Assign(const Value: ImcORDERS); reintroduce; overload;'#13#10'  published'#13#10;
@@ -1052,7 +1052,7 @@ begin
       vU.Contains('procedure TmcORDERS.Assign(const Value'), vNotes.Text + vI + vU);
     vNotes.Clear;
     UpgradeOrmAssignPair(I_OLD.Replace('    procedure', '    /// <seealso cref="iORDERS.AssignI"/>'#13#10'    procedure'), U_HEAD + U_DECL_OLD.Replace('     procedure AssignI', '     /// AssignI of the autodoc block'#13#10'     procedure AssignI') + U_IMPL_OLD, 'ORDERS', True, vNotes, vI, vU);
-    Check('AI4c doc comments naming AssignI (autodoc) are not code: converted, the comments kept', (vNotes.Count = 0) and vI.Contains('cref="iORDERS.AssignI"') and vI.Contains('procedure Assign(const IValue') and
+    Check('AI4c doc comments naming AssignI (autodoc) are not code: converted, the comments kept', (vNotes.Count = 0) and vI.Contains('cref="iORDERS.AssignI"') and vI.Contains('procedure Assign(const pValue') and
       vU.Contains('/// AssignI of the autodoc block') and vU.Contains('procedure TmcORDERS.Assign(const Value'), vNotes.Text + vI + vU);
     vNotes.Clear;
     UpgradeOrmAssignPair(I_OLD, U_HEAD + U_DECL_OLD + U_IMPL_OLD + '  Typed.AssignI(Base);'#13#10, 'ORDERS', True, vNotes, vI, vU);
@@ -1094,7 +1094,7 @@ begin
     vOpt.Tables := 'ORDERS';
     vOpt.Backup := True;
     Check('AI9 verb dry run: both units shown, the call listed with file(line), nothing written',
-      (RunOrmGenVerb(vOpt, vOut) = 0) and vOut.Text.Contains('+    procedure Assign(const IValue: ImcORDERS);') and
+      (RunOrmGenVerb(vOpt, vOut) = 0) and vOut.Text.Contains('+    procedure Assign(const pValue: ImcORDERS);') and
       vOut.Text.Contains('uCALLER.PAS(4): a call of AssignI stays') and vOut[vOut.Count - 1].EndsWith('2 changed, 0 unchanged, 3 skipped; dry run') and
       (ReadOld(TPath.Combine(vDir, 'iORDERS.PAS')) = I_OLD) and (ReadOld(TPath.Combine(vDir, 'uORDERS.PAS')) = U_HEAD + U_DECL_OLD + U_IMPL_OLD), vOut.Text);
     vOut.Clear;

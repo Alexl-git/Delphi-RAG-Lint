@@ -6,7 +6,7 @@ unit DLT.T5as4.DocXmlEscape;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
+  DUnitX.TestFramework,
   DLT.T2c4.Common;
 
 type
@@ -42,10 +42,10 @@ uses
   System.IOUtils,
   System.Classes,
   System.RegularExpressions,
-  Xml.XMLIntf,  // dl:ok used-unit-not-resolvable@0d65 -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
-  Xml.xmldom,  // dl:ok used-unit-not-resolvable@6c0f -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
-  Xml.omnixmldom,  // dl:ok used-unit-not-resolvable@1b7c -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
-  Xml.XMLDoc,  // dl:ok used-unit-not-resolvable@32f7 -- REVIEWED 2026-12-07 DTEST5A: environment only: the unit is outside the lane index
+  Xml.XMLIntf,
+  Xml.xmldom,
+  Xml.omnixmldom,
+  Xml.XMLDoc,
   DLT.FX,
   DLT.Doc1.Util;
 

@@ -1,6 +1,6 @@
 unit uFpInj;
 
-{ Fixture for run_v156_FPINJ.ps1. Each private member is named for its role; the runner
+{ Fixture for DLTester twin DLT.T2k1.Fp. Each private member is named for its role; the runner
   checks which of them unused-private-member reports. }
 
 interface

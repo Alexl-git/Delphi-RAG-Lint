@@ -108,7 +108,7 @@ end; // function
 procedure DLOpenHelpUrl(const pUrl: string);
 begin
   if pUrl = '' then Exit;
-  ShellExecute(0, 'open', PChar(pUrl), nil, nil, SW_SHOWNORMAL);
+  ShellExecute(0, 'open', PChar(pUrl), nil, nil, SW_SHOWNORMAL);  // dl:ok taint-command-injection@7c97 -- REVIEWED 2026-12-21 TAINT23: FP -- every caller passes a DLHelpUrl / DLHelpAllUrl result, which DLNormaliseHelpRoot always prefixes with http://, https:// or file:///; the only tainted input is the help root the IDE user types into their own Options page (no privilege boundary)
 end; // procedure
 
 procedure DLOpenHelp(const pFeatureId: string);

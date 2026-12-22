@@ -1,0 +1,25 @@
+# autotest__run_docs_surface_harvest_lib	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSFHELP2\scratch\hl-base.log
+harvest lib present	static+runtime	1	
+Get-HelpVerbList sees a planted verb line and not a continuation	static+runtime	1	
+Get-CaptionKey folds && and ...	static+runtime	1	
+Test-CaptionKeyMatch accepts a doc prefix of a live caption	static+runtime	1	
+Test-CaptionKeyMatch rejects an unrelated key	static+runtime	1	
+live captions harvested (>= 40)	static+runtime	1	
+a real caption is present	static+runtime	1	
+an invented caption is absent	static+runtime	1	
+a Reports catalog caption is present	static+runtime	1	
+a Cmd152 command-unit caption is present (Cmd.FixMarker)	static+runtime	1	
+dialog buttons harvested apart (Go To, Fix, Cancel, Copy to clipboard)	static+runtime	1	
+and they are not main-menu captions (-ExcludeDialogButtons)	static+runtime	1	
+menu items assigned with .Caption := still are (control)	static+runtime	1	
+synthetic: a TMenuItem caption stays a menu caption (positive control)	static+runtime	1	
+synthetic: TButton (multi-var decl), TBitBtn (inline var) and TSpeedButton (.Create) captions are dialog buttons	static+runtime	1	
+synthetic: and none of them is a menu caption	static+runtime	1	
+without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)	static+runtime	1	
+docs-sync no longer defines its own Get-CaptionKey	static+runtime	1	
+docs-sync dot-sources the lib	static+runtime	1	
+POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference	static+runtime	1	
+featuregen dump-live succeeds	static+runtime	1	
+both harvests are non-trivial (verbs >= 20, captions >= 40)	static+runtime	1	
+help verbs: PowerShell lib == featuregen port	static+runtime	1	
+menu captions: PowerShell lib == featuregen port	static+runtime	1	

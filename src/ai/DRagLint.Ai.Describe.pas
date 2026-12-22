@@ -135,6 +135,25 @@ function DefaultAiDescribeSettings: TAiDescribeSettings;
 /// <returns>The settings, each missing key at its default.</returns>
 function LoadAiDescribeSettings(const pPath: string; out pError: string): TAiDescribeSettings;
 
+/// <summary>LoadAiDescribeSettings, parsed at most ONCE per process per path (every ask reads the cap, --describe reads the rest).</summary>
+/// <param name="pPath">The settings file.</param>
+/// <param name="pError">'' on success; otherwise what is wrong with the file (the defaults are returned). The error is cached with the settings.</param>
+/// <returns>The settings, each missing key at its default.</returns>
+/// <remarks>Not thread-safe; the verbs run on the main thread. A file edited mid-process is not re-read: use AiSettingsCacheReset.</remarks>
+function LoadAiDescribeSettingsCached(const pPath: string; out pError: string): TAiDescribeSettings;
+
+/// <summary>How many times LoadAiDescribeSettingsCached really parsed a file since the last reset (the counter the tests read).</summary>
+/// <returns>Parses done.</returns>
+function AiSettingsParseCount: Integer;  // dl:ok unused-public-symbol@0e2b -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220aidesc5.Facts2 can call it; the index covers drag-lint.dproj only, not the test project
+
+/// <summary>Empties the per-process settings cache and zeroes the parse counter.</summary>
+procedure AiSettingsCacheReset;  // dl:ok unused-public-symbol@9a72 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220aidesc5.Facts2 can call it; the index covers drag-lint.dproj only, not the test project
+
+/// <summary>The one-line warning for a malformed settings.json, for verbs that do not otherwise need the aiDescribe section.</summary>
+/// <param name="pError">The error LoadAiDescribeSettings returned.</param>
+/// <returns>'' for an empty error; else 'warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): ' + the error.</returns>
+function AiSettingsWarning(const pError: string): string;
+
 /// <summary>Whether the organisation kill switch (DRAGLINT_AI_DESCRIBE=0) is set.</summary>
 /// <returns>True when the description layer is disabled by policy.</returns>
 function AiDescribeDisabledByPolicy: Boolean;
@@ -280,6 +299,50 @@ begin
   finally
     Root.Free;
   end;
+end;
+
+type
+  TCachedSettings = record
+    Settings: TAiDescribeSettings;
+    Error   : string;
+  end;
+
+var
+  GSettingsCache: TDictionary<string, TCachedSettings>;
+  GParseCount   : Integer;
+
+function LoadAiDescribeSettingsCached(const pPath: string; out pError: string): TAiDescribeSettings;
+begin
+  if GSettingsCache = nil then
+    GSettingsCache:= TDictionary<string, TCachedSettings>.Create;
+  var Key:= if pPath = '' then '' else ExpandFileName(pPath);
+  var Hit: TCachedSettings;
+  if not GSettingsCache.TryGetValue(Key, Hit) then
+  begin
+    Hit.Settings:= LoadAiDescribeSettings(pPath, Hit.Error);
+    GSettingsCache.Add(Key, Hit);
+    Inc(GParseCount);
+  end;
+  pError:= Hit.Error;
+  Result:= Hit.Settings;
+end;
+
+function AiSettingsParseCount: Integer;
+begin
+  Result:= GParseCount;
+end;
+
+procedure AiSettingsCacheReset;
+begin
+  if GSettingsCache <> nil then
+    GSettingsCache.Clear;
+  GParseCount:= 0;
+end;
+
+function AiSettingsWarning(const pError: string): string;
+begin
+  Result:= if pError = '' then '' else
+    'warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): ' + pError;
 end;
 
 function AiDescribeDisabledByPolicy: Boolean;
@@ -796,5 +859,11 @@ begin
   pOut(V.Text);
   Result:= AI_EXIT_OK;
 end;
+
+initialization
+  GParseCount:= 0;
+
+finalization
+  FreeAndNil(GSettingsCache);
 
 end.

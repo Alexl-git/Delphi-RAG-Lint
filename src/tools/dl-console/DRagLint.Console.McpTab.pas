@@ -87,6 +87,7 @@ const
   KEY_TEXT = 'text';
   KEY_IS_ERROR = 'isError';
   PROP_PREFIX = 'dl:';
+  MCP_FIELD_PREFIX = 'mcp';
 
 constructor TDLMcpTab.CreateIn(pParent: TWinControl);
 var
@@ -148,6 +149,7 @@ begin
   Right.Caption := '';
   FParams := TDLParamForm.Create(Self);
   FParams.Name := 'McpParams';
+  FParams.FieldPrefix := MCP_FIELD_PREFIX;
   FParams.Parent := Right;
   FParams.Align := alTop;
   FParams.Height := ScaleValue(PARAM_H);

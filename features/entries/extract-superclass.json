@@ -92,11 +92,11 @@
     }
   ],
   "audience": "both",
-  "pitfalls": ["Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses it lacks, and refuses with base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it", "Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)"],
+  "pitfalls": ["Limits: --base-unit refuses a generic, nested or helper class (generic-class, nested-class, unparsed-shape), a class in a program or in the implementation section, a pulled member that names anything declared in the class's unit (names-source-unit), a pulled private or protected member used in that unit outside the class (visibility-narrows) and a file of that name the index does not know (base-unit-exists); --base-unit naming an EXISTING unit of the index takes TBase in its interface, the bodies in its implementation and the uses the pulled code needs and it lacks (a unit only the pulled bodies need stays in, or goes to, its implementation uses; a unit the pulled declarations need and it lists in its implementation uses only is refused with unparsed-shape), and refuses with base-unit-cycle when that unit already uses the class unit through interface uses or would gain a uses entry that uses it", "Limits: a record helper is not a class and is not found (no-target); the MCP tool extract_superclass takes base_unit and plans only (it never writes)"],
   "verified": {
     "date": "2026-12-21",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "5ad4d8b78e47d50345c5a5f55c83ea330912984e711f9cd2165deb9fb2c4ea32"
+    "build": "2.1.0",
+    "surfaceHash": "1e6614ccb9b7d7f0d626c7b42582648033a01be7b30c56405a81b4932895540d"
   }
 }

@@ -81,6 +81,11 @@ begin
     var Snap: string:= TFile.ReadAllText(P1, TEncoding.ASCII);
     L:= Allow(Fx, P1, ['--reason', Today + ' bounded loop']);
     FRec.Add('A4 same --reason again leaves the file byte-identical', TFile.ReadAllText(P1, TEncoding.ASCII) = Snap, L);
+    // A5 (ALLOWREASON23): a shared marker whose reason is re-stamped with only a newer REVIEWED date is not doubled
+    var P5: string:= NewFixture(Fx, 'SharedRestampDate', '    S := S + IntToStr(I); // dl:ok other-rule@abcd, concat-in-loop@ffff -- ' + Stamp + ' shared reason');
+    L:= Allow(Fx, P5, ['--reason', Today + ' shared reason']);
+    FRec.Add('A5 same reason text with a newer stamp replaces the old segment',
+      TT45.Rx(L, 'other-rule@abcd, concat-in-loop@[0-9a-f]{4} -- ' + TRegEx.Escape(Today + ' shared reason') + '$'), L);
   finally
     Fx.Free;
   end;
@@ -98,7 +103,7 @@ end;
 
 initialization
   TC4Registry.Add('T5AllowreasonCheck', ['A1 rule appended, neighbour reason kept, new reason appended', 'A2 neighbour reason kept, new reason appended', 'A2 this rule re-hashed',
-    'A3 sole-rule marker reason replaced', 'A4 same --reason again leaves the file byte-identical']);
+    'A3 sole-rule marker reason replaced', 'A4 same --reason again leaves the file byte-identical', 'A5 same reason text with a newer stamp replaces the old segment']);
   TDUnitX.RegisterTestFixture(TDLT4as5V1523AllowreasonTest);
 
 end.

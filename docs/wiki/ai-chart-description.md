@@ -33,7 +33,7 @@ Off by default. In `%APPDATA%\drag-lint\settings.json`:
 }
 ```
 
-$maxFactsBytes is the byte cap of the facts packet (default 131072 = 128 KiB since 2.2; was 64 KiB). Over it, or over 300 nodes, the nearest rows are kept and the packet's notes line says how many went. A model only describes a `dl-chart-facts/2` packet; any other schema id is rejected.
+`maxFactsBytes` is the byte cap of the facts packet (default 131072 = 128 KiB since 2.2; was 64 KiB). Over it, or over 300 nodes, the nearest rows are kept and the packet's notes line says how many went. A model only describes a `dl-chart-facts/2` packet; any other schema id is rejected. A malformed settings.json is never silent: `ask` prints one warning line (`warning: settings.json is malformed, the aiDescribe settings are ignored (defaults used): <why>`) and uses the defaults; `describe` and `--describe` stop with exit 2. The file is parsed once per process.
 
 One transport: an OpenAI-compatible endpoint (Ollama by default; also LM Studio,
 llama.cpp, vLLM, OpenAI, OpenRouter). A non-local endpoint is refused unless
@@ -90,7 +90,7 @@ Without `--apply` it prints the edit and writes nothing.
 ## In the IDE
 
 * **the AI description page (Tools > Options, Third Party, drag-lint)**: the switch (off by default), endpoint (default local
-  Ollama), model, allow remote, send paths, max tokens and timeout -- the iDescribe section of
+  Ollama), model, allow remote, send paths, max tokens and timeout -- the `aiDescribe` section of
   `%APPDATA%\drag-lint\settings.json`. **Set key...** pipes the key you type to `drag-lint ai-credential set` on stdin
   (never on a command line); **Clear key** removes it; the page shows whether a key is stored. **Show what would be sent**
   runs `describe --dry-run` on the latest chart and shows the exact request; nothing is sent. The page says it is
