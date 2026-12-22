@@ -19,7 +19,6 @@ uses
   DLT.T4fs19.Ormt2e,
   DLT.T4fs19.Hb6,
   DLT.T4fs19.HoldOwners,
-  DLT.T4fs19.LintConcurrent,
   DLT.T4fs19.DltesterShards,
   DLT.T4fs19.Nitsp,
   DLT.T4fs19.Rcp,

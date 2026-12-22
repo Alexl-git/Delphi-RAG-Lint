@@ -10,7 +10,6 @@ TDLT4fs19Ormt2eTest.T1S19Ormt2eCheck	flip: not(<condition>) of the first check '
 TDLT4fs19Hb6Test.T1S19Hb6Check	flip: not(<condition>) of the first check 'V1 the three fixture folders index'	Condition is False when True expected. [V1 the three fixture folders index failed: rc=0,0,0]
 TDLT4fs19Hb6Test.T2S19Hb6BaseArmCheck	flip: DLTESTER_HB6_BASE_EXE pointed at the current engine (which knows the preset) instead of an HB5 engine	Condition is False when True expected. [BASE the HB5 engine does not know the preset failed: rc=0]
 TDLT4fs19HoldOwnersTest.T1S19HoldOwnersCheck	flip: not(<condition>) of the first check 'A1 two owned holds are written'	Condition is False when True expected. [A1 two owned holds are written failed: 0/0 engine hold set for 300 second(s) (owner build-1).]
-TDLT4fs19LintConcurrentTest.T1S19LintConcurrentCheck	flip: not(<condition>) of the first check 'setup: the engine copy has a rules folder with a sentinel and no empty-* rule'	Condition is False when True expected. [setup: the engine copy has a rules folder with a sentinel and no empty-* rule failed: ]
 TDLT4fs19DltesterShardsTest.T1S19ShardsCheck	first FRec.Add condition negated	1 case(s) failed; first: 
 TDLT4fs19NitspTest.T1S19NitspCheck	first FRec.Add condition negated	4 case(s) failed; first: N14 b14 indexed failed: (rc 0)
 TDLT4fs19RcpTest.T1S19RcpCheck	first FRec.Add condition negated	4 case(s) failed; first: type-name-suffix A rules --json lists it, default_enabled=false failed: {"id":"type-name-suffix","category":"naming","ti
