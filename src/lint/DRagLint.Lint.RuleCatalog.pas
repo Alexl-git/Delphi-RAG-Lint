@@ -1055,6 +1055,8 @@ begin
     B('unconditional-recursion', 'bug-patterns', 'warning', 'Routine calls itself on every path -- it recurses until the stack overflows');
     B('bad-bit-mask', 'bug-patterns', 'warning', 'Bit-mask test that is always true or always false (e.g. X and 0 or X or -1 compared) -- the mask is wrong');
     B('invalid-regex-literal', 'bug-patterns', 'warning', 'Regular-expression literal does not compile -- the call will raise at run time');
+    B('regex-class-suspicious-range', 'bug-patterns', 'warning', 'Regular-expression character-class range spans characters of different kinds ([A-z], [a-Z], [+-.]) -- it silently matches punctuation too');
+    B('epsilon-too-small', 'bug-patterns', 'warning', 'Float comparison Abs(A - B) < epsilon with an epsilon at or below 1E-300 (MinDouble, 5E-324) -- never true for real values');
     B('double-dictionary-lookup', 'refactoring', 'info', 'ContainsKey followed by an indexed read looks the key up twice -- use TryGetValue');
     B('case-same-branches', 'dead-code', 'info', 'Case branches have identical bodies -- merge the labels or the branches are a copy-paste error');
     B('misleading-indentation', 'bug-patterns', 'warning', 'Statement is indented as if it were controlled by the preceding if/while/for but is not -- likely a missing begin/end');
