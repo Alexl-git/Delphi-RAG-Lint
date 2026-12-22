@@ -72,7 +72,7 @@ type
     [Test] procedure ReallowIsNoop;
     /// <summary>Unknown rule id exits 2.</summary>
     [Test] procedure UnknownRuleExitsTwo;
-    /// <summary>review-marker-stale cannot be allowed.</summary>
+    /// <summary>review-marker-stale on a line with no stale marker re-hashes nothing (exit 1).</summary>
     [Test] procedure StaleRuleRefused;
     /// <summary>Every meta rule cannot be allowed (exit 2, says why).</summary>
     /// <param name="pMeta">The meta rule id.</param>
@@ -328,7 +328,7 @@ end;
 procedure TDLMiscAllowCommandTest.StaleRuleRefused;
 begin
   WriteFixture('  except');
-  Assert.AreEqual(2, Allow(['--fix-line', '13', '--fix-rule', 'review-marker-stale', '--apply']), 'exit code');
+  Assert.AreEqual(1, Allow(['--fix-line', '13', '--fix-rule', 'review-marker-stale', '--apply']), 'exit code (2.3 ALLOWSTALE23: accepted, but this line has no stale marker)');
 end;
 
 procedure TDLMiscAllowCommandTest.MetaRuleRefused(const pMeta: string);

@@ -582,6 +582,7 @@ begin
   Writeln('  ...only on what changed since a revision?  drag-lint lint-all --db <db> --changed-since <rev>');
   Writeln('       ^ lint <file> is a strict SUBSET: project-wide rules can only fire in lint-all.');
   Writeln('  Record that a finding was reviewed    drag-lint allow <U.pas> --fix-line <L> --fix-rule <id> --apply');
+  Writeln('  Re-hash a stale review marker         drag-lint allow <U.pas> --fix-line <L> --fix-rule review-marker-stale --apply');
   Writeln('  Repair what the linter can repair     drag-lint lint-all --db <db> --fix          (preview)');
   Writeln('                                        drag-lint lint-all --db <db> --fix --apply (write)');
   Writeln('');
@@ -30152,6 +30153,89 @@ begin
   end;
 end;
 
+{ ALLOWSTALE23: `allow --fix-rule review-marker-stale --fix-line <L>` -- accept a STALE dl:ok marker
+  directly. L is the marker's line (the line the review-marker-stale hint names). Every entry on it
+  whose hash no longer matches the line's window is re-hashed; its reason is kept and its REVIEWED
+  stamp dropped (L3: a re-hash is not a re-review, ALLOWREV23 ruling). Entries that still verify and
+  whole-routine metric entries (their hash binds a measured value) are left alone. Without --apply the
+  new line is only printed. Returns 0 on success or nothing to do, 1 when no entry could be re-hashed,
+  2 on a usage error. }
+function DoAllowStaleMarker(const AArgs: TArgs): Integer;
+var
+  Raw    : string;
+  WinLines: TArray<string>;
+  Win    : string;
+  OldLine: string;
+  NewLine: string;
+  P      : Integer;
+  LN     : Integer;
+  LineStart: Integer;
+  LineEnd: Integer;
+  Changed: Integer;
+  Stamped: Boolean;
+begin
+  var RawFmt: TTextFileFormat:= TTextFileFormat.Decode(TFile.ReadAllBytes(AArgs.Target), Raw);
+  P := 1;
+  LN:= 1;
+  while (LN < AArgs.FixLine) and (P <= Length(Raw)) do
+  begin
+    if Raw[P] = #10 then Inc(LN);
+    Inc(P);
+  end;
+  if LN <> AArgs.FixLine then
+  begin
+    Writeln(Format('Line %d is past the end of %s', [AArgs.FixLine, AArgs.Target]));
+    Exit(2);
+  end;
+  LineStart:= P;
+  LineEnd  := P;
+  while (LineEnd <= Length(Raw)) and not CharInSet(Raw[LineEnd], [#13, #10]) do Inc(LineEnd);
+  OldLine := Copy(Raw, LineStart, LineEnd - LineStart);
+  WinLines:= Raw.Replace(#13#10, #10).Split([#10]);
+  Win     := TReviewMarkers.HashWindow(WinLines, AArgs.FixLine - 1);
+  NewLine := OldLine;
+  Changed := 0;
+  Stamped := False;
+  for var M: TReviewMarker in TReviewMarkers.Parse(OldLine) do
+    if (not SameText(M.Hash, Win)) and not DRagLint.Lint.RuleCatalog.IsRoutineMetricRule(M.RuleId) then
+    begin
+      var Edited: string:= TReviewMarkers.InsertInto(NewLine, M.RuleId, '', Win, False);
+      if Edited <> NewLine then
+      begin
+        if M.Reason.Contains('REVIEWED') then Stamped:= True;
+        NewLine:= Edited;
+        Inc(Changed);
+      end;
+    end;
+  if Changed = 0 then
+  begin
+    Writeln(Format('%s:%d carries no stale dl:ok marker that can be re-hashed here (a whole-routine ' +
+      'metric marker is re-allowed on its own rule).', [AArgs.Target, AArgs.FixLine]));
+    Exit(1);
+  end;
+  for var C: Char in NewLine do
+    if Ord(C) > 127 then
+    begin
+      Writeln('Refusing to write: the resulting line is not 7-bit ASCII.');
+      Exit(1);
+    end;
+  if Stamped then
+    Writeln(Format('note: %s:%d -- the marker was re-hashed to changed code, so its REVIEWED stamp was dropped ' +
+      '(a re-hash is not a re-review). Re-stamp the reason once you have re-read the code.',
+      [AArgs.Target, AArgs.FixLine]));
+  if not AArgs.Apply then
+  begin
+    Writeln('--- ' + AArgs.Target + ':' + IntToStr(AArgs.FixLine));
+    Writeln('- ' + OldLine);
+    Writeln('+ ' + NewLine);
+    Exit(0);
+  end;
+  Raw:= Copy(Raw, 1, LineStart - 1) + NewLine + Copy(Raw, LineEnd, MaxInt);
+  TFile.WriteAllBytes(AArgs.Target, RawFmt.Encode(Raw));
+  Writeln(Format('%s:%d re-hashed %d stale marker entr%s', [AArgs.Target, AArgs.FixLine, Changed, if Changed = 1 then 'y' else 'ies']));
+  Result:= 0;
+end;
+
 function DoAllow(const AArgs: TArgs): Integer;
 var
   Raw      : string ;
@@ -30207,6 +30291,7 @@ begin
     parser failing, not a finding a human can accept. Only -stale and -unused
     used to be refused, by id, so the three review-marker rules added since were
     written as live markers; the category test cannot fall behind again. }
+  if SameText(AArgs.FixRule, 'review-marker-stale') then Exit(DoAllowStaleMarker(AArgs));
   if SameText(Category, 'review-markers') or SameText(AArgs.FixRule, 'parser-error') then
   begin
     Writeln(Format('Rule "%s" cannot be allowed: it is not a finding about code. ' +
