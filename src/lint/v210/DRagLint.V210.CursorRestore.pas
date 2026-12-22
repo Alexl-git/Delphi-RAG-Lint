@@ -36,6 +36,7 @@ const
   N_FINALLY = 'kFinally';
   N_STATEMENTS = 'statements';
   N_BLOCK = 'block';
+  EXIT_WORD = 'exit';
   SCREEN_CURSOR = 'screen.cursor';
   BUSY_CURSORS: array[0..2] of string = ('crhourglass', 'crsqlwait', 'crappstart');
   MSG = '%s turns the busy cursor on and no try..finally restores it: an exception or Exit leaves it on. Restore it in a finally';
@@ -95,20 +96,25 @@ begin
     Result:= IsRestoringTry(AUnit, AMember.NamedChild(0), AAssigns);
 end;
 
+{ True when the text before an `exit` ends a word or is a keyword: the key has no blanks, `ifbadthenexit;`. }
+function WordEnds(const ABefore: string): Boolean;
+begin
+  Result:= (ABefore = '') or not CharInSet(ABefore[Length(ABefore)], ['a'..'z', '0'..'9', '_']);
+  for var LWord: string in ['then', 'else', 'do', 'begin'] do Result:= Result or ABefore.EndsWith(LWord);
+end;
+
 { True when the text leaves the routine: a raise, or Exit not part of a longer name. }
 function LeavesRoutine(const AKey: string): Boolean;
 begin
   Result:= AKey.Contains('raise');
-  var LAt: Integer:= Pos('exit', AKey);
+  var LAt: Integer:= Pos(EXIT_WORD, AKey);
   while (LAt > 0) and not Result do
   begin
-    var LBefore: Boolean:= (LAt = 1) or not CharInSet(AKey[LAt - 1], ['a'..'z', '0'..'9', '_']);
-    var LAfter: Boolean:= (LAt + 4 > Length(AKey)) or not CharInSet(AKey[LAt + 4], ['a'..'z', '0'..'9', '_']);
-    Result:= LBefore and LAfter;
-    LAt:= PosEx('exit', AKey, LAt + 1);
+    var LEnd: Integer:= LAt + Length(EXIT_WORD);
+    Result:= WordEnds(AKey.Substring(0, LAt - 1)) and ((LEnd > Length(AKey)) or not CharInSet(AKey[LEnd], ['a'..'z', '0'..'9', '_']));
+    LAt:= PosEx(EXIT_WORD, AKey, LAt + 1);
   end;
 end;
-
 { True when a try..finally with a restore follows AAssign in its statement list with no Exit or raise in between. }
 function RestoredAfter(AUnit: TBugShapeUnit; const AAssign: TTSNode; const AAssigns: TArray<TTSNode>): Boolean;
 begin
