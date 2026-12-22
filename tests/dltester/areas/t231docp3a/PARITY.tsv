@@ -1,0 +1,44 @@
+autodoc__run_doc_p3_decayrouting	FIXTURE: the N5 and N7 doc blocks were located	TDLT5as2DecayRoutingTest.FixtureBlocksLocated	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	FIXTURE: N5 quotes .pas and N7 quotes .pos -- the near miss is ONE character	TDLT5as2DecayRoutingTest.FixtureQuoteSpelling	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	cycle <*> : index exits 0	TDLT5as2DecayRoutingTest.Cycle1Index	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	cycle <*> : document --unit --apply exits 0	TDLT5as2DecayRoutingTest.Cycle1Apply	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	cycle <*> : index exits 0	TDLT5as2DecayRoutingTest.Cycle2Index	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	cycle <*> : document --unit --apply exits 0	TDLT5as2DecayRoutingTest.Cycle2Apply	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	cycle <*> : index exits 0	TDLT5as2DecayRoutingTest.Cycle3Index	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	cycle <*> : document --unit --apply exits 0	TDLT5as2DecayRoutingTest.Cycle3Apply	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	converges: md5 identical across all 3 apply cycles	TDLT5as2DecayRoutingTest.Converges	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N5 FIXED (T9): the verbatim quote no longer SUPPRESSES the insert -- the block is repaired, not left as the author's copy	TDLT5as2DecayRoutingTest.N5Repaired	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N5 FIXED (T9): exactly ONE facts fence, and it is the ENGINE's own (real file name), not the author's quote	TDLT5as2DecayRoutingTest.N5OneFence	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N5 FIXED (T9): exactly ONE <remarks> element -- well-formed DocInsight	TDLT5as2DecayRoutingTest.N5OneRemarks	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N7 control: changing ONE character of the quote restores the insert	TDLT5as2DecayRoutingTest.N7Control	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N7 FIXED (T9): the marked near-miss quote is REGENERATED, so the bogus .pos spelling is gone	TDLT5as2DecayRoutingTest.N7BogusGone	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N7 the engine's OWN block was added beside it, with the real file name	TDLT5as2DecayRoutingTest.N7EngineBlockAdded	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N7 FIXED (T9): exactly ONE fence on this symbol -- the stacked duplicate is gone	TDLT5as2DecayRoutingTest.N7OneFence	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N7 DISCRIMINATION: the existing region is at least as long as the block to insert, so the early-out CANNOT be what answers	TDLT5as2DecayRoutingTest.N7Discrimination	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N6 FIXED (T9): the converged output has exactly ONE <remarks> element -- well-formed DocInsight	TDLT5as2DecayRoutingTest.N6OneRemarks	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N6 FIXED (T9): a consumer reading "the remarks" now sees the facts, not the author's empty element	TDLT5as2DecayRoutingTest.N6FactsVisible	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N6 FIXED (T9): no stray empty <remarks></remarks> line survives beside it	TDLT5as2DecayRoutingTest.N6NoEmptyRemarks	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	T3f minor 4: the attributed <remarks> SURVIVES (T3f's own guarantee, unchanged)	TDLT5as2DecayRoutingTest.T3fAttributedSurvives	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	T3f minor 4: a facts block WAS written, so there really are two elements to order	TDLT5as2DecayRoutingTest.T3fFactsWritten	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	T3f minor 4 KNOWN GAP, pinned: the AUTHOR's <remarks> is emitted BEFORE the facts block, so Help Insight never shows the facts	TDLT5as2DecayRoutingTest.T3fKnownGapOrder	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (a) index exits 0	TDLT5as2DecayRoutingTest.N4aIndex	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (a) document --unit --apply exits 0	TDLT5as2DecayRoutingTest.N4aApply	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (a) one caller: a facts block is written naming it	TDLT5as2DecayRoutingTest.N4aOneCaller	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (a) exactly one fence so far	TDLT5as2DecayRoutingTest.N4aOneFence	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 FIXTURE: both extra-caller markers are present	TDLT5as2DecayRoutingTest.N4FixtureMarkers	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (b) index exits 0	TDLT5as2DecayRoutingTest.N4bIndex	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (b) document --unit --apply exits 0	TDLT5as2DecayRoutingTest.N4bApply	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (b) FIXED (T9): the SINGLE existing block is REPAIRED to name both callers -- no second block is stacked	TDLT5as2DecayRoutingTest.N4bRepairedSingle	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (b) FIXTURE: block (a) had exactly one Called-from line to look for	TDLT5as2DecayRoutingTest.N4bOneCallerLine	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (b) FIXED (T9): the stale one-caller line is GONE -- the first block was repaired, not shadowed	TDLT5as2DecayRoutingTest.N4bStaleGone	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (c) FIXTURE: the extra caller is really gone from the source	TDLT5as2DecayRoutingTest.N4cFixtureGone	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (c) index exits 0	TDLT5as2DecayRoutingTest.N4cIndex	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (c) document --qname exits 0	TDLT5as2DecayRoutingTest.N4cQnameExit	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 FIXED (T9): the engine now DETECTS the decayed fact and offers a repair (was: unchanged/0 forever)	TDLT5as2DecayRoutingTest.N4cDetected	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (c) the stale caller is still on disk, since --apply was not passed (the edit was offered, not made)	TDLT5as2DecayRoutingTest.N4cStillOnDisk	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 FIXED (T9): --apply now REPAIRS the decayed block -- the removed caller is gone, no --strip needed	TDLT5as2DecayRoutingTest.N4cApplyRepairs	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 (d) document --unit --strip --apply exits 0	TDLT5as2DecayRoutingTest.N4dStripExit	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 recovery: --strip --apply removes the stale fact	TDLT5as2DecayRoutingTest.N4dStripStale	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 recovery: --strip --apply removes EVERY engine block on the symbol	TDLT5as2DecayRoutingTest.N4dStripEvery	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	N4 KNOWN GAP, pinned (pre-dates T9): the author's EMPTY <remarks></remarks> does NOT survive apply->strip	TDLT5as2DecayRoutingTest.N4dKnownGap	exe	check-for-check
+autodoc__run_doc_p3_decayrouting	every byte written back is 7-bit ASCII	TDLT5as2DecayRoutingTest.EncodingAscii	exe	check-for-check

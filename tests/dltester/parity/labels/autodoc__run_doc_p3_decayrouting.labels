@@ -1,0 +1,41 @@
+# autodoc__run_doc_p3_decayrouting	static+runtime labels; seed log: C:\TEMP\claude\lanes\v171\PSF22B\scratch\seed\tests__autodoc__run_doc_p3_decayrouting.ps1.log
+FIXTURE: the N5 and N7 doc blocks were located	static+runtime	1	
+FIXTURE: N5 quotes .pas and N7 quotes .pos -- the near miss is ONE character	static+runtime	1	
+cycle <*> : index exits 0	static+runtime	3	
+cycle <*> : document --unit --apply exits 0	static+runtime	3	
+converges: md5 identical across all 3 apply cycles	static+runtime	1	
+N5 FIXED (T9): the verbatim quote no longer SUPPRESSES the insert -- the block is repaired, not left as the author's copy	static+runtime	1	
+N5 FIXED (T9): exactly ONE facts fence, and it is the ENGINE's own (real file name), not the author's quote	static+runtime	1	
+N5 FIXED (T9): exactly ONE <remarks> element -- well-formed DocInsight	static+runtime	1	
+N7 control: changing ONE character of the quote restores the insert	static+runtime	1	
+N7 FIXED (T9): the marked near-miss quote is REGENERATED, so the bogus .pos spelling is gone	static+runtime	1	
+N7 the engine's OWN block was added beside it, with the real file name	static+runtime	1	
+N7 FIXED (T9): exactly ONE fence on this symbol -- the stacked duplicate is gone	static+runtime	1	
+N7 DISCRIMINATION: the existing region is at least as long as the block to insert, so the early-out CANNOT be what answers	static+runtime	1	
+N6 FIXED (T9): the converged output has exactly ONE <remarks> element -- well-formed DocInsight	static+runtime	1	
+N6 FIXED (T9): a consumer reading "the remarks" now sees the facts, not the author's empty element	static+runtime	1	
+N6 FIXED (T9): no stray empty <remarks></remarks> line survives beside it	static+runtime	1	
+T3f minor 4: the attributed <remarks> SURVIVES (T3f's own guarantee, unchanged)	static+runtime	1	
+T3f minor 4: a facts block WAS written, so there really are two elements to order	static+runtime	1	
+T3f minor 4 KNOWN GAP, pinned: the AUTHOR's <remarks> is emitted BEFORE the facts block, so Help Insight never shows the facts	static+runtime	1	
+N4 (a) index exits 0	static+runtime	1	
+N4 (a) document --unit --apply exits 0	static+runtime	1	
+N4 (a) one caller: a facts block is written naming it	static+runtime	1	
+N4 (a) exactly one fence so far	static+runtime	1	
+N4 FIXTURE: both extra-caller markers are present	static+runtime	1	
+N4 (b) index exits 0	static+runtime	1	
+N4 (b) document --unit --apply exits 0	static+runtime	1	
+N4 (b) FIXED (T9): the SINGLE existing block is REPAIRED to name both callers -- no second block is stacked	static+runtime	1	
+N4 (b) FIXTURE: block (a) had exactly one Called-from line to look for	static+runtime	1	
+N4 (b) FIXED (T9): the stale one-caller line is GONE -- the first block was repaired, not shadowed	static+runtime	1	
+N4 (c) FIXTURE: the extra caller is really gone from the source	static+runtime	1	
+N4 (c) index exits 0	static+runtime	1	
+N4 (c) document --qname exits 0	static+runtime	1	
+N4 FIXED (T9): the engine now DETECTS the decayed fact and offers a repair (was: unchanged/0 forever)	static+runtime	1	
+N4 (c) the stale caller is still on disk, since --apply was not passed (the edit was offered, not made)	static+runtime	1	
+N4 FIXED (T9): --apply now REPAIRS the decayed block -- the removed caller is gone, no --strip needed	static+runtime	1	
+N4 (d) document --unit --strip --apply exits 0	static+runtime	1	
+N4 recovery: --strip --apply removes the stale fact	static+runtime	1	
+N4 recovery: --strip --apply removes EVERY engine block on the symbol	static+runtime	1	
+N4 KNOWN GAP, pinned (pre-dates T9): the author's EMPTY <remarks></remarks> does NOT survive apply->strip	static+runtime	1	
+every byte written back is 7-bit ASCII	static+runtime	1	
