@@ -9,7 +9,7 @@ procedure Work(AName: string; AID: Integer);
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils, Vcl.Forms;
 
 procedure Work(AName: string; AID: Integer);
 begin

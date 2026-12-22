@@ -7,7 +7,7 @@ procedure Work(AName: string);
 implementation
 
 uses
-  System.SysUtils;
+  System.SysUtils, Vcl.Forms;
 
 const
   CTitle = 'Constants are fine here';

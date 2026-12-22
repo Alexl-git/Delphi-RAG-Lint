@@ -541,6 +541,9 @@ begin
   if (Length(ASegs) < 2) or not StartsText('Create', ASegs[High(ASegs)]) then Exit;
   for I:= Low(CDevExceptions) to High(CDevExceptions) do
     if SameText(ASegs[High(ASegs) - 1], CDevExceptions[I]) then Exit(True);
+  { v230 HARDSTR23: any exception class (Exception, E + upper-case name) named before the Create* call. }
+  Result:= SameText(ASegs[High(ASegs) - 1], 'Exception')
+    or ((Length(ASegs[High(ASegs) - 1]) > 1) and (ASegs[High(ASegs) - 1][1] = 'E') and ASegs[High(ASegs) - 1][2].IsUpper);
 end;
 
 { Q19 (1.52.2): a receiver segment that names a logger (FLog, Logger, AppLog, CodeSite). }
@@ -611,7 +614,73 @@ begin
   APending.Clear;
 end;
 
-procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@7de0, cognitive-complexity@6355, too-many-locals@cb16, boolean-flag-parameter@ba38 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state; REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
+{ v230 HARDSTR23: one unit name of a uses clause that makes the unit a UI unit (VCL / FMX / DevExpress). }
+function IsUiUnitName(const AUnit: string): Boolean;
+begin
+  Result:= StartsText('Vcl.', AUnit) or StartsText('FMX.', AUnit) or StartsText('cx', AUnit)
+    or StartsText('dx', AUnit) or MatchText(AUnit, ['Forms', 'Controls', 'StdCtrls', 'Dialogs', 'ExtCtrls',
+      'ComCtrls', 'Menus', 'Buttons', 'Grids', 'ActnList', 'CheckLst', 'ImgList']);
+end;
+
+{ v230 HARDSTR23: the names of the units a source uses, as one lower-case-insensitive list. A `uses` word inside
+  a `//` comment line is skipped; the scan is textual, like the rest of this scanner. }
+function UsedUnitNames(const ASource: string): TArray<string>;
+const
+  CUsesLen = 4;  // length of the word 'uses'
+var
+  From, P, E, LineBeg: Integer;
+  Part, Lower: string;
+  Names: TList<string>;
+begin
+  Lower:= ASource.ToLower;
+  Names:= TList<string>.Create;
+  try
+    From:= 1;
+    repeat
+      P:= PosEx('uses', Lower, From);
+      if P = 0 then Break;
+      From:= P + CUsesLen;
+      if (P > 1) and IsIdChar(ASource[P - 1]) then Continue;
+      if (P + CUsesLen <= Length(ASource)) and IsIdChar(ASource[P + CUsesLen]) then Continue;
+      LineBeg:= P;
+      while (LineBeg > 1) and (ASource[LineBeg - 1] <> #10) do Dec(LineBeg);
+      if Copy(ASource, LineBeg, P - LineBeg).Contains('//') then Continue;
+      E:= PosEx(';', ASource, P);
+      if E = 0 then E:= Length(ASource) + 1;
+      for Part in Copy(ASource, P + CUsesLen, E - P - CUsesLen).Split([',']) do
+        Names.Add(Trim(Part).Split([' '])[0].Trim);
+      From:= E;
+    until False;
+    Result:= Names.ToArray;
+  finally
+    Names.Free;
+  end;
+end;
+
+{ v230 HARDSTR23 (LZ22 FP-2/3/4/7, LZ23 FP-1/3/4): hardcoded-string asks for a translatable UI text. A unit that
+  uses no UI unit (no Vcl.* / FMX.* / DevExpress / VCL base unit) and has no .dfm / .fmx beside it shows no text to
+  a person; a test unit (DUnitX / DUnit / TestInsight in uses) carries test diagnostics. Both are exempt. }
+function HardstrUnitExempt(const ASource, AFilePath: string): Boolean;
+var
+  Names: TArray<string>;
+  Name: string;
+  HasUi, HasTest: Boolean;
+begin
+  HasUi:= False;
+  HasTest:= False;
+  Names:= UsedUnitNames(ASource);
+  for Name in Names do
+  begin
+    if IsUiUnitName(Name) then HasUi:= True;
+    if StartsText('DUnitX.', Name) or SameText(Name, 'TestFramework') or StartsText('TestInsight', Name) then HasTest:= True;
+  end;
+  if HasTest then Exit(True);
+  Result:= not HasUi;
+  if Result and (AFilePath <> '') and (FileExists(ChangeFileExt(AFilePath, '.dfm')) or FileExists(ChangeFileExt(AFilePath, '.fmx'))) then
+    Result:= False;
+end;
+
+procedure TxtScanText(const ASource, AFilePath: string; AWantTodo, AWantHard: Boolean; AOut: TList<TLintFinding>);  // dl:ok deep-nesting@2330, cyclomatic-complexity@6eb7, cognitive-complexity@6355, too-many-locals@cb16, boolean-flag-parameter@ba38 -- v1522 INT: one hand-written scanner over the source text; each branch is one lexical shape, splitting it would scatter the scanner state; REVIEWED 2026-12-06 INTFIX-167 ITEM2: carried mode switch: one body, two call-site shapes; splitting it would duplicate the body and change the signature its callers share, out of scope for a lint pass
 var
   S: string;
   I, N, Line, LineStart, Depth, J, StartLine, StartCol, NTodo, NHard, K: Integer;
@@ -621,6 +690,7 @@ var
   Pending: TList<TLintFinding>;
   PrecededByDot, InExcluded, Closed, StmtSql, StmtPlus: Boolean;
 begin
+  if AWantHard and HardstrUnitExempt(ASource, AFilePath) then AWantHard:= False;
   S:= ASource;
   N:= Length(S);
   I:= 1; Line:= 1; LineStart:= 1; Depth:= 0; NTodo:= 0; NHard:= 0;  // dl:ok multiple-statements-per-line@e733 -- REVIEWED 2026-11-14 v151 INT: compact state reset in a scanner step, kept on one line like its siblings
