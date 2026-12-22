@@ -704,6 +704,10 @@ uses
   DLT.V230nilnoleave23.Rules in 'areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas';
   DLT.Area.V230regexeps23 in 'areas\v230regexeps23\DLT.Area.V230regexeps23.pas';
   DLT.Area.V230uireach23 in 'areas\v230uireach23\DLT.Area.V230uireach23.pas';
+  DLT.Area.V220perf22c in 'areas\v220perf22c\DLT.Area.V220perf22c.pas',
+  DLT.Area.V230sha2x23 in 'areas\v230sha2x23\DLT.Area.V230sha2x23.pas',
+  DLT.Area.V230testrefs23 in 'areas\v230testrefs23\DLT.Area.V230testrefs23.pas',
+  DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas';
 
 const
   EXIT_FAILED = 1;

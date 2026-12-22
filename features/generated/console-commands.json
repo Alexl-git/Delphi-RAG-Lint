@@ -13804,7 +13804,7 @@
       "about": "Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db",
       "wikiPage": "v169-sonar-4",
       "usage": "lint-all --db <db> --counterpart-db <db>",
-      "summary": "(the other side's project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent)\nsee wiki page: v169-sonar-4",
+      "summary": "(the other side's project index, opened read-only; sent-not-handled reports the commands this project sends and the counterpart never handles; without it the rule is silent; unused-public-symbol counts its references too, so the test project's index keeps test-only routines quiet)\nsee wiki page: v169-sonar-4",
       "params": [
         {
           "name": "--db",

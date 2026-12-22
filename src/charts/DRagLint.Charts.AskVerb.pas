@@ -201,7 +201,7 @@ function AskCommandOf(const pArgs: TAskVerbArgs): TReportCommand;
 /// <param name="pWarning">'' or the one-line warning when settings.json is malformed (the default cap is used then).</param>
 /// <returns>The cap in bytes; never 0.</returns>
 /// <remarks>Reads the settings through the per-process cache (LoadAiDescribeSettingsCached): a verb that also needs the describe settings parses the file once.</remarks>
-function AskFactsCap(const pArgs: TAskVerbArgs; out pWarning: string): Integer;  // dl:ok unused-public-symbol@fd39 -- REVIEWED 2026-12-21 LZ23-5: public so the DLTester white-box test DLT.V220aidesc5.Facts2 can call it; the index covers drag-lint.dproj only, not the test project
+function AskFactsCap(const pArgs: TAskVerbArgs; out pWarning: string): Integer;
 
 /// <summary>Runs `drag-lint ask`.</summary>
 /// <param name="pArgs">The parsed arguments.</param>

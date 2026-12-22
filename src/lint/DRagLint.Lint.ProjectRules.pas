@@ -79,6 +79,9 @@ type
     /// <param name="AIdeRequiredUnits">REVFIX-162A S2: the "ide_required_units" prefixes of the config
     /// this run belongs to (TLintConfig.EffectiveIdeRequiredUnits); nil = the built-in cx, dx. Passed per
     /// run, never shared between runs, so two projects linted in one process do not leak lists.</param>
+    /// <param name="ACounterpartStore">2.3 TESTREFS23: the lint-all --counterpart-db index (typically the repo's test
+    /// project), or nil. unused-public-symbol (both tiers) is not reported for a routine whose name has a reference
+    /// in it; matched by name, so a same-named routine there also counts (conservative: suppresses, never adds).</param>
     /// <returns>Findings (file paths + lines); empty if none. With AOnlyFileId &gt; 0 the
     /// per-file rules contribute findings for that file only.</returns>
     /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
@@ -104,7 +107,8 @@ type
                        const AOnlyFileId: Int64 = 0;
                        const AWholeGraph: TFunc<string, TArray<TLintFinding>> = nil;
                        const ASiblingNames: TSiblingProjectLister = nil;
-                       const AIdeRequiredUnits: TArray<string> = nil): TArray<TLintFinding>;
+                       const AIdeRequiredUnits: TArray<string> = nil;
+                       const ACounterpartStore: ISymbolStore = nil): TArray<TLintFinding>;
     /// <summary>Computes ONE of the six whole-graph rules over AStore, exactly as Run does.</summary>
     /// <param name="ARuleId">circular-uses, duplicate-global-decl, enum-helper-separate-units,
     /// repeated-type-switch, enum-ordinal-persisted or dfm-event-handler-missing; any other id
@@ -4867,13 +4871,13 @@ begin
   end;
 end;
 
-class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@2ff3, too-many-locals@d909, method-too-long@30d9, cyclomatic-complexity@ab90, cognitive-complexity@da40, routine-nesting-depth@8163 -- REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
+class function TProjectLintRules.Run(const AStore: ISymbolStore; const ARuleId: string;  // dl:ok too-many-parameters@e319, too-many-locals@d909, method-too-long@94e9, cyclomatic-complexity@a99b, cognitive-complexity@d40b, routine-nesting-depth@8163 -- REVIEWED 2026-12-22 TESTREFS23 re-stamp: 10 params (ACounterpartStore), 736 lines; REVIEWED 2026-12-09 TAILS168E (re-stamp: TraceRules local) SLZ-S05: 661 lines (v156 FP-PR re-stamp: 677 lines, 54 locals; REVFIX-162A re-stamp: 9 params (AIdeRequiredUnits), 709 lines); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); re-reviewed 2026-12-10: Run is the project-rule dispatcher; TAILS168E added the listed-rules filter (one local + one branch); size is the dispatch table, split tracked in the self-LoopZero backlog; pre-existing at base (20 nested helpers of the project-rule dispatcher); TAILS168E added no nested routine; extraction tracked in the self-LoopZero backlog
   const ASiblingStore: TSiblingStoreResolver; const ALibraryStore: ISymbolStore;
   const AOptInRules: TArray<string>; const AOnlyFileId: Int64;
   const AWholeGraph: TFunc<string, TArray<TLintFinding>>; const ASiblingNames: TSiblingProjectLister;
-  const AIdeRequiredUnits: TArray<string>): TArray<TLintFinding>;
+  const AIdeRequiredUnits: TArray<string>; const ACounterpartStore: ISymbolStore): TArray<TLintFinding>;
 var
-  Shared        : TSharedScope                ; { SHARED-UNIT-SCOPE: lazy, opens nothing until a shared candidate }
+  Shared        : TSharedScope             ; { SHARED-UNIT-SCOPE: lazy, opens nothing until a shared candidate }
   Findings      : TList<TLintFinding>         ;
   FileIds       : TArray<Int64>               ;
   Fid           : Int64                       ;
@@ -6063,6 +6067,8 @@ begin
                 if (DepVerdict <> CInitDepDead) and IsRegistrationUnit(U.UnitName) then Continue; { registration unit: linked for its init section (SLZ-RULE1); a complete init-dependency verdict (Dead) wins over the allow-list }
                 if UnitHasSideEffectSection(U.UnitName, HasInit) and not HasInit then Continue;
                 var InitInfo: string:= if HasInit then InitSectionInfo(U.UnitName) else '';
+                { 2.3 TESTREFS23: a DUnitX fixture unit is linked for its registration (an area manifest's uses). }
+                if (',' + LowerCase(InitInfo) + ',').Contains(',registertestfixture,') then Continue;
                 UF.Severity:= if HasInit and (InitInfo <> '#') then 'info' else 'warning';
                 if InitInfo = '#' then  // dl:ok ifthen-to-if-expression@5813 -- REVIEWED 2026-11-06: three outcomes, not two: the first arm is a guard, so one if-expression cannot replace the chain without nesting
                   UF.Message:= Format('Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- dead import. Its initialization section only assigns the unit''s own variables and constants (no registration, no call), so removing it changes nothing.', [U.UnitName])
@@ -6143,7 +6149,9 @@ begin
             (not LowerCase(Sym.Modifiers).Contains('override')) and not SameText(Sym.Name, 'Register') then
           begin
             Parent:= AStore.GetSymbolById(Sym.ParentId);
-            if (Parent.Id = Sym.ParentId) and (Parent.Kind = skUnit) then
+            { 2.3 TESTREFS23: a routine the --counterpart-db index (the test project) references is used. }
+            if (Parent.Id = Sym.ParentId) and (Parent.Kind = skUnit) and
+               ((ACounterpartStore = nil) or (Length(ACounterpartStore.FindCallersByName(Sym.Name)) = 0)) then
               if not IsReferenced(Sym) then
               begin
                 { A SHARED UNIT MAKES THIS RULE'S CONCLUSION UNPROVABLE, so say

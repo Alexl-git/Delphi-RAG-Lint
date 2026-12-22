@@ -24013,7 +24013,7 @@ begin
   if TFile.Exists(AArgs.CounterpartDb) then Result:= OpenReadOnlyStore(AArgs.CounterpartDb, Ok) else Ok:= False;
   if Ok then Exit;
   Result:= nil;
-  Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run');
+  Writeln(ErrOutput, 'drag-lint: note: --counterpart-db ' + AArgs.CounterpartDb + ' could not be opened; sent-not-handled did NOT run and unused-public-symbol counted no references from it');
 end;
 
 /// <summary>The findings of a lint-all run stopped by a maintenance stand-down, as the JSON array a whole run prints
@@ -24840,6 +24840,9 @@ begin
     The sibling resolver lets `unused-public-symbol` consult the projects a
     shared unit's own `dl:shared` header names instead of telling the reader to
     do it by hand. Lazy -- a project with no shared units opens nothing. }
+  { 1.69 SONAR-4 (G-71): the counterpart index of sent-not-handled, opened once and held for the whole pass;
+    2.3 TESTREFS23: unused-public-symbol (project rules below) counts its references too. }
+  var V151Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
   LintPhase('project-rules');
   var SibKeep : TList<ISymbolStore>:= TList<ISymbolStore>.Create;
   var SibOwned: TObjectList<TObject>:= TObjectList<TObject>.Create(True);
@@ -24934,7 +24937,7 @@ begin
     if LintRuleWants(Nr, LINT_GATE_PROJECT_RULES) then
       Findings:= Findings + DRagLint.Lint.ProjectRules.TProjectLintRules.Run(
         Store, LintListedRules(Nr, LINT_GATE_PROJECT_RULES), MakeSiblingStoreResolver(AArgs, SibKeep, SibOwned), LibStore, OptIn, 0, nil,
-        MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits);
+        MakeSiblingProjectLister(AArgs), Cfg.EffectiveIdeRequiredUnits, V151Counterpart);
     { E18 T16: a circular-uses message ends in a `cycles --fix` pointer; --project names the real
       project in it instead of the placeholder (the stem stays the finding's anchor unit). }
     if AArgs.ProjectPath <> '' then
@@ -24993,8 +24996,6 @@ begin
     if DprProj = '' then DprProj:= ManifestProjectFileForDb(ProjectDb);
     if (DprProj <> '') and TFile.Exists(DprProj) then DprLibRoots:= UnitNotInDprLibraryRoots(DprProj);
   end;
-  { 1.69 SONAR-4 (G-71): the counterpart index of sent-not-handled, opened once and held for the whole pass. }
-  var V151Counterpart: ISymbolStore:= OpenCounterpartStore(AArgs);
   { v151 lane FRAME: the v151 rule lanes' project-wide checks, once per run. }
   if V151Wanted then
   begin
