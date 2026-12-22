@@ -20,7 +20,9 @@
 
 const fs = require('fs');
 // The oracle lives inside the repo (tests\preprocess\oracle\README.md); never a machine path.
-const { preprocess } = require(require('path').join(__dirname, '..', 'oracle', 'preprocessor', 'preprocess'));
+// DRAGLINT_PP_ORACLE (ORACLEVEND23): folder holding preprocess.js; wins over the in-repo copy.
+const oracleDir = process.env.DRAGLINT_PP_ORACLE || require('path').join(__dirname, '..', 'oracle', 'preprocessor');
+const { preprocess } = require(require('path').join(oracleDir, 'preprocess'));
 
 function main() {
   const args = process.argv.slice(2);
