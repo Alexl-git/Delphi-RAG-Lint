@@ -204,8 +204,11 @@ const
   NODE_ASSIGNMENT = 'assignment';
   FIELD_LHS = 'lhs';
   { a receiver the rule follows: a name or a dotted chain of names }
-  { rray[1..2] of Byte (a byte-order overlay view of a scalar) }
+  { An array[1..2] of Byte (a byte-order overlay view of a scalar) }
   BYTE_ARRAY = '^array\s*\[\s*(\d+)\s*\.\.\s*(\d+)\s*\]\s*of\s+(Byte|AnsiChar|ShortInt)$';
+  SIZE_2 = 2;
+  SIZE_4 = 4;
+  SIZE_8 = 8;
   SCALAR2: array[0..3] of string = ('Word', 'SmallInt', 'UInt16', 'Int16');
   SCALAR4: array[0..8] of string = ('Integer', 'Cardinal', 'LongInt', 'LongWord', 'Single', 'DWORD', 'UInt32', 'Int32', 'Float32');
   SCALAR8: array[0..6] of string = ('Int64', 'UInt64', 'Double', 'Currency', 'Comp', 'TDateTime', 'Float64');
@@ -324,9 +327,9 @@ end;
 function ScalarSize(const AText: string): Integer;
 begin
   Result:= 0;
-  if MatchText(AText, SCALAR2) then Result:= 2
-  else if MatchText(AText, SCALAR4) then Result:= 4
-  else if MatchText(AText, SCALAR8) then Result:= 8;
+  if MatchText(AText, SCALAR2) then Result:= SIZE_2
+  else if MatchText(AText, SCALAR4) then Result:= SIZE_4
+  else if MatchText(AText, SCALAR8) then Result:= SIZE_8;
 end;
 
 { The deliberate byte-order idiom: one field is a byte array, the other a scalar of exactly that many bytes
