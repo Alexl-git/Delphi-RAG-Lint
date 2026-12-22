@@ -1,0 +1,53 @@
+autotest__run_cycle_examples_fresh	circular-demo: doc exists	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-demo: indexed the documented way	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-demo: cycles --edges --causes --plan --format text ran and printed something	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-demo: the 4-backtick outer fence is longer than any fence inside the output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-demo: the block for 'cycles --edges --causes --plan --format text' matches the engine	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	wiki-circular-demo: doc exists	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	wiki-circular-demo: indexed the documented way	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	wiki-circular-demo: excerpt of 'cycles --edges --causes --plan --format text' quotes at least one line	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	wiki-circular-demo: every excerpt line of 'cycles --edges --causes --plan --format text' is verbatim engine output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	wiki-circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	readme-circular-demo: doc exists	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	readme-circular-demo: indexed the documented way	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	readme-circular-demo: excerpt of 'cycles --edges --causes --plan --format text' quotes at least one line	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	readme-circular-demo: every excerpt line of 'cycles --edges --causes --plan --format text' is verbatim engine output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	readme-circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: doc exists	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: indexed the documented way	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: cycles --edges ran and printed something	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the 3-backtick outer fence is longer than any fence inside the output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the block for 'cycles --edges' matches the engine	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: cycles --causes ran and printed something	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the 3-backtick outer fence is longer than any fence inside the output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the block for 'cycles --causes' matches the engine	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: cycles --plan ran and printed something	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the 4-backtick outer fence is longer than any fence inside the output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the block for 'cycles --plan' matches the engine	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: doc exists	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: indexed the documented way	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: cycles --edges ran and printed something	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: the 3-backtick outer fence is longer than any fence inside the output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: the block for 'cycles --edges' matches the engine	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: cycles --causes ran and printed something	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: the 3-backtick outer fence is longer than any fence inside the output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: the block for 'cycles --causes' matches the engine	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: excerpt of 'cycles --plan' quotes at least one line	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: every excerpt line of 'cycles --plan' is verbatim engine output	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_examples_fresh	circular-uses-demo-readme: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	TDLT170agCycleExamplesFreshTest.TT170agCycleExamplesFreshCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo oracle exists	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo indexed	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo cycles --plan ran	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo oracle is CRLF ASCII and non-empty	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo byte-identical to the oracle	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	positive control: a one-byte oracle change is detected	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: plan dump written, one line per cycle	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: plan arrays equal the rendered playbook	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: cycle 1 is mechanical (base class allowed by F5)	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: cycle 2 is mechanical (R2)	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: cycle 3 is mechanical (R1)	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: cycle 1 plan is non-trivial (items, new units, edits)	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	demo: Part B predicts democonfig -> demologger as routine-call inversion (as the re-run after Part A does)	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check
+autotest__run_cycle_plan_split_identity	positive control: a one-count plan change is detected	TDLT170agCyclePlanSplitIdentityTest.TT170agCyclePlanSplitIdentityCheck	exe	check-for-check

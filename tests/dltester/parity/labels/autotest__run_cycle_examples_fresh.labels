@@ -1,0 +1,40 @@
+# autotest__run_cycle_examples_fresh	static+runtime labels; the twin's check ids (1:1 with the runner's Check lines, same count); seed: the 2.3 CYCRUN23 AGREE run
+circular-demo: doc exists	static+runtime	1	
+circular-demo: indexed the documented way	static+runtime	1	
+circular-demo: cycles --edges --causes --plan --format text ran and printed something	static+runtime	1	
+circular-demo: the 4-backtick outer fence is longer than any fence inside the output	static+runtime	1	
+circular-demo: the block for 'cycles --edges --causes --plan --format text' matches the engine	static+runtime	1	
+circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	static+runtime	1	
+wiki-circular-demo: doc exists	static+runtime	1	
+wiki-circular-demo: indexed the documented way	static+runtime	1	
+wiki-circular-demo: excerpt of 'cycles --edges --causes --plan --format text' quotes at least one line	static+runtime	1	
+wiki-circular-demo: every excerpt line of 'cycles --edges --causes --plan --format text' is verbatim engine output	static+runtime	1	
+wiki-circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	static+runtime	1	
+readme-circular-demo: doc exists	static+runtime	1	
+readme-circular-demo: indexed the documented way	static+runtime	1	
+readme-circular-demo: excerpt of 'cycles --edges --causes --plan --format text' quotes at least one line	static+runtime	1	
+readme-circular-demo: every excerpt line of 'cycles --edges --causes --plan --format text' is verbatim engine output	static+runtime	1	
+readme-circular-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	static+runtime	1	
+circular-uses-demo: doc exists	static+runtime	1	
+circular-uses-demo: indexed the documented way	static+runtime	1	
+circular-uses-demo: cycles --edges ran and printed something	static+runtime	1	
+circular-uses-demo: the 3-backtick outer fence is longer than any fence inside the output	static+runtime	1	
+circular-uses-demo: the block for 'cycles --edges' matches the engine	static+runtime	1	
+circular-uses-demo: cycles --causes ran and printed something	static+runtime	1	
+circular-uses-demo: the 3-backtick outer fence is longer than any fence inside the output	static+runtime	1	
+circular-uses-demo: the block for 'cycles --causes' matches the engine	static+runtime	1	
+circular-uses-demo: cycles --plan ran and printed something	static+runtime	1	
+circular-uses-demo: the 4-backtick outer fence is longer than any fence inside the output	static+runtime	1	
+circular-uses-demo: the block for 'cycles --plan' matches the engine	static+runtime	1	
+circular-uses-demo: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	static+runtime	1	
+circular-uses-demo-readme: doc exists	static+runtime	1	
+circular-uses-demo-readme: indexed the documented way	static+runtime	1	
+circular-uses-demo-readme: cycles --edges ran and printed something	static+runtime	1	
+circular-uses-demo-readme: the 3-backtick outer fence is longer than any fence inside the output	static+runtime	1	
+circular-uses-demo-readme: the block for 'cycles --edges' matches the engine	static+runtime	1	
+circular-uses-demo-readme: cycles --causes ran and printed something	static+runtime	1	
+circular-uses-demo-readme: the 3-backtick outer fence is longer than any fence inside the output	static+runtime	1	
+circular-uses-demo-readme: the block for 'cycles --causes' matches the engine	static+runtime	1	
+circular-uses-demo-readme: excerpt of 'cycles --plan' quotes at least one line	static+runtime	1	
+circular-uses-demo-readme: every excerpt line of 'cycles --plan' is verbatim engine output	static+runtime	1	
+circular-uses-demo-readme: the doc carries at least one dl:verbatim-cycles marker (POSITIVE CONTROL)	static+runtime	1	

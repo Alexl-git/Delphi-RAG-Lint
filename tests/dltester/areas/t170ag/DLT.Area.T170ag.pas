@@ -8,6 +8,8 @@ interface
 implementation
 
 uses
+  DLT.T170ag.CycleExamples,
+  DLT.T170ag.CyclePlanSplit,
   DLT.T170ag.CyclefixB4d,
   DLT.T170ag.CyclefixC1Guarded,
   DLT.T170ag.CyclefixC7Typecast,
