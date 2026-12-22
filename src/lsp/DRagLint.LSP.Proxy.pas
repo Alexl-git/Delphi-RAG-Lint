@@ -57,6 +57,9 @@ type
   /// </remarks>
   TLspLintSetup = reference to procedure;
 
+  /// <summary>Scope guard factory for one lint: file + owning project DB -> guard (nil = nothing to restore).</summary>
+  TLspProxyUnitScope = reference to function(const APath, AProjectDb: string): IInterface;
+
   /// <summary>Everything the relay needs to start. All fields are optional;
   /// a zeroed record resolves DelphiLSP from the installed Studio and relays
   /// stdio.</summary>
@@ -155,6 +158,10 @@ type
     /// <remarks>Lazy, like ResolveDbs, so the relay's startup path still resolves
     /// and opens no database. It must write only to stderr.</remarks>
     PrepareLint: TLspLintSetup;
+    /// <summary>2.3 LSPPROXYSRC23: per-file used-unit source for the merge lint. Called on the merge worker with the file and
+    /// the project DB that owns it; the returned guard is held for the lint and restores the startup source on release.
+    /// nil = every file lints with the startup source.</summary>
+    LintUnitScope: TLspProxyUnitScope;
     /// <summary>--full-rules with --merge-diagnostics: after each subset lint the
     /// FULL rule set runs out of process and its finding set replaces the subset in
     /// the merged publish, as plain lsp --full-rules does. Off by default.</summary>

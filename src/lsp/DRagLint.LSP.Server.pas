@@ -2245,6 +2245,10 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function  FileContext(const APath: string): TLspFileContext;
+      /// <summary>2.3 LSPPROXYSRC23: the project DB that owns APath (the DB set plain lsp lints it with).</summary>
+      /// <param name="APath">Source file.</param>
+      /// <returns>The owning project DB path, or '' when none.</returns>
+      function  ProjectDbFor(const APath: string): string;
       /// <summary>LSP-1 CORE: adopts the IDE's `&lt;Project&gt;.delphilsp.json` as the
       /// client context -- its sibling .dproj (else .dpr) is the project and its
       /// dllname the platform.</summary>
@@ -4338,6 +4342,11 @@ begin
 end;
 
 function ProjectSearchStamp(const APath: string): string; forward;
+
+function TLSPServer.ProjectDbFor(const APath: string): string;
+begin
+  Result:= DbSetFor(APath, FileContext(APath)).ProjectDb;
+end;
 
 function TLSPServer.FileContext(const APath: string): TLspFileContext;
 var

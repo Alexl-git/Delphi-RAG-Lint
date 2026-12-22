@@ -758,6 +758,11 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     procedure EnsureLinter;
+    /// <summary>2.3 LSPPROXYSRC23: BuildDiagnostics for APath under Options.LintUnitScope (the owning project DB's used-unit
+    /// source, as plain lsp does); startup source when no scope, no server or no owning project DB.</summary>
+    /// <param name="APath">Source file.</param>
+    /// <returns>The diagnostics array; the caller frees it.</returns>
+    function  BuildScopedDiagnostics(const APath: string): TJSONArray;
     /// <summary><!-- drag-lint:auto sum -->C&gt;S, first didOpen only: builds what the
     /// enabled merges need on the merge worker, off the relay path (queued, never waited
     /// on). TLinter.Create loads every rule file, which takes seconds cold and would
@@ -2375,6 +2380,20 @@ begin
   end;
 end;
 
+function TProxyMergeEngine.BuildScopedDiagnostics(const APath: string): TJSONArray;
+var
+  Srv  : TLSPServer;
+  Scope: IInterface;  // dl:ok write-only-local@5034 -- REVIEWED 2026-12-21 LSPPROXYSRC23: scope guard, released at routine end to restore the startup used-unit source
+begin
+  Scope:= nil;
+  if Assigned(FOptions.LintUnitScope) then
+  begin
+    Srv:= Server;
+    if Srv <> nil then Scope:= FOptions.LintUnitScope(APath, Srv.ProjectDbFor(APath));
+  end;
+  Result:= TLspCompletion.BuildDiagnostics(FLinter, APath, nil);
+end;
+
 { Merge worker only (no lock: the linter is touched on no other thread). The
   first call runs Options.PrepareLint -- the CLI's lint preprocessing setup, the
   same routine plain `lsp` runs at startup (C14) -- and then creates the linter,
@@ -3651,7 +3670,7 @@ begin
     try
       if FTestLintDelayMs > 0 then Sleep(FTestLintDelayMs);
       EnsureLinter;
-      Arr:= TLspCompletion.BuildDiagnostics(FLinter, APath, nil);
+      Arr:= BuildScopedDiagnostics(APath);
       try
         Items:= Arr.ToJSON;
       finally

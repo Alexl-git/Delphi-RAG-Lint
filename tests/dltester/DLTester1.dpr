@@ -567,6 +567,7 @@ uses
   DLT.Area.V220perf22b in 'areas\v220perf22b\DLT.Area.V220perf22b.pas',
   DLT.Area.V230g1unitsrc in 'areas\v230g1unitsrc\DLT.Area.V230g1unitsrc.pas',
   DLT.Area.V230g1lspsrc23 in 'areas\v230g1lspsrc23\DLT.Area.V230g1lspsrc23.pas',
+  DLT.Area.V230lspproxysrc23 in 'areas\v230lspproxysrc23\DLT.Area.V230lspproxysrc23.pas',
   DLT.Area.V230g3ifdef in 'areas\v230g3ifdef\DLT.Area.V230g3ifdef.pas',
   DLT.Area.V230g4libdecl in 'areas\v230g4libdecl\DLT.Area.V230g4libdecl.pas';
 
