@@ -597,6 +597,77 @@ begin
     Copy(Line, ACaller.CallSiteCol, MaxInt).StartsWith(KW_INHERITED, True);
 end;
 
+{ 2.3 UIREACH23: the simple name of the class, record or interface that declares the routine AId; '' when it has none. }
+function OwnerClassOf(const AStore: ISymbolStore; AId: Int64): string;
+var
+  S: TSymbol;
+begin
+  Result:= '';
+  S:= AStore.GetSymbolById(AId);
+  if (S.Id = 0) or (S.ParentId = 0) then Exit;
+  S:= AStore.GetSymbolById(S.ParentId);
+  if (S.Id <> 0) and (S.Kind in [skClass, skRecord, skInterface]) then Result:= S.Name;
+end;
+
+{ 2.3 UIREACH23: True when AClass is AAncestor or one of its transitive descendants. ACache: lower-case ancestor
+  name -> its descendant names, filled on first use. }
+function InFamily(const AStore: ISymbolStore; ACache: TDictionary<string, TArray<string>>;
+  const AClass, AAncestor: string): Boolean;
+var
+  Names: TArray<string>;
+  N: string;
+begin
+  if SameText(AClass, AAncestor) then Exit(True);
+  if not ACache.TryGetValue(LowerCase(AAncestor), Names) then
+  begin
+    Names:= AStore.FindDescendantNames(AAncestor);
+    ACache.Add(LowerCase(AAncestor), Names);
+  end;
+  for N in Names do
+    if SameText(N, AClass) then Exit(True);
+  Result:= False;
+end;
+
+{ 2.3 UIREACH23: the class a constructor call site builds, read from its source line -- 'TFoo' for `TFoo.Create(..)`;
+  AInherited = True (and '') for an `inherited` call, which builds the enclosing constructor's class or a descendant;
+  '' when the line names no class identifier at the site. }
+function ConstructedClassAt(const ALines: TArray<string>; const ACaller: TResolvedCaller; const ACtorName: string;
+  out AInherited: Boolean): string;
+var
+  Line: string;
+  M: TMatch;
+  Col: Integer;
+begin
+  Result:= '';
+  AInherited:= IsInheritedCall(ALines, ACaller);
+  if AInherited or (ACaller.CallSiteLine < 1) or (ACaller.CallSiteLine > Length(ALines)) then Exit;
+  Line:= ALines[ACaller.CallSiteLine - 1];
+  Col:= ACaller.CallSiteCol - 1;  // 0-based like TMatch.Index - 1
+  for M in TRegEx.Matches(Line, '\b[A-Za-z_]\w*\s*\.\s*' + TRegEx.Escape(ACtorName) + '\b', [roIgnoreCase]) do
+    if (Col < 0) or ((M.Index - 1 <= Col) and (Col < M.Index - 1 + M.Length)) then
+      Exit(Trim(Copy(M.Value, 1, Pos('.', M.Value) - 1)));
+end;
+
+{ 2.3 UIREACH23: False when the constructor call site C cannot build an object of class ANeed (the walk must not
+  follow it); otherwise ANewNeed is the class still required above the site ('' when the site builds an ANeed). }
+function CtorSiteCanBuild(const AStore: ISymbolStore; AFamilies: TDictionary<string, TArray<string>>;
+  const ALines: TArray<string>; const C: TResolvedCaller; const ACtorName, ANeed: string; out ANewNeed: string): Boolean;
+var
+  Built: string;
+  Inh: Boolean;
+begin
+  ANewNeed:= ANeed;
+  Built:= ConstructedClassAt(ALines, C, ACtorName, Inh);
+  if Inh and (C.EnclosingSymbolId <> 0) then Built:= OwnerClassOf(AStore, C.EnclosingSymbolId);
+  if (Built = '') or (Length(AStore.FindSymbolsByNameOfKinds(Built, [skClass])) = 0) then Exit(True);
+  if InFamily(AStore, AFamilies, Built, ANeed) then
+  begin
+    ANewNeed:= '';
+    Exit(True);
+  end;
+  Result:= Inh and InFamily(AStore, AFamilies, ANeed, Built);
+end;
+
 function DispatchNote(const AChain: string): string;
 begin
   Result:= if AChain.Contains(DISPATCH_ARROW) then
@@ -611,7 +682,12 @@ end;
   backwards over certain call edges and certain dispatch_edges (implementor / overrider -> base). ONE breadth-first
   walk for all seeds with one visited set: every routine is expanded once (twice at most: as a dispatch base, then
   reached directly), so there is no hop cap and the cost is linear in the reached call graph. ASkip: sites another
-  rule already reported in this run. AStore / ASeeds nil = part (1) only. }
+  rule already reported in this run. AStore / ASeeds nil = part (1) only.
+  2.3 UIREACH23 (FP-20): crossing a dispatch link from an override of class X records X as the class the object must
+  have. A constructor call of such a step is followed only when it can build an X: `TFoo.Create` when TFoo is X or a
+  descendant (the constraint is then met), `inherited Create` in a constructor of TFoo when TFoo is X, a descendant
+  or an ancestor of X; a site that names no class keeps the constraint. So `TQuiet.Create` -> TThread.Create ->
+  ThreadProc -> TThread.Execute => TUi.Execute is not a path. The visited set is per (routine, required class). }
 procedure WalkReach(const AStore: ISymbolStore; const AEntries: TApp2Entries; ASeeds: TList<TApp2Seed>;
   ALines: TDictionary<string, TArray<string>>; ASkip: TDictionary<string, Boolean>; AAcc: TList<TLintFinding>);
 type
@@ -620,11 +696,13 @@ type
     Chain   : string;
     Why     : string;
     Dispatch: Boolean;  // reached only as the base of a dispatch link: an `inherited` call of it leads nowhere
+    Need    : string;   // 2.3 UIREACH23: the class the object must have since the last dispatch link; '' = any
   end;
 var
-  Visited: TDictionary<Int64, Boolean>;  // symbol id -> reached directly (False: only as a dispatch base)
+  Visited: TDictionary<string, Boolean>;  // "symbol id|need" -> reached directly (False: only as a dispatch base)
   Queue: TQueue<TReachStep>;
   Emitted: TDictionary<string, Boolean>;
+  Families: TDictionary<string, TArray<string>>;
   Init: TApp2InitUnit;
   Seed: TApp2Seed;
   Step: TReachStep;
@@ -632,21 +710,27 @@ var
   C: TResolvedCaller;
   Caller: TSymbol;
   M: TMatch;
-  Direct: Boolean;
+  Direct, IsCtor: Boolean;
   Idx, Line: Integer;
-  Where, Prefix: string;
+  Where, Prefix, Need, CtorName: string;
 
-  procedure Push(AId: Int64; const AChain, AWhy: string; ADispatch: Boolean);
+  function VisitKey(AId: Int64; const ANeed: string): string;
+  begin
+    Result:= IntToStr(AId) + '|' + LowerCase(ANeed);
+  end;
+
+  procedure Push(AId: Int64; const AChain, AWhy: string; ADispatch: Boolean; const ANeed: string);
   var
     Was: Boolean;
     S: TReachStep;
   begin
-    if Visited.TryGetValue(AId, Was) and (Was or ADispatch) then Exit;
-    Visited.AddOrSetValue(AId, not ADispatch);
+    if Visited.TryGetValue(VisitKey(AId, ANeed), Was) and (Was or ADispatch) then Exit;
+    Visited.AddOrSetValue(VisitKey(AId, ANeed), not ADispatch);
     S.SymId   := AId;
     S.Chain   := AChain;
     S.Why     := AWhy;
     S.Dispatch:= ADispatch;
+    S.Need    := ANeed;
     Queue.Enqueue(S);
   end;
 
@@ -672,8 +756,9 @@ var
 
 begin
   Emitted:= TDictionary<string, Boolean>.Create;
-  Visited:= TDictionary<Int64, Boolean>.Create;
+  Visited:= TDictionary<string, Boolean>.Create;
   Queue:= TQueue<TReachStep>.Create;
+  Families:= TDictionary<string, TArray<string>>.Create;
   try
     for Init in AEntries.Inits do
       for M in TRegEx.Matches(Init.Src.Masked, DIALOG_RE, [roIgnoreCase]) do
@@ -685,16 +770,33 @@ begin
       end;
     if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
     for Seed in ASeeds do
-      if Seed.Real then Push(Seed.SymId, ShortQName(Seed.QName), Seed.Why, False);
+      if Seed.Real then Push(Seed.SymId, ShortQName(Seed.QName), Seed.Why, False, '');
     while Queue.Count > 0 do
     begin
       Step:= Queue.Dequeue;
+      Need:= Step.Need;
       for L in AStore.FindDispatchLinks(Step.SymId, True) do
-        if L.Confidence = CONF_CERTAIN then Push(L.OtherId, ShortQName(L.OtherQName) + DISPATCH_ARROW + Step.Chain, Step.Why, True);
+        if L.Confidence = CONF_CERTAIN then
+        begin
+          if Need = '' then Need:= OwnerClassOf(AStore, Step.SymId);
+          Push(L.OtherId, ShortQName(L.OtherQName) + DISPATCH_ARROW + Step.Chain, Step.Why, True, Need);
+        end;
+      IsCtor:= False;
+      CtorName:= '';
+      if Step.Need <> '' then
+      begin
+        Caller:= AStore.GetSymbolById(Step.SymId);
+        IsCtor:= Caller.Kind = skConstructor;
+        CtorName:= Caller.Name;
+      end;
       for C in AStore.FindResolvedCallers(Step.SymId) do
       begin
         if (C.Mode <> '') or (C.Confidence <> CONF_CERTAIN) or (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
         if Step.Dispatch and IsInheritedCall(SourceLinesOf(ALines, C.FullPath), C) then Continue;
+        Need:= Step.Need;
+        // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
+        if IsCtor and not CtorSiteCanBuild(AStore, Families, SourceLinesOf(ALines, C.FullPath), C, CtorName, Step.Need, Need) then
+          Continue;
         Prefix:= '';
         if C.EnclosingSymbolId = 0 then
         begin
@@ -702,7 +804,7 @@ begin
         end
         else
         begin
-          if Visited.TryGetValue(C.EnclosingSymbolId, Direct) and Direct then Continue;
+          if Visited.TryGetValue(VisitKey(C.EnclosingSymbolId, Need), Direct) and Direct then Continue;
           Caller:= AStore.GetSymbolById(C.EnclosingSymbolId);
           if Caller.Id = 0 then Continue;
           if Caller.Kind in [skInitialization, skFinalization] then
@@ -714,7 +816,7 @@ begin
           end
           else if not IsServiceMethod(AEntries.Services, Caller) then
           begin
-            Push(Caller.Id, ShortQName(Caller.QualifiedName) + CHAIN_ARROW + Step.Chain, Step.Why, False);
+            Push(Caller.Id, ShortQName(Caller.QualifiedName) + CHAIN_ARROW + Step.Chain, Step.Why, False, Need);
             Continue;
           end
           else
@@ -728,6 +830,7 @@ begin
       end;
     end;
   finally
+    Families.Free;
     Queue.Free;
     Visited.Free;
     Emitted.Free;
