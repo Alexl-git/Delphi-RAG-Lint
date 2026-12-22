@@ -32,6 +32,11 @@ unit DRagLint.Lint.TaintRules;
 ///                case-insensitively is TRUSTED: `0` = ParamStr(0), the module path;
 ///                `'APPDATA'` = an OS known folder; an argument list that does not close on
 ///                the call's line never matches),
+///                "host_args": [ str, ... ], "host_keys": [ regex, ... ], "host_categories": [ cat, ... ]
+///                (optional, 2.3: the HOST environment the tool runs in -- `'BDS'` for
+///                GetEnvironmentVariable, a registry key such as `^Software\\Embarcadero\\BDS\\` opened under
+///                HKEY_CURRENT_USER in the reading routine -- is trusted only under host_categories, default
+///                path and regex; another root or key stays a source),
 ///                "remote": bool (optional, default false; the value comes from another machine and
 ///                can hold line breaks. taint-mail-header and taint-weak-crypto read ONLY these rows),
 ///                "note": str (optional) }                                 -> TTaintSourceEntry
@@ -214,6 +219,17 @@ type
     /// 'call' source trusted: `0` for ParamStr (the module path), `'APPDATA'` for
     /// GetEnvironmentVariable (an OS known folder). Empty = every call is a source.</summary>
     TrustedArgs: TArray<string>;
+    /// <summary>2.3 TAINTREG23, JSON host_args: argument lists (as TrustedArgs) that name the HOST environment the
+    /// tool runs in (`'BDS'`, the RAD Studio root); trusted only under HostCategories.</summary>
+    HostArgs   : TArray<string>;
+    /// <summary>2.3 TAINTREG23, JSON host_keys: case-insensitive regexes over the registry key a registry-read
+    /// source opens (the OpenKey / OpenKeyReadOnly argument in the same routine: a literal or a string constant
+    /// of the unit) under HKEY_CURRENT_USER; a routine that opens only such keys reads the host's own settings
+    /// and is trusted under HostCategories. Any other root, key, or no OpenKey keeps the source.</summary>
+    HostKeys   : TArray<string>;
+    /// <summary>2.3 TAINTREG23, JSON host_categories: the rules HostArgs / HostKeys trust the value for; empty =
+    /// path and regex. Every other rule still treats the value as a source.</summary>
+    HostCategories: TArray<string>;
     /// <summary>JSON remote: the value comes from another machine and can hold line breaks;
     /// TAINT_RULE_MAIL reads only these sources.</summary>
     Remote     : Boolean;
@@ -617,6 +633,13 @@ const
   KIND_WRITE     = 'write';
   SLOT_RESULT    = 'result';
   SLOT_OUTPARAM  = 'outparam';
+  { 2.3 TAINTREG23: TSummary.PVia entries -- a call whose body cannot be judged, and the result slot }
+  VIA_UNKNOWN    = '?';
+  VIA_RESULT     = 'r';
+  { 2.3 TAINTREG23: the registry a TRegistry reads when no RootKey is set, and the keys it opens }
+  HOST_ROOT_KEY  = 'HKEY_CURRENT_USER';
+  HOST_ROOT_RX   = '\bRootKey\s*:=\s*([\w.]+)';
+  HOST_OPEN_RX   = '\bOpenKey(?:ReadOnly)?\s*\(\s*(''(?:[^'']|'''')*''|[\w.]+)';
   FILE_SOURCES   = 'taint-sources.json';
   FILE_SINKS     = 'taint-sinks.json';
   FILE_PROPS     = 'taint-propagators.json';
@@ -695,9 +718,13 @@ type
     Hits  : TArray<THit>;
     Params: TArray<Integer>;
     PTags : TArray<string>;
-    { aligned with Params: True when the parameter reaches the value through a call's result
-      or out parameter -- a body no path hop shows, so a field tag cannot be pruned past it }
-    PVia  : TArray<Boolean>;
+    { aligned with Params: '' when the parameter reaches the value directly; else the comma list
+      of the calls it reaches it through (a call's result or out parameter -- a body no path hop
+      shows): 'id:r' (result) / 'id:N' (out parameter N) of a project routine, '?' = a call whose
+      body cannot be judged (a library routine, a project propagator, a field / global hop).
+      2.3 TAINTREG23: a field-tagged hit is dropped past such calls when none can hand the tagged
+      field on (ViaDrops); otherwise its tag ends there, as before. }
+    PVia  : TArray<string>;
   end;
 
   { One sink site and rule (file, line, col, rule): the hits of every argument row at that
@@ -873,7 +900,11 @@ type
     function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
-    class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean = False); static;
+    class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
+    function  ViaDrops(const AVia, ATag: string): Boolean;
+    function  TagOwners(const ATag: string; out AOwners: TArray<string>): Boolean;
+    function  OpensOnlyHostKeys(AStore: Integer; const X: TSymbol; const AKeys: TArray<string>): Boolean;
+    function  HostTrusted(AStore: Integer; const X: TSymbol; const ASource: TTaintSourceEntry; const ARow: TDataFlowRow): Boolean;
     class function  Tagged(const ASum: TSummary; const ATag: string): TSummary; static;
     function  PathOf(AStore: Integer; AFileId: Int64): string;
     function  CallArgText(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): string;
@@ -1186,8 +1217,11 @@ begin
       Src.Note      := JStr(O, 'note', '');
       Src.Categories:= JStrs(O, 'categories');
       Src.TrustedArgs:= JStrs(O, 'trusted_args');
+      Src.HostArgs   := JStrs(O, 'host_args');
+      Src.HostKeys   := JStrs(O, 'host_keys');
+      Src.HostCategories:= JStrs(O, 'host_categories');
       Src.Remote     := JBool(O, 'remote', False);
-      for Cat in Src.Categories do
+      for Cat in Src.Categories + Src.HostCategories do
         if not MatchText(Cat, [TAINT_CAT_SQL, TAINT_CAT_CMD, TAINT_CAT_PATH, TAINT_CAT_DESER, TAINT_CAT_HTML, TAINT_CAT_LOG,
                                TAINT_CAT_FMT, TAINT_CAT_REDIRECT, TAINT_CAT_REGEX, TAINT_CAT_SSRF, TAINT_CAT_CRED, TAINT_CAT_MAIL,
                                TAINT_CAT_CRYPTO]) then
@@ -1757,7 +1791,7 @@ begin
   Result:= S;
   Result.PVia:= nil;
   SetLength(Result.PVia, Length(S.Params));
-  for I:= 0 to High(Result.PVia) do Result.PVia[I]:= True;
+  for I:= 0 to High(Result.PVia) do Result.PVia[I]:= VIA_UNKNOWN;
 end;
 
 { SLZ-TAINTFP: how many hits and parameters of S are field-tagged (a memo key whose tags
@@ -1766,7 +1800,7 @@ function TagCount(const S: TSummary): Integer;
 var
   H: THit;
   T: string;
-  V: Boolean;
+  V: string;
 begin
   Result:= 0;
   for H in S.Hits do
@@ -1774,7 +1808,7 @@ begin
   for T in S.PTags do
     if T <> '' then Inc(Result);
   for V in S.PVia do
-    if V then Inc(Result);
+    if V <> '' then Inc(Result);
 end;
 
 { SLZ-TAINTFP: records that a tagged field named AName is symbol AId (-1 = not bound). }
@@ -2080,7 +2114,8 @@ begin
   if (AStore <> STORE_PROJECT) or (ARow.DstName = '') or (T.ImplStartLine <= 0) then Exit;
   Lines:= LinesOf(AStore, T.FileId);
   if (T.ImplEndLine < T.ImplStartLine) or (T.ImplEndLine > Length(Lines)) then Exit;
-  Rx:= TRegEx.Create('\b' + TRegEx.Escape(ARow.DstName) + '\s*(\[[^\]]*\]\s*)*:=', [roIgnoreCase]);
+  Rx:= TRegEx.Create('\b' + TRegEx.Escape(ARow.DstName) + '\s*(\[[^\]]*\]\s*)*:=(?!\s*Default\s*\()', [roIgnoreCase]);
+  { 2.3 TAINTREG23: `pOpts := Default(TOpts)` only clears the record -- no whole value of a source }
   for I:= T.ImplStartLine - 1 to T.ImplEndLine - 1 do
     if Rx.IsMatch(Lines[I]) then Exit;
   for W in RowsOf(AStore, T.Id, DF_DST_WRITE) do
@@ -2147,6 +2182,124 @@ begin
       if BodyMentions(STORE_PROJECT, S, H.Tag) then Exit;
   end;
   Result:= not BodyMentions(STORE_PROJECT, ASink, H.Tag);
+end;
+
+{ 2.3 TAINTREG23: the declared type of slot ASlot ('r' = the result, else the 0-based parameter index) in the
+  routine declaration ASig ('(const A: T; out B, C: U): R'); '' when the declaration does not say. }
+function SlotTypeOf(const ASig, ASlot: string): string;
+begin
+  Result:= '';
+  var Close_: Integer:= ASig.LastIndexOf(')');
+  if ASlot = VIA_RESULT then
+  begin
+    var Tail: string:= Trim(if Close_ >= 0 then ASig.Substring(Close_ + 1) else ASig);
+    if Tail.StartsWith(':') then Result:= Trim(Tail.Substring(1).Split([';'])[0]);
+    Exit;
+  end;
+  var Want: Integer;
+  if (Close_ < 0) or not TryStrToInt(ASlot, Want) then Exit;
+  var Open_: Integer:= ASig.IndexOf('(');
+  if (Open_ < 0) or (Open_ > Close_) then Exit;
+  var N: Integer:= 0;
+  for var Group: string in ASig.Substring(Open_ + 1, Close_ - Open_ - 1).Split([';']) do
+  begin
+    var Colon: Integer:= Group.IndexOf(':');
+    if Colon < 0 then Exit;
+    var Names: Integer:= Length(Group.Substring(0, Colon).Split([',']));
+    if Want < N + Names then Exit(Trim(Group.Substring(Colon + 1).Split(['='])[0]));
+    Inc(N, Names);
+  end;
+end;
+
+{ 2.3 TAINTREG23: True when a hit tagged with the record fields ATag cannot reach a value that its record parameter
+  reaches only through the calls AVia (TSummary.PVia): every call is a project routine whose body names none of the
+  fields, and whose result / out slot is of a type that cannot hold the record whole (it names no owner type of a
+  tagged field, and is no TValue or bare generic). An unbound field, an unknown call or an unparsed declaration
+  answers False: the tag only ends, as before 2.3. }
+function TTaintWalker.ViaDrops(const AVia, ATag: string): Boolean;
+begin
+  var Owners: TArray<string>;
+  Result:= (AVia <> '') and TagOwners(ATag, Owners);
+  if not Result then Exit;
+  var HoldsRx: TRegEx:= TRegEx.Create('\b(' + string.Join('|', Owners) + '|TValue)\b|^T\d?$', [roIgnoreCase]);
+  var LeadRx: TRegEx:= TRegEx.Create('^[\w.]+');
+  for var E: string in AVia.Split([',']) do
+  begin
+    var Parts: TArray<string>:= E.Split([':']);
+    var Id: Int64;
+    if (Length(Parts) <> 2) or not TryStrToInt64(Parts[0], Id) or (Id <= 0) then Exit(False);
+    var S: TSymbol:= Sym(STORE_PROJECT, Id);
+    var SlotType: string:= SlotTypeOf(S.Signature, Parts[1]);
+    if (SlotType = '') or HoldsRx.IsMatch(SlotType) or BodyMentions(STORE_PROJECT, S, ATag) then Exit(False);
+    { a project record or alias type can be the record under another name (TOptsAlias = TOpts) }
+    for var T: TSymbol in SymbolsNamed(STORE_PROJECT, LastSeg(LeadRx.Match(SlotType).Value)) do
+      if T.Kind in [skRecord, skTypeAlias] then Exit(False);
+  end;
+end;
+
+{ 2.3 TAINTREG23: the owning types (regex-escaped names) of the tagged fields ATag; False when any field is unbound
+  or has no known owner (NoteTagId). }
+function TTaintWalker.TagOwners(const ATag: string; out AOwners: TArray<string>): Boolean;
+begin
+  AOwners:= nil;
+  for var N: string in ATag.Split([',']) do
+  begin
+    var Ids: TArray<Int64>:= nil;
+    if (N <> '') and not FTagIds.TryGetValue(LowerCase(N), Ids) then Ids:= [-1];
+    for var Id: Int64 in Ids do
+    begin
+      var F: TSymbol:= if Id > 0 then Sym(STORE_PROJECT, Id) else Default(TSymbol);
+      var P: TSymbol:= if F.ParentId > 0 then Sym(STORE_PROJECT, F.ParentId) else Default(TSymbol);
+      if P.Name = '' then Exit(False);
+      AOwners:= AOwners + [TRegEx.Escape(P.Name)];
+    end;
+  end;
+  Result:= AOwners <> nil;
+end;
+
+{ 2.3 TAINTREG23: True when catalogued source ASource at ARow (a call inside X) reads the HOST environment -- the
+  installation the tool runs in -- and the rule being evaluated is one of its host_categories (path / regex by
+  default): its argument list is one of host_args (GetEnvironmentVariable('BDS')), or it is a registry read in a
+  routine that opens only keys matching host_keys under HKEY_CURRENT_USER (TRegistry's root when none is set; a key
+  is a literal or a string constant of the unit). Any other root, an unmatched or unresolved key, or no OpenKey
+  at all is not host: the source stays a source. }
+function TTaintWalker.HostTrusted(AStore: Integer; const X: TSymbol; const ASource: TTaintSourceEntry;
+                                 const ARow: TDataFlowRow): Boolean;
+begin
+  var Cats: TArray<string>:= ASource.HostCategories;
+  if Cats = nil then Cats:= [TAINT_CAT_PATH, TAINT_CAT_REGEX];
+  Result:= ((ASource.HostArgs <> nil) or (ASource.HostKeys <> nil)) and InStrs(FCat, Cats);
+  if not Result then Exit;
+  if (ASource.HostArgs <> nil) and InStrs(CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol), ASource.HostArgs) then
+    Exit;
+  Result:= (ASource.HostKeys <> nil) and OpensOnlyHostKeys(AStore, X, ASource.HostKeys);
+end;
+
+{ 2.3 TAINTREG23: True when routine X opens at least one registry key, every key it opens (a literal or a string
+  constant of its unit) matches one of the regexes AKeys, and every RootKey it sets is HKEY_CURRENT_USER. }
+function TTaintWalker.OpensOnlyHostKeys(AStore: Integer; const X: TSymbol; const AKeys: TArray<string>): Boolean;
+begin
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
+  if (X.ImplStartLine <= 0) or (X.ImplEndLine < X.ImplStartLine) or (X.ImplEndLine > Length(Lines)) then Exit;
+  var Body: string:= string.Join(#10, Copy(Lines, X.ImplStartLine - 1, X.ImplEndLine - X.ImplStartLine + 1));
+  for var M: TMatch in TRegEx.Matches(Body, HOST_ROOT_RX, [roIgnoreCase]) do
+    if not SameText(LastSeg(M.Groups[1].Value), HOST_ROOT_KEY) then Exit;
+  for var M: TMatch in TRegEx.Matches(Body, HOST_OPEN_RX, [roIgnoreCase]) do
+  begin
+    var Key: string:= M.Groups[1].Value;
+    if Key.StartsWith('''') then Key:= Key.Substring(1, Length(Key) - 2)
+    else
+    begin
+      var C: TMatch:= TRegEx.Match(string.Join(#10, Lines), '\b' + TRegEx.Escape(LastSeg(Key)) + '\s*=\s*''((?:[^'']|'''')*)''\s*;',
+        [roIgnoreCase]);
+      Key:= if C.Success then C.Groups[1].Value else '';
+    end;
+    var Known: Boolean:= False;
+    for var K: string in AKeys do Known:= Known or ((Key <> '') and TRegEx.IsMatch(Key.Replace('''''', ''''), K, [roIgnoreCase]));
+    if not Known then Exit(False);
+    Result:= True;
+  end;
 end;
 
 { The argument list of the call whose name starts at (ALine, ACol), as written and
@@ -2843,7 +2996,7 @@ end;
 
 { SLZ-TAINTFP: a parameter reaching only fields ATag ('' = the whole value); the whole
   value wins over any tag, two tags unite. }
-class procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; AVia: Boolean);
+class procedure TTaintWalker.AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string);
 var
   I: Integer;
 begin
@@ -2853,7 +3006,7 @@ begin
   for I:= 0 to High(AAcc.Params) do
     if AAcc.Params[I] = AIdx then
     begin
-      AAcc.PVia[I]:= AAcc.PVia[I] or AVia;
+      AAcc.PVia[I]:= TagUnion(AAcc.PVia[I], AVia);
       if (AAcc.PTags[I] <> '') then AAcc.PTags[I]:= if ATag = '' then '' else TagUnion(AAcc.PTags[I], ATag);
       Exit;
     end;
@@ -2871,7 +3024,7 @@ begin
   if AWithParams then
     for I:= 0 to High(AAdd.Params) do
       AddParamTag(AAcc, AAdd.Params[I], if I <= High(AAdd.PTags) then AAdd.PTags[I] else '',
-        (I <= High(AAdd.PVia)) and AAdd.PVia[I]);
+        if I <= High(AAdd.PVia) then AAdd.PVia[I] else '');
 end;
 
 function TTaintWalker.IsLibFile(const APath: string): Boolean;
@@ -3280,6 +3433,8 @@ begin
         (ParamStr(0)): clean, not walked into }
       if Trusts(Src) then Exit;
       if (Src.TrustedArgs <> nil) and InStrs(CallArgText(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol), Src.TrustedArgs) then Exit;
+      { 2.3 TAINTREG23: the host's own settings (BDS root) are trusted for path / regex sinks }
+      if HostTrusted(AStore, X, Src, ARow) then Exit;
       AddHit(Result, SourceHit(AStore, X, ARow,
         if OwnerSeg(Src.Name) <> '' then OwnerSeg(Src.Name) + '.' + LastSeg(Src.Name) else LastSeg(Src.Name),
         Src.Kind, '', Weak or R.Weak or SameText(Src.Confidence, CONF_WEAK)));
@@ -3571,8 +3726,13 @@ begin
       Arg:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, [P]));
       { SLZ-TAINTFP: the argument lands only in fields PTags[I] of the out parameter }
       if I <= High(Sub.PTags) then Arg:= Tagged(Arg, Sub.PTags[I]);
+      { 2.3 TAINTREG23: name the call (and the calls inside it) the parameter reaches the value through }
+      var Via: string:= if TStore = STORE_PROJECT then
+        Format('%d:%s', [T.Id, if ASlot = SLOT_RESULT then VIA_RESULT else IntToStr(AOutIdx)]) else VIA_UNKNOWN;
+      if I <= High(Sub.PVia) then Via:= TagUnion(Via, Sub.PVia[I]);
       MergeHop(Result, Arg, Hop, Weak, 0, Holders);
-      for Q in Arg.Params do AddParamTag(Result, Q, '', True);
+      for Q:= 0 to High(Arg.Params) do
+        AddParamTag(Result, Arg.Params[Q], '', TagUnion(Via, if Q <= High(Arg.PVia) then Arg.PVia[Q] else ''));
     end;
   end;
 end;
@@ -3721,7 +3881,6 @@ end;
 function TTaintWalker.Top(AStore: Integer; const X: TSymbol; const ASum: TSummary): TSummary;
 var
   I  : Integer;
-  K  : Integer;
   Sub: TSummary;
 begin
   Result:= Default(TSummary);
@@ -3730,11 +3889,18 @@ begin
     for I:= 0 to High(ASum.Params) do
     begin
       Sub:= CallersParam(X, ASum.Params[I]);
-      { SLZ-TAINTFP: a parameter that reached the value through a call: its field tags end here }
-      if (I <= High(ASum.PVia)) and ASum.PVia[I] then
+      { SLZ-TAINTFP: a parameter that reached the value through a call: its field tags end here.
+        2.3 TAINTREG23: unless no such call can hand the tagged fields on -- then the hit is no part of the value }
+      if (I <= High(ASum.PVia)) and (ASum.PVia[I] <> '') then
       begin
-        Sub.Hits:= Copy(Sub.Hits);
-        for K:= 0 to High(Sub.Hits) do Sub.Hits[K].Tag:= '';
+        var Kept: TArray<THit>:= nil;
+        for var H: THit in Sub.Hits do
+          if (H.Tag = '') or not ViaDrops(ASum.PVia[I], H.Tag) then
+          begin
+            Kept:= Kept + [H];
+            Kept[High(Kept)].Tag:= '';
+          end;
+        Sub.Hits:= Kept;
       end;
       Merge(Result, Sub, False);
     end;
@@ -3815,7 +3981,7 @@ begin
       Sub:= WriterSummary(AStore, X, WS, ARow, W);
       MergeHop(Result, Sub, Hop, False, 1);
       { a field hop ends any field tag of the parameter (as through a call) }
-      for Q in Sub.Params do AddParamTag(Result, Q, '', True);
+      for Q in Sub.Params do AddParamTag(Result, Q, '', VIA_UNKNOWN);
     end;
   finally
     Leave(Key, Result, Cyc);
@@ -3878,7 +4044,7 @@ begin
         Format('via global %s written in %s', [ARow.SrcName, ShortName(AStore, WS)]));
       Sub:= WriterSummary(AStore, X, WS, ARow, W);
       MergeHop(Result, Sub, Hop, (W.FileId <> ARow.FileId) and (Decls > 1), 1);
-      for Q in Sub.Params do AddParamTag(Result, Q, '', True);
+      for Q in Sub.Params do AddParamTag(Result, Q, '', VIA_UNKNOWN);
     end;
   finally
     Leave(Key, Result, Cyc);

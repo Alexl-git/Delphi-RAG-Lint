@@ -11,6 +11,7 @@ your version and the new one. What stays stable: "Stability" in README.md.
 - `string-equality-comparison` skips node-type tags and empty-literal operands.
 - `side-effect-in-short-circuit` names the first real global, field or parameter write as its witness, not an earlier unresolved call.
 - `doc-engine-refresh` no longer calls a comment stale for library calls listed under `Calls:`; `lint <file> --rule doc-engine-refresh` now runs the rule.
+- Taint: a HKCU read of the RAD Studio settings key and `GetEnvironmentVariable('BDS')` are trusted for path-traversal and regex-injection sinks (new source fields `host_args`, `host_keys`, `host_categories`); a settings record filled field by field after `Default(..)` stays field-sensitive, and a field-tagged hit is dropped past calls that cannot hand the tagged field on.
 - `lint <dir>` opens each index once for the membership probe instead of once per file.
 - The stray-engine guard also covers `purge-locals`, `fb-snapshot`, `refresh-findings`, `reconcile-project`, `compile-check` and `test-store-freshness`.
 
