@@ -41,7 +41,7 @@ const
     'interface',
     '',
     'implementation',
-    '',
+    'uses Vcl.Forms;  // a UI unit: HARDSTR23 silences hardcoded-string in a unit with no UI unit',
     'procedure P(A: Integer; O: TObject);',
     'var',
     '  I, J: Integer;  // g-grouped',

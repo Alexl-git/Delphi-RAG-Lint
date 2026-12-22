@@ -8,6 +8,7 @@ procedure TwoJumps(pN: Integer);
 begin
   for var I: Integer:= 0 to pN do
   begin
+    Writeln(pN);  { INT23F: a statement first -- LOOPJUMPS23 ignores LEADING guard clauses }
     if I = 3 then
       Continue;
     if I = 7 then

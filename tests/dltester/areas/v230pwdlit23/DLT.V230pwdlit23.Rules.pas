@@ -32,8 +32,8 @@ type
     [Test] procedure FiresOnMarkedLinesOnly;
     /// <summary>Control: the fixture has marked AND unmarked code lines, so the test above can fail both ways.</summary>
     [Test] procedure FixtureHasBothControls;
-    /// <summary>The rule is in rules --json, category security, ON by default.</summary>
-    [Test] procedure InCatalogSecurityOn;
+    /// <summary>The rule is in rules --json, category security, OFF by default (controller ruling: no 20-site TP sample).</summary>
+    [Test] procedure InCatalogSecurityOff;
     /// <summary>The label rows (sonar-labels.json, compliance.json) carry the rule.</summary>
     [Test] procedure HasLabelRows;
   end;
@@ -121,7 +121,7 @@ begin
   Assert.IsTrue(Quiet > Fire, 'unmarked code lines (negative control)');
 end;
 
-procedure TDLTV230PwdLit23RulesTest.InCatalogSecurityOn;
+procedure TDLTV230PwdLit23RulesTest.InCatalogSecurityOff;
 begin
   var Cat: TJSONObject:= ParseAt(TDLEngine.Run(['rules', '--json', '--rules-dir', FRules], FWork).StdOut, '{') as TJSONObject;
   try
@@ -132,7 +132,7 @@ begin
         Hit:= R as TJSONObject;
     Assert.IsNotNull(Hit, RULE_ID + ' is in rules --json');
     Assert.AreEqual('security', Hit.GetValue<string>('category'), 'category');
-    Assert.IsTrue(Hit.GetValue<Boolean>('default_enabled'), 'ON by default');
+    Assert.IsFalse(Hit.GetValue<Boolean>('default_enabled'), 'OFF by default');
   finally
     Cat.Free;
   end;
