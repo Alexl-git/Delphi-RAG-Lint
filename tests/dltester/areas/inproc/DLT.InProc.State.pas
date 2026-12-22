@@ -58,7 +58,7 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.WorkDir,
-  DRagLint.Lint.RuleCache;  // dl:ok used-unit-not-resolvable@a3df -- REVIEWED 2026-12-03 INPROC: engine unit found through DLTester1's search path (..\..\src\lint), not a .dpr member; the tester builds and links it
+  DRagLint.Lint.RuleCache;
 
 const
   SPAWN_TIMEOUT_MS = 120000;

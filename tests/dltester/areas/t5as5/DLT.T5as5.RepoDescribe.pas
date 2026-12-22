@@ -13,7 +13,7 @@ unit DLT.T5as5.RepoDescribe;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX / FireDAC are not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
+  DUnitX.TestFramework,
   DLT.T2c4.Common;
 
 type

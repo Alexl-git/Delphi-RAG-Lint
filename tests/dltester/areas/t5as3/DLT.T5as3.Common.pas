@@ -76,7 +76,7 @@ uses
   FireDAC.Phys.SQLite,
   FireDAC.Stan.Param,
   FireDAC.DApt,
-  DUnitX.TestFramework;  // dl:ok used-unit-not-resolvable@104a -- REVIEWED 2026-12-07 DTEST5A: environment only: DUnitX is outside the lane index
+  DUnitX.TestFramework;
 
 constructor TT53Rec.Create;
 begin

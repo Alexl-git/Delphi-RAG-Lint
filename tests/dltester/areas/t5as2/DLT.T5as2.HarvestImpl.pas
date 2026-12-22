@@ -6,7 +6,7 @@ unit DLT.T5as2.HarvestImpl;
 interface
 
 uses
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@0925 -- REVIEWED 2026-12-07 DTEST5A: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
+  DUnitX.TestFramework,
   DLT.Doc2.Util;
 
 type

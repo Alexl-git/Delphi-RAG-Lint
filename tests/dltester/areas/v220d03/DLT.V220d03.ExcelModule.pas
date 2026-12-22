@@ -13,7 +13,7 @@ interface
 uses
   System.Classes,
   System.JSON,
-  DUnitX.TestFramework,  // dl:ok used-unit-not-resolvable@d031 -- REVIEWED 2026-12-21 D03: DUnitX is not in the lane lint DB (no library DB by design); the same uses line is in every DLTester unit
+  DUnitX.TestFramework,
   PipeMod.ConfFixtures,
   PipeMod.ConfFixture.Excel,
   PipeMod.Conformance;
