@@ -644,7 +644,7 @@
     "version": "1.68.3-alpha"
   },
   "features/house-style-profiles.md": {
-    "hash": "f13238a183e4caffe6efdacb99238bcb9a838316cd6b514bfa704924e7f01117",
+    "hash": "a31379fbc16a6a0f957cf7b666ac7b2eace5997ed6f6bcb140ebea735449e858",
     "version": "2.2.0"
   },
   "features/hover-at-cursor.md": {
@@ -788,8 +788,8 @@
     "version": "2.0.1"
   },
   "features/lsp-edges.md": {
-    "hash": "29058a5596f823183d474e943c9a7ffe2658efde7b3b53c6851b4180b1c685ad",
-    "version": "2.1.0"
+    "hash": "f7c07fff2e56a8e7b0acc410892ab89f765309a7647e234b87794d220eec8ad4",
+    "version": "2.2.0"
   },
   "features/lsp-full-rules.md": {
     "hash": "8aa65afa08dd512fcf6718e206c8d69901f08fc933edb8fe60e4a8a666603c4d",

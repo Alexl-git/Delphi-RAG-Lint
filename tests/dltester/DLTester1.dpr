@@ -710,7 +710,9 @@ uses
   DLT.Area.V230debtriage23 in 'areas\v230debtriage23\DLT.Area.V230debtriage23.pas',
   DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas',
   DLT.Area.V230caseelse23 in 'areas\v230caseelse23\DLT.Area.V230caseelse23.pas',
-  DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas';
+  DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas',
+  DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas';
 
 const
   EXIT_FAILED = 1;

@@ -34,7 +34,7 @@
       "command": "drag-lint lint-all --project <x.dproj> --db <db> --dl-only --baseline <dl-baseline.json>"
     }
   ],
-  "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible.",
+  "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3 LSPEDGE23: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line).",
   "access": "cli-only",
   "accessReviewed": {
     "date": "2026-12-21",

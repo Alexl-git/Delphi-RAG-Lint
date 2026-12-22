@@ -45,7 +45,9 @@ function DropLspEdges(const pConn: TFDCustomConnection): Integer;
 /// <remarks>A fact is used while its site file and declaration file still hash as when it was asked. Its site = the
 /// call / member-access refs at (path, line, col); skipped when any of them owns an edge (DL-bound). Its target = the
 /// one routine declared at (decl_path, decl_line) with the ref's name. The edge goes on the site's call ref (else its
-/// first member-access ref): confidence certain, resolved_by lsp. The column is added (SCHEMA_DDL_V220_LSP_ALTER) only
+/// first member-access ref): confidence certain, resolved_by lsp. DelphiLSP names a method with a separate body by its
+/// implementation line (2.3 LSPEDGE23), so the routine matches when its declaration OR its implementation starts at
+/// decl_line; two such routines (overload bodies on one line) bind nothing (no-target). The column is added (SCHEMA_DDL_V220_LSP_ALTER) only
 /// just before the first such edge, so an index whose facts bind nothing keeps today's schema.</remarks>
 function ApplyLspEdges(const pConn: TFDCustomConnection; const pFactsPath: string; out pCounts: TLspEdgeCounts): Boolean;
 
@@ -72,7 +74,8 @@ const
     'JOIN files f ON f.id = r.file_id WHERE f.path = :p COLLATE NOCASE AND r.start_line = :l AND r.start_col = :c ' +
     'AND r.kind IN (''call'', ''member-access'') ORDER BY CASE r.kind WHEN ''call'' THEN 0 ELSE 1 END, r.id';
   SQL_TARGET =
-    'SELECT s.id FROM symbols s JOIN files f ON f.id = s.file_id WHERE f.path = :p COLLATE NOCASE AND s.start_line = :l ' +
+    'SELECT DISTINCT s.id FROM symbols s JOIN files f ON f.id = s.file_id WHERE f.path = :p COLLATE NOCASE ' +
+    'AND (s.start_line = :l OR s.impl_start_line = :l) ' +
     'AND s.name = :n COLLATE NOCASE AND s.kind IN (''procedure'', ''function'', ''method'', ''constructor'', ''destructor'') LIMIT 2';
   SQL_INSERT =
     'INSERT INTO call_edges (ref_id, target_symbol_id, confidence, resolved_by) VALUES (:r, :t, ''certain'', :b)';
@@ -120,7 +123,7 @@ begin
   end;
 end;
 
-{ The one routine declared at the fact's declaration line under the site's name, or 0. }
+{ The one routine declared, or implemented, at the fact's declaration line under the site's name, or 0. }
 function TargetOf(pTarget: TFDQuery; const pFact: TTypeFact): Int64;
 begin
   Result:= 0;

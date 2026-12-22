@@ -23,6 +23,7 @@ Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the f
 ### lsp-stats
 - A site DL stored as a compiler intrinsic or namespace segment counts as agree; `--library-db <db>` also agrees a site bound to a name that library declares.
 - Opens the index read-only. New read-only MCP tool `lsp_stats` (runs `lsp-stats --no-record --json`).
+- lsp edges: a DelphiLSP fact that names a method by its implementation line (`procedure TFoo.Bar;` below `implementation`) now binds to that method; before, every method with a separate body was `no-target` (a 9-call demo: `bound=0` -> `bound=6`, all 9 callers exact). Two routines whose bodies start on that line still bind nothing. No re-parse: the next `index` binds them.
 
 ### Other
 - `document` warns when `--library-db` is missing.
