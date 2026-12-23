@@ -1684,6 +1684,7 @@ Described in:
 * [Lint rules new in 1.66](../../docs/wiki/lint-rules-166.md)
 * [Lint rules new in 1.67](../../docs/wiki/lint-rules-167.md)
 * [Lint rules for error codes, call order and lost objects](../../docs/wiki/lint-rules-210.md)
+* [Lint rules added in 2.3: regex range, epsilon, Format, credential, cursor](../../docs/wiki/lint-rules-230.md)
 * [Lock misuse rules](../../docs/wiki/lock-misuse-rules.md)
 * [Misread-code rules: code that does not do what it seems to do](../../docs/wiki/misread-code-rules.md)
 * [Rename across every project that compiles a shared unit](../../docs/wiki/Multi-Project-Rename.md)

@@ -249,6 +249,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Lint rule: form no menu or click reaches (form-no-ui-path)](form-no-ui-path) | `lint-all`; `lint-all` |  |
 | [Lint rule: SQL built with Format (sql-injection-format)](sonar-security-rules) | `lint` |  |
 | [Lint rule: weak TLS version (weak-tls-version)](sonar-security-rules) | `lint` |  |
+| [Lint rules added in 2.3: regex range, epsilon, Format, credential, cursor](lint-rules-230) | `lint` |  |
 | [Lint rules for error codes, call order and lost objects](lint-rules-210) | `lint`; `lint`; `lint`; `lint`; `lint`; `lint`; `lint` |  |
 | [Lint rules for form files: tab order, accelerators, shortcuts, actions, hints](v154-dfm-form-rules) | `lint` |  |
 | [Lint rules for repeated, impossible and misleading expressions and source text](v154-expr-rules) | `lint` |  |
