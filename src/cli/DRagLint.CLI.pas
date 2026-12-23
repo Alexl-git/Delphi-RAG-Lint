@@ -7285,6 +7285,48 @@ begin
     end;
   end;
 
+  { IDXSUBREBUILD24: --rebuild calls ClearAllFiles, which empties the WHOLE database, and the walk
+    then re-indexes only the target. A folder or file target narrower than what the database holds
+    (`index rtl\sys --rebuild --db <library>`) therefore deleted every other root's rows -- measured:
+    a whole platform library cleared for a one-folder re-parse. REFUSED, before any write, rather
+    than narrowing the clear to the target: a scoped clear would be a second row-deleting path with
+    its own rebuild-in-progress and resolve-ordering rules, while the refusal changes nothing and
+    the narrow intent already has a flag (--force-reparse re-parses the target, keeps the rest).
+    Project-scoped targets (--project, a .dpr/.dproj/.dpk path) keep the whole-DB clear: the
+    project DB IS the project, and that clear is how an out-of-scope file leaves it.
+    --scan-libraries names its own (whole) scope and is not checked. A peek that cannot read the
+    database refuses too: the safe answer for a flag that deletes rows. }
+  var RebuildTargetIsNarrowable: Boolean:= (AArgs.ProjectPath = '') and (not AArgs.ScanLibraries) and (AArgs.Path <> '')
+    and not MatchText(ExtractFileExt(AArgs.Path), ['.dpr', '.dproj', '.dpk']);
+  if AArgs.Rebuild and RebuildTargetIsNarrowable and TFile.Exists(ResolvedDb) then
+  begin
+    const OUTSIDE_SAMPLE: Integer = 3; { paths named in the refusal }
+    var Outside: TArray<string>:= nil;
+    var OutCount: Integer:= 0;
+    try
+      var Peek: ISymbolStore:= TSQLiteSymbolStore.Create(ResolvedDb, {AReadOnly=}True);
+      OutCount:= (Peek as TSQLiteSymbolStore).FilesOutsideRoots([AArgs.Path], OUTSIDE_SAMPLE, Outside);
+    except
+      on E: Exception do
+      begin
+        Writeln(ErrOutput, Format('ERROR: --rebuild refused: cannot read %s to check what it holds outside %s: %s: %s',
+                                  [ResolvedDb, AArgs.Path, E.ClassName, E.Message]));
+        Exit(2);
+      end;
+    end;
+    if OutCount > 0 then
+    begin
+      Writeln(ErrOutput, Format('ERROR: --rebuild refused: %s holds %d indexed file(s) outside %s (e.g. %s).',
+                                [ResolvedDb, OutCount, AArgs.Path, string.Join(', ', Outside)]));
+      Writeln(ErrOutput, '  --rebuild clears the WHOLE database before the walk, and this walk would re-index only '
+                       + 'the target, so those files would be lost. Nothing was changed.');
+      Writeln(ErrOutput, Format('  To re-parse only the target:  index %s --db %s --force-reparse', [AArgs.Path, ResolvedDb]));
+      Writeln(ErrOutput, '  To rebuild the whole database: name its whole scope -- the root(s) it was built from, '
+                       + '`index --all --only <Section> --rebuild`, or `index --project <file.dproj> --rebuild`.');
+      Exit(2);
+    end;
+  end;
+
   { #17: another run owns this database. --dry-run writes nothing (an in-memory
     store), so it never takes the lock and runs beside a writer. }
   if (not AArgs.DryRun) and (not AcquireIndexLock(ResolvedDb)) then Exit(2);

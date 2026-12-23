@@ -3062,6 +3062,20 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function ClearAllFiles: Integer;
+      /// <summary>Counts the indexed files that lie OUTSIDE every one of ARoots -- the rows a
+      /// `--rebuild` aimed at those roots would delete without re-indexing them.</summary>
+      /// <param name="ARoots">Walk roots: folders and/or single files, spelled any way the CLI
+      /// accepts (canonicalised like EvictOutOfScopeFiles' roots; a file root matches only itself).</param>
+      /// <param name="AMaxSample">How many outside paths to return in ASample (0 = none).</param>
+      /// <param name="ASample">The first AMaxSample outside paths, as files.path stores them.</param>
+      /// <returns>The number of `files` rows not under any root; 0 for an empty DB. With no
+      /// root at all every row counts as outside.</returns>
+      /// <remarks>Read-only: one SELECT over `files`. The guard behind IDXSUBREBUILD24:
+      /// ClearAllFiles empties the WHOLE DB, so `index &lt;subdir&gt; --rebuild` must be refused
+      /// when this is non-zero. Uses the same root predicate (PathIsUnderSweepRoot) as prune and
+      /// out-of-scope eviction, so "outside" means the same thing to all three.</remarks>
+      function FilesOutsideRoots(const ARoots: TArray<string>; AMaxSample: Integer;
+        out ASample: TArray<string>): Integer;
       /// <param name="AQuery"><!-- drag-lint:auto type -->const string</param>
       /// <param name="AMode"><!-- drag-lint:auto type -->string</param>
       /// <param name="ASource"><!-- drag-lint:auto type -->const string</param>
@@ -18665,6 +18679,33 @@ begin
     Ids.Free;
     Gone.Free;
     InScope.Free;
+  end;
+end;
+
+function TSQLiteSymbolStore.FilesOutsideRoots(const ARoots: TArray<string>; AMaxSample: Integer;
+  out ASample: TArray<string>): Integer;
+begin
+  Result := 0;
+  ASample:= nil;
+  var Roots: TArray<string>:= CanonicalizeSweepRoots(ARoots);
+  var Q: TFDQuery:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= FConn;
+    Q.SQL.Text  := 'SELECT path FROM files ORDER BY path';
+    Q.Open;
+    var LPathField:= Q.FieldByName('path');
+    while not Q.Eof do
+    begin
+      var Path: string:= LPathField.AsString;
+      if not PathIsUnderSweepRoot(Path, Roots) then
+      begin
+        Inc(Result);
+        if Length(ASample) < AMaxSample then ASample:= ASample + [Path];
+      end;
+      Q.Next;
+    end;
+  finally
+    Q.Free;
   end;
 end;
 

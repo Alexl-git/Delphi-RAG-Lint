@@ -588,6 +588,7 @@ uses
   DLT.Area.V230puritywit in 'areas\v230puritywit\DLT.Area.V230puritywit.pas',
   DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
   DLT.Area.V231rtlfacts23 in 'areas\v231rtlfacts23\DLT.Area.V231rtlfacts23.pas',
+  DLT.Area.V240idxsubrebuild24 in 'areas\v240idxsubrebuild24\DLT.Area.V240idxsubrebuild24.pas',
   DLT.V231rtlfacts23.LibFacts in 'areas\v231rtlfacts23\DLT.V231rtlfacts23.LibFacts.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',

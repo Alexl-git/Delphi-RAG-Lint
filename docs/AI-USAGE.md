@@ -298,7 +298,9 @@ A routine with a body also carries `[impl A-B]` in the text row (`impl_start_lin
      `resolve-dbs --project <x>`) and writes nothing; `--rebuild` proceeds with
      a NOTE and replaces that closure wholesale. An untagged DB is accepted.
    - The **mode is chosen per run**: `--recompile` (default, incremental) or
-     `--rebuild` (from scratch).
+     `--rebuild` (from scratch). `--rebuild` clears the WHOLE database, so a folder or file
+     target narrower than what the database holds (`index <subdir> --rebuild --db <library>`)
+     is refused (exit 2, nothing written); use `--force-reparse` to re-parse only that target.
    - The run prints its scope **capped at 20 paths** plus the count, then the
      stage lines and a `Done.` summary. `--dry-run` lists every scope entry and
      indexes nothing -- use it when you need the whole closure.
