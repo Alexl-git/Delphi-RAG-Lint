@@ -44,7 +44,7 @@ const
 /// bound to the type, one of its values, or a symbol declared of the type also
 /// names Low / High / Succ / Pred / Inc / Dec / an ordinal cast / TypeInfo /
 /// GetEnumName / GetEnumValue; no cast bound to the type; no property declared
-/// of the type. A filler value -- named for its own ordinal, Dummy0 at 0 -- is
+/// of the type. A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
 /// never reported. Each finding's ScopeFile / ScopeLine is the enum type's
 /// declaration, where one dl:ok reviews every value of the type.</returns>
 /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
@@ -105,6 +105,8 @@ const
   KIND_PROPERTY = 'property';
   REF_CALL      = 'call';
   NO_ORDINAL    = -1;
+  { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
+  COLLAPSE_MIN_VALUES = 5;
 
 function DeclaredTypeName(const ASignature: string): string;
 var
@@ -192,7 +194,7 @@ var
     end;
   end;
 
-  procedure Report(const AEnum: TSymbol; const AValue: TSymbol);
+  procedure Report(const AEnum: TSymbol; const AValue: TSymbol; AUnusedCount: Integer);
   begin
     var Fd: TLintFinding:= TLintFinding.AtSymbol(UNUSED_ENUM_VALUE_RULE, AStore.GetFilePath(AValue.FileId), AValue, 'hint');
     { the TYPE scope: one dl:ok on the enum's declaration reviews every value }
@@ -202,6 +204,10 @@ var
       'Enum value %s.%s is never named in the project, and %s shows no implicit use (Low/High, ' +
       'Succ/Pred, a cast, RTTI, a streamed property) -- remove it, or name it where it is meant.',
       [AEnum.Name, AValue.Name, AEnum.Name]);
+    if AUnusedCount > 1 then
+      Fd.Message:= Format('Enum %s has %d values never named in the project (first: %s), and it shows no implicit use (Low/High, ' +
+        'Succ/Pred, a cast, RTTI, a streamed property) -- remove them, or name them where they are meant.',
+        [AEnum.Name, AUnusedCount, AValue.Name]);
     Findings.Add(Fd);
   end;
 
@@ -263,8 +269,22 @@ begin
         for var V in Pair.Value do
           if Named.ContainsKey(V.Id) then AnyNamed:= True;
         if not AnyNamed then Continue;
-        for var V in Pair.Value do
-          if not Named.ContainsKey(V.Id) and not IsOrdinalFiller(V) then Report(Enums[Pair.Key], V);
+        var Unused: TList<TSymbol>:= TList<TSymbol>.Create;
+        try
+          for var V in Pair.Value do
+            if not Named.ContainsKey(V.Id) and not IsOrdinalFiller(V) then Unused.Add(V);
+          if Unused.Count >= COLLAPSE_MIN_VALUES then
+          begin
+            var First: TSymbol:= Unused[0];
+            for var V in Unused do
+              if (V.StartLine < First.StartLine) or ((V.StartLine = First.StartLine) and (V.StartCol < First.StartCol)) then First:= V;
+            Report(Enums[Pair.Key], First, Unused.Count);
+          end
+          else
+            for var V in Unused do Report(Enums[Pair.Key], V, 1);
+        finally
+          Unused.Free;
+        end;
       end;
     finally
       ByEnum.Free;

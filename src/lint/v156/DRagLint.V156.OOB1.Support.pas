@@ -291,6 +291,34 @@ begin
   end;
 end;
 
+{ FPFIX25-10: a SQL fragment or a database identifier. The text names a table or column in the database, so it cannot be a
+  named constant without hiding what the query says: an UPPER_CASE_WORD (FOLDERCOUNT, OLDFLDRID), or a text holding two or more
+  SQL keywords as whole words. }
+function IsDataAccessText(const AText: string): Boolean;
+const
+  { keyword pairs of one statement: select..from, insert..into, update..set, delete..where }
+  SQL_PAIRS: array[0..7] of string = ('select', 'from', 'insert', 'into', 'update', 'set', 'delete', 'where');
+
+  function Has(const AWords: TArray<string>; const AWord: string): Boolean;
+  begin
+    Result:= TArray.IndexOf<string>(AWords, AWord) >= 0;
+  end;
+
+begin
+  Result:= False;
+  var Upper: Boolean:= True;
+  for var Ch: Char in AText do
+    if not CharInSet(Ch, ['A'..'Z', '0'..'9', '_', '.']) then
+    begin
+      Upper:= False;
+      Break;
+    end;
+  if Upper then Exit(True);
+  var W: TArray<string>:= AText.ToLower.Split([' ', #9, ',', '(', ')', '=']);
+  for var I: Integer:= 0 to High(SQL_PAIRS) div 2 do
+    if Has(W, SQL_PAIRS[I * 2]) and Has(W, SQL_PAIRS[I * 2 + 1]) then Exit(True);
+end;
+
 class function TOOB1Checks.RepeatedLiterals(const AStore: ISymbolStore; const ARuleId: string): TArray<TLintFinding>;
 type
   TSite = record
@@ -313,7 +341,7 @@ begin
       var LinesRead: Boolean:= False;
       for var L: TStringLiteral in AStore.GetLiteralsByKind(FileId, 'literal') do
       begin
-        if (L.Source <> 'pas') or (Length(L.Text) < MIN_LITERAL_LEN) then Continue;
+        if (L.Source <> 'pas') or (Length(L.Text) < MIN_LITERAL_LEN) or IsDataAccessText(L.Text) then Continue;
         if not LinesRead then
         begin
           Lines:= ReadLinesOf(Path);
