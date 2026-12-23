@@ -92,6 +92,7 @@ uses
   DRagLint.Core.FileTime,
   Winapi.Windows
   , DRagLint.CLI.HeapMM { 2.1 PARWALK2: HeapMemoryManagerInstalled for the profile line }
+  , DRagLint.Lint.Supersede { 2.4 MARKSUP24: DropSupersededTwins before the marker pass }
   , DRagLint.Lint.MarkerUnion { lint-all --shared-db: the marker evidence of several project indexes }  // dl:ok uses-global-census@bdba -- MARKER_ACCOUNT_ENV is the one name parent and child share; the const is the contract
   , DRagLint.Core.CliError
   , DRagLint.Refactor.Preview { 2.1 F01: --preview-json, refactor-preview/1 }  // dl:ok uses-global-census@6d1f -- PREVIEW_REFUSE_STALE_FILE is a named refusal code of the contract; the consts are the contract
@@ -15028,6 +15029,15 @@ begin
   var Accepted: TArray<TLintFinding>:= nil;
   var AcceptedList: TList<TLintFinding>:= if Assigned(GLintRunSink) then TList<TLintFinding>.Create else nil;
   try
+    { 2.4 MARKSUP24: a superseded rule's twin row goes BEFORE the markers, so one dl:ok for the superseding rule
+      reviews the site; only when the run keeps the superseding rule (step 1 below would drop it otherwise). }
+    AFindings:= DropSupersededTwins(AFindings,
+      function(pRuleId: string): Boolean
+      begin
+        Result:= ((AArgs.Rule = '') or SameText(AArgs.Rule, pRuleId))
+          and ((AArgs.RuleList = '') or MatchText(pRuleId, AArgs.RuleList.Split([','])))
+          and Cfg.ShouldKeep(pRuleId, MatchText(pRuleId, ADefaultDisabled));
+      end);
     AFindings:= ApplyLineMarkers(AFindings, ScopedScan,
       Cfg.ThresholdFor('review-marker-reason-unreviewed', REVIEW_STAMP_DEFAULT_MAX_AGE_DAYS), AUnjudgedRules, AMarkerUnion,
       AArgs.RulesDir, AcceptedList);
@@ -16001,6 +16011,10 @@ begin
         O.AddPair('default_severity', R.DefaultSeverity);
         O.AddPair('default_enabled', TJSONBool.Create(R.DefaultEnabled));
         if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
+        if R.SupersededBy <> '' then { 2.4 MARKSUP24: only on a superseded rule }
+        begin
+          O.AddPair('superseded_by', R.SupersededBy);
+        end;
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
         { true: the fix runs only when "autofix": [...] opts the rule in }
