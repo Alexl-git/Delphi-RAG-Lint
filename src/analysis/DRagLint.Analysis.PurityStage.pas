@@ -355,6 +355,7 @@ type
     procedure AddInheritedUse(AIndex: Integer; var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
+    function  IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;  // dl:ok query-name-with-effect@495a -- REVIEWED 2026-12-23 PURITYNESTED25: the effect is SymbolById filling the symbol cache (a memo); the answer does not depend on it
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
     function  GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
@@ -1692,6 +1693,27 @@ begin
   end;
 end;
 
+{ PURITYNESTED25: a nested routine writing a BY-VALUE parameter of a routine around it writes the enclosing
+  frame, exactly like an outer local (System.SysUtils FloatToDecimal.CurrToDecimal writes the outer Decimals):
+  no effect for the nested routine, none for the outer routine's callers. The nearest enclosing routine that
+  declares the name decides; a `var` / `out` parameter there (IsVarOrOutParam) reaches the outer routine's
+  caller and keeps scoring as before. The caller has already let the nested routine's own locals, params and
+  the merged enclosing locals win. }
+function TPurityRun.IsEnclosingFrameParam(AIndex: Integer; const AKey: string): Boolean;
+var
+  Up : TSymbol;
+  Map: TParamMap;
+  K  : Integer;
+begin
+  Up:= SymbolById(FRoutines[AIndex].ParentId);
+  while (Up.Id > 0) and (Up.Kind in ROUTINE_KINDS) do
+  begin
+    if FParamsOf.TryGetValue(Up.Id, Map) and Map.TryGetValue(AKey, K) then Exit(not IsVarOrOutParam(Up.Signature, K));
+    Up:= SymbolById(Up.ParentId);
+  end;
+  Result:= False;
+end;
+
 procedure TPurityRun.NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
 var
   Key: string;
@@ -1705,6 +1727,7 @@ begin
   if Key = NAME_RESULT then Exit;
   if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or FCtx[AIndex].Fields.ContainsKey(Key) then Exit;
   if IsResultByName(AIndex, Key) then Exit;
+  if IsEnclosingFrameParam(AIndex, Key) then Exit;
   if FCtx[AIndex].Props.ContainsKey(Key) then
   begin
     ASum.AddFlag(efUnknown, 'writes property ' + ARef.NameText + ' (setter not followed)', AChanged);
@@ -1884,11 +1907,14 @@ end;
     2. a System resource-string cache routine (IsResourceCacheRoutine): the lazy module load is a memo.
     3. a System runtime data helper (IsRuntimeDataHelper): it writes the caller's own storage through its
        arguments, or the runtime's reference counts and allocator.
+    4. PURITYNESTED25: a System runtime-error routine (IsRuntimeErrorRoutine: Error, ErrorAt, _RunError ...,
+       noreturn) -- the raise path of 1., spelled as a call.
   Only 'g' is dropped: h, s (through the receiver), p<k> (through the arguments) and '?' still translate. }
 function TPurityRun.GlobalDropped(const ARef: TReference; const ALines: TArray<string>; AIsCtor, AInSystem: Boolean;
   const ABareName: string): Boolean;
 begin
-  var SystemHelper: Boolean:= AInSystem and (IsResourceCacheRoutine(ABareName) or IsRuntimeDataHelper(ABareName));
+  var SystemHelper: Boolean:= AInSystem and (IsResourceCacheRoutine(ABareName) or IsRuntimeDataHelper(ABareName) or
+    IsRuntimeErrorRoutine(ABareName));
   var BuildsRaised: Boolean:= AIsCtor and FRaisesHere;
   Result:= SystemHelper or BuildsRaised or IsRaiseStatementSite(ALines, ARef.StartLine, ARef.StartCol);
 end;

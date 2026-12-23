@@ -334,6 +334,29 @@ function IsRuntimeDataHelper(const AName: string): Boolean;
 /// call returns the same string. The purity stage drops their 'g' at the call site.</remarks>
 function IsResourceCacheRoutine(const AName: string): Boolean;
 
+/// <summary>2.5 PURITYNESTED25: whether <c>AName</c>, declared in unit <c>System</c>, is a runtime-error
+/// routine: <c>Error</c>, <c>ErrorAt</c>, <c>RunError</c>, <c>RunErrorAt</c>, <c>_RunError</c>,
+/// <c>_Run0Error</c>.</summary>
+/// <param name="AName">Bare routine name. The CALLER checks that it is declared in unit System.</param>
+/// <returns>True for exactly those names (case-insensitive); <c>Halt</c> and every other System routine
+/// is False.</returns>
+/// <remarks>They are <c>noreturn</c>: they record the error address and raise (ErrorProc) or end the
+/// process. A call to one is the raise path, like a call inside a <c>raise</c> statement: the purity
+/// stage drops their 'g' at the call site (TList&lt;T&gt;.Create -> UpdateComparer -> _LookupVtableInfo
+/// -> System.Error was 'g').</remarks>
+function IsRuntimeErrorRoutine(const AName: string): Boolean;
+
+/// <summary>2.5 PURITYNESTED25: whether parameter number <c>AOrdinal</c> of a stored signature is passed
+/// by reference as a <c>var</c> or <c>out</c> parameter.</summary>
+/// <param name="ASignature">The routine's stored signature, <c>(params): TResult</c>.</param>
+/// <param name="AOrdinal">0-based parameter position, in declaration order.</param>
+/// <returns>True for a <c>var</c> / <c>out</c> parameter, and when the position cannot be placed in the
+/// signature or the group starts with an attribute (unknown is by reference); False for a by-value or
+/// <c>const</c> parameter.</returns>
+/// <remarks>A write to a by-value parameter lands in the routine's own frame; only a <c>var</c> /
+/// <c>out</c> one reaches the caller's variable.</remarks>
+function IsVarOrOutParam(const ASignature: string; AOrdinal: Integer): Boolean;
+
 /// <summary>2.5 PURITYRAISE25: whether the class or record member declared as a variable on line
 /// <c>ADeclLine</c> is an INSTANCE field -- it sits in a plain <c>var</c> section of the type
 /// (<c>private var</c>, <c>var</c>, <c>strict private var</c> ...), not in a <c>class var</c> one.</summary>
@@ -771,6 +794,8 @@ const
     'AllocMem', 'Finalize');
   RESOURCE_CACHE_NAMES: array[0..2] of string = ('LoadResString', 'FindResourceHInstance',
     'DelayLoadResourceModule');
+  RUNTIME_ERROR_NAMES: array[0..5] of string = ('Error', 'ErrorAt', 'RunError', 'RunErrorAt', '_RunError',
+    '_Run0Error');
   { IsInstanceVarSection: the optional visibility words before a section keyword. }
   VISIBILITY_PREFIX = '^(strict\s+)?((private|protected|public|published)\s+)?';
   { IsInstanceVarSection: how far up the declaration's section header is looked for. }
@@ -872,6 +897,11 @@ end;
 function IsResourceCacheRoutine(const AName: string): Boolean;
 begin
   Result:= InList(AName, RESOURCE_CACHE_NAMES);
+end;
+
+function IsRuntimeErrorRoutine(const AName: string): Boolean;
+begin
+  Result:= InList(AName, RUNTIME_ERROR_NAMES);
 end;
 
 function IsInstanceVarSection(const ALines: TArray<string>; ADeclLine: Integer): Boolean;
@@ -1380,6 +1410,24 @@ begin
     Inc(First, Length(Names));
   end;
   Result:= False;
+end;
+
+function IsVarOrOutParam(const ASignature: string; AOrdinal: Integer): Boolean;
+begin
+  var First: Integer:= 0;
+  for var G: string in SignatureGroups(ASignature) do
+  begin
+    var Colon: Integer:= Pos(':', G);
+    var NamePart: string:= if Colon = 0 then G else Copy(G, 1, Colon - 1);
+    var Names: TArray<string>:= Trim(NamePart).Split([',']);
+    if AOrdinal < First + Length(Names) then
+    begin
+      var Head: string:= Trim(Names[0]);
+      Exit(StartsText('var ', Head) or StartsText('out ', Head) or Head.StartsWith('['));
+    end;
+    Inc(First, Length(Names));
+  end;
+  Result:= True;
 end;
 
 function ParseMutatedParamNames(const AMutatesParams: string; out ACapped: Boolean): TArray<string>;

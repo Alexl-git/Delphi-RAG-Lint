@@ -617,6 +617,8 @@ uses
   DLT.V240purityg24b.FileRead in 'areas\v240purityg24b\DLT.V240purityg24b.FileRead.pas',
   DLT.Area.V250purityraise25 in 'areas\v250purityraise25\DLT.Area.V250purityraise25.pas',
   DLT.V250purityraise25.RaisePath in 'areas\v250purityraise25\DLT.V250purityraise25.RaisePath.pas',
+  DLT.Area.V250puritynested25 in 'areas\v250puritynested25\DLT.Area.V250puritynested25.pas',
+  DLT.V250puritynested25.Nested in 'areas\v250puritynested25\DLT.V250puritynested25.Nested.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
