@@ -18,6 +18,10 @@ const
   PM_PROTOCOL_MIN = 1;
   /// <summary>The protocol name; also the prefix of every table's chain seed (3.4).</summary>
   PM_PROTOCOL_NAME = 'dl-data 1';
+  /// <summary>The protocol revision this source speaks inside major 1 (field-import spec 2.1). hello carries it as
+  /// "protocol_rev"; an absent key means revision 1. The host never refuses a module for its revision, only a request
+  /// whose capability the module lacks (E_CAP_MISSING).</summary>
+  PM_PROTOCOL_REV = 2;
 
   /// <summary>Default maximum frame payload (16 MiB, 3.2).</summary>
   PM_DEFAULT_MAX_FRAME = 16 * 1024 * 1024;
@@ -90,6 +94,10 @@ const
   PM_T_WARNING = 'warning';
   /// <summary>An error (reply or unsolicited).</summary>
   PM_T_ERROR = 'error';
+  /// <summary>Host completes a write-new target (cap finish, revision 2): sent after the last write-end, before close.</summary>
+  PM_T_FINISH = 'finish';
+  /// <summary>Reply to finish: file, bytes, sha256 of the completed target.</summary>
+  PM_T_FINISHED = 'finished';
 
   { ---- error codes (3.6) ---- }
 
@@ -131,6 +139,35 @@ const
   E_MODULE_DIED = 'E_MODULE_DIED';
   /// <summary>Host side only: a reply did not come in time.</summary>
   E_MODULE_TIMEOUT = 'E_MODULE_TIMEOUT';
+  /// <summary>A format limit (rows / columns / bytes of the target) would be exceeded. Fatal for the table.</summary>
+  E_LIMIT = 'E_LIMIT';
+  /// <summary>Host side only: the request needs a capability the module did not list in hello. Never on the wire.</summary>
+  E_CAP_MISSING = 'E_CAP_MISSING';
+  /// <summary>Host side only (repo import-fields): the table exists in the repository from another source.</summary>
+  E_TABLE_OWNED = 'E_TABLE_OWNED';
+  /// <summary>Host side only (repo import-fields): two source tables normalise to one name.</summary>
+  E_NAME_COLLISION = 'E_NAME_COLLISION';
+  /// <summary>Host side only (repo import-fields): a normalised table name is longer than 56 characters.</summary>
+  E_NAME_TOO_LONG = 'E_NAME_TOO_LONG';
+
+  { ---- warning codes (revision 2) ---- }
+
+  /// <summary>Warning (excel write): a number Excel cannot hold exactly was written as text.</summary>
+  W_PRECISION_TEXT = 'W_PRECISION_TEXT';
+  /// <summary>Warning (excel write): a date outside 1900-01-01 .. 9999-12-31 was written as ISO text.</summary>
+  W_DATE_AS_TEXT = 'W_DATE_AS_TEXT';
+  /// <summary>Warning (excel write): a tstz / timetz value was written as ISO text with its zone.</summary>
+  W_TZ_AS_TEXT = 'W_TZ_AS_TEXT';
+  /// <summary>Warning (excel write): rows whose every cell is NULL (count per table).</summary>
+  W_NULL_ROW = 'W_NULL_ROW';
+  /// <summary>Warning (excel write): empty-string values (count per column); a reader sees them as NULL.</summary>
+  W_EMPTY_STRING = 'W_EMPTY_STRING';
+  /// <summary>Warning (excel write): a table name was changed to make a valid sheet name.</summary>
+  W_SHEET_RENAMED = 'W_SHEET_RENAMED';
+  /// <summary>Warning (host, import): a normalised field name collided and got a _2, _3 suffix.</summary>
+  W_NAME_SUFFIXED = 'W_NAME_SUFFIXED';
+  /// <summary>Warning (host, import): a meta value longer than its repository column was cut.</summary>
+  W_VALUE_CUT = 'W_VALUE_CUT';
 
   { ---- capability names (3.3) ---- }
 
@@ -154,6 +191,10 @@ const
   PM_CAP_TRUNCATE = 'truncate';
   /// <summary>Capability: zoned time types (tstz, timetz).</summary>
   PM_CAP_TZ = 'tz';
+  /// <summary>Capability (revision 2): describe honours "meta": true (IPipeModFieldMeta); deterministic per source.</summary>
+  PM_CAP_FIELD_META = 'field-meta';
+  /// <summary>Capability (revision 2): the target is complete only after a finish request (IPipeModFinisher).</summary>
+  PM_CAP_FINISH = 'finish';
 
   { ---- frame types (3.2) ---- }
 
@@ -416,8 +457,9 @@ const
     'date', 'time', 'ts', 'tstz', 'timetz', 'text', 'bytes', 'blob', 'memo');
   NOT_FATAL: array[0..8] of string = (E_UNSUPPORTED, E_OPEN, E_READ_ONLY, E_NO_TABLE, E_NO_COLUMN,
     E_EXPR_UNSUPPORTED, E_TYPE_UNSUPPORTED, E_CANCELLED, E_MODULE_TIMEOUT);
-  KNOWN_CAPS: array[0..9] of string = (PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_EXPR_SQL, PM_CAP_ORDER_BY,
-    PM_CAP_SKIP_ROWS, PM_CAP_SNAPSHOT, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE, PM_CAP_TZ);
+  KNOWN_CAPS: array[0..11] of string = (PM_CAP_READ, PM_CAP_WRITE_NEW, PM_CAP_EXPR_SQL, PM_CAP_ORDER_BY,
+    PM_CAP_SKIP_ROWS, PM_CAP_SNAPSHOT, PM_CAP_COUNT_EXACT, PM_CAP_BLOB_STREAM, PM_CAP_TRUNCATE, PM_CAP_TZ,
+    PM_CAP_FIELD_META, PM_CAP_FINISH);
   SECRET_MASK = '***';  // dl:ok hardcoded-credential@e949 -- REVIEWED 2026-12-05 v167 PIPEMOD-CORE: key NAMES the scrubber masks (password= / pwd=), not a secret value
   SECRET_KEYS: array[0..2] of string = ('password=', 'pwd=', '"password":');
   ASCII_FIRST = #32;

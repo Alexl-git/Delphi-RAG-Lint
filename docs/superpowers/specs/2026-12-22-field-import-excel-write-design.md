@@ -212,7 +212,7 @@ stands). Everything else of a new row is the seed's new-row value (SchemaSeed re
 Provenance key per imported table in `DL_META` (VARCHAR(63) key, VARCHAR(1000) value):
 `META_KEY = 'import:' + TABLE_NAME` (so an imported table name is at most 63 - 7 = 56 characters; a longer
 normalised name is the refusal `E_NAME_TOO_LONG` -- open question O3),
-`META_VALUE = 'kind=<k>;source=<table_meta.source>;label=<table_meta.label>;at=<UTC ISO>'`. Never a credential
+`META_VALUE = 'kind=<k>;conn=<opened.server>;source=<table_meta.source>;label=<table_meta.label>;zone=<Z>;at=<UTC ISO>'` (FIELDIMP24: `conn` -- the module's scrubbed server text -- is the unit "this import" is matched on, because a CSV table's `source` is its own file and a vanished file must still be in scope). Never a credential
 (`source` is a path; the Paradox password, the only credential a slice-1 module takes, is never in it).
 
 Rules, checked BEFORE planning (refusal = exit 2, nothing written):
@@ -292,6 +292,12 @@ Firebird column (no second type dictionary). FIELD_LENGTH is bytes (UTF8 = 4 byt
 NULL_FLAG = 1 when `nullable` is false; PRIMARY_KEY from `key`; `identity: true` -> no SEQUENCE_NAME, no TRIGGERED
 (no generator exists for a module table). 8191 = the largest UTF8 VARCHAR whose byte length (4n) still fits the
 SMALLINT FIELD_LENGTH. The bucket list is a default (O-ORM2).
+
+**Amended by the owner rulings O-ORM1..9 (2026-12-22, built in FIELDIMP24):** bool = BOOLEAN NOT NULL DEFAULT FALSE; date`r
+= DATE and ts / tstz = TIMESTAMP WITH TIME ZONE (29), all NOT NULL DEFAULT the none-date 1899-12-30; unsized text = VARCHAR(10 /
+20 / 35 / 50 / 100 / 200) over the measured max, BLOB SUB_TYPE TEXT above 200 or when not measured; blob VAR_TYPE TBytes
+(TPicture only for an image native); a native Money dec = NUMERIC(18,4) typed Currency; an identity column = BIGINT with a
+planned sequence GEN_<T>_<F> (SEQUENCE_NAME, TRIGGERED). The table above is otherwise unchanged.
 
 ---------------------------------------------------------------------------------------------------------------
 
@@ -500,15 +506,15 @@ question has a default; the rows above are buildable on the defaults, and each a
 
 | # | Question | Default (used by FIELDIMP24) | If answered otherwise |
 |---|---|---|---|
-| O-ORM1 | No-NULL ORM rule (none-date 1899-12-30, FK 0): should `import-fields` write NULL_FLAG = 1 / DEFAULTVAL `'1899-12-30'` for imported date / ts columns, or describe the SOURCE as it is (nullable) and let `gen-orm` apply the ORM rule? | describe the source (NULL_FLAG from `nullable`, DEFAULTVAL from `meta.default` only) | ModuleImport new-row values for date / ts / FK-looking columns; H2 literals |
-| O-ORM2 | Text without a declared size (Excel, CSV without export.json): VARCHAR bucket {10, 20, 35, 50, 100, 255, 1000, 4000, 8191} over the measured max, BLOB SUB_TYPE TEXT above -- or another rule ORM3 prefers (e.g. always 255, or the exact max)? | the bucket rule of section 4 | one table in ModuleImport + H2 literals |
-| O-ORM3 | `blob` -> 261/0 maps to VAR_TYPE `TPicture` (the TableTools FbTypes entry). For Paradox Binary / OLE that is wrong; should an imported binary blob get VAR_TYPE `TBytes` (CUSTOM_TYPE?) | keep FbTypes (`TPicture`), warning `blob typed TPicture by the dictionary` per column | an override map in ModuleImport, or an FbTypes change (that one touches seed-fb too -> ORM decision) |
-| O-ORM4 | `ts` from Excel / Paradox / CSV is a zone-less local wall clock. Under the DST rule, TIMESTAMP (35, TSQLTimeStamp) as stored, or TIMESTAMP WITH TIME ZONE (29) with an assumed zone? | 35 as stored; the zone is the migration's decision, not the import's | section 4 row `ts`; needs a `--zone` flag |
-| O-ORM5 | Paradox Money (dec scale 4) -> NUMERIC(18,4) / TBCD. Does ORM3 want Currency for money columns? | NUMERIC(18,4) / TBCD | a `native = Money` rule in ModuleImport |
-| O-ORM6 | Should imported tables be `gen-orm` / `gen-dataservice` candidates (FIELD_KIND 1, DL_DATASETS_INFO rows for keyed tables), or be marked so the generators skip them until a migration creates the Firebird table? | ordinary rows (G2), datasets for keyed tables | FIELD_KIND / a DL_META "not-in-db" mark read by the generators (ORM generator change -> orm3-a0 lane) |
-| O-ORM7 | Excel / CSV booleans -> BOOLEAN (23). ORM3 legacy flags are often SMALLINT 0/1. Keep BOOLEAN? | BOOLEAN | section 4 row `bool` |
-| O-ORM8 | Name normalisation (upper case, `_`, `T_` / `F_` prefixes, 63 characters) -- acceptable for ORM class / field names (`Tmc<T>`, `F<Field>`)? | as in 3.2 | Names unit only |
-| O-ORM9 | Paradox Autoincrement (`identity: true`): PRIMARY_KEY only, no SEQUENCE_NAME -- or SEQUENCE_NAME `GEN_<T>_<F>` planned so gen-orm emits the generator use? | no SEQUENCE_NAME (no generator exists) | one rule in ModuleImport |
+| O-ORM1 | No-NULL ORM rule for imported date / ts | ANSWERED (owner 2026-12-22): the no-NULL rule applies to imports -- date / ts / tstz NOT NULL DEFAULT '1899-12-30' (ts: '1899-12-30 00:00:00'); NULL source values load as the sentinel (data load, not import-fields) | built in FIELDIMP24 (ModuleImport MapWire; H2 literals) |
+| O-ORM2 | Text without a declared size | ANSWERED: VARCHAR only below 250 -- buckets 10 / 20 / 35 / 50 / 100 / 200 over the measured max; data over 200 (or not measured) = BLOB SUB_TYPE TEXT. A per-column user override is a later slice (tail) | built in FIELDIMP24 (TEXT_BUCKETS) |
+| O-ORM3 | Binary blob VAR_TYPE | ANSWERED: TBytes by default (VAR_TYPE override hint, stable on refresh); TPicture only when the column is known to hold an image (native Graphic / Image / Picture / Bitmap; a user choice later) | built in FIELDIMP24 (TModuleFieldHint.VarType) |
+| O-ORM4 | Zone-less legacy timestamps | ANSWERED: TIMESTAMP WITH TIME ZONE (29, TSQLTimeStampOffset); the import assigns the station's zone, configurable with --zone (recorded as zone= in the DL_META provenance); date-only and TIME unchanged | built in FIELDIMP24 |
+| O-ORM5 | Money | ANSWERED: a native Money column -> NUMERIC(18,4) typed Currency (VAR_TYPE override); other decimals keep the section 4 rule (statistics shown as 0.## are not currency) | built in FIELDIMP24 |
+| O-ORM6 | Imported tables as gen-orm candidates | ANSWERED: every imported table is a gen-orm candidate + a dataset definition for keyed tables; the user can untick (change set, dry run by default); nothing is generated until confirmed | as built (ordinary rows) |
+| O-ORM7 | Booleans | ANSWERED: BOOLEAN NOT NULL DEFAULT FALSE | built in FIELDIMP24 |
+| O-ORM8 | Name normalisation | ANSWERED: as specified (UPPER, _, T_ / F_ prefix, 63 characters; Tmc<T> / F<Field>) | as built (NormaliseImportName) |
+| O-ORM9 | Autoincrement | ANSWERED: sequence GEN_<TABLE>_<FIELD> + identity default (the column becomes BIGINT so SEQUENCE_NAME / TRIGGERED are set), set past the max imported value when the data is loaded (tail: import-fields moves no rows); an existing generator with a non-conforming name must be reported and offered for rename / reuse, never duplicated (tail, see FIELDIMP24 NOTES) | built in part in FIELDIMP24 |
 | O1 | Verb name `repo import-fields` (one verb, seed or refresh by emptiness) vs a `--kind` source on `repo seed-fb` / `refresh-schema` | `repo import-fields` (the `-fb` verbs stay Firebird-only) | CLI unit + docs only |
 | O2 | Excel write target: `<output>\<leaf>.xlsx` in a new folder (journal beside it) vs `--output <new file.xlsx>` | the folder form (Q1, job folder, discard unchanged in shape) | CLI.Data + Job only |
 | O3 | `DL_META` key length 63 limits an imported table name to 56 characters (`import:` prefix). Refuse longer names, or hash-key them? | refuse with `E_NAME_TOO_LONG` naming the table, advise a shorter `--table-prefix` / source name | ModuleImport only |

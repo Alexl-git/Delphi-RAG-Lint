@@ -31,6 +31,12 @@ type
   /// </remarks>
   TSchemaSeedMode = (ssmSeed, ssmRefresh);
 
+const
+  /// <summary>TFbSchemaModel.Source of a model built from a data module's describe (repo import-fields).</summary>
+  SCHEMA_SOURCE_MODULE = 'module';
+
+type
+
   /// <summary>The Firebird schema facts the seed reads. The caller owns the datasets.</summary>
   /// <remarks>
   /// Required columns (names case-insensitive; trailing blanks are trimmed):
@@ -169,7 +175,53 @@ procedure FreeSchemaSources(var pSources: TSchemaSources);
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
-  out pWarnings: TArray<string>): TFrChangeSet;
+  out pWarnings: TArray<string>): TFrChangeSet; overload;
+
+type
+  /// <summary>New-row values and a type override for one field of a module import (field-import spec 3.3).</summary>
+  /// <remarks>The hint columns are written ONLY into an inserted DL_FIELDS_INFO row (they are hand-kept columns: an
+  /// update never writes them). VarType, when set, replaces the dictionary's VAR_TYPE on every plan, so a refresh with
+  /// the same hints is idempotent. '' / -1 = no hint.</remarks>
+  TModuleFieldHint = record
+    /// <summary>Repository table name (normalised).</summary>
+    Table: string;
+    /// <summary>Repository field name (normalised).</summary>
+    Field: string;
+    /// <summary>DISPLAY_LABEL of a new row.</summary>
+    DisplayLabel: string;
+    /// <summary>DISPLAY_FORMAT of a new row.</summary>
+    DisplayFormat: string;
+    /// <summary>DISPLAY_WIDTH of a new row; -1 = none.</summary>
+    DisplayWidth: Integer;
+    /// <summary>EDIT_FORMAT of a new row.</summary>
+    EditFormat: string;
+    /// <summary>DOCUMENTATION of a new row.</summary>
+    Documentation: string;
+    /// <summary>VAR_TYPE override (e.g. TBytes for a binary blob, Currency for money); '' = the dictionary's.</summary>
+    VarType: string;
+  end;
+
+  /// <summary>Everything a module import adds to a plan: per-field hints and the delete scope.</summary>
+  TModuleFieldHints = record
+    /// <summary>Per-field hints.</summary>
+    Fields: TArray<TModuleFieldHint>;
+    /// <summary>Tables whose vanished rows this import may plan as (unchecked) deletes: the tables whose DL_META
+    /// import: key names this kind and source. The model's own tables are always in scope.</summary>
+    ScopeTables: TArray<string>;
+  end;
+
+/// <summary>PlanSchemaChanges for a model with Source 'module' (repo import-fields): the same change set rules, plus
+/// the hint columns of inserted field rows and the module delete scope.</summary>
+/// <param name="pRepo">An open repository connection, schema 2; only SELECTs run.</param>
+/// <param name="pModel">The model ModuleImport built (Source 'module', FactsVersion 0).</param>
+/// <param name="pMode">ssmSeed needs an EMPTY repository; ssmRefresh works on any.</param>
+/// <param name="pHints">Hints and scope; an empty record gives exactly the plan of the other overload.</param>
+/// <param name="pWarnings">As the other overload.</param>
+/// <returns>The change set. A model of Source 'ddl' or 'module' plans deletes (fields, domains, constraints,
+/// generators) only inside its scope.</returns>
+/// <exception cref="ERepoError">As the other overload.</exception>
+function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
+  const pHints: TModuleFieldHints; out pWarnings: TArray<string>): TFrChangeSet; overload;
 
   /// <summary>What ApplySchemaChanges did.</summary>
   /// <remarks>
@@ -216,7 +268,19 @@ type
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
-  const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult;
+  const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult; overload;
+
+/// <summary>ApplySchemaChanges for a module import: the same apply, re-planned with the same hints.</summary>
+/// <param name="pRepo">An open read-write repository connection, schema 2.</param>
+/// <param name="pModel">The same model the set was planned from.</param>
+/// <param name="pMode">The mode the set was planned with.</param>
+/// <param name="pHints">The same hints the set was planned with.</param>
+/// <param name="pChosen">The changes to apply.</param>
+/// <param name="pStampUtc">Time stamped into DL_META schema_read_at_utc.</param>
+/// <returns>As the other overload.</returns>
+/// <exception cref="ERepoError">As the other overload.</exception>
+function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
+  const pHints: TModuleFieldHints; const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult; overload;
 
 implementation
 
@@ -343,7 +407,11 @@ type
     FModel: TFbSchemaModel;
     FPlanned: TList<TPlanned>;
     FFromDdl: Boolean;
+    { a partial source ('ddl' or 'module'): deletes only inside FScope }
+    FScoped: Boolean;
     FScope: TDictionary<string, Boolean>;
+    { module import: per-field hints keyed TABLE|FIELD (nil without hints) }
+    FHints: TDictionary<string, TModuleFieldHint>;
     { schema 8: the model carries the facts AND the repository has their columns }
     FFacts: Boolean;
     function IsFactChange(pOp: TFrChangeOp; const pTable: string; const pCols: TArray<string>): Boolean;
@@ -381,6 +449,7 @@ type
   public
     constructor Create(pConn: TFDConnection; const pSources: TSchemaSources; pStampUtc: TDateTime);
     constructor CreateForModel(pConn: TFDConnection; const pModel: TFbSchemaModel; pStampUtc: TDateTime);
+    procedure SetHints(const pHints: TModuleFieldHints);
     destructor Destroy; override;
     function Execute: TSchemaSeedResult;
     function Plan: TFrChangeSet;
@@ -488,6 +557,7 @@ end;
 
 destructor TSeedRun.Destroy;
 begin
+  FHints.Free;
   FScope.Free;
   FPlanned.Free;
   FWarnings.Free;
@@ -916,6 +986,12 @@ const
   META_SCHEMA_SOURCE = 'schema_source';
   META_SCHEMA_DATABASE = 'schema_database';
   KEY_SEP = '|';
+  { module import hint columns of DL_FIELDS_INFO (new rows only) }
+  HINT_DISPLAY_LABEL = 'DISPLAY_LABEL';
+  HINT_DISPLAY_FORMAT = 'DISPLAY_FORMAT';
+  HINT_DISPLAY_WIDTH = 'DISPLAY_WIDTH';
+  HINT_EDIT_FORMAT = 'EDIT_FORMAT';
+  HINT_DOCUMENTATION = 'DOCUMENTATION';
   FIELD_KEY_COLS: TArray<string> = ['TABLE_NAME', 'FIELD_NAME'];
   FIELD_EXTRA_COLS: TArray<string> = ['DOMAIN_NAME', 'CHAR_LENGTH'];
   EXTRA_DOMAIN = 0;
@@ -1028,6 +1104,7 @@ begin
   Create(pConn, Default(TSchemaSources), pStampUtc);
   FModel := pModel;
   FFromDdl := SameText(pModel.Source, 'ddl');
+  FScoped := FFromDdl or SameText(pModel.Source, SCHEMA_SOURCE_MODULE);
   FFacts := (pModel.FactsVersion >= REPO_SCHEMA_VERSION_REGEN) and (RepoSchemaVersion(pConn) >= REPO_SCHEMA_VERSION_REGEN);
   FPlanned := TList<TPlanned>.Create;
   LoadColumnLimits;
@@ -1120,10 +1197,21 @@ begin
     Result := Result + (if i = 0 then '' else KEY_SEP) + VarToStr(pKeyVals[i]);
 end;
 
-{ A DDL source is partial: only the tables it declares are candidates for "vanished". }
+{ A DDL or module source is partial: only the tables it declares (module: plus the tables its import: keys name) are
+  candidates for "vanished". }
 function TSeedRun.IsInScope(const pTable: string): Boolean;
 begin
-  Result := (not FFromDdl) or FScope.ContainsKey(pTable);
+  Result := (not FScoped) or FScope.ContainsKey(pTable);
+end;
+
+procedure TSeedRun.SetHints(const pHints: TModuleFieldHints);
+begin
+  FHints.Free;
+  FHints := TDictionary<string, TModuleFieldHint>.Create;
+  for var VHint in pHints.Fields do
+    FHints.AddOrSetValue(VHint.Table + KEY_SEP + VHint.Field, VHint);
+  for var VTable in pHints.ScopeTables do
+    FScope.AddOrSetValue(VTable, True);
 end;
 
 function TSeedRun.AddPlanned(pOp: TFrChangeOp; const pTable: string; const pKeyCols: TArray<string>;  // dl:ok too-many-parameters@0851 -- REVIEWED 2026-11-22 FR-SCHEMA: one planned change per call; a record would only rename the same ten values
@@ -1148,16 +1236,46 @@ begin
   Result := FPlanned.Add(Item);
 end;
 
+{ module import: the hint columns of a NEW field row join the insert (applied after WriteField like the extras) and
+  its summary, so the dry run shows them. }
+procedure AddHintColumns(const pHint: TModuleFieldHint; var pCols: TArray<string>; var pVals: TArray<Variant>;
+  var pSummary: string);
+
+  procedure AddText(const pCol, pValue: string);
+  begin
+    if pValue = '' then
+      Exit;
+    pCols := pCols + [pCol];
+    pVals := pVals + [pValue];
+    pSummary := pSummary + Format(' %s=%s', [pCol, pValue]);
+  end;
+
+begin
+  AddText(HINT_DISPLAY_LABEL, pHint.DisplayLabel);
+  AddText(HINT_DISPLAY_FORMAT, pHint.DisplayFormat);
+  if pHint.DisplayWidth >= 0 then
+  begin
+    pCols := pCols + [HINT_DISPLAY_WIDTH];
+    pVals := pVals + [pHint.DisplayWidth];
+    pSummary := pSummary + Format(' %s=%d', [HINT_DISPLAY_WIDTH, pHint.DisplayWidth]);
+  end;
+  AddText(HINT_EDIT_FORMAT, pHint.EditFormat);
+  AddText(HINT_DOCUMENTATION, pHint.Documentation);
+end;
+
 procedure TSeedRun.PlanFields;
 var
   Col: TFbColumn;
   ColIn: TColumnIn;
   Table, Field, EnumType: string;
   OldVals, NewVals, OldExtra, NewExtra, Keys: TArray<Variant>;
-  Exists, EnumVar: Boolean;
+  Exists, EnumVar, HasHint: Boolean;
   i, Idx: Integer;
   Item: TPlanned;
-  ExtraCols: TArray<string>;
+  ExtraCols, InsCols: TArray<string>;
+  InsVals: TArray<Variant>;
+  Hint: TModuleFieldHint;
+  Summary: string;
 begin
   ExtraCols := FIELD_EXTRA_COLS;
   if FFacts then
@@ -1178,6 +1296,9 @@ begin
     ColIn.DefaultSource := Col.DefaultSource;
     Exists := ReadOld(Table, Field, OldVals, EnumVar, EnumType);
     NewVals := ComputeValues(ColIn, OldVals, EnumVar, EnumType);
+    HasHint := (FHints <> nil) and FHints.TryGetValue(Table + KEY_SEP + Field, Hint);
+    if HasHint and (Hint.VarType <> '') and not EnumVar then
+      NewVals[COL_VAR_TYPE] := Hint.VarType;
     NewExtra := [NullIfEmpty(Col.DomainName), NullIfZero(Col.CharLength)];
     if FFacts then
       NewExtra := NewExtra + FieldFactsOf(Col);
@@ -1185,8 +1306,12 @@ begin
     Keys := [Table, Field];
     if not Exists then
     begin
-      Idx := AddPlanned(fcoInsert, FIELDS_TABLE, FIELD_KEY_COLS, Keys, '', '',
-        Format('type=%d sub=%d len=%d', [Col.FieldType, Col.SubType, Col.FieldLength]), True, ExtraCols, NewExtra);
+      InsCols := ExtraCols;
+      InsVals := NewExtra;
+      Summary := Format('type=%d sub=%d len=%d', [Col.FieldType, Col.SubType, Col.FieldLength]);
+      if HasHint then
+        AddHintColumns(Hint, InsCols, InsVals, Summary);
+      Idx := AddPlanned(fcoInsert, FIELDS_TABLE, FIELD_KEY_COLS, Keys, '', '', Summary, True, InsCols, InsVals);
       Item := FPlanned[Idx];
       Item.FieldValues := NewVals;
       FPlanned[Idx] := Item;
@@ -1316,7 +1441,7 @@ var
 begin
   NotDdl := function(pKey: TArray<Variant>): Boolean
     begin
-      Result := not FFromDdl;
+      Result := not FScoped;
     end;
   Rows := nil;
   for Dom in FModel.Domains do
@@ -1358,7 +1483,7 @@ begin
     PlanTable(CONSTRAINT_COLUMNS_TABLE, ['CONSTRAINT_NAME', 'POSITION'], ['COLUMN_NAME'], Rows,
       function(pKey: TArray<Variant>): Boolean
       begin
-        Result := (not FFromDdl) or ModelCons.ContainsKey(VarToStr(pKey[0]));
+        Result := (not FScoped) or ModelCons.ContainsKey(VarToStr(pKey[0]));
       end);
   finally
     ModelCons.Free;
@@ -1651,6 +1776,12 @@ end;
 
 function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
   out pWarnings: TArray<string>): TFrChangeSet;
+begin
+  Result := PlanSchemaChanges(pRepo, pModel, pMode, Default(TModuleFieldHints), pWarnings);
+end;
+
+function PlanSchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
+  const pHints: TModuleFieldHints; out pWarnings: TArray<string>): TFrChangeSet;
 var
   Run: TSeedRun;
 begin
@@ -1659,6 +1790,8 @@ begin
     raise ERepoError.Create('seed needs an EMPTY repository; use refresh on a filled one');
   Run := TSeedRun.CreateForModel(pRepo, pModel, 0);
   try
+    if (pHints.Fields <> nil) or (pHints.ScopeTables <> nil) then
+      Run.SetHints(pHints);
     Result := Run.Plan;
     pWarnings := Run.Warnings.ToArray;
   finally
@@ -1668,6 +1801,12 @@ end;
 
 function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
   const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult;
+begin
+  Result := ApplySchemaChanges(pRepo, pModel, pMode, Default(TModuleFieldHints), pChosen, pStampUtc);
+end;
+
+function ApplySchemaChanges(pRepo: TFDConnection; const pModel: TFbSchemaModel; pMode: TSchemaSeedMode;
+  const pHints: TModuleFieldHints; const pChosen: TArray<TFrChange>; pStampUtc: TDateTime): TSchemaApplyResult;
 var
   Run: TSeedRun;
 begin
@@ -1676,6 +1815,8 @@ begin
     raise ERepoError.Create('seed needs an EMPTY repository; use refresh on a filled one');
   Run := TSeedRun.CreateForModel(pRepo, pModel, pStampUtc);
   try
+    if (pHints.Fields <> nil) or (pHints.ScopeTables <> nil) then
+      Run.SetHints(pHints);
     Result := Run.Apply(pChosen, pStampUtc);
   finally
     Run.Free;

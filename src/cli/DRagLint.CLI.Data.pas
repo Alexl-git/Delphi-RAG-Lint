@@ -8,7 +8,7 @@ unit DRagLint.CLI.Data;
      data probe   --kind <k> [--json]                                   start, hello, close; exit 0 / 2
      data list    --kind <k> (--conn-file <f> | --conn-env <VAR>) [--password-stdin] [--describe <table>] [--json]
      data export  --kind <k> (--conn-file <f> | --conn-env <VAR>) [--password-stdin] [--table <T> ...] --output <new dir>
-                  [--batch-rows N] [--timeouts name=ms,...] [--apply] [--verbose] [--json]
+                  [--to csv|excel] [--batch-rows N] [--timeouts name=ms,...] [--apply] [--verbose] [--json]
      data resume  --job-dir <dir> [--conn-file <f> | --conn-env <VAR>] [--password-stdin] [--verbose] [--json]
      data discard --job-dir <dir> [--json]
 
@@ -48,6 +48,8 @@ type
     BatchRows: Integer;
     /// <summary>--timeouts.</summary>
     Timeouts: string;
+    /// <summary>--to: the sink kind of export (csv default, or excel: one NEW workbook &lt;output&gt;\&lt;leaf&gt;.xlsx).</summary>
+    SinkTo: string;
     /// <summary>--apply.</summary>
     Apply: Boolean;
     /// <summary>--json.</summary>
@@ -84,7 +86,7 @@ uses
 
 type
   { The flags of data: value flags first (dfKind..dfBatchRows take a value), then switches, then the refused ones. }
-  TPmDataFlag = (dfKind, dfConnFile, dfConnEnv, dfTable, dfDescribe, dfOut, dfJobDir, dfTimeouts, dfBatchRows, dfJson,
+  TPmDataFlag = (dfKind, dfConnFile, dfConnEnv, dfTable, dfDescribe, dfOut, dfJobDir, dfTimeouts, dfTo, dfBatchRows, dfJson,
     dfApply, dfVerbose, dfPasswordStdin, dfHelp, dfConn, dfPassword);
 
 const
@@ -100,7 +102,7 @@ const
   SUBS: array[0..5] of string = ('modules', 'probe', 'list', 'export', 'resume', 'discard');
   { every flag data recognises, in TPmDataFlag order (the docs-sync guard reads this table: check 9 / F1v) }
   DATA_FLAG_NAMES: array[TPmDataFlag] of string = ('--kind', '--conn-file', '--conn-env', '--table', '--describe',
-    '--output', '--job-dir', '--timeouts', '--batch-rows', '--json', '--apply', '--verbose', '--password-stdin', '--help',
+    '--output', '--job-dir', '--timeouts', '--to', '--batch-rows', '--json', '--apply', '--verbose', '--password-stdin', '--help',
     '--conn', '--password');
   HELP_FLAGS: array[0..2] of string = ('-h', '/?', 'help');
   OUT_ALIAS = '--out';
@@ -146,6 +148,12 @@ begin
       pArgs.JobDir := pValue;
     dfTimeouts:
       pArgs.Timeouts := pValue;
+    dfTo:
+      begin
+        pArgs.SinkTo := LowerCase(pValue);
+        if not MatchStr(pArgs.SinkTo, [PM_SINK_KIND_CSV, PM_SINK_KIND_EXCEL]) then
+          Result := '--to takes csv or excel (got "' + pValue + '")';
+      end;
   else
     if not TryStrToInt(pValue, pArgs.BatchRows) or (pArgs.BatchRows < 1) then
       Result := '--batch-rows takes a positive number (got "' + pValue + '")';
@@ -347,10 +355,12 @@ begin
       if pArgs.Json then
         Continue;
       if VList[i].Usable then
-        Writeln(Format('  %-10s %-12s %s  protocol %d..%d  %d-bit  caps %s  %s%s%s  [%s]', [VList[i].Kind, VList[i].Rule,
-          VList[i].Version, VList[i].ProtocolMin, VList[i].Protocol, VList[i].Bitness, string.Join(',', VList[i].Caps),
+      begin
+        Writeln(Format('  %-10s %-12s %s  protocol %d..%d rev %d  %d-bit  caps %s  %s%s%s  [%s]', [VList[i].Kind, VList[i].Rule,
+          VList[i].Version, VList[i].ProtocolMin, VList[i].Protocol, VList[i].ProtocolRev, VList[i].Bitness, string.Join(',', VList[i].Caps),
           VList[i].Path, (if VList[i].Warning <> '' then '  (warning: ' + VList[i].Warning + ')' else ''),
-          (if not VUsed then '  (not used: an earlier rule found this kind)' else ''), PmModuleStatus(VList[i].Kind)]))
+          (if not VUsed then '  (not used: an earlier rule found this kind)' else ''), PmModuleStatus(VList[i].Kind)]));
+      end
       else
         Writeln(Format('  %-10s %-12s UNUSABLE %s: %s  %s%s', [VList[i].Kind, VList[i].Rule, VList[i].Code,
           VList[i].Reason, VList[i].Path, (if not VUsed then '  (not used: an earlier rule found this kind)' else '')]));
@@ -511,12 +521,15 @@ begin
     Inc(VRows, VTable.Rows);
     if VTable.SourceRows > 0 then
       Inc(VPlanned, VTable.SourceRows);
-    Writeln(Format('  %-30s %-10s rows %d / %d  batches %d  chain %s%s', [VTable.Name, VTable.Status, VTable.Rows,
+    Writeln(Format('  %-30s %-10s rows %d / %d  batches %d  chain %s%s%s', [VTable.Name, VTable.Status, VTable.Rows,
       VTable.SourceRows, VTable.Batches, (if VTable.Chain <> '' then Copy(VTable.Chain, 1, CHAIN_SHOWN) else '-'),
+      (if VTable.Sheet <> '' then '  sheet ' + VTable.Sheet else ''),
       (if VTable.Note <> '' then '  (' + VTable.Note + ')' else '')]));
   end;
   for var VWarning in pResult.Warnings do
     Writeln('  warning: ' + VWarning);
+  if pResult.Finished <> '' then
+    Writeln('  finished: ' + pResult.Finished);
   if pResult.Refusal <> '' then
     ErrLine(pResult.Refusal)
   else if pResult.Applied then
@@ -537,8 +550,8 @@ var
   VResult: TPmExportResult;
   VStoodDown: Boolean;
 begin
-  if not Resolve(pOptions.Kind, pOptions.Timeouts, VSource) or not Resolve(PM_SINK_KIND_CSV, pOptions.Timeouts,
-    VSink) then
+  if not Resolve(pOptions.Kind, pOptions.Timeouts, VSource) or not Resolve((if pOptions.SinkKind = '' then
+    PM_SINK_KIND_CSV else pOptions.SinkKind), pOptions.Timeouts, VSink) then
     Exit(PM_JOB_EXIT_REFUSED);
   pOptions.SourceExe := VSource.Path;
   pOptions.SinkExe := VSink.Path;
@@ -596,6 +609,7 @@ begin
     VOptions.ConnFile := if pArgs.ConnFile <> '' then TPath.GetFullPath(pArgs.ConnFile) else '';
     VOptions.ConnEnv := pArgs.ConnEnv;
     VOptions.Tables := pArgs.Tables;
+    VOptions.SinkKind := if pArgs.SinkTo <> '' then pArgs.SinkTo else PM_SINK_KIND_CSV;
     VOptions.OutDir := TPath.GetFullPath(pArgs.OutDir);
     VOptions.BatchRows := if pArgs.BatchRows > 0 then pArgs.BatchRows else PM_DEFAULT_BATCH_ROWS;
     VOptions.Apply := pArgs.Apply;
@@ -632,6 +646,7 @@ begin
   end;
   try
     VOptions.Kind := PmStr(VJob, 'kind');
+    VOptions.SinkKind := PmStr(VJob, 'sink_kind', PM_SINK_KIND_CSV);
     VOptions.BatchRows := PmInt32(VJob, 'batch_rows', PM_DEFAULT_BATCH_ROWS);
     VOptions.Timeouts := Timeouts(pArgs, PmStr(VJob, 'timeouts'), VError);
     if (VArgs.ConnFile = '') and (VArgs.ConnEnv = '') then

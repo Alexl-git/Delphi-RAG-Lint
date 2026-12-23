@@ -12036,7 +12036,7 @@
       "about": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
       "wikiPage": "data-modules",
       "usage": "data modules [--json]",
-      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read only, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.",
+      "summary": "(1.67, experimental: the plug-in data modules dl-data-<kind>.exe, protocol dl-data 1)\nEvery module found -- data.modules.<kind> in the manifest, then <engine>\\modules\\, then\n<engine>\\modules\\x86\\ (never PATH) -- with version, protocol and rev, bitness, capabilities, or why it is\nunusable; the first one of a kind is the one used. An installed module of another version than the\nengine is refused; one named by the manifest is a warning.\nEach module and the JSON known_kinds carry a status from a table: csv, excel, firebird and paradox are\nexperimental (excel: read + write-new, .xlsx), paradox is verified on real tables (needs an installed BDE), fake is test-only.",
       "params": [
         {
           "name": "--json",
@@ -12140,7 +12140,7 @@
       "about": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
       "wikiPage": "data-modules",
       "usage": "data export --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]]...",
-      "summary": "--output <new folder> [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]\nEvery (or each named) table of the source -> one <TABLE>.csv each + export.json, written by the CSV\nmodule into a NEW (or empty) folder. Without --apply a dry run: tables, counts, refusals, nothing\nwritten. Rows travel in batches of N (default 1000), one commit and one BATCH journal line each,\nafter the target's acknowledgement; the host checks counts and the table checksum chain of both ends.\nJournal, job.json, job.lock and job.log live in <output>\\.dl-data-job\\.",
+      "summary": "--output <new folder> [--to csv|excel] [--batch-rows N] [--timeouts <name=ms,...>] [--apply] [--verbose] [--json]\nEvery (or each named) table of the source -> one <TABLE>.csv each + export.json, written by the CSV\nmodule into a NEW (or empty) folder. Without --apply a dry run: tables, counts, refusals, nothing\nwritten. Rows travel in batches of N (default 1000), one commit and one BATCH journal line each,\nafter the target's acknowledgement; the host checks counts and the table checksum chain of both ends.\nJournal, job.json, job.lock and job.log live in <output>\\.dl-data-job\\.\n--to excel (experimental): one NEW workbook <output>\\<leaf>.xlsx, one sheet per table, through the\nexcel module (write-new + finish); the dry run prints the sheet names and refuses a blob / bytes\ncolumn, more than 16384 columns or 1048575 rows; text is never a formula; FINISHED in the journal.",
       "writes": true,
       "params": [
         {
@@ -16467,6 +16467,109 @@
           "alternatives": [
             ["--repo"],
             ["--project"]
+          ]
+        }
+      ]
+    },
+    {
+      "verb": "repo import-fields",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
+      "wikiPage": "field-repository",
+      "usage": "repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
+      "summary": "(experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)\nsee wiki page: field-repository",
+      "params": [
+        {
+          "name": "--kind",
+          "arg": "<k>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--conn-file",
+          "arg": "<file.json>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--conn-env",
+          "arg": "<VAR>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--password-stdin",
+          "kind": "switch"
+        },
+        {
+          "name": "--table",
+          "arg": "<T>[,...]",
+          "kind": "value"
+        },
+        {
+          "name": "--table-prefix",
+          "arg": "<P>",
+          "kind": "value"
+        },
+        {
+          "name": "--zone",
+          "arg": "<Z>",
+          "kind": "value"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>",
+          "kind": "path-file",
+          "writes": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--conn-file"],
+            ["--conn-env"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--select"]
           ]
         }
       ]

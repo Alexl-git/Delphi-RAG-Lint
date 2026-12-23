@@ -36,7 +36,7 @@ const
   { fixture values (expected values are literals here, never read through the module under test) }
   SEED_ROWS = 3;
   SEED_COLUMNS = 3;
-  CSV_CAPS = 'blob-stream count-exact read truncate write-new';
+  CSV_CAPS = 'blob-stream count-exact field-meta read truncate write-new';
   TYPED_ROWS = 3;
   BLOB_COLUMN = 14;
   CHAIN_HEX_LEN = 64;
@@ -410,6 +410,40 @@ begin
     end) = E_READ_ONLY);
   VDriver.Close;
   Check('S1.17 S1: the folder is byte-identical after every read verb', DirDigest(VDir) = VBefore);
+end;
+
+{ revision 2, cap field-meta (field-import spec section 5): label = header text, table_meta.label = file name without
+  .csv, source = the file path; a loose file is scanned once: max_chars = the longest value in characters, NULL and ''
+  count 0; the folder is byte-for-byte unchanged. }
+procedure TestFieldMeta;
+var
+  VDir, VBefore: string;
+  VDriver: IPipeModDriver;
+  VMeta: TPipeModTableMeta;
+  VFieldMeta: IPipeModFieldMeta;
+begin
+  VDir := Dir('meta');
+  MakeSeed(VDir);
+  VBefore := DirDigest(VDir);
+  VDriver := NewDriver;
+  Check('M1.1 open read', TryOpen(VDriver, Conn(VDir), False, Job('')) = '');
+  Check('M1.2 the driver implements IPipeModFieldMeta', Supports(VDriver, IPipeModFieldMeta, VFieldMeta));
+  if VFieldMeta = nil then
+    Exit;
+  VMeta := VFieldMeta.DescribeMeta('A');
+  Check('M1.3 one meta per column, labels = the header', (Length(VMeta.Columns) = 3) and
+    (VMeta.Columns[0].SourceLabel = 'ID') and (VMeta.Columns[1].SourceLabel = 'NAME') and
+    (VMeta.Columns[2].SourceLabel = 'NOTE'), IntToStr(Length(VMeta.Columns)));
+  Check('M1.4 table label = file name without .csv, source = the file', (VMeta.TableLabel = 'A') and
+    SameText(VMeta.Source, TPath.Combine(VDir, 'A.csv')), VMeta.TableLabel + ' ' + VMeta.Source);
+  Check('M1.5 max_chars over the 3 rows (multi CR LF line = 11, x, y = 4, q"uote = 6)', (Length(VMeta.Columns) = 3) and
+    (VMeta.Columns[0].MaxChars = 1) and (VMeta.Columns[1].MaxChars = 11) and (VMeta.Columns[2].MaxChars = 6) and
+    (VMeta.Columns[0].ScannedRows = 3), Format('%d %d %d rows %d', [VMeta.Columns[0].MaxChars,
+    VMeta.Columns[1].MaxChars, VMeta.Columns[2].MaxChars, VMeta.Columns[0].ScannedRows]));
+  Check('M1.6 no key is invented (display_format / width / default absent)', (VMeta.Columns[1].DisplayFormat = '') and
+    (VMeta.Columns[1].DisplayWidth = -1) and (VMeta.Columns[1].DefaultText = ''));
+  VDriver.Close;
+  Check('M1.7 the folder is unchanged after the meta scan (S1)', DirDigest(VDir) = VBefore);
 end;
 
 procedure TestSeedOptions;
@@ -1053,6 +1087,7 @@ begin
   try
     Run('caps', TestCaps);
     Run('seed', TestSeedRead);
+    Run('field meta', TestFieldMeta);
     Run('options', TestSeedOptions);
     Run('row errors', TestRowErrors);
     Run('cancel', TestCancelCount);

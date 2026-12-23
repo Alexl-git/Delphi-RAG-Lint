@@ -9,7 +9,7 @@ both ends and keeps the journal. The `data` verb is the direct way to use them; 
 | Kind | Exe | Bitness | Can |
 |---|---|---|---|
 | csv | `modules\dl-data-csv.exe` | 64 | read a folder of UTF-8 CSV files; write a NEW / job-owned folder |
-| excel | `modules\dl-data-excel.exe` | 64 | read only: the sheets of an `.xlsx` workbook as tables (see [Excel](#excel-dl-data-excelexe-22-experimental)) |
+| excel | `modules\dl-data-excel.exe` | 64 | read: the sheets of an `.xlsx` workbook as tables; write-new (2.4): `data export --to excel` (see [Excel](#excel-dl-data-excelexe-22-experimental)) |
 | firebird | `modules\dl-data-firebird.exe` | 64 | read (one read-only snapshot); write only into a database carrying a regeneration's INCOMPLETE mark |
 | paradox | `modules\x86\dl-data-paradox.exe` | 32 | read only (needs an installed BDE; refuses by name without it) |
 | fake | test-only, never shipped | 64 / 32 | the deterministic fixture of the conformance suite |
@@ -157,7 +157,7 @@ journal ends `CANCELLED` and the run exits 4 (stood down); `data resume` continu
 
 ## Excel (`dl-data-excel.exe`, 2.2, experimental)
 
-Reads the sheets of an `.xlsx` workbook as tables, **read only**. Win64, no Excel, no OLE / COM and no ACE driver
+Reads the sheets of an `.xlsx` workbook as tables and, since 2.4, writes a NEW one (`data export --to excel`). Win64, no Excel, no OLE / COM and no ACE driver
 needed (the reader is `System.Zip` plus an XML pass), so it runs on a server; a workbook open in Excel can be read.
 
 ```
@@ -179,13 +179,30 @@ drag-lint data export --kind excel --conn-file excel.json --output C:\out\budget
   cell (`#N/A`) is NULL with a warning.
 * **Refused** (`E_OPEN`): a missing file, `.xls` (BIFF) and every old OLE2 compound file -- including a
   password-protected `.xlsx` -- (save as `.xlsx`), `.xlsb`, a file that is not a ZIP package.
-* **Caps** `read`, `count-exact` (a count is a full pass of the sheet). No write: `import --new` is refused.
+* **Caps** `read`, `count-exact` (a count is a full pass of the sheet), and since 2.4 `write-new`, `truncate`, `finish`.
   `sharedStrings.xml` above 64 MiB is spooled to the job's temp folder (`W_SPOOL_NO_TMPDIR` without one).
+* **Write (2.4, experimental)** -- `data export --kind <k> ... --output C:\out\budget --to excel [--apply]` writes the
+  tables of any source into ONE new workbook `C:\out\budget\budget.xlsx`, one sheet per table, streaming and
+  resumable like the CSV export (batches, journal, `data resume`, `data discard`, Ctrl+C). The dry run prints each
+  table's sheet name and refuses what a sheet cannot hold before anything is written: a bytes / blob column
+  (`E_TYPE_UNSUPPORTED`), more than 16 384 columns or 1 048 575 rows (`E_LIMIT`). After the last table the host sends
+  `finish`; the journal gets `FINISHED file=.. bytes=.. sha256=..` before `EXPORTED`. The same rows give the same
+  bytes (fixed ZIP time stamps, no document properties).
+  * Cells: numbers, booleans, dates / times / timestamps (1900 serials with `yyyy-mm-dd` / `hh:mm:ss` formats) and
+    inline strings. Text is **never a formula**: `=1+1` is written as the text `=1+1`. A value Excel cannot hold
+    exactly is written as text with a warning (`W_PRECISION_TEXT`: integers beyond 2^53, decimals over 15 digits;
+    `W_DATE_AS_TEXT`: before 1900-01-01; `W_TZ_AS_TEXT`: values with a zone). `''` and an all-NULL row read back
+    as NULL / the end of the table (`W_EMPTY_STRING`, `W_NULL_ROW`). Sheet names lose `[ ] : * ? / \`, are cut to
+    31 characters and get `~2` on a repeat (`W_SHEET_RENAMED`).
+  * No formulas, charts, styles beyond a bold header and the date formats, `.xls`, passwords, or appending to an
+    existing workbook. No Zip64: 4 GiB per sheet / workbook (`E_LIMIT`). Opening the result in Excel itself is an
+    owner check of the release, not a test.
 * Standalone: `dl-data-excel.exe --version | --help | --caps [--json]`, `list`, `describe`, `export` (the
   Excel-to-CSV tool), same shape as the other modules.
 * **Status**: experimental, like every module; `data modules` lists it with that status.
 * **Tests**: the PIPEMOD conformance suite (`tests\autotest\run_pipemod_conformance.ps1 -Kind excel`, the exe) and
-  DLTester area `v220d03` (the driver in process, golden CSV of the export, warnings, refusals).
+  DLTester area `v220d03` (the driver in process, golden CSV of the export, warnings, refusals); the writer: area
+  `v240xlsxw24` (every workbook read back through the reader and compared with the rows written).
 
 ## Safety
 

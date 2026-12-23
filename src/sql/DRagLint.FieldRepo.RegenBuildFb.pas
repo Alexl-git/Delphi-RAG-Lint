@@ -187,6 +187,13 @@ const
     'ORDER BY 1';
   SQL_IDENTITIES = 'SELECT TRIM(RDB$RELATION_NAME), TRIM(RDB$FIELD_NAME), TRIM(RDB$GENERATOR_NAME) FROM ' +
     'RDB$RELATION_FIELDS WHERE RDB$IDENTITY_TYPE IS NOT NULL ORDER BY 1, 2';
+  SQL_HAS_FIELDS_INFO = 'SELECT COUNT(*) FROM RDB$RELATIONS WHERE TRIM(RDB$RELATION_NAME) = ''DL_FIELDS_INFO''';
+  { integer (SMALLINT 7, INTEGER 8, BIGINT 16, scale 0) key columns whose DL_FIELDS_INFO row names a generator that exists }
+  SQL_FIELDS_SEQUENCES = 'SELECT TRIM(I.TABLE_NAME), TRIM(I.FIELD_NAME), TRIM(I.SEQUENCE_NAME) FROM DL_FIELDS_INFO I ' +
+    'JOIN RDB$RELATION_FIELDS RF ON TRIM(RF.RDB$RELATION_NAME) = TRIM(I.TABLE_NAME) AND TRIM(RF.RDB$FIELD_NAME) = ' +
+    'TRIM(I.FIELD_NAME) JOIN RDB$FIELDS F ON F.RDB$FIELD_NAME = RF.RDB$FIELD_SOURCE JOIN RDB$GENERATORS G ON ' +
+    'TRIM(G.RDB$GENERATOR_NAME) = TRIM(I.SEQUENCE_NAME) WHERE COALESCE(TRIM(I.SEQUENCE_NAME), '''') <> '''' AND ' +
+    'F.RDB$FIELD_TYPE IN (7, 8, 16) AND COALESCE(F.RDB$FIELD_SCALE, 0) = 0 ORDER BY 1, 2, 3';
   SQL_USER_INDICES = 'SELECT TRIM(RDB$INDEX_NAME) FROM RDB$INDICES WHERE COALESCE(RDB$SYSTEM_FLAG, 0) = 0 AND ' +
     'COALESCE(RDB$INDEX_INACTIVE, 0) = 0 ORDER BY 1';
   INCOMPLETE_MARK = 'drag-lint regen-build INCOMPLETE plan ';
@@ -687,6 +694,7 @@ type
     procedure LoadViaModules;
     procedure SetSequences;
     procedure SetIdentities;
+    procedure SetSequencesFromData;
     procedure SetStatistics;
   public
     constructor Create(const pOptions: TRgBuildOptions; const pLog: TProc<string>);
@@ -1177,6 +1185,31 @@ begin
   Journal('STEP', Format('60-generators: %d identity column(s) set to the source value', [VSet]));
 end;
 
+{ a generator the source cannot feed (no --source, a module-fed load, or a source without it) is left at its start by
+  SetSequences; here it moves to max(key column) of the DL_FIELDS_INFO row naming it, never lowered, so the next
+  GEN_ID does not collide with a loaded row }
+procedure TBuild.SetSequencesFromData;
+var
+  VSet: Integer;
+begin
+  FStep := '60-generators data';
+  VSet := 0;
+  if Scalar(FTarget, SQL_HAS_FIELDS_INFO) > 0 then
+    for var VRow in Column(FTarget, SQL_FIELDS_SEQUENCES) do
+    begin
+      if Assigned(FSource) and (Scalar(FSource, 'SELECT COUNT(*) FROM RDB$GENERATORS WHERE TRIM(RDB$GENERATOR_NAME) = ' +
+        SqlLiteral(VRow[2])) > 0) then
+        Continue;
+      var VMax: Int64 := Scalar(FTarget, 'SELECT COALESCE(MAX(' + QuoteName(VRow[1]) + '), 0) FROM ' + QuoteName(VRow[0]));
+      var VNow: Int64 := Scalar(FTarget, 'SELECT GEN_ID(' + QuoteName(VRow[2]) + ', 0) FROM RDB$DATABASE');
+      if VMax <= VNow then
+        Continue;
+      FTarget.ExecSQL('SET GENERATOR ' + QuoteName(VRow[2]) + ' TO ' + IntToStr(VMax));  // dl:ok query-in-loop@33d2 -- REVIEWED 2026-12-22 FIELDIMPTAIL24B: DDL, one statement at a time so a failure names its generator
+      Inc(VSet);
+    end;
+  Journal('STEP', Format('60-generators: %d sequence(s) raised to max(key column)', [VSet]));
+end;
+
 procedure TBuild.SetStatistics;
 var
   VCount: Integer;
@@ -1241,6 +1274,7 @@ begin
       RunFileEach(VName);
     SetSequences;
     SetIdentities;
+    SetSequencesFromData;
     { procedural objects under the charset their source was compiled with (SQL_PSQL_CHARSET) }
     FreeAndNil(FTarget);
     FTarget := OpenFb(FOpt.Target, False, 0, if FPsqlCharset = '' then CHARSET_UTF8 else FPsqlCharset);

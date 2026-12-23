@@ -60,6 +60,8 @@ type
     Protocol: Integer;
     /// <summary>Lowest protocol major.</summary>
     ProtocolMin: Integer;
+    /// <summary>protocol_rev of hello (the minor revision within the major; 1 when the module states none).</summary>
+    ProtocolRev: Integer;
     /// <summary>32 or 64.</summary>
     Bitness: Integer;
     /// <summary>Capabilities.</summary>
@@ -252,6 +254,7 @@ begin
       pInfo.Version := VClient.ModuleVersion;
       pInfo.Protocol := VClient.Protocol;
       pInfo.ProtocolMin := VClient.ProtocolMin;
+      pInfo.ProtocolRev := VClient.ProtocolRev;
       pInfo.Bitness := VClient.Bitness;
       pInfo.Caps := VClient.Caps;
       pInfo.DriverName := VClient.DriverName;
@@ -308,7 +311,7 @@ end;
 const
   KNOWN_KINDS: array[0..4] of record Kind, Status: string end = (
     (Kind: 'csv'; Status: 'experimental'),
-    (Kind: 'excel'; Status: 'experimental (read only; .xlsx workbooks)'),
+    (Kind: 'excel'; Status: 'experimental (read + write-new; .xlsx workbooks)'),
     (Kind: 'firebird'; Status: 'experimental'),
     (Kind: 'paradox'; Status: 'verified on real Paradox tables (2.2; needs an installed BDE)'),
     (Kind: 'fake'; Status: 'test-only'));
@@ -354,6 +357,7 @@ begin
     Result.AddPair('version', pInfo.Version);
     Result.AddPair('protocol', TJSONNumber.Create(pInfo.Protocol));
     Result.AddPair('protocol_min', TJSONNumber.Create(pInfo.ProtocolMin));
+    Result.AddPair('rev', TJSONNumber.Create(pInfo.ProtocolRev));
     Result.AddPair('bitness', TJSONNumber.Create(pInfo.Bitness));
     Result.AddPair('caps', PmStrArrayJson(pInfo.Caps));
     VDriver := TJSONObject.Create;

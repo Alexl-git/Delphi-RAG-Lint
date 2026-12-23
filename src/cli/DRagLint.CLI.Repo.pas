@@ -80,6 +80,7 @@ uses
   DRagLint.CLI.RepoConstGen,
   DRagLint.CLI.RepoFibConsumer, // v163 RG-FIB: gen-fib-consumer  // dl:ok uses-global-census@5471 -- the sub-verb name const lives with its verb unit RepoFibConsumer (as every repo sub-verb)
   DRagLint.CLI.RepoSchema,
+  DRagLint.CLI.RepoImportFields, { 2.4 FIELDIMP24: import-fields }
   DRagLint.CLI.RepoDfm,
   DRagLint.CLI.RepoDfmWrite,  // dl:ok uses-global-census@1292 -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them
   DRagLint.CLI.RepoHandlers,  // dl:ok uses-global-census@edaf -- REVIEWED 2026-11-24 INT-W2: the sub-verb list of the unit that runs them
@@ -118,7 +119,7 @@ const
   { positions in the --save-form value list of RepoOrmVerb }
   SAVE_FORM_LEGACY  = 0;
   SAVE_FORM_CURRENT = 1;
-  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, paths, gen-const, check-const, read-dfm, reconcile, alter-table'
+  SUB_VERBS   = 'init, info, import-fb, seed-fb, refresh-schema, import-fields, backup, restore, gen-memtable, gen-param-array, gen-orm, update-orm, gen-dataservice, upgrade-orm-headers, adopt-regions, gen-orm-tests, migrate, check, paths, gen-const, check-const, read-dfm, reconcile, alter-table'
     + REPO_DFMWRITE_SUBS + REPO_HANDLERS_SUBS + REPO_FIB_SUBS // 1.54 scaffolds: '' until their lane names a sub-verb
     + REPO_WIKI_SUBS + REPO_GRIDCOPY_SUBS + REPO_GRIDREAD_SUBS + REPO_GRIDWRITE_SUBS
     + REPO_CALCGEN_SUBS + REPO_EVENTGEN_SUBS { v161 FRAME2 scaffolds }
@@ -608,6 +609,7 @@ begin
     Exit(if SameText(pSub, 'gen-const') then RunRepoGenConst(Path, pOutFile) else RunRepoCheckConst(Path));
   if IsRepoFibConsumerSub(pSub) then Exit(RunRepoFibConsumerVerb(Path, pOutFile)); // v163 RG-FIB: gen-fib-consumer
   if IsRepoSchemaSub(pSub) then Exit(RunRepoSchemaVerb(pSub, Path, pConnection, pJson)); // 1.53 FR-SCHEMA: seed-fb, refresh-schema
+  if IsRepoImportFieldsSub(pSub) then Exit(RunRepoImportFieldsVerb(Path, pJson)); // 2.4 FIELDIMP24: import-fields
   if IsRepoDfmSub(pSub) then Exit(RunRepoDfmVerb(Path, pJson)); // 1.54 TT-DFMREAD: read-dfm
   if IsRepoReconcileSub(pSub) then Exit(RunRepoReconcileVerb(Path, pJson)); // 1.69 TT-RECON-ENG: reconcile
   if IsRepoOriginsSub(pSub) then Exit(RunRepoOriginsVerb(Path)); // 2.2 LSPSORIG: read-origins
@@ -657,6 +659,7 @@ begin
     or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub); { 2.2 LSPSORIG }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
   Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
+  Result:= Result or IsRepoImportFieldsSub(pSub); { 2.4 FIELDIMP24 }
 end;
 
 function IsImplementedSub(const pSub: string): Boolean;

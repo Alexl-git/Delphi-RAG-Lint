@@ -772,6 +772,8 @@ uses
   DLT.V240debtail24.IndirectForm in 'areas\v240debtail24\DLT.V240debtail24.IndirectForm.pas',
   DLT.Area.V230caseelse23 in 'areas\v230caseelse23\DLT.Area.V230caseelse23.pas',
   DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas',
+  DLT.Area.V240fieldimp24 in 'areas\v240fieldimp24\DLT.Area.V240fieldimp24.pas',
+  DLT.V240Fieldimp24.ImportFields in 'areas\v240fieldimp24\DLT.V240Fieldimp24.ImportFields.pas',
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
   DLT.V230taintreg23.RegTier in 'areas\v230taintreg23\DLT.V230taintreg23.RegTier.pas',
   DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
@@ -798,7 +800,13 @@ uses
   DLT.V250clitails25.Outline in 'areas\v250clitails25\DLT.V250clitails25.Outline.pas',
   DLT.V250clitails25.LintFix in 'areas\v250clitails25\DLT.V250clitails25.LintFix.pas',
   DLT.Area.V240dlonly24 in 'areas\v240dlonly24\DLT.Area.V240dlonly24.pas',
-  DLT.V240dlonly24.DlOnlyRules in 'areas\v240dlonly24\DLT.V240dlonly24.DlOnlyRules.pas';
+  DLT.V240dlonly24.DlOnlyRules in 'areas\v240dlonly24\DLT.V240dlonly24.DlOnlyRules.pas',
+  DLT.Area.V240xlsxw24 in 'areas\v240xlsxw24\DLT.Area.V240xlsxw24.pas',
+  DLT.V240xlsxw24.ExcelWrite in 'areas\v240xlsxw24\DLT.V240xlsxw24.ExcelWrite.pas',
+  DLT.Area.V240fieldimptail24 in 'areas\v240fieldimptail24\DLT.Area.V240fieldimptail24.pas',
+  DLT.V240fieldimptail24.Tails in 'areas\v240fieldimptail24\DLT.V240fieldimptail24.Tails.pas',
+  DLT.Area.V240fieldimptail24b in 'areas\v240fieldimptail24b\DLT.Area.V240fieldimptail24b.pas',
+  DLT.V240fieldimptail24b.SeqMax in 'areas\v240fieldimptail24b\DLT.V240fieldimptail24b.SeqMax.pas';
 
 const
   EXIT_FAILED = 1;

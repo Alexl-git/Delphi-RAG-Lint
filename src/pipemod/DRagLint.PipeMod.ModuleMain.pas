@@ -200,6 +200,8 @@ type
     FInputEnded: Integer;
     FSecrets: TArray<string>;
     FCaps: TArray<string>;
+    FFieldMeta: IPipeModFieldMeta;
+    FFinisher: IPipeModFinisher;
     FHello: Boolean;
     FOpen: Boolean;
     FWriteMode: Boolean;
@@ -265,6 +267,7 @@ begin
   Result := PmMessage(PM_T_HELLO, pId);
   Result.AddPair('protocol', TJSONNumber.Create(PM_PROTOCOL));
   Result.AddPair('protocol_min', TJSONNumber.Create(PM_PROTOCOL_MIN));
+  Result.AddPair('protocol_rev', TJSONNumber.Create(PM_PROTOCOL_REV));
   Result.AddPair('kind', pDriver.Kind);
   Result.AddPair('module_version', DRAGLINT_VERSION);
   Result.AddPair('bitness', TJSONNumber.Create(SizeOf(Pointer) * BITS_PER_BYTE));
@@ -510,6 +513,13 @@ begin
     raise EPipeModError.CreateCode(E_PROTOCOL_VERSION, Format('host speaks protocol %d, this module %d..%d',
       [PmInt(pMsg, 'protocol', -1), PM_PROTOCOL_MIN, PM_PROTOCOL]));
   VMax := Cardinal(EnsureRange(PmInt(pMsg, 'max_frame', PM_DEFAULT_MAX_FRAME), PM_MIN_MAX_FRAME, PM_DEFAULT_MAX_FRAME));
+  { revision 2: a cap the driver lists must be backed by its optional interface }
+  if PmHasCap(FCaps, PM_CAP_FIELD_META) and (FFieldMeta = nil) then
+    raise EPipeModError.CreateCode(E_INTERNAL, Format('kind %s lists %s but does not implement IPipeModFieldMeta',
+      [FDriver.Kind, PM_CAP_FIELD_META]));
+  if PmHasCap(FCaps, PM_CAP_FINISH) and (FFinisher = nil) then
+    raise EPipeModError.CreateCode(E_INTERNAL, Format('kind %s lists %s but does not implement IPipeModFinisher',
+      [FDriver.Kind, PM_CAP_FINISH]));
 
   Fault(POINT_HELLO, -1);
   VReply := PmHelloReply(FDriver, PmMessageId(pMsg), VMax);
@@ -843,7 +853,18 @@ begin
   else if VName = PM_T_DESCRIBE then
   begin
     RequireOpen(VName);
-    SendAndFree(PmTableInfoToJson(FDriver.Describe(VTable), PmMessageId(pMsg)));
+    { revision 2: "meta": true is honoured only with cap field-meta; otherwise ignored like any unknown key }
+    if PmBool(pMsg, 'meta', False) and (FFieldMeta <> nil) and PmHasCap(FCaps, PM_CAP_FIELD_META) then
+      SendAndFree(PmTableMetaToJson(FFieldMeta.DescribeMeta(VTable), PmMessageId(pMsg)))
+    else
+      SendAndFree(PmTableInfoToJson(FDriver.Describe(VTable), PmMessageId(pMsg)));
+  end
+  else if VName = PM_T_FINISH then
+  begin
+    RequireOpen(VName);
+    if not PmHasCap(FCaps, PM_CAP_FINISH) or (FFinisher = nil) then
+      raise EPipeModError.CreateCode(E_UNSUPPORTED, Format('%s needs the %s capability', [VName, PM_CAP_FINISH]));
+    SendAndFree(PmFinishedToJson(FFinisher.Finish, PmMessageId(pMsg)));
   end
   else if VName = PM_T_COUNT then
   begin
@@ -900,6 +921,10 @@ begin
     FDriver := FFactory(FContextRef);
     if not Supports(FDriver, IPipeModFaultHooks, FHooks) then
       FHooks := nil; { a real driver: no fault hooks }
+    if not Supports(FDriver, IPipeModFieldMeta, FFieldMeta) then
+      FFieldMeta := nil;
+    if not Supports(FDriver, IPipeModFinisher, FFinisher) then
+      FFinisher := nil;
     FCaps := FDriver.Caps;
   except
     on E: Exception do
@@ -1308,6 +1333,8 @@ var
   VPending, VBatchRows: Integer;
   VRows: Int64;
   VEntry: TJSONObject;
+  VFinisher: IPipeModFinisher;
+  VFinished: TPipeModFinishInfo;
 
   procedure Flush;
   begin
@@ -1389,6 +1416,12 @@ begin
           VChain.Free;
           VReader.Free;
         end;
+      end;
+      { a target that needs a finish (an Excel workbook) is only complete after it: without it no file exists }
+      if PmHasCap(pDriver.Caps, PM_CAP_FINISH) and Supports(pDriver, IPipeModFinisher, VFinisher) then
+      begin
+        VFinished := VFinisher.Finish;
+        pOut(Format('finished %s: %d byte(s) sha256 %s', [VFinished.FileName, VFinished.Bytes, VFinished.Sha256]));
       end;
     finally
       pDriver.Close;
