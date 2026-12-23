@@ -14,6 +14,19 @@ SQLite index, no cloud, no Python/Node at runtime.
 | `drag_lint_graph.exe` | Standalone graph viewer | next to the BPL (already copied) |
 | `DragLintGraph*.bpl` (x3) | Graph **component** packages (optional -- to drop the graph control on your own forms) | `Delphi-RAG-Lint-Graph\bin\Win32\` |
 
+**Building from source: EurekaLog is optional.** `dl-console.exe` and `drag-lint-view.exe` can write EurekaLog
+error reports (`%LOCALAPPDATA%\drag-lint\logs\<exe>-<yyyymmdd>.el`), but EurekaLog is commercial, so it is
+switched by `DL_EUREKALOG` (msbuild property or environment variable):
+
+- `DL_EUREKALOG` unset (default): `build\build_dl_console.bat` / `build\build_view_host.bat` build WITH EurekaLog
+  when `ecc32.exe` (EurekaLog 7) is installed, WITHOUT it otherwise. A plain `msbuild <x>.dproj` builds without it.
+- `DL_EUREKALOG=1`: with EurekaLog -- the `EUREKALOG` defines and units go in and the bat injects `<x>.eof` with
+  `ecc32 --el_alter_exe`; the build fails if `ecc32.exe` is missing. `build\pack-lint-release.ps1` sets this when unset.
+- `DL_EUREKALOG=0`: without EurekaLog, also on a machine that has it (plain VCL error box).
+
+An exe compiled with `DL_EUREKALOG=1` by msbuild ALONE (no `ecc32` step) does not start: build it with the bat. In
+the IDE, add `DL_EUREKALOG=1` under Tools -> Options -> Environment Variables to get EurekaLog builds there.
+
 ## 1. Install the IDE plugin
 
 1. Make sure the Win64 engine is built into `third_party\dll-win64\drag-lint.exe`

@@ -14,13 +14,14 @@ program dl_console;
   Error reports (EurekaLog, DRagLint.Console.ErrorReport): %LOCALAPPDATA%\drag-lint\logs\dl-console-<yyyymmdd>.el, or the folder of
   --error-log-dir <dir>. --test-raise raises a deliberate exception once the window is up (the error report test).
   Built by build\build_dl_console.bat: msbuild, then ecc32 --el_alter_exe injects dl-console.eof; without that step the exe
-  does not start.
+  does not start. EurekaLog is optional (v230 ELCOND23): its units and the EUREKALOG define are in only when the msbuild
+  property / environment variable DL_EUREKALOG is 1 (the bat sets it when ecc32 is installed); without it the exe is plain VCL.
   dl-console-app.res is checked in (manifest: themed controls, per-monitor DPI, and the version info = DRAGLINT_VERSION); it is
   rewritten from dl-console-app.rc by build\make_console_res.ps1 on every build_dl_console.bat run.
   It is NOT called dl-console.res: msbuild writes a file of that name itself on every build. }
 
 uses
-  {$IFDEF EurekaLog}
+  {$IFDEF DL_EUREKALOG}
   EMemLeaks,
   EResLeaks,
   EDebugExports,
@@ -29,7 +30,7 @@ uses
   EAppVCL,
   EDialogWinAPIEurekaLogDetailed,
   ExceptionLog7,
-  {$ENDIF EurekaLog}
+  {$ENDIF DL_EUREKALOG}
   Vcl.Forms,
   DRagLint.Core.ThreadJoin in '..\..\core\DRagLint.Core.ThreadJoin.pas',
   DRagLint.Core.OutputEncoding in '..\..\core\DRagLint.Core.OutputEncoding.pas',

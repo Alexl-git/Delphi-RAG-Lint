@@ -16,7 +16,8 @@ const
 /// <summary>Runs the viewer host from the process command line: parses it, checks the WebView2 runtime, then
 /// shows the bundle docked into --parent-hwnd until the parent process or window is gone or the parent sends
 /// close.</summary>
-/// <returns>The process exit code: 0 = closed normally or parent gone; 2 = usage (unknown / repeated /
+/// <returns>The process exit code: 0 = closed normally or parent gone (also when --parent-hwnd names no window
+/// at start-up: the parent frame closed or was recreated before the host started; nothing is shown, v240 VIEWEL24); 2 = usage (unknown / repeated /
 /// missing flag, bad number, bundle missing); 3 = WebView2Loader.dll not beside the exe, the WebView2
 /// runtime not installed, the WebView could not be created, or ENV_VIEW_NO_RUNTIME = '1'. On 2 and 3 no
 /// window is shown.</returns>
@@ -29,7 +30,15 @@ implementation
 uses
   Winapi.Windows, Winapi.ActiveX, System.SysUtils, Vcl.Forms, Winapi.EdgeUtils,
   DRagLint.ViewHost.Args, // dl:unit DRagLint.ViewHost.Args accepted
+  DRagLint.ViewHost.ErrorReport,
   DRagLint.ViewHost.Form;
+
+{ True when --parent-hwnd was given and names no window (any more): docking into it raises EOSError 1400
+  "Invalid window handle" in VCL's CreateWnd (v240 VIEWEL24) }
+function ParentGone(pParentHwnd: NativeUInt): Boolean;
+begin
+  Result := (pParentHwnd <> 0) and not IsWindow(HWND(pParentHwnd));
+end;
 
 { False when ENV_VIEW_NO_RUNTIME is '1', the loader file is missing or does not load, or no runtime is installed }
 function WebView2RuntimeUsable(const pLoaderPath: string): Boolean;
@@ -57,11 +66,29 @@ var
 begin
   if not ParseViewHostArgs(CommandLineArgs, Parsed, Why) then
     Exit(VIEW_EXIT_USAGE);
+  if ParentGone(Parsed.ParentHwnd) then
+  begin
+    Exit(VIEW_EXIT_OK);
+  end;
   if not WebView2RuntimeUsable(ExtractFilePath(ParamStr(0)) + WEBVIEW2_LOADER_DLL) then
     Exit(VIEW_EXIT_NO_RUNTIME);
+  TViewHostErrorReport.Install;
   Application.Initialize;
   Application.ShowMainForm := False;
-  var Host := TViewHostForm.CreateHost(Parsed);
+  var Host: TViewHostForm;
+  try
+    Host := TViewHostForm.CreateHost(Parsed);
+  except
+    { the parent can still die between the check above and the dock }
+    on EOSError do
+    begin
+      if not ParentGone(Parsed.ParentHwnd) then
+      begin
+        raise;
+      end;
+      Exit(VIEW_EXIT_OK);
+    end;
+  end;
   try
     while not Application.Terminated do
       Application.HandleMessage;

@@ -156,6 +156,9 @@ if ($swErr) { Write-Host "drag-lint-switch BUILD FAILED:"; $swErr | Select-Objec
 if ($LASTEXITCODE -ne 0) { Write-Host "PACK STOPPED: could not stage drag-lint-switch.exe into third_party\dll-win64"; exit 1 }
 Write-Host "drag-lint-switch: built Win64"
 
+# v230 ELCOND23: a release ships drag-lint-view.exe and dl-console.exe WITH EurekaLog error reports: DL_EUREKALOG=1 makes both
+# build bats fail when ecc32 is missing instead of quietly building without it. Set DL_EUREKALOG=0 beforehand to pack without.
+if (-not $env:DL_EUREKALOG) { $env:DL_EUREKALOG = '1' }
 # drag-lint-view.exe (v160 VIEWHOST): WebView2 chart viewer host; shipped with WebView2Loader.dll beside the engine.
 $vhOut = cmd /c ""$(Join-Path $repo 'build\build_view_host.bat')"" 2>&1
 if (($LASTEXITCODE -ne 0) -or ($vhOut | Select-String -Pattern '\bError\b|E2\d{3}|F2\d{3}|Fatal' -Quiet)) { Write-Host "drag-lint-view BUILD FAILED:"; $vhOut | Select-Object -Last 15; exit 1 }
