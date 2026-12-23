@@ -1,7 +1,7 @@
 # DLTester known issues at the 2.4 freeze (DRAFT -- KNOWN24, wave 0-D)
 
 Input: KNOWN-ISSUES-2.3.md at v2.3.0 (full battery 2026-12-21 / INT23F 2026-12-22: 44,191 tests, 27 fail, 133 skip).
-This file is the DRAFT written without a compiler: every row below carries a class and a next step; the dates and counts
+This file was drafted without a compiler and checked on 2026-12-22 (t4fs7 only; the other areas were not re-run by KNOWN24): every row below carries a class and a next step; the dates and counts
 are replaced by the 2.4 freeze battery (INT-final) -- a row still red there keeps its line, a row green there moves to
 "Fixed in 2.4". Nothing is skipped silently: a skipped check stays listed with the reason the skip is by design.
 
@@ -9,11 +9,11 @@ Classes: ENV = machine / environment; LOAD = load or timing under -ShardJobs 8 (
 PIN = a pinned fixture that drifted; DESIGN = a code or fixture decision is needed; BYDESIGN = red / skipped on purpose;
 OWNER = a step only the owner can do.
 
-## Fixed in 2.4 (KNOWN24, design ready, build + battery pending "Delphi back")
+## Fixed in 2.4 (KNOWN24, 2026-12-22: DLTester1 built on RAD Studio 13.2, t4fs7 run with the 2.3 engine)
 
 | Area | Was | Fix |
 |---|---|---|
-| t4fs7 DfmProperties151 C1 / C3 | Red since 2.1: after the 2.1 hook resolution (STORE-REQ, indirect_edges) the index explains every Main -> Help pair, so AddTextEdges skips the text edge (From -> To already covered) and the caption read by CaptionForHandler never reaches the csv; "How to open" / "Click" come from the .dfm nav tree (dfm_nav). | Fixture rows that still reach the readers: the new Host form (uP151Host, uP151Late, uP151Late2, uP151LateA / B / LateHooks) launches Late / Late2 through hooks whose target name is declared in two units, so (observed on the 2.3 engine; the duplicate name is the probable cause, not proven) the index leaves the pair unresolved and forms-csv emits a text-scan edge ("found by: text scan") whose caption is ReadCaption's (C1: Caption 'Late &route') and whose action caption is ReadActionRef + ReadCaption (C3: Action actLate2 -> actLate3). Verified with the 2.3 engine on a scratch copy: corrupted Caption / Action row -> ON csv differs from OFF csv (the control fires); uncorrupted ON == OFF. DLTester run pending the compiler. |
+| t4fs7 DfmProperties151 C1 / C3 | Red since 2.1: after the 2.1 hook resolution (STORE-REQ, indirect_edges) the index explains every Main -> Help pair, so AddTextEdges skips the text edge (From -> To already covered) and the caption read by CaptionForHandler never reaches the csv; "How to open" / "Click" come from the .dfm nav tree (dfm_nav). | Fixture rows that still reach the readers: the new Host form (uP151Host, uP151Late, uP151Late2, uP151LateA / B / LateHooks) launches Late / Late2 through hooks whose target name is declared in two units, so (observed on the 2.3 engine; the duplicate name is the probable cause, not proven) the index leaves the pair unresolved and forms-csv emits a text-scan edge ("found by: text scan") whose caption is ReadCaption's (C1: Caption 'Late &route') and whose action caption is ReadActionRef + ReadCaption (C3: Action actLate2 -> actLate3). Verified with the 2.3 engine on a scratch copy: corrupted Caption / Action row -> ON csv differs from OFF csv (the control fires); uncorrupted ON == OFF. DLTester run (t4fs7, 2.3 engine copy): RED with the v2.3.0 test + fixture = 382 pass / 2 fail (C1 and C3, changed=1); GREEN with this change = 384 / 384, skip 0. |
 
 ## Still red / skipped at 2.3, classified
 
