@@ -1,0 +1,27 @@
+# plugin__run_codelens_cache_lru	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\PS24-08\seed_codelens_cache_lru.log
+stored entry is retrievable	runtime	1	
+lookup is case-insensitive	runtime	1	
+unknown line yields empty	runtime	1	
+unknown file yields empty	runtime	1	
+FileCount reflects the store	runtime	1	
+FileCount never exceeds the cap	runtime	1	
+MaxFiles reports the cap	runtime	1	
+newest entry survives cap+n inserts	runtime	1	
+second-newest also survives	runtime	1	
+an evicted entry is gone	runtime	1	
+oldest is readable before the touch	runtime	1	
+cap still holds	runtime	1	
+TOUCHED entry survived	runtime	1	
+untouched LRU was evicted	runtime	1	
+newcomer is present	runtime	1	
+invalidated entry is gone	runtime	1	
+its sibling is untouched	runtime	1	
+FileCount drops on invalidate	runtime	1	
+cap holds after an invalidate	runtime	1	
+newest still readable	runtime	1	
+Clear empties the cache	runtime	1	
+cache is usable after Clear	runtime	1	
+overwrite replaces the value	runtime	1	
+overwrite does not double-count	runtime	1	
+cap below 1 is clamped to 1	runtime	1	
+a clamped cache still stores one entry	runtime	1	

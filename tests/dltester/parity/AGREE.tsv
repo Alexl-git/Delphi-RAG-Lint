@@ -1968,3 +1968,7 @@ autotest__run_v152_BK-TOOLING	4b55eb56e	PASS	PASS	exe
 autotest__run_v152_BK-TTFINISH	4b55eb56e	PASS	PASS	exe
 autotest__run_v152_TTFINISH_prepare_queries	4b55eb56e	PASS	PASS	exe
 autotest__run_v152_GENPAIMPL_cli	4b55eb56e	PASS	PASS	exe
+plugin__run_codelens_cache_lru	9c64aba9f	PASS	PASS	exe
+plugin__run_codelens_exceptions	9c64aba9f	PASS	PASS	exe
+plugin__run_cli_async	9c64aba9f	PASS	PASS	exe
+plugin__run_convert_request_writer	9c64aba9f	PASS	PASS	exe

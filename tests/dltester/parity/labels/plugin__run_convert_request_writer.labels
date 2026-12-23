@@ -1,0 +1,40 @@
+# plugin__run_convert_request_writer	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\PS24-08\seed_convert_request_writer.log
+ConvertRequestWriterTests compiles	runtime	1	
+1 the document, key for key	runtime	1	
+2a the editor accepts it	runtime	1	
+2b schema, source, pid	runtime	1	
+2c scope	runtime	1	
+2d project and platform	runtime	1	
+2e the unit	runtime	1	
+2f the components	runtime	1	
+2g the form scope	runtime	1	
+3a the root is dropped	runtime	1	
+3b the root alone is an empty selection	runtime	1	
+3c an empty selection makes no request	runtime	1	
+4a file name	runtime	1	
+4b folder	runtime	1	
+5a one file pruned	runtime	1	
+5b the old one went	runtime	1	
+5c positive control: the young one stayed	runtime	1	
+5d a file that is no request stayed	runtime	1	
+5e a missing folder	runtime	1	
+6a the editor's own capabilities file	runtime	1	
+6b another schema	runtime	1	
+6c garbage	runtime	1	
+6d a missing key	runtime	1	
+6e an empty file	runtime	1	
+7a with a request	runtime	1	
+7b no request, no index	runtime	1	
+7c never both	runtime	1	
+the writer tests pass	runtime	1	
+hand-off order: save, refuse, write (after pruning), close, start	runtime	1	
+positive control: the order check rejects close before save	runtime	1	
+the selection is read and the editor found before the probe	runtime	1	
+the probe runs off the main thread, inside the contract budget	runtime	1	
+the child wait is bounded	runtime	1	
+the child is started detached and never killed	runtime	1	
+menu item: Convert Selected Component(s)...	runtime	1	
+menu item: Convert All of This Type on the Form...	runtime	1	
+menu item: Open Conversion Editor...	runtime	1	
+the submenu sits between Generate and Maintenance	runtime	1	
+unload stops the watcher	runtime	1	
