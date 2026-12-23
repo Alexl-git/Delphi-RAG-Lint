@@ -273,6 +273,8 @@ type
     procedure CollectDerefs(const N: TTSNode; ASet: TDictionary<string, Boolean>);
     procedure CollectNilChecks(const N: TTSNode; ASet: TDictionary<string, TTSNode>);
     procedure CollectAssigned(const N: TTSNode; ASet: TDictionary<string, Boolean>);
+    function CondProvesNonNil(const ACond: TTSNode; const AName: string): Boolean;
+    function UnderNonNilGuard(const ABlock: TTSNode; const AName: string): Boolean;
     procedure CheckNilBlock(const ABlock: TTSNode);
     procedure FlushCopyRun(ARows: TList<TCopyRow>);
     function DeclTypeOf(const ANode: TTSNode; const AName: string): string;
@@ -1100,6 +1102,54 @@ begin
   for I:= 0 to N.ChildCount - 1 do CollectAssigned(N.Child(I), ASet);
 end;
 
+{ True when ACond holds `Assigned(AName)` or `AName <> nil` as the whole condition or as an
+  operand of a top-level `and` chain (parentheses looked through). A negation, an `or`, or any
+  other shape proves nothing. AName is lower-case, as BareIdent returns it. }
+function TBnRun.CondProvesNonNil(const ACond: TTSNode; const AName: string): Boolean;
+var
+  T   : string;
+  Args: TTSNode;
+begin
+  Result:= False;
+  if ACond.IsNull then Exit;
+  T:= ACond.NodeType;
+  if (T = 'exprParens') and (ACond.NamedChildCount = 1) then Exit(CondProvesNonNil(ACond.NamedChild(0), AName));
+  if T = 'exprBinary' then
+  begin
+    if OperatorType(ACond) = 'kAnd' then
+      Exit(CondProvesNonNil(ACond.ChildByField('lhs'), AName) or CondProvesNonNil(ACond.ChildByField('rhs'), AName));
+    if OperatorType(ACond) = 'kNeq' then
+      Exit(((ACond.ChildByField('rhs').NodeType = 'kNil') and (BareIdent(ACond.ChildByField('lhs')) = AName))
+        or ((ACond.ChildByField('lhs').NodeType = 'kNil') and (BareIdent(ACond.ChildByField('rhs')) = AName)));
+    Exit;
+  end;
+  if (T = 'exprCall') and SameText(BareIdent(ACond.ChildByField('entity')), 'assigned') then
+  begin
+    Args:= ACond.ChildByField('args');
+    Result:= (not Args.IsNull) and (Args.NamedChildCount = 1) and (BareIdent(Args.NamedChild(0)) = AName);
+  end;
+end;
+
+{ True when ABlock sits in the then-branch of an enclosing if (inside the same routine) whose
+  condition proves AName non-nil (CondProvesNonNil). The dereference and the re-test in ABlock
+  then both run under that guard: the re-test is not "after dereference" (FPFIX24-2 P1). }
+function TBnRun.UnderNonNilGuard(const ABlock: TTSNode; const AName: string): Boolean;
+var
+  C: TTSNode;
+  P: TTSNode;
+begin
+  Result:= False;
+  C:= ABlock;
+  P:= C.Parent;
+  while (not P.IsNull) and (P.NodeType <> 'defProc') and (P.NodeType <> 'lambda') do
+  begin
+    if ((P.NodeType = 'if') or (P.NodeType = 'ifElse')) and (P.ChildByField('then') = C)
+       and CondProvesNonNil(P.ChildByField('condition'), AName) then Exit(True);
+    C:= P;
+    P:= C.Parent;
+  end;
+end;
+
 procedure TBnRun.CheckNilBlock(const ABlock: TTSNode);
 var
   Derefd : TDictionary<string, Boolean>;
@@ -1129,7 +1179,7 @@ begin
         Checks.Clear;
         CollectNilChecks(Cond, Checks);
         for Pair in Checks do
-          if Derefd.ContainsKey(Pair.Key) then
+          if Derefd.ContainsKey(Pair.Key) and not UnderNonNilGuard(ABlock, Pair.Key) then
           begin
             EmitAt(Pair.Value, RULE_NIL_CHECK,
               Format('%s is dereferenced earlier in this block and only then tested against nil -- either the use is too early or the check is redundant',

@@ -318,6 +318,7 @@ var
   Ent    : TTSNode;
   Safe   : Boolean;
   Pure   : string;
+  Root   : string;
 begin
   Result:= False;
   if N.IsNull then Exit;
@@ -337,8 +338,19 @@ begin
   end
   else if T = 'exprUnary' then
   begin
+    { `@X`, `@X.F`, `@X[I]` take the address of (part of) X, never of the index I
+      (FPFIX24-2: `Stats(@Data[I], ..)` was read as a change of the loop variable I).
+      An operand with no leftmost identifier (`@P^`, ...) keeps the old any-mention test. }
     for I:= 0 to N.ChildCount - 1 do
-      if (N.Child(I).NodeType = 'kAt') and MentionsAny(N, ANames) then Exit(True);
+      if N.Child(I).NodeType = 'kAt' then
+      begin
+        Root:= RootIdent(N.ChildByField('operand'));
+        if Root <> '' then
+        begin
+          if ANames.ContainsKey(Root) then Exit(True);
+        end
+        else if MentionsAny(N, ANames) then Exit(True);
+      end;
   end
   else if (T = 'exprCall') and AStrictCalls then
   begin
