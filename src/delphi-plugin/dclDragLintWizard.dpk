@@ -38,6 +38,7 @@ contains
   DragLint.Plugin.Wizard in 'DragLint.Plugin.Wizard.pas',
   DragLint.Plugin.LspClient in 'DragLint.Plugin.LspClient.pas',
   DragLint.Plugin.LspWriteQueue in 'DragLint.Plugin.LspWriteQueue.pas',
+  DragLint.Plugin.LspStderr in 'DragLint.Plugin.LspStderr.pas',
   DragLint.Plugin.HoverGate in 'DragLint.Plugin.HoverGate.pas',
   DragLint.Plugin.HoverNote in 'DragLint.Plugin.HoverNote.pas',
   DragLint.Plugin.Editor in 'DragLint.Plugin.Editor.pas',

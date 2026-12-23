@@ -177,6 +177,7 @@ uses
   DragLint.Plugin.LogPaths in '..\..\src\delphi-plugin\DragLint.Plugin.LogPaths.pas',
   DragLint.Plugin.Telemetry in '..\..\src\delphi-plugin\DragLint.Plugin.Telemetry.pas',
   DragLint.Plugin.LspWriteQueue in '..\..\src\delphi-plugin\DragLint.Plugin.LspWriteQueue.pas',
+  DragLint.Plugin.LspStderr in '..\..\src\delphi-plugin\DragLint.Plugin.LspStderr.pas',
   DragLint.Plugin.LspClient in '..\..\src\delphi-plugin\DragLint.Plugin.LspClient.pas',
   DragLint.Plugin.HoverGate in '..\..\src\delphi-plugin\DragLint.Plugin.HoverGate.pas',
   DragLint.Plugin.CodeLensCache in '..\..\src\delphi-plugin\DragLint.Plugin.CodeLensCache.pas',
@@ -846,7 +847,9 @@ uses
   DLT.Area.V240idesettings24 in 'areas\v240idesettings24\DLT.Area.V240idesettings24.pas',
   DLT.V240idesettings24.MalformedSettings in 'areas\v240idesettings24\DLT.V240idesettings24.MalformedSettings.pas',
   DLT.Area.V240pluginfix24 in 'areas\v240pluginfix24\DLT.Area.V240pluginfix24.pas',
-  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas';
+  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
+  DLT.Area.V250lspstderr25 in 'areas\v250lspstderr25\DLT.Area.V250lspstderr25.pas',
+  DLT.V250lspstderr25.Fixes in 'areas\v250lspstderr25\DLT.V250lspstderr25.Fixes.pas';
 
 const
   EXIT_FAILED = 1;
