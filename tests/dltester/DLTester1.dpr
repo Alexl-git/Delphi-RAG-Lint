@@ -723,6 +723,8 @@ uses
   DLT.Area.V230forreverse23 in 'areas\v230forreverse23\DLT.Area.V230forreverse23.pas',
   DLT.Area.V230nilnoleave23 in 'areas\v230nilnoleave23\DLT.Area.V230nilnoleave23.pas',
   DLT.V230nilnoleave23.Rules in 'areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas',
+  DLT.Area.V240fpfix242 in 'areas\v240fpfix242\DLT.Area.V240fpfix242.pas',
+  DLT.V240fpfix242.Rules in 'areas\v240fpfix242\DLT.V240fpfix242.Rules.pas',
   DLT.Area.V230regexeps23 in 'areas\v230regexeps23\DLT.Area.V230regexeps23.pas',
   DLT.Area.V230uireach23 in 'areas\v230uireach23\DLT.Area.V230uireach23.pas',
   DLT.Area.V230testrefs23 in 'areas\v230testrefs23\DLT.Area.V230testrefs23.pas',
