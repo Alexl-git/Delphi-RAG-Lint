@@ -749,8 +749,9 @@ end;
 /// merely look record-like, which is exactly the false negative the task's
 /// hard constraint forbids: a method call on an uninitialised class reference
 /// is a genuine nil-dereference bug and must keep being flagged. Without a
-/// store this returns False, which is today's (pre-fix) behaviour, so the
-/// store-free lint path cannot silently over-suppress.</remarks>
+/// store this returns False; the store-free path answers instead from the
+/// unit's OWN record declarations (CollectSameUnitRecordMethods, QRULES24) -- a
+/// same-unit declaration is a fact, not a guess, so it cannot over-suppress.</remarks>
 function IsRecordType(const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64): Boolean;
 var T0: Int64; Miss, Cached, Verifying: Boolean; K: string;
 begin
@@ -881,7 +882,10 @@ const
   end;
 
   function MethodSet(const ACls: TTSNode): string;
-  var I, J: Integer; Sec: TTSNode;
+  var
+    I: Integer;
+    J: Integer;
+    Sec: TTSNode;
 
     procedure AddProc(const AProc: TTSNode; var ASet: string);
     var Nm: string;
@@ -903,7 +907,13 @@ const
   end;
 
   procedure Walk(const N: TTSNode);
-  var I: Integer; NmN, Cls: TTSNode; Nm, Val, Prev: string;
+  var
+    I: Integer;
+    NmN: TTSNode;
+    Cls: TTSNode;
+    Nm: string;
+    Shape: string;
+    Prev: string;
   begin
     if N.IsNull then Exit;
     if N.NodeType = 'declType' then
@@ -913,9 +923,9 @@ const
       if Nm <> '' then
       begin
         Cls := ShapeNode(N.ChildByField('type'));
-        Val := if (not Cls.IsNull) and IsRecordShape(Cls) then MethodSet(Cls) else POISONED;
-        if AMethods.TryGetValue(Nm, Prev) then Val := POISONED;
-        AMethods.AddOrSetValue(Nm, Val);
+        Shape := if (not Cls.IsNull) and IsRecordShape(Cls) then MethodSet(Cls) else POISONED;
+        if AMethods.TryGetValue(Nm, Prev) then Shape := POISONED;
+        AMethods.AddOrSetValue(Nm, Shape);
       end;
     end;
     for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
@@ -6475,14 +6485,14 @@ begin
     begin
       Result := Assigned(StoreRecDef) and StoreRecDef(ATypeText, AMemberName);
       if Result then Exit;
-      if SameUnitRecMethods = nil then
+      if not Assigned(SameUnitRecMethods) then
       begin
         SameUnitRecMethods := TDictionary<string, string>.Create;
         CollectSameUnitRecordMethods(PF.Tree.RootNode, PF.Src, SameUnitRecMethods);
       end;
       if not SameUnitRecMethods.TryGetValue(LowerCase(Trim(ATypeText)), MSet) or (MSet = '!') then Exit;
-      if (AStore <> nil) and (AStore.ResolveTypeCategory(ATypeText, AFileId) <> tcUnknown) then Exit;
-      Result := (AMemberName = '') or (Pos(';' + LowerCase(Trim(AMemberName)) + ';', MSet) > 0);
+      if Assigned(AStore) and (AStore.ResolveTypeCategory(ATypeText, AFileId) <> tcUnknown) then Exit;
+      Result := (AMemberName = '') or MSet.Contains(';' + LowerCase(Trim(AMemberName)) + ';');
     end;
 
   { SHAPE C (INBOX-used-before-assignment-false-positives): what the callee does
