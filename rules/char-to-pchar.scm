@@ -6,5 +6,5 @@
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (identifier) @c .)) @warn
- (#match? @fn "^(?i)(System\.)?(PChar|PWideChar|PAnsiChar)$")
- (#declared-type? @c "^(?i)(System\.)?(Char|WideChar|AnsiChar)$"))
+ (#match? @fn "^(?i)(System\\.)?(PChar|PWideChar|PAnsiChar)$")
+ (#declared-type? @c "^(?i)(System\\.)?(Char|WideChar|AnsiChar)$"))

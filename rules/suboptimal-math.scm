@@ -31,7 +31,7 @@
     . (_)
     . (literalNumber) @p)) @warn
   (#match? @fn "(?i)^Power$")
-  (#match? @p "^(2|2\.0+|0?\.5|0?\.50*)$"))
+  (#match? @p "^(2|2\\.0+|0?\\.5|0?\\.50*)$"))
 
 ((exprCall
   entity: (identifier) @fn

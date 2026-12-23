@@ -9,7 +9,7 @@
      entity: (identifier) @s
      args: (exprArgs . (literalNumber) @one .))) @warn
  (#eq? @one "1")
- (#declared-type? @s "^(?i)(System\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))
+ (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))
 
 ((exprUnary
    operator: (kAt)
@@ -18,4 +18,4 @@
      args: (exprArgs . (exprCall entity: (identifier) @low args: (exprArgs . (identifier) @s2 .)) .))) @warn
  (#match? @low "^(?i)Low$")
  (#eq? @s @s2)
- (#declared-type? @s "^(?i)(System\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))
+ (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String)$"))

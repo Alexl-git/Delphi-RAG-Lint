@@ -752,6 +752,24 @@ type
 /// non-ASCII characters all answer nil.</remarks>
 function RegexNeedsOneOf(const APattern: string): TArray<string>;
 
+type
+  /// <summary>One thing wrong with a .scm rule text that the query compiler accepts silently (RULEESC25).</summary>
+  TScmWarning = record
+    /// <summary>1-based line of the .scm text where the string literal (or the escape in it) sits.</summary>
+    Line   : Integer;
+    /// <summary>What is wrong, for RULE-LOAD-WARN: names the escape, or the regex error.</summary>
+    Message: string ;
+  end;
+
+/// <summary>Finds the .scm string escapes tree-sitter swallows and the predicate regexes that cannot compile.</summary>
+/// <param name="AScmText">The full text of one rules\*.scm file.</param>
+/// <returns>One entry per swallowed escape and per regex that fails to compile, in text order; empty when the rule is sound.</returns>
+/// <remarks>The tree-sitter query parser keeps only n, r, t, 0, a backslash and a double quote as escapes; for any other
+/// `\c` it drops the backslash, so `"\w+"` reaches the regex engine as `w+` and a rule written that way is silently dead
+/// (a regex backslash is written `\\w`). A `#match?`-family regex that fails to compile matches nothing, also silently.
+/// Comments (from a semicolon to the end of the line) are not read. Pure; thread-safe.</remarks>
+function ScmRuleWarnings(const AScmText: string): TArray<TScmWarning>;
+
 /// <summary>Per-rule .scm query cost, most expensive first.</summary>
 /// <returns>One entry per rule that ran; empty when DRAGLINT_PROFILE was unset.</returns>
 /// <remarks>
@@ -1678,6 +1696,119 @@ begin
         end;
         AtOp:= False;
       end;
+  end;
+end;
+
+const
+  { Predicates whose string arguments are regexes (EvalPredicate / TPredicatePlan.RegexPasses / the type and via tests). }
+  REGEX_PREDICATES: array[0..5] of string = ('match?', 'not-match?', 'declared-type?', 'not-declared-type?', 'oracle-via?', 'not-oracle-via?');
+  { The escapes tree-sitter's string reader keeps (n r t 0 translated; backslash and quote as themselves). }
+  KEPT_ESCAPES = 'nrt0\"';
+
+function ScmRuleWarnings(const AScmText: string): TArray<TScmWarning>;
+var
+  I   : Integer      ;
+  Line: Integer      ;
+  Rx  : string       ;
+  Buf : TStringBuilder;
+  Len : Integer      ;
+
+  procedure Add(ALine: Integer; const AText: string);
+  var
+    W: TScmWarning;
+  begin
+    W.Line:= ALine;
+    W.Message:= AText;
+    Result:= Result + [W];
+  end;
+
+  procedure ReadString;
+  var
+    StartLine: Integer;
+    Esc      : Char   ;
+  begin
+    StartLine:= Line;
+    Buf.Clear;
+    Inc(I);
+    while (I <= Len) and (AScmText[I] <> '"') do
+    begin
+      if (AScmText[I] = '\') and (I < Len) then
+      begin
+        Inc(I);
+        Esc:= AScmText[I];
+        if not KEPT_ESCAPES.Contains(Esc) then
+        begin
+          Add(Line, Format('string escape "\%s" is swallowed (the string reaches the query as "%s"): write "\\%s" for a regex backslash', [Esc, Esc, Esc]));
+        end;
+        case Esc of
+          'n': Buf.Append(#10);
+          'r': Buf.Append(#13);
+          't': Buf.Append(#9);
+          '0': Buf.Append(#0);
+        else Buf.Append(Esc);
+        end;
+      end
+      else
+      begin
+        Buf.Append(AScmText[I]);
+      end;
+      if AScmText[I] = #10 then
+      begin
+        Inc(Line);
+      end;
+      Inc(I);
+    end;
+    if (Rx <> '') and (IndexStr(Rx, REGEX_PREDICATES) >= 0) then
+      try
+        TRegEx.IsMatch('', Buf.ToString); { the regex compiles on first use }
+      except
+        on E: ERegularExpressionError do Add(StartLine, Format('#%s regex does not compile and matches nothing: %s', [Rx, E.Message]));
+      end;
+  end;
+
+begin
+  Result:= nil;
+  Len:= Length(AScmText);
+  Line:= 1;
+  Rx:= '';
+  Buf:= TStringBuilder.Create;
+  try
+    I:= 1;
+    while I <= Len do
+    begin
+      if AScmText[I] = #10 then
+      begin
+        Inc(Line);
+      end
+      else if AScmText[I] = ';' then
+      begin
+        while (I < Len) and (AScmText[I + 1] <> #10) do
+        begin
+          Inc(I);
+        end;
+      end
+      else if AScmText[I] = '"' then
+      begin
+        ReadString;
+      end
+      else if AScmText[I] = ')' then
+      begin
+        Rx:= '';
+      end
+      else if (AScmText[I] = '(') and (I < Len) and (AScmText[I + 1] = '#') then
+      begin
+        var J: Integer:= I + 2;
+        while (J <= Len) and not CharInSet(AScmText[J], [' ', #9, #10, #13, ')']) do
+        begin
+          Inc(J);
+        end;
+        Rx:= Copy(AScmText, I + 2, J - I - 2);
+        I:= J - 1;
+      end;
+      Inc(I);
+    end;
+  finally
+    Buf.Free;
   end;
 end;
 
@@ -3850,6 +3981,11 @@ begin
         Err:= LoadErrs[I];
       end;
       if Err <> '' then Writeln(Format('  RULE-LOAD-FAIL %s: %s', [Todo[I].SourcePath, Err]));
+      { RULEESC25: a swallowed .scm string escape or a regex that cannot compile leaves a rule silently dead; stderr, so --json stays clean. }
+      for var W: TScmWarning in ScmRuleWarnings(Todo[I].FScmText) do
+      begin
+        Writeln(ErrOutput, Format('  RULE-LOAD-WARN %s:%d: rule "%s": %s', [Todo[I].SourcePath, W.Line, Todo[I].Id, W.Message]));
+      end;
     end;
     if RuleProfileArmed then
       Writeln(ErrOutput, Format('[rule-load] %d rules compiled: wall %.3f s, cpu-sum %.3f s',

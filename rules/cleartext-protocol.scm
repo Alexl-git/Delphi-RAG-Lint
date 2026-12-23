@@ -7,14 +7,14 @@
 ((exprCall
    args: (exprArgs . (literalString) @url)) @warn
   (#match? @url "(?i)^'(ftp|telnet)://")
-  (#not-match? @url "(?i)localhost|127\.|::1|0\.0\.0\.0"))
+  (#not-match? @url "(?i)localhost|127\\.|::1|0\\.0\\.0\\.0"))
 ; (b) ftp:// or telnet:// literal assigned to .URL / .BaseURL / .Host / .Location
 ((assignment
    lhs: (exprDot rhs: (identifier) @prop)
    rhs: (literalString) @url) @warn
   (#any-of? @prop "URL" "BaseURL" "Host" "Location")
   (#match? @url "(?i)^'(ftp|telnet)://")
-  (#not-match? @url "(?i)localhost|127\.|::1|0\.0\.0\.0"))
+  (#not-match? @url "(?i)localhost|127\\.|::1|0\\.0\\.0\\.0"))
 ; (c) TIdFTP.Create / TIdTelnet.Create
 ((exprCall
    entity: (exprDot lhs: (identifier) @cls rhs: (identifier) @ctor)) @warn

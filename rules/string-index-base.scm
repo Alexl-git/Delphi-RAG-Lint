@@ -14,13 +14,13 @@
    args: (exprArgs . (identifier) @s . (literalNumber) @idx)) @warn
   (#match? @fn "(?i)^(Copy|Delete)$")
   (#eq? @idx "0")
-  (#declared-type? @s "^(?i)(System\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String|ShortString|string\[\d+\])$"))
+  (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String|ShortString|string\\[\\d+\\])$"))
 ((exprCall
    entity: (identifier) @fn
    args: (exprArgs . (_) . (identifier) @s . (literalNumber) @idx)) @warn
   (#match? @fn "(?i)^Insert$")
   (#eq? @idx "0")
-  (#declared-type? @s "^(?i)(System\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String|ShortString|string\[\d+\])$"))
+  (#declared-type? @s "^(?i)(System\\.)?(string|UnicodeString|AnsiString|WideString|RawByteString|UTF8String|ShortString|string\\[\\d+\\])$"))
 ((exprBinary
    lhs: (exprCall entity: (identifier) @fn)
    operator: [(kEq) (kNeq) (kGt) (kLt) (kGte) (kLte)]

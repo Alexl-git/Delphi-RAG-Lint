@@ -4,5 +4,5 @@
   name: (identifier) @n
   type: (_) @t) @warn
  (#match? @n "^(Is|Has|Can)[A-Z]")
- (#not-match? @t "(?i)^(System\.)?(Boolean|ByteBool|WordBool|LongBool)$")
+ (#not-match? @t "(?i)^(System\\.)?(Boolean|ByteBool|WordBool|LongBool)$")
  (#not-in? @warn "defProc"))

@@ -5,8 +5,8 @@
 ; provably non-negative -- Abs / Sqr / Sqrt / Length of something, optionally times a numeric literal --
 ; cannot misround either (MEASURE-ON: 2/2 FP, floor(abs(x) * 16.0 + 0.5)).
 ((exprCall entity: (identifier) @fn args: (exprArgs . (exprBinary lhs: (_) @x operator: (kAdd) rhs: (literalNumber) @h) .)) @warn
- (#match? @fn "^(?i)(Trunc|Int)$") (#match? @h "^0?\.5$")
+ (#match? @fn "^(?i)(Trunc|Int)$") (#match? @h "^0?\\.5$")
  (#not-match? @x "^(?i)(abs|sqr|sqrt|length)\\s*\\([^()]*(\\([^()]*\\)[^()]*)*\\)(\\s*\\*\\s*[0-9]+(\\.[0-9]+)?)?$"))
 ((exprCall entity: (identifier) @fn args: (exprArgs . (exprBinary lhs: (literalNumber) @h operator: (kAdd) rhs: (_) @x) .)) @warn
- (#match? @fn "^(?i)(Trunc|Int)$") (#match? @h "^0?\.5$")
+ (#match? @fn "^(?i)(Trunc|Int)$") (#match? @h "^0?\\.5$")
  (#not-match? @x "^(?i)(abs|sqr|sqrt|length)\\s*\\([^()]*(\\([^()]*\\)[^()]*)*\\)(\\s*\\*\\s*[0-9]+(\\.[0-9]+)?)?$"))
