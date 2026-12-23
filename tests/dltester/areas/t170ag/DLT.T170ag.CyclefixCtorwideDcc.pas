@@ -43,7 +43,7 @@ uses
   DLT.Paths,
   DLT.T4e6.Common,
   DLT.T170ag.Common,
-  DLT.T170ag.Dcc,
+  DLT.T170ag.Dcc,  // dl:unit DLT.T170ag.Dcc accepted
   DLT.T170ag.Ps02Common;
 
 const
@@ -76,11 +76,8 @@ begin
   for var K: Integer:= 0 to High(WIDE_UNITS) do
   begin
     if K > 0 then
-      Refs:= Refs + #13#10'        ';  // dl:ok concat-in-loop@4a90 -- TESTCONVAG: five short fixture lines
-    if WIDE_UNITS[K] = 'WideDm' then  // dl:ok string-if-chain@4a91 -- TESTCONVAG: the fixture's one data module, mirrors the runner
-      Refs:= Refs + '<DCCReference Include="WideDm.pas">'#13#10'            <Form>WideDmInst</Form>'#13#10'            <DesignClass>TDataModule</DesignClass>'#13#10'        </DCCReference>'
-    else
-      Refs:= Refs + '<DCCReference Include="' + WIDE_UNITS[K] + '.pas"/>';
+      Refs:= Refs + #13#10'        ';  // dl:ok concat-in-loop@3c01 -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: five short fixture lines
+    Refs:= Refs + (if WIDE_UNITS[K] = 'WideDm' then '<DCCReference Include="WideDm.pas">'#13#10'            <Form>WideDmInst</Form>'#13#10'            <DesignClass>TDataModule</DesignClass>'#13#10'        </DCCReference>' else '<DCCReference Include="' + WIDE_UNITS[K] + '.pas"/>');  // dl:ok concat-in-loop@71a2 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
   end;
   Pj:= Pj.Replace('</DelphiCompile>', '</DelphiCompile>'#13#10'        ' + Refs);
   TAgDcc.SetText(TPath.Combine(pDir, PROJECT), Pj);
@@ -120,7 +117,8 @@ begin
   NewTree(Base);
   NewTree(Edit);
   var Errs: string;
-  pRec.Add('wide0', TAgDcc.Build(pFx, TPath.Combine(Base, PROJECT), Errs), Errs);
+  var Built1: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Base, PROJECT), Errs);
+  pRec.Add('wide0', Built1, Errs);
   var Out0: string:= TAgDcc.ProgramOut(TPath.Combine(Base, PROJECT));
   pRec.Add('wide0b', Out0.Contains('[dm] streamed TWideDm Src'), 'the untouched run prints the line of the .dfm OnCreate');
   var Pt: string:= Plan(pFx, Edit, 'wide-plan', True);
@@ -130,7 +128,7 @@ begin
   var ApExit: Integer;
   var ApOut: string;
   TPs02.ApplyOf(pFx, TPath.Combine(Edit, PROJECT), 'wide-apply', APPLY_MID, ApExit, ApOut);
-  pRec.Add('wide3', ApExit = 0, 'exit=' + IntToStr(ApExit) + ' ' + TAgDcc.TailLines(ApOut, 4));  // dl:ok magic-literal@5b22 -- TESTCONVAG: the runner's tail-line count
+  pRec.Add('wide3', ApExit = 0, 'exit=' + IntToStr(ApExit) + ' ' + TAgDcc.TailLines(ApOut, 4));  // dl:ok magic-literal@0790 -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: the runner's tail-line count
   var Hub: string:= TFile.ReadAllText(TPath.Combine(Edit, 'WideHub.pas'));
   var Prc: string:= TFile.ReadAllText(TPath.Combine(Edit, 'Wide.Proc.pas'));
   pRec.Add('wide4', Hub.Contains('FWorkers.Add(NewTWideWorkerPtr(I, FSink))') and TAg.Rx(Hub, 'TObjectList<TWideWorkerBase>'), 'w4 the list holds the base class and Add takes the pointer');
@@ -140,12 +138,14 @@ begin
   pRec.Add('wide6', TFile.ReadAllText(TPath.Combine(Edit, 'Wide.Worker.pas')).Contains('procedure Execute; override;'), 'w3 Execute stays an override in the class');
   var Cy: string:= TAgDcc.CyclesText(pFx, TPath.Combine(Edit, PROJECT), 'wide-after', False);
   pRec.Add('wide7', TAg.Rx(Cy, NO_CYCLE), Cy.Trim);
-  pRec.Add('wide8', TAgDcc.Build(pFx, TPath.Combine(Edit, PROJECT), Errs), Errs);
+  var Built2: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Edit, PROJECT), Errs);
+  pRec.Add('wide8', Built2, Errs);
   var Out1: string:= TAgDcc.ProgramOut(TPath.Combine(Edit, PROJECT));
   pRec.Add('wide9', (Out0 <> AG_NO_EXE) and (Out1 = Out0), 'stdout of the applied build differs');
   // positive control: the applied tree with a pointer assignment removed
   TAgDcc.MustEdit(TPath.Combine(Edit, 'Wide.Worker.pas'), '  NewTWideWorkerPtr := NewTWideWorker;', '');
-  pRec.Add('pc1a', TAgDcc.Build(pFx, TPath.Combine(Edit, PROJECT), Errs), Errs);
+  var Built3: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Edit, PROJECT), Errs);
+  pRec.Add('pc1a', Built3, Errs);
   var OutC: string:= TAgDcc.ProgramOut(TPath.Combine(Edit, PROJECT));
   pRec.Add('pc1b', (OutC <> AG_NO_EXE) and (OutC <> Out0), 'stdout must DIFFER (the compare has teeth)');
 end;

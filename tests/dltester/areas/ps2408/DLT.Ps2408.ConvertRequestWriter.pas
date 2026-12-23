@@ -110,19 +110,19 @@ begin
   var Ed: string:= PluginSource('DragLint.Plugin.Editor.pas');
   FRec.Add(ID_ORDER, TRegEx.IsMatch(U, ORDER_RX), 'hand-off order regex over ConvertLaunch.pas');
   FRec.Add(ID_CONTROL, not TRegEx.IsMatch(CONTROL_TEXT, ORDER_RX), 'the order regex must reject the close-before-save text');
-  FRec.Add(ID_SEL, TRegEx.IsMatch(U, '(?s)procedure StartConversion\(.*?ReadSelection\(Sel\).*?FindEditor\(Editor\).*?WithProbedEditor\('), '');
+  FRec.Add(ID_SEL, TRegEx.IsMatch(U, '(?s)procedure StartConversion\(.*?ReadSelection\(Sel\).*?FindEditor\(Editor\).*?WithProbedEditor\('));
   FRec.Add(ID_PROBE, TRegEx.IsMatch(U, '(?s)RunCliAsync\(Format\(''"%s" --write-capabilities "%s"''.*?PROBE_BUDGET_MS\)')
-    and TRegEx.IsMatch(U, 'PROBE_BUDGET_MS = 5000;'), '');
-  FRec.Add(ID_WAIT, TRegEx.IsMatch(U, 'WaitForSingleObject\(FProcess, WAIT_SLICE_MS\)') and not TRegEx.IsMatch(U, 'INFINITE\s*\)'), '');
-  FRec.Add(ID_DETACHED, TRegEx.IsMatch(U, 'DETACHED_PROCESS') and not TRegEx.IsMatch(U, 'TerminateProcess|KillProcess'), '');
-  FRec.Add(ID_MENU1, Ed.Contains('AddWrappedItem(SubConvert, ''Convert Selected Component(s)...'''), '');
-  FRec.Add(ID_MENU2, Ed.Contains('AddWrappedItem(SubConvert, ''Convert All of This Type on the Form...'''), '');
-  FRec.Add(ID_MENU3, Ed.Contains('AddWrappedItem(SubConvert, ''Open Conversion Editor...'''), '');
+    and TRegEx.IsMatch(U, 'PROBE_BUDGET_MS = 5000;'));
+  FRec.Add(ID_WAIT, TRegEx.IsMatch(U, 'WaitForSingleObject\(FProcess, WAIT_SLICE_MS\)') and not TRegEx.IsMatch(U, 'INFINITE\s*\)'));
+  FRec.Add(ID_DETACHED, TRegEx.IsMatch(U, 'DETACHED_PROCESS') and not TRegEx.IsMatch(U, 'TerminateProcess|KillProcess'));
+  FRec.Add(ID_MENU1, Ed.Contains('AddWrappedItem(SubConvert, ''Convert Selected Component(s)...'''));
+  FRec.Add(ID_MENU2, Ed.Contains('AddWrappedItem(SubConvert, ''Convert All of This Type on the Form...'''));
+  FRec.Add(ID_MENU3, Ed.Contains('AddWrappedItem(SubConvert, ''Open Conversion Editor...'''));
   var G: Integer:= Ed.IndexOf('SubGen.Caption');
   var C: Integer:= Ed.IndexOf('SubConvert.Caption');
   var M: Integer:= Ed.IndexOf('SubMaint.Caption');
   FRec.Add(ID_SUBMENU, (G >= 0) and (G < C) and (C < M), Format('SubGen %d, SubConvert %d, SubMaint %d', [G, C, M]));
-  FRec.Add(ID_UNLOAD, TRegEx.IsMatch(Ed, 'ShutdownConvertLaunch;'), '');
+  FRec.Add(ID_UNLOAD, TRegEx.IsMatch(Ed, 'ShutdownConvertLaunch;'));
 end;
 
 procedure TDLPs2408ConvertRequestWriterTest.TearDownFixture;

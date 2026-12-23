@@ -130,7 +130,7 @@ begin
     FRec.Add('apply: pas edited + block inserted', (not Pas.Contains('qryFOLDERSID: TIntegerField;')) and Pas.Contains('ZZZupdFOLDERS: TFDUpdateSQL;') and Pas.Contains('parNEW_ID'), Pas);
     var Bad: Integer:= 0;
     for var B: Byte in TFile.ReadAllBytes(W + '\uLoad.dfm') do
-      if B > 127 then  // dl:ok magic-literal@5a1c -- REVIEWED 2026-12-23 PS24-07: 7-bit ASCII bound copied from the runner check
+      if B > 127 then  // dl:ok magic-literal@caf6, large-magic-number@caf6 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-07: 7-bit ASCII bound copied from the runner check; REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
         Inc(Bad);
     FRec.Add('apply: dfm 7-bit ASCII, CRLF only', (Bad = 0) and not TRegEx.IsMatch(Dfm, '[^'#13']'#10), 'non-ascii ' + IntToStr(Bad));
     FRec.Add('apply: backups exist', Length(TDirectory.GetFiles(W, '*.BCK*', TSearchOption.soAllDirectories)) >= 2);

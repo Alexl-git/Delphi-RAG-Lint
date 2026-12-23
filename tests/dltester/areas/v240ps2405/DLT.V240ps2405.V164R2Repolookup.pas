@@ -96,7 +96,7 @@ begin
     var Kept: TStringList:= TStringList.Create;
     try
       for var L: string in TFile.ReadAllLines(TPath.Combine(Result.Dir, 'repo.spec'), TEncoding.ASCII) do
-        if not TRegEx.IsMatch(L, pDropSpec) then
+        if not TRegEx.IsMatch(L, pDropSpec) then  // dl:ok regex-created-in-loop@3100 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
           Kept.Add(L);
       Kept.SaveToFile(TPath.Combine(Result.Dir, 'repo.spec'), TEncoding.ASCII);
     finally
@@ -124,7 +124,7 @@ begin
   var Dfm: TArray<string>:= TFile.ReadAllLines(TPath.Combine(pCase.Dir, 'uLook.dfm'), TEncoding.ASCII);
   var Args: TArray<string>:= ['lint', pCase.Db, '--project', TPath.Combine(pCase.Dir, 'RepoLook.dproj')];
   if not pDefaultConfig then
-    Args:= Args + ['--enable', CDrift, '--enable', CMiss];
+    Args:= Args + ['--enable', CDrift, '--enable', CMiss];  // dl:ok duplicate-code@7cef -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the argument-building block mirrors the sibling repo runner twin (t170l V165R3aRepoext) one to one; a shared helper would couple two areas fixtures
   for var E: string in pExtra do
     Args:= Args + [E];
   var R: TDLProcResult:= RunTool(pRules, Args);
@@ -147,17 +147,17 @@ begin
         var Line: Integer:= StrToInt(F[3]);
         var Comp: string:= '';
         var Prop: string:= '';
-        var M: TMatch:= TRegEx.Match(Dfm[Line - 1], '^\s*object (\w+):');
+        var M: TMatch:= TRegEx.Match(Dfm[Line - 1], '^\s*object (\w+):');  // dl:ok regex-created-in-loop@28ce -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
         if M.Success then
           Comp:= M.Groups[1].Value
         else
         begin
-          var Pm: TMatch:= TRegEx.Match(Dfm[Line - 1], '^\s*([\w.]+) =');
+          var Pm: TMatch:= TRegEx.Match(Dfm[Line - 1], '^\s*([\w.]+) =');  // dl:ok regex-created-in-loop@03ca -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
           if Pm.Success then
             Prop:= Pm.Groups[1].Value;
           for var I: Integer:= Line - 1 downto 0 do
           begin
-            var Om: TMatch:= TRegEx.Match(Dfm[I], '^\s*object (\w+):');
+            var Om: TMatch:= TRegEx.Match(Dfm[I], '^\s*object (\w+):');  // dl:ok regex-created-in-loop@121d -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
             if Om.Success then
             begin
               Comp:= Om.Groups[1].Value;

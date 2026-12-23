@@ -36,7 +36,6 @@ uses
   System.JSON,
   System.StrUtils,
   Winapi.Windows,
-  DLT.Process,
   DLT.T3s1.Common,
   DLT.T3s5.Common,
   DLT.T4e.Dcc,
@@ -47,10 +46,10 @@ uses
 function S(pJ: TJSONValue; const pPath: string): string;
 begin
   Result:= '';
-  if pJ = nil then
+  if not Assigned(pJ) then
     Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
-  if V = nil then
+  if not Assigned(V) then
     Exit;
   Result:= (if V is TJSONString then TJSONString(V).Value else V.ToString);
 end;
@@ -59,7 +58,7 @@ end;
 function Cnt(pJ: TJSONValue; const pPath: string): Integer;
 begin
   Result:= 0;
-  if pJ = nil then
+  if not Assigned(pJ) then
     Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
   if V is TJSONArray then
@@ -69,20 +68,20 @@ end;
 /// <summary>True when the JSON path holds literal true.</summary>
 function IsTrue(pJ: TJSONValue; const pPath: string): Boolean;
 begin
-  Result:= (pJ <> nil) and (pJ.FindValue(pPath) is TJSONTrue);
+  Result:= Assigned(pJ) and (pJ.FindValue(pPath) is TJSONTrue);
 end;
 
 /// <summary>True when the JSON path holds literal false.</summary>
 function IsFalse(pJ: TJSONValue; const pPath: string): Boolean;
 begin
-  Result:= (pJ <> nil) and (pJ.FindValue(pPath) is TJSONFalse);
+  Result:= Assigned(pJ) and (pJ.FindValue(pPath) is TJSONFalse);
 end;
 
 /// <summary>True when one element of the array at a JSON path has Key = Value (kind refusals).</summary>
 function RefusalCount(pCy: TJSONValue; const pKind: string): Integer;
 begin
   Result:= 0;
-  if (pCy <> nil) and (pCy.FindValue('refusals') is TJSONArray) then
+  if Assigned(pCy) and (pCy.FindValue('refusals') is TJSONArray) then
     for var E: TJSONValue in TJSONArray(pCy.FindValue('refusals')) do
       if S(E, 'kind') = pKind then
         Inc(Result);
@@ -98,7 +97,7 @@ end;
 function WrittenEnds(pCy: TJSONValue; const pName: string): Integer;
 begin
   Result:= 0;
-  if (pCy <> nil) and (pCy.FindValue('written') is TJSONArray) then
+  if Assigned(pCy) and (pCy.FindValue('written') is TJSONArray) then
     for var E: TJSONValue in TJSONArray(pCy.FindValue('written')) do
       if (E is TJSONString) and EndsText(pName, TJSONString(E).Value) then
         Inc(Result);
@@ -121,11 +120,11 @@ begin
     var Cy: TJSONValue:= TCfa.Cy(R);
     FRec.Add('a: exit 0', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out + ' ' + R.Err);
     FRec.Add('a: mode = apply', S(R.Json, 'mode') = 'apply', R.Out);
-    FRec.Add('a: written[] = 5 files (4 edited + 1 new)', Cnt(Cy, 'written') = 5, S(Cy, 'written'));  // dl:ok magic-literal@a001 -- REVIEWED 2026-12-22 PS24-01: fixture count copied from the runner check
+    FRec.Add('a: written[] = 5 files (4 edited + 1 new)', Cnt(Cy, 'written') = 5, S(Cy, 'written'));  // dl:ok magic-literal@1d7e -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: fixture count copied from the runner check
     FRec.Add('a: the new leaf DemoGagePort.Untangle.pas is written', WrittenEnds(Cy, 'DemoGagePort.Untangle.pas') = 1, S(Cy, 'written'));
     FRec.Add('a: the new leaf exists', TFile.Exists(TPath.Combine(A.Proj, 'DemoGagePort.Untangle.pas')));
-    FRec.Add('a: one .BCK<n> backup per edited file (4)', Length(TCfa.Backups(A.Proj)) = 4, IntToStr(Length(TCfa.Backups(A.Proj))));  // dl:ok magic-literal@a002 -- REVIEWED 2026-12-22 PS24-01: fixture count copied from the runner check
-    FRec.Add('a: backups[] has 4 entries', Cnt(Cy, 'backups') = 4, S(Cy, 'backups'));  // dl:ok magic-literal@a003 -- REVIEWED 2026-12-22 PS24-01: fixture count copied from the runner check
+    FRec.Add('a: one .BCK<n> backup per edited file (4)', Length(TCfa.Backups(A.Proj)) = 4, IntToStr(Length(TCfa.Backups(A.Proj))));  // dl:ok magic-literal@b4c3 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: fixture count copied from the runner check
+    FRec.Add('a: backups[] has 4 entries', Cnt(Cy, 'backups') = 4, S(Cy, 'backups'));  // dl:ok magic-literal@48db -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: fixture count copied from the runner check
     FRec.Add('a: recovery.txt written', TFile.Exists(TPath.Combine(A.Proj, 'recovery.txt')));
     FRec.Add('a: compile.status = ok', S(Cy, 'compile.status') = 'ok', S(Cy, 'compile'));
     FRec.Add('a: reindex.status = done', S(Cy, 'reindex.status') = 'done', S(Cy, 'reindex'));
@@ -163,7 +162,7 @@ begin
     FRec.Add('c: exit 0', R.Code = 0, 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
     FRec.Add('c: reindex.status = skipped', S(Cy, 'reindex.status') = 'skipped', S(Cy, 'reindex'));
     FRec.Add('c: verified = false, reason not re-indexed', IsFalse(Cy, 'verified') and (S(Cy, 'verify_reason') = 'not re-indexed'), 'verified=' + S(Cy, 'verified') + ' reason=' + S(Cy, 'verify_reason'));
-    FRec.Add('c: the files are written', Cnt(Cy, 'written') = 5);  // dl:ok magic-literal@a004 -- REVIEWED 2026-12-22 PS24-01: fixture count copied from the runner check
+    FRec.Add('c: the files are written', Cnt(Cy, 'written') = 5);  // dl:ok magic-literal@0575 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: fixture count copied from the runner check
     FRec.Add('c: DB copy unchanged', TCfa.Sha(C.Db) = DbC);
 
     // (d)/(e) BREAK seams repaired by R4
@@ -228,7 +227,7 @@ begin
     FRec.Add('i: compile-error rollback, exit 1', (R.Code = 1) and IsTrue(Cy, 'rolled_back') and (WrittenEnds(Cy, 'DemoGagePort.pas') = 1), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);
     FRec.Add('i: bytes AND mtimes of every file (BOM unit, recovery.txt) restored', TCfa.TreeHash(I.Proj, True) = SI);
     var Bom: TBytes:= TFile.ReadAllBytes(TPath.Combine(I.Proj, 'DemoGagePort.pas'));
-    FRec.Add('i: DemoGagePort.pas still starts with the UTF-8 BOM', (Length(Bom) > 2) and (Bom[0] = $EF) and (Bom[1] = $BB) and (Bom[2] = $BF));  // dl:ok magic-literal@a005 -- REVIEWED 2026-12-22 PS24-01: BOM byte indexes
+    FRec.Add('i: DemoGagePort.pas still starts with the UTF-8 BOM', (Length(Bom) > 2) and (Bom[0] = $EF) and (Bom[1] = $BB) and (Bom[2] = $BF));  // dl:ok magic-literal@76ef -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: BOM byte indexes
 
     // (j) an exception after the write -> rollback, exit 2
     var J: TCfaDemo:= Cf.NewDemo('j', True);
@@ -240,7 +239,7 @@ begin
     end;
     Cy:= TCfa.Cy(R);
     var BuildErr: Integer:= 0;
-    if (Cy <> nil) and (Cy.FindValue('refusals') is TJSONArray) then
+    if Assigned(Cy) and (Cy.FindValue('refusals') is TJSONArray) then
       for var E: TJSONValue in TJSONArray(Cy.FindValue('refusals')) do
         if (S(E, 'kind') = 'build-error') and TT4.Rx(S(E, 'reason'), 'TEST BREAK 4') then
           Inc(BuildErr);
@@ -267,7 +266,7 @@ begin
         var Held: IT4eSlot:= TT4eDcc.Slot(False); // dl:ok write-only-local@478f -- REVIEWED 2026-12-22 PS24-01: the reference IS the held gate slot
         R:= Cf.Fix(K, ['--unit', 'demogageport', '--apply', '--no-reindex'], ['DRAGLINT_TEST_FAIL_WRITE_AT=1']);
       end;
-      FRec.Add('k: outside TEMP the seam is ignored: exit 0, 5 files written', (R.Code = 0) and (Cnt(TCfa.Cy(R), 'written') = 5), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);  // dl:ok magic-literal@a006 -- REVIEWED 2026-12-22 PS24-01: fixture count copied from the runner check
+      FRec.Add('k: outside TEMP the seam is ignored: exit 0, 5 files written', (R.Code = 0) and (Cnt(TCfa.Cy(R), 'written') = 5), 'exit=' + IntToStr(R.Code) + ' ' + R.Out);  // dl:ok magic-literal@851b -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: fixture count copied from the runner check
     finally
       if TDirectory.Exists(OutRoot) then
         TDirectory.Delete(OutRoot, True);

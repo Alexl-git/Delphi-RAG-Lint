@@ -92,7 +92,7 @@ const
 function CheckIds: TArray<string>;
 begin
   Result:= nil;
-  for var I: Integer:= 0 to 40 do  // dl:ok large-magic-number@0a15 -- test code: size/timeout literal used once in this check, a named constant adds nothing
+  for var I: Integer:= 0 to 40 do  // dl:ok large-magic-number@294a -- REVIEWED 2026-12-23 LINTSWEEP24: test code: size/timeout literal used once in this check, a named constant adds nothing
     Result:= Result + [IDS[I]];
 end;
 
@@ -131,12 +131,12 @@ function FindExeAloneCopies(const pLines: TArray<string>): TArray<Integer>;
 begin
   Result:= nil;
   for var I: Integer:= 0 to High(pLines) do
-    if TRegEx.IsMatch(pLines[I], '^\s*Copy-Item\b.*(drag-lint\.exe|\$exe\b|\$exePath|\$exeSrc\b)', [roIgnoreCase]) and not TRegEx.IsMatch(pLines[I], '^\s*#') then  // dl:ok regex-created-in-loop@b27d -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+    if TRegEx.IsMatch(pLines[I], '^\s*Copy-Item\b.*(drag-lint\.exe|\$exe\b|\$exePath|\$exeSrc\b)', [roIgnoreCase]) and not TRegEx.IsMatch(pLines[I], '^\s*#') then  // dl:ok regex-created-in-loop@b27d -- REVIEWED 2026-12-23 LINTSWEEP24: test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     begin
       var W: string:= '';
       for var J: Integer:= Max(0, I - 8) to Min(High(pLines), I + 5) do
-        W:= W + pLines[J] + #10;  // dl:ok concat-in-loop@9bcd -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
-      if not TRegEx.IsMatch(W, 'dll|Copy-EngineFolder|EngineCompanions', [roIgnoreCase]) then Result:= Result + [I + 1];  // dl:ok regex-created-in-loop@0fb3 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+        W:= W + pLines[J] + #10;  // dl:ok concat-in-loop@9bcd -- REVIEWED 2026-12-23 LINTSWEEP24: test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
+      if not TRegEx.IsMatch(W, 'dll|Copy-EngineFolder|EngineCompanions', [roIgnoreCase]) then Result:= Result + [I + 1];  // dl:ok regex-created-in-loop@0fb3 -- REVIEWED 2026-12-23 LINTSWEEP24: test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
     end;
 end;
 
@@ -235,7 +235,7 @@ begin
       Put(TPath.Combine(Fresh, N), 'NEW');
       Put(TPath.Combine(Dep, N), 'OLD');
     end;
-    TFile.SetLastWriteTimeUtc(TPath.Combine(Dep, 'drag-lint-config.exe'), IncDay(Now, -40));  // dl:ok large-magic-number@1148 -- test code: size/timeout literal used once in this check, a named constant adds nothing
+    TFile.SetLastWriteTimeUtc(TPath.Combine(Dep, 'drag-lint-config.exe'), IncDay(Now, -40));  // dl:ok large-magic-number@1148 -- REVIEWED 2026-12-23 LINTSWEEP24: test code: size/timeout literal used once in this check, a named constant adds nothing
     TFile.SetLastWriteTimeUtc(TPath.Combine(Dep, 'drag_lint_graph.exe'), IncDay(Now, 5));
     TFile.SetLastWriteTimeUtc(TPath.Combine(Fresh, 'drag-lint-config.exe'), IncDay(Now, -1));
     TFile.SetLastWriteTimeUtc(TPath.Combine(Fresh, 'drag_lint_graph.exe'), IncDay(Now, -1));
@@ -252,7 +252,7 @@ begin
     Put(TPath.Combine(Fake, 'src\config\Win64\Debug\drag-lint-config.exe'), 'CFGNEW');
     Put(TPath.Combine(Fake, 'dep\drag-lint.exe'), 'OLD');
     Put(TPath.Combine(Fake, 'dep\drag-lint-config.exe'), 'CFGOLD');
-    TFile.SetLastWriteTimeUtc(TPath.Combine(Fake, 'dep\drag-lint-config.exe'), IncDay(Now, -40));  // dl:ok large-magic-number@bccd -- test code: size/timeout literal used once in this check, a named constant adds nothing
+    TFile.SetLastWriteTimeUtc(TPath.Combine(Fake, 'dep\drag-lint-config.exe'), IncDay(Now, -40));  // dl:ok large-magic-number@bccd -- REVIEWED 2026-12-23 LINTSWEEP24: test code: size/timeout literal used once in this check, a named constant adds nothing
     PsfRunScript(PsfPwshExe, TPath.Combine(Fake, 'build\stage-engine.ps1'), ['-FreshExe', TPath.Combine(Fake, 'src\cli\Win64\Debug\drag-lint.exe'), '-Target', TPath.Combine(Fake, 'dep\drag-lint.exe')]);
     FRec.Add(IDS[29], TFile.ReadAllText(TPath.Combine(Fake, 'dep\drag-lint-config.exe')) = 'CFGNEW');
     var Bt: string:= TFile.ReadAllText(TDLPaths.Repo('build\build_draglint_win64.bat'));
@@ -284,7 +284,7 @@ begin
   FRec.Add(IDS[40], Ex.Contains(#10 + 'verb' + #9 + 'selftest' + #9));
   var Hs: TArray<string>:= ['HermeticEngine', 'DefaultEngineExe', 'FreshEngineExe', 'EngineCompanions'];
   for var K: Integer:= 0 to 3 do
-    FRec.Add(IDS[36 + K], TRegEx.IsMatch(TFile.ReadAllText(TDLPaths.Repo('tests\autotest\lib\' + Hs[K] + '.ps1')), 'Set-NoErrorPopup', [roIgnoreCase]));  // dl:ok regex-created-in-loop@a0f5 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
+    FRec.Add(IDS[36 + K], TRegEx.IsMatch(TFile.ReadAllText(TDLPaths.Repo('tests\autotest\lib\' + Hs[K] + '.ps1')), 'Set-NoErrorPopup', [roIgnoreCase]));  // dl:ok regex-created-in-loop@a0f5 -- REVIEWED 2026-12-23 LINTSWEEP24: test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
 end;
 
 procedure TDLT220psfhelpEngineCompanionDllsGuardTest.TearDownFixture;

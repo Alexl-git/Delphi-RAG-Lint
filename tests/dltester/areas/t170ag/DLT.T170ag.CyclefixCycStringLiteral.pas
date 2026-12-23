@@ -40,8 +40,8 @@ uses
   System.IOUtils,
   DLT.Paths,
   DLT.T4e6.Common,
-  DLT.T170ag.Common,
-  DLT.T170ag.Dcc,
+  DLT.T170ag.Common,  // dl:unit DLT.T170ag.Common accepted
+  DLT.T170ag.Dcc,  // dl:unit DLT.T170ag.Dcc accepted
   DLT.T170ag.Follow;
 
 type
@@ -164,7 +164,8 @@ begin
   end;
   pRec.Add(T + '0', TFile.ReadAllText(TPath.Combine(pEdit, pCase.UnitFile)).Contains(pCase.Keep[0]), 'the fixture edit applied');
   var Errs: string;
-  pRec.Add(T + '0b', TAgDcc.Build(pFx, TPath.Combine(Base, pCase.Dproj), Errs), Errs);
+  var Built1: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Base, pCase.Dproj), Errs);
+  pRec.Add(T + '0b', Built1, Errs);
   pOut0:= TAgDcc.ProgramOut(TPath.Combine(Base, pCase.Dproj));
   var Dproj: string:= TPath.Combine(pEdit, pCase.Dproj);
   var Db: string:= pFx.P(T + '.sqlite');
@@ -181,7 +182,8 @@ begin
   for var K: Integer:= 0 to High(pCase.Keep) do
     pRec.Add(T + '2.' + IntToStr(K + 1), Followed.Contains(pCase.Keep[K]), 'byte-identical in the followed file: ' + pCase.Keep[K]);
   pRec.Add(T + '2b', Followed.Contains(pCase.Code), 'the followed file holds the rewritten code');
-  pRec.Add(T + '3', TAgDcc.Build(pFx, Dproj, Errs), Errs);
+  var Built2: Boolean:= TAgDcc.Build(pFx, Dproj, Errs);
+  pRec.Add(T + '3', Built2, Errs);
   var Out1: string:= TAgDcc.ProgramOut(Dproj);
   pRec.Add(T + '4', (pOut0 <> AG_NO_EXE) and (Out1 = pOut0), 'stdout of the followed build differs from the untouched build');
 end;
@@ -206,7 +208,8 @@ begin
         // the positive control of the runner: the followed r1one with one byte of its literal changed
         FRec.Add('pc0', TAgDcc.EditFile(TPath.Combine(Edit, C.UnitFile), PC_OLD, PC_NEW), 'the literal was changed');
         var Errs: string;
-        FRec.Add('pc1', TAgDcc.Build(Fx, TPath.Combine(Edit, C.Dproj), Errs), Errs);
+        var Built3: Boolean:= TAgDcc.Build(Fx, TPath.Combine(Edit, C.Dproj), Errs);
+        FRec.Add('pc1', Built3, Errs);
         var OutC: string:= TAgDcc.ProgramOut(TPath.Combine(Edit, C.Dproj));
         FRec.Add('pc2', (OutC <> AG_NO_EXE) and (OutC <> Out0), 'stdout must DIFFER from the untouched build (the compare has teeth)');
       end;

@@ -62,7 +62,7 @@ type
 /// <param name="pFx">The scratch folder.</param>
 /// <param name="pTag">Name of the copy.</param>
 /// <returns>The folder and the index.</returns>
-function NewStale(pFx: TC4Fx; const pTag: string; pTouch: Boolean = True): TStale;  // dl:ok boolean-flag-parameter@d70b, default-parameter -- REVIEWED 2026-12-18 TESTCONVAF: private helper mirroring the runner New-Stale -Touch switch
+function NewStale(pFx: TC4Fx; const pTag: string; pTouch: Boolean = True): TStale;  // dl:ok boolean-flag-parameter@d70b -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAF: private helper mirroring the runner New-Stale -Touch switch
 begin
   Result.Dir:= TT3s5.Tree(pFx, 'circular-demo', pTag, True);
   Result.Db:= pFx.P(pTag + '.sqlite');
@@ -108,7 +108,7 @@ begin
     if J is not TJSONObject then
       Exit;
     var Rb: TJSONValue:= TJSONObject(J).GetValue('reindex_before');
-    Result.HasReindex:= Rb <> nil;
+    Result.HasReindex:= Assigned(Rb);
     if Rb is TJSONObject then
       Result.ReindexOk:= (TJSONObject(Rb).GetValue<string>('status', '') = 'ok') and (TJSONObject(Rb).GetValue<Integer>('files', 0) >= 1);
     var Cs: TJSONValue:= TJSONObject(J).GetValue('cycles');
@@ -168,7 +168,7 @@ begin
       var F: string:= TPath.Combine(D, 'reindex-before.log');
       if TFile.Exists(F) and TFile.ReadAllText(F).ToLower.Contains(Leaf.ToLower) then
         begin
-          Left:= Left + D + ', ';
+          Left:= Left + D + ', ';  // dl:ok concat-in-loop@1051 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
           TDirectory.Delete(D, True);
         end;
     end;

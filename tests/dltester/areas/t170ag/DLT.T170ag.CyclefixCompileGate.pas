@@ -57,7 +57,7 @@ uses
   DLT.WorkDir,
   DLT.T4e.Dcc,
   DLT.T4e6.Common,
-  DLT.T170ag.Common;
+  DLT.T170ag.Common;  // dl:unit DLT.T170ag.Common accepted
 
 const
   BUILD_TIMEOUT = '1800';
@@ -91,7 +91,7 @@ type
   end;
 
   /// <summary>The runner script: owns the fixture, the library copy decision and the parsed JSON.</summary>
-  TGateScript = class
+  TGateScript = class  // dl:ok high-response@5d61 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: one helper class per ported runner script calls many engine entry points by design
   strict private
     FFx: TT4e6Fx;
     FRec: TC4Rec;
@@ -157,9 +157,7 @@ begin
   if not Assigned(pJ) then Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
   if Assigned(V) and (V is not TJSONNull) then
-  begin
     Result:= V.Value;
-  end;
 end;
 
 function JNum(pJ: TJSONValue; const pPath: string): Double;
@@ -175,9 +173,7 @@ begin
   if not Assigned(pJ) then Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
   if V is TJSONArray then
-  begin
     Result:= TJSONArray(V).Count;
-  end;
 end;
 
 function JText(pJ: TJSONValue; const pPath: string): string;
@@ -186,18 +182,14 @@ begin
   if not Assigned(pJ) then Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
   if Assigned(V) then
-  begin
     Result:= V.ToJSON;
-  end;
 end;
 
 function ToArr(const pA: array of string): TArray<string>;
 begin
   SetLength(Result, Length(pA));
   for var K: Integer:= 0 to High(pA) do
-  begin
     Result[K]:= pA[K];
-  end;
 end;
 
 function Cut(const pText: string): string;
@@ -250,9 +242,7 @@ begin
   for var F: string in TDirectory.GetFiles(pFrom) do
   begin
     if MatchText(TPath.GetExtension(F), ['.pas', '.dpr', '.dproj']) then
-    begin
       TFile.Copy(F, TPath.Combine(pTo, TPath.GetFileName(F)), True);
-    end;
   end;
 end;
 
@@ -263,9 +253,7 @@ begin
     for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
     begin
       if MatchText(TPath.GetExtension(F), ['.pas', '.dpr', '.dproj']) then
-      begin
         L.Add(F);
-      end;
     end;
     L.Sort(TComparer<string>.Construct(
       function(const pA, pB: string): Integer
@@ -275,9 +263,7 @@ begin
     var Parts: TArray<string>:= nil;
     SetLength(Parts, L.Count);
     for var K: Integer:= 0 to L.Count - 1 do
-    begin
       Parts[K]:= TPath.GetFileName(L[K]) + '=' + THashSHA2.GetHashStringFromFile(L[K]);
-    end;
     Result:= string.Join(';', Parts);
   finally
     L.Free;
@@ -288,9 +274,7 @@ class procedure TGateScript.ReplaceText(const pPath, pFrom, pTo: string);
 begin
   var T: string:= TFile.ReadAllText(pPath, TEncoding.ASCII);
   if not T.Contains(pFrom) then
-  begin
     raise EAgFixture.Create('patch anchor not found in ' + pPath + ': ' + pFrom);
-  end;
   TFile.WriteAllText(pPath, T.Replace(pFrom, pTo), TEncoding.ASCII);
 end;
 
@@ -300,9 +284,7 @@ begin
   if not TFile.Exists(pPath) then Exit;
   var Lines: TArray<string>:= TFile.ReadAllLines(pPath);
   if pNo <= Length(Lines) then
-  begin
     Result:= Lines[pNo - 1];
-  end;
 end;
 
 function TGateScript.NewDemo(const pTag, pRoot: string; pDirty: Boolean): TDemo;  // dl:ok boolean-flag-parameter@4c08 -- REVIEWED 2026-12-22 PS24-03: mirrors the runner New-Demo -Patch (the one dirty demo) check for check
@@ -310,9 +292,7 @@ begin
   Result.Proj:= TPath.Combine(pRoot, pTag + '-proj');
   CopyTree(Demo, Result.Proj);
   if pDirty then
-  begin
     ReplaceText(TPath.Combine(Result.Proj, 'DemoConfig.pas'), 'unit DemoConfig;', 'unit DemoConfigX;');
-  end;
   Result.Db:= TPath.Combine(pRoot, pTag + '.sqlite');
   Result.Dproj:= TPath.Combine(Result.Proj, 'CircularDemo.dproj');
   FFx.IndexProject(Result.Dproj, Result.Db);
@@ -323,22 +303,16 @@ begin
   var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', BUILD_TIMEOUT, '--project', pD.Dproj, '--db', pD.Db, '--library-db', FLib];
   A:= A + ToArr(pExtra);
   if pJson then
-  begin
     A:= A + ['--format', 'json'];
-  end;
   { env vars set for the call only (the runner's Set-Item Env: / Remove-Item); the spawned engine inherits them }
   for var E: string in pEnv do
-  begin
     SetEnvironmentVariable(PChar(E.Split(['='])[0]), PChar(E.Substring(E.IndexOf('=') + 1)));
-  end;
   var R: TDLProcResult;
   try
     R:= TT4eDcc.GatedRun(TDLPaths.EngineExe, A, FFx.Work);
   finally
     for var E: string in pEnv do
-    begin
       SetEnvironmentVariable(PChar(E.Split(['='])[0]), nil);
-    end;
   end;
   Result.Code:= R.ExitCode;
   Result.Out:= R.StdOut;
@@ -349,13 +323,9 @@ begin
     var P: Integer:= Result.Out.IndexOf('{');
     var Q: Integer:= Result.Out.LastIndexOf('}');
     if (P >= 0) and (Q > P) then
-    begin
       Result.J:= TJSONObject.ParseJSONValue(Result.Out.Substring(P, Q - P + 1));
-    end;
     if Assigned(Result.J) then
-    begin
       FJson.Add(Result.J);
-    end;
   end;
 end;
 
@@ -366,9 +336,7 @@ begin
   if TDirectory.Exists(pShadow) then
   begin
     for var F: string in TDirectory.GetFiles(pShadow) do
-    begin
       TFile.Copy(F, TPath.Combine(Result, TPath.GetFileName(F)), True);
-    end;
   end;
 end;
 
@@ -438,7 +406,7 @@ begin
   Check('d1: stderr announces the probe', R.Err.Contains('TEST REPAIR PROBE active'), R.Err);
   Check('d1: exactly one repair', JCount(R.J, 'cycles[0].repairs') = 1, R.Out);
   Check('d1: repairs[0] = {E2015, DemoUIConnect.pas, 57, cast}', SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2015') and
-    JStr(R.J, 'cycles[0].repairs[0].file').ToLower.EndsWith('demouiconnect.pas') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_CAST) and
+    JStr(R.J, 'cycles[0].repairs[0].file').ToLower.EndsWith('demouiconnect.pas') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_CAST) and  // dl:ok float-equality-comparison@111a -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: an integer JSON field or a file stamp read back unchanged; exact equality is the assertion
     RxI(JStr(R.J, 'cycles[0].repairs[0].action'), 'TComponent'), JText(R.J, 'cycles[0].repairs'));
   var Ln: string:= LineOf(TPath.Combine(Tr, 'DemoUIConnect.pas'), LINE_CAST);
   Check('d1: line 57 rewritten through TComponent', SameText(Ln, L57_CAST), Ln);
@@ -451,7 +419,7 @@ begin
   Cn:= Canned('d2', ['DemoUIConnect.pas(49): error E2003: Undeclared identifier: ''IDemoGagePortSurface'' [C:\x\CircularDemo.dproj]']);
   R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('d2-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr + '|' + Cn]);
   Check('d2: repairs[0] = {E2003, DemoUIConnect.pas, 49, uses}', (JCount(R.J, 'cycles[0].repairs') = 1) and
-    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2003') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_USES) and
+    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2003') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_USES) and  // dl:ok float-equality-comparison@f09e -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: an integer JSON field or a file stamp read back unchanged; exact equality is the assertion
     RxI(JStr(R.J, 'cycles[0].repairs[0].action'), 'DemoGagePort\.Untangle'), JText(R.J, 'cycles[0].repairs'));
   var Txt: string:= TFile.ReadAllText(TPath.Combine(Tr, 'DemoUIConnect.pas'));
   var At: Integer:= Txt.IndexOf(#13#10'implementation'#13#10);
@@ -470,7 +438,7 @@ begin
     'CircularDemo.dpr(36): error F2063: Could not compile used unit ''DemoBlueprint.ViewModel.pas'' [C:\x\CircularDemo.dproj]']);
   R:= RunFix(pD, ['--unit', 'demoblueprint', '--no-compile', '--shadow-out', FFx.P('d3-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr + '|' + Cn]);
   Check('d3: repairs[0] = {E2010, DemoBlueprint.ViewModel.pas, 81, pointer type}', (JCount(R.J, 'cycles[0].repairs') = 1) and
-    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2010') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_PTR_USE) and
+    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2010') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_PTR_USE) and  // dl:ok float-equality-comparison@d5a6 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: an integer JSON field or a file stamp read back unchanged; exact equality is the assertion
     JStr(R.J, 'cycles[0].repairs[0].file').ToLower.EndsWith('demoblueprint.viewmodel.pas') and
     RxI(JStr(R.J, 'cycles[0].repairs[0].action'), 'TDemoBlueprintViewModelCreatePtr'), JText(R.J, 'cycles[0].repairs'));
   Ln:= LineOf(TPath.Combine(Tr, 'DemoBlueprint.Interfaces.pas'), LINE_PTR);
@@ -502,7 +470,7 @@ begin
     Check(P[0] + ': real dcc: compile.status = ok after the repair', SameText(JStr(R.J, 'cycles[0].compile.status'), 'ok'),
       JText(R.J, 'cycles[0].compile'));
     Check(P[0] + ': repairs[0].code = ' + P[3] + ', two builds', (JCount(R.J, 'cycles[0].repairs') >= 1) and
-      SameText(JStr(R.J, 'cycles[0].repairs[0].code'), P[3]) and (JNum(R.J, 'cycles[0].compile.builds') = 2), JText(R.J, 'cycles[0]'));
+      SameText(JStr(R.J, 'cycles[0].repairs[0].code'), P[3]) and (JNum(R.J, 'cycles[0].compile.builds') = 2), JText(R.J, 'cycles[0]'));  // dl:ok float-equality-comparison@1a78 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: an integer JSON field or a file stamp read back unchanged; exact equality is the assertion
     Check(P[0] + ': the after build is timed', JNum(R.J, 'cycles[0].compile.seconds') > 0);
   end;
   // CONTROL: a break no repair covers -> one build, error, no repair
@@ -512,7 +480,7 @@ begin
   ReplaceText(TPath.Combine(Tr, 'DemoUIConnect.pas'), '  if not Supports(Sender, IDemoGagePortSurface) then', '  if not Supports(Sender, IDemoGagePortSurface) the');
   R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('e3-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr]);
   Check('e3 control: status error, one build, no repair', SameText(JStr(R.J, 'cycles[0].compile.status'), 'error') and
-    (JNum(R.J, 'cycles[0].compile.builds') = 1) and (JCount(R.J, 'cycles[0].repairs') = 0), JText(R.J, 'cycles[0]'));
+    (JNum(R.J, 'cycles[0].compile.builds') = 1) and (JCount(R.J, 'cycles[0].repairs') = 0), JText(R.J, 'cycles[0]'));  // dl:ok float-equality-comparison@9df3 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: an integer JSON field or a file stamp read back unchanged; exact equality is the assertion
   Check('e3 control: compile.errors carry {file,line,code,message}', (JCount(R.J, 'cycles[0].compile.errors') >= 1) and
     RxI(JStr(R.J, 'cycles[0].compile.errors[0].code'), '^[EF]\d{4}$') and (JNum(R.J, 'cycles[0].compile.errors[0].line') > 0),
     JText(R.J, 'cycles[0].compile'));
@@ -534,9 +502,7 @@ begin
     // the probe is ignored for a tree outside TEMP (its POSITIVE control is d1: same lines, tree under TEMP)
     var Src: string:= TPath.Combine(FFx.P('e1-shadow'), 'DemoUIConnect.pas');
     if TFile.Exists(Src) then
-    begin
       TFile.Copy(Src, TPath.Combine(O.Proj, 'DemoUIConnect.pas'), True);
-    end;
     var HO: string:= SrcHash(O.Proj);
     var Cn: string:= Canned('f', ['DemoUIConnect.pas(57): error E2015: Operator not applicable to this operand type']);
     R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('f-shadow2')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + O.Proj + '|' + Cn]);
@@ -544,9 +510,7 @@ begin
       (JCount(R.J, 'cycles[0].repairs') = 0) and SameStr(SrcHash(O.Proj), HO), R.Err);
   finally
     if TDirectory.Exists(OutRoot) then
-    begin
       TDirectory.Delete(OutRoot, True);
-    end;
   end;
 end;
 
@@ -568,17 +532,11 @@ begin
   FSkip:= '';
   var Lib: string:= GetEnvironmentVariable('DLTESTER_AG_LIBRARY_DB');
   if not TT4eDcc.Available then
-  begin
-    FSkip:= 'SKIP: no rsvars.bat -- the compile gate needs dcc';
-  end
+    FSkip:= 'SKIP: no rsvars.bat -- the compile gate needs dcc'
   else if (Lib = '') and not TFile.Exists(AG_LIBRARY_WIN64) then
-  begin
     FSkip:= 'SKIP: no platform library to copy (' + AG_LIBRARY_WIN64 + ')';
-  end;
   if FSkip <> '' then
-  begin
     Exit;
-  end;
   var S: TGateScript:= TGateScript.Create(FRec, Lib);
   try
     S.Execute;
@@ -595,9 +553,7 @@ end;
 procedure TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck(const pId: string);
 begin
   if FSkip <> '' then
-  begin
     Assert.Pass(FSkip);
-  end;
   FRec.AssertCheck(pId);
 end;
 

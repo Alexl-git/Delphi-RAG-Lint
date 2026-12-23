@@ -125,7 +125,7 @@ function Join(const pItems: TArray<string>; const pSep: string): string;
 begin
   Result:= '';
   for var X: string in pItems do
-    Result:= Result + (if Result = '' then '' else pSep) + X;  // dl:ok concat-in-loop@79db -- test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
+    Result:= Result + (if Result = '' then '' else pSep) + X;  // dl:ok concat-in-loop@79db -- REVIEWED 2026-12-23 LINTSWEEP24: test code: loop bounded by a handful of fixture lines/files, quadratic cost irrelevant
 end;
 
 /// <summary>The PowerShell prelude of every child: stop on error, dot-source the lib, define O (print KEY TAB value).</summary>
@@ -200,7 +200,7 @@ begin
   var Live: TDLProcResult:= PsfRunCommand(LiveCommand(Lib, Repo));
   var M: TDictionary<string, string>:= ParseKv(Live.Both);
   try
-    var Why: string:= Format('child exit %d: %s', [Live.ExitCode, Copy(Live.Both, 1, 300)]);  // dl:ok large-magic-number@63e0 -- test code: size/timeout literal used once in this check, a named constant adds nothing
+    var Why: string:= Format('child exit %d: %s', [Live.ExitCode, Copy(Live.Both, 1, 300)]);  // dl:ok large-magic-number@63e0 -- REVIEWED 2026-12-23 LINTSWEEP24: test code: size/timeout literal used once in this check, a named constant adds nothing
     FRec.Add(ID_PV, (Kv(M, 'pv') = 'query zz-planted-verb') or (Kv(M, 'pv') = 'zz-planted-verb query'), Kv(M, 'pv') + ' ' + Why);
     FRec.Add(ID_CK, (Kv(M, 'ck1') = 'uses & dependencies') and (Kv(M, 'ck2') = 'who calls this routine')
       and (Kv(M, 'ck3') = 'call graph (butterfly'), Kv(M, 'ck1') + ' | ' + Kv(M, 'ck2') + ' | ' + Kv(M, 'ck3'));
@@ -265,7 +265,7 @@ begin
   TDirectory.CreateDirectory(TPath.GetDirectoryName(PlugDb));
   TDLProcess.Run(Engine, ['index', '--project', TPath.Combine(pRepo, 'src\delphi-plugin\dclDragLintWizard.dproj'), '--db', PlugDb]);
   var Dump: TDLProcResult:= TDLProcess.Run(Fg, ['dump-live', '--repo', pRepo, '--engine', Engine]);
-  var First3: string:= Copy(Dump.Both, 1, 200);  // dl:ok large-magic-number@cf4e -- test code: size/timeout literal used once in this check, a named constant adds nothing
+  var First3: string:= Copy(Dump.Both, 1, 200);  // dl:ok large-magic-number@cf4e -- REVIEWED 2026-12-23 LINTSWEEP24: test code: size/timeout literal used once in this check, a named constant adds nothing
   FRec.Add(ID_DUMP, Dump.ExitCode = 0, First3);
   var PortVerbs: TArray<string>:= LinesOf(Dump.Both, 'verb');
   var PortCaps: TArray<string>:= LinesOf(Dump.Both, 'caption');

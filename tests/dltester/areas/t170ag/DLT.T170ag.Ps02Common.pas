@@ -67,7 +67,7 @@ uses
   DLT.Paths,
   DLT.T4e.Dcc,
   DLT.T2c4.Common,
-  DLT.T170ag.Common;
+  DLT.T170ag.Common;  // dl:unit DLT.T170ag.Common accepted
 
 class function TPs02.LibDb: string;
 begin

@@ -125,11 +125,11 @@ begin
         begin
           var Nm: string:= '';
           var M: TMatch;
-          if (F[1] = 'repo-field-unused') and TRegEx.Match(F[6], '^(\S+) is in').Success then
-            Nm:= TRegEx.Match(F[6], '^(\S+) is in').Groups[1].Value
+          if (F[1] = 'repo-field-unused') and TRegEx.Match(F[6], '^(\S+) is in').Success then  // dl:ok regex-created-in-loop@da88 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
+            Nm:= TRegEx.Match(F[6], '^(\S+) is in').Groups[1].Value  // dl:ok regex-created-in-loop@0fe2 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
           else
           begin
-            M:= TRegEx.Match(F[6], 'constraint (\S+) of');
+            M:= TRegEx.Match(F[6], 'constraint (\S+) of');  // dl:ok regex-created-in-loop@54ae -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
             if M.Success then
               Nm:= M.Groups[1].Value;
           end;
@@ -139,16 +139,16 @@ begin
         begin
           var Comp: string:= '';
           var Prop: string:= '';
-          if TRegEx.IsMatch(Dfm[Line - 1], '^\s*object (\w+):') then
-            Comp:= TRegEx.Match(Dfm[Line - 1], '^\s*object (\w+):').Groups[1].Value
+          if TRegEx.IsMatch(Dfm[Line - 1], '^\s*object (\w+):') then  // dl:ok regex-created-in-loop@4149 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
+            Comp:= TRegEx.Match(Dfm[Line - 1], '^\s*object (\w+):').Groups[1].Value  // dl:ok regex-created-in-loop@da61 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
           else
           begin
-            if TRegEx.IsMatch(Dfm[Line - 1], '^\s*([\w.]+) =') then
-              Prop:= TRegEx.Match(Dfm[Line - 1], '^\s*([\w.]+) =').Groups[1].Value;
+            if TRegEx.IsMatch(Dfm[Line - 1], '^\s*([\w.]+) =') then  // dl:ok regex-created-in-loop@eb27 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
+              Prop:= TRegEx.Match(Dfm[Line - 1], '^\s*([\w.]+) =').Groups[1].Value;  // dl:ok regex-created-in-loop@35e2 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
             for var K: Integer:= Line - 1 downto 0 do
-              if TRegEx.IsMatch(Dfm[K], '^\s*object (\w+):') then
+              if TRegEx.IsMatch(Dfm[K], '^\s*object (\w+):') then  // dl:ok regex-created-in-loop@e555 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
               begin
-                Comp:= TRegEx.Match(Dfm[K], '^\s*object (\w+):').Groups[1].Value;
+                Comp:= TRegEx.Match(Dfm[K], '^\s*object (\w+):').Groups[1].Value;  // dl:ok regex-created-in-loop@c087 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
                 Break;
               end;
           end;
@@ -205,9 +205,9 @@ procedure Run(pSeq: TT4e2Seq; const pWork: string);
 begin
   if not pSeq.Add(TDLPaths.EngineExe <> '', 'no engine', True) then
     Exit;
-  var Rules: string:= TDLPaths.Repo('tests\V165RepoExt2Tests.exe');
+  var RulesExe: string:= TDLPaths.Repo('tests\V165RepoExt2Tests.exe');
   var Facts: string:= TDLPaths.Repo('tests\V164RepoFactsTests.exe');
-  if not TT4e2.Build(pSeq, 'build\_build_v165_repoext2_tests_local.bat', [], '\[dcc\w*\] Error|: error |Fatal: ', Rules) then
+  if not TT4e2.Build(pSeq, 'build\_build_v165_repoext2_tests_local.bat', [], '\[dcc\w*\] Error|: error |Fatal: ', RulesExe) then
     Exit;
   if not TT4e2.Build(pSeq, 'build\_build_v164_repofacts_tests_local.bat', [], '\[dcc\w*\] Error|: error |Fatal: ', Facts) then
     Exit;
@@ -215,15 +215,15 @@ begin
   var Want: TArray<string>:= Expected;
   var C: TCase:= NewCase(pWork, 't', True, '', Facts);
   pSeq.Add(C.Rc = 0, C.Summary);
-  var All: TArray<string>:= Found(C, Rules, [], pWork);
+  var All: TArray<string>:= Found(C, RulesExe, [], pWork);
   pSeq.Add(SameSet(All, Want), 'got [' + string.Join(' ; ', All) + ']');
   var CE: TCase:= NewCase(pWork, 'p1', True, 'DL_EXCEPTIONS', Facts);
-  var PE: TArray<string>:= Found(CE, Rules, [], pWork);
+  var PE: TArray<string>:= Found(CE, RulesExe, [], pWork);
   pSeq.Add(SameSet(PE, Want + ['repo-key-field-drift|qryExc|UpdateOptions.KeyFields',
     'repo-constraint-without-message|qryOrd|' + UPD_TABLE]), 'got [' + string.Join(' ; ', PE) + ']');
   for var R: string in RULES do
   begin
-    var PN: TArray<string>:= Found(C, Rules, ['--rule', R], pWork);
+    var PN: TArray<string>:= Found(C, RulesExe, ['--rule', R], pWork);
     var Sub: TArray<string>:= [];
     for var W: string in Want do
       if W.StartsWith(R + '|') then
@@ -231,7 +231,7 @@ begin
     pSeq.Add(SameSet(PN, Sub), 'got [' + string.Join(' ; ', PN) + ']');
   end;
   var CN: TCase:= NewCase(pWork, 'p4', False, '', Facts);
-  var PNR: TArray<string>:= Found(CN, Rules, [], pWork);
+  var PNR: TArray<string>:= Found(CN, RulesExe, [], pWork);
   pSeq.Add(Length(PNR) = 0, 'got [' + string.Join(' ; ', PNR) + ']');
 end;
 

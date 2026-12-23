@@ -120,7 +120,7 @@ begin
   Result:= TRegEx.IsMatch(pText, '\d+ passed, 0 failed');
 end;
 
-class function TPs2408.RunNamed(pRec: TC4Rec; const pBuildId: string; const pNames: array of string; const pExitId, pDpr, pTag, pSwitches, pMark: string): Boolean;
+class function TPs2408.RunNamed(pRec: TC4Rec; const pBuildId: string; const pNames: array of string; const pExitId, pDpr, pTag, pSwitches, pMark: string): Boolean;  // dl:ok too-many-parameters@43ee -- REVIEWED 2026-12-23 LINTSWEEP24: test helper: the parameters are the runner command-line fields one to one
 begin
   var Fx: TT4e7Fx:= TT4e7Fx.Create(pTag);
   try

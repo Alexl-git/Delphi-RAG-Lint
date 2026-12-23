@@ -36,7 +36,6 @@ uses
   System.JSON,
   System.Classes,
   System.Generics.Collections,
-  System.Generics.Defaults,
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
@@ -52,7 +51,7 @@ const
     'the known-drift file is well formed',
     'PARAMARRAY GOLDEN: no unlisted drift and no stale known-drift entry');
 
-  CORPUS = 'C:\Projects\Loader2019'; // dl:ok hardcoded-absolute-path@7c11 -- REVIEWED 2026-12-22 PS24-04: the runner's own default -Corpus (read-only source copy)
+  CORPUS = 'C:\Projects\Loader2019';  // dl:ok hardcoded-absolute-path@921f -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-04: the runner's own default -Corpus (read-only source copy)
   PROGRESS_FORM = 'frmLoader2019_Main';
   ENGINE_TIMEOUT_MS = 900000;
 
@@ -64,10 +63,10 @@ begin
     var T: string:= L.Trim;
     if T.StartsWith('//') or T.StartsWith('{') then
       Continue;
-    var M: TMatch:= TRegEx.Match(T, '\.Params\[\s*(par\w+)\s*\]\.(As\w+)\[I\]\s*:=\s*(.*)$');
+    var M: TMatch:= TRegEx.Match(T, '\.Params\[\s*(par\w+)\s*\]\.(As\w+)\[I\]\s*:=\s*(.*)$');  // dl:ok regex-created-in-loop@d51e -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
     if not M.Success then
       Continue;
-    var F: TMatch:= TRegEx.Match(M.Groups[3].Value, '\b(tbl\w+)\s*\.\s*As\w+');
+    var F: TMatch:= TRegEx.Match(M.Groups[3].Value, '\b(tbl\w+)\s*\.\s*As\w+');  // dl:ok regex-created-in-loop@ae62 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
     var Fld: string:= '';
     if F.Success then
       Fld:= F.Groups[1].Value.ToLower;
@@ -115,9 +114,9 @@ begin
   try
     for var Line: string in TFile.ReadAllLines(pFile) do
     begin
-      if TRegEx.IsMatch(Line, '^\s*(#|$)') then
+      if TRegEx.IsMatch(Line, '^\s*(#|$)') then  // dl:ok regex-created-in-loop@f6f9 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
         Continue;
-      var M: TMatch:= TRegEx.Match(Line, '^(?:@(?<kind>\w+)\s+)?(?<key>\S+)(?:\s+(?<reason>\S.*?))?\s*$');
+      var M: TMatch:= TRegEx.Match(Line, '^(?:@(?<kind>\w+)\s+)?(?<key>\S+)(?:\s+(?<reason>\S.*?))?\s*$');  // dl:ok regex-created-in-loop@a7a3 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
       if not M.Success then
       begin
         Inc(pErrors);
@@ -188,10 +187,10 @@ begin
       A.Add(S.ToUpper);
     for var S: string in A do
       if not L.Contains(S) then
-        pNew:= pNew + ' ' + S;
+        pNew:= pNew + ' ' + S;  // dl:ok concat-in-loop@c98b -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
     for var S: string in L do
       if not A.Contains(S) then
-        pStale:= pStale + ' ' + S;
+        pStale:= pStale + ' ' + S;  // dl:ok concat-in-loop@3d38 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
   finally
     A.Free;
     L.Free;
@@ -199,19 +198,19 @@ begin
   Result:= (pNew = '') and (pStale = '');
 end;
 
-procedure Run(pSeq: TT4e3Seq; const pWork: string);
+procedure Run(pSeq: TT4e3Seq; const pWork: string);  // dl:ok too-many-exit-points@9270 -- REVIEWED 2026-12-23 LINTSWEEP24: test runner routine: each Exit is a fatal prerequisite bail-out, as the runner returned after a failed check
 begin
   var Exe: string:= TDLPaths.EngineExe;
   if not pSeq.Add((Exe <> '') and TFile.Exists(Exe), 'exe not found: ' + Exe, True) then
     Exit;
   if not pSeq.Add(TFile.Exists(TPath.Combine(CORPUS, 'Loader2019.dproj')), 'corpus not found: ' + CORPUS, True) then
     Exit;
-  var Copy: string:= TPath.Combine(pWork, 'corpus');
-  TDirectory.CreateDirectory(Copy);
+  var CorpusCopy: string:= TPath.Combine(pWork, 'corpus');
+  TDirectory.CreateDirectory(CorpusCopy);
   for var Pat: string in ['*.pas', '*.dfm', '*.dproj', '*.dpr'] do
     for var F: string in TDirectory.GetFiles(CORPUS, Pat) do
-      TFile.Copy(F, TPath.Combine(Copy, TPath.GetFileName(F)), True);
-  var R: TDLProcResult:= TDLProcess.Run(Exe, ['repo', 'gen-param-array', '--project', TPath.Combine(Copy, 'Loader2019.dproj'), '--all', '--plan',
+      TFile.Copy(F, TPath.Combine(CorpusCopy, TPath.GetFileName(F)), True);
+  var R: TDLProcResult:= TDLProcess.Run(Exe, ['repo', 'gen-param-array', '--project', TPath.Combine(CorpusCopy, 'Loader2019.dproj'), '--all', '--plan',
     '--json', '--progress-form', PROGRESS_FORM], pWork, ENGINE_TIMEOUT_MS);
   var JsonLine: string:= '';
   for var L: string in SplitLines(R.StdOut) do
@@ -224,7 +223,7 @@ begin
     var Units: TJSONArray:= nil;
     if J is TJSONObject then
       Units:= TJSONObject(J).GetValue('units') as TJSONArray;
-    if not pSeq.Add(Units <> nil, 'no JSON from the verb (exit ' + IntToStr(R.ExitCode) + '): ' + R.StdErr, True) then
+    if not pSeq.Add(Assigned(Units), 'no JSON from the verb (exit ' + IntToStr(R.ExitCode) + '): ' + R.StdErr, True) then
       Exit;
     var DriftFile: string:= TDLPaths.Repo('tests\fieldrepo\paramarray-golden-known-drift.txt');
     if not pSeq.Add(TFile.Exists(DriftFile), 'known-drift file missing: ' + DriftFile, True) then
@@ -238,7 +237,7 @@ begin
     if not pSeq.Add(Errs = 0, 'the known-drift file is malformed (' + IntToStr(Errs) + ' bad lines)', True) then
       Exit;
     var Same, NotGen: Integer;
-    var Actual: TArray<string>:= DriftKeys(Units, Copy, Same, NotGen);
+    var Actual: TArray<string>:= DriftKeys(Units, CorpusCopy, Same, NotGen);
     var NewD, Stale: string;
     var Ok: Boolean:= Gate(Listed, Actual, NewD, Stale);
     pSeq.Add(Ok, Format('unlisted drift:%s; stale known-drift entries:%s (%d same, %d known drift, %d not generated)', [NewD, Stale, Same, Length(Actual), NotGen]));

@@ -46,11 +46,11 @@ uses
   DLT.T4bs1.CyclefixApply;
 
 const
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 LINTSWEEP24: the runner own default path (RAD Studio 37.0 / platform library), read-only; an env override exists where the runner had one
   SRC_EXT: array[0..2] of string = ('.pas', '.dpr', '.dproj');
 
 var
-  GParkName: string;  // dl:ok mutable-global-variable@c001 -- REVIEWED 2026-12-22 PS24-01: unique image name of the parked-ping copy, set once per fixture run
+  GParkName: string;
 
 /// <summary>Number of live processes whose image is the parked-ping copy.</summary>
 function ParkedCount: Integer;
@@ -108,12 +108,12 @@ end;
 /// <returns>True when the condition held within the budget.</returns>
 function WaitFor(const pCond: TFunc<Boolean>; pSeconds: Integer): Boolean;
 begin
-  var Stop: UInt64:= GetTickCount64 + UInt64(pSeconds) * 1000;  // dl:ok magic-literal@c002 -- REVIEWED 2026-12-22 PS24-01: ms per second
+  var Stop: UInt64:= GetTickCount64 + UInt64(pSeconds) * 1000;  // dl:ok magic-literal@0308 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: ms per second
   while GetTickCount64 < Stop do
   begin
     if pCond() then
       Exit(True);
-    Sleep(250);  // dl:ok magic-literal@c003 -- REVIEWED 2026-12-22 PS24-01: poll interval copied from the runner Wait-For
+    Sleep(250);  // dl:ok magic-literal@72ce, large-magic-number@72ce -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: poll interval copied from the runner Wait-For; REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
   end;
   Result:= pCond();
 end;
@@ -125,7 +125,7 @@ end;
 /// <param name="pAfter">True: park only once a .BCK backup exists; False: park at once.</param>
 /// <param name="pFlag">Receives the flag file written when the bat parks.</param>
 /// <returns>The bat path.</returns>
-function NewFakeRsvars(pFx: TC4Fx; const pTag, pProj: string; pAfter: Boolean; out pFlag: string): string;  // dl:ok boolean-flag-parameter@c004 -- REVIEWED 2026-12-22 PS24-01: mirrors the runner New-FakeRsvars -When switch
+function NewFakeRsvars(pFx: TC4Fx; const pTag, pProj: string; pAfter: Boolean; out pFlag: string): string;  // dl:ok boolean-flag-parameter@ef3a -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: mirrors the runner New-FakeRsvars -When switch
 begin
   pFlag:= pFx.P(pTag + '-after-started.flag');
   Result:= pFx.P(pTag + '-rsvars.bat');
@@ -156,7 +156,7 @@ end;
 /// <returns>stdout and stderr.</returns>
 function StandDown(pFx: TC4Fx; const pDb: string): string;
 begin
-  Result:= TDLProcess.Run(TT3.Exe, ['shutdown', '--db', pDb, '--wait', '60'], pFx.Work, 120000).Both;  // dl:ok magic-literal@c005 -- REVIEWED 2026-12-22 PS24-01: runner value
+  Result:= TDLProcess.Run(TT3.Exe, ['shutdown', '--db', pDb, '--wait', '60'], pFx.Work, 120000).Both;  // dl:ok magic-literal@5b3e, large-magic-number@5b3e -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner value; REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
 end;
 
 procedure TDLT4bs1CyclefixCancelTest.SetupFixture;
@@ -180,7 +180,7 @@ begin
       var Flag: string;
       var Bat: string:= NewFakeRsvars(Fx, 'c', C.Proj, True, Flag);
       Run:= StartFix(Fx, Cf.LibraryPath, C, ['--unit', 'demogageport', '--apply', '--build-timeout', '600', '--rsvars', Bat], 'json');
-      var Pk: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(Flag) or not Run.Running end, 240);  // dl:ok magic-literal@c006 -- REVIEWED 2026-12-22 PS24-01: runner budget
+      var Pk: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(Flag) or not Run.Running end, 240);  // dl:ok magic-literal@ca98, large-magic-number@ca98 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner budget; REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
       FRec.Add('setup: the after-build parked (the run reached it)', Pk and TFile.Exists(Flag) and Run.Running, 'running=' + BoolToStr(Run.Running, True) + ' ' + Run.StdOutSoFar + Run.StdErrSoFar);
       var Bck: TArray<string>:= TCfa.Backups(C.Proj);
       var Changed: Integer:= 0;
@@ -191,15 +191,15 @@ begin
       var BckSha: TDictionary<string, string>:= TDictionary<string, string>.Create;
       try
         for var B: string in Bck do
-          BckSha.AddOrSetValue(TRegEx.Replace(TPath.GetFileName(B), '\.BCK\d+$', ''), TCfa.Sha(B));
+          BckSha.AddOrSetValue(TRegEx.Replace(TPath.GetFileName(B), '\.BCK\d+$', ''), TCfa.Sha(B));  // dl:ok regex-created-in-loop@9b15 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
         var Bad: string:= '';
         for var K: string in BckSha.Keys do
           if not SrcBefore.ContainsKey(K) or (BckSha[K] <> SrcBefore[K]) then
-            Bad:= Bad + K + ',';
+            Bad:= Bad + K + ',';  // dl:ok concat-in-loop@d4be -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
         FRec.Add('c2 every backup holds the pre-run bytes of its source', (BckSha.Count > 0) and (Bad = ''), 'mismatch: ' + Bad);
         var Sd: string:= StandDown(Fx, C.Db);
-        var Ex: Boolean:= WaitFor(function: Boolean begin Result:= not Run.Running end, 60);  // dl:ok magic-literal@c007 -- REVIEWED 2026-12-22 PS24-01: runner budget
-        var Secs: Int64:= Run.ElapsedMs div 1000;  // dl:ok magic-literal@c008 -- REVIEWED 2026-12-22 PS24-01: ms per second
+        var Ex: Boolean:= WaitFor(function: Boolean begin Result:= not Run.Running end, 60);  // dl:ok magic-literal@5a8e -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner budget
+        var Secs: Int64:= Run.ElapsedMs div 1000;  // dl:ok magic-literal@da2c -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: ms per second
         if not Ex then
           Run.Kill;
         var Text: string:= Run.StdOutSoFar;
@@ -208,7 +208,7 @@ begin
         var Differ: string:= '';
         for var K: string in BckSha.Keys do
           if not TFile.Exists(TPath.Combine(C.Proj, K)) or (TCfa.Sha(TPath.Combine(C.Proj, K)) <> BckSha[K]) then
-            Differ:= Differ + K + ',';
+            Differ:= Differ + K + ',';  // dl:ok concat-in-loop@80a6 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
         FRec.Add('c5 every source is byte-identical to its backup (as captured mid-run)', (BckSha.Count > 0) and (Differ = ''), 'differ: ' + Differ);
         FRec.Add('c6 the tree is byte-identical to before (no new leaf, no .BCK, no recovery.txt)', TCfa.TreeHash(C.Proj) = Before, TCfa.TreeHash(C.Proj));
         FRec.Add('c7 the parked build is gone (the engine killed its own build tree)', ParkedCount = 0, 'still alive: ' + IntToStr(ParkedCount));
@@ -226,10 +226,10 @@ begin
     var FlagCT: string;
     var BatCT: string:= NewFakeRsvars(Fx, 'ct', CT.Proj, True, FlagCT);
     Run:= StartFix(Fx, Cf.LibraryPath, CT, ['--unit', 'demogageport', '--apply', '--build-timeout', '600', '--rsvars', BatCT], 'text');
-    var PkCT: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(FlagCT) or not Run.Running end, 240);  // dl:ok magic-literal@c009 -- REVIEWED 2026-12-22 PS24-01: runner budget
+    var PkCT: Boolean:= WaitFor(function: Boolean begin Result:= TFile.Exists(FlagCT) or not Run.Running end, 240);  // dl:ok magic-literal@768b, large-magic-number@768b -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner budget; REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
     FRec.Add('setup: the text run reached the after-build', PkCT and TFile.Exists(FlagCT));
     StandDown(Fx, CT.Db);
-    if not WaitFor(function: Boolean begin Result:= not Run.Running end, 60) then  // dl:ok magic-literal@c010 -- REVIEWED 2026-12-22 PS24-01: runner budget
+    if not WaitFor(function: Boolean begin Result:= not Run.Running end, 60) then  // dl:ok magic-literal@d872 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner budget
       Run.Kill;
     var TextCT: string:= Run.StdOutSoFar;
     FRec.Add('c8 positive: the text says cancelled -- rolled back', TextCT.Contains('cancelled -- rolled back'), TextCT);
@@ -244,7 +244,7 @@ begin
     var FlagT: string;
     var BatT: string:= NewFakeRsvars(Fx, 't', T.Proj, False, FlagT);
     Run:= StartFix(Fx, Cf.LibraryPath, T, ['--unit', 'demogageport', '--apply', '--build-timeout', '3', '--rsvars', BatT], 'json');
-    var ExT: Boolean:= WaitFor(function: Boolean begin Result:= not Run.Running end, 60);  // dl:ok magic-literal@c011 -- REVIEWED 2026-12-22 PS24-01: runner budget
+    var ExT: Boolean:= WaitFor(function: Boolean begin Result:= not Run.Running end, 60);  // dl:ok magic-literal@4565 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner budget
     if not ExT then
       Run.Kill;
     var KindT: string:= '';
@@ -254,7 +254,7 @@ begin
     begin
       var Jt: TJSONValue:= TJSONObject.ParseJSONValue(OutT.Substring(Bx));
       try
-        if Jt <> nil then
+        if Assigned(Jt) then
           KindT:= (if Jt.FindValue('refusals[0].kind') is TJSONString then TJSONString(Jt.FindValue('refusals[0].kind')).Value else '');
       finally
         Jt.Free;
@@ -266,7 +266,7 @@ begin
     StopParked;
 
     // (v) a bad value
-    var V: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['cycles', '--fix', '--project', T.Dproj, '--db', T.Db, '--library-db', Cf.LibraryPath, '--build-timeout', '2m'], Fx.Work, 120000);  // dl:ok magic-literal@c012 -- REVIEWED 2026-12-22 PS24-01: runner value
+    var V: TDLProcResult:= TDLProcess.Run(TT3.Exe, ['cycles', '--fix', '--project', T.Dproj, '--db', T.Db, '--library-db', Cf.LibraryPath, '--build-timeout', '2m'], Fx.Work, 120000);  // dl:ok magic-literal@986a, large-magic-number@986a -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: runner value; REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
     FRec.Add('v1 exit 2 and the message names --build-timeout', (V.ExitCode = 2) and V.Both.Contains('--build-timeout'), 'exit=' + IntToStr(V.ExitCode) + ' ' + V.Both);
   finally
     StopParked;
