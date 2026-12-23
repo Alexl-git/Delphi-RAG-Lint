@@ -19,7 +19,8 @@ unit DRagLint.Storage.FileMembership;
 interface
 
 uses
-  FireDAC.Comp.Client
+  System.Generics.Collections { DBCONT24: the probe's one-load path index }
+  , FireDAC.Comp.Client
   ;
 
 const
@@ -419,12 +420,20 @@ type
   /// <remarks>The answers are exactly those of DbMembership (same SQL, same NOCASE and 8.3 retries, same
   /// dmUnknown on a rebuild in progress). A DB that cannot be opened answers dmUnknown for every file, with the
   /// open error as the reason. Not thread-safe: one owner thread. The caller frees it; the reader is closed there.
-  /// A long-lived probe sees the index as it was when its reader last read: for a directory run, not a daemon.</remarks>
+  /// A long-lived probe sees the index as it was when its reader last read: for a directory run, not a daemon.
+  /// DBCONT24: a byte-exact hit is still one indexed SELECT; the first MISS loads the files table once (paths, their
+  /// ASCII-folded form, and by ASCII-folded file name) and every later miss is answered from memory, with the same
+  /// rules as the SQL (SQLite NOCASE folds ASCII only; the 8.3 retry compares file names with SameText and canonical
+  /// long paths). Before, each miss ran a case-insensitive scan and a file-name LIKE scan of the whole table.</remarks>
   TDbMembershipProbe = class
-  strict private
+  private
     FDbPath   : string;
     FConn     : TFDConnection;
     FOpenError: string;
+    FLoaded   : Boolean;
+    FFolded   : THashSet<string>;
+    FByName   : TDictionary<string, TArray<string>>;
+    procedure LoadPaths(AConn: TFDConnection);
   public
     /// <summary>Remembers the path; opens nothing yet.</summary>
     /// <param name="ADbPath">Full path to a .sqlite index (may be missing: every answer is then dmUnknown).</param>
@@ -446,6 +455,12 @@ type
 /// in this process (LINTDIR2: the number a directory run is held to, one per DB).</summary>
 /// <returns>A monotonic count; thread-safe.</returns>
 function MembershipOpenCount: Integer;
+
+/// <summary>How many times a membership question went past the byte-exact lookup and had to scan the files table
+/// (the case-insensitive retry and the 8.3 / long-name retry), in this process (DBCONT24: the number a directory run
+/// of files an index does not hold is held to; one load per DB, not two scans per file).</summary>
+/// <returns>A monotonic count; thread-safe.</returns>
+function MembershipScanCount: Integer;
 
 implementation
 
@@ -796,6 +811,7 @@ const
   MEMBERSHIP_BUSY_TIMEOUT_MS = 2000; { a probe answers "no" sooner than a verb gives up }
 
 var
+  GMembershipScans: Integer = 0; { DBCONT24: files-table scans a miss paid (NOCASE retry, 8.3 retry) or one probe load }
   GMembershipOpens: Integer = 0; { process-wide interlocked counter of reader opens: the number a directory run is held to (LINTDIR2) }
 
 { B-23: True when schema_meta carries REBUILD_IN_PROGRESS_META_KEY = '1'. AQuery
@@ -829,10 +845,24 @@ begin
   SetString(Result, PChar(@Buf[0]), N);
 end;
 
+{ SQLite's NOCASE: ASCII letters fold, every other character is compared as is. }
+function AsciiFold(const AText: string): string;
+begin
+  Result:= AText;
+  for var I: Integer:= 1 to Length(Result) do
+  begin
+    if (Result[I] >= 'A') and (Result[I] <= 'Z') then
+    begin
+      Result[I]:= Char(Ord(Result[I]) + (Ord('a') - Ord('A')));
+    end;
+  end;
+end;
+
 { The probe behind DbMembership and TDbMembershipProbe. AShared = nil: opens, asks and closes its own connection
   (the one-shot DbMembership). AShared <> nil: asks on that connected reader and leaves it open (LINTDIR2: one open
   per DB for a whole lint <dir> run). }
-function MembershipCore(AShared: TFDConnection; const ADbPath, AFilePath: string; out AReason: string): TDbMembership;
+function MembershipCore(AShared: TFDConnection; const ADbPath, AFilePath: string; out AReason: string;
+  AProbe: TDbMembershipProbe = nil): TDbMembership;
 var
   Conn : TFDConnection;
   Q    : TFDQuery     ;
@@ -892,8 +922,14 @@ begin
           { Only on a miss, the case-insensitive retry -- for a differently-cased
             directory or file name. Bounded by the files table, which is
             per-project. }
-          if not Found then
+          if (not Found) and Assigned(AProbe) then
           begin
+            AProbe.LoadPaths(Conn);
+            Found:= AProbe.FFolded.Contains(AsciiFold(NP));
+          end
+          else if not Found then
+          begin
+            TInterlocked.Increment(GMembershipScans);
             Q.SQL.Text:= 'SELECT 1 FROM files WHERE path = :p COLLATE NOCASE LIMIT 1';
             Q.ParamByName('p').AsWideString:= NP;
             Q.Open;
@@ -907,9 +943,26 @@ begin
             mix it was given, and a lookup arrives in another. The rows with the
             same file name are compared by canonical LONG path -- the same rule
             as TSQLiteSymbolStore.FindFileIdByPath, which the flow store uses. }
-          if (not Found) and TFile.Exists(AFilePath) then
+          if (not Found) and Assigned(AProbe) and TFile.Exists(AFilePath) then
+          begin
+            var Names: TArray<string>;
+            if AProbe.FByName.TryGetValue(AsciiFold(ExtractFileName(NP)), Names) then
+            begin
+              var WantMem: string:= LongPathForLookup(NP);
+              for var CandMem: string in Names do
+              begin
+                if TFile.Exists(CandMem) and SameText(LongPathForLookup(CandMem), WantMem) then
+                begin
+                  Found:= True;
+                  Break;
+                end;
+              end;
+            end;
+          end
+          else if (not Found) and TFile.Exists(AFilePath) then
           begin
             Q.Close;
+            TInterlocked.Increment(GMembershipScans);
             var WantLong: string:= LongPathForLookup(NP);
             Q.SQL.Text:= 'SELECT path FROM files WHERE path LIKE :n ESCAPE ''!''';
             Q.ParamByName('n').AsString:= '%' +
@@ -967,6 +1020,42 @@ begin
   Result:= TInterlocked.CompareExchange(GMembershipOpens, 0, 0);
 end;
 
+function MembershipScanCount: Integer;
+begin
+  Result:= TInterlocked.CompareExchange(GMembershipScans, 0, 0);
+end;
+
+procedure TDbMembershipProbe.LoadPaths(AConn: TFDConnection);
+var
+  Q   : TFDQuery;
+  Path: string;
+  Key : string;
+  Old : TArray<string>;
+begin
+  if FLoaded then Exit;
+  TInterlocked.Increment(GMembershipScans);
+  FFolded:= THashSet<string>.Create;
+  FByName:= TDictionary<string, TArray<string>>.Create;
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= AConn;
+    Q.SQL.Text:= 'SELECT path FROM files';
+    Q.Open;
+    while not Q.Eof do
+    begin
+      Path:= Q.Fields[0].AsString;
+      FFolded.Add(AsciiFold(Path));
+      Key:= AsciiFold(ExtractFileName(Path));
+      FByName.TryGetValue(Key, Old);
+      FByName.AddOrSetValue(Key, Old + [Path]);
+      Q.Next;
+    end;
+  finally
+    Q.Free;
+  end;
+  FLoaded:= True;
+end; // procedure
+
 constructor TDbMembershipProbe.Create(const ADbPath: string);
 begin
   inherited Create;
@@ -975,6 +1064,8 @@ end;
 
 destructor TDbMembershipProbe.Destroy;
 begin
+  FByName.Free;
+  FFolded.Free;
   if FConn <> nil then
   begin
     FConn.Free; { Free closes the connection }
@@ -1006,7 +1097,7 @@ begin
     AReason:= FOpenError;
     Exit(dmUnknown);
   end;
-  Result:= MembershipCore(FConn, FDbPath, AFilePath, AReason);
+  Result:= MembershipCore(FConn, FDbPath, AFilePath, AReason, Self);
 end;
 
 function TDbMembershipProbe.Contains(const AFilePath: string): Boolean;
