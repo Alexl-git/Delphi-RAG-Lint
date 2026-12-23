@@ -21,6 +21,6 @@ overlap case-without-else L73: near rules silent (others: none)	runtime	1
 overlap manual-rounding L20: near rules silent (others: none)	runtime	1	
 overlap manual-rounding L25: near rules silent (others: none)	runtime	1	
 overlap kdf-low-iterations L33: near rules silent (others: none)	runtime	1	
-overlap kdf-low-iterations L34: near rules silent (others: large-magic-number)	runtime	1	
-overlap kdf-low-iterations L38: near rules silent (others: large-magic-number)	runtime	1	
+overlap kdf-low-iterations L34: near rules silent (others: none)	runtime	1	
+overlap kdf-low-iterations L38: near rules silent (others: none)	runtime	1	
 (77 checks)	runtime	1	

@@ -118,8 +118,8 @@ autotest__run_v167_RCG2_rules	overlap case-without-else L73: near rules silent (
 autotest__run_v167_RCG2_rules	overlap manual-rounding L20: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
 autotest__run_v167_RCG2_rules	overlap manual-rounding L25: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
 autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L33: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
-autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L34: near rules silent (others: large-magic-number)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
-autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L38: near rules silent (others: large-magic-number)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L34: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
+autotest__run_v167_RCG2_rules	overlap kdf-low-iterations L38: near rules silent (others: none)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
 autotest__run_v167_RCG2_rules	(77 checks)	TDLT4bs6Rcg2RulesTest.T1Rcg2RulesCheck	exe	check-for-check
 autotest__run_v167_RCG3_rules	fires <*> L<*>	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check
 autotest__run_v167_RCG3_rules	<*> silent elsewhere in <*> (<*> FIRE line(s))	TDLT4bs6Rcg3RulesTest.T1Rcg3RulesCheck	exe	check-for-check

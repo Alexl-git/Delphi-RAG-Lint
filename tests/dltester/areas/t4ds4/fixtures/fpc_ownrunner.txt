@@ -306,3 +306,4 @@ epsilon-too-small	tests\dltester\areas\v230regexeps23\DLT.V230regexeps23.Rules.p
 credential-compared-to-literal	tests\dltester\areas\v230pwdlit23\DLT.V230pwdlit23.Rules.pas
 label-accelerator-without-focuscontrol	tests\dltester\areas\v230labelfocus23\DLT.V230labelfocus23.Rules.pas
 for-reversed-bounds	tests\dltester\areas\v230forreverse23\DLT.V230forreverse23.Rules.pas
+fixed-array-counter-unchecked	tests\dltester\areas\v240idxevid24\DLT.V240idxevid24.Evidence.pas

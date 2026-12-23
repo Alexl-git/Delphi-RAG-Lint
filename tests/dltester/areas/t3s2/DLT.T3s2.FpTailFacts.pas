@@ -111,7 +111,10 @@ begin
       TDLProcess.Run(Old, ['index', Fx.P('src'), '--db', Db0, '--library-db', 'none'], Fx.P('src'), 600000);  // dl:ok large-magic-number@c2a0, magic-literal@c2a0 -- REVIEWED 2026-12-05 DTEST3: expected fixture line number or literal copied from the runner check
       // 2.0 UPGRADE20 (f750a3742): an index without a table a rule lane reads (a pre-1.63 DB has no symbol_extras) stops lint-all with
       // the older-index sentence and the index command, instead of the 1.63-1.70 degraded run (fact arm silent, .scm arm firing).
-      var R0: TDLProcResult:= TT3.Go(Fx, ['lint-all', '--db', Db0, '--library-db', 'none'], True);
+      // 2.4 PROFILECERT24 (0bbd41883): lint-all no longer does the lane work of a rule the run reports nothing for, and the
+      // default run's only lane that read a pre-1.63-missing table was the OFF rule variant-record-punning -- so the run
+      // enables it: the contract under test is that a lane which DOES read a missing table stops the run.
+      var R0: TDLProcResult:= TT3.Go(Fx, ['lint-all', '--db', Db0, '--library-db', 'none', '--enable', 'variant-record-punning'], True);
       FRec.Add(P0Id, (R0.ExitCode = 2) and R0.Both.Contains('this index was built by an older drag-lint'), 'exit=' + IntToStr(R0.ExitCode) + ' ' + R0.Both);  // dl:ok magic-literal -- REVIEWED 2026-12-20 v200: exit 2 = the documented stale-index refusal
     end;
   finally

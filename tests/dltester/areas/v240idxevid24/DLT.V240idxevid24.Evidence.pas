@@ -55,6 +55,9 @@ type
 
 implementation
 
+{ t4ds4 own-runner map: this unit asserts the rule fires on its TP lines }
+// positive-control: fixed-array-counter-unchecked
+
 uses
   System.SysUtils,
   DLT.WorkDir,

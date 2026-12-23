@@ -150,7 +150,8 @@ begin
     end;
     FRec.Add('X1.2 --caps --json: kind csv, 64-bit', (C = 0) and SameText(Kind, 'csv') and (Bits = BITNESS), T);
     TArray.Sort<string>(Caps, TIStringComparer.Ordinal);
-    FRec.Add('X1.3 --caps --json: caps of 8.3', SameText(string.Join(' ', Caps), 'blob-stream count-exact read truncate write-new'), string.Join(' ', Caps));
+    // 2.4 FIELDIMP24 (protocol dl-data 1 revision 2, spec 2026-12-22-field-import-excel-write-design.md): csv gains field-meta
+    FRec.Add('X1.3 --caps --json: caps of 8.3', SameText(string.Join(' ', Caps), 'blob-stream count-exact field-meta read truncate write-new'), string.Join(' ', Caps));
   finally
     H.Free;
   end;

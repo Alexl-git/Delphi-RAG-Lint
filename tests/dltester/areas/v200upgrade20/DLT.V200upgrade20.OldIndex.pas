@@ -144,7 +144,10 @@ end;
 
 procedure TDLV200Upgrade20Test.LintAllStopsWithSentence;
 begin
-  var R: TDLProcResult:= Run(['lint-all', '--db', Aged('la', False, True, 'DROP TABLE symbol_extras'), '--output', TPath.Combine(FWork, 'la.txt')]);
+  { 2.4 PROFILECERT24 (0bbd41883): lint-all skips the lane work of a rule the run reports nothing for; the lane that reads
+    symbol_extras is the OFF rule variant-record-punning, so the run enables it -- a lane that DOES read the missing table. }
+  var R: TDLProcResult:= Run(['lint-all', '--db', Aged('la', False, True, 'DROP TABLE symbol_extras'), '--enable', 'variant-record-punning',
+    '--output', TPath.Combine(FWork, 'la.txt')]);
   Assert.AreEqual(USAGE_EXIT, R.ExitCode, R.Both);
   Assert.IsTrue(TRegEx.IsMatch(R.Both, SENTENCE), R.Both);
   Assert.IsFalse(TRegEx.IsMatch(R.Both, SQL_LEAK + '|skipped for|lint-all: skip', [roIgnoreCase]), R.Both);
