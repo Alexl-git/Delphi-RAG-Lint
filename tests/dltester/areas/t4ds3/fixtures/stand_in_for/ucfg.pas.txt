@@ -1,0 +1,21 @@
+unit uCfg;
+
+{ QRULES24: used-before-assignment resolves a record method declared in the SAME unit without the store, so the
+  record lives here, in another unit: only the store (the real path, or --stand-in-for) knows R.Init is a method. }
+
+interface
+
+type
+  TCfgRec = record
+    Count: Integer;
+    procedure Init;
+  end;
+
+implementation
+
+procedure TCfgRec.Init;
+begin
+  Count:= 0;
+end;
+
+end.

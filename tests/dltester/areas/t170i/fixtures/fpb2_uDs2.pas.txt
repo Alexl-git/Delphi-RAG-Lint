@@ -23,14 +23,21 @@ type
 
 implementation
 
+{ FPFIX24-1 P2: the rule judges LOCAL datasets only (a field belongs to its owner), so both shapes use a local. }
 procedure THolder.FpPortActive;
+var
+  D: TFakeDest;
 begin
-  FDest.Active:= True;
+  D:= FDest;
+  D.Active:= True;
 end;
 
 procedure THolder.TpRealQueryActive;
+var
+  Q: TFDQuery;
 begin
-  FQry.Active:= True; // TP
+  Q:= FQry;
+  Q.Active:= True; // TP
 end;
 
 end.

@@ -1,7 +1,7 @@
 unit DLT.T4ds3.LintStandInFor;
 
 /// <summary>Twin of run_lint_stand_in_for.ps1: `lint &lt;snapshot&gt; --stand-in-for &lt;real&gt;` analyses the snapshot text but answers as the real file (store membership, file id, reported path): the findings equal the real file's byte for byte, no output or message names the snapshot or the materialised stand-in folder, a forward-slash run never writes to the real source file, and the per-process stand-in folder is removed at exit while a dead owner's is swept and a live one's is kept.</summary>
-/// <remarks>All 14 checks (1:1 by name; the runner's B8 own-directory check carries the child pid in its name, the twin has no pid, so it asserts that after the run no stand-in folder other than the planted live one remains in the private temp root, which fails exactly when the engine's own folder leaked). The private temp root is passed through TEMP / TMP for the one spawn only. Fixture stand_in_for\fixture.pas.txt. Category t4ds3.</remarks>
+/// <remarks>All 14 checks (1:1 by name; the runner's B8 own-directory check carries the child pid in its name, the twin has no pid, so it asserts that after the run no stand-in folder other than the planted live one remains in the private temp root, which fails exactly when the engine's own folder leaked). The private temp root is passed through TEMP / TMP for the one spawn only. Fixtures stand_in_for\fixture.pas.txt + ucfg.pas.txt (the record in a second unit since QRULES24 resolves a same-unit record method without the store). Category t4ds3.</remarks>
 
 interface
 
@@ -64,6 +64,7 @@ begin
   var Fx: TC4Fx:= TC4Fx.Create('t4ds3standin');
   try
     var Rules: string:= TDLPaths.Repo('rules');
+    Fx.Put('proj\uCfg.pas', TT43.Fix('stand_in_for\ucfg.pas.txt'));  // QRULES24: the record is in another unit, so only the store resolves R.Init
     Fx.Put('proj\uStandIn.pas', TT43.Fix('stand_in_for\fixture.pas.txt'));
     var Real: string:= Fx.P('proj\uStandIn.pas');
     var Db: string:= Fx.P('standin.sqlite');

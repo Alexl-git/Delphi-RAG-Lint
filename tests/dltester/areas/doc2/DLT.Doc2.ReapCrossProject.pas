@@ -55,7 +55,7 @@ type
     [Test] procedure C1BothTagged;
     /// <summary>D1: fixed point.</summary>
     [Test] procedure D1FixedPoint;
-    /// <summary>E1: ProjB's checker reports Mid's block but does not offer it as fixable (document refuses it).</summary>
+    /// <summary>E1: ProjB's checker does not offer Mid's block as fixable (document refuses it); since O-FP1 it is silent about it.</summary>
     [Test] procedure E1RefusedNotFixable;
     /// <summary>E2: ProjB's fixable doc-engine-refresh findings are exactly the ones lint --fix plans.</summary>
     [Test] procedure E2CheckerAgreesWithFix;
@@ -307,7 +307,10 @@ end;
 procedure TReapScenario.StepsE;
 begin
   var DdMid: TDLProcResult:= Eng(['doc-drift', '--qname', 'SharedUnit.TShared.Mid', '--db', FDbB]);
-  FRec.Check('E1', DdMid.Both.Contains('ddFactsBlockStale') and DdMid.Both.Contains(NOT_AUTO_FIXED)
+  { 2.4 FPFIX24-8 P1 (owner ruling O-FP1): Mid's block names ProjA facts ProjB's index cannot vouch for, so the checker
+    is now SILENT about it (a limit of the index, not drift) instead of reporting it not-auto-fixed; it still never offers
+    it as fixable. E2 is the positive control: the same checker does offer ProjB's vouchable blocks. }
+  FRec.Check('E1', (DdMid.ExitCode = 0) and not DdMid.Both.Contains('ddFactsBlockStale')
     and not DdMid.Both.Contains('[FIXABLE]'), DdMid.Both);
   var Offered: TArray<string>;
   var Detail: string;

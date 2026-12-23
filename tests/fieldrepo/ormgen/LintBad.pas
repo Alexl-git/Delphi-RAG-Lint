@@ -100,10 +100,14 @@ begin
   Result := pValue * 42;
 end;
 
+{ FPFIX24-1 P2: dataset-open-without-close judges a LOCAL dataset only (a parameter is the caller's) }
 procedure TmcBad.ReadIt(pData: TDataSet);
+var
+  lData: TDataSet;
 begin
-  pData.Open;
-  QRYBad := pData.RecordCount;
+  lData := pData;
+  lData.Open;
+  QRYBad := lData.RecordCount;
 end;
 
 procedure TmcBad.Take(Obj: Integer);

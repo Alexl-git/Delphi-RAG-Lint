@@ -60,7 +60,7 @@ var
 begin
   if Flag then
     Fields[0]:= nil;
-  Writeln(Integer(Fields[1])); // TP
+  Writeln(Integer(Fields[1])); // silent since FPFIX24-3 P2: an element was stored earlier (may-arm)
 end;
 
 procedure TpStoreIsAfterTheRead(const PlanCols: TArray<Integer>);

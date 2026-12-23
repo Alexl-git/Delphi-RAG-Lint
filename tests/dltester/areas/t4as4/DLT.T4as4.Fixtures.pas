@@ -703,6 +703,8 @@ end;
 
 class function TT44Fix.UsedBeforeAssignmentArrays1: string;
 begin
+  { FPFIX24-3 P2: an element stored earlier silences a may-read of a static array, so neither array is written
+    here: the managed one stays silent (zero-initialised), the unmanaged one is a must-read and still fires. }
   Result:= TT4.Ln([
     'unit uUBA;',
     'interface',
@@ -719,8 +721,6 @@ begin
     '  begin',
     '    SManaged := ''x'';',
     '    IUnmanaged := 1;',
-    '    ArrManaged[0] := ''y'';',
-    '    ArrUnmanaged[0] := 2;',
     '  end;',
     '  Writeln(SManaged, IUnmanaged, ArrManaged[1], ArrUnmanaged[1]);',
     'end;',

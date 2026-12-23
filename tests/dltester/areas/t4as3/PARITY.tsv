@@ -125,9 +125,9 @@ autotest__run_review_marker_stale_all_rules	T2 the cyclomatic-complexity marker 
 autotest__run_review_marker_two_comments	P1 POSITIVE CONTROL unmarked line 12 reports both rules	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
 autotest__run_review_marker_two_comments	P2 POSITIVE CONTROL one comment naming both rules suppresses both (line 11)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
 autotest__run_review_marker_two_comments	T1 first comment suppresses magic-literal on line 10	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
-autotest__run_review_marker_two_comments	T2 SECOND // dl:ok comment suppresses large-magic-number on line 10	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
-autotest__run_review_marker_two_comments	T3 the second marker is checked too (hashless -> review-marker-stale for large-magic-number)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
-autotest__run_review_marker_two_comments	N1 NEGATIVE CONTROL a dl:ok without its own // stays prose (line 13 still reports large-magic-number)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	T2 SECOND // dl:ok comment suppresses multiple-statements-per-line on line 10	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	T3 the second marker is checked too (hashless -> review-marker-stale for multiple-statements-per-line)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
+autotest__run_review_marker_two_comments	N1 NEGATIVE CONTROL a dl:ok without its own // stays prose (line 13 still reports multiple-statements-per-line)	TDLT4as3ReviewMarkerTwoCommentsTest.T1TwoCommentsCheck	exe	check-for-check
 autotest__run_schema	--format json: output parses as JSON	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
 autotest__run_schema	schema_version present and > 0	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check
 autotest__run_schema	core table present: <*>	TDLT4as3SchemaTest.T1SchemaCheck	exe	check-for-check

@@ -2,20 +2,12 @@ unit uStandIn;
 
 interface
 
-type
-  TCfgRec = record
-    Count: Integer;
-    procedure Init;
-  end;
+uses
+  uCfg;
 
 procedure UseIt;
 
 implementation
-
-procedure TCfgRec.Init;
-begin
-  Count:= 0;
-end;
 
 procedure UseIt;
 var
