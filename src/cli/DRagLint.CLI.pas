@@ -7402,6 +7402,7 @@ begin
   { v0.40.5 Tier 1: register the Firebird SQL parser alongside Delphi/DFM. }
   Indexer:= TIndexer.Create(Store, [Parser, TDFMParser.Create, TFirebirdSqlParser.Create, TMarkdownParser.Create, TTextDocParser.Create], AArgs.Docs);
   Indexer.SetWorkers(IndexWorkersSetting); { 1.71 PARWALK }
+  Indexer.SetDepthCheck(AArgs.DeepExplicit, DP.EmitUsageRefs); { 2.4 IDXFLAGS24: --deep over a shallow parse re-parses }
 
   // PP-Task-9: enable the in-process directive preprocessor by default so
   // conditional-compilation branches are resolved PER-CONFIG before parsing;
@@ -7862,6 +7863,7 @@ begin
     var ParsedBeforeTick: Integer:= Indexer.ParsedFiles;
     var SkippedBeforeTick: Integer:= Indexer.SkippedUpToDate;  // cumulative like ParsedFiles; the Done line reports this tick's delta
     var FailedBeforeTick: Integer:= Indexer.FailedFiles;       // F1: same delta rule as SkippedBeforeTick
+    var DepthBeforeTick: Integer:= Indexer.DepthReparsed;      // 2.4 IDXFLAGS24: same delta rule
     var OversizeBeforeTick: Integer:= Length(Indexer.OversizeSkipped); // GH #26: same delta rule
     var ParseErrBeforeTick: Integer:= Indexer.ParseErrorFiles; // v1511 D02: same delta rule
     if AArgs.Watch then Writeln(Format('[%s] Indexing tick (interval=%ds)...', [FormatDateTime('hh:nn:ss', NowLocal), Interval]))
@@ -8032,6 +8034,20 @@ begin
       begin
         InScope   := Indexer.VisitedFiles;
         EvictRoots:= Folders;
+        { 2.4 IDXFLAGS24 (DEEPLIB24 finding 2): --exclude-under means "do not walk this tree", the tree
+          an earlier run or another section indexed (v0.42). Not walking it must not delete it: a
+          library walk with --exclude-under <rtl\win> evicted every rtl\win row. The rows under such a
+          root stay in scope; an --exclude glob still evicts what it now matches. }
+        if Length(AArgs.ExcludeUnder) > 0 then
+        begin
+          var KeptUnder: TArray<string>:=
+            PathsUnderExcludeRoots(Store.EvictOutOfScopeFiles(EvictRoots, InScope, True), AArgs.ExcludeUnder);
+          if Length(KeptUnder) > 0 then
+          begin
+            InScope:= InScope + KeptUnder;
+            Writeln(Format('scope: kept %d indexed file(s) under an --exclude-under root (not walked, not evicted).', [Length(KeptUnder)]));
+          end;
+        end;
       end;
       var Evicted: TArray<string>:= Store.EvictOutOfScopeFiles(EvictRoots, InScope, DrySweep);
       Inc(SweptRows, Length(Evicted));
@@ -8307,6 +8323,12 @@ begin
     { 1.67 COND-SEL: a project run says copies= always (spec 6: a fail-open stage must be visible), after
       parse-errors= so every existing 'parse-errors=N' parser keeps matching. }
     if CondRun.Field <> '' then ParseErrNote:= ParseErrNote + ', ' + CondRun.Field;
+    { 2.4 IDXFLAGS24: an explicit --deep / --shallow re-parsed files whose stored parse had the other depth. }
+    if Indexer.DepthReparsed - DepthBeforeTick > 0 then
+    begin
+      Writeln(Format('Depth: re-parsed %d file(s) whose stored parse was %s (this run is %s).',
+        [Indexer.DepthReparsed - DepthBeforeTick, if DP.EmitUsageRefs then 'shallow' else 'deep', if DP.EmitUsageRefs then '--deep' else '--shallow']));
+    end;
     if Indexer.SkippedUpToDate - SkippedBeforeTick > 0 then Writeln(Format(
         'Done. Files: %d, Symbols: %d, Refs: %d, skipped %d up-to-date%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, Indexer.SkippedUpToDate - SkippedBeforeTick, FailedNote, Elapsed, ParseErrNote]))
     else Writeln(Format('Done. Files: %d, Symbols: %d, Refs: %d%s, %.2fs%s', [Store.CountFiles, Store.CountSymbols, Store.CountReferences, FailedNote, Elapsed, ParseErrNote]));  // dl:ok locale-sensitive-conversion@f9e5 -- REVIEWED 2026-11-16 v1511 D02: the Done line's %.2f elapsed is pre-existing (its sibling above is identical); this change only appended ParseErrNote

@@ -374,6 +374,11 @@ type
         Only the caller can tell these apart, so it says so explicitly here
         rather than this unit inferring it from FForceReparse. }
       FResumeFingerprint: string                           ;
+      { 2.4 IDXFLAGS24: an explicit --deep / --shallow run re-parses a file whose stored parse has the
+        other depth (StoredDepthDiffers); FDepthReparsed counts those files. }
+      FDepthCheck       : Boolean                          ;
+      FDepthDeep        : Boolean                          ;
+      FDepthReparsed    : Integer                          ;
       { Walk progress (2026-08-16). A per-file line with no counter makes an
         hours-long library reindex indistinguishable from a hang, which is
         exactly the confusion that made the Win32 rebuild abort hard to diagnose.
@@ -609,6 +614,8 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsUnderExcludeRoot  (const APath: string): Boolean;
+      { 2.4 IDXFLAGS24: True when SetDepthCheck is on and APath's stored parse has the other depth. }
+      function StoredDepthDiffers  (const APath: string): Boolean;
       /// <param name="ADir"><!-- drag-lint:auto type -->const string</param>
       /// <returns><!-- drag-lint:auto -->Boolean -- Observed:
       /// IsUnderExcludeRoot(IncludeTrailingPathDelimiter(ADir)) or
@@ -968,6 +975,13 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure SetForceReparse(AValue: Boolean);
+      /// <summary>See IIndexer.SetDepthCheck.</summary>
+      /// <param name="AOn">True for a run that named its depth.</param>
+      /// <param name="ADeep">The run's depth.</param>
+      procedure SetDepthCheck(AOn, ADeep: Boolean);
+      /// <summary>See IIndexer.DepthReparsed.</summary>
+      /// <returns>0 or more.</returns>
+      function DepthReparsed: Integer;
       /// <param name="AFingerprint"><!-- drag-lint:auto type -->const string</param>
       /// <remarks>
       /// Implements: DRagLint.Core.Interfaces.IIndexer.SetResumeFingerprint
@@ -2220,13 +2234,60 @@ var
   Norm: string;
 begin
   if APath = '' then Exit;
-  Norm:= LowerCase(IncludeTrailingPathDelimiter( ExcludeTrailingPathDelimiter(APath)));
+  { 2.4 IDXFLAGS24: normalised as PathsUnderExcludeRoots (DRagLint.CLI) does -- `/` -> `\` and a relative
+    root expanded against the current directory -- so `--exclude-under sub` or `C:/x/sub` prunes the
+    walk instead of matching nothing. Whole path segments: the trailing `\` keeps `win` off `winrt`. }
+  Norm:= LowerCase(IncludeTrailingPathDelimiter(ExcludeTrailingPathDelimiter(ExpandFileName(APath.Replace('/', '\')))));
   if not FExcludeRoots.Contains(Norm) then FExcludeRoots.Add(Norm);
 end;
 
 procedure TIndexer.SetForceReparse(AValue: Boolean);
 begin
   FForceReparse:= AValue;
+end;
+
+procedure TIndexer.SetDepthCheck(AOn, ADeep: Boolean);
+begin
+  FDepthCheck:= AOn;
+  FDepthDeep := ADeep;
+end;
+
+function TIndexer.DepthReparsed: Integer;
+begin
+  Result:= FDepthReparsed;
+end;
+
+{ 2.4 IDXFLAGS24 (DEEPLIB24 finding 1). The depth is not in the indexer fingerprint, and adding it there
+  would change the stamp of every existing database. The stored parse answers instead: a deep parse
+  emits read / member-access refs (EmitUsageRefs), a shallow one never does -- the test the purity
+  stage's LibFileIsDeep uses. Pascal units only: a .dfm / .sql / .inc row says nothing about depth. A
+  deep unit without a single read (declarations only) reads as shallow and is re-parsed by each
+  explicit --deep run: cheap, and never wrong. }
+function TIndexer.StoredDepthDiffers(const APath: string): Boolean;
+const
+  KIND_READ   = 'read';
+  KIND_MEMBER = 'member-access';
+begin
+  Result:= False;
+  if not FDepthCheck then Exit;
+  var Ext: string:= LowerCase(ExtractFileExt(APath));
+  if (Ext <> '.pas') and (Ext <> '.dpr') and (Ext <> '.dpk') then Exit;
+  var Id: Int64:= FStore.FindFileIdByPath(APath);
+  if Id <= 0 then Exit;
+  var HasUsage: Boolean:= False;
+  for var R: TReference in FStore.GetReferencesFromFile(Id) do
+  begin
+    if (R.Kind = KIND_READ) or (R.Kind = KIND_MEMBER) then
+    begin
+      HasUsage:= True;
+      Break;
+    end;
+  end;
+  Result:= HasUsage <> FDepthDeep;
+  if Result then
+  begin
+    Inc(FDepthReparsed);
+  end;
 end;
 
 procedure TIndexer.SetResumeFingerprint(const AFingerprint: string);
@@ -2241,7 +2302,7 @@ var
 begin
   Result:= False;
   if FExcludeRoots.Count = 0 then Exit;
-  L:= LowerCase(APath);
+  L:= LowerCase(ExpandFileName(APath.Replace('/', '\'))); { 2.4 IDXFLAGS24: the same form AddExcludeRoot stores }
   for Root in FExcludeRoots do
     if StartsStr(Root, L) then Exit(True);
 end;
@@ -3360,7 +3421,10 @@ begin
   var IsCtxInc: Boolean:= FIncludeContext and FPreprocessEnabled and SameText(ExtractFileExt(AFilePath), '.inc');
   var HasIncCtx: Boolean:= IsCtxInc
     and FIncContexts.TryGetValue(LowerCase(TPath.GetFullPath(AFilePath)), IncRun) and (IncRun.Count > 0);
-  if (not HasIncCtx) and ((not FForceReparse) or MayResume)
+  { 2.4 IDXFLAGS24: an explicit --deep over a shallow parse (or --shallow over a deep one) never skips, like an .inc in context. }
+  var DepthDiffers: Boolean:= StoredDepthDiffers(AFilePath);
+  var MaySkip: Boolean:= (not HasIncCtx) and (not DepthDiffers) and ((not FForceReparse) or MayResume);
+  if MaySkip
     and FStore.FileStampIsCurrent(AFilePath, Mtime, TFile.GetSize(AFilePath))
     and not FStore.IncludeOriginsChanged(AFilePath)
     and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28: an edit of the .dproj alone }
@@ -3412,7 +3476,7 @@ begin
     file whose sha256 matches but whose mtime moved (git checkout, touch, copy) is as
     up to date as one whose mtime did not. Same guards as above; the stored mtime is
     refreshed so the next run takes the plain path. Cannot change what is extracted. }
-  if (not HasIncCtx) and ((not FForceReparse) or MayResume)
+  if MaySkip
     and (FStore.FileIsUpToDate(AFilePath, Mtime, Sha) or FStore.FileShaMatches(AFilePath, Sha))
     and not FStore.IncludeOriginsChanged(AFilePath)
     and not DprojFactsChanged(FStore, AFilePath) then { 2.1 N28 }
