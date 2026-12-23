@@ -69,6 +69,10 @@ type
     /// <param name="AFileId">File id within AStore (ignored when AStore is nil).</param>
     /// <returns>One finding per violation; empty when clean or unparsable. The CLI filters by --rule.</returns>
     /// <remarks>
+    /// <para>2.4 CLIBUGS24-B: index-possibly-out-of-range costs about (subscripts x syntax nodes) per routine, so one
+    /// 3800-line routine took over 30 minutes. A routine over INDEX_FLOW_WORK_CAP of that product is not checked for
+    /// that rule: it gets no finding of it and one 'drag-lint: note:' line on stderr naming the routine. --no-budget
+    /// (or DRAGLINT_NO_BUDGET) lifts the cap. The other rules of this checker are unaffected.</para>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.DoLint (DRagLint.CLI.pas), DRagLint.CLI.DoLintAll (DRagLint.CLI.pas)</para>
     /// <para>Calls: DRagLint.Diagnostics.BoundsNilChecks.TBnRun.Create, DRagLint.Diagnostics.BoundsNilChecks.TBnRun.Run, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, TreeSitter.TTSTree.RootNode</para>
@@ -98,10 +102,14 @@ uses
   , DRagLint.Lint.Autofix
   , System.StrUtils
   , DRagLint.Core.LiveDocs
+  , DRagLint.Core.LintBudget
   ;
 
 const
   MAX_FINDINGS = 200;
+  { 2.4 CLIBUGS24-B: index-possibly-out-of-range stands down on a routine whose subscripts x syntax nodes exceed
+    this (about 10 s of analysis on 2026 hardware); --no-budget lifts it. }
+  INDEX_FLOW_WORK_CAP = 1_000_000;
   MIN_RUN_ROWS = 3;
   RULE_NIL_CHECK = 'nil-check-after-dereference';
   RULE_ADDR_LOCAL = 'address-of-local-returned';
@@ -7977,12 +7985,14 @@ var
   Writes: TList<TTSNode>;
   Reported: TDictionary<string, Boolean>;
   Unsafe: Boolean;
+  Nodes: Int64;
 
   procedure Gather(const N: TTSNode);
   var
     I: Integer;
   begin
     if N.IsNull then Exit;
+    Inc(Nodes);
     if (N.NodeType = 'lambda') or (N.NodeType = 'defProc') then Exit;
     if (N.NodeType = 'with') or (N.NodeType = 'goto') then Unsafe:= True;
     if N.NodeType = 'exprSubscript' then Accesses.Add(N);
@@ -7999,12 +8009,23 @@ begin
   if Body.IsNull then Exit;
   Locals:= FScopes[FScopes.Count - 1];
   Unsafe:= False;
+  Nodes:= 0;
   Accesses:= TList<TTSNode>.Create;
   Writes:= TList<TTSNode>.Create;
   Reported:= TDictionary<string, Boolean>.Create;
   try
     Gather(Body);
     if Unsafe then Exit;
+    { 2.4 CLIBUGS24-B: each access below walks the body again (writes, guards, bounds), so the cost is quadratic }
+    if (RuleBudgetEffectiveMs(1) > 0) and (Accesses.Count * Nodes > INDEX_FLOW_WORK_CAP) then
+    begin
+      Writeln(ErrOutput, Format('drag-lint: note: %s: %s not checked in %s (line %d): %d subscript(s) x %d syntax node(s) ' +
+        'is over the analysis cap of %d; run with --no-budget to check it', [ExtractFileName(FFile), RULE_INDEX_RANGE,
+        Trim(Txt(AProc.ChildByField('header').ChildByField('name'))), Integer(AProc.StartPoint.Row) + 1, Accesses.Count, Nodes,
+        INDEX_FLOW_WORK_CAP]));
+      Flush(ErrOutput);
+      Exit;
+    end;
     FCurProc:= AProc;
     FLenCache.Clear;
     FWriteCnt.Clear;
