@@ -1425,7 +1425,17 @@ begin
       Result.ConfigPath     := ParamStr(i);
       Result.WorkspaceConfig:= ParamStr(i);
     end
-    else if (A = '--enable') and (i < ParamCount) then begin Inc(i); Result.Enable:= ParamStr(i); end
+    { 2.4 LINTJSON24: the RTL's ParamStr drops an empty argument, so --enable '' reaches this loop as a bare --enable. A
+      value that is the next flag (or no value at all) is the empty list: --enable stays empty and the flag after it is not
+      consumed (it used to be swallowed as the list, losing --json, or died as "Unknown argument: --enable"). }
+    else if A = '--enable' then
+    begin
+      if (i < ParamCount) and not ParamStr(i + 1).StartsWith('--') then
+      begin
+        Inc(i);
+        Result.Enable:= ParamStr(i);
+      end;
+    end
     else if (A = '--profile') and (i < ParamCount) then begin Inc(i); Result.Profile:= ParamStr(i); end
     else if (A = '--target-compiler') and (i < ParamCount) then
     begin
