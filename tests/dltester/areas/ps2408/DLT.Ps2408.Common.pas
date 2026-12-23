@@ -1,7 +1,7 @@
 unit DLT.Ps2408.Common;
 
 /// <summary>Shared build-and-run step of the ps2408 twins (the tests\plugin runners): a harness .dpr under tests\ built with the gated dcc64 into a scratch folder and run, its output read as check lines.</summary>
-/// <remarks>Mirrors the build half of run_codelens_cache_lru.ps1 / run_cli_async.ps1 / run_convert_request_writer.ps1 (dcc64 -B, BUILD_EXITCODE=0 and no "Error:" in the log). The source root is TDLPaths.Repo, so DLTESTER_REPO swaps in a mutated mirror for the RED runs. The scratch folder is a TT4e7Fx folder, dropped when the fixture ends.</remarks>
+/// <remarks>Mirrors the build half of run_codelens_cache_lru.ps1 / run_cli_async.ps1 / run_convert_request_writer.ps1 (dcc64 -B, BUILD_EXITCODE=0 and no "Error:" in the log). The source root is TPs2408.Root, so DL_PS2408_ROOT swaps in a mutated mirror for the RED runs. The scratch folder is a TT4e7Fx folder, dropped when the fixture ends.</remarks>
 
 interface
 
@@ -14,6 +14,10 @@ type
   /// <summary>Build-and-run helpers of the ps2408 twins.</summary>
   TPs2408 = class
   public
+    /// <summary>The source root of the harness and its units: DL_PS2408_ROOT when set (a mutated mirror for the RED runs), else the repository root.</summary>
+    /// <param name="pRelative">Path below the root.</param>
+    /// <returns>The absolute path.</returns>
+    class function Root(const pRelative: string): string;
     /// <summary>The -B switch plus an optional -U search path of folders below the repository root.</summary>
     /// <param name="pFolders">Folders relative to the root (e.g. 'src\core'); empty = no -U.</param>
     /// <returns>The switch text for HarnessBuild.</returns>
@@ -46,7 +50,7 @@ type
     /// <param name="pSwitches">Switches from Switches().</param>
     /// <param name="pMark">The line prefix of a passing check ('PASS  ' or '[PASS] ').</param>
     /// <returns>True when the build passed.</returns>
-    /// <remarks>A failed build records every later id red ("not reached"), as the runner exits 2 there. A name passes when a line equals pMark + name (trailing blanks ignored) and the summary is clean.</remarks>
+    /// <remarks>A failed build records every later id red ("not reached"), as the runner exits 2 there. A name passes when a line equals pMark + name (trailing blanks ignored), as the runner shows each failed check by the missing PASS line; the exit check carries the summary.</remarks>
     class function RunNamed(pRec: TC4Rec; const pBuildId: string; const pNames: array of string; const pExitId, pDpr, pTag, pSwitches, pMark: string): Boolean;
   end;
 
@@ -71,6 +75,12 @@ begin
   Result:= -1;
 end;
 
+class function TPs2408.Root(const pRelative: string): string;
+begin
+  var Over: string:= GetEnvironmentVariable('DL_PS2408_ROOT');
+  Result:= (if Over = '' then TDLPaths.Repo(pRelative) else TPath.Combine(Over, pRelative));
+end;
+
 class function TPs2408.Switches(const pFolders: array of string): string;
 begin
   Result:= '-B';
@@ -78,14 +88,14 @@ begin
     Exit;
   var Parts: TArray<string>:= [];
   for var F: string in pFolders do
-    Parts:= Parts + [TDLPaths.Repo(F)];
+    Parts:= Parts + [Root(F)];
   Result:= Result + ' -U"' + string.Join(';', Parts) + '"';
 end;
 
 class function TPs2408.Build(pRec: TC4Rec; pFx: TT4e7Fx; const pBuildId, pDpr, pSwitches: string; out pExe: string): Boolean;
 begin
   var OutDir: string:= pFx.P('out');
-  var B: TDLProcResult:= TT4e7.HarnessBuild(TDLPaths.Repo('tests'), pDpr, pSwitches, OutDir);
+  var B: TDLProcResult:= TT4e7.HarnessBuild(Root('tests'), pDpr, pSwitches, OutDir);
   pExe:= TPath.Combine(OutDir, TPath.GetFileNameWithoutExtension(pDpr) + '.exe');
   Result:= TT4e7.BuildOk(B) and TFile.Exists(pExe);
   pRec.Add(pBuildId, Result, TT4e7.Tail(B.StdOut, TAIL_LINES));
@@ -130,7 +140,7 @@ begin
       if L.TrimLeft.StartsWith(pMark.TrimLeft) then
         Marked:= Marked + [L.TrimLeft.Substring(Length(pMark.TrimLeft)).TrimRight];
     for var N: string in pNames do
-      pRec.Add(N, Summary and (IndexText(N, Marked) >= 0), 'harness said: ' + TT4e7.Tail(R.Both, TAIL_LINES));
+      pRec.Add(N, IndexText(N, Marked) >= 0, 'harness said: ' + TT4e7.Tail(R.Both, TAIL_LINES));
     pRec.Add(pExitId, (R.ExitCode = 0) and Summary, 'exit code ' + IntToStr(R.ExitCode) + '; ' + TT4e7.Tail(R.Both, 2));
   finally
     Fx.Free;

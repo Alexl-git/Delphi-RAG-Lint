@@ -1,7 +1,7 @@
 unit DLT.Ps2408.ConvertRequestWriter;
 
 /// <summary>Twin of run_convert_request_writer.ps1 (C-PLUGIN-CONVERT-HANDOFF, the plugin half of the C12 contract): builds tests\ConvertRequestWriterTests.dpr and runs it, then checks source anchors of DragLint.Plugin.ConvertLaunch.pas and DragLint.Plugin.Editor.pas, with the runner's positive control on the hand-off order.</summary>
-/// <remarks>Build + 26 harness checks + "the writer tests pass" + 12 anchor checks = 40 tests, the runner's labels one for one. The anchors read the plugin sources under TDLPaths.Repo (DLTESTER_REPO swaps in a mutated mirror for the RED runs). Live proof stays the owner's IDE test. Category ps2408.</remarks>
+/// <remarks>Build + 26 harness checks + "the writer tests pass" + 12 anchor checks = 40 tests, the runner's labels one for one. The anchors read the plugin sources under TPs2408.Root (DL_PS2408_ROOT swaps in a mutated mirror for the RED runs). Live proof stays the owner's IDE test. Category ps2408.</remarks>
 
 interface
 
@@ -34,7 +34,6 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.RegularExpressions,
-  DLT.Paths,
   DLT.Ps2408.Common;
 
 const
@@ -97,7 +96,7 @@ end;
 { Text of one plugin source; '' when the file is missing (every anchor then fails). }
 function PluginSource(const pFile: string): string;
 begin
-  var Path: string:= TDLPaths.Repo('src\delphi-plugin\' + pFile);
+  var Path: string:= TPs2408.Root('src\delphi-plugin\' + pFile);
   Result:= (if TFile.Exists(Path) then TFile.ReadAllText(Path) else '');
 end;
 
