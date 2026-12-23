@@ -1529,6 +1529,16 @@ begin
     if not OnlyParamAssigns(ANode.NamedChild(I), ARoutine, ASrc) then Exit(False);
 end;
 
+{ ANode is an assignment, or a block that holds nothing but assignments (a clamp branch does nothing else). }
+function PureAssign(const ANode: TTSNode): Boolean;
+begin
+  if ANode.IsNull then Exit(False);
+  if MatchStr(ANode.NodeType, ['assignment', 'kBegin', 'kEnd', 'comment']) then Exit(True);
+  Result:= ANode.NamedChildCount > 0;
+  for var I: Integer:= 0 to ANode.NamedChildCount - 1 do
+    Result:= Result and PureAssign(ANode.NamedChild(I));
+end;
+
 { AUse sits in the leading run of the body that only normalises parameters: `if P < 0 then P := 0;`, `P := Trim(P);`,
   clamp and default of the incoming value. Such a statement is the routine's way to accept its input, not a local use (FPFIX25-2).
   A bare assignment counts only when it transforms the value by a call (P:= Trim(P)): N:= 0 and N:= N + 1 use N as a local. }
@@ -1545,8 +1555,9 @@ begin
     LNode:= LBody.NamedChild(I);
     if MatchStr(LNode.NodeType, ['kBegin', 'kEnd', 'comment']) then Continue;
     while (LNode.NodeType = 'statement') and (LNode.NamedChildCount = 1) do LNode:= LNode.NamedChild(0);
-    LShape:= MatchStr(LNode.NodeType, ['assignment', 'if', 'ifElse']) and OnlyParamAssigns(LNode, ARoutine, ASrc)
-      and ((LNode.NodeType <> 'assignment') or (LNode.ChildByField('rhs').NodeType = 'exprCall'));
+    LShape:= MatchStr(LNode.NodeType, ['assignment', 'if', 'ifElse']) and OnlyParamAssigns(LNode, ARoutine, ASrc);
+    if LShape and (LNode.NodeType = 'assignment') then LShape:= LNode.ChildByField('rhs').NodeType = 'exprCall'
+    else if LShape then LShape:= PureAssign(LNode.ChildByField('then')) and (LNode.ChildByField('else').IsNull or PureAssign(LNode.ChildByField('else')));
     if (LNode.StartByte <= AUse.StartByte) and (AUse.EndByte <= LNode.EndByte) then Exit(LShape);
     if not LShape then Exit;
   end;

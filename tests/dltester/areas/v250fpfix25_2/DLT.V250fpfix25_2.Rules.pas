@@ -18,7 +18,7 @@ type
     [Test] procedure CaseSameBranchesEqualToElse;
     /// <summary>misleading-indentation: the if that sits left of its aligned neighbours is blamed, not the aligned statement; the classic shape still blames the over-indented statement.</summary>
     [Test] procedure MisleadingIndentationBlamesTheIf;
-    /// <summary>value-param-assigned: normalise / clamp / default of a parameter in the leading statements is silent; a later assignment still fires.</summary>
+    /// <summary>value-param-assigned: normalise / clamp / default of a parameter in the leading statements is silent; a later assignment, or a branch that does more than assign, still fires.</summary>
     [Test] procedure ValueParamEntryNormalise;
     /// <summary>var-param-never-written: a call on a member of a member of the var record (C.Sb.Append) is no read-only use; a plain read still fires.</summary>
     [Test] procedure VarParamWritesThroughMember;
@@ -138,6 +138,14 @@ begin
     'begin',
     '  Foo;',
     '  if P < 0 then P:= 0;  // HIT',
+    'end;',
+    'procedure D(A: Integer; Msg: string);',
+    'begin',
+    '  if A = 1 then',
+    '  begin',
+    '    Foo;',
+    '    Msg:= ''x'';  // HIT',
+    '  end;',
     'end;',
     'end.'], UNIT_OTHER);
 end;
