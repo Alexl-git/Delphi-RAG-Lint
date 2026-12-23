@@ -3640,8 +3640,24 @@ var
   begin
     Result:= OperandIsExactTag(L) or OperandIsExactTag(R);
   end;
-  function BothCaseNormalised(const L, R: TTSNode): Boolean;
+  { 2.5 STREQTOK25: a lexer token variable (a name that is, or ends in, Tok / Token: Tok, Token, PrevTok, CurToken) compared with a
+    quoted literal. A token is matched exactly (PDF operators 'BI' / 'b' / 'usecmap' differ by case on purpose), so SameText
+    would change the meaning. Narrow on purpose: the literal side is required (Tok = S1 still fires) and the name must say
+    "token" -- a single-character literal alone (S = 'R') is not enough, it is user text as often as a token. }
+  function IsTokenVsLiteral(const L, R: TTSNode): Boolean;
+    function NameSaysToken(const N: TTSNode): Boolean;
+    begin
+      Result:= (not N.IsNull) and (N.NodeType = 'identifier');
+      if Result then
+      begin
+        var Nm: string:= Trim(NodeStr(N));
+        Result:= SameText(Nm, 'Tok') or SameText(Nm, 'Token') or EndsText('Tok', Nm) or EndsText('Token', Nm);
+      end;
+    end;
   begin
+    Result:= (NameSaysToken(L) and (R.NodeType = 'literalString')) or (NameSaysToken(R) and (L.NodeType = 'literalString'));
+  end;
+  function BothCaseNormalised(const L, R: TTSNode): Boolean;  begin
     Result:= OperandIsCaseNormalised(L) and OperandIsCaseNormalised(R);
   end;
   { 2.3 FPFIX23B + STREQ23: both operands are strings and neither is case-exact, a named constant or (as a pair)
@@ -3649,7 +3665,7 @@ var
   function BothCaseSensitiveStrings(const L, R: TTSNode): Boolean;
   begin
     Result:= OperandIsString(L) and OperandIsString(R) and not EitherIsExactTag(L, R)
-             and not BothCaseNormalised(L, R)
+             and not BothCaseNormalised(L, R) and not IsTokenVsLiteral(L, R)
              and not InsideAssertCall(L);
   end;
 
