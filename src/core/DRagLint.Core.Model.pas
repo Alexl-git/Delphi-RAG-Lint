@@ -3164,6 +3164,10 @@ type
     { A unit the fix needs in the implementation uses clause ('' = none), e.g.
       System.Math for a SameValue rewrite; added once per file when missing. }
     FixUses: string;
+    { 2.4 DLAUTOFIX24: why a rule that HAS a fix attached none at THIS site -- a possible_reason code of
+      DRagLint.Lint.FixTier (e.g. nan-semantics: manual-min-max over Double operands). '' when the rule
+      did not say (zeroed by Default). Read only by the --fix tier step; never serialised to the rule cache. }
+    NoFixReason: string;
 
     { taint wave T0 (2026-10-27): the source -> hops -> sink path of a taint finding (hop 0 = source,
       last = sink). Empty for every other rule (zeroed by Default). Serialised to `--format json` as

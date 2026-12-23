@@ -160,6 +160,7 @@ uses
   DRagLint.Lint.UsesAudit in '..\lint\DRagLint.Lint.UsesAudit.pas',
   DRagLint.Lint.RuleCache in '..\lint\DRagLint.Lint.RuleCache.pas',
   DRagLint.Lint.Autofix in '..\lint\DRagLint.Lint.Autofix.pas',
+  DRagLint.Lint.FixTier in '..\lint\DRagLint.Lint.FixTier.pas',
   DRagLint.Fix.Templates in '..\lint\fixers\DRagLint.Fix.Templates.pas',
   DRagLint.Fix.Expr in '..\lint\fixers\DRagLint.Fix.Expr.pas',
   DRagLint.Fix.Stmt in '..\lint\fixers\DRagLint.Fix.Stmt.pas',

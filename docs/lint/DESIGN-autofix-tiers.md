@@ -223,3 +223,30 @@ the platform library once (as DLT.T4fs13 does).
   Designed as `possible / arm-evaluation` (no behaviour change allowed by O-FP10). A yes makes it certain+risky.
 * O2: `Name_` style locals: the rule fires, the fixer says they conform. Designed as `possible /
   rule-fixer-disagree`; the real fix is the rule (accept a trailing underscore) -- FP-CANDIDATES row.
+
+## 9. As built (2.4, after "Delphi back") -- where the build differs from sections 2-8
+
+* Owner rulings (PLAN-240-FP 7): **O1** -- the arm-evaluation net belongs to `ifthen-both-branches` (the rule that
+  fires on a non-inert IfThen arm; `ifthen-to-if-expression` fires on two literal arms only). Every such row is
+  `possible / arm-evaluation`; the warning gains a sentence where an arm dereferences what the condition guards
+  (`IfThen(X <> nil, X.ClassName, '')` -> "a possible access violation"); a NEW on-request fixer rewrites ONE site
+  to an if-expression (`--fix-line L --fix-rule ifthen-both-branches`), registered risky (the IDE buffer path never
+  runs it). Identical arms (Pattern D) keep their sidecar fix. **O2** -- `local-var-casing` judges the stem without
+  trailing underscores (`Name_`, `Text_`, `ClassName_` silent), so the `rule-fixer-disagree` reason is gone.
+* **name-shadowed dropped**: `manual-min-max` already writes `System.Math.Min(A, B)` QUALIFIED, so a `Min` of the
+  unit (uS) cannot take the call: uS stays `certain`. The RED tests that assumed a bare `Min(...)` were corrected
+  (ShadowedMinStaysCertainQualified, BatchQualifiesShadowedMin, and the uA regex).
+* **rtti-mapped** reads attributes from the source (on the field line, the line above it, or above its class
+  header); the RTTI-consumer call search (`TJson.*`, `GetField(...)`) and the `autofix.rtti_mappers` config key are
+  NOT built -- a string-named use is caught by `name-in-string` instead.
+* **name-in-string** reads every Pascal file of the run's index (plus the findings' own units) once per run.
+* **cross-project-referenced** asks each `--counterpart-db` for a symbol or a reference by that name (refs by name,
+  in SQLite). `--shared-db` and manifest owners keep today's multi-owner rename planning (`cross-project-*` from a
+  dropped plan).
+* Reasons after the fixers: `operand-type` (new: manual-min-max operands not proven Integer / Int64), set by the rule
+  in a new `TLintFinding.NoFixReason` field (never serialised; not part of extraction).
+* `--preview-json` on `lint-all --fix` is NOT added (the verb is outside PREVIEW_JSON_VERBS; `lint --fix
+  --preview-json` already renders every planned edit). The encoding refusal of 5.3 is the applier's existing
+  ansi-misfit guard; no new code.
+* Code: `src\lint\DRagLint.Lint.FixTier.pas` (tables, nets, tier book), the `--fix` step of
+  `DRagLint.CLI.FinalizeAndOutput` (pre-fix nets, `ResolveFixTiers`, `FixTierSummaryLine`, `EmitFixDiff`).

@@ -55,6 +55,10 @@ type
     FDiffExit: Integer;
     FMd5DBefore: string;
     FMd5DAfter: string;
+    FWarnOut: string;
+    FOneFixOut: string;
+    FFixedD: string;
+    FRulesOut: string;
     class function LinesA: TArray<string>; static;
     class function LinesS: TArray<string>; static;
     class function LinesW: TArray<string>; static;
@@ -89,8 +93,17 @@ type
     [Test] procedure IsNotOperatorIsCertain;
     /// <summary>IfThen with two literal arms is certain (RED on 2.3.0: the fixer declines the call shape).</summary>
     [Test] procedure IfThenLiteralArmsIsCertain;
-    /// <summary>CONTROL (must NOT fix): an IfThen arm that dereferences is possible / arm-evaluation.</summary>
+    /// <summary>CONTROL (must NOT fix in a batch): an IfThen arm that dereferences is ifthen-both-branches'
+    /// possible / arm-evaluation (owner ruling O1).</summary>
     [Test] procedure IfThenDereferencingArmIsPossible;
+    /// <summary>O1: the warning at that site names the possible access violation (RED on 2.3.0: generic text).</summary>
+    [Test] procedure IfThenDereferencingArmWarnsGuard;
+    /// <summary>O1: one site asked for by --fix-line + --fix-rule IS rewritten to an if-expression (RED on 2.3.0).</summary>
+    [Test] procedure IfThenDereferencingArmFixesOnRequest;
+    /// <summary>O2: a local named with a trailing underscore (Name_) is not a casing finding (RED on 2.3.0).</summary>
+    [Test] procedure TrailingUnderscoreLocalIsAccepted;
+    /// <summary>rules --json names each rule's fix tier (RED on 2.3.0: no fix_tier key).</summary>
+    [Test] procedure RulesJsonNamesFixTier;
     /// <summary>field-name-prefix on a plain private field is certain.</summary>
     [Test] procedure PlainFieldPrefixIsCertain;
     /// <summary>CONTROL (must NOT fix): an attribute-mapped field is possible / rtti-mapped.</summary>
@@ -104,8 +117,9 @@ type
     [Test] procedure IntegerMinMaxIsCertain;
     /// <summary>CONTROL (must NOT fix): manual-min-max on Double is possible / nan-semantics.</summary>
     [Test] procedure DoubleMinMaxIsPossible;
-    /// <summary>CONTROL (must NOT fix): a unit with its own Min makes manual-min-max possible / name-shadowed.</summary>
-    [Test] procedure ShadowedMinIsPossible;
+    /// <summary>A unit with its own Min: manual-min-max stays certain -- its fix calls System.Math.Min qualified,
+    /// which the unit's Min cannot take (the design's name-shadowed net is not needed; DESIGN 2.2).</summary>
+    [Test] procedure ShadowedMinStaysCertainQualified;
     /// <summary>with on a local record of the unit is certain (unwith proves it).</summary>
     [Test] procedure ProvenWithIsCertain;
     /// <summary>CONTROL (must NOT fix): with on a type the index cannot resolve is possible / resolver-uncertain.</summary>
@@ -128,8 +142,8 @@ type
     [Test] procedure BatchLeavesPossibleAlone;
     /// <summary>CONTROL: raise Exception.Create stays (a suggestion is never written by a batch).</summary>
     [Test] procedure BatchLeavesSuggestionAlone;
-    /// <summary>CONTROL: uS's manual min stays an if (its Min is the unit's own).</summary>
-    [Test] procedure BatchLeavesShadowedMinAlone;
+    /// <summary>uS's manual min becomes the qualified System.Math.Min, never the unit's own Min.</summary>
+    [Test] procedure BatchQualifiesShadowedMin;
     /// <summary>uW: the proven with is gone, the unresolved one stays.</summary>
     [Test] procedure BatchRemovesOnlyProvenWith;
 
@@ -169,11 +183,13 @@ uses
   DLT.T4f.Common;
 
 const
-  FIX_RULES = 'local-var-casing,const-casing,identifier-case-mismatch,is-not-operator,ifthen-to-if-expression,' +
+  FIX_RULES = 'local-var-casing,const-casing,identifier-case-mismatch,is-not-operator,ifthen-to-if-expression,ifthen-both-branches,' +
     'field-name-prefix,with-statement,manual-min-max,raise-bare-exception,mutable-global-variable,concat-in-loop';
   TIER_CERTAIN = 'certain';
   TIER_POSSIBLE = 'possible';
   TIER_SUGGESTION = 'suggestion';
+  RULE_IFTHEN_BOTH = 'ifthen-both-branches';
+  MAX_SHOWN = 2000;  // characters of rules --json shown on a failure
   BYTE_LF = 10;
   BYTE_CR = 13;
   BYTE_ASCII_LAST = 127;
@@ -224,6 +240,7 @@ begin
     '  A, B, M: Integer;',
     '  DA, DB, DM: Double;',
     '  S, T: string;',
+    '  Name_: string;',
     '  I: Integer;',
     'begin',
     '  itemCount:= N;',
@@ -231,6 +248,7 @@ begin
     '  if not (X is TBox) then Exit;',
     '  S:= IfThen(N > 0, ''pos'', ''neg'');',
     '  T:= IfThen(X <> nil, X.ClassName, '''');',
+    '  Name_:= T;',
     '  A:= N;',
     '  B:= 2;',
     '  if A < B then M:= A else M:= B;',
@@ -238,7 +256,7 @@ begin
     '  DB:= 2.5;',
     '  if DA < DB then DM:= DA else DM:= DB;',
     '  for I:= 1 to N do',
-    '    GLog:= GLog + S + T;',
+    '    GLog:= GLog + S + T + Name_;',
     '  if M + DM + ItemTotal < 0 then',
     '    raise Exception.Create(''boom'');',
     'end;',
@@ -469,47 +487,54 @@ begin
   FLib:= TT4fDb.ScratchCopy(LIBRARY_SOURCE, TPath.Combine(FA.Work, 'lib'));
   Assert.IsTrue(FLib <> '', 'FATAL: platform library not found: ' + LIBRARY_SOURCE);
 
-  // plans (write nothing)
-  FPlanAOut:= TD4.Run(FA, ['lint-all', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--json'], Ec);
+  // plans (write nothing). --no-budget: a loaded machine must not budget-skip a rule under test (measured: manual-min-max skipped)
+  FWarnOut:= TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--rule', 'ifthen-both-branches', '--json'], Ec);
+  FRulesOut:= TD4.Run(FA, ['rules', '--json'], Ec);
+  FPlanAOut:=TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--json'], Ec);
   FPlanA:= Rows(FPlanAOut);
-  FPlanS:= Rows(TD4.Run(FS, ['lint-all', '--db', FS.Db, '--library-db', FLib, '--rule', 'manual-min-max', '--fix', '--json'], Ec));
-  FPlanW:= Rows(TD4.Run(FW, ['lint-all', '--db', FW.Db, '--rule', 'with-statement', '--fix', '--json'], Ec));
-  FPlanX:= Rows(TD4.Run(FX, ['lint-all', '--db', FX.Db, '--library-db', FLib, '--counterpart-db', FY.Db, '--rule', 'const-casing',
+  FPlanS:= Rows(TD4.Run(FS, ['lint-all', '--no-budget', '--db', FS.Db, '--library-db', FLib, '--rule', 'manual-min-max', '--fix', '--json'], Ec));
+  FPlanW:= Rows(TD4.Run(FW, ['lint-all', '--no-budget', '--db', FW.Db, '--rule', 'with-statement', '--fix', '--json'], Ec));
+  FPlanX:= Rows(TD4.Run(FX, ['lint-all', '--no-budget', '--db', FX.Db, '--library-db', FLib, '--counterpart-db', FY.Db, '--rule', 'const-casing',
     '--fix', '--json'], Ec));
 
   // uA: apply, apply again, reindex, re-lint
-  FApplyAOut:= TD4.Run(FA, ['lint-all', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--apply', '--no-compile-gate',
+  FApplyAOut:= TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FFixedA:= TD1.Get(FA.Pas);
   FFixedABytes:= TFile.ReadAllBytes(FA.Pas);
   FMd5AfterFirst:= TD1.Md5(FA.Pas);
   TD4.Reindex(FA);
-  FSecondOut:= TD4.Run(FA, ['lint-all', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--apply', '--no-compile-gate',
+  FSecondOut:= TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FMd5AfterSecond:= TD1.Md5(FA.Pas);
   TD4.Reindex(FA);
-  FRelintOut:= TD4.Run(FA, ['lint-all', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--json'], Ec);
+  FRelintOut:= TD4.Run(FA, ['lint-all', '--no-budget', '--db', FA.Db, '--library-db', FLib, '--rule', FIX_RULES, '--json'], Ec);
   FRelint:= Rows(FRelintOut);
 
   // uS / uW: apply
-  TD4.Run(FS, ['lint-all', '--db', FS.Db, '--library-db', FLib, '--rule', 'manual-min-max', '--fix', '--apply', '--no-compile-gate',
+  TD4.Run(FS, ['lint-all', '--no-budget', '--db', FS.Db, '--library-db', FLib, '--rule', 'manual-min-max', '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FFixedS:= TD1.Get(FS.Pas);
-  TD4.Run(FW, ['lint-all', '--db', FW.Db, '--rule', 'with-statement', '--fix', '--apply', '--no-compile-gate',
+  TD4.Run(FW, ['lint-all', '--no-budget', '--db', FW.Db, '--rule', 'with-statement', '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FFixedW:= TD1.Get(FW.Pas);
 
   // uE: rewrite LF-only, reindex, apply
   PutLf(FE, LinesE);
   TD4.Reindex(FE);
-  TD4.Run(FE, ['lint-all', '--db', FE.Db, '--rule', 'is-not-operator', '--fix', '--apply', '--no-compile-gate',
+  TD4.Run(FE, ['lint-all', '--no-budget', '--db', FE.Db, '--rule', 'is-not-operator', '--fix', '--apply', '--no-compile-gate',
     '--no-backup'], Ec);
   FFixedEBytes:= TFile.ReadAllBytes(FE.Pas);
 
   // a copy of uA: --diff
   FMd5DBefore:= TD1.Md5(FD.Pas);
-  FDiffOut:= TD4.Run(FD, ['lint-all', '--db', FD.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--diff'], FDiffExit);
+  FDiffOut:= TD4.Run(FD, ['lint-all', '--no-budget', '--db', FD.Db, '--library-db', FLib, '--rule', FIX_RULES, '--fix', '--diff'], FDiffExit);
   FMd5DAfter:= TD1.Md5(FD.Pas);
+
+  // the same copy: ONE arm-evaluation site asked for (owner ruling O1)
+  FOneFixOut:= TD4.Run(FD, ['lint', FD.Pas, '--db', FD.Db, '--fix', '--fix-line', IntToStr(LineOf(LinesA, 'X.ClassName')),
+    '--fix-rule', 'ifthen-both-branches', '--apply', '--no-compile-gate', '--no-backup'], Ec);
+  FFixedD:= TD1.Get(FD.Pas);
 end;
 
 procedure TDLV240dlautofix24TiersTest.TearDownFixture;
@@ -553,8 +578,36 @@ end;
 
 procedure TDLV240dlautofix24TiersTest.IfThenDereferencingArmIsPossible;
 begin
-  Assert.AreEqual(TIER_POSSIBLE, TierA('ifthen-to-if-expression', 'X.ClassName'), FPlanAOut);
-  Assert.AreEqual('arm-evaluation', ReasonA('ifthen-to-if-expression', 'X.ClassName'), FPlanAOut);
+  Assert.IsNotNull(RowOf(FPlanA, RULE_IFTHEN_BOTH, LineOf(LinesA, 'X.ClassName')),
+    'POSITIVE CONTROL: ifthen-both-branches must fire on the dereferencing IfThen' + #10 + FPlanAOut);
+  Assert.AreEqual(TIER_POSSIBLE, TierA(RULE_IFTHEN_BOTH, 'X.ClassName'), FPlanAOut);
+  Assert.AreEqual('arm-evaluation', ReasonA(RULE_IFTHEN_BOTH, 'X.ClassName'), FPlanAOut);
+  Assert.IsFalse(Flag(RowOf(FPlanA, RULE_IFTHEN_BOTH, LineOf(LinesA, 'X.ClassName')), 'preview'), FPlanAOut);
+end;
+
+procedure TDLV240dlautofix24TiersTest.IfThenDereferencingArmWarnsGuard;
+begin
+  Assert.IsTrue(TD1.M(FWarnOut, '"rule":\s*"ifthen-both-branches"'), 'POSITIVE CONTROL: the rule fired' + #10 + FWarnOut);
+  Assert.IsTrue(TD1.M(FWarnOut, 'dereferences X, which the condition guards.*possible access violation'), FWarnOut);
+end;
+
+procedure TDLV240dlautofix24TiersTest.IfThenDereferencingArmFixesOnRequest;
+begin
+  Assert.IsTrue(TD1.MC(FFixedD, 'T:= if X <> nil then X\.ClassName else '''';'), FOneFixOut + #10 + FFixedD);
+  Assert.IsTrue(TD1.MC(FFixedD, 'S:= IfThen\(N > 0'), 'CONTROL: only the one asked-for site changed' + #10 + FFixedD);
+end;
+
+procedure TDLV240dlautofix24TiersTest.TrailingUnderscoreLocalIsAccepted;
+begin
+  Assert.IsNotNull(RowOf(FPlanA, 'local-var-casing', LineOf(LinesA, 'itemCount: Integer')), 'POSITIVE CONTROL: the rule runs' + #10 + FPlanAOut);
+  Assert.IsNull(RowOf(FPlanA, 'local-var-casing', LineOf(LinesA, 'Name_: string')), FPlanAOut);
+end;
+
+procedure TDLV240dlautofix24TiersTest.RulesJsonNamesFixTier;
+begin
+  Assert.IsTrue(TD1.M(FRulesOut, '"id":\s*"manual-min-max"[^}]*"fix_tier":\s*"auto-guarded"'), FRulesOut.Substring(0, MAX_SHOWN));
+  Assert.IsTrue(TD1.M(FRulesOut, '"id":\s*"concat-in-loop"[^}]*"fix_tier":\s*"suggestion"'), FRulesOut.Substring(0, MAX_SHOWN));
+  Assert.IsTrue(TD1.M(FRulesOut, '"id":\s*"with-statement"[^}]*"fix_tier":\s*"resolver-certain"'), FRulesOut.Substring(0, MAX_SHOWN));
 end;
 
 procedure TDLV240dlautofix24TiersTest.PlainFieldPrefixIsCertain;
@@ -596,14 +649,14 @@ begin
   Assert.AreEqual('nan-semantics', ReasonA('manual-min-max', 'if DA < DB then'), FPlanAOut);
 end;
 
-procedure TDLV240dlautofix24TiersTest.ShadowedMinIsPossible;
+procedure TDLV240dlautofix24TiersTest.ShadowedMinStaysCertainQualified;
 var
   R: TJSONObject;
 begin
   R:= RowOf(FPlanS, 'manual-min-max', LineOf(LinesS, 'if A < B then'));
   Assert.IsNotNull(R, 'POSITIVE CONTROL: the rule must still fire on uS, else this test proves nothing');
-  Assert.AreEqual(TIER_POSSIBLE, Str(R, 'fix_tier'));
-  Assert.AreEqual('name-shadowed', Str(R, 'possible_reason'));
+  Assert.AreEqual(TIER_CERTAIN, Str(R, 'fix_tier'));
+  Assert.IsTrue(Flag(R, 'preview'));
 end;
 
 procedure TDLV240dlautofix24TiersTest.ProvenWithIsCertain;
@@ -675,7 +728,7 @@ begin
   Assert.IsTrue(TD1.MC(FFixedA, '\bItemTotal:= ItemCount;'), 'identifier-case-mismatch' + #10 + FFixedA);
   Assert.IsTrue(TD1.MC(FFixedA, 'X is not TBox'), 'is-not-operator' + #10 + FFixedA);
   Assert.IsTrue(TD1.MC(FFixedA, '\bFCount:= FCount \+ 1;'), 'field-name-prefix' + #10 + FFixedA);
-  Assert.IsTrue(TD1.MC(FFixedA, 'M:= Min\(A, B\);'), 'manual-min-max' + #10 + FFixedA);
+  Assert.IsTrue(TD1.MC(FFixedA, 'M:= System\.Math\.Min\((A, B|B, A)\);'), 'manual-min-max' + #10 + FFixedA);
   Assert.IsTrue(TD1.MC(FFixedA, 'S:= if N > 0 then ''pos'' else ''neg'';'), 'ifthen literal arms' + #10 + FFixedA);
 end;
 
@@ -692,13 +745,13 @@ end;
 procedure TDLV240dlautofix24TiersTest.BatchLeavesSuggestionAlone;
 begin
   Assert.IsTrue(TD1.MC(FFixedA, 'raise Exception\.Create\(''boom''\);'), FFixedA);
-  Assert.IsTrue(TD1.MC(FFixedA, 'GLog:= GLog \+ S \+ T;'), FFixedA);
+  Assert.IsTrue(TD1.MC(FFixedA, 'GLog:= GLog \+ S \+ T \+ Name_;'), FFixedA);
 end;
 
-procedure TDLV240dlautofix24TiersTest.BatchLeavesShadowedMinAlone;
+procedure TDLV240dlautofix24TiersTest.BatchQualifiesShadowedMin;
 begin
-  Assert.IsTrue(TD1.MC(FFixedS, 'if A < B then M:= A else M:= B;'), FFixedS);
-  Assert.IsFalse(TD1.M(FFixedS, 'System\.Math'), 'no uses-add either' + #10 + FFixedS);
+  Assert.IsTrue(TD1.MC(FFixedS, 'M:= System\.Math\.Min\((A, B|B, A)\);'), FFixedS);
+  Assert.IsFalse(TD1.MC(FFixedS, '(?<!\.)\bM:= Min\('), 'the unit''s own Min must never take the call' + #10 + FFixedS);
 end;
 
 procedure TDLV240dlautofix24TiersTest.BatchRemovesOnlyProvenWith;

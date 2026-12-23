@@ -1702,9 +1702,14 @@ var
               codebase's own F-is-a-field convention invents a fake field
               prefix. A casing fix that manufactures a prefix violation is
               precisely what happens when one rule owns both concepts. }
-            var CasingBad: Boolean:= (not MatchesCase(VarName, ANaming.LocalCase))
-              and (not IsShortAllCaps(VarName))
-              and (Length(VarName) > 1);
+            { 2.4 DLAUTOFIX24 (owner ruling O2): a trailing underscore is accepted -- Name_, Text_, ClassName_
+              dodge a keyword / member name, and the naming fixer already reads them as conforming. The
+              casing is judged on the stem without the trailing underscores. }
+            var CaseStem: string:= VarName.TrimRight(['_']);
+            var CasingBad: Boolean:= (CaseStem <> '')
+              and (not MatchesCase(CaseStem, ANaming.LocalCase))
+              and (not IsShortAllCaps(CaseStem))
+              and (Length(CaseStem) > 1);
             var HasFieldPfx: Boolean:= (ANaming.FieldPrefix <> '') and HasPrefix(VarName, ANaming.FieldPrefix);
             { DECIDE-167 (owner 2026-12-07): the TField exemption NOISEFIX-167 added here is gone. A local
               variable is hand-written by definition, so FText: TField as a local is checked again; the
