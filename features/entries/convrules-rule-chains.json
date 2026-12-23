@@ -7,6 +7,11 @@
   "since": "1.35.1-alpha",
   "summary": "ConvRulesEditor marks #convert chains, cycles, duplicate From types and unit swap chains on Save; offers merge into TA -> TC or split into stage books",
   "intro": "convert-apply is single pass, so TA -> TB plus TB -> TC leaves a TA as TB. The editor warns about this on Save and offers one click to merge the rules into TA -> TC or to split the stages into books the Convert tab runs in order.",
+  "help": {
+    "what": "`convert-apply` is single pass, so the rules `TA -> TB` and `TB -> TC` leave a TA as a TB. On Save, `ConvRulesEditor.exe` marks such chains, cycles, duplicate From types and unit swap chains, and offers one click to merge the rules into `TA -> TC` or to split the stages into separate books that the Convert tab runs in order.",
+    "when": "Use it when a conversion goes through an intermediate type, or when you merged books from two sources. The warning on Save is the reminder that a chain does not work in one pass.",
+    "example": "Save a book that contains `#convert TOld -> TMid` and `#convert TMid -> TNew`: the editor warns of a chain and offers Merge (writes `#convert TOld -> TNew`) or Split into two books `stage1.txt` and `stage2.txt` that the Convert tab runs one after the other."
+  },
   "wikiPage": "convrules-editor-rule-chains",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Adds an overload of a routine whose body calls the original; plan by default, every refusal named, --apply through the compile gate",
   "intro": "Read this when a routine needs a shorter form with the common values filled in, or a form that takes another type, and every existing call must keep its meaning. The plan names each edit; a call that would turn ambiguous or silently move to the new overload refuses the whole change, and --apply builds the project before and after.",
+  "help": {
+    "what": "`drag-lint create-overload --name <QName[/N]> --signature \"<parameter list>\"` adds a second routine of the same name whose body calls the original, so you get a shorter form with common values filled in, or a form that takes another type, without breaking any call. `--plan` names each edit, `--apply` writes it behind the compile gate, and a call that would become ambiguous is refused with its name.",
+    "when": "Use it when a routine needs a convenience form or a second type and every existing call must keep its meaning. It is the safe alternative to changing the parameter list.",
+    "example": "```text\ndrag-lint create-overload --name Orders.TOrder.Post --signature \"ASilent: Boolean\" --body-args \"ASilent, False\" --db _D-RAG\\Shop.sqlite --plan\n```\n\nlists the declaration and implementation to add. Replace `--plan` with `--apply --project Shop.dproj` to write them and build; the menu form is `drag-lint > Refactor > Create Overload...`.",
+    "flags": "`--name <QName[/N]>` selects the routine (`/N` the Nth overload). `--signature \"<parameter list>\"` is the new overload's parameters and `--body-args \"<a,b>\"` the arguments passed to the original. Exactly one of `--plan`, `--apply --project <dproj>` or `--preview-json`. `--platform`, `--rsvars` and `--build-timeout <s>` configure the compile gate, `--no-compile-gate` skips it, `--no-backup` skips the backup, `--library-db <db>|none` selects the library and `--json` prints the result."
+  },
   "wikiPage": "create-overload",
   "surfaces": [
     {

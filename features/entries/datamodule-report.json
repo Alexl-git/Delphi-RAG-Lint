@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "What a data module (or form, or dataset ViewModel) holds and who uses it, from code and .dfm files; list = sizes per module; chart datamodule-map",
   "intro": "Read this when you want to know what a Delphi data module holds and who uses it, before you change or split it. datamodule report reads the index only: datasets, fields, connections and transactions, the code that opens / posts / applies each dataset, the units and .dfm files that use the module (DataSet = dmMain.qryCust), links to other modules, unused data components, DataSet assigned in code. A ViewModel unit with dataset fields and no .dfm is a code holder. datamodule list sizes every module.",
+  "help": {
+    "what": "`drag-lint datamodule report <module> --project <x.dproj>` prints what a data module (or a form, or a dataset ViewModel) holds and who uses it, from the index and the .dfm files: datasets, fields, connections and transactions, the code that opens, posts and applies each dataset, and the units and forms that use the module. `drag-lint datamodule list` gives one line with sizes per module, and `drag-lint ask datamodule ...` draws the chart.",
+    "when": "Use it before you change or split a data module, to see how big it really is and who depends on it. The list form tells you which module is the biggest candidate.",
+    "example": "```text\ndrag-lint datamodule list --project Shop.dproj\ndrag-lint datamodule report TOrderDm --project Shop.dproj\n```\n\nThe first line prints one row per module with its component count; the second prints the datasets of TOrderDm, the routines that open or post each and the forms that use the module.",
+    "flags": "`report <module>` needs the module name; `list [--all]` takes none (`--all` includes modules without datasets). Either needs `--db <project.sqlite>` or `--project <x.dproj>` to name the index. `--json` prints the structured report."
+  },
   "wikiPage": "datamodule-report",
   "surfaces": [
     {

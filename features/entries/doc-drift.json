@@ -7,6 +7,12 @@
   "since": "0.93.0-alpha",
   "summary": "Diagnostic that computes deterministic doc-vs-code drift findings for one symbol",
   "intro": "Read this when you want to know why an existing doc comment is considered out of date. doc-drift prints the deterministic doc-versus-code drift findings for one symbol.",
+  "help": {
+    "what": "`drag-lint doc-drift --qname <X> --db <index>` prints the deterministic findings where a symbol's doc comment no longer matches its code: a documented parameter that no longer exists, a parameter without a `<param>`, a `<returns>` on a procedure, and so on. It is the diagnostic behind the doc-drift lint rule, for one symbol at a time.",
+    "when": "Use it when lint says that a doc comment is out of date and you want to see exactly which statements disagree with the code, or when you review whether a comment still describes its routine.",
+    "example": "```text\ndrag-lint doc-drift --qname Orders.TOrder.Post --db _D-RAG\\Shop.sqlite --json\n```\n\nprints a finding such as `param-not-found: <param name=\"ASilent\"> has no parameter ASilent` and `missing-param: AForce is not documented`.",
+    "flags": "`--qname X` is the symbol and `--db PATH` the index (both required). `--json` prints the findings as JSON for scripts."
+  },
   "wikiPage": "doc-drift",
   "surfaces": [
     {

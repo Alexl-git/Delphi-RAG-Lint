@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "Lists and drives the plug-in data modules: the tables of a source, an export to a NEW folder of CSV files in journaled batches, its resume and discard",
   "intro": "Read this when you want the rows of a database or a legacy data folder as plain CSV files, or want to know which data modules this engine can use. Each kind of data (Firebird, CSV, Excel, Paradox, a test fake) is read and written by its own small module process; drag-lint starts it, speaks the protocol with it, verifies both ends and keeps a journal. An export never writes into an existing database or folder: it creates a new folder, commits one batch at a time, and an interrupted run resumes from the last committed batch.",
+  "help": {
+    "what": "`drag-lint data modules|probe|list|export|resume|discard` lists and drives the plug-in data modules: small helper processes, one per kind of data (Firebird, CSV, Excel, Paradox and a test fake), that read and write their format. `data list` shows the tables of a source, `data export` writes them to a NEW folder of CSV files in journaled batches, and `data resume` or `data discard` finish or drop an interrupted export.",
+    "when": "Use it when you want the rows of a database or of a legacy data folder as plain CSV files, or want to know which data kinds this engine can use. Because the journal survives a crash, a long export can be resumed instead of restarted.",
+    "example": "```text\ndrag-lint data modules\ndrag-lint data export --kind firebird --conn-file conn.json --table CUSTOMER,ORDERS --output D:\\export\\shop --batch-rows 5000 --apply\ndrag-lint data resume --job-dir D:\\export\\shop\n```\n\nThe first line lists the data modules; the second writes CUSTOMER.csv and ORDERS.csv in batches; the third continues a run that was interrupted.",
+    "flags": "`--kind <k>` selects the data module. `--conn-file <file.json>` or `--conn-env <VAR>` give the connection, `--password-stdin` reads the password from stdin. `--table <T>[,...]` picks tables and `--describe <table>` prints one table's columns. `--output <new folder>` must not exist, `--job-dir <folder>` holds the journal, `--batch-rows N` sets the batch size, `--timeouts <name=ms,...>` the limits, `--apply` runs the export (otherwise a plan), `--verbose` and `--json` choose the output."
+  },
   "wikiPage": "data-modules",
   "surfaces": [
     {

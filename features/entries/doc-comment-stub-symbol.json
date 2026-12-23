@@ -7,6 +7,12 @@
   "since": "0.25.0-alpha",
   "summary": "Uses generate-docs to produce a doc-comment stub for one qualified symbol",
   "intro": "Read this when you want to start a DocInsight comment on one specific method, type or property. It produces a doc-comment stub for the chosen qualified symbol.",
+  "help": {
+    "what": "`drag-lint > Generate & Export > Doc Comment Stub (symbol)...` asks for a qualified symbol and produces a doc-comment stub for it, using `drag-lint generate-docs --qname <Foo.TBar.Baz>`: a DocInsight `///` block with `<summary>`, a `<param>` per parameter and `<returns>`, ready for you to fill in. The stub is shown and inserted at the declaration after you confirm.",
+    "when": "Use it when you want to start the comment of one public method, type or property by hand and only need the skeleton right. For engine-written facts use `document` instead, which keeps managed blocks up to date.",
+    "example": "```text\ndrag-lint generate-docs --qname Orders.TOrder.Post --format xmldoc --db _D-RAG\\Shop.sqlite\n```\n\nprints `/// <summary></summary>`, `/// <param name=\"ASilent\"></param>` and `/// <returns></returns>` shaped to the real signature. The menu item inserts the same text above the declaration.",
+    "flags": "`--qname <Foo.TBar.Baz>` names the symbol. `--format xmldoc|pasdoc` chooses the comment style (xmldoc is the DocInsight `///` form). `--db PATH` names the index."
+  },
   "wikiPage": "Doc-Comment-Stub-symbol",
   "surfaces": [
     {

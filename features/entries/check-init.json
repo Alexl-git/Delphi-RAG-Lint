@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint check-init <QName> --db <db>` answers whether a unit variable, class var or field is set before a given use on every execution path. It names the writers, and says SET, NEVER-SET or MAY-BE-UNSET with a reason code and, when it cannot prove SET, a witness path. The same engine answers the MCP tool `check_init` and the menu `drag-lint > Analyze > Check Initialization of Identifier at Cursor...`.",
     "when": "Use it before adding an `Assigned` guard or reordering initialization, or when a nil access shows up only in some runs: it tells you whether a writer always runs first, or which path skips it.",
-    "example": "```text\ndrag-lint check-init Orders.GCache --at src\\Orders.pas:212 --explain --db _D-RAG\\Shop.sqlite\n```\n\nprints `MAY-BE-UNSET` with the witness `Orders.TOrder.Post -> (branch Failed) -> use at 212` or `SET` with the writer that always precedes the use.",
+    "example": "```text\ndrag-lint check-init Orders.GCache --at src\\Orders.pas, line 212 --explain --db _D-RAG\\Shop.sqlite\n```\n\nprints `MAY-BE-UNSET` with the witness `Orders.TOrder.Post -> (branch Failed) -> use at 212` or `SET` with the writer that always precedes the use.",
     "flags": "`<QName>` or `--qname <QName>` names the variable or field. `--at <file>:<line>[:<col>]` fixes the use to judge (without it the answer covers every use). `--explain` adds the reasoning. `--max-routines N` and `--max-seconds S` bound the search. `--json` or `--format json` prints structured output. `--db <db>` is required."
   },
   "wikiPage": "check-init",

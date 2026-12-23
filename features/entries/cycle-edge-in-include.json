@@ -7,6 +7,12 @@
   "since": "1.50.0-alpha",
   "summary": "Project lint rule: a uses entry or declaration a uses cycle runs through is written in an include, which cycles --fix never edits; write it in the .pas",
   "intro": "Read this when circular-uses names a cycle whose entries live in a {$I} include: it says what drag-lint cannot fix there and what to move into the .pas. It runs in lint-all and lint-project.",
+  "help": {
+    "what": "The project lint rule `cycle-edge-in-include`, run by `drag-lint lint-all` (and `lint-project`), fires when a uses entry or declaration that a circular-uses cycle runs through is written in an include file (`{$I ...}`). `drag-lint cycles --fix` never edits includes, so the finding says what cannot be fixed mechanically and what to move into the .pas yourself.",
+    "when": "Use it when the `circular-uses` finding names a cycle whose entries live in a `{$I}` include and `cycles --fix` refuses the group. The finding tells you which include and which line to bring into the unit.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --rule cycle-edge-in-include\n```\n\nprints for example `Common.inc, line 12 the uses entry Orders closes a cycle and is written in an include; move it into Core.pas`. Move the entry, reindex with `drag-lint index --project Shop.dproj`, and run `drag-lint cycles --db _D-RAG\\Shop.sqlite` again.",
+    "flags": "`--rule cycle-edge-in-include` runs only this rule (`circular-uses` shows the cycle it belongs to). `--db <file.sqlite>` and `--project <dproj>` select the index. `--json` prints findings for scripts, `--changed-since <rev>` limits the run to changed files and `--output <report.txt>` writes the report to a file."
+  },
   "wikiPage": "cycle-edge-in-include",
   "surfaces": [
     {

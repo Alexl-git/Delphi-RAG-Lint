@@ -7,6 +7,11 @@
   "since": "2.2.0",
   "summary": "Starts the engine's MCP server from the DL Console, lists its tools and calls one from a form",
   "intro": "Read this when you want to see what an MCP tool answers for your project without an AI assistant. The MCP tools tab of dl-console.exe starts drag-lint serve for the open database, lists the tools, draws a form for the one you pick, calls it and shows the answer; Stop ends the server.",
+  "help": {
+    "what": "The MCP tools tab of `dl-console.exe` starts the engine's MCP server (`drag-lint serve`) for the open database, lists its tools with their descriptions, draws a form with one field per parameter for the tool you pick, calls it and shows the answer as the server returned it.",
+    "when": "Use it to see what an MCP tool such as `find_callers` or `get_context_bundle` answers for your project without an AI assistant, or to check a tool before you wire it into an agent.",
+    "example": "In dl-console.exe open the project, switch to the MCP tools tab and press Start: the tool list fills. Pick `find_symbol`, enter `TOrder` in the name field and press Call; the JSON answer appears below, the same as an AI assistant would receive."
+  },
   "wikiPage": "dl-console-mcp-tab",
   "surfaces": [
     {

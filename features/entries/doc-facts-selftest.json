@@ -7,6 +7,12 @@
   "since": "1.2.2-alpha",
   "summary": "Self-test for the doc-facts renderer, driven by test runners",
   "intro": "Maintenance self-test for the doc-facts renderer, run by test runners. You will not need it for normal work.",
+  "help": {
+    "what": "`drag-lint doc-facts-selftest --db PATH` runs the engine's self-test of the doc-facts renderer, the code that writes the `drag-lint:auto` facts block into doc comments, against an index and prints pass or fail. It is driven by test runners.",
+    "when": "You do not need it for normal work. A maintainer or a test run calls it after a change to the doc-facts renderer, to confirm that the facts still come out the same.",
+    "example": "```text\ndrag-lint doc-facts-selftest --db _D-RAG\\Shop.sqlite\n```\n\nprints one line per check and ends with the number passed; a non-zero exit means a facts block would render differently from the recorded form.",
+    "flags": "`--db PATH` is required: the index whose symbols supply the facts the renderer is run against."
+  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {

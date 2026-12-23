@@ -7,6 +7,11 @@
   "since": "1.26.7-alpha",
   "summary": "ConvRulesEditor Convert tab: per-step progress (unit, book, phase, elapsed) on the status bar and the tab",
   "intro": "See where a long Convert run is and how long each unit takes.",
+  "help": {
+    "what": "The Convert tab of `ConvRulesEditor.exe` shows the step of a long run in the status bar and on the tab itself: which unit is being converted, which book is applied, the phase (validate, apply, reindex) and the elapsed time of each unit, fed by the engine's `convert-apply --progress` lines.",
+    "when": "Use it to tell a slow conversion from a stuck one, and to see which unit or book takes the time. When the elapsed time of one unit keeps growing, that unit is the one to cancel and look at.",
+    "example": "Press Convert for twelve units. The status bar reads for example `unit 3 of 12: OrderForm.pas -- book bde.txt -- apply -- 14 s`, and the tab keeps one line per finished unit with its time, so after the run you can see that OrderForm.pas took 14 s while the others took 1 s."
+  },
   "wikiPage": "convrules-editor-convert-progress",
   "surfaces": [
     {

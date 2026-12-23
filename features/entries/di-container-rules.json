@@ -7,6 +7,12 @@
   "since": "1.64.0-alpha",
   "summary": "Ten Spring4D container rules: unregistered or per-thread-in-task Resolve, duplicate / dead / never-resolved registrations, impl mismatch, captive, build order",
   "intro": "Read this to see what the four dependency-injection rules report, how they decide that a registration or a resolve actually runs, and what they deliberately leave alone.",
+  "help": {
+    "what": "Ten Spring4D container rules in `drag-lint lint-all` (they need the project index) check the registrations as a whole: `di-resolve-unregistered`, `di-per-thread-in-task`, `di-duplicate-registration`, `di-registration-unreachable`, `di-registered-never-resolved`, `di-impl-not-implementing`, `di-captive-dependency`, `di-build-missing`, `di-register-after-build` and `di-resolve-in-hot-handler`. They decide whether a registration or a resolve actually runs and leave the rest alone.",
+    "when": "Use it when a Resolve fails at run time with a missing registration, a singleton holds a shorter-lived dependency, or the container is built before everything is registered. One run over the project shows all of them before the program starts.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --project Shop.dproj --rule di-resolve-unregistered,di-captive-dependency\n```\n\nprints for example `Orders.pas, line 41 Resolve<IPriceList> has no registration` and `Startup.pas, line 20 singleton TOrderService depends on transient IDbSession`.",
+    "flags": "`--rule <id>[,<id>...]` picks rules from the family. `--db <file.sqlite>` and `--project <dproj>` select the project index; the rules read registrations across units, so the whole project must be indexed. `--json` prints findings for scripts, `--disable id,...` leaves rules out and `--output <report.txt>` writes a file."
+  },
   "wikiPage": "di-container-rules",
   "surfaces": [
     {

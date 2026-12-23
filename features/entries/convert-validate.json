@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint convert-validate --rules <file>` parses a conversion-rules book and, when you give `--from` and `--to` plus `--db`, checks every `#link` and `#default` path against the real members of those classes, segment by segment. A path whose members exist but is inaccessible is a warning, and a segment naming no member is an error with exit 1.",
     "when": "Use it before you convert: after editing a book, or after a component library update, to catch a misspelled property path or a syntax error without touching a form.",
-    "example": "```text\ndrag-lint convert-validate --rules books\\bde.txt --from TTable --to TFDTable --db _D-RAG\\Shop.sqlite\n```\n\nprints `line 14: error: Database.AliasName: member 'AliasName' not found in TFDConnection` or `OK: 37 rules`. Without `--from` and `--to` only the syntax is checked and a NOTE says so on stderr.",
+    "example": "```text\ndrag-lint convert-validate --rules books\\bde.txt --from TTable --to TFDTable --db _D-RAG\\Shop.sqlite\n```\n\nprints `line 14: error: Database.AliasName: member 'AliasName' not found in TFDConnection` or `OK` with the number of blocks checked. Without `--from` and `--to` only the syntax is checked and a NOTE says so on stderr.",
     "flags": "`--rules <file>` is required. `--from <FromType>` and `--to <ToType>` select the pair to check paths against; `--db PATH` (repeatable) supplies the class indexes. `--print-parsed` prints the parsed book, and `--glyph-stitch` also checks G[I/N] glyph expressions."
   },
   "wikiPage": "convert-validate",

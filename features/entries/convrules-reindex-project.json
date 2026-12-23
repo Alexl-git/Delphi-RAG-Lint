@@ -7,6 +7,11 @@
   "since": "1.26.7-alpha",
   "summary": "ConvRulesEditor command: incremental index --project of the editor's project index, cancellable",
   "intro": "Refresh the project index after IDE edits or between conversion stages.",
+  "help": {
+    "what": "The Reindex project command of `ConvRulesEditor.exe` runs an incremental `drag-lint index --project <dproj>` on the index of the project open in the editor, with a progress window you can cancel. The result is a fresh index that the next dry run, validate or work list reads.",
+    "when": "Use it after you edited sources in the IDE, or between two conversion stages, so the editor and the engine see the current code. A stale index is the usual reason a dry run says that a unit is not indexed.",
+    "example": "Edit Orders.pas in the IDE, switch to ConvRulesEditor.exe and choose Reindex project: the progress window shows the files indexed, and the status bar reports `index done`. A Convert dry run then sees the new field declarations."
+  },
   "wikiPage": "convrules-editor-reindex-project",
   "surfaces": [
     {
