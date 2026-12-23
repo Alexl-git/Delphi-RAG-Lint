@@ -486,6 +486,7 @@ begin
     for var F0: TLintFinding in AFindings do
     begin
       if not SameText(F0.RuleId, RULE_ID) or not SameText(F0.FilePath, APath) then Continue;
+      if F0.Certainty <> 'certain' then Continue;   { 2.4 UNUSEDUNIT24: possible (or no category) is never moved }
       if (F0.StartLine < 1) or (F0.StartLine > ImplAt + 1) then Continue;      { only interface entries are movable }
       F:= WithCharColumns(F0, Lines);                                      { index columns are characters (1.52) }
       { a column-aligned dotted name (`DRagLint.Core    .Model`) is compared and moved compacted }

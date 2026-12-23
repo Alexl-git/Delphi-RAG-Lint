@@ -277,6 +277,7 @@ uses
   DRagLint.Lint.SpeculativeGenerality, { speculative-generality (v162 Q2RULES G-59) } // dl:unit DRagLint.Lint.SpeculativeGenerality accepted -- the rule id const travels with the collector ProjectRules dispatches to
   DRagLint.Lint.IncludeCycleRules, { cycle-edge-in-include (wave 152c lane INCR) } // dl:unit DRagLint.Lint.IncludeCycleRules accepted -- CYCLE_EDGE_IN_INCLUDE_RULE is the rule id the dispatch names; it travels with CollectCycleEdgeInInclude, the collector this unit calls
   DRagLint.Storage.IndexAge, { EIndexTooOld -- RuleSkipped re-raises it: a too-old index ends the run (2.4 RAWBYTESAV24) }
+  DRagLint.Lint.UsesCertainty, { TUsesCertainty -- certain / possible of the two uses rules (2.4 UNUSEDUNIT24) }
   DRagLint.Lint.UsesAudit; { TUsesAuditor -- uses-movable-to-implementation (lane G8) } // dl:unit DRagLint.Lint.UsesAudit accepted -- USES_VERDICT_MOVE is how this unit reads the verdict TUsesAuditor returns; it travels with TUsesAuditor, the auditor this unit calls
 
 { Side-effect / operator / helper units that are legitimately used without any
@@ -4986,6 +4987,7 @@ var
   InlineUnitOfSym: TDictionary<Int64, string>      ;
   { unused-unit-in-uses (v156 FP-PR): the units an inline routine the file may expand reaches (H2443). }
   InlineNeeds   : TInlineNeeds                      ;
+  Certainty     : TUsesCertainty                    ; { 2.4 UNUSEDUNIT24: certain / possible of the two uses rules }
   { Per-rule cost attribution, printed only under DRAGLINT_PROFILE. `lint-all`'s
     phase profiler can say "project-rules cost N seconds" but not WHICH of the
     seven rules in this pass spent it, and the answer decided the fix: on YADF,
@@ -5652,6 +5654,7 @@ begin
   ProjRoots    := nil; { built on the first InitDepVerdict that needs a reach set }
   InlineUnitOfSym:= TDictionary<Int64, string>     .Create;
   InlineNeeds:= TInlineNeeds.Create(AStore, ALibraryStore);
+  Certainty  := TUsesCertainty.Create(AStore, ALibraryStore);
   RefdIds    := TDictionary<Int64 , Boolean>      .Create;
   RefdNames  := TDictionary<string, Boolean>      .Create;
   Shared     := TSharedScope.Create(AStore, ASiblingStore, ASiblingNames);
@@ -5938,7 +5941,8 @@ begin
       for var Pw in CollectDfmPasswordEditUnmasked(AStore) do Findings.Add(Pw);
     Lap('dfm-password-edit-unmasked');
     if WantRule('uses-movable-to-implementation') then
-      for var Um in CollectUsesMovableToImplementation(AStore, AOnlyFileId) do Findings.Add(Um);
+      for var Um in CollectUsesMovableToImplementation(AStore, AOnlyFileId) do
+        Findings.Add(Certainty.ClassifyMovable(Um, ExportNamesFor(Copy(Um.Message, 1, Pos(' ', Um.Message + ' ') - 1))));
     Lap('uses-movable-to-implementation');
     if WantRule('virtual-never-overridden') and OptedIn('virtual-never-overridden') then
       for var Vn in CollectVirtualNeverOverridden(AStore, ALibraryStore) do Findings.Add(Vn);
@@ -6160,13 +6164,14 @@ begin
                   nowhere live makes it a WARNING below; no verdict falls through to the allow-list /
                   idle-proof handling. Guard: tests\autotest\run_init_dependency_facts.ps1. }
                 var DepVerdict: Integer:= InitDepVerdict(U.UnitName, DepTargets);
-                if DepVerdict = CInitDepNeeded then Continue;
+                { 2.4 UNUSEDUNIT24: CInitDepNeeded no longer hides the finding -- TUsesCertainty makes it certain when
+                  the unit stays linked through another edge (this entry is dead), else possible (init-effect). }
                 var HasInit: Boolean;
                 { A finalization section or class constructor/destructor links the unit
                   as surely as an initialization one, but unlike it the finding is not
                   even informational: the unit is excluded outright (D3). }
                 if (DepVerdict <> CInitDepDead) and IsRegistrationUnit(U.UnitName) then Continue; { registration unit: linked for its init section (SLZ-RULE1); a complete init-dependency verdict (Dead) wins over the allow-list }
-                if UnitHasSideEffectSection(U.UnitName, HasInit) and not HasInit then Continue;
+                UnitHasSideEffectSection(U.UnitName, HasInit); { 2.4 UNUSEDUNIT24: a finalization / class-ctor-only unit is reported now; TUsesCertainty decides certain or possible }
                 var InitInfo: string:= if HasInit then InitSectionInfo(U.UnitName) else '';
                 { 2.3 TESTREFS23: a DUnitX fixture unit is linked for its registration (an area manifest's uses). }
                 if (',' + LowerCase(InitInfo) + ',').Contains(',registertestfixture,') then Continue;
@@ -6188,6 +6193,7 @@ begin
                 UF.StartCol := U.HostCol;
                 UF.EndLine  := U.HostLine;
                 UF.EndCol   := U.HostCol + Length(U.UnitName);
+                Certainty.AddUnused(UF, Fid, U.UnitName, U.IncludeSuffix, UnitExports, DepVerdict = CInitDepDead);
                 Findings.Add(UF);
               end;
             end; // for U
@@ -6391,6 +6397,7 @@ begin
       Writeln(ErrOutput, Format('    %-28s %10d file(s)', ['per-file loop', Length(FileIds)]));
       Flush(ErrOutput);
     end;
+    Certainty.ClassifyUnused(Findings); { 2.4 UNUSEDUNIT24: after every candidate edge is known (the anchor gate) }
     Result:= Findings.ToArray;
   finally
     Shared     .Free;
@@ -6406,6 +6413,7 @@ begin
     ProjRoots.Free;
     InlineUnitOfSym.Free;
     InlineNeeds.Free;
+    Certainty  .Free;
     PathOfFile .Free;
     StemsOfName.Free;
     Findings   .Free;
