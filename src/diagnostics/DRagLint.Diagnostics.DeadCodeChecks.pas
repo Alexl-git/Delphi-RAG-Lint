@@ -327,6 +327,21 @@ begin
   Result:= (Length(ALit) >= CWideHexLen) and (ALit[1] = '$');
 end;
 
+{ FPFIX24-3 P1 (magic-literal): True when ALit is a time-unit constant (24, 60, 1000, 3600, 86400 -- hours,
+  minutes, milliseconds, seconds per hour and per day: the unit table IS the meaning) or a byte-order-mark /
+  0xFF byte test ($EF $BB $BF $FE $FF). Any other number, e.g. 37, stays reported.
+  Examples: IsKnownConstantLiteral('86400')=True; IsKnownConstantLiteral('$EF')=True; IsKnownConstantLiteral('37')=False. }
+function IsKnownConstantLiteral(const ALit: string): Boolean;
+var
+  Dbl: Double;
+begin
+  Result:= MatchText(ALit, ['24', '60', '1000', '3600', '86400', '$EF', '$BB', '$BF', '$FE', '$FF']);
+  { a float spelling of the same unit (60.00, 24.0) names it just as well }
+  if (not Result) and (ALit <> '') and (ALit[1] <> '$') and ALit.Contains('.')
+     and TryStrToFloat(ALit, Dbl, TFormatSettings.Invariant) then
+    Result:= (Frac(Dbl) = 0) and MatchText(IntToStr(Trunc(Dbl)), ['24', '60', '1000', '3600', '86400']);
+end;
+
 { v162 FP-WITH2.2 (noise audit, magic-literal): True when ALit is a float spelled with ten or more
   significant digits (15.9056225126211695515) -- an approximation coefficient copied from a
   numerical reference, which a named constant would only rename. Measured on the Micronite2027
@@ -501,6 +516,8 @@ var
     unit carries a DB-RAD generator region at all (the per-routine test runs only then). }
   SrcRows        : TArray<string>;
   DbRadFile      : Boolean;
+  { magic-literal (FPFIX24-3 P1): the unit is a test unit (DUnit / DUnitX); a test pins expected numbers. }
+  IsTestUnit     : Boolean;
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -630,6 +647,22 @@ var
     finally
       Buf.Free;
     end;
+  end;
+
+  { FPFIX24-3 D3 (repeated-else-if-condition): the comparison key of a normalised condition.
+    Pascal identifiers are case-insensitive but a quoted char / string literal is not, so the
+    text outside quotes is lower-cased and the text inside keeps its case (`C in ['A'..'Z']`
+    and `C in ['a'..'z']` differ; `Ch = 'x'` and `CH = 'x'` do not). }
+  function CondKey(const S: string): string;
+  var
+    I      : Integer;
+    InQuote: Boolean;
+  begin
+    Result:= S;
+    InQuote:= False;
+    for I:= 1 to Length(Result) do
+      if Result[I] = '''' then InQuote:= not InQuote
+      else if not InQuote then Result[I]:= LowerCase(Result[I])[1];
   end;
 
   { Strip the leading/trailing comment delimiters from a raw comment token
@@ -2625,6 +2658,14 @@ var
         { v162 FP-WITH2.2 (noise audit): a wide hex literal ($00FFFF80) is a colour / mask; a long-precision
           float is a coefficient from a numerical reference. A short hex ($FF) stays reported (v161 FP-SCOPE). }
         if (not IsExempt) and (IsColourOrMaskHex(LitTxt) or IsLongPrecisionFloat(LitTxt)) then IsExempt:= True;
+        { FPFIX24-3 P1: a test unit pins expected numbers; a time-unit constant or BOM byte names itself. }
+        if (not IsExempt) and (IsTestUnit or IsKnownConstantLiteral(LitTxt)) then IsExempt:= True;
+        { FPFIX24-3 P1: the width of a shift (`X shl 8`, `X shr 16`) is a bit position, not a quantity. }
+        if (not IsExempt) and (LitPT = 'exprBinary') and (LitPrnt.ChildByField('rhs') = N) then
+        begin
+          var ShiftOp: TTSNode:= LitPrnt.ChildByField('operator');
+          if (not ShiftOp.IsNull) and MatchText(Trim(NodeStr(ShiftOp)), ['shl', 'shr']) then IsExempt:= True;
+        end;
         if (not IsExempt) and (LitPT = 'assignment') and (LitPrnt.ChildByField('rhs') = N)
            and IsInitializeFieldDefault(LitPrnt) then
           IsExempt:= True;
@@ -2884,15 +2925,15 @@ var
         var Atoms: TStringList:= TStringList.Create;
         var AtomNodes: TList<TTSNode>:= TList<TTSNode>.Create;
         try
-          SeenC.CaseSensitive:= False;
-          Atoms.CaseSensitive:= False;
+          SeenC.CaseSensitive:= True;  { keys come from CondKey, which folds case itself (D3) }
+          Atoms.CaseSensitive:= True;
           var Cur: TTSNode:= N;
           while (not Cur.IsNull) and ((Cur.NodeType = 'if') or (Cur.NodeType = 'ifElse')) do
           begin
             var Cond: TTSNode:= Cur.ChildByField('condition');
             if not Cond.IsNull then
             begin
-              var CT: string:= NormaliseText(NodeStr(Cond));
+              var CT: string:= CondKey(NormaliseText(NodeStr(Cond)));
               if CT <> '' then
               begin
                 if SeenC.IndexOf(CT) >= 0 then
@@ -2908,7 +2949,7 @@ var
                 SplitBool(Cond, 'kOr', AtomNodes);
                 for var AN in AtomNodes do
                 begin
-                  var AT: string:= NormaliseText(NodeStr(AN));
+                  var AT: string:= CondKey(NormaliseText(NodeStr(AN)));
                   if (AT <> '') and (Atoms.IndexOf(AT) < 0) then Atoms.Add(AT);
                 end;
               end;
@@ -3985,6 +4026,7 @@ begin
     var SrcText: string:= TEncoding.UTF8.GetString(Src);
     SrcRows:= SrcText.Split([#13#10, #10]);
     DbRadFile:= ContainsText(SrcText.Replace(' ', ''), DB_RAD_REGION_MARK);
+    IsTestUnit:= ContainsText(SrcText, '[Test]') or ContainsText(SrcText, '[TestFixture') or ContainsText(SrcText, 'TestFramework');
     { Pass 2: walk defProc bodies, ifElse, exprParens, comments, exprCall. }
     Visit(PF.Tree.RootNode);
     { Pass 3: referenced-never-set field def-use. }

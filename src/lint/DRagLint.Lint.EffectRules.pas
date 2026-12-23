@@ -77,7 +77,9 @@ const
 /// That is the stop-at-the-first-failure idiom: once X is False the fetch
 /// would only fill parameters whose contract is void on failure. An
 /// <c>or</c>-accumulator over a fetch, and an <c>and</c>-accumulator over any
-/// other effect, still fire. Never raises.
+/// other effect, still fire. 2.4 FPFIX24-6: a Boolean callee whose only PROVEN effect is writing a var / out parameter
+/// (no global / own-field / heap flag; the `?` beside it is a gap, not an effect)
+/// is deliberate too -- the parse chain `if ReadStr(P, S) and ScanNumber(P, N)`. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindResolvedCallers, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllFileIds, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Core.Model.ResolvedCallsOnly, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get (+28 more)</para>
@@ -108,7 +110,10 @@ function CollectSideEffectInShortCircuit(const AStore: ISymbolStore;
 /// accessor and an indexed or dotted accessor expression are not judged.
 /// LAZY-INIT / MEMO EXEMPTION: a getter whose body has an if / while condition
 /// that tests <c>nil</c>, calls <c>Assigned</c>, or names a variable the getter
-/// itself assigns (other than Result) is exempt. Never raises.
+/// itself assigns (other than Result) is exempt. 2.4 FPFIX24-6: so is a getter that only CALLS lazy-init routines
+/// (<c>ValidateListBox; Result:= FList.Top</c>): it assigns nothing but Result, has no heap or parameter write, and
+/// every resolved callee is proven effect-free, a lazy-init routine or such a getter. A getter that also writes another
+/// field or a global, or calls an effectful routine, still fires. Never raises.
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.Lint.ProjectRules.TProjectLintRules.Run (DRagLint.Lint.ProjectRules.pas)</para>
 /// <para>Calls: Default, DRagLint.Analysis.Purity.TEffectSummary.Decode, DRagLint.Core.Interfaces.ISymbolStore.FindSymbolsWithFacts, DRagLint.Core.Interfaces.ISymbolStore.GetAllSymbolFacts, DRagLint.Core.Interfaces.ISymbolStore.GetFilePath, DRagLint.Diagnostics.ParseCache.TAstParseCache.CharCol, DRagLint.Diagnostics.ParseCache.TAstParseCache.Get, DRagLint.Lint.EffectRules.CollectNodesOfType, DRagLint.Lint.EffectRules.IsLazyInitGetter, DRagLint.Lint.EffectRules.NodeText (+24 more)</para>
@@ -233,6 +238,7 @@ uses
   , System.Generics.Defaults
   , TreeSitter
   , DRagLint.Diagnostics.ParseCache
+  , DRagLint.Diagnostics.AstChecks { RoutineAtWritesOnlyMemo -- the memo-field exemption (2.4 FPTAILS24) }
   , DRagLint.Analysis.Purity
   , DRagLint.Analysis.Flow.Lattices
   ;
@@ -628,6 +634,43 @@ end;
 
 function IsMemoRoutine(const ARoot: TTSNode; const ASrc: TBytes; const ARoutine: TSymbol): Boolean; forward;
 
+{ 2.4 FPTAILS24 (the memo-field shape left open by FPFIX24-6): True when every proven effect of ASym is a write to
+  a MEMO field of its own. Summary: no global or heap write, no parameter write; witness neither a touch nor a SQL
+  write; the body's every non-local write a guarded memo or a keyed cache insert (RoutineAtWritesOnlyMemo, syntax
+  only); and every resolved callee with an effect of its own either a cache member (Add / AddOrSetValue / TryAdd /
+  TryGetValue / ContainsKey, no global or heap effect) or itself such a routine, to CMaxDepth hops. An unresolved call
+  (a `?` gap) is no evidence of an effect here, as in FPFIX24-6 P1. A routine absent from the facts or the parse
+  answers False. }
+function RoutineWritesOnlyMemoField(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol; ADepth: Integer): Boolean;
+const
+  CMaxDepth    = 4;
+  CTouches     = 'touches ';
+  CSqlWrite    = 'writes SQL ';
+  CCacheMember: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
+var
+  SF: TSymbolFacts;
+  CF: TSymbolFacts;
+begin
+  Result:= False;
+  if (ADepth > CMaxDepth) or (ASym.ImplStartLine <= 0) or not AFacts.TryGetValue(ASym.Id, SF) then Exit;
+  var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
+  if (Sum.Flags * [efGlobal, efHeap] <> []) or (Length(Sum.Params) > 0) then Exit;
+  if StartsStr(CTouches, SF.EffectWitness) or StartsStr(CSqlWrite, SF.EffectWitness) then Exit;
+  if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine) then Exit;
+  for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+  begin
+    if (E.TargetSymbolId = ASym.Id) or not AFacts.TryGetValue(E.TargetSymbolId, CF) then Continue;
+    var CSum: TEffectSummary:= TEffectSummary.Decode(CF.EffectSummary);
+    if (CSum.Flags * [efGlobal, efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) then Continue;
+    var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
+    if CSym.Id <> E.TargetSymbolId then Exit;
+    if MatchText(CSym.Name, CCacheMember) and (CSum.Flags * [efGlobal, efHeap] = []) then Continue;
+    if not RoutineWritesOnlyMemoField(AStore, AFacts, CSym, ADepth + 1) then Exit;
+  end;
+  Result:= True;
+end;
+
 type
   { 2.3 MEMOEX23: is a routine's every effect a MEMO, directly or through its callees? A routine is a memo chain
     when it is proven effect-free, or when ALL of these hold:
@@ -652,6 +695,8 @@ type
     constructor Create(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>);
     destructor Destroy; override;
     function IsMemoChain(ASymbolId: Int64): Boolean;
+    /// <summary>2.4 FPTAILS24: <see cref="RoutineWritesOnlyMemoField"/> for ASym over this judge's store and facts.</summary>
+    function WritesOnlyMemoField(const ASym: TSymbol): Boolean;
   end;
 
 { The callee-level half of the deliberate-short-circuit exemption; see the
@@ -697,6 +742,7 @@ begin
   var StateOnly: Boolean:= (Length(ASum.Params) = 0) and (efHeap not in ASum.Flags);
   if StateOnly and (efSelfFields not in ASum.Flags) and StartsStr(CSqlReadWitness, AWitness) then Exit(True);
   if StateOnly and AMemo.IsMemoChain(ASym.Id) then Exit(True);
+  if AMemo.WritesOnlyMemoField(ASym) then Exit(True); { 2.4 FPTAILS24 }
   if (not StateOnly) or (ASym.ImplStartLine <= 0) or ASym.Signature.Contains('(') then Exit(False);
   var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
   Result:= (PF.Tree <> nil) and IsMemoRoutine(PF.Tree.RootNode, PF.Src, ASym);
@@ -794,6 +840,11 @@ begin
       var BoolRet: Boolean:= IsBooleanReturn(Sym.Signature);
       var Deliberate: Boolean:= CalleeIsDeliberate(AStore, Sym, Sum, SF.EffectWitness, BoolRet, Memo);
       var Fetch: Boolean:= CalleeIsAccumulatorFetch(Sym, Sum, BoolRet);
+      { 2.4 FPFIX24-6 P1: a Boolean callee whose only PROVEN effect is writing a var / out parameter is the parse
+        chain `if ReadStr(P, S) and ScanNumber(P, N)`; the `?` beside it is a gap in the proof, not an effect (a
+        witness that is itself a gap never reaches here). A global, own-field or heap flag beside it still fires. }
+      if BoolRet and (Length(Written) > 0) and (Sum.Flags * [efGlobal, efSelfFields, efHeap] = []) then
+        Deliberate:= True;
       for var C in ResolvedCallsOnly(AStore.FindResolvedCallers(Sym.Id)) do
       begin
         var FileId: Int64;
@@ -970,6 +1021,7 @@ begin
   Result:= False;
   if not IsLazyInitGetter(ARoot, ASrc, ARoutine) then Exit;
   var Proc: TTSNode:= FindDefProcAt(ARoot, ARoutine.ImplStartLine - 1);
+  if Proc.IsNull then Exit; { 2.4 RAWBYTESAV24: same guard as IsLazyInitGetter }
   var Body: TTSNode:= Proc.ChildByField('body');
   AssignedNames:= TDictionary<string, Boolean>.Create;
   Nodes        := TList<TTSNode>.Create;
@@ -1081,6 +1133,11 @@ begin
   FVerdict[ASymbolId]:= Result;
 end;
 
+function TMemoChainJudge.WritesOnlyMemoField(const ASym: TSymbol): Boolean;
+begin
+  Result:= RoutineWritesOnlyMemoField(FStore, FFacts, ASym, 0);
+end;
+
 function TMemoChainJudge.BodyIsMemo(const ASym: TSymbol): Boolean;
 var
   Nodes : TList<TTSNode>;
@@ -1089,7 +1146,10 @@ begin
   Result:= False;
   var PF: TParsedFile:= TAstParseCache.Get(FStore.GetFilePath(ASym.FileId));
   if PF.Tree = nil then Exit;
-  var Body: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1).ChildByField('body');
+  { 2.4 RAWBYTESAV24: no defProc on the stored row (the file changed after indexing) = not proven a memo }
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull then Exit;
+  var Body: TTSNode:= Proc.ChildByField('body');
   if Body.IsNull then Exit;
   Nodes := TList<TTSNode>.Create;
   Guards:= TList<TTSNode>.Create;
@@ -1143,6 +1203,81 @@ begin
   Result:= True;
 end;
 
+{ 2.4 FPFIX24-6 P2: True when ASym's body assigns nothing but Result and its own name (a local, field or global
+  assignment answers False). False too when the routine is not in the parse. }
+function BodyAssignsOnlyResult(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+var
+  Nodes: TList<TTSNode>;
+begin
+  Result:= False;
+  var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
+  if PF.Tree = nil then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull then Exit;
+  var Body: TTSNode:= Proc.ChildByField('body');
+  if Body.IsNull then Exit;
+  Nodes:= TList<TTSNode>.Create;
+  try
+    CollectNodesOfType(Body, 'assignment', Nodes);
+    Result:= True;
+    for var A in Nodes do
+    begin
+      var Lhs: string:= LowerCase(Trim(NodeText(A.ChildByField('lhs'), PF.Src)));
+      if (Lhs <> 'result') and not SameText(Lhs, ASym.Name) then Result:= False;
+    end;
+  finally
+    Nodes.Free;
+  end;
+end;
+
+{ 2.4 FPFIX24-6 P2: True when every unresolved call of ASym is a purity axiom, a read-only fact call or an
+  effect-free built-in (the CallsAreMemo test of TMemoChainJudge). }
+function UnresolvedCallsAreFree(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+begin
+  Result:= True;
+  for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  begin
+    var BSum: TEffectSummary;
+    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
+  end;
+end;
+
+{ 2.4 FPFIX24-6 P2: True when a getter's every effect comes through lazy-init callees -- it is proven effect-free, or
+  it has no heap or parameter write, assigns nothing but Result, makes no unresolved call that is not a purity axiom
+  or effect-free built-in, and every resolved callee is itself proven effect-free, a lazy-init routine
+  (IsMemoRoutine: every write sits under an if that tests nil, Assigned or what the body assigns) or such a getter
+  (to CMaxDepth levels), with at least one lazy-init callee. The lazy-init callee's own callees are not followed. A
+  getter that assigns a second field or a global, or calls an effectful routine, answers False. }
+function IsLazyChainGetter(const AStore: ISymbolStore; AFacts: TDictionary<Int64, TSymbolFacts>;
+  const ASym: TSymbol; ADepth: Integer): Boolean;
+const
+  CMaxDepth = 3;
+begin
+  Result:= False;
+  var SF: TSymbolFacts;
+  if (ADepth > CMaxDepth) or not AFacts.TryGetValue(ASym.Id, SF) then Exit;
+  if SF.EffectFree = CEffectFreeProven then Exit(True);
+  var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
+  if (efHeap in Sum.Flags) or (Length(Sum.Params) > 0) or (ASym.ImplStartLine <= 0) then Exit;
+  if not (BodyAssignsOnlyResult(AStore, ASym) and UnresolvedCallsAreFree(AStore, ASym)) then Exit;
+  var Lazy: Boolean:= False;
+  var AllOk: Boolean:= True;
+  for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
+  begin
+    var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
+    var CF: TSymbolFacts;
+    if (CSym.Id <> E.TargetSymbolId) or not AFacts.TryGetValue(CSym.Id, CF) then AllOk:= False
+    else if CF.EffectFree <> CEffectFreeProven then
+    begin
+      var CPF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(CSym.FileId));
+      if ((CPF.Tree <> nil) and (CSym.ImplStartLine > 0) and IsMemoRoutine(CPF.Tree.RootNode, CPF.Src, CSym)) or
+         IsLazyChainGetter(AStore, AFacts, CSym, ADepth + 1) then Lazy:= True
+      else AllOk:= False;
+    end;
+  end;
+  Result:= Lazy and AllOk;
+end;
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 var
@@ -1193,6 +1328,7 @@ begin
         var Getter: TSymbol;
         if not Pair.Value.TryGetValue(LowerCase(Cls + '.' + GName), Getter) then Continue;
         if IsLazyInitGetter(PF.Tree.RootNode, PF.Src, Getter) then Continue;
+        if IsLazyChainGetter(AStore, Facts, Getter, 0) then Continue; { 2.4 FPFIX24-6 P2 }
         var SF: TSymbolFacts:= Facts[Getter.Id];
         var PName: string:= NodeText(P.ChildByField('name'), PF.Src);
         var Fd: TLintFinding:= Default(TLintFinding);

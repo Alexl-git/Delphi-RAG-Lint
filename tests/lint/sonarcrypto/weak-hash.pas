@@ -51,6 +51,20 @@ begin
   lSigningKey := THashMD5.GetHashString(pFile);  {FIRE}
   Fetch(THashMD5.GetHashString(pFile));  {FIRE}
 end;
+
+// QRULES24: a digest handed straight to a cache-shaped callee (receiver named *Cache / *Etag / *Fingerprint) is a
+// cache key, not a security use; only the NEAREST call holding the digest as an argument counts.
+procedure HashIntoCallees(const pFile: string; pCache: TDictionary<string, string>; pList: TStrings);
+begin
+  FCache.Add(THashMD5.GetHashString(pFile), pFile);
+  pCache.AddOrSetValue(THashSHA1.GetHashString(pFile), pFile);
+  FEtagCache.TryAdd(THashMD5.GetHashString(pFile), pFile);
+  FCache.Add(MD5(pFile), pFile);
+  Sign(THashMD5.GetHashString(pFile));  {FIRE}
+  FSignatureCache.Add(THashMD5.GetHashString(pFile), pFile);  {FIRE}
+  FCache.Add(Sign(THashMD5.GetHashString(pFile)), pFile);  {FIRE}
+  pList.Add(THashMD5.GetHashString(pFile));  {FIRE}
+end;
 function CheckPassword(const pPassword: string): string;
 begin
   // weak-hash-for-secret owns MD5 / SHA-1 inside a secret-handling routine: no second finding here

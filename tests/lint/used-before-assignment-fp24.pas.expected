@@ -1,0 +1,7 @@
+# FPFIX24-3 P2: an element of the array was stored earlier (line 17, under a case; line 19 stores Ps[1]) -> the element read / whole-array pass is not an uninitialised read: no finding on line 20.
+# TP controls: an array never written before the read (29, 36), the case with no else (61) still fire; the case WITH an else (50) stays silent.
+!used-before-assignment 20
+used-before-assignment 29
+used-before-assignment 36
+used-before-assignment 61
+!used-before-assignment 50

@@ -23,6 +23,16 @@ program DLTester1;
 {$MAXSTACKSIZE 67108864}
 
 uses
+  {$IFDEF EurekaLog}
+  EMemLeaks,
+  EResLeaks,
+  EDebugExports,
+  EFixSafeCallException,
+  EMapWin32,
+  EAppConsole,
+  EDialogConsole,
+  ExceptionLog7,
+  {$ENDIF EurekaLog}
   {$I DLTester.EngineUnits.inc}
   DUnitX.TestFramework,
   DUnitX.Loggers.Console,
@@ -589,12 +599,20 @@ uses
   DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
   DLT.Area.V231rtlfacts23 in 'areas\v231rtlfacts23\DLT.Area.V231rtlfacts23.pas',
   DLT.V231rtlfacts23.LibFacts in 'areas\v231rtlfacts23\DLT.V231rtlfacts23.LibFacts.pas',
+  DLT.Area.V240qrules24 in 'areas\v240qrules24\DLT.Area.V240qrules24.pas',
+  DLT.V240qrules24.Rules in 'areas\v240qrules24\DLT.V240qrules24.Rules.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
   DLT.V230memoex23.MemoChain in 'areas\v230memoex23\DLT.V230memoex23.MemoChain.pas',
   DLT.Area.V230cqsmemo23 in 'areas\v230cqsmemo23\DLT.Area.V230cqsmemo23.pas',
   DLT.V230cqsmemo23.CqsMemo in 'areas\v230cqsmemo23\DLT.V230cqsmemo23.CqsMemo.pas',
+  DLT.Area.V240cqstail24 in 'areas\v240cqstail24\DLT.Area.V240cqstail24.pas',
+  DLT.V240cqstail24.CacheMemo in 'areas\v240cqstail24\DLT.V240cqstail24.CacheMemo.pas',
+  DLT.Area.V240fpfix246 in 'areas\v240fpfix246\DLT.Area.V240fpfix246.pas',
+  DLT.V240fpfix246.EffectFp in 'areas\v240fpfix246\DLT.V240fpfix246.EffectFp.pas',
+  DLT.Area.V240fptails24 in 'areas\v240fptails24\DLT.Area.V240fptails24.pas',
+  DLT.V240fptails24.TailFp in 'areas\v240fptails24\DLT.V240fptails24.TailFp.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
@@ -709,6 +727,8 @@ uses
   DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas',
   DLT.Area.V230debtriage23 in 'areas\v230debtriage23\DLT.Area.V230debtriage23.pas',
   DLT.V230debtriage23.RuleFp in 'areas\v230debtriage23\DLT.V230debtriage23.RuleFp.pas',
+  DLT.Area.V240marksup24 in 'areas\v240marksup24\DLT.Area.V240marksup24.pas',
+  DLT.V240marksup24.MarkerSupersede in 'areas\v240marksup24\DLT.V240marksup24.MarkerSupersede.pas',
   DLT.Area.V230caseelse23 in 'areas\v230caseelse23\DLT.Area.V230caseelse23.pas',
   DLT.V230caseelse23.CaseElse in 'areas\v230caseelse23\DLT.V230caseelse23.CaseElse.pas',
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
@@ -725,8 +745,21 @@ var
   Results: IRunResults;
   StatusExit: Integer;
   Leftovers: Integer;
+  PlantedNil: PInteger;
 
 begin
+  {$IFDEF EurekaLog}
+  { EUREKATEST24: crash reports go to %DLTESTER_EL_DIR%, default <exe folder>\el-reports (one .el file per day) }
+  CurrentEurekaLogOptions.SaveLogFile:= True;
+  CurrentEurekaLogOptions.OutputPath:= if System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') <> '' then System.SysUtils.GetEnvironmentVariable('DLTESTER_EL_DIR') else ExtractFilePath(ParamStr(0)) + 'el-reports';
+  {$ENDIF}
+  { EUREKATEST24: a crash-report proof, test-only. DLTESTER_PLANT_AV=1 raises an access violation so the EurekaLog
+    report (call stack) can be seen; unset in every normal run. }
+  if System.SysUtils.GetEnvironmentVariable('DLTESTER_PLANT_AV') = '1' then
+  begin
+    PlantedNil:= nil;
+    PlantedNil^:= 1;
+  end;
   if TDLTemp.HandleCleanupCommandLine(StatusExit) then
   begin
     System.ExitCode:= StatusExit;

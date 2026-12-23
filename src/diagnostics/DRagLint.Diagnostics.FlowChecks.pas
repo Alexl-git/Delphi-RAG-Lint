@@ -749,8 +749,9 @@ end;
 /// merely look record-like, which is exactly the false negative the task's
 /// hard constraint forbids: a method call on an uninitialised class reference
 /// is a genuine nil-dereference bug and must keep being flagged. Without a
-/// store this returns False, which is today's (pre-fix) behaviour, so the
-/// store-free lint path cannot silently over-suppress.</remarks>
+/// store this returns False; the store-free path answers instead from the
+/// unit's OWN record declarations (CollectSameUnitRecordMethods, QRULES24) -- a
+/// same-unit declaration is a fact, not a guess, so it cannot over-suppress.</remarks>
 function IsRecordType(const ATypeText: string; const AStore: ISymbolStore; AFileId: Int64): Boolean;
 var T0: Int64; Miss, Cached, Verifying: Boolean; K: string;
 begin
@@ -830,6 +831,101 @@ procedure CollectSameUnitClassKinds(const ARoot: TTSNode; const ASrc: TBytes;
         IsCls := IsClassShape(N.ChildByField('type'));
         if AKinds.TryGetValue(Nm, Prev) then IsCls := IsCls and Prev;
         if Nm <> '' then AKinds.AddOrSetValue(Nm, IsCls);
+      end;
+    end;
+    for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
+  end;
+
+begin
+  Walk(ARoot);
+end;
+/// <summary>Store-free fact table for the record-method-call-defines-the-local
+/// seam (TRecordMethodDefPredicate): maps the lower-cased name of every type
+/// this FILE declares as a RECORD to the set of its method names.</summary>
+/// <param name="ARoot">The parsed file's root node.</param>
+/// <param name="ASrc">The file's source bytes.</param>
+/// <param name="AMethods">Filled in place; the caller owns it. Value of a record
+/// name: ';m1;m2;' (lower-cased procedure / function / constructor names of the
+/// record's own body, ';' when it has none). Value '!' marks a name that is
+/// declared at least once with another shape.</param>
+/// <remarks>Consulted only when the store cannot classify the type (no store,
+/// or tcUnknown for a file the store has not indexed), like
+/// CollectSameUnitClassKinds. A name enters as a record only when EVERY
+/// same-unit declaration of it, at any nesting depth, is a record: a record
+/// TTwin beside a nested class TTwin is poisoned, so the call keeps firing.
+/// Nested type bodies are not descended for methods. QRULES24.</remarks>
+procedure CollectSameUnitRecordMethods(const ARoot: TTSNode; const ASrc: TBytes;
+  AMethods: TDictionary<string, string>);
+const
+  POISONED = '!';
+
+  function ShapeNode(const ATypeN: TTSNode): TTSNode;
+  var I: Integer;
+  begin
+    Result := ATypeN;
+    if Result.IsNull or (Result.NodeType = 'declClass') then Exit;
+    Result := Default(TTSNode);
+    for I := 0 to ATypeN.ChildCount - 1 do
+      if ATypeN.Child(I).NodeType = 'declClass' then Exit(ATypeN.Child(I));
+  end;
+
+  function IsRecordShape(const ACls: TTSNode): Boolean;
+  var I: Integer; T: string;
+  begin
+    Result := False;
+    for I := 0 to ACls.ChildCount - 1 do
+    begin
+      T := ACls.Child(I).NodeType;
+      if T = 'kRecord' then Exit(True);
+      if (T = 'kClass') or (T = 'kObject') then Exit;
+    end;
+  end;
+
+  function MethodSet(const ACls: TTSNode): string;
+  var
+    I: Integer;
+    J: Integer;
+    Sec: TTSNode;
+
+    procedure AddProc(const AProc: TTSNode; var ASet: string);
+    var Nm: string;
+    begin
+      Nm := LowerCase(Trim(NodeStr(AProc.ChildByField('name'), ASrc)));
+      if Nm <> '' then ASet := ASet + Nm + ';';
+    end;
+
+  begin
+    Result := ';';
+    for I := 0 to ACls.NamedChildCount - 1 do
+    begin
+      Sec := ACls.NamedChild(I);
+      if Sec.NodeType = 'declProc' then AddProc(Sec, Result)
+      else if Sec.NodeType = 'declSection' then
+        for J := 0 to Sec.NamedChildCount - 1 do
+          if Sec.NamedChild(J).NodeType = 'declProc' then AddProc(Sec.NamedChild(J), Result);
+    end;
+  end;
+
+  procedure Walk(const N: TTSNode);
+  var
+    I: Integer;
+    NmN: TTSNode;
+    Cls: TTSNode;
+    Nm: string;
+    Shape: string;
+    Prev: string;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'declType' then
+    begin
+      NmN := N.ChildByField('name');
+      Nm := if NmN.IsNull then '' else LowerCase(Trim(NodeStr(NmN, ASrc)));
+      if Nm <> '' then
+      begin
+        Cls := ShapeNode(N.ChildByField('type'));
+        Shape := if (not Cls.IsNull) and IsRecordShape(Cls) then MethodSet(Cls) else POISONED;
+        if AMethods.TryGetValue(Nm, Prev) then Shape := POISONED;
+        AMethods.AddOrSetValue(Nm, Shape);
       end;
     end;
     for I := 0 to N.NamedChildCount - 1 do Walk(N.NamedChild(I));
@@ -3000,6 +3096,89 @@ begin
   end;
   Result := (Arms > 0) and not SelectorTypeDeclaredHere(Sel, ARoutine, ASrc);
 end;
+{ 2.4 FPTAILS24: True when the case statement ACase HAS an else and every arm AND the else settle ALowName
+  (CaseArmSettles): the case leaves no path on which the variable is unassigned. Labels may be anything -- the
+  else catches every other value. }
+function CoveredCaseSettles(const ACase: TTSNode; const ALowName: string; const ASrc: TBytes): Boolean;
+var
+  J     : Integer;
+  Arms  : Integer;
+  C     : TTSNode;
+  InElse: Boolean;
+  ElseOk: Boolean;
+begin
+  Result := False;
+  Arms := 0;
+  InElse := False;
+  ElseOk := False;
+  for J := 0 to ACase.NamedChildCount - 1 do
+  begin
+    C := ACase.NamedChild(J);
+    if C.NodeType = 'kElse' then
+    begin
+      InElse := True;
+      Continue;
+    end;
+    if InElse then
+    begin
+      if CaseArmSettles(C, ALowName, ASrc) then ElseOk := True;
+      Continue;
+    end;
+    if C.NodeType <> 'caseCase' then Continue;
+    Inc(Arms);
+    if not CaseArmSettles(C.ChildByField('body'), ALowName, ASrc) then Exit;
+  end;
+  Result := (Arms > 0) and ElseOk;
+end;
+{ 2.4 FPTAILS24: how ALowName stands at the end of one branch of an if: 0 = a path may leave it unassigned (or
+  the branch is not understood), 1 = settled on every path, 2 = settled except where an uncovered case (no else,
+  UncoveredCaseSettles) matches no arm; ALine then holds that case's 1-based line. }
+function BranchStanding(const ABranch, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes;
+  out ALine: Integer): Integer;
+var
+  Br: TTSNode;
+begin
+  Result := 0;
+  ALine := 0;
+  Br := ABranch;
+  if (Br.NodeType = 'statement') and (Br.NamedChildCount > 0) then Br := Br.NamedChild(0);
+  if Br.NodeType = 'case' then
+  begin
+    if CoveredCaseSettles(Br, ALowName, ASrc) then Exit(1);
+    if UncoveredCaseSettles(Br, ARoutine, ALowName, ASrc) then
+    begin
+      ALine := Integer(Br.StartPoint.Row) + 1;
+      Exit(2);
+    end;
+    Exit;
+  end;
+  if CaseArmSettles(Br, ALowName, ASrc) then Result := 1;
+end;
+{ 2.4 FPTAILS24 (STATS.PAS shape): True when AIf is `if C then <case> else <case>` (positional children kIf,
+  cond, kThen, then, kElse, else) and each branch settles ALowName (BranchStanding) except that at least one
+  is an uncovered case. The only unassigned path is then that case's selector matching no arm -- the same hint as
+  a case that is a plain earlier sibling. An if with no else leaves the condition-false path unassigned: False. }
+function IfBranchesUncovered(const AIf, ARoutine: TTSNode; const ALowName: string; const ASrc: TBytes;
+  out ALine: Integer): Boolean;
+var
+  I, ThenIx, ElseIx: Integer;
+  StT, StE, LnT, LnE: Integer;
+begin
+  Result := False;
+  ALine := 0;
+  if AIf.NodeType <> 'ifElse' then Exit;
+  ThenIx := -1;
+  ElseIx := -1;
+  for I := 0 to AIf.ChildCount - 1 do
+    if AIf.Child(I).NodeType = 'kThen' then ThenIx := I + 1
+    else if AIf.Child(I).NodeType = 'kElse' then ElseIx := I + 1;
+  if (ThenIx < 0) or (ElseIx < 0) or (ThenIx >= AIf.ChildCount) or (ElseIx >= AIf.ChildCount) then Exit;
+  StT := BranchStanding(AIf.Child(ThenIx), ARoutine, ALowName, ASrc, LnT);
+  StE := BranchStanding(AIf.Child(ElseIx), ARoutine, ALowName, ASrc, LnE);
+  if (StT = 0) or (StE = 0) or ((StT = 1) and (StE = 1)) then Exit;
+  ALine := if StT = 2 then LnT else LnE;
+  Result := True;
+end;
 { 1.68 FP168-MISC ORM3S-12 (owner ruling OQ10: hint). True when a `case` statement with NO else, every arm of
   which settles ALowName (CaseArmSettles) and is labelled by names (CaseLabelsAreNames), is an earlier sibling
   of ARead -- or of one of its ancestors below ARoutine -- in a statement list. That case then lies on every path
@@ -3031,6 +3210,7 @@ begin
           ALine := Integer(Cs.StartPoint.Row) + 1;
           Exit(True);
         end;
+        if (Cs.NodeType = 'ifElse') and IfBranchesUncovered(Cs, ARoutine, ALowName, ASrc, ALine) then Exit(True);
       end;
     Cur := Par;
   end;
@@ -3083,6 +3263,64 @@ begin
       end;
     Stmt := List;
   end;
+end;
+{ FPFIX24-3 P2 (used-before-assignment, MAY arm only): True when ATypeText declares an array and an element of
+  AName is stored (`AName[..] := ..`, whitespace ignored) EARLIER in ARoutine than the read AItem -- on any path,
+  nested routines excluded. A static array is a block of storage: once any element was written the array is
+  "being filled", and a later whole-array pass (`Canvas.Polygon(Ps)`) or element read is not an uninitialised
+  read of a local; the analysis cannot tell the elements apart, so it stays silent (BASICSF.pas:5663 shape:
+  Ps[0] under a case, Ps[1..3] stored, then Polygon(Ps)). An array never written before the read, or written
+  only AFTER it, still reports; so does the MUST arm (never assigned on any path), which this is not asked for.
+  Examples: `Ps[0] := 1; Use(Ps)` -> True; `Use(Ps); Ps[0] := 1` -> False; a non-array AName -> False. }
+function ReadFollowsElementWrite(const AItem, ARoutine: TTSNode; const AName, ATypeText: string;
+  const ASrc: TBytes): Boolean;
+var
+  Prefix: string;
+  Loops : string;  // '|i|j': variables of the for loops enclosing the node being scanned
+
+  function Scan(const N: TTSNode): Boolean;
+  var
+    I: Integer;
+    L: TTSNode;
+    Saved, Lhs, Idx: string;
+  begin
+    Result := False;
+    if N.IsNull or (N.StartByte >= AItem.StartByte) then Exit;
+    if (N.NodeType = 'defProc') and (N.StartByte <> ARoutine.StartByte) then Exit;
+    { FPFIX24-3R: a write indexed by a for variable covers only the range that loop proves, and
+      ReadIsLoopFilledElement decides that: it does not count here. A counter-indexed write in a loop does. }
+    if N.NodeType = 'for' then
+    begin
+      Saved := Loops;
+      Loops := Loops + '|' + LowerCase(Trim(TRegEx.Replace(NodeStr(N.ChildByField('start'), ASrc), ':=.*$', '', [roSingleLine])));
+      try
+        for I := 0 to N.NamedChildCount - 1 do
+          if Scan(N.NamedChild(I)) then Exit(True);
+      finally
+        Loops := Saved;
+      end;
+      Exit;
+    end;
+    if N.NodeType = 'assignment' then
+    begin
+      L := N.ChildByField('lhs');
+      if not L.IsNull then
+      begin
+        Lhs := TRegEx.Replace(LowerCase(NodeStr(L, ASrc)), '\s+', '');
+        Idx := Copy(Lhs, Length(Prefix) + 1, Pos(']', Lhs) - Length(Prefix) - 1);
+        if Lhs.StartsWith(Prefix) and not (Loops + '|').Contains('|' + Idx + '|') then Exit(True);
+      end;
+    end;
+    for I := 0 to N.NamedChildCount - 1 do
+      if Scan(N.NamedChild(I)) then Exit(True);
+  end;
+
+begin
+  Result := False;
+  if not LowerCase(Trim(ATypeText)).StartsWith('array') then Exit;
+  Prefix := LowerCase(AName) + '[';
+  Loops  := '';
+  Result := Scan(ARoutine);
 end;
 { SHAPE 1b of used-before-assignment: `AStream.Read(pb[0], 2)`.
 
@@ -5015,6 +5253,8 @@ var
   StoreModes  : TParamModeLookup;
   UnitSigs    : TDictionary<string, TArray<string>>;
   SameUnitClassKinds: TDictionary<string, Boolean>; { when the store answers tcUnknown }
+  SameUnitRecMethods: TDictionary<string, string>; { QRULES24: record methods, when the store answers tcUnknown }
+  StoreRecDef : TRecordMethodDefPredicate; { the store half of RecMethodDef }
   CalleeProcs : TDictionary<string, TArray<TNamedProc>>; { path -> its routines; built by OwnsOracle on first need }
   MethodModes : TMethodArgModes; { built on the first candidate finding of the file }
   NoRetFacts  : TNoReturnFacts;  { 1.56 FIX-FLOW: the stored noreturn fact, one per file; the flow graph reads it }
@@ -5464,6 +5704,7 @@ var
                     Shape 3 is MAY-arm only; shape 2 applies to both. }
                   if ReadIsCountBoundedElement(It.Node, V.Name, PF.Src) then Continue;
                   if ReadIsLoopFilledElement(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
+                  if CurMay[RIx] and ReadFollowsElementWrite(It.Node, Cfg.RoutineNode, V.Name, V.TypeText, PF.Src) then Continue;
                   if CurMay[RIx] and ReadIsAfterExhaustiveEnumCase(It.Node, Cfg.RoutineNode, V.Name, PF.Src) then Continue;
                   if ReadIsStreamFillArg(It.Node, V.Name, PF.Src) then Continue;
                   if AStore <> nil then
@@ -6329,7 +6570,7 @@ begin
     is the 24 false positives this fix removes from YADF alone, and narrowing
     to "provably mutates Self" is not information this analysis has. }
   if AStore <> nil then  // dl:ok ifthen-to-if-expression@38d8 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-    RecMethodDef :=
+    StoreRecDef :=
       function(const ATypeText, AMemberName: string): Boolean
       var
         RecSym, MemSym: TSymbol; T0, E0: Int64; Miss, Cached, Verifying: Boolean;
@@ -6376,7 +6617,26 @@ begin
         end;
       end
   else
-    RecMethodDef := nil;
+    StoreRecDef := nil;
+  { QRULES24: when the store cannot classify the type (no store: `lint <file>`; or tcUnknown for a
+    file the store has not indexed) a record THIS unit declares answers from its own declaration --
+    CollectSameUnitRecordMethods. Same trade-off as the store path above (any method counts). The
+    table is consulted first so a name it does not hold costs no extra store call. }
+  RecMethodDef :=
+    function(const ATypeText, AMemberName: string): Boolean
+    var MSet: string;
+    begin
+      Result := Assigned(StoreRecDef) and StoreRecDef(ATypeText, AMemberName);
+      if Result then Exit;
+      if not Assigned(SameUnitRecMethods) then
+      begin
+        SameUnitRecMethods := TDictionary<string, string>.Create;
+        CollectSameUnitRecordMethods(PF.Tree.RootNode, PF.Src, SameUnitRecMethods);
+      end;
+      if not SameUnitRecMethods.TryGetValue(LowerCase(Trim(ATypeText)), MSet) or (MSet = '!') then Exit;
+      if Assigned(AStore) and (AStore.ResolveTypeCategory(ATypeText, AFileId) <> tcUnknown) then Exit;
+      Result := (AMemberName = '') or MSet.Contains(';' + LowerCase(Trim(AMemberName)) + ';');
+    end;
 
   { SHAPE C (INBOX-used-before-assignment-false-positives): what the callee does
     with an argument, read off its signature.
@@ -6663,6 +6923,7 @@ begin
     end;
 
   SameUnitClassKinds := nil; { built on first need, see CheckRoutine }
+  SameUnitRecMethods := nil; { built on first need, see RecMethodDef }
   CalleeProcs := nil;
   MethodModes := nil;
   NoRetFacts := nil;
@@ -6694,6 +6955,7 @@ begin
     NoRetFacts.Free;
     MethodModes.Free;
     SameUnitClassKinds.Free;
+    SameUnitRecMethods.Free;
     SlFacts.Free;
     SlKinds.Free;
     UnitSigs.Free;
@@ -6706,6 +6968,7 @@ begin
     ParamMode := nil;
     StoreModes := nil;
     RecMethodDef := nil;
+    StoreRecDef := nil;
     OwnsOracle := nil;
   end;
 end;

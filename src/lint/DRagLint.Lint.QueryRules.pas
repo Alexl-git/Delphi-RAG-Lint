@@ -1817,17 +1817,42 @@ end;
   The walk is bounded by the tree's depth and runs only for matches that
   already passed the cheaper predicates before it in the same pattern, so put
   it LAST in a rule. Unknown field / no `name:` on the ancestor counts as "no
-  match" for the regex form, never as an error. }
+  match" for the regex form, never as an error.
+
+  "exprCall" WITH A REGEX (QRULES24) reads the call's `entity` (`FCache.Add`) and only the
+  NEAREST call holding the capture inside its `args` counts: a call reached through its entity
+  (the hash call itself) is skipped, and the first argument host decides, match or not -- so in
+  `FCache.Add(Sign(MD5(x)))` the host is Sign, not FCache.Add. }
 function AncestorNamedLike(const ANode: TTSNode; const ASource: TBytes; const ANodeType, ANameRx: string): Boolean;
 var
   Cur : TTSNode;
   Nm  : TTSNode;
+  Prev: TTSNode;
 begin
   Result:= False;
   if ANode.IsNull then Exit;
+  Prev:= ANode;
   Cur:= ANode.Parent;
   while not Cur.IsNull do
   begin
+    if (ANodeType = 'exprCall') and (ANameRx <> '') then
+    begin
+      { only the nearest call holding Prev as an argument; one reached through its entity is the capture's own call }
+      if (Cur.NodeType = 'exprCall') and (Cur.ChildByField('args') = Prev) then
+      begin
+        Nm:= Cur.ChildByField('entity');
+        if not Nm.IsNull then
+          try
+            Result:= TRegEx.IsMatch(NodeText(Nm, ASource), ANameRx);
+          except
+            { a bad regex in a rule file must not take the scan down }
+          end;
+        Exit;
+      end;
+      Prev:= Cur;
+      Cur:= Cur.Parent;
+      Continue;
+    end;
     if Cur.NodeType = ANodeType then
     begin
       if ANameRx = '' then Exit(True);
