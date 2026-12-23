@@ -5609,7 +5609,12 @@ type
     /// <returns>The class's id, or 0.</returns>
     /// <remarks>
     /// Two lookups through LookupTypeName (same scope order, a unit qualifier left of the
-    /// span honoured): the name as written and the name + 'Attribute'. Only a class binds.
+    /// span honoured): the name as written and the name + 'Attribute'. Only a class binds;
+    /// 2.5 ATTRALIAS25: a type alias found by either lookup is followed, hop by hop in the
+    /// alias's own unit, to the class at the end of its chain (DUnitX.TestFramework's
+    /// `TestFixtureAttribute = DUnitX.Attributes.TestFixtureAttribute`), and the ref binds that
+    /// class. An alias of an instantiated generic (dcc E2565), a pointer, a distinct `type X`
+    /// copy or a non-class end stays unbound.
     /// Certain or nothing: one answer, or both lookups agreeing. Identity only, not counted
     /// into TypeUseStats.
     /// <!-- drag-lint:auto BEGIN -->
@@ -17536,23 +17541,41 @@ end;
 function TCallResolver.ResolveAttribute(const ARef: TReference; out AReason: string): Int64;
 const
   ATTRIBUTE_CLASS_SUFFIX = 'Attribute';
+  MAX_ALIAS_HOPS         = 16;
 var
   Probe    : TReference;
   AsWritten: Int64;
   Suffixed : Int64;
   ProbeWhy : string;
+
+  { 2.5 ATTRALIAS25: the class a type found by name stands for -- itself when a class, else the end of its plain
+    alias chain (`TestFixtureAttribute = DUnitX.Attributes.TestFixtureAttribute`, as DUnitX.TestFramework
+    re-exports its attributes; each hop read in the alias's own unit). 0 for a non-class, a distinct `type X`
+    copy, a pointer, an alias of an instantiated generic (dcc64 13.2 E2565: not usable as a custom attribute), a
+    hop that does not resolve, or a chain longer than MAX_ALIAS_HOPS. }
+  function AttributeClassOf(ATypeId: Int64): Int64;
+  begin
+    Result:= ATypeId;
+    for var Hop: Integer:= 0 to MAX_ALIAS_HOPS do
+    begin
+      if Result <= 0 then Exit(0);
+      var S: TSymbol:= SymbolById(Result);
+      if S.Kind = skClass then Exit;
+      if (S.Kind <> skTypeAlias) or (Hop = MAX_ALIAS_HOPS) then Exit(0);
+      var Target: string:= Trim(S.Signature);
+      if not IsValidIdent(Target, True) then Exit(0);
+      Result:= ResolveTypeNameToSymbol(Target, S.FileId);
+      if Result = S.Id then Exit(0);
+    end;
+  end;
+
 begin
   Result:= 0;
-  AsWritten:= LookupTypeName(ARef, AReason);
-  if (AsWritten > 0) and (SymbolById(AsWritten).Kind <> skClass) then
-  begin
-    AsWritten:= 0;
-    AReason  := 'not-class';
-  end;
+  AsWritten:= AttributeClassOf(LookupTypeName(ARef, AReason));
+  if (AsWritten = 0) and (AReason = '') then AReason:= 'not-class';
   Probe:= ARef;
   Probe.NameText:= ARef.NameText + ATTRIBUTE_CLASS_SUFFIX;
-  Suffixed:= LookupTypeName(Probe, ProbeWhy);
-  if (Suffixed > 0) and (SymbolById(Suffixed).Kind <> skClass) then Suffixed:= 0;
+  Suffixed:= AttributeClassOf(LookupTypeName(Probe, ProbeWhy));
   if (AsWritten > 0) and (Suffixed > 0) and (AsWritten <> Suffixed) then
   begin
     AReason:= 'ambiguous';

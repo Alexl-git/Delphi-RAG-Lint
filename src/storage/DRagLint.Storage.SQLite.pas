@@ -1210,7 +1210,8 @@ type
       /// <param name="AStaleWhere">The stale-file exclusion predicate, '' when
       /// none is stale.</param>
       /// <param name="ACandidates">Out: rows offered to the resolver -- an `attribute` row
-      /// whose name, or name + 'Attribute', is the name of an indexed class.</param>
+      /// whose name, or name + 'Attribute', is the name of an indexed class or type alias
+      /// (2.5 ATTRALIAS25: the resolver follows an alias chain to its class).</param>
       /// <param name="ABound">Out: rows whose symbol_id was set.</param>
       /// <remarks>
       /// IDENTITY ONLY, no call edge. No other writer binds an `attribute` row, so NULLing
@@ -26880,7 +26881,8 @@ procedure TSQLiteSymbolStore.ResolveAttributeRefs(AResolver: TCallResolver;
 const
   ATTR_KIND     = 'attribute';
   ATTR_ROWS     = 'refs.kind = ''' + ATTR_KIND + '''';
-  CLASS_NAMES   = '(SELECT name FROM symbols WHERE kind = ''class'')';
+  { 2.5 ATTRALIAS25: a type alias name too -- the resolver follows `XAttribute = Unit.XAttribute` to the class }
+  CLASS_NAMES   = '(SELECT name FROM symbols WHERE kind IN (''class'', ''type''))';
   ATTR_UNIVERSE = ATTR_ROWS + ' AND (refs.name_text COLLATE NOCASE IN ' + CLASS_NAMES +
                   ' OR (refs.name_text || ''Attribute'') COLLATE NOCASE IN ' + CLASS_NAMES + ')';
 var
