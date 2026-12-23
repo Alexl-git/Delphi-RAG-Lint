@@ -100,6 +100,7 @@ uses
   , DRagLint.Core.LiveDocs
   ;
 
+
 const
   MAX_FINDINGS = 200;
   MIN_RUN_ROWS = 3;
@@ -199,6 +200,22 @@ type
     Steps: Integer;
   end;
 
+  { 2.5 BOUNDPERF27: one statement of a list ListGuards may keep, with the parts of its test that do not depend
+    on the index name. }
+  TListGuardRow = record
+    Node    : TTSNode;
+    Free    : Boolean;   { an `if` whose branch leaves or grows the array: kept for every index }
+    Clamp   : Boolean;   { an `if` whose branch is the one assignment ClampTo := e }
+    ClampTo : string;
+    IsAssert: Boolean;   { an Assert call: kept when it mentions the index }
+  end;
+
+  { 2.5 BOUNDPERF27: RoutineConst's answer for one name (Ok, and the value it leaves, also on False). }
+  TRoutineConstHit = record
+    Ok   : Boolean;
+    Value: Integer;
+  end;
+
   { One walk over one parsed file. Private to this unit. }
   TBnRun = class
   strict private
@@ -239,7 +256,10 @@ type
     FPrivDecls : TDictionary<string, Integer>;    { member name -> 1: its one declaration is private to the file and not virtual; 0 otherwise }
     FSideVisit : TDictionary<string, TSideMark>;  { SideOf: what is being proven (chains back) }
     FSideNodes : TDictionary<string, TArray<TTSNode>>; { EventsOf / AccessesOf per routine and name }
-    FIdxWrites : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: CollectIdxWrites per subtree and name (the tree is fixed for the run) }
+    FIdxWrites : TObjectDictionary<string, TDictionary<string, TArray<TTSNode>>>; { 2.5 BOUNDPERF27: CollectIdxWrites per subtree, every name at once (the tree is fixed for the run) }
+    FElseNames : TObjectDictionary<string, THashSet<string>>; { 2.5 BOUNDPERF27: NamedElsewhere's names per routine, found in one walk }
+    FRoutineConsts: TObjectDictionary<string, TDictionary<string, TRoutineConstHit>>; { 2.5 BOUNDPERF27: RoutineConst per routine, every name at once }
+    FListRows  : TDictionary<string, TArray<TListGuardRow>>; { 2.5 BOUNDPERF27: ListGuards' candidate statements per routine, list and array }
     FEscapes   : TDictionary<string, Boolean>;      { 2.5 BOUNDPERF25: NameEscapes of a whole routine per name and AWithCalls }
     FByRefEv   : TDictionary<string, TArray<TTSNode>>; { 2.5 BOUNDPERF25: BoundAt's for-counter / by-reference events per routine and name }
     FRoutineAsk: TDictionary<string, Boolean>;     { 2.5 BOUNDPERF25B: NamedElsewhere per routine and name, with / goto per routine }
@@ -298,7 +318,7 @@ type
     function AssignTarget(const AAssign: TTSNode): string;
     function Mentions(const N: TTSNode; const AIdent: string): Boolean;
     procedure CollectIdxWrites(const N: TTSNode; const AIdx: string; AList: TList<TTSNode>);
-    procedure WalkIdxWrites(const N, AForStart: TTSNode; const AIdx: string; AList: TList<TTSNode>);
+    procedure WalkIdxWrites(const N, AForStart: TTSNode; AByName: TObjectDictionary<string, TList<TTSNode>>);
     function WriteKeeps(const ACtx: TIdxCtx; const W: TTSNode; ALower: Boolean): Boolean;
     function CaseOn(const ACase: TTSNode; const AIdx: string): Boolean;
     function HoldsSince(const ACtx: TIdxCtx; AFrom: Cardinal): Boolean;
@@ -340,6 +360,7 @@ type
     procedure ApplyKeptGuard(var ACtx: TIdxCtx; const ACond: TTSNode; AFrom: Cardinal);
     function IsClampOf(const AThen: TTSNode; const ACtx: TIdxCtx): Boolean;
     function ClampWrite(const AThen: TTSNode; const AIdx: string): TTSNode;
+    function ClampShape(const AThen: TTSNode): TTSNode;
     procedure SetFacts(var ACtx: TIdxCtx; const E: TTSNode);
     function SetRange(const S: TTSNode; out AMin, AMax: Integer): Boolean;
     function IsUnwrittenParam(const E: TTSNode): Boolean;
@@ -422,7 +443,7 @@ type
     procedure FactsAt(const AX: string; const AAt: TTSNode; AFacts: TList<string>);
     function GuardedBefore(const S: TTSNode; const AX: string; const AAt: TTSNode; ALower: Boolean): Boolean;
     function NamedElsewhere(const AProc: TTSNode; const AX: string): Boolean;
-    function NamedElsewhereWalk(const AProc: TTSNode; const AX: string): Boolean;
+    function NamedElsewhereSet(const AProc: TTSNode): THashSet<string>;
     function HasWithGoto(const AProc: TTSNode): Boolean;
     function CheckedAccess(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
     function PriorSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff: Integer): Boolean;
@@ -502,7 +523,10 @@ begin
   FStoreModes:= TDictionary<string, string>.Create;
   FSideVisit:= TDictionary<string, TSideMark>.Create;
   FSideNodes:= TDictionary<string, TArray<TTSNode>>.Create;
-  FIdxWrites:= TDictionary<string, TArray<TTSNode>>.Create;
+  FIdxWrites:= TObjectDictionary<string, TDictionary<string, TArray<TTSNode>>>.Create([doOwnsValues]);
+  FElseNames:= TObjectDictionary<string, THashSet<string>>.Create([doOwnsValues]);
+  FRoutineConsts:= TObjectDictionary<string, TDictionary<string, TRoutineConstHit>>.Create([doOwnsValues]);
+  FListRows:= TDictionary<string, TArray<TListGuardRow>>.Create;
   FEscapes:= TDictionary<string, Boolean>.Create;
   FByRefEv:= TDictionary<string, TArray<TTSNode>>.Create;
   FRoutineAsk:= TDictionary<string, Boolean>.Create;
@@ -531,6 +555,9 @@ begin
   FRoutineAsk.Free;
   FByRefEv.Free;
   FEscapes.Free;
+  FListRows.Free;
+  FRoutineConsts.Free;
+  FElseNames.Free;
   FIdxWrites.Free;
   FSideNodes.Free;
   FSideVisit.Free;
@@ -2256,32 +2283,51 @@ end;
 procedure TBnRun.CollectIdxWrites(const N: TTSNode; const AIdx: string; AList: TList<TTSNode>);
 var
   Key: string;
+  ByName: TDictionary<string, TArray<TTSNode>>;
+  Lists: TObjectDictionary<string, TList<TTSNode>>;
+  Pair: TPair<string, TList<TTSNode>>;
   Found: TArray<TTSNode>;
-  L: TList<TTSNode>;
   P: TTSNode;
 begin
   if N.IsNull then Exit;
   { 2.5 BOUNDPERF25: every access of a routine asked this for the same body and name (BoundAt, CheckIndexFlow),
-    and one walk of a long body costs ~13 ms (ts_node_child / ts_node_parent are linear in the siblings) }
-  Key:= Format('%p:%d:%d:%s', [N.id, N.StartByte, N.EndByte, AIdx]);
-  if not FIdxWrites.TryGetValue(Key, Found) then
+    and one walk of a long body costs ~13 ms (ts_node_child / ts_node_parent are linear in the siblings).
+    2.5 BOUNDPERF27: a body with many DISTINCT index names still walked once per name; one walk now files every
+    write under its own name, in text order, so each name's answer is the list the per-name walk built. }
+  Key:= Format('%p:%d:%d', [N.id, N.StartByte, N.EndByte]);
+  if not FIdxWrites.TryGetValue(Key, ByName) then
   begin
-    L:= TList<TTSNode>.Create;
+    ByName:= TDictionary<string, TArray<TTSNode>>.Create;
+    FIdxWrites.Add(Key, ByName);
+    Lists:= TObjectDictionary<string, TList<TTSNode>>.Create([doOwnsValues]);
     try
       P:= N.Parent;
-      WalkIdxWrites(N, if (not P.IsNull) and (P.NodeType = 'for') then P.ChildByField('start') else Default(TTSNode), AIdx, L);
-      Found:= L.ToArray;
+      WalkIdxWrites(N, if (not P.IsNull) and (P.NodeType = 'for') then P.ChildByField('start') else Default(TTSNode), Lists);
+      for Pair in Lists do ByName.Add(Pair.Key, Pair.Value.ToArray);
     finally
-      L.Free;
+      Lists.Free;
     end;
-    FIdxWrites.Add(Key, Found);
   end;
-  AList.AddRange(Found);
+  if ByName.TryGetValue(AIdx, Found) then AList.AddRange(Found);
 end;
 
-{ CollectIdxWrites' walk; AForStart: the `start` of N's parent for loop (null when the parent is no for loop) --
-  N being it is the loop's own counter assignment. }
-procedure TBnRun.WalkIdxWrites(const N, AForStart: TTSNode; const AIdx: string; AList: TList<TTSNode>);
+{ CollectIdxWrites' walk: files each write under the name it writes (AByName, in text order); AForStart: the
+  `start` of N's parent for loop (null when the parent is no for loop) -- N being it is the loop's own counter
+  assignment, no write. }
+procedure TBnRun.WalkIdxWrites(const N, AForStart: TTSNode; AByName: TObjectDictionary<string, TList<TTSNode>>);
+
+  procedure FileUnder(const AName: string);
+  var
+    L: TList<TTSNode>;
+  begin
+    if not AByName.TryGetValue(AName, L) then
+    begin
+      L:= TList<TTSNode>.Create;
+      AByName.Add(AName, L);
+    end;
+    L.Add(N);
+  end;
+
 var
   T: string;
   I: Integer;
@@ -2291,19 +2337,21 @@ begin
   if N.IsNull then Exit;
   T:= N.NodeType;
   if (T = 'lambda') or (T = 'defProc') then Exit;
-  if (T = 'assignment') and (AssignTarget(N) = AIdx) and (AForStart.IsNull or not (N = AForStart)) then  // dl:ok nonminimal-bool@e268 -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
-    AList.Add(N)
+  if T = 'assignment' then  // dl:ok string-if-chain@404a, string-equality-comparison@404a -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node-type dispatch, one branch per write shape; node types are exact
+  begin
+    if AForStart.IsNull or not (N = AForStart) then FileUnder(AssignTarget(N));  // dl:ok nonminimal-bool@7eaa -- REVIEWED 2026-12-23 BOUNDPERF25: TTSNode declares Equal but no NotEqual; <> does not compile
+  end
   else if T = 'exprCall' then
   begin
     Args:= N.ChildByField('args');
     if ((BareIdent(N.ChildByField('entity')) = 'inc') or (BareIdent(N.ChildByField('entity')) = 'dec'))
-      and (not Args.IsNull) and (Args.NamedChildCount >= 1) and (BareIdent(Args.NamedChild(0)) = AIdx) then
-      AList.Add(N);
+      and (not Args.IsNull) and (Args.NamedChildCount >= 1) then
+      FileUnder(BareIdent(Args.NamedChild(0)));
   end
-  else if (T = 'foreach') and (BareIdent(N.ChildByField('iterator')) = AIdx) then
-    AList.Add(N);
+  else if T = 'foreach' then  // dl:ok string-equality-comparison@a135 -- REVIEWED 2026-12-23 BOUNDPERF27: tree-sitter node types are exact; a case-sensitive compare is the intent
+    FileUnder(BareIdent(N.ChildByField('iterator')));
   Start:= if T = 'for' then N.ChildByField('start') else Default(TTSNode);
-  for I:= 0 to N.ChildCount - 1 do WalkIdxWrites(N.Child(I), Start, AIdx, AList);
+  for I:= 0 to N.ChildCount - 1 do WalkIdxWrites(N.Child(I), Start, AByName);
 end;
 
 { Does write W keep the lower (ALower) / upper side of ACtx.Idx within ACtx.Arr's range by itself? }
@@ -2593,25 +2641,52 @@ end;
 function TBnRun.ListGuards(const AList: TTSNode; const AArr, AIdx: string): TArray<TTSNode>;
 var
   Key: string;
+  RowsKey: string;
+  Rows: TArray<TListGuardRow>;
+  Row: TListGuardRow;
+  RowList: TList<TListGuardRow>;
   L: TList<TTSNode>;
   S: TTSNode;
   ThenN: TTSNode;
+  Clamp: TTSNode;
   I: Integer;
-  GuardIf: Boolean;
-  AssertOf: Boolean;
 begin
   Key:= Format('%d^%d:%d:%s|%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr, AIdx]);
   if FSideNodes.TryGetValue(Key, Result) then Exit;
+  { 2.5 BOUNDPERF27: a list read for many DISTINCT index names walked all of its statements once per name; the
+    statements that can be kept for some name are found once per list and array, and each name only filters them }
+  RowsKey:= Format('%d^%d:%d:%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr]);
+  if not FListRows.TryGetValue(RowsKey, Rows) then
+  begin
+    RowList:= TList<TListGuardRow>.Create;
+    try
+      for I:= 0 to AList.ChildCount - 1 do
+      begin
+        S:= AList.Child(I);
+        Row:= Default(TListGuardRow);
+        Row.Node:= S;
+        if S.NodeType = 'if' then
+        begin
+          ThenN:= S.ChildByField('then');
+          Row.Free:= IsLeaveStmt(ThenN) or IsGrowOf(ThenN, AArr);
+          Clamp:= ClampShape(ThenN);
+          Row.Clamp:= not Clamp.IsNull;
+          if Row.Clamp then Row.ClampTo:= AssignTarget(Clamp);
+        end
+        else
+          Row.IsAssert:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert');  // dl:ok string-equality-comparison@b563 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+        if Row.Free or Row.Clamp or Row.IsAssert then RowList.Add(Row);
+      end;
+      Rows:= RowList.ToArray;
+    finally
+      RowList.Free;
+    end;
+    FListRows.Add(RowsKey, Rows);
+  end;
   L:= TList<TTSNode>.Create;
   try
-    for I:= 0 to AList.ChildCount - 1 do
-    begin
-      S:= AList.Child(I);
-      ThenN:= S.ChildByField('then');
-      GuardIf:= (S.NodeType = 'if') and (IsLeaveStmt(ThenN) or IsGrowOf(ThenN, AArr) or not ClampWrite(ThenN, AIdx).IsNull);  // dl:ok string-equality-comparison@01d5 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
-      AssertOf:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert') and Mentions(S, AIdx);  // dl:ok string-equality-comparison@c466 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
-      if GuardIf or AssertOf then L.Add(S);
-    end;
+    for Row in Rows do
+      if Row.Free or (Row.Clamp and (Row.ClampTo = AIdx)) or (Row.IsAssert and Mentions(Row.Node, AIdx)) then L.Add(Row.Node);  // dl:ok string-equality-comparison@a104 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
     Result:= L.ToArray;
   finally
     L.Free;
@@ -3710,6 +3785,14 @@ end;
 
 { The shape IsClampOf reads: AThen is `AIdx := e`, alone or the only statement of a block; that assignment, else null. }
 function TBnRun.ClampWrite(const AThen: TTSNode; const AIdx: string): TTSNode;
+begin
+  Result:= ClampShape(AThen);
+  if (not Result.IsNull) and (AssignTarget(Result) <> AIdx) then Result:= Default(TTSNode);
+end;
+
+{ 2.5 BOUNDPERF27: ClampWrite without the name: AThen is one assignment, alone or the only statement of a block;
+  that assignment, else null. }
+function TBnRun.ClampShape(const AThen: TTSNode): TTSNode;
 var
   N: TTSNode;
   I, Cnt: Integer;
@@ -3728,7 +3811,7 @@ begin
       end;
     if Cnt <> 1 then Exit;
   end;
-  if (N.NodeType = 'assignment') and (AssignTarget(N) = AIdx) then Result:= N;  // dl:ok string-equality-comparison@e6c9 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  if N.NodeType = 'assignment' then Result:= N;
 end;
 
 { STATS:1988: `idx in [a, b, c..d]` with constant elements -- the least element proves the lower
@@ -3787,30 +3870,54 @@ end;
   value (`const HIST_BINS = 9;` before the body). }
 function TBnRun.RoutineConst(const AName: string; out AValue: Integer): Boolean;
 var
+  Key: string;
+  Hits: TDictionary<string, TRoutineConstHit>;
+  Hit: TRoutineConstHit;
   Stack: TList<TTSNode>;
   N, Val: TTSNode;
+  Nm: string;
   I: Integer;
 begin
   Result:= False;
   AValue:= 0;
   if FCurProc.IsNull then Exit;
-  Stack:= TList<TTSNode>.Create;
-  try
-    Stack.Add(FCurProc);
-    while Stack.Count > 0 do
-    begin
-      N:= Stack.Last;
-      Stack.Delete(Stack.Count - 1);
-      if (N.NodeType = 'block') or (N.NodeType = 'lambda') or ((N.NodeType = 'defProc') and not (N = FCurProc)) then Continue;  // dl:ok nonminimal-bool@d04b -- REVIEWED 2026-11-18 BK-RULEFP: TTSNode declares Equal but no NotEqual; <> does not compile
-      if (N.NodeType = 'declConst') and (LowerCase(Txt(N.ChildByField('name'))) = AName) then
+  { 2.5 BOUNDPERF27: every constant-looking index of a routine asked this, and each answer walked the routine's
+    declarations again (quadratic in a routine with many locals); one walk in the same order now files the first
+    const of each name with the answer the per-name walk gave }
+  Key:= Format('%d:%d', [FCurProc.StartByte, FCurProc.EndByte]);
+  if not FRoutineConsts.TryGetValue(Key, Hits) then
+  begin
+    Hits:= TDictionary<string, TRoutineConstHit>.Create;
+    FRoutineConsts.Add(Key, Hits);
+    Stack:= TList<TTSNode>.Create;
+    try
+      Stack.Add(FCurProc);
+      while Stack.Count > 0 do
       begin
-        Val:= N.ChildByField('defaultValue');
-        Exit((not Val.IsNull) and (Val.NamedChildCount >= 1) and TryStrToInt(Txt(Val.NamedChild(Val.NamedChildCount - 1)), AValue));
+        N:= Stack.Last;
+        Stack.Delete(Stack.Count - 1);
+        if (N.NodeType = 'block') or (N.NodeType = 'lambda') or ((N.NodeType = 'defProc') and not (N = FCurProc)) then Continue;  // dl:ok nonminimal-bool@d04b -- REVIEWED 2026-11-18 BK-RULEFP: TTSNode declares Equal but no NotEqual; <> does not compile
+        if N.NodeType = 'declConst' then
+        begin
+          Nm:= LowerCase(Txt(N.ChildByField('name')));
+          if not Hits.ContainsKey(Nm) then
+          begin
+            Hit.Value:= 0;
+            Val:= N.ChildByField('defaultValue');
+            Hit.Ok:= (not Val.IsNull) and (Val.NamedChildCount >= 1) and TryStrToInt(Txt(Val.NamedChild(Val.NamedChildCount - 1)), Hit.Value);
+            Hits.Add(Nm, Hit);
+          end;
+        end;
+        for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
       end;
-      for I:= 0 to N.ChildCount - 1 do Stack.Add(N.Child(I));
+    finally
+      Stack.Free;
     end;
-  finally
-    Stack.Free;
+  end;
+  if Hits.TryGetValue(AName, Hit) then
+  begin
+    AValue:= Hit.Value;
+    Result:= Hit.Ok;
   end;
 end;
 
@@ -8212,14 +8319,18 @@ end;
 function TBnRun.NamedElsewhere(const AProc: TTSNode; const AX: string): Boolean;
 var
   Key: string;
+  Names: THashSet<string>;
 begin
-  { 2.5 BOUNDPERF25B: every access of a routine asked this for the same routine and name, and each answer walks the whole body }
-  Key:= Format('%d:%s', [AProc.StartByte, AX]);
-  if not FRoutineAsk.TryGetValue(Key, Result) then
+  { 2.5 BOUNDPERF25B: every access of a routine asked this for the same routine and name, and each answer walks the whole body.
+    2.5 BOUNDPERF27: a routine with many DISTINCT names still walked once per name; the names a lambda or a nested
+    routine holds are now read once per routine, and the answer is a lookup (Mentions' SameText = ASCII LowerCase). }
+  Key:= IntToStr(AProc.StartByte);
+  if not FElseNames.TryGetValue(Key, Names) then
   begin
-    Result:= NamedElsewhereWalk(AProc, AX);
-    FRoutineAsk.Add(Key, Result);
+    Names:= NamedElsewhereSet(AProc);
+    FElseNames.Add(Key, Names);
   end;
+  Result:= Names.Contains(LowerCase(AX));
 end;
 
 { Does the body of AProc hold a `with` or a goto (by text)? Kept per routine. }
@@ -8235,26 +8346,47 @@ begin
   end;
 end;
 
-function TBnRun.NamedElsewhereWalk(const AProc: TTSNode; const AX: string): Boolean;
+{ Every identifier (lower case) inside a lambda of AProc's body or inside a routine nested in AProc: the names
+  NamedElsewhere answers True for. The caller owns the set. }
+function TBnRun.NamedElsewhereSet(const AProc: TTSNode): THashSet<string>;
+var
+  Names: THashSet<string>;
 
-  function InLambda(const N: TTSNode): Boolean;
+  procedure AddIdents(const N: TTSNode);
   var
     J: Integer;
   begin
-    Result:= False;
     if N.IsNull then Exit;
-    if N.NodeType = 'lambda' then Exit(Mentions(N, AX));
-    for J:= 0 to N.ChildCount - 1 do
-      if InLambda(N.Child(J)) then Exit(True);
+    if N.NodeType = 'identifier' then Names.Add(LowerCase(Txt(N)));
+    for J:= 0 to N.ChildCount - 1 do AddIdents(N.Child(J));
+  end;
+
+  procedure InLambda(const N: TTSNode);
+  var
+    J: Integer;
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'lambda' then
+    begin
+      AddIdents(N);
+      Exit;
+    end;
+    for J:= 0 to N.ChildCount - 1 do InLambda(N.Child(J));
   end;
 
 var
   I: Integer;
 begin
-  Result:= InLambda(AProc.ChildByField('body'));
-  if not Result then
+  Names:= THashSet<string>.Create;
+  try
+    InLambda(AProc.ChildByField('body'));
     for I:= 0 to AProc.ChildCount - 1 do
-      if (AProc.Child(I).NodeType = 'defProc') and Mentions(AProc.Child(I), AX) then Exit(True);
+      if AProc.Child(I).NodeType = 'defProc' then AddIdents(AProc.Child(I));
+  except
+    Names.Free;
+    raise;
+  end;
+  Result:= Names;
 end;
 
 { Every A[idx] of one routine, where A is a bounded array and idx a routine local or parameter. }
