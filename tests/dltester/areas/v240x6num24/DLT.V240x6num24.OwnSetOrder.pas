@@ -8,7 +8,9 @@ unit DLT.V240x6num24.OwnSetOrder;
 /// The base merged every used unit's `overload` routine regardless of uses order, so `P1(1)` with
 /// `uses X6nA, X6nB` bound X6nA.P1 (overload, Integer) although X6nB.P1 (no `overload`, listed later) cuts it off.</summary>
 /// <remarks>Fixture tests\fixtures\v240x6num24. RED on the base (v2.3.0): X1 X2 (bind X6nA.P1) and X3 (binds
-/// X6nA.P2 certain although an unresolved later unit may cut it off). Controls (green before and after): P1 (B
+/// X6nA.P2 certain although an unresolved later unit may cut it off). X4 (green before and after, but RED on the
+/// first cut of the fix, which made every unresolved later unit undecided): a cut that cannot change the pick stays
+/// certain. Controls (green before and after): P1 (B
 /// listed first: A is the latest, its `overload` routine joins), P2 (both used units carry `overload`: numeric
 /// ranking still picks A's exact Integer over B's Int64), P3 (no own routine: rung 2 already follows uses order),
 /// C1 / C2 (qualified calls are unchanged). X1 / X2 expect the OWN routine, as dcc64 binds it (13.2, 2026-12-22).
@@ -42,6 +44,10 @@ type
     /// <summary>X3 `P2(1)` with `uses X6nA, X6nB, Missing.Kit`: the unresolved later unit may declare P2 without
     /// `overload` and hide both -- undecided, never certain.</summary>
     [Test] procedure X3UnresolvedLaterUnitIsUndecided;
+    /// <summary>X4 `P2(1, 2)` with `uses X6nA, X6nB, Missing.Kit` and an own two-argument P2: the unresolved unit
+    /// may cut the used P2 routines off, but they take one argument, so the pick is the own P2 either way --
+    /// certain, not undecided (positive control for X3).</summary>
+    [Test] procedure X4UnresolvedCutThatCannotChangeThePickIsDecided;
     /// <summary>P1 `uses X6nB, X6nA`: X6nA is the latest, its `overload` P1 joins the own set and wins.</summary>
     [Test] procedure P1LatestOverloadUnitJoins;
     /// <summary>P2 `P2(1)`, both used units `overload`: the exact Integer of X6nA beats X6nB's Int64.</summary>
@@ -68,6 +74,7 @@ const
   UNIT_SET   = 'uOwnSet.pas';
   UNIT_METH  = 'uOwnMeth.pas';
   UNIT_MISS  = 'uOwnMissing.pas';
+  UNIT_MISS2 = 'uOwnMissSame.pas';
   UNIT_SWAP  = 'uOwnSwap.pas';
   UNIT_ALL   = 'uOwnAll.pas';
   UNIT_NOOWN = 'uNoOwn.pas';
@@ -122,6 +129,11 @@ procedure TDLV240x6num24OwnSetOrderTest.X3UnresolvedLaterUnitIsUndecided;
 begin
   var E: string:= Bound(UNIT_MISS, LINE_CALL, 'P2');
   Assert.IsTrue(E.StartsWith(NONE), 'P2=' + E);
+end;
+
+procedure TDLV240x6num24OwnSetOrderTest.X4UnresolvedCutThatCannotChangeThePickIsDecided;
+begin
+  Assert.AreEqual('uOwnMissSame.P2|certain', Bound(UNIT_MISS2, LINE_CALL, 'P2'));
 end;
 
 procedure TDLV240x6num24OwnSetOrderTest.P1LatestOverloadUnitJoins;
