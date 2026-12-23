@@ -174,6 +174,9 @@ type
         Line    : Integer;
         Col     : Integer;
         ByName  : Boolean;
+        { EVENTFIX24: the slot (not the target) was found by name -- weakens only the rows paired
+          with a call through the slot, never the bare binding row (RefId = 0) }
+        SlotByName: Boolean;
       end;
       { How the argument list around a name could be read. }
       /// <summary><!-- drag-lint:auto sum -->How the argument list around a name could be
@@ -2068,7 +2071,7 @@ begin
       B.Via:= if ObjName <> '' then ObjName + '.' + PropName else PropName;
       { a component class of this index: the event property's field is a slot with call sites }
       B.SlotId:= SlotOfComponentEvent(OwnerClass, PropName);
-      if B.SlotId <> 0 then B.ByName:= True; // the component class was found by its name
+      B.SlotByName:= B.SlotId <> 0; // the component class was found by its name
       AddBind(B);
     end;
   finally
@@ -2126,7 +2129,8 @@ begin
   E.BindFileId:= ABind.FileId;
   E.BindLine  := ABind.Line;
   E.BindCol   := ABind.Col;
-  E.Confidence:= if ABind.ByName or ASite.ByName then IE_CONF_BY_NAME else IE_CONF_RESOLVED;
+  E.Confidence:= if ABind.ByName or ASite.ByName or (ABind.SlotByName and (ASite.RefId <> 0)) then IE_CONF_BY_NAME
+    else IE_CONF_RESOLVED;
   FEdges.Add(E);
   if      ABind.Kind = IE_KIND_METHOD_POINTER then Inc(FCounters.MethodPointer)
   else if ABind.Kind = IE_KIND_EVENT          then Inc(FCounters.Event)

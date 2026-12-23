@@ -56,12 +56,19 @@ const
   ID_X3    = 'X3 forward-declared component: Pinger1Ping is paired with the FOnPing call at PINGCALL';
   ID_C1    = 'C1 UnusedHandler (bound nowhere) has no row';
   ID_C2    = 'C2 Btn2Click keeps exactly one row, via Btn2.OnClick';
+  ID_F0    = 'F0 EVENTFIX24 fixture: index exit 0 + FIRECALL marker';
+  ID_F1    = 'F1 EVENTFIX24 Clicker1Click (forward-declared component, slot called nowhere) has one dfm-event row, resolved';
+  ID_F2    = 'F2 EVENTFIX24 control: Btn3Click (component class not in the index) has one dfm-event row, resolved';
+  ID_F3    = 'F3 EVENTFIX24 positive control: Caller1Fire is paired with the FOnFire call at FIRECALL, by-name';
+  ID_F4    = 'F4 EVENTFIX24 forward-declared form: Btn1Click and FormCreate rows are resolved';
+  CONF_RES = 'resolved';
+  CONF_BYN = 'by-name';
   KIND_DFM = 'dfm-event';
   KIND_EV  = 'event';
 
   SQL_EDGES =
     'SELECT t.name AS target, e.kind AS kind, e.via_text AS via, COALESCE(e.ref_id, 0) AS ref, ' +
-    'COALESCE(r.start_line, 0) AS rline, e.bind_line AS bline ' +
+    'COALESCE(r.start_line, 0) AS rline, e.bind_line AS bline, e.confidence AS conf ' +
     'FROM indirect_edges e JOIN symbols t ON t.id = e.target_symbol_id LEFT JOIN refs r ON r.id = e.ref_id';
 
 function EdgeList(const pRows: TTwinRows): string;
@@ -69,7 +76,7 @@ begin
   Result:= '';
   for var I: Integer:= 0 to pRows.Count - 1 do
     Result:= Result + (if Result = '' then '' else '; ') + pRows.Cell(I, 'target') + '/' + pRows.Cell(I, 'kind') +
-      '/' + pRows.Cell(I, 'via') + '/ref=' + pRows.Cell(I, 'ref') + '@' + pRows.Cell(I, 'rline');
+      '/' + pRows.Cell(I, 'via') + '/ref=' + pRows.Cell(I, 'ref') + '@' + pRows.Cell(I, 'rline') + '/' + pRows.Cell(I, 'conf');
 end;
 
 procedure TDLTV240EventIdxTest.SetupFixture;
@@ -96,6 +103,22 @@ begin
     FRec.Add(ID_X3, Length(E.Idx(['target', 'Pinger1Ping', 'kind', KIND_DFM, 'rline', IntToStr(LPing)])) = 1, All);
     FRec.Add(ID_C1, E.CountWhere(['target', 'UnusedHandler']) = 0, All);
     FRec.Add(ID_C2, Length(E.Idx(['target', 'Btn2Click', 'via', 'Btn2.OnClick'])) = 1, All);
+    FRec.Add(ID_F4, (E.CountWhere(['target', 'Btn1Click', 'kind', KIND_DFM, 'conf', CONF_RES]) = 1) and
+      (E.CountWhere(['target', 'FormCreate', 'kind', KIND_DFM, 'conf', CONF_RES]) = 1), All);
+    { EVENTFIX24: a dfm-event row without a call site is the handler binding alone; finding the
+      component's event slot by name (only possible once the forward stub is skipped) must not
+      downgrade it -- the 2.4 library re-parse lost 'resolved' on 1302 sites (TToolButton has a stub). }
+    Fx.CopyFixture('tests\fixtures\v240\EVENTFIX', 'fix');
+    var FixDb: string:= Fx.P('fix.sqlite');
+    var LFire: Integer:= TTwinKit.LineOf(TFile.ReadAllLines(Fx.P('fix\Clicker.pas')), 'FIRECALL');
+    FRec.Add(ID_F0, (TTwinKit.Eng(Fx, ['index', Fx.P('fix'), '--db', FixDb]).ExitCode = 0) and (LFire > 0), 'fixture index failed or FIRECALL missing');
+    var F: TTwinRows:= TTwinKit.Sql(Fx, FixDb, SQL_EDGES);
+    var FAll: string:= 'indirect_edges: ' + EdgeList(F);
+    FRec.Add(ID_F1, (F.CountWhere(['target', 'Clicker1Click', 'kind', KIND_DFM]) = 1) and
+      (F.CountWhere(['target', 'Clicker1Click', 'kind', KIND_DFM, 'ref', '0', 'conf', CONF_RES]) = 1), FAll);
+    FRec.Add(ID_F2, (F.CountWhere(['target', 'Btn3Click', 'kind', KIND_DFM]) = 1) and
+      (F.CountWhere(['target', 'Btn3Click', 'kind', KIND_DFM, 'conf', CONF_RES]) = 1), FAll);
+    FRec.Add(ID_F3, Length(F.Idx(['target', 'Caller1Fire', 'kind', KIND_DFM, 'rline', IntToStr(LFire), 'conf', CONF_BYN])) = 1, FAll);
   finally
     Fx.Free;
   end;
@@ -112,7 +135,7 @@ begin
 end;
 
 initialization
-  TC4Registry.Add('V240EventIdxCheck', [ID_IX, ID_MARK, ID_INS1, ID_INS2, ID_P1, ID_P2, ID_X1, ID_X2, ID_X3, ID_C1, ID_C2]);
+  TC4Registry.Add('V240EventIdxCheck', [ID_IX, ID_MARK, ID_INS1, ID_INS2, ID_P1, ID_P2, ID_X1, ID_X2, ID_X3, ID_C1, ID_C2, ID_F0, ID_F1, ID_F2, ID_F3, ID_F4]);
   TDUnitX.RegisterTestFixture(TDLTV240EventIdxTest);
 
 end.
