@@ -243,7 +243,7 @@ end; // function
   All three now ask here. "Library" is DRagLint.Core.LintBudget.IsLibrarySourceFile:
   under the IDE root or $(BDS), or every index that owns the file (the cached
   resolve-dbs answer) a library-*.sqlite. Pinned by
-  tests\autotest\run_v162_perf3_libskip.ps1. }
+  tests\dltester\areas\ps2506\DLT.Ps2506.Perf3Libskip.pas (DLTester twin). }
 function IsAnalysableFile(const APath: string): Boolean;
 var
   Svc : IOTAServices;

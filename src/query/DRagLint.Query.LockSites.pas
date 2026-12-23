@@ -253,7 +253,7 @@ function LockSitesOfRoutine(const pStore: ISymbolStore; pRoutineId: Int64): TRou
 /// <seealso cref="System.JSON.TJSONArray.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function LockSitesJson(const pRoutines: TArray<TRoutineLockSites>): string;  // dl:ok unused-public-symbol@7da1 -- LINTFIX-A: the documented lock-site API; called by the THRS driver and run_v156_THRS_lock_sites.ps1, not by the verbs
+function LockSitesJson(const pRoutines: TArray<TRoutineLockSites>): string;  // dl:ok unused-public-symbol@7da1 -- LINTFIX-A: the documented lock-site API; called by the THRS driver and DLT.Ps2506.ThrsLockSites, not by the verbs
 
 implementation
 

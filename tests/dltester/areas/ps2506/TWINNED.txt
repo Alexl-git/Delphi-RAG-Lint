@@ -1,0 +1,3 @@
+# PS25-06 (2.5) -- two runners retired into DLTester twins (area ps2506); proof rows PARITY / RED here, AGREE in parity\AGREE.tsv
+run_v156_THRS_lock_sites.ps1 -> DLT.Ps2506.ThrsLockSites   (driver build + 69 runner checks = 70 tests; new twin, compiles LockSitesDriver.dpr with the gated dcc64 and indexes the fixture with the engine) DELETED 2.5 PS25-06 (exe-mode AGREE PASS/PASS, same engine; RED: stub engine fails 66 of 70 twin tests, 61 runner checks)
+run_v162_perf3_libskip.ps1 -> DLT.Ps2506.Perf3Libskip   (build + 9 harness cases + count + exit + 7 source anchors = 19 tests; full twin, supersedes the partial DLT.T3s1.Perf3Libskip) DELETED 2.5 PS25-06 (exe-mode AGREE PASS/PASS, same engine; RED: mutated mirror fails the same 4 checks in runner and twin)

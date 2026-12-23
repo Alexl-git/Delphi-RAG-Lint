@@ -20,4 +20,3 @@ RUNNER-RED: none (every runner that was run passed on the 1.66.0-alpha lane engi
 SKIP-ONLY: none (no twin test passes with Assert.Pass('SKIP...')).
 UNTWINNED: run_v161_SITE2_depth.ps1 (runner 40/0 on this engine; not reached in this slice)
 run_v162_FPDOC.ps1 -> DLT.T3s1.Fpdoc   (hermetic engine copy; D2 judges tests\lint\method-pascalcase-ide-handler.pas.expected itself instead of calling run_lint_tests.ps1) DELETED 1.71 TWINS171 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 10 of 10)
-run_v162_perf3_libskip.ps1 -> DLT.T3s1.Perf3Libskip   part twin (S1-S5 source anchors; part H builds LibSkipHarness.dpr with dcc64)

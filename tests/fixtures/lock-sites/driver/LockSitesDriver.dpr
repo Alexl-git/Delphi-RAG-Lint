@@ -1,6 +1,6 @@
 program LockSitesDriver;
 
-{ 1.56 lane THR-S test driver (built and run by tests\autotest\run_v156_THRS_lock_sites.ps1).
+{ 1.56 lane THR-S test driver (built and run by the DLTester twin tests\dltester\areas\ps2506\DLT.Ps2506.ThrsLockSites.pas).
 
   Usage: LockSitesDriver --db <db> [--file <path suffix> | --routine <QName> [--held <line>:<col>]]
 

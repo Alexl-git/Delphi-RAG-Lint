@@ -1,1 +1,0 @@
-run_v156_THRS_lock_sites	compiles the LockSitesDriver.dpr with dcc64 (build bat) -- skipped: needs a compiler build

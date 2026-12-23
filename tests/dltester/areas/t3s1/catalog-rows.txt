@@ -11,7 +11,6 @@ run_v162_ORM3_FILL_CAPTION.ps1	DLT.T3s1.Orm3FillCaption	t3s1	7 tests	twin green+
 run_v162_OWEDFIX.ps1	DLT.T3s1.Owedfix	t3s1	36 tests	twin green+RED-proven; complete (1.71)
 run_v162_perf3_docdrift_memo.ps1	DLT.T3s1.Perf3DocdriftMemo	t3s1	3 tests	twin green+RED-proven
 run_v162_perf3_fanin_scope.ps1	DLT.T3s1.Perf3FaninScope	t3s1	7 tests	twin green+RED-proven
-run_v162_perf3_libskip.ps1	DLT.T3s1.Perf3Libskip	t3s1	7 tests	twin green+RED-proven; part-only
 run_v162_perf3_ptw_scope.ps1	DLT.T3s1.Perf3PtwScope	t3s1	6 tests	twin green+RED-proven
 run_v162_revfix_a.ps1	DLT.T3s1.RevfixA	t3s1	5 tests	twin green+RED-proven
 run_v163_FOLD_FLOW.ps1	DLT.T3s1.FoldFlow	t3s1	24 tests	twin green+RED-proven
