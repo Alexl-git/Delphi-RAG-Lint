@@ -24,6 +24,8 @@
 param(
   [string] $Tester = 'DLTester1',
   [switch] $Rebuild,
+  [switch] $NoEurekaLog,
+  [string] $EurekaLogDir = 'C:\Program Files (x86)\Neos Eureka S.r.l\EurekaLog 7',
   [string] $Repo = ''
 )
 $ErrorActionPreference = 'Stop'
@@ -38,6 +40,15 @@ $sqlite  = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\sqlite3.dll'
 foreach ($p in @($dpr, $cliDpr, $rsvars)) {
   if (-not (Test-Path -LiteralPath $p)) { Write-Host "FATAL: missing $p" -ForegroundColor Red; exit 2 }
 }
+# EUREKATEST24 (owner 2026-12-22): test exes build WITH EurekaLog so a crash leaves a call-stack report. Default ON; off with
+# -NoEurekaLog or env DL_EUREKALOG=0. Needs the EurekaLog units on -U, a -GD detailed map and (after dcc64) the ecc32
+# post-process below -- without it the exe dies at start-up (delphi-build skill). A separate dcu dir keeps the two flavours apart.
+$useEl = (-not $NoEurekaLog) -and ($env:DL_EUREKALOG -ne '0')
+$elLib = Join-Path $EurekaLogDir 'Lib\Win64\Release\Studio37'
+$ecc = Join-Path $EurekaLogDir 'Bin64\ecc32.exe'
+if ($useEl -and -not ((Test-Path -LiteralPath $elLib) -and (Test-Path -LiteralPath $ecc))) { Write-Host "FATAL: EurekaLog not found under $EurekaLogDir (use -NoEurekaLog)" -ForegroundColor Red; exit 2 }
+$elArgs = ''
+if ($useEl) { $dcu = Join-Path $out "dcu-$Tester-el"; $elArgs = "-DEurekaLog -DEUREKALOG -DEUREKALOG_VER7 -GD -U`"$elLib`"" }
 [void][IO.Directory]::CreateDirectory($dcu)
 
 # --- 1. engine unit list, generated from drag-lint.dpr ---
@@ -81,7 +92,7 @@ $lines = @(
   '@echo off'
   "call `"$rsvars`""
   "cd /d `"$here`""
-  "dcc64 $mode -CC -DDEBUG -`$D+ -`$L+ -V -VN $uArg $($cli.NSArg) -I`"$out`" -E`"$out`" -N0`"$dcu`" $Tester.dpr"
+  "dcc64 $mode $elArgs -CC -DDEBUG -`$D+ -`$L+ -V -VN $uArg $($cli.NSArg) -I`"$out`" -E`"$out`" -N0`"$dcu`" $Tester.dpr"
   'echo BUILD_EXITCODE=%ERRORLEVEL%'
 )
 if ($lines[3].Length -ge 32000) { Write-Host "BUILD FAILED: dcc64 command line is $($lines[3].Length) chars (CreateProcess limit 32767)" -ForegroundColor Red; exit 1 }
@@ -95,6 +106,15 @@ if (-not $ok) {
   Write-Host "BUILD FAILED: $Tester (log $log)" -ForegroundColor Red
   ($logText -split "`r?`n") | Where-Object { $_ -match '\) Error: E\d+|Fatal: F\d+' } | Select-Object -First 25 | ForEach-Object { Write-Host "  $_" }
   exit 1
+}
+
+# --- 2a. EurekaLog post-process (injects the options; map file read from beside the exe) ---
+if ($useEl) {
+  $exe = Join-Path $out "$Tester.exe"
+  & $ecc "--el_alter_exe=$(Join-Path $here "$Tester.dproj");$exe" --el_buildconfig=Debug --el_platform=Win64 *> (Join-Path $out "ecc32_$Tester.log")
+  if ($LASTEXITCODE -ne 0) { [IO.File]::Delete($exe); Write-Host "BUILD FAILED: EurekaLog post-process (log $out\ecc32_$Tester.log); exe deleted" -ForegroundColor Red; exit 1 }
+  & pwsh -NoProfile -File (Join-Path $Repo 'build\check_eurekalog_exe.ps1') -Exe $exe
+  if ($LASTEXITCODE -ne 0) { [IO.File]::Delete($exe); exit 1 }
 }
 
 # --- 2b. the dedicated stub engine (tests\tools\stub-engine): tests that need "an engine that fails" copy it;
