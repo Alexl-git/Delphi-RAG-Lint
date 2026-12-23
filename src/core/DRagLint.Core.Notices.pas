@@ -122,9 +122,9 @@ begin
     var Parts: string:= '';
     for var Rule: string in Names do
     begin
-      if Parts <> '' then Parts:= Parts + ', ';
-      Parts:= Parts + Rule;
-      if Counts[Rule] > 1 then Parts:= Parts + ' x' + IntToStr(Counts[Rule]);
+      if Parts <> '' then Parts:= Parts + ', ';  // dl:ok concat-in-loop@3726 -- REVIEWED 2026-12-23 SELFLZ24: joins the distinct rule names of one notice line (a handful of short names); a TStringBuilder adds no clarity at this size
+      Parts:= Parts + Rule;  // dl:ok concat-in-loop@e00d -- REVIEWED 2026-12-23 SELFLZ24: joins the distinct rule names of one notice line (a handful of short names); a TStringBuilder adds no clarity at this size
+      if Counts[Rule] > 1 then Parts:= Parts + ' x' + IntToStr(Counts[Rule]);  // dl:ok concat-in-loop@6c2e -- REVIEWED 2026-12-23 SELFLZ24: joins the distinct rule names of one notice line (a handful of short names); a TStringBuilder adds no clarity at this size
     end;
     Result:= Format('notices: %d (%s) -- see --notices-file', [pRows.Count, Parts]);
   finally
