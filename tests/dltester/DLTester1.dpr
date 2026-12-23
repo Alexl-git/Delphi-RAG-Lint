@@ -704,6 +704,8 @@ uses
   DLT.Area.V250x6parenless25 in 'areas\v250x6parenless25\DLT.Area.V250x6parenless25.pas',
   DLT.Area.V250attralias25 in 'areas\v250attralias25\DLT.Area.V250attralias25.pas',
   DLT.V250attralias25.AliasAttr in 'areas\v250attralias25\DLT.V250attralias25.AliasAttr.pas',
+  DLT.Area.V250procvalueedge25 in 'areas\v250procvalueedge25\DLT.Area.V250procvalueedge25.pas',
+  DLT.V250procvalueedge25.ProcValue in 'areas\v250procvalueedge25\DLT.V250procvalueedge25.ProcValue.pas',
   DLT.V230xres23k.TypeShadow in 'areas\v230xres23k\DLT.V230xres23k.TypeShadow.pas',
   DLT.Area.V230xreshelp23 in 'areas\v230xreshelp23\DLT.Area.V230xreshelp23.pas',
   DLT.Area.V230fpfix23a in 'areas\v230fpfix23a\DLT.Area.V230fpfix23a.pas',

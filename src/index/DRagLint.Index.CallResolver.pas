@@ -3123,6 +3123,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function IsAddressTakenProcedure(const ARef: TReference; ATargetId: Int64): Boolean;
+    /// <summary>2.5 PROCVALUEEDGE25: is the member-access ref ARef, bound to the routine ATargetId, the routine's
+    /// ADDRESS rather than a call? True for IsAddressTakenProcedure's shape (`X := Recv.Proc;` with a procedure),
+    /// and, as on the bare parenless path (ParenlessIsProcValue), for `@Recv.Name`, the whole right side of an
+    /// assignment to a PROCEDURAL target (`MF := Obj.Fn` with `MF: function: Integer of object`) and a whole
+    /// argument to a procedural parameter (`Attach(Obj.Handler)`) -- procedure or function alike.</summary>
+    /// <param name="ARef">The member-access ref (receiver_text set by the parser).</param>
+    /// <param name="ATargetId">The routine rung 3 bound it to.</param>
+    /// <returns>False for a call site: a function whose result is assigned to or passed as a non-procedural value
+    /// (`I := Obj.Fn`, `TakeInt(Obj.Fn)`), a function passed where any overload of the callee takes a value there
+    /// (`WriteOutputFile(P, G.Render)`), or a target whose type text cannot be read (dcc semantics: the
+    /// target type decides; unknown stays a call, as before).</returns>
+    function IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;  // dl:ok query-name-with-effect@8ec1 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's memo caches (LinesOf), as IsAddressTakenProcedure
     /// <summary>1.68 EXT168-PROCVAR: binds a `call` ref to the SLOT it calls through -- a local, parameter,
     /// field, property or own-unit var / typed const whose declared type is procedural
     /// (`vF(1)`, `pF(2)`, `FOnPing(Self)`, `pT[0].GetVal(1)`).</summary>
@@ -4457,6 +4469,9 @@ type
     /// <param name="AArgIndex">0-based argument position of the ref.</param>
     /// <param name="AResultType">The parenless target's return type; a
     /// parameter of exactly that type takes the CALL's result.</param>
+    /// <param name="AEveryCandidate">2.5 PROCVALUEEDGE25: True = EVERY candidate that has a parameter at AArgIndex
+    /// must declare it procedural (and at least one must), so one value overload (`WriteOutputFile(P, G.Render)`:
+    /// a string overload beside a TTextSource one) keeps the site a call. False (default) = ANY candidate.</param>
     /// <returns>True when the argument may be a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4472,7 +4487,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-      AOpenCol, AArgIndex: Integer; const AResultType: string): Boolean;
+      AOpenCol, AArgIndex: Integer; const AResultType: string; AEveryCandidate: Boolean = False): Boolean;
     /// <summary>True when the site hands the routine over as a VALUE rather than
     /// calling it: `@Name`, or Name as the whole right side of an assignment /
     /// a whole argument whose declared type is procedural.</summary>
@@ -4483,6 +4498,8 @@ type
     /// `RegisterGen(` + newline + `NextId)` look like no argument at all.</param>
     /// <param name="AReceiver">'' or 'Self'.</param>
     /// <param name="AResultType">The target's return type text.</param>
+    /// <param name="AStrictArgument">Passed to CalleeTakesProcedural as AEveryCandidate (2.5 PROCVALUEEDGE25: True
+    /// for a member-access FUNCTION, whose call is the reading unless every overload takes a procedure).</param>
     /// <returns>True when the read is (or may be) a procedure value.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
@@ -4498,7 +4515,7 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-      AResultType: string): Boolean;
+      AResultType: string; AStrictArgument: Boolean = False): Boolean;
     /// <summary>The shared first step of the two `read` passes that read the
     /// site's text: the ref's source lines and the receiver written before it.</summary>
     /// <param name="ARef">The candidate read ref.</param>
@@ -6584,7 +6601,7 @@ begin
     { rung 3, on the copy's declaring type }
     AEdge.TargetSymbolId:= Target;
     AEdge.Confidence    := Conf;
-    if SameText(ARef.Kind, 'member-access') and IsAddressTakenProcedure(ARef, Target) then
+    if SameText(ARef.Kind, 'member-access') and IsMemberProcValue(ARef, Target) then  // dl:ok side-effect-in-short-circuit@dae7 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
       if SameText(Conf, 'certain') then
       begin
         AEdge.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
@@ -11843,7 +11860,7 @@ begin
 end;
 
 function TCallResolver.CalleeTakesProcedural(const ARef: TReference; const ALine: string;
-  AOpenCol, AArgIndex: Integer; const AResultType: string): Boolean;
+  AOpenCol, AArgIndex: Integer; const AResultType: string; AEveryCandidate: Boolean): Boolean;  // dl:ok boolean-flag-parameter@7dea -- REVIEWED 2026-12-23 PROCVALUEEDGE25: one policy bit (any vs every overload) over a shared candidate lookup; two routines would duplicate the lookup
 var
   NameEnd  : Integer;
   NameStart: Integer;
@@ -11882,8 +11899,9 @@ begin
     for C in Cands do
     begin
       PType:= ParamTypeAt(C.Signature, AArgIndex);
-      if (PType <> '') and not SameText(PType, AResultType)
-         and IsProceduralTypeText(PType, C.FileId) then Result:= True;
+      if PType = '' then Continue;
+      if not SameText(PType, AResultType) and IsProceduralTypeText(PType, C.FileId) then Result:= True  // dl:ok side-effect-in-short-circuit@fc79 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
+      else if AEveryCandidate then Exit(False);
     end;
   finally
     Cands.Free;
@@ -11891,7 +11909,7 @@ begin
 end;
 
 function TCallResolver.ParenlessIsProcValue(const ARef: TReference; ALines: TStringList; const AReceiver,
-  AResultType: string): Boolean;
+  AResultType: string; AStrictArgument: Boolean): Boolean;
 var
   Line    : string ;
   Prev    : string ;
@@ -11953,7 +11971,7 @@ begin
     WholeArg:= (EndsStr('(', Before) or EndsStr(',', Before))
                and (StartsStr(')', After) or StartsStr(',', After));
     Result  := WholeArg and FindArgumentListOpen(Before, OpenCol, ArgIndex)
-               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType);
+               and CalleeTakesProcedural(ARef, Before, OpenCol, ArgIndex, AResultType, AStrictArgument);  // dl:ok side-effect-in-short-circuit@3c30 -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
   end;
 end;
 
@@ -14333,6 +14351,18 @@ begin
   { right: the statement ends -- no argument list, no further member, no operator }
   After:= TrimLeft(Copy(Line, ARef.StartCol + Length(ARef.NameText), MaxInt));
   Result:= (After = '') or After.StartsWith(';') or StartsText('end', After) or StartsText('else', After);
+end;
+
+function TCallResolver.IsMemberProcValue(const ARef: TReference; ATargetId: Int64): Boolean;
+begin
+  Result:= IsAddressTakenProcedure(ARef, ATargetId);
+  if Result or (ARef.StartLine <> ARef.EndLine) or (ARef.StartCol < 1) then Exit;
+  var Sym: TSymbol:= SymbolById(ATargetId);
+  if Sym.Kind not in [skProcedure, skFunction, skMethod] then Exit;
+  var Lines: TStringList:= LinesOf(ARef.FileId);
+  if not Assigned(Lines) or (ARef.StartLine < 1) or (ARef.StartLine > Lines.Count) then Exit;
+  var RetType: string:= SignatureReturnType(Sym.Signature);
+  Result:= ParenlessIsProcValue(ARef, Lines, ARef.ReceiverText, RetType, RetType <> '');
 end;
 
 function TCallResolver.BindProceduralSlot(const ACallRef: TReference; const AReceiver: string;
@@ -18479,8 +18509,10 @@ begin
         (an event binding). A function stays a call (its value is the common reading).
         1.68 EXT168-GH24ADDR (GitHub #24): a CERTAIN address site earns a call_edges row of kind
         'address' (the store writes refs.symbol_id with it, as the identity-only bind did);
-        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge. }
-      if SameText(ACallRef.Kind, 'member-access') and IsAddressTakenProcedure(ACallRef, Target) then
+        an ambiguous one keeps the 1.52 identity-only bind (ValueOnly), no edge.
+        2.5 PROCVALUEEDGE25: also a function or procedure named as a whole procedural ARGUMENT or
+        assigned to a procedural target (`MF := O.Fn` with MF a function of object), IsMemberProcValue. }
+      if SameText(ACallRef.Kind, 'member-access') and IsMemberProcValue(ACallRef, Target) then  // dl:ok side-effect-in-short-circuit@cf0a -- REVIEWED 2026-12-23 PROCVALUEEDGE25: the only effect is the resolver's own memo caches (LinesOf / type-name lookups); the answer does not depend on evaluation order
         if SameText(Conf, 'certain') then
         begin
           Result.EdgeKind:= CALL_EDGE_KIND_ADDRESS;
