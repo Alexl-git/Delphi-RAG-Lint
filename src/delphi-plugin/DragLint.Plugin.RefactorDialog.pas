@@ -392,7 +392,7 @@ begin
   FHunkMemo.ScrollBars:= ssBoth;
   if not ThemeCodeFont(FHunkMemo.Font, CurrentPPI) then { IDETHEME25: the hunk is code -- the IDE editor font }
   begin
-    FHunkMemo.Font.Name:= MEMO_FONT;  // dl:ok fixed-font -- REVIEWED 2026-12-23 IDETHEME25: fallback outside the IDE (test programs), where no editor font exists
+    FHunkMemo.Font.Name:= MEMO_FONT;  // theme-ok: fallback outside the IDE (test programs), where no editor font exists -- REVIEWED 2026-12-23 IDETHEME25
     FHunkMemo.Font.Size:= MEMO_FONT_SIZE;
   end;
   UpdateFieldsActive;

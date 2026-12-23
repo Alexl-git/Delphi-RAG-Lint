@@ -601,7 +601,7 @@ begin
       SavedFontColor:= Canvas.Font.Color;
       SavedFontStyle:= Canvas.Font.Style;
       try
-        Canvas.Font.Color:= $00808080; { dim grey }
+        Canvas.Font.Color:= $00808080; { dim grey }  // theme-ok: painted on the code editor, whose colours are the editor scheme, readable on light and dark -- REVIEWED 2026-12-23 IDETHEME25
         Canvas.Font.Style:= [fsItalic];
         Canvas.Brush.Style:= bsClear;
         Canvas.TextOut( TextRect.Left + TextWidth * CellSize.cx + 8, TextRect.Top, CodeLensText);

@@ -374,7 +374,7 @@ begin
       dlsError:
       begin
         ACanvas.Ellipse(X, Y, X + D, Y + D);
-        ACanvas.Pen.Color:= clWhite;
+        ACanvas.Pen.Color:= clWhite;  // theme-ok: glyph stroke on the severity disc, same in every theme
         ACanvas.Pen.Width:= Stroke;
         { Far endpoint is D-1-M, not D-M. Ellipse fills pixels X..X+D-1, so
           D-1-M is the mirror of M and the X lands CENTRED; D-M puts it half
@@ -390,7 +390,7 @@ begin
       dlsHint:
       begin
         ACanvas.Ellipse(X, Y, X + D, Y + D);
-        ACanvas.Pen.Color:= clWhite;
+        ACanvas.Pen.Color:= clWhite;  // theme-ok: glyph stroke on the severity disc, same in every theme
         ACanvas.Pen.Width:= Stroke;
         ACanvas.MoveTo(X + D * CHECK_X1 div PCT, Y + D * CHECK_Y1 div PCT);
         ACanvas.LineTo(X + D * CHECK_X2 div PCT, Y + D * CHECK_Y2 div PCT);
@@ -410,8 +410,8 @@ begin
           reads as an exclamation mark, i.e. as a warning. Caught by rendering
           the arithmetic at every size the gutter can produce (9..16), not by
           looking at the code. }
-        ACanvas.Brush.Color:= clWhite;
-        ACanvas.Pen  .Color:= clWhite;
+        ACanvas.Brush.Color:= clWhite;  // theme-ok: glyph stroke on the severity disc, same in every theme
+        ACanvas.Pen  .Color:= clWhite;  // theme-ok: glyph stroke on the severity disc, same in every theme
         DotTop := Y + D * INFO_DOT_TOP div PCT;
         StemTop:= Max(Y + D * INFO_STEM_TOP div PCT, DotTop + Stroke + 1);
         ACanvas.Rectangle(X + (D - Stroke) div 2, DotTop,
@@ -470,7 +470,7 @@ begin
       try
         Bmp.PixelFormat:= pf24bit;
         Bmp.SetSize(ASize, ASize);
-        Bmp.Canvas.Brush.Color:= clFuchsia;
+        Bmp.Canvas.Brush.Color:= clFuchsia;  // theme-ok: bitmap transparency key, never shown
         Bmp.Canvas.Brush.Style:= bsSolid;
         Bmp.Canvas.FillRect(Rect(0, 0, ASize, ASize));
         PaintSeverityGlyph(Bmp.Canvas, Rect(0, 0, ASize, ASize), ORDER[I],
@@ -621,8 +621,8 @@ begin
             ellipse is punched out in the mask colour, so it reads as a hole
             rather than as a second filled shape. }
           ACanvas.Ellipse(PX(Ins), PY(Ins), PX(PCT - Ins), PY(PCT - Ins));
-          ACanvas.Brush.Color:= clFuchsia;
-          ACanvas.Pen  .Color:= clFuchsia;
+          ACanvas.Brush.Color:= clFuchsia;  // theme-ok: bitmap transparency key, never shown
+          ACanvas.Pen  .Color:= clFuchsia;  // theme-ok: bitmap transparency key, never shown
           ACanvas.Ellipse(PX(Ins + KG_RING), PY(Ins + KG_RING),
                           PX(PCT - Ins - KG_RING), PY(PCT - Ins - KG_RING));
         end;
@@ -712,7 +712,7 @@ begin
       try
         Bmp.PixelFormat:= pf24bit;
         Bmp.SetSize(ASize, ASize);
-        Bmp.Canvas.Brush.Color:= clFuchsia;
+        Bmp.Canvas.Brush.Color:= clFuchsia;  // theme-ok: bitmap transparency key, never shown
         Bmp.Canvas.Brush.Style:= bsSolid;
         Bmp.Canvas.FillRect(Rect(0, 0, ASize, ASize));
         PaintSeverityGlyph(Bmp.Canvas, Rect(0, 0, ASize, ASize), ORDER[I],
@@ -731,7 +731,7 @@ begin
       try
         Bmp.PixelFormat:= pf24bit;
         Bmp.SetSize(ASize, ASize);
-        Bmp.Canvas.Brush.Color:= clFuchsia;
+        Bmp.Canvas.Brush.Color:= clFuchsia;  // theme-ok: bitmap transparency key, never shown
         Bmp.Canvas.Brush.Style:= bsSolid;
         Bmp.Canvas.FillRect(Rect(0, 0, ASize, ASize));
         PaintKindGlyph(Bmp.Canvas, Rect(0, 0, ASize, ASize), G, KindGlyphColor(G));

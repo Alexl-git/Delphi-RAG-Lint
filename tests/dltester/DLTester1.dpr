@@ -714,6 +714,7 @@ uses
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
   DLT.V230taintreg23.RegTier in 'areas\v230taintreg23\DLT.V230taintreg23.RegTier.pas',
   DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
+  DLT.Area.V250idetheme25 in 'areas\v250idetheme25\DLT.Area.V250idetheme25.pas',
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas';
 
 const

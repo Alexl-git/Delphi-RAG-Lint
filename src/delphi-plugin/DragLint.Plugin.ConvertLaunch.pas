@@ -303,7 +303,7 @@ begin
   FillChar(SI, SizeOf(SI), 0);
   SI.cb:= SizeOf(SI);
   FillChar(PI, SizeOf(PI), 0);
-  Buf:= pCmd;
+  Buf:= pCmd + ThemeLaunchArgs;
   UniqueString(Buf);
   DLT(LOG_TOPIC, 'launch: ' + pCmd);
   Result:= CreateProcessW(nil, PWideChar(Buf), nil, nil, False, DETACHED_PROCESS, nil, nil, SI, PI);  // dl:ok taint-command-injection@edd6 -- the exe is the user's own Options override, beside which the editor is looked up; the arguments are quoted paths from the IDE

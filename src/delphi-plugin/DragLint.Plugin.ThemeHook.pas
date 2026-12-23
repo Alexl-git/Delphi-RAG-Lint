@@ -37,6 +37,8 @@ type
     Form: TFormThemer;
     /// <summary>Maps a system colour through the IDE theme.</summary>
     Color: TColorThemer;
+    /// <summary>Adjusts a status colour (clRed, clMaroon, ...) until it is readable on the themed background.</summary>
+    Status: TColorThemer;
     /// <summary>The IDE user-interface font (Tools > Options > User Interface).</summary>
     UiFont: TFontQuery;
     /// <summary>The code editor font (Tools > Options > Editor).</summary>
@@ -71,6 +73,11 @@ procedure ThemeForm(AForm: TCustomForm; AFormClass: TCustomFormClass);
 /// <param name="ASystemColor">A system colour constant such as clInfoBk.</param>
 /// <returns>The themed colour, or ASystemColor when no themer is installed.</returns>
 function ThemeColor(ASystemColor: TColor): TColor;
+
+/// <summary>A status colour readable on the themed background (DragLint.Plugin.Theme.ThemedStatusColor).</summary>
+/// <param name="ABase">The intended colour, e.g. clMaroon for a warning.</param>
+/// <returns>ABase adjusted for contrast, or ABase when no themer is installed.</returns>
+function ThemeStatusColor(ABase: TColor): TColor;
 
 /// <summary>Themed replacement for Vcl.Dialogs.MessageDlg.</summary>
 /// <param name="pMsg">Message text.</param>
@@ -108,6 +115,23 @@ function IdeInputQuery(const pCaption, pPrompt: string; var pValue: string): Boo
 /// <returns>The entered text, or pDefault on Cancel.</returns>
 function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;
 
+/// <summary>Themed replacement for a command-link TTaskDialog: one button per choice, each with a hint line.</summary>
+/// <param name="pCaption">Window caption.</param>
+/// <param name="pTitle">Bold first line.</param>
+/// <param name="pText">Explanation under the title.</param>
+/// <param name="pChoices">Button captions, in order.</param>
+/// <param name="pHints">One hint per choice (same length as pChoices; missing entries show none).</param>
+/// <returns>The 0-based index of the choice pressed, or -1 on Cancel / Esc.</returns>
+function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
+
+/// <summary>The command-line switches that hand the IDE theme, UI font and editor font to a GUI exe the plugin starts.</summary>
+/// <returns>Text to append to the command line (starts with a space), or '' while the exes take no such switches.</returns>
+/// <remarks>HOOK for INT25 (IDETHEME25 / EXETHEME25): EXETHEME25 adds --theme / --ui-font / --code-font to
+/// drag-lint-view.exe, dl-console.exe, dl-field-repo.exe and ConvRulesEditor.exe and writes the exact names to the
+/// ledger as "EXETHEME25 SWITCHES". Until that lands this returns '', so no exe is handed a switch it would refuse.
+/// Every launch site already appends it.</remarks>
+function ThemeLaunchArgs: string;
+
 implementation
 
 uses
@@ -126,6 +150,8 @@ const
   MASK_PREFIX  = #31;
   MASK_CHAR    = '*';
   POINTS_PER_INCH = 72;
+  { modal results of IdeChoiceDlg's buttons: above every mrXxx constant }
+  CHOICE_RESULT_BASE = 100;
 
 var
   GHooks: TThemeHooks;
@@ -143,6 +169,11 @@ end;
 function ThemeColor(ASystemColor: TColor): TColor;
 begin
   Result:= if Assigned(GHooks.Color) then GHooks.Color(ASystemColor) else ASystemColor;
+end;
+
+function ThemeStatusColor(ABase: TColor): TColor;
+begin
+  Result:= if Assigned(GHooks.Status) then GHooks.Status(ABase) else ABase;
 end;
 
 function SetFontFrom(pQuery: TFontQuery; AFont: TFont; pPPI: Integer): Boolean;
@@ -282,6 +313,70 @@ begin
   finally
     Dlg.Free;
   end;
+end;
+
+function AddWrapLabel(pDlg: TForm; const pText: string; var pTop: Integer; pBold: Boolean): TLabel;
+begin
+  Result:= TLabel.Create(pDlg);
+  Result.Parent:= pDlg;
+  Result.Left:= pDlg.ScaleValue(INPUT_MARGIN);
+  Result.Top:= pTop;
+  Result.Width:= pDlg.ClientWidth - (2 * pDlg.ScaleValue(INPUT_MARGIN));
+  Result.WordWrap:= True;
+  Result.AutoSize:= True;
+  if pBold then Result.Font.Style:= [fsBold];
+  Result.Caption:= pText;
+  pTop:= Result.Top + Result.Height + pDlg.ScaleValue(BUTTON_GAP);
+end;
+
+function IdeChoiceDlg(const pCaption, pTitle, pText: string; const pChoices, pHints: array of string): Integer;
+var
+  Dlg   : TForm;
+  Top   : Integer;
+  Button: TButton;
+begin
+  Dlg:= TForm.CreateNew(nil);
+  try
+    Dlg.Caption:= pCaption;
+    Dlg.BorderStyle:= bsDialog;
+    Dlg.Position:= poScreenCenter;
+    Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
+    ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: every label sizes from it }
+    Top:= Dlg.ScaleValue(INPUT_MARGIN);
+    AddWrapLabel(Dlg, pTitle, Top, True);
+    AddWrapLabel(Dlg, pText, Top, False);
+    for var I: Integer:= 0 to High(pChoices) do
+    begin
+      Button:= TButton.Create(Dlg);
+      Button.Parent:= Dlg;
+      Button.Caption:= pChoices[I];
+      Button.ModalResult:= CHOICE_RESULT_BASE + I;
+      Button.Left:= Dlg.ScaleValue(INPUT_MARGIN);
+      Button.Top:= Top;
+      Button.Width:= Dlg.ClientWidth - (2 * Dlg.ScaleValue(INPUT_MARGIN));
+      Top:= Button.Top + Button.Height + Dlg.ScaleValue(BUTTON_GAP) div 2;
+      if I <= High(pHints) then AddWrapLabel(Dlg, pHints[I], Top, False);
+    end;
+    Button:= TButton.Create(Dlg);
+    Button.Parent:= Dlg;
+    Button.Caption:= 'Cancel';
+    Button.ModalResult:= mrCancel;
+    Button.Cancel:= True;
+    Button.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
+    Button.Left:= Dlg.ClientWidth - Dlg.ScaleValue(INPUT_MARGIN) - Button.Width;
+    Button.Top:= Top;
+    Dlg.ClientHeight:= Button.Top + Button.Height + Dlg.ScaleValue(INPUT_MARGIN);
+    ThemeForm(Dlg, TForm);
+    Result:= Dlg.ShowModal - CHOICE_RESULT_BASE;
+    if (Result < 0) or (Result > High(pChoices)) then Result:= -1;
+  finally
+    Dlg.Free;
+  end;
+end;
+
+function ThemeLaunchArgs: string;
+begin
+  Result:= ''; { INT25: build ' --theme <light|dark> --ui-font "<name>,<size>" --code-font "<name>,<size>"' from GHooks once EXETHEME25 SWITCHES is in the ledger }
 end;
 
 function IdeInputBox(const pCaption, pPrompt, pDefault: string): string;

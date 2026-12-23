@@ -314,6 +314,7 @@ var
 begin
   Hooks.Form:= ApplyIdeTheme;
   Hooks.Color:= ThemedColor;
+  Hooks.Status:= ThemedStatusColor;
   Hooks.UiFont:= IdeUiFont;
   Hooks.CodeFont:= IdeCodeFont;
   SetThemeHooks(Hooks);

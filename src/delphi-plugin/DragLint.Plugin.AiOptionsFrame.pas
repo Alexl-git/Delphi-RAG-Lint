@@ -149,7 +149,7 @@ begin
   FLblPolicy:= TLabel.Create(Holder);
   FLblPolicy.Parent:= Holder;
   Place(FLblPolicy, MARGIN, Y, CTRL_W, LABEL_H);
-  FLblPolicy.Font.Color:= clMaroon;
+  FLblPolicy.Font.Color:= ThemeStatusColor(clMaroon);
   Inc(Y, LABEL_GAP);
   NewLabel(Holder, 'Endpoint', Y);
   FEdEndpoint:= NewEdit(Holder, Y);

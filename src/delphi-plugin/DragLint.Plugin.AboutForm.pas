@@ -483,7 +483,7 @@ begin
       if not ThemeCodeFont(Memo.Font, Dlg.CurrentPPI) then { the report is fixed-width text: the IDE editor font }
       begin
         Memo.Font.Name := 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-        Memo.Font.Size := 9;
+        Memo.Font.Size := 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
       end;
       Memo.Color     := ThemedColor(clWindow);
       Memo.Font.Color:= ThemedColor(clWindowText);

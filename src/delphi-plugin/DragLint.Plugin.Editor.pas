@@ -4482,7 +4482,7 @@ begin
   LExe:= DLExe64;
   LConsole:= ExtractFilePath(LExe) + 'dl-console.exe';
   if FileExists(LConsole) then
-    ShellExecute(0, 'open', PChar(LConsole), PChar('--engine "' + LExe + '"'), nil, SW_SHOWNORMAL)  // dl:ok unsafe-shellexecute@e900 -- parameters are the engine path from DLExe64 (the plugin's own config / IDE install path) and a console beside it; no user-typed text reaches the command line
+    ShellExecute(0, 'open', PChar(LConsole), PChar('--engine "' + LExe + '"' + ThemeLaunchArgs), nil, SW_SHOWNORMAL)  // dl:ok unsafe-shellexecute@e900 -- parameters are the engine path from DLExe64 (the plugin's own config / IDE install path) and a console beside it; no user-typed text reaches the command line
   else
     IdeShowMessage('dl-console.exe not found beside the engine (' + LConsole + ').');
 end;

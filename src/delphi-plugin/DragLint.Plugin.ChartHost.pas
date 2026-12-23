@@ -340,6 +340,7 @@ uses
   , System.StrUtils
   , System.NetEncoding
   , DRagLint.Core.JobObject
+  , DragLint.Plugin.ThemeHook
   ;
 
 const
@@ -792,7 +793,7 @@ var
 begin
   KillHost;
   FLastLaunchError:= 0;
-  CmdLine:= BuildViewHostCmdLine(pExe, NativeUInt(Handle), pParentPid, pBundle);
+  CmdLine:= BuildViewHostCmdLine(pExe, NativeUInt(Handle), pParentPid, pBundle) + ThemeLaunchArgs;
   UniqueString(CmdLine);  { CreateProcessW may write into the buffer }
   FillChar(StartInfo, SizeOf(StartInfo), 0);
   StartInfo.cb:= SizeOf(StartInfo);

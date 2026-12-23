@@ -38,10 +38,6 @@ const
   RUN_TIMEOUT_MS = 60000;
   { The engine's answer is shown in a dialog, so only its head. }
   OUTPUT_SHOW_MAX = 800;
-  { TTaskDialog command-link ids, one per scope (D1 order). }
-  ID_LINE    = 101;
-  ID_UNIT    = 102;
-  ID_PROJECT = 103;
 
 { The caret's file and 0-based line in the top editor; False when no editor is open. }
 function CaretPosition(out pFileName: string; out pLine0: Integer): Boolean;
@@ -75,39 +71,22 @@ begin
   Result:= if P <> nil then P.FileName else '';
 end;
 
-{ One command link on the task dialog. }
-procedure AddLink(pDialog: TTaskDialog; const pCaption, pHint: string; pId: Integer);
-begin
-  var B: TTaskDialogButtonItem:= TTaskDialogButtonItem(pDialog.Buttons.Add);
-  B.Caption:= pCaption;
-  B.CommandLinkHint:= pHint;
-  B.ModalResult:= pId;
-end;
 
 { Asks for the scope with three command links; '' when cancelled. }
 function AskScope(const pRule: string; pLine1: Integer; const pFileName: string): string;
 begin
-  Result:= '';
-  var TD: TTaskDialog:= TTaskDialog.Create(nil);
-  try
-    TD.Caption:= 'drag-lint: Disable Rule';
-    TD.Title:= Format('Disable %s', [pRule]);
-    TD.Text:= Format('Finding on line %d of %s. Where should the rule stay silent?', [pLine1, ExtractFileName(pFileName)]);
-    TD.Flags:= [tfUseCommandLinks, tfAllowDialogCancellation];
-    TD.CommonButtons:= [tcbCancel];
-    AddLink(TD, 'Disable here (this line)', 'Writes a dl:ok marker with your reason on this line.', ID_LINE);
-    AddLink(TD, 'Disable in this unit',
-      'Adds this unit to the rule''s exclude_units in the project lint config. The source is not changed.', ID_UNIT);
-    AddLink(TD, 'Disable in this project',
-      'Turns the rule off in the project lint config (the file the Lint Options dock saves).', ID_PROJECT);
-    if not TD.Execute then Exit;
-    case TD.ModalResult of
-      ID_LINE   : Result:= 'line';
-      ID_UNIT   : Result:= 'unit';
-      ID_PROJECT: Result:= 'project';
-    end;
-  finally
-    TD.Free;
+  { IDETHEME25: a themed VCL dialog (the native task dialog never follows a dark IDE theme). }
+  case IdeChoiceDlg('drag-lint: Disable Rule', Format('Disable %s', [pRule]),
+    Format('Finding on line %d of %s. Where should the rule stay silent?', [pLine1, ExtractFileName(pFileName)]),
+    ['Disable here (this line)', 'Disable in this unit', 'Disable in this project'],
+    ['Writes a dl:ok marker with your reason on this line.',
+     'Adds this unit to the rule''s exclude_units in the project lint config. The source is not changed.',
+     'Turns the rule off in the project lint config (the file the Lint Options dock saves).']) of
+    0: Result:= 'line';
+    1: Result:= 'unit';
+    2: Result:= 'project';
+  else
+    Result:= '';
   end;
 end;
 

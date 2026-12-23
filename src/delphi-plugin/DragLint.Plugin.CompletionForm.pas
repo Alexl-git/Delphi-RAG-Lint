@@ -212,6 +212,10 @@ implementation
 uses
   DragLint.Plugin.ThemeHook;
 
+const
+  { padding, in pixels before DPI scaling, added to the text height of one completion row }
+  ROW_PADDING = 6;
+
 { ---- text helpers ----
   KindWord and SplitSignature MOVED to DragLint.Plugin.CompletionText, which is
   pure and therefore testable from a console harness; this unit is not. Local
@@ -256,7 +260,7 @@ begin
   if not ThemeCodeFont(FListBox.Font, CurrentPPI) then { completion rows are code: the IDE editor font }
   begin
     FListBox.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FListBox.Font.Size:= 9;
+    FListBox.Font.Size:= 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   end;
   FListBox.TabStop   := False;
   FListBox.OnDblClick:= ListBoxDblClick;
@@ -264,8 +268,16 @@ begin
     (not Variable) because every row is one line of the same height -- the
     listbox never has to ask for a per-item height. }
   FListBox.Style      := lbOwnerDrawFixed;
-  FListBox.ItemHeight := 18;
+  FListBox.ItemHeight := Abs(FListBox.Font.Height) + ScaleValue(ROW_PADDING); { follows the editor font, not a fixed 18 px }
   FListBox.OnDrawItem := ListBoxDrawItem;
+  ThemeForm(Self, TDragLintCompletionForm); { IDETHEME25: style hooks + live theme switch }
+  Color         := ThemedColor(clWindow);
+  FListBox.Color:= Color;
+  OnIdeThemeChanged(Self, procedure
+    begin
+      Color         := ThemedColor(clWindow);
+      FListBox.Color:= Color;
+    end);
 end; // constructor
 
 procedure TDragLintCompletionForm.ListBoxDrawItem(AControl: TWinControl; AIndex: Integer;

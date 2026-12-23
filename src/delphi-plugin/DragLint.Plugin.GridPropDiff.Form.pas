@@ -247,7 +247,7 @@ procedure TGridPropDiffForm.ListCustomDrawItem(Sender: TCustomListView; pItem: T
   var pDefaultDraw: Boolean);
 begin
   if RowOf(Integer(NativeInt(pItem.Data))).Blocked <> '' then
-    Sender.Canvas.Font.Color := clGrayText;
+    Sender.Canvas.Font.Color := ThemeColor(clGrayText);
   pDefaultDraw := True;
 end;
 

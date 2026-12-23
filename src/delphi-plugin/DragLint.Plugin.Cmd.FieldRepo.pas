@@ -294,7 +294,7 @@ var
   ProcInfo: TProcessInformation;
   CmdLine: string;
 begin
-  CmdLine:= '"' + pEditorExe + '" --repo "' + pRepoPath + '"';
+  CmdLine:= '"' + pEditorExe + '" --repo "' + pRepoPath + '"' + ThemeLaunchArgs;
   ZeroMemory(@StartInfo, SizeOf(StartInfo));
   StartInfo.cb:= SizeOf(StartInfo);
   if CreateProcess(PChar(pEditorExe), PChar(CmdLine), nil, nil, False, 0, nil, nil, StartInfo, ProcInfo) then

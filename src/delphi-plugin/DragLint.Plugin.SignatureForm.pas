@@ -150,7 +150,7 @@ begin
   Caption    := '';
   BorderStyle:= bsNone;
   FormStyle  := fsStayOnTop;
-  Color      := clInfoBk;
+  Color      := ThemeColor(clInfoBk);
   KeyPreview := True;
   Position   := poDesigned;
 
@@ -163,9 +163,9 @@ begin
   if not ThemeCodeFont(FLabel.Font, CurrentPPI) then { a signature is code: the IDE editor font }
   begin
     FLabel.Font.Name:= 'Consolas';  // theme-ok: fallback outside the IDE or with no editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FLabel.Font.Size:= 9;
+    FLabel.Font.Size:= 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   end;
-  FLabel.Color   := clInfoBk;
+  FLabel.Color   := Color;
   FLabel.AutoSize:= False;
 
   FCloseTimer:= TTimer.Create(Self);
