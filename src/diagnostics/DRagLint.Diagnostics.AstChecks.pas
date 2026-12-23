@@ -3096,7 +3096,8 @@ var
   PF      : TParsedFile        ;
   Findings: TList<TLintFinding>       ;
   TypeMap : TDictionary<string,string>;
-  Guards  : TDictionary<string,Integer>; { v0.71: 'x|TFoo' set of 'x is TFoo' guards }
+  Guards  : TDictionary<string,Integer>; { v0.71: 'proc|x|TFoo' set of 'x is TFoo' guards; 2.5 LOOKSLIKECLASS25: keyed by the enclosing routine }
+  FileTypes: TDictionary<string,Integer>; { 2.5 LOOKSLIKECLASS25: lower-cased names of the types this file declares }
   EnumMems: TDictionary<string,TStringList>; { v0.74: same-file enum type (lower) -> member names }
   Scopes  : TObjectList<TDictionary<string,string>>; { INLINEVAR-SCOPE: routine / block decl maps, innermost last }
   ScopeEnd: TObjectList<TDictionary<string,Int64>>;  { parallel: an inline var's statement end byte; empty for a routine }
@@ -3229,6 +3230,14 @@ var
     Result:= (Length(S) >= 2) and (S[1] = 'T') and (CharInSet(S[2], ['A'..'Z']) or LowerPrefixedClass);
     if not Result then Exit;
     C:= CatOf(S);
+    { 2.5 LOOKSLIKECLASS25: the lower-case-prefix shape (TfrmMain, TcxGrid) is also the shape of an ordinary
+      routine name (ThenAlwaysLeaves(G)), so the shape alone proves nothing: the index must know the name as a
+      class, or this file must declare it as a type. }
+    if (not CharInSet(S[2], ['A'..'Z'])) and (C <> tcClass) and (not FileTypes.ContainsKey(LowerCase(S))) then
+    begin
+      Result:= False;
+      Exit;
+    end;
     if C <> tcUnknown then begin Result:= (C = tcClass);
     Exit; end;
     L:= LowerCase(S);
@@ -3255,6 +3264,32 @@ var
     The operator is matched by TEXT ('is') to avoid depending on its node-kind name.
     Backs unsafe-typecast-without-is: a hard cast TFoo(x) is suppressed when some
     'x is TFoo' guard exists anywhere in the file (flat, file-scoped like TypeMap). }
+  { 2.5 LOOKSLIKECLASS25: start byte of the routine (defProc) enclosing N, 0 outside any routine. }
+  function EnclosingProcStart(const N: TTSNode): Cardinal;
+  begin
+    var Up: TTSNode:= N.Parent;
+    while (not Up.IsNull) and (Up.NodeType <> 'defProc') do Up:= Up.Parent;
+    Result:= if Up.IsNull then 0 else Up.StartByte;
+  end;
+
+  { 2.5 LOOKSLIKECLASS25: the guard-set key; a guard is only a guard inside the routine that holds it. }
+  function GuardKey(const N: TTSNode; const AX, AT: string): string;
+  begin
+    Result:= IntToStr(EnclosingProcStart(N)) + '|' + LowerCase(AX) + '|' + LowerCase(AT);
+  end;
+
+  { 2.5 LOOKSLIKECLASS25: collect the names of the types the file declares (declType nodes). }
+  procedure CollectFileTypes(const N: TTSNode);
+  begin
+    if N.IsNull then Exit;
+    if N.NodeType = 'declType' then
+    begin
+      var NameN: TTSNode:= N.ChildByField('name');
+      if not NameN.IsNull then FileTypes.AddOrSetValue(LowerCase(Trim(NodeStr(NameN))), 1);
+    end;
+    for var I: Integer:= 0 to N.NamedChildCount - 1 do CollectFileTypes(N.NamedChild(I));
+  end;
+
   procedure CollectGuards(const N: TTSNode);
   var
     I      : Integer;
@@ -3273,7 +3308,7 @@ var
         begin
           RT:= Trim(NodeStr(R));
           if (RT <> '') and (not RT.Contains(' ')) then
-            Guards.AddOrSetValue(LowerCase(NodeStr(L)) + '|' + LowerCase(RT), 1);
+            Guards.AddOrSetValue(GuardKey(N, NodeStr(L), RT), 1);
         end;
       end;
     end;
@@ -4020,7 +4055,7 @@ var
             begin
               var Xn: string:= NodeStr(A0);
               if (SameText(Trim(T), 'TObject') or (LooksLikeClassType(T) and not SameText(Trim(T), Un)))
-                 and not Guards.ContainsKey(LowerCase(Xn) + '|' + LowerCase(Un))
+                 and not Guards.ContainsKey(GuardKey(N, Xn, Un))
                  and not IsNotGuarded(N, Xn, Un)
                  and not FactTypeOf(A0, FactLeafU) then { the index knows its type: DRagLint.Lint.RefTypeRules answers, with the library's ancestry }
               begin
@@ -4358,6 +4393,7 @@ begin
   Findings:= TList<TLintFinding>.Create;
   TypeMap := TDictionary<string,string>.Create;
   Guards  := TDictionary<string,Integer>.Create;
+  FileTypes:= TDictionary<string,Integer>.Create;
   EnumMems:= TDictionary<string,TStringList>.Create;
   Scopes  := TObjectList<TDictionary<string,string>>.Create(True);
   ScopeEnd:= TObjectList<TDictionary<string,Int64>>.Create(True);
@@ -4366,6 +4402,7 @@ begin
     if PF.Tree <> nil then
     begin
       CollectDeclTypes(PF.Tree.RootNode, Src, TypeMap, True); { inline `var X: T` too (Gitea #5) }
+      CollectFileTypes(PF.Tree.RootNode);
       CollectGuards(PF.Tree.RootNode);
       CollectEnums (PF.Tree.RootNode);
       CheckExpr    (PF.Tree.RootNode);
@@ -4379,6 +4416,7 @@ begin
     ScopeEnd.Free;
     Scopes.Free;
     Guards.Free;
+    FileTypes.Free;
     TypeMap.Free;
     Findings.Free;
   end;
