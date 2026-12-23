@@ -83,6 +83,14 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     function Judge(const AFilePath: string): TSkipReason;
+    /// <summary>Whether an INFERRED signal marks AFilePath vendored, with or without a project anchor.</summary>
+    /// <param name="AFilePath">Absolute source path; '' (a run-level finding) is srOwn.</param>
+    /// <returns>srVendoredFolder (a vendored folder name on its way), srLibraryPath (a library path or a
+    /// conditional copy), or srOwn when none holds or own_paths / the own roots claim it.</returns>
+    /// <remarks>Unlike Judge this answers on a folder index, where the run has no project and Judge says srOwn
+    /// for every file; it ignores --lint-third-party (the caller decides). Used by the rules that skip vendor
+    /// code on their own (god-class). Same signals and order as Judge's inferred step, not a second notion.</remarks>
+    function VendoredReason(const AFilePath: string): TSkipReason;
     /// <summary>Counts a file the scan left out, or (AReason srOwn) one it admitted.</summary>
     /// <param name="AFilePath">The file.</param>
     /// <param name="AReason">srExcludePaths, or what Judge answered.</param>
@@ -309,6 +317,7 @@ type
     constructor Create(const ASetup: TOwnFilterSetup);
     destructor Destroy; override;
     function Judge(const AFilePath: string): TSkipReason;
+    function VendoredReason(const AFilePath: string): TSkipReason;
     procedure NoteFile(const AFilePath: string; AReason: TSkipReason);
     procedure NoteFinding(const AFilePath, ARuleId: string; AReason: TSkipReason);
     function SummaryLines: TArray<string>;
@@ -438,7 +447,7 @@ end;
 function TOwnFilter.VendoredName(const APath: string): string;
 begin
   Result:= '';
-  var Anchor: string:= IncludeTrailingPathDelimiter(FullPath(FSetup.Own.Anchor));
+  var Anchor: string:= if FSetup.Own.Anchor = '' then '' else IncludeTrailingPathDelimiter(FullPath(FSetup.Own.Anchor));
   var Root  : string:= HoldingDir(APath, FSetup.Own.Roots);
   var Dir   : string:= ExtractFileDir(APath);
   while ExtractFileName(Dir) <> '' do
@@ -465,7 +474,7 @@ begin
     FLibLoaded:= True;
     if Assigned(FSetup.Libraries) then FLib:= FSetup.Libraries();
   end;
-  var Anchor: string:= IncludeTrailingPathDelimiter(FullPath(FSetup.Own.Anchor));
+  var Anchor: string:= if FSetup.Own.Anchor = '' then '' else IncludeTrailingPathDelimiter(FullPath(FSetup.Own.Anchor));
   Result:= HoldingDir(APath, FLib.Declared);
   if (Result = '') and not ListedByProject(APath) then Result:= HoldingDir(APath, FLib.Registry);
   if (Result <> '') and StartsText(Result, Anchor) then Result:= '';
@@ -544,6 +553,19 @@ begin
   else Result:= Classify(FullPath(AFilePath), Where);
   FMemo.Add(AFilePath, Result);
   if Where <> '' then FWhere.AddOrSetValue(AFilePath, Where);
+end;
+
+function TOwnFilter.VendoredReason(const AFilePath: string): TSkipReason;
+begin
+  Result:= srOwn;
+  if AFilePath = '' then Exit;
+  var Full: string:= FullPath(AFilePath);
+  { the inferred signals of Judge / Classify, in their order, but with no Own.Active gate: a folder index has no project }
+  if (Length(FSetup.Copies) > 0) and (MatchText(Full, FSetup.Copies) or MatchText(AFilePath, FSetup.Copies)) then Exit(srLibraryPath);
+  if TLintConfig.MatchesAnyGlob(Full, FSetup.Cfg.OwnPaths) then Exit;
+  if VendoredName(Full) <> '' then Exit(srVendoredFolder);
+  if HoldingDir(Full, FSetup.Own.Roots) <> '' then Exit;
+  if not FSetup.Own.Declared and (LibraryRoot(Full) <> '') then Result:= srLibraryPath;
 end;
 
 function TOwnFilter.GroupText(const AFilePath: string; AReason: TSkipReason): string;

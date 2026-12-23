@@ -714,7 +714,9 @@ uses
   DLT.Area.V230taintreg23 in 'areas\v230taintreg23\DLT.Area.V230taintreg23.pas',
   DLT.V230taintreg23.RegTier in 'areas\v230taintreg23\DLT.V230taintreg23.RegTier.pas',
   DLT.Area.V230lspedge23 in 'areas\v230lspedge23\DLT.Area.V230lspedge23.pas',
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas';
+  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.Area.V250godclassvendor25 in 'areas\v250godclassvendor25\DLT.Area.V250godclassvendor25.pas',
+  DLT.V250godclassvendor25.Vendored in 'areas\v250godclassvendor25\DLT.V250godclassvendor25.Vendored.pas';
 
 const
   EXIT_FAILED = 1;

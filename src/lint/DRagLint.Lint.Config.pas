@@ -398,6 +398,13 @@ type
     /// <remarks>Beats a vendored folder name, a library path and "outside the ownRoots"; loses to
     /// exclude_paths and excludeRoots. Same profile rule as VendoredFolders.</remarks>
     OwnPaths: TArray<string>;
+    /// <summary>True = god-class also reports classes of vendored / third-party units; from the top-level
+    /// "god_class_include_vendored" boolean.</summary>
+    /// <remarks>Default False: god-class (and only it) skips a unit the run classifies as vendored (a vendored
+    /// folder name, a library path, a conditional copy), because a vendor class is not this codebase's design
+    /// debt. A scalar, so a profile simply overrides it; lint-all --lint-third-party has the same effect for
+    /// one run.</remarks>
+    GodClassIncludeVendored: Boolean;
     /// <summary>The raw "target_compiler" token (two-way modernize, 1.38): a
     /// product version (13, 12, 10.4, XE7 ...), a CompilerVersion (37, 36 ...)
     /// or "auto". Empty when the key is absent.</summary>
@@ -1398,6 +1405,8 @@ begin
   ApplyList('platform_divergent_allow', PlatformDivergentAllow);
   ApplyList('vendored_folders', VendoredFolders);
   ApplyList('own_paths', OwnPaths);
+  if AObj.GetValue('god_class_include_vendored') is TJSONBool then
+    GodClassIncludeVendored:= (AObj.GetValue('god_class_include_vendored') as TJSONBool).AsBoolean;
   ApplyList('ide_required_units', IdeRequiredUnits); { v162 FP-WITH2.1b; per config since REVFIX-162A S2 }
   { two-way modernize (1.38): a scalar, so a profile simply overrides it }
   if AObj.GetValue('target_compiler') <> nil then TargetCompiler:= Trim(AObj.GetValue('target_compiler').Value);

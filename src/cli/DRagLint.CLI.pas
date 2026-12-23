@@ -25235,6 +25235,28 @@ begin
     SetLength(Ours, OursCount);
     Findings:= Ours;
   end;
+  { 2.5 GODCLASSVENDOR25: god-class (and only it) skips a vendored / third-party unit. Judge above already dropped
+    those of a project run; this is the folder-index run (no project, Judge says srOwn), by the same signals
+    (TOwnFilter.VendoredReason). lint-all --lint-third-party and the lint config god_class_include_vendored bring them back. }
+  if not (AArgs.LintThirdParty or Cfg.GodClassIncludeVendored) then
+  begin
+    var GodKept: TArray<TLintFinding>;
+    SetLength(GodKept, Length(Findings));
+    var GodN: Integer:= 0;
+    for F in Findings do
+    begin
+      var Why: TSkipReason:= srOwn;
+      if SameStr(F.RuleId, 'god-class') then Why:= OwnFilter.VendoredReason(F.FilePath);
+      if Why = srOwn then  // dl:ok string-equality-comparison -- REVIEWED 2026-12-23: Why is a TSkipReason enum, not a string
+      begin
+        GodKept[GodN]:= F;
+        Inc(GodN);
+      end
+      else if (ScopeSet = nil) or ScopeSet.ContainsKey(ScopeKey(F.FilePath)) then OwnFilter.NoteFinding(F.FilePath, F.RuleId, Why);  // dl:ok nil-comparison -- REVIEWED 2026-12-23: same scope test as the ownership filter above; ScopeSet is a dictionary object, Assigned adds nothing
+    end;
+    SetLength(GodKept, GodN);
+    Findings:= GodKept;
+  end;
   { 1.54 OWNFILTER: how many findings, and why -- the same lines on the console and in the report }
   for var DropLine: string in OwnFilter.SummaryLines do
   begin
