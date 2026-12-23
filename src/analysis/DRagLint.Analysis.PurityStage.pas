@@ -2295,6 +2295,12 @@ begin
             (`if AFlag and BumpCounter then`) is a call -- the library summary, or unbound `?`. }
           if R.ExternalKind = EXTERNAL_KIND_PARENLESS_CALL then
             CallRef(AIndex, R, ALines, Sum, Changed, UseList)
+          { PURITYRECV25: a bare read the resolver bound to a PROJECT routine by a call edge is a
+            paren-less call too -- most often a receiver (`GetBag.Count`, `Self.GetBag.Count`,
+            `GetBag.Bump.Value`). Before, it was dropped and the caller read as effect-free while
+            the callee writes state. An 'address' edge (`M:= GetBag`) still runs nothing (CallRef). }
+          else if IsBound(R) then
+            CallRef(AIndex, R, ALines, Sum, Changed, UseList)
           { FIX-3 part 2: a paren-less read of a procedural-type variable runs
             whatever it holds -- an unknown callee. }
           else if IsProcTypedTarget(R.SymbolId) and IsImplicitProcCall(ALines, R) then
