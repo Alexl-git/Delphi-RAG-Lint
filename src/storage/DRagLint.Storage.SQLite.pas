@@ -93,6 +93,19 @@ type
   /// </remarks>
   ESchemaUnreadable = class(EIndexTooOld);
 
+  /// <summary>2.4 ISOWRITE25: decides whether a WRITER open of a database must become a read-only open.</summary>
+  /// <param name="ADbPath">The database a TSQLiteSymbolStore is being created on.</param>
+  /// <returns>True = open it read-only (query_only) whatever the caller asked for.</returns>
+  TWriteOpenGuard = function(const ADbPath: string): Boolean;
+
+var
+  /// <summary>2.4 ISOWRITE25: the process-wide write-open guard; nil = none (every other exe). The CLI sets it to the
+  /// isolated-engine check (DRagLint.CLI.Common initialization), so a library or any other store a verb opens
+  /// without going through ForeignDbWriteRefused still never converts or checkpoints a machine-manifest DB.</summary>
+  /// <remarks>Set once at start-up from the unit's initialization; read by every TSQLiteSymbolStore.Create. Not thread-safe to
+  /// reassign while stores are being created.</remarks>
+  GWriteOpenGuard: TWriteOpenGuard = nil;
+
 var
   /// <summary>Process-wide switch: when False (the DEFAULT) the two exact name
   /// lookups -- FindSymbolsByExactName and FindSymbolsByQualifiedName -- compare
@@ -7605,6 +7618,11 @@ begin
     read, never written, even when a writer was asked for: Connect then opens it
     immutable (no -wal / -shm beside it) and every FReadOnly guard skips its write. }
   FReadOnly      := AReadOnly or IsImmutableIndexFile(ADbPath);
+  { 2.4 ISOWRITE25: a writer open the guard blocks is a read-only open }
+  if (not FReadOnly) and Assigned(GWriteOpenGuard) then
+  begin
+    FReadOnly:= GWriteOpenGuard(ADbPath);
+  end;
   FHasMemberAccesses:= -1; { probed lazily -- see HasMemberAccesses }
   FHasEffectCols    := -1; { probed lazily -- see HasEffectCols }
   FHasUseOriginCols := -1; { N-06: probed lazily -- see HasUseOriginCols }

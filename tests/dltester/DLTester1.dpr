@@ -321,6 +321,8 @@ uses
   DLT.Area.V170cfgiso in 'areas\v170cfgiso\DLT.Area.V170cfgiso.pas',
   DLT.Area.V220isoguard in 'areas\v220isoguard\DLT.Area.V220isoguard.pas',
   DLT.Area.V230isoguard2 in 'areas\v230isoguard2\DLT.Area.V230isoguard2.pas',
+  DLT.Area.V240isowrite24 in 'areas\v240isowrite24\DLT.Area.V240isowrite24.pas',
+  DLT.V240isowrite24.Guard in 'areas\v240isowrite24\DLT.V240isowrite24.Guard.pas',
   DLT.Area.V170cfg2 in 'areas\v170cfg2\DLT.Area.V170cfg2.pas',
   DLT.Area.V170tcv in 'areas\v170tcv\DLT.Area.V170tcv.pas',
   DLT.Area.T170j in 'areas\t170j\DLT.Area.T170j.pas',
