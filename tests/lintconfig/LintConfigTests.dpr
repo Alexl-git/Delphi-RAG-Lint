@@ -5,6 +5,9 @@ program LintConfigTests;
 uses
   System.SysUtils, System.IOUtils,
   DRagLint.Core.Model in '..\..\src\core\DRagLint.Core.Model.pas',
+  DRagLint.Core.DirWalk in '..\..\src\core\DRagLint.Core.DirWalk.pas',
+  DRagLint.Project.OwnRoots in '..\..\src\project\DRagLint.Project.OwnRoots.pas',
+  DRagLint.Project.Settings in '..\..\src\project\DRagLint.Project.Settings.pas',
   DRagLint.Lint.Config in '..\..\src\lint\DRagLint.Lint.Config.pas',
   DRagLint.Lint.ConfigWriter in '..\..\src\lint\DRagLint.Lint.ConfigWriter.pas';
 

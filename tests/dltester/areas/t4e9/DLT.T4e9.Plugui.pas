@@ -103,7 +103,7 @@ begin
         TRegEx.Replace(Src, '(?m)^  private\r?$', '  public'), TEncoding.ASCII);
       var S: string:= TDLPaths.Repo('src');
       var U: string:= Pub + ';' + Plug + ';' + Fix + '\stub;' + S + '\core;' + S + '\lint;' + S + '\parser;' + S + '\index;' + S +
-        '\doc;' + S + '\config';
+        '\doc;' + S + '\config;' + S + '\project';
       var OutDir: string:= Fx.P('h');
       TDirectory.CreateDirectory(OutDir);
       var B: TDLProcResult:= TT4e9.GatedBat(OutDir, 'harness_build.bat', ['cd /d "' + Fix + '"',
