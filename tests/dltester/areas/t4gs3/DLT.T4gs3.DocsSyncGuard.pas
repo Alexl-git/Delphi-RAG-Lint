@@ -164,7 +164,7 @@ end;
 
 var
   // DOCSYNCNAT24: $UndocumentedOnPurpose / $FlagUndocumentedOnPurpose of the runner. DATA, not constants: both sides read
-  // tests\dltester\parity\docs-sync-exemptions.tsv (kind<TAB>key<TAB>reason), so the PS runner and this twin cannot drift.
+  // tests\dltester\parity\docs-sync-exemptions.tsv (kind<TAB>key<TAB>reason), so the data has ONE source (the PS runner is retired).
   UNDOCUMENTED_ON_PURPOSE: TArray<string>;
   FLAG_UNDOCUMENTED_ON_PURPOSE: TArray<string>;
 
