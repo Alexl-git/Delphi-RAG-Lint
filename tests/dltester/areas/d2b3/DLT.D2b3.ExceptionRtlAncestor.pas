@@ -30,8 +30,8 @@ type
     [Test] procedure A2UnrelatedReports;
     /// <summary>CONTROL A4Exact is silent (exact name).</summary>
     [Test] procedure A4ExactSilent;
-    /// <summary>CONTROL A3 A1Anc reports with --library-db none.</summary>
-    [Test] procedure A3NoLibraryReports;
+    /// <summary>CONTROL A3 A1Anc is not reported with --library-db none (DOCDRIFTEXC25: cannot verify).</summary>
+    [Test] procedure A3NoLibraryCannotVerify;
   end;
 
 implementation
@@ -151,9 +151,9 @@ begin
   Assert.IsFalse(TD2b3.Has(FWith, 'A4Exact'), 'reported: ' + FWith);
 end;
 
-procedure TDLD2b3ExceptionRtlAncestorTest.A3NoLibraryReports;
+procedure TDLD2b3ExceptionRtlAncestorTest.A3NoLibraryCannotVerify;
 begin
-  Assert.IsTrue(TD2b3.Has(FNone, 'A1Anc'), 'reported: ' + FNone);
+  Assert.IsFalse(TD2b3.Has(FNone, 'A1Anc'), 'reported: ' + FNone);
 end;
 
 initialization
