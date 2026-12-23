@@ -136,7 +136,7 @@ procedure CleanGateScratch(const pLogDir: string);
 begin
   if not GScratchCited and TDirectory.Exists(pLogDir) then
   try
-    TDirectory.Delete(pLogDir, True);  // dl:ok taint-path-traversal@4d29 -- REVIEWED 2026-12-21 x
+    TDirectory.Delete(pLogDir, True);
   except
     on EInOutError do Writeln(ErrOutput, 'drag-lint: note: scratch not deleted: ', pLogDir); // best effort: a locked log must not change the result
   end;

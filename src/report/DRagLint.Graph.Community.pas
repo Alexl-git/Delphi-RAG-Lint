@@ -406,7 +406,7 @@ begin
       Number.TryAdd(Group[V], Number.Count);
       Group[V]:= Number[Group[V]];
     end;
-    pGroups:= Number.Count;  // dl:ok assignment-narrows@1c43 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+    pGroups:= Number.Count;
   finally
     Number.Free;
   end;
@@ -873,7 +873,7 @@ begin
     end;
     if pExcludeHubs then
       for var C:= 0 to High(Order) do
-        if IsCommunityHub(Pairs[C].Count, Length(pNodes)) then  // dl:ok argument-narrows@7479 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+        if IsCommunityHub(Pairs[C].Count, Length(pNodes)) then
         begin
           Hub[C]:= True;
           Result.Hubs:= Result.Hubs + [pNodes[Order[C]].Name];

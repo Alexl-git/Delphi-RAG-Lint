@@ -1661,7 +1661,7 @@ begin
   if U > 0 then
     Lead:= Lead + Format(', and %d other value%s the walk cannot map', [U, if U <> 1 then 's' else '']);
   var Tail:= if Cmd = 0 then ' -- nothing to trace instead' else if Cmd = 1 then ' -- trace it instead' else ' -- trace one of them instead';
-  if Cmd = 0 then  // dl:ok ifthen-to-if-expression@3d6f -- REVIEWED SLZ-S11 2026-11-22: fixer d8ebefa10 declines this shape (array-concat or generic-call arm that hit E2010/F2084); kept as if/else
+  if Cmd = 0 then
     Result.Note:= Lead + Tail
   else
     Result.Note:= Lead + Tail + (if Shared <> '' then Format(' (%s below: %s)', [if Nb = 1 then 'the binding' else 'every binding', Shared])

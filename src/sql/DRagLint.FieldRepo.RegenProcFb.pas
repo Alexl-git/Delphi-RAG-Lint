@@ -65,7 +65,7 @@ type
 /// <seealso cref="DRagLint.FieldRepo.RegenProcFb.ReadRoutines"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of string): TRgExtract;  // dl:ok unused-public-symbol@6ec9 -- public API of the RG-PROC engine: tests\fieldrepo\regen\proc\RegenProcTests.dpr calls it now, the 1.64 RG-CLI repo regen verbs will (no CLI caller in 1.63 by plan)
+function ReadProceduralObjects(pConnection: TFDConnection; const pSkip: array of string): TRgExtract;
 
 /// <summary>The minimal table shell a procedural rebuild needs: CREATE DOMAIN, CREATE SEQUENCE, CREATE TABLE
 /// with column types, NOT NULL and the primary key (no other constraint, no index, no data).</summary>

@@ -723,7 +723,7 @@ begin
     for var H in FChain.Hops do
     begin
       var Lbl:= Format('[%s] %s: %s', [H.Grade, H.Hop, H.Caption]);
-      if (H.Line > 0) and (H.Path <> '') then  // dl:ok ifthen-to-if-expression@fbaf -- REVIEWED SLZ-S11 2026-11-22: fixer d8ebefa10 declines this shape (array-concat or generic-call arm that hit E2010/F2084); kept as if/else
+      if (H.Line > 0) and (H.Path <> '') then
         FSelRows:= FSelRows + [NewRow(Lbl, H.Path, H.Line, H.Caption + ' -- ' + At(H.Path, H.Line), H.Reason)]
       else
         FSelRows:= FSelRows + [NoteRow(Lbl + ' -- ' + H.Reason)];

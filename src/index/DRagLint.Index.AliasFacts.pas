@@ -646,7 +646,7 @@ begin
   S.TypeText:= ATypeText;
   S.Line:= ALine;
   S.Col:= ACol;
-  Result:= Integer(FSlots.Add(S)); // below ALIAS_SLOT_CAP, checked above  // dl:ok nativeint-truncation@d607 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a slot index, kept below ALIAS_SLOT_CAP (4000) by the check above
+  Result:= Integer(FSlots.Add(S)); // below ALIAS_SLOT_CAP, checked above
   FParent.Add(Result);
   FKeys.Add(AKey, Result);
 end;

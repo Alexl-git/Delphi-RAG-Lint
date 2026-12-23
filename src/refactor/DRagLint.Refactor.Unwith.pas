@@ -1272,7 +1272,7 @@ begin
     VisitBody(N.NamedChild(I), InT, pC, pLinks, pSite, pPrefixAt);
 end;
 
-function TAnalyzer.TryUnwrap(const W, Body: TTSNode; out pSplices: TArray<TSplice>): Boolean;  // dl:ok too-many-exit-points@106d, cyclomatic-complexity@4d81, param-name-prefix@affb -- unit-wide convention of this walker (Body/Index nested-routine params); renaming is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+function TAnalyzer.TryUnwrap(const W, Body: TTSNode; out pSplices: TArray<TSplice>): Boolean;  // dl:ok too-many-exit-points@106d, cyclomatic-complexity@4d81 -- unit-wide convention of this walker (Body/Index nested-routine params); renaming is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
 var
   Block: TTSNode;
 

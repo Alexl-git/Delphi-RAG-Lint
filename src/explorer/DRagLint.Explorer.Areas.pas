@@ -179,7 +179,7 @@ begin
       Linked[Link.ToUnit].TryAdd(Link.FromUnit, True);
     end;
     for var U:= 0 to High(FHub) do
-      FHub[U]:= IsCommunityHub(Linked[U].Count, Length(FModel.Units));  // dl:ok argument-narrows@d031 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+      FHub[U]:= IsCommunityHub(Linked[U].Count, Length(FModel.Units));
   finally
     Linked.Free;
   end;
@@ -571,7 +571,7 @@ begin
   FFolderUnits:= Length(pUnits);
   var Before:= FAreas.Count;
   ReadNames(pUnits);
-  SearchTopics(0, FNames.Count, 0);  // dl:ok argument-narrows@2978 -- REVIEWED 2026-12-20 v200 SELFLINT: a name count of one project folder, far below High(Integer)
+  SearchTopics(0, FNames.Count, 0);
   var Linked: TArray<Integer>;
   for var U in Rest(pUnits) do
     if not FHub[U] then

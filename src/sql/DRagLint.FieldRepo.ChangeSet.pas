@@ -33,7 +33,7 @@ type
   /// <para>Used by: declaration (DRagLint.FieldRepo.ChangeSet.pas), DRagLint.FieldRepo.ChangeSet.FrDirectionName (DRagLint.FieldRepo.ChangeSet.pas)</para>
   /// <!-- drag-lint:auto END -->
   /// </remarks>
-  TFrDirection = (fdDbToRepo, fdRepoToDb, fdDfmToRepo, fdRepoToDfm);  // dl:ok unused-enum-value@e430 -- REVIEWED 2026-11-23: the complete direction set of the spec (FU-3, no default direction); FrDirectionName maps all four through DIR_NAMES and tests/fieldrepo/ModelTests.dpr S2c names them; only fdDbToRepo has a producer so far
+  TFrDirection = (fdDbToRepo, fdRepoToDb, fdDfmToRepo, fdRepoToDfm);
 
   /// <summary>One proposed change.</summary>
   /// <remarks>
@@ -85,7 +85,7 @@ type
 /// <para>Effect-free (proven)</para>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function FrDirectionName(pDirection: TFrDirection): string;  // dl:ok unused-public-symbol@43ca -- REVIEWED 2026-11-23: public API of the change-set model: tests/fieldrepo/ModelTests.dpr S2c calls it; outside this project index
+function FrDirectionName(pDirection: TFrDirection): string;
 
 /// <summary>Renders a change set as ASCII text.</summary>
 /// <param name="pSet">The change set.</param>

@@ -638,9 +638,9 @@ begin
   for var Path in Paths do
     if (Path = '') or not TFile.Exists(Path) then
       Refuse(mmrCallerOutsideIndex, '%s: the index names this file but it is not on disk', [ExtractFileName(Path)]);
-  FLines.Text:= TFile.ReadAllText(FPath);  // dl:ok taint-path-traversal@e5a1 -- REVIEWED 2026-12-21 F23C: the path is a files.path row of the project index the caller opened (a weak flow through the store connection), never user input
+  FLines.Text:= TFile.ReadAllText(FPath);
   MaskLines(FLines, FMasked);
-  FTgtLines.Text:= if FCrossUnit then TFile.ReadAllText(FTgtPath) else FLines.Text;  // dl:ok taint-path-traversal@34ce -- REVIEWED 2026-12-21 F23C: the path is a files.path row of the project index the caller opened (a weak flow through the store connection), never user input
+  FTgtLines.Text:= if FCrossUnit then TFile.ReadAllText(FTgtPath) else FLines.Text;
   MaskLines(FTgtLines, FTgtMasked);
 end;
 

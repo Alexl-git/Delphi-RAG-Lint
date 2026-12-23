@@ -120,7 +120,7 @@ implementation
 { The lane's helpers live in DRagLint.V152.PTW.Support; name it in an
   implementation uses clause here once it declares something. }
 
-class procedure TV152PTWRules.Catalog(const ADecls: TList<TV151RuleDecl>);  // dl:ok unused-parameter@3fac -- REVIEWED 2026-11-17 v152 FRAME: fixed TV151 frame hook signature; the lane stub has no rule yet (the owning lane drops this marker once it reads the parameter)
+class procedure TV152PTWRules.Catalog(const ADecls: TList<TV151RuleDecl>);
 begin
   { no rules yet }
 end;

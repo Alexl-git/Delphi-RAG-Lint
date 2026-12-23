@@ -51,8 +51,8 @@ type
   // One side of the comparison: the units (lower-case key -> display name) and the unit-to-unit edges.
   TUnitGraph = class
   public
-    Units: TDictionary<string, string>;   // dl:ok public-field@a6e1 -- REVIEWED 2026-11-27: unit-private data holder of one question, no invariant to protect
-    Edges: TDictionary<string, string>;   // dl:ok public-field@0be1 -- REVIEWED 2026-11-27: as Units; 'from|to' (lower-case) -> ''
+    Units: TDictionary<string, string>;
+    Edges: TDictionary<string, string>;
     constructor Create;
     destructor Destroy; override;
   end;

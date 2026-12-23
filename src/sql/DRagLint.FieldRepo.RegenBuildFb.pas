@@ -1167,7 +1167,7 @@ begin
           Break;
         if VTry = 2 then
           raise ERgBuildError.CreateFmt('identity %s.%s is %d, the source %d', [VRow[0], VRow[1], VNow, VWant]);
-        VRestart := VRestart + (VWant - VNow);  // dl:ok concat-in-loop@f71d -- REVIEWED 2026-12-02 v165 RG-B: Int64 arithmetic, not a string concatenation (at most two passes)
+        VRestart := VRestart + (VWant - VNow);
       end;
       Inc(VSet);
     end;

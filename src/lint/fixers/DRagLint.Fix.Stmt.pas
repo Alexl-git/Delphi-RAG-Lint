@@ -1809,7 +1809,7 @@ end;
   array, nested loops and a routine that already uses LItem other than as the variable of an earlier sibling
   for-in loop (v210 N30B, D2). A
   routine-local I used nowhere else is removed through the unused-local fixer. }
-function FixIndexLoopToForIn(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6ebc -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite
+function FixIndexLoopToForIn(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@6881 -- REVIEWED 2026-10-27: a guard-clause ladder; every Exit declines a shape the fix must not rewrite; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 var
   Fx              : TFx            ;
   N, Body, V      : TTSNode        ;

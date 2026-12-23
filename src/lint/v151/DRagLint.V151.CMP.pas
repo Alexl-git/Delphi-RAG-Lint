@@ -862,7 +862,7 @@ var
       if Arg = '' then Continue;
       Arg:= if Arg[1] = '''' then Copy(Arg, 2, Pos('''', Copy(Arg, 2, MaxInt)) - 1) else Arg.Split([' ', #9])[0];
       Arg:= StringReplace(Arg, '*', ABase, []);
-      if ExtractFileExt(Arg) = '' then Arg:= Arg + '.res';  // dl:ok concat-in-loop@8b09 -- REVIEWED 2026-11-14 v151 CMP: a handful of resource files / one suffix per directive, not an accumulating string
+      if ExtractFileExt(Arg) = '' then Arg:= Arg + '.res';
       if AOnlyDcr and not SameText(ExtractFileExt(Arg), '.dcr') then Continue;
       if not TPath.IsPathRooted(Arg) then Arg:= TPath.Combine(ADir, Arg);
       Files.Add(Arg);

@@ -408,7 +408,7 @@ begin
       Section.Title:= Heading;
       Section.Line:= i + 1;
       Section.Parent:= DocAt;
-      Current:= FNodes.Add(Section);  // dl:ok assignment-narrows@d760 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+      Current:= FNodes.Add(Section);
     end;
     for var Name: TDocName in (if IsPlain then PlainNames(Line) else DocNames(Line)) do
     begin

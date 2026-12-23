@@ -36,7 +36,7 @@ uses
 /// the index cannot tell; the file is read only when its SHA-256 equals the index's, else the index alone decides.
 /// Change history ("replaced the previous ...", "per-user direction") is no summary either.
 /// </remarks>
-function LoadExplorerModel(const pDbPath: string): TExplorerModel;  // dl:ok doc-drift@7014 -- REVIEWED 2026-12-20 v200 SELFLINT: the Exception is the index store's, raised when it opens the database below this routine; the rule does not follow it; documented on purpose
+function LoadExplorerModel(const pDbPath: string): TExplorerModel;
 
 implementation
 
@@ -391,7 +391,7 @@ begin
   SourceRead:= True;
   try
     if FileExists(Path) and SameText(THashSHA2.GetHashStringFromFile(Path), Sha) then
-      Source:= TFile.ReadAllLines(Path);  // dl:ok taint-path-traversal@0164 -- REVIEWED 2026-12-20 v210 N02: the path is files.path of the index the user opened, read only when its SHA-256 matches; the 15-hop weak chain runs through the store, not user input
+      Source:= TFile.ReadAllLines(Path);
   except  // dl:ok try-except-swallowed@f5ce -- REVIEWED 2026-12-20 v210 N02: the source is optional; without it the index alone decides, as when the file is missing
     on EStreamError do
       Source:= nil; { locked or unreadable: the index alone decides }
@@ -620,7 +620,7 @@ begin
         end;
       end;
     SetLength(pModel.Units, FFiles.Count);
-    pModel.Facts.FormCount:= FForms.Count;  // dl:ok assignment-narrows@9a25 -- REVIEWED 2026-12-20 v200 SELFLINT: the form count of one project, far below High(Integer)
+    pModel.Facts.FormCount:= FForms.Count;
   finally
     Folders.Free;
     Members.Free;

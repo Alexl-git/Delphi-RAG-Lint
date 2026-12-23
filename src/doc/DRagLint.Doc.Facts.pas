@@ -3452,7 +3452,7 @@ begin
   end;
   try
     Result:= ReadSourceFileLines(AFilePath);
-  except  // dl:ok bare-except@5298, try-except-swallowed@5298 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller
+  except  // dl:ok bare-except@a5b1 -- REVIEWED 2026-11-19 SLZ-MARK: deliberate: an unreadable dir, file or stamp becomes the empty result or an Exit; best-effort file operation, failure is harmless to the caller; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
     GSrcCache[Slot].Path:= '';
     Exit(nil);
   end;

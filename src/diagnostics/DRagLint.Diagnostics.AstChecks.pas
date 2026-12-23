@@ -3597,7 +3597,7 @@ var
              and not InsideAssertCall(L);
   end;
 
-  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@5395, cognitive-complexity@4d65 -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands
+  procedure CheckExpr(const N: TTSNode);  // dl:ok method-too-long@d4f6, deep-nesting@77c1, cyclomatic-complexity@46aa, cognitive-complexity@f45a -- SLZ-S04: measured 350 (max 65); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-15 v169 INT-ROLL7: +1 zero-literal exemption in one condition; deferral stands; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I     : Integer    ;
     Op    : TTSNode    ;
@@ -7369,7 +7369,7 @@ var
     routines, the file-wide count is therefore >1 everywhere, and the exemption
     never applies to the very code it was written for. Measured on the probe --
     five of six cases behaved and the one real-world shape did not. }
-  function ArgIsFixedSchemeUri(const A0, AProc: TTSNode): Boolean;  // dl:ok too-many-exit-points@4478, param-name-prefix@8154 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function ArgIsFixedSchemeUri(const A0, AProc: TTSNode): Boolean;  // dl:ok too-many-exit-points@4478 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
     A, Rhs: TTSNode;
     Nm    : string ;
@@ -8838,7 +8838,7 @@ var
     every branch that is not a literal, a concatenation, a combinator or a
     once-assigned local ends the walk SILENTLY -- see the inversion note in the
     routine header. }
-  procedure Classify(const A0: TTSNode; const ADepth: Integer;  // dl:ok too-many-exit-points@d1df, param-name-prefix@51c9 -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  procedure Classify(const A0: TTSNode; const ADepth: Integer;  // dl:ok too-many-exit-points@d1df -- REVIEWED 2026-11-21 SLZ-S04: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
                      const AProc: TTSNode; const ASink: string);
   var
     A, Rhs, Args, Op: TTSNode;
@@ -9496,7 +9496,7 @@ var
     Result:= AHandled.IndexOf(LowerCase(Trim(NodeStr(Args.NamedChild(0))))) >= 0;
   end;
 
-  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@59b6 -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+  function HandlesException(const N: TTSNode; const AHandled: TStrings): Boolean;  // dl:ok too-many-exit-points@ce0c -- REVIEWED 2026-11-21 SLZ-S04: 10 Exit statements; design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain); REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
   var
     I  : Integer;
     T  : string ;

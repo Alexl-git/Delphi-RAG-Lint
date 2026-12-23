@@ -70,7 +70,7 @@ begin
     FPath:= pPath;
     FLines:= nil;
     try
-      if TFile.Exists(pPath) then FLines:= TFile.ReadAllLines(pPath);  // dl:ok taint-path-traversal@4554 -- REVIEWED 2026-12-21 HOUSEPROF23: the path is a linted source file of this run (a finding's own FilePath), read back to see the line; no outside input picks it
+      if TFile.Exists(pPath) then FLines:= TFile.ReadAllLines(pPath);
     except  // dl:ok try-except-swallowed@6b90 -- REVIEWED 2026-12-21 HOUSEPROF23: a file locked or re-encoded since the lint keeps its findings (documented fallback, nil lines)
       on EFOpenError do FLines:= nil;  { locked or vanished since the lint: the finding is kept }
       on EEncodingError do FLines:= nil;

@@ -289,7 +289,7 @@ begin
     E.FromPort:= pFrom;
     E.ToPort:= pTo;
     E.Ink:= pInk;
-    Ix:= Integer(pEdges.Add(E)); // an in-memory list index, far below 2^31  // dl:ok nativeint-truncation@a346 -- REVIEWED 2026-12-15 v169 INT-ROLL6: size or index of an in-memory report graph, bounded by memory far below 2^31 entries
+    Ix:= Integer(pEdges.Add(E)); // an in-memory list index, far below 2^31
     pIndex.Add(pFrom + '>' + pTo, Ix);
   end;
   E:= pEdges[Ix];

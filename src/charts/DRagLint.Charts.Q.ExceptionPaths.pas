@@ -603,7 +603,7 @@ begin
   if pRt.FromLine <= 0 then
     Exit;
   var Rows:= FIndex.Query(Format(
-    'SELECT impl_start_line AS a, impl_end_line AS b FROM symbols' + sLineBreak +  // dl:ok sql-injection-concat@9ada -- REVIEWED 2026-10-14: read-only index query; every value spliced in is an Integer (ids, lines) or a constant
+    'SELECT impl_start_line AS a, impl_end_line AS b FROM symbols' + sLineBreak +
     ' WHERE file_id = %d AND id <> %d AND impl_start_line > 0' + sLineBreak +
     '   AND impl_start_line >= %d AND impl_end_line <= %d', [pRt.FileId, pRt.Id, pRt.FromLine, pRt.ToLine]));
   try
@@ -693,7 +693,7 @@ begin
     if not pHandlersOnly then
     begin
       var Ok:= FIndex.AllRows(Format(
-        'SELECT r.id AS id, r.name_text AS name, r.start_line AS line, r.start_col AS col FROM refs r' + sLineBreak +  // dl:ok sql-injection-concat@8740 -- REVIEWED 2026-10-26 (XT-RAISE): read-only index query; every value spliced in is an Integer (ids, lines) or a constant list (ExceptionFactKindsSql, ExceptionNameSql)
+        'SELECT r.id AS id, r.name_text AS name, r.start_line AS line, r.start_col AS col FROM refs r' + sLineBreak +
         ' WHERE r.enclosing_symbol_id = %d AND r.kind NOT IN (''read'',''type_use'',%s)' + sLineBreak +
         '   AND %s', [pRt.Id, ExceptionFactKindsSql, ExceptionNameSql('r.name_text')]), 'r.id');
       try

@@ -200,7 +200,7 @@ begin
         Inc(Result.Excluded.LibraryFiles);
     end;
     OwnPaths.Sort;
-    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index  // dl:ok nativeint-truncation@fee9 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+    Result.OwnFiles:= Integer(Own.Count); // at most the files of one index
     Result.Root:= CommonFolder(OwnPaths);
 
     Q.Open(NODES_SQL);

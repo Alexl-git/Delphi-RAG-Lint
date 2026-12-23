@@ -226,7 +226,7 @@ begin
     var Unlocatable:= 0;
     var AncRows: TArray<TDotRow>:= [];
     for var A in ATop.Shown do
-      if not A.Resolved then  // dl:ok ifthen-to-if-expression@4fa0 -- REVIEWED SLZ-S11 2026-11-22: fixer d8ebefa10 declines this shape (array-concat or generic-call arm that hit E2010/F2084); kept as if/else
+      if not A.Resolved then
         AncRows:= AncRows + [NoteRow(A.Name + '  (outside this project''s closure)')]
       else
         AncRows:= AncRows + [NewTypeRow(Lookup, A.Name, A.Kind, Collisions, Unlocatable)];

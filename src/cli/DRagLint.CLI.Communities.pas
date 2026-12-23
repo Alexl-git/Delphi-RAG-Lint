@@ -317,7 +317,7 @@ begin
     begin
       var Groups:= ComputeSccs(Store);
       try
-        Result:= Groups.Count;  // dl:ok assignment-narrows@d209 -- REVIEWED 2026-12-21 v210 INTLINT: a list/collection Count of an in-memory structure, far below MaxInt; the narrowing cannot truncate here
+        Result:= Groups.Count;
       finally
         Groups.Free;
       end;

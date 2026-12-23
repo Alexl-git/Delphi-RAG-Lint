@@ -432,7 +432,7 @@ end;
 { a file's bytes, one character per byte }
 function ReadText(const pPath: string): string;
 begin
-  Result:= BytesText(TFile.ReadAllBytes(pPath));  // dl:ok taint-path-traversal@17c8 -- REVIEWED 2026-12-21 the paths are the project's own units from the index; reading them is the refactor's job
+  Result:= BytesText(TFile.ReadAllBytes(pPath));
 end;
 
 function TSplitBuilder.CurrentText(const pPath: string): string;

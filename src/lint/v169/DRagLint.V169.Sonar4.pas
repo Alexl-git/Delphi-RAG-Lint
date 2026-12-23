@@ -158,7 +158,7 @@ begin
     Exit;
   if TFile.GetSize(AFile) > MAX_CONFIG_BYTES then
     Exit;
-  var LBytes: TBytes:= TFile.ReadAllBytes(AFile);  // dl:ok taint-path-traversal@e1a7 -- REVIEWED 2026-12-15 v169 INT-ROLL6: a config file beside the project being linted (ConfigFilesBeside), read only, local input
+  var LBytes: TBytes:= TFile.ReadAllBytes(AFile);
   var LEnc: TEncoding:= nil;
   var LSkip: Integer:= TEncoding.GetBufferEncoding(LBytes, LEnc, TEncoding.Default);
   Result:= ScanConfigText(AFile, LEnc.GetString(LBytes, LSkip, Length(LBytes) - LSkip));

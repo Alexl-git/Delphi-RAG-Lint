@@ -866,7 +866,7 @@ end;
 function TChartsIndex.EdgelessFiles(pMinCallRefs: Integer): TArray<TPair<string, Integer>>;
 begin
   var Rows:= AllRows(
-    'SELECT p, n FROM (' + sLineBreak + // dl:ok sql-injection-concat@ffea -- the only value spliced in is the Integer pMinCallRefs via IntToStr; no text reaches the SQL
+    'SELECT p, n FROM (' + sLineBreak +
     '  SELECT f.path AS p,' + sLineBreak +
     '         (SELECT COUNT(*) FROM refs r WHERE r.file_id = f.id AND r.kind = ''call'') AS n,' + sLineBreak +
     '         (SELECT COUNT(*) FROM call_edges ce JOIN refs r2 ON r2.id = ce.ref_id' + sLineBreak +

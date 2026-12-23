@@ -680,7 +680,7 @@ var
       implementation-section, so there was no interface edge to remove and the
       reader was being sent to look for one that does not exist. }
     if Length(Result) = 0 then Exit;
-    if AnyIntf then  // dl:ok ifthen-to-if-expression@9d7c -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
+    if AnyIntf then
       Result:= Result + ['      => break it at an edge marked BREAK HERE: move those declarations into a',
                          '         new unit that both sides use. That is the only edge forcing the cycle.']
     else
@@ -772,7 +772,7 @@ var
                 var K: string:= IntToStr(Comp[Ai]) + '|' + IntToStr(Comp[Bi]);
                 if EdgeHasImpl.ContainsKey(K) then HasImplEdge:= True;
               end;
-          if HasImplEdge then  // dl:ok ifthen-to-if-expression@b0d1 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
+          if HasImplEdge then
             F.Message := Format('Circular unit dependency among %d units: %s -- it already routes through an implementation-section uses, so it compiles; this is a coupling smell, not a build error. Extract the shared code into a new unit (moving another use to the implementation section will NOT break this cycle)', [Comp.Count, Names])
               + CycleFixPointer('', LowerCase(ChangeFileExt(ExtractFileName(AStore.GetFilePath(Anchor)), '')))
           else
@@ -1550,8 +1550,8 @@ begin
       var VNames: string:= Rendered(E.VarNames  , NV);
       var CNames: string:= Rendered(E.ConstNames, NC);
       var All   : string:= VNames;
-      if (All <> '') and (CNames <> '') then All:= All + ', ';  // dl:ok concat-in-loop@cb7b -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
-      All:= All + CNames;  // dl:ok concat-in-loop@99e1 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+      if (All <> '') and (CNames <> '') then All:= All + ', ';
+      All:= All + CNames;
 
       var Ln, Cl: Integer;
       ProjAnchorAtUsesIn(UsesCached(E.ReaderFileId), DeclUnit, Ln, Cl);
@@ -2012,7 +2012,7 @@ var
       if F.StartCol <= 0 then F.StartCol:= 1;
       F.EndLine  := Masking[0].StartLine;
       F.EndCol   := F.StartCol + Length(Masking[0].Name);
-      if NProject >= 2 then  // dl:ok ifthen-to-if-expression@ddc6 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
+      if NProject >= 2 then
         F.Message:= Format(
           '%s is declared at interface level in %d project units AND in library unit %s (%s) -- ' +
           'three or more declarations of one name; an unqualified %s resolves through the uses ' +
@@ -3517,7 +3517,7 @@ begin
       { THE CURE CLAUSE IS CHOSEN BY THE CARRYING GLOBAL'S TYPE, and only an
         interface earns the word "inject" -- see the remarks above. }
       if E.GlobalCount = 1 then
-        if E.AllInterfaceTyped then  // dl:ok ifthen-to-if-expression@ddc6 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
+        if E.AllInterfaceTyped then
           F.Message:= Format(
             '%s depends on %s for nothing but the global variable %s -- it is ' +
             'interface-typed, so injecting or relocating it deletes this uses edge',
@@ -4984,7 +4984,7 @@ var
 
   procedure ProfLine(const AName: string; ATicks: Int64);
   begin
-    Writeln(ErrOutput, Format('    %-28s %10.2f s', [AName, ATicks / TStopwatch.Frequency]));  // dl:ok locale-sensitive-conversion@3bc6 -- REVIEWED 2026-11-21 SLZ-S05: design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
+    Writeln(ErrOutput, Format('    %-28s %10.2f s', [AName, ATicks / TStopwatch.Frequency]));
   end;
 
   { Charges the time since the previous lap to AName and starts the next lap. }
@@ -5849,7 +5849,7 @@ begin
       -- it only skips computing everyone else's. The relational half (RefdIds /
       RefdNames above) is still built from the whole store.
       DLTester DLT.T4ds3.LintFileScopedLoopParity pins it. }
-    if AOnlyFileId > 0 then  // dl:ok ifthen-to-if-expression@85e8 -- REVIEWED 2026-11-21 SLZ-S05: the autofix declined this shape (or its result would exceed dcc 1023-char line limit); branches are kept as statements, behaviour identical
+    if AOnlyFileId > 0 then
       FileIds:= [AOnlyFileId]
     else
       FileIds:= AStore.GetAllFileIds;
@@ -6070,7 +6070,7 @@ begin
                 { 2.3 TESTREFS23: a DUnitX fixture unit is linked for its registration (an area manifest's uses). }
                 if (',' + LowerCase(InitInfo) + ',').Contains(',registertestfixture,') then Continue;
                 UF.Severity:= if HasInit and (InitInfo <> '#') then 'info' else 'warning';
-                if InitInfo = '#' then  // dl:ok ifthen-to-if-expression@5813 -- REVIEWED 2026-11-06: three outcomes, not two: the first arm is a guard, so one if-expression cannot replace the chain without nesting
+                if InitInfo = '#' then
                   UF.Message:= Format('Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- dead import. Its initialization section only assigns the unit''s own variables and constants (no registration, no call), so removing it changes nothing.', [U.UnitName])
                 else
                   UF.Message:= if HasInit then Format('Unit ''%s'' is listed in the uses clause but no symbols from it are referenced -- possible dead import. It HAS an initialization section, so it may still be doing its work through that: removing it can build cleanly and fail at runtime. VERIFY BEFORE REMOVING.', [U.UnitName])

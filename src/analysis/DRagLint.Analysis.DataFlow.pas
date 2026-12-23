@@ -562,7 +562,7 @@ begin
         end;
       end
       else
-      begin  // dl:ok duplicate-code@0353 -- measured 156 tokens; sibling case arms of the same walker, a shared helper is outside the mechanical SLZ batch -- SLZ-S10 2026-11-22
+      begin
         AOut[B] := Acc;
         TX := TStopwatch.GetTimeStamp;
         NewVal := AAnalysis.Transfer(ACfg.Blocks[B], AOut[B]);

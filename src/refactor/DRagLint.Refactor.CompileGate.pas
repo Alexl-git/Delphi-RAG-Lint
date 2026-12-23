@@ -586,7 +586,7 @@ function AddToUses(pLines: TStrings; const pSection, pLeaf: string): Boolean;
 /// <seealso cref="System.SysUtils.LowerCase"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function DistinctPaths(const pPaths: TArray<string>): TArray<string>;  // dl:ok unused-public-symbol@64dc -- public API for the next gated rewrites (items 3 and 4) and the owed report rule
+function DistinctPaths(const pPaths: TArray<string>): TArray<string>;
 
 /// <summary>Writes a staged result into the project: all files or none.</summary>
 /// <param name="pTouched">Every existing file the rewrite touches.</param>
@@ -1065,8 +1065,8 @@ begin
     Project:= ChangeFileExt(Project, '.dproj');
   var Log:= ExpandFileName(pLogPath);
   var Bat:= ChangeFileExt(Log, '.bat');
-  ForceDirectories(ExtractFilePath(Log));  // dl:ok ignored-must-use-result@50ff, taint-path-traversal@50ff -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
-  System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine  // dl:ok taint-path-traversal@6cab -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+  ForceDirectories(ExtractFilePath(Log));  // dl:ok ignored-must-use-result@50ff -- moved verbatim from CLI.CycleFix; a failed call surfaces at the next file operation
+  System.SysUtils.DeleteFile(Log); // a stale log of an earlier run must not be read as this one's; absent = fine
   TFile.WriteAllText(Bat, string.Join(#13#10, [
     '@echo off',
     Format('call "%s"', [BuildEnvBat]),
@@ -1086,7 +1086,7 @@ begin
     Result.Errors:= [Format('build-timeout: msbuild did not finish within %d ms and was killed', [Limit]) + CiteScratch(Log, '; see %s')];
     Exit;
   end;
-  var Text:= if TFile.Exists(Log) then TFile.ReadAllText(Log, TEncoding.ANSI) else '';  // dl:ok taint-path-traversal@88fe -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+  var Text:= if TFile.Exists(Log) then TFile.ReadAllText(Log, TEncoding.ANSI) else '';
   Result.Errors:= DccErrorLines(Text);
   Result.Messages:= DccMessages(Text);
   Result.Log:= Text;
@@ -1355,14 +1355,14 @@ begin
   begin
     var B:= NextBackupName(P);
     pTx.BackupPaths:= pTx.BackupPaths + [B];
-    TFile.Copy(P, B);  // dl:ok taint-path-traversal@5e5c -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+    TFile.Copy(P, B);
     pTx.Backups:= pTx.Backups + [Format('%s -> %s', [P, B])];
   end;
   pTx.RecoveryPath   := TPath.Combine(pProjectDir, 'recovery.txt');
   pTx.RecoveryExisted:= TFile.Exists(pTx.RecoveryPath);
   if pTx.RecoveryExisted then
   begin
-    pTx.RecoveryBefore:= TFile.ReadAllBytes(pTx.RecoveryPath);  // dl:ok taint-path-traversal@dba5 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+    pTx.RecoveryBefore:= TFile.ReadAllBytes(pTx.RecoveryPath);
     pTx.RecoveryStamp := TFile.GetLastWriteTimeUtc(pTx.RecoveryPath);
   end;
   AppendRecoveryBlock(pProjectDir, pHeader, pTx.Backups + NewLines);
@@ -1371,7 +1371,7 @@ end;
 // Deletes pPath; a file that is not there is fine, any other failure raises.
 procedure DeleteIfPresent(const pPath: string);
 begin
-  if not System.SysUtils.DeleteFile(pPath) and (GetLastError <> ERROR_FILE_NOT_FOUND) then RaiseLastOSError;  // dl:ok taint-path-traversal@5455 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+  if not System.SysUtils.DeleteFile(pPath) and (GetLastError <> ERROR_FILE_NOT_FOUND) then RaiseLastOSError;
 end;
 
 function RollBack(const pTx: TApplyTransaction): string;
@@ -1397,7 +1397,7 @@ begin
       var Stamp:= pTx.Stamps[I];
       Attempt('restore ' + P, procedure
         begin
-          if not TFile.Exists(P) or not SameBytes(TFile.ReadAllBytes(P), Orig) then TFile.WriteAllBytes(P, Orig);  // dl:ok taint-path-traversal@4690 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+          if not TFile.Exists(P) or not SameBytes(TFile.ReadAllBytes(P), Orig) then TFile.WriteAllBytes(P, Orig);
           if TFile.GetLastWriteTimeUtc(P) <> Stamp then TFile.SetLastWriteTimeUtc(P, Stamp);
         end);
     end;
@@ -1406,7 +1406,7 @@ begin
     for var I:= High(pTx.CreatedDirs) downto 0 do
     begin
       var D:= pTx.CreatedDirs[I];
-      Attempt('remove folder ' + D, procedure begin if TDirectory.Exists(D) then TDirectory.Delete(D); end);  // dl:ok taint-path-traversal@ee7b -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+      Attempt('remove folder ' + D, procedure begin if TDirectory.Exists(D) then TDirectory.Delete(D); end);
     end;
     for var P in pTx.BackupPaths do
       Attempt('delete ' + P, procedure begin DeleteIfPresent(P); end);
@@ -1418,7 +1418,7 @@ begin
             DeleteIfPresent(pTx.RecoveryPath);
             Exit;
           end;
-          TFile.WriteAllBytes(pTx.RecoveryPath, pTx.RecoveryBefore);  // dl:ok taint-path-traversal@b542 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+          TFile.WriteAllBytes(pTx.RecoveryPath, pTx.RecoveryBefore);
           TFile.SetLastWriteTimeUtc(pTx.RecoveryPath, pTx.RecoveryStamp);
         end);
     Result:= string.Join('; ', Fails.ToArray);
@@ -1454,7 +1454,7 @@ begin
       { everything is read before anything is written: a missing staged file fails here }
       for var P in DistinctPaths(pTouched) do
       begin
-        var Orig:= TFile.ReadAllBytes(P);  // dl:ok taint-path-traversal@d04e -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+        var Orig:= TFile.ReadAllBytes(P);
         pTx.Held     := pTx.Held + [P];
         pTx.Originals:= pTx.Originals + [Orig];
         pTx.Stamps   := pTx.Stamps + [TFile.GetLastWriteTimeUtc(P)];
@@ -1578,7 +1578,7 @@ begin
     if not (SameText(F.Code, CProofCode) and ContainsText(F.Message, CProofPrefix)) then Result:= Result + [F];
 end;
 
-function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@f1ac -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract
+function ApplyGated(const pReq: TGateRequest): TGateOutcome;  // dl:ok too-many-exit-points@310b -- one guard per named refusal, in the documented order (1.66: + not-compiled): the exits are the contract; REVIEWED 2026-12-23 DLSELFFIX24: re-read after the routine/line changed, the reasoning above still holds
 const
   CTestBreakVar  = 'DRAGLINT_GATE_TEST_BREAK';
   CTestBreakLine = #13#10'this line does not compile (DRAGLINT_GATE_TEST_BREAK)'#13#10;
@@ -1750,7 +1750,7 @@ begin
     try
       if (GetEnvironmentVariable(CTestBreakVar) = '1') and IsUnderTemp(pReq.Project) and (Length(Outcome.Tx.Written) > 0) then
         { at the top: dcc reads nothing after the final end. }
-        TFile.WriteAllBytes(Outcome.Tx.Written[0], TEncoding.ASCII.GetBytes(CTestBreakLine) + TFile.ReadAllBytes(Outcome.Tx.Written[0]));  // dl:ok taint-path-traversal@57e9 -- the path is the operator's own --project, the run's fixed scratch or the Studio root: local input, no privilege crossed
+        TFile.WriteAllBytes(Outcome.Tx.Written[0], TEncoding.ASCII.GetBytes(CTestBreakLine) + TFile.ReadAllBytes(Outcome.Tx.Written[0]));
       Outcome.After:= CompileAfterWith(pReq.Project, pReq.Platform, Dir, pReq.Repair);
       ProofLog:= Outcome.After.Log;
       Outcome.After.Messages:= WithoutProofMessages(Outcome.After.Messages);

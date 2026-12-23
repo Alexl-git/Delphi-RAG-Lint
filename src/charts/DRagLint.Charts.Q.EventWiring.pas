@@ -268,7 +268,7 @@ begin
         for var R in G.Rows do
         begin
           var Assign:= Format('%s.%s = %s', [R.Comp, R.Event, R.Handler]);
-          if R.DfmExact then  // dl:ok ifthen-to-if-expression@ca88 -- REVIEWED SLZ-S11 2026-11-22: fixer d8ebefa10 declines this shape (array-concat or generic-call arm that hit E2010/F2084); kept as if/else
+          if R.DfmExact then
             Cells:= Cells + [TDotRow.Anchored(R.Comp, R.DfmLine, RowHref(Dfm, R.DfmLine),
               Format('%s  --  %s:%d', [Assign, DfmName, R.DfmLine]))]
           else

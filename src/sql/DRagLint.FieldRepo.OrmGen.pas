@@ -1391,7 +1391,7 @@ type
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.RegionName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean;  // dl:ok unused-public-symbol@e22e -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
+function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean;
 
 /// <summary>True when a line closes a numbered region: a '{$ENDREGION' named DB-RAD or DLFR and an ORM id.</summary>
 /// <param name="pLine">One source line without its line end.</param>
@@ -1405,7 +1405,7 @@ function IsOrmRegionStart(const pLine: string; out pRegionId: string): Boolean; 
 /// <seealso cref="DRagLint.FieldRepo.OrmGen.RegionName"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function IsOrmRegionEnd(const pLine: string): Boolean;  // dl:ok unused-public-symbol@f4c6 -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
+function IsOrmRegionEnd(const pLine: string): Boolean;
 
 /// <summary>True when a region id is one the generator writes (GenerateRegion knows it): 1, 1A, 2 .. 15, 8A, 9A, 8K,
 /// 9K, 16, 17, 18, 19 (1.66 ORMT2-A: BinWrite / BinRead) and CL-KEY / CL-LOAD / CL-SAVE / CL-DEL / CL-NEXTID.
@@ -1717,7 +1717,7 @@ function OrmSplitLines(const pText: string): TArray<string>;
 /// <seealso cref="System.SysUtils.TStringBuilder.Create"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
-function OrmJoinLines(const pLines: TStrings): string;  // dl:ok unused-public-symbol@f84e -- REVIEWED 2026-11-17 v152 TTGEN: public API used by tests\fieldrepo\OrmGenTests.dpr and by CLI.Repo after the TTGEN handover
+function OrmJoinLines(const pLines: TStrings): string;
 
 implementation
 

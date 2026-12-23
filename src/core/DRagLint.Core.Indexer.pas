@@ -3880,7 +3880,7 @@ begin
   LocalIds     := nil;
   Docs         := TList<TDocLink>.Create;
   try
-    Routines:= TList<TRoutineExtract>.Create;  // dl:ok create-inside-try@9561 -- REVIEWED 2026-12-20 INT21: Routines and LocalIds are set to nil before the try; Free on nil is a no-op
+    Routines:= TList<TRoutineExtract>.Create;
     LocalIds:= TDictionary<Integer, Int64>.Create;
     AOut.LineCount:= Length(ASrc.Lines);
     { 1.65 EXT165-STORE: the include placeholder is no declaration; it gets no id. }
@@ -4561,7 +4561,7 @@ begin
   if not FPendingKeys.TryGetValue(LowerCase(AFilePath), N) then N:= 0;
   FPendingKeys.AddOrSetValue(LowerCase(AFilePath), N + 1);
   FTodo.PushItem(P);
-  repeat until not StoreHead(False); { store every finished head file without waiting }  // dl:ok empty-loop-body@0041 -- REVIEWED 2026-12-20 INT21: StoreHead(False) stores one finished head file per call and never waits; the loop drains them
+  repeat until not StoreHead(False); { store every finished head file without waiting }
   while FPendingBytes > FQueueCapBytes do StoreHead(True);
   RaiseWorkerFailure; { 2.1 PARWALK2: AFilePath is queued; only the failed file is lost }
 end;
