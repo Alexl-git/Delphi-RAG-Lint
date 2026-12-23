@@ -16,6 +16,15 @@
 ; ancestor of this node type whose name: field matches the regex". It walks
 ; parents, so it needs no knowledge of the syntactic context the literal sits
 ; in. Put it last: it runs only for matches that passed the cheaper #match?.
+;
+; 2.5 FPFIX25-5 -- TWO MORE SHAPES THAT ARE NOT A HOST. (1) LOOPBACK: 127.x.x.x names no host and no network, it is the
+; machine itself, so `Host := '127.0.0.1'` / `pHost = '127.0.0.1'` ties the code to nothing. (2) The version rule above
+; also covers the other places a version string sits: the target of an ASSIGNMENT whose name carries VERSION / VER
+; (`FileVersion := '1.0.21.0'`) and an ARGUMENT of a call whose name carries it (`CheckVersion(x, '1.0.21.0')`). A non-loopback
+; address in a host-like place (`Host := '10.1.2.3'`) still fires. Fixture: tests\dltester\areas\v250fpfix255.
 ((literalString) @warn
   (#match? @warn "^'([0-9]{1,3}\\.){3}[0-9]{1,3}")
-  (#not-in? @warn "declConst" "(?i)(version|(^|_)ver(_|$)|ver$)"))
+  (#not-match? @warn "^'127\\.")
+  (#not-in? @warn "declConst" "(?i)(version|(^|_)ver(_|$)|ver$)")
+  (#not-in? @warn "assignment" "(?i)(version|(^|_)ver(_|$)|ver$)")
+  (#not-in? @warn "exprCall" "(?i)(version|(^|_)ver(_|$)|ver$)"))

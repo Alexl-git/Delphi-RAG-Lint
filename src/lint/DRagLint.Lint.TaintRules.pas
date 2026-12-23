@@ -814,6 +814,7 @@ type
     FPaths       : TDictionary<string, string>;
     FLines       : TDictionary<string, TArray<string>>;
     FFolderTests : TDictionary<string, TArray<TFolderTest>>;  { FolderTestsOf, per routine }
+    FQuoteFns    : TDictionary<string, Boolean>;  { QuoteDoubler, per routine (2.5 FPFIX25-5) }
     FFolderRx    : TRegEx;
     FDotDotRx    : TRegEx;
     FAssignRx    : TRegEx;
@@ -918,6 +919,7 @@ type
     function  ExistsGuarded(const X: TSymbol; const ARow: TDataFlowRow): Boolean;
     function  FolderTestsOf(AStore: Integer; const X: TSymbol): TArray<TFolderTest>;
     function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
+    function  QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
@@ -1581,6 +1583,7 @@ begin
   FPaths       := FCache.Paths;
   FLines       := FCache.Lines;
   FFolderTests := TDictionary<string, TArray<TFolderTest>>.Create;
+  FQuoteFns    := TDictionary<string, Boolean>.Create;
   FFolderRx    := TRegEx.Create(FOLDER_GUARD_RX, [roIgnoreCase]);
   FDotDotRx    := TRegEx.Create(DOTDOT_GUARD_RX, [roIgnoreCase]);
   FAssignRx    := TRegEx.Create(ANY_ASSIGN_RX, [roIgnoreCase]);
@@ -1638,6 +1641,7 @@ begin
   FSiteMemo.Free;
   FArgSites.Free;
   FFolderTests.Free;
+  FQuoteFns.Free;
   FFileRowsQry.Free;
   FSrcByName.Free;
   FSanByName.Free;
@@ -2066,6 +2070,29 @@ begin
   end;
   Result:= Found;
   FFolderTests.Add(Key, Result);
+end;
+
+{ 2.5 FPFIX25-5: True when the project function X quotes an identifier or a value: its body doubles the quote character
+  (`Replace('"', '""')`, `Replace('''', '''''')`), so the text it hands back cannot end the quoted piece early -- the same
+  protection QuotedStr gives. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
+  unreadable is not a quoter. }
+function TTaintWalker.QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
+const
+  DOUBLES_RX = 'Replace\b[^\r\n]*(''"''\s*,\s*''""''|''''''''\s*,\s*''''''''''''(?!''))';
+begin
+  var Key: string:= Format('%d|%d', [AStore, X.Id]);
+  if FQuoteFns.TryGetValue(Key, Result) then Exit;
+  Result:= False;
+  var Lines: TArray<string>:= LinesOf(AStore, X.FileId);
+  var Doubles: TRegEx:= TRegEx.Create(DOUBLES_RX, [roIgnoreCase]);
+  if (X.ImplStartLine > 0) and (X.ImplEndLine <= Length(Lines)) then
+    for var I: Integer:= X.ImplStartLine - 1 to X.ImplEndLine - 1 do
+      if Doubles.IsMatch(Lines[I]) then
+      begin
+        Result:= True;
+        Break;
+      end;
+  FQuoteFns.Add(Key, Result);
 end;
 
 { True when the body of X, up to line ALastLine, tests that a path stays inside a folder, or holds no parent-folder part,
@@ -3533,6 +3560,9 @@ begin
      and FolderChecked(R.Store, R.Sym, R.Sym.ImplEndLine, SLOT_RESULT) then Exit;
   if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
+  { c2b. 2.5 FPFIX25-5: a project function that doubles the quote character (QuoteRepoIdent) hands back a quoted piece of SQL }
+  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)  // dl:ok string-equality-comparison@d982 -- FPFIX25-5: R.Store and STORE_PROJECT are Integers; the rule reads the record-field compare as a string compare (FP-CANDIDATES)
+     and QuoteDoubler(R.Store, R.Sym) then Exit;
   { c3. 2.2 CRYPTOSINK: a cast to a number, a flag, an enumeration or a set (Byte(N), TIdSSLVerifyModeSet(B)) keeps
     the attacker's choice under taint-weak-crypto }
   if SameText(FCat, TAINT_CAT_CRYPTO)

@@ -17,12 +17,17 @@
 ;    containing '...', as in usage text like "Password=..."). Neither can be a
 ;    secret: one is expanded by the build, the other is documentation.
 ;
+; 2.5 FPFIX25-5 -- A CONST THAT NAMES A KEY IS NOT A SECRET. KEY_SECRET = 'password' (a JSON key NAME), FIELD_PASSWORD,
+; COL_PWD, HEADER_AUTH_TOKEN hold the NAME of a field, column or header, never its value. Names that start with KEY_ / FIELD_ /
+; JSON_ / PROP_ / COL_ / ATTR_ / PARAM_ / HEADER_ are skipped; ROLE_SYNC_ADMIN_PASSWORD = 'masterkey' still fires.
+;
 ; What still fires is unchanged in spirit: a real secret-named const holding a
 ; real literal -- pinned by tests\lint\hardcoded-credential-const.pas.
 ((declConst
   name: (identifier) @name
   defaultValue: (defaultValue (literalString) @val)) @warn
   (#match? @name "(?i)(password|passwd|pwd|secret|apikey|api_key|credential|(auth|access|refresh|bearer|session|api)_?token)")
+  (#not-match? @name "(?i)^(key|field|json|prop|property|col|column|attr|attribute|param|header|hdr)_")
   (#not-match? @val "^''$")
   (#not-match? @val "\\$\\(")
   (#not-match? @val "\\.\\.\\."))
