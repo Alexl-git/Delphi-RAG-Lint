@@ -65,6 +65,7 @@ selection can exceed one budget: a run cut short by `--budget-s`, `--max-sites` 
 not ask to `<facts base>.unasked.txt` beside the sidecar, one `file:line:col` per line in asking order, and names it on
 stderr and in the JSON (`unaskedFile`). The list is a `--sites-file`; a plain re-run also asks them (answered sites are
 kept), and a run that leaves no site unasked removes the list. Under `--sites-file` the JSON `sitesClass` is `file`.
+A hover DelphiLSP does not answer within `--timeout-ms` is not an answered site (2.5): the JSON counts it as `timedOut` and `unasked`, it is listed in the unasked list and stores no fact; re-run the list with a longer `--timeout-ms`.
 
 Output: one line `typefacts: <STATE> sites= asked= answered= null= error= skipped= cached= stale= unasked=` and one line
 with the sidecar path, definition requests, restarts and milliseconds; `--json` writes the same as one object.

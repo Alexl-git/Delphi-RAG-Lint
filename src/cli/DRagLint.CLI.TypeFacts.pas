@@ -127,6 +127,9 @@ type
     Definitions: Integer;
     /// <summary>DelphiLSP restarts.</summary>
     Restarts: Integer;
+    /// <summary>Hovers DelphiLSP did not answer within --timeout-ms: not asked-and-answered, counted in Unasked and listed in the
+    /// unasked --sites-file so a later run (a longer --timeout-ms) asks them again; no fact is stored for them.</summary>
+    TimedOut: Integer;
   end;
 
 const
@@ -528,8 +531,15 @@ begin
         end
         else if not Ok then
         begin
-          { a timeout or a dead server fails every request still in flight }
-          for var K in Pending.Values do Take(Facts[K], nil, Err, False);
+          { a dead server fails every request still in flight; a TIMEOUT is not an answer (2.5 TFQUAD25): the site stays unasked, is
+            listed for the next run and stores no fact }
+          for var K in Pending.Values do
+            if Err = 'timeout' then
+            begin
+              Inc(Counts.TimedOut);
+              Dec(Counts.Asked);
+            end
+            else Take(Facts[K], nil, Err, False);
           Pending.Clear;
           NoteTimeout(Err);
           var Before: Integer:= Counts.Restarts;
@@ -674,11 +684,10 @@ end;
 
 { --sites rules: the places the typed schema rules judge (a FieldByName in a with body, a variable that holds a field), found in the
   member units of the project by the same collector the rules use. }
-function RuleSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
+procedure CollectRuleSites(const pOpts: TTypeFactsOptions; pAcc: TList<TSite>);
 var
   S: TSite;
 begin
-  Result:= nil;
   for var M in ProjectMemberFiles(pOpts.ProjectPath) do
     if SameText(ExtractFileExt(M), '.pas') and TFile.Exists(M) then
     begin
@@ -690,7 +699,7 @@ begin
           S.Line:= T.Line;
           S.Col:= T.Col;
           S.Name:= T.Name;
-          if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
+          if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then pAcc.Add(S);
         end;
         { 2.2 LSPS5: the operands, Format arguments, Ord / ParamByName values and Free receivers of R5, R6, R11, R12, R13 }
         for var T2 in CollectTypedSites2(M) do
@@ -699,12 +708,26 @@ begin
           S.Line:= T2.Line;
           S.Col:= T2.Col;
           S.Name:= T2.Name;
-          if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then Result:= Result + [S];
+          if Seen.TryAdd(Int64(S.Line) * High(Integer) + S.Col, True) then pAcc.Add(S);
         end;
       finally
         Seen.Free;
       end;
     end;
+end;
+
+{ 2.5 TFQUAD25: the sites are gathered in a list (an array grown one element at a time copied itself for every site: 28k sites on ORM3 CLIENT). }
+function RuleSites(const pOpts: TTypeFactsOptions): TArray<TSite>;
+var
+  Acc: TList<TSite>;
+begin
+  Acc:= TList<TSite>.Create;
+  try
+    CollectRuleSites(pOpts, Acc);
+    Result:= Acc.ToArray;
+  finally
+    Acc.Free;
+  end;
 end;
 
 { 2.2 LSPS4: the doubtful sites plus the positions the typed rules read, from the parse tree of each member unit. A file keeps the
@@ -713,9 +736,11 @@ function AddRuleSites(const pSites: TArray<TSite>; const pMembers: TArray<string
 var
   Seen : TDictionary<string, Boolean>;
   Forms: TDictionary<string, string>;
+  Acc  : TList<TSite>;
   S    : TSite;
 begin
-  Result:= pSites;
+  Acc:= TList<TSite>.Create;
+  Acc.AddRange(pSites);
   Seen:= TDictionary<string, Boolean>.Create;
   Forms:= TDictionary<string, string>.Create;
   try
@@ -735,10 +760,12 @@ begin
         S.Line:= R.Line;
         S.Col:= R.Col;
         S.Name:= R.Name;
-        if Seen.TryAdd(Format('%s|%d|%d', [M.ToLower, S.Line, S.Col]), True) then Result:= Result + [S];
+        if Seen.TryAdd(Format('%s|%d|%d', [M.ToLower, S.Line, S.Col]), True) then Acc.Add(S);
       end;
     end;
+    Result:= Acc.ToArray;
   finally
+    Acc.Free;
     Forms.Free;
     Seen.Free;
   end;
@@ -783,6 +810,7 @@ function LoadSitesFile(const pOpts: TTypeFactsOptions): TArray<TSite>;
 var
   Members: TDictionary<string, Boolean>;
   Seen   : TDictionary<string, Boolean>;
+  Acc    : TList<TSite>;
   Lines  : TArray<string>;
   S      : TSite;
   Why    : string;
@@ -797,6 +825,7 @@ begin
   end;
   Members:= TDictionary<string, Boolean>.Create;
   Seen:= TDictionary<string, Boolean>.Create;
+  Acc:= TList<TSite>.Create;
   try
     for var M in ProjectMemberFiles(pOpts.ProjectPath) do Members.AddOrSetValue(M.ToLower, True);
     for var i: Integer:= 0 to High(Lines) do
@@ -805,9 +834,11 @@ begin
       Why:= ParseSiteLine(Lines[i].Trim, IncludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(pOpts.ProjectPath))), Members, S);
       if Why <> '' then
         raise ETypeFactsUsage.CreateFmt('--sites-file %s line %d (%s): %s', [pOpts.SitesFile, i + 1, Lines[i].Trim, Why]);
-      if Seen.TryAdd(Format('%s|%d|%d', [S.Path.ToLower, S.Line, S.Col]), True) then Result:= Result + [S];
+      if Seen.TryAdd(Format('%s|%d|%d', [S.Path.ToLower, S.Line, S.Col]), True) then Acc.Add(S);
     end;
+    Result:= Acc.ToArray;
   finally
+    Acc.Free;
     Seen.Free;
     Members.Free;
   end;
@@ -826,10 +857,12 @@ var
   Idx    : TChartsIndex;
   Rows   : TObjectList<TIndexRow>;
   Members: TDictionary<string, Boolean>;
+  Acc    : TList<TSite>;
   S      : TSite;
 begin
   Result:= nil;
   Members:= TDictionary<string, Boolean>.Create;
+  Acc:= TList<TSite>.Create;
   Idx:= TChartsIndex.Create(pOpts.DbPath);
   try
     var Members2: TArray<string>:= ProjectMemberFiles(pOpts.ProjectPath);
@@ -843,12 +876,12 @@ begin
         S.Line:= R.I('line');
         S.Col:= R.I('col');
         S.Name:= R.S('name');
-        Result:= Result + [S];
+        Acc.Add(S);
       end;
     finally
       Rows.Free;
     end;
-    Result:= GroupByFile(Result);
+    Result:= GroupByFile(Acc.ToArray);
     if pOpts.Sites = tsRules then
     begin
       var Doubtful: Integer:= Length(Result);
@@ -857,8 +890,11 @@ begin
       var Have: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
       try
         for var X in Result do Have.AddOrSetValue(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True);
+        Acc.Clear;
+        Acc.AddRange(Result);
         for var X in RuleSites(pOpts) do
-          if Have.TryAdd(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True) then Result:= Result + [X];
+          if Have.TryAdd(Format('%s|%d|%d', [X.Path.ToLower, X.Line, X.Col]), True) then Acc.Add(X);
+        Result:= Acc.ToArray;
       finally
         Have.Free;
       end;
@@ -867,6 +903,7 @@ begin
     end;
   finally
     Idx.Free;
+    Acc.Free;
     Members.Free;
   end;
 end;
@@ -931,7 +968,7 @@ begin
       TPair<string, Integer>.Create('answered', pCounts.Answered), TPair<string, Integer>.Create('null', pCounts.Null),
       TPair<string, Integer>.Create('error', pCounts.Error), TPair<string, Integer>.Create('skipped', pCounts.Skipped),
       TPair<string, Integer>.Create('cached', pCounts.Cached), TPair<string, Integer>.Create('stale', pCounts.Stale),
-      TPair<string, Integer>.Create('unasked', pCounts.Unasked), TPair<string, Integer>.Create('definitions', pCounts.Definitions),
+      TPair<string, Integer>.Create('unasked', pCounts.Unasked), TPair<string, Integer>.Create('timedOut', pCounts.TimedOut), TPair<string, Integer>.Create('definitions', pCounts.Definitions),
       TPair<string, Integer>.Create('restarts', pCounts.Restarts), TPair<string, Integer>.Create('inFlight', pOpts.InFlight)] do
       Doc.AddPair(P.Key, TJSONNumber.Create(P.Value));
     Doc.AddPair('ms', TJSONNumber.Create(pMs));
