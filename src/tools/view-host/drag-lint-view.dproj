@@ -50,6 +50,7 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
+        <DCCReference Include="..\..\common\DRagLint.UI.Theme.pas"/>
         <DCCReference Include="DRagLint.ViewHost.Args.pas"/>
         <DCCReference Include="DRagLint.ViewHost.Bridge.pas"/>
         <DCCReference Include="DRagLint.ViewHost.Form.pas"/>

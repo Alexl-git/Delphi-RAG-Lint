@@ -29,7 +29,8 @@ implementation
 uses
   Winapi.Windows, Winapi.ActiveX, System.SysUtils, Vcl.Forms, Winapi.EdgeUtils,
   DRagLint.ViewHost.Args, // dl:unit DRagLint.ViewHost.Args accepted
-  DRagLint.ViewHost.Form;
+  DRagLint.ViewHost.Form,
+  DRagLint.UI.Theme;
 
 { False when ENV_VIEW_NO_RUNTIME is '1', the loader file is missing or does not load, or no runtime is installed }
 function WebView2RuntimeUsable(const pLoaderPath: string): Boolean;
@@ -55,11 +56,13 @@ var
   Parsed: TViewHostArgs;
   Why: string;
 begin
-  if not ParseViewHostArgs(CommandLineArgs, Parsed, Why) then
+  { EXETHEME25: --theme / --ui-font / --code-font are the shared theme switches, not view-host flags }
+  if not ParseViewHostArgs(StripUiSwitches(CommandLineArgs), Parsed, Why) then
     Exit(VIEW_EXIT_USAGE);
   if not WebView2RuntimeUsable(ExtractFilePath(ParamStr(0)) + WEBVIEW2_LOADER_DLL) then
     Exit(VIEW_EXIT_NO_RUNTIME);
   Application.Initialize;
+  TDLTheme.Init;
   Application.ShowMainForm := False;
   var Host := TViewHostForm.CreateHost(Parsed);
   try
