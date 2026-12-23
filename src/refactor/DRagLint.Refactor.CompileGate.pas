@@ -401,6 +401,13 @@ function BuildEnvBat: string;
 function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; out pTimedOut: Boolean;
   pEngineChild: Boolean = False): Integer;
 
+/// <summary>The drag-lint exe a fix's proof step spawns (a re-index of the edited unit).</summary>
+/// <returns>The file DRAGLINT_EXE names when it exists, else the running exe (ParamStr(0)).</returns>
+/// <remarks>2.4 PREVIEWJSON24: the engine can run inside a host that is not drag-lint (the DLTester in-process route), where ParamStr(0)
+/// is the host and the child was the host again and exited 3; the host names the engine in DRAGLINT_EXE. A stale or
+/// empty DRAGLINT_EXE falls back to ParamStr(0), so a normal run is unchanged.</remarks>
+function EngineExePath: string;
+
 /// <summary>True when pPath lies under C:\TEMP, %TEMP%, the system temp folder (GetTempPath, which reads %TMP%
 /// first) or the user's own temp folder %LOCALAPPDATA%\Temp: the scope of every test seam.</summary>
 /// <param name="pPath">The path.</param>
@@ -964,6 +971,12 @@ begin
   if pLine then
     Writeln(ErrOutput, Format(GGateVerb + ': %s -- %d s (%s; Cancel, or drag-lint stop-now --db "%s", stops it)',
       [pWhat, Secs, Limit, GProgressDb]));
+end;
+
+function EngineExePath: string;
+begin
+  Result:= GetEnvironmentVariable('DRAGLINT_EXE');
+  if (Result = '') or not FileExists(Result) then Result:= ParamStr(0);
 end;
 
 function RunBounded(const pWhat, pCmd, pOutFile: string; pTimeoutMs: Cardinal; out pTimedOut: Boolean;

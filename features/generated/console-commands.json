@@ -1851,8 +1851,8 @@
       "title": "Copy All Diagnostics",
       "about": "Puts every lint finding for the current unit onto the clipboard, starting from the Structure form",
       "wikiPage": "Copy-All-Diagnostics",
-      "usage": "lint --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]]",
-      "summary": "(AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)\nDRY RUN WITHOUT --apply: it reports what it would change and writes no source file.\n--fix-line + --fix-rule together narrow the fix to ONE finding; omit both to\napply every fixable finding in the file. Only rules whose catalog entry has\n\"fixable\": true are ever applied -- see `drag-lint rules --json`.\n--fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across\nevery owning project) included, is ON by default; only \"autofix_off\": [...] in drag-lint-lint.json withholds one;\nwith it the run still prints \"rename-local: <N>\" (stderr) for the single-project renames.\nThis is what the IDE Structure form's right-click Fix it / Fix all in unit run.",
+      "usage": "lint --in <f.pas> --fix [--fix-line <L> --fix-rule <id>] [--fix-naming] [--apply [--no-backup]] [--diff]",
+      "summary": "(AUTOFIX one file; --apply keeps a .bak beside each file it writes unless --no-backup)\nDRY RUN WITHOUT --apply: it reports what it would change and writes no source file.\n2.4 TIERS: every fix is certain (a batch --apply writes it), possible (a named net -- rtti-mapped, name-in-string, cross-project-referenced, arm-evaluation, ... -- could not prove it; never batch-written) or suggestion (raise-bare-exception, concat-in-loop, mutable-global-variable: advice only); --json rows carry fix_tier / possible_reason / superseded_by / suggestion; --diff prints the certain edits as a unified diff plus the possible rows (reason + the command that carries its own proof) and writes nothing\n--fix-line + --fix-rule together narrow the fix to ONE finding; omit both to\napply every fixable finding in the file. Only rules whose catalog entry has\n\"fixable\": true are ever applied -- see `drag-lint rules --json`.\n--fix-naming: kept for compatibility, a no-op since 1.37.0 -- every fix, the naming renames (across\nevery owning project) included, is ON by default; only \"autofix_off\": [...] in drag-lint-lint.json withholds one;\nwith it the run still prints \"rename-local: <N>\" (stderr) for the single-project renames.\nThis is what the IDE Structure form's right-click Fix it / Fix all in unit run.",
       "params": [
         {
           "name": "--in",
@@ -1893,6 +1893,10 @@
         {
           "name": "--no-backup",
           "help": "do not keep a .bak copy of a file the command rewrites (use only under version control).",
+          "kind": "switch"
+        },
+        {
+          "name": "--diff",
           "kind": "switch"
         }
       ]

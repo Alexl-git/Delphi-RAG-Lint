@@ -101,6 +101,22 @@ type
     Hunks: TArray<TPreviewHunk>;
   end;
 
+  /// <summary>2.4 PREVIEWJSON24: one fix the preview does NOT contain, with its tier (JSON notes row).</summary>
+  TPreviewNote = record
+    /// <summary>The file of the finding.</summary>
+    FilePath: string;
+    /// <summary>1-based line of the finding.</summary>
+    Line: Integer;
+    /// <summary>The rule id.</summary>
+    Rule: string;
+    /// <summary>possible (a safety net could not prove the fix) or suggestion (the rule only says what to do).</summary>
+    FixTier: string;
+    /// <summary>The possible_reason code; '' for a suggestion.</summary>
+    Reason: string;
+    /// <summary>The suggestion text; '' for a possible fix.</summary>
+    Suggestion: string;
+  end;
+
   /// <summary>Why a preview (and therefore its apply) is refused.</summary>
   TPreviewRefusal = record
     /// <summary>A named code: one of the PREVIEW_REFUSE_* constants or the verb's own refusal code.</summary>
@@ -127,6 +143,9 @@ type
     Refusal: TPreviewRefusal;
     /// <summary>The files that would change; nil when refused or when nothing changes.</summary>
     Files: TArray<TPreviewFile>;
+    /// <summary>2.4 PREVIEWJSON24: the fixes left out of Files, one per possible / suggestion finding (JSON notes, written only
+    /// when not empty and not refused); nil for every verb that has no tiers.</summary>
+    Notes: TArray<TPreviewNote>;
     /// <summary>An empty, not refused preview.</summary>
     /// <param name="pVerb">The verb.</param>
     /// <param name="pTarget">The target.</param>
@@ -296,6 +315,22 @@ begin
         HO.AddPair('new_start', TJSONNumber.Create(H.NewStart));
         HO.AddPair('new_lines', TJSONNumber.Create(H.NewLines));
         HO.AddPair('text', H.Text);
+      end;
+    end;
+    if (Length(Notes) > 0) and not IsRefused then
+    begin
+      var NA: TJSONArray:= TJSONArray.Create;
+      J.AddPair('notes', NA);
+      for var N: TPreviewNote in Notes do
+      begin
+        var NO: TJSONObject:= TJSONObject.Create;
+        NA.AddElement(NO);
+        NO.AddPair('file', N.FilePath);
+        NO.AddPair('line', TJSONNumber.Create(N.Line));
+        NO.AddPair('rule', N.Rule);
+        NO.AddPair('fix_tier', N.FixTier);
+        if N.Reason <> '' then NO.AddPair('possible_reason', N.Reason);
+        if N.Suggestion <> '' then NO.AddPair('suggestion', N.Suggestion);
       end;
     end;
     J.AddPair('apply_cmd', ApplyCmd);

@@ -1,0 +1,41 @@
+{
+  "id": "autofix-tiers",
+  "title": "Fix tiers: certain, possible, suggestion",
+  "group": "linting",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.3.0",
+  "summary": "every --fix row carries fix_tier certain / possible / suggestion; a batch --apply writes certain only; --diff and --preview-json print the plan",
+  "intro": "Read this when you want a whole-project fix that never makes a change drag-lint could not prove safe, or want to know why a finding was not fixed: each --fix row says certain, possible (and which safety net refused) or suggestion, and --diff shows the edits before anything is written.",
+  "wikiPage": "autofix-tiers",
+  "surfaces": [
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --fix --diff"
+    },
+    {
+      "type": "cli",
+      "verb": "lint-all",
+      "example": "drag-lint lint-all --db <db> --fix --preview-json"
+    },
+    {
+      "type": "cli",
+      "verb": "lint",
+      "example": "drag-lint lint <file.pas> --db <db> --fix --json"
+    },
+    {
+      "type": "cli",
+      "verb": "rules",
+      "example": "drag-lint rules --json"
+    }
+  ],
+  "audience": "both",
+  "related": ["autofix-wave", "fix-all-in-project"],
+  "verified": {
+    "date": "2026-12-23",
+    "by": "ENGINE",
+    "build": "2.3.0",
+    "surfaceHash": "d76ed8c1ca198d6f931491c3926c6cecca4b886e0bbfa102aabcf2f2f1e1583a"
+  }
+}

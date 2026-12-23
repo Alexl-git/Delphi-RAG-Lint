@@ -403,14 +403,21 @@ begin
       FormatSettings.DecimalSeparator:= '.';  // dl:ok global-formatsettings-modified@b707 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own first statement; the engine prints through the global
       FormatSettings.ThousandSeparator:= ',';  // dl:ok global-formatsettings-modified@5da9 -- REVIEWED 2026-12-02 DTEST0: the in-process twin of drag-lint.dpr's own second statement
       Sw:= TStopwatch.StartNew;
+      { PREVIEWJSON24: a fix's proof step spawns the engine exe; in this process ParamStr(0) is the tester, so name the engine }
+      var OldEngineEnv: string:= GetEnvironmentVariable('DRAGLINT_EXE');
+      if (OldEngineEnv = '') and (TDLPaths.EngineExe <> '') then SetEnvironmentVariable('DRAGLINT_EXE', PChar(TDLPaths.EngineExe));
       try
-        Result.ExitCode:= DRagLint.CLI.Run;
-      except
-        on E: Exception do
-        begin
-          Result.ExitCode:= -1;
-          Result.Escaped:= E.ClassName + ': ' + E.Message;
+        try
+          Result.ExitCode:= DRagLint.CLI.Run;
+        except
+          on E: Exception do
+          begin
+            Result.ExitCode:= -1;
+            Result.Escaped:= E.ClassName + ': ' + E.Message;
+          end;
         end;
+      finally
+        if OldEngineEnv = '' then SetEnvironmentVariable('DRAGLINT_EXE', nil);
       end;
       Result.ElapsedMs:= Sw.ElapsedMilliseconds;
     finally

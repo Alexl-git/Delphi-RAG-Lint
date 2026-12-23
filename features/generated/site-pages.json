@@ -43,6 +43,10 @@
     "hash": "882ab56204a06d3b7294b7c2471a1588112fe549451ff9f9e05a4eeff1de24f3",
     "version": "2.3.0"
   },
+  "features/autofix-tiers.md": {
+    "hash": "d4b11bdae1aed6a5bdf54f7916c28418db36a91e7517bbd1634f6c9f69e0a8d9",
+    "version": "2.3.0"
+  },
   "features/autofix-wave.md": {
     "hash": "02ee8260598194456be4c811ece96aeadedce3fbe95d724eb6b18420afa5f338",
     "version": "2.3.0"

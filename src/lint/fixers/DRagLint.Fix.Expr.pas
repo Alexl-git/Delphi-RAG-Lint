@@ -69,6 +69,8 @@ const
   END_WORDS         = '|then|do|else|of|to|downto|until|';
   SINK_RE           = '\.(WriteString|AddPair|SetValue)\s*\(|\.Values\s*\[|\.AsString\s*:=';
   IDENT_RE          = '[A-Za-z_]\w*';
+  IF_EXPR_COMPILER  = 37;
+  IFTHEN_ARG_COUNT  = 3;   // IfThen(Condition, ThenValue, ElseValue)  // 2.4 DLAUTOFIX24: the first dcc (Delphi 13) with the if-expression
   NEQ_TOKEN         = '<>';
   SPACES_RE         = '\s+';
   SEARCH_LINE_GROUP = 3;
@@ -385,11 +387,71 @@ begin
   Result:= True;
 end;
 
+{ 2.4 DLAUTOFIX24: the arguments of the call text AText (`Name(a, b, c)`), split at their top-level commas -- quoted
+  strings, () and [] skipped whole, each argument trimmed. False when AText is not one balanced call. }
+function SplitCallArgs(const AText: string; out AArgs: TArray<string>): Boolean;
+var
+  Open : Integer;
+  Depth: Integer;
+  From : Integer;
+  InStr: Boolean;
+begin
+  AArgs:= nil;
+  Result:= False;
+  Open:= Pos('(', AText);
+  if (Open = 0) or not AText.EndsWith(')') then Exit;
+  Depth:= 0;
+  InStr:= False;
+  From:= Open + 1;
+  for var I:= Open + 1 to Length(AText) - 1 do
+  begin
+    if AText[I] = '''' then InStr:= not InStr;
+    if InStr then Continue;
+    case AText[I] of
+      '(', '[': Inc(Depth);
+      ')', ']':
+        begin
+          Dec(Depth);
+          if Depth < 0 then Exit;
+        end;
+      ',':
+        if Depth = 0 then
+        begin
+          AArgs:= AArgs + [Trim(Copy(AText, From, I - From))];
+          From:= I + 1;
+        end;
+    else { any other character belongs to the current argument }
+    end;
+  end;
+  if InStr or (Depth <> 0) then Exit;
+  AArgs:= AArgs + [Trim(Copy(AText, From, Length(AText) - From))];
+  Result:= True;
+end;
+
+{ 2.4 DLAUTOFIX24: `IfThen(C, A, B)` as its three parts; False for any other text (a 2-argument call, another callee). }
+function ReadIfThenCall(const AText: string; out ACond, AThen, AElse: string): Boolean;
+var
+  Args: TArray<string>;
+begin
+  ACond:= '';
+  AThen:= '';
+  AElse:= '';
+  var IsCall: Boolean:= TRegEx.IsMatch(AText, '^IfThen\s*\(', [roIgnoreCase]) and SplitCallArgs(AText, Args);
+  Result:= IsCall and (Length(Args) = IFTHEN_ARG_COUNT) and (IndexStr('', Args) < 0);
+  if not Result then Exit;
+  ACond:= Args[0];
+  AThen:= Args[1];
+  AElse:= Args[2];
+end;
+
 { ifthen-to-if-expression: `if C then X := A else X := B;` -> `X := if C then A else B;`,
-  one line, in the statement's own indent. }
-function FixIfThenToIfExpr(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;
+  one line, in the statement's own indent. 2.4 DLAUTOFIX24: the call arm of the rule too --
+  `X := IfThen(C, 'a', 'b');` (both arms literals, so evaluating one instead of both changes nothing)
+  -> `X := if C then 'a' else 'b';`. }
+function FixIfThenToIfExpr(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@eb2c -- REVIEWED 2026-12-23 DLAUTOFIX24: one guard clause per decline reason; the call arm added two
 const
   SHAPE = '^if\s+(?<c>.+?)\s+then\s+(?<l>[\w.]+)(?<op>\s*:=\s*)(?<a>.+?)\s+else\s+\k<l>\s*:=\s*(?<b>.+?)\s*(?<semi>;?)$';
+  CALL_SHAPE = '^(?<l>[\w.]+)(?<op>\s*:=\s*)(?<call>IfThen\s*\(.*\))\s*(?<semi>;?)$';
   NESTED= '\b(if|then|else|begin|end|case|try)\b|//|\{|\(\*';
 var
   I     : Integer;
@@ -399,13 +461,18 @@ var
   Match : TMatch ;
   NewTxt: string ;
   E     : TTextEdit;
+  Cond  : string ;
+  ArmA  : string ;
+  ArmB  : string ;
 begin
   Result:= nil;
   if (AFinding.StartLine < 1) or (AFinding.EndLine < AFinding.StartLine) or (AFinding.EndLine > ALines.Count) then Exit;
   First:= ALines[AFinding.StartLine - 1];
   Last := ALines[AFinding.EndLine - 1];
   if Trim(Copy(First, 1, AFinding.StartCol - 1)) <> '' then Exit;
-  if (AFinding.EndCol < 1) or (AFinding.EndCol > Length(Last) + 1) or (Trim(Copy(Last, AFinding.EndCol, MaxInt)) <> '') then Exit;
+  { 2.4 DLAUTOFIX24: the call arm's span is the assignment WITHOUT its `;` -- a lone `;` after the span stays as it is }
+  if (AFinding.EndCol < 1) or (AFinding.EndCol > Length(Last) + 1)
+     or not MatchStr(Trim(Copy(Last, AFinding.EndCol, MaxInt)), ['', ';']) then Exit;
   Text:= Copy(First, AFinding.StartCol, MaxInt);
   if AFinding.EndLine = AFinding.StartLine then Text:= Copy(First, AFinding.StartCol, AFinding.EndCol - AFinding.StartCol)
   else
@@ -414,14 +481,25 @@ begin
     Text:= Text + ' ' + Trim(Copy(Last, 1, AFinding.EndCol - 1));
   end;
   Match:= TRegEx.Match(Trim(Text), SHAPE, [roIgnoreCase, roSingleLine]);
-  if not Match.Success then Exit;
-  if TRegEx.IsMatch(Match.Groups['c'].Value + ' ' + Match.Groups['a'].Value + ' ' + Match.Groups['b'].Value,
-    NESTED, [roIgnoreCase]) then Exit;
+  if Match.Success then
+  begin
+    Cond:= Match.Groups['c'].Value;
+    ArmA:= Match.Groups['a'].Value;
+    ArmB:= Match.Groups['b'].Value;
+  end
+  else
+  begin
+    Match:= TRegEx.Match(Trim(Text), CALL_SHAPE, [roIgnoreCase, roSingleLine]);
+    if not Match.Success or not ReadIfThenCall(Match.Groups['call'].Value, Cond, ArmA, ArmB) then Exit;
+    { the rule's call arm fires on two literal arms only; anything else is ifthen-both-branches' (arm-evaluation) }
+    if not (IsLiteralOperand(ArmA) and IsLiteralOperand(ArmB)) then Exit;
+  end;
+  if TRegEx.IsMatch(Cond + ' ' + ArmA + ' ' + ArmB, NESTED, [roIgnoreCase]) then Exit;
   { a bare array-typed operand (array of Char beside a string) is not an if-expression operand: E2010 }
-  if IsArrayOperand(AFinding, Match.Groups['a'].Value) or IsArrayOperand(AFinding, Match.Groups['b'].Value) then Exit;
-  if not IfExprArmsCompile(AFinding, ALines, Match.Groups['l'].Value, Match.Groups['a'].Value, Match.Groups['b'].Value) then Exit;
-  NewTxt:= Match.Groups['l'].Value + Match.Groups['op'].Value + 'if ' + Match.Groups['c'].Value + ' then ' +
-    Match.Groups['a'].Value + ' else ' + Match.Groups['b'].Value + Match.Groups['semi'].Value;
+  if IsArrayOperand(AFinding, ArmA) or IsArrayOperand(AFinding, ArmB) then Exit;
+  if not IfExprArmsCompile(AFinding, ALines, Match.Groups['l'].Value, ArmA, ArmB) then Exit;
+  NewTxt:= Match.Groups['l'].Value + Match.Groups['op'].Value + 'if ' + Cond + ' then ' +
+    ArmA + ' else ' + ArmB + Match.Groups['semi'].Value;
   E:= Default(TTextEdit);
   E.FilePath:= AFinding.FilePath;
   if AFinding.EndLine = AFinding.StartLine then
@@ -435,6 +513,37 @@ begin
     E.ExpectText:= First;
   end;
   Result:= [E];
+end;
+
+{ ifthen-both-branches (2.4 DLAUTOFIX24, owner ruling O1): `IfThen(C, A, B)` -> `if C then A else B`, ON REQUEST
+  ONLY. IfThen evaluates both arms and the if-expression one, so the rewrite changes what runs (it removes the
+  access violation of `IfThen(X <> nil, X.Name, '')`): the --fix tier step never hands this finding to a batch
+  (fix_tier possible / arm-evaluation) -- it reaches this fixer only through --fix-line + --fix-rule (the IDE's
+  Fix it). Wrapped in parentheses unless the call is the whole right side of an assignment. The identical-arms
+  shape (Pattern D) keeps its sidecar fix. Declines a multi-line call, a nested if / comment, an array arm. }
+function FixIfThenBothBranches(const AFinding: TLintFinding; ALines: TStringList): TArray<TTextEdit>;  // dl:ok too-many-exit-points@7aed -- REVIEWED 2026-12-23 DLAUTOFIX24: one guard clause per decline reason of the on-request IfThen rewrite
+const
+  NESTED= '\b(if|then|else|begin|end|case|try)\b|//|\{|\(\*';
+var
+  Line: string;
+  Span: string;
+  Cond: string;
+  ArmA: string;
+  ArmB: string;
+begin
+  Result:= nil;
+  if AFinding.FixKind <> lfkNone then Exit(BuildSidecarFixEdits(AFinding, ALines));
+  if (AFinding.StartLine <> AFinding.EndLine) or not LineOf(AFinding, ALines, Line) then Exit;
+  Span:= SpanText(AFinding, Line);
+  if not ReadIfThenCall(Span, Cond, ArmA, ArmB) then Exit;
+  if TRegEx.IsMatch(Cond + ' ' + ArmA + ' ' + ArmB, NESTED, [roIgnoreCase]) then Exit;
+  if IsArrayOperand(AFinding, ArmA) or IsArrayOperand(AFinding, ArmB) then Exit;
+  if not IfExprArmsCompile(AFinding, ALines, '', ArmA, ArmB) then Exit;
+  var NewTxt: string:= 'if ' + Cond + ' then ' + ArmA + ' else ' + ArmB;
+  var Before: string:= TrimRight(Copy(Line, 1, AFinding.StartCol - 1));
+  var After: string:= Trim(Copy(Line, AFinding.StartCol + Length(Span), MaxInt));
+  if not (Before.EndsWith(':=') and ((After = '') or (After = ';'))) then NewTxt:= '(' + NewTxt + ')';
+  Result:= [ReplaceEdit(AFinding.FilePath, AFinding.StartLine, AFinding.StartCol, Span, NewTxt)];
 end;
 
 { ---- useless-format, locale-sensitive-conversion ---- }
@@ -1027,6 +1136,9 @@ initialization
   RegisterFixer('deprecated-rtl-function', FixDeprecatedRtl);
   RegisterFixer('gettickcount-wraparound', FixGetTickCount);
   RegisterFixer('ifthen-to-if-expression', FixIfThenToIfExpr);
+  { 2.4 DLAUTOFIX24 O1: on request only (FixTier keeps it out of a batch); risky, so the IDE buffer path never runs it;
+    needs dcc 37 (the if-expression) }
+  RegisterFixer('ifthen-both-branches', FixIfThenBothBranches, True, IF_EXPR_COMPILER);
   RegisterFixer('useless-format', FixUselessFormat);
   RegisterFixer('locale-sensitive-conversion', FixLocaleConversion, True);
   RegisterFileFixer('float-equality-comparison', FixFloatEqualityFile);

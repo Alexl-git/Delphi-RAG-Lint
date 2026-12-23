@@ -47,6 +47,11 @@ const
   FIX_TYPES: array[0..1] of string = ('integer', 'int64');
   MSG_PICK = 'This if is %s(%s, %s): the call says which of the two is kept';
   MSG_CLAMP = 'This if keeps %s between %s and %s: EnsureRange(%0:s, %1:s, %2:s) says so (it expects %1:s <= %2:s)';
+  { 2.4 DLAUTOFIX24: the --fix possible_reason of a hit without a fix (the codes of DRagLint.Lint.FixTier) }
+  REASON_NAN_SEMANTICS = 'nan-semantics';        { a floating operand: Min / Max differ from the if on a NaN }
+  REASON_UNORDERED_BOUNDS = 'unordered-bounds';  { EnsureRange bounds not proven Lo <= Hi }
+  REASON_OPERAND_TYPE = 'operand-type';          { an operand not proven an Integer / Int64 local or a whole constant }
+  FLOAT_TYPES: array[0..6] of string = ('double', 'single', 'extended', 'real', 'currency', 'comp', 'tdatetime');
 
 type
   { One level of a choice: `if Left op Right then First else Second`. Second is null when there is no else. }
@@ -171,6 +176,21 @@ begin
   Result:= LType <> '';
 end;
 
+{ Why SameWholeLocals refused ANodes: nan-semantics when an operand is a floating local or a fractional constant,
+  operand-type otherwise. }
+function OperandReason(AUnit: TBugShapeUnit; const ANodes: array of TTSNode): string;
+var
+  LValue: Extended;
+begin
+  for var LNode: TTSNode in ANodes do
+    if AUnit.ConstValue(LNode, LValue) then
+    begin
+      if Frac(LValue) <> 0 then Exit(REASON_NAN_SEMANTICS);
+    end
+    else if MatchStr(AUnit.LocalType(LNode).ToLower, FLOAT_TYPES) then Exit(REASON_NAN_SEMANTICS);
+  Result:= REASON_OPERAND_TYPE;
+end;
+
 { Attaches the rewrite `Target:= System.Math.<ACall>`, or the bare call for an if expression. The call is qualified, so a
   Min of this unit cannot take it. }
 procedure AddFix(AUnit: TBugShapeUnit; var AHit: TModernHit; const ANode, ATarget: TTSNode; const ACall: string);
@@ -204,10 +224,12 @@ begin
   var LLow: TTSNode:= if LFirst.Name = MIN_NAME then LSecond.Bound else LFirst.Bound;
   AHit:= TModern.Hit(AUnit, RULE_MANUAL_MIN_MAX, MODERN_SEVERITY, ANode,
     Format(MSG_CLAMP, [AUnit.Text(LFirst.Kept), AUnit.Text(LLow), AUnit.Text(LHigh)]));
-  if SameWholeLocals(AUnit, [LFirst.Kept, LLow, LHigh]) and AUnit.ConstValue(LLow, LLowValue)
-      and AUnit.ConstValue(LHigh, LHighValue) and (LLowValue <= LHighValue) then
+  if not SameWholeLocals(AUnit, [LFirst.Kept, LLow, LHigh]) then AHit.Finding.NoFixReason:= OperandReason(AUnit, [LFirst.Kept, LLow, LHigh])
+  else if AUnit.ConstValue(LLow, LLowValue) and AUnit.ConstValue(LHigh, LHighValue) and (LLowValue <= LHighValue) then
     AddFix(AUnit, AHit, ANode, AOuter.Target,
-      Format('EnsureRange(%s, %s, %s)', [AUnit.Text(LFirst.Kept), AUnit.Text(LLow), AUnit.Text(LHigh)]));
+      Format('EnsureRange(%s, %s, %s)', [AUnit.Text(LFirst.Kept), AUnit.Text(LLow), AUnit.Text(LHigh)]))
+  else AHit.Finding.NoFixReason:= REASON_UNORDERED_BOUNDS;
+  if (not AHit.Fixable) and (AHit.Finding.NoFixReason = '') then AHit.Finding.NoFixReason:= REASON_OPERAND_TYPE;
   Result:= True;
 end;
 
@@ -223,7 +245,9 @@ begin
   AHit:= TModern.Hit(AUnit, RULE_MANUAL_MIN_MAX, MODERN_SEVERITY, ANode,
     Format(MSG_PICK, [LPick.Name, AUnit.Text(LPick.Kept), AUnit.Text(LPick.Bound)]));
   if SameWholeLocals(AUnit, [LPick.Kept, LPick.Bound]) then
-    AddFix(AUnit, AHit, ANode, AChoice.Target, Format('%s(%s, %s)', [LPick.Name, AUnit.Text(LPick.Kept), AUnit.Text(LPick.Bound)]));
+    AddFix(AUnit, AHit, ANode, AChoice.Target, Format('%s(%s, %s)', [LPick.Name, AUnit.Text(LPick.Kept), AUnit.Text(LPick.Bound)]))
+  else AHit.Finding.NoFixReason:= OperandReason(AUnit, [LPick.Kept, LPick.Bound]);
+  if (not AHit.Fixable) and (AHit.Finding.NoFixReason = '') then AHit.Finding.NoFixReason:= REASON_OPERAND_TYPE;
   Result:= True;
 end;
 

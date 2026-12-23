@@ -166,6 +166,7 @@ uses
   , DRagLint.Index.LibraryOracle { TLibraryOracle -- find-callees binds a value receiver typed by name to a library routine (item 4) }
   , DRagLint.Fix.V151.Legacy { SetFixWithLibrary (152 FIXLIB) }
   , DRagLint.Lint.Autofix   { IsFixableRule & co. + BuildAutofixEdits -- the autofix registry (lane A0) }
+  , DRagLint.Lint.FixTier   { 2.4 DLAUTOFIX24: certain / possible / suggestion per --fix row, the pre-fix nets }
   , DRagLint.Fix.V152.PTW   { SetPtwFixLibrary (v152 PTW) }
   , DRagLint.Refactor.RedundantCast { lane 144 item 1: the gated redundant-cast fix }
   , DRagLint.Refactor.NarrowParam   { lane 144 item 2: narrow-param }
@@ -1030,8 +1031,8 @@ const
   /// <summary>The message prefix ParseArgs raises for an argument no flag accepts; Run turns it into the unknown-flag reason.</summary>
   UNKNOWN_ARG_PREFIX = 'Unknown argument: ';
   /// <summary>2.1 F01: the verbs that accept --preview-json and print refactor-preview/1 (DRagLint.Refactor.Preview).</summary>
-  PREVIEW_JSON_VERBS: array[0..12] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
-    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass');
+  PREVIEW_JSON_VERBS: array[0..13] of string = ('create-enum-helper', 'safe-delete', 'extract-method', 'unwith', 'rename',
+    'extract-interface', 'lazy-init', 'narrow-param', 'move-member', 'change-signature', 'create-overload', 'lint', 'extract-superclass', 'lint-all');
   /// <summary>The verbs that keep the no-config warning of TManifestIO.Load ("no drag-lint.json found ... no library
   /// index, so rules that need library types report nothing").</summary>
   /// <remarks>GH #31 (1.66): the warning is about LINT RULES. A verb that runs none (query, wiring, context, ...)
@@ -14925,6 +14926,207 @@ begin
   Result:= EmitPreview(P);
 end;
 
+{ 2.4 DLAUTOFIX24: the FixOwnerKey of every targeted finding an edit of AEdits belongs to -- an OWNED edit names
+  its finding; an unowned one (naming, doc-drift, raise-bare-exception, the per-file fixers) is matched by
+  (file, line) to the fixable findings, as the --json rows have always done. }
+function FixEditedKeys(const AEdits: TArray<TTextEdit>; const ATargeted: TArray<TLintFinding>): TDictionary<string, Boolean>;
+begin
+  Result:= TDictionary<string, Boolean>.Create;
+  var LineKeys: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var Ed: TTextEdit in AEdits do
+      if Ed.Owner <> '' then Result.AddOrSetValue(Ed.Owner, True)
+      else LineKeys.AddOrSetValue(LowerCase(Ed.FilePath) + '|' + IntToStr(Ed.Line), True);
+    for var F: TLintFinding in ATargeted do
+      if IsFixableRule(F.RuleId) and LineKeys.ContainsKey(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine)) then
+        Result.AddOrSetValue(FixOwnerKey(F), True);
+  finally
+    LineKeys.Free;
+  end;
+end;
+
+{ 2.4 DLAUTOFIX24: fills the tier of every targeted finding no net marked before the fixers ran, from what the
+  fixers returned. An edit -> certain. Deferred: superseded_by the precedence winner whose edit covers the same
+  lines (2.1a), else certain (the next pass writes it). Declined at write -> possible / stale-edit. A dropped
+  multi-project rename -> possible / cross-project-*. A refused rename -> possible / no-library or not-proved.
+  Any other fixable finding without an edit -> possible / ReasonForUnfixed. A rule without a fix -> none.
+  Returns how many deferred findings were superseded (they are not reported as deferred). }
+{ 2.4 DLAUTOFIX24: the precedence winner (2.1a) whose edit covers AFinding's lines; '' when none did. }
+function SupersedingRule(const AFinding: TLintFinding; const ATargeted: TArray<TLintFinding>; AEdited: TDictionary<string, Boolean>): string;
+begin
+  Result:= '';
+  var Winners: TArray<string>:= FixPrecedenceWinners(AFinding.RuleId);
+  if Length(Winners) = 0 then Exit;
+  for var G: TLintFinding in ATargeted do
+    if MatchText(G.RuleId, Winners) and SameText(G.FilePath, AFinding.FilePath) and (G.StartLine <= Max(AFinding.EndLine, AFinding.StartLine))
+       and (Max(G.EndLine, G.StartLine) >= AFinding.StartLine) and AEdited.ContainsKey(FixOwnerKey(G)) then Exit(G.RuleId);
+end;
+
+{ 2.4 DLAUTOFIX24: the possible_reason of a fixable finding that got no edit: a dropped multi-project rename, a refused
+  rename proof (no-library / not-proved), else ReasonForUnfixed. }
+function UnfixedReason(const AFinding: TLintFinding; const APlans: TArray<TTargetPlan>; const ARefusals: TArray<string>): string;
+begin
+  Result:= '';
+  if IsNamingFixRule(AFinding.RuleId) then
+  begin
+    var PlanKey: string:= LowerCase(AFinding.FilePath) + '|' + IntToStr(AFinding.StartLine) + '|' + IntToStr(AFinding.StartCol) + '|' +
+      LowerCase(AFinding.RuleId);
+    for var RP: TTargetPlan in APlans do
+      if (RP.Target.Key = PlanKey) and (RP.Decision = rdDropped) then Result:= ReasonOfDroppedRename(RP.Reason);
+    if (Result = '') and (Length(ARefusals) > 0) then
+    begin
+      Result:= ReasonOfRefusal(ARefusals[0]);
+      for var N: string in ARefusals do
+        if (AFinding.SymbolName <> '') and ContainsText(N, '"' + AFinding.SymbolName + '"') then Result:= ReasonOfRefusal(N);
+    end;
+  end;
+  if Result = '' then Result:= ReasonForUnfixed(AFinding, IsNamingFixRule(AFinding.RuleId));
+end;
+
+function ResolveFixTiers(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AEdited: TDictionary<string, Boolean>;
+  const ADeferred, ADeclined: TArray<string>; const APlans: TArray<TTargetPlan>; const ARefusals: TArray<string>): Integer;
+var
+  Row: TFixTierRow;
+begin
+  Result:= 0;
+  for var F: TLintFinding in ATargeted do
+  begin
+    var Key: string:= FixOwnerKey(F);
+    { deferred / declined before AEdited: its (file, line) match also hits a finding whose OWN edit was withheld
+      when another fix's unowned edit sits on its line }
+    if ABook.TryGet(Key, Row) and (Row.Tier <> '') then Continue; { a pre-fix net marked it }
+    if not IsFixableRule(F.RuleId) then
+      ABook.Mark(Key, FIX_TIER_NONE, '')
+    else if MatchText(Key, ADeferred) then
+    begin
+      var Winner: string:= SupersedingRule(F, ATargeted, AEdited);
+      if Winner = '' then ABook.Mark(Key, FIX_TIER_CERTAIN, '')
+      else
+      begin
+        ABook.Supersede(Key, Winner);
+        Inc(Result);
+      end;
+    end
+    else if MatchText(Key, ADeclined) then
+      ABook.Mark(Key, FIX_TIER_POSSIBLE, REASON_STALE_EDIT)
+    else if AEdited.ContainsKey(Key) then
+      ABook.Mark(Key, FIX_TIER_CERTAIN, '')
+    else
+      ABook.Mark(Key, FIX_TIER_POSSIBLE, UnfixedReason(F, APlans, ARefusals));
+  end;
+end;
+
+{ 2.4 DLAUTOFIX24: the one summary line of the tiers -- `fix: N certain (applied|dry run), M possible
+  (<reason>=k, ...), K suggestion` (none and superseded rows are not counted). }
+function FixTierSummaryLine(const ABook: IFixTierBook; const ATargeted: TArray<TLintFinding>; AApply: Boolean): string;
+var
+  Row: TFixTierRow;
+begin
+  var Certain:= 0;
+  var Possible:= 0;
+  var Suggest:= 0;
+  var Reasons: TStringList:= TStringList.Create;
+  try
+    Reasons.Sorted:= True;
+    for var F: TLintFinding in ATargeted do
+    begin
+      ABook.TryGet(FixOwnerKey(F), Row);
+      if Row.Tier = FIX_TIER_CERTAIN then Inc(Certain)
+      else if Row.Tier = FIX_TIER_SUGGESTION then Inc(Suggest)
+      else if Row.Tier = FIX_TIER_POSSIBLE then
+      begin
+        Inc(Possible);
+        var I: Integer:= Reasons.IndexOf(Row.Reason);
+        if I < 0 then I:= Reasons.AddObject(Row.Reason, TObject(0));
+        Reasons.Objects[I]:= TObject(NativeInt(Reasons.Objects[I]) + 1);
+      end;
+    end;
+    var Parts: TArray<string>:= nil;
+    for var I:= 0 to Reasons.Count - 1 do Parts:= Parts + [Format('%s=%d', [Reasons[I], NativeInt(Reasons.Objects[I])])];
+    Result:= Format('fix: %d certain (%s), %d possible%s, %d suggestion', [Certain, if AApply then 'applied' else 'dry run',
+      Possible, if Length(Parts) = 0 then '' else ' (' + string.Join(', ', Parts) + ')', Suggest]);
+  finally
+    Reasons.Free;
+  end;
+end;
+
+{ 2.4 DLAUTOFIX24: the command that carries its own proof for a possible row -- a rename plan for a naming rule,
+  the single on-request fix for an IfThen arm; '' when there is none to name. }
+function FixPossibleCommand(const AStore: ISymbolStore; const ANaming: TNamingConfig; const AFinding: TLintFinding;
+  const ARow: TFixTierRow; const ADb: string): string;
+begin
+  Result:= '';
+  if SameText(ARow.Reason, REASON_ARM_EVALUATION) then
+    Exit(Format('drag-lint lint "%s" --db "%s" --fix --fix-line %d --fix-rule %s', [AFinding.FilePath, ADb, AFinding.StartLine, AFinding.RuleId]));
+  if (AStore = nil) or not IsNamingFixRule(AFinding.RuleId) then Exit;
+  for var T: TNamingTarget in DRagLint.Refactor.NamingFix.BuildNamingTargets(AStore, [AFinding], ANaming) do
+    if Length(T.Candidates) > 0 then
+      Exit(Format('drag-lint rename --kind symbol --name %s --to %s --plan --db "%s"',
+        [if T.QName <> '' then T.QName else T.OldName, T.Candidates[0], ADb]));
+end;
+
+{ 2.4 DLAUTOFIX24: `lint / lint-all --fix --diff` -- a unified diff of the edits a --apply would write (the certain
+  tier only: nothing else reaches the edit set), then a `possible:` section (file:line rule reason, and the command
+  that carries its own proof) and a `suggestion:` section. Writes nothing. }
+procedure EmitFixDiff(const AEdits: TArray<TTextEdit>; const ATargeted: TArray<TLintFinding>; const ABook: IFixTierBook;
+  const AStore: ISymbolStore; const ANaming: TNamingConfig; const ADb: string);
+var
+  Row: TFixTierRow;
+begin
+  var P: TRefactorPreview:= TRefactorPreview.Make('lint', 'fix', '');
+  PreviewAddEdits(P, AEdits);
+  if P.IsRefused then Writeln(Format('diff: refused (%s) -- %s', [P.Refusal.Code, P.Refusal.Reason]));
+  for var PF: TPreviewFile in P.Files do
+  begin
+    Writeln('--- ' + PF.Path);
+    Writeln('+++ ' + PF.Path);
+    for var H: TPreviewHunk in PF.Hunks do
+    begin
+      Writeln(Format('@@ -%d,%d +%d,%d @@', [H.OldStart, H.OldLines, H.NewStart, H.NewLines]));
+      Writeln(H.Text);
+    end;
+  end;
+  var Header: Boolean:= False;
+  for var F: TLintFinding in ATargeted do
+  begin
+    ABook.TryGet(FixOwnerKey(F), Row);
+    if Row.Tier <> FIX_TIER_POSSIBLE then Continue;
+    if not Header then Writeln('possible:');
+    Header:= True;
+    var Cmd: string:= FixPossibleCommand(AStore, ANaming, F, Row, ADb);
+    Writeln(Format('  %s:%d %s %s%s', [F.FilePath, F.StartLine, F.RuleId, Row.Reason, if Cmd = '' then '' else '  -> ' + Cmd]));
+  end;
+  Header:= False;
+  for var F: TLintFinding in ATargeted do
+  begin
+    ABook.TryGet(FixOwnerKey(F), Row);
+    if Row.Tier <> FIX_TIER_SUGGESTION then Continue;
+    if not Header then Writeln('suggestion:');
+    Header:= True;
+    Writeln(Format('  %s:%d %s -- %s', [F.FilePath, F.StartLine, F.RuleId, SuggestionTextOf(F.RuleId)]));
+  end;
+end;
+
+{ 2.4 PREVIEWJSON24: the tier rows a --preview-json carries as notes: every targeted finding whose fix is possible or a suggestion. }
+procedure PreviewAddTierNotes(var pPreview: TRefactorPreview; const pTargeted: TArray<TLintFinding>; const pBook: IFixTierBook);
+var
+  Row : TFixTierRow;
+  Note: TPreviewNote;
+begin
+  for var F: TLintFinding in pTargeted do
+  begin
+    pBook.TryGet(FixOwnerKey(F), Row);
+    if (Row.Tier <> FIX_TIER_POSSIBLE) and (Row.Tier <> FIX_TIER_SUGGESTION) then Continue;
+    Note:= Default(TPreviewNote);
+    Note.FilePath:= F.FilePath;
+    Note.Line:= F.StartLine;
+    Note.Rule:= F.RuleId;
+    Note.FixTier:= Row.Tier;
+    if Row.Tier = FIX_TIER_POSSIBLE then Note.Reason:= Row.Reason else Note.Suggestion:= SuggestionTextOf(F.RuleId);
+    pPreview.Notes:= pPreview.Notes + [Note];
+  end;
+end;
+
 // 1.52 BK-VERIFY: the rename test seam (DRAGLINT_RENAME_TEST_UNGATED=1, every edit under C:\TEMP / %TEMP% / the
 // system temp folder) also lifts the B23 no-project refusal: the seam exists for the guards older than the gate,
 // whose fixtures have no .dproj and do not compile. Off the seam B23 is unchanged.
@@ -15249,6 +15451,9 @@ begin
       begin
         MF:= F;
         MF.Severity:= Cfg.ApplySeverity(F.RuleId, F.Severity);
+        { 2.4 DLAUTOFIX24 (owner ruling O1): an IfThen arm that dereferences what the condition guards is a
+          possible access violation -- the warning says so at that site }
+        if SameText(MF.RuleId, RULE_IFTHEN_BOTH_BRANCHES) then MF.Message:= MF.Message + IfThenGuardNote(MF);
         SurvivorList.Add(MF);
       end;
     end;
@@ -15400,6 +15605,49 @@ begin
       Writeln(ErrOutput, Format('drag-lint: note: %d rule(s) here have a manual only fix, applied only with --fix-rule <id> (the IDE''s Fix it): %s.',
         [Length(ManualIds), string.Join(', ', ManualIds)]));
 
+    { 2.4 DLAUTOFIX24 (O-FP10): the fix TIER of every targeted finding. Suggestion rules and the findings a
+      pre-fix net refuses (TFixNets.PreReason: arm-evaluation, rtti-mapped, name-in-string,
+      cross-project-referenced) are kept out of the fixers, so no batch writes them. ONE finding asked for by
+      --fix-line AND --fix-rule is a request and still reaches its fixer (O1: the IfThen arm rewrite;
+      raise-bare-exception's single-site rewrite). Targeted keeps every finding for the rows and the counts;
+      FixSet is what the fixers below are handed. }
+    var TierBook: IFixTierBook:= NewFixTierBook;
+    var SingleAsk: Boolean:= (AArgs.FixLine > 0) and (AArgs.FixRule <> '');
+    var FixSet: TArray<TLintFinding>:= nil;
+    begin
+      var CpStores: TArray<ISymbolStore>:= nil;
+      var CpOk: Boolean;
+      if (AArgs.CounterpartDb <> '') and TFile.Exists(AArgs.CounterpartDb) then
+      begin
+        var Cp: ISymbolStore:= OpenReadOnlyStore(AArgs.CounterpartDb, CpOk, True);
+        if CpOk and (Cp <> nil) then CpStores:= [Cp];
+      end;
+      var OwnFiles: TArray<string>:= nil;
+      for F in Targeted do
+        if IndexText(F.FilePath, OwnFiles) < 0 then OwnFiles:= OwnFiles + [F.FilePath];
+      var Nets: TFixNets:= TFixNets.Create(AStore, OwnFiles, CpStores);
+      try
+        for F in Targeted do
+          if IsSuggestionFixRule(F.RuleId) then
+          begin
+            TierBook.Mark(FixOwnerKey(F), FIX_TIER_SUGGESTION, '');
+            if SingleAsk and IsFixableRule(F.RuleId) then FixSet:= FixSet + [F];
+          end
+          else
+          begin
+            var PreWhy: string:= if IsFixableRule(F.RuleId) then Nets.PreReason(F) else '';
+            if PreWhy = '' then FixSet:= FixSet + [F]
+            else
+            begin
+              TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, PreWhy);
+              if SingleAsk and SameText(PreWhy, REASON_ARM_EVALUATION) then FixSet:= FixSet + [F];
+            end;
+          end;
+      finally
+        Nets.Free;
+      end;
+    end;
+
     { lane 144 item 1: the one fix that needs the compile gate is not part of a batch }
     var GatedCasts: Integer:= 0;
     for F in Targeted do
@@ -15416,7 +15664,9 @@ begin
     if Length(FixLibs) > 0 then SetFixWithLibrary(FixLibs[0]);
     { v152 PTW: the parameter-type-too-wide fix re-proves each finding; VCL / RTL ancestors need the platform library }
     SetPtwFixLibrary(if Length(FixLibs) > 0 then FixLibs[0] else nil);
-    var Edits: TArray<TTextEdit>:= BuildAutofixEdits(Targeted, FixCount);
+    { 2.4 DLAUTOFIX24 2.1a: a precedence winner (manual-min-max over ifthen-to-if-expression, is-not-operator over
+      nonminimal-bool) is met first, so DeferConflictingFixes keeps it whatever the pass order was }
+    var Edits: TArray<TTextEdit>:= BuildAutofixEdits(OrderByFixPrecedence(FixSet), FixCount);
     if AutofixTargetSkipped > 0 then
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) skipped (target-compiler) -- the fix emits syntax newer than %s; the finding stays.',
         [AutofixTargetSkipped, CompilerDisplayName(ActiveTargetCompiler)]));
@@ -15442,6 +15692,7 @@ begin
       unit, which keeps every line below byte-identical for it. }
     var Rename: TRenameOutcome:= Default(TRenameOutcome);
     var NamingRenames: Integer:= 0; // single-project naming renames of this run (the multi-owner ones are Rename.Applied)
+    var NamingRefusals: TArray<string>:= nil; // 2.4 DLAUTOFIX24: the proof's refusal notes, for the possible_reason
 
     { ADF Task 8: doc-drift is store-backed, so its fix cannot be produced by the
       pure-text BuildAutofixEdits above -- it needs the store (facts + MergeComment).
@@ -15453,7 +15704,7 @@ begin
     if AStore <> nil then
     begin
       var WantDocDrift: Boolean:= False;
-      for F in Targeted do
+      for F in FixSet do
         if MatchText(F.RuleId, ['doc-drift', 'doc-engine-refresh']) then
         begin
           WantDocDrift:= True;
@@ -15477,7 +15728,7 @@ begin
         else if AArgs.RuleList <> '' then DDOnlyRules:= AArgs.RuleList.Split([','])
         else if AArgs.Rule <> '' then DDOnlyRules:= [AArgs.Rule];
         var DDSkipped: TArray<string>;
-        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, Targeted,
+        var DDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForDocDrift(AStore, FixSet,
           DocRenderOptionsFor(AArgs, APrimaryDb), DDOnlyRules, DDSkipped);
         if Length(DDSkipped) > 0 then
           Writeln(ErrOutput, Format('drag-lint: note: %d declaration(s) not repaired: --rule %s covers only part of their doc drift, ' +
@@ -15527,12 +15778,12 @@ begin
       var IsTargetedFix: Boolean:= (AArgs.FixLine > 0) or (AArgs.FixRule <> '');
       var WantMissingDoc: Boolean:= False;
       if IsTargetedFix then
-        for F in Targeted do
+        for F in FixSet do
           if SameText(F.RuleId, 'missing-doc') and IsSingleFixOnlyRule(F.RuleId) then begin WantMissingDoc:= True; Break; end;
       if WantMissingDoc then
       begin
         var MDEdits: TArray<TTextEdit>:= DRagLint.Lint.DocRules.TDocLintRules.FixEditsForMissingDoc(
-          AStore, Targeted, DocRenderOptionsFor(AArgs, APrimaryDb));
+          AStore, FixSet, DocRenderOptionsFor(AArgs, APrimaryDb));
         if Length(MDEdits) > 0 then
         begin
           Edits:= Edits + MDEdits;
@@ -15559,12 +15810,25 @@ begin
       var DfmSkipped: Integer:= 0;
       var WithSkipped: Integer:= 0;
       var UnindexedSkipped: Integer:= 0;
-      for F in Targeted do
+      for F in FixSet do
         if IsNamingFixRule(F.RuleId) then
         begin
-          if NamingFixReferencedByBinaryForm(F) then Inc(DfmSkipped)
-          else if NamingFixReferencedByUnindexedForm(F) then Inc(UnindexedSkipped)
-          else if NamingFixReadBareInWith(F) then Inc(WithSkipped)
+          { 2.4 DLAUTOFIX24: each skip is a possible row with the net's reason }
+          if NamingFixReferencedByBinaryForm(F) then
+          begin
+            Inc(DfmSkipped);
+            TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, REASON_DFM_REFERENCED);
+          end
+          else if NamingFixReferencedByUnindexedForm(F) then
+          begin
+            Inc(UnindexedSkipped);
+            TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, REASON_DFM_UNINDEXED);
+          end
+          else if NamingFixReadBareInWith(F) then
+          begin
+            Inc(WithSkipped);
+            TierBook.Mark(FixOwnerKey(F), FIX_TIER_POSSIBLE, REASON_WITH_BLOCK);
+          end
           else NamingTargets:= NamingTargets + [F];
         end;
       if DfmSkipped > 0 then
@@ -15598,6 +15862,7 @@ begin
           Inc(NamingRenames, NFCount);
         end;
         { E-RENAME-OTHER-PATHS: the proof `rename --apply` runs refused these; a preview says the same as the apply. }
+        NamingRefusals:= NFRefused;
         if Length(NFRefused) > 0 then
         begin
           Writeln(ErrOutput, Format('skipped (not-proved): %d -- every occurrence must be decided before a naming fix writes; nothing was written for it.', [Length(NFRefused)]));
@@ -15642,13 +15907,13 @@ begin
       and --project filters exactly as the doc-drift edits do. }
     begin
       var WantExcFix: Boolean:= False;
-      for F in Targeted do
+      for F in FixSet do
         if SameText(F.RuleId, 'raise-bare-exception') then begin WantExcFix:= True; Break; end;
       if WantExcFix then
       begin
         var ExcCount: Integer            := 0  ;
         var ExcNotes: TArray<string>     := nil;
-        var ExcEdits: TArray<TTextEdit>  := BuildExceptionRewriteEdits(AArgs, AStore, Targeted, ExcCount, ExcNotes);
+        var ExcEdits: TArray<TTextEdit>  := BuildExceptionRewriteEdits(AArgs, AStore, FixSet, ExcCount, ExcNotes);
         if Length(ExcEdits) > 0 then
         begin
           Edits:= Edits + ExcEdits;
@@ -15732,12 +15997,7 @@ begin
     var GateLeftOut: TArray<string>:= nil; { 2.1 N32: files the gate's retry left out (their edits are not written) }
     var DeferredOwners: TArray<string>;
     Edits:= DeferConflictingFixes(Edits, DeferredOwners);
-    if Length(DeferredOwners) > 0 then
-    begin
-      Dec(FixCount, Length(DeferredOwners));
-      Writeln(ErrOutput, Format('drag-lint: %d fix(es) deferred -- their edits overlap an earlier fix in this pass; ' +
-        'run --fix again to apply them.', [Length(DeferredOwners)]));
-    end;
+    if Length(DeferredOwners) > 0 then Dec(FixCount, Length(DeferredOwners));
     { lane IATOM: ALL-OR-NOTHING per fix. A fix one of whose edits no longer
       matches the file (stale index, a file changed since it was read) is
       withdrawn WHOLE before anything is written -- never its insert without
@@ -15753,6 +16013,20 @@ begin
       Writeln(ErrOutput, Format('drag-lint: %d fix(es) declined -- %s; none of their edits were written. ' +
         'Reindex and run --fix again.', [Length(DeclinedOwners), DECLINE_STALE_REASON]));
     end;
+    { 2.4 DLAUTOFIX24: every row's tier, from what the fixers returned. A deferred fix whose code a precedence
+      winner rewrote is superseded (2.1a): it is not reported as deferred -- a second pass would not apply it. }
+    var TierEdited: TDictionary<string, Boolean>:= FixEditedKeys(Edits, Targeted);
+    var Superseded: Integer;
+    try
+      Superseded:= ResolveFixTiers(TierBook, Targeted, TierEdited, DeferredOwners, DeclinedOwners, Rename.Plans, NamingRefusals);
+    finally
+      TierEdited.Free;
+    end;
+    if Length(DeferredOwners) - Superseded > 0 then
+      Writeln(ErrOutput, Format('drag-lint: %d fix(es) deferred -- their edits overlap an earlier fix in this pass; ' +
+        'run --fix again to apply them.', [Length(DeferredOwners) - Superseded]));
+    if Superseded > 0 then
+      Writeln(ErrOutput, Format('drag-lint: %d fix(es) superseded -- a more specific rule''s fix rewrites the same code.', [Superseded]));
     { 1.70 LSPV-2: --verify-edits asks DelphiLSP about the new texts before anything is written. }
     var VerifyExit: Integer:= 0;
     if AArgs.VerifyEdits and AArgs.Apply and (FixCount > 0) then
@@ -15772,11 +16046,27 @@ begin
     end
     else if AArgs.VerifyEdits and not AArgs.Apply then
       Writeln(ErrOutput, 'drag-lint: note: --verify-edits checks an edit before it is written; without --apply nothing is written or checked.');
-    { 2.1 F01B: --preview-json -- refactor-preview/1 of the edits the --apply above would write (extract-constant only), or why none }
+    { 2.1 F01B: --preview-json -- refactor-preview/1 of the edits the --apply above would write (lint: extract-constant only), or why none.
+      2.4 PREVIEWJSON24: lint-all --fix --preview-json prints the whole plan (the certain edits) with the possible / suggestion fixes as
+      notes; no edit at all is a valid, empty preview there. }
     if AArgs.PreviewJson then
     begin
+      if SameText(AArgs.Command, 'lint-all') then
+      begin
+        var PlanPreview: TRefactorPreview:= TRefactorPreview.Make('lint-all', 'fix', PreviewApplyCmdOfProcess);
+        PreviewAddEdits(PlanPreview, Edits);
+        if Length(DeclinedOwners) > 0 then PlanPreview.Refuse(PREVIEW_REFUSE_STALE_FILE, DECLINE_STALE_REASON)
+        else PreviewAddTierNotes(PlanPreview, Targeted, TierBook);
+        Exit(EmitPreview(PlanPreview));
+      end;
       var PreviewTarget: string:= PREVIEW_LINT_FIX_RULE + ' ' + AArgs.InFile + ':' + IntToStr(AArgs.FixLine);
-      if Length(Edits) > 0 then Exit(EmitEditsPreview('lint', PreviewTarget, Edits));
+      if Length(Edits) > 0 then
+      begin
+        var LintPreview: TRefactorPreview:= TRefactorPreview.Make('lint', PreviewTarget, PreviewApplyCmdOfProcess);
+        PreviewAddEdits(LintPreview, Edits);
+        PreviewAddTierNotes(LintPreview, Targeted, TierBook);
+        Exit(EmitPreview(LintPreview));
+      end;
       if Length(DeclinedOwners) > 0 then Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_REFUSE_STALE_FILE, DECLINE_STALE_REASON));
       Exit(EmitRefusedPreview('lint', PreviewTarget, PREVIEW_LINT_FIX_RULE + '-refused',
         if LastFixRefusal <> '' then LastFixRefusal else 'no literal to extract at that position'));
@@ -15835,7 +16125,10 @@ begin
         try
           for F in Targeted do
           begin
-            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F));
+            { 2.4 DLAUTOFIX24: a withheld (deferred / declined) fix has no edit even when another fix's unowned edit
+              shares its line -- the (file, line) match alone reported it previewed }
+            var HasEdit: Boolean:= EditedKeys.ContainsKey(FixOwnerKey(F)) and not MatchText(FixOwnerKey(F), DeferredOwners)
+              and not MatchText(FixOwnerKey(F), DeclinedOwners);
             JObj:= TJSONObject.Create;
             JObj.AddPair('file' , F.FilePath);
             JObj.AddPair('line' , TJSONNumber.Create(F.StartLine));
@@ -15845,7 +16138,14 @@ begin
               not MatchText(ExpandFileName(F.FilePath), GateLeftOut)));
             JObj.AddPair('preview', TJSONBool.Create((not AArgs.Apply) and HasEdit));
             JObj.AddPair('risky' , TJSONBool.Create(IsRiskyFixRule(F.RuleId)));
-            if MatchText(FixOwnerKey(F), DeferredOwners) then JObj.AddPair('deferred', TJSONBool.Create(True));
+            { 2.4 DLAUTOFIX24: the tier, its reason, the winner of an overlap, the suggestion text }
+            var TierRow: TFixTierRow;
+            TierBook.TryGet(FixOwnerKey(F), TierRow);
+            JObj.AddPair('fix_tier', if TierRow.Tier = '' then FIX_TIER_NONE else TierRow.Tier);
+            if TierRow.Reason <> '' then JObj.AddPair('possible_reason', TierRow.Reason);
+            if TierRow.SupersededBy <> '' then JObj.AddPair('superseded_by', TierRow.SupersededBy);
+            if TierRow.Tier = FIX_TIER_SUGGESTION then JObj.AddPair('suggestion', SuggestionTextOf(F.RuleId));
+            if MatchText(FixOwnerKey(F), DeferredOwners) and (TierRow.SupersededBy = '') then JObj.AddPair('deferred', TJSONBool.Create(True));
             if MatchText(FixOwnerKey(F), DeclinedOwners) then
             begin
               JObj.AddPair('declined', TJSONBool.Create(True));
@@ -15864,6 +16164,7 @@ begin
       finally
         EditedKeys.Free;
       end; // try
+      Writeln(ErrOutput, FixTierSummaryLine(TierBook, Targeted, AArgs.Apply)); { 2.4 DLAUTOFIX24: stdout stays the array }
       Exit(if VerifyExit <> 0 then VerifyExit else if GateRefused then 1 else 0);
     end; // if
     if VerifyExit <> 0 then Exit(VerifyExit);
@@ -15899,6 +16200,16 @@ begin
     { Every naming finding that could have been fixed was lost to a stale index:
       "no fixable findings" would read as "cannot be fixed" (spec criterion 13),
       so say how many were skipped and how to reindex instead. }
+    { 2.4 DLAUTOFIX24: --diff -- the reviewable plan (certain hunks, possible rows with their command, suggestions)
+      in place of the dry-run listing; writes nothing. }
+    if AArgs.ShowDiff and not AArgs.Apply then
+    begin
+      EmitFixDiff(Edits, Targeted, TierBook, AStore, Cfg.Naming, NFHintDb);
+      Writeln(FixTierSummaryLine(TierBook, Targeted, False));
+      Exit(0);
+    end;
+    { 2.4 DLAUTOFIX24: the tiers, ahead of the autofix: line the plugin reads last }
+    Writeln(FixTierSummaryLine(TierBook, Targeted, AArgs.Apply));
     { A refused single-finding rename (spec criterion 9) IS the summary: the
       plugin reads the LAST autofix: line, so the refusal must be it. }
     if (FixCount = 0) and (Rename.Refusal <> '') then
@@ -16148,6 +16459,8 @@ begin
         end;
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
+        { 2.4 DLAUTOFIX24: auto / auto-guarded / resolver-certain / suggestion / none }
+        O.AddPair('fix_tier', RuleFixTier(R.Id, IsFixableRule(R.Id)));
         { true: the fix runs only when "autofix": [...] opts the rule in }
         O.AddPair('fix_opt_in', TJSONBool.Create(False)); // deprecated: every fix is on by default (1.37.0); emitted for the IDE plugin
         { 1.52 IDXRANGE2: true = the fix runs only when --fix-rule names the rule (never in a batch fix) }
@@ -24295,6 +24608,11 @@ begin
     if LintRuleArgAnswered(AArgs, False, RuleExit) then Exit(RuleExit);
   end;
   if not ApplyRunTargetCompiler(AArgs, LoadLintConfig(AArgs).TargetCompiler) then Exit(2);
+  if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply) then
+  begin
+    Writeln(ErrOutput, 'ERROR: lint-all --preview-json needs --fix and no --apply (it prints the plan --apply would write as refactor-preview/1)');
+    Exit(2);
+  end;
   if LintAllRefusesFile(AArgs) or not ExplicitDbsExist(AArgs, 'lint-all') then Exit(2);
   for var SharedDb: string in AArgs.SharedDbs do
     if not TFile.Exists(SharedDb) then
