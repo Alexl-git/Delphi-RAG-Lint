@@ -44,7 +44,7 @@ const
 /// bound to the type, one of its values, or a symbol declared of the type also
 /// names Low / High / Succ / Pred / Inc / Dec / an ordinal cast / TypeInfo /
 /// GetEnumName / GetEnumValue; no cast bound to the type; no property declared
-/// of the type. A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
+/// of the type; no parameter of an `external` routine declared of the type (an FFI mirror enum, FPFIX25-10B). A type with five or more such values is reported ONCE, at its first unused value (FPFIX25-10). A filler value -- named for its own ordinal, Dummy0 at 0 -- is
 /// never reported. Each finding's ScopeFile / ScopeLine is the enum type's
 /// declaration, where one dl:ok reviews every value of the type.</returns>
 /// <exception cref="EInvalidCast"><!-- drag-lint:auto exc -->via System.Generics.Collections.TObjectDictionary.Create</exception>
@@ -107,6 +107,25 @@ const
   NO_ORDINAL    = -1;
   { FPFIX25-10: a type with this many unused values or more is ONE finding (anchored at its first unused value), not one per value }
   COLLAPSE_MIN_VALUES = 5;
+  { FPFIX25-10B: the routine kinds an `external` import is declared as, and the directive word }
+  ROUTINE_KINDS: array[0..1] of string = ('procedure', 'function');
+  KIND_PARAM = 'param';
+  DIRECTIVE_EXTERNAL = 'external';
+
+{ True when AWord appears in AText as a whole word (letters, digits and _ bound a word). }
+function ContainsWord(const AText, AWord: string): Boolean;
+begin
+  var P: Integer:= Pos(AWord, AText);
+  while P > 0 do
+  begin
+    var Before: Boolean:= (P = 1) or not CharInSet(AText[P - 1], ['a'..'z', '0'..'9', '_']);
+    var AfterIx: Integer:= P + Length(AWord);
+    var After: Boolean:= (AfterIx > Length(AText)) or not CharInSet(AText[AfterIx], ['a'..'z', '0'..'9', '_']);
+    if Before and After then Exit(True);
+    P:= Pos(AWord, AText, P + 1);
+  end;
+  Result:= False;
+end;
 
 function DeclaredTypeName(const ASignature: string): string;
 var
@@ -237,15 +256,27 @@ begin
         ValueOf.AddOrSetValue(V.Id, V);
         BoundToEnum.AddOrSetValue(V.Id, V.ParentId);
       end;
-    for var K in TYPED_KINDS do
-      for var S in AStore.FindSymbolsByKind(K, False, MaxInt) do
-      begin
-        var E: Int64;
-        if not EnumByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E) or (E <= 0) then Continue;
-        BoundToEnum.AddOrSetValue(S.Id, E);
-        { a property of the type may be streamed (DFM) by name }
-        if K = KIND_PROPERTY then Implicit.AddOrSetValue(E, True);
-      end;
+    { FPFIX25-10B: routines declared `external` (a DLL / C import). An enum typing one of their parameters mirrors the
+      foreign header value for value; its values are the foreign ABI, not the project's to remove. }
+    var ExternalIds: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+    try
+      for var K: string in ROUTINE_KINDS do
+        for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
+          if ContainsWord(LowerCase(S.Directives), DIRECTIVE_EXTERNAL) then ExternalIds.AddOrSetValue(S.Id, True);
+      for var K: string in TYPED_KINDS do
+        for var S: TSymbol in AStore.FindSymbolsByKind(K, False, MaxInt) do
+        begin
+          var E: Int64;
+          if not EnumByName.TryGetValue(LowerCase(DeclaredTypeName(S.Signature)), E) or (E <= 0) then Continue;
+          BoundToEnum.AddOrSetValue(S.Id, E);
+          { a property of the type may be streamed (DFM) by name }
+          if K = KIND_PROPERTY then Implicit.AddOrSetValue(E, True);
+          { a parameter of an external routine: the enum is an FFI mirror }
+          if (K = KIND_PARAM) and ExternalIds.ContainsKey(S.ParentId) then Implicit.AddOrSetValue(E, True);
+        end;
+    finally
+      ExternalIds.Free;
+    end;
     for var N in IMPLICIT_USE do Implicits.AddOrSetValue(N, True);
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 
