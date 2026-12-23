@@ -100,6 +100,7 @@ uses
   System.UITypes,
   Vcl.Controls,
   Vcl.Dialogs,
+  DRagLint.UI.Theme,
   DRagLint.FieldRepo.TextBackup;
 
 const
@@ -130,6 +131,7 @@ end;
 constructor TRepoEditorForm.CreateEditor(pOwner: TComponent);
 begin
   inherited CreateNew(pOwner);
+  TDLTheme.ApplyToForm(Self); { EXETHEME25: before the tabs are built, so they inherit it }
   Caption := CAPTION_TEXT;
   Width := FORM_WIDTH;
   Height := FORM_HEIGHT;

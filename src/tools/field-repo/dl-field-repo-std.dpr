@@ -7,6 +7,7 @@ program dl_field_repo_std;
 
 uses
   Vcl.Forms,
+  DRagLint.UI.Theme in '..\..\common\DRagLint.UI.Theme.pas',
   FireDAC.Stan.Intf,
   FireDAC.Stan.Option,
   FireDAC.Stan.Error,
