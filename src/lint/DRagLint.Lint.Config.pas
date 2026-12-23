@@ -1816,9 +1816,7 @@ begin
   if LName = '' then Exit;
   Result:= Load(APath, LName);
   if not Result.UserProfileFound then
-  begin
     Result.ApplyHouseProfile(TPath.Combine(ARulesDir, HOUSE_PROFILES_FILE), LName);
-  end;
 end;
 
 function TLintConfig.DfmPolicyEntries: TArray<TDisallowedEntry>;

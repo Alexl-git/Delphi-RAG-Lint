@@ -594,9 +594,7 @@ function SupersedingRuleOf(const ARuleId: string): string;
 begin
   Result:= '';
   for var S: TRuleSupersession in RULE_SUPERSEDED_BY do
-  begin
     if SameText(S.OldId, ARuleId) then Exit(S.NewId);
-  end;
 end;
 
 procedure RegisterProviderRules(const ARows: TArray<TRuleInfo>);

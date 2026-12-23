@@ -1438,9 +1438,7 @@ begin
     if Fails.Count = 0 then
     begin
       for var P: string in pTx.BackupPaths do
-      begin
         Attempt('delete ' + P, procedure begin DeleteIfPresent(P); end);
-      end;
     end;
     if (pTx.RecoveryPath <> '') and (Fails.Count = 0) then
       Attempt('restore ' + pTx.RecoveryPath, procedure

@@ -850,13 +850,9 @@ begin
   if FIn <> 0 then CloseHandle(FIn);
   FIn:= 0;
   if WaitForSingleObject(FProc, SHUTDOWN_WAIT_MS) <> WAIT_OBJECT_0 then
-  begin
-    TerminateProcess(FProc, 1);
-  end
+    TerminateProcess(FProc, 1)
   else if GetExitCodeProcess(FProc, FExitCode) and (FExitCode <> 0) then
-  begin
     FCrashedAtShutdown:= True;
-  end;
   CloseHandles;
 end;
 

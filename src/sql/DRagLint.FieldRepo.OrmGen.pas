@@ -6285,9 +6285,7 @@ begin
   Entries:= [ORM_REGISTER_UNIT + ' in ''' + ORM_REGISTER_UNIT + ORM_FILE_EXT + ''''];
   { v240 ORMGEN24: the helper units the ORM units use (uMicStreamFields): contained, never implicitly imported (W1033) }
   for var H: string in pHelpers do
-  begin
     Entries:= Entries + [H + ' in ''' + H + ORM_FILE_EXT + ''''];
-  end;
   for var U: TOrmDesignUnit in pUnits do
   begin
     if U.IntfFile <> '' then
@@ -6332,14 +6330,10 @@ begin
   var HelperFile: string:= TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT);
   var HelperThere: Boolean:= TFile.Exists(HelperFile);
   for var C: TOrmFileChange in pPlan do
-  begin
     HelperThere:= HelperThere or SameText(C.FileName, HelperFile);
-  end;
   var Helpers: TArray<string>:= nil;
   if HelperThere then
-  begin
     Helpers:= [ORM_STREAM_UNIT];
-  end;
   Text:= TStringList.Create;
   try
     GenerateRegisterUnit(Units, Text);

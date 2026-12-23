@@ -993,9 +993,7 @@ begin
     if Length(pHeader) = 1 then
     begin
       while (VRows.Count > 0) and VarIsNull(VRows.Last[0]) do
-      begin
         VRows.Delete(VRows.Count - 1);
-      end;
     end;
     Result := VRows.ToArray;
   finally

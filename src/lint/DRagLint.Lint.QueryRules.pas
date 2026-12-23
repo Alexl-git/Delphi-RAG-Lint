@@ -1737,9 +1737,7 @@ var
         Inc(I);
         Esc:= AScmText[I];
         if not KEPT_ESCAPES.Contains(Esc) then
-        begin
           Add(Line, Format('string escape "\%s" is swallowed (the string reaches the query as "%s"): write "\\%s" for a regex backslash', [Esc, Esc, Esc]));
-        end;
         case Esc of
           'n': Buf.Append(#10);
           'r': Buf.Append(#13);
@@ -1753,9 +1751,7 @@ var
         Buf.Append(AScmText[I]);
       end;
       if AScmText[I] = #10 then
-      begin
         Inc(Line);
-      end;
       Inc(I);
     end;
     if (Rx <> '') and (IndexStr(Rx, REGEX_PREDICATES) >= 0) then
@@ -1777,31 +1773,21 @@ begin
     while I <= Len do
     begin
       if AScmText[I] = #10 then
-      begin
-        Inc(Line);
-      end
+        Inc(Line)
       else if AScmText[I] = ';' then
       begin
         while (I < Len) and (AScmText[I + 1] <> #10) do
-        begin
           Inc(I);
-        end;
       end
       else if AScmText[I] = '"' then
-      begin
-        ReadString;
-      end
+        ReadString
       else if AScmText[I] = ')' then
-      begin
-        Rx:= '';
-      end
+        Rx:= ''
       else if (AScmText[I] = '(') and (I < Len) and (AScmText[I + 1] = '#') then
       begin
         var J: Integer:= I + 2;
         while (J <= Len) and not CharInSet(AScmText[J], [' ', #9, #10, #13, ')']) do
-        begin
           Inc(J);
-        end;
         Rx:= Copy(AScmText, I + 2, J - I - 2);
         I:= J - 1;
       end;
@@ -3983,9 +3969,7 @@ begin
       if Err <> '' then Writeln(ErrOutput, Format('  RULE-LOAD-FAIL %s: %s', [Todo[I].SourcePath, Err]));
       { RULEESC25: a swallowed .scm string escape or a regex that cannot compile leaves a rule silently dead; stderr, so --json stays clean. }
       for var W: TScmWarning in ScmRuleWarnings(Todo[I].FScmText) do
-      begin
         Writeln(ErrOutput, Format('  RULE-LOAD-WARN %s:%d: rule "%s": %s', [Todo[I].SourcePath, W.Line, Todo[I].Id, W.Message]));
-      end;
     end;
     if RuleProfileArmed then
       Writeln(ErrOutput, Format('[rule-load] %d rules compiled: wall %.3f s, cpu-sum %.3f s',

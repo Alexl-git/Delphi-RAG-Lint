@@ -138,14 +138,10 @@ begin
   if (Result = '') or Result.Contains('[') or Result.Contains(' ') or Result.Contains('^') then Exit('');
   var Lt: Integer:= Result.IndexOf('<');
   if Lt >= 0 then
-  begin
     Result:= Result.Substring(0, Lt);
-  end;
   var Dot: Integer:= Result.LastIndexOf('.');
   if Dot >= 0 then
-  begin
     Result:= Result.Substring(Dot + 1);
-  end;
   Result:= Result.ToLower;
 end;
 
@@ -171,9 +167,7 @@ begin
       begin
         var N: string:= TypeBaseName(pSite.Fields[i].AsString);
         if (N <> '') and (IndexStr(N, pTypes) < 0) then
-        begin
           pTypes:= pTypes + [N];
-        end;
       end;
       pSite.Next;
     end;
@@ -231,9 +225,7 @@ begin
       begin
         var N: string:= TypeBaseName(pScreen.Up.Fields[0].AsString);
         if (N <> '') and (IndexStr(N, Result) < 0) then
-        begin
           Result:= Result + [N];
-        end;
         pScreen.Up.Next;
       end;
     finally
@@ -270,13 +262,9 @@ begin
   begin
     var Up: TArray<string>:= Ancestry(pScreen, [OwnerName]);
     if OwnerIsClass then
-    begin
       Up:= Up + [IMPLICIT_ROOT];
-    end;
     for var N: string in pTypes do
-    begin
       if IndexStr(N, Up) >= 0 then Exit(True);
-    end;
   end;
   Result:= False;
   pScreen.Helped.ParamByName('h').AsLargeInt:= OwnerId;

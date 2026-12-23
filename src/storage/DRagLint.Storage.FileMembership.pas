@@ -864,9 +864,7 @@ begin
   for var I: Integer:= 1 to Length(Result) do
   begin
     if (Result[I] >= 'A') and (Result[I] <= 'Z') then
-    begin
       Result[I]:= Char(Ord(Result[I]) + (Ord('a') - Ord('A')));
-    end;
   end;
 end;
 

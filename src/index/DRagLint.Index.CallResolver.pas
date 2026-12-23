@@ -18186,9 +18186,7 @@ begin
   begin
     Owner:= TypeOfRecordFieldPath(ARef, Text);
     if Owner > 0 then
-    begin
       M:= NearestClassMember(Owner, ARef.NameText);
-    end;
   end
   else
   begin
@@ -18199,9 +18197,7 @@ begin
       if SameText(S.QualifiedName, ARef.ReceiverText) then
       begin
         if Owner = 0 then
-        begin
           Owner:= S.Id;
-        end;
         M:= NearestClassMember(S.Id, ARef.NameText);
         if M.Id > 0 then
         begin

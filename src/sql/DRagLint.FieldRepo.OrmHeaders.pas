@@ -361,9 +361,7 @@ begin
   pNew:= pBody;
   pWhy:= '';
   if TRegEx.IsMatch(pBody, PAT_QUALIFIED_LOCAL, [roIgnoreCase, roMultiLine]) then
-  begin
     Exit(True);
-  end;
   Eol:= if pBody.Contains(#13#10) then #13#10 else #10;
   Lines:= pBody.Split([Eol]);
   Indent:= '';
@@ -372,9 +370,7 @@ begin
   for var I: Integer:= 1 to High(Lines) - 1 do
   begin
     if Lines[I].Trim.IsEmpty then
-    begin
       Continue;
-    end;
     M:= Plain.Match(Lines[I]);
     if not M.Success then
     begin
@@ -390,18 +386,14 @@ begin
       Exit(False);
     end;
     if Indent.IsEmpty then
-    begin
       Indent:= M.Groups[1].Value;
-    end;
     Lines[I]:= if pAssignTo then
       Format('%sLDest.%s:= Self.%s;', [M.Groups[1].Value, M.Groups[2].Value, M.Groups[3].Value])
     else
       Format('%sSelf.%s:= LSource.%s;', [M.Groups[1].Value, M.Groups[2].Value, M.Groups[3].Value]);
   end;
   if Indent.IsEmpty then
-  begin
     Exit(True);
-  end;
   Lines[0]:= Lines[0] + Eol + Indent + (if pAssignTo then 'var LDest:= ' + pClass + '(Dest);' else
     'var LSource:= ' + pClass + '(Source);');
   pNew:= string.Join(Eol, Lines);
@@ -430,9 +422,7 @@ begin
   if IsNew then
   begin
     if not TailIsGenerated(pText, Pat(PAT_TAIL), M.Index + M.Length) then
-    begin
       Exit;
-    end;
   end
   else
   begin
@@ -445,9 +435,7 @@ begin
   end;
   R:= Rx(Pat(PAT_REGION_BODY)).Match(pText, M.Index + M.Length);
   if not R.Success then
-  begin
     Exit;
-  end;
   if not QualifyAssignBody(pText, R.Groups[4].Value, pClass, pRegion = REGION_ASSIGN_TO, NewBody, Why) then
   begin
     pNotes.Add(Format('%s: region %s %s: header kept', [pMethod, pRegion, Why]));
@@ -461,9 +449,7 @@ begin
       Copy(pText, R.Index + R.Length, MaxInt);
   end;
   if IsNew then
-  begin
     Exit;
-  end;
   { the old with header: replaced; R lies behind M, so M's offsets still hold in Result }
   Eol:= if pText.Contains(#13#10) then #13#10 else #10;
   Result:= Copy(Result, 1, M.Index - 1) + M.Groups[1].Value +
@@ -504,9 +490,7 @@ begin
   { v240 ORMGEN24: the undated marker the 2.3 upgrader wrote is the generator's own text: re-stamped (a hand marker
     never matches, it is not this text) }
   if not M.Success then
-  begin
     M:= Rx(Format(PAT_REGISTER_LINE_UNDATED, [pClass])).Match(pText);
-  end;
   if not M.Success then
     Exit(pText);
   Result:= Splice(pText, M, M.Groups[1].Value + '  // dl:ok ' + PALETTE_RULE + '@' + TReviewMarkers.HashLine(M.Groups[1].Value) +

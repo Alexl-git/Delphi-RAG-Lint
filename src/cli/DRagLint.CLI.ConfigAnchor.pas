@@ -164,9 +164,7 @@ begin
   if Tag = '' then Exit;
   Result:= FindProjectFile(pStore, Tag);
   if not TFile.Exists(Result) then
-  begin
     Result:= '';
-  end;
 end;
 
 procedure LoadIndexFacts(const pDbPath: string);

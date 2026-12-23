@@ -453,9 +453,7 @@ begin
           for var S: TSymbol in St.FindSymbolsByExactName(UnitName) do
           begin
             if S.Kind = skUnit then
-            begin
               Exit(S.Name);
-            end;
           end;
         end;
         Exit;

@@ -1450,9 +1450,7 @@ begin
   for var LHeader: TMatch in TRegEx.Matches(ASource, HEADER_PATTERN, [roIgnoreCase]) do
   begin
     for var LWord: string in LHeader.Groups[1].Value.Split(['.']) do
-    begin
       Result.AddOrSetValue(LWord, True);
-    end;
   end;
   var LNames: TRegEx:= TRegEx.Create(NAME_PATTERN);
   for var LClause: TMatch in TRegEx.Matches(ASource, CLAUSE_PATTERN, [roIgnoreCase]) do
@@ -1460,9 +1458,7 @@ begin
     for var LName: TMatch in LNames.Matches(LClause.Groups[1].Value) do
     begin
       for var LWord: string in LName.Value.Split(['.']) do
-      begin
         Result.AddOrSetValue(LWord, True);
-      end;
     end;
   end;
 end;
@@ -3614,9 +3610,7 @@ var
     if EndsText('NodeType', Nm) then Exit(True);
     var Up: TTSNode:= N.Parent;
     while (not Up.IsNull) and (Up.NodeType <> 'defProc') and (Up.NodeType <> 'defFunc') do
-    begin
       Up:= Up.Parent;
-    end;
     if Up.IsNull then Exit;
     var Body: string:= NodeStr(Up);
     var P: Integer:= PosEx(Nm, Body, 1);
@@ -3630,15 +3624,11 @@ var
         var Semi: Integer:= PosEx(';', Body, After);
         var Gap: string:= '';  // text between the name and := : empty, or `: string` of an inline var
         if Asg > 0 then
-        begin
           Gap:= Trim(Copy(Body, After, Asg - After));
-        end;
         if (Asg > 0) and ((Semi = 0) or (Asg < Semi)) and ((Gap = '') or (Gap[1] = ':')) then
         begin
           if Semi = 0 then
-          begin
             Semi:= Length(Body) + 1;
-          end;
           if EndsText('.NodeType', Trim(Copy(Body, Asg + 2, Semi - Asg - 2))) then Exit(True);
         end;
       end;

@@ -320,9 +320,7 @@ end;
 procedure TTypeFactsRun.EndSession;
 begin
   if Assigned(FClient) then
-  begin
     FClient.Shutdown;
-  end;
 end;
 
 function TTypeFactsRun.ShutdownCrashCode: Cardinal;
@@ -548,9 +546,7 @@ begin
   for var i: Integer:= 0 to High(Facts) do
   begin
     if (Facts[i].Outcome = tfoError) and not SameStr(Facts[i].Detail, 'unasked') then  // dl:ok string-equality-comparison@245c -- REVIEWED 2026-12-23 LSPINCOMPLETE24: Outcome is TTypeFactOutcome, an enum, not a string
-    begin
       Again:= Again + [i];
-    end;
   end;
   if (Length(Again) > 0) and not FLost and not FBudgetHit and Assigned(FClient) then
   begin
@@ -974,13 +970,9 @@ begin
     if Run.Lost then Writeln(ErrOutput, 'typefacts: DelphiLSP stopped answering after one restart');
     { LSPINCOMPLETE24: name every site that has no fact after its retry, with DelphiLSP's reason }
     for var i: Integer:= 0 to Min(High(Run.Failed), MAX_FAILED_LINES - 1) do
-    begin
       Writeln(ErrOutput, 'typefacts: not answered (asked twice): ', Run.Failed[i]);
-    end;
     if Length(Run.Failed) > MAX_FAILED_LINES then
-    begin
       Writeln(ErrOutput, 'typefacts: ... and ', Length(Run.Failed) - MAX_FAILED_LINES, ' more sites not answered');
-    end;
     { LSPAVEXIT24: DelphiLSP 13.2 access-violates while it shuts down. A crash AFTER every site was answered leaves the run COMPLETE;
       only a loss before that (Lost, unasked or failed sites) makes it INCOMPLETE, as above. }
     if SameText(State, STATE_COMPLETE) and (Run.ShutdownCrashCode <> 0) then
