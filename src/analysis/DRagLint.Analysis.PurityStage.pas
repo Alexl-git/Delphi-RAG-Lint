@@ -1738,7 +1738,8 @@ end;
   writes, consulted by `if (TLastTree = ATree) and .. then Exit(TNodeLists(TLastLists));` before they are refilled.
   Each write scored `g`, and every TTSNode helper above it (NamedChild, Parent, Child, Strip ...) inherited it: 1288
   of 1824 side-effect-in-short-circuit hits on DL itself. A variable is this routine's PRIVATE MEMO CACHE when
-    * it is a unit-level var / threadvar declared in the IMPLEMENTATION section of the routine's own file (so no other
+    * it is a unit-level THREADVAR (PURITYG24C: a plain var is shared by every thread, so a memo in it is global
+      state and a miss path with an unproven call must still fire, v230tsfacts23) declared in the IMPLEMENTATION section of the routine's own file (so no other
       unit can name it),
     * every reference to it in that file lies in this one routine (FRefOwner; a nested routine counts as another
       routine), and
@@ -1748,6 +1749,27 @@ end;
   value it cached. A private counter whose early exit returns a literal (`if G > N then Exit(False); G:= G + 1`), a
   variable another routine reads, and an interface-section variable all stay `g`. }
 procedure TPurityRun.CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+
+  { PURITYG24C: True when the declaration on line ADeclLine sits in a `threadvar` block (the nearest section keyword
+    at or above it is `threadvar`). A plain unit var is shared by every thread, so its memo is global state. }
+  function InThreadvarBlock(ADeclLine: Integer): Boolean;
+  const
+    CSections: array[0..6] of string = ('threadvar', 'var', 'const', 'type', 'resourcestring', 'implementation', 'interface');
+  begin
+    Result:= False;
+    for var L: Integer:= Min(ADeclLine, Length(ALines)) downto 1 do
+    begin
+      var T: string:= LowerCase(Trim(ALines[L - 1]));
+      for var Sec: string in CSections do
+      begin
+        if (T = Sec) or StartsStr(Sec + ' ', T) then
+        begin
+          Exit(Sec = 'threadvar');
+        end;
+      end;
+    end;
+  end;
+
 begin
   FMemoIds.Clear;
   var Me: Int64:= FRoutines[AIndex].Id;
@@ -1764,7 +1786,7 @@ begin
       begin
         var S: TSymbol:= SymbolById(R.SymbolId);
         Known:= (S.Kind = skVarDecl) and (S.FileId = FRoutines[AIndex].FileId) and SameText(S.Section, 'implementation') and
-          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]);
+          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]) and InThreadvarBlock(S.StartLine);
         First:= MaxInt;
         if Known then Priv.Add(R.SymbolId, First);
       end;
