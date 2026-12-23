@@ -1740,11 +1740,11 @@
     "version": "2.1.0"
   },
   "features/workspace-index.md": {
-    "hash": "938ecd1427bcfe2bbdd529e833dd0fde7b55ed7773b1f668e810586a6511499d",
-    "version": "2.1.0"
+    "hash": "3b436e07b5f2b7e78c160b9eb5fc0a5ba9a2a22d31252ae4ac05fef810af5e5b",
+    "version": "2.3.0"
   },
   "features/workspace-status.md": {
-    "hash": "7b440a54846b08093fda7ccfd694f36e7ee2cb92e0c7d8215b5f0fd94c8eb859",
-    "version": "2.1.0"
+    "hash": "819fe323d135043b9a10027172f44f3228c3aac0e74f000d4be3be403a6034ae",
+    "version": "2.3.0"
   }
 }

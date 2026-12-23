@@ -10,7 +10,7 @@ interface
 uses
   DRagLint.CLI.Common;
 
-/// <summary>drag-lint workspace index|status|add [--config PATH]: index each project of the workspace config into the shared DB, list its projects and file counts, or append a project entry.</summary>
+/// <summary>drag-lint workspace index|status|add [--config PATH]: index each project of the workspace config into its OWN project index (the database resolve-dbs names, by default &lt;project folder&gt;\_D-RAG\&lt;name&gt;.sqlite) and each scan_dir folder into the workspace's shared folder index; list the entries with the file count of each one's index; or append a project entry.</summary>
 /// <param name="AArgs">SubCommand index|status|add, --config, the project file for add.</param>
 /// <returns>0 on success, nonzero on a usage or I/O error.</returns>
 /// <exception cref="EJSONException"><!-- drag-lint:auto exc -->via DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile: Invalid JSON in workspace config: %s</exception>
@@ -108,13 +108,79 @@ uses
   System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.FormsMap,
   DRagLint.MenuTree, DRagLint.MenuTree.Dfm, DRagLint.MenuDrift, DRagLint.Workspace.Config,
-  DRagLint.Report.FormsReach;
+  DRagLint.Report.FormsReach, DRagLint.Index.Manifest;
+
+{ WORKSPACEIDX25 (2.5): the database a workspace entry is indexed into. A project
+  entry goes into its OWN index -- the one resolve-dbs names (the manifest section
+  that claims it, else <project folder>\_D-RAG\<name>.sqlite); a scan_dir entry goes
+  into the workspace's shared folder index. One index per project is the 2026-08-13
+  ruling, and `index` refuses a second project's closure (1.31.2) and a folder in a
+  project index, so routing every entry into the shared DB indexed the first entry
+  only. False, with the reason on stderr, when two manifest sections claim the project. }
+function WorkspaceEntryDb(const ASharedDb, AAbsPath: string; const AEntry: TWorkspaceProject; out ADb: string): Boolean;
+var
+  Manifest : TIndexManifest;
+  Claimants: TArray<string>;
+begin
+  ADb:= ASharedDb;
+  if AEntry.ScanDir then
+  begin
+    Exit(True);
+  end;
+  try
+    Manifest:= LoadManifestForProject(ExtractFilePath(ParamStr(0)), AAbsPath);
+  except
+    on E: Exception do
+    begin
+      Writeln(ErrOutput, 'workspace: no manifest read for ' + AAbsPath + ' (' + E.Message + '); using the _D-RAG default');
+      Manifest:= Default(TIndexManifest);
+    end;
+  end;
+  Result:= ResolveOwnProjectDb(Manifest, AAbsPath, ADb, Claimants) <> pdmAmbiguous;
+  if not Result then
+  begin
+    ReportAmbiguousProject('workspace', AAbsPath, Claimants);
+  end;
+end;
+
+{ Files of one workspace entry: every row of a project entry's own index, or the
+  rows under a scan_dir entry's folder in the shared index (LIKE wildcards of the
+  path escaped). -1 when the database does not exist yet. }
+function WorkspaceEntryFileCount(const ADb, AAbsPath: string; const AEntry: TWorkspaceProject): Integer;
+var
+  Conn: TFDConnection;
+  Q   : TFDQuery     ;
+begin
+  if not TFile.Exists(ADb) then Exit(-1);
+  Conn:= TFDConnection.Create(nil);
+  Q   := TFDQuery     .Create(nil);
+  try
+    ConnectReadOnly(Conn, ADb); { a reader: never FireDAC's Exclusive/Delete defaults }
+    Q.Connection:= Conn;
+    if AEntry.ScanDir then
+    begin
+      { '^' escapes because '\' is the path separator }
+      var Prefix: string:= IncludeTrailingPathDelimiter(AAbsPath).Replace('^', '^^').Replace('%', '^%').Replace('_', '^_');
+      Q.Sql.Text:= 'SELECT COUNT(*) AS cnt FROM files WHERE path LIKE :prefix ESCAPE ''^''';
+      Q.ParamByName('prefix').AsWideString:= Prefix + '%';
+    end
+    else
+    begin
+      Q.Sql.Text:= 'SELECT COUNT(*) AS cnt FROM files';
+    end;
+    Q.Open;
+    Result:= if Q.IsEmpty then 0 else Q.FieldByName('cnt').AsInteger;
+  finally
+    Q.Free;
+    Conn.Free;
+  end; // try
+end;
 
 // v0.34: drag-lint workspace index|status|add [--config PATH]
-// index: loads workspace config, indexes each project into the shared DB.
-// status: lists projects and file counts in the shared DB.
+// index: loads workspace config, indexes each project into its own index and each scan_dir folder into the shared DB.
+// status: lists the entries and the file count each holds in its index.
 // add <projfile>: appends a project entry and saves.
-function DoWorkspace(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@1557 -- REVIEWED 2026-11-22 SLZ-S02: too-many-exit-points measured 7 Exit statements (max 5), pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
+function DoWorkspace(const AArgs: TArgs): Integer;  // dl:ok too-many-exit-points@3ca7 -- REVIEWED 2026-12-23 WORKSPACEIDX25 (was @1557, SLZ-S02): 6 Exit statements (max 5), one per sub-verb / usage error, pre-existing shape; splitting it is a refactor of its own, out of scope for a lint pass (Q10 a)
 var
   CfgPath     : string                    ;
   Cfg         : TWorkspaceConfig          ;
@@ -185,10 +251,8 @@ var
   AbsProjPath : string       ;
   ProjectCount: Integer      ;
   SuccessCount: Integer      ;
-  Conn        : TFDConnection;
-  Q           : TFDQuery     ;
   FileCount   : Integer      ;
-  PathPrefix  : string       ;
+  EntryDb     : string       ;
 begin
   // --- Locate workspace config ---
   CfgPath:= AArgs.WorkspaceConfig;
@@ -238,33 +302,20 @@ begin
     Writeln(Format('SharedDB:  %s', [SharedDbPath]));
     Writeln(Format('Projects:  %d', [Length(Cfg.Projects)]));
     Writeln('');
-    if not TFile.Exists(SharedDbPath) then
+    for P in Cfg.Projects do
     begin
-      Writeln('(shared DB not yet created -- run "workspace index" first)');
-      for P in Cfg.Projects do Writeln(Format('  %s  [scan_dir=%s]', [P.Path, BoolToStr(P.ScanDir, True)]));
-      Exit(0);
-    end;
-    Conn:= TFDConnection.Create(nil);
-    Q   := TFDQuery     .Create(nil);
-    try
-      ConnectReadOnly(Conn, SharedDbPath); { a reader: never FireDAC's Exclusive/Delete defaults }
-      Q   .Connection := Conn;
-      for P in Cfg.Projects do
+      AbsProjPath:= TPath.GetFullPath( TPath.Combine(Cfg.RootDir, P.Path));
+      if not WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) then Continue;
+      FileCount:= WorkspaceEntryFileCount(EntryDb, AbsProjPath, P);  // dl:ok query-in-loop@0141 -- REVIEWED 2026-12-23 WORKSPACEIDX25: each entry is counted in its OWN database, so there is no one set to read
+      if FileCount < 0 then
       begin
-        AbsProjPath:= TPath.GetFullPath( TPath.Combine(Cfg.RootDir, P.Path));
-        PathPrefix:= IncludeTrailingPathDelimiter(AbsProjPath);
-        Q.Close;
-        Q.Sql.Text:= 'SELECT COUNT(*) AS cnt FROM files WHERE path LIKE :prefix';
-        Q.ParamByName('prefix').AsWideString:= PathPrefix + '%';
-        Q.Open;
-        FileCount:= 0;
-        if not Q.IsEmpty then FileCount:= Q.FieldByName('cnt').AsInteger;
-        Writeln(Format('  %-50s  %d file(s)', [P.Path, FileCount]));
+        Writeln(Format('  %-50s  not indexed yet (run "workspace index")  [%s]', [P.Path, EntryDb]));
+      end
+      else
+      begin
+        Writeln(Format('  %-50s  %d file(s)  [%s]', [P.Path, FileCount, EntryDb]));
       end;
-    finally
-      Q.Free;
-      Conn.Free;
-    end; // try
+    end;
     Exit(0);
   end; // if
 
@@ -296,7 +347,13 @@ begin
     Writeln('');
     Writeln(Format('[%s]', [P.Path]));
 
-    CmdLine:= if P.ScanDir then Format('"%s" index "%s" --db "%s"', [ExeName, AbsProjPath, SharedDbPath]) else Format('"%s" index --project "%s" --db "%s"', [ExeName, AbsProjPath, SharedDbPath]);
+    { the _D-RAG folder of a project's own index may not exist yet }
+    if not (WorkspaceEntryDb(SharedDbPath, AbsProjPath, P, EntryDb) and ForceDirectories(ExtractFileDir(EntryDb))) then
+    begin
+      Writeln(Format('WARNING: no index chosen or its folder not created for: %s', [P.Path]));
+      Continue;
+    end;
+    CmdLine:= if P.ScanDir then Format('"%s" index "%s" --db "%s"', [ExeName, AbsProjPath, EntryDb]) else Format('"%s" index --project "%s" --db "%s"', [ExeName, AbsProjPath, EntryDb]);
 
     Writeln(CmdLine);
     CreatePipes;
@@ -316,7 +373,7 @@ begin
   end; // for
 
   Writeln('');
-  Writeln(Format('Done: %d/%d projects indexed into %s', [SuccessCount, ProjectCount, SharedDbPath]));
+  Writeln(Format('Done: %d/%d projects indexed (each project into its own index, scan_dir folders into %s)', [SuccessCount, ProjectCount, SharedDbPath]));
 
   Result:= if SuccessCount = ProjectCount then 0 else 1;
 end; // begin

@@ -41400,7 +41400,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "0.6.0-alpha",
-      "summary": "Indexes every project registered in a .drag-lint-workspace.json workspace config in one pass",
+      "summary": "Indexes every project of a .drag-lint-workspace.json config in one pass: each project into its own index, scan_dir folders into the workspace index",
       "intro": "Read this when you want to (re)build the indexes of every project in a workspace in one pass instead of one project at a time.",
       "wikiPage": "workspace-index",
       "surfaces": [
@@ -41433,9 +41433,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "db4afd0474ece949eb777c51d0aab98f32d10c14e86170c52addee3e779ae69d"
       }
     },
@@ -41447,7 +41447,7 @@
       "status": "shipped",
       "since": "0.6.0-alpha",
       "summary": "Reports the status of every project registered in a .drag-lint-workspace.json workspace config",
-      "intro": "Read this when you want to see at a glance how many files of each workspace project are in the shared index; a project with 0 files is not indexed yet.",
+      "intro": "Read this when you want to see at a glance how many files each workspace entry holds in its index (a project in its own index, a scan_dir folder in the workspace folder index); an entry whose index does not exist yet says not indexed yet.",
       "wikiPage": "workspace-status",
       "surfaces": [
         {
@@ -41478,9 +41478,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "914757e99e0decf7ce7bc9436a79c93311547616431328c67f81998aa295eb99"
       }
     },

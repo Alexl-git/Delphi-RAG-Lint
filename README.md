@@ -1737,7 +1737,7 @@ drag-lint.exe
   |     +-- Lint (rule runner over .scm files)
   |     +-- Refactor (rename, doc stubs, test stubs, YADF format)
   |     +-- Compiler diagnostics (msbuild integration)
-  |     +-- Workspace (multi-project shared DB)
+  |     +-- Workspace (one index per project + a shared folder index)
   |
   +-- LSP server (DRagLint.LSP.Server) -- stdio JSON-RPC
   |
