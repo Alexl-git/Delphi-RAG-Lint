@@ -93,12 +93,9 @@ tests/autotest/run_v167_PIPEMOD_host.ps1	weekly	rule slow: 31.1 s >= 20 s	31.1
 tests/autotest/run_v168_STORE2_golden.ps1	weekly	rule slow: 108.4 s >= 20 s	108.4
 tests/autotest/run_verify_index_guard.ps1	release	default: fast (6.6 s)	6.6
 tests/autotest/run_vscode_extension_installed_guard.ps1	release	default: fast (3.4 s)	3.4
-tests/callresolve/run_library_cast_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	6.3
-tests/callresolve/run_library_generic_receiver_bind.ps1	weekly	rule realdb: needs a real project or library DB	3.4
 tests/dltester/run_dltester.ps1	release	override: PINNED release (budget 60 min, owner 2026-12-08): the Delphi twins: -SkipVerified drops ~1000 runners from the release run BECAUSE this runner covers them; weekly would leave them unrun at release	2400.7
 tests/fieldrepo/fixtures/lookupsrc/tier3-orm3/tests/run_tests.ps1	release	default: fast (0.7 s)	0.7
 tests/flowengine/run_flowengine_tests.ps1	release	default: fast (1.9 s)	1.9
-tests/lsp/run_lsp_codeaction_endtoend.ps1	release	default: fast (3.4 s)	3.4
 tests/pipemod/firebird/run_fb_regen_profile.ps1	weekly	rule slow: 174.1 s >= 20 s	174.1
 tests/pipemod/fixtures/paradox/run_pipemod_paradox.ps1	weekly	rule slow: 600.1 s >= 20 s	600.1
 tests/plugin/run_cli_async.ps1	weekly	rule slow: 25.7 s >= 20 s	25.7
@@ -110,7 +107,6 @@ tests/plugin/run_unsaved_policy.ps1	release	default: fast (1.4 s)	1.4
 tests/plugin/run_update_check.ps1	release	default: fast (1.7 s)	1.7
 tests/plugin/run_v154_TTDIALOG.ps1	release	default: fast (6.2 s)	6.2
 tests/plugin/run_v160_chartframe.ps1	release	default: fast (5.2 s)	5.2
-tests/refactor/run_enum_helper.ps1	weekly	rule slow: 31.8 s >= 20 s	31.8
 tests/run_doctests_v021.ps1	release	override: PINNED release (owner 2026-12-08): the DocInsight doctests must gate a release whatever their time (619 s measured)	619.3
 tests/run_legacy_cli_fixtures.ps1	weekly	rule slow: 76.7 s >= 20 s	76.7
 tests/vscode/run_pascal_grammar_and_theme.ps1	weekly	rule node: runs node	1.3

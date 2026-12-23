@@ -1,0 +1,2 @@
+# textindex__fts5_spike	helper script (not run_*.ps1); one verdict
+fts5_spike: --selftest-fts5 exits 0 (FTS5 + trigram available)	static+runtime	1

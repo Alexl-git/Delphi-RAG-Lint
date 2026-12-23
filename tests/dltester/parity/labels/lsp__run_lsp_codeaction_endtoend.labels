@@ -1,0 +1,5 @@
+# lsp__run_lsp_codeaction_endtoend	static+runtime labels; seed log: PS25-14 runner run on the private engine
+E1 the server answers an LSP initialize handshake	static+runtime	1
+E2 it advertises codeActionProvider	static+runtime	1
+E3 a drag-lint diagnostic yields a CodeAction with a WorkspaceEdit	static+runtime	1
+E4 a diagnostic from another source yields NO action	static+runtime	1

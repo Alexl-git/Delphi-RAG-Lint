@@ -1,0 +1,6 @@
+# callresolve__run_library_generic_receiver_bind	static+runtime labels; seed log: PS25-14 runner run on the private engine
+V the fixture index was built	static+runtime	1
+G4  FDict.Add: System.Generics.Collections.TDictionary.Add (positive control)	static+runtime	1
+G1  FBinders.Add (field TList<TBinder>): System.Generics.Collections.TList.Add	static+runtime	1
+G1  receiver_type_text stays the leaf TList	static+runtime	1
+G2  LBinders.Add (local TList<TBinder>): System.Generics.Collections.TList.Add	static+runtime	1

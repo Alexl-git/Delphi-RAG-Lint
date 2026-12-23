@@ -112,8 +112,7 @@ are never executed by the driver:
 | `tests/autotest/_manifest_common.ps1` | dot-sourced prologue (`Check`, exe path) for the manifest runners |
 | `tests/lint-store/enclosing-attribution/verify.ps1` | standalone probe for `refs.enclosing_symbol_id` attribution (v0.82 T1) |
 | `tests/preprocess/lib/oracle.ps1` | helper that shells out to the Node preprocessor oracle; dot-sourced by the preprocess runners (Node is a **test-only** dependency -- the shipped exe never calls it) |
-| `tests/textindex/fts5_spike.ps1` | design spike -- probes `--selftest-fts5` |
-| `tests/textindex/schema_v10.ps1` | design spike -- probes `--selftest-schema` for the v10 string tables |
+| `tests/textindex/` | the string / caption fixtures of the text index (`messages.pas`, `captions.dfm`, `MSexceptions.sql`); the two design-spike scripts (`--selftest-fts5`, `--selftest-schema`) are retired into the DLTester twin DLT.Ps2514.TextIndex |
 
 Miscounting `_manifest_common.ps1` as a runner is what produced three separate
 runner-count disagreements during Phase 3. It is a helper.

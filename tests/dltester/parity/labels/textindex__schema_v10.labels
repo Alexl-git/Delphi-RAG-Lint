@@ -1,0 +1,4 @@
+# textindex__schema_v10	helper script (not run_*.ps1); one verdict per table
+schema_v10: table string_literals exists	static+runtime	1
+schema_v10: table string_fts exists	static+runtime	1
+schema_v10: table string_fts_tri exists	static+runtime	1

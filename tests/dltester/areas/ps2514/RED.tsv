@@ -1,0 +1,6 @@
+# The mutated runs: a stub engine (stub-engine.exe copied as drag-lint.exe: prints FATAL: stub engine, exits 3 for every verb) via DLTESTER_ENGINE_EXE / the runner -Exe, and a library file that is a project DB (no external targets) via DL_PS2514_LIBRARY_DB / -LibraryDb. The tree is never mutated.
+TDLPs2514CastBindTest.TPs2514CastBindCheck	library = a project DB without external targets (the YADF mechanism)	5 of 7 failed (E1 E2 E3 P1 N1); runner: the same 5 [FAIL] lines + FAIL, exit 1
+TDLPs2514GenericBindTest.TPs2514GenericBindCheck	library = a project DB without external targets	3 of 5 failed (G4 G1 G2); runner: the same 3 [FAIL] lines (V and G1 receiver_type_text stay PASS in both), exit 1
+TDLPs2514LspCodeActionTest.TPs2514LspCodeActionCheck	engine replaced by the stub (exits 3, no LSP)	4 of 4 failed (E1..E4, E4 is the negative control); runner: Flush on the closed pipe, exit 1
+TDLPs2514TextIndexTest.TPs2514TextIndexCheck	engine replaced by the stub	4 of 4 failed; runner scripts: fts5_spike FTS5/trigram NOT available, schema_v10 missing table string_literals, exit 1
+TDLPs2514EnumHelperCompileTest.TPs2514EnumHelperCompileCheck	engine replaced by the stub (nothing is applied, the units stay uncompiled-by-helper)	8 of 15 failed (the 4 RoundTrip*.dpr compiles and the 4 asserter exits; the unchanged units still compile); runner: FAIL: index simple.pas, exit 1
