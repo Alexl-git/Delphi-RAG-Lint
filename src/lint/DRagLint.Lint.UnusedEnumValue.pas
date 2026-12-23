@@ -111,6 +111,9 @@ const
   ROUTINE_KINDS: array[0..1] of string = ('procedure', 'function');
   KIND_PARAM = 'param';
   DIRECTIVE_EXTERNAL = 'external';
+  SET_OF_WORDS = 'set of ';
+  { UNUSEDENUMFN25: the symbol kinds whose signature can spell `array[TEnum] of X` / `set of TEnum` }
+  CONTAINER_KINDS: array[0..4] of string = ('type', 'const', 'var', 'field', 'local_var');
 
 { True when AWord appears in AText as a whole word (letters, digits and _ bound a word). }
 function ContainsWord(const AText, AWord: string): Boolean;
@@ -125,6 +128,20 @@ begin
     P:= Pos(AWord, AText, P + 1);
   end;
   Result:= False;
+end;
+
+{ UNUSEDENUMFN25: True when ASignature (lower case) indexes an array by the enum (`array[TKind] of X`) or is a `set of` it. }
+function IsOrdinalContainer(const ASignature, AEnumLc: string): Boolean;
+begin
+  var P: Integer:= Pos('array[', ASignature);
+  if P > 0 then
+  begin
+    var Q: Integer:= Pos(']', ASignature, P);
+    if (Q > P) and ContainsWord(Copy(ASignature, P, Q - P), AEnumLc) then Exit(True);
+  end;
+  P:= Pos(SET_OF_WORDS, ASignature);
+  var Tail: string:= Copy(ASignature, P + Length(SET_OF_WORDS), MaxInt);
+  Result:= (P > 0) and (Copy(Tail, 1, Length(AEnumLc)) = AEnumLc) and ContainsWord(Tail, AEnumLc);
 end;
 
 function DeclaredTypeName(const ASignature: string): string;
@@ -185,7 +202,9 @@ var
         Inc(LineEnd);
       var HasImplicitName: Boolean:= False;
       for var I:= LineStart to LineEnd do
-        if Implicits.ContainsKey(LowerCase(Refs[I].NameText)) then HasImplicitName:= True;
+        { UNUSEDENUMFN25: only a CALL-shaped ref (Ord(X), Integer(X), Low(T)) is an implicit use; the type word in a
+          signature, `function F(K: TKind): Integer`, is a type_use ref }
+        if SameText(Refs[I].Kind, REF_CALL) and Implicits.ContainsKey(LowerCase(Refs[I].NameText)) then HasImplicitName:= True;
       for var I:= LineStart to LineEnd do
       begin
         var R: TReference:= Refs[I];
@@ -277,6 +296,11 @@ begin
     finally
       ExternalIds.Free;
     end;
+    { UNUSEDENUMFN25: `array[TEnum] of X` / `set of TEnum` index or hold the enum by ordinal }
+    for var CK: string in CONTAINER_KINDS do
+      for var S: TSymbol in AStore.FindSymbolsByKind(CK, False, MaxInt) do
+        for var EnumPair in EnumByName do
+          if (EnumPair.Value > 0) and IsOrdinalContainer(LowerCase(S.Signature), EnumPair.Key) then Implicit.AddOrSetValue(EnumPair.Value, True);
     for var N in IMPLICIT_USE do Implicits.AddOrSetValue(N, True);
     for var Fi in AStore.GetAllFileIds do ScanFile(Fi);
 

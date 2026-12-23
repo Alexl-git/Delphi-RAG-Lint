@@ -440,6 +440,7 @@ uses
   DLT.Area.V230ifdefpkg23 in 'areas\v230ifdefpkg23\DLT.Area.V230ifdefpkg23.pas',
   DLT.Area.V250fpfix2510 in 'areas\v250fpfix2510\DLT.Area.V250fpfix2510.pas',
   DLT.Area.V250fpfix2510b in 'areas\v250fpfix2510b\DLT.Area.V250fpfix2510b.pas',
+  DLT.Area.V250unusedenumfn25 in 'areas\v250unusedenumfn25\DLT.Area.V250unusedenumfn25.pas',
   DLT.Area.V210testread in 'areas\v210testread\DLT.Area.V210testread.pas',
   DLT.Area.V210testverb in 'areas\v210testverb\DLT.Area.V210testverb.pas',
   DLT.Area.V210covlines in 'areas\v210covlines\DLT.Area.V210covlines.pas',
