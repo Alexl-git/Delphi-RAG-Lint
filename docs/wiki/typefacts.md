@@ -9,6 +9,7 @@ come in later slices. Status experimental: the verb, its counts and the sidecar 
 ```
 drag-lint typefacts --project <x.dproj|x.dpr> --db <db>                 # ask the doubtful sites, store the facts
 drag-lint typefacts --project <x.dproj> --db <db> --dry-run              # list the sites, start nothing
+drag-lint typefacts --project <x.dproj> --db <db> --sites chains            # opt-in: also the chains the index typed but could not bind
 drag-lint typefacts --project <x.dproj> --db <db> --sites all --max-sites 2000   # measurement only
 drag-lint typefacts --project <x.dproj> --db <db> --sites-file <list.txt>   # ask exactly the listed sites
 ```
@@ -24,7 +25,7 @@ row, no call edge and no member access in the index. Any receiver type text excl
 description the DL resolver keeps for a chain it could not type (`TDictionary.Items[].Next`, `TPair.Value`), and a
 call with no receiver (a bare name in a `with` body) is not chosen either: such sites are asked by `--sites all` or a
 `--sites-file` list (2.3 LSPEDGE23 measured it: on a 9-call demo the default asked 1 site, none of the 5 the DL
-resolver left name-only). `--sites rules` adds the positions the typed rules read (below):
+resolver left name-only). No class asks the `GetEnumerator` / `MoveNext` / `Current` references a `for ... in` loop synthesizes at the collection (2.4: there is no identifier there to hover, and `--sites-file` refuses the same positions). `--sites chains` (2.4, opt-in) adds to the doubtful sites the chains the index DID type but could not bind (a receiver type, no symbol, external target, call edge or member access), without `inherited` calls: record and type helper methods, class-of constructors, members of library records (measured on a 600-unit application: +72 sites, 58 new correct answers, 7 wrong `TBytes.Create` answers that the lsp-edges owner screen refuses, see [lsp-edges](lsp-edges)). A `--sites-file` run reports `"sitesClass": "file"` in `--json`. `--sites rules` adds the positions the typed rules read (below):
 the last name of every `with` target, of the operand of every `TName(x)` shaped cast and of both sides of a `:=` that is not a
 bare local. It also takes the places the typed schema rules judge (2.2): a `FieldByName` / `FindField` in a `with` body and a variable that is read through an `As<Type>` accessor after being assigned from one -- the same collector the rules use, so a site is asked exactly where it is judged (see `nullable-read-as-value`). `--sites all` takes every name reference of the project units and exists to measure DelphiLSP, not for daily use.
 

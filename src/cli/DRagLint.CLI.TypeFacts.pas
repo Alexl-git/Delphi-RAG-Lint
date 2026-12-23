@@ -60,8 +60,11 @@ type
   /// <summary>Which sites a run asks.</summary>
   /// <remarks>tsDoubtful = the index's untyped receivers in project code (spec 3.2 item 1); tsAll = every name ref of
   /// project code (measurement only); tsRules = tsDoubtful plus the positions the typed rules read (2.2 LSPS4, spec 3.2
-  /// items 2 to 4: with-targets, cast operands, the sides of an assignment), found in the parse tree of each member unit.</remarks>
-  TTypeFactsSites = (tsDoubtful, tsAll, tsRules);
+  /// items 2 to 4: with-targets, cast operands, the sides of an assignment), found in the parse tree of each member unit;
+  /// tsChains (2.4 LSPCHAINS24, opt-in) = tsDoubtful plus the member chains the index typed but could not bind (a
+  /// receiver type, no symbol / external target / call edge / member access), minus inherited calls. No class asks
+  /// the GetEnumerator / MoveNext / Current refs a for-in loop synthesizes (no identifier there to hover).</remarks>
+  TTypeFactsSites = (tsDoubtful, tsAll, tsRules, tsChains);
 
   /// <summary>Options of one typefacts run; 0 / '' selects the default.</summary>
   TTypeFactsOptions = record
@@ -139,7 +142,8 @@ const
   DEFAULT_HANDSHAKE_MS = 60000;
   MAX_TIMEOUTS_IN_ROW = 3;
   MS_PER_S = 1000;
-  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all', 'rules');
+  SITE_NAMES: array[TTypeFactsSites] of string = ('doubtful', 'all', 'rules', 'chains');
+  SITES_FILE_NAME = 'file';   { sitesClass of a --sites-file run }
   STATE_COMPLETE = 'COMPLETE';
   STATE_INCOMPLETE = 'INCOMPLETE';
   STATE_NOT_CHECKED = 'NOT CHECKED';
@@ -170,14 +174,21 @@ begin
       'FROM refs r JOIN files f ON f.id = r.file_id ' +
       'WHERE r.inc_variant = 0 AND r.kind IN (''call'',''read'',''write'',''member-access'',''type_use'') ' +
       'GROUP BY f.path, r.start_line, r.start_col ORDER BY f.path, r.start_line, r.start_col');
+  { tsChains drops the "the index typed the receiver" terms of the HAVING, so it is tsDoubtful plus the typed-unbound
+    chains; inherited (DelphiLSP has no identifier to hover there) is left out of it. }
   Result:=
     'SELECT f.path AS path, r.start_line AS line, r.start_col AS col, r.name_text AS name ' +
     'FROM refs r JOIN files f ON f.id = r.file_id ' +
     'LEFT JOIN ref_receivers x ON x.ref_id = r.id ' +
     'WHERE r.inc_variant = 0 AND r.kind IN (''call'',''member-access'') AND COALESCE(r.receiver_text, '''') <> '''' ' +
+    (if pSites = tsChains then 'AND r.receiver_text <> ''inherited'' ' else '') +
+    'AND NOT (r.name_text IN (''GetEnumerator'',''MoveNext'',''Current'') AND EXISTS (SELECT 1 FROM refs g ' +
+    'WHERE g.file_id = r.file_id AND g.start_line = r.start_line AND g.start_col = r.start_col AND g.kind = ''call'' ' +
+    'AND g.name_text = ''MoveNext'')) ' +
     'GROUP BY r.file_id, r.start_line, r.start_col, r.name_text ' +
-    'HAVING MAX(r.symbol_id IS NOT NULL OR r.external_target IS NOT NULL OR COALESCE(r.receiver_type_text, '''') <> '''' ' +
-    'OR EXISTS (SELECT 1 FROM ref_types t WHERE t.ref_id = x.receiver_ref_id) ' +
+    'HAVING MAX(r.symbol_id IS NOT NULL OR r.external_target IS NOT NULL ' +
+    (if pSites = tsChains then '' else 'OR COALESCE(r.receiver_type_text, '''') <> '''' ' +
+    'OR EXISTS (SELECT 1 FROM ref_types t WHERE t.ref_id = x.receiver_ref_id) ') +
     'OR EXISTS (SELECT 1 FROM call_edges ce WHERE ce.ref_id = r.id) ' +
     'OR EXISTS (SELECT 1 FROM member_accesses ma WHERE ma.ref_id = r.id)) = 0 ' +
     'ORDER BY f.path, r.start_line, r.start_col';
@@ -802,7 +813,7 @@ begin
   try
     Doc.AddPair('verb', 'typefacts');
     Doc.AddPair('state', pState);
-    Doc.AddPair('sitesClass', SITE_NAMES[pOpts.Sites]);
+    Doc.AddPair('sitesClass', if pOpts.SitesFile <> '' then SITES_FILE_NAME else SITE_NAMES[pOpts.Sites]);
     Doc.AddPair('facts', pOpts.FactsPath);
     Doc.AddPair('delphiLsp', pExe);
     for var P in [TPair<string, Integer>.Create('sites', pCounts.Sites), TPair<string, Integer>.Create('asked', pCounts.Asked),
@@ -948,7 +959,8 @@ begin
       if SameText(Text, 'all') then Opts.Sites:= tsAll
       else if SameText(Text, 'rules') then Opts.Sites:= tsRules
       else if SameText(Text, 'doubtful') then Opts.Sites:= tsDoubtful
-      else raise ETypeFactsUsage.Create('--sites takes doubtful, rules or all, got: ' + Text);
+      else if SameText(Text, 'chains') then Opts.Sites:= tsChains  // dl:ok missing-begin-end@99b0 -- REVIEWED 2026-12-22 LSPCHAINS24: one arm of the verb's single-statement else-if value chain; one bracketed arm alone would break the chain's shape
+      else raise ETypeFactsUsage.Create('--sites takes doubtful, chains, rules or all, got: ' + Text);
     end;
   except
     on E: ETypeFactsUsage do Exit(Fail('usage', E.Message, EXIT_NOT_CHECKED));
