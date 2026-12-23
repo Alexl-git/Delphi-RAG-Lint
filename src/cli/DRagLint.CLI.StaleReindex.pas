@@ -1,0 +1,219 @@
+unit DRagLint.CLI.StaleReindex;
+
+/// <summary>2.4 STALEREIDX24 (owner ruling, RAWBYTESAV24 Q1): before lint / lint-all reads a PROJECT index whose
+/// indexed files changed on disk, an incremental `index --project` refreshes it, so the run lints the code as it is
+/// and not as it was. `--no-reindex` opts out (frozen copies, measurements) and keeps the 2.3 behaviour. Either way one
+/// stderr line `drag-lint: notice: stale-index -- ...` says what happened, and a --json run carries the same fact as a
+/// note row (rule "stale-index"; a notice, never a finding: no --fail-on, no baseline, no exit code).</summary>
+/// <remarks>Only a project index (scan_type project) whose project file is known (--project, or the one project
+/// source the index holds) and whose file can be written is refreshed; a library or folder index, an unknown project
+/// or a read-only file is only reported. The refresh is a CHILD engine (DRagLint.CLI.Common.ReindexOwnerProject), so
+/// its progress never reaches this run's stdout. The MCP server and the LSP lint in-process and never come here:
+/// they only report. Not thread-safe: one CLI run at a time, like the rest of the CLI's run state.</remarks>
+
+interface
+
+uses
+  System.SysUtils,
+  System.JSON,
+  DRagLint.CLI.Common,
+  DRagLint.Core.Notices; // dl:unit DRagLint.Core.Notices accepted
+
+const
+  /// <summary>Rule id of the stale-index note row and of the stderr notice.</summary>
+  STALE_INDEX_NOTICE = NOTICE_STALE_INDEX;
+
+type
+  /// <summary>One lint verb run (DoLintAttributed, RunLintAll).</summary>
+  TStaleLintRun = reference to function(const pArgs: TArgs): Integer;
+
+/// <summary>Runs one lint verb, refreshing a stale project index first unless --no-reindex.</summary>
+/// <param name="pArgs">The verb's arguments: DbPath (else, with --project, the manifest's project index), ProjectPath,
+/// NoReindex, Fix, LibraryDbs.</param>
+/// <param name="pVerb">'lint' or 'lint-all'; named in a failure line.</param>
+/// <param name="pRun">The verb itself.</param>
+/// <returns>pRun's exit code; the refresh never changes it.</returns>
+/// <remarks>A --fix run is not refreshed (its paths handle a stale file themselves). A failed child index is reported
+/// and the run lints the index as it is. The outcome is visible to StaleIndexNoteRows until pRun returns.</remarks>
+function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun: TStaleLintRun): Integer;
+
+/// <summary>The note rows of the current run's stale-index outcome, for the --json findings document.</summary>
+/// <returns>One new row when the index was stale (the caller owns it), else an empty array.</returns>
+function StaleIndexNoteRows: TArray<TJSONObject>;
+
+implementation
+
+uses
+  System.Classes,
+  System.IOUtils,
+  DRagLint.Core.Interfaces,
+  DRagLint.Storage.SQLite,
+  DRagLint.Index.Freshness,
+  DRagLint.CLI.ConfigAnchor,
+  DRagLint.CLI.ConsumerDbs;
+
+type
+  /// <summary>What the pre-lint freshness step found and did for one run.</summary>
+  TStaleReindexOutcome = record
+    /// <summary>True when the project index had indexed files changed on disk at the start of the run.</summary>
+    Stale    : Boolean;
+    /// <summary>True when the child incremental index exited 0.</summary>
+    Reindexed: Boolean;
+    /// <summary>The project index.</summary>
+    Db       : string;
+    /// <summary>The project file the refresh used ('' when none is known).</summary>
+    Project  : string;
+    /// <summary>Indexed files whose mtime differed.</summary>
+    Changed  : Integer;
+    /// <summary>Indexed files compared.</summary>
+    Checked  : Integer;
+    /// <summary>Why the index was NOT refreshed ('--no-reindex', 'the index file is read-only', ...); '' when it was.</summary>
+    Reason   : string;
+    /// <summary>Wall time of the child index, ms.</summary>
+    Ms       : Int64;
+  end;
+
+var
+  { The outcome of the lint run in progress; Default = nothing to say. }
+  GOutcome: TStaleReindexOutcome;
+
+{ The stderr notice of an outcome: '' when it is not stale. }
+function StaleIndexNoticeLine(const pOutcome: TStaleReindexOutcome): string;
+begin
+  if not pOutcome.Stale then Exit('');
+  Result:= Format('drag-lint: notice: %s -- %d of %d indexed file(s) had changed since the index was built; ',
+    [STALE_INDEX_NOTICE, pOutcome.Changed, pOutcome.Checked]);
+  if pOutcome.Reindexed then
+  begin
+    Result:= Result + Format('reindexed incrementally before linting (index --project "%s" --db "%s", %d ms). ' +
+      '--no-reindex lints the index as it is.', [pOutcome.Project, pOutcome.Db, pOutcome.Ms]);
+  end
+  else
+  begin
+    Result:= Result + Format('NOT reindexed (%s): findings may describe the code as it was.', [pOutcome.Reason]);
+  end;
+end;
+
+{ The project index this run reads: --db, else (with --project) the first project index the manifest selects. }
+function ProjectIndexOf(const pArgs: TArgs): string;
+begin
+  Result:= pArgs.DbPath;
+  if (Result <> '') or (pArgs.ProjectPath = '') then Exit;
+  var LibDb: string;
+  SplitConsumerDbs(pArgs, ResolveConsumerDbs(pArgs), Result, LibDb);
+end;
+
+{ True when pDb can be opened for writing; else pWhy says why. Opens and closes the file once, writing nothing. }
+function IndexWritable(const pDb: string; out pWhy: string): Boolean;
+begin
+  pWhy:= '';
+  {$WARN SYMBOL_PLATFORM OFF} { the engine is Windows-only; the read-only attribute is what a frozen copy carries }
+  if (FileGetAttr(pDb) and faReadOnly) <> 0 then
+  {$WARN SYMBOL_PLATFORM ON}
+  begin
+    pWhy:= 'the index file is read-only';
+    Exit(False);
+  end;
+  try
+    TFileStream.Create(pDb, fmOpenReadWrite or fmShareDenyNone).Free;
+    Result:= True;
+  except
+    on E: EFOpenError do
+    begin
+      pWhy:= 'the index file cannot be opened for writing: ' + E.Message;
+      Result:= False;
+    end;
+  end;
+end;
+
+{ The freshness of a project index, or Stale = False for any other index (or one that cannot be read), with the project
+  file of a refresh: a --project that exists, else the one project source the index holds. Opened without the
+  freshness notes of OpenReadOnlyStore (they would advise a refresh this step is about to make). The store is released
+  before return, so a child index never meets this run's read handle. }
+function ProbeProjectIndex(const pDb, pProject: string): TStaleReindexOutcome;
+begin
+  Result:= Default(TStaleReindexOutcome);
+  Result.Db:= pDb;
+  if (pDb = '') or not TFile.Exists(pDb) then Exit;
+  var Why: string;
+  var Store: ISymbolStore:= TSQLiteSymbolStore.OpenReadable(pDb, Why);
+  if not Assigned(Store) then Exit;
+  if not SameText(Store.GetMetaValue(SCAN_TYPE_KEY), SCAN_TYPE_PROJECT) then Exit;
+  var Rep: TFreshnessReport:= ProbeIndexFreshness(Store, 1);
+  Result.Stale  := Rep.Verdict = fvStale;
+  Result.Changed:= Rep.Changed;
+  Result.Checked:= Rep.Checked;
+  if Result.Stale then
+  begin
+    Result.Project:= if TFile.Exists(pProject) then pProject else ProjectFileOfStore(Store);
+  end;
+end;
+
+{ Decides and, when it may, refreshes; prints the notice. }
+function RefreshStaleIndex(const pArgs: TArgs; const pVerb: string): TStaleReindexOutcome;
+begin
+  Result:= ProbeProjectIndex(ProjectIndexOf(pArgs), pArgs.ProjectPath);
+  if not Result.Stale then Exit;
+  var Why: string;
+  if pArgs.NoReindex then
+  begin
+    Result.Reason:= '--no-reindex';
+  end
+  else if Result.Project = '' then
+  begin
+    Result.Reason:= 'no project file is known for this index; pass --project <file.dproj>';
+  end
+  else if IndexWritable(Result.Db, Why) then
+  begin
+    var Started: UInt64:= TThread.GetTickCount64;
+    Result.Reindexed:= ReindexOwnerProject(Result.Project, Result.Db, pVerb, pArgs.LibraryDbs);
+    Result.Ms:= TThread.GetTickCount64 - Started;
+    if not Result.Reindexed then
+    begin
+      Result.Reason:= 'the incremental index failed, see the line above';
+    end;
+  end
+  else
+  begin
+    Result.Reason:= Why;
+  end;
+  Writeln(ErrOutput, StaleIndexNoticeLine(Result));
+end;
+
+function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun: TStaleLintRun): Integer;
+begin
+  GOutcome:= Default(TStaleReindexOutcome);
+  if not pArgs.Fix then
+  begin
+    GOutcome:= RefreshStaleIndex(pArgs, pVerb);
+  end;
+  try
+    Result:= pRun(pArgs);
+  finally
+    GOutcome:= Default(TStaleReindexOutcome);
+  end;
+end;
+
+function StaleIndexNoteRows: TArray<TJSONObject>;
+begin
+  Result:= nil;
+  if not GOutcome.Stale then Exit;
+  var Row: TJSONObject:= TJSONObject.Create; // dl:ok object-leak@8226 -- REVIEWED 2026-12-22 STALEREIDX24: returned to the caller, which owns it (the JSON array it is added to frees it)
+  Row.AddPair('rule', STALE_INDEX_NOTICE);
+  Row.AddPair('severity', 'info');
+  Row.AddPair('file_path', GOutcome.Db);
+  for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do
+  begin
+    Row.AddPair(Key, TJSONNumber.Create(0));
+  end;
+  Row.AddPair('message', StaleIndexNoticeLine(GOutcome).Substring(Length('drag-lint: notice: ')));
+  Row.AddPair('reindexed', TJSONBool.Create(GOutcome.Reindexed));
+  Row.AddPair('changed', TJSONNumber.Create(GOutcome.Changed));
+  Row.AddPair('checked', TJSONNumber.Create(GOutcome.Checked));
+  Row.AddPair('project', GOutcome.Project);
+  Row.AddPair('reason', GOutcome.Reason);
+  Row.AddPair('reindex_ms', TJSONNumber.Create(GOutcome.Ms));
+  Result:= [Row];
+end;
+
+end.

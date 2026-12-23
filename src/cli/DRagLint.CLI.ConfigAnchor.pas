@@ -8,6 +8,9 @@ unit DRagLint.CLI.ConfigAnchor;
 
 interface
 
+uses
+  DRagLint.Core.Interfaces;
+
 /// <summary>The index that anchors a run no file names.</summary>
 /// <param name="pDbPath">--db value, or ''.</param>
 /// <param name="pFile">The file the run is about (any of its names), or ''.</param>
@@ -72,6 +75,13 @@ function ConfigPathOr(const pPath, pProject, pDbPath: string): string;
 /// </remarks>
 function IndexedProjectFile(const pDbPath: string): string;
 
+/// <summary>2.4 STALEREIDX24: the project source file (.dpr / .dpk / .lpr) an OPEN index was built from -- without the
+/// freshness notes an open by path prints, so a caller can decide on a refresh before any note is said.</summary>
+/// <param name="pStore">An open index; nil answers ''.</param>
+/// <returns>The file, or '' when the index has no project tag, names no single project file, or that file is not on
+/// this machine (the same answer as IndexedProjectFile).</returns>
+function ProjectFileOfStore(const pStore: ISymbolStore): string;
+
 /// <summary>The nearest drag-lint-lint.json at or above an anchor (in each folder, then in its
 /// _D-RAG).</summary>
 /// <param name="pAnchor">A file or a folder; '/' is read as '\'; '' answers ''.</param>
@@ -117,7 +127,6 @@ uses
   System.SysUtils
   , System.StrUtils
   , System.IOUtils
-  , DRagLint.Core.Interfaces
   , DRagLint.Index.Manifest
   , DRagLint.Project.Coherence // dl:unit DRagLint.Project.Coherence accepted -- PROJECT_TAG_KEY is the key the coherence check reads; the anchor must use the same name, so it travels with that unit
   , DRagLint.Project.Settings
@@ -144,6 +153,19 @@ begin
     if not SameText(SanitizeProjectTag(TPath.GetFileNameWithoutExtension(FileName)), pTag) then Continue;
     if (Result <> '') and not SameText(ExtractFilePath(Result), ExtractFilePath(FileName)) then Exit('');
     Result:= FileName;
+  end;
+end;
+
+function ProjectFileOfStore(const pStore: ISymbolStore): string;
+begin
+  Result:= '';
+  if not Assigned(pStore) then Exit;
+  var Tag: string:= Trim(pStore.GetMetaValue(PROJECT_TAG_KEY));
+  if Tag = '' then Exit;
+  Result:= FindProjectFile(pStore, Tag);
+  if not TFile.Exists(Result) then
+  begin
+    Result:= '';
   end;
 end;
 

@@ -58,6 +58,10 @@ type
     /// <summary>Every notice row of the notices file carries "kind":"notice" and a rule from the registry; a finding row never
     /// carries a kind (the finding shape is unchanged).</summary>
     [Test] procedure N7_KindFieldOnlyOnNotices;
+    /// <summary>The rules --json catalog marks a run notice with notice true and every finding rule with notice false (2.4 META24B).</summary>
+    [Test] procedure N8_RulesJsonCarriesNoticeFlag;
+    /// <summary>The stale-index outcome of lint-all is a notice: in the notices file with kind notice, not in the findings array (2.4 META24B).</summary>
+    [Test] procedure N9_StaleIndexIsANotice;
     /// <summary>circular-uses: a plain cycle and a cycle whose uses line sits in an include file both give a message that
     /// starts "Circular unit dependency among" and names both units; no message of the rule is a source line.</summary>
     [Test] procedure M1_CircularUsesMessageNamesTheCycle;
@@ -80,6 +84,7 @@ const
   NOTICES = 'notices.json';
   BUDGET_CFG = '{ "rule_time_budget_ms": 1 }';
   GEN_CALLS = 1500;
+  STALE_SHIFT_S = 30; { seconds the edited unit's mtime moves on, so the index reads stale }
   CYCLE_PREFIX = 'Circular unit dependency among';
   THRESHOLD_CFG = '{ "thresholds": { "instability": 50 } }';
   SHOWN = 600;
@@ -200,7 +205,10 @@ begin
   FFx.Put('CycleUses.inc', 'uses UD;' + LF);
   FFx.Put('UC.pas', 'unit UC;' + LF + 'interface' + LF + '{$I CycleUses.inc}' + LF + 'procedure C;' + LF + 'implementation' + LF + 'procedure C;' + LF + 'begin' + LF + 'end;' + LF + 'end.' + LF);
   FFx.Put('UD.pas', 'unit UD;' + LF + 'interface' + LF + 'uses UC;' + LF + 'procedure D;' + LF + 'implementation' + LF + 'procedure D;' + LF + 'begin' + LF + 'end;' + LF + 'end.' + LF);
-  FFx.Put('M.dpr', 'program M;' + LF + 'uses' + LF + '  UA in ''UA.pas'',' + LF + '  UB in ''UB.pas'',' + LF + '  UC in ''UC.pas'',' + LF + '  UD in ''UD.pas'';' + LF + 'begin' + LF + 'end.' + LF);
+  { the corpus shape (a cycle whose uses clause spans lines, one name per line): the finding row's snippet then holds source text with a line break, its MESSAGE is still the cycle }
+  FFx.Put('UE.pas', 'unit UE;' + LF + 'interface' + LF + 'uses' + LF + '  SysUtils,' + LF + '  UF;' + LF + 'procedure E;' + LF + 'implementation' + LF + 'procedure E;' + LF + 'begin' + LF + 'end;' + LF + 'end.' + LF);
+  FFx.Put('UF.pas', 'unit UF;' + LF + 'interface' + LF + 'uses' + LF + '  Classes,' + LF + '  UE;' + LF + 'procedure F;' + LF + 'implementation' + LF + 'procedure F;' + LF + 'begin' + LF + 'end;' + LF + 'end.' + LF);
+  FFx.Put('M.dpr', 'program M;' + LF + 'uses' + LF + '  UA in ''UA.pas'',' + LF + '  UB in ''UB.pas'',' + LF + '  UC in ''UC.pas'',' + LF + '  UD in ''UD.pas'',' + LF + '  UE in ''UE.pas'',' + LF + '  UF in ''UF.pas'';' + LF + 'begin' + LF + 'end.' + LF);
   Assert.AreEqual(0, FFx.Run(['index', '--project', FFx.P('M.dpr'), '--db', FFx.P(DB), '--library-db', 'none']).Code, 'index');
 end;
 
@@ -308,8 +316,73 @@ begin
   var Doc: string:= Json(['--config', FFx.P('cfg.json'), '--dl-only', '--notices-file', FFx.P(NOTICES)]);
   var Kinds: TArray<string>:= NoticeKinds(FFx.P(NOTICES));
   Assert.IsTrue(Length(Kinds) >= 2, 'at least the budget and the edges notice');
-  for var K: string in Kinds do Assert.AreEqual('notice', K, 'every notice row says kind notice');
+  for var K: string in Kinds do
+  begin
+    Assert.AreEqual('notice', K, 'every notice row says kind notice');
+  end;
   Assert.IsFalse(Doc.Contains('"kind"'), 'a finding row never carries kind: ' + Copy(Doc, 1, SHOWN));
+end;
+
+procedure TDLV240Meta24NoticesTest.N8_RulesJsonCarriesNoticeFlag;
+begin
+  FFx.OutOnly:= True;
+  var Doc: string;
+  try
+    Doc:= FFx.Run(['rules', '--json', '--rule', 'rule-skipped-budget,circular-uses']).Out.Trim;
+  finally
+    FFx.OutOnly:= False;
+  end;
+  var V: TJSONValue:= TJSONObject.ParseJSONValue(Doc);
+  try
+    var Arr: TJSONArray:= nil;
+    if V is TJSONArray then
+    begin
+      Arr:= TJSONArray(V);
+    end
+    else if V is TJSONObject then
+    begin
+      Arr:= TJSONObject(V).GetValue('rules') as TJSONArray;
+    end;
+    Assert.IsNotNull(Arr, 'the catalog holds a rules array: ' + Copy(Doc, 1, SHOWN));
+    var SawNotice: Boolean:= False;
+    var SawFinding: Boolean:= False;
+    for var E: TJSONValue in Arr do
+    begin
+      var Id: string:= TJSONObject(E).GetValue<string>('id', '');
+      var Flag: TJSONValue:= TJSONObject(E).GetValue('notice');
+      Assert.IsNotNull(Flag, 'every rule row carries notice: ' + Id);
+      if SameText(Id, 'rule-skipped-budget') then
+      begin
+        SawNotice:= True;
+        Assert.AreEqual('true', Flag.ToString, 'a run notice says notice true');
+      end
+      else if SameText(Id, 'circular-uses') then
+      begin
+        SawFinding:= True;
+        Assert.AreEqual('false', Flag.ToString, 'a finding rule says notice false');
+      end;
+    end;
+    Assert.IsTrue(SawNotice and SawFinding, 'both control rows are in the catalog: ' + Copy(Doc, 1, SHOWN));
+  finally
+    V.Free;
+  end;
+end;
+
+procedure TDLV240Meta24NoticesTest.N9_StaleIndexIsANotice;
+begin
+  PutCycleProject;
+  { make the index stale: an indexed unit changes on disk after the index was built }
+  var Stamp: TDateTime:= TFile.GetLastWriteTime(FFx.P('UA.pas'));
+  FFx.Put('UA.pas', 'unit UA;' + LF + 'interface' + LF + 'uses UB;' + LF + 'procedure A;' + LF + 'procedure A2;' + LF + 'implementation' + LF + 'procedure A;' + LF + 'begin' + LF + 'end;' + LF + 'procedure A2;' + LF + 'begin' + LF + 'end;' + LF + 'end.' + LF);
+  TFile.SetLastWriteTime(FFx.P('UA.pas'), Stamp + STALE_SHIFT_S / SecsPerDay);
+  var Doc: string:= Json(['--no-reindex', '--notices-file', FFx.P(NOTICES), '--project', FFx.P('M.dpr')]);
+  Assert.IsFalse(Doc.Contains('stale-index'), 'the findings array holds no stale-index row: ' + Copy(Doc, 1, SHOWN));
+  Assert.IsTrue(TFile.ReadAllText(FFx.P(NOTICES)).Contains('"rule": "stale-index"'), 'the notices file holds the stale-index row');
+  var Kinds: TArray<string>:= NoticeKinds(FFx.P(NOTICES));
+  for var K: string in Kinds do
+  begin
+    Assert.AreEqual('notice', K, 'every notice row says kind notice');
+  end;
 end;
 
 procedure TDLV240Meta24NoticesTest.M1_CircularUsesMessageNamesTheCycle;
@@ -326,6 +399,7 @@ begin
     end;
   Assert.IsTrue(Msgs.Contains('UA') and Msgs.Contains('UB'), 'the plain cycle names both units');
   Assert.IsTrue(Msgs.Contains('UC') and Msgs.Contains('UD'), 'the include-borne cycle names both units');
+  Assert.IsTrue(Msgs.Contains('UE') and Msgs.Contains('UF'), 'the multi-line uses cycle names both units, the message is no source line');
 end;
 
 procedure TDLV240Meta24NoticesTest.M2_InstabilityMessageFollowsCa;

@@ -293,6 +293,7 @@ uses
   , DRagLint.V210.SecretFiles  { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
   , DRagLint.Core.Notices  { 2.4 META24: the notice registry, the partition and the notices-file / SARIF writers }
+  , DRagLint.CLI.StaleReindex  { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Analysis   .DataFlow  { DataFlowStats -- the solver iteration counters }
@@ -15859,6 +15860,11 @@ begin
     if Assigned(ARunNoteRows) then
       for var RunRow: TJSONObject in ARunNoteRows() do
         if RunRow <> nil then NoticeRows.Add(RunRow);
+    { 2.4 STALEREIDX24 + META24: the stale-index outcome is a notice too (the registry lists it), not a finding }
+    for var StaleRow: TJSONObject in StaleIndexNoteRows do
+    begin
+      NoticeRows.Add(StaleRow);
+    end;
     for var NRow: TJSONObject in NoticeRows do MarkNoticeRow(NRow);
     if AArgs.NoticesFile <> '' then
     begin
@@ -16035,6 +16041,7 @@ begin
         if R.DefaultReason <> '' then O.AddPair('default_reason', R.DefaultReason); { DEFAULTS168: the measured reason, only when recorded }
         O.AddPair('source', R.Source);
         O.AddPair('fixable', TJSONBool.Create(IsFixableRule(R.Id)));
+        O.AddPair('notice', TJSONBool.Create(IsNoticeRule(R.Id))); { 2.4 META24: a run notice (never a finding), not a lint rule }
         { true: the fix runs only when "autofix": [...] opts the rule in }
         O.AddPair('fix_opt_in', TJSONBool.Create(False)); // deprecated: every fix is on by default (1.37.0); emitted for the IDE plugin
         { 1.52 IDXRANGE2: true = the fix runs only when --fix-rule names the rule (never in a batch fix) }
@@ -34333,7 +34340,7 @@ begin
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
     else if Args.Command = 'explain'           then Result:= RunExplain(if Args.SubCommand <> '' then Args.SubCommand else Args.Rule, Args.RulesDir, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Explain }
-    else if Args.Command = 'lint'              then Result:= DoLintAttributed  (Args)
+    else if Args.Command = 'lint'              then Result:= RunWithStaleReindex(Args, 'lint', DoLintAttributed) { 2.4 STALEREIDX24 } // dl:ok missing-begin-end@45ce -- REVIEWED 2026-12-22 STALEREIDX24: one line of the verb dispatch chain, whose every branch is this shape
     else if Args.Command = 'allow'             then Result:= DoAllow           (Args)
     else if Args.Command = 'export'            then Result:= DoExport          (Args)
     else if Args.Command = 'top'               then Result:= DoTop             (Args)
@@ -34418,7 +34425,7 @@ begin
     else if Args.Command = 'ghost-check'       then Result:= DoGhostCheck      (Args)
     else if Args.Command = 'ghost-recover'     then Result:= DoGhostRecover    (Args)
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
-    else if Args.Command = 'lint-all'          then Result:= RunLintAll(Args)
+    else if Args.Command = 'lint-all'          then Result:= RunWithStaleReindex(Args, 'lint-all', RunLintAll) { 2.4 STALEREIDX24 } // dl:ok missing-begin-end@015e -- REVIEWED 2026-12-22 STALEREIDX24: one line of the verb dispatch chain, whose every branch is this shape
     else if Args.Command = 'team-export'       then Result:= DoTeamExport      (Args)
     else if Args.Command = 'pr-report'         then Result:= DoPrReport        (Args)
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)
