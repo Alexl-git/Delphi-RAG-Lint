@@ -121,12 +121,13 @@ Write-Host 'The LSP proxy family is quarantined -- it interfered even SERIALLY' 
 # DLTester DLT.T4fs1.FlowTyperefNotARead, whose fixture merely quotes the identifier
 # TLspProxyOptions in a Pascal sample -- a text scan reading prose as code,
 # which is the same mistake that produced the phantom "eight writers".
-# The word 'proxy' anywhere in the name, not only lsp_proxy: run_v1523_PROXY_shutdown.ps1 is the last member that
-# is still a PowerShell runner (2.0), and the narrow pattern had never covered it.
+# The word 'proxy' anywhere in the name, not only lsp_proxy: run_v1523_PROXY_shutdown.ps1 was the last member that
+# was a PowerShell runner (2.0; retired in 2.5), and the narrow pattern had never covered it.
 $proxyNameRe = '(^|_)proxy(_|\.)'
 $proxyFamily = @($runners | Where-Object { $_.Name -match $proxyNameRe })
-Check 'the proxy family was found at all' ($proxyFamily.Count -gt 0) `
-  "found $($proxyFamily.Count)"
+# 2.5 PS25-07: the last PowerShell member (run_v1523_PROXY_shutdown.ps1) is retired into the DLTester twin
+# DLT.Ps2507.ProxyShutdown, so the family may be empty; the marker check below stays for any proxy runner added again.
+Write-Host "  proxy runners left: $($proxyFamily.Count)"
 $unmarkedProxy = @($proxyFamily | Where-Object { (SerialReason $_.FullName) -eq '' })
 Check 'every proxy runner carries dl:serial' ($unmarkedProxy.Count -eq 0) `
   ("unmarked: " + (($unmarkedProxy | ForEach-Object { $_.Name }) -join ', '))

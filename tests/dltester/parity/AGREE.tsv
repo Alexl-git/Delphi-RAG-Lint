@@ -333,7 +333,7 @@ autotest__run_v152_NOISE2	afc3b349b	PASS	PASS	exe
 autotest__run_v152_TTFINISH_prepare_queries	afc3b349b	PASS	PASS	exe
 autotest__run_v1523_COLS-TAILS	afc3b349b	PASS	PASS	exe
 autotest__run_v1523_cycles_fixhint	d553be638	PASS	PASS	exe
-autotest__run_v1523_hermetic_selfheal	d553be638	PASS	PASS	exe
+autotest__run_v1523_hermetic_selfheal	bd0ee4822	PASS	PASS	exe
 autotest__run_v154_frame_guard	d553be638	PASS	PASS	exe
 autotest__run_v1541_ORIGIN	d553be638	PASS	PASS	exe
 autotest__run_v156_B14	d553be638	PASS	PASS	exe
@@ -1951,3 +1951,6 @@ autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe
 autodoc__run_doc_p3_decayrouting	9f368dd9c	PASS	PASS	exe
 autotest__run_cycle_examples_fresh	ccccb4bef	PASS	PASS	exe
 autotest__run_cycle_plan_split_identity	ccccb4bef	PASS	PASS	exe
+autotest__run_v1511_CAST_shutdown	bd0ee4822	PASS	PASS	exe
+autotest__run_v1511_CYC_loader_gate	bd0ee4822	PASS	PASS	exe
+autotest__run_v1523_PROXY_shutdown	bd0ee4822	PASS	PASS	exe

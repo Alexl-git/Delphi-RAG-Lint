@@ -233,7 +233,7 @@ function ResolveDelphiLspPath(const AOverride: string; ABits: Integer = LSP_BITS
 /// sessions AFTER a correct shutdown/exit sequence. The LSP contract (exit 0
 /// after shutdown) is the proxy's to keep toward its client, so that crash is
 /// not relayed as the proxy's own exit code. A child that dies BEFORE a
-/// shutdown still has its code relayed. Guard: run_v1523_PROXY_shutdown.ps1.
+/// shutdown still has its code relayed. Guard: DLT.Ps2507.ProxyShutdown (DLTester twin).
 /// Blocking; call from the main thread. Writes NOTHING to stdout
 /// except bytes received from the child -- anything else would land inside the
 /// JSON-RPC stream and desynchronise the client.

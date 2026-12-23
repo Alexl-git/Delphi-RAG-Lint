@@ -58,11 +58,8 @@ tests/autotest/run_unwith.ps1	weekly	rule realdb: needs a real project or librar
 tests/autotest/run_uri_handler.ps1	weekly	rule realdb: needs a real project or library DB	6.0
 tests/autotest/run_usage_log_contract_guard.ps1	weekly	rule node: runs node	1.3
 tests/autotest/run_uses_fix_forced_library_unit.ps1	weekly	rule realdb: needs a real project or library DB	10.2
-tests/autotest/run_v1511_CAST_shutdown.ps1	release	default: fast (0.5 s)	0.5
-tests/autotest/run_v1511_CYC_loader_gate.ps1	release	default: fast (0.6 s)	0.6
 tests/autotest/run_v152_HOVERCAP.ps1	weekly	rule realdb: needs a real project or library DB	239.3
 tests/autotest/run_v152_PS5STDERR.ps1	weekly	rule slow: 62.4 s >= 20 s	62.4
-tests/autotest/run_v1523_PROXY_shutdown.ps1	weekly	rule slow: 50.2 s >= 20 s	50.2
 tests/autotest/run_v153_AUTODOC.ps1	release	default: fast (13.8 s)	13.8
 tests/autotest/run_v153_GH18_SYMID.ps1	weekly	rule slow: 244.8 s >= 20 s	244.8
 tests/autotest/run_v1531_AUTODOCFIX.ps1	weekly	rule slow: 54.9 s >= 20 s	54.9
@@ -115,7 +112,6 @@ tests/run_doctests_v021.ps1	release	override: PINNED release (owner 2026-12-08):
 tests/run_legacy_cli_fixtures.ps1	weekly	rule slow: 76.7 s >= 20 s	76.7
 tests/vscode/run_pascal_grammar_and_theme.ps1	weekly	rule node: runs node	1.3
 tests/vscode/run_vscode_engine_copy.ps1	weekly	rule node: runs node	0.7
-tests/autotest/run_v1523_hermetic_selfheal.ps1	release	default: fast (1.9 s)	1.9
 tests/autotest/run_v156_B14.ps1	release	default: fast (12.0 s)	12.0
 tests/autotest/run_battery_temp_growth_guard.ps1	release	default: fast (1.3 s)	1.3
 tests/autotest/run_docs_sync_guard.ps1	weekly	rule slow: 84.4 s >= 20 s	84.4
