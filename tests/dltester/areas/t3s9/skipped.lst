@@ -1,2 +1,0 @@
-run_v164_R1_repodfm	needs the compiled helper exes tests\V164RepoDfmTests.exe and tests\V164RepoFactsTests.exe (build\_build_v164_repodfm_tests_local.bat, dcc), absent from the lane worktree; the six DFM repository rules are exercised through them -- skipped: needs a compiled helper exe (runner not run)
-run_v164_R2_repolookup	needs the compiled helper exes tests\V164RepoLookupTests.exe and tests\V164RepoFactsTests.exe (dcc), absent from the lane worktree -- skipped: needs a compiled helper exe (runner not run)
