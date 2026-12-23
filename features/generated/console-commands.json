@@ -13447,6 +13447,40 @@
     },
     {
       "verb": "lint",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-stale-index-reindex",
+      "title": "lint / lint-all refresh a stale project index first (--no-reindex)",
+      "about": "lint / lint-all over a stale project index run an incremental index --project first and print a stale-index notice; --no-reindex opts out",
+      "wikiPage": "stale-index-reindex",
+      "usage": "lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex]",
+      "summary": "(a stale writable project index is reindexed incrementally first; stderr 'drag-lint: notice: stale-index -- ...'; --json adds a stale-index note row)\nsee wiki page: stale-index-reindex",
+      "params": [
+        {
+          "name": "",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true
+        },
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--no-reindex",
+          "kind": "switch"
+        }
+      ]
+    },
+    {
+      "verb": "lint",
       "group": "Refactoring and code generation",
       "groupId": "refactoring",
       "entry": "verify-before-write",
@@ -13847,6 +13881,34 @@
           "name": "--repo",
           "arg": "<file.dlrepo>",
           "kind": "path-file"
+        }
+      ]
+    },
+    {
+      "verb": "lint-all",
+      "group": "Linting",
+      "groupId": "linting",
+      "entry": "v240-stale-index-reindex",
+      "title": "lint / lint-all refresh a stale project index first (--no-reindex)",
+      "about": "lint / lint-all over a stale project index run an incremental index --project first and print a stale-index notice; --no-reindex opts out",
+      "wikiPage": "stale-index-reindex",
+      "usage": "lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex]",
+      "summary": "(same refresh and notice as lint, once per run)\nsee wiki page: stale-index-reindex",
+      "params": [
+        {
+          "name": "--db",
+          "arg": "<file.sqlite>",
+          "kind": "db",
+          "required": true
+        },
+        {
+          "name": "--project",
+          "arg": "<.dproj>",
+          "kind": "path-file"
+        },
+        {
+          "name": "--no-reindex",
+          "kind": "switch"
         }
       ]
     },

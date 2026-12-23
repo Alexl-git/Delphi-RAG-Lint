@@ -13046,6 +13046,50 @@
       }
     },
     {
+      "id": "v240-stale-index-reindex",
+      "title": "lint / lint-all refresh a stale project index first (--no-reindex)",
+      "group": "linting",
+      "owner": "ENGINE",
+      "status": "shipped",
+      "since": "2.4.0",
+      "summary": "lint / lint-all over a stale project index run an incremental index --project first and print a stale-index notice; --no-reindex opts out",
+      "intro": "Read this when a lint run prints 'notice: stale-index', when a measurement must lint a frozen index copy unchanged, or when you want to know why a lint run took longer once after an edit.",
+      "wikiPage": "stale-index-reindex",
+      "surfaces": [
+        {
+          "type": "cli",
+          "verb": "lint",
+          "example": "drag-lint lint uFoo.pas --db app.sqlite",
+          "usage": "drag-lint lint <file> --db <file.sqlite> [--project <.dproj>] [--no-reindex] (a stale writable project index is reindexed incrementally first; stderr 'drag-lint: notice: stale-index -- ...'; --json adds a stale-index note row)",
+          "flags": [
+            {
+              "name": "--no-reindex",
+              "summary": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay"
+            }
+          ]
+        },
+        {
+          "type": "cli",
+          "verb": "lint-all",
+          "example": "drag-lint lint-all --db app.sqlite --no-reindex",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--project <.dproj>] [--no-reindex] (same refresh and notice as lint, once per run)",
+          "flags": [
+            {
+              "name": "--no-reindex",
+              "summary": "lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay"
+            }
+          ]
+        }
+      ],
+      "audience": "both",
+      "verified": {
+        "date": "2026-12-22",
+        "by": "ENGINE",
+        "build": "2.3.0",
+        "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
+      }
+    },
+    {
       "id": "lint-buffer-unsaved",
       "title": "Lint Buffer (Unsaved)",
       "group": "linting",

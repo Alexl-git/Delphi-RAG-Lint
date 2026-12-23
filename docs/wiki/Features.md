@@ -239,6 +239,7 @@ Rules, autofix, suppression markers and project-wide checks.
 | [Initialization reaching a unit that initializes later (lint rule)](init-order-hazard) | `lint-all` |  |
 | [Interface and object mixing across routines rule](v169-alias-mixing-rule) | `lint` |  |
 | [Interfaced object set to nil (lint rule)](interfaced-object-nil-leak) | `lint-all` |  |
+| [lint / lint-all refresh a stale project index first (--no-reindex)](stale-index-reindex) | `lint`; `lint-all` |  |
 | [Lint Buffer (Unsaved)](Lint-Buffer-Unsaved) | About window: Lint Buffer (Unsaved); `lint` |  |
 | [Lint only what changed since a revision](lint-changed-since) | `lint-all` |  |
 | [Lint rule for calls that never return (noreturn)](v156-noreturn-contract) | `lint` |  |

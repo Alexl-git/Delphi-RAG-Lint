@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.4.0 -- unreleased
+
+### Lint
+- **Stale index**: `lint` and `lint-all` over a project index whose indexed files changed on disk first run an incremental `index --project` of it, then lint the code as it is; one stderr line `drag-lint: notice: stale-index -- ...` says so, and `--json` adds a `stale-index` note row (`reindexed`, `reason`). `--no-reindex` keeps the 2.3 behaviour (frozen copies, measurements). A library, folder or read-only index, or one whose project is unknown, is only reported. **Measurement scripts that lint writable index copies against a live tree must add `--no-reindex`.**
+
 ## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

@@ -292,6 +292,7 @@ uses
   , DRagLint.V210.SchemaRules  { 2.1: and to the SQL query, procedure and table rules }
   , DRagLint.V210.SecretFiles  { 2.1 N41: and to the plain-text secret scan by key name }
   , DRagLint.Core.LintBudget  { 1.52 BUDGET: --no-budget, lint-all's rule-budget summary line }
+  , DRagLint.CLI.StaleReindex  { 2.4 STALEREIDX24: lint / lint-all refresh a stale project index first (--no-reindex opts out) }
   , DRagLint.Lint.RepairTime  { v162 Q2RULES G-52: lint-all's estimated-repair-time line }
   , DRagLint.Diagnostics.FlowChecks
   , DRagLint.Analysis   .DataFlow  { DataFlowStats -- the solver iteration counters }
@@ -1641,7 +1642,7 @@ begin
     end
     else if (A = '--from-block') and (i < ParamCount) then begin Inc(i); Result.FromBlockFile:= ParamStr(i); end // convert-reemit: F DFM object block file
     else if A = '--no-reconcile-uses' then Result.NoReconcileUses:= True // convert-apply (C9): no uses reconciliation
-    else if A = '--no-reindex' then Result.NoReindex:= True // convert-apply (C9): skip the post-apply project-DB refresh
+    else if A = '--no-reindex' then Result.NoReindex:= True // convert-apply (C9): skip the post-apply project-DB refresh; 2.4 STALEREIDX24 lint / lint-all: do not refresh a stale project index first
     else if (A = '--progress') and (Result.Command = 'convert-apply') then Result.UnitProgress:= True // 1.33.0 G1: per-unit stderr lines
     else if (A = '--raise-encoding') and (i < ParamCount) and (Result.Command = 'convert-apply') then // 1.34.1 E2: repeatable "<path>=utf8-bom"
     begin
@@ -15887,6 +15888,8 @@ begin
       if Assigned(ARunNoteRows) then
         for var RunRow: TJSONObject in ARunNoteRows() do
           if RunRow <> nil then JArr.AddElement(RunRow);
+      { 2.4 STALEREIDX24: the stale-index note row (reindexed or not, and why); META24 routes it to --notices-file }
+      for var StaleRow: TJSONObject in StaleIndexNoteRows do JArr.AddElement(StaleRow);
       EmitFindingsDoc(AArgs, JArr.Format(2));
     finally
       JArr.Free;
@@ -34301,7 +34304,7 @@ begin
     else if Args.Command = 'repo'              then Result:= RunRepoVerb(Args.SubCommand, Args.RepoPath, Args.ProjectPath, Args.FbConnection, Args.InFile, Args.Output, Args.Replace, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Repo }
     else if Args.Command = 'settings'          then Result:= RunSettingsVerb(Args.SubCommand, (if Args.ProjectFromConfig then '' else Args.ProjectPath), (if Args.DbFromConfig then '' else Args.DbPath), Args.InFile, Args.AsJson or SameText(Args.Format, 'json')) { 1.53 SETTINGS-CORE: DRagLint.CLI.Settings }
     else if Args.Command = 'explain'           then Result:= RunExplain(if Args.SubCommand <> '' then Args.SubCommand else Args.Rule, Args.RulesDir, Args.AsJson or SameText(Args.Format, 'json')) { 1.52 FRAME: DRagLint.CLI.Explain }
-    else if Args.Command = 'lint'              then Result:= DoLintAttributed  (Args)
+    else if Args.Command = 'lint'              then Result:= RunWithStaleReindex(Args, 'lint', DoLintAttributed) { 2.4 STALEREIDX24 }
     else if Args.Command = 'allow'             then Result:= DoAllow           (Args)
     else if Args.Command = 'export'            then Result:= DoExport          (Args)
     else if Args.Command = 'top'               then Result:= DoTop             (Args)
@@ -34386,7 +34389,7 @@ begin
     else if Args.Command = 'ghost-check'       then Result:= DoGhostCheck      (Args)
     else if Args.Command = 'ghost-recover'     then Result:= DoGhostRecover    (Args)
     else if Args.Command = 'check-unit'        then Result:= DoCheckUnit       (Args)
-    else if Args.Command = 'lint-all'          then Result:= RunLintAll(Args)
+    else if Args.Command = 'lint-all'          then Result:= RunWithStaleReindex(Args, 'lint-all', RunLintAll) { 2.4 STALEREIDX24 }
     else if Args.Command = 'team-export'       then Result:= DoTeamExport      (Args)
     else if Args.Command = 'pr-report'         then Result:= DoPrReport        (Args)
   else if Args.Command = 'lint-tree'         then Result:= DoLintTree        (Args)

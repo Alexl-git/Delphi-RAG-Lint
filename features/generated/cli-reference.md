@@ -1607,6 +1607,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--preview-json` |  |  |  |
 | `--config` | `<file>` |  |  |
 | `--repo` | `<file.dlrepo>` |  |  |
+| `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
 | `--verify-edits` |  |  |  |
 | `--verify-strict` |  |  |  |
 | `--delphi-lsp-config` | `<file>` |  |  |
@@ -1701,6 +1702,7 @@ Described in:
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
+* [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1739,6 +1741,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--dl-only` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--repo` | `<file.dlrepo>` |  |  |
+| `--no-reindex` |  | lint the index as it is: no incremental index first (frozen copies, measurements); the notice and the stale note stay |  |
 
 Described in:
 
@@ -1824,6 +1827,7 @@ Described in:
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 * [Weak crypto and certificate-check taint rule](../../docs/wiki/v220-taint-weak-crypto.md)
+* [lint / lint-all refresh a stale project index first (--no-reindex)](../../docs/wiki/stale-index-reindex.md)
 
 ### lint-project
 
