@@ -599,6 +599,8 @@ uses
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',
   DLT.Area.V250implfield25 in 'areas\v250implfield25\DLT.Area.V250implfield25.pas',
+  DLT.Area.V250fpfix253 in 'areas\v250fpfix253\DLT.Area.V250fpfix253.pas',
+  DLT.V250fpfix253.Rules in 'areas\v250fpfix253\DLT.V250fpfix253.Rules.pas',
   DLT.V250implfield25.Rules in 'areas\v250implfield25\DLT.V250implfield25.Rules.pas',
   DLT.Area.V230ptrwalk23 in 'areas\v230ptrwalk23\DLT.Area.V230ptrwalk23.pas',
   DLT.Area.V230repoanchor23 in 'areas\v230repoanchor23\DLT.Area.V230repoanchor23.pas',

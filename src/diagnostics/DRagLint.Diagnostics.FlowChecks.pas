@@ -4272,14 +4272,21 @@ end;
   the common form, so consecutive sibling assignments are skipped to reach it.
 
   SCOPE, deliberately narrow: the post-try read is looked for among FOLLOWING
-  SIBLINGS in the same statement list, not in enclosing blocks. A read further
-  out is not found and the store still fires. That is the FP-safe direction for
+  SIBLINGS in the same statement list, then (2.5 FPFIX25-3) after each enclosing
+  statement that is an entry of a statement list, up to the routine. A read in a
+  sibling BRANCH (the else of the try's then) is never "after" and is not
+  searched. That is the FP-safe direction for
   a rule whose advice, when wrong, tells the reader to delete a line that makes
   an exception path safe -- under-protecting costs a finding, over-protecting
   costs the rule its teeth. }
 function OverwrittenInsideFollowingTry(const AAsg: TTSNode; const AName: string;
   const ASrc: TBytes): Boolean;
+const
+  { conjunct 3: how many enclosing statement lists the post-try read search climbs out of }
+  MAX_TRY_READ_CLIMB = 16;
 var
+  Anc        : TTSNode;
+  Level      : Integer;
   Cur, C, Nxt: TTSNode;
   Nm, S      : string ;
   I          : Integer;
@@ -4339,6 +4346,21 @@ var
     Result := (K = 'exit') or (K = 'break') or (K = 'continue') or (K = 'halt');
   end;
 
+  { conjunct 3 climb: True at the end of the routine -- no node, or a routine / anonymous method boundary }
+  function IsRoutineEdge(const ANode: TTSNode): Boolean;
+  begin
+    Result := ANode.IsNull or (ANode.NodeType = 'defProc') or (ANode.NodeType = 'lambda');
+  end;
+
+  { conjunct 3 climb: True when ANode is an entry of a statement list (`statements`, or a begin..end `block`) }
+  function IsListEntry(const ANode: TTSNode): Boolean;  // dl:ok query-name-with-effect@c05b -- REVIEWED 2026-12-23 FPFIX25-3: TTSNode.Parent is a pure tree read (ts_node_parent); the effect summary is a FP of the effect analysis (FP-CANDIDATES)
+  var
+    P: TTSNode;
+  begin
+    P := ANode.Parent;
+    Result := (not P.IsNull) and ((P.NodeType = 'statements') or (P.NodeType = 'block'));
+  end;
+
   { True when ANode's subtree assigns to Nm as a WHOLE variable. Reads the
     assignment's lhs field rather than the node text, so `Other := X.Count`
     is not mistaken for a write to X. }
@@ -4364,10 +4386,12 @@ begin
   Nm := LowerCase(Trim(AName));
   if Nm = '' then Exit;
 
-  { skip the run of sibling inits to reach the shared try }
+  { skip the run of sibling inits to reach the shared try. 2.5 FPFIX25-3: a COMMENT is a named sibling too --
+    `X := 1500; // default` then `try` (DRagLint.CLI.pas DoQuery) stopped the run at the comment and never saw
+    the try. A comment reads and writes nothing, so it is skipped like an init. }
   Cur   := Unwrap(AAsg.NextNamedSibling);
   Guard := 0;
-  while (not Cur.IsNull) and (Cur.NodeType = 'assignment') and (Guard < 64) do  // dl:ok magic-literal@81ae -- REVIEWED 2026-11-21 SLZ-S04: literal 64; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  while (not Cur.IsNull) and ((Cur.NodeType = 'assignment') or (Cur.NodeType = 'comment')) and (Guard < 64) do  // dl:ok magic-literal@cfc8 -- REVIEWED 2026-11-21 SLZ-S04: literal 64; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
   begin
     Cur := Unwrap(Cur.NextNamedSibling);
     Inc(Guard);
@@ -4404,15 +4428,32 @@ begin
   end;
   if (not IsExcept) or (not BodyWrites) or (not FallsThru) then Exit;
 
-  { conjunct 3: the name is read after the try }
-  Nxt   := Unwrap(Cur.NextNamedSibling);
-  Guard := 0;
-  while (not Nxt.IsNull) and (Guard < 512) do  // dl:ok magic-literal@ae06 -- REVIEWED 2026-11-21 SLZ-S04: literal 512; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+  { conjunct 3: the name is read after the try. 2.5 FPFIX25-3: when the try's own statement list ends without a
+    read, the search continues after the ENCLOSING statement, one statement list further out each step --
+    `if C then X := 1 else begin X := 1500; try X := Load; except end; end; Use(X);` (DRagLint.CLI.pas, the
+    best-effort sizeGuardMB default). Only a statement that sits in a statement list (`statements`, or the
+    `block` of a begin..end) is climbed past, so a
+    then-branch never searches its own else-branch, and the climb stops at the routine (a nested routine's
+    caller code is not "after"). }
+  Anc   := Cur;
+  Level := 0;
+  while (not Anc.IsNull) and (Level < MAX_TRY_READ_CLIMB) do
   begin
-    S := LowerCase(NodeStr(Nxt, ASrc));
-    if ContainsWholeIdent(S, Nm) then Exit(True);
-    Nxt := Unwrap(Nxt.NextNamedSibling);
-    Inc(Guard);
+    Nxt   := Unwrap(Anc.NextNamedSibling);
+    Guard := 0;
+    while (not Nxt.IsNull) and (Guard < 512) do  // dl:ok magic-literal@ae06 -- REVIEWED 2026-11-21 SLZ-S04: literal 512; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
+    begin
+      S := LowerCase(NodeStr(Nxt, ASrc));
+      if ContainsWholeIdent(S, Nm) then Exit(True);
+      Nxt := Unwrap(Nxt.NextNamedSibling);
+      Inc(Guard);
+    end;
+    { climb to the nearest ancestor statement that is itself an entry of a statement list }
+    Anc := Anc.Parent;
+    while (not IsRoutineEdge(Anc)) and (not IsListEntry(Anc)) do  // dl:ok side-effect-in-short-circuit@dc90 -- REVIEWED 2026-12-23 FPFIX25-3: IsListEntry only reads the tree (TTSNode.Parent is pure); FP of the effect analysis (FP-CANDIDATES)
+      Anc := Anc.Parent;
+    if IsRoutineEdge(Anc) then Exit;
+    Inc(Level);
   end;
 end;
 
@@ -5660,7 +5701,7 @@ var
           if the var may already be dangling here, this free is itself a
           double-free (freeing an already-dangling pointer, whichever kind of
           free it is). Then advance the state per the free's own kind. }
-        FreedAna := TFreedState.Create(Vars, PF.Src);
+        FreedAna := TFreedState.Create(Vars, PF.Src, ParamMode);
         { Everything since the definite-assignment SOLVE tick is the per-item
           REPLAY, not the solve -- charged separately as of session 47. }
         FlowTick(7, TickAt, TickEx);  // dl:ok magic-literal@b792 -- REVIEWED 2026-11-21 SLZ-S04: literal 7; each literal is self-describing at its single use site (size/count/index in a table-driven check); a named constant adds no meaning
@@ -5704,6 +5745,8 @@ var
                 end;
                 Continue;
               end;
+              { 2.5 FPFIX25-3: a var / out argument re-points the local (mirror TFreedState.Transfer) }
+              ApplyCallArgRebinds(It.Node, PF.Src, Vars, ParamMode, CurFMust, CurFMay);
               if It.Node.NodeType = 'assignment' then
               begin
                 Tgt := AssignmentTargetIndex(It.Node, PF.Src, Vars);

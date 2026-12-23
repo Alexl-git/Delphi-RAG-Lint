@@ -501,6 +501,10 @@ var
     unit carries a DB-RAD generator region at all (the per-routine test runs only then). }
   SrcRows        : TArray<string>;
   DbRadFile      : Boolean;
+  { unused-parameter (2.5 FPFIX25-3): lower-cased handler names the unit's own .dfm binds to an event property,
+    read once from the index (dfm-prop literals of the sibling .dfm); DfmHandlersRead says the read happened. }
+  DfmHandlers    : TArray<string>;
+  DfmHandlersRead: Boolean;
 
   function NodeStr(const N: TTSNode): string;
   var
@@ -1015,6 +1019,25 @@ var
             DeclTypes.Add(NameTxt, TypeTxt);
         end;
       end;
+    end
+    { 2.5 FPFIX25-3, default-encoding-io: a PROPERTY is a receiver too -- `property sgPaintBox:
+      TsgDrawingNavigator read FsgPaintBox;` then `sgPaintBox.LoadFromFile(F)` loads a drawing, not text
+      (ORM3 DrawingView.pas, ImportCadFile.pas). Same one-name-one-type rule as the fields above. }
+    else if N.NodeType = 'declProp' then
+    begin
+      IdN:= N.ChildByField('name');
+      TypeN:= N.ChildByField('type');
+      if (not IdN.IsNull) and (IdN.NodeType = 'identifier') and (not TypeN.IsNull) then
+      begin
+        TypeTxt:= LowerCase(Trim(NodeStr(TypeN)));
+        NameTxt:= LowerCase(Trim(NodeStr(IdN)));
+        if DeclTypes.TryGetValue(NameTxt, Prior) then
+        begin
+          if Prior <> TypeTxt then DeclTypes[NameTxt]:= '';
+        end
+        else if NameTxt <> '' then
+          DeclTypes.Add(NameTxt, TypeTxt);
+      end;
     end;
     for I:= 0 to N.NamedChildCount - 1 do CollectDeclTypes(N.NamedChild(I));
   end;
@@ -1346,6 +1369,109 @@ var
     for I:= 0 to N.NamedChildCount - 1 do CollectLocalFunctions(N.NamedChild(I));
   end;
 
+  { unused-parameter (2.5 FPFIX25-3): True when the unit's own .dfm binds ABareName (lower-cased) to an event
+    property -- `AfterOpen = tblAfterOpen`, `OnGroupAfter = rptGroupAfter`. The event type then fixes the
+    parameter list exactly as an override does. This is the index FACT the IsVclFormEventName comment asked for:
+    ClassIsDfmStreamed guesses from the ancestor's name and misses a form whose ancestor is a project base form
+    (TfrmFirstSampleSearch = class(TfrmDefaultForm3)), 11 of 20 sampled ORM3 findings. An event property is
+    On<X>, After<X> or Before<X> (the TDataSet events carry no On prefix), the same reading as
+    NamingChecks.IsDfmBoundHandler. False without a store or without an indexed sibling .dfm. }
+  function IsDfmBoundName(const ABareName: string): Boolean;
+
+    function IsEventPropName(const AProp: string): Boolean;
+    const
+      CEventPrefixes: array[0..2] of string = ('On', 'After', 'Before');
+    begin
+      Result:= False;
+      for var Pfx: string in CEventPrefixes do
+        if StartsStr(Pfx, AProp) and (Length(AProp) > Length(Pfx))
+          and CharInSet(AProp[Length(Pfx) + 1], ['A'..'Z']) then
+          Exit(True);
+    end;
+
+  begin
+    if not DfmHandlersRead then
+    begin
+      DfmHandlersRead:= True;
+      if Assigned(AStore) then
+      begin
+        var Fid: Int64:= AStore.FindFileIdByPath(ChangeFileExt(ExpandFileName(AFile), '.dfm'));
+        if Fid > 0 then
+          for var Lit: TStringLiteral in AStore.GetLiteralsByKind(Fid, 'dfm-prop') do
+          begin
+            var Prop: string:= Lit.OwnerName;
+            var P: Integer:= LastDelimiter('.', Prop);
+            if P > 0 then Prop:= Copy(Prop, P + 1, MaxInt);
+            if IsEventPropName(Prop) and (Trim(Lit.Text) <> '') then
+              DfmHandlers:= DfmHandlers + [LowerCase(Trim(Lit.Text))];
+          end;
+      end;
+    end;
+    Result:= MatchStr(ABareName, DfmHandlers);
+  end;
+
+  { case-with-too-few-branches (2.5 FPFIX25-3): True when the single arm AArm of ACase is EMPTY and an else part
+    follows it -- `case K of skMethod, skFunction: ; // routine kinds else Continue; end` (DRagLint.Core.Indexer).
+    The arm is a filter that names the accepted kind set; the else does the work. An `if not (K in [...])` reads
+    no better and loses the enum-exhaustiveness the case keeps. An arm with a statement still fires. }
+  function IsKindFilterCase(const ACase, AArm: TTSNode): Boolean;
+  const
+    KW_ELSE = 'else';
+
+    { ASrc without Pascal comments: // to end of line, braces, paren-star. String literals are not special-cased
+      (a label holding a comment opener is not this shape anyway). }
+    function WithoutComments(const ASrc: string): string;
+    var
+      I: Integer;
+      Sb: TStringBuilder;
+    begin
+      Sb:= TStringBuilder.Create;
+      try
+        I:= 1;
+        while I <= Length(ASrc) do
+        begin
+          if (I < Length(ASrc)) and (ASrc[I] = '/') and (ASrc[I + 1] = '/') then
+            while (I <= Length(ASrc)) and not CharInSet(ASrc[I], [#10, #13]) do Inc(I)
+          else if ASrc[I] = '{' then
+          begin
+            while (I <= Length(ASrc)) and (ASrc[I] <> '}') do Inc(I);
+            Inc(I);
+          end
+          else if (I < Length(ASrc)) and (ASrc[I] = '(') and (ASrc[I + 1] = '*') then
+          begin
+            while (I < Length(ASrc)) and not ((ASrc[I] = '*') and (ASrc[I + 1] = ')')) do Inc(I);
+            Inc(I, 2);
+          end
+          else
+          begin
+            Sb.Append(ASrc[I]);
+            Inc(I);
+          end;
+        end;
+        Result:= Sb.ToString;
+      finally
+        Sb.Free;
+      end;
+    end;
+
+  var
+    ArmTxt: string;
+    Tail  : string;
+    P     : Integer;
+  begin
+    Result:= False;
+    if AArm.IsNull then Exit;
+    ArmTxt:= WithoutComments(NodeStr(AArm));
+    P:= Pos(':', ArmTxt);
+    if P = 0 then Exit;
+    if Trim(Copy(ArmTxt, P + 1, MaxInt)).Replace(';', '').Trim <> '' then Exit;
+    if (Integer(ACase.EndByte) <= Integer(AArm.EndByte)) or (Integer(ACase.EndByte) > Length(Src)) then Exit;
+    Tail:= WithoutComments(TEncoding.UTF8.GetString(Src, Integer(AArm.EndByte), Integer(ACase.EndByte) - Integer(AArm.EndByte)));
+    Tail:= TrimLeft(Tail);
+    while StartsStr(';', Tail) do Tail:= TrimLeft(Copy(Tail, 2, MaxInt));
+    Result:= StartsText(KW_ELSE, Tail) and ((Length(Tail) = Length(KW_ELSE)) or not IsIdentContCh(Tail[Length(KW_ELSE) + 1]));
+  end;
+
   { Check one defProc for unused-parameter findings. }
   procedure CheckUnusedParams(const ADefProc: TTSNode);  // dl:ok too-many-exit-points@fab8, cyclomatic-complexity@5c45 -- REVIEWED 2026-11-21 SLZ-S04: measured 32 (max 30); design-level finding, not a local equivalent edit; restructuring deferred (risk to the checker behaviour outweighs the gain)
   var
@@ -1400,6 +1526,8 @@ var
         exempt every `TFoo.Format`, and silently widening a rule's blind spot is
         worse than the seven findings it was meant to remove. }
       if (DotPos > 0) and IsVclFormEventName(BareName) then Exit;
+      { A method the unit's own .dfm wires to an event (index fact; see IsDfmBoundName). }
+      if (DotPos > 0) and IsDfmBoundName(BareName) then Exit;
     end;
 
     { Skip asm bodies -- identifier nodes are not emitted inside asm blocks. }
@@ -2731,8 +2859,12 @@ var
         qualified 'genericDot' name ('TFoo.Destroy') and never carries 'override'
         -- exclude it so we flag only the declaration where 'override' belongs. }
       var NameN: TTSNode:= N.ChildByField('name');
-      if (not NameN.IsNull) and (NameN.NodeType = 'identifier')
-         and SubtreeHasNodeType(N, 'kDestructor') and not SubtreeHasNodeType(N, 'kClass')
+      { 2.5 FPFIX25-3: only a destructor named Destroy hides TObject's virtual destructor. A custom-named one
+        (`destructor FreeFast;`, `Erase`, `Delete` beside `destructor Destroy; override;`, ORM3 INSPRSLT.PAS)
+        hides nothing; a virtual custom destructor of an ancestor is the compiler's W1010. }
+      var NamedDestroy: Boolean:= (not NameN.IsNull) and (NameN.NodeType = 'identifier')
+        and SameText(Trim(NodeStr(NameN)), 'Destroy');
+      if NamedDestroy and SubtreeHasNodeType(N, 'kDestructor') and not SubtreeHasNodeType(N, 'kClass')  // dl:ok side-effect-in-short-circuit@8e44 -- REVIEWED 2026-12-23 FPFIX25-3: SubtreeHasNodeType is a pure tree walk; the same calls sat in this condition before (FP of the effect analysis, FP-CANDIDATES)
          and not HasVirtOverrideAttr(N) then
         EmitAt(N, 'destructor-without-override',
           'Destructor is not declared ''override'' -- it hides the inherited destructor (objects leak). Add ''override''.');
@@ -2744,9 +2876,14 @@ var
     if N.NodeType = 'case' then
     begin
       var Arms: Integer:= 0;
+      var LastArm: TTSNode:= Default(TTSNode);
       for I:= 0 to N.NamedChildCount - 1 do
-        if N.NamedChild(I).NodeType = 'caseCase' then Inc(Arms);
-      if (Arms >= 1) and (Arms < AMinCaseBranches) then
+        if N.NamedChild(I).NodeType = 'caseCase' then
+        begin
+          Inc(Arms);
+          LastArm:= N.NamedChild(I);
+        end;
+      if (Arms >= 1) and (Arms < AMinCaseBranches) and not IsKindFilterCase(N, LastArm) then
         EmitAt(N, 'case-with-too-few-branches',
           Format('case has only %d branch(es) -- an if statement is clearer', [Arms]), 'hint');
     end;
@@ -3873,6 +4010,7 @@ var
   Key    : string                      ;
 begin
   Result:= nil;
+  DfmHandlersRead:= False;
   PF:= TAstParseCache.Get(AFile);
   if PF.Tree = nil then Exit;
   Src:= PF.Src;
