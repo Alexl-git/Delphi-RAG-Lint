@@ -17,16 +17,15 @@ uses
 /// <remarks>
 /// <!-- drag-lint:auto BEGIN -->
 /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas)</para>
-/// <para>Calls: AnsiString, CloseHandle, CreatePipe, CreateProcessW, Default, DRagLint.CLI.Workspace.DoWorkspace.CreatePipes, DRagLint.CLI.Workspace.DoWorkspace.SpawnSync, DRagLint.Storage.FileMembership.ConnectReadOnly, DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot, DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile (+18 more)</para>
+/// <para>Calls: AnsiString, CloseHandle, CreatePipe, CreateProcessW, Default, DRagLint.CLI.Workspace.DoWorkspace.CreatePipes, DRagLint.CLI.Workspace.DoWorkspace.SpawnSync, DRagLint.CLI.Workspace.WorkspaceEntryDb, DRagLint.CLI.Workspace.WorkspaceEntryFileCount, DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot (+17 more)</para>
 /// <para>Returns: 2; 0; if SuccessCount = ProjectCount then 0</para>
-/// <para>Complexity: 16 (cyclomatic, outer body), 205 lines (full implementation)</para>
-/// <para>SQL: reads FILES</para>
+/// <para>Complexity: 18 (cyclomatic, outer body), 196 lines (full implementation)</para>
 /// <para>Touches: file system</para>
 /// <seealso cref="DRagLint.CLI.Workspace.DoWorkspace.CreatePipes"/>
 /// <seealso cref="DRagLint.CLI.Workspace.DoWorkspace.SpawnSync"/>
-/// <seealso cref="DRagLint.Storage.FileMembership.ConnectReadOnly"/>
+/// <seealso cref="DRagLint.CLI.Workspace.WorkspaceEntryDb"/>
+/// <seealso cref="DRagLint.CLI.Workspace.WorkspaceEntryFileCount"/>
 /// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.FindWorkspaceRoot"/>
-/// <seealso cref="DRagLint.Workspace.Config.TWorkspaceConfigIO.LoadFromFile"/>
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoWorkspace(const AArgs: TArgs): Integer;
