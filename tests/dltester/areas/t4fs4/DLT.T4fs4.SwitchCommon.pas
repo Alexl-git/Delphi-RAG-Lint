@@ -38,7 +38,7 @@ begin
   if TFile.Exists(Beside) then Exit(Beside);
   var InTree: string:= TDLPaths.Repo('src\tools\lsp-switch\Win64\Debug\drag-lint-switch.exe');
   if TFile.Exists(InTree) then Exit(InTree);
-  raise EFileNotFoundException.Create('drag-lint-switch.exe not staged: set DLTESTER_SWITCH_EXE, or put it beside the engine (' + Beside + '), or build ' + InTree);
+  raise EFileNotFoundException.Create('switch exe not staged at ' + Beside + ': set DLTESTER_SWITCH_EXE, or put it beside the engine (' + Beside + '), or build ' + InTree);
 end;
 
 class function TS4Switch.Run(const pArgs: array of string; const pWorkDir: string): TDLProcResult;
