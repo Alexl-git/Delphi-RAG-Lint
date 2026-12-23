@@ -1026,7 +1026,8 @@ type
     // carries none; '' for every non-routine symbol, with ONE exception: an
     // skEnum declared while the $SCOPEDENUMS switch is ON carries
     // 'scopedenums' (X4, INBOX-new-rules A3) -- its values are reachable only
-    // as TEnum.Value; rule enum-bare-read-scoped reads it.
+    // as TEnum.Value; rule enum-bare-read-scoped reads it. 2.5: a unit
+    // variable of a `threadvar` block carries VAR_DIRECTIVE_THREADVAR.
     //
     // A NEW COLUMN RATHER THAN MORE WORDS IN Modifiers, and the reason is not
     // taste: four consumers equality-match Trim(Modifiers) as THE visibility
@@ -4329,6 +4330,13 @@ const
   /// other class. A sealed class has no descendants, so what it does not implement nobody below it
   /// can, the fact is-never-true stands on.</summary>
   CLASS_DIRECTIVE_SEALED = 'sealed';
+  /// <summary>2.5 THREADVARFLAG25: symbols.directives of a unit variable (skVarDecl) declared in a `threadvar`
+  /// block -- one copy per thread; '' on a variable of a plain `var` block.</summary>
+  /// <remarks>Taken from the parse tree (the declVars node's kThreadvar keyword), so a threadvar keyword in the
+  /// active branch of a conditional block counts and one in a comment or an inactive branch does not. Read by the
+  /// purity stage's memo-cache exemption (TPurityRun.CollectMemoStatics). Pinned by DLTester
+  /// DLT.V250threadvarflag25.Flag.</remarks>
+  VAR_DIRECTIVE_THREADVAR = 'threadvar';
   /// <summary>E-PARSER-NOREFS: a name a property's `read` / `write` / `stored` specifier gives,
   /// receiver_text = the owning type's qualified name.</summary>
   /// <remarks>Binds refs.symbol_id only: no call edge and no member_accesses row, because a declaration
