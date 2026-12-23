@@ -97,9 +97,21 @@ type
     /// <summary>Every dl:ok the generator writes carries `REVIEWED yyyy-mm-dd`: no review-marker-reason-unreviewed,
     /// no review-marker-stale, no review-marker-unused on a new unit.</summary>
     [Test] procedure GeneratorMarkersAreDated;
-    /// <summary>D4: no rtti-unavailable finding on a new unit with a TSQLTimeStamp and a TBcd column, and no
-    /// published property of a record type (the generator design orm3-a0 rules on; see DESIGN.md D4).</summary>
+    /// <summary>D4 (owner Q1, 2026-12-22): the TSQLTimeStamp and TBcd columns of a new unit stay PUBLISHED, regions 16 / 17
+    /// stream them in DefineProperties, and rtti-unavailable is silent on them WITHOUT a marker (no dl:ok
+    /// rtti-unavailable in the unit, no review-marker-unused).</summary>
     [Test] procedure GeneratedUnitHasNoRttiFinding;
+    /// <summary>Control for GeneratedUnitHasNoRttiFinding: a hand-written TPersistent with a published TSQLTimeStamp
+    /// property and no DefineProperties still gets the rtti-unavailable warning.</summary>
+    [Test] procedure ControlRttiFiresWithoutDefineProperties;
+    /// <summary>Owner Q1: the record columns (CTIME TSQLTimeStamp, AMOUNT TBcd) of a new unit survive BOTH streamings --
+    /// the binary pipe stream (Writer / Reader, regions 10 / 11: StreamOut / StreamIn of uMicStreamFields) and the
+    /// TComponent stream (WriteComponent / ReadComponent through DefineProperties, regions 16 / 17). A dcc64 proof: the
+    /// generated pair and a round-trip program are compiled against the ORM base units (ORM_BASE_DIR) and run.</summary>
+    [Test] procedure RecordColumnsRoundTripBothStreamings;
+    /// <summary>Positive control for RecordColumnsRoundTripBothStreamings: with the CTIME line of DefineProperties
+    /// removed, the TComponent round trip loses CTIME and the program reports it.</summary>
+    [Test] procedure ControlRoundTripFailsWithoutDefineProperties;
     /// <summary>The design-time package gen-orm writes contains uMicStreamFields (no implicit-package-import, W1033).</summary>
     [Test] procedure PackageContainsTheStreamUnit;
     /// <summary>The generated u unit has no TAB character.</summary>

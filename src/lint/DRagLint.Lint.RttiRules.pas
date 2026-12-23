@@ -10,7 +10,7 @@ unit DRagLint.Lint.RttiRules;
     enum-no-typeinfo             an enum whose explicit ordinals are not contiguous from 0 (no PTypeInfo,
                                  TypeInfo() fails with E2134), and a published property of such a type
     published-record-property    a published property of a record type -- TWriter skips it silently;
-                                 info when the class's DefineProperties names it, warning otherwise
+                                 silent when the class's DefineProperties names it (v240), warning otherwise
     rtti-narrowing-directive     $RTTI EXPLICIT ... without vcPublic / vcPublished in a visibility set,
                                  $M- / $TYPEINFO OFF in effect over a class with a published section
                                  and no RTTI-bearing ancestor, $WEAKLINKRTTI ON in a unit declaring
@@ -21,7 +21,7 @@ unit DRagLint.Lint.RttiRules;
                                  (wave v151 lane RTTI2, owner OQ11)
     published-unstreamable-generic  a published property whose generic type TWriter skips: TArray<..>,
                                  TProc / TFunc / TPredicate<..>, a generic class not reaching TPersistent,
-                                 or a type parameter constrained to record; info under DefineProperties
+                                 or a type parameter constrained to record; silent under DefineProperties
 
   Generic types, measured with dcc64 and a runtime probe (Delphi 13): an open generic type has no RTTI
   of its own, every instantiation does, and published properties of an instantiation keep their
@@ -58,8 +58,8 @@ const
 /// <param name="AOnlyFileId">0 scans every .pas / .dpr / .dpk file of the index; a file id scans
 /// that file only (the `lint &lt;file&gt;` path).</param>
 /// <returns>One finding per offending declaration or directive. RuleId is rtti-unavailable;
-/// Message starts with the sub-kind and a colon; Severity is 'warning', or 'info' for a
-/// published record property its class streams in DefineProperties.</returns>
+/// Message starts with the sub-kind and a colon; Severity is 'warning'. A published record or
+/// unstreamable generic property its class streams in DefineProperties gives no finding (v240 ORMGEN24).</returns>
 /// <remarks>
 /// Reads every scanned file from disk; a file that is missing or unreadable is skipped.
 /// Not thread-safe; writes nothing.
@@ -90,7 +90,6 @@ uses
 
 const
   SEV_WARNING = 'warning';
-  SEV_INFO    = 'info';
   KIND_ENUM      = 'enum-no-typeinfo';
   KIND_RECORD    = 'published-record-property';
   KIND_DIRECTIVE = 'rtti-narrowing-directive';
@@ -1146,12 +1145,9 @@ begin
             [KIND_ENUM, C.Name, P.Name, P.TypeName, (if Values <> '' then ': ' + Values else '')]))
         else if IsRecordType(P.TypeName) then
         begin
-          if StreamedByHand(DefSet, P.Name) then
-            Add(P.Line, P.Col, SEV_INFO, C.Name + '.' + P.Name, Format('%s: published property %s.%s is of record type '
-              + '%s -- TWriter.WriteComponent skips record properties; %s.DefineProperties names it, so classic '
-              + 'streaming is covered by hand; extended RTTI still sees the property',
-              [KIND_RECORD, C.Name, P.Name, P.TypeName, C.Name]))
-          else
+          { v240 ORMGEN24 (owner 2026-12-22): DefineProperties naming the property streams it, and extended RTTI still
+            lists it -- nothing is lost, so no finding (the 2.3 info note was a false positive) }
+          if not StreamedByHand(DefSet, P.Name) then
             Add(P.Line, P.Col, SEV_WARNING, C.Name + '.' + P.Name, Format('%s: published property %s.%s is of record '
               + 'type %s -- TWriter.WriteComponent skips it silently and the value is lost from the stream; stream it '
               + 'in an overridden DefineProperties (Filer.DefineProperty / DefineBinaryProperty)',
@@ -1159,11 +1155,8 @@ begin
         end
         else if UnstreamableGeneric(C, P, Reason) then
         begin
-          if StreamedByHand(DefSet, P.Name) then
-            Add(P.Line, P.Col, SEV_INFO, C.Name + '.' + P.Name, Format('%s: published property %s.%s cannot be '
-              + 'streamed by TWriter: %s; %s.DefineProperties names it, so classic streaming is covered by hand',
-              [KIND_GEN_PROP, C.Name, P.Name, Reason, C.Name]))
-          else
+          { v240 ORMGEN24: streamed by DefineProperties = covered, no finding (see the record case) }
+          if not StreamedByHand(DefSet, P.Name) then
             Add(P.Line, P.Col, SEV_WARNING, C.Name + '.' + P.Name, Format('%s: published property %s.%s cannot be '
               + 'streamed by TWriter: %s -- WriteComponent skips it silently and the value is lost from the stream; '
               + 'stream it in an overridden DefineProperties, or make it public if only code reads it',
