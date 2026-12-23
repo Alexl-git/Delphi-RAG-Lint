@@ -647,6 +647,8 @@ uses
   DLT.V220docrefresh.OnlyStale in 'areas\v220docrefresh\DLT.V220docrefresh.OnlyStale.pas',
   DLT.Area.V220allowreason in 'areas\v220allowreason\DLT.Area.V220allowreason.pas',
   DLT.V220allowreason.Reason in 'areas\v220allowreason\DLT.V220allowreason.Reason.pas',
+  DLT.Area.V240rawbytesav24 in 'areas\v240rawbytesav24\DLT.Area.V240rawbytesav24.pas',
+  DLT.V240rawbytesav24.Guards in 'areas\v240rawbytesav24\DLT.V240rawbytesav24.Guards.pas',
   DLT.Area.V230allowstale23 in 'areas\v230allowstale23\DLT.Area.V230allowstale23.pas',
   DLT.V230allowstale23.Rehash in 'areas\v230allowstale23\DLT.V230allowstale23.Rehash.pas',
   DLT.Area.V230dataclump23 in 'areas\v230dataclump23\DLT.Area.V230dataclump23.pas',
