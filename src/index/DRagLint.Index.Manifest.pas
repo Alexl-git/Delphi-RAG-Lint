@@ -1972,28 +1972,30 @@ end;
 class function TInstalledLayout.MigrationNoteSeen(const pExeManifest: string): Boolean;
 begin
   Result:= False;
-  var Local:= GetEnvironmentVariable('LOCALAPPDATA');
+  var Local: string:= GetEnvironmentVariable('LOCALAPPDATA');
   if Local = '' then Exit;
-  var Marker:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
+  var Marker: string:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
   if not TFile.Exists(Marker) then Exit;
   try
-    for var Line in TFile.ReadAllLines(Marker) do
+    for var Line: string in TFile.ReadAllLines(Marker) do
+    begin
       if SameText(Trim(Line), pExeManifest) then Exit(True);
+    end;
   except
-    on E: Exception do Result:= False; // an unreadable marker only means the note may repeat
+    on E: Exception do Result:= False; // dl:ok catch-all-not-handled@3a55 -- REVIEWED 2026-12-23 MIGRATENOTE24: an unreadable marker only means the note may repeat
   end;
 end;
 
 class procedure TInstalledLayout.MarkMigrationNoted(const pExeManifest: string);
 begin
-  var Local:= GetEnvironmentVariable('LOCALAPPDATA');
+  var Local: string:= GetEnvironmentVariable('LOCALAPPDATA');
   if Local = '' then Exit;
   try
-    var Marker:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
+    var Marker: string:= TPath.Combine(Local, 'drag-lint\migrate-noted.txt');
     TDirectory.CreateDirectory(TPath.GetDirectoryName(Marker));
     TFile.AppendAllText(Marker, pExeManifest + sLineBreak);
-  except
-    on E: Exception do Exit; // best effort: a read-only profile just repeats the note
+  except // dl:ok try-except-swallowed@2bb3 -- REVIEWED 2026-12-23 MIGRATENOTE24: the marker is a convenience; a read-only profile only means the note repeats
+    on E: Exception do Exit; // dl:ok catch-all-not-handled@ffe9 -- REVIEWED 2026-12-23 MIGRATENOTE24: best effort: a read-only profile just repeats the note
   end;
 end;
 

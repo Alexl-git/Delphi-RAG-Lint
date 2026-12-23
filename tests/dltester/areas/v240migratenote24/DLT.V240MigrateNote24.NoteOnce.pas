@@ -44,6 +44,7 @@ uses
   System.SysUtils,
   System.IOUtils,
   System.JSON,
+  Winapi.Windows,
   DLT.T2c4.Common,
   DLT.T4e4.Common;
 
@@ -63,8 +64,8 @@ begin
     var Name: string:= pEnv[I].Substring(0, pEnv[I].IndexOf('='));
     Saved[I]:= GetEnvironmentVariable(Name);
     var Value: string:= pEnv[I].Substring(Name.Length + 1);
-    if Value = '' then SetEnvironmentVariable(PChar(Name), nil)
-    else SetEnvironmentVariable(PChar(Name), PChar(Value));
+    if Value = '' then begin SetEnvironmentVariable(PChar(Name), nil); end
+    else begin SetEnvironmentVariable(PChar(Name), PChar(Value)); end;
   end;
   try
     Result:= TDLProcess.Run(pExe, pArgs, pCwd, CHILD_TIMEOUT_MS);
@@ -72,8 +73,8 @@ begin
     for var I: Integer:= 0 to High(pEnv) do
     begin
       var Name: string:= pEnv[I].Substring(0, pEnv[I].IndexOf('='));
-      if Saved[I] = '' then SetEnvironmentVariable(PChar(Name), nil)
-      else SetEnvironmentVariable(PChar(Name), PChar(Saved[I]));
+      if Saved[I] = '' then begin SetEnvironmentVariable(PChar(Name), nil); end
+      else begin SetEnvironmentVariable(PChar(Name), PChar(Saved[I])); end;
     end;
   end;
 end;
@@ -133,7 +134,7 @@ begin
   try
     Assert.IsNotNull(V, FWhere);
     var F: TJSONValue:= V.FindValue('migrationPending');
-    Assert.IsTrue((F <> nil) and (F.Value = 'true'), FWhere);
+    Assert.IsTrue(Assigned(F) and SameText(F.Value, 'true'), FWhere);
   finally
     V.Free;
   end;
