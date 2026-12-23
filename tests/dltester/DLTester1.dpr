@@ -730,7 +730,9 @@ uses
   DLT.Area.V240xlsxw24 in 'areas\v240xlsxw24\DLT.Area.V240xlsxw24.pas',
   DLT.V240xlsxw24.ExcelWrite in 'areas\v240xlsxw24\DLT.V240xlsxw24.ExcelWrite.pas',
   DLT.Area.V240fieldimptail24 in 'areas\v240fieldimptail24\DLT.Area.V240fieldimptail24.pas',
-  DLT.V240fieldimptail24.Tails in 'areas\v240fieldimptail24\DLT.V240fieldimptail24.Tails.pas';
+  DLT.V240fieldimptail24.Tails in 'areas\v240fieldimptail24\DLT.V240fieldimptail24.Tails.pas',
+  DLT.Area.V240fieldimptail24b in 'areas\v240fieldimptail24b\DLT.Area.V240fieldimptail24b.pas',
+  DLT.V240fieldimptail24b.SeqMax in 'areas\v240fieldimptail24b\DLT.V240fieldimptail24b.SeqMax.pas';
 
 const
   EXIT_FAILED = 1;
