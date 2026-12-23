@@ -1763,6 +1763,7 @@ Described in:
 * [Identifier case mismatch (lint rule)](../../docs/wiki/identifier-case-mismatch.md)
 * [Initialization reaching a unit that initializes later (lint rule)](../../docs/wiki/init-order-hazard.md)
 * [Interfaced object set to nil (lint rule)](../../docs/wiki/interfaced-object-nil-leak.md)
+* [lint-all](../../docs/wiki/lint-all.md)
 * [Lint only what changed since a revision](../../docs/wiki/lint-changed-since.md)
 * [Estimated repair time (lint-all line)](../../docs/wiki/smell-rules-and-repair-time.md)
 * [Lint rules new in 1.65](../../docs/wiki/lint-rules-165.md)
