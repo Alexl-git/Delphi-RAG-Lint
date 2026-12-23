@@ -846,7 +846,9 @@ uses
   DLT.Area.V240idesettings24 in 'areas\v240idesettings24\DLT.Area.V240idesettings24.pas',
   DLT.V240idesettings24.MalformedSettings in 'areas\v240idesettings24\DLT.V240idesettings24.MalformedSettings.pas',
   DLT.Area.V240pluginfix24 in 'areas\v240pluginfix24\DLT.Area.V240pluginfix24.pas',
-  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas';
+  DLT.V240pluginfix24.Fixes in 'areas\v240pluginfix24\DLT.V240pluginfix24.Fixes.pas',
+  DLT.Area.V250fixatcursor25 in 'areas\v250fixatcursor25\DLT.Area.V250fixatcursor25.pas',
+  DLT.V250fixatcursor25.RuleAtLine in 'areas\v250fixatcursor25\DLT.V250fixatcursor25.RuleAtLine.pas';
 
 const
   EXIT_FAILED = 1;

@@ -540,7 +540,7 @@ begin
       D.Severity:= SeverityFromTag(Tag);
       D.Message:= Msg;
       D.Rule   := Rule;
-      D.Source := 'lint';
+      D.Source := DIAG_SOURCE_LIVE_LINT;
       Acc.Add(D);
     end; // for
     { Report rejects. The engine prints a note banner and an "N finding(s)"

@@ -245,7 +245,37 @@ type
 /// </remarks>
 function Cache: TDragLintDiagnosticCache;
 
+const
+  /// <summary>The Source the live runner (DragLint.Plugin.LiveDiagnostics) gives the findings of its `lint` run.</summary>
+  DIAG_SOURCE_LIVE_LINT = 'lint';
+
+/// <summary>True when a cached diagnostic is a drag-lint LINT finding, i.e. one whose Code is a drag-lint rule
+/// that `lint --fix-rule` / a `dl:ok` marker can name.</summary>
+/// <param name="pSource">The diagnostic's Source.</param>
+/// <returns>True for the LSP's 'drag-lint...' sources and the live runner's DIAG_SOURCE_LIVE_LINT; False for the
+/// compiler sources ('semantic', 'compiler', 'dcc') and every other text.</returns>
+/// <remarks>FIXATCURSOR25: once the live runner has published for a file its set owns the cache (GetForFile), and
+/// its Source is 'lint', so a 'drag-lint' prefix test alone found no finding on any line the runner had reached.</remarks>
+function IsDragLintLintSource(const pSource: string): Boolean; // dl:ok unused-public-symbol@3fa8 -- REVIEWED 2026-12-23 FIXATCURSOR25: public on purpose, the DLTester area v250fixatcursor25 asserts it
+
+/// <summary>The rule of the first drag-lint lint finding among pDiags (the diagnostics of one line).</summary>
+/// <param name="pDiags">Diagnostics as Cache.GetForLine returns them.</param>
+/// <returns>The finding's Code; '' when no diagnostic has a Code and a source IsDragLintLintSource accepts.</returns>
+function DragLintRuleOf(const pDiags: TArray<TDragLintDiagnostic>): string;
+
 implementation
+
+function IsDragLintLintSource(const pSource: string): Boolean;
+begin
+  Result:= pSource.StartsWith('drag-lint', True) or SameText(pSource, DIAG_SOURCE_LIVE_LINT);
+end;
+
+function DragLintRuleOf(const pDiags: TArray<TDragLintDiagnostic>): string;
+begin
+  Result:= '';
+  for var D: TDragLintDiagnostic in pDiags do
+    if (D.Code <> '') and IsDragLintLintSource(D.Source) then Exit(D.Code);
+end;
 
 { E/W/H/I counts for one set. Every cache log line carries this, because
   "12 diagnostics" does not say whether any of them can REACH the gutter -- the

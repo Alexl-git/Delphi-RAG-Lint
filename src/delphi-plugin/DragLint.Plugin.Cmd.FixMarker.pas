@@ -54,13 +54,11 @@ begin
   Result:= pFileName <> '';
 end;
 
-{ The drag-lint rule the cache holds for the line: the first diagnostic from drag-lint with a code
-  (compiler findings carry a dcc source and are not fixed here). '' when the line has none. }
+{ The drag-lint rule the cache holds for the line: the first drag-lint lint finding with a code, from the LSP or
+  the live runner (compiler findings are not fixed here). '' when the line has none. }
 function RuleAtLine(const pFileName: string; pLine0: Integer): string;
 begin
-  Result:= '';
-  for var D: TDragLintDiagnostic in Cache.GetForLine(pFileName, pLine0) do
-    if (D.Code <> '') and StartsText('drag-lint', D.Source) then Exit(D.Code);
+  Result:= DragLintRuleOf(Cache.GetForLine(pFileName, pLine0));
 end;
 
 procedure InvokeFixMarker(Sender: TObject);
@@ -134,7 +132,7 @@ begin
         procedure
         begin
           ReloadAfterRun(Before);
-          ShowMessage(Copy(Output, 1, OUTPUT_SHOW_MAX));
+          ShowMessage(FixOutputForDialog(Output, OUTPUT_SHOW_MAX));
         end);
     end).Start;
 end;
