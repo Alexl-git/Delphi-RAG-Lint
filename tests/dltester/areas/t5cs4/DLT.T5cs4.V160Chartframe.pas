@@ -1,7 +1,7 @@
 unit DLT.T5cs4.V160Chartframe;
 
 /// <summary>Twin of tests\plugin\run_v160_chartframe.ps1: the 22 pure cases of tests\chartframe\ChartHostTests.Cases (ported verbatim apart from the fixture name and the t5cs4 category), linked in-process over src\delphi-plugin\DragLint.Plugin.ChartHost.pas -- the viewer host command line, the BUNDLE line, the WM_COPYDATA JSON both ways, tabs, exit codes.</summary>
-/// <remarks>22 tests. PARTIAL: the 11 ChartHostTests.Driver cases (TChartHostPanel against StubViewHost.exe -- embed, resize, queued bundles, events, exit 3, no host left; 2 of them real-host cases the runner skips without -HostExe) and the runner's "at least 33 ran" / "no StubViewHost left" checks need the compiled stub host -- redesign: a DLTester child mode that plays StubViewHost (as t5cs3 heartbeat plays its child), or the DLTester build staging StubViewHost.exe. Category t5cs4.</remarks>
+/// <remarks>25 tests: the 22 pure cases in-process, plus three checks of the runner's own steps run as a child build (TDLT5cs4ChartHostDriverTests): StubViewHost.dpr + ChartHostTests.dpr build with dcc64 (the 11 ChartHostTests.Driver cases, TChartHostPanel against the stub host, run inside that child exe -- 2 are real-host cases that report 'skipped' without a host exe, as in the runner), the child's summary is exit 0 with at least 33 passed and 0 failed, and no StubViewHost process is left. Category t5cs4.</remarks>
 
 { DragLint.Plugin.ChartHost, the IDE-free half of the drag-lint Chart panel (1.60 CHARTFRAME): the host command line
   (CONTRACTS.md section 2), the BUNDLE line of an ask answer, the WM_COPYDATA JSON of section 2.1 both ways (as
@@ -44,9 +44,39 @@ type
     [Test] procedure OpenSourceMessageShape;
   end;
 
+  /// <summary>The runner's own steps: build the stub host and the DUnitX test exe with dcc64, run it (TChartHostPanel against StubViewHost.exe: the Driver cases), require the 33-test summary and no stub host left.</summary>
+  [TestFixture]
+  [Category('t5cs4')]
+  TDLT5cs4ChartHostDriverTests = class
+  strict private
+    FWork: string;
+    FBuildOk: Boolean;
+    FBuildNote: string;
+    FRunCode: Integer;
+    FRunOut: string;
+    FLeft: Integer;
+  public
+    /// <summary>Builds both programs, runs the test exe once, counts leftover stub hosts.</summary>
+    [SetupFixture] procedure SetupFixture;
+    /// <summary>Deletes the build folder.</summary>
+    [TearDownFixture] procedure TearDownFixture;
+    /// <summary>The runner's compile step: stub host and test exe both build.</summary>
+    [Test] procedure StubAndTestsBuild;
+    /// <summary>The runner's result steps: exit 0, summary with at least 33 passed and 0 failed.</summary>
+    [Test] procedure DriverCasesAllPass;
+    /// <summary>The runner's last step: no StubViewHost process is left running.</summary>
+    [Test] procedure NoStubHostLeft;
+  end;
 implementation
 
 uses
+  Winapi.Windows,
+  Winapi.TlHelp32,
+  System.IOUtils,
+  System.RegularExpressions,
+  DLT.Paths,
+  DLT.Process,
+  DLT.Temp,
   System.SysUtils
   , System.JSON
   , DragLint.Plugin.ChartHost
@@ -376,7 +406,91 @@ begin
   Assert.AreEqual('', OpenSourceMessage(SRC_FILE, 0), 'line below 1');
 end;
 
+const
+  DCC64 = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\dcc64.exe';  // dl:ok hardcoded-absolute-path@2bb0 -- REVIEWED 2026-12-23 PS25-10: the installed Delphi compiler, as the runner's rsvars call; the build check fails (not skips) without it
+  DUNITX_LIB = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\lib\win64\release';  // dl:ok hardcoded-absolute-path@6be2 -- REVIEWED 2026-12-23 PS25-10: the runner's -U path for the DUnitX units
+  BUILD_TIMEOUT_MS = 300000;
+  RUN_TIMEOUT_MS = 300000;
+  MIN_PASSED = 33;  { the runner's pin: 22 pure + 11 driver cases }
+
+function CountStubHosts: Integer;
+begin
+  Result:= 0;
+  var Snap: THandle:= CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+  if Snap = INVALID_HANDLE_VALUE then
+  begin
+    Exit;
+  end;
+  try
+    var Ent: TProcessEntry32;
+    Ent.dwSize:= SizeOf(Ent);
+    var More: Boolean:= Process32First(Snap, Ent);
+    while More do
+    begin
+      if SameText(string(Ent.szExeFile), 'StubViewHost.exe') then
+      begin
+        Inc(Result);
+      end;
+      More:= Process32Next(Snap, Ent);
+    end;
+  finally
+    CloseHandle(Snap);
+  end;
+end;
+
+procedure TDLT5cs4ChartHostDriverTests.SetupFixture;
+begin
+  FWork:= TDLTemp.NewTestDir('t5cs4chartframe', 'build');
+  TDirectory.CreateDirectory(TPath.Combine(FWork, 'dcu'));
+  var Src: string:= TDLPaths.Repo('tests\chartframe');
+  var Common: TArray<string>:= ['-B', '-Q', '-NSSystem;Winapi;System.Win;Vcl', '-U' + DUNITX_LIB, '-E' + FWork, '-N0' + TPath.Combine(FWork, 'dcu')];
+  var Stub: TDLProcResult:= TDLProcess.Run(DCC64, Common + ['StubViewHost.dpr'], Src, BUILD_TIMEOUT_MS);
+  var Tests: TDLProcResult:= TDLProcess.Run(DCC64, Common + ['ChartHostTests.dpr'], Src, BUILD_TIMEOUT_MS);
+  var Exe: string:= TPath.Combine(FWork, 'ChartHostTests.exe');
+  FBuildOk:= (Stub.ExitCode = 0) and (Tests.ExitCode = 0) and TFile.Exists(Exe) and TFile.Exists(TPath.Combine(FWork, 'StubViewHost.exe'));
+  FBuildNote:= 'stub exit ' + IntToStr(Stub.ExitCode) + ', tests exit ' + IntToStr(Tests.ExitCode);
+  FRunCode:= -1;
+  if not FBuildOk then
+  begin
+    Exit;
+  end;
+  Winapi.Windows.SetEnvironmentVariable('DRAGLINT_CHART_REAL_HOST', '');  { the real-host cases report 'skipped', as the runner without -HostExe }
+  var Before: Integer:= CountStubHosts;
+  var R: TDLProcResult:= TDLProcess.Run(Exe, [], FWork, RUN_TIMEOUT_MS);
+  FRunCode:= R.ExitCode;
+  FRunOut:= R.Both;
+  FLeft:= CountStubHosts - Before;
+end;
+
+procedure TDLT5cs4ChartHostDriverTests.TearDownFixture;
+begin
+  if FWork <> '' then
+  begin
+    TDLTemp.DeleteTree(FWork);
+  end;
+end;
+
+procedure TDLT5cs4ChartHostDriverTests.StubAndTestsBuild;
+begin
+  Assert.IsTrue(FBuildOk, FBuildNote);
+end;
+
+procedure TDLT5cs4ChartHostDriverTests.DriverCasesAllPass;
+begin
+  Assert.AreEqual(0, FRunCode, 'ChartHostTests.exe exit code');
+  var M: TMatch:= TRegEx.Match(FRunOut, '(\d+) passed, 0 failed');
+  Assert.IsTrue(M.Success, 'no pass/fail summary in the output');
+  Assert.IsTrue(StrToInt(M.Groups[1].Value) >= MIN_PASSED, 'only ' + M.Groups[1].Value + ' tests ran (expected ' + IntToStr(MIN_PASSED) + ')');
+end;
+
+procedure TDLT5cs4ChartHostDriverTests.NoStubHostLeft;
+begin
+  Assert.IsTrue(FBuildOk, 'nothing ran: ' + FBuildNote);
+  Assert.IsTrue(FLeft <= 0, IntToStr(FLeft) + ' StubViewHost process(es) left running');
+end;
+
 initialization
   TDUnitX.RegisterTestFixture(TDLT5cs4ChartHostPureTests);
+  TDUnitX.RegisterTestFixture(TDLT5cs4ChartHostDriverTests);
 
 end.
