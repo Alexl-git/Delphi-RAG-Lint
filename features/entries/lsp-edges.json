@@ -6,7 +6,7 @@
   "status": "experimental",
   "since": "2.2.0",
   "summary": "index binds call sites left unbound from DelphiLSP answers, tagged [lsp]; queries, lint and charts read them and print an edge census; --dl-only is reproducible",
-  "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context, the MCP tools, lint, lint-all and the charts include those edges: rows are tagged [lsp] / resolved_by lsp, a finding only an lsp edge makes ends in [lsp] / via lsp, every lint and chart run prints its edge census, and a baseline or pr-report bundle of the other edge mode is refused. --dl-only (MCP dl_only) answers from the DL edges alone, identical on every machine.",
+  "intro": "The last index stage, lsp-edges, reads the typefacts sidecar and binds each still-unbound call site whose fresh DelphiLSP answer names a project routine. find-callers, usages, impact, context, the MCP tools, lint, lint-all and the charts include those edges: rows are tagged [lsp] / resolved_by lsp, a finding only an lsp edge makes ends in [lsp] / via lsp, every lint and chart run prints its edge census, and a baseline or pr-report bundle of the other edge mode is refused. --dl-only (MCP dl_only) reads no lsp edge and, since 2.4, no type fact: the same on every machine.",
   "wikiPage": "lsp-edges",
   "surfaces": [
     {
@@ -34,7 +34,7 @@
       "command": "drag-lint lint-all --project <x.dproj> --db <db> --dl-only --baseline <dl-baseline.json>"
     }
   ],
-  "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3 LSPEDGE23: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line).",
+  "notes": "experimental: LSP3D slice S7 (owner decision 2026-12-21). Every lsp edge is dropped before the index's own resolve pass and bound again after it, so the DL edges stay reproducible. 2.3 LSPEDGE23: a fact that names a method by its implementation line binds too (one routine whose declaration or implementation starts on decl_line). 2.4: --dl-only covers the type facts too (a run that read them is edge mode dl+lsp and tags the findings only they make via lsp); findings-map no longer counts the lint-edges note row as a finding.",
   "access": "cli-only",
   "accessReviewed": {
     "date": "2026-12-21",

@@ -26,8 +26,8 @@ type
     FDb : string;
     function Sidecar: string;
     procedure WriteFacts;
-    function Run(const pArgs: array of string): TArray<string>;
     function RunRaw(const pArgs: array of string): string;
+    function Run(const pArgs: array of string): TArray<string>;
     function Marked(const pRule: string): TArray<string>;
     function WithoutSidecar(const pArgs: array of string): TArray<string>;
     function MapCsv(const pOutRoot: string; const pExtra: array of string): string;
@@ -93,7 +93,9 @@ const
   EXIT_REFUSED = 2;
   BANNER_FACTS_OFF = 'typed rules read no type facts';
   MAP_CSV = 'findings_map.csv';
-  MAP_DOT = 'findings_map.dot';
+  MAP_DOT = 'graph.dot';
+  MAP_META = 'meta.json';
+  OUTSIDE_NONE = '"OutsideIndex": 0,';
   OUTSIDE_TEXT = 'this index does not hold';
 
 function WordColumn(const pCode, pWord: string): Integer;
@@ -114,7 +116,13 @@ function OfRule(const pLines: TArray<string>; const pRule: string): string;
 begin
   var LKept: TArray<string>:= nil;
   for var LLine: string in pLines do
-    if LLine.Split([':'])[2] = pRule then LKept:= LKept + [LLine.Split([':'])[0] + ':' + LLine.Split([':'])[1] + ':' + pRule];
+  begin
+    var LParts: TArray<string>:= LLine.Split([':']);
+    if SameStr(LParts[2], pRule) then
+    begin
+      LKept:= LKept + [LParts[0] + ':' + LParts[1] + ':' + pRule];
+    end;
+  end;
   Result:= Sorted(LKept);
 end;
 
@@ -138,7 +146,9 @@ procedure TDLV240DlOnlyRulesTest.SetupFixture;
 begin
   FDir:= TDLWorkDir.New('v240dlonly24');
   for var LName: string in F_FILES do
+  begin
     TFile.Copy(TPath.Combine(TDLPaths.Repo(FIXTURES), LName), TPath.Combine(FDir, LName));
+  end;
   TDirectory.CreateDirectory(TPath.Combine(FDir, '_D-RAG'));
   TFile.WriteAllText(TPath.Combine(FDir, 'empty.json'), '{}', TEncoding.ASCII);
   FDb:= TPath.Combine(FDir, '_D-RAG\P.sqlite');
@@ -193,7 +203,10 @@ end;
 function TDLV240DlOnlyRulesTest.RunRaw(const pArgs: array of string): string;
 begin
   var LArgs: TArray<string>:= nil;
-  for var LA: string in pArgs do LArgs:= LArgs + [LA];
+  for var LA: string in pArgs do
+  begin
+    LArgs:= LArgs + [LA];
+  end;
   LArgs:= LArgs + ['--json', '--config', TPath.Combine(FDir, 'empty.json')];
   Result:= TDLEngine.Run(LArgs, FDir).StdOut;
 end;
@@ -208,7 +221,10 @@ begin
     for var LItem: TJSONValue in TJSONArray(LRoot) do
     begin
       var LRule: string:= LItem.GetValue<string>('rule', '');
-      if LRule = EDGES_RULE then Continue;
+      if SameStr(LRule, EDGES_RULE) then
+      begin
+        Continue;
+      end;
       Result:= Result + [Format('%s:%d:%s:%s', [ExtractFileName(LItem.GetValue<string>('file_path', '')),
         LItem.GetValue<Integer>('start_line', 0), LRule, LItem.GetValue<string>('via', '')])];
     end;
@@ -222,7 +238,12 @@ begin
   Result:= nil;
   var LLines: TArray<string>:= TFile.ReadAllLines(TPath.Combine(FDir, F_UNIT));
   for var I: Integer:= 0 to High(LLines) do
-    if LLines[I].TrimRight.EndsWith(MARK + pRule) then Result:= Result + [Format('%s:%d:%s', [F_UNIT, I + 1, pRule])];
+  begin
+    if LLines[I].TrimRight.EndsWith(MARK + pRule) then
+    begin
+      Result:= Result + [Format('%s:%d:%s', [F_UNIT, I + 1, pRule])];
+    end;
+  end;
 end;
 
 { Run with the sidecar moved away: the answer of a machine that never ran typefacts. }
@@ -272,7 +293,12 @@ begin
   var LFactMade: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
   try
     for var LRule: string in ON_TYPED_RULES do
-      for var LKey: string in Marked(LRule) do LFactMade.AddOrSetValue(LKey, True);
+    begin
+      for var LKey: string in Marked(LRule) do
+      begin
+        LFactMade.AddOrSetValue(LKey, True);
+      end;
+    end;
     Assert.IsTrue(LFactMade.Count > 0, 'positive control: the fixture marks fact-made findings');
     var LTagged: Integer:= 0;
     var LOthers: Integer:= 0;
@@ -291,7 +317,7 @@ begin
         Inc(LOthers);
       end;
     end;
-    Assert.AreEqual(LFactMade.Count, LTagged, 'every fact-made finding is reported and tagged');
+    Assert.AreEqual(Integer(LFactMade.Count), LTagged, 'every fact-made finding is reported and tagged');
     Assert.IsTrue(LOthers > 0, 'control: the run has findings the facts do not make (DESIGN.md R3: confirm on the first run)');
   finally
     LFactMade.Free;
@@ -327,21 +353,31 @@ end;
 
 procedure TDLV240DlOnlyRulesTest.T6_ChokePointsInProcess;
 begin
-  Assert.IsNotNull(TypedFactsFor(FDb), 'positive control: the sidecar is read');
+  { a copy: the in-process cache keeps its sidecar open, and T2 / T7 move the fixture's own sidecar away }
+  var LCopyDir: string:= TPath.Combine(FDir, 't6\_D-RAG');
+  TDirectory.CreateDirectory(LCopyDir);
+  var LDb: string:= TPath.Combine(LCopyDir, ExtractFileName(FDb));
+  TFile.Copy(FDb, LDb, True);
+  TFile.Copy(Sidecar, TPath.Combine(LCopyDir, ExtractFileName(Sidecar)), True);
+  SetDlOnlyEdges(False);  { an in-process --dl-only verb of an earlier test leaves the flag set until the next parse }
+  Assert.IsNotNull(TypedFactsFor(LDb), 'positive control: the sidecar is read');
   SetDlOnlyEdges(True);
   try
-    Assert.IsNull(TypedFactsFor(FDb), '--dl-only: TypedFactsFor answers no facts');
+    Assert.IsNull(TypedFactsFor(LDb), '--dl-only: TypedFactsFor answers no facts');
   finally
     SetDlOnlyEdges(False);
   end;
-  Assert.IsNotNull(TypedFactsFor(FDb), 'off again: the sidecar is read again (the gate is not cached)');
+  Assert.IsNotNull(TypedFactsFor(LDb), 'off again: the sidecar is read again (the gate is not cached)');
 end;
 
 { The findings_map.csv of one ask findings-map --target project run; the child lint-all is the engine exe. }
 function TDLV240DlOnlyRulesTest.MapCsv(const pOutRoot: string; const pExtra: array of string): string;
 begin
   var LArgs: TArray<string>:= ['ask', 'findings-map', '--target', 'project', '--db', FDb, '--plain', '--out-root', pOutRoot];
-  for var LA: string in pExtra do LArgs:= LArgs + [LA];
+  for var LA: string in pExtra do
+  begin
+    LArgs:= LArgs + [LA];
+  end;
   TDLEngine.SetEngineHome(TDLPaths.EngineExe);  { the child is ParamStr(0) lint-all: it must be drag-lint, not the tester }
   try
     var R: TDLRunResult:= TDLEngine.Run(LArgs, FDir);
@@ -372,11 +408,13 @@ end;
 procedure TDLV240DlOnlyRulesTest.T8_FindingsMapSkipsEdgesRow;
 begin
   var LRoot: string:= TPath.Combine(FDir, 'map-edges');
-  MapCsv(LRoot, []);
+  Assert.IsNotEmpty(MapCsv(LRoot, []), 'the map was drawn');
   Assert.Contains(RunRaw(['lint-all', '--db', FDb]), '"' + EDGES_RULE + '"', 'premise: the child document carries the note row');
   var LDots: TArray<string>:= TDirectory.GetFiles(LRoot, MAP_DOT, TSearchOption.soAllDirectories);
   Assert.AreEqual(1, Integer(Length(LDots)), 'one ' + MAP_DOT);
   Assert.IsFalse(TFile.ReadAllText(LDots[0]).Contains(OUTSIDE_TEXT), 'the lint-edges note row is not a finding outside the index');
+  Assert.Contains(TFile.ReadAllText(TPath.Combine(ExtractFilePath(LDots[0]), MAP_META)), OUTSIDE_NONE,
+    'meta: no finding counted outside the index');
 end;
 
 initialization

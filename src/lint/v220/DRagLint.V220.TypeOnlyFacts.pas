@@ -63,7 +63,8 @@ type
 /// <param name="pCol">1-based character column of the identifier.</param>
 /// <param name="pFact">The row when one exists.</param>
 /// <returns>tfsFresh only for an answered row with a type text whose files are unchanged.</returns>
-/// <remarks>Thread-safe. Missing sidecar, unreadable sidecar and a nil store all give tfsNone.</remarks>
+/// <remarks>Thread-safe. Missing sidecar, unreadable sidecar and a nil store all give tfsNone; so does every lookup while
+/// the run's --dl-only is on (DlOnlyActive), and such a lookup is not counted.</remarks>
 function TypedFactAt(const pStore: ISymbolStore; const pFile: string; pLine, pCol: Integer; out pFact: TTypeFact): TTypedFactState;
 
 /// <summary>The DelphiLSP type of the name at a position.</summary>
@@ -105,6 +106,7 @@ uses
   , System.Generics.Defaults
   , System.SyncObjs
   , DRagLint.LSP.TypeFactsStore
+  , DRagLint.Storage.FileMembership { DlOnlyActive: --dl-only hides the sidecar }
   ;
 
 const
@@ -225,6 +227,7 @@ begin
   pFact:= Default(TTypeFact);
   Result:= tfsNone;
   if (pStore = nil) or (pStore.DbPath = '') then Exit;
+  if DlOnlyActive then Exit; { 2.4 DLONLY24: --dl-only reads no DelphiLSP data -- the lookup is "none", uncounted }
   GLock.Enter;
   try
     var Facts: TFileFacts:= LoadFile(TypeFactsPathFor(pStore.DbPath), pFile);

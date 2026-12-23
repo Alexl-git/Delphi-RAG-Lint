@@ -100,7 +100,8 @@ type
 
 /// <summary>The sidecar of an index, opened once per process and file state.</summary>
 /// <param name="pIndexDb">The index DB path.</param>
-/// <returns>nil when the sidecar file is absent or holds no rows (DelphiLSP not run). The process owns the object.</returns>
+/// <returns>nil when the sidecar file is absent or holds no rows (DelphiLSP not run), or while the run's --dl-only is on
+/// (DlOnlyActive, read at every call). The process owns the object.</returns>
 function TypedFactsFor(const pIndexDb: string): TTypedFacts;
 
 /// <summary>The "settings" object of a .delphilsp.json as text.</summary>
@@ -152,6 +153,7 @@ uses
   , System.SyncObjs
   , DRagLint.Diagnostics.ParseCache
   , DRagLint.LSP.TypeFactsStore
+  , DRagLint.Storage.FileMembership { DlOnlyActive: --dl-only hides the sidecar }
   ;
 
 const
@@ -272,6 +274,7 @@ var
   Old  : string;
 begin
   Result:= nil;
+  if DlOnlyActive then Exit; { 2.4 DLONLY24: --dl-only reads no DelphiLSP data; checked above the cache, so it never sticks }
   Path:= TypeFactsPathFor(pIndexDb);
   if not TFile.Exists(Path) then Exit;
   Stamp:= StampOf(Path) + '|' + StampOf(Path + '-wal');

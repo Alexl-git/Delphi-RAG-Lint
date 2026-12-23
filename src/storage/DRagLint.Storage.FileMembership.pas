@@ -447,6 +447,13 @@ type
 /// <returns>A monotonic count; thread-safe.</returns>
 function MembershipOpenCount: Integer;
 
+/// <summary>The run's --dl-only (GDlOnlyEdgeShadow), for readers of DelphiLSP-origin data that is not a call edge: the
+/// typefacts sidecar readers (TypeOnlyFacts.TypedFactAt, TypedFacts.TypedFactsFor) answer "no facts" while it is True,
+/// and a chart that starts its own lint-all passes --dl-only on.</summary>
+/// <returns>The flag as it is NOW: read at every call, never cached, so the collecting pass of the lsp attribution
+/// (which sets the flag for one pass) sees no facts either.</returns>
+function DlOnlyActive: Boolean;
+
 implementation
 
 uses
@@ -592,6 +599,11 @@ begin
     AConn.ExecSQL('PRAGMA query_only = ON');
   end;
 end; // procedure
+
+function DlOnlyActive: Boolean;
+begin
+  Result:= GDlOnlyEdgeShadow;
+end;
 
 procedure ConnectReader(AConn: TFDConnection; const ADatabase, AOpenMode, AHeaderPath: string;
   ABusyTimeoutMs: Integer);

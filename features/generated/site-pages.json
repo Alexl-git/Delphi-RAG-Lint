@@ -788,8 +788,8 @@
     "version": "2.0.1"
   },
   "features/lsp-edges.md": {
-    "hash": "f7c07fff2e56a8e7b0acc410892ab89f765309a7647e234b87794d220eec8ad4",
-    "version": "2.2.0"
+    "hash": "ac156d7a448040e1edca34d3a00214f1480cbde56b6ba5d30cb247850f70f9ed",
+    "version": "2.3.0"
   },
   "features/lsp-full-rules.md": {
     "hash": "8aa65afa08dd512fcf6718e206c8d69901f08fc933edb8fe60e4a8a666603c4d",

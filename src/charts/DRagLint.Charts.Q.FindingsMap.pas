@@ -37,7 +37,8 @@ implementation
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.Math, System.JSON, System.Generics.Collections,
   System.Generics.Defaults, DRagLint.Charts.Question, DRagLint.Charts.Text, DRagLint.Charts.Dot,
-  DRagLint.Charts.Process, DRagLint.Query.Metrics;
+  DRagLint.Charts.Process, DRagLint.Query.Metrics,
+  DRagLint.Storage.FileMembership { DlOnlyActive: the child lint-all inherits --dl-only };
 
 const
   DEFAULT_CAP = 60;
@@ -71,6 +72,8 @@ const
   NOTE_ROW_LIBRARY_RULES = 'library-rules-not-run';
   { The note row for checks withheld on shared units; skipped the same way. Mirrors SHARED_WITHHELD_ROW in DRagLint.CLI. }
   NOTE_ROW_SHARED_WITHHELD = 'shared-unit-checks-withheld';
+  { 2.4: the edge-census note row (lint-edges); skipped the same way. Mirrors EDGES_ROW in DRagLint.CLI.EdgeMode. }
+  NOTE_ROW_EDGES = 'lint-edges';
   BAND_GREEN = 'green';
   BAND_YELLOW = 'yellow';
   BAND_ORANGE = 'orange';
@@ -249,6 +252,10 @@ var
   Run: TProcessResult;
 begin
   var Line:= QuoteArg(ParamStr(0)) + ' lint-all --db ' + QuoteArg(FArgs.GuardedDb) + ' --json';
+  if DlOnlyActive then
+  begin
+    Line:= Line + ' --dl-only'; { 2.4: the map of an ask --dl-only reads no DelphiLSP data either }
+  end;
   if not RunCapture(Line, '', LINT_TIMEOUT_MS, Run) then
     raise EChartsQuestion.Create('findings-map: cannot start lint-all: ' + Line);
   if Run.TimedOut or ((Run.ExitCode <> 0) and (Run.ExitCode <> LINT_EXIT_FINDINGS)) then
@@ -316,7 +323,10 @@ begin
       Continue;
     var O:= TJSONObject(V);
     var RuleId: string:= JsonStr(O, 'rule');
-    if (RuleId = NOTE_ROW_LIBRARY_RULES) or (RuleId = NOTE_ROW_SHARED_WITHHELD) then Continue; { 1.71: run notes, not findings }
+    if (RuleId = NOTE_ROW_LIBRARY_RULES) or (RuleId = NOTE_ROW_SHARED_WITHHELD) or (RuleId = NOTE_ROW_EDGES) then
+    begin
+      Continue; { 1.71 / 2.4: run notes, not findings }
+    end;
     var K:= TileOf(JsonStr(O, 'file_path'));
     if K < 0 then
     begin
