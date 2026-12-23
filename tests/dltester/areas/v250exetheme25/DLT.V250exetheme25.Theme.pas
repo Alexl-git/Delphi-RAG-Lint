@@ -46,6 +46,8 @@ type
     [Test] procedure GuardFormUnitsCallTheme;
     /// <summary>No fixed Font.Name / non-system colour without dl:ok or dl-theme:ok in the scope projects.</summary>
     [Test] procedure GuardNoFixedFontOrColor;
+    /// <summary>The graph viewer (drag_lint_graph.exe, repo Delphi-RAG-Lint-Graph; env DL_GRAPH_ROOT or the sibling folder): dpr links the shared unit and calls TDLTheme.Init, the form themes itself and follows WM_SETTINGCHANGE, no fixed colour or font outside the canvas palette. Passes with a reason when the repo is not on this machine.</summary>
+    [Test] procedure GuardGraphViewer;
     /// <summary>Control: the scanner flags planted fixed fonts / colours and an unthemed form text.</summary>
     [Test] procedure GuardScannerControl;
   end;
@@ -312,6 +314,26 @@ begin
   end;
 end;
 
+procedure TDLTV250exetheme25Test.GuardGraphViewer;
+begin
+  var Root: string := GetEnvironmentVariable('DL_GRAPH_ROOT');
+  if Root = '' then
+    Root := TPath.GetFullPath(TDLPaths.Repo('..\Delphi-RAG-Lint-Graph'));
+  if not TDirectory.Exists(Root) then
+  begin
+    Assert.Pass('graph repo not on this machine: ' + Root);
+    Exit;
+  end;
+  var Dpr: string := TFile.ReadAllText(TPath.Combine(Root, 'src\viewer\drag_lint_graph.dpr'));
+  var Form: string := TFile.ReadAllText(TPath.Combine(Root, 'src\viewer\MainForm.pas'));
+  var Ctl: string := TFile.ReadAllText(TPath.Combine(Root, 'src\control\DragLint.Graph.Control.pas'));
+  Assert.IsTrue(Dpr.Contains('DRagLint.UI.Theme') and Dpr.Contains('TDLTheme.Init'), 'dpr links + inits the shared theme');
+  Assert.IsTrue(Form.Contains('TDLTheme.ApplyToForm') and Form.Contains('WM_SETTINGCHANGE'), 'form themes itself and follows the mode');
+  Assert.AreEqual(0, Integer(Length(FixedLines(Form))), 'fixed font / colour lines in MainForm.pas');
+  Assert.IsTrue(Ctl.Contains('GGraphPalette') and not Ctl.Contains('CL_BG') and not Ctl.Contains('CL_LABEL'), 'canvas paints from the palette');
+  var Pal: string := TFile.ReadAllText(TPath.Combine(Root, 'src\control\DragLint.Graph.Style.pas'));
+  Assert.IsTrue(Pal.Contains('function PaletteFor'), 'palette pair present');
+end;
 procedure TDLTV250exetheme25Test.GuardScannerControl;
 const
   PLANTED = '  Font.Name = ''Tahoma''' + #13#10 +
