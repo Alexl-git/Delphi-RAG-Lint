@@ -920,6 +920,7 @@ type
     function  FolderTestsOf(AStore: Integer; const X: TSymbol): TArray<TFolderTest>;
     function  FolderChecked(AStore: Integer; const X: TSymbol; ALastLine: Integer; const AUse: string): Boolean;
     function  QuoteDoubler(AStore: Integer; const X: TSymbol): Boolean;
+    function  NumericFormatIds(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<string>;
     function  BreaksHandled(AStore: Integer; const X: TSymbol; ALastLine: Integer): Boolean;
     function  Trusts(const ASource: TTaintSourceEntry): Boolean;
     class procedure AddParamTag(var AAcc: TSummary; AIdx: Integer; const ATag: string; const AVia: string = ''); static;
@@ -2072,6 +2073,111 @@ begin
   FFolderTests.Add(Key, Result);
 end;
 
+{ 2.5 FPFIX25-5B: splits S at the commas that sit outside quotes and brackets. }
+function SplitTopLevel(const S: string): TArray<string>;
+begin
+  Result:= nil;
+  var Depth: Integer:= 0;
+  var InStr: Boolean:= False;
+  var From : Integer:= 1;
+  for var I: Integer:= 1 to Length(S) do
+    if S[I] = '''' then InStr:= not InStr
+    else if not InStr then
+      if CharInSet(S[I], ['(', '[']) then Inc(Depth)
+      else if CharInSet(S[I], [')', ']']) then Dec(Depth)
+      else if (S[I] = ',') and (Depth = 0) then
+      begin
+        Result:= Result + [Copy(S, From, I - From)];
+        From:= I + 1;
+      end;
+  Result:= Result + [Copy(S, From, Length(S))];
+end;
+
+{ 2.5 FPFIX25-5B: the format types of a literal format text, one per argument slot (`%d` -> 'd', `%-8.3f` -> 'f');
+  nil when the text uses an argument index (`%1:s`) or a `*` width, where slot and argument no longer pair by order. }
+function FormatTypes(const AFormat: string): TArray<Char>;
+begin
+  Result:= nil;
+  var I: Integer:= 1;
+  while I <= Length(AFormat) do
+    if AFormat[I] <> '%' then Inc(I)
+    else if (I < Length(AFormat)) and (AFormat[I + 1] = '%') then Inc(I, 2)
+    else
+    begin
+      Inc(I);
+      while (I <= Length(AFormat)) and CharInSet(AFormat[I], ['-', '0'..'9', '.']) do Inc(I);
+      if (I > Length(AFormat)) or CharInSet(AFormat[I], [':', '*']) then Exit(nil);
+      Result:= Result + [AFormat[I]];
+      Inc(I);
+    end;
+end;
+
+{ 2.5 FPFIX25-5B: reads `Name(<format literal>, [<list>])` at the start of AText: the two argument texts, or False when the
+  text is not that shape (a format that is not a literal, a list that is not a bracket, a third argument). }
+function FormatCallArgs(const AText: string; out AFormat, AList: string): Boolean;
+begin
+  Result:= False;
+  AFormat:= '';
+  AList  := '';
+  var Open: Integer:= Pos('(', AText);
+  var Depth: Integer:= 0;
+  var InStr: Boolean:= False;
+  var Close: Integer:= 0;
+  for var I: Integer:= Max(Open, 1) to Length(AText) do
+    if AText[I] = '''' then InStr:= not InStr
+    else if (not InStr) and (Close = 0) then
+      if CharInSet(AText[I], ['(', '[']) then Inc(Depth)
+      else if CharInSet(AText[I], [')', ']']) then
+      begin
+        Dec(Depth);
+        if Depth = 0 then Close:= I;
+      end;
+  if (Open = 0) or (Close = 0) then Exit;
+  var Args: TArray<string>:= SplitTopLevel(Copy(AText, Open + 1, Close - Open - 1));
+  if Length(Args) <> 2 then Exit;
+  AFormat:= Trim(Args[0]);
+  AList  := Trim(Args[1]);
+  Result:= (Length(AFormat) > 0) and (AFormat[1] = '''') and (Length(AList) > 1) and (AList[1] = '[') and (AList[Length(AList)] = ']');
+end;
+
+{ 2.5 FPFIX25-5B: the lower-case names that occur ONLY in argument slots whose format type is a number (`%d`, `%u`, `%x`,
+  `%e`, `%f`, `%g`, `%n`, `%m`) in the Format call written at ALine/ACol, with a literal format text and a bracketed
+  argument list. Such a slot prints digits: it cannot carry SQL text, whatever the name's flow says. A name that also
+  occurs in a text slot is not listed. Text-level on the call, which may span lines; nil when the call is not that shape. }
+function TTaintWalker.NumericFormatIds(AStore: Integer; AFileId: Int64; ALine, ACol: Integer): TArray<string>;
+const
+  MAX_CALL_LINES = 12;
+  NUMERIC_TYPES  = ['d', 'D', 'u', 'U', 'x', 'X', 'e', 'E', 'f', 'F', 'g', 'G', 'n', 'N', 'm', 'M'];
+begin
+  Result:= nil;
+  var Lines: TArray<string>:= LinesOf(AStore, AFileId);
+  if (ALine < 1) or (ALine > Length(Lines)) or (ACol < 1) then Exit;
+  var Text: string:= Copy(Lines[ALine - 1], ACol, MaxInt) + ' ' + string.Join(' ', Copy(Lines, ALine, MAX_CALL_LINES));
+  var FormatArg, ListArg: string;
+  if not FormatCallArgs(Text, FormatArg, ListArg) then Exit;
+  var StrRx: TRegEx:= TRegEx.Create('''(([^'']|'''')*)''');
+  { a format text that is one literal, or literals joined by +: anything else is not read }
+  if not StrRx.Replace(FormatArg, '').Trim([' ', '+']).IsEmpty then Exit;
+  var Joined: string:= TRegEx.Replace(FormatArg, '''\s*\+\s*''', '');
+  var Literal: string:= Copy(Joined, 2, Length(Joined) - 2);
+  var Types: TArray<Char>:= FormatTypes(Literal);
+  var Elems: TArray<string>:= SplitTopLevel(Copy(ListArg, 2, Length(ListArg) - 2));
+  if (Length(Types) = 0) or (Length(Elems) <> Length(Types)) then Exit;
+  var IdRx   : TRegEx:= TRegEx.Create('[A-Za-z_][A-Za-z0-9_]*');
+  var NumIds : TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  var TextIds: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
+  try
+    for var E: Integer:= 0 to High(Elems) do
+      for var M: TMatch in IdRx.Matches(StrRx.Replace(Elems[E], '')) do
+        if CharInSet(Types[E], NUMERIC_TYPES) then NumIds.AddOrSetValue(LowerCase(M.Value), True)
+        else TextIds.AddOrSetValue(LowerCase(M.Value), True);
+    for var Id: string in NumIds.Keys do
+      if not TextIds.ContainsKey(Id) then Result:= Result + [Id];
+  finally
+    TextIds.Free;
+    NumIds.Free;
+  end;
+end;
 { 2.5 FPFIX25-5: True when the project function X quotes an identifier or a value: its body doubles the quote character
   (`Replace('"', '""')`, `Replace('''', '''''')`), so the text it hands back cannot end the quoted piece early -- the same
   protection QuotedStr gives. Text-level on the routine's own lines, cached per routine; a routine the lines of which are
@@ -3548,7 +3654,20 @@ begin
     Prp:= FCfg.Propagators[PrpNo];
     if SameText(Prp.ToSlot, SLOT_RESULT) and NameMatches(Prp.Name, R, ARow.FileId, Weak) then
     begin
-      Result:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args));
+      var PrpRows: TArray<TDataFlowRow>:= ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args);
+      { 2.5 FPFIX25-5B: a Format argument printed through %d / %u / %x / %f .. is digits, not SQL text }
+      if SameText(FCat, TAINT_CAT_SQL) and SameText(R.Name, 'Format') and (Length(PrpRows) > 0) then
+      begin
+        var DigitIds: TArray<string>:= NumericFormatIds(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol);
+        if Length(DigitIds) > 0 then
+        begin
+          var Kept: TArray<TDataFlowRow>:= nil;
+          for var PR: TDataFlowRow in PrpRows do
+            if (PR.DstIndex <> 1) or not InStrs(LowerCase(PR.SrcName), DigitIds) then Kept:= Kept + [PR];
+          PrpRows:= Kept;
+        end;
+      end;
+      Result:= EvalRows(AStore, X, PrpRows);
       if R.Found and (R.Store = STORE_PROJECT) then Result:= ViaCall(Result);
       if Weak then
         for I:= 0 to High(Result.Hits) do Result.Hits[I].Weak:= True;
@@ -3856,7 +3975,20 @@ begin
     Prp:= FCfg.Propagators[PrpNo];
     if SameText(Prp.ToSlot, SLOT_OUTPARAM) and (Prp.OutIndex = ARow.SrcIndex) and NameMatches(Prp.Name, R, ARow.FileId, Weak) then
     begin
-      Result:= EvalRows(AStore, X, ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args));
+      var PrpRows: TArray<TDataFlowRow>:= ArgRowsAt(AStore, X, ARow.FileId, ARow.SrcLine, ARow.SrcCol, Prp.Args);
+      { 2.5 FPFIX25-5B: a Format argument printed through %d / %u / %x / %f .. is digits, not SQL text }
+      if SameText(FCat, TAINT_CAT_SQL) and SameText(R.Name, 'Format') and (Length(PrpRows) > 0) then
+      begin
+        var DigitIds: TArray<string>:= NumericFormatIds(AStore, ARow.FileId, ARow.SrcLine, ARow.SrcCol);
+        if Length(DigitIds) > 0 then
+        begin
+          var Kept: TArray<TDataFlowRow>:= nil;
+          for var PR: TDataFlowRow in PrpRows do
+            if (PR.DstIndex <> 1) or not InStrs(LowerCase(PR.SrcName), DigitIds) then Kept:= Kept + [PR];
+          PrpRows:= Kept;
+        end;
+      end;
+      Result:= EvalRows(AStore, X, PrpRows);
       if R.Found and (R.Store = STORE_PROJECT) then Result:= ViaCall(Result);
       Exit;
     end;

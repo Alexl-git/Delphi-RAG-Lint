@@ -754,7 +754,9 @@ uses
   DLT.Area.V240clibugs24b in 'areas\v240clibugs24b\DLT.Area.V240clibugs24b.pas',
   DLT.V240clibugs24b.Bounds in 'areas\v240clibugs24b\DLT.V240clibugs24b.Bounds.pas',
   DLT.Area.V240fpfix244 in 'areas\v240fpfix244\DLT.Area.V240fpfix244.pas',
-  DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas';
+  DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas',
+  DLT.Area.V250fpfix255 in 'areas\v250fpfix255\DLT.Area.V250fpfix255.pas',
+  DLT.V250fpfix255.Rules in 'areas\v250fpfix255\DLT.V250fpfix255.Rules.pas';
 
 const
   EXIT_FAILED = 1;

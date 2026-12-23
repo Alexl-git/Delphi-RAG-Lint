@@ -8,7 +8,7 @@ unit DLT.V250fpfix255.Rules;
 /// (extension suffix filter), world-access-dacl (NULL DACL of an anonymous pipe), named-pipe-default-security (test unit).</summary>
 /// <remarks>Every engine call is spawned on a scratch fixture; the engine is TT3.Exe (DLTESTER_ENGINE_EXE selects it, so the same
 /// area runs RED on the base engine and GREEN on the fixed one). Category v250fpfix255. taint-sql-injection runs on an indexed
-/// one-unit project (lint-all); taint-format-string and taint-deserialization are NOT covered here (see NOTES).</remarks>
+/// one-unit project (lint-all); taint-format-string and taint-deserialization are NOT covered here (see NOTES, TAINTFIELD26). 2.5 FPFIX25-5B: a Format argument in a %d / %u / %x / %f slot is not tainted SQL.</remarks>
 
 interface
 
@@ -47,6 +47,9 @@ const
   CRLF = #13#10;
   IdTaintQuoted = 'fix ts1 identifier through the quote-doubling QuoteRepoIdent is not tainted SQL: 0';
   IdTaintRaw = 'tp ts2 POSITIVE CONTROL: the raw CLI argument spliced into SQL still fires: 1';
+  IdTaintFmtD = 'fix ts3 Format(%d) of the CLI argument prints digits, not SQL text: 0';
+  IdTaintFmtS = 'tp ts4 POSITIVE CONTROL: Format(%s) of the CLI argument still fires: 1';
+  IdTaintFmtMix = 'tp ts5 POSITIVE CONTROL: Format(%d.%s) with the CLI argument also in the %s slot still fires: 1';
   UNIT_TAIL = 'end.' + CRLF;
 
 type
@@ -192,6 +195,12 @@ begin
     FRec.Add(IdTaintQuoted, LQuoted = 0, 'hits=' + IntToStr(LQuoted) + ' want=0');
     var LRaw: Integer:= TaintHits(Fx, 'tr', 'pTable');
     FRec.Add(IdTaintRaw, LRaw = 1, 'hits=' + IntToStr(LRaw) + ' want=1');
+    var LFmtD: Integer:= TaintHits(Fx, 'tfd', 'Format(''%d'', [pTable])');
+    FRec.Add(IdTaintFmtD, LFmtD = 0, 'hits=' + IntToStr(LFmtD) + ' want=0');
+    var LFmtS: Integer:= TaintHits(Fx, 'tfs', 'Format(''%s'', [pTable])');
+    FRec.Add(IdTaintFmtS, LFmtS = 1, 'hits=' + IntToStr(LFmtS) + ' want=1');
+    var LFmtMix: Integer:= TaintHits(Fx, 'tfm', 'Format(''%d.%s'', [Length(pTable), pTable])');
+    FRec.Add(IdTaintFmtMix, LFmtMix = 1, 'hits=' + IntToStr(LFmtMix) + ' want=1');
   finally
     Fx.Free;
   end;
@@ -210,7 +219,7 @@ end;
 initialization
   var LIds: TArray<string>:= nil;
   for var LCheck: TCheck in Checks do LIds:= LIds + [LCheck.Id];
-  LIds:= LIds + [IdTaintQuoted, IdTaintRaw];
+  LIds:= LIds + [IdTaintQuoted, IdTaintRaw, IdTaintFmtD, IdTaintFmtS, IdTaintFmtMix];
   TC4Registry.Add('V250FpFix255Check', LIds);
   TDUnitX.RegisterTestFixture(TDLV250FpFix255Test);
 end.
