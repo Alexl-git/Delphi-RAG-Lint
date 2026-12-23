@@ -22,7 +22,6 @@ tests/autotest/run_cyclefix_atomic.ps1	weekly	rule realdb: needs a real project 
 tests/autotest/run_cyclefix_b1_memberwrite_dcc.ps1	weekly	rule realdb: needs a real project or library DB	28.6
 tests/autotest/run_cyclefix_b4d_dcc.ps1	weekly	rule realdb: needs a real project or library DB	48.6
 tests/autotest/run_cyclefix_cancel.ps1	weekly	rule realdb: needs a real project or library DB	35.0
-tests/autotest/run_cyclefix_compile_gate.ps1	weekly	rule realdb: needs a real project or library DB	38.6
 tests/autotest/run_cyclefix_ctorinv_dcc.ps1	weekly	rule realdb: needs a real project or library DB	122.6
 tests/autotest/run_cyclefix_ctorwide_dcc.ps1	weekly	rule realdb: needs a real project or library DB	94.9
 tests/autotest/run_cyclefix_cyc_string_literal.ps1	weekly	rule realdb: needs a real project or library DB	41.5

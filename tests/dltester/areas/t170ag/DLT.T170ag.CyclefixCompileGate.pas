@@ -65,11 +65,14 @@ const
   LABEL_CUT = 45;
   LINE_CAST = 57;
   LINE_PTR = 28;
+  LINE_USES = 49;
+  LINE_PTR_USE = 81;
+  IMPL_DETAIL = 120;
   L57_BROKEN = '  with Sender as IDemoGagePortSurface do';
   L57_CAST = '  with TComponent(Sender) as IDemoGagePortSurface do';
-  ERR_D4A = 'DemoUIConnect.pas(61): error E2066: Missing operator or semicolon [C:\x\CircularDemo.dproj]';  // dl:ok hardcoded-absolute-path@d4a0 -- PS24-03: canned dcc line text of the runner, never opened
-  ERR_D4B = 'DemoUIConnect.pas(60): error E2003: Undeclared identifier: ''Log'' [C:\x\CircularDemo.dproj]';  // dl:ok hardcoded-absolute-path@d4b0 -- PS24-03: canned dcc line text of the runner, never opened
-  ERR_D4C = 'DemoUIConnect.pas(57): error E2029: '')'' expected but identifier ''X'' found [C:\x\CircularDemo.dproj]';  // dl:ok hardcoded-absolute-path@d4c0 -- PS24-03: canned dcc line text of the runner, never opened
+  ERR_D4A = 'DemoUIConnect.pas(61): error E2066: Missing operator or semicolon [C:\x\CircularDemo.dproj]';
+  ERR_D4B = 'DemoUIConnect.pas(60): error E2003: Undeclared identifier: ''Log'' [C:\x\CircularDemo.dproj]';
+  ERR_D4C = 'DemoUIConnect.pas(57): error E2029: '')'' expected but identifier ''X'' found [C:\x\CircularDemo.dproj]';
 
 type
   /// <summary>One `cycles --fix` run: exit code, stdout, stderr, parsed stdout JSON (owned by the script).</summary>
@@ -95,13 +98,13 @@ type
     FLib: string;
     FJson: TObjectList<TJSONValue>;
     function Demo: string;
-    procedure Check(const pId: string; pOk: Boolean; const pDetail: string = '');  // dl:ok default-parameter@c0a1 -- PS24-03: mirrors the runner's Check($n, $ok, $d = '')
-    procedure CopyTree(const pFrom, pTo: string);
-    function SrcHash(const pDir: string): string;
-    procedure ReplaceText(const pPath, pFrom, pTo: string);
-    function LineOf(const pPath: string; pNo: Integer): string;
+    procedure Check(const pId: string; pOk: Boolean; const pDetail: string = '');
+    class procedure CopyTree(const pFrom, pTo: string); static;
+    class function SrcHash(const pDir: string): string; static;
+    class procedure ReplaceText(const pPath, pFrom, pTo: string); static;
+    class function LineOf(const pPath: string; pNo: Integer): string; static;
     function NewDemo(const pTag, pRoot: string; pDirty: Boolean): TDemo;
-    function RunFix(const pD: TDemo; const pExtra, pEnv: array of string; pJson: Boolean = True): TGateRun;  // dl:ok default-parameter@c0a2 -- PS24-03: mirrors the runner's Run-Fix -Json $true default
+    function RunFix(const pD: TDemo; const pExtra, pEnv: array of string; pJson: Boolean = True): TGateRun;
     function NewTree(const pTag, pProj, pShadow: string): string;
     function Canned(const pTag: string; const pLines: array of string): string;
     procedure PartA(const pD: TDemo);
@@ -151,10 +154,12 @@ end;
 function JStr(pJ: TJSONValue; const pPath: string): string;
 begin
   Result:= '';
-  if pJ = nil then Exit;
+  if not Assigned(pJ) then Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
-  if (V <> nil) and not (V is TJSONNull) then
+  if Assigned(V) and (V is not TJSONNull) then
+  begin
     Result:= V.Value;
+  end;
 end;
 
 function JNum(pJ: TJSONValue; const pPath: string): Double;
@@ -167,19 +172,32 @@ end;
 function JCount(pJ: TJSONValue; const pPath: string): Integer;
 begin
   Result:= 1;
-  if pJ = nil then Exit;
+  if not Assigned(pJ) then Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
   if V is TJSONArray then
+  begin
     Result:= TJSONArray(V).Count;
+  end;
 end;
 
 function JText(pJ: TJSONValue; const pPath: string): string;
 begin
   Result:= '';
-  if pJ = nil then Exit;
+  if not Assigned(pJ) then Exit;
   var V: TJSONValue:= pJ.FindValue(pPath);
-  if V <> nil then
+  if Assigned(V) then
+  begin
     Result:= V.ToJSON;
+  end;
+end;
+
+function ToArr(const pA: array of string): TArray<string>;
+begin
+  SetLength(Result, Length(pA));
+  for var K: Integer:= 0 to High(pA) do
+  begin
+    Result[K]:= pA[K];
+  end;
 end;
 
 function Cut(const pText: string): string;
@@ -226,78 +244,101 @@ begin
   FRec.Add(pId, pOk, Cut(pDetail));
 end;
 
-procedure TGateScript.CopyTree(const pFrom, pTo: string);
+class procedure TGateScript.CopyTree(const pFrom, pTo: string);
 begin
   TDirectory.CreateDirectory(pTo);
   for var F: string in TDirectory.GetFiles(pFrom) do
+  begin
     if MatchText(TPath.GetExtension(F), ['.pas', '.dpr', '.dproj']) then
+    begin
       TFile.Copy(F, TPath.Combine(pTo, TPath.GetFileName(F)), True);
+    end;
+  end;
 end;
 
-function TGateScript.SrcHash(const pDir: string): string;
+class function TGateScript.SrcHash(const pDir: string): string;
 begin
   var L: TList<string>:= TList<string>.Create;
   try
     for var F: string in TDirectory.GetFiles(pDir, '*', TSearchOption.soAllDirectories) do
+    begin
       if MatchText(TPath.GetExtension(F), ['.pas', '.dpr', '.dproj']) then
+      begin
         L.Add(F);
+      end;
+    end;
     L.Sort(TComparer<string>.Construct(
       function(const pA, pB: string): Integer
       begin
         Result:= CompareText(pA, pB);
       end));
-    Result:= '';
-    for var F: string in L do
-      Result:= Result + TPath.GetFileName(F) + '=' + THashSHA2.GetHashStringFromFile(F) + ';';  // dl:ok concat-in-loop@a5h1 -- PS24-03: a dozen demo files
+    var Parts: TArray<string>:= nil;
+    SetLength(Parts, L.Count);
+    for var K: Integer:= 0 to L.Count - 1 do
+    begin
+      Parts[K]:= TPath.GetFileName(L[K]) + '=' + THashSHA2.GetHashStringFromFile(L[K]);
+    end;
+    Result:= string.Join(';', Parts);
   finally
     L.Free;
   end;
 end;
 
-procedure TGateScript.ReplaceText(const pPath, pFrom, pTo: string);
+class procedure TGateScript.ReplaceText(const pPath, pFrom, pTo: string);
 begin
   var T: string:= TFile.ReadAllText(pPath, TEncoding.ASCII);
   if not T.Contains(pFrom) then
+  begin
     raise EAgFixture.Create('patch anchor not found in ' + pPath + ': ' + pFrom);
+  end;
   TFile.WriteAllText(pPath, T.Replace(pFrom, pTo), TEncoding.ASCII);
 end;
 
-function TGateScript.LineOf(const pPath: string; pNo: Integer): string;
+class function TGateScript.LineOf(const pPath: string; pNo: Integer): string;
 begin
   Result:= '';
   if not TFile.Exists(pPath) then Exit;
   var Lines: TArray<string>:= TFile.ReadAllLines(pPath);
   if pNo <= Length(Lines) then
+  begin
     Result:= Lines[pNo - 1];
+  end;
 end;
 
-function TGateScript.NewDemo(const pTag, pRoot: string; pDirty: Boolean): TDemo;
+function TGateScript.NewDemo(const pTag, pRoot: string; pDirty: Boolean): TDemo;  // dl:ok boolean-flag-parameter@4c08 -- REVIEWED 2026-12-22 PS24-03: mirrors the runner New-Demo -Patch (the one dirty demo) check for check
 begin
   Result.Proj:= TPath.Combine(pRoot, pTag + '-proj');
   CopyTree(Demo, Result.Proj);
   if pDirty then
+  begin
     ReplaceText(TPath.Combine(Result.Proj, 'DemoConfig.pas'), 'unit DemoConfig;', 'unit DemoConfigX;');
+  end;
   Result.Db:= TPath.Combine(pRoot, pTag + '.sqlite');
   Result.Dproj:= TPath.Combine(Result.Proj, 'CircularDemo.dproj');
   FFx.IndexProject(Result.Dproj, Result.Db);
 end;
 
-function TGateScript.RunFix(const pD: TDemo; const pExtra, pEnv: array of string; pJson: Boolean): TGateRun;
+function TGateScript.RunFix(const pD: TDemo; const pExtra, pEnv: array of string; pJson: Boolean): TGateRun;  // dl:ok boolean-flag-parameter@dd5d -- REVIEWED 2026-12-22 PS24-03: mirrors the runner Run-Fix -Json switch check for check
 begin
   var A: TArray<string>:= ['cycles', '--fix', '--build-timeout', BUILD_TIMEOUT, '--project', pD.Dproj, '--db', pD.Db, '--library-db', FLib];
-  for var X: string in pExtra do
-    A:= A + [X];
+  A:= A + ToArr(pExtra);
   if pJson then
+  begin
     A:= A + ['--format', 'json'];
+  end;
   { env vars set for the call only (the runner's Set-Item Env: / Remove-Item); the spawned engine inherits them }
   for var E: string in pEnv do
+  begin
     SetEnvironmentVariable(PChar(E.Split(['='])[0]), PChar(E.Substring(E.IndexOf('=') + 1)));
+  end;
   var R: TDLProcResult;
   try
     R:= TT4eDcc.GatedRun(TDLPaths.EngineExe, A, FFx.Work);
   finally
     for var E: string in pEnv do
+    begin
       SetEnvironmentVariable(PChar(E.Split(['='])[0]), nil);
+    end;
   end;
   Result.Code:= R.ExitCode;
   Result.Out:= R.StdOut;
@@ -308,9 +349,13 @@ begin
     var P: Integer:= Result.Out.IndexOf('{');
     var Q: Integer:= Result.Out.LastIndexOf('}');
     if (P >= 0) and (Q > P) then
+    begin
       Result.J:= TJSONObject.ParseJSONValue(Result.Out.Substring(P, Q - P + 1));
-    if Result.J <> nil then
+    end;
+    if Assigned(Result.J) then
+    begin
       FJson.Add(Result.J);
+    end;
   end;
 end;
 
@@ -319,17 +364,18 @@ begin
   Result:= FFx.P(pTag + '-tree');
   CopyTree(pProj, Result);
   if TDirectory.Exists(pShadow) then
+  begin
     for var F: string in TDirectory.GetFiles(pShadow) do
+    begin
       TFile.Copy(F, TPath.Combine(Result, TPath.GetFileName(F)), True);
+    end;
+  end;
 end;
 
 function TGateScript.Canned(const pTag: string; const pLines: array of string): string;
 begin
   Result:= FFx.P(pTag + '-errors.txt');
-  var T: string:= '';
-  for var L: string in pLines do
-    T:= T + L + #13#10;  // dl:ok concat-in-loop@ca11 -- PS24-03: at most four canned lines
-  TFile.WriteAllText(Result, T, TEncoding.ASCII);
+  TFile.WriteAllText(Result, string.Join(#13#10, ToArr(pLines)) + #13#10, TEncoding.ASCII);
 end;
 
 procedure TGateScript.PartA(const pD: TDemo);
@@ -354,7 +400,7 @@ begin
   Check('b: refusals[0].kind = dirty-baseline', SameText(JStr(R.J, 'refusals[0].kind'), 'dirty-baseline'), R.Out);
   Check('b: baseline.status = error', SameText(JStr(R.J, 'baseline.status'), 'error'), R.Out);
   Check('b: baseline.errors[0] is a dcc error line', RxI(JStr(R.J, 'baseline.errors[0]'), 'error E\d{4}'), R.Out);
-  Check('b: no source file written', SrcHash(B.Proj) = Before);
+  Check('b: no source file written', SameStr(SrcHash(B.Proj), Before));
   Check('b: nothing staged', not TDirectory.Exists(ShB) or (Length(TDirectory.GetFiles(ShB, '*', TSearchOption.soAllDirectories)) = 0));
   var T: TGateRun:= RunFix(B, ['--unit', 'demogageport', '--shadow-out', FFx.P('b-shadow-txt')], [], False);
   Check('b: text run: exit 1, names dirty-baseline and the dcc line', (T.Code = 1) and T.Out.Contains('dirty-baseline') and
@@ -366,9 +412,9 @@ begin
   var R: TGateRun:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('c-shadow')], []);
   Check('c: dry run accepts --no-compile (exit 0)', R.Code = 0, 'exit=' + IntToStr(R.Code));
   Check('c: baseline.status = skipped', SameText(JStr(R.J, 'baseline.status'), 'skipped'), R.Out);
-  R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--apply'], []);
-  Check('c: --apply --no-compile -> exit 2', R.Code = 2, 'exit=' + IntToStr(R.Code));
-  Check('c: --apply --no-compile names the rule', RxI(JStr(R.J, 'error'), 'no-compile'), R.Out);
+  var Ap: TGateRun:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--apply'], []);
+  Check('c: --apply --no-compile -> exit 2', Ap.Code = 2, 'exit=' + IntToStr(Ap.Code));
+  Check('c: --apply --no-compile names the rule', RxI(JStr(Ap.J, 'error'), 'no-compile'), Ap.Out);
 end;
 
 procedure TGateScript.PartDE(const pD: TDemo);
@@ -383,10 +429,10 @@ begin
 
   // (d1) canned E2015 (plus the cascade dcc printed for it) -> one cast repair
   var Tr: string:= NewTree('d1', pD.Proj, Sh1);
-  var Cn: string:= Canned('d1', ['DemoUIConnect.pas(57): error E2015: Operator not applicable to this operand type [C:\x\CircularDemo.dproj]',  // dl:ok hardcoded-absolute-path@d1c0 -- PS24-03: canned dcc line text of the runner, never opened
-    'DemoUIConnect.pas(60): error E2003: Undeclared identifier: ''Log'' [C:\x\CircularDemo.dproj]',  // dl:ok hardcoded-absolute-path@d1c1 -- PS24-03: canned dcc line text of the runner, never opened
-    'DemoUIConnect.pas(61): error E2066: Missing operator or semicolon [C:\x\CircularDemo.dproj]',  // dl:ok hardcoded-absolute-path@d1c2 -- PS24-03: canned dcc line text of the runner, never opened
-    'DemoGagePort.pas(61): error F2063: Could not compile used unit ''DemoUIConnect.pas'' [C:\x\CircularDemo.dproj]']);  // dl:ok hardcoded-absolute-path@d1c3 -- PS24-03: canned dcc line text of the runner, never opened
+  var Cn: string:= Canned('d1', ['DemoUIConnect.pas(57): error E2015: Operator not applicable to this operand type [C:\x\CircularDemo.dproj]',
+    'DemoUIConnect.pas(60): error E2003: Undeclared identifier: ''Log'' [C:\x\CircularDemo.dproj]',
+    'DemoUIConnect.pas(61): error E2066: Missing operator or semicolon [C:\x\CircularDemo.dproj]',
+    'DemoGagePort.pas(61): error F2063: Could not compile used unit ''DemoUIConnect.pas'' [C:\x\CircularDemo.dproj]']);
   R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('d1-shadow')],
     ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr + '|' + Cn, 'DRAGLINT_CYCLEFIX_BREAK=1']);
   Check('d1: stderr announces the probe', R.Err.Contains('TEST REPAIR PROBE active'), R.Err);
@@ -399,32 +445,32 @@ begin
 
   // (d2) canned E2003 on the new interface -> the leaf joins the implementation uses
   var Sh0: string:= FFx.P('d0-shadow');
-  RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', Sh0], []);
+  RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', Sh0], []);  // dl:ok function-result-ignored@0b95 -- REVIEWED 2026-12-22 PS24-03: the staging run of the runner ($null = Run-Fix); only its shadow folder is read
   Tr:= NewTree('d2', pD.Proj, Sh0);
   ReplaceText(TPath.Combine(Tr, 'DemoUIConnect.pas'), '  DemoGagePort.Untangle; // <-- the edge', '  System.Classes; // <-- the edge');
-  Cn:= Canned('d2', ['DemoUIConnect.pas(49): error E2003: Undeclared identifier: ''IDemoGagePortSurface'' [C:\x\CircularDemo.dproj]']);  // dl:ok hardcoded-absolute-path@d2c0 -- PS24-03: canned dcc line text of the runner, never opened
+  Cn:= Canned('d2', ['DemoUIConnect.pas(49): error E2003: Undeclared identifier: ''IDemoGagePortSurface'' [C:\x\CircularDemo.dproj]']);
   R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('d2-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr + '|' + Cn]);
   Check('d2: repairs[0] = {E2003, DemoUIConnect.pas, 49, uses}', (JCount(R.J, 'cycles[0].repairs') = 1) and
-    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2003') and (JNum(R.J, 'cycles[0].repairs[0].line') = 49) and  // dl:ok magic-literal@d2l0 -- PS24-03: the runner's expected line
+    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2003') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_USES) and
     RxI(JStr(R.J, 'cycles[0].repairs[0].action'), 'DemoGagePort\.Untangle'), JText(R.J, 'cycles[0].repairs'));
   var Txt: string:= TFile.ReadAllText(TPath.Combine(Tr, 'DemoUIConnect.pas'));
   var At: Integer:= Txt.IndexOf(#13#10'implementation'#13#10);
   var Impl: string:= (if At >= 0 then Txt.Substring(At) else '');
   Check('d2: DemoGagePort.Untangle is in the IMPLEMENTATION uses',
-    RxI(Impl, '(?s)^\r\nimplementation\r\n\r\nuses\r\n  DemoGagePort\.Untangle,\r\n  System\.Classes;'), Copy(Impl, 1, 120));  // dl:ok magic-literal@d2i0 -- PS24-03: the runner's detail length
+    RxI(Impl, '(?s)^\r\nimplementation\r\n\r\nuses\r\n  DemoGagePort\.Untangle,\r\n  System\.Classes;'), Copy(Impl, 1, IMPL_DETAIL));
 
   // (d3) canned E2010 on the pointer assignment -> the pointer type re-emitted
   var Sh2: string:= FFx.P('e2-shadow');
-  RunFix(pD, ['--unit', 'demoblueprint', '--no-compile', '--shadow-out', Sh2], ['DRAGLINT_CYCLEFIX_BREAK=2']);
+  RunFix(pD, ['--unit', 'demoblueprint', '--no-compile', '--shadow-out', Sh2], ['DRAGLINT_CYCLEFIX_BREAK=2']);  // dl:ok function-result-ignored@9596 -- REVIEWED 2026-12-22 PS24-03: the staging run of the runner ($null = Run-Fix); only its shadow folder is read
   var L28: string:= LineOf(TPath.Combine(Sh2, 'DemoBlueprint.Interfaces.pas'), LINE_PTR);
   Check('e2: BREAK=2 stages the pointer type as a TFunc-style reference',
     SameText(L28, '  TDemoBlueprintViewModelCreatePtr = reference to function(pFolderId: Integer): IDemoBlueprintViewModel;'), '[' + L28 + ']');
   Tr:= NewTree('d3', pD.Proj, Sh2);
-  Cn:= Canned('d3', ['DemoBlueprint.ViewModel.pas(81): error E2010: Incompatible types: ''DemoBlueprint.Interfaces.TDemoBlueprintViewModelCreatePtr'' and ''Procedure'' [C:\x\CircularDemo.dproj]',  // dl:ok hardcoded-absolute-path@d3c0 -- PS24-03: canned dcc line text of the runner, never opened
-    'CircularDemo.dpr(36): error F2063: Could not compile used unit ''DemoBlueprint.ViewModel.pas'' [C:\x\CircularDemo.dproj]']);  // dl:ok hardcoded-absolute-path@d3c1 -- PS24-03: canned dcc line text of the runner, never opened
+  Cn:= Canned('d3', ['DemoBlueprint.ViewModel.pas(81): error E2010: Incompatible types: ''DemoBlueprint.Interfaces.TDemoBlueprintViewModelCreatePtr'' and ''Procedure'' [C:\x\CircularDemo.dproj]',
+    'CircularDemo.dpr(36): error F2063: Could not compile used unit ''DemoBlueprint.ViewModel.pas'' [C:\x\CircularDemo.dproj]']);
   R:= RunFix(pD, ['--unit', 'demoblueprint', '--no-compile', '--shadow-out', FFx.P('d3-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr + '|' + Cn]);
   Check('d3: repairs[0] = {E2010, DemoBlueprint.ViewModel.pas, 81, pointer type}', (JCount(R.J, 'cycles[0].repairs') = 1) and
-    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2010') and (JNum(R.J, 'cycles[0].repairs[0].line') = 81) and  // dl:ok magic-literal@d3l0 -- PS24-03: the runner's expected line
+    SameText(JStr(R.J, 'cycles[0].repairs[0].code'), 'E2010') and (JNum(R.J, 'cycles[0].repairs[0].line') = LINE_PTR_USE) and
     JStr(R.J, 'cycles[0].repairs[0].file').ToLower.EndsWith('demoblueprint.viewmodel.pas') and
     RxI(JStr(R.J, 'cycles[0].repairs[0].action'), 'TDemoBlueprintViewModelCreatePtr'), JText(R.J, 'cycles[0].repairs'));
   Ln:= LineOf(TPath.Combine(Tr, 'DemoBlueprint.Interfaces.pas'), LINE_PTR);
@@ -442,14 +488,14 @@ begin
     R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P(Tag + '-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr + '|' + Cn]);
     Check(Tag + ': no repair for [' + Copy(Line, 1, LABEL_CUT) + '...]', (R.Code = 0) and (JCount(R.J, 'cycles[0].repairs') = 0), R.Out);
   end;
-  Check('d4: the tree is byte-identical (no retry, no write)', SrcHash(Tr) = H4);
+  Check('d4: the tree is byte-identical (no retry, no write)', SameStr(SrcHash(Tr), H4));
 
   // (e) the REAL build through CompileAfter: break -> R4 repair -> clean build
   for var C: string in ['e1b|demogageport|1|E2015', 'e2b|demoblueprint|2|E2010'] do
   begin
     var P: TArray<string>:= C.Split(['|']);
     var Sh: string:= FFx.P(P[0] + '-stage');
-    RunFix(pD, ['--unit', P[1], '--no-compile', '--shadow-out', Sh], ['DRAGLINT_CYCLEFIX_BREAK=' + P[2]]);
+    RunFix(pD, ['--unit', P[1], '--no-compile', '--shadow-out', Sh], ['DRAGLINT_CYCLEFIX_BREAK=' + P[2]]);  // dl:ok function-result-ignored@9839 -- REVIEWED 2026-12-22 PS24-03: the staging run of the runner ($null = Run-Fix); only its shadow folder is read
     Tr:= NewTree(P[0], pD.Proj, Sh);
     R:= RunFix(pD, ['--unit', P[1], '--no-compile', '--shadow-out', FFx.P(P[0] + '-shadow')],
       ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr, 'DRAGLINT_CYCLEFIX_BREAK=' + P[2]]);
@@ -461,7 +507,7 @@ begin
   end;
   // CONTROL: a break no repair covers -> one build, error, no repair
   var Sh3: string:= FFx.P('e3-stage');
-  RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', Sh3], []);
+  RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', Sh3], []);  // dl:ok function-result-ignored@92ab -- REVIEWED 2026-12-22 PS24-03: the staging run of the runner ($null = Run-Fix); only its shadow folder is read
   Tr:= NewTree('e3', pD.Proj, Sh3);
   ReplaceText(TPath.Combine(Tr, 'DemoUIConnect.pas'), '  if not Supports(Sender, IDemoGagePortSurface) then', '  if not Supports(Sender, IDemoGagePortSurface) the');
   R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('e3-shadow')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + Tr]);
@@ -483,20 +529,24 @@ begin
     var ShO: string:= FFx.P('f-shadow');
     var R: TGateRun:= RunFix(O, ['--unit', 'demogageport', '--no-compile', '--shadow-out', ShO], ['DRAGLINT_CYCLEFIX_BREAK=1']);
     Check('f: outside TEMP: exit 0, no TEST BREAK notice', (R.Code = 0) and not R.Err.Contains('TEST BREAK'), R.Err);
-    var Lo: string:= LineOf(TPath.Combine(ShO, 'DemoUIConnect.pas'), LINE_CAST);
-    Check('f: outside TEMP: the staged line keeps its cast', SameText(Lo, L57_CAST), '[' + Lo + ']');
+    var StagedLine: string:= LineOf(TPath.Combine(ShO, 'DemoUIConnect.pas'), LINE_CAST);
+    Check('f: outside TEMP: the staged line keeps its cast', SameText(StagedLine, L57_CAST), '[' + StagedLine + ']');
     // the probe is ignored for a tree outside TEMP (its POSITIVE control is d1: same lines, tree under TEMP)
     var Src: string:= TPath.Combine(FFx.P('e1-shadow'), 'DemoUIConnect.pas');
     if TFile.Exists(Src) then
+    begin
       TFile.Copy(Src, TPath.Combine(O.Proj, 'DemoUIConnect.pas'), True);
+    end;
     var HO: string:= SrcHash(O.Proj);
     var Cn: string:= Canned('f', ['DemoUIConnect.pas(57): error E2015: Operator not applicable to this operand type']);
     R:= RunFix(pD, ['--unit', 'demogageport', '--no-compile', '--shadow-out', FFx.P('f-shadow2')], ['DRAGLINT_CYCLEFIX_REPAIR_PROBE=' + O.Proj + '|' + Cn]);
     Check('f: probe tree outside TEMP: no notice, no repair, no write', not R.Err.Contains('TEST REPAIR PROBE') and
-      (JCount(R.J, 'cycles[0].repairs') = 0) and (SrcHash(O.Proj) = HO), R.Err);
+      (JCount(R.J, 'cycles[0].repairs') = 0) and SameStr(SrcHash(O.Proj), HO), R.Err);
   finally
     if TDirectory.Exists(OutRoot) then
+    begin
       TDirectory.Delete(OutRoot, True);
+    end;
   end;
 end;
 
@@ -518,11 +568,17 @@ begin
   FSkip:= '';
   var Lib: string:= GetEnvironmentVariable('DLTESTER_AG_LIBRARY_DB');
   if not TT4eDcc.Available then
-    FSkip:= 'SKIP: no rsvars.bat -- the compile gate needs dcc'
+  begin
+    FSkip:= 'SKIP: no rsvars.bat -- the compile gate needs dcc';
+  end
   else if (Lib = '') and not TFile.Exists(AG_LIBRARY_WIN64) then
+  begin
     FSkip:= 'SKIP: no platform library to copy (' + AG_LIBRARY_WIN64 + ')';
+  end;
   if FSkip <> '' then
+  begin
     Exit;
+  end;
   var S: TGateScript:= TGateScript.Create(FRec, Lib);
   try
     S.Execute;
@@ -539,7 +595,9 @@ end;
 procedure TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck(const pId: string);
 begin
   if FSkip <> '' then
+  begin
     Assert.Pass(FSkip);
+  end;
   FRec.AssertCheck(pId);
 end;
 

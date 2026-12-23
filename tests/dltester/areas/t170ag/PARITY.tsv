@@ -44,3 +44,46 @@ autotest__run_cyclefix_ctorw4_default_dcc	acc7 stdout byte-identical to the unto
 autotest__run_cyclefix_ctorw4_default_dcc	pc1a it still compiles	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
 autotest__run_cyclefix_ctorw4_default_dcc	pc1b its stdout DIFFERS (the compare has teeth)	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
 autotest__run_cyclefix_ctorw4_default_dcc	<*>1 the plan refuses ctor-inversion-surface naming W4Hub.pas	TDLT170agCyclefixCtorw4DefaultDccTest.TT170agCyclefixCtorw4DefaultDccCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	setup: demo indexed	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	a: exit 0	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	a: baseline.status = ok (top level)	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	a: baseline.seconds > 0	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	a: the cycle carries baseline.status = ok	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	a: verdict mechanical	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	a: text run prints the baseline timing	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: exit 1	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: refusals[0].kind = dirty-baseline	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: baseline.status = error	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: baseline.errors[0] is a dcc error line	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: no source file written	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: nothing staged	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	b: text run: exit 1, names dirty-baseline and the dcc line	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	c: dry run accepts --no-compile (exit 0)	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	c: baseline.status = skipped	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	c: --apply --no-compile -> exit 2	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	c: --apply --no-compile names the rule	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	e1: BREAK=1 dry run exit 0	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	e1: stderr announces TEST BREAK active	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	e1: the staged line 57 lost its cast	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d1: stderr announces the probe	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d1: exactly one repair	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d1: repairs[0] = {E2015, DemoUIConnect.pas, 57, cast}	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d1: line 57 rewritten through TComponent	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d2: repairs[0] = {E2003, DemoUIConnect.pas, 49, uses}	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d2: DemoGagePort.Untangle is in the IMPLEMENTATION uses	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	e2: BREAK=2 stages the pointer type as a TFunc-style reference	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d3: repairs[0] = {E2010, DemoBlueprint.ViewModel.pas, 81, pointer type}	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d3: line 28 re-emitted from the signature	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	<*>: no repair for [<*>)...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d4: the tree is byte-identical (no retry, no write)	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	<*>: real dcc: compile.status = ok after the repair	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	<*>: repairs[0].code = <*>, two builds	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	<*>: the after build is timed	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	e3 control: status error, one build, no repair	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	e3 control: compile.errors carry {file,line,code,message}	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	f: outside TEMP: exit 0, no TEST BREAK notice	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	f: outside TEMP: the staged line keeps its cast	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	f: probe tree outside TEMP: no notice, no repair, no write	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d4a: no repair for [DemoUIConnect.pas(61): error E2066: Missing o...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d4b: no repair for [DemoUIConnect.pas(60): error E2003: Undeclare...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
+autotest__run_cyclefix_compile_gate	d4c: no repair for [DemoUIConnect.pas(57): error E2029: ')' expec...]	TDLT170agCyclefixCompileGateTest.TT170agCyclefixCompileGateCheck	exe	check-for-check
