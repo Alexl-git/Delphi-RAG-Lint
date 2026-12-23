@@ -207,7 +207,7 @@ type
     Platform: string;
     /// <summary>The project DB; only a copy of it is written.</summary>
     Db: string;
-    /// <summary>The platform library the plan was made with (--library-db); the after-proof re-index binds against the same one. Empty = none.</summary>
+    /// <summary>The platform library the plan was made with (--library-db). The after-proof re-index binds against it only when Db itself was built with a library (schema_meta external_stores), so before and after use the same lookup. Empty = none.</summary>
     LibraryDb: string;
     /// <summary>--no-backup.</summary>
     NoBackup: Boolean;
@@ -286,7 +286,7 @@ function UnwithApply(const pPlans: TArray<TUnwithFilePlan>; const pOpts: TUnwith
 /// of every rewritten body must bind, after the rewrite, to what it bound before.</summary>
 /// <param name="pPlan">The plan; its NewBytes are the rewrite under proof. A plan with no NewBytes proves nothing (False).</param>
 /// <param name="pDb">The project DB the plan was made from; only a copy of it is written.</param>
-/// <param name="pLibDb">The platform library DB the plan was made with, opened read-only by the child re-index; empty = none.</param>
+/// <param name="pLibDb">The platform library DB the plan was made with, opened read-only by the child re-index -- only when pDb was itself built with a library (schema_meta external_stores), so before and after bind with the same lookup; empty = none.</param>
 /// <param name="pDetail">'' on success; else "rebind-after: ..." or "after-proof-unavailable: ...", one line for the user.</param>
 /// <returns>True only when the re-index ran and every proof point held.</returns>
 /// <remarks>
@@ -1711,11 +1711,23 @@ end;
 
 { ---- apply ---- }
 
-{ The child index must bind against the library the plan was made with: without it TStringList.Add and every other
-  library ref reads (unbound), and CompareProof reports a rebind that is not one. }
-function LibraryArg(const pLibDb: string): string;
+{ True when the DB's refs were resolved against a library (its schema_meta external_stores names one). Read from the
+  scratch COPY; the store is released before the child index opens the file. }
+function DbBoundWithLibrary(const pDbCopy: string): Boolean;
 begin
-  Result:= if pLibDb = '' then '' else Format(' --library-db "%s"', [pLibDb]);
+  var Store: ISymbolStore:= TSQLiteSymbolStore.CreateReadable(pDbCopy, True);
+  Result:= (Store as TSQLiteSymbolStore).GetMetaValue('external_stores').StartsWith('[{');
+end;
+
+{ 2.4 UNWITHREBIND24: the BEFORE side of every proof point is the project DB's own row, so the child index must bind
+  with the SAME lookup that DB was built with. A DB built with a library (external_stores) gets the plan's library
+  (f47ac1b32: without it TStringList.Add reads (unbound) after); a DB built without one gets none, else every library
+  ref reads (unbound) -> ext:... (Free, ClassName) and CompareProof reports a rebind that is not one. Comparing only
+  names bound on both sides was rejected: it would also wave through a bare name that is unbound before and binds
+  after to a library routine -- the shape of a real library-member shadowing rebind. }
+function LibraryArg(const pDbCopy, pLibDb: string): string;
+begin
+  Result:= if (pLibDb = '') or not DbBoundWithLibrary(pDbCopy) then '' else Format(' --library-db "%s"', [pLibDb]);
 end;
 
 function CopyDbFor(const pDb, pDir: string): string;
@@ -1819,7 +1831,7 @@ end;
     var AfterDb:= CopyDbFor(pOpts.Db, Dir);
     var TimedOut: Boolean;
     var Code:= RunBounded('after-proof re-index',
-      Format('"%s" index --project "%s" --db "%s"%s', [ParamStr(0), pOpts.Project, AfterDb, LibraryArg(pOpts.LibraryDb)]),
+      Format('"%s" index --project "%s" --db "%s"%s', [ParamStr(0), pOpts.Project, AfterDb, LibraryArg(AfterDb, pOpts.LibraryDb)]),
       TPath.Combine(Dir, 'after-proof-index.log'), INFINITE, TimedOut);
     if Code <> 0 then ProofFailure:= Format('the re-index exited %d (log %s)', [Code, TPath.Combine(Dir, 'after-proof-index.log')])
     else
@@ -1910,7 +1922,7 @@ begin
       if RepointFileRow(AfterDb, pPlan.FilePath, Proved.FilePath) then
       begin
         var TimedOut: Boolean;
-        var Code:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"%s', [ParamStr(0), Proved.FilePath, AfterDb, LibraryArg(pLibDb)]),
+        var Code: Integer:= RunBounded('after-proof re-index', Format('"%s" index "%s" --db "%s"%s', [ParamStr(0), Proved.FilePath, AfterDb, LibraryArg(AfterDb, pLibDb)]),
           Log, CFixProofTimeoutMs, TimedOut);
         if Code <> 0 then pDetail:= Format('%s: the re-index exited %d (log %s)', [CUwProofUnavailable, Code, Log])
         else
