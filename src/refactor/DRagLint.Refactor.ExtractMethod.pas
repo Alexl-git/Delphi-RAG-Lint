@@ -292,6 +292,7 @@ implementation
 
 uses
   System.Math,
+  DRagLint.Core.DirWalk,
   DRagLint.Analysis.Liveness,
   DRagLint.Diagnostics.ParseCache,
   DRagLint.Refactor.Rename,
@@ -2031,9 +2032,8 @@ begin
       pAmbiguousDir:= Dir;
       Exit;
     end;
-    var Up:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-    if SameText(IncludeTrailingPathDelimiter(Up), Dir) then Break;
-    Dir:= IncludeTrailingPathDelimiter(Up);
+    { 2.4 LINTCFGCWD24: one root rule for every walk (a UNC share root used to step on to '\\server\' and '\') }
+    Dir:= ParentDirOrEmpty(Dir);
   end;
 end;
 

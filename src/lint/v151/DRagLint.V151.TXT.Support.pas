@@ -131,6 +131,7 @@ implementation
 uses
   System.Character
   , System.IOUtils
+  , DRagLint.Core.DirWalk
   , System.RegularExpressions
   , System.StrUtils
   ;
@@ -946,7 +947,8 @@ end;
 
 function FindTemplate(const AFilePath: string): string;
 var
-  Dir, Cand, Parent: string;
+  Dir: string;
+  Cand: string;
   Level: Integer;
 begin
   Result:= '';
@@ -955,9 +957,9 @@ begin
   begin
     Cand:= TPath.Combine(Dir, TXT_HEADER_FILE);
     if TFile.Exists(Cand) then Exit(Cand);
-    Parent:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-    if (Parent = '') or SameText(Parent, Dir) then Break;
-    Dir:= Parent;
+    { 2.4 LINTCFGCWD24: the step from 'C:\' gave 'C:', and 'C:' + name is the CWD's file -- stop at the root }
+    Dir:= ParentDirOrEmpty(Dir);
+    if Dir = '' then Break;
   end;
 end;
 

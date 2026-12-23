@@ -106,6 +106,7 @@ uses
   DRagLint.Core.UsageLog in '..\core\DRagLint.Core.UsageLog.pas',
   DRagLint.Core.OutputEncoding in '..\core\DRagLint.Core.OutputEncoding.pas',
   DRagLint.Core.FileTime in '..\core\DRagLint.Core.FileTime.pas',
+  DRagLint.Core.DirWalk in '..\core\DRagLint.Core.DirWalk.pas',
   DRagLint.Parser.DocComments in '..\parser\DRagLint.Parser.DocComments.pas',
   DRagLint.Query.Fuzzy in '..\query\DRagLint.Query.Fuzzy.pas',
   DRagLint.Query.IdentWords in '..\query\DRagLint.Query.IdentWords.pas',

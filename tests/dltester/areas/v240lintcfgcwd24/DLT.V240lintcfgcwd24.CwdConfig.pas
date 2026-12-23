@@ -44,6 +44,12 @@ type
     [Test] procedure NoProjectConfigFallsBackToCwd;
     /// <summary>The LSP's config discovery walks up from the file only: a CWD config is never its answer.</summary>
     [Test] procedure LspDiscoveryNeverAnswersTheCwd;
+    /// <summary>ParentDirOrEmpty ends a walk at a drive root and a UNC share root and never answers a bare drive.</summary>
+    [Test] procedure ParentDirStopsAtDriveAndUncRoots;
+    /// <summary>The file-header template walk (lint `file-header`) never takes a drag-lint-header.txt from the CWD.</summary>
+    [Test] procedure HeaderTemplateNeverFromCwd;
+    /// <summary>The project-settings anchor walk never answers the CWD's _D-RAG folder for a file outside any project.</summary>
+    [Test] procedure SettingsAnchorNeverFromCwd;
   end;
 
 implementation
@@ -51,8 +57,13 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  System.Generics.Collections,
+  DRagLint.Core.Model,
+  DRagLint.Core.DirWalk,
   DRagLint.CLI.RuleScope,
-  DRagLint.LSP.Completion;
+  DRagLint.LSP.Completion,
+  DRagLint.V151.TXT.Support,
+  DRagLint.Project.Settings;
 
 const
   CFG_NAME = 'drag-lint-lint.json';
@@ -149,6 +160,55 @@ begin
   Assert.IsTrue(SetCurrentDir(FOldDir), 'cd back');
   Assert.AreEqual('cwd-marker', TLspCompletion.LintConfigTargetCompiler(FFx.P('cwd\Here.pas')),
     'the config beside the file is found');
+end;
+
+procedure TDLV240lintcfgcwd24CwdConfigTest.ParentDirStopsAtDriveAndUncRoots;
+begin
+  { built from parts: these are inputs to a pure string function, not paths on this machine }
+  var Drive: string:= 'C' + DriveDelim;
+  var Root: string:= Drive + PathDelim;
+  var Share: string:= PathDelim + PathDelim + 'srv' + PathDelim + 'share';
+  Assert.AreEqual('', ParentDirOrEmpty(Root), 'drive root');
+  Assert.AreEqual('', ParentDirOrEmpty(Drive), 'bare drive');
+  Assert.AreEqual('', ParentDirOrEmpty(Share + PathDelim), 'UNC share root');
+  Assert.AreEqual('', ParentDirOrEmpty(Share), 'UNC share root, no delimiter');
+  Assert.AreEqual('', ParentDirOrEmpty(''), 'empty');
+  Assert.AreEqual(Root, ParentDirOrEmpty(Root + 'a' + PathDelim), 'one level below the drive root');
+  Assert.AreEqual(Root + 'a' + PathDelim, ParentDirOrEmpty(Root + 'a' + PathDelim + 'b'), 'no trailing delimiter');
+  Assert.AreEqual(Share + PathDelim, ParentDirOrEmpty(Share + PathDelim + 'a' + PathDelim), 'one level below a UNC root');
+end;
+
+procedure TDLV240lintcfgcwd24CwdConfigTest.HeaderTemplateNeverFromCwd;
+const
+  HEADER_FILE = 'drag-lint-header.txt';
+  SRC = 'unit Lone;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10;
+begin
+  FFx.Put('cwd\' + HEADER_FILE, '// DECOY HEADER FROM THE CWD'#13#10);
+  FFx.Put('copy\Lone.pas', SRC);
+  var L: TList<TLintFinding>:= TList<TLintFinding>.Create;
+  try
+    Assert.IsTrue(SetCurrentDir(FFx.P('cwd')), 'cd into the run folder');
+    TxtCheckHeader(SRC, FFx.P('copy\Lone.pas'), '', '', L);
+    Assert.AreEqual<Integer>(0, L.Count, 'no template at or above copy\: the CWD''s decoy must not be the template');
+    { positive control: a template beside the file is used and the unit fails it }
+    FFx.Put('copy\' + HEADER_FILE, '// REAL HEADER'#13#10);
+    TxtCheckHeader(SRC, FFx.P('copy\Lone.pas'), '', '', L);
+    Assert.IsTrue(L.Count > 0, 'the template beside the file is found and the unit lacks it');
+  finally
+    L.Free;
+  end;
+end;
+
+procedure TDLV240lintcfgcwd24CwdConfigTest.SettingsAnchorNeverFromCwd;
+begin
+  TDirectory.CreateDirectory(FFx.P('cwd\_D-RAG'));
+  FFx.Put('copy\Lone.pas', 'unit Lone;'#13#10'interface'#13#10'implementation'#13#10'end.'#13#10);
+  Assert.IsTrue(SetCurrentDir(FFx.P('cwd')), 'cd into the run folder');
+  var A: string:= TProjectSettings.ResolveAnchor('', FFx.P('copy\Lone.pas'), '', '');
+  Assert.AreEqual('', A, 'no _D-RAG at or above copy\: the CWD''s _D-RAG must not be the anchor');
+  { positive control: the project's own _D-RAG (made by the index in Setup) anchors a file of that project }
+  Assert.AreEqual(ExcludeTrailingPathDelimiter(FFx.P('proj')),
+    TProjectSettings.ResolveAnchor('', FFx.P('proj\UCfg.pas'), '', ''), 'the project folder anchors its own file');
 end;
 
 initialization

@@ -84,6 +84,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.Generics.Collections,
+  DRagLint.Core.DirWalk,
   System.IOUtils,
   System.JSON,
   DRagLint.Lint.RuleCatalog,
@@ -173,12 +174,9 @@ begin
     if TFile.Exists(Result) then Exit;
     Result:= TPath.Combine(TPath.Combine(Dir, STATE_DIR), CONFIG_NAME);
     if TFile.Exists(Result) then Exit;
-    var Parent: string:= ExtractFilePath(ExcludeTrailingPathDelimiter(Dir));
-    { 2.4 LINTCFGCWD24: ExtractFilePath('C:') is 'C:' (':' is a delimiter), so the step from 'C:\' gave 'C:' and the
-      next probe 'C:drag-lint-lint.json' is DRIVE-RELATIVE -- the CWD's config, ahead of the indexed project's.
-      Compare with the trailing delimiter restored so the drive root ends the walk. }
-    if (Parent = '') or SameText(IncludeTrailingPathDelimiter(Parent), Dir) then Break; { drive root reached }
-    Dir:= IncludeTrailingPathDelimiter(Parent);
+    { 2.4 LINTCFGCWD24: the step from 'C:\' used to give 'C:', and 'C:drag-lint-lint.json' is DRIVE-RELATIVE --
+      the CWD's config, ahead of the indexed project's. ParentDirOrEmpty ends the walk at a drive or UNC root. }
+    Dir:= ParentDirOrEmpty(Dir);
   end;
   Result:= '';
 end;
