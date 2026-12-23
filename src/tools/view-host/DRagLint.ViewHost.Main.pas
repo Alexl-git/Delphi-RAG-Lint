@@ -29,6 +29,7 @@ implementation
 uses
   Winapi.Windows, Winapi.ActiveX, System.SysUtils, Vcl.Forms, Winapi.EdgeUtils,
   DRagLint.ViewHost.Args, // dl:unit DRagLint.ViewHost.Args accepted
+  DRagLint.ViewHost.ErrorReport,
   DRagLint.ViewHost.Form;
 
 { False when ENV_VIEW_NO_RUNTIME is '1', the loader file is missing or does not load, or no runtime is installed }
@@ -59,6 +60,7 @@ begin
     Exit(VIEW_EXIT_USAGE);
   if not WebView2RuntimeUsable(ExtractFilePath(ParamStr(0)) + WEBVIEW2_LOADER_DLL) then
     Exit(VIEW_EXIT_NO_RUNTIME);
+  TViewHostErrorReport.Install;
   Application.Initialize;
   Application.ShowMainForm := False;
   var Host := TViewHostForm.CreateHost(Parsed);
