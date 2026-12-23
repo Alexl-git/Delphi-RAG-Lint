@@ -1,1 +1,0 @@
-run_v163_lookup_layer_sdk	pure wrapper: runs sdk\pascal\lookup\tests\run_lookup_conformance_selftest.ps1 with a private -Work folder and passes its exit code through -- skipped: pure wrapper (runner not run)
