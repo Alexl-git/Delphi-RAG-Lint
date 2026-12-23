@@ -80,7 +80,7 @@ begin
     Exit;
   var Sv: string:= TT4e3Orm3.Layout(pWork, False);
   var B: TDLProcResult:= TT4e3Orm3.MsBuildWin64(Sv, 'DLLookupCacheTests.dproj');
-  if not pSeq.Add(TT4e3Orm3.LogOk(B.Both), 'server build: ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then
+  if not pSeq.Add(TT4e3Orm3.LogOk(B.Both), 'server build: ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then  // dl:ok large-magic-number@79a3 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
     Exit;
   var Sum: string;
   var R: TDLProcResult:= RunOnEmbedded(TPath.Combine(Sv, 'Win64\Debug\EXE\DLLookupCacheTests.exe'), TPath.Combine(Sv, 'Win64\Debug\run'), Sum);

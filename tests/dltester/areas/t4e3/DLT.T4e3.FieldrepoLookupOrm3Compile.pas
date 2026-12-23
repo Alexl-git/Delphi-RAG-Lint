@@ -50,7 +50,7 @@ const
     'the server test project builds on the generated server unit',
     'the generated server unit built a test exe');
 
-procedure Run(pSeq: TT4e3Seq; const pWork: string);
+procedure Run(pSeq: TT4e3Seq; const pWork: string);  // dl:ok too-many-exit-points@fd5a -- REVIEWED 2026-12-23 LINTSWEEP24: test runner routine: each Exit is a fatal prerequisite bail-out, as the runner returned after a failed check
 begin
   var Bin: string:= TDLPaths.Repo('tests\fieldrepo\LookupOrm3Tests.exe');
   if not TT4e3.Build(pSeq, 'build\_build_fieldrepo_lookuporm3_tests_local.bat', [], '\[dcc\w*\] Error|: error ', '') then
@@ -66,13 +66,13 @@ begin
   var Missing: string:= '';
   for var F: string in ['gen\CLIENT\uDLLookupLayer_ORM3_CLIENT.PAS', 'gen\CLIENT\DLLookupLayerIntf.pas', 'gen\SERVER\uDLLookupCache_SERVER.PAS'] do
     if not TFile.Exists(TPath.Combine(pWork, F)) then
-      Missing:= Missing + ' ' + F;
+      Missing:= Missing + ' ' + F;  // dl:ok concat-in-loop@dbb7 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
   if not pSeq.Add(Missing = '', '--emit did not write:' + Missing, True) then
     Exit;
   var Sv: string:= TT4e3Orm3.Layout(pWork, True);
   var Cl: string:= TPath.Combine(pWork, 'CLIENT\Tests\DLLookupLayer');
   var B: TDLProcResult:= TT4e3Orm3.MsBuildWin64(Cl, 'DLLookupLayerTests.dproj');
-  if not pSeq.Add(TT4e3Orm3.LogOk(B.Both), 'client build: ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then
+  if not pSeq.Add(TT4e3Orm3.LogOk(B.Both), 'client build: ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then  // dl:ok large-magic-number@7835 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
     Exit;
   var C: TDLProcResult:= TT4e3.RunExe(TPath.Combine(Cl, 'Win64\Debug\EXE\DLLookupLayerTests.exe'), [], Cl);
   var CSum: string:= TT4e3.LastLine(C.StdOut, '^DLLookupLayerTests: ');
@@ -81,7 +81,7 @@ begin
   if not pSeq.Add((C.ExitCode = 0) and CSum.Contains(' 0 failed'), 'client: [' + CSum + '] exit=' + IntToStr(C.ExitCode) + ' ' + TT4e3.LastLine(C.StdOut, '^FAIL'), True) then
     Exit;
   B:= TT4e3Orm3.MsBuildWin64(Sv, 'DLLookupCacheTests.dproj');
-  if not pSeq.Add(TT4e3Orm3.LogOk(B.Both), 'server build: ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then
+  if not pSeq.Add(TT4e3Orm3.LogOk(B.Both), 'server build: ' + Copy(B.Both, Length(B.Both) - 1500, 1500), True) then  // dl:ok large-magic-number@79a3 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
     Exit;
   pSeq.Add(TFile.Exists(TPath.Combine(Sv, 'Win64\Debug\EXE\DLLookupCacheTests.exe')), 'the generated server unit built no test exe');
 end;

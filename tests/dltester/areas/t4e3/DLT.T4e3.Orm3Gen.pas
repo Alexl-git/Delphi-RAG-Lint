@@ -11,7 +11,7 @@ uses
   DLT.Process;
 
 const
-  ORM3_ROOT = 'C:\Projects\DB\ORM3'; // dl:ok hardcoded-absolute-path@a1c3 -- REVIEWED 2026-12-22 PS24-04: the runners' own $Orm3 default (read-only source tree)
+  ORM3_ROOT = 'C:\Projects\DB\ORM3';  // dl:ok hardcoded-absolute-path@7012 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-04: the runners' own $Orm3 default (read-only source tree)
 
 type
   /// <summary>Static helpers for the ORM3 lookup-generator twins.</summary>
@@ -46,7 +46,7 @@ uses
   System.IOUtils,
   System.RegularExpressions,
   DLT.Paths,
-  DLT.T4e.Dcc;
+  DLT.T4e.Dcc;  // dl:unit DLT.T4e.Dcc accepted
 
 class function TT4e3Orm3.Fixture: string;
 begin

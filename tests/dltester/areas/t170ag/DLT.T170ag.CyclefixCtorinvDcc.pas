@@ -43,7 +43,7 @@ uses
   DLT.Paths,
   DLT.T4e6.Common,
   DLT.T170ag.Common,
-  DLT.T170ag.Dcc,
+  DLT.T170ag.Dcc,  // dl:unit DLT.T170ag.Dcc accepted
   DLT.T170ag.Ps02Common;
 
 const
@@ -70,14 +70,14 @@ begin
   for var T: string in TAGS do
   begin
     Result:= Result + [T + '0', T + '1', T + '2', T + '3'];
-    if T = 'str' then  // dl:ok string-if-chain@3e11 -- TESTCONVAG: fixed fixture tree name, mirrors the runner
+    if T = 'str' then
       for var K: Integer:= 1 to Length(KEEP) do
         Result:= Result + [T + '3b' + IntToStr(K)];
     Result:= Result + [T + '4', T + '5', T + '6', T + '7'];
     if T = 'ctor' then
       Result:= Result + ['pc1a', 'pc1b'];
   end;
-  for var R: Integer:= 1 to 10 do  // dl:ok magic-literal@6a02 -- TESTCONVAG: the runner's ten refused shapes
+  for var R: Integer:= 1 to 10 do  // dl:ok magic-literal@ff79 -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: the runner's ten refused shapes
     Result:= Result + ['r' + IntToStr(R) + '1', 'r' + IntToStr(R) + '2', 'r' + IntToStr(R) + '3'];
   Result:= Result + ['k1'];
 end;
@@ -104,7 +104,7 @@ end;
 /// <summary>The tree and the Prep of one accepted tag.</summary>
 procedure PrepAccepted(const pTag, pDir: string);
 begin
-  if (pTag = 'ctor') or (pTag = 'impl') then  // dl:ok string-if-chain@91d4 -- TESTCONVAG: four fixed fixture tags, mirrors the runner
+  if (pTag = 'ctor') or (pTag = 'impl') then
     NewCtor(pDir)
   else
     NewStr(pDir);
@@ -131,32 +131,32 @@ begin
   var Ow: string:= TPath.Combine(pDir, OWN);
   var Kd: string:= TPath.Combine(pDir, KID);
   case pIdx of
-    1: TAgDcc.MustEdit(Ow, '  FBare.Ping;', '  FBare.Ping;'#10'  TLabCtorStrChild.Create(nil).Greet;');
-    2:
+    1: TAgDcc.MustEdit(Ow, '  FBare.Ping;', '  FBare.Ping;'#10'  TLabCtorStrChild.Create(nil).Greet;');  // dl:ok case-magic-numbers@5bcb -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
+    2:  // dl:ok case-magic-numbers@0c9d -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
       begin
         TAgDcc.MustEdit(Ow, '  System.SysUtils;'#10#10'constructor', '  System.SysUtils;'#10#10'var'#10'  GArg: TLabCtorStrArg;'#10#10'constructor');
         TAgDcc.MustEdit(Ow, '  FBare.Ping;', '  FBare.Ping;'#10'  GArg := TLabCtorStrArg.Create(''g'');'#10'  GArg.Free;');
       end;
-    3:
+    3:  // dl:ok case-magic-numbers@d94a -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
       begin
         TAgDcc.MustEdit(Ow, '  System.SysUtils;'#10#10'constructor', '  System.SysUtils;'#10#10'procedure Fill(var pArg: TLabCtorStrArg);'#10'begin'#10'  pArg := nil;'#10'end;'#10#10'constructor');
         TAgDcc.MustEdit(Ow, '  FBare.Ping;', '  FBare.Ping;'#10'  Fill(FArg);');
       end;
-    4:
+    4:  // dl:ok case-magic-numbers@4409 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
       begin
         TAgDcc.MustEdit(Kd, '    constructor Create(const pText: string; pId: Integer = 7);', '    constructor Create(const pText: string; pId: Integer = 7); overload;'#10'    constructor Create(pId: Integer); overload;');
         TAgDcc.MustEdit(Kd, 'procedure TLabCtorStrArg.Show;', 'constructor TLabCtorStrArg.Create(pId: Integer);'#10'begin'#10'  inherited Create;'#10'  FText := IntToStr(pId);'#10'end;'#10#10'procedure TLabCtorStrArg.Show;');
       end;
-    5: TAgDcc.MustEdit(Ow, '  Result := ''owner'';'#10'end;'#10, '  Result := ''owner'';'#10'end;'#10#10'initialization'#10'  TLabCtorStrOwner.Create.Free;'#10);
-    6: TAgDcc.MustEdit(TPath.Combine(pDir, 'CtorLab.dpr'), '  LabCtorStrChild in ''LabCtorStrChild.pas'';', '  System.Classes;');
-    7:
+    5: TAgDcc.MustEdit(Ow, '  Result := ''owner'';'#10'end;'#10, '  Result := ''owner'';'#10'end;'#10#10'initialization'#10'  TLabCtorStrOwner.Create.Free;'#10);  // dl:ok case-magic-numbers@84d2 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
+    6: TAgDcc.MustEdit(TPath.Combine(pDir, 'CtorLab.dpr'), '  LabCtorStrChild in ''LabCtorStrChild.pas'';', '  System.Classes;');  // dl:ok case-magic-numbers@ce48 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
+    7:  // dl:ok case-magic-numbers@70fb -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
       begin
         TAgDcc.MustEdit(Kd, '    constructor Create;'#10, '    constructor Create(pOwner: TLabCtorStrArg);'#10);
         TAgDcc.MustEdit(Kd, 'constructor TLabCtorStrBare.Create;', 'constructor TLabCtorStrBare.Create(pOwner: TLabCtorStrArg);');
         TAgDcc.MustEdit(Ow, 'FBare := TLabCtorStrBare.Create;', 'FBare := TLabCtorStrBare.Create(nil);');
       end;
-    8: TAgDcc.MustEdit(Ow, '  FChild.Greet;', '  FChild.Name := ''x'';'#10'  FChild.Greet;');
-    9:
+    8: TAgDcc.MustEdit(Ow, '  FChild.Greet;', '  FChild.Name := ''x'';'#10'  FChild.Greet;');  // dl:ok case-magic-numbers@8ffb -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
+    9:  // dl:ok case-magic-numbers@5276 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the case labels are the runner numbered fixture variants
       begin
         TAgDcc.MustEdit(Ow, '    procedure Run;'#10, '    procedure Run;'#10'    /// <summary>Makes one.</summary>'#10'    /// <returns>A new child.</returns>'#10'    function Make: TLabCtorStrBare;'#10);
         TAgDcc.MustEdit(Ow, 'class function TLabCtorStrOwner.Label_: string;', 'function TLabCtorStrOwner.Make: TLabCtorStrBare;'#10'begin'#10'  Result := TLabCtorStrBare.Create;'#10'end;'#10#10'class function TLabCtorStrOwner.Label_: string;');
@@ -174,7 +174,7 @@ end;
 /// <summary>The consumer file, the pointer text and the extra texts of one accepted tag.</summary>
 procedure AcceptedFacts(const pTag: string; out pFile, pPtr: string);
 begin
-  if (pTag = 'ctor') or (pTag = 'impl') then  // dl:ok string-if-chain@b3c8 -- TESTCONVAG: four fixed fixture tags, mirrors the runner
+  if (pTag = 'ctor') or (pTag = 'impl') then
   begin
     pFile:= 'LabCtorOwner.pas';
     pPtr:= 'NewTLabCtorChildPtr(Self)';
@@ -193,7 +193,8 @@ begin
   PrepAccepted(pT, Base);
   PrepAccepted(pT, Edit);
   var Errs: string;
-  pRec.Add(pT + '0', TAgDcc.Build(pFx, TPath.Combine(Base, 'CtorLab.dproj'), Errs), Errs);
+  var Built1: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Base, 'CtorLab.dproj'), Errs);
+  pRec.Add(pT + '0', Built1, Errs);
   var Out0: string:= TAgDcc.ProgramOut(TPath.Combine(Base, 'CtorLab.dproj'));
   var Dproj: string:= TPath.Combine(Edit, 'CtorLab.dproj');
   var Code: Integer;
@@ -202,28 +203,30 @@ begin
   var ApExit: Integer;
   var ApOut: string;
   TPs02.ApplyOf(pFx, Dproj, pT + '-apply', ['--no-backup', '--build-timeout', '600', '--cycle', '1'], ApExit, ApOut);
-  pRec.Add(pT + '2', ApExit = 0, 'exit=' + IntToStr(ApExit) + ' ' + TAgDcc.TailLines(ApOut, 4));  // dl:ok magic-literal@2f19 -- TESTCONVAG: the runner's tail-line count
+  pRec.Add(pT + '2', ApExit = 0, 'exit=' + IntToStr(ApExit) + ' ' + TAgDcc.TailLines(ApOut, 4));  // dl:ok magic-literal@9bf3 -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: the runner's tail-line count
   var CFile: string;
   var CPtr: string;
   AcceptedFacts(pT, CFile, CPtr);
   var Ft: string:= TFile.ReadAllText(TPath.Combine(Edit, CFile));
   pRec.Add(pT + '3', Ft.Contains(CPtr), CPtr);
-  if pT = 'str' then  // dl:ok string-if-chain@e7a0 -- TESTCONVAG: fixed fixture tag, mirrors the runner
+  if pT = 'str' then
     for var K: Integer:= 0 to High(KEEP) do
       pRec.Add(pT + '3b' + IntToStr(K + 1), Ft.Contains(KEEP[K]), 'text in the applied consumer: ' + KEEP[K]);
   var Code2: string:= '';
   for var L: string in TAg.Lf(Ft).Split([#10]) do
-    Code2:= Code2 + TRegEx.Replace(TRegEx.Replace(L, '//.*$', ''), '''[^'']*''', '''''') + #10;  // dl:ok concat-in-loop@8b66 -- TESTCONVAG: a consumer of a few hundred lines
+    Code2:= Code2 + TRegEx.Replace(TRegEx.Replace(L, '//.*$', ''), '''[^'']*''', '''''') + #10;  // dl:ok concat-in-loop@8b99, regex-created-in-loop@8b99 -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: a consumer of a few hundred lines; REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
   pRec.Add(pT + '4', not TAg.Rx(Code2, '(?i)\buses\b[^;]*\bLab(CtorChild|CtorStrChild)\b(?!\.)'), 'the consumer''s code no longer names the unit of the class');
   var Cy: string:= TAgDcc.CyclesText(pFx, Dproj, pT + '-after', False);
   pRec.Add(pT + '5', TAg.Rx(Cy, '(?i)No circular|0 circular|no circular'), 'the cycle is gone: ' + Cy.Trim);
-  pRec.Add(pT + '6', TAgDcc.Build(pFx, Dproj, Errs), Errs);
+  var Built2: Boolean:= TAgDcc.Build(pFx, Dproj, Errs);
+  pRec.Add(pT + '6', Built2, Errs);
   var Out1: string:= TAgDcc.ProgramOut(Dproj);
   pRec.Add(pT + '7', (Out0 <> AG_NO_EXE) and (Out1 = Out0), 'stdout of the applied build differs');
-  if pT = 'ctor' then  // dl:ok string-if-chain@01c5 -- TESTCONVAG: fixed fixture tag, mirrors the runner
+  if pT = 'ctor' then
   begin
     TAgDcc.MustEdit(TPath.Combine(Edit, 'LabCtorChild.pas'), '  NewTLabCtorChildPtr := NewTLabCtorChild;', '');
-    pRec.Add('pc1a', TAgDcc.Build(pFx, Dproj, Errs), Errs);
+    var Built3: Boolean:= TAgDcc.Build(pFx, Dproj, Errs);
+    pRec.Add('pc1a', Built3, Errs);
     var OutC: string:= TAgDcc.ProgramOut(Dproj);
     pRec.Add('pc1b', (OutC <> AG_NO_EXE) and (OutC <> Out0), 'stdout must DIFFER (the compare has teeth)');
   end;
@@ -231,7 +234,7 @@ end;
 
 procedure RunRefused(pRec: TC4Rec; pFx: TT4e6Fx);
 begin
-  for var R: Integer:= 1 to 10 do  // dl:ok magic-literal@6a02 -- TESTCONVAG: the runner's ten refused shapes
+  for var R: Integer:= 1 to 10 do  // dl:ok magic-literal@ff79 -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: the runner's ten refused shapes
   begin
     var Rt: string:= 'r' + IntToStr(R);
     var D: string:= pFx.P(Rt + '-edit');

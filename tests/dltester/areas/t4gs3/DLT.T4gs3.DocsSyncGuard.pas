@@ -18,7 +18,7 @@ uses
 
 type
   /// <summary>run_docs_sync_guard.ps1 twin.</summary>
-  [TestFixture]  // dl:ok high-response@2bcd -- REVIEWED 2026-12-06 DTEST4G: one class per ported .ps1 module: the response set is the module function count
+  [TestFixture]
   [Category('t4gs3')]
   TDLT4gs3DocsSyncGuardTest = class
   strict private
@@ -391,7 +391,7 @@ begin
   Result:= R.StdOut + R.StdErr;
 end;
 
-procedure TDLT4gs3DocsSyncGuardTest.SetupFixture;  // dl:ok method-too-long@1cb7, cyclomatic-complexity@e904, cognitive-complexity@2164 -- REVIEWED 2026-12-06 DTEST4G: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the run state
+procedure TDLT4gs3DocsSyncGuardTest.SetupFixture;  // dl:ok method-too-long@4381, cyclomatic-complexity@e903, cognitive-complexity@2163 -- REVIEWED 2026-12-23 LINTSWEEP24: DTEST4G: one script transcribed check for check from the runner; each check id maps to one FRec.Add in run order and shares the run state
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= TDLPaths.RepoRoot;

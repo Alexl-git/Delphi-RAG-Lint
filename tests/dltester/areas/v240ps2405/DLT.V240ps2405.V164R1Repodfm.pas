@@ -159,7 +159,7 @@ begin
   var InComp: Boolean:= False;
   for var I: Integer:= 0 to High(Lines) do
   begin
-    if TRegEx.IsMatch(Lines[I], '^\s*object ' + pComp + '\b', [roIgnoreCase]) then
+    if TRegEx.IsMatch(Lines[I], '^\s*object ' + pComp + '\b', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@ca70 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
     begin
       InComp:= True;
       if pProp = '' then
@@ -168,7 +168,7 @@ begin
     end;
     if InComp and TRegEx.IsMatch(Lines[I], '^\s*' + TRegEx.Escape(pProp) + ' = ', [roIgnoreCase]) then
       Exit(I + 1);
-    if InComp and TRegEx.IsMatch(Lines[I], '^\s*(end|object )', [roIgnoreCase]) then
+    if InComp and TRegEx.IsMatch(Lines[I], '^\s*(end|object )', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@ff40 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
       Exit(-1);
   end;
 end;
@@ -236,7 +236,7 @@ begin
     if F.Comp = pComp then
     begin
       Hits:= Hits + [F];
-      Shown:= Shown + (if Shown = '' then '' else ';') + Format('%d:%d-%d', [F.Line, F.Col, F.EndCol]);
+      Shown:= Shown + (if Shown = '' then '' else ';') + Format('%d:%d-%d', [F.Line, F.Col, F.EndCol]);  // dl:ok concat-in-loop@d8c6 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
     end;
   pDetail:= 'want line ' + IntToStr(Want) + ' got ' + Shown;
   Result:= (Length(Hits) = 1) and (Want > 0) and (Hits[0].Line = Want) and (Hits[0].Col > 0) and (Hits[0].EndCol > Hits[0].Col);
@@ -309,21 +309,29 @@ begin
     Want[5]:= 'qryBad';
     for var I: Integer:= 0 to 5 do
       FRec.Add(CIds[2 + I], Sets[I] = Want[I], 'want [' + Want[I] + '] got [' + Sets[I] + ']');
-    FRec.Add(CIds[8], AtOk(Found(All, RCD), 'qryCustNAME', 'DisplayLabel', Dfm, D), D);
-    FRec.Add(CIds[9], AtOk(Found(All, RCD), 'cxGrid1DBTableView1ORDER_NO', 'Caption', Dfm, D), D);
-    FRec.Add(CIds[10], AtOk(Found(All, RGC), 'cxGrid1DBTableView1NEWCOL', 'DataBinding.FieldName', Dfm, D), D);
-    FRec.Add(CIds[11], AtOk(Found(All, RPF), 'qryCustGONE', 'FieldName', Dfm, D), D);
-    FRec.Add(CIds[12], AtOk(Found(All, RRQ), 'qryCustNAME', '', Dfm, D), D);
-    FRec.Add(CIds[13], AtOk(Found(All, RSZ), 'qryCustNAME', 'Size', Dfm, D), D);
-    FRec.Add(CIds[14], AtOk(Found(All, RSZ), 'cxGrid1DBTableView1REF', 'Properties.MaxLength', Dfm, D), D);
-    FRec.Add(CIds[15], AtOk(Found(All, RUT), 'qryBad', 'UpdateOptions.UpdateTableName', Dfm, D), D);
+    var At1: Boolean:= AtOk(Found(All, RCD), 'qryCustNAME', 'DisplayLabel', Dfm, D);
+    FRec.Add(CIds[8], At1, D);
+    var At2: Boolean:= AtOk(Found(All, RCD), 'cxGrid1DBTableView1ORDER_NO', 'Caption', Dfm, D);
+    FRec.Add(CIds[9], At2, D);
+    var At3: Boolean:= AtOk(Found(All, RGC), 'cxGrid1DBTableView1NEWCOL', 'DataBinding.FieldName', Dfm, D);
+    FRec.Add(CIds[10], At3, D);
+    var At4: Boolean:= AtOk(Found(All, RPF), 'qryCustGONE', 'FieldName', Dfm, D);
+    FRec.Add(CIds[11], At4, D);
+    var At5: Boolean:= AtOk(Found(All, RRQ), 'qryCustNAME', '', Dfm, D);
+    FRec.Add(CIds[12], At5, D);
+    var At6: Boolean:= AtOk(Found(All, RSZ), 'qryCustNAME', 'Size', Dfm, D);
+    FRec.Add(CIds[13], At6, D);
+    var At7: Boolean:= AtOk(Found(All, RSZ), 'cxGrid1DBTableView1REF', 'Properties.MaxLength', Dfm, D);
+    FRec.Add(CIds[14], At7, D);
+    var At8: Boolean:= AtOk(Found(All, RUT), 'qryBad', 'UpdateOptions.UpdateTableName', Dfm, D);
+    FRec.Add(CIds[15], At8, D);
     var Bad: Integer:= 0;
     for var L: string in All do
       if L.StartsWith(CFindingTab) then
       begin
         var F: TArray<string>:= L.Split([#9]);
         // The runner's ($f)[7] -eq '' is False for a missing field ($null), so only a present empty message is malformed.
-        if not TRegEx.IsMatch(L, #9'uCust\.dfm'#9, [roIgnoreCase]) or ((Length(F) > 7) and (F[7] = '')) then
+        if not TRegEx.IsMatch(L, #9'uCust\.dfm'#9, [roIgnoreCase]) or ((Length(F) > 7) and (F[7] = '')) then  // dl:ok regex-created-in-loop@4762 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
           Inc(Bad);
       end;
     FRec.Add(CIds[16], (CountFindings(All) = 9) and (Bad = 0), Format('%d findings, %d malformed', [CountFindings(All), Bad]));
@@ -368,7 +376,7 @@ begin
     FRec.Add(CIds[28], CountOf(Lr, RUT) = 1, IntToStr(CountOf(Lr, RUT)));
     var Proj: TArray<string>:= ['lint', Tl.Db, '--project', TPath.Combine(Tl.Dir, 'RepoLint.dproj'), '--check-project'];
     var G: TArray<string>:= RunTool(Tester, Proj);
-    FRec.Add(CIds[29], (Length(Found(G, RPF)) = 0) and (Length(Found(G, RRQ)) = 0) and (Length(Found(G, RUT)) = 0) and (Length(Found(G, RSZ)) = 2) and
+    FRec.Add(CIds[29], (Length(Found(G, RPF)) = 0) and (Length(Found(G, RRQ)) = 0) and (Length(Found(G, RUT)) = 0) and (Length(Found(G, RSZ)) = 2) and  // dl:ok boolean-expression-complexity@cff9 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the and-chain is the runner assertion transcribed one to one
       (Length(Found(G, RCD)) = 2) and (CountFindings(G) = 4 + Length(Found(G, RGC))), string.Join(' / ', G));
     var Ge: TArray<string>:= RunTool(Tester, Proj + ['--enable', RCD]);
     FRec.Add(CIds[30], (CountFindings(Ge) = 4 + Length(Found(Ge, RGC))) and (Length(Found(Ge, RCD)) = 2), string.Join(' / ', Ge));

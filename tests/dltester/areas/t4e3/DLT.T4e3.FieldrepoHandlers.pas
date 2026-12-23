@@ -38,7 +38,7 @@ uses
   System.RegularExpressions,
   DLT.Process,
   DLT.Paths,
-  DLT.T4e.Dcc,
+  DLT.T4e.Dcc,  // dl:unit DLT.T4e.Dcc accepted
   DLT.T4e3.Common;
 
 const
@@ -110,12 +110,12 @@ const
     'N3 not ASCII: refused, unchanged',
     'N4 neither --code-dir nor --in = 2');
 
-  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat'; // dl:ok hardcoded-absolute-path@9b02 -- REVIEWED 2026-12-22 PS24-04: the runner's own $rsvars (RAD Studio 37.0)
+  RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path@5c05 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-04: the runner's own $rsvars (RAD Studio 37.0)
   WANT = 'change=q3|total=7.5 vat=1.5 handy=7|text=<q3>|set=ABC|validate=negative|null=TRUE|calls=TRUE';
 
 type
   /// <summary>One run of the runner: its work folder, engine, fixture and the ordered check recorder.</summary>
-  TH = class
+  TH = class  // dl:ok god-class@c96f, high-response@c96f -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: one helper class per ported runner script calls many engine entry points by design; its size is the runner size
   strict private
     FSeq: TT4e3Seq;
     FExe: string;
@@ -123,16 +123,16 @@ type
     FFix: string;
     FAnsi: TEncoding;
     FCompileLog: string;
-    FPas: string;
+    FPas: string;  // dl:ok field-could-be-local@d29c -- REVIEWED 2026-12-23 LINTSWEEP24: test fixture: per-part state kept as fields beside the other Part<N> state, as the runner script variables
     FNew: string;
-    FOld: string;
+    FOld: string;  // dl:ok field-could-be-local@d766 -- REVIEWED 2026-12-23 LINTSWEEP24: test fixture: per-part state kept as fields beside the other Part<N> state, as the runner script variables
     FX: string;
     FY: string;
-    FInew: string;
+    FInew: string;  // dl:ok field-could-be-local@d2f0 -- REVIEWED 2026-12-23 LINTSWEEP24: test fixture: per-part state kept as fields beside the other Part<N> state, as the runner script variables
     FIold: string;
     FIu: string;
     FO: string;
-    FM1: string;
+    FM1: string;  // dl:ok field-could-be-local@2246 -- REVIEWED 2026-12-23 LINTSWEEP24: test fixture: per-part state kept as fields beside the other Part<N> state, as the runner script variables
     function Eng(const pArgs: array of string): TDLProcResult;
     function Out(const pRes: TDLProcResult): string;
     function ReadText(const pFile: string): string;
@@ -175,7 +175,7 @@ begin
   inherited Create;
   FSeq:= pSeq;
   FWork:= pWork;
-  FAnsi:= TEncoding.GetEncoding(1252);
+  FAnsi:= TEncoding.GetEncoding(1252);  // dl:ok large-magic-number@0943 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
   FFix:= TDLPaths.Repo('tests\fixtures\fieldrepo\handlers');
   FExe:= TDLPaths.EngineExe;
 end;
@@ -191,7 +191,7 @@ begin
   Result:= TDLProcess.Run(FExe, pArgs, FWork);
 end;
 
-function TH.Out(const pRes: TDLProcResult): string;
+function TH.Out(const pRes: TDLProcResult): string;  // dl:ok method-could-be-static@c3cf -- REVIEWED 2026-12-23 LINTSWEEP24: test helper kept on the fixture class beside its state, mirroring the runner functions
 begin
   Result:= pRes.Both.Replace(#13#10, #10).TrimRight([#10]);
 end;
@@ -206,7 +206,7 @@ begin
   TFile.WriteAllText(pFile, pText, FAnsi);
 end;
 
-function TH.Hash(const pFile: string): string;
+function TH.Hash(const pFile: string): string;  // dl:ok method-could-be-static@3043 -- REVIEWED 2026-12-23 LINTSWEEP24: test helper kept on the fixture class beside its state, mirroring the runner functions
 begin
   Result:= TT4e3.HashOf(pFile);
 end;
@@ -215,27 +215,27 @@ procedure TH.Edit(const pFile, pFrom, pTo: string);
 begin
   var T: string:= ReadText(pFile);
   if not T.Contains(pFrom) then
-    raise Exception.Create('Edit: ''' + pFrom + ''' is not in ' + pFile);  // dl:ok raise-bare-exception@e1d4 -- REVIEWED 2026-12-22 PS24-04: the runner's own throw; the catch records the failure
+    raise Exception.Create('Edit: ''' + pFrom + ''' is not in ' + pFile);  // dl:ok raise-bare-exception@7b94 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-04: the runner's own throw; the catch records the failure
   WriteText(pFile, T.Replace(pFrom, pTo));
 end;
 
-function TH.Rx(const pText, pPattern: string): Boolean;
+function TH.Rx(const pText, pPattern: string): Boolean;  // dl:ok method-could-be-static@978a -- REVIEWED 2026-12-23 LINTSWEEP24: test helper kept on the fixture class beside its state, mirroring the runner functions
 begin
   Result:= TRegEx.IsMatch(pText, pPattern, [roIgnoreCase, roMultiLine]); // the runner's patterns carry (?m) wherever they anchor
 end;
 
-function TH.Outside(const pText: string): string;
+function TH.Outside(const pText: string): string;  // dl:ok method-could-be-static@5ddd -- REVIEWED 2026-12-23 LINTSWEEP24: test helper kept on the fixture class beside its state, mirroring the runner functions
 begin
   Result:= TRegEx.Replace(pText, '^ *\{\$REGION ''DLFR \S+ hash=(?!0123456789abcdef)[0-9a-f]{16}''\}\r\n(?:(?!^ *\{\$ENDREGION).*\r\n)*^ *\{\$ENDREGION ''DLFR \S+''\}\r\n', '', [roMultiLine]);
 end;
 
-function TH.Dlfr(const pText: string): string;
+function TH.Dlfr(const pText: string): string;  // dl:ok method-could-be-static@60b3 -- REVIEWED 2026-12-23 LINTSWEEP24: test helper kept on the fixture class beside its state, mirroring the runner functions
 begin
   Result:= pText.Replace('{$REGION ''DB-RAD 2''}', '{$REGION ''DLFR 2''}').Replace('{$REGION ''DB-RAD 2 hash=', '{$REGION ''DLFR 2 hash=');
   Result:= Result.Replace('{$ENDREGION ''DB-RAD 2''}', '{$ENDREGION ''DLFR 2''}');
 end;
 
-function TH.FieldRow(const pName, pKind: string; const pBody: TArray<string>; const pLen: string;
+function TH.FieldRow(const pName, pKind: string; const pBody: TArray<string>; const pLen: string;  // dl:ok method-could-be-static@112c -- REVIEWED 2026-12-23 LINTSWEEP24: test helper kept on the fixture class beside its state, mirroring the runner functions
   const pEvents: TArray<TArray<string>>): TArray<string>;
 begin
   var L: TStringList:= TStringList.Create;
@@ -308,7 +308,7 @@ begin
             Acc.Add(S);
         Acc.Add('#end DL_FIELDS_INFO ' + IntToStr(Length(Rows)));
       end
-      else if TRegEx.IsMatch(Line, '^#end DL_META \d+$') then
+      else if TRegEx.IsMatch(Line, '^#end DL_META \d+$') then  // dl:ok regex-created-in-loop@089e -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
       begin
         Acc.Add('[DL_META schema_read_at_utc]');
         Acc.Add('META_VALUE=2026-11-23T00:00:00Z');
@@ -328,7 +328,7 @@ begin
   Result:= TPath.Combine(FWork, pName + '.dlrepo');
   var R: TDLProcResult:= Eng(['repo', 'restore', '--repo', Result, '--in', Bk]);
   if R.ExitCode <> 0 then
-    raise Exception.Create('restore of ' + pName + ' failed: ' + Out(R));  // dl:ok raise-bare-exception@e1d5 -- REVIEWED 2026-12-22 PS24-04: the runner's own throw; the catch records the failure
+    raise Exception.Create('restore of ' + pName + ' failed: ' + Out(R));  // dl:ok raise-bare-exception@eb64 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-04: the runner's own throw; the catch records the failure
 end;
 
 function TH.Compile(const pDir, pDpr, pDcc: string): Boolean;
@@ -342,9 +342,9 @@ begin
   FCompileLog:= '';
   var N: Integer:= 0;
   for var L: string in TT4e3.Lines(T) do
-    if (N < 5) and TRegEx.IsMatch(L, 'Error|Fatal', [roIgnoreCase]) then
+    if (N < 5) and TRegEx.IsMatch(L, 'Error|Fatal', [roIgnoreCase]) then  // dl:ok regex-created-in-loop@c9b8 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
     begin
-      FCompileLog:= FCompileLog + L + ' ';
+      FCompileLog:= FCompileLog + L + ' ';  // dl:ok concat-in-loop@0295 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
       Inc(N);
     end;
   Result:= T.Contains('BUILD_EXITCODE=0') and not TRegEx.IsMatch(T, 'Error: [EF]\d+', [roIgnoreCase]);
@@ -411,7 +411,7 @@ procedure TH.Part1;
 begin
   var Bat: string:= TDLPaths.Repo('build\_build_fieldrepo_handlers_tests_local.bat');
   var B: TDLProcResult:= TT4eDcc.RunRepoBat(Bat, [FWork]);
-  FSeq.Add(B.Both.Contains('BUILD_EXITCODE=0') and not TRegEx.IsMatch(B.Both, 'Error: [EF]\d+'), 'build: ' + Copy(B.Both, Length(B.Both) - 1200, 1200));
+  FSeq.Add(B.Both.Contains('BUILD_EXITCODE=0') and not TRegEx.IsMatch(B.Both, 'Error: [EF]\d+'), 'build: ' + Copy(B.Both, Length(B.Both) - 1200, 1200));  // dl:ok large-magic-number@21cf -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
   var U: TDLProcResult:= TT4e3.RunExe(TPath.Combine(FWork, 'HandlersTests.exe'), [], FWork);
   var Sum: string:= TT4e3.LastLine(U.StdOut, '^Summary: ');
   FSeq.Add((U.ExitCode = 0) and TT4e3.Cs(Sum, 'pass=[1-9]\d* fail=0$'), Sum + ' exit=' + IntToStr(U.ExitCode) + ' ' + TT4e3.LastLine(U.StdOut, '^FAIL'));
@@ -445,16 +445,16 @@ begin
   FSeq.Add(TRegEx.Matches(FNew, '^ *\{\$REGION ''DLFR (memOrders\.OnCalcFields|memOrdersNOTE\.OnGetText|memOrdersNOTE\.OnSetText|memOrdersQTY\.OnValidate|memOrdersQTY\.OnChange) hash=(?!0123456789abcdef)',
     [roMultiLine, roIgnoreCase]).Count = 5);
   FSeq.Add(TRegEx.Matches(FNew, 'hash=0123456789abcdef', [roIgnoreCase]).Count = 3);
-  var Hi: Boolean:= False;
+  var HighByte: Boolean:= False;
   for var Bt: Byte in TFile.ReadAllBytes(FPas) do
-    if Bt > 127 then
-      Hi:= True;
-  FSeq.Add((not Hi) and not TRegEx.IsMatch(FNew.Replace(#13#10, ''), '[\r\n]'));
+    if Bt > 127 then  // dl:ok large-magic-number@7ec2 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: limit/size/code-page literal copied from the runner check, used once
+      HighByte:= True;
+  FSeq.Add((not HighByte) and not TRegEx.IsMatch(FNew.Replace(#13#10, ''), '[\r\n]'));
   var H: string:= Hash(FPas);
   var T0: TDateTime:= TFile.GetLastWriteTimeUtc(FPas);
   R:= Gen(D, FX, ['--apply']);
   O:= Out(R);
-  FSeq.Add(Rx(O, 'written: 0 units') and Rx(O, '5 unchanged') and (Hash(FPas) = H) and (TFile.GetLastWriteTimeUtc(FPas) = T0), O);
+  FSeq.Add(Rx(O, 'written: 0 units') and Rx(O, '5 unchanged') and (Hash(FPas) = H) and (TFile.GetLastWriteTimeUtc(FPas) = T0), O);  // dl:ok float-equality-comparison@9a39 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: an integer JSON field or a file stamp read back unchanged; exact equality is the assertion
   Edit(FPas, '  {$ENDREGION ''DLFR memOrders.OnCalcFields''}'#13#10'end;', '  {$ENDREGION ''DLFR memOrders.OnCalcFields''}'#13#10'  if memOrdersHANDY.AsInteger = 0 then'#13#10'    Calls := 0;'#13#10'end;');
   var Before: string:= ReadText(FPas);
   FY:= NewRepo('y', '0.5');
@@ -529,15 +529,15 @@ begin
   var J: TJSONObject:= TT4e3.JsonObj(R.Both);
   try
     var Ins: Integer:= 0;
-    if J <> nil then
+    if Assigned(J) then
     begin
       var Rg: TJSONArray:= J.FindValue('units[0].regions') as TJSONArray;
-      if Rg <> nil then
+      if Assigned(Rg) then
         for var K: Integer:= 0 to Rg.Count - 1 do
           if Rg.Items[K].GetValue<string>('state') = 'inserted' then
             Inc(Ins);
     end;
-    FSeq.Add((J <> nil) and (TT4e3.JsonStr(J, 'refused') = '1') and (TT4e3.JsonStr(J, 'not_written') = '0') and (TT4e3.JsonStr(J, 'units[0].written') = 'false') and
+    FSeq.Add(Assigned(J) and (TT4e3.JsonStr(J, 'refused') = '1') and (TT4e3.JsonStr(J, 'not_written') = '0') and (TT4e3.JsonStr(J, 'units[0].written') = 'false') and  // dl:ok boolean-expression-complexity@a782 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the and-chain is the runner assertion transcribed one to one
       (TT4e3.JsonStr(J, 'written') = '0') and (Ins = 5), Out(R));
   finally
     J.Free;
@@ -583,13 +583,13 @@ begin
       R:= Two(A, B, ['--apply', '--json']);
       var J: TJSONObject:= TT4e3.JsonObj(R.Both);
       try
-        FSeq.Add((R.ExitCode = 1) and (J <> nil) and (TT4e3.JsonStr(J, 'not_written') = '1') and (TT4e3.JsonStr(J, 'written') = '0') and
+        FSeq.Add((R.ExitCode = 1) and Assigned(J) and (TT4e3.JsonStr(J, 'not_written') = '1') and (TT4e3.JsonStr(J, 'written') = '0') and  // dl:ok boolean-expression-complexity@1a76 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the and-chain is the runner assertion transcribed one to one
           (TT4e3.JsonStr(J, 'units[0].error') <> '') and (TT4e3.JsonStr(J, 'units[1].error') = ''), Out(R));
       finally
         J.Free;
       end;
     finally
-      if Lock <> nil then
+      if Assigned(Lock) then
         Lock.Free
       else
         FileSetAttr(Apas, faNormal);
@@ -689,7 +689,7 @@ begin
   WriteText(FIu, FIold);
   Len(['--apply']);
   var R2: TDLProcResult:= Update(U);
-  FSeq.Add((R.ExitCode = 0) and Rx(Out(R), '1 changed') and Rx(Out(R2), '1 changed') and (Upd <> Dlfr(FIold)) and (Upd = Dlfr(ReadText(FIu))) and (FM1 <> '') and Upd.Contains(FM1),
+  FSeq.Add((R.ExitCode = 0) and Rx(Out(R), '1 changed') and Rx(Out(R2), '1 changed') and (Upd <> Dlfr(FIold)) and (Upd = Dlfr(ReadText(FIu))) and (FM1 <> '') and Upd.Contains(FM1),  // dl:ok boolean-expression-complexity@63a7 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: the and-chain is the runner assertion transcribed one to one
     Out(R) + ' ' + Out(R2));
   WriteText(FIu, FIold.Replace('''DB-RAD 2''', '''DB-RAD 99'''));
   H:= Hash(FIu);

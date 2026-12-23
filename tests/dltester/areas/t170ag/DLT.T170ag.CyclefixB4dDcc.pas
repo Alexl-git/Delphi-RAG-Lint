@@ -43,7 +43,7 @@ uses
   DLT.Paths,
   DLT.T4e6.Common,
   DLT.T170ag.Common,
-  DLT.T170ag.Dcc,
+  DLT.T170ag.Dcc,  // dl:unit DLT.T170ag.Dcc accepted
   DLT.T170ag.Follow,
   DLT.T170ag.Ps02Common;
 
@@ -68,7 +68,7 @@ begin
   Result:= nil;
   for var T: string in TREE_TAGS do
   begin
-    if T = 'inheritslib' then  // dl:ok string-if-chain@7a10 -- TESTCONVAG: fixed fixture tree name, mirrors the runner order
+    if T = 'inheritslib' then
       Result:= Result + ['s0'];
     for var K: string in CHECKS do
       Result:= Result + [T + ' ' + K];
@@ -116,7 +116,7 @@ begin
   end;
   var UsesText: string:= '';
   for var K: Integer:= 0 to High(Units) do
-    UsesText:= UsesText + (if K = 0 then '' else ','#10) + '  ' + Units[K] + ' in ''' + Units[K] + '.pas''';  // dl:ok concat-in-loop@5d02 -- TESTCONVAG: at most 3 short lines
+    UsesText:= UsesText + (if K = 0 then '' else ','#10) + '  ' + Units[K] + ' in ''' + Units[K] + '.pas''';
   TAgDcc.SetText(TPath.Combine(pDir, 'F5Demo.dpr'), DprText(UsesText + ';', pTail));
   TAgDcc.WriteLabDproj(pDir, PROJECT_NAME, PROJECT_GUID, Units);
 end;
@@ -129,7 +129,8 @@ begin
   NewTree(Base, pKind, pTail);
   NewTree(Result, pKind, pTail);
   var Errs: string;
-  pRec.Add(pTag + ' 0', TAgDcc.Build(pFx, TPath.Combine(Base, 'F5Demo.dproj'), Errs), Errs);
+  var Built1: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Base, 'F5Demo.dproj'), Errs);
+  pRec.Add(pTag + ' 0', Built1, Errs);
   var Out0: string:= TAgDcc.ProgramOut(TPath.Combine(Base, 'F5Demo.dproj'));
   var Dproj: string:= TPath.Combine(Result, 'F5Demo.dproj');
   var Code: Integer;
@@ -145,7 +146,8 @@ begin
   pRec.Add(pTag + ' 3', not TAg.Rx(Cu, ':\s*TOrder\b'), 'Customers.pas no longer names TOrder as a type');
   var After: string:= TPs02.CyclesOf(pFx, Dproj, pTag + '-after', pLib);
   pRec.Add(pTag + ' 4', not TAg.Rx(After, '(?i)customers <-> orders|orders <-> customers'), After.Trim.Replace(#10, ' | '));
-  pRec.Add(pTag + ' 5', TAgDcc.Build(pFx, Dproj, Errs), Errs);
+  var Built2: Boolean:= TAgDcc.Build(pFx, Dproj, Errs);
+  pRec.Add(pTag + ' 5', Built2, Errs);
   var Out1: string:= TAgDcc.ProgramOut(Dproj);
   pRec.Add(pTag + ' 6', (Out0 <> AG_NO_EXE) and (Out1 = Out0), 'stdout of the followed build differs from the untouched build');
 end;

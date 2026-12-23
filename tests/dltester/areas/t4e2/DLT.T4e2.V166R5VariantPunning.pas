@@ -65,7 +65,7 @@ begin
   Result:= [];
   var V: TJSONValue:= TJSONObject.ParseJSONValue(EngOut(pArgs, pWork));
   try
-    if not (V is TJSONArray) then
+    if V is not TJSONArray then
       Exit;
     for var E: TJSONValue in TJSONArray(V) do
       if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('rule', '') = RULE) then
@@ -93,17 +93,17 @@ begin
   var Db: string:= TPath.Combine(pWork, 'vrp.sqlite');
   var Ix: TDLProcResult:= TT4e2.Eng(['index', Fx, '--db', Db], pWork);
   pSeq.Add(Ix.ExitCode = 0, Ix.StdOut);
-  var Pos: string:= TPath.Combine(Fx, 'uVrpPos.pas');
+  var PosUnit: string:= TPath.Combine(Fx, 'uVrpPos.pas');
   var Neg: string:= TPath.Combine(Fx, 'uVrpNeg.pas');
   var Want: TArray<Integer>:= [];
-  var Lines: TArray<string>:= TFile.ReadAllLines(Pos);
+  var Lines: TArray<string>:= TFile.ReadAllLines(PosUnit);
   for var I: Integer:= 0 to High(Lines) do
-    if TRegEx.IsMatch(Lines[I], '//\s*FIRE\b') then
+    if TRegEx.IsMatch(Lines[I], '//\s*FIRE\b') then  // dl:ok regex-created-in-loop@67b7 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
       Want:= Want + [I + 1];
   pSeq.Add(Length(Want) >= MARKERS, 'n=' + IntToStr(Length(Want)));
-  var P: TArray<TJSONObject>:= Findings(['lint', Pos, '--db', Db, '--rule', RULE, '--json'], pWork);
+  var P: TArray<TJSONObject>:= Findings(['lint', PosUnit, '--db', Db, '--rule', RULE, '--json'], pWork);
   var N: TArray<TJSONObject>:= Findings(['lint', Neg, '--db', Db, '--rule', RULE, '--json'], pWork);
-  var D: TArray<TJSONObject>:= Findings(['lint', Pos, '--db', Db, '--json'], pWork);
+  var D: TArray<TJSONObject>:= Findings(['lint', PosUnit, '--db', Db, '--json'], pWork);
   var A: TArray<TJSONObject>:= Findings(['lint-all', '--db', Db, '--rule', RULE, '--json'], pWork);
   try
     for var K: Integer:= 0 to MARKERS - 1 do
@@ -126,7 +126,7 @@ begin
       if not Known then
       begin
         Inc(ExtraN);
-        Extra:= Extra + IntToStr(LineOf(O)) + ',';
+        Extra:= Extra + IntToStr(LineOf(O)) + ',';  // dl:ok concat-in-loop@3848 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: builds a short fixture or diagnostic string from a handful of items
       end;
     end;
     pSeq.Add(ExtraN = 0, Extra);
@@ -155,7 +155,7 @@ begin
           if (E is TJSONObject) and (TJSONObject(E).GetValue<string>('id', '') = RULE) then
           begin
             Inc(Rows);
-            Off:= TJSONObject(E).GetValue<Boolean>('default_enabled', True) = False;
+            Off:= not TJSONObject(E).GetValue<Boolean>('default_enabled', True);
             BugPat:= TJSONObject(E).GetValue<string>('category', '') = 'bug-patterns';
           end;
     finally

@@ -35,7 +35,7 @@ type
   end;
 
   /// <summary>Per-fixture helper; owns the parsed JSON documents.</summary>
-  TCfa = class
+  TCfa = class  // dl:ok high-response@4603 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: one helper class per ported runner script calls many engine entry points by design
   strict private
     FFx: TC4Fx;
     FKeep: TObjectList<TJSONValue>;
@@ -54,14 +54,14 @@ type
     /// <param name="pTag">Name of the copy.</param>
     /// <param name="pBom">True: DemoGagePort.pas gets a UTF-8 BOM, a recovery.txt is planted and every file gets a fixed old mtime before the index is built.</param>
     /// <returns>The copy.</returns>
-    function NewDemo(const pTag: string; pBom: Boolean = False): TCfaDemo;  // dl:ok boolean-flag-parameter@2a10, default-parameter -- REVIEWED 2026-12-22 PS24-01: private-style helper mirroring the runners' New-Demo / New-BomDemo pair; splitting it would duplicate the whole copy-and-index body
+    function NewDemo(const pTag: string; pBom: Boolean = False): TCfaDemo;  // dl:ok default-parameter@0290 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: private-style helper mirroring the runners' New-Demo / New-BomDemo pair; splitting it would duplicate the whole copy-and-index body
     /// <summary>`cycles --fix --build-timeout 1800 --project .. --db .. --library-db <copy>` plus the extra arguments, as JSON by default.</summary>
     /// <param name="pD">The copy.</param>
     /// <param name="pExtra">Extra arguments (--unit, --apply ...).</param>
     /// <param name="pEnv">Environment variables for this one spawn as NAME=VALUE.</param>
     /// <param name="pJson">True to add --format json and parse stdout.</param>
     /// <returns>The run.</returns>
-    function Fix(const pD: TCfaDemo; const pExtra, pEnv: array of string; pJson: Boolean = True): TCfaRun;  // dl:ok boolean-flag-parameter@2a11, default-parameter -- REVIEWED 2026-12-22 PS24-01: mirrors the runners' Run-Fix -Json switch
+    function Fix(const pD: TCfaDemo; const pExtra, pEnv: array of string; pJson: Boolean = True): TCfaRun;  // dl:ok default-parameter@ccc6 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: mirrors the runners' Run-Fix -Json switch
     /// <summary>The first cycle object of a run.</summary>
     /// <param name="pRun">The run.</param>
     /// <returns>cycles[0], or nil.</returns>
@@ -70,7 +70,7 @@ type
     /// <param name="pDir">The folder.</param>
     /// <param name="pStamps">True to add the last-write ticks (the runners' Get-TreeStamps).</param>
     /// <returns>Sorted rel-path=sha256 entries joined by ';'.</returns>
-    class function TreeHash(const pDir: string; pStamps: Boolean = False): string;  // dl:ok boolean-flag-parameter@2a12, default-parameter -- REVIEWED 2026-12-22 PS24-01: mirrors Get-TreeHash / Get-TreeStamps, which differ by one column only
+    class function TreeHash(const pDir: string; pStamps: Boolean = False): string;  // dl:ok default-parameter@cc2b -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: mirrors Get-TreeHash / Get-TreeStamps, which differ by one column only
     /// <summary>SHA-256 of a file.</summary>
     /// <param name="pPath">The file.</param>
     /// <returns>Upper-case hex.</returns>
@@ -139,7 +139,7 @@ class function TCfa.Backups(const pDir: string): TArray<string>;
 begin
   Result:= nil;
   for var F: string in TDirectory.GetFiles(pDir) do
-    if TRegEx.IsMatch(TPath.GetFileName(F), '\.BCK\d+$') then
+    if TRegEx.IsMatch(TPath.GetFileName(F), '\.BCK\d+$') then  // dl:ok regex-created-in-loop@26f6 -- REVIEWED 2026-12-23 LINTSWEEP24: test twin: TRegEx class call over a short fixture or child-output text, as the runner did; a cached TRegEx buys nothing measurable in a test
       Result:= Result + [F];
 end;
 
@@ -157,7 +157,7 @@ begin
       Continue;
     var E: string:= Rel + '=' + Sha(F);
     if pStamps then
-      E:= E + '@' + IntToStr(Round(TFile.GetLastWriteTimeUtc(F) * 86400000));
+      E:= E + '@' + IntToStr(Round(TFile.GetLastWriteTimeUtc(F) * MSecsPerDay));
     Items:= Items + [E];
   end;
   TArray.Sort<string>(Items, TStringComparer.Ordinal);
@@ -168,7 +168,7 @@ function TCfa.LibraryPath: string;
 begin
   if FLib = '' then
   begin
-    var Src: string:= 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';
+    var Src: string:= 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@42ad -- REVIEWED 2026-12-23 LINTSWEEP24: the runner own default path (RAD Studio 37.0 / platform library), read-only; an env override exists where the runner had one
     if not TFile.Exists(Src) then
       raise EFileNotFoundException.Create('no platform library to copy: ' + Src);
     FLib:= FFx.P('library-copy.sqlite');
@@ -205,7 +205,7 @@ begin
     SetEnvironmentVariable(PChar(E.Substring(0, E.IndexOf('='))), PChar(E.Substring(E.IndexOf('=') + 1)));
   var R: TDLProcResult;
   try
-    R:= TDLProcess.Run(TT3.Exe, A, FFx.Work, 900000);  // dl:ok large-magic-number@2a13, magic-literal@2a13 -- REVIEWED 2026-12-22 PS24-01: generous child limit (a build runs inside)
+    R:= TDLProcess.Run(TT3.Exe, A, FFx.Work, 900000);  // dl:ok large-magic-number@9d59, magic-literal@9d59 -- REVIEWED 2026-12-23 LINTSWEEP24: PS24-01: generous child limit (a build runs inside)
   finally
     for var E: string in pEnv do
       SetEnvironmentVariable(PChar(E.Substring(0, E.IndexOf('='))), nil);
@@ -220,7 +220,7 @@ begin
     if B >= 0 then
     begin
       var J: TJSONValue:= TJSONObject.ParseJSONValue(R.StdOut.Substring(B));
-      if J <> nil then
+      if Assigned(J) then
       begin
         FKeep.Add(J);
         Result.Json:= J;
@@ -232,7 +232,7 @@ end;
 class function TCfa.Cy(const pRun: TCfaRun): TJSONValue;
 begin
   Result:= nil;
-  if pRun.Json <> nil then
+  if Assigned(pRun.Json) then
     Result:= pRun.Json.FindValue('cycles[0]');
 end;
 

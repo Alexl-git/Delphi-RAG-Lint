@@ -58,7 +58,7 @@ function HoldActive(const pSentinel: string): Boolean;
 begin
   Result:= False;
   if not TFile.Exists(pSentinel) then Exit;
-  var UntilTs: Int64:= 0;
+  var UntilTs: Int64;
   try
     if TryStrToInt64(Trim(TFile.ReadAllText(pSentinel)), UntilTs) then
       Result:= UntilTs > DateTimeToUnix(Now, False);

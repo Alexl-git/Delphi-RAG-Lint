@@ -41,7 +41,7 @@ uses
   DLT.Paths,
   DLT.T4e6.Common,
   DLT.T170ag.Common,
-  DLT.T170ag.Dcc,
+  DLT.T170ag.Dcc,  // dl:unit DLT.T170ag.Dcc accepted
   DLT.T170ag.Follow,
   DLT.T170ag.Ps02Common;
 
@@ -90,7 +90,8 @@ begin
   var OkW: Boolean:= NewTree(pDir, pMember, pFieldVariant);
   pRec.Add(pTag + ' 0a', OkB and OkW, 'the variant edits applied');
   var Errs: string;
-  pRec.Add(pTag + ' 0b', TAgDcc.Build(pFx, TPath.Combine(Base, 'MemberWrite.dproj'), Errs), Errs);
+  var Built1: Boolean:= TAgDcc.Build(pFx, TPath.Combine(Base, 'MemberWrite.dproj'), Errs);
+  pRec.Add(pTag + ' 0b', Built1, Errs);
   pOut0:= TAgDcc.ProgramOut(TPath.Combine(Base, 'MemberWrite.dproj'));
   pRec.Add(pTag + ' 0c', (pOut0 <> AG_NO_EXE) and TAg.Rx(pOut0, '(?m)^\[gageport\] ' + pMember + ' after the run: '), 'the untouched program prints the member');
   var Dproj: string:= TPath.Combine(pDir, 'MemberWrite.dproj');
@@ -109,7 +110,8 @@ begin
   pRec.Add(pTag + ' 3', TAg.Rx(Leaf, 'property ' + pMember + '\s*:\s*Integer read Get' + pMember + ' write Set' + pMember + ';'), 'the leaf carries a read/write property');
   var After: string:= TPs02.CyclesOf(pFx, Dproj, pTag + '-after', TPs02.LibDb);
   pRec.Add(pTag + ' 4', After.Contains('No circular unit dependencies found.'), After.Trim.Replace(#10, ' | '));
-  pRec.Add(pTag + ' 5', TAgDcc.Build(pFx, Dproj, Errs), Errs);
+  var Built2: Boolean:= TAgDcc.Build(pFx, Dproj, Errs);
+  pRec.Add(pTag + ' 5', Built2, Errs);
   var Out1: string:= TAgDcc.ProgramOut(Dproj);
   pRec.Add(pTag + ' 6', (pOut0 <> AG_NO_EXE) and (Out1 = pOut0), 'stdout of the followed build differs from the untouched build');
   Result:= True;
@@ -128,7 +130,7 @@ begin
     TDirectory.CreateDirectory(Ctl);
     var Big: string:= TPath.Combine(Ctl, 'big.bin');
     var Bytes: TBytes;
-    SetLength(Bytes, 2 * 1024 * 1024);  // dl:ok magic-literal@c4b1 -- TESTCONVAG: the runner's 2 MB control file
+    SetLength(Bytes, 2 * 1024 * 1024);  // dl:ok magic-literal@4abd -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: the runner's 2 MB control file
     TFile.WriteAllBytes(Big, Bytes);
     FRec.Add('H0', TPs02.BigFiles(Ctl, 1) = 1, 'control: BigFiles sees a 2 MB file at a 1 MB threshold');
     TFile.Delete(Big);
@@ -151,7 +153,7 @@ begin
     FRec.Add('pc2a', TAgDcc.EditFile(TPath.Combine(PropDir, 'DemoUIConnect.pas'), 'with TComponent(Sender) as IDemoGagePortSurface do', 'with Sender as TDemoGagePort do'),
       'the cast line was changed back');
     FRec.Add('pc2b', not TAgDcc.Build(Fx, TPath.Combine(PropDir, 'MemberWrite.dproj'), Errs), 'it must NOT compile (the build check has teeth)');
-    FRec.Add('H2', TPs02.BigFiles(Fx.Work, 100) = 0, 'no library copy: the work dir holds no file over 100 MB');  // dl:ok magic-literal@2c7d -- TESTCONVAG: the runner's 100 MB threshold
+    FRec.Add('H2', TPs02.BigFiles(Fx.Work, 100) = 0, 'no library copy: the work dir holds no file over 100 MB');  // dl:ok magic-literal@5edc -- REVIEWED 2026-12-23 LINTSWEEP24: TESTCONVAG: the runner's 100 MB threshold
   finally
     Fx.Free;
   end;
