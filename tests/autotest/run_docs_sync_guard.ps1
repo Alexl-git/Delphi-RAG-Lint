@@ -170,7 +170,8 @@
 [CmdletBinding()]
 param(
   [string] $Exe  = '',
-  [string] $Repo = ''
+  [string] $Repo = '',
+  [string] $ExemptFile = ''
 )
 # Defaults that need the script path are resolved HERE, not in param(): Windows PowerShell 5 run with
 # -File leaves $PSScriptRoot/$MyInvocation empty inside an advanced script's param block (Repo became C:\).
@@ -225,20 +226,20 @@ Write-Host '-- check 1: verbs' -ForegroundColor Cyan
 # cleared -- it is the line between the product's surface and its test harness.
 # ASSERTED below, both directions: an entry that is no longer accepted is stale
 # and must be deleted, and an entry that HAS since been documented is stale too.
-$UndocumentedOnPurpose = [ordered]@{
-  'import-coverage'     = '1.56 G51: registry status internal, not advertised. It reads real DelphiCodeCoverage 1.0.15 XML reports since 2.1; advertising it is a release decision.'
-  'verify-index'        = '1.53.0 LSP1-VERIFY: internal measurement verb (index vs DelphiLSP); registry status internal, not advertised until 1.53.1.'
-  'shutdown'            = '1.52 Q15: hidden alias of stop-now (the autonomy guard matches the old name); accepted, not advertised.'
-  'selftest'            = 'umbrella self-test dispatcher (manifest-merge / glob / closure / dbselect / drift / ...). 35 references under tests\. Not a user verb.'
-  'contrast-selftest'   = 'self-test for the hover contrast computation; driven by a runner under tests\.'
-  'doc-facts-selftest'  = 'self-test for the doc-facts renderer; driven by runners under tests\.'
-  'test-store-freshness'= 'store-freshness probe used by a test runner; requires --db and does nothing else.'
-  'dump-pp-lex'         = 'diagnostic: preprocessor lexer dump. The documented preprocessor verbs are preprocess-file and pp-profile.'
-  'dump-pp-eval'        = 'diagnostic: preprocessor expression-evaluation dump. Same pairing as dump-pp-lex.'
-  'dump-parse-uses'     = 'diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs DLTester DLT.T4cs4.ParseImplementationLine.'
-  'resolve-uses'        = 'diagnostic behind the documented `check-unit --resolve-uses` flag; not a surface verb of its own.'
-  'convert-reemit'      = 'internal stage of the conversion pipeline (DFM re-emit), driven by convert-apply and by two runners under tests\.'
+# DOCSYNCNAT24: $UndocumentedOnPurpose and $FlagUndocumentedOnPurpose are DATA in
+# tests\dltester\parity\docs-sync-exemptions.tsv (kind<TAB>key<TAB>reason), read by this runner AND by the
+# DLTester twin t4gs3, so the two cannot drift. -ExemptFile points a mutant control at another copy.
+function Read-DocsSyncExemptions([string]$Path, [string]$Kind) {
+  $t = [ordered]@{}
+  foreach ($line in [System.IO.File]::ReadAllLines($Path)) {
+    if ($line.StartsWith('#') -or -not $line.Trim()) { continue }
+    $c = $line.Split("`t", 3)
+    if ($c.Count -eq 3 -and $c[0] -eq $Kind) { $t[$c[1]] = $c[2] }
+  }
+  return $t
 }
+if (-not $ExemptFile) { $ExemptFile = Join-Path $Repo 'tests\dltester\parity\docs-sync-exemptions.tsv' }
+$UndocumentedOnPurpose = Read-DocsSyncExemptions $ExemptFile 'verb'
 
 # Never probed, whatever a harvest turns up. A documentation check must not have
 # side effects, and these do: `index` writes databases (`index --all` builds every
@@ -1183,17 +1184,7 @@ function Get-FlagSet([string]$Text, [string]$Rx) {
 # ruling 2026-10-25, docs\CLI-FLAG-ALIASES.md): every alias is listed in the
 # generated "Flag aliases:" section of --help, so no alias is undocumented, and
 # F1y below fails if one is ever exempted here again.
-$FlagUndocumentedOnPurpose = [ordered]@{
-  '--expr'            = '(a) dump-pp-eval expression; that verb is itself exempt'
-  '--from-block'      = '(a) convert-reemit input; that verb is itself exempt'
-  '--sample'          = '(a) verify-index flag; that verb is itself exempt'
-  '--seed'            = '(a) verify-index flag; that verb is itself exempt'
-  '--warmup-ms'       = '(a) verify-index flag; that verb is itself exempt'
-  '--selftest-fts5'   = '(c) pre-dispatch self-test (Run, ParamStr(1)), driven by a runner under tests\'
-  '--selftest-schema' = '(c) pre-dispatch self-test, same'
-  # 2026-10-25: --use-ignore, --dir and --out left this table -- 7143cdd8 (END-D2 flag audit) documents all
-  # three on their verbs' --help lines (--out as 'alias --out' of --output), and F2x flagged the entries stale.
-}
+$FlagUndocumentedOnPurpose = Read-DocsSyncExemptions $ExemptFile 'flag'
 # The ONE exempt flag a prose doc may name, and the doc that may name it. The
 # ruling above asked for docs\AI-USAGE.md to record that the alias exists, and
 # F3 below would otherwise read that record as prose running ahead of the

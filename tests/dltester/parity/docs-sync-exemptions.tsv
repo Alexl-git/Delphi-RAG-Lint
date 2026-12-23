@@ -1,0 +1,22 @@
+# docs-sync exemptions: DATA shared by tests\autotest\run_docs_sync_guard.ps1 and the DLTester twin t4gs3 (DOCSYNCNAT24).
+# kind<TAB>key<TAB>reason. kind = verb ($UndocumentedOnPurpose) | flag ($FlagUndocumentedOnPurpose). 7-bit ASCII, CRLF.
+# Both directions are asserted by the guard: a stale entry (not accepted) or a now-documented entry fails.
+verb	import-coverage	1.56 G51: registry status internal, not advertised. It reads real DelphiCodeCoverage 1.0.15 XML reports since 2.1; advertising it is a release decision.
+verb	verify-index	1.53.0 LSP1-VERIFY: internal measurement verb (index vs DelphiLSP); registry status internal, not advertised until 1.53.1.
+verb	shutdown	1.52 Q15: hidden alias of stop-now (the autonomy guard matches the old name); accepted, not advertised.
+verb	selftest	umbrella self-test dispatcher (manifest-merge / glob / closure / dbselect / drift / ...). 35 references under tests\. Not a user verb.
+verb	contrast-selftest	self-test for the hover contrast computation; driven by a runner under tests\.
+verb	doc-facts-selftest	self-test for the doc-facts renderer; driven by runners under tests\.
+verb	test-store-freshness	store-freshness probe used by a test runner; requires --db and does nothing else.
+verb	dump-pp-lex	diagnostic: preprocessor lexer dump. The documented preprocessor verbs are preprocess-file and pp-profile.
+verb	dump-pp-eval	diagnostic: preprocessor expression-evaluation dump. Same pairing as dump-pp-lex.
+verb	dump-parse-uses	diagnostic (N-06): parser uses entries + implementation line for one file, no index. Backs DLTester DLT.T4cs4.ParseImplementationLine.
+verb	resolve-uses	diagnostic behind the documented `check-unit --resolve-uses` flag; not a surface verb of its own.
+verb	convert-reemit	internal stage of the conversion pipeline (DFM re-emit), driven by convert-apply and by two runners under tests\.
+flag	--expr	(a) dump-pp-eval expression; that verb is itself exempt
+flag	--from-block	(a) convert-reemit input; that verb is itself exempt
+flag	--sample	(a) verify-index flag; that verb is itself exempt
+flag	--seed	(a) verify-index flag; that verb is itself exempt
+flag	--warmup-ms	(a) verify-index flag; that verb is itself exempt
+flag	--selftest-fts5	(c) pre-dispatch self-test (Run, ParamStr(1)), driven by a runner under tests\
+flag	--selftest-schema	(c) pre-dispatch self-test, same
