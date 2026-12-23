@@ -310,6 +310,8 @@ type
     procedure ApplyForBounds(var ACtx: TIdxCtx; const P: TTSNode);
     procedure ApplyLoop(var ACtx: TIdxCtx; const C, P: TTSNode);
     procedure ApplySiblings(var ACtx: TIdxCtx; const C: TTSNode);
+    function ListGuards(const AList: TTSNode; const AArr, AIdx: string): TArray<TTSNode>;
+    class function CountBefore(const ANodes: TArray<TTSNode>; AAt: Cardinal): Integer; static;
     procedure ClimbGuards(var ACtx: TIdxCtx);
     function InScopes(const AName: string): Boolean;
     function WritesOf(const AName: string): Integer;
@@ -337,6 +339,7 @@ type
     function KeepsSince(const ACtx: TIdxCtx; AFrom: Cardinal; ALower: Boolean): Boolean;
     procedure ApplyKeptGuard(var ACtx: TIdxCtx; const ACond: TTSNode; AFrom: Cardinal);
     function IsClampOf(const AThen: TTSNode; const ACtx: TIdxCtx): Boolean;
+    function ClampWrite(const AThen: TTSNode; const AIdx: string): TTSNode;
     procedure SetFacts(var ACtx: TIdxCtx; const E: TTSNode);
     function SetRange(const S: TTSNode; out AMin, AMax: Integer): Boolean;
     function IsUnwrittenParam(const E: TTSNode): Boolean;
@@ -349,6 +352,8 @@ type
     function GuardMinLen(const AArr: string): Integer;
     function IsSizeChangeOf(const N: TTSNode; const AArr: string): Boolean;
     function DomSetLength(const AArr: string): TTSNode;
+    function StmtSetLength(const S: TTSNode; const AArr: string): TTSNode;
+    function ListSetLengths(const AList: TTSNode; const AArr: string): TArray<TTSNode>;
     function SizeChangedIn(const AArr: string; AFrom, ATo: Cardinal): Boolean;
     function DomLenOf(const AArr: string): TSym;
     function IsStepUp(const W: TTSNode; const AX: string): Boolean;
@@ -407,6 +412,8 @@ type
     function GuardHolds(const ACond: TTSNode; ANegate: Boolean; AFrom: Cardinal; const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function LastStatement(const ABlock: TTSNode): TTSNode;
     function SiblingSide(const S: TTSNode; const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
+    function SiblingMayAnswer(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
+    function SiblingCandidates(const AList: TTSNode; const AX: string; const AQ: TSideQ): TArray<TTSNode>;
     class function RunsInBlock(const N, AThen: TTSNode): Boolean; static;
     function GuardSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
     function RunsBefore(const N, AAt: TTSNode): Boolean;
@@ -2558,10 +2565,15 @@ end;
 procedure TBnRun.ApplySiblings(var ACtx: TIdxCtx; const C: TTSNode);
 var
   S, ThenN: TTSNode;
+  Cands: TArray<TTSNode>;
+  I: Integer;
 begin
-  S:= C.PrevSibling;
-  while not S.IsNull do
+  { 2.5 BOUNDPERF26: only the statements that can act (ListGuards), nearest first; every other earlier statement
+    changes nothing, and walking them all again for every access was quadratic in the list's length }
+  Cands:= ListGuards(C.Parent, ACtx.Arr, ACtx.Idx);
+  for I:= CountBefore(Cands, C.StartByte) - 1 downto 0 do
   begin
+    S:= Cands[I];
     ThenN:= S.ChildByField('then');
     if (S.NodeType = 'if') and (IsLeaveStmt(ThenN) or IsGrowOf(ThenN, ACtx.Arr)) then
     begin
@@ -2572,8 +2584,56 @@ begin
       CondFacts(ACtx, S.ChildByField('condition'), True)  { 1.52 BK-RULEFP (STATS:1988): `if not c then idx := k` }
     else if (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert') and Mentions(S, ACtx.Idx) then
       ACtx.Silent:= True;
-    S:= S.PrevSibling;
   end;
+end;
+
+{ 2.5 BOUNDPERF26: the children of AList (in text order) ApplySiblings can act on for the array AArr and index AIdx:
+  an `if` whose branch leaves, grows AArr or is the clamp `AIdx := e`, and an Assert naming AIdx. Each test is the
+  context-free part of ApplySiblings' own; kept per routine, list, array and index. }
+function TBnRun.ListGuards(const AList: TTSNode; const AArr, AIdx: string): TArray<TTSNode>;
+var
+  Key: string;
+  L: TList<TTSNode>;
+  S: TTSNode;
+  ThenN: TTSNode;
+  I: Integer;
+  GuardIf: Boolean;
+  AssertOf: Boolean;
+begin
+  Key:= Format('%d^%d:%d:%s|%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr, AIdx]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for I:= 0 to AList.ChildCount - 1 do
+    begin
+      S:= AList.Child(I);
+      ThenN:= S.ChildByField('then');
+      GuardIf:= (S.NodeType = 'if') and (IsLeaveStmt(ThenN) or IsGrowOf(ThenN, AArr) or not ClampWrite(ThenN, AIdx).IsNull);  // dl:ok string-equality-comparison@01d5 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+      AssertOf:= (S.NodeType = 'exprCall') and (BareIdent(S.ChildByField('entity')) = 'assert') and Mentions(S, AIdx);  // dl:ok string-equality-comparison@c466 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+      if GuardIf or AssertOf then L.Add(S);
+    end;
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
+end;
+
+{ 2.5 BOUNDPERF26: how many of ANodes (in text order) start before byte AAt -- a binary search. }
+class function TBnRun.CountBefore(const ANodes: TArray<TTSNode>; AAt: Cardinal): Integer;
+var
+  Below: Integer;
+  Above: Integer;
+  Mid: Integer;
+begin
+  Below:= 0;
+  Above:= Length(ANodes);
+  while Below < Above do
+  begin
+    Mid:= (Below + Above) div 2;  // dl:ok index-possibly-out-of-range@e759 -- REVIEWED 2026-12-23 BOUNDPERF26: binary search, Below <= Mid < Above <= Length(ANodes); the rule does not read the loop invariant (FP candidate)
+    if ANodes[Mid].StartByte < AAt then Below:= Mid + 1 else Above:= Mid;
+  end;
+  Result:= Below;
 end;
 
 { Every dominating guard from the access up to its routine. }
@@ -3643,9 +3703,18 @@ end;
 function TBnRun.IsClampOf(const AThen: TTSNode; const ACtx: TIdxCtx): Boolean;
 var
   N: TTSNode;
+begin
+  N:= ClampWrite(AThen, ACtx.Idx);
+  Result:= (not N.IsNull) and WriteKeeps(ACtx, N, True) and WriteKeeps(ACtx, N, False);
+end;
+
+{ The shape IsClampOf reads: AThen is `AIdx := e`, alone or the only statement of a block; that assignment, else null. }
+function TBnRun.ClampWrite(const AThen: TTSNode; const AIdx: string): TTSNode;
+var
+  N: TTSNode;
   I, Cnt: Integer;
 begin
-  Result:= False;
+  Result:= Default(TTSNode);
   N:= AThen;
   if N.IsNull then Exit;
   if N.NodeType = 'block' then
@@ -3659,8 +3728,7 @@ begin
       end;
     if Cnt <> 1 then Exit;
   end;
-  Result:= (N.NodeType = 'assignment') and (AssignTarget(N) = ACtx.Idx)
-    and WriteKeeps(ACtx, N, True) and WriteKeeps(ACtx, N, False);
+  if (N.NodeType = 'assignment') and (AssignTarget(N) = AIdx) then Result:= N;  // dl:ok string-equality-comparison@e6c9 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
 end;
 
 { STATS:1988: `idx in [a, b, c..d]` with constant elements -- the least element proves the lower
@@ -4015,7 +4083,10 @@ end;
   access that start after it (a trim `SetLength(A, Count)` after the loop does not count). }
 function TBnRun.DomSetLength(const AArr: string): TTSNode;
 var
-  C, P, S, N: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
+  Sets: TArray<TTSNode>;
+  K: Integer;
 begin
   Result:= Default(TTSNode);
   C:= FAccess;
@@ -4024,20 +4095,48 @@ begin
   begin
     if (P.NodeType = 'block') or (P.NodeType = 'statements') then
     begin
-      S:= C.PrevSibling;
-      while (not S.IsNull) and Result.IsNull do
-      begin
-        N:= S;
-        { a statement wrapper node may sit between the list and the call (see IsGrowOf) }
-        while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
-        if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N
-        else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }
-        S:= S.PrevSibling;
-      end;
+      { 2.5 BOUNDPERF26: the nearest earlier statement that sets AArr's length, from the list's once-found ones
+        (walking every earlier statement again for each access was quadratic in the list's length) }
+      Sets:= ListSetLengths(P, AArr);
+      K:= CountBefore(Sets, C.StartByte);
+      if K > 0 then Result:= StmtSetLength(Sets[K - 1], AArr);
     end;
     C:= P;
     P:= C.Parent;
   end;
+end;
+
+{ The statement S of a list sets AArr's length: the `SetLength(AArr, ..)` call it is (through statement wrapper
+  nodes, see IsGrowOf), or the one a try..finally body holds; null otherwise. }
+function TBnRun.StmtSetLength(const S: TTSNode; const AArr: string): TTSNode;
+var
+  N: TTSNode;
+begin
+  Result:= Default(TTSNode);
+  N:= S;
+  while (not N.IsNull) and (N.NodeType <> 'exprCall') and (N.NamedChildCount = 1) do N:= N.NamedChild(0);
+  if (not N.IsNull) and (N.NodeType = 'exprCall') and (BareIdent(N.ChildByField('entity')) = 'setlength') and IsSizeChangeOf(N, AArr) then Result:= N  // dl:ok string-equality-comparison@c96a -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  else if S.NodeType = 'try' then Result:= TryBodySetLength(S, AArr);  { 1.52 IDXRANGE3 (Blueprint4.ViewModel:2490) }  // dl:ok string-equality-comparison@d5ff -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+end;
+
+{ 2.5 BOUNDPERF26: the children of AList (in text order) StmtSetLength answers for; kept per routine, list and array. }
+function TBnRun.ListSetLengths(const AList: TTSNode; const AArr: string): TArray<TTSNode>;
+var
+  Key: string;
+  L: TList<TTSNode>;
+  I: Integer;
+begin
+  Key:= Format('%d$%d:%d:%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AArr]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for I:= 0 to AList.ChildCount - 1 do
+      if not StmtSetLength(AList.Child(I), AArr).IsNull then L.Add(AList.Child(I));
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
 end;
 
 { ATry is a try..finally (no except: an exception never falls through past it) whose body holds
@@ -6233,6 +6332,55 @@ begin
     Result:= GuardHolds(S.ChildByField('condition'), S.NodeType = 'while', S.EndByte, AX, AAt, AQ, AOff, ADepth);
 end;
 
+{ 2.5 BOUNDPERF26: SiblingSide(S, AX, ..) may answer True, or reads an expression (spends FSideBudget), for some
+  point and offset. False only where SiblingSide returns False before any EventSide / FactSide / GuardHolds past
+  Mentions -- so skipping S changes no answer and no budget. Depends on the routine, S, AX, AQ.Lower, AQ.Arr. }
+function TBnRun.SiblingMayAnswer(const S: TTSNode; const AX: string; const AQ: TSideQ): Boolean;
+var
+  ThenN: TTSNode;
+  Last: TTSNode;
+  Evs: TArray<TTSNode>;
+begin
+  Result:= False;
+  if S.NodeType = 'if' then  // dl:ok string-equality-comparison@424f -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  begin
+    ThenN:= S.ChildByField('then');
+    if IsLeaveStmt(ThenN) or ((not AQ.Lower) and IsGrowOf(ThenN, AQ.Arr)) then
+      Exit((not S.ChildByField('condition').IsNull) and Mentions(S.ChildByField('condition'), AX));
+    Evs:= EventsIn(AX, ThenN);
+    if Length(Evs) = 0 then Exit;
+    { EventSide reads nothing of a write that is no call, for-in loop or assignment (a for loop's counter) }
+    if (Length(Evs) = 1) and RunsInBlock(Evs[0], ThenN) then
+      Exit(IndexStr(Evs[0].NodeType, ['exprCall', 'foreach', 'assignment']) >= 0);
+    Last:= LastStatement(ThenN);
+    Exit((not Last.IsNull) and (Last.NodeType = 'if') and IsLeaveStmt(Last.ChildByField('then')));  // dl:ok string-equality-comparison@b8d6 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+  end;
+  if (S.NodeType = 'repeat') or (S.NodeType = 'while') then  // dl:ok string-equality-comparison@a9a3 -- REVIEWED 2026-12-23 BOUNDPERF26: tree-sitter node types and lowered names are exact; a case-sensitive compare is the intent
+    Result:= (not S.ChildByField('condition').IsNull) and Mentions(S.ChildByField('condition'), AX)
+      and not TRegEx.IsMatch(Txt(S), '(?i)\b(break|goto)\b');
+end;
+
+{ 2.5 BOUNDPERF26: the statements of AList (every child, in text order) SiblingMayAnswer keeps -- found once per
+  routine, list, name and question, so GuardSide's look-back no longer walks every earlier statement per access. }
+function TBnRun.SiblingCandidates(const AList: TTSNode; const AX: string; const AQ: TSideQ): TArray<TTSNode>;
+var
+  Key: string;
+  L: TList<TTSNode>;
+  I: Integer;
+begin
+  Key:= Format('%d~%d:%d:%s|%s|%s', [FCurProc.StartByte, AList.StartByte, AList.EndByte, AX, BoolToStr(AQ.Lower), AQ.Arr]);
+  if FSideNodes.TryGetValue(Key, Result) then Exit;
+  L:= TList<TTSNode>.Create;
+  try
+    for I:= 0 to AList.ChildCount - 1 do
+      if SiblingMayAnswer(AList.Child(I), AX, AQ) then L.Add(AList.Child(I));
+    Result:= L.ToArray;
+  finally
+    L.Free;
+  end;
+  FSideNodes.Add(Key, Result);
+end;
+
 { N is AThen, or a statement of AThen's own list (it runs whenever AThen does). }
 class function TBnRun.RunsInBlock(const N, AThen: TTSNode): Boolean;
 var
@@ -6250,10 +6398,13 @@ end;
 { A guard that dominates AAt proves AX + AOff there. }
 function TBnRun.GuardSide(const AX: string; const AAt: TTSNode; const AQ: TSideQ; AOff, ADepth: Integer): Boolean;
 var
-  C, P, S, Cond: TTSNode;
+  C: TTSNode;
+  P: TTSNode;
+  Cond: TTSNode;
   T, Op: string;
   ElseAt: Cardinal;
   I: Integer;
+  Cands: TArray<TTSNode>;
 begin
   Result:= False;
   C:= AAt;
@@ -6286,11 +6437,13 @@ begin
     end
     else if (T = 'block') or (T = 'statements') then
     begin
-      S:= C.PrevSibling;
-      while (not S.IsNull) and not Result do
+      { 2.5 BOUNDPERF26: the earlier statements that may answer, nearest first (the others answer False and read nothing) }
+      Cands:= SiblingCandidates(P, AX, AQ);
+      I:= CountBefore(Cands, C.StartByte) - 1;
+      while (I >= 0) and not Result do
       begin
-        Result:= SiblingSide(S, AX, AAt, AQ, AOff, ADepth);
-        S:= S.PrevSibling;
+        Result:= SiblingSide(Cands[I], AX, AAt, AQ, AOff, ADepth);
+        Dec(I);
       end;
     end;
     if Result then Exit;

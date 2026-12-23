@@ -593,6 +593,8 @@ uses
   DLT.V250boundperf25.Bounds in 'areas\v250boundperf25\DLT.V250boundperf25.Bounds.pas',
   DLT.Area.V250boundperf25b in 'areas\v250boundperf25b\DLT.Area.V250boundperf25b.pas',
   DLT.V250boundperf25b.Bounds in 'areas\v250boundperf25b\DLT.V250boundperf25b.Bounds.pas',
+  DLT.Area.V250boundperf26 in 'areas\v250boundperf26\DLT.Area.V250boundperf26.pas',
+  DLT.V250boundperf26.Bounds in 'areas\v250boundperf26\DLT.V250boundperf26.Bounds.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
