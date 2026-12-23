@@ -71,7 +71,7 @@ function UnitsUsedBy(const AFile: string): TArray<string>;
 implementation
 
 uses
-  DRagLint.Core.Encoding, System.SysUtils,
+  DRagLint.Core.Encoding, DRagLint.Core.DirWalk, System.SysUtils,
   System.IOUtils,
   System.Generics.Collections,
   System.RegularExpressions;
@@ -105,8 +105,8 @@ begin
       { An unreadable folder owns nothing we can see; the search goes on above it. }
       on E: Exception do Writeln(ErrOutput, 'NOTE: cannot list ', Dir, ': ', E.Message);
     end;
-    var Parent: string:= ExcludeTrailingPathDelimiter(ExtractFilePath(Dir));
-    if (Parent = '') or SameText(Parent, Dir) then Break;
+    var Parent: string:= ParentDirOrEmpty(Dir);
+    if Parent = '' then Break;
     Dir:= Parent;
   end;
 end;

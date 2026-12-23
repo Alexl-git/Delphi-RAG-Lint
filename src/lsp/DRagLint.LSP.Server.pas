@@ -2646,6 +2646,7 @@ function IsRepositoryRoot(const ADir: string): Boolean;  // dl:ok unused-public-
 implementation
 
 uses
+  DRagLint.Core.DirWalk, { v240 DIRWALK24: ParentDirOrEmpty -- the drive-root-safe parent step }
   System.StrUtils, { LSP-1 CORE: MatchText }
   System.Diagnostics, { v152 ASYNC: TStopwatch -- the per-section hover timing }
   DRagLint.Storage.Schema, { 150 SC: IsSchemaReadable, the read gate of the store opener }  // dl:unit DRagLint.Storage.Schema accepted -- 150 SC: SCHEMA_READ_MIN (and SCHEMA_VERSION) are the read-compat bounds every read gate compares; they travel with the schema
@@ -4470,8 +4471,8 @@ begin
     if (Dir = '') or not TDirectory.Exists(Dir) then Exit;
     Result:= Result + '/' + NearStamp(Dir);
     if IsRepositoryRoot(Dir) then Exit;
-    var Parent: string:= ExcludeTrailingPathDelimiter(ExtractFilePath(Dir));
-    if SameText(Parent, Dir) then Exit;
+    var Parent: string:= ParentDirOrEmpty(Dir);
+    if Parent = '' then Exit;
     Dir:= Parent;
   end;
 end;
@@ -4548,8 +4549,8 @@ begin
         if Result = '' then Result:= P
         else AOthers:= if AOthers = '' then ExtractFileName(P) else AOthers + ', ' + ExtractFileName(P);
     if (Result <> '') or IsRepositoryRoot(Dir) then Exit;
-    var Parent: string:= ExcludeTrailingPathDelimiter(ExtractFilePath(Dir));
-    if SameText(Parent, Dir) then Exit;
+    var Parent: string:= ParentDirOrEmpty(Dir);
+    if Parent = '' then Exit;
     Dir:= Parent;
   end;
 end;

@@ -85,7 +85,7 @@ implementation
 uses
   Winapi.Windows, System.SysUtils, System.Classes, System.IOUtils, System.JSON, System.Hash, System.DateUtils,
   System.Generics.Collections, System.Generics.Defaults, System.StrUtils, System.RegularExpressions, System.Win.Registry,
-  DRagLint.Core.StudioEnv, DRagLint.Core.Model;
+  DRagLint.Core.StudioEnv, DRagLint.Core.Model, DRagLint.Core.DirWalk;
 
 const
   CCacheFolder   = 'drag-lint-gate-cache';
@@ -108,9 +108,9 @@ begin
     var Slashed:= IncludeTrailingPathDelimiter(Dir);
     if TDirectory.Exists(Slashed + '.git') or TFile.Exists(Slashed + '.git') or TDirectory.Exists(Slashed + '.hg') then
       Exit(Slashed);
-    var Up:= ExtractFilePath(Dir);
-    if (Up = '') or SameText(ExcludeTrailingPathDelimiter(Up), Dir) then Break;
-    Dir:= ExcludeTrailingPathDelimiter(Up);
+    var Up: string:= ParentDirOrEmpty(Dir);
+    if Up = '' then Break;
+    Dir:= Up;
   end;
 end;
 
