@@ -405,3 +405,9 @@ EXCLUDE unboundbareinheritedfilter
 # drops them before the DL stages -- resolve output, so surface (the resolver bump of the single 2.2 bump).
 src/index/DRagLint.Index.LspEdges.pas::DropLspEdges
 src/index/DRagLint.Index.LspEdges.pas::ApplyLspEdges
+# 2.4 LSPCHAINS24: the owner screen and the site / target readers decide which lsp edges ApplyLspEdges writes.
+src/index/DRagLint.Index.LspEdges.pas::SiteRef
+src/index/DRagLint.Index.LspEdges.pas::TargetOf
+src/index/DRagLint.Index.LspEdges.pas::TypeBaseName
+src/index/DRagLint.Index.LspEdges.pas::Ancestry
+src/index/DRagLint.Index.LspEdges.pas::OwnerFits
