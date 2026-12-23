@@ -680,7 +680,14 @@ begin
       E:= PosEx(';', ASource, P);
       if E = 0 then E:= Length(ASource) + 1;
       for Part in Copy(ASource, P + CUsesLen, E - P - CUsesLen).Split([',']) do
-        Names.Add(Trim(Part).Split([' '])[0].Trim);
+      begin
+        { 2.4 RAWBYTESAV24: a commented-out unit between two commas leaves an empty piece; Split of '' is [] }
+        var Words: TArray<string>:= Trim(Part).Split([' ']);
+        if Length(Words) > 0 then
+        begin
+          Names.Add(Words[0].Trim);
+        end;
+      end;
       From:= E;
     until False;
     Result:= Names.ToArray;
