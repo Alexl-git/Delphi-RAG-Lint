@@ -438,6 +438,14 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       procedure LogPreprocessFallbackOnce(const AFilePath, AErrorClass, AErrorText: string);
+      /// <summary>2.5 DOFDEFINES26: the profile one file is preprocessed with: FProfile, plus, for a
+      /// .dpr / .dpk with no sibling .dproj, the defines of its legacy .cfg / .dof
+      /// (LegacyProjectDefines).</summary>
+      /// <param name="AFilePath">The file about to be preprocessed.</param>
+      /// <returns>FProfile unchanged for every other file.</returns>
+      /// <remarks>Only the program file itself: the units it uses are shared by every project of a
+      /// library / folder walk and keep the walk's build.</remarks>
+      function ProfileForFile(const AFilePath: string): TDefineProfile;
       // Lane INC: remember each active include site's host-context bytes
       // (first host wins) and record the host's include list in the store.
       /// <summary><!-- drag-lint:auto sum -->Lane INC: remember each active include
@@ -1237,6 +1245,7 @@ uses
   , DRagLint.Preprocess.Decls      { INCRPP: IPPUnitSource / IPPUnitFiles -- which units an IF read }
   , DRagLint.Preprocess.Expr       { INCRPP: TPPValue, TPPNameKind (IPPUnitSource's signature) }
   , DRagLint.Index.PPUnitSource    { 1.52.3 INCRPP-LIMITS: IPPUnitDeps -- the units a used unit's constants read }
+  , DRagLint.Preprocess.Profile    { 2.5 DOFDEFINES26: LegacyProjectDefines }
   ;
 
 var
@@ -2347,6 +2356,13 @@ end;
 
 function IncCtxSha(const ABytes: TBytes): string; forward;
 
+function TIndexer.ProfileForFile(const AFilePath: string): TDefineProfile;
+begin
+  Result:= FProfile;
+  for var Sym: string in LegacyProjectDefines(AFilePath) do
+    if IndexText(Sym, Result.Defines) < 0 then Result.Defines:= Result.Defines + [Sym];
+end;
+
 function TIndexer.HostIncContexts(const AHostPath, AIncKey: string): TArray<TBytes>;
 var
   PpRep: TPPReport;
@@ -2354,7 +2370,7 @@ begin
   Result:= nil;
   try
     var PpOpts: TPPOptions:= TPPOptionsDefault;
-    PpOpts.Profile    := FProfile;
+    PpOpts.Profile    := ProfileForFile(AHostPath);
     PpOpts.IncludeMode:= 'defines-only';
     PpOpts.BaseDir    := TPath.GetDirectoryName(AHostPath);
     PpOpts.SearchPaths:= FIncSearchPaths;
@@ -3438,7 +3454,7 @@ begin
   AJob.StampSettled  := StampSettled;
   AJob.IsInclude     := IsCtxInc;
   AJob.Preprocess    := FPreprocessEnabled;
-  AJob.Profile       := FProfile;
+  AJob.Profile       := ProfileForFile(AFilePath);
   AJob.IncludeContext:= FIncludeContext;
   AJob.SearchPaths   := FIncSearchPaths;
   AJob.DocConfig     := FDocConfig;

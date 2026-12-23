@@ -347,6 +347,22 @@ function DprojEffectiveSwitches(const AContent, APlatform, AConfig: string): TAr
 /// </remarks>
 function BuiltinsProfile(const APlatform: string): TDefineProfile;
 
+/// <summary>2.5 DOFDEFINES26: the conditional defines a pre-.dproj Delphi project keeps beside its
+/// program file: the -D switches of &lt;base&gt;.cfg (what dcc32 reads when it compiles the project),
+/// else the Conditionals= value of the [Directories] section of &lt;base&gt;.dof (what the IDE writes the
+/// .cfg from).</summary>
+/// <param name="AProgramFile">Path of a .dpr or .dpk; any other extension answers nil.</param>
+/// <returns>The lowercased, deduped symbol names (a valued token X=1 contributes X); nil when the file
+/// is no .dpr / .dpk, when a sibling &lt;base&gt;.dproj exists (the .dproj owns the build), or when
+/// neither legacy file exists or defines anything.</returns>
+/// <remarks>
+/// Precedence: .dproj &gt; .cfg &gt; .dof -- the first that EXISTS decides (a .cfg without a -D line
+/// means no defines, the .dof is not consulted). Every -D line of a .cfg counts (dcc32 accumulates
+/// them); a quoted value (-D"A;B") is unquoted. Only defines are read: the .cfg switches (-$R- ...)
+/// and search paths are not. Reads two files; never raises (unreadable = absent).
+/// </remarks>
+function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
+
 implementation
 
 uses
@@ -836,6 +852,73 @@ begin
   Result.Switches       := CompilerDefaultSwitches;
 end;
 
+// Adds each ';'-separated symbol of AValue (quotes dropped) to AList, lowercased, once.
+procedure AddLegacyDefineList(const AValue: string; const AList: TList<string>);
+var
+  Token  : string;
+  Name   : string;
+  Ignored: string; // dl:ok local-only-out-arg@e8eb -- REVIEWED 2026-12-23 DOFDEFINES26: SplitDefineToken's value out-param; legacy defines carry names only
+begin
+  for Token in AValue.Replace('"', '').Split([';']) do
+  begin
+    SplitDefineToken(Token, Name, Ignored);
+    Name := LowerCase(Trim(Name));
+    if (Name <> '') and not AList.Contains(Name) then AList.Add(Name);
+  end;
+end;
+
+// The trimmed lines of a legacy options file, nil when it cannot be read.
+function LegacyFileLines(const APath: string): TArray<string>;
+begin
+  try
+    Result := TFile.ReadAllLines(APath);
+  except
+    on Exception do Result := nil; // dl:ok catch-all-not-handled@b89c -- REVIEWED 2026-12-23 DOFDEFINES26: contract is never-raises; an unreadable .cfg / .dof is treated as absent
+  end;
+  for var K: Integer := 0 to High(Result) do Result[K] := Trim(Result[K]);
+end;
+
+function LegacyProjectDefines(const AProgramFile: string): TArray<string>;
+const
+  DOF_SECTION = '[directories]';
+  DOF_KEY     = 'conditionals=';
+  CFG_DASH    = '-D';
+  CFG_SLASH   = '/D';
+var
+  Ext    : string;
+  CfgPath: string;
+  DofPath: string;
+  Line   : string;
+  Section: string;
+  List   : TList<string>;
+begin
+  Result := nil;
+  Ext := ExtractFileExt(AProgramFile);
+  if not (SameText(Ext, '.dpr') or SameText(Ext, '.dpk')) then Exit;
+  if FileExists(ChangeFileExt(AProgramFile, '.dproj')) then Exit;
+  CfgPath := ChangeFileExt(AProgramFile, '.cfg');
+  DofPath := ChangeFileExt(AProgramFile, '.dof');
+  List := TList<string>.Create;
+  try
+    if FileExists(CfgPath) then
+    begin
+      for Line in LegacyFileLines(CfgPath) do
+        if StartsText(CFG_DASH, Line) or StartsText(CFG_SLASH, Line) then
+          AddLegacyDefineList(Copy(Line, Length(CFG_DASH) + 1, MaxInt), List);
+    end
+    else if FileExists(DofPath) then
+    begin
+      Section := '';
+      for Line in LegacyFileLines(DofPath) do
+        if Line.StartsWith('[') then Section := LowerCase(Line)
+        else if (Section = DOF_SECTION) and StartsText(DOF_KEY, Line) then
+          AddLegacyDefineList(Copy(Line, Length(DOF_KEY) + 1, MaxInt), List);
+    end;
+    Result := List.ToArray;
+  finally
+    List.Free;
+  end;
+end;
 function ProfileFromDproj(const ADprojPath, APlatform, AConfig: string): TDefineProfile;
 var
   Seen   : TDictionary<string, Byte>;
