@@ -9,6 +9,7 @@ interface
 uses
   System.SysUtils
   , System.JSON
+  , System.Generics.Collections
   , FeatureGen.Live
   ;
 
@@ -28,7 +29,17 @@ type
 /// <param name="pFlags">Number of flags added over all cli surfaces.</param>
 /// <param name="pPitfalls">Number of pitfalls added (entry level).</param>
 /// <remarks>Usage is the first help line of the verb (TLiveHelp.UsageFor). Flags come from the verb's usage line and its description lines (name: text). Pitfalls come from the ^ lines under the verb (in the common-questions block and in the usage block). A word in angle brackets in seeded prose is wrapped in backticks so the site's raw-HTML guard accepts it.</remarks>
-procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean; out pFlags, pPitfalls: Integer);
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean; out pFlags, pPitfalls: Integer); overload;
+
+/// <summary>ImportEntry that also knows which verbs other entries already show, so a verb shared by many entries is seeded once.</summary>
+/// <param name="pEntry">Entry JSON object, modified in place; see the plain overload.</param>
+/// <param name="pHelp">Loaded help text.</param>
+/// <param name="pShown">Full verb (lower case, "verb" or "verb sub") to the number of entries whose cli surface already carries a usage line for it; nil = no cross-entry check. Incremented here when a usage is seeded.</param>
+/// <param name="pUsage">True when at least one cli surface got a usage line.</param>
+/// <param name="pFlags">Number of flags added over all cli surfaces.</param>
+/// <param name="pPitfalls">Number of pitfalls added (entry level).</param>
+/// <remarks>A cli surface is left completely alone (no usage, flags or pitfalls) when its entry is not named after the verb and another entry already shows that verb's usage: the first run seeded that other entry, and a second, third ... entry that merely uses the verb (a per-rule page with an example) would only repeat the usage line and attract the verb's pitfalls. The entry named after the verb is always seeded. A rerun is therefore a no-op.</remarks>
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary<string, Integer>; out pUsage: Boolean; out pFlags, pPitfalls: Integer); overload;
 
 /// <summary>Runs ImportEntry over every features\entries\*.json of pRepo and rewrites the changed ones canonically.</summary>
 /// <param name="pRepo">Repo root holding features\entries and features\schema\entry.schema.json.</param>
@@ -54,7 +65,6 @@ uses
   System.Classes
   , System.IOUtils
   , System.Types
-  , System.Generics.Collections
   , System.Generics.Defaults
   , System.RegularExpressions
   , FeatureGen.Json
@@ -271,12 +281,33 @@ begin
   pObj.AddPair(pName, pValue);
 end;
 
-procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean; out pFlags, pPitfalls: Integer);  // dl:ok deep-nesting@028f -- REVIEWED 2026-10-19: ported import routine; flattening it is a later refactor and the import tests pin its behaviour
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; out pUsage: Boolean; out pFlags, pPitfalls: Integer);
+begin
+  ImportEntry(pEntry, pHelp, nil, pUsage, pFlags, pPitfalls);
+end;
+
+{ True when another entry already shows pFull's usage and pEntry is not named after that verb. }
+function SharedVerbAlreadyShown(pEntry, pSurf: TJSONObject; const pFull: string; pShown: TDictionary<string, Integer>): Boolean;
+var
+  lShown: Integer;
+  lId, lVerb: string;
+begin
+  Result := False;
+  if (pShown = nil) or not pShown.TryGetValue(LowerCase(pFull), lShown) then
+    Exit;
+  if HasMember(pSurf, 'usage') then
+    Dec(lShown);
+  lId := pEntry.GetValue<string>('id', '');
+  lVerb := pSurf.GetValue<string>('verb', '');
+  Result := (lShown > 0) and not SameText(lId, pFull.Replace(' ', '-')) and not SameText(lId, lVerb);
+end;
+
+procedure ImportEntry(pEntry: TJSONObject; pHelp: TLiveHelp; pShown: TDictionary<string, Integer>; out pUsage: Boolean; out pFlags, pPitfalls: Integer);  // dl:ok deep-nesting@028f -- REVIEWED 2026-10-19: ported import routine; flattening it is a later refactor and the import tests pin its behaviour
 var
   lSurfaces, lFlagArr, lPitArr: TJSONArray;
   lSurf, lFlagObj: TJSONObject;
   lLines: TArray<string>;
-  lI, lJ, lFirst: Integer;
+  lI, lJ, lFirst, lShownCount: Integer;
   lVerb, lSub, lFull, lUsageText: string;
   lFlags: TList<TParsedFlag>;
   lPits: TList<string>;
@@ -308,10 +339,17 @@ begin
       lUsageText := pHelp.UsageFor(lFull);
       if lUsageText = '' then
         Continue;
+      if SharedVerbAlreadyShown(pEntry, lSurf, lFull, pShown) then
+        Continue;
       if not HasMember(lSurf, 'usage') then
       begin
         SetMember(lSurf, 'usage', TJSONString.Create(lUsageText));
         pUsage := True;
+        if pShown <> nil then
+        begin
+          pShown.TryGetValue(LowerCase(lFull), lShownCount);
+          pShown.AddOrSetValue(LowerCase(lFull), lShownCount + 1);
+        end;
       end;
       lFirst := UsageLineIndex(lLines, lFull);
       if (lFirst >= 0) and not HasMember(lSurf, 'flags') then
@@ -568,6 +606,45 @@ begin
     lObjs.Free;
   end;
 end;
+
+{ Counts, per full verb, the cli surfaces of every entry that already carry a usage line. }
+procedure CountShownUsage(const pFiles: TStringDynArray; pShown: TDictionary<string, Integer>);
+var
+  lFile, lFull, lSub: string;
+  lVal, lSurfs: TJSONValue;
+  lI, lCount: Integer;
+  lSurf: TJSONObject;
+begin
+  for lFile in pFiles do
+  begin
+    lVal := ReadJsonFile(lFile);
+    try
+      if not (lVal is TJSONObject) then
+        Continue;
+      lSurfs := TJSONObject(lVal).GetValue('surfaces');
+      if not (lSurfs is TJSONArray) then
+        Continue;
+      for lI := 0 to TJSONArray(lSurfs).Count - 1 do
+      begin
+        if not (TJSONArray(lSurfs).Items[lI] is TJSONObject) then
+          Continue;
+        lSurf := TJSONObject(TJSONArray(lSurfs).Items[lI]);
+        if (lSurf.GetValue<string>('type', '') <> 'cli') or not HasMember(lSurf, 'usage') then
+          Continue;
+        lFull := lSurf.GetValue<string>('verb', '');
+        lSub := lSurf.GetValue<string>('sub', '');
+        if lSub <> '' then
+          lFull := lFull + ' ' + lSub;
+        lFull := LowerCase(lFull);
+        pShown.TryGetValue(lFull, lCount);
+        pShown.AddOrSetValue(lFull, lCount + 1);
+      end;
+    finally
+      lVal.Free;
+    end;
+  end;
+end;
+
 function ImportHelp(const pRepo: string; pHelp: TLiveHelp; pDryRun: Boolean; pLog: TProc<string>): TImportTotals;
 var
   lFiles: TStringDynArray;
@@ -577,41 +654,49 @@ var
   lUsage: Boolean;
   lFlags, lPits: Integer;
   lOrder: TArray<string>;
+  lShown: TDictionary<string, Integer>;
 begin
   Result := Default(TImportTotals);
   lOrder := EntryKeyOrder(TPath.Combine(pRepo, 'features\schema\entry.schema.json'));
   lFiles := TDirectory.GetFiles(TPath.Combine(pRepo, 'features\entries'), '*.json');
   TArray.Sort<string>(lFiles);
-  for lFile in lFiles do
-  begin
-    lVal := ReadJsonFile(lFile);
-    try
-      if not (lVal is TJSONObject) then
-        raise EFeatureJson.CreateFmt('%s: not a JSON object', [lFile]);
-      lObj := TJSONObject(lVal);
-      ImportEntry(lObj, pHelp, lUsage, lFlags, lPits);
-      if (not lUsage) and (lFlags = 0) and (lPits = 0) then
-        Continue;
-      Inc(Result.Entries);
-      lMsg := lObj.GetValue<string>('id', TPath.GetFileNameWithoutExtension(lFile)) + ':';
-      if lUsage then
-      begin
-        Inc(Result.Usage);
-        lMsg := lMsg + ' +usage';
+  lShown := TDictionary<string, Integer>.Create;
+  try
+    CountShownUsage(lFiles, lShown);
+    for lFile in lFiles do
+    begin
+      lVal := ReadJsonFile(lFile);
+      try
+        if not (lVal is TJSONObject) then
+          raise EFeatureJson.CreateFmt('%s: not a JSON object', [lFile]);
+        lObj := TJSONObject(lVal);
+        ImportEntry(lObj, pHelp, lShown, lUsage, lFlags, lPits);
+        if (not lUsage) and (lFlags = 0) and (lPits = 0) then
+          Continue;
+        Inc(Result.Entries);
+        lMsg := lObj.GetValue<string>('id', TPath.GetFileNameWithoutExtension(lFile)) + ':';
+        if lUsage then
+        begin
+          Inc(Result.Usage);
+          lMsg := lMsg + ' +usage';
+        end;
+        if lFlags > 0 then
+          lMsg := lMsg + Format(' +flags(%d)', [lFlags]);
+        if lPits > 0 then
+          lMsg := lMsg + Format(' +pitfalls(%d)', [lPits]);
+        Inc(Result.Flags, lFlags);
+        Inc(Result.Pitfalls, lPits);
+        if Assigned(pLog) then
+          pLog(lMsg);
+        if not pDryRun then
+          TFile.WriteAllText(lFile, CanonicalJson(lObj, lOrder), TEncoding.ASCII);
+      finally
+        lVal.Free;
       end;
-      if lFlags > 0 then
-        lMsg := lMsg + Format(' +flags(%d)', [lFlags]);
-      if lPits > 0 then
-        lMsg := lMsg + Format(' +pitfalls(%d)', [lPits]);
-      Inc(Result.Flags, lFlags);
-      Inc(Result.Pitfalls, lPits);
-      if Assigned(pLog) then
-        pLog(lMsg);
-      if not pDryRun then
-        TFile.WriteAllText(lFile, CanonicalJson(lObj, lOrder), TEncoding.ASCII);
-    finally
-      lVal.Free;
     end;
+
+  finally
+    lShown.Free;
   end;
 end;
 
