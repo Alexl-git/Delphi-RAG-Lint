@@ -33,6 +33,12 @@ type
     [Test] procedure T2_TrailingEnableStaysJson;
     /// <summary>Control: `--enable x --json` still reads x as the list and prints JSON.</summary>
     [Test] procedure T3_ValuedEnableUnchanged;
+    /// <summary>--disable then --json: a JSON array (RED on v2.3.0: text output).</summary>
+    [Test] procedure T4_EmptyDisableBeforeJsonStaysJson;
+    /// <summary>--json then a trailing --disable: a JSON array, no Unknown argument (RED on v2.3.0: exit 3).</summary>
+    [Test] procedure T5_TrailingDisableStaysJson;
+    /// <summary>Control: --disable x --json unchanged.</summary>
+    [Test] procedure T6_ValuedDisableUnchanged;
   end;
 
 implementation
@@ -91,6 +97,25 @@ end;
 procedure TDLV240EnableEmptyTest.T3_ValuedEnableUnchanged;
 begin
   var LOut: TArray<string>:= Json(['--enable', 'magic-literal', '--json']);
+  Assert.IsTrue(LOut[0].StartsWith('['), 'a JSON array; ' + LOut[1]);
+end;
+
+procedure TDLV240EnableEmptyTest.T4_EmptyDisableBeforeJsonStaysJson;
+begin
+  var LOut: TArray<string>:= Json(['--disable', '--json']);
+  Assert.IsTrue(LOut[0].StartsWith('['), 'a JSON array; ' + LOut[1] + ' stdout ' + Copy(LOut[0], 1, 120));
+end;
+
+procedure TDLV240EnableEmptyTest.T5_TrailingDisableStaysJson;
+begin
+  var LOut: TArray<string>:= Json(['--json', '--disable']);
+  Assert.IsTrue(LOut[0].StartsWith('['), 'a JSON array; ' + LOut[1]);
+  Assert.IsFalse(LOut[1].Contains('Unknown argument'), LOut[1]);
+end;
+
+procedure TDLV240EnableEmptyTest.T6_ValuedDisableUnchanged;
+begin
+  var LOut: TArray<string>:= Json(['--disable', 'magic-literal', '--json']);
   Assert.IsTrue(LOut[0].StartsWith('['), 'a JSON array; ' + LOut[1]);
 end;
 

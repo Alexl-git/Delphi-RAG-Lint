@@ -1305,7 +1305,14 @@ begin
     else if (A = '--category') and (i < ParamCount) then begin Inc(i); Result.RuleCategory:= ParamStr(i); end
     else if (A = '--standard') and (i < ParamCount) then begin Inc(i); Result.RuleStandard:= ParamStr(i); end
     else if A = '--labels' then Result.ShowLabels:= True
-    else if (A = '--disable') and (i < ParamCount) then begin Inc(i); Result.Disable:= ParamStr(i); end
+    else if A = '--disable' then { 2.4 LINTJSON24: as --enable -- a missing / empty value is the empty list }
+    begin
+      if (i < ParamCount) and not ParamStr(i + 1).StartsWith('--') then
+      begin
+        Inc(i);
+        Result.Disable:= ParamStr(i);
+      end;
+    end
     else if (A = '--layers') and (i < ParamCount) then begin Inc(i); Result.LayersPath:= ParamStr(i); end
     else if A = '--json'    then Result.AsJson:= True
     else if A = '--full'    then Result.Full  := True // refresh-findings: force a full build
