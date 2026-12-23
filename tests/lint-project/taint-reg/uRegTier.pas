@@ -19,6 +19,9 @@ procedure RegexFromOptionsCopy;
 procedure RegexFromEdit;
 procedure RegexFromOptionsField;
 procedure RegexFromOptionsAlias;
+procedure DbParamFromEdit;
+procedure DbParamFromConst;
+procedure OtherParamFromEdit;
 
 implementation
 
@@ -50,6 +53,7 @@ type
 var
   Edit1: TEdit;
   Q: TFDQuery;
+  Conn: TFDConnection;
 
 function StudioRoot: string;
 var
@@ -240,6 +244,21 @@ end;
 procedure RegexFromEdit;
 begin
   if TRegEx.IsMatch('abc', Edit1.Text) then Exit; // FIRES taint-regex-injection
+end;
+
+procedure DbParamFromEdit;
+begin
+  Conn.Params.Values['Database']:= Edit1.Text; // FIRES taint-path-traversal
+end;
+
+procedure DbParamFromConst;
+begin
+  Conn.Params.Values['Database']:= 'app.fdb'; // CLEAN taint-path-traversal
+end;
+
+procedure OtherParamFromEdit;
+begin
+  Conn.Params.Values['User_Name']:= Edit1.Text; // CLEAN taint-path-traversal
 end;
 
 end.
