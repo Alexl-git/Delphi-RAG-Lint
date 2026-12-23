@@ -59,8 +59,9 @@ type
         Store: ISymbolStore;
         Sym  : TSymbol;
       end;
-      { The uses graph of ONE project index (own or sibling): unit lookup, roots and the anchor walk. The excluded
-        edges are the run's candidate edges, borrowed from the owner. }
+      /// <summary>The uses graph of ONE project index (own or sibling): unit lookup, roots and the anchor walk.</summary>
+      /// <remarks>The excluded edges are the run's candidate edges, borrowed from the owner; the stores are borrowed
+      /// too. Caches per instance; not thread-safe.</remarks>
       TLinkGraph = class
       strict private
         FStore   : ISymbolStore;
@@ -73,10 +74,26 @@ type
         function UsesOf(const ACanon: string): TArray<string>;
         procedure EnsureRoots;
       public
+        /// <summary>Binds the graph to one project index.</summary>
+        /// <param name="AStore">The project index; must not be nil.</param>
+        /// <param name="ALibrary">The platform library index, or nil.</param>
+        /// <param name="AExcluded">'host>unit' candidate edges the walk must not use; borrowed.</param>
         constructor Create(const AStore, ALibrary: ISymbolStore; AExcluded: TDictionary<string, Boolean>);
+        /// <summary>Frees the caches; nothing borrowed is freed.</summary>
         destructor Destroy; override;
-        function FindUnit(const AName: string): TUnitAt;  // dl:ok query-name-with-effect -- REVIEWED 2026-12-23 UNUSEDXPROJ25: memoised lookup, the Add fills its own cache only (moved unchanged from TUsesCertainty.FindUnit)
+        /// <summary>The unit symbol named AName in the project or library index (scope prefixes tried for a bare
+        /// name); Found False when neither has it. Memoised.</summary>
+        /// <param name="AName">Unit name as written.</param>
+        /// <returns>Where the unit is declared.</returns>
+        function FindUnit(const AName: string): TUnitAt;  // dl:ok query-name-with-effect@f96d -- REVIEWED 2026-12-23 UNUSEDXPROJ25: memoised lookup, the Add fills its own cache only (moved unchanged from TUsesCertainty.FindUnit)
+        /// <summary>The lowercase declared name of unit AName (AName lowercased when unknown).</summary>
+        /// <param name="AName">Unit name as written.</param>
+        /// <returns>The canonical key of the unit.</returns>
         function Canon(const AName: string): string;
+        /// <summary>True when unit ACanon is reachable from a root of this index other than itself, over uses edges
+        /// that are not excluded. Memoised.</summary>
+        /// <param name="ACanon">Canonical unit key (see Canon).</param>
+        /// <returns>True when the unit stays linked without the excluded edges.</returns>
         function Anchored(const ACanon: string): Boolean;
       end;
     var
