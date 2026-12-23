@@ -1951,3 +1951,8 @@ autotest__run_cyclefix_c7_typecast_dcc	dedf454b0	PASS	PASS	exe
 autodoc__run_doc_p3_decayrouting	9f368dd9c	PASS	PASS	exe
 autotest__run_cycle_examples_fresh	ccccb4bef	PASS	PASS	exe
 autotest__run_cycle_plan_split_identity	ccccb4bef	PASS	PASS	exe
+plugin__run_surface_split	7f71e3721	PASS	PASS	exe
+plugin__run_unsaved_policy	7f71e3721	PASS	PASS	exe
+plugin__run_update_check	7f71e3721	PASS	PASS	exe
+plugin__run_v154_TTDIALOG	7f71e3721	PASS	PASS	exe
+plugin__run_v160_chartframe	7f71e3721	PASS	PASS	exe
