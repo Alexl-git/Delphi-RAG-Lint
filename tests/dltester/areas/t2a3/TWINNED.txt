@@ -43,3 +43,7 @@ none: no twinned test calls Assert.Pass('SKIP...').
 NOT TWINNED inside twinned runners
 verdicts / receiver: the driver-mode checks (byte-identical JSON on a second run; CLI-equals-driver) exist only when a compiled driver is used; those twins use the verb (the runners' own cli mode). fields has them (DLT.T2a3.HbDriver runs the compiled SolveDriver's logic in-process).
 receiver: the idempotence control (proof applied twice) is driver-only.
+
+KEEP-PS (2.4 PS24-03, controller ruling 2026-12-22)
+run_charts_cycles_fixit.ps1: KEEP-PS -- tests PowerShell product code in charts\src (the generated Ask-Report wrapper script); retires when charts\src is ported to Delphi.
+run_charts_interface_loop.ps1: KEEP-PS -- tests the PowerShell function Test-InterfaceLoop of charts\src\Emit-Common.ps1; retires when charts\src is ported to Delphi.

@@ -1958,3 +1958,4 @@ autotest__run_cyclefix_b1_memberwrite_dcc	7dfe42433	PASS	PASS	exe
 autotest__run_cyclefix_b4d_dcc	7dfe42433	PASS	PASS	exe
 autotest__run_cyclefix_ctorinv_dcc	7dfe42433	PASS	PASS	exe
 autotest__run_cyclefix_ctorwide_dcc	7dfe42433	PASS	PASS	exe
+autotest__run_cyclefix_compile_gate	dd7a52e01	PASS	PASS	exe

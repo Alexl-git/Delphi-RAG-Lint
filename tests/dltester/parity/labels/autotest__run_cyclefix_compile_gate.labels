@@ -1,0 +1,44 @@
+# autotest__run_cyclefix_compile_gate	static+runtime labels; the runner's Check labels (d4 loop: 3 runtime labels, e loop: 2 each); seed: the 2.4 PS24-03 AGREE run
+setup: demo indexed	static+runtime	1	
+a: exit 0	static+runtime	1	
+a: baseline.status = ok (top level)	static+runtime	1	
+a: baseline.seconds > 0	static+runtime	1	
+a: the cycle carries baseline.status = ok	static+runtime	1	
+a: verdict mechanical	static+runtime	1	
+a: text run prints the baseline timing	static+runtime	1	
+b: exit 1	static+runtime	1	
+b: refusals[0].kind = dirty-baseline	static+runtime	1	
+b: baseline.status = error	static+runtime	1	
+b: baseline.errors[0] is a dcc error line	static+runtime	1	
+b: no source file written	static+runtime	1	
+b: nothing staged	static+runtime	1	
+b: text run: exit 1, names dirty-baseline and the dcc line	static+runtime	1	
+c: dry run accepts --no-compile (exit 0)	static+runtime	1	
+c: baseline.status = skipped	static+runtime	1	
+c: --apply --no-compile -> exit 2	static+runtime	1	
+c: --apply --no-compile names the rule	static+runtime	1	
+e1: BREAK=1 dry run exit 0	static+runtime	1	
+e1: stderr announces TEST BREAK active	static+runtime	1	
+e1: the staged line 57 lost its cast	static+runtime	1	
+d1: stderr announces the probe	static+runtime	1	
+d1: exactly one repair	static+runtime	1	
+d1: repairs[0] = {E2015, DemoUIConnect.pas, 57, cast}	static+runtime	1	
+d1: line 57 rewritten through TComponent	static+runtime	1	
+d2: repairs[0] = {E2003, DemoUIConnect.pas, 49, uses}	static+runtime	1	
+d2: DemoGagePort.Untangle is in the IMPLEMENTATION uses	static+runtime	1	
+e2: BREAK=2 stages the pointer type as a TFunc-style reference	static+runtime	1	
+d3: repairs[0] = {E2010, DemoBlueprint.ViewModel.pas, 81, pointer type}	static+runtime	1	
+d3: line 28 re-emitted from the signature	static+runtime	1	
+<*>: no repair for [<*>)...]	static	1	SKIP-ARM not printed in the seed run
+d4: the tree is byte-identical (no retry, no write)	static+runtime	1	
+<*>: real dcc: compile.status = ok after the repair	static+runtime	2	
+<*>: repairs[0].code = <*>, two builds	static+runtime	2	
+<*>: the after build is timed	static+runtime	2	
+e3 control: status error, one build, no repair	static+runtime	1	
+e3 control: compile.errors carry {file,line,code,message}	static+runtime	1	
+f: outside TEMP: exit 0, no TEST BREAK notice	static+runtime	1	
+f: outside TEMP: the staged line keeps its cast	static+runtime	1	
+f: probe tree outside TEMP: no notice, no repair, no write	static+runtime	1	
+d4a: no repair for [DemoUIConnect.pas(61): error E2066: Missing o...]	runtime	1	
+d4b: no repair for [DemoUIConnect.pas(60): error E2003: Undeclare...]	runtime	1	
+d4c: no repair for [DemoUIConnect.pas(57): error E2029: ')' expec...]	runtime	1	
