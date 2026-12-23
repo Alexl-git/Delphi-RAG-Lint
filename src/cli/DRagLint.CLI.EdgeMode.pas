@@ -45,16 +45,24 @@ type
     /// <summary>The lsp edges the run read: Lsp, or 0 under --dl-only.</summary>
     /// <returns>The count.</returns>
     function LspUsed: Int64;
-    /// <summary>EDGE_MODE_MIXED when the run read an lsp edge, else EDGE_MODE_DL.</summary>
+    /// <summary>True when the typed rules could read DelphiLSP type facts: the sidecar has answered rows and the run is
+    /// not --dl-only (2.4: --dl-only keeps the facts from the rules, as it keeps the lsp edges).</summary>
+    /// <returns>The state.</returns>
+    function FactsRead: Boolean;
+    /// <summary>EDGE_MODE_MIXED when the run read an lsp edge or type facts (FactsRead), else EDGE_MODE_DL.</summary>
     /// <returns>The mode.</returns>
+    /// <remarks>Since 2.4 the facts count: a baseline a 2.2 / 2.3 run wrote on an index with facts but no lsp edge says
+    /// dl and is refused once by a default run (the refusal names the way out).</remarks>
     function Mode: string;
     /// <summary>FactsAnswered as a whole percentage of FactsTotal, rounded down; 0 without facts.</summary>
     /// <returns>0..100.</returns>
     function CoveragePct: Integer;
-    /// <summary>The banner: 'edges: dl N, lsp M, facts coverage X %', plus the unused lsp edges under --dl-only.</summary>
+    /// <summary>The banner: 'edges: dl N, lsp M, facts coverage X %', plus the unused lsp edges under --dl-only, plus
+    /// ' (--dl-only: typed rules read no type facts, F answered fact(s) not used)' under --dl-only with answered facts.</summary>
     /// <returns>One line.</returns>
     function Line: string;
-    /// <summary>The census as a JSON object: mode, dl, lsp, lsp_not_used (only under --dl-only), facts_coverage.</summary>
+    /// <summary>The census as a JSON object: mode, dl, lsp, lsp_not_used and facts_not_used (the answered facts
+    /// the typed rules did not read; both only under --dl-only), facts_coverage.</summary>
     /// <returns>A new object, owned by the caller.</returns>
     function Json: TJSONObject;
     /// <summary>True when lsp edges or DelphiLSP facts are in play: the index holds an lsp edge, a typefacts sidecar
@@ -85,9 +93,10 @@ function TakeEdgeCensus(const pDbPath: string): TEdgeCensus;
 /// "fixed" finding that only an lsp edge removed would be reported as a fix. Like with like keeps every count true.</remarks>
 function EdgeModeMismatch(const pWhat, pRecordedMode: string; pRecordedCoverage: Integer; const pRun: TEdgeCensus): string;
 
-/// <summary>Runs a lint verb with guard 2: a DL-only collecting pass first when an index of the run holds lsp edges.</summary>
+/// <summary>Runs a lint verb with guard 2: a DL-only collecting pass first when an index of the run holds lsp edges or
+/// its typefacts sidecar holds answered facts.</summary>
 /// <param name="pArgs">The verb's arguments.</param>
-/// <param name="pDbs">The indexes the run reads; the first that holds an lsp edge turns the pass on.</param>
+/// <param name="pDbs">The indexes the run reads; the first with an lsp edge or answered facts turns the pass on.</param>
 /// <param name="pRun">The verb's body; called once, or twice (collecting, then for real).</param>
 /// <returns>pRun's result of the real pass.</returns>
 /// <remarks>The collecting pass runs with --quiet and the shadow on, and ends in FinalizeAndOutput
@@ -133,9 +142,14 @@ begin
   Result:= if DlOnly then 0 else Lsp;
 end;
 
+function TEdgeCensus.FactsRead: Boolean;
+begin
+  Result:= (not DlOnly) and (FactsAnswered > 0);
+end;
+
 function TEdgeCensus.Mode: string;
 begin
-  Result:= if LspUsed > 0 then EDGE_MODE_MIXED else EDGE_MODE_DL;
+  Result:= if (LspUsed > 0) or FactsRead then EDGE_MODE_MIXED else EDGE_MODE_DL;
 end;
 
 function TEdgeCensus.CoveragePct: Integer;
@@ -147,6 +161,10 @@ function TEdgeCensus.Line: string;
 begin
   Result:= Format('edges: dl %d, lsp %d, facts coverage %d %%', [Dl, LspUsed, CoveragePct]);
   if DlOnly and (Lsp > 0) then Result:= Result + Format(' (--dl-only: %d lsp edge(s) not used)', [Lsp]);
+  if DlOnly and (FactsAnswered > 0) then
+  begin
+    Result:= Result + Format(' (--dl-only: typed rules read no type facts, %d answered fact(s) not used)', [FactsAnswered]);
+  end;
 end;
 
 function TEdgeCensus.Json: TJSONObject;
@@ -155,7 +173,11 @@ begin
   Result.AddPair('mode', Mode);
   Result.AddPair('dl', TJSONNumber.Create(Dl));
   Result.AddPair('lsp', TJSONNumber.Create(LspUsed));
-  if DlOnly then Result.AddPair('lsp_not_used', TJSONNumber.Create(Lsp));
+  if DlOnly then
+  begin
+    Result.AddPair('lsp_not_used', TJSONNumber.Create(Lsp));
+    Result.AddPair('facts_not_used', TJSONNumber.Create(FactsAnswered));
+  end;
   Result.AddPair('facts_coverage', TJSONNumber.Create(CoveragePct));
 end;
 
@@ -266,6 +288,14 @@ begin
   end;
 end;
 
+{ 2.4: True when the typefacts sidecar of the index holds an answered fact -- the typed rules read it, so guard 2 attributes. }
+function SidecarHasAnsweredFacts(const pDbPath: string): Boolean;
+begin
+  var Census: TEdgeCensus:= Default(TEdgeCensus);
+  CountFacts(pDbPath, Census);
+  Result:= Census.FactsAnswered > 0;
+end;
+
 function EdgeModeMismatch(const pWhat, pRecordedMode: string; pRecordedCoverage: Integer; const pRun: TEdgeCensus): string;
 begin
   var Recorded: string:= if pRecordedMode = '' then EDGE_MODE_DL else pRecordedMode;
@@ -287,12 +317,17 @@ function RunWithLspAttribution(const pArgs: TArgs; const pDbs: TArray<string>; c
 begin
   var Needed: Boolean:= False;
   if not (GDlOnlyEdgeShadow or GCollecting) then
+  begin
     for var Db: string in pDbs do
-      if IndexHasLspEdges(Db) then
+    begin
+      { one probe per index of the run (one, or a handful with --shared-db), not per row }
+      Needed:= IndexHasLspEdges(Db) or SidecarHasAnsweredFacts(Db);
+      if Needed then
       begin
-        Needed:= True;
         Break;
       end;
+    end;
+  end;
   if not Needed then Exit(pRun(pArgs));
   GDlKeys:= TDictionary<string, Boolean>.Create;
   try

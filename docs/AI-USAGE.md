@@ -193,7 +193,8 @@ the three must agree (see the DOCS-IN-SYNC rule in `CLAUDE.md`).
   `lint`, `lint-all` and the charts (`ask`) read lsp edges too: each run prints `edges: dl N, lsp M, facts coverage X %` on stderr
   (`--json`: a `lint-edges` note row with an `edges` object, once lsp edges or facts are in play), a finding only an lsp edge makes ends in `[lsp]` (JSON `"via": "lsp"`),
   a `--baseline` or a `pr-report --previous` bundle of the other edge mode (`dl` / `dl+lsp`) is refused (exit 2), and `--dl-only`
-  works on all three -- use it in CI.
+  works on all three -- use it in CI. Since 2.4 `--dl-only` also keeps the typefacts sidecar from the typed rules (no DelphiLSP
+  data reaches a rule or a chart); a run that read type facts is mode `dl+lsp` and tags the findings only the facts make `[lsp]`.
 * `find-callers` also reports interface dispatch (RB-5): a method reached only THROUGH an interface method it implements
   lists those sites as a separate `via <IFoo.Bar> dispatch` group; `--json` rows gain `via` (the interface method),
   `via_kind` (`interface`) and, when the `implements` edge is ambiguous, `via_edge`, all placed before `resolution`.

@@ -792,7 +792,9 @@ uses
   DLT.Ps2511c.MultiProjectRename in 'areas\ps2511c\DLT.Ps2511c.MultiProjectRename.pas',
   DLT.Area.V250clitails25 in 'areas\v250clitails25\DLT.Area.V250clitails25.pas',
   DLT.V250clitails25.Outline in 'areas\v250clitails25\DLT.V250clitails25.Outline.pas',
-  DLT.V250clitails25.LintFix in 'areas\v250clitails25\DLT.V250clitails25.LintFix.pas';
+  DLT.V250clitails25.LintFix in 'areas\v250clitails25\DLT.V250clitails25.LintFix.pas',
+  DLT.Area.V240dlonly24 in 'areas\v240dlonly24\DLT.Area.V240dlonly24.pas',
+  DLT.V240dlonly24.DlOnlyRules in 'areas\v240dlonly24\DLT.V240dlonly24.DlOnlyRules.pas';
 
 const
   EXIT_FAILED = 1;

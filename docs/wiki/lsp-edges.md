@@ -87,7 +87,11 @@ answer names a routine of the project, as an **lsp edge**.
   column is added only with the first lsp edge (NULL = a DL edge).
 * `--dl-only` covers every reader: find-callers, impact, context, usages (and the
   MCP tools above), `lint`, `lint-all`, `pr-report` and the charts (`ask`). It is
-  the reproducible answer for CI.
+  the reproducible answer for CI. Since 2.4 it also keeps the typefacts sidecar from
+  the typed rules (with-hides-outer-symbol, unsafe-typecast-without-is,
+  assignment-narrows and the other rules that read type facts), and
+  `ask findings-map --target project` passes it to the lint-all it starts: under
+  `--dl-only` no DelphiLSP data reaches a rule or a chart.
 
 ## Lint, lint-all and charts (2.2)
 
@@ -125,6 +129,14 @@ edges. Four guards keep the answers honest:
    reported as fixed -- the counts would be wrong without saying so.
 4. **`--dl-only` works on lint, lint-all and ask too** -- for CI, or to compare with a
    machine that has no DelphiLSP.
+
+**Type facts count as DelphiLSP data (2.4).** The typed rules read the typefacts sidecar
+at the sites the index cannot type. The four guards treat those facts like lsp edges: the
+collecting DL pass runs whenever the sidecar has answered rows (not only when lsp edges
+exist), so a finding only a fact makes ends in `[lsp]`; a run that read type facts is
+mode `dl+lsp` (a baseline written before 2.4 from such a run says `dl` and is refused
+once -- write it again); under `--dl-only` the banner adds `typed rules read no type
+facts` and the JSON census `"facts_not_used": N`.
 
 The compile gate (`lint --fix --compile-gate`, `cycles --fix`) counts compiler errors
 before and after an edit: those come from the compiler, not from call edges, and both
