@@ -17918,6 +17918,7 @@ begin
   BeginSchemaReport;
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  SetRuleBudgetExplicitOnly(False);  { 2.5 NONDET25: lint (the IDE's per-file path) keeps the default budget }
   if not ExplicitDbsExist(AArgs, 'lint') then Exit(2);
   if AArgs.PreviewJson and ((not AArgs.Fix) or AArgs.Apply or not SameText(AArgs.FixRule, PREVIEW_LINT_FIX_RULE)) then
   begin
@@ -24123,6 +24124,9 @@ begin
   ResetTypedCounts;
   var PPScope: IInterface:= PPUnitSourceScope; { 2.3 G1LSPSRC23: the used-unit source this run installs ends with it }  // dl:ok write-only-local@abc0 -- REVIEWED 2026-12-21 G1LSPSRC23: scope guard -- releasing it at the end of the routine restores the outer used-unit source; it is never meant to be read
   SetRuleBudgetDisabled(AArgs.NoBudget);  { 1.52 BUDGET }
+  { 2.5 NONDET25: a wall-clock budget made lint-all depend on machine load (13513 vs 13514 on one DB); only a
+    budget the lint config gives explicitly applies here }
+  SetRuleBudgetExplicitOnly(True);
   RuleBudgetResetSummary;
   ResetUndecidedSites;  { 1.71 DOCFIX: the withheld-checks note counts this run only }
   TV151Dispatch.SetProfiling(GetEnvironmentVariable('DRAGLINT_PROFILE') <> '');  { 1.68 LINTPERF3: per-lane rows of the profile }

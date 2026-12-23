@@ -1032,7 +1032,7 @@ begin
   Writeln('       see wiki page: v152-atlb-rules');
   Writeln('  drag-lint lint-all --db <db> [--rule missing-doc|doc-placeholder|doc-malformed-summary] (documentation rules: missing-doc OFF by default, document all real code, an empty DFM-bound handler and every published event handler are exempt; doc-placeholder ON hint; doc-malformed-summary OFF hint)');
   Writeln('       see wiki page: v152-docpol');
-  Writeln('  drag-lint lint-all --db <file.sqlite> [--no-budget] (same budget; one "rule budget:" note line lists the skipped rules of the run)');
+  Writeln('  drag-lint lint-all --db <file.sqlite> [--no-budget] (2.5: no budget unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with one, one "rule budget:" note line lists the skipped rules of the run)');
   Writeln('       see wiki page: rule-time-budget');
   Writeln('  drag-lint lint-all --db <file.sqlite> [--project <file.dproj>] [--rule unit-used-by-no-unit|unit-not-in-dpr] (unit-used-by-no-unit: default ON, category project-wide, warning, lint-all only; exempt: initialization section or container registration, a form only when the program code or a FindClass(''TName'') string opens it; unit-not-in-dpr: the whole compile closure minus the library / third-party roots (registry library paths + manifest Library include), units outside the project roots reported on the .dpr)');
   Writeln('       see wiki page: v152-proj2');

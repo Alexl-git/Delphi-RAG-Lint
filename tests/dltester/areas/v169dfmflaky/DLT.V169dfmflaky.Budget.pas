@@ -169,8 +169,9 @@ begin
     TFile.Copy(TDLPaths.Repo(NAME_FIXTURE + NAME_FORM + Ext), FFx.P('src\' + NAME_FORM + Ext));
   var Ix: TDLProcResult:= TT3s2.GoEnv(FFx, ['index', FFx.P('src'), '--db', FFx.Db, '--library-db', 'none'], []);
   Assert.AreEqual(0, Ix.ExitCode, 'index: ' + Ix.StdErr);
-  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint-all', '--db', FFx.Db, '--library-db', 'none', '--rule', RULE_NAME, '--json'],
-    [SEAM_VAR, RULE_NAME + '=2600']);  // past the 2000 ms default budget of a small unit
+  FFx.Put('cfg.json', '{ "rule_time_budget_ms": 2000 }');  // 2.5 NONDET25: lint-all applies only an explicit budget
+  var R: TDLProcResult:= TT3s2.GoEnv(FFx, ['lint-all', '--db', FFx.Db, '--library-db', 'none', '--config', FFx.P('cfg.json'),
+    '--rule', RULE_NAME, '--json'], [SEAM_VAR, RULE_NAME + '=2600']);  // past the 2000 ms budget of a small unit
   Assert.AreEqual<Integer>(0, Length(TTwinKit.FindsOf(R.StdOut)),'the skipped rule reports nothing: ' + R.StdOut);
   Assert.IsTrue(ContainsText(R.StdErr, 'rule budget: 1 skip(s)'), 'stderr names the skip: ' + R.StdErr);
 end;

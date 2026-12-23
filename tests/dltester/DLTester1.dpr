@@ -276,6 +276,8 @@ uses
   DLT.Area.V169inhfix in 'areas\v169inhfix\DLT.Area.V169inhfix.pas',
   DLT.Area.V169storereq in 'areas\v169storereq\DLT.Area.V169storereq.pas',
   DLT.Area.V169dfmflaky in 'areas\v169dfmflaky\DLT.Area.V169dfmflaky.pas',
+  DLT.Area.V250nondet25 in 'areas\v250nondet25\DLT.Area.V250nondet25.pas',
+  DLT.V250nondet25.Budget in 'areas\v250nondet25\DLT.V250nondet25.Budget.pas',
   DLT.Area.V169budget2 in 'areas\v169budget2\DLT.Area.V169budget2.pas',
   LspvSpike.Diag in '..\..\tools\lspv-spike\LspvSpike.Diag.pas',
   DLT.Area.V169lspvgdk in 'areas\v169lspvgdk\DLT.Area.V169lspvgdk.pas',

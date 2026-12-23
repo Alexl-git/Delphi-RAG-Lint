@@ -22622,7 +22622,7 @@
       "owner": "ENGINE",
       "status": "shipped",
       "since": "1.52.0-alpha",
-      "summary": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
+      "summary": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
       "wikiPage": "rule-time-budget",
       "surfaces": [
@@ -22643,7 +22643,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all --db <file.sqlite> [--no-budget] (same budget; one \"rule budget:\" note line lists the skipped rules of the run)",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--no-budget] (2.5: no budget unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with one, one \"rule budget:\" note line lists the skipped rules of the run)",
           "flags": [
             {
               "name": "--no-budget"
@@ -22731,10 +22731,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-21",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "53716bc28a54d55ef85f47dcaf46e49ff86f8922c1349356f3ddc6be8f357fa0"
+        "build": "2.3.0",
+        "surfaceHash": "fac5a3aaecc7df9dc91e46daf728de8b25bab5bd76d033a368969f3fd1ce6077"
       }
     },
     {

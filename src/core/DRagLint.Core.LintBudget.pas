@@ -146,6 +146,24 @@ function IsLibrarySourceFile(const pFilePath: string; const pLibraryRoots: array
 /// </remarks>
 procedure SetRuleBudgetDisabled(pDisabled: Boolean);
 
+/// <summary>Makes the per-rule budget opt-in for the whole process (2.5 NONDET25: lint-all).</summary>
+/// <param name="pExplicitOnly">True = only a budget the lint config gives explicitly ("rule_time_budget_ms")
+/// applies; the built-in default does not. False = the default applies when the config gives none (lint).</param>
+/// <remarks>
+/// A wall-clock budget makes the result depend on how busy the machine is: on a loaded box a rule overran 2 s on
+/// one file and its findings were swapped for a rule-skipped-budget note, so the same engine, DB and sources gave
+/// 13513 or 13514 findings. A batch run (lint-all) must be a function of its inputs, so it sets this; an explicit
+/// config value is an input and still applies. Set once before linting starts.
+/// </remarks>
+procedure SetRuleBudgetExplicitOnly(pExplicitOnly: Boolean);
+
+/// <summary>The budget the lint config asks for, after the explicit-only mode (SetRuleBudgetExplicitOnly).</summary>
+/// <param name="pConfigMs">The config's budget with the default applied (TLintConfig.RuleTimeBudgetMs).</param>
+/// <param name="pConfigGiven">True when the config gave "rule_time_budget_ms" itself.</param>
+/// <returns>0 (off) when the explicit-only mode is on and pConfigGiven is False; else pConfigMs.</returns>
+/// <remarks>Pure apart from the process-wide mode; thread-safe.</remarks>
+function RuleBudgetConfiguredMs(pConfigMs: Integer; pConfigGiven: Boolean): Integer;
+
 /// <summary>The budget that applies to a file, after the process-wide switches.</summary>
 /// <param name="pConfigMs">The lint config's rule_time_budget_ms (0 = off).</param>
 /// <returns>0 when SetRuleBudgetDisabled(True) was called, when ENV_RULE_BUDGET_OFF is set
@@ -389,7 +407,8 @@ threadvar
 
 var
   GDisabled    : Boolean;
-  GSummaryLock : TCriticalSection;
+  GExplicitOnly: Boolean;
+  GSummaryLock: TCriticalSection;
   GSummaryRules: TDictionary<string, Integer>;  // rule -> files it was skipped on
   GSummaryFiles: Integer;
   GSummarySkips: Integer;
@@ -495,6 +514,16 @@ end;
 procedure SetRuleBudgetDisabled(pDisabled: Boolean);
 begin
   GDisabled:= pDisabled;
+end;
+
+procedure SetRuleBudgetExplicitOnly(pExplicitOnly: Boolean);
+begin
+  GExplicitOnly:= pExplicitOnly;
+end;
+
+function RuleBudgetConfiguredMs(pConfigMs: Integer; pConfigGiven: Boolean): Integer;
+begin
+  Result:= if GExplicitOnly and not pConfigGiven then 0 else pConfigMs;
 end;
 
 function RuleBudgetEffectiveMs(pConfigMs: Integer): Integer;
