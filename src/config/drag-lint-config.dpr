@@ -5,6 +5,7 @@ program drag_lint_config;
 uses
   Winapi.Windows,
   Vcl.Forms,
+  DRagLint.UI.Theme in '..\common\DRagLint.UI.Theme.pas',
   System.SysUtils,
   System.Classes,
   DRagLint.Index.Manifest in '..\index\DRagLint.Index.Manifest.pas',
@@ -33,6 +34,7 @@ begin
   end;
   Application.Initialize;
   Application.MainFormOnTaskbar := True;
+  TDLTheme.Init; { EXETHEME25: app mode / --theme style and UI font before the first form } // dl:ok ui-call-in-console-or-service@016e -- REVIEWED 2026-12-23 EXETHEME25: a GUI exe; the console exists only for --version, which exits above
   Application.CreateForm(TMainForm, MainForm);
   Application.Run;
 end.

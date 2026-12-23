@@ -565,12 +565,11 @@ type
     procedure RefreshCoverage;
     /// <summary>Return the font colour for a given coverage kind.</summary>
     /// <param name="AKind">Coverage classification of the folder.</param>
-    /// <returns>TColor constant matching the kind.</returns>
+    /// <returns>The shared semantic colour of the kind (TDLTheme.Semantic), readable in light and dark mode.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: Config.IndexesFrame.TIndexesFrame.tvCoverageCustomDrawItem (Config.IndexesFrame.pas)</para>
-    /// <para>Returns: clGreen; clOlive; clGray; clNavy; clRed</para>
-    /// <para>Effect-free (proven)</para>
+    /// <para>Returns: TDLTheme.Semantic(dscOk); TDLTheme.Semantic(dscWarn); TDLTheme.Semantic(dscMuted); TDLTheme.Semantic(dscInfo); TDLTheme.Semantic(dscError)</para>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.AppendLogLine"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.BindManifest"/>
     /// <seealso cref="Config.IndexesFrame.TIndexesFrame.btnAddDprojClick"/>
@@ -834,6 +833,9 @@ type
   end;
 
 implementation
+
+uses
+  DRagLint.UI.Theme;
 
 {$R *.dfm}
 
@@ -1366,12 +1368,12 @@ end;
 function TIndexesFrame.CovKindColor(AKind: TCoverageKind): TColor;
 begin
   case AKind of
-    ckIndexed:    Result := clGreen;
-    ckOverlap:    Result := clOlive;
-    ckExcluded:   Result := clGray;
-    ckLibrary:    Result := clNavy;
+    ckIndexed:    Result := TDLTheme.Semantic(dscOk);
+    ckOverlap:    Result := TDLTheme.Semantic(dscWarn);
+    ckExcluded:   Result := TDLTheme.Semantic(dscMuted);
+    ckLibrary:    Result := TDLTheme.Semantic(dscInfo);
   else
-    Result := clRed;
+    Result := TDLTheme.Semantic(dscError);
   end;
 end;
 
