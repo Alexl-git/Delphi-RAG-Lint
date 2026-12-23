@@ -7,6 +7,12 @@
   "since": "1.52.3-alpha",
   "summary": "One-file lint asks the index per name for unused-public-symbol's own-unit tier, not every ref: Export.pas 20.5 -> 9.1 s on a 712k-ref index",
   "intro": "Read this when a lint of one unit feels slow on a big project index, or to see what the unused-public-symbol stage costs in a one-file lint.",
+  "help": {
+    "what": "`drag-lint lint <unit.pas> --db <project index>` on one unit now asks the index per name for the own-unit tier of `unused-public-symbol` instead of loading every reference, which cut a one-file lint of a large unit from 20.5 s to 9.1 s on an index of 712k references.",
+    "when": "Read it when a one-unit lint feels slow on a big project index, or to see what the unused-public-symbol stage costs.",
+    "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Export.pas --db _D-RAG\\drag-lint.sqlite\n```\n\nruns all default-on rules on that unit: 11 findings in about 20 s on a loaded machine here, ending with `11 finding(s)`. Set DRAGLINT_PROFILE=1 to get stage figures such as `taint: sinks 28, keys 44, rows read 5632, ..., exc 669 ms, 7210 ms` on stderr; without it no timing line is printed.",
+    "flags": "--db names the project index (the speed-up applies when it is given); --rule restricts the run to rules you care about; --no-budget lifts the per-rule time cap when measuring."
+  },
   "wikiPage": "one-file-lint-speed",
   "surfaces": [
     {

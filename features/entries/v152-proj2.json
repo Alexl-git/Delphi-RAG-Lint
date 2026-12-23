@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Warns (ON) on a unit only the .dpr lists that nothing reaches (a form counts when opened); unit-not-in-dpr covers the closure minus library roots",
   "intro": "Read this to see when unit-used-by-no-unit warns, which self-registering units it leaves alone, why a form with an initialization section still fires, and how lint-all --project now reports shared-folder units missing from the project files.",
+  "help": {
+    "what": "The `unit-used-by-no-unit` rule of `drag-lint lint-all` warns, on by default, about a unit that only the .dpr lists and nothing reaches (a form counts when it is opened). `unit-not-in-dpr` covers the compile closure minus library roots, and `lint-all --project` reports shared-folder units missing from the project files.",
+    "when": "Use it to find dead units that still sit in the project file and slow the build, and to find units that compile through a search path but are named in no project.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --project App.dproj --rule unit-used-by-no-unit,unit-not-in-dpr\n```\n\nFor a unit that only the .dpr lists, a finding at the unit's first line reads `Unit \"UDeadUnit\" is listed only by App.dpr: no other unit uses it, the program code never names it, and it does not register itself (no initialization section, no container registration). It is compiled in but unreachable -- remove it from the project, or wire it in.` (a form gets a similar text about opening it by class name). DL's own project has no such unit: the run printed `0 finding(s)`, so the message text above is the format string in the code, not a captured finding.",
+    "flags": "--db and --project are both needed so the rule sees the .dpr and the closure; --rule picks the rules; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v152-proj2",
   "surfaces": [
     {

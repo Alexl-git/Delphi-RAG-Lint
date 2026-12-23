@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Six thread-lifetime lint rules (anonymous thread, Synchronize in destructor, Terminated, FreeOnTerminate, threadvar, Queue nil) plus FreeAndNil coverage",
   "intro": "Read this to see which thread-lifetime mistakes drag-lint reports per file, what each rule does not flag, and how package membership of a unit is decided.",
+  "help": {
+    "what": "`drag-lint lint` rules for thread lifetime, checked per file: `anonymous-thread-not-started`, `synchronize-in-destructor`, `thread-loop-without-terminated`, `thread-use-after-free-on-terminate`, `threadvar-managed`, `queue-nil-in-package` and `freeonterminate-then-wait`.",
+    "when": "Use them when a thread is created and then forgotten, ends too late or too early, or is touched after it freed itself: CreateAnonymousThread as a bare statement never starts anything, and a worker loop that ignores Terminated cannot be stopped.",
+    "example": "```text\ndrag-lint lint Sample.pas --rule anonymous-thread-not-started\nSample.pas:<line>:<col>  [warning] anonymous-thread-not-started: The anonymous thread assigned to T is created suspended and T.Start is never called, so the procedure never runs.\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule thread-loop-without-terminated\n```\n\nThe second looks for `while` or `repeat` loops in `Execute` whose condition never checks Terminated.",
+    "flags": "--rule picks rules; --disable mutes one; --db names the project index (lint-all and the package check of queue-nil-in-package need it); --json for tools."
+  },
   "wikiPage": "v151-thr-a-rules",
   "surfaces": [
     {

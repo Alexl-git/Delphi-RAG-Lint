@@ -7,6 +7,12 @@
   "since": "0.6.0-alpha",
   "summary": "Reports the status of every project registered in a .drag-lint-workspace.json workspace config",
   "intro": "Read this when you want to see at a glance how many files of each workspace project are in the shared index; a project with 0 files is not indexed yet.",
+  "help": {
+    "what": "`drag-lint workspace status` reports the status of every project registered in the `.drag-lint-workspace.json` workspace config: for each project, how many of its files are in the shared index.",
+    "when": "Use it to see at a glance whether a workspace is indexed: a project with 0 files is not indexed yet and needs `drag-lint workspace index`.",
+    "example": "```text\ndrag-lint workspace status --config .drag-lint-workspace.json\nWorkspace:\nConfig:    C:\\...\\ws.json\nSharedDB:  C:\\...\\.drag-lint-workspace.sqlite\nProjects:  1\n\n(shared DB ... -- run \"workspace index\" first)\n  C:\\Projects\\Delphi-RAG-lint\\src\\cli\\drag-lint.dproj  [scan_dir=False]\n```\n\nprints the header and, once the shared index exists, one `<project>  N file(s)` line per registered project; until `workspace index` has run it lists the projects with a hint to run `workspace index` first instead.",
+    "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents."
+  },
   "wikiPage": "workspace-status",
   "surfaces": [
     {

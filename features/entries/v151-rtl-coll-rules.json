@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Lint checks for dictionary reads without a key check, string-list leaks, Null compares, HKLM writes, Random without Randomize and Now used as a stopwatch",
   "intro": "Catches common run-time-library mistakes around dictionaries, string lists, Null, the registry, Random and elapsed time, from the declarations a single file shows.",
+  "help": {
+    "what": "`drag-lint lint` rules for run-time-library mistakes: `dictionary-get-without-check`, `stringlist-objects-leak`, `stringlist-unsorted`, `null-compare`, `registry-hklm-write`, `random-without-randomize` and `gettickcount-wraparound`. They work from the declarations one file shows.",
+    "when": "Use them when you suspect the quiet bugs of everyday RTL use: a dictionary read that raises for a missing key, a TStringList that owns objects it never frees, a Variant compared to Null with `=`, a program that writes to HKLM.",
+    "example": "```text\ndrag-lint lint Settings.pas\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check\n```\n\nThe first runs every default-on rule on one file; the second runs one rule across the project index.",
+    "flags": "--rule picks rules; --disable mutes one; --db names the index; --json for tools; --fix with --apply for rules that have a fixer (gettickcount-wraparound)."
+  },
   "wikiPage": "v151-rtl-collection-rules",
   "surfaces": [
     {

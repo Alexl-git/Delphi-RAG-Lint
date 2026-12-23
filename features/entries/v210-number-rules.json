@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "eight rules for number code: overflow tests after the sum, 0.1 loop steps, Ln(0), NaN comparisons, Abs of the smallest integer, xor as power, Random(1)",
   "intro": "Read this to find number code that compiles, runs and gives a wrong answer: an overflow check that can never fire, a loop that makes one pass too many, a hash bucket with a negative index.",
+  "help": {
+    "what": "Eight `drag-lint lint` rules for number code that compiles and gives a wrong answer: `overflow-test-after-arithmetic`, `float-loop-counter`, `math-argument-out-of-domain` (`Ln(0)`, `Sqrt(-1)`), `nan-comparison`, `abs-of-smallest-integer`, `xor-used-as-power`, `random-constant-range` and `fillchar-args-swapped`.",
+    "when": "Use them in review of hash, bucket, loop and maths code: an overflow check that can never fire, a loop on 0.1 steps that makes one pass too many, a hash bucket with a negative index.",
+    "example": "```text\ndrag-lint lint Sample.pas --rule overflow-test-after-arithmetic\nSample.pas:<line>:6  [warning] overflow-test-after-arithmetic: The test comes after the arithmetic: in a build with overflow checks on, A + B raises EIntOverflow before the comparison runs. Test the operands first, or switch the checks off around it with {$Q-} (CW...\n```\n\nreports `if A + B < A then Overflow` because the test runs after the sum it checks, which already raises under overflow checks; testing the operands first (`if A > High(A) - B then Overflow`) is the form that works.",
+    "flags": "--rule picks rules; --disable mutes one; --db names the index for rules that need declared types; --fix --fix-rule fillchar-args-swapped with --apply swaps the arguments; --json for tools."
+  },
   "wikiPage": "v210-number-rules",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
   "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
+  "help": {
+    "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
+    "when": "Read it when a lint run prints a rule-skipped-budget note, when you want to change or disable the budget, or when index warns about a unit near the parse limit.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule on a slow machine produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
+    "flags": "--no-budget (lint, lint-all) switches the budget off for the run; the limit itself is `rule_time_budget_ms` in the lint configuration; index: --max-file-kb sets the file-size ceiling that decides whether a unit is parsed."
+  },
   "wikiPage": "rule-time-budget",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "0.43.0-alpha",
   "summary": "The removals a Uses Audit suggests, but verified by actually compiling",
   "intro": "Read this before applying a Uses Audit: it previews the same removals but verifies them by compiling, so a unit that is still needed is not stripped by mistake.",
+  "help": {
+    "what": "`drag-lint > Uses & Dependencies > Uses Cleanup Preview (compiler-verified)...` in the IDE, or `drag-lint uses-fix <unit.pas> --project <x.dproj>`, shows the uses-clause removals a Uses Audit suggests after trying each one with the real compiler, so only a removal that still builds is offered.",
+    "when": "Use it before you apply a uses cleanup: the index can think a unit unused when it is needed for initialization or an inlined call, and the compile check catches that. Without --apply nothing is written.",
+    "example": "```text\ndrag-lint uses-fix src\\Orders.pas --project App.dproj --db _D-RAG\\App.sqlite --platform win32 --remove-unused\n```\n\nlists the removals that compile; repeat with `--apply` to write them.",
+    "flags": "--project names the .dproj the compiler builds; --db the index; --platform win32|win64 picks the target; --remove-unused includes entries nothing uses; --only restricts the kind of change; --apply writes the verified edits (the default is a preview); --format chooses the output."
+  },
   "wikiPage": "Uses-Cleanup-Preview-compiler-verified-this-unit",
   "surfaces": [
     {

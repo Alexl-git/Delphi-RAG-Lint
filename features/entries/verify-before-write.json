@@ -7,6 +7,12 @@
   "since": "1.70.0-alpha",
   "summary": "rename --apply and lint --fix --apply show the new texts to DelphiLSP first; a new compile error means nothing is written",
   "intro": "Read this before letting a rename or a lint fix write into a project: with --verify-edits DelphiLSP checks the new texts and the units that depend on them in memory, and a new compile error stops the write with its file and line. Errors that were there before do not stop it.",
+  "help": {
+    "what": "`--verify-edits` on `drag-lint rename --apply` and `drag-lint lint --fix --apply` shows the new texts to DelphiLSP first: it checks the changed units and the units that depend on them in memory, and a new compile error stops the write with its file and line. Errors that were already there do not stop it.",
+    "when": "Use it before you let a rename or a lint fix write into a project and want a compile check without a full build.",
+    "example": "```text\ndrag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --db _D-RAG\\App.sqlite --project App.dproj --apply --verify-edits\n```\n\nIf the new name breaks a caller, nothing is written, the exit code is 1 and the output names the file and line of the new error. (The rename was not run here; the exit codes are from `drag-lint --help`.)",
+    "flags": "--verify-edits turns the check on; --verify-strict also refuses to write when the new texts cannot be verified (no .delphilsp.json, no answer from DelphiLSP): nothing is written and the exit code is 2 (without it an unverifiable edit is said and written); --max-dependants caps how many dependants are checked (default 40); --timeout-ms bounds the wait for DelphiLSP; --delphi-lsp-config and --delphi-lsp locate the .delphilsp.json and the server; --trace writes a log."
+  },
   "wikiPage": "verify-before-write",
   "surfaces": [
     {

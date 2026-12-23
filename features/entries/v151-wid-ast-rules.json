@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Six built-in rules read more constructs: code-page and label exemptions, named zero constants, implied else-if, thread dialogs, Supports aliases",
   "intro": "Read this when you want to know which constructs six built-in lint rules newly report or exempt in version 1.51.",
+  "help": {
+    "what": "Six built-in `drag-lint lint` rules that read more constructs since 1.51: `magic-literal` (named zero constants are exempt), `division-by-zero-literal`, `repeated-else-if-condition`, `ui-access-in-thread` (code-page and label exemptions), `missing-inherited-ctor` / `missing-inherited-dtor`, and `interface-object-mixing` (Supports aliases).",
+    "when": "Read this when a rule you already use starts reporting, or stops reporting, a construct after an upgrade: it names what each rule now treats as a finding and what it exempts.",
+    "example": "```text\ndrag-lint lint Sample.pas --rule division-by-zero-literal,repeated-else-if-condition\nSample.pas:<line>:<col>  [warning] division-by-zero-literal: Float division by a literal zero (X / 0, X / 0.0) -- always raises EZeroDivide at runtime\nSample.pas:<line>:<col>  [warning] repeated-else-if-condition: This else-if repeats an earlier condition in the chain -- the branch is unreachable\n```\n\nThe first reports a division whose divisor is a literal zero; the second an `else if` chain that tests the same condition twice.",
+    "flags": "--rule picks the rule; --disable mutes one; --db helps the rules that need type information; --json for tools."
+  },
   "wikiPage": "v151-wid-ast-rules",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "Warns about fields, SQL columns and accessors that do not fit the tables of the field repository, and (off by default) INSERTs that leave out a required column",
   "intro": "Read this to see which datasets and SQL texts the rules understand, what counts as a known table, when they stay silent, and the opt-in local naming match (schema_rules.local_naming_match).",
+  "help": {
+    "what": "`drag-lint lint` and `lint-all` rules that compare code with the field repository: `schema-unknown-column`, `schema-type-mismatch`, `schema-maxlen-drift` and `schema-length-bound` report fields, SQL columns and accessors that do not fit the tables, and the opt-in `schema-required-not-set` reports an INSERT that leaves out a required column. `schema_rules.local_naming_match` is an opt-in setting.",
+    "when": "Use them when the database changed under the code: a renamed column, a field read with the wrong accessor, a string longer than the column.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --project App.dproj --rule schema-unknown-column\ndrag-lint lint Orders.pas --db _D-RAG\\App.sqlite --rule schema-type-mismatch\n```\n\nThe first needs the project because the field repository is found from it.",
+    "flags": "--db and --project connect the index and the field repository; --rule picks rules; --enable switches on `schema-required-not-set`; --json for tools."
+  },
   "wikiPage": "v154-schema-rules",
   "surfaces": [
     {

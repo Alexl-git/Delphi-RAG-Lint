@@ -7,6 +7,12 @@
   "since": "1.53.0-alpha",
   "summary": "An incremental index keeps the id of every unchanged symbol, so a body edit of a hub unit no longer rebinds every reference to its names",
   "intro": "Read this when a one-file incremental index of a widely used unit is slow, or to see what the symbol-id reuse line of the calls stage means.",
+  "help": {
+    "what": "`drag-lint index --project <x.dproj> --db <index>` keeps the id of every unchanged symbol on an incremental run, so a body edit of a unit that many others use no longer rebinds every reference to its names. The calls stage prints a line saying how many ids were reused.",
+    "when": "Read it when a one-file incremental index of a widely used unit is slow, or to understand the symbol-id reuse line printed by the calls stage.",
+    "example": "```text\ndrag-lint index --project src\\cli\\drag-lint.dproj --db _D-RAG\\drag-lint.sqlite\n```\n\nAfter editing only a routine body in a hub unit, this run re-emits that unit, reuses the ids of its unchanged symbols and so leaves the other units' references alone.",
+    "flags": "--db names the index; --library-db adds the platform library; --watch with --interval keeps indexing as files change; --deep and --shallow choose the depth; --exclude / --include-only narrow the files."
+  },
   "wikiPage": "symbol-id-reuse",
   "surfaces": [
     {

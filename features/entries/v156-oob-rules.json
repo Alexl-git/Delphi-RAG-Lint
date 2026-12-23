@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Finds private fields that could be locals, string literals typed five or more times, DUnitX attribute mistakes and Variant use inside loops",
   "intro": "Read this to see what each of the four OO-B rules reports, which of them are off by default and what each leaves alone.",
+  "help": {
+    "what": "Four `drag-lint lint` rules for class and literal hygiene: `field-could-be-local`, `repeated-string-literal` (a string typed five or more times; opt-in), `dunitx-attribute-hygiene` and `variant-in-loop`.",
+    "when": "Use them when you tidy a class or a test unit: a private field that is only ever used within one routine should be a local, the same literal typed five times should be a constant, a DUnitX fixture with a wrong attribute never runs.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule field-could-be-local,repeated-string-literal\nsrc\\charts\\DRagLint.Charts.Trace.Walk.pas:<line>:5  [hint] field-could-be-local: Private field TRoutineWalk.FAllTok is only used inside ReadLineInfo and written before it is read -- it could be a local variable\nsrc\\ai\\DRagLint.Ai.Credentials.pas:<line>:19  [hint] repeated-string-literal: The text 'drag-lint' is typed 19 times in the project -- declare it once as a constant\n```\n\n`repeated-string-literal` is off by default and runs here only because --rule names it (505 hints on DL's own source).",
+    "flags": "--rule picks rules; --db supplies the index for the field rule; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v156-oob-rules",
   "surfaces": [
     {

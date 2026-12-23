@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "Lint rule: names the unit that declares an undeclared identifier and adds it to the interface or implementation uses clause, cycle-checked",
   "intro": "Read this when the IDE says Undeclared identifier for a name another unit declares (CodeSite without CodeSiteLogging in uses). The rule names the unit and the clause -- interface when the name is used there, else implementation -- checks the new uses edge for a circular unit reference first, and fixes it from Ctrl+Alt+U, the LSP light bulb or lint --fix --apply.",
+  "help": {
+    "what": "The `unit-missing-from-uses` lint rule fires on an identifier that is undeclared in a unit but declared by another one, names that unit, and proposes adding it to the interface uses clause (when the name is used there) or the implementation clause. It checks the new uses edge for a circular reference first. The fix is available from `drag-lint lint --fix --apply`, Ctrl+Alt+U and the LSP light bulb.",
+    "when": "Use it when the IDE says Undeclared identifier for a name that lives in another unit (CodeSite without CodeSiteLogging, say) and you want the right unit and the right clause chosen for you.",
+    "example": "```text\ndrag-lint lint Sample3.pas --db _D-RAG\\App.sqlite --rule unit-missing-from-uses\nSample3.pas:<line>:<col>  [warning] unit-missing-from-uses: 'EDatabaseError' is declared in unit Data.DB -- add it to the interface uses clause\nSample3.pas:<line>:<col>  [warning] unit-missing-from-uses: 'TStringList' is declared in unit System.Classes -- add it to the implementation uses clause\nSample3.pas:<line>:<col>  [warning] unit-missing-from-uses: 'TStringList' is declared in unit System.Classes -- add it to the implementation uses clause\n3 finding(s)\ndrag-lint lint Sample3.pas --db _D-RAG\\App.sqlite --rule unit-missing-from-uses --fix --apply\n```\n\nThe finding names the declaring unit and the section the use is in; with `--fix --apply` the unit is added to that clause.",
+    "flags": "--db is needed so the declaring unit is found; --rule unit-missing-from-uses limits the run; --fix shows the edit and --apply writes it; --library-db lets the platform units be found."
+  },
   "wikiPage": "unit-missing-from-uses",
   "surfaces": [
     {

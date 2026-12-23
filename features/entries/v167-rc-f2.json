@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "superfluous-semicolon, tab-character and trailing-whitespace (all OFF) with compile-gated autofixes",
   "intro": "Three hygiene rules that need no index: an empty statement (;;), a TAB byte, trailing blanks. Each has an autofix that lint --fix routes through the compile gate.",
+  "help": {
+    "what": "Three text-hygiene rules of `drag-lint lint` that need no index: `superfluous-semicolon` (an empty statement), `tab-character` (opt-in) and `trailing-whitespace`. Each has an autofix that `lint --fix` routes through the compile gate: remove the semicolon, expand each TAB to the next tab stop, trim trailing blanks.",
+    "when": "Use them to normalise a unit before a commit or a review so diffs show only real changes.",
+    "example": "```text\ndrag-lint lint Sample.pas --enable tab-character --rule superfluous-semicolon,tab-character\nSample.pas:<line>:2  [hint] superfluous-semicolon: Superfluous semicolon: this ';' is an empty statement -- remove it\nSample.pas:<line>:1  [hint] tab-character: TAB character in the source -- expand it to spaces (tab width 8)\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\n`superfluous-semicolon` and `trailing-whitespace` are on by default; `--enable tab-character` switches the opt-in tab rule on. The second line expands the tabs of the unit and keeps the result only if the project compiles (not run here).",
+    "flags": "--enable tab-character switches on the opt-in tab rule for the run (the other two rules are already on); --fix --fix-rule names the fixer; --apply writes; --project and --db give the compile gate what it needs."
+  },
   "wikiPage": "v167-rc-f2",
   "surfaces": [
     {

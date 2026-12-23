@@ -7,6 +7,12 @@
   "since": "0.40.5-alpha",
   "summary": "Exports the project's unit-dependency data as a CSV file",
   "intro": "Read this when you need the uses graph outside the IDE, in a spreadsheet or another tool: it exports the unit-dependency data of the project as a CSV file.",
+  "help": {
+    "what": "`drag-lint > Uses & Dependencies > Uses Report (CSV)...` in the IDE, or `drag-lint uses-report --output <file.csv>`, writes the project's unit-dependency data (which unit uses which) to a CSV file that a spreadsheet or another tool can open.",
+    "when": "Use it when you need the uses graph outside the IDE: to sort, filter or chart it, or to hand the numbers to someone who does not run drag-lint.",
+    "example": "```text\ndrag-lint uses-report --db _D-RAG\\App.sqlite --output uses.csv --depth 2 --name DRagLint.CLI.Export\nuses-report: 1 source units, 26 rows written to uses.csv\nsource_unit,used_unit,depth,first_section,via_chain,external\ndraglint.cli.export,DRagLint.CLI.Common,1,interface,,0\ndraglint.cli.export,DRagLint.Core.FileTime,1,implementation,,0\n```\n\nwrites uses.csv with one row per dependency edge for the matching units, two levels deep. `--name` is a substring of the unit name, not a wildcard pattern: a value that matches no source unit (such as `Orders*`) exits 2 with an ERROR and writes nothing.",
+    "flags": "--output names the CSV; --db the index; --depth N limits how far the edges are followed; --include-external adds units from outside the project; --all-sources includes every source folder; --name takes a pattern to start from."
+  },
   "wikiPage": "Uses-Report-CSV",
   "surfaces": [
     {

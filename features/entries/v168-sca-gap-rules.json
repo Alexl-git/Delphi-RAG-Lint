@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "source-utf8-without-bom, source-non-ascii, param-name-mismatch (with --fix), inherited-called-twice; ParamByName in loops on by default",
   "intro": "Four lint rules (1.68) that close gaps found against the StaticCodeAnalyser list: a BOM-less UTF-8 unit the compiler reads as ANSI, a 7-bit ASCII policy, implementation parameters renamed against their declaration, and an ancestor routine called twice.",
+  "help": {
+    "what": "Four `drag-lint lint` rules that close gaps against another analyser's list: `source-utf8-without-bom` (a BOM-less UTF-8 unit the compiler reads as ANSI), `source-non-ascii` (a 7-bit ASCII policy; opt-in), `param-name-mismatch` (implementation parameters renamed against their declaration; has a fix) and `inherited-called-twice`.",
+    "when": "Use them on code that moves between editors and compilers: a unit with accented text and no BOM compiles to other characters than you typed, and a renamed parameter makes the doc comment lie.",
+    "example": "```text\ndrag-lint lint Names.pas --rule source-utf8-without-bom\ndrag-lint lint Names.pas --enable source-non-ascii --rule source-non-ascii\ndrag-lint lint Names.pas --fix --fix-rule param-name-mismatch --apply\n```\n\nThe last line renames the implementation parameters to match the declaration.",
+    "flags": "--rule picks the rule; --enable switches `source-non-ascii` on; --fix --fix-rule param-name-mismatch proposes the rename and --apply writes it; --disable mutes one."
+  },
   "wikiPage": "v168-sca-gap-rules",
   "surfaces": [
     {

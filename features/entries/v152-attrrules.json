@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Warning (OFF in 1.52) on a DebuggerDisplay placeholder naming no member; member-could-be-private reads attributes from the index",
   "intro": "Read this to see what debug-display-placeholder reports, when it stays silent, and how member-could-be-private now uses the attributes index fact instead of the source line.",
+  "help": {
+    "what": "`drag-lint lint --rule debug-display-placeholder` (a warning, off by default) reports a `[DebuggerDisplay('...')]` placeholder that names a member the type does not have, and `member-could-be-private` now reads attributes from the index instead of the source line.",
+    "when": "Use it when a debugger tooltip shows an error or an empty value: a typo in the placeholder (`{Nmae}`) is the usual cause.",
+    "example": "```text\ndrag-lint lint Sample.pas --db _D-RAG\\App.sqlite --rule debug-display-placeholder\nSample.pas:<line>:4  [warning] debug-display-placeholder: Debugger display placeholder {Nmae} names no member of TPerson or its ancestors -- the debugger shows the placeholder, not a value\n```\n\nreports `[DebuggerDisplay('Nmae={Nmae}')]` on a class that has no member Nmae. The unit has to be in the index (a unit outside every index runs the file-local rules only).",
+    "flags": "--rule picks the rule (and enables it); --db supplies the index that holds the type's members and attributes; --json for tools."
+  },
   "wikiPage": "v152-attrrules",
   "surfaces": [
     {

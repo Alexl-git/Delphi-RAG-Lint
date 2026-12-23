@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "db-transport-not-secured, ssh-host-key-not-checked, taint-mail-header (all OFF by default)",
   "intro": "Read this for the security rules of version 2.1: a database connection without encryption or with any server certificate accepted (code and form files), an SSH connection that accepts any host key, and request text in a mail header.",
+  "help": {
+    "what": "Three opt-in `drag-lint lint` rules from 2.1: `db-transport-not-secured` (a database connection without encryption or with any server certificate accepted, in code and in form files), `ssh-host-key-not-checked` (an SSH or SFTP connection that accepts any host key) and `taint-mail-header` (text from an HTTP request that reaches a mail header, CWE-93).",
+    "when": "Use them before shipping code that connects out or sends mail: they find the connection that works in the test lab and can be intercepted in the field, and the request text that lets an attacker add mail headers.",
+    "example": "```text\ndrag-lint lint DataModule.pas --enable db-transport-not-secured\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable db-transport-not-secured,ssh-host-key-not-checked,taint-mail-header\n```\n\nThe second line turns the three rules on for the whole project; the taint rule needs the index to follow the text from the request to the header.",
+    "flags": "--enable switches the opt-in rules on for a run; --rule limits the run to them; --db is required for `taint-mail-header`; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v210-connection-and-input-security",
   "surfaces": [
     {

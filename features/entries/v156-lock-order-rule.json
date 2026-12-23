@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "One project-wide lint rule: two places take the same two locks in opposite order, directly or through a called routine, so two threads can deadlock",
   "intro": "Read this when a threaded program hangs with no exception and no log, or before you add a second lock to a class. Run `drag-lint lint-all --db <project.sqlite> --rule lock-order-inversion`; the rule reads the project index, so it sees both places even when they are in different units. It is ON by default.",
+  "help": {
+    "what": "`drag-lint lint-all --rule lock-order-inversion` reports two places that take the same two locks in opposite order, directly or through a called routine, so two threads can deadlock. The rule reads the project index, so it sees both places even in different units. It is on by default.",
+    "when": "Use it when a threaded program hangs with no exception and no log, or before you add a second lock to a class.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule lock-order-inversion\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned -- report: ...\n```\n\nprints one finding naming both places and the two locks when two routines take the same pair of locks in opposite order; the usual cure is one fixed order for the pair. DL's own source has none, so no finding text was captured.",
+    "flags": "--db is required (a single-file lint cannot see the second place); --rule keeps the run to this rule; --disable mutes it; --json for tools."
+  },
   "wikiPage": "v156-lock-order-rule",
   "surfaces": [
     {

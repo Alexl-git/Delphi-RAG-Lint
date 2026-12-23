@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Finds Power calls on Single variables that run in Single precision for a Double result, a handler wired to many events, and overlapping controls",
   "intro": "Read this to see what math-single-overload, dfm-god-handler and dfm-control-overlap report, that all three are off by default and what each leaves alone.",
+  "help": {
+    "what": "Three `drag-lint lint` rules, all off by default: `math-single-overload` finds `Power` calls on Single variables that run in Single precision for a Double result, `dfm-god-handler` a handler wired to many events, and `dfm-control-overlap` overlapping controls in a form file.",
+    "when": "Use the math rule when results drift in the last digits for no visible reason; use the two form rules when you review a form that has grown by accretion.",
+    "example": "```text\ndrag-lint lint Calc.pas --rule math-single-overload\ndrag-lint lint CustomerForm.dfm --rule dfm-god-handler\ndrag-lint lint CustomerForm.dfm --rule dfm-control-overlap\n```\n\nNaming a rule with --rule runs it even though it is off by default.",
+    "flags": "--rule picks (and so enables) a rule; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v156-math-dfm-rules",
   "surfaces": [
     {

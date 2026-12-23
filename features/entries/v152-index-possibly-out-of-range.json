@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "Warns on the write of an array index that no dominating guard bounds on both sides before the access; the InRange guard autofix is manual-only",
   "intro": "Read this to see when index-possibly-out-of-range warns, how it treats another collection's bound, parallel arrays, index lists, index parameters and (with --db) a constant array of another unit, and how its manual-only autofix inserts an InRange check.",
+  "help": {
+    "what": "The `index-possibly-out-of-range` rule of `drag-lint lint` warns when an array is accessed with an index that no dominating guard bounds on both sides. It understands another collection's bound, parallel arrays, index lists and index parameters, and with `--db` a constant array of another unit. Its manual-only autofix inserts an `InRange` check that raises EArgumentOutOfRangeException.",
+    "when": "Use it on code that indexes arrays with a computed or passed-in value, before a range-check build or a crash report points at it.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule index-possibly-out-of-range\nsrc\\analysis\\DRagLint.Analysis.Flow.Lattices.pas:<line>:<col>  [warning] index-possibly-out-of-range: Loop counter 'Idx' runs to AVars.Count - 1 here and reaches AMust[Idx] at line 2043 bounded only by AVars.Count - 1, which is not proven to lie within AMust's range -- check it before the access; ERangeError is only the last resort (...)\n```\n\nnames the index, the bound it is only checked against, and the access it reaches (176 findings on DL's own source).",
+    "flags": "--rule runs just this rule; --db lets it see constant arrays declared in other units; --fix --fix-rule index-possibly-out-of-range shows the InRange edit, --apply writes it; --json for tools."
+  },
   "wikiPage": "index-possibly-out-of-range",
   "surfaces": [
     {

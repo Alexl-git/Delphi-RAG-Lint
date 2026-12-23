@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
   "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+  "help": {
+    "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+    "when": "Use them for mechanical modernisation: `Free; X := nil` to `FreeAndNil(X)`, `Result :=` instead of assigning the function name, `A[High(A)]` for the last element.",
+    "example": "```text\ndrag-lint lint Sample2.pas --rule free-then-nil-to-freeandnil\nSample2.pas:<line>:3  [hint] free-then-nil-to-freeandnil: X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.\ndrag-lint lint --in Sample2.pas --fix --fix-rule free-then-nil-to-freeandnil\nFile: Sample2.pas\n  replace lines 22..23 -> \"  FreeAndNil(X);\"\n[risky] one or more fixes are behaviour-changing -- review before --apply.\nautofix: ... -- pass --apply to write\n```\n\nThe rule is on by default. The fix preview above writes nothing; with `--apply --db _D-RAG\\App.sqlite --project App.dproj` the unit is rewritten and the change is kept only if the project still compiles (that step was not run here).",
+    "flags": "--rule picks rules and --enable switches on an opt-in one; --fix --fix-rule names the fixer; --apply writes; --project names the project the compile gate builds; --db names the index."
+  },
   "wikiPage": "v167-rc-f1",
   "surfaces": [
     {
