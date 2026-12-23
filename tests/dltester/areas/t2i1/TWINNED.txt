@@ -10,3 +10,4 @@ run_v1541_REPOBKMSG.ps1 -> DLT.T2i1.RepoBkMsg DELETED 1.70 TESTCONVBT (exe-mode 
 run_v1541_UICALL.ps1 -> DLT.T2i1.UiCall DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 13 of 20)
 run_v155_UPDORM.ps1 -> DLT.T2i1.UpdOrm DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 17 of 17)
 run_v155_DFMWRITE2.ps1 -> DLT.T2i1.V155Dfmwrite2 DELETED 1.70 TESTCONVBT (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 62 of 62)
+run_v155_GRIDCOL.ps1 -> DLT.T2i1.V155Gridcol DELETED 2.5 PS25-05 (exe-mode AGREE PASS/PASS, same engine; one test per label; RED: stub engine fails 28 of 28)
