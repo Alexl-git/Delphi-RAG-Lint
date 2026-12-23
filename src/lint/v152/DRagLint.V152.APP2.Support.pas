@@ -789,7 +789,7 @@ begin
       for Item in Programs do
         Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_CONSOLE + TPath.GetFileNameWithoutExtension(Item.Path));
       // 2.5 UICALLREACH25: the host rule = the walk from console main blocks and TService methods, dialog seeds only
-      if AHost and (Seeds <> nil) then
+      if AHost and Assigned(Seeds) then
       begin
         Dialogs:= TList<TApp2Seed>.Create;
         for S in Seeds do
