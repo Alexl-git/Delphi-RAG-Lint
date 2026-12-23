@@ -616,6 +616,8 @@ uses
   DLT.V250boundperf25.Bounds in 'areas\v250boundperf25\DLT.V250boundperf25.Bounds.pas',
   DLT.Area.V240lintjson24 in 'areas\v240lintjson24\DLT.Area.V240lintjson24.pas',
   DLT.V240lintjson24.EnableEmpty in 'areas\v240lintjson24\DLT.V240lintjson24.EnableEmpty.pas',
+  DLT.Area.V240clibugs24a in 'areas\v240clibugs24a\DLT.Area.V240clibugs24a.pas',
+  DLT.V240clibugs24a.Cli in 'areas\v240clibugs24a\DLT.V240clibugs24a.Cli.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
