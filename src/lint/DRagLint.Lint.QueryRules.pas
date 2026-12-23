@@ -1179,7 +1179,7 @@ begin
   Result:= False;
   if Length(FExcludeFollowedBy) = 0 then Exit;
   StartB:= Integer(APicked.EndByte);
-  EndB:= StartB;
+  EndB:= StartB;  // dl:ok index-possibly-out-of-range@b01b -- REVIEWED 2026-12-22 FPFIX24-8: the loop condition tests EndB < Length(ASource) before ASource[EndB] (short-circuit and), and StartB is a node end byte inside ASource
   while (EndB < Length(ASource)) and (ASource[EndB] <> 10) and (ASource[EndB] <> 13) do Inc(EndB);
   if EndB = StartB then Exit;
   Tail:= TEncoding.UTF8.GetString(ASource, StartB, EndB - StartB);
