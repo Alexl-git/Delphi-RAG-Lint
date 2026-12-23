@@ -589,6 +589,8 @@ uses
   DLT.V240streqfp24.Streq in 'areas\v240streqfp24\DLT.V240streqfp24.Streq.pas',
   DLT.Area.V250streqtok25 in 'areas\v250streqtok25\DLT.Area.V250streqtok25.pas',
   DLT.V250streqtok25.Streq in 'areas\v250streqtok25\DLT.V250streqtok25.Streq.pas',
+  DLT.Area.V250streqfp25 in 'areas\v250streqfp25\DLT.Area.V250streqfp25.pas',
+  DLT.V250streqfp25.Streq in 'areas\v250streqfp25\DLT.V250streqfp25.Streq.pas',
   DLT.Area.V230puritywit in 'areas\v230puritywit\DLT.Area.V230puritywit.pas',
   DLT.V230puritywit.Witness in 'areas\v230puritywit\DLT.V230puritywit.Witness.pas',
   DLT.Area.V231rtlfacts23 in 'areas\v231rtlfacts23\DLT.Area.V231rtlfacts23.pas',

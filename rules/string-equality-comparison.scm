@@ -24,4 +24,16 @@
   ; comparisons, not case-sensitivity concerns. Full type-aware detection runs on
   ; the store path (check-ast --db / lint-all --db); this guards the no-store path.
   (#not-match? @warn "(?i)[.]As(Integer|Int64|LargeInt|Float|Boolean|Currency|DateTime|Extended|Single|Word|SmallInt|Byte|Cardinal|BCD|Bytes|Variant)")
-  (#not-match? @warn "(?i)[.]State([^A-Za-z]|$)"))
+  (#not-match? @warn "(?i)[.]State([^A-Za-z]|$)")
+  ; 2.5 STREQFP25 (no-store path only; the store path types the operands): skip when an operand
+  ; at the edge of the '=' is an Integer-returning RTL call (Length / Pos / PosEx / High / Low /
+  ; Ord / SizeOf), an Integer-returning member (X.IndexOf(..) / LastIndexOf / IndexOfName /
+  ; IndexOfObject) or an Integer property (X.Count / X.Length). Anchored at the '=' on purpose:
+  ; a Length(..) NESTED in a string operand (Copy(S, 1, Length(T)) = T) still fires.
+  (#not-match? @warn "(?i)= *((Length|Pos|PosEx|High|Low|Ord|SizeOf)[(].*[)]|[A-Za-z_][A-Za-z0-9_.]*[.](IndexOf|LastIndexOf|IndexOfName|IndexOfObject)[(].*[)]|[A-Za-z_][A-Za-z0-9_.]*[.](Count|Length)) *$")
+  (#not-match? @warn "(?i)^ *((Length|Pos|PosEx|High|Low|Ord|SizeOf)[(].*[)]|[A-Za-z_][A-Za-z0-9_.]*[.](IndexOf|LastIndexOf|IndexOfName|IndexOfObject)[(].*[)]|[A-Za-z_][A-Za-z0-9_.]*[.](Count|Length)) *= ")
+  ; 2.5 STREQFP25: skip when an operand is a named constant (INVALID_HANDLE_VALUE, TH32CS_SNAPPROCESS):
+  ; A-Z / 0-9 / underscore only, starting with a letter, at least 4 characters or an underscore --
+  ; the same rule the store path applies. A constant's value is exact by design.
+  (#not-match? @warn "= *([A-Z][A-Z0-9_]{3,}|[A-Z][A-Z0-9]*_[A-Z0-9_]*) *$")
+  (#not-match? @warn "^ *([A-Z][A-Z0-9_]{3,}|[A-Z][A-Z0-9]*_[A-Z0-9_]*) *= "))
