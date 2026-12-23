@@ -182,7 +182,8 @@ uses
   System.RegularExpressions,
   System.Hash,
   DLT.Paths,
-  DLT.Process;
+  DLT.Process,
+  DRagLint.Core.Notices;
 
 const
   Latin1CodePage = 28591;
@@ -283,7 +284,7 @@ begin
         F.Rule:= C4Str(V, 'rule_id');
         if F.Rule = '' then
           F.Rule:= C4Str(V, 'rule');
-        if (F.Rule = 'library-rules-not-run') or (F.Rule = 'shared-unit-checks-withheld') then  // run-level note rows of lint-all, not findings
+        if IsNoticeRule(F.Rule) then  // run-level note rows of lint-all, not findings
           Continue;
         var P: string:= C4Str(V, 'file_path');
         if P = '' then

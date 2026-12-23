@@ -68,7 +68,7 @@ procedure AddChanges(var pModel: TExplorerModel; const pSince: string);
 implementation
 
 uses
-  System.SysUtils, System.IOUtils, System.JSON, System.Generics.Collections, DRagLint.Query.Metrics, DRagLint.Query.Vcs, DRagLint.CLI.Coverage,
+  System.SysUtils, System.IOUtils, System.JSON, System.Generics.Collections, DRagLint.Query.Metrics, DRagLint.Query.Vcs, DRagLint.CLI.Coverage, DRagLint.Core.Notices,
   DRagLint.Charts.Q.ChangeCoupling; // dl:unit DRagLint.Charts.Q.ChangeCoupling accepted -- the same limit for a mechanical commit as the chart
 
 type
@@ -132,8 +132,6 @@ begin
 end;
 
 function AddFindings(var pModel: TExplorerModel; const pFile: string): Integer;
-const
-  RUN_NOTES: TArray<string> = ['library-rules-not-run', 'shared-unit-checks-withheld'];
 begin
   Result:= 0;
   var ByPath: TNames:= nil;
@@ -147,7 +145,7 @@ begin
       var Rule, Path: string;
       if not Item.TryGetValue<string>('rule', Rule) or not Item.TryGetValue<string>('file_path', Path) then
         raise EExplorerOverlay.Create(pFile + ' holds an entry without rule and file_path');
-      if TArray.Contains<string>(RUN_NOTES, Rule) then
+      if IsNoticeRule(Rule) then { 2.4 META24: the one registry; a run notice is no finding of the unit }
         Continue;
       var U: Integer;
       if not ByPath.TryGetValue(PathKey(Path), U) and not ByName.TryGetValue(ExtractFileName(PathKey(Path)), U) then
