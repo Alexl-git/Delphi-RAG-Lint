@@ -586,7 +586,7 @@ Which databases cover what, drift checks, raw dumps, self-tests.
 | [contrast-selftest](Maintenance) | `contrast-selftest` | internal |
 | [Copy events and columns between grid views](repo-copy-grid) | `repo copy-grid` |  |
 | [data (plug-in data modules)](data-modules) | `data` | experimental |
-| [Database regeneration: plan, build and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build`; procedure: `docs\wiki\repo-regen-db.md` |  |
+| [Database regeneration: plan, build and verify](repo-regen-db) | `repo regen-plan`; `repo regen-verify`; `repo regen-build`; `repo ddl`; procedure: `docs\wiki\repo-regen-db.md` |  |
 | [Dataset homes for tables without a database table](tt1-dataset-homes) | `repo read-dfm`; `repo migrate`; `repo check`; `repo write-grid` |  |
 | [Datasets of an inherited form or data module](repo-read-dfm-ancestor) | `repo read-dfm` |  |
 | [diff](diff) | `diff` |  |

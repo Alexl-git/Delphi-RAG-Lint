@@ -44,6 +44,84 @@ ALTERs you no longer trust, or to get a clean file with fresh index statistics.
 Connection strings are FireDAC `Database=...;User_Name=...;Password=...`. The target must be a local file path; build
 on the database host (or copy the finished file there).
 
+## repo ddl -- a NEW empty database in three phase files (2.5)
+
+```
+drag-lint repo ddl (--repo <file> | --project <project file>) --output <folder> [--phase 1|2|3] [--constraints-late] [--json]
+```
+
+Writes the DDL of a NEW empty Firebird 4 database from the repository's schema-8 facts (the same statements as
+regen-plan, from the same code) as three files a loader runs around its own load. It opens no database.
+
+| Phase | File | Holds |
+|---|---|---|
+| 1 | `ddl-1-tables.sql` | domains (type, DEFAULT, NOT NULL, CHECK), tables with their stored columns (DEFAULT, NOT NULL, COLLATE; no key, no foreign key inside CREATE TABLE), computed columns, primary keys |
+| 2 | `ddl-2-sequences.sql` | sequences (generators), START WITH / INCREMENT BY as in the repository |
+| 3 | `ddl-3-constraints.sql` | unique keys, table CHECK constraints, foreign keys (with ON UPDATE / ON DELETE), secondary indices (and INACTIVE ones), `COMMENT ON` domains / tables / columns / sequences / indices |
+
+`--constraints-late` moves NOT NULL, DEFAULT and the domain CHECKs out of phase 1 to the head of phase 3, in this
+order: `ALTER DOMAIN .. ADD CHECK`, `ALTER DOMAIN .. SET NOT NULL`, `ALTER TABLE .. ALTER COLUMN .. SET NOT NULL`,
+then `ALTER DOMAIN .. SET DEFAULT` and `ALTER TABLE .. ALTER COLUMN .. SET DEFAULT`. NOT NULL comes before the
+defaults on purpose: once a domain has a DEFAULT, Firebird 4 accepts SET NOT NULL over rows that still hold NULL (and
+reads them as the default); without it the NULL rows refuse the statement by name. A primary-key column keeps NOT NULL
+in phase 1 (Firebird refuses a key on a nullable column).
+
+`--phase 1|2|3` writes one file. Every file starts with `SET AUTODDL OFF` and
+ends with `COMMIT`: one transaction, so a statement that fails leaves nothing of the phase behind -- fix the data and
+run the file again. Run phase 1 into a database you created (`CREATE DATABASE '<file>' ... DEFAULT CHARACTER SET UTF8`
+in isql; page size and character set are yours). Sequences start at their repository value; set them after the load.
+Triggers, procedures, functions, views and grants are not written (regen-plan reads them from a `--source`; a project that
+keeps them in hand-written scripts runs those after phase 3). The files are not idempotent beyond that: run each once, into a new database.
+
+```
+isql -i create.sql                                   (CREATE DATABASE ...)
+isql -b -i ddl-1-tables.sql     <db>
+isql -b -i ddl-2-sequences.sql  <db>
+  ... the loader fills the tables, adding missing parent rows ...
+isql -b -i ddl-3-constraints.sql <db>
+```
+
+A row that breaks a key stops phase 3 with Firebird's own message, e.g.
+
+```
+violation of FOREIGN KEY constraint "FK_TOOLGR12" on table "TOOLGR12"
+-Foreign key reference target does not exist
+-Problematic key value is ("ID" = 2)
+```
+
+and with `--constraints-late` a NULL left in a NOT NULL column:
+
+```
+-Cannot make field TAG1 of table TOOLGR12 NOT NULL because there are NULLs present
+```
+
+regen-plan / regen-build without `--source` build the same empty database in one step:
+`drag-lint repo regen-plan --repo <file.dlrepo> --output <plan dir>`, then
+`drag-lint repo regen-build --plan-dir <plan dir> --target "Database=<NEW local file>;User_Name=..;Password=.." --apply`.
+
+Proof (2.5, on copies only): a production repository (139 tables, 2,207 columns) gave 331 / 78 / 1,006 statements
+(1,503 phase-3 statements with `--constraints-late`). On a new embedded Firebird 4 file: phase 1, phase 2, rows with a
+child whose parent is missing, phase 3 refused naming FK_TOOLGR12 and left no constraint behind, the parent row added,
+phase 3 green. The created metadata (RDB$ domains, tables, columns, primary / unique / foreign keys and their rules,
+checks, indices, sequences, comments) equals the production database's in every kind, in both modes, apart from the two
+known differences below: NOT NULL written once on the domain (a key column also carries it on the column with
+`--constraints-late`), and a dropped column's position gap is not replayed (positions are dense, the order is the same).
+
+Byte literals (2.5, regen-plan and repo ddl): on a one-byte binary column or domain -- `BINARY(1)`, or `CHAR(1)
+CHARACTER SET OCTETS` -- Firebird accepts `DEFAULT 0` and stores the CHARACTER '0' (byte 48), and a CHECK such as
+`CHECK (KIND <= 5)` raises a conversion error on every insert. The generated DDL writes a number default as a byte,
+`DEFAULT x'00'` (-1 .. -128 as `x'FF'` .. `x'80'`), and a comparison of such a column (or `VALUE` of such a domain) with
+a number -- `=`, `<>`, `<`, `<=`, `>`, `>=`, `BETWEEN`, `IN` -- as `ASCII_VAL(column)`. A quoted default (`'A'`, `'1'`) is
+kept as written; a quoted digit is listed, because it stores the digit's character code. Every rewrite is listed in the
+phase 1 header (`-- byte literal: OPERAT.BLUEPRINTTYPE: DEFAULT 0 -> DEFAULT x'00'`), in report.txt for regen-plan, and
+counted on the console. Reading the column back: `SELECT ASCII_VAL(KIND) ...`; writing it: `x'01'` or `ASCII_CHAR(1)`.
+Proof on a scratch database: `BINARY(1) DEFAULT 1 CHECK (VALUE <= 5)` and `CHECK (C IN (0, 1, 2, 3))` came out as
+`DEFAULT x'01' CHECK (ASCII_VAL(VALUE) <= 5)` and `CHECK (ASCII_VAL(C) IN (0, 1, 2, 3))`; an insert relying on the
+defaults read back `ASCII_VAL` 1 and 2, `x'09'` and `x'07'` were refused by the checks, `x'05'` / `x'03'` accepted.
+A binary `CHAR(n)` / `VARCHAR(n)` (sub type 1) is written as `BINARY(n)` / `VARBINARY(n)` (2.5, regen-plan and repo
+ddl): Firebird 4 stores `CHAR(n) CHARACTER SET OCTETS` with sub type 0, so a build before 2.5 lost the binary flag and
+regen-verify could not see it. A `CHARACTER SET OCTETS` column with sub type 0 is still written as such.
+
 ## regen-plan
 
 ```

@@ -422,6 +422,7 @@ uses
   DRagLint.FieldRepo.EnumCandDb in '..\sql\DRagLint.FieldRepo.EnumCandDb.pas',
   DRagLint.FieldRepo.EnumGen in '..\sql\DRagLint.FieldRepo.EnumGen.pas',
   DRagLint.FieldRepo.RegenSql in '..\sql\DRagLint.FieldRepo.RegenSql.pas',
+  DRagLint.FieldRepo.RegenDdl in '..\sql\DRagLint.FieldRepo.RegenDdl.pas',
   DRagLint.FieldRepo.RegenRepoRead in '..\sql\DRagLint.FieldRepo.RegenRepoRead.pas',
   DRagLint.FieldRepo.RegenPlan in '..\sql\DRagLint.FieldRepo.RegenPlan.pas',
   DRagLint.FieldRepo.RegenVerify in '..\sql\DRagLint.FieldRepo.RegenVerify.pas',

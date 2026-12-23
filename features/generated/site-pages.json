@@ -1017,7 +1017,7 @@
   },
   "features/quick-start.md": {
     "hash": "4a37145342c5d59b105f436a5a0d54b8a8a013c378d7d52707e6eab9bd026249",
-    "version": "2.3.0"
+    "version": "2.4.0"
   },
   "features/read-never-assigned.md": {
     "hash": "015dbd8ff6186872c9e0da2753b8c37dadd2ca35f2b2d33b86404537b4699dca",
@@ -1132,8 +1132,8 @@
     "version": "2.4.0"
   },
   "features/repo-regen-db.md": {
-    "hash": "8efce57089e30b025a25cd83470f7ef7568bee25a7fc890233de297012761704",
-    "version": "2.3.0"
+    "hash": "ff97b75849fc86a4ff3d89d5ab163123240f27a932b3d34bffbd8155433649f1",
+    "version": "2.4.0"
   },
   "features/repo-verify-preserve.md": {
     "hash": "39eeb3a5ebcb5b2e46b1261e84ddc39ad34e798406d2182b8d321f9121519c9c",

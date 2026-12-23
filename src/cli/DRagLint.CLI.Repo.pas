@@ -639,6 +639,7 @@ begin
   if IsRepoLookupLayerSub(pSub) then Exit(RunRepoLookupLayerVerb(pSub, Path, pJson)); // v162 LOOKUP-LAYER
   if SameText(pSub, 'describe') then Exit(RunRepoDescribeVerb(Path, pJson)); // v162 FR3-CLI describe (literal here so featuregen's sub-verb harvest, which reads only src\cli, sees it)
   if IsRepoRegenPlanSub(pSub) then Exit(RunRepoRegenPlanVerb(Path)); // v164 RG-A regen-plan
+  if IsRepoDdlSub(pSub) then Exit(RunRepoDdlVerb(Path)); // v250 ORMDDL25 repo ddl
   { v156 BK-Z : --format sql|zip; text stays the default and goes through the case below }
   if SameText(pSub, 'backup') and IsRepoFormatBackup then Exit(RunRepoFormatBackup(Path, pOutFile));
   if SameText(pSub, 'restore') and IsRepoFormatBackup then Exit(RunRepoFormatRestore(Path, pInFile, pReplace));
@@ -672,7 +673,7 @@ begin
   Result:= IsRepoDfmSub(pSub) or IsRepoReconcileSub(pSub) or IsRepoDfmWriteSub(pSub) or IsRepoHandlersSub(pSub)
     or IsRepoWikiSub(pSub) or IsRepoOriginsSub(pSub); { 2.2 LSPSORIG }
   Result:= Result or IsGridLaneSub(pSub) or IsV162LaneSub(pSub) or IsRepoFibConsumerSub(pSub); { v163 RG-FIB }
-  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
+  Result:= Result or IsRepoRegenPlanSub(pSub) or IsRepoDdlSub(pSub) or IsRepoRegenVerifySub(pSub) or IsRepoRegenBuildSub(pSub); { v164 RG-A, v165 RG-B }
   Result:= Result or IsRepoImportFieldsSub(pSub); { 2.4 FIELDIMP24 }
 end;
 
