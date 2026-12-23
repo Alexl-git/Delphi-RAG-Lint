@@ -6957,7 +6957,7 @@ begin
       Continue;
     end;
     try
-      S:= TSQLiteSymbolStore.Create(P);
+      S:= TSQLiteSymbolStore.Create(P); { 2.4 ISOWRITE25: a machine-manifest DB opens read-only in an isolated copy (GWriteOpenGuard) }
       { 150 SC: READABLE, not current -- a library one additive version old is used, not skipped }
       S.IsSchemaCurrent(Found, Expected);
       if not IsSchemaReadable(Found) then

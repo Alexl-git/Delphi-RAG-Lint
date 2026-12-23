@@ -3,7 +3,8 @@ unit DLT.V240isowrite24.Guard;
 /// <summary>2.4 lane ISOWRITE24. An ISOLATED engine copy refuses (exit 2, nothing written) to write a
 /// database that a MACHINE manifest names as a section DB -- %APPDATA%\drag-lint\drag-lint.json or the
 /// IDE plugin's engine manifest, never the copy's own drag-lint.json -- on purge-locals, fb-snapshot,
-/// refresh-findings and reconcile-project, even when the path came from an explicit --db. A database
+/// refresh-findings and reconcile-project, even when the path came from an explicit --db; 2.4 ISOWRITE25 adds
+/// uses-recover --apply (refused) and a --library-db (opened read-only, never written). A database
 /// named only by the copy's own manifest stays writable.</summary>
 /// <remarks>New test (no PowerShell runner). Category v240isowrite24. The machine manifest is a scratch
 /// %APPDATA% (APPDATA is pointed at a scratch folder for each child), so the "foreign" DB is a scratch
@@ -44,6 +45,10 @@ type
     [Test] procedure IndexProjectRefusesForeignDb;
     /// <summary>index of a folder with --db on a machine-manifest DB is refused; the message names the section.</summary>
     [Test] procedure IndexDirRefusesForeignDb;
+    /// <summary>uses-recover --apply --db on a machine-manifest DB is refused; the message names the section.</summary>
+    [Test] procedure UsesRecoverRefusesForeignDb;
+    /// <summary>index --library-db on a machine-manifest DB leaves it byte-identical (opened read-only), yet the library is still used.</summary>
+    [Test] procedure LibraryDbOpenedReadOnlyStillUsed;
     /// <summary>A refused run leaves the machine-manifest DB byte-identical, every writing verb.</summary>
     [Test] procedure ForeignDbLeftUntouched;
     /// <summary>Positive control: a DB named only by the isolated engine's own manifest is not refused, any verb.</summary>
@@ -55,6 +60,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.SysUtils,
   System.IOUtils,
   System.Hash,
@@ -67,9 +73,9 @@ const
   MANIFEST_ENV = 'DRAGLINT_MANIFEST';
   LAYOUT_ENV = 'DRAGLINT_LAYOUT';
   FOREIGN_TEXT = 'names it as the database of section "Foreign';
-  VERBS: array[0..5] of string = ('purge-locals', 'fb-snapshot', 'refresh-findings', 'reconcile-project', 'index', 'index-dir');
+  VERBS: array[0..7] of string = ('purge-locals', 'fb-snapshot', 'refresh-findings', 'reconcile-project', 'index', 'index-dir', 'uses-recover', 'libdb');
   { fb-snapshot (no Firebird here) writes nowhere by construction and keeps only the text checks. }
-  WRITERS: array[0..4] of string = ('purge-locals', 'refresh-findings', 'reconcile-project', 'index', 'index-dir');
+  WRITERS: array[0..6] of string = ('purge-locals', 'refresh-findings', 'reconcile-project', 'index', 'index-dir', 'uses-recover', 'libdb');
 
 { Runs pExe with DRAGLINT_* cleared and APPDATA = pRoaming. }
 function RunWith(const pExe, pCwd, pRoaming: string; const pArgs: array of string): string;
@@ -112,9 +118,20 @@ begin
   if not pDict.TryGetValue(pKey, Result) then Result:= pMissing;
 end;
 
-{ The arguments of verb pVerb against the project at pProj and database pDb. }
-function VerbArgs(const pVerb, pProj, pDb, pDir: string): TArray<string>;
+{ The arguments of verb pVerb against the project at pProj and database pDb. 2.4 ISOWRITE25: 'libdb' = an index run into
+  the scratch DB pScratch that names pDb as its --library-db; 'uses-recover' applies into pDb with the headers of pHpp. }
+function VerbArgs(const pVerb, pProj, pDb, pDir, pScratch, pHpp: string): TArray<string>;
 begin
+  if pVerb = 'libdb' then
+  begin
+    Result:= ['index', '--project', pProj, '--db', pScratch, '--library-db', pDb, '--rebuild'];
+    Exit;
+  end;
+  if pVerb = 'uses-recover' then
+  begin
+    Result:= [pVerb, '--db', pDb, '--hpp-dir', pHpp, '--apply'];
+    Exit;
+  end;
   if pVerb = 'index' then
   begin
     Result:= ['index', '--project', pProj, '--db', pDb, '--rebuild'];
@@ -138,11 +155,29 @@ begin
   Result:= '{ "name": "' + pName + '", "db": "' + pDb.Replace('\', '/') + '", "include": [] }';
 end;
 
-{ A manifest JSON with two sections (pName / pName + '2' on pDb / pDb2); pIsolated adds "isolated": true. }
-function OneSection(const pName, pDb, pDb2: string; pIsolated: Boolean): string;
+{ A manifest JSON with four sections (pName / pName + '2' / pName + 'Lib' / pName + 'Ur' on pDb / pDb2 / pLib / pUr);
+  pIsolated adds "isolated": true. }
+function OneSection(const pName, pDb, pDb2, pLib, pUr: string; pIsolated: Boolean): string;
 begin
   Result:= '{ ' + (if pIsolated then '"isolated": true, ' else '') + '"settings": { "maxJobs": 1 }, ' +
-    '"indexes": { "sections": [ ' + SectionJson(pName, pDb) + ', ' + SectionJson(pName + '2', pDb2) + ' ] } }';
+    '"indexes": { "sections": [ ' + SectionJson(pName, pDb) + ', ' + SectionJson(pName + '2', pDb2) + ', ' +
+    SectionJson(pName + 'Lib', pLib) + ', ' + SectionJson(pName + 'Ur', pUr) + ' ] } }';
+end;
+
+{ Copies pFrom to pTo with the journal-mode bytes of the SQLite header (18, 19) set to rollback (1): a writable open then
+  converts the file to WAL, so any writer shows up as a changed MD5 even on a DB that was built and left in WAL. }
+procedure CopyAsRollbackJournal(const pFrom, pTo: string);
+begin
+  TFile.Copy(pFrom, pTo, True);
+  var Stream: TFileStream:= TFileStream.Create(pTo, fmOpenReadWrite);
+  try
+    Stream.Position:= 18;
+    var One: Byte:= 1;
+    Stream.WriteBuffer(One, 1);
+    Stream.WriteBuffer(One, 1);
+  finally
+    Stream.Free;
+  end;
 end;
 
 procedure TDLV240IsoWrite24Test.SetupFixture;
@@ -161,11 +196,17 @@ begin
     var OwnDb: string:= Fx.P('w\own.sqlite');
     var ForeignDb2: string:= Fx.P('w\foreign2.sqlite');
     var OwnDb2: string:= Fx.P('w\own2.sqlite');
+    var ForeignLib: string:= Fx.P('w\foreignlib.sqlite');
+    var OwnLib: string:= Fx.P('w\ownlib.sqlite');
+    var ForeignUr: string:= Fx.P('w\foreignur.sqlite');
+    var OwnUr: string:= Fx.P('w\ownur.sqlite');
+    var HppDir: string:= Fx.P('w\hpp');
     var SrcDir: string:= Fx.P('w\src');
 
     { the isolated engine: its own manifest names OwnDb; the machine manifest (scratch %APPDATA%) names ForeignDb }
     var Iso: string:= TT4.PrivateEngine(Fx, 'iso');
-    Fx.Put('iso\drag-lint.json', OneSection('Own', OwnDb, OwnDb2, True));
+    Fx.Put('iso\drag-lint.json', OneSection('Own', OwnDb, OwnDb2, OwnLib, OwnUr, True));
+    Fx.Put('w\hpp\Uiso.hpp', '// header for the uses-recover run'#10);
     var Roaming: string:= Fx.P('roaming');
 
     { the DBs are built BEFORE the machine manifest exists (index is guarded now), then one copy each so the runs start equal }
@@ -173,7 +214,11 @@ begin
     RunWith(Iso, Cwd, Roaming, ['index', SrcDir, '--db', ForeignDb2]); // dl:ok function-result-ignored@e789 -- REVIEWED 2026-12-22 ISOWRITEIDX24: setup run; the DB file it leaves is what the fixture needs
     TFile.Copy(ForeignDb, OwnDb, True);
     TFile.Copy(ForeignDb2, OwnDb2, True);
-    Fx.Put('roaming\drag-lint\drag-lint.json', OneSection('Foreign', ForeignDb, ForeignDb2, False));
+    CopyAsRollbackJournal(ForeignDb2, ForeignLib);
+    CopyAsRollbackJournal(ForeignDb2, OwnLib);
+    CopyAsRollbackJournal(ForeignDb2, ForeignUr);
+    CopyAsRollbackJournal(ForeignDb2, OwnUr);
+    Fx.Put('roaming\drag-lint\drag-lint.json', OneSection('Foreign', ForeignDb, ForeignDb2, ForeignLib, ForeignUr, False));
 
     FForeign:= TDictionary<string, string>.Create;
     FOwn:= TDictionary<string, string>.Create;
@@ -181,13 +226,28 @@ begin
     FOwnWrote:= TDictionary<string, Boolean>.Create;
     for var V: string in VERBS do
     begin
-      var FDb: string:= if V = 'index-dir' then ForeignDb2 else ForeignDb;
-      var ODb: string:= if V = 'index-dir' then OwnDb2 else OwnDb;
+      var FDb: string:= ForeignDb;
+      var ODb: string:= OwnDb;
+      if V = 'index-dir' then
+      begin
+        FDb:= ForeignDb2;
+        ODb:= OwnDb2;
+      end
+      else if V = 'libdb' then
+      begin
+        FDb:= ForeignLib;
+        ODb:= OwnLib;
+      end
+      else if V = 'uses-recover' then
+      begin
+        FDb:= ForeignUr;
+        ODb:= OwnUr;
+      end;
       var Before: string:= DbDigest(FDb);
-      FForeign.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, FDb, SrcDir)));
+      FForeign.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, FDb, SrcDir, Fx.P('w\scr_f.sqlite'), HppDir)));
       FForeignWrote.Add(V, (Before = '') or (DbDigest(FDb) <> Before));
       Before:= DbDigest(ODb);
-      FOwn.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, ODb, SrcDir)));
+      FOwn.Add(V, RunWith(Iso, Cwd, Roaming, VerbArgs(V, Proj, ODb, SrcDir, Fx.P('w\scr_o.sqlite'), HppDir)));
       FOwnWrote.Add(V, (Before <> '') and (DbDigest(ODb) <> Before));
     end;
   finally
@@ -238,6 +298,18 @@ end;
 procedure TDLV240IsoWrite24Test.IndexDirRefusesForeignDb;
 begin
   RefuseCase('index-dir');
+end;
+
+procedure TDLV240IsoWrite24Test.UsesRecoverRefusesForeignDb;
+begin
+  RefuseCase('uses-recover');
+end;
+
+procedure TDLV240IsoWrite24Test.LibraryDbOpenedReadOnlyStillUsed;
+begin
+  var Output: string:= Got(FForeign, 'libdb');
+  Assert.IsTrue(Output.Contains('+ library-db '), 'the foreign library was not used: ' + Output);
+  Assert.IsFalse(Flag(FForeignWrote, 'libdb', True), 'the foreign library was written: ' + Output);
 end;
 
 procedure TDLV240IsoWrite24Test.ForeignDbLeftUntouched;
