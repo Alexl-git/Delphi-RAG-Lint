@@ -13846,7 +13846,7 @@ end;
 /// SARIF) rather than human text, so a single line of prose on stdout makes the
 /// whole document unparseable.</summary>
 /// <param name="AArgs">Parsed CLI args; only the output-format fields are read.</param>
-/// <returns>True for --json, --format json and --format sarif.</returns>
+/// <returns>True for --json, --preview-json (one refactor-preview/1 document), --format json and --format sarif.</returns>
 /// <remarks>The one predicate every prose writer in a finding-producing command
 /// must consult. Two separate regressions (the SARIF store-message and the
 /// `lint-all: scanning N` banner) were each fixed by gating THAT writer, which
@@ -13854,7 +13854,7 @@ end;
 /// <see cref="EmitStatusLine"/> instead of adding another per-site gate.</remarks>
 function IsMachineReadableOutput(const AArgs: TArgs): Boolean;
 begin
-  Result:= AArgs.AsJson or SameText(AArgs.Format, 'json') or SameText(AArgs.Format, 'sarif');
+  Result:= AArgs.AsJson or AArgs.PreviewJson or SameText(AArgs.Format, 'json') or SameText(AArgs.Format, 'sarif');
 end; // function
 
 /// <summary>Writes one human-facing status/progress/diagnostic line to stdout on
