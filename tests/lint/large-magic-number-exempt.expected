@@ -1,5 +1,5 @@
 # Powers of two and common hex bitmasks must NOT fire.
-# A genuinely arbitrary constant (86400 = seconds in a day) MUST still fire.
+# A genuinely arbitrary constant (37211; 86400 became exempt in 2.4.0 FPFIX24-8) MUST still fire.
 !large-magic-number 15
 !large-magic-number 16
 !large-magic-number 22
