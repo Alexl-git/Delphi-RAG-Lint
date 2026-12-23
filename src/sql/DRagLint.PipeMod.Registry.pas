@@ -60,6 +60,8 @@ type
     Protocol: Integer;
     /// <summary>Lowest protocol major.</summary>
     ProtocolMin: Integer;
+    /// <summary>protocol_rev of hello (the minor revision within the major; 1 when the module states none).</summary>
+    ProtocolRev: Integer;
     /// <summary>32 or 64.</summary>
     Bitness: Integer;
     /// <summary>Capabilities.</summary>
