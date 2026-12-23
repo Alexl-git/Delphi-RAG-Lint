@@ -2969,7 +2969,9 @@ begin
         if lPar.Help <> '' then
         begin
           Inc(lHelped);
-          if not lCmd.Form.Help.Replace(#10, ' ').Contains(lPar.Help) then
+          { 2.4 HELPGAPS24: a flag the prose does not state takes the flags[].summary of the registry (FlagSummaryOf),
+            which is by design not in the prose; only a help ParamHelpOf took from the prose must be verbatim there. }
+          if (ParamHelpOf(lCmd.Form.Help, lPar.Flag) <> '') and not lCmd.Form.Help.Replace(#10, ' ').Contains(lPar.Help) then
             Inc(lHelpBad);
         end;
     if lList <> nil then
