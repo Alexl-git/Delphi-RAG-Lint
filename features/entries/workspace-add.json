@@ -10,8 +10,8 @@
   "help": {
     "what": "`drag-lint workspace add <projfile>` registers a project file in the `.drag-lint-workspace.json` workspace config, so the multi-project commands `workspace index` and `workspace status` know about it.",
     "when": "Use it when a new project joins a multi-project workspace and you want its index built and reported together with the others.",
-    "example": "```text\ndrag-lint workspace add src\\Tools\\Tools.dproj --config .drag-lint-workspace.json\n```\n\nadds Tools.dproj to the config; `drag-lint workspace status` then lists it.",
-    "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+    "example": "```text\ndrag-lint workspace add src\\Tools\\Tools.dproj --config .drag-lint-workspace.json\nAdded project \"C:\\...\\Tools.dproj\" to workspace config: C:\\...\\.drag-lint-workspace.json\n```\n\nadds the project to the config; `drag-lint workspace status` then lists it. The config file must already exist (a missing one gives `ERROR: workspace config not found: <path>` and exit 2); `{}` is enough to start with, and the first add fills in `name`, `shared_db` and `projects`.",
+    "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents (`ERROR: .drag-lint-workspace.json not found. Use --config <path> or run from a workspace root.` and exit 2 when there is none)."
   },
   "wikiPage": "workspace-add",
   "surfaces": [

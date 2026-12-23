@@ -10,7 +10,7 @@
   "help": {
     "what": "Fix with drag-lint applies a lint finding's own deterministic fix in the editor: in VS Code through the light bulb (`Fix: <rule>`, fix all of one rule in the file, fix all fixable in the file), the right-click menu or `source.fixAll.drag-lint` on save; in RAD Studio through drag-lint > Code Quality > Fix with drag-lint (finding at cursor) or the editor context menu.",
     "when": "Use it when a finding has a fix and you want drag-lint to apply it instead of editing by hand; riskier fixers stay manual-only and are not part of fix-all.",
-    "example": "In VS Code put the caret on a finding, open the light bulb and choose `Fix: unused-variable`, or run `drag-lint: fix all fixable in file` from the command palette. In RAD Studio put the caret on the finding and choose drag-lint > Code Quality > Fix with drag-lint (finding at cursor); the change is made in the open editor buffer.",
+    "example": "In VS Code put the caret on a finding, open the light bulb and choose `Fix: unused-local` (the title is `Fix: <rule id>`), or run `drag-lint: fix all fixable in file` from the command palette. In RAD Studio put the caret on the finding and choose drag-lint > Code Quality > Fix with drag-lint (finding at cursor); the change is made in the open editor buffer.",
     "more": ["The same fixers run from the command line as `drag-lint lint --fix --apply`; the editor commands use the language server (LSP code actions) behind the scenes."]
   },
   "wikiPage": "v152-vsfix",

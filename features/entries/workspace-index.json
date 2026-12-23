@@ -10,8 +10,8 @@
   "help": {
     "what": "`drag-lint workspace index` indexes every project registered in the `.drag-lint-workspace.json` workspace config in one pass, into the shared index.",
     "when": "Use it to build or refresh all indexes of a multi-project workspace at once, after a pull or when a new project was added with `workspace add`.",
-    "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\n```\n\nindexes each registered project in turn and prints the progress per project; check the result with `drag-lint workspace status`.",
-    "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+    "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\nWorkspace: <name>\nSharedDB:  <path of the shared index>\nProjects:  1\n\n[C:\\...\\drag-lint.dproj]\n\"<drag-lint.exe>\" index --project \"C:\\...\\drag-lint.dproj\" --db \"<shared index>\"\n```\n\nprints that header, then for each registered project its name and the index command it runs (followed by that command's own output); a failing project prints `WARNING: index returned exit code N for: <project>`. Check the result with `drag-lint workspace status`. (Header and command line are from the code; the index run itself was not started here.)",
+    "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents."
   },
   "wikiPage": "workspace-index",
   "surfaces": [

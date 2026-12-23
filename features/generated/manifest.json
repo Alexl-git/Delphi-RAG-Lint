@@ -2090,7 +2090,7 @@
       "help": {
         "what": "`drag-lint verify-index --project <x.dproj> --db <copy.sqlite>` takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree, with the rows. It is read-only and needs a .delphilsp.json.",
         "when": "It is a measurement for the resolver's maintainers and for anyone judging how far to trust the index on their code; use `--dry-run` to see what would be asked before starting DelphiLSP.",
-        "example": "```text\ndrag-lint verify-index --project App.dproj --db _D-RAG\\App.copy.sqlite --sample 200 --seed 1 --json\n```\n\nreports the sample size, the number of mismatches and each mismatching row; the same seed gives the same sample.",
+        "example": "```text\ndrag-lint verify-index --project drag-lint.dproj --db _D-RAG\\drag-lint.copy.sqlite --sample 5 --seed 1 --dry-run --json\n{\"verb\":\"verify-index\",\"db\":\"...\",\"delphiLsp\":\"\",\"config\":\"\",\"sample\":5,\"seed\":1,\"counts\":{\"match\":0,\"mismatch\":0,\"empty\":0,\"error\":0,\"skipped\":0},\"rate\":0.0,\"rows\":[{\"outcome\":\"sampled\",\"refId\":16554702,\"file\":\"...DRagLint.Report.Health.pas\",\"line\":737,\"col\":10,\"name\":\"Reason\",\"kind\":\"member-access\",\"dl\":{\"qname\":\"DRagLint.Report.Health.THealthPairEnds.Reason\",...},\"lsp\":[],\"detail\":\"\"},...\n```\n\nWith --dry-run it lists the sampled references (each row `outcome: sampled`) and asks DelphiLSP nothing. A real run reports the sample size, the counts (match, mismatch, empty, error, skipped) and each mismatching row; the same seed gives the same sample. The non-dry run was not run here.",
         "flags": "--sample N and --seed fix the sample; --delphi-lsp-config names the .delphilsp.json; --delphi-lsp and --delphi-lsp-bits locate the server; --timeout-ms and --warmup-ms bound the waits; --dry-run lists the sample and starts nothing; --trace writes a log; --json prints the result."
       },
       "wikiPage": "verify-index",
@@ -4736,7 +4736,7 @@
       "help": {
         "what": "`drag-lint wiki --term \"<phrase>\"` looks up the `dl:wiki` concept topics a team has written into its own doc comments and routes a human phrase to the code that implements it. `--list` prints every topic and `--check` resolves every `SeeCode` entry and reports drift.",
         "when": "Use it when you have a phrase from a conversation or a ticket, such as the scheduler, and want the symbol behind it without knowing what it is called in code.",
-        "example": "```text\ndrag-lint wiki --term \"scheduler\" --db _D-RAG\\App.sqlite\ndrag-lint wiki --list --db _D-RAG\\App.sqlite\ndrag-lint wiki --check --db _D-RAG\\App.sqlite\n```\n\nThe first prints the topics that match the phrase and the symbols they name; the second lists all topics; the third reports any block that points at code that has moved.",
+        "example": "```text\ndrag-lint wiki --list --db _D-RAG\\App.sqlite\n0 topic(s).\ndrag-lint wiki --check --db _D-RAG\\App.sqlite\n0 topic(s) checked, 0 problem(s).\ndrag-lint wiki --term \"scheduler\" --db _D-RAG\\App.sqlite\nNo wiki topic matches \"scheduler\". 0 topic(s) were searched.\nNothing in the resolved index set carries a dl:wiki block yet -- see docs\\wiki\\Wiki-Blocks-Authoring.md.\n```\n\n(The outputs above are from an index without any dl:wiki block.) With blocks in the source the first prints every topic, the second reports any block that points at code that has moved, the third prints the topics that match the phrase and the symbols they name.",
         "flags": "--term is the phrase to route; --list prints every topic; --check validates the SeeCode entries; --db names the index; --json for tools."
       },
       "wikiPage": "wiki",
@@ -5187,7 +5187,7 @@
       "help": {
         "what": "The `index-possibly-out-of-range` rule of `drag-lint lint` warns when an array is accessed with an index that no dominating guard bounds on both sides. It understands another collection's bound, parallel arrays, index lists and index parameters, and with `--db` a constant array of another unit. Its manual-only autofix inserts an `InRange` check that raises EArgumentOutOfRangeException.",
         "when": "Use it on code that indexes arrays with a computed or passed-in value, before a range-check build or a crash report points at it.",
-        "example": "```text\ndrag-lint lint Grid.pas --db _D-RAG\\App.sqlite --rule index-possibly-out-of-range\n```\n\nreports `A[i]` with the line number when `i` is not tested against both `Low(A)` and `High(A)` on the way there.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule index-possibly-out-of-range\nsrc\\analysis\\DRagLint.Analysis.Flow.Lattices.pas:<line>:<col>  [warning] index-possibly-out-of-range: Loop counter 'Idx' runs to AVars.Count - 1 here and reaches AMust[Idx] at line 2043 bounded only by AVars.Count - 1, which is not proven to lie within AMust's range -- check it before the access; ERangeError is only the last resort (...)\n```\n\nnames the index, the bound it is only checked against, and the access it reaches (176 findings on DL's own source).",
         "flags": "--rule runs just this rule; --db lets it see constant arrays declared in other units; --fix --fix-rule index-possibly-out-of-range shows the InRange edit, --apply writes it; --json for tools."
       },
       "wikiPage": "index-possibly-out-of-range",
@@ -5525,7 +5525,7 @@
       "help": {
         "what": "Fixes to five commands in 1.51.1: `drag-lint lint-all --rule a,b` now runs only the named rules and a DB copy stays on the copy; `drag-lint rules --rule <id>` prints one rule; `drag-lint info` prints versions; `drag-lint index` prints a parse-errors count; and a resolve-only run warns when it has no library.",
         "when": "Read it when a `lint-all --rule` run is slow or touches other databases, when `rules` or `info` does not print what you expect, or when you look for the parse-error count of an index run.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check,threadvar-managed --json\ndrag-lint rules --rule threadvar-managed --json\ndrag-lint info --db _D-RAG\\App.sqlite\n```\n\nThe first runs just those two rules; the second prints that rule's description; the third prints the index and engine versions.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dictionary-get-without-check,threadvar-managed --json\ndrag-lint rules --rule threadvar-managed --json\n{\"rules\":[{\"id\":\"threadvar-managed\",\"category\":\"bug-patterns\",\"title\":\"threadvar of a managed type is never finalized\",\"default_severity\":\"warning\",\"default_enabled\":true,...\ndrag-lint info --db _D-RAG\\App.sqlite\ndrag-lint 2.3.0  (built 2026-12-22 18:55:00)\n...\nindex: <db>  verdict: files-changed\n```\n\nThe first runs just those two rules (on DL's own source: 0 dictionary-get-without-check, 1 threadvar-managed in DRagLint.Index.DataFlowExc.pas); the second prints that rule's description; the third prints the engine version, grammar and capability lines and a verdict for the index.",
         "flags": "lint-all: --rule takes a comma list. rules: --json, --category, --standard, --rule, --rules-dir, --target-compiler, --project. info: --db, --json. index: --db and --library-db name the index and library; --exclude / --include-only narrow the files."
       },
       "wikiPage": "v1511-cli-fixes",
@@ -6702,7 +6702,7 @@
       "help": {
         "what": "Rules of `drag-lint lint` and `lint-all` for credentials: `credential-in-url-or-header` (a URL literal with user and password, a Basic authorization header), `credential-exposure` (a credential value that reaches a log, an exception text or a file) and the FireDAC macro-text sinks of `taint-sql-injection`.",
         "when": "Use them to find passwords, keys and tokens written in source or leaked to logs and error messages, and input that reaches FireDAC macro text, which query parameters cannot protect.",
-        "example": "```text\ndrag-lint lint MyUnit.pas --rule credential-in-url-or-header\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule credential-exposure,credential-in-url-or-header,taint-sql-injection\n```\n\nThe first reports `Url := 'ftp://admin:pw@host/'` at its line.",
+        "example": "```text\ndrag-lint lint Sample.pas --rule credential-in-url-or-header\nSample.pas:<line>:10  [warning] credential-in-url-or-header: Credential written in the source (CWE-798) -- a URL that carries user:password@ or a literal Authorization header value; read it from configuration or a secret store and add it at run time.\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule credential-exposure,credential-in-url-or-header,taint-sql-injection\n```\n\nThe first reports `Url := 'ftp://admin:pw@host/'` at its line. `taint-sql-injection` needs the index; on DL's own source it printed 6 findings such as `Tainted data reaches Text from ParamStr (call) via ParseArgs -> RunCommand -> DoSql (2 hops, ...) -- CWE-89 SQL injection`.",
         "flags": "--rule picks rules; --db is needed for the taint rule and for flows across routines; --disable mutes one; --json for tools."
       },
       "wikiPage": "v200-credential-rules",
@@ -6887,7 +6887,7 @@
       "help": {
         "what": "Five `drag-lint lint` rules for crypto and web code: `weak-hash` (MD4, MD5 or SHA-1 anywhere; opt-in), `seeded-csprng`, `crypto-key-too-short`, `predictable-cipher-iv` and `web-route-any-method` (a route that accepts every HTTP method, also a WebBroker action item in a .dfm without MethodType).",
         "when": "Use them before a security review or an audit: a random generator seeded with a constant, DSA or DH keys below 2048 bits, an IV taken from Random or from the key, a web route that answers GET and POST alike.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint MyCrypto.pas --enable weak-hash\n```\n\nThe second line turns on the opt-in hash rule for one unit.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable weak-hash\nsrc\\analysis\\DRagLint.Analysis.PurityStage.pas:<line>:12  [warning] weak-hash: MD4 / MD5 / SHA-1 hash (CWE-328) -- collisions are practical, so a signature, token or integrity check built on it can be forged; use SHA-256 or better (THashSHA2). OFF by default: review it, a plain checksum or cache key is fine.\n```\n\nThe second line turns on the opt-in hash rule (13 findings on DL's own source); the first four rules are on by default.",
         "flags": "--rule picks rules; --enable switches on `weak-hash`; --db names the index (key sizes held in a const are resolved through it); --disable mutes one; --json for tools."
       },
       "wikiPage": "v170-sonar-crypto",
@@ -7599,7 +7599,7 @@
       "help": {
         "what": "Four project-wide `drag-lint lint-all` rules on data modules, all on by default: `datamodule-too-large` (more than 25 datasets or 300 components), `datamodule-component-unused`, `datamodule-ui-unit-in-uses` and `dataset-shared-by-unrelated-forms`.",
         "when": "Use them when a data module has grown into the dumping ground of an application, or when a data module should be usable from a service or test and a UI unit in its uses clause stops that.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-too-large\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-component-unused,datamodule-ui-unit-in-uses\n```\n\nThe first prints, for instance, `TdmMain: 103 datasets, 1712 components`; fix it by splitting the module or review it with a `dl:ok` marker.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-too-large\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-component-unused,datamodule-ui-unit-in-uses\n```\n\nThe first prints a finding of the form `Data module TdmMain holds 103 datasets (more than 25), 1712 components (more than 300) -- one module every screen depends on; split it by the forms that use its datasets together ...` (info severity; the limits are 25 datasets, 300 components, 60 naming units); fix it by splitting the module or review it with a `dl:ok` marker. DL has no data modules, so these runs print `0 finding(s)` and the quoted text is the format string in the code.",
         "flags": "--db is required (the rules read the whole project); --rule picks rules; --disable mutes one; --json and --output for reports."
       },
       "wikiPage": "datamodule-rules",
@@ -8435,7 +8435,7 @@
       "help": {
         "what": "`drag-lint lint --rule debug-display-placeholder` (a warning, off by default) reports a `[DebuggerDisplay('...')]` placeholder that names a member the type does not have, and `member-could-be-private` now reads attributes from the index instead of the source line.",
         "when": "Use it when a debugger tooltip shows an error or an empty value: a typo in the placeholder (`{Nmae}`) is the usual cause.",
-        "example": "```text\ndrag-lint lint Person.pas --rule debug-display-placeholder --db _D-RAG\\App.sqlite\n```\n\nreports `[DebuggerDisplay('Nmae={Nmae}')]` on a class that has no member Nmae.",
+        "example": "```text\ndrag-lint lint Sample.pas --db _D-RAG\\App.sqlite --rule debug-display-placeholder\nSample.pas:<line>:4  [warning] debug-display-placeholder: Debugger display placeholder {Nmae} names no member of TPerson or its ancestors -- the debugger shows the placeholder, not a value\n```\n\nreports `[DebuggerDisplay('Nmae={Nmae}')]` on a class that has no member Nmae. The unit has to be in the index (a unit outside every index runs the file-local rules only).",
         "flags": "--rule picks the rule (and enables it); --db supplies the index that holds the type's members and attributes; --json for tools."
       },
       "wikiPage": "v152-attrrules",
@@ -8488,7 +8488,7 @@
       "help": {
         "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The first three report by default; the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
         "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
-        "example": "```text\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --enable consecutive-declaration-section --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe second merges the sections and keeps the edit only if the project builds.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is on by default (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
         "flags": "--rule picks rules; --enable switches on `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
       },
       "wikiPage": "v167-rc-f3",
@@ -8839,7 +8839,7 @@
       "help": {
         "what": "Four `drag-lint lint` rules that are on by default since 1.52: `form-object-without-field`, `foreign-form-control-access`, `dataset-edit-without-post` and `datamodule-form-global`. A shipped exempt-class list keeps third-party sub-objects the designer creates without a field from being reported, and you can add classes for your project.",
         "when": "Read it when one of these findings now shows up without `--enable`, or when you need to silence a form object class for your project.",
-        "example": "```text\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite\ndrag-lint rules --rule form-object-without-field --json\n```\n\nThe second prints the rule's severity and default state. Put the class name in the `form_object_without_field` exempt list of the lint configuration to silence it for one project.",
+        "example": "```text\ndrag-lint rules --rule form-object-without-field --json\n{\"rules\":[{\"id\":\"form-object-without-field\",\"category\":\"bug-patterns\",\"title\":\"An object of the form file has no field in the form class -- ...\",\"default_severity\":\"hint\",\"default_enabled\":true,...\n```\n\nprints the rule's severity (`default_severity`) and default state (`default_enabled`). Put the class name in the `form_object_without_field` exempt list of the lint configuration to silence it for one project. `drag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite` runs every rule that is on by default.",
         "flags": "--rule picks one rule; --disable mutes it; --db names the index; `rules` takes --json, --category, --standard, --rule, --project."
       },
       "wikiPage": "rule-defaults-152",
@@ -10190,7 +10190,7 @@
       "help": {
         "what": "`drag-lint lint <unit.pas> --db <project index>` on one unit now asks the index per name for the own-unit tier of `unused-public-symbol` instead of loading every reference, which cut a one-file lint of a large unit from 20.5 s to 9.1 s on an index of 712k references.",
         "when": "Read it when a one-unit lint feels slow on a big project index, or to see what the unused-public-symbol stage costs.",
-        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Export.pas --db _D-RAG\\drag-lint.sqlite\n```\n\nruns all default-on rules on that unit; the lint's timing line shows the time spent per stage.",
+        "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Export.pas --db _D-RAG\\drag-lint.sqlite\n```\n\nruns all default-on rules on that unit: 11 findings in about 20 s on a loaded machine here, ending with `11 finding(s)`. Set DRAGLINT_PROFILE=1 to get stage figures such as `taint: sinks 28, keys 44, rows read 5632, ..., exc 669 ms, 7210 ms` on stderr; without it no timing line is printed.",
         "flags": "--db names the project index (the speed-up applies when it is given); --rule restricts the run to rules you care about; --no-budget lifts the per-rule time cap when measuring."
       },
       "wikiPage": "one-file-lint-speed",
@@ -10294,7 +10294,7 @@
       "help": {
         "what": "`drag-lint lint-all --db <index>` now reads each index row once in its project phase (the rules that look across units), where it used to query per routine or per symbol. The environment variable `DRAGLINT_PROFILE` prints a timing line for each of the v151 lanes, and a `--library-db` is never mistaken for a sibling project.",
         "when": "Read it when lint-all on a large project takes much longer than the per-file scan suggests, or when you want to read the v151 rows of the DRAGLINT_PROFILE output.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\n```\n\nSet DRAGLINT_PROFILE=1 in the environment first to get the per-lane timing lines; the project phase is the stage that grew with the number of routine bodies before this change.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\n```\n\nSet DRAGLINT_PROFILE=1 in the environment first to get a `LINT PROFILE -- lint-all <db>` block on stderr with one line per stage, for example `enumerate+scope files  0.6871 s` and, per project-phase stage (`-> project-rules ...`, `-> taint ...`, `-> schema ...`, `-> duplicate-code ...`), its time; the project phase is the stage that grew with the number of routine bodies before this change.",
         "flags": "--db names the project index; --library-db names the platform library (it is never linted as a sibling project); --no-budget lifts the per-rule time cap when you measure."
       },
       "wikiPage": "lint-all-project-phase-speed",
@@ -12475,7 +12475,7 @@
       "help": {
         "what": "Two opt-in `drag-lint lint` rules that read declared types from the index: `implicit-ansi-string-conversion` (a string variable silently converted to an ANSI string type, CWE-176) and `inconsistent-lock-protection` (a field written under a lock in one method but without it in another, CWE-362 and CWE-667).",
         "when": "Use the first when you port to Unicode or exchange text with legacy code and want to see the lossy conversions; use the second when a field is guarded in some places and not others.",
-        "example": "```text\ndrag-lint lint Export.pas --db _D-RAG\\App.sqlite --enable implicit-ansi-string-conversion --rule implicit-ansi-string-conversion\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable inconsistent-lock-protection --rule inconsistent-lock-protection\n```\n\nEach finding names the variable or field and the place it is used unprotected.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable inconsistent-lock-protection --rule inconsistent-lock-protection\nsrc\\lsp\\DRagLint.LSP.Proxy.Merge.pas:<line>:3  [warning] inconsistent-lock-protection: Field FPublishPending is written under a lock in TProxyMergeEngine.MergeDiagnostics but without one here, in TProxyMergeEngine.FinishServerFrame: another thread can see a half-done update or lose this write; ...\n```\n\nEach finding names the field, the routine where it is written under a lock and the place it is used unprotected (2 on DL's own source). `implicit-ansi-string-conversion` is the other opt-in rule of this entry; the same single-unit form is `drag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable inconsistent-lock-protection --rule inconsistent-lock-protection`.",
         "flags": "--db is required; --enable switches the rule on; --rule limits the run; --json for tools."
       },
       "wikiPage": "v169-rch1-rules",
@@ -13410,7 +13410,7 @@
       "help": {
         "what": "The `noreturn-contract` rule of `drag-lint lint` uses the stored noreturn fact of the index: it warns on code after a call that never returns and on a routine that never returns but is not declared noreturn, and it follows dcc64's W1080 for a routine that falls off its end. It leaves to the compiler what W1080, E2037 and E2211 already cover.",
         "when": "Use it when code sits after a Halt, a raise-only helper or an ExitProcess-style call, or when you add `noreturn` annotations and want the callers checked.",
-        "example": "```text\ndrag-lint lint Main.pas --db _D-RAG\\App.sqlite --rule noreturn-contract\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule noreturn-contract\n```\n\nThe finding names the never-returning call and the unreachable statement after it.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule noreturn-contract\nsrc\\charts\\DRagLint.Charts.AskVerb.pas:<line>:11  [hint] noreturn-contract: Routine \"TAskRun.Stop\" never returns (every path ends in raise, Halt, Abort or a call to a noreturn routine) but is not declared noreturn; add the noreturn directive to its declaration\n```\n\nThe finding names the routine that never returns and says to declare it noreturn (10 on DL's own source).",
         "flags": "--db is required because the noreturn facts are in the index; --rule keeps the run to this rule; --json for tools."
       },
       "wikiPage": "v156-noreturn-contract",
@@ -13898,7 +13898,7 @@
       "help": {
         "what": "The `weak-tls-version` rule of `drag-lint lint` (on by default, a security rule) reports a weak protocol constant used as a TLS version: SSL 2, SSL 3, TLS 1.0 or TLS 1.1. A weak protocol held in a variable is not seen.",
         "when": "Use it before a security review or an audit that demands TLS 1.2 or later; code written years ago often still selects `sslvTLSv1`.",
-        "example": "```text\ndrag-lint lint Client.pas --rule weak-tls-version\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule weak-tls-version\n```\n\nThe finding names the constant and the line; the cure is a TLS 1.2 or 1.3 constant.",
+        "example": "```text\ndrag-lint lint Sample2.pas --rule weak-tls-version\nSample2.pas:<line>:3  [warning] weak-tls-version: Protocol older than TLS 1.2 enabled (SSLv2 / SSLv3 / TLS 1.0 / TLS 1.1): allow TLS 1.2 and newer only\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule weak-tls-version\n```\n\nThe finding names the protocol family that is enabled (for `Ssl.SSLOptions.Method := sslvSSLv3` it is reported at that assignment); the cure is a TLS 1.2 or 1.3 constant.",
         "flags": "--rule keeps the run to this rule; --disable mutes it; --db names the index for lint-all; --json for tools."
       },
       "wikiPage": "sonar-security-rules",
@@ -14573,7 +14573,7 @@
       "help": {
         "what": "Six `drag-lint lint` rules for repeated, impossible and misleading expressions: `duplicate-logical-operand`, `contradictory-condition`, `boolean-comparison-precedence`, `function-name-reads-itself`, `warnings-off-not-restored` and `homoglyph-identifier` (look-alike letters in identifiers).",
         "when": "Use them in review of conditions that read correctly but are not: `A and A`, `(x > 5) and (x < 3)`, `a = b and c` where precedence changes the meaning, a function that reads its own name by mistake.",
-        "example": "```text\ndrag-lint lint Rules.pas --rule contradictory-condition\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule duplicate-logical-operand\n```\n\nThe first reports a condition that can never be true, for example two comparisons of the same variable that exclude each other.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule contradictory-condition,duplicate-logical-operand\nsrc\\diagnostics\\DRagLint.Diagnostics.ExprChecks.pas:<line>:54  [warning] contradictory-condition: 'v<=1e-300' contradicts an earlier condition on 'v' in the same and chain: the chain is always False\n```\n\nreports a condition that can never be true, for example two comparisons of the same variable that exclude each other.",
         "flags": "--rule picks rules; --disable mutes one; --db for lint-all; --json for tools."
       },
       "wikiPage": "v154-expr-rules",
@@ -14674,9 +14674,9 @@
       "summary": "Eight rules: a managed Result read too early, one variable in two var parameters, nested routine addresses, overlays, parameters, constant returns",
       "intro": "Read this to see what each of the eight rules reports, when it stays silent, and which four you have to turn on.",
       "help": {
-        "what": "Eight `drag-lint lint` rules about results, parameters and addresses: `managed-result-read-first`, `same-variable-two-var-params`, `address-of-nested-routine` and `var-param-never-written` (on), and the opt-in `absolute-overlay`, `constant-return`, `redundant-field-init` and `value-param-assigned`.",
+        "what": "Eight `drag-lint lint` rules about results, parameters and addresses: `managed-result-read-first`, `same-variable-two-var-params`, `address-of-nested-routine`, `var-param-never-written` and `redundant-field-init` (on), and the opt-in `absolute-overlay`, `constant-return` and `value-param-assigned`.",
         "when": "Use them for the subtle flow mistakes: a string Result read before it is assigned, one variable passed twice as var parameters, the address of a nested routine that outlives its frame.",
-        "example": "```text\ndrag-lint lint Calc.pas --db _D-RAG\\App.sqlite --rule managed-result-read-first\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable constant-return,redundant-field-init\n```\n\nThe second line turns on two of the four opt-in rules for the whole project.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable constant-return --rule constant-return,redundant-field-init\nsrc\\cli\\DRagLint.CLI.pas:<line>:10  [hint] constant-return: ReportStrip returns 0 at each of its 2 places: a branch does not do what it says, or the function needs no result\nsrc\\analysis\\DRagLint.Analysis.Cfg.pas:<line>:3  [hint] redundant-field-init: WithDepth of a new object is already 0: the constructor need not set it\n```\n\n`constant-return` is opt-in and runs because it is named; `redundant-field-init` is on by default (2 constant-return and 13 redundant-field-init hints on DL's own source).",
         "flags": "--rule picks rules; --enable switches on an opt-in one; --disable mutes one; --db is needed where a rule reads types of other units; --json for tools."
       },
       "wikiPage": "v154-flow-rules",
@@ -14779,7 +14779,7 @@
       "help": {
         "what": "Three `drag-lint lint` rules for ownership: `container-items-leak` (on) reports new objects put in a container that does not own them, and the opt-in `fresh-instance-as-argument` and `class-passed-as-interface` report a new instance passed to a routine that only reads it and a class instance passed as an interface.",
         "when": "Use them when you hunt a leak that the leak tool traces to a list: objects added to a plain TList or to a TObjectList created with OwnsObjects = False and then dropped.",
-        "example": "```text\ndrag-lint lint Loader.pas --db _D-RAG\\App.sqlite --rule container-items-leak\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable fresh-instance-as-argument,class-passed-as-interface\n```\n\nThe second line adds the two opt-in rules for the whole project.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable fresh-instance-as-argument,class-passed-as-interface\nsrc\\ai\\DRagLint.Ai.Verbs.pas:<line>:34  [warning] class-passed-as-interface: TAiWinCredentialStore.Create is created in the argument of the const interface parameter \"pStore\" of RunAiCredential: the call takes no reference, so the object leaks, or is freed early when the calle...\n```\n\nThe line adds the two opt-in rules for the whole project (6 `class-passed-as-interface` findings on DL's own source).",
         "flags": "--db is needed for classes declared in other units; --rule picks rules; --enable adds the opt-in ones; --disable mutes one; --json for tools."
       },
       "wikiPage": "v156-mem-rules",
@@ -20010,7 +20010,7 @@
       "help": {
         "what": "Two `drag-lint lint` rules for SQL text in code: `sql-param-mismatch` warns when `ParamByName` names a parameter the SQL does not have, or a SQL parameter is never set, and `query-in-loop` hints at a query that runs once per loop iteration.",
         "when": "Use them on database code before release: a parameter-name typo only fails when that path runs, and a query inside a row loop is the classic N+1 slowdown.",
-        "example": "```text\ndrag-lint lint Orders.pas --db _D-RAG\\App.sqlite --rule sql-param-mismatch\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule query-in-loop\n```\n\nThe first reports each `ParamByName('X')` with no `:X` in the SQL text the query holds.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule query-in-loop\nsrc\\cli\\DRagLint.CLI.Export.pas:<line>:23  [hint] query-in-loop: FileIdQ.Open runs a query per iteration of this loop -- read or write the rows as one set\n```\n\n`query-in-loop` names the query and says it runs once per iteration (125 hints on DL's own source). `sql-param-mismatch` (`drag-lint lint Orders.pas --db _D-RAG\\App.sqlite --rule sql-param-mismatch`) reports each `ParamByName('X')` with no `:X` in the SQL text the query holds; it printed 0 findings on DL's own source.",
         "flags": "--db names the index the rules use to follow the SQL text; --rule picks rules; --disable mutes one; --json for tools."
       },
       "wikiPage": "v154-sql-rules",
@@ -20216,7 +20216,7 @@
       "help": {
         "what": "Four object-model `drag-lint lint` / `lint-all` rules: `ambiguous-unit-reference` (a name two used units both declare), `assignment-narrows` (a wide integer assigned to a narrow one), `abstract-method-not-overridden` (an open abstract method reached by an instance) and `handler-type-never-raised` (an `except on` handler for an exception that nothing raises). They read the project index.",
         "when": "Use them in review of units that use many other units: the first finds the unit-order-dependent name, the second silent truncation, the third a call that will raise EAbstractError, the fourth dead error handling.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule ambiguous-unit-reference\ndrag-lint lint Totals.pas --db _D-RAG\\App.sqlite --rule assignment-narrows\n```\n\nThe first lists each name that two units of one uses clause both declare, so the later unit silently wins.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule ambiguous-unit-reference\nsrc\\charts\\DRagLint.Charts.Adapter.Text.pas:<line>:63  [warning] ambiguous-unit-reference: LeadingSpaces is declared by draglint.charts.reportheader and by draglint.charts.docinsight, both used here; the last unit in the uses list (...) wins. Reo...\n```\n\nlists each name that two units of one uses clause both declare, so the later unit silently wins (12 on DL's own source).",
         "flags": "--db is required for all four; --rule picks rules; --disable mutes one; --json for tools."
       },
       "wikiPage": "v156-oo-a-rules",
@@ -20565,7 +20565,7 @@
       "help": {
         "what": "Four `drag-lint lint` rules for class and literal hygiene: `field-could-be-local`, `repeated-string-literal` (a string typed five or more times; opt-in), `dunitx-attribute-hygiene` and `variant-in-loop`.",
         "when": "Use them when you tidy a class or a test unit: a private field that is only ever used within one routine should be a local, the same literal typed five times should be a constant, a DUnitX fixture with a wrong attribute never runs.",
-        "example": "```text\ndrag-lint lint Orders.pas --db _D-RAG\\App.sqlite --rule field-could-be-local\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule repeated-string-literal\n```\n\nThe second names a rule that is off by default, so it runs only because --rule asks for it.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule field-could-be-local,repeated-string-literal\nsrc\\charts\\DRagLint.Charts.Trace.Walk.pas:<line>:5  [hint] field-could-be-local: Private field TRoutineWalk.FAllTok is only used inside ReadLineInfo and written before it is read -- it could be a local variable\nsrc\\ai\\DRagLint.Ai.Credentials.pas:<line>:19  [hint] repeated-string-literal: The text 'drag-lint' is typed 19 times in the project -- declare it once as a constant\n```\n\n`repeated-string-literal` is off by default and runs here only because --rule names it (505 hints on DL's own source).",
         "flags": "--rule picks rules; --db supplies the index for the field rule; --disable mutes one; --json for tools."
       },
       "wikiPage": "v156-oob-rules",
@@ -21492,7 +21492,7 @@
       "help": {
         "what": "`drag-lint lint-all --rule lock-order-inversion` reports two places that take the same two locks in opposite order, directly or through a called routine, so two threads can deadlock. The rule reads the project index, so it sees both places even in different units. It is on by default.",
         "when": "Use it when a threaded program hangs with no exception and no log, or before you add a second lock to a class.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule lock-order-inversion\n```\n\nprints one finding naming both places and the two locks; the usual cure is one fixed order for the pair.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule lock-order-inversion\nlint-all: 0 finding(s) -- 0 error(s), 0 warning(s), 0 info, 0 hint -- 909 file(s) scanned -- report: ...\n```\n\nprints one finding naming both places and the two locks when two routines take the same pair of locks in opposite order; the usual cure is one fixed order for the pair. DL's own source has none, so no finding text was captured.",
         "flags": "--db is required (a single-file lint cannot see the second place); --rule keeps the run to this rule; --disable mutes it; --json for tools."
       },
       "wikiPage": "v156-lock-order-rule",
@@ -21615,7 +21615,7 @@
       "help": {
         "what": "Three `drag-lint lint` rules that read the index: `field-object-overwritten` (on; an object lost because its field is given another one, CWE-401), and the opt-in `guarded-variable-reassigned` and `local-time-as-instant` (times stored, sent or measured with the local clock).",
         "when": "Use the first two for a leak that the tools trace to an assignment, and the third for time stamps that jump when the clocks change.",
-        "example": "```text\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --rule field-object-overwritten\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable guarded-variable-reassigned,local-time-as-instant\n```\n\nThe second line adds the two opt-in rules to the run.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable local-time-as-instant --rule local-time-as-instant\nsrc\\cli\\DRagLint.CLI.Bookmarks.pas:<line>:5  [hint] local-time-as-instant: The local time is sent in JSON without its zone; one local hour repeats when daylight saving ends. Use a UTC clock such as TDateTime.NowUTC\n```\n\n`local-time-as-instant` and `guarded-variable-reassigned` are the opt-in rules of this entry; `field-object-overwritten` is on by default (single-unit form: `drag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable guarded-variable-reassigned,local-time-as-instant`).",
         "flags": "--db is required; --rule limits the run; --enable switches on the opt-in rules; --disable mutes one; --json for tools."
       },
       "wikiPage": "v200-lost-object-and-local-time-rules",
@@ -22014,9 +22014,9 @@
       "summary": "metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients",
       "intro": "Two SonarQube gaps closed: the duplication percentage Sonar shows per project, and server-side request forgery through the Indy and System.Net HTTP clients.",
       "help": {
-        "what": "`drag-lint metrics --db <index> --duplication` adds the duplicated-lines percentage that SonarQube shows per project (for example `duplication: 3.6% of 827796 line(s) in 668 file(s)`). The opt-in rule `taint-ssrf` (CWE-918) of `drag-lint lint-all` flags a tainted URL that reaches an Indy or System.Net HTTP client.",
+        "what": "`drag-lint metrics --db <index> --duplication` adds the duplicated-lines percentage that SonarQube shows per project. The opt-in rule `taint-ssrf` (CWE-918) of `drag-lint lint-all` flags a tainted URL that reaches an Indy or System.Net HTTP client.",
         "when": "Use the duplication figure when you need the same number a Sonar dashboard would show, and `taint-ssrf` on code that fetches URLs from user input.",
-        "example": "```text\ndrag-lint metrics --db _D-RAG\\App.sqlite --duplication\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-ssrf\n```\n\nThe first prints the duplicated-lines line shown above; the second lists each path from a source to an HTTP request.",
+        "example": "```text\ndrag-lint metrics --db _D-RAG\\App.sqlite --duplication\ntotal: 909 unit(s), 1184 class(es) of which 45 interface(s), 23800 routine(s); ...\nduplication: 0.3% of 813553 line(s) in 907 file(s): 2813 duplicated line(s) in 51 block(s) over 58 file(s) (min 150 tokens)\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-ssrf\n```\n\nThe first prints the duplicated-lines line shown above; the second lists each path from a source to an HTTP request. On DL's own source the second printed one finding, `taint-ssrf: Tainted data reaches Create through exception EChartsIndex: raised in ResolveMemberSelection ..., caught in Emit ... -- CWE-918` (an exception path, not an HTTP request: a likely false positive).",
         "flags": "metrics: --db, --duplication, --level, --in, --top, --save, --trend, --halstead, --json. lint-all: --db and --rule taint-ssrf (the rule is opt-in; naming it runs it)."
       },
       "wikiPage": "v169-sonar-3",
@@ -22622,7 +22622,7 @@
       "help": {
         "what": "Eight `drag-lint lint` rules for number code that compiles and gives a wrong answer: `overflow-test-after-arithmetic`, `float-loop-counter`, `math-argument-out-of-domain` (`Ln(0)`, `Sqrt(-1)`), `nan-comparison`, `abs-of-smallest-integer`, `xor-used-as-power`, `random-constant-range` and `fillchar-args-swapped`.",
         "when": "Use them in review of hash, bucket, loop and maths code: an overflow check that can never fire, a loop on 0.1 steps that makes one pass too many, a hash bucket with a negative index.",
-        "example": "```text\ndrag-lint lint Hash.pas --rule overflow-test-after-arithmetic\n```\n\nreports `if A + B < A then Overflow` because the test runs after the sum it checks; `if A > High(A) - B then Overflow` is the silent, correct form.",
+        "example": "```text\ndrag-lint lint Sample.pas --rule overflow-test-after-arithmetic\nSample.pas:<line>:6  [warning] overflow-test-after-arithmetic: The test comes after the arithmetic: in a build with overflow checks on, A + B raises EIntOverflow before the comparison runs. Test the operands first, or switch the checks off around it with {$Q-} (CW...\n```\n\nreports `if A + B < A then Overflow` because the test runs after the sum it checks, which already raises under overflow checks; testing the operands first (`if A > High(A) - B then Overflow`) is the form that works.",
         "flags": "--rule picks rules; --disable mutes one; --db names the index for rules that need declared types; --fix --fix-rule fillchar-args-swapped with --apply swaps the arguments; --json for tools."
       },
       "wikiPage": "v210-number-rules",
@@ -22842,7 +22842,7 @@
       "help": {
         "what": "The `parameter-type-too-wide` rule of `drag-lint lint-all` is on by default as a warning: a class-typed parameter whose routine uses only members an ancestor declares should take the ancestor type. Its autofix re-proves the finding, retypes the parameter and its declarations through the compile gate, and skips library code, overrides, virtual and interface methods, published handlers and routines taken as method pointers.",
         "when": "Use it when you want routines to ask for the narrowest type they need, so more callers can use them, and you want the change proven by a build instead of trusted.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings such as `only members of TMid are used -- declare it TMid`; the second retypes one unit and keeps the change only if the build passes.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule parameter-type-too-wide\nsrc\\storage\\DRagLint.Storage.SQLite.pas:<line>:1  [warning] parameter-type-too-wide: Parameter AConn of DRagLint.Storage.SQLite.RollFileBatch is declared TFDConnection but only members of TFDCustomConnection are used -- declare it TFDCustomConnection so callers are not tied to the wid...\n1 finding(s)\ndrag-lint lint Tree.pas --db _D-RAG\\App.sqlite --rule parameter-type-too-wide --fix --fix-rule parameter-type-too-wide --apply --project App.dproj --compile-gate\n```\n\nThe first lists findings that name the parameter, the declared type and the wider type that is enough; the second retypes one unit and keeps the change only if the build passes (the second line was not run here).",
         "flags": "--rule picks the rule; --fix --fix-rule parameter-type-too-wide proposes the retyping; --apply writes it; --project names the project to build; --compile-gate requires the build to pass; --db names the index."
       },
       "wikiPage": "v152-ptw",
@@ -22986,9 +22986,9 @@
       "summary": "A v151/v152 rule slower than rule_time_budget_ms (2000 ms) on a file is skipped there with one rule-skipped-budget note; index warns near the parse limit",
       "intro": "Read this when a lint run shows a rule-skipped-budget note, when you want to change or turn off the per-rule time budget, or when index warns that a unit is near the parse limit.",
       "help": {
-        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
+        "what": "Each rule of `drag-lint lint` and `lint-all` has a time budget (`rule_time_budget_ms`, 2000 ms) on a file; a slower rule is skipped on that file and one `rule-skipped-budget` note names it and the time it took. At the end of a lint-all run one `rule budget: N skip(s) on M file(s): <rule> (K files)` line sums the skips. `drag-lint index` warns when a unit nears the parse limit. `--no-budget` turns the budget off for one run.",
         "when": "Read it when a lint run prints a rule-skipped-budget note, when you want to change or disable the budget, or when index warns about a unit near the parse limit.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring; without the flag a note such as `[rule-skipped-budget] writeln-in-gui-app (2140 ms) exceeded the per-rule time budget of 2000 ms` marks the skipped pair.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --no-budget\n```\n\nruns every rule on every file however long it takes, the right mode for measuring. Without the flag a slow rule on a slow machine produces a note of the form `<rule> (<ms> ms) exceeded the per-rule time budget of 2000 ms on this file and was skipped for it; raise rule_time_budget_ms in the lint config (0 = off) or run with --no-budget to get its findings`. (A normal lint-all of DL's own 909 units printed no such note; the text is the format string in the code.)",
         "flags": "--no-budget (lint, lint-all) switches the budget off for the run; the limit itself is `rule_time_budget_ms` in the lint configuration; index: --max-file-kb sets the file-size ceiling that decides whether a unit is parsed."
       },
       "wikiPage": "rule-time-budget",
@@ -23116,7 +23116,7 @@
       "help": {
         "what": "Two opt-in `drag-lint lint` rules for plain-text secrets: `secret-value-in-config-file` (a value whose key name says password, token or API key, in an .ini, .json or .dproj file) and `secret-read-not-decrypted` (source that reads such a value and uses it without decrypting).",
         "when": "Use them to audit the configuration files a program reads: passwords and tokens stored as plain text, and the code that trusts them as they are.",
-        "example": "```text\ndrag-lint lint settings.ini --enable secret-value-in-config-file\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule secret-read-not-decrypted\n```\n\nThe first lints one configuration file; the second needs the index to follow the read to its use.",
+        "example": "```text\ndrag-lint lint settings.ini --enable secret-value-in-config-file\nsettings.ini:<line>:1  [warning] secret-value-in-config-file: Plain-text value for the secret-named key \"Password\" in a configuration file (CWE-798): anyone who can read the file or the repository has it -- store it encrypted (DPAPI / ...\nsettings.ini:<line>:1  [warning] secret-value-in-config-file: Plain-text value for the secret-named key \"ApiKey\" in a configuration file (CWE-798): ...\n2 finding(s)\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule secret-read-not-decrypted\n```\n\nThe first lints one configuration file (an .ini with `Password=` and `ApiKey=` keys); the second needs the index to follow the read to its use (not run here).",
         "flags": "--enable switches an opt-in rule on; --rule limits the run to it; --db is required for the source rule; --json for tools."
       },
       "wikiPage": "v210-secret-files",
@@ -24159,7 +24159,7 @@
       "help": {
         "what": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts. `sql-select-star` and `processmessages-in-handler` are now on; `boolean-flag-parameter`, `data-clump`, `default-parameter` and `method-order` are off; `routine-nesting-depth` and `duplicate-code` report fewer findings. `drag-lint rules --json` and `drag-lint explain <rule>` print each measured reason.",
         "when": "Read it when a rule appears or disappears from your report after an upgrade, or when you want to know why a rule ships on or off.",
-        "example": "```text\ndrag-lint rules --rule method-order --json\ndrag-lint explain method-order\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
+        "example": "```text\ndrag-lint rules --rule method-order --json\n{\"rules\":[{\"id\":\"method-order\",\"category\":\"structure\",\"title\":\"Method bodies are not in the order of the class declaration\",\"default_severity\":\"hint\",\"default_enabled\":false,\"default_reason\":\"OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, ...\ndrag-lint explain method-order\nRule:           method-order  [structure, builtin]\nMeaning:        Method bodies are not in the order of the class declaration\nDefault:        OFF, severity hint\nDefault why:    OFF since 1.68 (DEFAULTS168): 123 findings in 108 files on DL, ...\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
         "flags": "`rules`: --json, --category, --standard, --rule, --rules-dir, --target-compiler, --project. `explain`: --json, --format, --rules-dir. Thresholds live in the `thresholds` object of the lint configuration (`routine-nesting-depth`, `duplicate-code`)."
       },
       "wikiPage": "rule-defaults-168",
@@ -24901,7 +24901,7 @@
       "help": {
         "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
         "when": "Use them for mechanical modernisation: `Free; X := nil` to `FreeAndNil(X)`, `Result :=` instead of assigning the function name, `A[High(A)]` for the last element.",
-        "example": "```text\ndrag-lint lint Legacy.pas --enable free-then-nil-to-freeandnil --rule free-then-nil-to-freeandnil\ndrag-lint lint --in Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule free-then-nil-to-freeandnil --apply --project App.dproj\n```\n\nThe first lists the sites; the second rewrites them and keeps the change only if the project still compiles.",
+        "example": "```text\ndrag-lint lint Sample2.pas --rule free-then-nil-to-freeandnil\nSample2.pas:<line>:3  [hint] free-then-nil-to-freeandnil: X.Free followed by X := nil is FreeAndNil(X). Note: FreeAndNil sets X to nil BEFORE the destructor runs.\ndrag-lint lint --in Sample2.pas --fix --fix-rule free-then-nil-to-freeandnil\nFile: Sample2.pas\n  replace lines 22..23 -> \"  FreeAndNil(X);\"\n[risky] one or more fixes are behaviour-changing -- review before --apply.\nautofix: ... -- pass --apply to write\n```\n\nThe rule is on by default. The fix preview above writes nothing; with `--apply --db _D-RAG\\App.sqlite --project App.dproj` the unit is rewritten and the change is kept only if the project still compiles (that step was not run here).",
         "flags": "--rule picks rules and --enable switches on an opt-in one; --fix --fix-rule names the fixer; --apply writes; --project names the project the compile gate builds; --db names the index."
       },
       "wikiPage": "v167-rc-f1",
@@ -27146,7 +27146,7 @@
       "help": {
         "what": "Three opt-in taint rules of `drag-lint lint-all`, built on the interprocedural taint engine: `taint-format-string` (CWE-134), `taint-open-redirect` (CWE-601) and `taint-regex-injection` (CWE-1333). A catalogued source such as edit text, a request field or an environment variable that reaches the format argument of Format/CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
         "when": "Use them on code that handles outside input: the format string, the redirect and the regular expression are three places where a value from outside becomes an instruction.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-format-string,taint-open-redirect,taint-regex-injection\n```\n\nreports, for example, `S := Format(Edit1.Text, [N])` with the path from the edit control to the call.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-format-string,taint-open-redirect,taint-regex-injection\nsrc\\refactor\\DRagLint.Refactor.CompileGate.pas:<line>:24  [info] taint-format-string: Tainted data reaches Format from TRegistry.ReadString (call) via TStudioEnv.ReadRegistryRoot -> TStudioEnv.TryRoot -> TStudioEnv.Root -> TStudioEnv.RsvarsBat -> BuildEnvBat -> ApplyGated -> RunGate -> ...\n```\n\nreports the source (here a registry read), the call path to the sink and the sink; the three rules are opt-in and run because --rule names them.",
         "flags": "--db is required (the taint paths cross routines and units); --rule picks (and enables) the rules; --json for tools."
       },
       "wikiPage": "v167-rc-g5",
@@ -27715,8 +27715,8 @@
       "help": {
         "what": "Three text-hygiene rules of `drag-lint lint` that need no index: `superfluous-semicolon` (an empty statement), `tab-character` (opt-in) and `trailing-whitespace`. Each has an autofix that `lint --fix` routes through the compile gate: remove the semicolon, expand each TAB to the next tab stop, trim trailing blanks.",
         "when": "Use them to normalise a unit before a commit or a review so diffs show only real changes.",
-        "example": "```text\ndrag-lint lint Report.pas --enable superfluous-semicolon,tab-character,trailing-whitespace\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\nThe second expands the tabs of the unit and keeps the result only if the project compiles.",
-        "flags": "--enable switches on `tab-character` and the others for the run; --fix --fix-rule names the fixer; --apply writes; --project and --db give the compile gate what it needs."
+        "example": "```text\ndrag-lint lint Sample.pas --enable tab-character --rule superfluous-semicolon,tab-character\nSample.pas:<line>:2  [hint] superfluous-semicolon: Superfluous semicolon: this ';' is an empty statement -- remove it\nSample.pas:<line>:1  [hint] tab-character: TAB character in the source -- expand it to spaces (tab width 8)\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\n`superfluous-semicolon` and `trailing-whitespace` are on by default; `--enable tab-character` switches the opt-in tab rule on. The second line expands the tabs of the unit and keeps the result only if the project compiles (not run here).",
+        "flags": "--enable tab-character switches on the opt-in tab rule for the run (the other two rules are already on); --fix --fix-rule names the fixer; --apply writes; --project and --db give the compile gate what it needs."
       },
       "wikiPage": "v167-rc-f2",
       "surfaces": [
@@ -28309,9 +28309,9 @@
       "summary": "A project lint-all leaves findings in vendored and library code out, says how many and why, and never hides your own shared units",
       "intro": "Read this to see which files lint-all treats as third-party, how to declare the exceptions, and how to show the skipped findings.",
       "help": {
-        "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report, says how many it left out and why, and never hides your own shared units. `--lint-third-party` shows the skipped findings.",
+        "what": "A project `drag-lint lint-all --db <index>` leaves findings in vendored and library code out of its report and counts them: the text report carries a summary line, and a `--json` report ends with a `third-party-skipped` note row. It never hides your own shared units. `--lint-third-party` shows the skipped findings.",
         "when": "Read it when a lint-all report has fewer findings than a whole-folder lint would, or when you want to see the findings in vendor code that the filter skipped.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\ndrag-lint lint-all --db _D-RAG\\App.sqlite --lint-third-party\n```\n\nThe first ends with a line naming how many third-party findings were left out; the second includes them.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\ndrag-lint lint-all --db _D-RAG\\App.sqlite --lint-third-party\n```\n\nThe first leaves vendor findings out and says how many (a summary line in the text report, the `third-party-skipped` row in --json); the second includes them. DL's own tree keeps its vendored sources (third_party\\) under the project roots, so a run on it filters nothing; the summary wording was not captured here.",
         "flags": "--lint-third-party includes the vendor findings; --db names the project index (the filter is based on where each file sits relative to the project); --project adds the project file that defines the roots."
       },
       "wikiPage": "v154-own-filter",
@@ -29342,7 +29342,7 @@
       "help": {
         "what": "The `unit-used-by-no-unit` rule of `drag-lint lint-all` warns, on by default, about a unit that only the .dpr lists and nothing reaches (a form counts when it is opened). `unit-not-in-dpr` covers the compile closure minus library roots, and `lint-all --project` reports shared-folder units missing from the project files.",
         "when": "Use it to find dead units that still sit in the project file and slow the build, and to find units that compile through a search path but are named in no project.",
-        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --project App.dproj --rule unit-used-by-no-unit,unit-not-in-dpr\n```\n\nprints, for example, `Unit \"UDeadUnit\" is listed only by App.dpr: no other unit uses it` at the unit's first line.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --project App.dproj --rule unit-used-by-no-unit,unit-not-in-dpr\n```\n\nFor a unit that only the .dpr lists, a finding at the unit's first line reads `Unit \"UDeadUnit\" is listed only by App.dpr: no other unit uses it, the program code never names it, and it does not register itself (no initialization section, no container registration). It is compiled in but unreachable -- remove it from the project, or wire it in.` (a form gets a similar text about opening it by class name). DL's own project has no such unit: the run printed `0 finding(s)`, so the message text above is the format string in the code, not a captured finding.",
         "flags": "--db and --project are both needed so the rule sees the .dpr and the closure; --rule picks the rules; --disable mutes one; --json for tools."
       },
       "wikiPage": "v152-proj2",
@@ -30004,7 +30004,7 @@
       "help": {
         "what": "A `dl:wiki` block is a few lines inside a DocInsight `<remarks>` comment that give a concept your team's own name and point to the code: `drag-lint wiki --term \"<phrase>\"` reads these blocks to route a human phrase to the symbol that implements it. This page describes the block's format; `drag-lint wiki --check` resolves every `SeeCode` entry and reports drift.",
         "when": "Write one when the code uses a word nobody would guess from the symbol names (the scheduler, the pipe protocol) and you want a search by that word to find the right class.",
-        "example": "```pascal\n/// <summary>Streams pending row deltas into the target memtable.</summary>\n/// <remarks>\n/// dl:wiki delta streaming\n/// </remarks>\nprocedure ApplyDelta;\n```\n\nafter an index run, `drag-lint wiki --term \"delta streaming\" --db _D-RAG\\App.sqlite` returns this routine; follow the block format in the wiki page for the optional fields.",
+        "example": "```pascal\n/// <summary>Streams pending row deltas into the target memtable.</summary>\n/// <remarks>\n/// dl:wiki delta streaming\n/// </remarks>\nprocedure ApplyDelta;\n```\n\nafter an index run, `drag-lint wiki --term \"delta streaming\" --db _D-RAG\\App.sqlite` returns this routine (an index with no block answers `No wiki topic matches ... Nothing in the resolved index set carries a dl:wiki block yet`); follow the block format in the wiki page for the optional fields.",
         "flags": "`wiki --term` routes a phrase; --list prints every topic; --check resolves every SeeCode entry and reports drift; --db names the index; --json for tools."
       },
       "wikiPage": "Wiki-Blocks-Authoring",
@@ -30724,8 +30724,8 @@
       "help": {
         "what": "`--verify-edits` on `drag-lint rename --apply` and `drag-lint lint --fix --apply` shows the new texts to DelphiLSP first: it checks the changed units and the units that depend on them in memory, and a new compile error stops the write with its file and line. Errors that were already there do not stop it.",
         "when": "Use it before you let a rename or a lint fix write into a project and want a compile check without a full build.",
-        "example": "```text\ndrag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --db _D-RAG\\App.sqlite --project App.dproj --apply --verify-edits\n```\n\nIf the new name breaks a caller, nothing is written and the output names the file and line of the new error.",
-        "flags": "--verify-edits turns the check on; --verify-strict also stops on warnings; --max-dependants caps how many dependants are checked; --timeout-ms bounds the wait for DelphiLSP; --delphi-lsp-config and --delphi-lsp locate the .delphilsp.json and the server; --trace writes a log."
+        "example": "```text\ndrag-lint rename --kind symbol --name Orders.TOrder.Post --to Submit --db _D-RAG\\App.sqlite --project App.dproj --apply --verify-edits\n```\n\nIf the new name breaks a caller, nothing is written, the exit code is 1 and the output names the file and line of the new error. (The rename was not run here; the exit codes are from `drag-lint --help`.)",
+        "flags": "--verify-edits turns the check on; --verify-strict also refuses to write when the new texts cannot be verified (no .delphilsp.json, no answer from DelphiLSP): nothing is written and the exit code is 2 (without it an unverifiable edit is said and written); --max-dependants caps how many dependants are checked (default 40); --timeout-ms bounds the wait for DelphiLSP; --delphi-lsp-config and --delphi-lsp locate the .delphilsp.json and the server; --trace writes a log."
       },
       "wikiPage": "verify-before-write",
       "surfaces": [
@@ -31741,7 +31741,7 @@
       "help": {
         "what": "`drag-lint extract-method --apply` and `drag-lint create-enum-helper --apply` build the project before and after they write, so a refactoring that does not compile is refused or rolled back. The project is `--project`, else the one a database at `<dir>\\_D-RAG\\<base>.sqlite` belongs to, else the nearest .dproj above the unit that names it; with no project the run is REFUSED, and so is a baseline that does not build (dirty-baseline).",
         "when": "Read it when extract-method or create-enum-helper stops with REFUSED (no-project) or (dirty-baseline), or when you want to know which project they build.",
-        "example": "```text\ndrag-lint extract-method --in src\\Orders.pas --from-line 120 --to-line 140 --name CalcTotal --apply\n```\n\nprints `--apply writes through the compile gate of App.dproj (the project that names Orders.pas)`, builds before and after, and keeps the edit only if both builds pass.",
+        "example": "```text\ndrag-lint extract-method --in src\\cli\\DRagLint.CLI.Export.pas --from-line 521 --to-line 522 --name AddHeader --db _D-RAG\\App.sqlite\nFile: C:\\Projects\\Delphi-RAG-lint\\src\\cli\\DRagLint.CLI.Export.pas\n  insert after line 520:             AddHeader(Sb);\n  delete lines 521..522\n  insert after line 412: procedure AddHeader(Sb: TStringBuilder);\n  ...\nDry run: extract \"AddHeader\". Pass --apply to write.\ndrag-lint extract-method --in src\\Orders.pas --from-line 120 --to-line 140 --name CalcTotal --apply\n```\n\nWithout --apply the run is the plan above (a selection that is not whole statements prints `REFUSED: selection must be whole statements`). With --apply it first prints `extract-method: note: --apply writes through the compile gate of App.dproj (the project that names Orders.pas; --no-compile-gate writes unbuilt)`, builds before and after, and keeps the edit only if both builds pass. The --apply line and its note were not run here (the note text is the format string in the code).",
         "flags": "--apply writes (without it the run is a plan); --project names the project to build when it cannot be found; --no-compile-gate writes without building, which is unsafe and says so in the output."
       },
       "wikiPage": "fixer-compile-gate",
@@ -32016,7 +32016,7 @@
       "help": {
         "what": "Fix with drag-lint applies a lint finding's own deterministic fix in the editor: in VS Code through the light bulb (`Fix: <rule>`, fix all of one rule in the file, fix all fixable in the file), the right-click menu or `source.fixAll.drag-lint` on save; in RAD Studio through drag-lint > Code Quality > Fix with drag-lint (finding at cursor) or the editor context menu.",
         "when": "Use it when a finding has a fix and you want drag-lint to apply it instead of editing by hand; riskier fixers stay manual-only and are not part of fix-all.",
-        "example": "In VS Code put the caret on a finding, open the light bulb and choose `Fix: unused-variable`, or run `drag-lint: fix all fixable in file` from the command palette. In RAD Studio put the caret on the finding and choose drag-lint > Code Quality > Fix with drag-lint (finding at cursor); the change is made in the open editor buffer.",
+        "example": "In VS Code put the caret on a finding, open the light bulb and choose `Fix: unused-local` (the title is `Fix: <rule id>`), or run `drag-lint: fix all fixable in file` from the command palette. In RAD Studio put the caret on the finding and choose drag-lint > Code Quality > Fix with drag-lint (finding at cursor); the change is made in the open editor buffer.",
         "more": ["The same fixers run from the command line as `drag-lint lint --fix --apply`; the editor commands use the language server (LSP code actions) behind the scenes."]
       },
       "wikiPage": "v152-vsfix",
@@ -35676,7 +35676,7 @@
       "help": {
         "what": "`drag-lint cycles --fix --hub-surface` writes recipe R3 for a circular unit group that is a star around one hub form: it moves the hub's surface so the cycle breaks, building the project before and after, rolling back byte for byte if the result does not compile, then re-indexing and verifying. Since 1.52 R3 is the default wherever it breaks the group.",
         "when": "Use it when `drag-lint cycles` reports a group of units that all use one main form and each other, and you want the fix applied with the same safety as the planner's fix rather than by hand.",
-        "example": "```text\ndrag-lint cycles --db _D-RAG\\App.sqlite --plan --project App.dproj\ndrag-lint cycles --db _D-RAG\\App.sqlite --fix --hub-surface --project App.dproj --cycle 1 --apply\n```\n\nThe first shows what the plan would do for each group; the second applies recipe R3 to cycle 1 through the compile gate.",
+        "example": "```text\ndrag-lint cycles --db _D-RAG\\App.sqlite --plan --project App.dproj\n# Cycle refactoring playbook\n\nGenerated by `drag-lint cycles --plan`. Each cycle below is a mechanical procedure ...\n## Cycle 1: draglint.query.callers <-> draglint.storage.sqlite\n\nStatus: **implementation-only** (legal in Delphi, low impact ...)\ndrag-lint cycles --db _D-RAG\\App.sqlite --fix --hub-surface --project App.dproj --cycle 1 --apply\n```\n\nThe first prints the plan for each cycle group (files, why it cycles, the edits); the second applies recipe R3 to cycle 1 through the compile gate (not run here).",
         "flags": "--db and --project name the index and the .dproj; --cycle N picks the group; --hub-surface asks for R3 by name and --no-hub-surface restores the planner; --apply writes (the default is a preview); --no-backup, --no-reindex and --no-compile switch safety steps off; --rsvars and --build-timeout steer the build; --format json for tools."
       },
       "wikiPage": "Circular-Uses-Report-cycles-fix-plan",
@@ -38165,7 +38165,7 @@
       "summary": "Ranks indexed symbols by fan-in -- how many places reference them",
       "intro": "Read this before refactoring a heavily used symbol: top ranks indexed symbols by fan-in, meaning how many places reference them, so you see the most depended-upon ones first.",
       "help": {
-        "what": "`drag-lint > Code Quality > Top Symbols (fan-in)...` in the IDE, or `drag-lint top --db <index>` on the command line, lists the symbols that the most other places reference, ranked by that fan-in count. It reads the index; no source is parsed.",
+        "what": "`drag-lint > Code Quality > Top Symbols (fan-in)...` in the IDE, or `drag-lint top --db <index>` on the command line, lists the names that the most references in the index use, ranked by that fan-in count; a name shared by several symbols counts them together, and built-in names such as Result or Integer rank high. It reads the index; no source is parsed.",
         "when": "Use it before a refactoring or a rename to see which symbols everything leans on, and so where a change costs the most. It is also a quick way to meet an unfamiliar code base: the top rows are its vocabulary.",
         "example": "```text\ndrag-lint top --db _D-RAG\\App.sqlite --by fanin --limit 5\nfan-in  name                    kind        sample qualified name\n 53508  Result                  method      DRagLint.FieldRepo.FbDdl.TDdlParser.Result\n 25856  Integer\n 25483  []\n 23081  string\n 20617  Exit\n5 row(s) (fan-in = how many references in the index use this name; ambiguous if multiple symbols share it)\n```\n\nranks NAMES by how many references use them, highest first; built-in names such as Result, Integer and Exit rank high, and a name shared by several symbols counts them together. In the IDE choose drag-lint > Code Quality > Top Symbols (fan-in)... to get the same list in a window.",
         "flags": "--db names the index (required). --by fanin is the ranking (the default). --limit N keeps the first N rows. --json prints rows for scripts."
@@ -39957,7 +39957,7 @@
       "help": {
         "what": "`drag-lint verify-edit <unit.pas>` asks DelphiLSP for the compile errors of the unit and of every unit that depends on it and writes nothing. `--buffer <file>` checks a text before it is written, and `--stdin` answers many requests with one warm DelphiLSP. It says plainly what it could not check. It needs the project's .delphilsp.json.",
         "when": "Use it after an edit, by hand or by an AI agent, and before a build: the answer arrives in seconds and the verdict has an exit code a script can read.",
-        "example": "```text\ndrag-lint verify-edit src\\Orders.pas --project App.dproj --db _D-RAG\\App.sqlite\ndrag-lint verify-edit src\\Orders.pas --buffer edited.txt --json\n```\n\nExit 0 means no errors in what was checked, 1 errors, 2 not checked, 3 incomplete; the second form checks a proposed text without touching the file.",
+        "example": "```text\ndrag-lint verify-edit src\\cli\\DRagLint.CLI.Export.pas --project drag-lint.dproj --db _D-RAG\\drag-lint.sqlite\nverify-edit: OK for what was checked -- 0 error(s); checked DRagLint.CLI.Export.pas and 3 of 3 dependant(s) found; the index knows of no unresolved name match in other units; DelphiLSP start 172 ms, unit 4125 ms, dependants 4203 ms\nscope: DelphiLSP's error check of the units listed as checked, one project and one configuration; not a build: ...\ndrag-lint verify-edit src\\Orders.pas --buffer edited.txt --json\n```\n\nExit 0 means no errors in what was checked, 1 errors, 2 not checked, 3 incomplete; the second form checks a proposed text without touching the file (not run here).",
         "flags": "--buffer and --stdin choose what is checked; --project and --delphi-lsp-config say how DelphiLSP is configured; --db finds the dependants; --max-dependants (default 40) and --timeout-ms bound the work; --delphi-lsp and --delphi-lsp-bits select the server; --json or --format json give the verdict, errors, checked and notChecked lists."
       },
       "wikiPage": "verify-edit",
@@ -41996,8 +41996,8 @@
       "help": {
         "what": "`drag-lint workspace add <projfile>` registers a project file in the `.drag-lint-workspace.json` workspace config, so the multi-project commands `workspace index` and `workspace status` know about it.",
         "when": "Use it when a new project joins a multi-project workspace and you want its index built and reported together with the others.",
-        "example": "```text\ndrag-lint workspace add src\\Tools\\Tools.dproj --config .drag-lint-workspace.json\n```\n\nadds Tools.dproj to the config; `drag-lint workspace status` then lists it.",
-        "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+        "example": "```text\ndrag-lint workspace add src\\Tools\\Tools.dproj --config .drag-lint-workspace.json\nAdded project \"C:\\...\\Tools.dproj\" to workspace config: C:\\...\\.drag-lint-workspace.json\n```\n\nadds the project to the config; `drag-lint workspace status` then lists it. The config file must already exist (a missing one gives `ERROR: workspace config not found: <path>` and exit 2); `{}` is enough to start with, and the first add fills in `name`, `shared_db` and `projects`.",
+        "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents (`ERROR: .drag-lint-workspace.json not found. Use --config <path> or run from a workspace root.` and exit 2 when there is none)."
       },
       "wikiPage": "workspace-add",
       "surfaces": [
@@ -42047,8 +42047,8 @@
       "help": {
         "what": "`drag-lint workspace index` indexes every project registered in the `.drag-lint-workspace.json` workspace config in one pass, into the shared index.",
         "when": "Use it to build or refresh all indexes of a multi-project workspace at once, after a pull or when a new project was added with `workspace add`.",
-        "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\n```\n\nindexes each registered project in turn and prints the progress per project; check the result with `drag-lint workspace status`.",
-        "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+        "example": "```text\ndrag-lint workspace index --config .drag-lint-workspace.json\nWorkspace: <name>\nSharedDB:  <path of the shared index>\nProjects:  1\n\n[C:\\...\\drag-lint.dproj]\n\"<drag-lint.exe>\" index --project \"C:\\...\\drag-lint.dproj\" --db \"<shared index>\"\n```\n\nprints that header, then for each registered project its name and the index command it runs (followed by that command's own output); a failing project prints `WARNING: index returned exit code N for: <project>`. Check the result with `drag-lint workspace status`. (Header and command line are from the code; the index run itself was not started here.)",
+        "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents."
       },
       "wikiPage": "workspace-index",
       "surfaces": [
@@ -42099,8 +42099,8 @@
       "help": {
         "what": "`drag-lint workspace status` reports the status of every project registered in the `.drag-lint-workspace.json` workspace config: for each project, how many of its files are in the shared index.",
         "when": "Use it to see at a glance whether a workspace is indexed: a project with 0 files is not indexed yet and needs `drag-lint workspace index`.",
-        "example": "```text\ndrag-lint workspace status --config .drag-lint-workspace.json\n```\n\nprints one line per registered project with its file count.",
-        "flags": "--config names the workspace config file (without it the default .drag-lint-workspace.json is used)."
+        "example": "```text\ndrag-lint workspace status --config .drag-lint-workspace.json\nWorkspace:\nConfig:    C:\\...\\ws.json\nSharedDB:  C:\\...\\.drag-lint-workspace.sqlite\nProjects:  1\n\n(shared DB ... -- run \"workspace index\" first)\n  C:\\Projects\\Delphi-RAG-lint\\src\\cli\\drag-lint.dproj  [scan_dir=False]\n```\n\nprints the header and, once the shared index exists, one `<project>  N file(s)` line per registered project; until `workspace index` has run it lists the projects with a hint to run `workspace index` first instead.",
+        "flags": "--config names the workspace config file, which must exist; without it the command looks for .drag-lint-workspace.json in the current folder and its parents."
       },
       "wikiPage": "workspace-status",
       "surfaces": [

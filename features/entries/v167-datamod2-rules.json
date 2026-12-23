@@ -10,7 +10,7 @@
   "help": {
     "what": "Four project-wide `drag-lint lint-all` rules on data modules, all on by default: `datamodule-too-large` (more than 25 datasets or 300 components), `datamodule-component-unused`, `datamodule-ui-unit-in-uses` and `dataset-shared-by-unrelated-forms`.",
     "when": "Use them when a data module has grown into the dumping ground of an application, or when a data module should be usable from a service or test and a UI unit in its uses clause stops that.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-too-large\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-component-unused,datamodule-ui-unit-in-uses\n```\n\nThe first prints, for instance, `TdmMain: 103 datasets, 1712 components`; fix it by splitting the module or review it with a `dl:ok` marker.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-too-large\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-component-unused,datamodule-ui-unit-in-uses\n```\n\nThe first prints a finding of the form `Data module TdmMain holds 103 datasets (more than 25), 1712 components (more than 300) -- one module every screen depends on; split it by the forms that use its datasets together ...` (info severity; the limits are 25 datasets, 300 components, 60 naming units); fix it by splitting the module or review it with a `dl:ok` marker. DL has no data modules, so these runs print `0 finding(s)` and the quoted text is the format string in the code.",
     "flags": "--db is required (the rules read the whole project); --rule picks rules; --disable mutes one; --json and --output for reports."
   },
   "wikiPage": "datamodule-rules",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint wiki --term \"<phrase>\"` looks up the `dl:wiki` concept topics a team has written into its own doc comments and routes a human phrase to the code that implements it. `--list` prints every topic and `--check` resolves every `SeeCode` entry and reports drift.",
     "when": "Use it when you have a phrase from a conversation or a ticket, such as the scheduler, and want the symbol behind it without knowing what it is called in code.",
-    "example": "```text\ndrag-lint wiki --term \"scheduler\" --db _D-RAG\\App.sqlite\ndrag-lint wiki --list --db _D-RAG\\App.sqlite\ndrag-lint wiki --check --db _D-RAG\\App.sqlite\n```\n\nThe first prints the topics that match the phrase and the symbols they name; the second lists all topics; the third reports any block that points at code that has moved.",
+    "example": "```text\ndrag-lint wiki --list --db _D-RAG\\App.sqlite\n0 topic(s).\ndrag-lint wiki --check --db _D-RAG\\App.sqlite\n0 topic(s) checked, 0 problem(s).\ndrag-lint wiki --term \"scheduler\" --db _D-RAG\\App.sqlite\nNo wiki topic matches \"scheduler\". 0 topic(s) were searched.\nNothing in the resolved index set carries a dl:wiki block yet -- see docs\\wiki\\Wiki-Blocks-Authoring.md.\n```\n\n(The outputs above are from an index without any dl:wiki block.) With blocks in the source the first prints every topic, the second reports any block that points at code that has moved, the third prints the topics that match the phrase and the symbols they name.",
     "flags": "--term is the phrase to route; --list prints every topic; --check validates the SeeCode entries; --db names the index; --json for tools."
   },
   "wikiPage": "wiki",

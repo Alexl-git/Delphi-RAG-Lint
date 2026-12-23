@@ -8,9 +8,9 @@
   "summary": "Eight rules: a managed Result read too early, one variable in two var parameters, nested routine addresses, overlays, parameters, constant returns",
   "intro": "Read this to see what each of the eight rules reports, when it stays silent, and which four you have to turn on.",
   "help": {
-    "what": "Eight `drag-lint lint` rules about results, parameters and addresses: `managed-result-read-first`, `same-variable-two-var-params`, `address-of-nested-routine` and `var-param-never-written` (on), and the opt-in `absolute-overlay`, `constant-return`, `redundant-field-init` and `value-param-assigned`.",
+    "what": "Eight `drag-lint lint` rules about results, parameters and addresses: `managed-result-read-first`, `same-variable-two-var-params`, `address-of-nested-routine`, `var-param-never-written` and `redundant-field-init` (on), and the opt-in `absolute-overlay`, `constant-return` and `value-param-assigned`.",
     "when": "Use them for the subtle flow mistakes: a string Result read before it is assigned, one variable passed twice as var parameters, the address of a nested routine that outlives its frame.",
-    "example": "```text\ndrag-lint lint Calc.pas --db _D-RAG\\App.sqlite --rule managed-result-read-first\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable constant-return,redundant-field-init\n```\n\nThe second line turns on two of the four opt-in rules for the whole project.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable constant-return --rule constant-return,redundant-field-init\nsrc\\cli\\DRagLint.CLI.pas:<line>:10  [hint] constant-return: ReportStrip returns 0 at each of its 2 places: a branch does not do what it says, or the function needs no result\nsrc\\analysis\\DRagLint.Analysis.Cfg.pas:<line>:3  [hint] redundant-field-init: WithDepth of a new object is already 0: the constructor need not set it\n```\n\n`constant-return` is opt-in and runs because it is named; `redundant-field-init` is on by default (2 constant-return and 13 redundant-field-init hints on DL's own source).",
     "flags": "--rule picks rules; --enable switches on an opt-in one; --disable mutes one; --db is needed where a rule reads types of other units; --json for tools."
   },
   "wikiPage": "v154-flow-rules",

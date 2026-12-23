@@ -10,7 +10,7 @@
   "help": {
     "what": "Three `drag-lint lint` rules that read the index: `field-object-overwritten` (on; an object lost because its field is given another one, CWE-401), and the opt-in `guarded-variable-reassigned` and `local-time-as-instant` (times stored, sent or measured with the local clock).",
     "when": "Use the first two for a leak that the tools trace to an assignment, and the third for time stamps that jump when the clocks change.",
-    "example": "```text\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --rule field-object-overwritten\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable guarded-variable-reassigned,local-time-as-instant\n```\n\nThe second line adds the two opt-in rules to the run.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable local-time-as-instant --rule local-time-as-instant\nsrc\\cli\\DRagLint.CLI.Bookmarks.pas:<line>:5  [hint] local-time-as-instant: The local time is sent in JSON without its zone; one local hour repeats when daylight saving ends. Use a UTC clock such as TDateTime.NowUTC\n```\n\n`local-time-as-instant` and `guarded-variable-reassigned` are the opt-in rules of this entry; `field-object-overwritten` is on by default (single-unit form: `drag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable guarded-variable-reassigned,local-time-as-instant`).",
     "flags": "--db is required; --rule limits the run; --enable switches on the opt-in rules; --disable mutes one; --json for tools."
   },
   "wikiPage": "v200-lost-object-and-local-time-rules",

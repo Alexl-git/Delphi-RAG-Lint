@@ -10,7 +10,7 @@
   "help": {
     "what": "The `noreturn-contract` rule of `drag-lint lint` uses the stored noreturn fact of the index: it warns on code after a call that never returns and on a routine that never returns but is not declared noreturn, and it follows dcc64's W1080 for a routine that falls off its end. It leaves to the compiler what W1080, E2037 and E2211 already cover.",
     "when": "Use it when code sits after a Halt, a raise-only helper or an ExitProcess-style call, or when you add `noreturn` annotations and want the callers checked.",
-    "example": "```text\ndrag-lint lint Main.pas --db _D-RAG\\App.sqlite --rule noreturn-contract\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule noreturn-contract\n```\n\nThe finding names the never-returning call and the unreachable statement after it.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule noreturn-contract\nsrc\\charts\\DRagLint.Charts.AskVerb.pas:<line>:11  [hint] noreturn-contract: Routine \"TAskRun.Stop\" never returns (every path ends in raise, Halt, Abort or a call to a noreturn routine) but is not declared noreturn; add the noreturn directive to its declaration\n```\n\nThe finding names the routine that never returns and says to declare it noreturn (10 on DL's own source).",
     "flags": "--db is required because the noreturn facts are in the index; --rule keeps the run to this rule; --json for tools."
   },
   "wikiPage": "v156-noreturn-contract",

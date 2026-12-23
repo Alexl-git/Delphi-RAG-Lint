@@ -10,7 +10,7 @@
   "help": {
     "what": "Three `drag-lint lint` rules for ownership: `container-items-leak` (on) reports new objects put in a container that does not own them, and the opt-in `fresh-instance-as-argument` and `class-passed-as-interface` report a new instance passed to a routine that only reads it and a class instance passed as an interface.",
     "when": "Use them when you hunt a leak that the leak tool traces to a list: objects added to a plain TList or to a TObjectList created with OwnsObjects = False and then dropped.",
-    "example": "```text\ndrag-lint lint Loader.pas --db _D-RAG\\App.sqlite --rule container-items-leak\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable fresh-instance-as-argument,class-passed-as-interface\n```\n\nThe second line adds the two opt-in rules for the whole project.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable fresh-instance-as-argument,class-passed-as-interface\nsrc\\ai\\DRagLint.Ai.Verbs.pas:<line>:34  [warning] class-passed-as-interface: TAiWinCredentialStore.Create is created in the argument of the const interface parameter \"pStore\" of RunAiCredential: the call takes no reference, so the object leaks, or is freed early when the calle...\n```\n\nThe line adds the two opt-in rules for the whole project (6 `class-passed-as-interface` findings on DL's own source).",
     "flags": "--db is needed for classes declared in other units; --rule picks rules; --enable adds the opt-in ones; --disable mutes one; --json for tools."
   },
   "wikiPage": "v156-mem-rules",

@@ -10,7 +10,7 @@
   "help": {
     "what": "Three opt-in taint rules of `drag-lint lint-all`, built on the interprocedural taint engine: `taint-format-string` (CWE-134), `taint-open-redirect` (CWE-601) and `taint-regex-injection` (CWE-1333). A catalogued source such as edit text, a request field or an environment variable that reaches the format argument of Format/CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
     "when": "Use them on code that handles outside input: the format string, the redirect and the regular expression are three places where a value from outside becomes an instruction.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-format-string,taint-open-redirect,taint-regex-injection\n```\n\nreports, for example, `S := Format(Edit1.Text, [N])` with the path from the edit control to the call.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-format-string,taint-open-redirect,taint-regex-injection\nsrc\\refactor\\DRagLint.Refactor.CompileGate.pas:<line>:24  [info] taint-format-string: Tainted data reaches Format from TRegistry.ReadString (call) via TStudioEnv.ReadRegistryRoot -> TStudioEnv.TryRoot -> TStudioEnv.Root -> TStudioEnv.RsvarsBat -> BuildEnvBat -> ApplyGated -> RunGate -> ...\n```\n\nreports the source (here a registry read), the call path to the sink and the sink; the three rules are opt-in and run because --rule names them.",
     "flags": "--db is required (the taint paths cross routines and units); --rule picks (and enables) the rules; --json for tools."
   },
   "wikiPage": "v167-rc-g5",

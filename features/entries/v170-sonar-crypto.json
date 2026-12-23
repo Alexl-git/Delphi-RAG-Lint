@@ -10,7 +10,7 @@
   "help": {
     "what": "Five `drag-lint lint` rules for crypto and web code: `weak-hash` (MD4, MD5 or SHA-1 anywhere; opt-in), `seeded-csprng`, `crypto-key-too-short`, `predictable-cipher-iv` and `web-route-any-method` (a route that accepts every HTTP method, also a WebBroker action item in a .dfm without MethodType).",
     "when": "Use them before a security review or an audit: a random generator seeded with a constant, DSA or DH keys below 2048 bits, an IV taken from Random or from the key, a web route that answers GET and POST alike.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint MyCrypto.pas --enable weak-hash\n```\n\nThe second line turns on the opt-in hash rule for one unit.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable weak-hash\nsrc\\analysis\\DRagLint.Analysis.PurityStage.pas:<line>:12  [warning] weak-hash: MD4 / MD5 / SHA-1 hash (CWE-328) -- collisions are practical, so a signature, token or integrity check built on it can be forged; use SHA-256 or better (THashSHA2). OFF by default: review it, a plain checksum or cache key is fine.\n```\n\nThe second line turns on the opt-in hash rule (13 findings on DL's own source); the first four rules are on by default.",
     "flags": "--rule picks rules; --enable switches on `weak-hash`; --db names the index (key sizes held in a const are resolved through it); --disable mutes one; --json for tools."
   },
   "wikiPage": "v170-sonar-crypto",

@@ -10,7 +10,7 @@
   "help": {
     "what": "Four `drag-lint lint` rules that are on by default since 1.52: `form-object-without-field`, `foreign-form-control-access`, `dataset-edit-without-post` and `datamodule-form-global`. A shipped exempt-class list keeps third-party sub-objects the designer creates without a field from being reported, and you can add classes for your project.",
     "when": "Read it when one of these findings now shows up without `--enable`, or when you need to silence a form object class for your project.",
-    "example": "```text\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite\ndrag-lint rules --rule form-object-without-field --json\n```\n\nThe second prints the rule's severity and default state. Put the class name in the `form_object_without_field` exempt list of the lint configuration to silence it for one project.",
+    "example": "```text\ndrag-lint rules --rule form-object-without-field --json\n{\"rules\":[{\"id\":\"form-object-without-field\",\"category\":\"bug-patterns\",\"title\":\"An object of the form file has no field in the form class -- ...\",\"default_severity\":\"hint\",\"default_enabled\":true,...\n```\n\nprints the rule's severity (`default_severity`) and default state (`default_enabled`). Put the class name in the `form_object_without_field` exempt list of the lint configuration to silence it for one project. `drag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite` runs every rule that is on by default.",
     "flags": "--rule picks one rule; --disable mutes it; --db names the index; `rules` takes --json, --category, --standard, --rule, --project."
   },
   "wikiPage": "rule-defaults-152",
