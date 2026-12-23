@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint ambiguous-calls --db <index>` lists the call sites the resolver could not pin to exactly one target: calls that stayed unresolved and calls with more than one candidate. Scope it to one routine with `--qname <Foo.Bar>` or to one file with `--in <file>`; the rows show the call site, the name and the candidates, as text or with `--json`.",
     "when": "Use it when callgraph, find-callees or find-callers seems to be missing an edge and you need to know whether the index gave up on that call. A call listed here is the reason an edge is absent; a call not listed was resolved.",
-    "example": "```text\ndrag-lint ambiguous-calls --in src\\Orders.pas --db _D-RAG\\Shop.sqlite\n```\n\nprints one row per unresolved or ambiguous call in Orders.pas, for example `Orders.pas, line 212  Save  3 candidates: TOrder.Save, TCustomer.Save, TInvoice.Save`; a name with several candidates usually means a receiver whose type the resolver could not determine.",
+    "example": "```text\ndrag-lint ambiguous-calls --in src\\cli\\DRagLint.CLI.Coverage.pas --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints `0 ambiguous call(s) -- fully resolved` when every call in the unit binds to one target. For an unresolved or ambiguous call it prints one row with the candidates; several candidates usually mean a receiver whose type the resolver could not determine.",
     "flags": "`--db PATH` is required and must be the project index (`drag-lint resolve-dbs --project <dproj>` tells you which). `--qname <Foo.Bar>` limits the report to calls made inside one routine, `--in <file>` to one source file; give one of them to keep the output short. `--json` prints rows for scripts."
   },
   "wikiPage": "ambiguous-calls",

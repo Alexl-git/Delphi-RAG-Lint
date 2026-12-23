@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint callgraph --qname <X> --db <index>` prints an N-deep resolved call tree for one symbol: its callers (`--direction callers`) or its callees (`--direction callees`), indented by depth and cut off at a cycle. In the IDE the menu item `drag-lint > Uses & Dependencies > Call Tree (callers or callees, N-deep)...` shows the same tree, always three levels deep.",
     "when": "Use it when you want the transitive callers of a routine (what could break if it changes) or its transitive callees (what it pulls in), more than one level at a time. For one level, `find-callers` or `find-callees` is shorter.",
-    "example": "```text\ndrag-lint callgraph --qname Orders.TOrder.Post --direction callers --depth 3 --db _D-RAG\\Shop.sqlite\n```\n\nprints TOrder.Post, then the routines that call it, then their callers, down to three levels; a routine already on the path is shown once and not expanded again.",
+    "example": "```text\ndrag-lint callgraph --qname DRagLint.CLI.Coverage.RunCoverageVerb --direction callees --depth 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the routine, then what it calls, then their callees, indented by level (`ParseArgs`, `WriteCliError`, `Usage`, `Execute`, and under Execute `ParseCoverageReport`, `MergeReports`, `LoadMetrics`, `MatchCoverage`, ...); a routine already on the path is shown with `(cycle)` and not expanded again. `--direction callers` walks the other way.",
     "flags": "`--qname <X>` is the symbol. `--direction callers|callees` picks the tree. `--depth N` sets the levels (the IDE item uses 3). `--calls-only` follows call edges only. `--db PATH` is required. `--json` or `--format text|json` selects the output."
   },
   "wikiPage": "callgraph",

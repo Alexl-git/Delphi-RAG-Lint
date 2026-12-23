@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint context --task \"<verb> <qname>\" --db <index>` returns a compact bundle for one symbol: its doc comment, the class surface (signatures only), the symbol's own body and a capped list of callers. A task phrase that matches a `dl:wiki` topic alias adds up to two topics as a Wiki section. It is what the MCP tool `get_context_bundle` serves to an AI assistant, so you read a fraction of what the whole file costs.",
     "when": "Use it before editing or explaining a routine: it gives the declaration, the body and who calls it in one call. A qualified name that resolves to nothing exits 1 and says so, which is a quick existence check as well.",
-    "example": "```text\ndrag-lint context --task \"modify Orders.TOrder.Post\" --db _D-RAG\\Shop.sqlite --format md\n```\n\nprints sections `## Doc`, `## Class surface`, `## Impl slice` (the body with line numbers) and `## Callers` (capped), ready to paste into a prompt.",
+    "example": "```text\ndrag-lint context --task \"modify DRagLint.CLI.Coverage.MatchCoverage\" --db src\\cli\\_D-RAG\\drag-lint.sqlite --format md\n```\n\nprints sections such as `## Doc`, `## Class surface`, `## Impl slice` (the body with line numbers) and `## Callers` (capped), ready to paste into a prompt.",
     "flags": "`--task \"<verb> <qname>\"` names the symbol (use the full qualified name; an ambiguous bare name returns nothing). `--format md|json|raw` selects the output. `--no-docs` drops the wiki topics, `--full-surface` includes every member (use it for DFM and component work), `--library-db <lib.sqlite>` adds the platform library, `--db <file.sqlite>` names the index and `--dl-only` limits the run to engine-owned data."
   },
   "wikiPage": "context",

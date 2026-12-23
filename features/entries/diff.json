@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint diff --db <old.sqlite> --db <new.sqlite>` compares two index databases and lists what changed between them: symbols added, removed, or changed in signature. Give the older index first.",
     "when": "Use it to see what a refactoring or a merge did at the symbol level: take an index copy before, reindex after, and diff the two. It answers 'what public surface changed' without reading the source diff.",
-    "example": "```text\ncopy _D-RAG\\Shop.sqlite out\\before.sqlite\ndrag-lint index --project Shop.dproj --db _D-RAG\\Shop.sqlite\ndrag-lint diff --db out\\before.sqlite --db _D-RAG\\Shop.sqlite --json\n```\n\nprints `+ Orders.TOrder.Cancel`, `- Orders.TOrder.Abort` and `~ Orders.TOrder.Post (signature)` as added, removed and changed.",
+    "example": "```text\ncopy _D-RAG\\Shop.sqlite out\\before.sqlite\ndrag-lint index --project Shop.dproj --db _D-RAG\\Shop.sqlite\ndrag-lint diff --db out\\before.sqlite --db _D-RAG\\Shop.sqlite --json\n```\n\ncompares the two indexes; with nothing changed between them it prints `Summary: 0 added, 0 removed, 0 changed`, otherwise one row per added, removed or changed symbol (changed ones with what differs).",
     "flags": "`--db` is given twice, old first and new second. `--json` prints the three lists as JSON for scripts."
   },
   "wikiPage": "diff",

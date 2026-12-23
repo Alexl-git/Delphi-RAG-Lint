@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint dump-pp-eval --expr \"<E>\"` evaluates ONE `{$IF}` preprocessor expression with the engine's evaluator and prints `true` or `false`. `--define SYM` (repeatable) sets symbols and `--numeric K=V` sets numeric constants such as `CompilerVersion`.",
     "when": "Use it only when you debug why a conditional-compilation expression came out true or false in the index, for example `{$IF Defined(MSWINDOWS) and (CompilerVersion >= 36)}`. It pairs with `drag-lint dump-pp-lex`.",
-    "example": "```text\ndrag-lint dump-pp-eval --expr \"Defined(MSWINDOWS) and (CompilerVersion >= 36)\" --define MSWINDOWS --numeric CompilerVersion=37\n```\n\nprints `true`; with `--numeric CompilerVersion=35` it prints `false`.",
+    "example": "```text\ndrag-lint dump-pp-eval --expr \"Defined(MSWINDOWS) and (CompilerVersion >= 36)\" --define MSWINDOWS --numeric CompilerVersion=37\n```\n\nprints `true`; with `--numeric CompilerVersion=35` it prints `false` (both checked).",
     "flags": "`--expr \"E\"` is the expression. `--define SYM` may repeat, one per defined symbol. `--numeric K=V` may repeat, one per numeric constant."
   },
   "wikiPage": "Maintenance",

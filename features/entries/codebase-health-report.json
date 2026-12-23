@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint report --db <index>` summarises the structure of a project's own code: god nodes (routines everything leans on), god units, and surprising connections where a call crosses folders against the grain. Library code (RTL, VCL, third-party) is cut out first. Output is text, JSON or DOT, and `--render <folder>` draws the chart bundle.",
     "when": "Use it before you change an unfamiliar codebase, to find the few routines and units where a change spreads the farthest, or when you must justify a refactoring with a number rather than a feeling.",
-    "example": "```text\ndrag-lint report --db _D-RAG\\Shop.sqlite --limit 10 --format text\n```\n\nprints the ten most-depended-on routines and units with their caller counts, then the cross-folder calls that break the layering. Add `--render out\\health` for a diagram.",
+    "example": "```text\ndrag-lint report --db src\\cli\\_D-RAG\\drag-lint.sqlite --limit 5 --format text\n```\n\nprints the scope line (905 own files, 24406 routines on the drag-lint project), then the god nodes with degree, callers (in), callees (out), role and file:line, for example `322  322  0  widely-used  DRagLint.Core.Interfaces.ISymbolStore.GetFilePath`, then the cross-folder calls that break the layering. Add `--render out\\health` for a diagram.",
     "flags": "`--db <db>` names the project index. `--limit N` sets how many rows each list shows. `--format text|json|dot` or `--json` selects the output; `--output <file>` writes it to a file and `--render <folder>` lays it out with Graphviz as a chart bundle."
   },
   "wikiPage": "report",

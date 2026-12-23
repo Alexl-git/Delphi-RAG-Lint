@@ -10,7 +10,7 @@
   "help": {
     "what": "The rules `cyclomatic-complexity` and `cognitive-complexity`, and the Complexity fact that `drag-lint document` writes into DocInsight blocks, count a Delphi 13 `if` expression (`X := if A then B else C`) as a decision point. A routine that uses if-expressions therefore scores higher than before, and a `dl:ok` marker granted against the old score may now read stale.",
     "when": "Read it when a routine you did not touch started to fail a complexity rule, or when `review-marker-stale` reports a marker on a complexity finding. Both are the same cause: the measure got more accurate, the code did not change.",
-    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --rule cyclomatic-complexity,review-marker-stale\n```\n\nlists complexity findings and any marker whose recorded score no longer matches; re-run `drag-lint allow ... --apply` on a finding you still accept to record the new score.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --rule cyclomatic-complexity,review-marker-stale\n```\n\nlists complexity findings (rule `cyclomatic-complexity`, severity info) and any marker whose recorded score no longer matches (`review-marker-stale`, hint); re-run `drag-lint allow ... --apply` on a finding you still accept to record the new score.",
     "flags": "`--rule <id>[,<id>...]` picks the rules to run (here the two complexity rules and `review-marker-stale`). `--db <file.sqlite>` and `--project <dproj>` select the index. `--json` prints findings for scripts; `--changed-since <rev>` limits the run to files changed since a revision."
   },
   "wikiPage": "complexity-if-expression",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint arch-diagram --db <index>` writes one self-contained HTML file that draws the project's units as layers by folder: the layers are measured from the uses clauses, each arrow stands for real uses lines that you can open, and the page needs no Graphviz and loads nothing from the network.",
     "when": "Use it when you join a project or plan a split and want to see which folder depends on which before reading any code, or when you need a diagram to attach to a review that opens anywhere.",
-    "example": "```text\ndrag-lint arch-diagram --db _D-RAG\\Shop.sqlite --output out\\arch.html\n```\n\nwrites out\\arch.html; open it in a browser to see the folders as rows, the upward arrows that break layering highlighted, and the uses lines behind an arrow when you click it.",
+    "example": "```text\nmkdir out\ndrag-lint arch-diagram --db src\\cli\\_D-RAG\\drag-lint.sqlite --output out\\arch.html\n```\n\nprints `Wrote out\\arch.html` (exit 0); the output folder must exist, otherwise the command stops with `EDirectoryNotFoundException`. Open the file in a browser to see the folders as rows, the upward arrows that break layering highlighted, and the uses lines behind an arrow when you click it.",
     "flags": "`--db <db>` is the project index to draw. `--output <file.html>` chooses where the page is written (without it the path is printed for the default location). `--json` prints the measured layers and edges instead of the page, for scripts."
   },
   "wikiPage": "arch-diagram",

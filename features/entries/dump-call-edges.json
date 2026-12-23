@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint dump-call-edges --db PATH` is a diagnostic that prints every resolved call edge of the index as rows `ref_id|target_qname|confidence`: the raw material that callgraph, find-callees and call-path answer from.",
     "when": "Use it when one of those answers looks wrong and you want to see the stored edges themselves, for instance to check which target an ambiguous call was bound to and with what confidence. It is a troubleshooting tool and prints one row per edge, so filter its output.",
-    "example": "```text\ndrag-lint dump-call-edges --db _D-RAG\\Shop.sqlite > out\\edges.txt\n```\n\nwrites rows such as `48213|Orders.TOrder.Post|certain`; search the file for the target you suspect.",
+    "example": "```text\ndrag-lint dump-call-edges --db src\\cli\\_D-RAG\\drag-lint.sqlite > out\\edges.txt\n```\n\nwrites one `ref_id|target_qname|confidence` row per resolved call edge, for example `15490362|DRagLint.CLI.HeapMM.ArgIs|certain`; search the file for the target you suspect.",
     "flags": "`--db PATH` is required and must be the project index (a project index is needed because call edges are stored per project)."
   },
   "wikiPage": "dump-call-edges",

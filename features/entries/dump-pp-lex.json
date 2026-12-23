@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint dump-pp-lex --in PATH` dumps the output of the preprocessor lexer for one source file: the tokens, directives and conditional regions as the engine sees them before the parser runs. It is a diagnostic; the documented preprocessor verbs are `preprocess-file` and `pp-profile`.",
     "when": "Use it only when you debug how a file's conditional compilation or includes were handled, for example why a region was treated as inactive.",
-    "example": "```text\ndrag-lint dump-pp-lex --in src\\Orders.pas > out\\lex.txt\n```\n\nwrites the lexer tokens and directive records for Orders.pas; search for the `{$IFDEF` line you doubt.",
+    "example": "```text\ndrag-lint dump-pp-lex --in src\\cli\\DRagLint.CLI.Coverage.pas > out\\lex.txt\n```\n\nwrites one `|`-separated record per token or directive (the first is the leading comment as a `text` record, with its offset and text); search the file for the `{$$IFDEF` line you doubt.",
     "flags": "`--in PATH` is the one source file to lex; it takes no other option."
   },
   "wikiPage": "Maintenance",

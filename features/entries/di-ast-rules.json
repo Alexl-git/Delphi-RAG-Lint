@@ -10,7 +10,7 @@
   "help": {
     "what": "Three Spring4D lint rules in `drag-lint lint` look at one parse tree: `di-resolve-in-loop` (ON) reports a container Resolve inside a loop, `di-service-locator` (OFF) reports the container used as a service locator inside business code, and `di-registration-error-swallowed` (ON) reports a registration whose exception is swallowed by an empty handler.",
     "when": "Use it when a Spring4D project resolves services in a hot loop, passes the container around, or silently loses a registration error at startup. The first and third are on by default; switch the second on for a design review.",
-    "example": "```text\ndrag-lint lint src\\Startup.pas --rule di-resolve-in-loop\n```\n\nprints `Startup.pas, line 57 GlobalContainer.Resolve<ILogger> inside a loop; resolve once before the loop`. Move the call out of the loop, or record the exception with `drag-lint allow`.",
+    "example": "```text\ndrag-lint rules --rule di-resolve-in-loop\ndrag-lint lint src\\Startup.pas --rule di-resolve-in-loop\n```\n\nThe rule is a hint, on by default: `Resolve<I>` of the container runs on every iteration of a for, while or repeat loop; resolve once before the loop and reuse the instance. Move the call out of the loop, or record the exception with `drag-lint allow`.",
     "flags": "`--rule <id>` runs one of the rules (`--rule help` lists them), which is also how you switch `di-service-locator` on; `--disable id1,id2` leaves some out. `--profile <name>`, `--json` and `--labels` shape the run and output."
   },
   "wikiPage": "di-container-rules",

@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint doc-forget --scope <file.pas|dir>` removes or renames the project tags that sit on inbound and `Registered as:` documentation facts, `--project <Tag>` with `--rename <Tag>=<New>`, or lists them with `--list-tags` and finds untagged facts with `--untagged`. It is a dry run unless you pass `--apply`. In the IDE it is `drag-lint > Generate & Export > Forget Documentation Project Tag...`, and `List Documentation Project Tags` shows the tags.",
     "when": "Use it when documentation facts carry a project tag of a project you no longer have, or a tag was renamed, so the inbound lists name the right project.",
-    "example": "```text\ndrag-lint doc-forget --scope src --list-tags\ndrag-lint doc-forget --scope src --project OldShop --rename OldShop=Shop --apply\n```\n\nThe first line prints each tag with its count; the second rewrites every `OldShop` tag to `Shop` under src and keeps a .bak of each file.",
+    "example": "```text\ndrag-lint doc-forget --scope src\\cli --list-tags\ndrag-lint doc-forget --scope src --project OldShop --rename OldShop=Shop --apply\n```\n\nThe first line prints each project tag with its count, run on src\\cli of the drag-lint repo:\n\n```text\n    16  (untagged, in tagged blocks)\n     2  DataCopy\n   373  drag-lint\ndoc-forget: 4 tag name(s) in 95 file(s) scanned\n```\n\nThe second rewrites every `OldShop` tag to `Shop` under src and keeps a .bak of each file.",
     "flags": "`--scope <file.pas|dir>` is required. One of `--project <Tag>` (with optional `--rename <Tag>=<New>`), `--untagged` or `--list-tags`. `--apply` writes (otherwise a dry run) and `--no-backup` skips the backup."
   },
   "wikiPage": "Features",

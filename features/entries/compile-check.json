@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint compile-check <target.dproj|.pas>` runs the Delphi compiler against one project or one source file and reports the result as text or JSON, folding compiler hints, warnings and errors into the report. The exit code is 1 if and only if an error finding exists. No index is required: with no `--db` it caches results only into the project's single manifest owner, otherwise it reports them uncached.",
     "when": "Use it when you want the compiler's verdict on one project or one file without a full IDE build, from a script, a hook or an agent. It is the cheap gate after an edit.",
-    "example": "```text\ndrag-lint compile-check src\\Orders.pas --project Shop.dproj --format json\n```\n\nprints a JSON array of findings such as `{\"code\":\"E2003\",\"line\":212,\"severity\":\"error\"}` and exits 1; with no errors it exits 0.",
+    "example": "```text\ndrag-lint compile-check src\\cli\\DRagLint.CLI.Coverage.pas --project src\\cli\\drag-lint.dproj --format json\n```\n\nprints `Compiling: ...` and a JSON array of findings, for example `{\"line\":30,\"col\":0,\"severity\":\"Error\",\"code\":\"F2613\",\"message\":\"Unit 'DRagLint.Query.Metrics' not found.\"}` when the unit is compiled without the project's search paths, and exits 1; with no errors it exits 0.",
     "flags": "`<target>` is a .dproj or a .pas. `--project <X.dproj>` names the project a .pas belongs to. `--db PATH` is the index to cache into. `--format json|text` selects the output."
   },
   "wikiPage": "compile-check",

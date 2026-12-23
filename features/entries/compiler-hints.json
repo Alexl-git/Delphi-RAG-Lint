@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint query hints --db <index>` lists the compiler hints and warnings that were imported into the index, filtered by hint code (`--name <code>`) or severity (`--rule <severity>`). In the IDE `drag-lint > Code Quality > Compiler Hints...` shows the same list.",
     "when": "Use it when you want to review H-and-W messages such as unused variables or implicit string conversions across the project without running a build. The data comes from earlier compile runs that stored their messages in the index.",
-    "example": "```text\ndrag-lint query hints --name H2164 --db _D-RAG\\Shop.sqlite\n```\n\nprints every `H2164 Variable 'X' is declared but never used` with unit and line. Use `--rule warning` to see only warnings.",
+    "example": "```text\ndrag-lint query hints --name H2164 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints every `[Hint H2164] Variable 'X' is declared but never used in 'Routine'` with file, line and routine, then `N finding(s)` (4 on the drag-lint project). `--rule warning` shows only warnings, for example `[Warning W1010] Method 'Equals' hides virtual method of base type 'TObject'`.",
     "flags": "`--name <code>` filters to one compiler message code such as H2164 or W1000. `--rule <severity>` filters by severity (hint, warning, error). `--db <file.sqlite>` names the index; without imported compile results the list is empty."
   },
   "wikiPage": "Compiler-Hints",

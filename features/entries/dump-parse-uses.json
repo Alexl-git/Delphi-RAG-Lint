@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint dump-parse-uses --in PATH` prints what the Delphi parser reports for one file's uses clauses straight from the parser, with no preprocessing and no database: the `implementation_line` and one line per uses entry with its section, unit name and line.",
     "when": "Use it only when you debug the extraction of uses clauses, for example to see whether a unit was read from the interface or the implementation section, or whether a conditional uses entry was seen.",
-    "example": "```text\ndrag-lint dump-parse-uses --in src\\Orders.pas\n```\n\nprints `implementation_line 120` and rows such as `interface  System.SysUtils  4` and `implementation  FireDAC.Comp.Client  122`.",
+    "example": "```text\ndrag-lint dump-parse-uses --in src\\cli\\DRagLint.CLI.Coverage.pas\n```\n\nprints tab-separated rows, the line where the implementation section starts, then one row per used unit with its section and line:\n\n```text\nimplementation_line\t207\nuse\tinterface\tDRagLint.Query.Metrics\t30\nuse\timplementation\tSystem.SysUtils\t210\n```",
     "flags": "`--in PATH` is the one .pas file to parse; it needs no index and no other option."
   },
   "wikiPage": "Maintenance",

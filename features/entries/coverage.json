@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint coverage --db <index>` reads the coverage report that `import-coverage` stored beside the index and prints the lines the tests run per unit (or per routine with `--by routine`). With `--changed-since <rev>` it counts only lines changed since a revision, which is the coverage of new code, and `--fail-under <pct>` makes the exit code non-zero when it falls below a limit.",
     "when": "Use it after a test run produced a coverage report, to learn whether the code you just changed is tested, or in CI to fail a build under a percentage.",
-    "example": "```text\ndrag-lint coverage --db _D-RAG\\Shop.sqlite --changed-since v2.3.0 --fail-under 80\n```\n\nprints one line per unit such as `Orders.pas  62/70 changed lines covered  88.6 %` and a total, and exits 1 if the total is under 80 %.",
+    "example": "```text\ndrag-lint import-coverage --in CodeCoverage_Summary.xml --db src\\cli\\_D-RAG\\drag-lint.sqlite\ndrag-lint coverage --db src\\cli\\_D-RAG\\drag-lint.sqlite --changed-since v2.3.0 --fail-under 80\n```\n\n`coverage` reads the line data that `import-coverage` stored beside the index; before that import it exits 2 with `no coverage imported for this index: run drag-lint import-coverage --in <report.xml> --db <file.sqlite> first`. After the import it prints one line per unit and a total, and exits 1 if the total is under 80 %.",
     "flags": "`--by unit|routine` sets the grain. `--under <pct>` lists only entries below that percentage. `--changed-since <rev>` limits the lines to those changed since the revision. `--fail-under <pct>` sets the failing exit code. `--json` prints rows for scripts. `--db <file.sqlite>` names the index that holds the imported coverage."
   },
   "wikiPage": "coverage",

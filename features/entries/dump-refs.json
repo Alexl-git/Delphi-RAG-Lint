@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint dump-refs <file> --db PATH` is a diagnostic that prints every reference stored for one file together with the symbol each was attributed to (`enclosing_symbol_id`): the raw data behind callers, doc facts and unused-symbol findings.",
     "when": "Use it when a reference-derived answer (callers, doc facts, an unused-symbol finding) looks wrong, to see whether the ref is stored and which routine it was attributed to. It needs a project index.",
-    "example": "```text\ndrag-lint dump-refs src\\Orders.pas --db _D-RAG\\Shop.sqlite\n```\n\nprints one row per reference, for example `212  Post  call  enclosing: Orders.TOrder.Cancel`.",
+    "example": "```text\ndrag-lint dump-refs src\\cli\\DRagLint.CLI.Coverage.pas --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints one `name|line|enclosing_symbol_id|...` row per reference, for example `Integer|46|0|` for a reference outside any routine.",
     "flags": "`<file>` is the source file whose refs are printed. `--db PATH` is required and must be the project index that contains the file."
   },
   "wikiPage": "dump-refs",

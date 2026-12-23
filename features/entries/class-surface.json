@@ -10,7 +10,7 @@
   "help": {
     "what": "`drag-lint surface --qname <Foo.TBar> --db <index>` prints the public surface of one class: every member with its signature and visibility, without method bodies. The menu `drag-lint > Inspect Symbol > Class Surface...` shows the same list for the class under the caret.",
     "when": "Use it when you want to know what a class offers before using or changing it, without opening a 5000-line unit. It is the cheap first step before reading any implementation.",
-    "example": "```text\ndrag-lint surface --qname Orders.TOrder --db _D-RAG\\Shop.sqlite\n```\n\nprints `procedure Post;`, `function Total: Currency;`, `property Lines: TOrderLines read FLines;` and so on, grouped by visibility, with the declaration line of each.",
+    "example": "```text\ndrag-lint surface --qname DRagLint.CLI.Coverage.TCoverageMatcher --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the declaration of the class grouped by visibility, each member with its doc comment:\n\n```text\n  TCoverageMatcher = class\n  public\n    /// <summary>Groups the routines by file.</summary>\n    constructor Create(const pRows: TArray<TMetricRow>; pSuffixNames: Boolean);\n    destructor Destroy; override;\n```",
     "flags": "`--qname <Foo.TBar>` is the class. `--include-impl` adds the implementation line range of each routine. `--all-visibility` includes private and protected members (the default shows the public surface). `--format text|json` selects the output. `--db <file.sqlite>` names the index."
   },
   "wikiPage": "Class-Surface",
