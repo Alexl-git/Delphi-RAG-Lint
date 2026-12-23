@@ -159,3 +159,15 @@ Scripts: inline PowerShell over the FPMEAS JSON + `drag-lint sql` on the copies;
   DRagLint.Fix.Store.pas, DRagLint.Fix.ProjectWide.pas, JSON/LSP/rule-cache writers; docs (rule text in
   rules catalogue / README / AI-USAGE / registry entry for the new `certainty` JSON key).
 * No extractor or resolver bump.
+
+## 6. Shared-root hosts (UNUSEDSHARED24, 2026-12-23, controller ruling after UNUSEDPROOF24)
+
+The anchor gate and the init-dependency facts see ONE project. A host in a shared root (ORM3 COMMON, reached via the
+search path and compiled by CLIENT and SERVER) can have a CLIENT-certain removal drop a unit from SERVER's link
+(proved: Vcl.FileCtrl via GLBLOAD.PAS). Rule: the project folders are the folders of the index's .dpr / .dpk files; a
+host under none of them adds reason `shared-unit` when the removed unit has an initialization / finalization / class
+constructor or that is unknown (unit in no index, pre-1.20 resolver). A unit with none of them stays certain. A folder
+index without a project file has no project folder (unchanged). The anchored "stays linked" text names only what the
+unit links (initialization / registrations / streamed classes / resources). Tests: DLTester area v240unusedshared24 (8).
+ORM3 CLIENT (DB copy + Win32 library copy): certain 2758 -> 1205, possible 18 -> 1571 (shared-unit 1558; OBJECTS 1537).
+Open: judge shared hosts against the sibling project DBs (TSharedScope listing set) to win most of those back.

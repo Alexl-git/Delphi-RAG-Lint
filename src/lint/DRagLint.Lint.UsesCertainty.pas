@@ -4,10 +4,13 @@ unit DRagLint.Lint.UsesCertainty;
 /// uses-movable-to-implementation finding. certain = the fixer may act; possible = a warning (unused) or hint
 /// (movable) that names its reason codes, never auto-fixed.</summary>
 /// <remarks>Spec docs\superpowers\specs\2026-12-22-unusedunit24-certain-possible-design.md. Reason codes (stable
-/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, init-order (unused);
-/// interposer, shadowing, inactive-branch, dfm-streamed (movable). An unused import whose unit stays linked through
-/// another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to a unit
-/// that is not anchored. Every doubt is possible, never certain. Index reads plus the host / used unit source text;
+/// text, tests match them): init-effect, registration, dfm-streamed, resource, inactive-branch, init-order, shared-unit
+/// (unused); interposer, shadowing, inactive-branch, dfm-streamed (movable). An unused import whose unit stays linked
+/// through another uses edge ("anchored") loses no side effect when the entry goes, so the effect checks apply only to
+/// a unit that is not anchored. The anchor is judged in THIS project only, so a host outside every project folder of
+/// the index (a shared root, 2.4 UNUSEDSHARED24) makes the row possible (shared-unit) whenever the removed unit has an
+/// initialization / finalization / class constructor or that is unknown; a unit with none of them stays certain.
+/// Every doubt is possible, never certain. Index reads plus the host / used unit source text;
 /// no extraction change. Not thread-safe: one instance per lint run.</remarks>
 
 interface
@@ -40,6 +43,7 @@ type
         Dfm          : string;   { dfm-streamed classes ('' = none) }
         HostHasInit  : Boolean;
         DeadByFacts  : Boolean;
+        SharedHost   : Boolean;  { the host lies outside every project folder of the index (a shared root) }
       end;
       TEffect = record
         HasSections: Boolean;    { initialization / finalization / class constructor or destructor }
@@ -66,6 +70,8 @@ type
       FDfmClasses : TDictionary<string, string>;
       FHostLines  : TObjectDictionary<Int64, TList<string>>;
       FHostInit   : TDictionary<Int64, Boolean>;
+      FProjDirs   : TList<string>;
+    function IsOutsideProject(const APath: string): Boolean;
     function FindUnit(const AName: string): TUnitAt;
     function Canon(const AName: string): string;
     function UsesOf(const ACanon: string): TArray<string>;
@@ -99,7 +105,9 @@ type
     /// <summary>Sets Certainty, Severity ('warning') and Message on every unused-unit-in-uses finding recorded by
     /// AddUnused.</summary>
     /// <param name="AFindings">The rule run's finding list; findings of other rules are left alone.</param>
-    /// <remarks>certain when no reason applies; possible names its reason codes in the message:
+    /// <remarks>certain when no reason applies; a host outside every .dpr / .dpk folder of the index adds shared-unit
+    /// when the removed unit has an initialization / finalization / class constructor (or that is unknown); possible
+    /// names its reason codes in the message:
     /// '... POSSIBLE dead import (code: evidence; code: evidence). Not auto-fixed: ...'.</remarks>
     procedure ClassifyUnused(AFindings: TList<TLintFinding>);
     /// <summary>Sets Certainty and, for possible, the message of one uses-movable-to-implementation finding.</summary>
@@ -167,10 +175,20 @@ begin
   FResources := TDictionary<string, string>.Create;
   FHostLines := TObjectDictionary<Int64, TList<string>>.Create([doOwnsValues]);
   FHostInit  := TDictionary<Int64, Boolean>.Create;
+  FProjDirs  := TList<string>.Create;   { 2.4 UNUSEDSHARED24: the folders of the index's .dpr / .dpk files }
+  for var Fid: Int64 in FStore.GetAllFileIds do
+  begin
+    var P: string:= FStore.GetFilePath(Fid);
+    if MatchText(ExtractFileExt(P), ['.dpr', '.dpk']) then
+    begin
+      FProjDirs.Add(LowerCase(IncludeTrailingPathDelimiter(ExtractFilePath(ExpandFileName(P)))));
+    end;
+  end;
 end;
 
 destructor TUsesCertainty.Destroy;
 begin
+  FProjDirs.Free;
   FHostInit.Free;
   FHostLines.Free;
   FDfmClasses.Free;
@@ -460,6 +478,19 @@ begin
   if Result <> '' then Result:= Result + ' named in an inactive conditional branch';
 end;
 
+{ 2.4 UNUSEDSHARED24: the project folders are the folders of the index's .dpr / .dpk files. A host under none of them
+  sits in a shared root (reached via the search path) that other projects compile too. An index without a project
+  file (a folder index) has no project folder, so nothing is outside it. }
+function TUsesCertainty.IsOutsideProject(const APath: string): Boolean;
+begin
+  Result:= FProjDirs.Count > 0;
+  var LowPath: string:= LowerCase(ExpandFileName(APath));
+  for var D: string in FProjDirs do
+  begin
+    if LowPath.StartsWith(D) then Exit(False);
+  end;
+end;
+
 function TUsesCertainty.HostHasInit(AHostFid: Int64): Boolean;
 begin
   if FHostInit.TryGetValue(AHostFid, Result) then Exit;
@@ -482,6 +513,7 @@ begin
   C.HostHasInit  := HostHasInit(AHostFid);
   C.Inactive     := InactiveEvidence(AHostFid, MaxInt, AUnitName, AExports);
   C.Dfm          := DfmClassesOf(AExports);
+  C.SharedHost   := IsOutsideProject(AFinding.FilePath);
   FCands.AddOrSetValue(KeyOf(AFinding), C);
   var Host: string:= LowerCase(ChangeFileExt(ExtractFileName(AFinding.FilePath), ''));
   FExcluded.AddOrSetValue(Host + '>' + C.UnitCanon, True);
@@ -500,6 +532,23 @@ begin
     var Reasons: string:= '';
     var Why: string:= '';
     if C.Inactive <> '' then AddReason(Reasons, 'inactive-branch', C.Inactive);
+    if C.SharedHost then
+    begin
+      { 2.4 UNUSEDSHARED24: the anchor gate and the init-dependency facts see THIS project only; another project
+        that compiles the shared host can lose the unit from its link, and with it the unit's sections. }
+      var SE: TEffect:= EffectOf(C.UnitName);
+      if SE.HasSections then
+      begin
+        AddReason(Reasons, 'shared-unit', 'this unit lies outside the project folder (a shared root other projects ' +
+          'compile) and ' + C.UnitName + ' has an initialization / finalization / class constructor another ' +
+          'project''s link can lose');
+      end
+      else if SE.Doubt <> '' then
+      begin
+        AddReason(Reasons, 'shared-unit', 'this unit lies outside the project folder (a shared root other projects ' +
+          'compile) and whether ' + C.UnitName + ' has an initialization is unknown: ' + SE.Doubt);
+      end;
+    end;
     if not C.DeadByFacts then
     begin
       var E: TEffect:= EffectOf(C.UnitName);
@@ -510,8 +559,31 @@ begin
         if HasEffect and C.HostHasInit then
           AddReason(Reasons, 'init-order', 'this unit has its own initialization and the entry fixes the order ' +
             C.UnitName + ' initializes in');
+        { 2.4 UNUSEDSHARED24: name only what the unit links (a resource-only unit has no initialization). }
+        var Kept: TArray<string>:= nil;
+        if HasEffect then
+        begin
+          Kept:= Kept + ['initialization'];
+        end;
+        if E.Reg <> '' then
+        begin
+          Kept:= Kept + ['registrations'];
+        end;
+        if C.Dfm <> '' then
+        begin
+          Kept:= Kept + ['streamed classes'];
+        end;
+        if Res <> '' then
+        begin
+          Kept:= Kept + ['resources'];
+        end;
+        var KeptText: string:= Kept[High(Kept)];
+        if Length(Kept) > 1 then
+        begin
+          KeptText:= string.Join(', ', Copy(Kept, 0, High(Kept))) + ' or ' + KeptText;
+        end;
         Why:= 'It stays linked through another unit of the project, so removing this entry drops none of its ' +
-          'initialization, registrations, streamed classes or resources.';
+          KeptText + '.';
       end
       else if HasEffect or (C.Dfm <> '') or (Res <> '') then
       begin

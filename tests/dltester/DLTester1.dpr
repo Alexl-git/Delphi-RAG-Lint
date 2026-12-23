@@ -606,6 +606,8 @@ uses
   DLT.V240qrules24.Rules in 'areas\v240qrules24\DLT.V240qrules24.Rules.pas',
   DLT.Area.V240unusedunit24 in 'areas\v240unusedunit24\DLT.Area.V240unusedunit24.pas',
   DLT.V240unusedunit24.Certainty in 'areas\v240unusedunit24\DLT.V240unusedunit24.Certainty.pas',
+  DLT.Area.V240unusedshared24 in 'areas\v240unusedshared24\DLT.Area.V240unusedshared24.pas',
+  DLT.V240unusedshared24.SharedHost in 'areas\v240unusedshared24\DLT.V240unusedshared24.SharedHost.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',
