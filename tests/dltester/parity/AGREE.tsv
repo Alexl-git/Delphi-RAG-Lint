@@ -1972,3 +1972,6 @@ plugin__run_codelens_cache_lru	9c64aba9f	PASS	PASS	exe
 plugin__run_codelens_exceptions	9c64aba9f	PASS	PASS	exe
 plugin__run_cli_async	9c64aba9f	PASS	PASS	exe
 plugin__run_convert_request_writer	9c64aba9f	PASS	PASS	exe
+autodoc__run_doc_p3_guards	1cf002f6a	PASS	PASS	exe
+autodoc__run_doc_p3_harvest_boundary	1cf002f6a	PASS	PASS	exe
+autodoc__run_doc_p3_harvest_drift	1cf002f6a	PASS	PASS	exe

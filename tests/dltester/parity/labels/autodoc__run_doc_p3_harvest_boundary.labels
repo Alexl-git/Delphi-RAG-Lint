@@ -1,0 +1,24 @@
+# autodoc__run_doc_p3_harvest_boundary	static+runtime labels; seed log: C:\TEMP\claude\lanes\v240\DOCP3B24A\scratch\seed\tests__autodoc__run_doc_p3_harvest_boundary.ps1.log
+PRECONDITION: the fixture carries NO /// line before the apply	static+runtime	1	
+PRECONDITION: both comment blocks are present	static+runtime	1	
+PRECONDITION: exactly ONE blank source line separates the two blocks	static+runtime	1	
+CONTROL: SourceStampString is declared in the OTHER unit (so "foreign" is a fact)	static+runtime	1	
+CONTROL: LocalHelper is declared in THIS unit (so "not foreign" is a fact)	static+runtime	1	
+CONTROL: Backup -- the single-cased word -- really does resolve, in the other unit	static+runtime	1	
+<*> resolved to an interface declaration line	static+runtime	5	
+<*> rendered a doc block at all (de-vacuator)	static+runtime	5	
+BOUNDARY: the summary is the LOWER block's prose	static+runtime	1	
+BOUNDARY: the upper block appears NOWHERE in the emitted doc block	static+runtime	1	
+D-5: the foreign-symbol note is NOT the summary	static+runtime	1	
+D-5: ... and it is NOT discarded -- it is in <remarks>	static+runtime	1	
+D-5 (conservatism): a summary naming a symbol in ITS OWN unit keeps its summary	static+runtime	1	
+D-5 (conservatism): a single-cased English word that is also a foreign symbol does NOT demote	static+runtime	1	
+COPY: the original // line is still present, unchanged -- <*>	static+runtime	4	
+IDEMPOTENT: a second --apply is byte-identical	static+runtime	1	
+D-1 (setup): the harvested paragraph is present ONCE and carries its marker	static+runtime	1	
+D-1: after the ownership handover the paragraph appears EXACTLY ONCE	static+runtime	1	
+D-1 (de-vacuator): the paragraph was not simply deleted -- the human's copy survives	static+runtime	1	
+D-1: the surviving copy is the HUMAN's -- unmarked	static+runtime	1	
+ENCODING: the applied file is strict 7-bit ASCII	static+runtime	1	
+ENCODING: the applied file has no bare LF (CRLF throughout)	static+runtime	1	
+PREFIX: every line of every emitted doc region begins with /// after its indentation	static+runtime	1	
