@@ -1,0 +1,59 @@
+# autotest__run_fieldrepo_handlers	static+runtime labels; the retired runner's check labels; harvested by INTPS24 from the base 1b1b81e96 source + its 2.0 battery seed log (C:\TEMP\b200final); none for orm3_compile
+U0 the unit tests build	static+runtime	1	
+U1 unit tests (<*>)	static+runtime	1	
+G0 control: the untouched fixture runs without generated values	static+runtime	1	
+G1 dry run: 5 regions planned, nothing written	static+runtime	1	
+G10a a shared handler is refused and named (exit 1)	static+runtime	1	
+G10b an event without handler is skipped	static+runtime	1	
+G10c code the handler holds by hand is not generated	static+runtime	1	
+G2 --apply writes one unit	static+runtime	1	
+G3 <*>: the generated unit compiles and runs	static+runtime	2	
+G4 outside the regions every byte is kept	static+runtime	1	
+G4b the regions are the five expected ones	static+runtime	1	
+G4c the copies in the comment and the string are there unchanged	static+runtime	1	
+G4d 7-bit ASCII, CRLF only	static+runtime	1	
+G5 a second run writes nothing	static+runtime	1	
+G6a one region updated, four unchanged	static+runtime	1	
+G6b hand code around it survives	static+runtime	1	
+G6c compiles and runs with the new body	static+runtime	1	
+G16a read-dfm proposes no body for generated code	static+runtime	1	
+G16b ... and names the region it left out	static+runtime	1	
+G16c repo check: no cycle and no macro finding for member macros	static+runtime	1	
+G7a a hand-edited region is refused and named	static+runtime	1	
+G7b ... also when the repository now says the same	static+runtime	1	
+G7c two hand-edited regions, nothing else to do: file untouched	static+runtime	1	
+G7d beside a hand-edited region another one is still written	static+runtime	1	
+G8 an end marker that is commented out: refused, file untouched	static+runtime	1	
+G9 <*> text in the unit: refused, not one byte changed	static+runtime	2	
+G9 a BOM: refused, unchanged	static+runtime	1	
+G11 --json is one object with the same facts	static+runtime	1	
+G12a no --dfm = 2	static+runtime	1	
+G12b a missing repository = 1	static+runtime	1	
+G12c an unknown dataset = 1	static+runtime	1	
+G12d no unit beside the DFM = 1, none created	static+runtime	1	
+G12e --dry-run wins over --apply	static+runtime	1	
+G13 a handler that AfterScroll names too: refused, not filled	static+runtime	1	
+G14a <*>: named as not written, the other one as written, exit 1	static+runtime	2	
+G14b <*>: it is as it was, the other one is done	static+runtime	2	
+G14c <*>: no temporary file is left	static+runtime	2	
+G14d <*>: --json says the same	static+runtime	2	
+G15 a form named twice is planned and written once	static+runtime	1	
+M1 dry run; the hand-kept constant is noted	static+runtime	1	
+M2a written; outside the region every byte is kept	static+runtime	1	
+M2b <*>: the unit compiles, the constants are there	static+runtime	2	
+M3 a second run writes nothing	static+runtime	1	
+M3b a changed length: updated, compiles, outside kept	static+runtime	1	
+M4 a hand-edited region is refused, unchanged	static+runtime	1	
+M5 not ASCII: refused, unchanged	static+runtime	1	
+M6 no --code-dir = 2; a folder that is missing = 2; a named table without unit = 1	static+runtime	1	
+M7 a table named twice: one unit, written	static+runtime	1	
+M8 <*>: the unit of two tables is refused once, both are named, unchanged	static+runtime	2	
+N1 dry run: one region of one unit, nothing written	static+runtime	1	
+N2a renamed: exactly the two markers, the comment stays	static+runtime	1	
+N2b a second run writes nothing	static+runtime	1	
+N2c gen-maxlen finds the renamed section 2; compiles	static+runtime	1	
+N2d update-orm regenerates DLFR 2 exactly as DB-RAD 2; DLFR 2a stays	static+runtime	1	
+N2e update-orm keeps a region with an unknown id as hand code, unchanged, exit 0	static+runtime	1	
+N5 a unit named twice is renamed and written once	static+runtime	1	
+N3 not ASCII: refused, unchanged	static+runtime	1	
+N4 neither --code-dir nor --in = 2	static+runtime	1	
