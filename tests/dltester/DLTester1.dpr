@@ -609,6 +609,7 @@ uses
   DLT.Area.V240outdefault24 in 'areas\v240outdefault24\DLT.Area.V240outdefault24.pas',
   DLT.V240outdefault24.AskText in 'areas\v240outdefault24\DLT.V240outdefault24.AskText.pas',
   DLT.Area.V231rtlfacts23 in 'areas\v231rtlfacts23\DLT.Area.V231rtlfacts23.pas',
+  DLT.Area.V240idxsubrebuild24 in 'areas\v240idxsubrebuild24\DLT.Area.V240idxsubrebuild24.pas',
   DLT.V231rtlfacts23.LibFacts in 'areas\v231rtlfacts23\DLT.V231rtlfacts23.LibFacts.pas',
   DLT.Area.V240qrules24 in 'areas\v240qrules24\DLT.Area.V240qrules24.pas',
   DLT.V240qrules24.Rules in 'areas\v240qrules24\DLT.V240qrules24.Rules.pas',

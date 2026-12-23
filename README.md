@@ -399,7 +399,7 @@ wholesale. An untagged DB (fresh, folder-built, or pre-1.18) is accepted. (1.31.
 | Mode | Meaning |
 |---|---|
 | `--recompile` (default) | incremental - only content-changed files are re-parsed, then the resolve passes re-run. |
-| `--rebuild` | from scratch. A safety valve, not a correctness requirement: on the same input both modes converge to identical content. |
+| `--rebuild` | from scratch. A safety valve, not a correctness requirement: on the same input both modes converge to identical content. It clears the WHOLE database, so a folder or file target narrower than what the database holds (`index <subdir> --rebuild --db <library>`) is refused with exit 2 before any write; re-parse just that target with `--force-reparse`. A project rebuild (`--project`) still clears the whole project database. |
 
 Prefer **one DB per project**: a project DB answers questions about that project
 exactly. A question that spans projects needs several `--db` flags -
