@@ -23,6 +23,12 @@ interface
 uses
   System.Classes;
 
+const
+  /// <summary>The REVIEWED stamp of every dl:ok marker the ORM generator and the header upgrader write (v240 ORMGEN24).</summary>
+  /// <remarks>The date the marker texts were last reviewed, NOT the run date: the generated text must be the same on
+  /// every run (region hashes, goldens). Move it when the marker texts are re-reviewed.</remarks>
+  ORM_REVIEW_DATE = '2026-12-22';
+
 /// <summary>Returns a u&lt;T&gt;.PAS text with the generated Assign / AssignTo / Reader headers in
 /// their 1.54 form, and the generated self-registering RegisterComponents line with the generator's
 /// component-palette-icon review (2.3). Everything else is kept byte for byte.</summary>
@@ -195,6 +201,7 @@ uses
   System.Generics.Defaults,
   System.Math,
   System.RegularExpressions,
+  System.StrUtils,
   DRagLint.Lint.ReviewMarker;
 
 const
@@ -206,6 +213,17 @@ const
   PAT_TAIL = '\{\$ENDREGION\s+''(?:DB-RAD|DLFR) %3:s''\s*\}';
   { '// else' is what the YADF formatter writes behind the generated 'end;' of a long block }
   PAT_TAIL_END = '\G\s*end\s*;([ \t]*//[ \t]*else[ \t]*(?=[\r\n]))?\s*end\s*;';
+  { v240 ORMGEN24: the region behind a header: 1 = start marker up to its id, 2 = its hash, 3 = the marker's close, 4 = body }
+  PAT_REGION_BODY = '(?s)\G(\s*\{\$REGION\s+''(?:DB-RAD|DLFR) %3:s)( hash=[0-9a-f]{16})?(''\s*\})(.*?)' +
+    '(?=\{\$ENDREGION\s+''(?:DB-RAD|DLFR) %3:s''\s*\})';
+  { the local the generator declares first in region 4 / 6 (GenerateSection4 / 6) }
+  PAT_QUALIFIED_LOCAL = '^\s*var\s+(LSource|LDest)\s*:=';
+  { 1 = indent, 2 = target, 3 = source of a TableTools region 4 / 6 line }
+  PAT_PLAIN_ASSIGN = '^(\s*)(\w+)\s*:=\s*(\w+)\s*;\s*$';
+  REGION_ASSIGN_TO = '6';
+  { field types of an owned object (the generator's CreatableTypes and their bases): never copied by reference }
+  OBJECT_FIELD_TYPES: array [0 .. 6] of string = ('TStringList', 'TStrings', 'TPicture', 'TABZMemoryStream',
+    'TMemoryStream', 'TStream', 'TBitmap');
   PAT_READER = '\bfunction\s+%0:s\.Reader\s*\(\s*AStream\s*:\s*TABZMemoryStream\s*\)\s*:\s*boolean\s*;\s*';
   PAT_READER_VARS = '\Gvar\s+StreamSize\s*:\s*integer\s*;\s*ByteTemp\s*:\s*Byte\s*;\s*(?=begin\b)';
   PAT_NEXT_METHOD = '^[ \t]*(procedure|function|constructor|destructor)\s+%0:s\.';
@@ -223,6 +241,9 @@ const
   I_PARAM_NAME = 'pValue';
   { 2.3 ORMN15: the self-registration a pre-1.70 u unit carries, exactly as generated (nothing else on the line) }
   PAT_REGISTER_LINE = '^([ \t]*RegisterComponents\s*\(\s*''Micronite''\s*,\s*\[\s*%0:s\s*\]\s*\)\s*;)[ \t]*(?=\r?$)';
+  { v240 ORMGEN24: the same line with the 2.3 upgrader's undated generator marker }
+  PAT_REGISTER_LINE_UNDATED = '^([ \t]*RegisterComponents\s*\(\s*''Micronite''\s*,\s*\[\s*%0:s\s*\]\s*\)\s*;)[ \t]*' +
+    '//[ \t]*dl:ok component-palette-icon@[0-9a-f]+ -- REVIEWED by the drag-lint ORM generator [^\r\n]*(?=\r?$)';
   PALETTE_RULE = 'component-palette-icon';
   PALETTE_WHY = 'the palette icon (.dcr) belongs to the package that registers the unit, not to a generated unit ' +
     '(repo gen-orm moves Register into uMicOrmRegister / dclMicOrm)';
@@ -308,10 +329,93 @@ begin
   Result:= M.Success and Rx(PAT_TAIL_END).Match(pText, M.Index + M.Length).Success;
 end;
 
+{ the declared type of field pField in the unit text; '' when no declaration is found }
+function FieldTypeOf(const pText, pField: string): string;
+var
+  M: TMatch;
+begin
+  M:= TRegEx.Match(pText, '^\s*' + pField + '\s*:\s*([\w.]+)\s*;', [roIgnoreCase, roMultiLine]);
+  Result:= if M.Success then M.Groups[1].Value else '';
+end;
+
+function IsObjectFieldType(const pType: string): Boolean;
+begin
+  Result:= MatchText(pType, OBJECT_FIELD_TYPES);
+end;
+
+{ v240 ORMGEN24: the body of region 4 (Assign) or 6 (AssignTo) once the 'with pParam as T do' header is gone. Inside the
+  with, 'fX:= X;' named Source.fX and Source.X (a non-strict private field of T): the legacy copy copied nothing, and
+  without the with both names are Self's (a self-assignment). Region 4 copies Source -> Self, region 6 Self -> Dest, in
+  the form the generator writes (GenerateSection4 / 6): a local of the class first, then 'Self.fX:= LSource.X;' /
+  'LDest.X:= Self.fX;'. False (pWhy says why) when a line is not '<ident> := <ident>;' or names an object field (a
+  plain copy would share the object): the method then keeps its with header. A body already in the generator form is
+  returned unchanged. }
+function QualifyAssignBody(const pText, pBody, pClass: string; pAssignTo: Boolean; out pNew, pWhy: string): Boolean;  // dl:ok primitive-obsession@4a21 -- REVIEWED 2026-12-22 v240 ORMGEN24: a private text helper of the header upgrader; the unit text, the region body and the class name are three different strings, and pNew / pWhy are its two results
+var
+  Eol: string;
+  Indent: string;
+  Lines: TArray<string>;
+  M: TMatch;
+  Plain: TRegEx;
+begin
+  pNew:= pBody;
+  pWhy:= '';
+  if TRegEx.IsMatch(pBody, PAT_QUALIFIED_LOCAL, [roIgnoreCase, roMultiLine]) then
+  begin
+    Exit(True);
+  end;
+  Eol:= if pBody.Contains(#13#10) then #13#10 else #10;
+  Lines:= pBody.Split([Eol]);
+  Indent:= '';
+  Plain:= TRegEx.Create(PAT_PLAIN_ASSIGN);
+  { Lines[0] is the rest of the REGION line, the last item the indent of the ENDREGION line }
+  for var I: Integer:= 1 to High(Lines) - 1 do
+  begin
+    if Lines[I].Trim.IsEmpty then
+    begin
+      Continue;
+    end;
+    M:= Plain.Match(Lines[I]);
+    if not M.Success then
+    begin
+      pWhy:= Format('line ''%s'' is not <ident> := <ident>;', [Lines[I].Trim]);
+      Exit(False);
+    end;
+    var Field: string:= if pAssignTo then M.Groups[3].Value else M.Groups[2].Value;
+    var FieldType: string:= FieldTypeOf(pText, Field);
+    if FieldType.IsEmpty or IsObjectFieldType(FieldType) then
+    begin
+      pWhy:= Format('field %s is %s: a plain copy would share the object', [Field,
+        if FieldType.IsEmpty then 'not declared in the unit' else 'of type ' + FieldType]);
+      Exit(False);
+    end;
+    if Indent.IsEmpty then
+    begin
+      Indent:= M.Groups[1].Value;
+    end;
+    Lines[I]:= if pAssignTo then
+      Format('%sLDest.%s:= Self.%s;', [M.Groups[1].Value, M.Groups[2].Value, M.Groups[3].Value])
+    else
+      Format('%sSelf.%s:= LSource.%s;', [M.Groups[1].Value, M.Groups[2].Value, M.Groups[3].Value]);
+  end;
+  if Indent.IsEmpty then
+  begin
+    Exit(True);
+  end;
+  Lines[0]:= Lines[0] + Eol + Indent + (if pAssignTo then 'var LDest:= ' + pClass + '(Dest);' else
+    'var LSource:= ' + pClass + '(Source);');
+  pNew:= string.Join(Eol, Lines);
+  Result:= True;
+end;
+
 function UpgradeAssign(const pText, pClass, pMethod, pParam, pRegion: string; pNotes: TStrings): string;
 var
   M: TMatch;
+  R: TMatch;
   Eol: string;
+  NewBody: string;
+  Why: string;
+  IsNew: Boolean;
 
   function Pat(const pTemplate: string): string;
   begin
@@ -320,18 +424,51 @@ var
 
 begin
   Result:= pText;
-  if Rx(Pat(PAT_METHOD + PAT_NEW)).IsMatch(pText) then
-    Exit;
-  M:= Rx('(' + Pat(PAT_METHOD) + ')' + Pat(PAT_OLD)).Match(pText);
-  if not (M.Success and TailIsGenerated(pText, Pat(PAT_TAIL), M.Index + M.Length)) then
+  { the current header (2.3 left the region body as it was): only the body may still need qualifying }
+  M:= Rx(Pat(PAT_METHOD + PAT_NEW)).Match(pText);
+  IsNew:= M.Success;
+  if IsNew then
   begin
-    pNotes.Add(pMethod + ' is not in the generated form (hand-edited?): left unchanged');
+    if not TailIsGenerated(pText, Pat(PAT_TAIL), M.Index + M.Length) then
+    begin
+      Exit;
+    end;
+  end
+  else
+  begin
+    M:= Rx('(' + Pat(PAT_METHOD) + ')' + Pat(PAT_OLD)).Match(pText);
+    if not (M.Success and TailIsGenerated(pText, Pat(PAT_TAIL), M.Index + M.Length)) then
+    begin
+      pNotes.Add(pMethod + ' is not in the generated form (hand-edited?): left unchanged');
+      Exit;
+    end;
+  end;
+  R:= Rx(Pat(PAT_REGION_BODY)).Match(pText, M.Index + M.Length);
+  if not R.Success then
+  begin
     Exit;
   end;
+  if not QualifyAssignBody(pText, R.Groups[4].Value, pClass, pRegion = REGION_ASSIGN_TO, NewBody, Why) then
+  begin
+    pNotes.Add(Format('%s: region %s %s: header kept', [pMethod, pRegion, Why]));
+    Exit;
+  end;
+  { a changed body no longer matches a hash on its marker: the region becomes an unhashed one (update-orm checks its
+    lines against the generator forms) }
+  if NewBody <> R.Groups[4].Value then
+  begin
+    Result:= Copy(pText, 1, R.Index - 1) + R.Groups[1].Value + R.Groups[3].Value + NewBody +
+      Copy(pText, R.Index + R.Length, MaxInt);
+  end;
+  if IsNew then
+  begin
+    Exit;
+  end;
+  { the old with header: replaced; R lies behind M, so M's offsets still hold in Result }
   Eol:= if pText.Contains(#13#10) then #13#10 else #10;
-  Result:= Copy(pText, 1, M.Index - 1) + M.Groups[1].Value +
+  Result:= Copy(Result, 1, M.Index - 1) + M.Groups[1].Value +
     'if ' + pParam + ' is not ' + pClass + ' then' + Eol + '    inherited' + Eol + '  else' + Eol + '  begin' +
-    Copy(pText, M.Index + M.Length, MaxInt);
+    Copy(Result, M.Index + M.Length, MaxInt);
 end;
 
 function UpgradeReader(const pText, pClass: string; pNotes: TStrings): string;
@@ -364,10 +501,17 @@ var
   M: TMatch;
 begin
   M:= Rx(Format(PAT_REGISTER_LINE, [pClass])).Match(pText);
+  { v240 ORMGEN24: the undated marker the 2.3 upgrader wrote is the generator's own text: re-stamped (a hand marker
+    never matches, it is not this text) }
+  if not M.Success then
+  begin
+    M:= Rx(Format(PAT_REGISTER_LINE_UNDATED, [pClass])).Match(pText);
+  end;
   if not M.Success then
     Exit(pText);
   Result:= Splice(pText, M, M.Groups[1].Value + '  // dl:ok ' + PALETTE_RULE + '@' + TReviewMarkers.HashLine(M.Groups[1].Value) +
-    ' -- REVIEWED by the drag-lint ORM generator (a machine rule, v170 ORMGENLINT; regenerate to re-check): ' + PALETTE_WHY);
+    ' -- REVIEWED ' + ORM_REVIEW_DATE + ' by the drag-lint ORM generator (a machine rule, v170 ORMGENLINT; regenerate ' +
+    'to re-check): ' + PALETTE_WHY);
 end;
 
 function UpgradeOrmHeaderText(const pText, pIdent: string; pNotes: TStrings): string;

@@ -129,8 +129,9 @@ begin
     FRec.Add('RUN 1 exactly the EXPECT lines fire, with sub-kind and severity', Got = Want, 'got [' + Got + '] want [' + Want + ']');
     FRec.Add('RUN 1 the clean unit stays silent', Length(Hits) = Length(InObj), IntToStr(Length(Hits) - Length(InObj)) + ' outside uRttiObjects.pas');
     FRec.Add('RUN 1 the enum message names the E2134 consequence', CountWhere(InObj, 'TGap', 'E2134', '') >= 1);
-    FRec.Add('RUN 1 the DefineProperties case says so', CountWhere(InObj, 'TObj\.Stamp\b', 'DefineProperties', 'info') = 1);
-    FRec.Add('RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is info, not a warning', CountWhere(InObj, 'TStamped\.When\b', '', 'info') = 1);
+    { v240 ORMGEN24 (owner Q1): DefineProperties naming the property = streamed, so no finding at all (2.3: info) }
+    FRec.Add('RUN 1 the DefineProperties case is silent (v240)', CountWhere(InObj, 'TObj\.Stamp\b', '', '') = 0);
+    FRec.Add('RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is silent (v240)', CountWhere(InObj, 'TStamped\.When\b', '', '') = 0);
 
     var Off: TArray<TTwinFind>:= RuleFindings(Fx, ['--db', Db, '--library-db', 'none']);
     var OffGot: string:= KeysOf(InObjects(Off));
@@ -174,7 +175,7 @@ end;
 initialization
   TC4Registry.Add('T1RttiUnavailableCheck', ['project index exits 0', 'library index exits 0', 'CONTROL the fixture names expectations',
     'RUN 1 exactly the EXPECT lines fire, with sub-kind and severity', 'RUN 1 the clean unit stays silent', 'RUN 1 the enum message names the E2134 consequence',
-    'RUN 1 the DefineProperties case says so', 'RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is info, not a warning',
+    'RUN 1 the DefineProperties case is silent (v240)', 'RUN 1 FP-F2: a record the DefineProperties handler streams by its backing field is silent (v240)',
     'RUN 2 plain lint-all: the rule is ON by default (1.67 DEFAULTS167), exactly the RUN 1 findings', 'RUN 3 --enable turns it on (same findings as --rule)',
     'RUN 4 lint <file> --rule: the same findings', 'RUN 5 with the library: the LIBONLY record property fires too, TViaLib stays silent']);
   TDUnitX.RegisterTestFixture(TDLT5bs2RttiUnavailableTest);

@@ -15,11 +15,11 @@ One finding per declaration or directive. The message starts with the sub-kind:
 | sub-kind | fires on | severity |
 |---|---|---|
 | `enum-no-typeinfo` | an enum whose explicit ordinals are not 0, 1, 2, ... in order (`TGap = (gA = 1, gB = 3)`): the compiler emits no `PTypeInfo`, `TypeInfo(TGap)` fails with E2134; and every published property of such a type | warning |
-| `published-record-property` | a published property of a record type (`TSQLTimeStamp`, `TBcd`, a project record): `TWriter.WriteComponent` skips it silently | warning; info when the class's `DefineProperties` names the property (streamed by hand) |
+| `published-record-property` | a published property of a record type (`TSQLTimeStamp`, `TBcd`, a project record): `TWriter.WriteComponent` skips it silently | warning; no finding when the class's `DefineProperties` names the property (streamed by hand; 2.4, was info) |
 | `rtti-narrowing-directive` | `{$RTTI EXPLICIT ...}` whose METHODS / PROPERTIES / FIELDS set lacks `vcPublic` or `vcPublished`; `{$M-}` / `{$TYPEINFO OFF}` in effect over a published class without an RTTI-bearing ancestor; `{$WEAKLINKRTTI ON}` in a unit declaring `TComponent` descendants | warning |
 | `published-without-persistent` | a class with a `published` section, no `TPersistent` ancestor and not declared under `{$M+}` | warning |
 | `published-generic-method` | a generic method (`procedure Apply<X>`) in a `published` section: the compiler accepts it, but the method gets no method-table entry (`MethodAddress` returns nil, a stream cannot bind it as an event handler) and no extended RTTI | warning |
-| `published-unstreamable-generic` | a published property whose generic type `TWriter` skips: `TArray<..>` (a dynamic array), `TProc` / `TFunc` / `TPredicate<..>` (a reference type), a generic class that does not reach `TPersistent` (`TList<..>`, `TDictionary<..>`, `TObjectList<..>`, ...), or a type parameter of the class constrained to `record` | warning; info when the class's `DefineProperties` names the property |
+| `published-unstreamable-generic` | a published property whose generic type `TWriter` skips: `TArray<..>` (a dynamic array), `TProc` / `TFunc` / `TPredicate<..>` (a reference type), a generic class that does not reach `TPersistent` (`TList<..>`, `TDictionary<..>`, `TObjectList<..>`, ...), or a type parameter of the class constrained to `record` | warning; no finding when the class's `DefineProperties` names the property (2.4, was info) |
 | `anonymous-field-type` | a field whose type is spelled inline -- `FData: array[0..3] of Integer;`, `FFlags: set of (fA, fB);`, `FRows: array of string;`, `FMode: (mA, mB);` -- in a `published` or (since 1.68) a `public` section, or in the section-less lead of a class (public, or published under `{$M+}`): the type has no name, so `TRttiContext`, an RTTI-based ORM and a `DefineProperties` stream cannot refer to it; the message says `published field` or `public field`. Not judged: private / protected sections, `class var` sections, typed constants of a `const` section inside the class, records | warning |
 
 ## Generic types
@@ -38,7 +38,7 @@ The compiler itself rejects a published FIELD of a type-parameter type (E2217), 
 ## Fixing it
 - Enums: never renumber a persisted enum. Add RTTI-safe filler values so the ordinals become contiguous from 0, or use a contiguous enum plus a code map.
 - Record properties: stream them in an overridden `DefineProperties` (`Filer.DefineProperty` / `DefineBinaryProperty`); the finding then drops to info.
-  Since 1.67 the DefineProperties coverage follows one level of the reader / writer handlers it names (same class, same file): a property named by its own name or by its F-prefixed backing field there is "covered by hand" (info), not "lost from the stream".
+  Since 1.67 the DefineProperties coverage follows one level of the reader / writer handlers it names (same class, same file): a property named by its own name or by its F-prefixed backing field there is "covered by hand" (no finding since 2.4; info before), not "lost from the stream".
 - Directives: keep `vcPublic` and `vcPublished` in every `{$RTTI EXPLICIT}` set; remove `{$WEAKLINKRTTI ON}` from units that declare persistent classes.
 - Generic members: move a generic method out of `published`, or publish a non-generic wrapper; stream a generic collection or array in `DefineProperties`, or make the property public when only code reads it.
 - Classes: derive from `TPersistent` (or `TInterfacedPersistent`), or declare the class under `{$M+}`.

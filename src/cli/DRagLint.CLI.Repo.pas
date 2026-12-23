@@ -444,6 +444,22 @@ begin
       Hits: TArray<TOrmSymbolHit>;
     begin
       Result:= '';
+      { v240 ORMGEN24: '@unit:X' asks whether an index knows unit X at all (OrmRefreshUses removes only such a unit) }
+      if pSymbol.StartsWith(ORM_UNIT_QUERY, True) then
+      begin
+        var UnitName: string:= pSymbol.Substring(Length(ORM_UNIT_QUERY));
+        for var St: ISymbolStore in Stores do
+        begin
+          for var S: TSymbol in St.FindSymbolsByExactName(UnitName) do
+          begin
+            if S.Kind = skUnit then
+            begin
+              Exit(S.Name);
+            end;
+          end;
+        end;
+        Exit;
+      end;
       for var St: ISymbolStore in Stores do
       begin
         Hits:= nil;

@@ -901,8 +901,9 @@ end;
 { the shapes ORM3 units carry: generated, re-formatted (YADF), hand-edited }
 procedure TestHeaderUpgrade(pRepo: TFDConnection; const pRepoFile: string);
 const
-  RGN4 = '      {$REGION ''DB-RAD 4''}'#13#10'      x'#13#10'      {$ENDREGION ''DB-RAD 4''}'#13#10;
-  RGN6 = '      {$REGION ''DB-RAD 6''}'#13#10'      y'#13#10'      {$ENDREGION ''DB-RAD 6''}'#13#10;
+  { v240 ORMGEN24: empty bodies -- a line that is not <ident> := <ident> now keeps the with header (DLTester v240ormgen24) }
+  RGN4 = '      {$REGION ''DB-RAD 4''}'#13#10'      {$ENDREGION ''DB-RAD 4''}'#13#10;
+  RGN6 = '      {$REGION ''DB-RAD 6''}'#13#10'      {$ENDREGION ''DB-RAD 6''}'#13#10;
   OLD4 = 'procedure TmcORDERS.Assign(Source: TPersistent);'#13#10'begin'#13#10'  if not (Source is TmcORDERS) then inherited'#13#10 +
     '  else'#13#10'    with Source as TmcORDERS do'#13#10'    begin'#13#10 + RGN4 + '    end;'#13#10#13#10'end; // procedure'#13#10;
   OLD6 = 'procedure TmcORDERS.AssignTo(Dest: TPersistent);'#13#10'begin'#13#10'  if not (Dest is TmcORDERS) then'#13#10'    inherited'#13#10 +
@@ -997,10 +998,10 @@ begin
         UpgradeOrmHeaderText(vBefore, 'TRAP', vNotes).Replace('DB-RAD', 'DLFR')) and (UpgradeOrmHeaderText(vBefore, 'TRAP', vNotes) <> vBefore), vNotes.Text);
       vGot := vBefore.Replace('if not (Source is TmcTRAP) then inherited', 'if Source is not TmcTRAP then inherited').Replace('with Source as TmcTRAP do', '');
       { 1.66 ORMT2-E: region 4 (no hash) holds the TableTools with-form line of the column -- generator output }
-      TFile.WriteAllText(vFile, vGot.Replace('      x'#13#10, '      fSOURCE:= SOURCE;'#13#10), TEncoding.ASCII);
+      TFile.WriteAllText(vFile, vGot.Replace('{$REGION ''DB-RAD 4''}'#13#10, '{$REGION ''DB-RAD 4''}'#13#10'      fSOURCE:= SOURCE;'#13#10), TEncoding.ASCII);
       vNotes.Clear;
       Check('W2 under the new header it is regenerated', (Length(PlanUpdateOrm(pRepo, vDir, '', '', ['TRAP'], vNotes)) = 2) and (vNotes.Count = 0), vNotes.Text);
-      TFile.WriteAllText(vFile, vGot, TEncoding.ASCII);
+      TFile.WriteAllText(vFile, vGot.Replace('{$REGION ''DB-RAD 4''}'#13#10, '{$REGION ''DB-RAD 4''}'#13#10'      x'#13#10), TEncoding.ASCII);
       vNotes.Clear;
       PlanUpdateOrm(pRepo, vDir, '', '', ['TRAP'], vNotes);
       Check('W2b a hand line in it instead: region 4 refused and the line named', (vNotes.Count = 1) and
@@ -2178,7 +2179,7 @@ function HasGenMarker(const pLine, pRule: string): Boolean;  // dl:ok dpr-declar
 var
   M: TMatch;
 begin
-  M := TRegEx.Match(pLine, '^(.*?)\s*// dl:ok ' + pRule + '@([0-9a-f]{4}) -- REVIEWED by the drag-lint ORM generator');
+  M := TRegEx.Match(pLine, '^(.*?)\s*// dl:ok ' + pRule + '@([0-9a-f]{4}) -- REVIEWED \d{4}-\d{2}-\d{2} by the drag-lint ORM generator');
   Result := M.Success and (M.Groups[2].Value = TReviewMarkers.HashLine(M.Groups[1].Value));
 end;
 
@@ -2218,18 +2219,19 @@ begin
     { v170 REGSPLIT: the u unit is a runtime unit and registers nothing; the one palette review sits in uMicOrmRegister (RS3) }
     Check('GM1 fresh u unit: no RegisterComponents and no component-palette-icon marker (v170 REGSPLIT)',
       (LineMatching(Body, 'RegisterComponents\(') = '') and not Body.Contains('component-palette-icon'), LineMatching(Body, 'RegisterComponents\('));
-    Check('GM2 fresh u unit: each published record column carries the rtti-unavailable marker',
-      HasGenMarker(LineMatching(Body, '^\s*property AMT\b'), 'rtti-unavailable') and
-      HasGenMarker(LineMatching(Body, '^\s*property STAMP\b'), 'rtti-unavailable'), LineMatching(Body, '^\s*property AMT\b'));
+    { v240 ORMGEN24 (owner Q1): rtti-unavailable is silent under DefineProperties, so the generator writes no marker }
+    Check('GM2 fresh u unit: no published record column carries an rtti-unavailable marker (v240)',
+      not LineMatching(Body, '^\s*property AMT\b').Contains('dl:ok') and
+      not LineMatching(Body, '^\s*property STAMP\b').Contains('dl:ok'), LineMatching(Body, '^\s*property AMT\b'));
     Check('GM3 fresh u unit: no marker on a column that is not a record',
       not LineMatching(Body, '^\s*property NAME\b').Contains('dl:ok') and not LineMatching(Body, '^\s*property ID\b').Contains('dl:ok'),
       LineMatching(Body, '^\s*property NAME\b'));
     Check('GM4 fresh i unit: no rtti-unavailable marker (an interface property is not streamed)',
       not IntfLines.Text.Contains('dl:ok rtti-unavailable'), LineMatching(IntfLines.Text, '^\s*property AMT\b'));
     Body := RegionBody(Gen.UpdateRegions(Region('2', '') + Region('16', '') + Region('17', ''), 'RECMK', False, RegionCount), '2');
-    Check('GM5 update-orm region 2 with regions 16 / 17: the record columns carry the marker',
-      HasGenMarker(LineMatching(Body, '^\s*property AMT\b'), 'rtti-unavailable') and
-      HasGenMarker(LineMatching(Body, '^\s*property STAMP\b'), 'rtti-unavailable'), Body);
+    Check('GM5 update-orm region 2 with regions 16 / 17: no rtti-unavailable marker on the record columns (v240)',
+      not LineMatching(Body, '^\s*property AMT\b').Contains('dl:ok') and
+      not LineMatching(Body, '^\s*property STAMP\b').Contains('dl:ok'), Body);
     Check('GM7 LegacyForm 2 drops the marker (golden: DELIBERATE-DRIFT, not DIFFERENT)', not LegacyForm('2', Body).Contains('dl:ok') and
       LegacyForm('2', Body).Contains(' write SetAMT;'), LegacyForm('2', Body));
     Body := RegionBody(Gen.UpdateRegions(Region('2', ''), 'RECMK', False, RegionCount), '2');
@@ -2334,9 +2336,9 @@ begin
     Check('RS4 the registration unit uses System.Classes and the u units of the classes it registers',
       TRegEx.IsMatch(LReg, '(?s)implementation\s+uses\s+System\.Classes,\s+uRSA,\s+uRSB;'), LReg);
     LDpk := Planned(DPK_FILE).NewText;
-    Check('RS5 the design-only package contains the registration unit and the i / u units and requires no ORM runtime package',
+    Check('RS5 the design-only package contains the registration unit, the stream helper (v240) and the i / u units and requires no ORM runtime package',
       LDpk.StartsWith('package dclMicOrm;') and LDpk.Contains('{$DESIGNONLY}') and TRegEx.IsMatch(LDpk, '(?s)requires\s+rtl,\s+vcl,\s+dbrtl,\s+FireDACCommon,\s+FireDACCommonDriver,\s+FireDAC;') and
-      LDpk.Contains('  uMicOrmRegister in ''uMicOrmRegister.PAS'','#13#10'  iRSA in ''iRSA.PAS'','#13#10'  uRSA in ''uRSA.PAS'',') and
+      LDpk.Contains('  uMicOrmRegister in ''uMicOrmRegister.PAS'','#13#10'  uMicStreamFields in ''uMicStreamFields.PAS'','#13#10'  iRSA in ''iRSA.PAS'','#13#10'  uRSA in ''uRSA.PAS'',') and
       LDpk.Contains('  uRSB in ''uRSB.PAS'';'#13#10#13#10'end.'), LDpk);
     Check('RS6 the pair is planned after the table units and the stream helper', (Length(LPlan) = PLAN_WITH_PAIR) and
       SameText(ExtractFileName(LPlan[PLAN_WITH_PAIR - 2].FileName), REG_FILE) and SameText(ExtractFileName(LPlan[PLAN_WITH_PAIR - 1].FileName), DPK_FILE), KindsOf(LPlan));

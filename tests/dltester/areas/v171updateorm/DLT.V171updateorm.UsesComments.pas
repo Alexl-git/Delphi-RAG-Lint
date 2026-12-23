@@ -87,8 +87,9 @@ end;
 procedure TDLV171UpdateOrmUsesComments.CommentAboveARemovedUnitStaysAsALine;
 begin
   Check(['uses', '  System.Classes', '  , System.SysUtils', '  , Spring .Container.Common', '  , iRuntime', '  , // 1', '      MStreams', '  ;'],
-    ['uses', '  System.SysUtils', '  , iRuntime', '  // 1', '  ;'],
-    'uses -System.Classes | uses -Spring.Container.Common | uses -MStreams');
+    { v240 ORMGEN24: a unit without statements reaches no string helper, so System.SysUtils goes too (2.3 kept it) }
+    ['uses', '  iRuntime', '  // 1', '  ;'],
+    'uses -System.Classes | uses -System.SysUtils | uses -Spring.Container.Common | uses -MStreams');
 end;
 
 procedure TDLV171UpdateOrmUsesComments.CommentAboveAKeptUnitStays;

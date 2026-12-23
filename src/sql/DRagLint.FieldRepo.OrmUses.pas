@@ -13,6 +13,13 @@ uses
   System.SysUtils,
   System.Generics.Collections;
 
+const
+  /// <summary>v240 ORMGEN24: the prefix of the question 'does an index know this unit?' a TOrmUnitResolver answers
+  /// ('@unit:Spring.Container' -> 'Spring.Container' when a unit of that name is indexed, '' otherwise).</summary>
+  /// <remarks>OrmRefreshUses removes only a unit the index or the generator's table knows: one nobody indexed may
+  /// declare what the unit needs, so it is kept, silently, as before.</remarks>
+  ORM_UNIT_QUERY = '@unit:';
+
 type
   /// <summary>Answers the unit that declares a symbol, from the drag-lint index.</summary>
   /// <param name="pSymbol">A bare identifier the generated code names (type, routine, constant).</param>
@@ -157,17 +164,20 @@ function OrmPickUnit(const pSymbol: string; const pHits: TArray<TOrmSymbolHit>; 
 /// </remarks>
 function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): string;
 
-/// <summary>update-orm over an EXISTING unit: drops the units the generator knows (TableTools
-/// boilerplate and its own table) that nothing in the unit needs, adds the needed ones it lacks, and
-/// keeps every other unit where it is.</summary>
+/// <summary>update-orm over an EXISTING unit: drops every unit nothing in the unit needs (v240 ORMGEN24, owner
+/// Q3: not only TableTools boilerplate), adds the needed ones it lacks, and keeps every other unit where it is.</summary>
 /// <param name="pText">The unit text.</param>
-/// <param name="pResolver">The index. Must not be nil: without it hand-written code could lose a unit
-/// the table cannot see; update-orm does not call this then.</param>
+/// <param name="pResolver">The index; must not be nil. Without an index update-orm passes one that knows nothing
+/// and a pAddOnly list.</param>
 /// <param name="pMap">The generator's table.</param>
 /// <param name="pChanges">Receives one 'uses -X' / 'uses +X' entry per unit removed / added, or
 /// 'uses ?-X (kept: why)' for a removal it suggests but did not make.</param>
+/// <param name="pAddOnly">nil = refresh (remove and add). Otherwise (no index): nothing is removed and no 'uses ?-X'
+/// is reported; only a needed unit named here is added (the units the generator's own regions call).</param>
 /// <returns>The unit text; byte-identical when nothing changes.</returns>
 /// <remarks>
+/// Never removed although no identifier names it: a unit linked for its initialization (FireDAC.Phys*, the FireDAC
+/// UI / Stan.Def / Async / Pool units, Vcl.Imaging.*), and System.SysUtils while the unit has statements.
 /// Removal needs POSITIVE evidence (REV-159 S1): a unit is removed only when every identifier
 /// the unit names resolved to a unit (index or table) -- one unknown or ambiguous name (more than one
 /// unit declares it, or no index has it) and nothing is removed, only added. A unit named as a
@@ -193,7 +203,7 @@ function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; 
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>): string;
+  out pChanges: TArray<string>; const pAddOnly: TArray<string> = nil): string;  // dl:ok default-parameter@8b47 -- REVIEWED 2026-12-22 v240 ORMGEN24: nil = the 2.3 behaviour every existing caller (and the v171updateorm tests) relies on; only update-orm without an index passes a list
 
 implementation
 
@@ -257,13 +267,11 @@ const
     ('\.(ToByte|FromByte|FromInteger)\b', '@enum-helper'),
     ('\.Text\s*:?=', 'TStrings'));
 
-  { the units TableTools wrote into every generated unit, and the ones this generator emits: what
-    OrmRefreshUses may remove from an existing unit when nothing there needs it }
-  REMOVABLE_UNITS: array [0 .. 21] of string = ('Spring.Container.Common', 'Data.FmtBcd', 'System.Classes',
-    'Data.SqlTimSt', 'FireDAC.Comp.DataSet', 'System.StrUtils', 'FireDAC.Stan.Intf', 'FireDAC.Stan.Option',
-    'FireDAC.DApt.Intf', 'FireDAC.DApt', 'FireDAC.DatS', 'FireDAC.Stan.Param', 'FireDAC.Stan.Error',
-    'FireDAC.Comp.Client', 'Data.DB', 'Vcl.Graphics', 'System.Variants', 'MStreams', 'CommonExceptions',
-    'iLoggingServiceP', 'Winapi.Windows', 'Pipes.Protocol');
+  { v240 ORMGEN24 (owner Q3, 2026-12-22): OrmRefreshUses removes EVERY unit nothing in the unit needs (the 2.3 list of
+    TableTools units is retired), except a unit linked for its initialization alone: these name prefixes register a
+    driver, a dialog or a graphic format, so no identifier ever names them (the side-effect units of unused-unit-in-uses) }
+  SIDE_EFFECT_PREFIXES: array [0 .. 8] of string = ('FireDAC.Phys', 'FireDAC.VCLUI.', 'FireDAC.ConsoleUI.', 'FireDAC.FMXUI.',
+    'FireDAC.Comp.UI', 'FireDAC.Stan.Def', 'FireDAC.Stan.Async', 'FireDAC.Stan.Pool', 'Vcl.Imaging.');
 
   PASCAL_WORDS: array [0 .. 93] of string = ('and', 'array', 'as', 'asm', 'begin', 'case', 'class', 'const',
     'constructor', 'destructor', 'dispinterface', 'div', 'do', 'downto', 'else', 'end', 'except', 'exports',
@@ -662,7 +670,9 @@ end;
 
 function UnitName(const pText: string): string;
 begin
-  Result:= TRegEx.Match(pText, '(?im)^\s*unit\s+([\w.]+)').Groups[1].Value;
+  { v240 ORMGEN24: a text without a unit header (a region fragment) has no name, not an exception }
+  var M: TMatch:= TRegEx.Match(pText, '(?im)^\s*unit\s+([\w.]+)');
+  Result:= if M.Success then M.Groups[1].Value else '';
 end;
 
 function OrmComputeUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap): string;
@@ -967,7 +977,7 @@ begin
 end;
 
 function OrmRefreshUses(const pText: string; const pResolver: TOrmUnitResolver; pMap: TOrmUnitMap;
-  out pChanges: TArray<string>): string;
+  out pChanges: TArray<string>; const pAddOnly: TArray<string>): string;
 var
   Code, Own, AllCode: string;
   Intf, Impl: TUsesSpan;
@@ -984,14 +994,52 @@ var
     Result:= TRegEx.IsMatch(AllCode, '(?i)(?<![\w.])' + TRegEx.Escape(pUnit) + '\s*\.');
   end;
 
+  { v240 ORMGEN24: never removed though no identifier names it -- a unit linked for its initialization, and
+    System.SysUtils while the unit has statements (string helpers are reached by member syntax) }
+  function KeptAnyway(const pUnit: string): Boolean;
+  begin
+    for var P: string in SIDE_EFFECT_PREFIXES do
+    begin
+      if pUnit.StartsWith(P, True) then
+      begin
+        Exit(True);
+      end;
+    end;
+    Result:= SameText(pUnit, NEVER_REMOVED) and TRegEx.IsMatch(AllCode, '(?i)\b(begin|initialization)\b');
+  end;
+
+  { v240 ORMGEN24: a unit the generator's table names or an index knows (ORM_UNIT_QUERY); only such a unit is removed }
+  function UnitKnown(const pUnit: string): Boolean;
+  begin
+    Result:= False;
+    if Assigned(pMap) then
+    begin
+      for var V: string in pMap.Values do
+      begin
+        if SameText(V, pUnit) then
+        begin
+          Exit(True);
+        end;
+      end;
+    end;
+    Result:= pResolver(ORM_UNIT_QUERY + pUnit) <> '';
+  end;
+
+  { kept whatever the evidence: no removal at all (no index), needed, linked for its initialization, a name the unit may
+    declare itself, named as a qualifier, or a unit nobody indexed }
+  function MustKeep(const pUnit: string; const pNeed: TArray<string>): Boolean;
+  begin
+    Result:= (Length(pAddOnly) > 0) or MatchText(pUnit, pNeed) or KeptAnyway(pUnit) or MatchText(pUnit, Keep);
+    Result:= Result or Qualified(pUnit) or not UnitKnown(pUnit);
+  end;
+
   function Refresh(const pOld, pNeed, pOther: TArray<string>; var pLog: TArray<string>): TArray<string>;
   begin
     Result:= nil;
     for var U: string in pOld do
       if MatchText(U, pOther) and not MatchText(U, IntfSometimes) then
         pLog:= pLog + ['-' + U]
-      else if MatchText(U, pNeed) or not MatchText(U, REMOVABLE_UNITS) or SameText(U, NEVER_REMOVED) or
-        MatchText(U, Keep) or Qualified(U) then
+      else if MustKeep(U, pNeed) then
         Result:= Result + [U]
       else if not MayRemove then
       begin
@@ -1002,11 +1050,13 @@ var
       else
         pLog:= pLog + ['-' + U];
     for var U: string in pNeed do
-      if not MatchText(U, Result) and not MatchText(U, pOther) then
+    begin
+      if ((Length(pAddOnly) = 0) or MatchText(U, pAddOnly)) and not MatchText(U, Result) and not MatchText(U, pOther) then
       begin
         Result:= Result + [U];
         pLog:= pLog + ['+' + U];
       end;
+    end;
   end;
 
   { Writes the new clause of pSpan into Result and its changes into pReport ('uses -X', 'uses +X'). A clause with comments

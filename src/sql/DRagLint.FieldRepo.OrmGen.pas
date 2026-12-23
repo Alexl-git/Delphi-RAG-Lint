@@ -1740,6 +1740,9 @@ const
   STPicture = 'TABZMemoryStream';
   { 1.65 ORMT-A2 (A9 = H4): TPicture is owned too -- created in 14, freed in 15, copied by content }
   CreatableTypes: array [0 .. 2] of string = (STPicture, 'TStringList', 'TPicture');
+  { v240 ORMGEN24: the unit only the generated regions call (StreamIn / StreamOut of regions 10 / 11): what update-orm adds to
+    a unit's uses clauses without an index (uMicBinaryStream has its own insertion with regions 18 / 19) }
+  ORM_REGION_UNITS: TArray<string> = [ORM_STREAM_UNIT];
   { TableTools ToLiteral: longest literal kept on one line. }
   MAX_LITERAL_CHUNK = 254;
   { TableTools column widths: PadRight of a field name / of a type name }
@@ -1905,12 +1908,13 @@ end;
 { v170 ORMGENLINT: pLine with a generator review marker for pRule appended. The hash is the lint checker's own
   (TReviewMarkers.HashLine of the line without the comment), so the marker verifies on the line as emitted and goes
   stale when the line is edited by hand; regenerate to re-check. Used only where the unit's shape cannot avoid the
-  finding: component-palette-icon (the icon is the registering package's asset, never a generated unit's) and the
-  info-level rtti-unavailable note on a record column that regions 16 / 17 stream by hand }
+  finding: component-palette-icon (the icon is the registering package's asset, never a generated unit's). v240
+  ORMGEN24: the stamp is ORM_REVIEW_DATE (a constant, so the output is the same on every run) }
 function GenReviewed(const pLine, pRule, pWhy: string): string;
 begin
   Result:= pLine.TrimRight + '  // dl:ok ' + pRule + '@' + TReviewMarkers.HashLine(pLine) +
-    ' -- REVIEWED by the drag-lint ORM generator (a machine rule, v170 ORMGENLINT; regenerate to re-check): ' + pWhy;
+    ' -- REVIEWED ' + ORM_REVIEW_DATE + ' by the drag-lint ORM generator (a machine rule, v170 ORMGENLINT; regenerate ' +
+    'to re-check): ' + pWhy;
 end;
 
 { 1.67 L2C T-12: True when regions 16 / 17 have something to stream (an enumeration or a record column) }
@@ -2777,9 +2781,9 @@ begin
     InterfaceObject.Add(Format('    procedure Assign(const pValue: Imc%s);', [TableId]));
 
     PasObject.Add(Format('unit %s%s;', [ORM_PAS_PREFIX, TableId]));
-    PasObject.Add('                     	'    );
-    PasObject.Add('interface            	'    );
-    PasObject.Add('                     	'    );
+    PasObject.Add('                      '    );
+    PasObject.Add('interface             '    );
+    PasObject.Add('                      '    );
     { System.Classes: TComponent / TPersistent; MStreams: TABZMemoryStream of Reader / Writer }
     Units.Clear;
     Units.Add('System.Classes');
@@ -2789,12 +2793,12 @@ begin
     Units.Add('uMicObjectBase');
     AddUsesClause(PasObject, Units);
     PasObject.Add('{$M+}'                                                );
-    PasObject.Add('                     	'                               );
+    PasObject.Add('                      '                               );
     PasObject.Add('type                  '                               );
     PasObject.Add(Format('  /// <summary>One row of table %s: the stored columns and their stream form.</summary>', [TableName0]));
-    PasObject.Add('	[ComponentPlatformsAttribute(pidWin32 or pidWin64)] ');
+    PasObject.Add(' [ComponentPlatformsAttribute(pidWin32 or pidWin64)] ');
     PasObject.Add(Format('  Tmc%s = class(TMicObjectBase<Imc%s>, Imc%s) ', [TableId, TableId, TableId]));
-    PasObject.Add('  private                     	');
+    PasObject.Add('  private                      ');
     PasObject.Add('{$REGION ''DB-RAD 1''}');
     SectionCode.Clear;
     GenerateSection1(SectionCode);
@@ -2807,7 +2811,7 @@ begin
     PasObject.AddStrings(SectionCode                 );
     PasObject.Add       ('{$ENDREGION ''DB-RAD 1A''}');
 
-    PasObject.Add('  protected                    	');
+    PasObject.Add('  protected                     ');
     PasObject.Add('    '                                                 );
     PasObject.Add('     procedure AssignTo(Dest: TPersistent); override;');
     { 1.65 ORMT-A1 (E2b): the enumeration columns stream as their byte (owner RTTI rule 4); only a table that has one }
@@ -2825,7 +2829,7 @@ begin
     GenerateSection18(SectionCode);
     PasObject.AddStrings(SectionCode);
     PasObject.Add('{$ENDREGION ''DB-RAD 18''}');
-    PasObject.Add('  public                    	');
+    PasObject.Add('  public                     ');
     PasObject.Add('     constructor Create(Owner: TComponent); override;');
     PasObject.Add('  published'                                          );
     PasObject.Add('{$REGION ''DB-RAD 12''}'                              );
@@ -2866,17 +2870,17 @@ begin
     InterfaceObject.Add       ('{$ENDREGION ''DB-RAD 2''}');
 
     GenerateInterfaceFooter(InterfaceObject);
-    PasObject.Add('  end;		               ');
-    PasObject.Add('									       '       );
+    PasObject.Add('  end;                 ');
+    PasObject.Add('                '       );
     { v170 REGSPLIT (owner 2026-12-06, ORMGEN8): a runtime unit carries no Register; uMicOrmRegister (PlanGenOrm) registers it }
-    PasObject.Add('implementation		       ' );
-    PasObject.Add('									       '        );
+    PasObject.Add('implementation         ' );
+    PasObject.Add('                '        );
     Units.Clear;
     if DefaultsNeedSysUtils(FFieldList) or (TableId = 'FIB_FIELDS_INFO') then
       Units.Add('System.SysUtils');
     if not HasVarType(FFieldList, 'TBytes') then { TBytes put it into the interface list }
       AddUsesClause(PasObject, Units);
-    PasObject.Add('									       '  );
+    PasObject.Add('                '  );
 
     PasObject.Add('                                                                                                                  ');
     PasObject.Add('                                                                                                                  ');
@@ -3940,10 +3944,12 @@ begin
     if (Header > 0) and pUnit[Header - 1].Trim.StartsWith('[') then
       Dec(Header);
     if Methods + Callees.Count > HIGH_RESPONSE_LIMIT then
-      pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED by the drag-lint ORM generator (a machine rule the owner approved, ' +
+    begin
+      pUnit[Header]:= pUnit[Header].TrimRight + Format('  // dl:ok high-response@%s -- REVIEWED ' + ORM_REVIEW_DATE + ' by the drag-lint ORM generator (a machine rule the owner approved, ' +
         'Q158-ORM; the hash covers the attribute line only, so it does not go stale when the class is edited: regenerate to re-check): ' +
         'a data class, %d of its %d methods are the column accessors of the Imc interface properties',
         [TReviewMarkers.HashWindow(pUnit.ToStringArray, Header), Methods - NON_ACCESSOR_METHODS, Methods]);
+    end;
   finally
     Callees.Free;
   end;
@@ -4426,7 +4432,7 @@ begin
   begin
 
     RealType:= if CurField.ISENUM then CurField.ENUMTYPE else CurField.VAR_TYPE;
-    SectionCode.Add('{$REGION ''Documentation''}		');
+    SectionCode.Add('{$REGION ''Documentation''}  ');
     if CurField.DOC_SUMMARY.Count > 0 then
     begin
       SectionCode.Add('/// <summary>                ');
@@ -4445,10 +4451,9 @@ begin
     SS:= Format('    property %s: %s read Get%s write Set%s%s; ',
         [CurField.GetCurrentFieldName.PadRight(PAD_NAME), RealType, CurField.GetCurrentFieldName, CurField.GetCurrentFieldName,
         if CurField.ISENUM and not FNoByteStream then ' stored False' else '']);
-    { v170 ORMGENLINT: a record column regions 16 / 17 stream by hand gets rtti-unavailable's info note; reviewed here.
-      Without regions 16 / 17 (FNoByteStream) the rule warns (value lost from the stream) and no marker may hide that }
-    if IsRecordColumn(CurField) and not FNoByteStream then
-      SS:= GenReviewed(SS, 'rtti-unavailable', 'regions 16 / 17 stream this record column by hand (DefineProperties)');
+    { v240 ORMGEN24: a record column regions 16 / 17 stream by hand (DefineProperties) stays published and needs no
+      marker: rtti-unavailable is silent when DefineProperties names the property. Without regions 16 / 17
+      (FNoByteStream) the rule warns (value lost from the stream), as it should }
     SectionCode.Add(SS);
   end; // for
 end; // procedure
@@ -5575,14 +5580,23 @@ begin
     Result:= SB.Append(Copy(Text, Kept, MaxInt)).ToString;
     { v159 ORMGEN2 S6: with the index, the uses clauses follow what the unit names }
     FUsesChanges:= nil;
-    if Assigned(FUnitResolver) then
-    begin
-      var Map: TOrmUnitMap:= UnitMap;
-      try
-        Result:= OrmRefreshUses(Result, FUnitResolver, Map, FUsesChanges);
-      finally
-        Map.Free;
+    var Map: TOrmUnitMap:= UnitMap;
+    try
+      { v240 ORMGEN24: without an index nothing is removed, but the units the regenerated regions call are added --
+        a region 10 / 11 calling StreamIn without uMicStreamFields does not compile }
+      var Resolver: TOrmUnitResolver:= FUnitResolver;
+      var AddOnly: TArray<string>:= nil;
+      if not Assigned(Resolver) then
+      begin
+        Resolver:= function(const pSymbol: string): string
+          begin
+            Result:= '';
+          end;
+        AddOnly:= ORM_REGION_UNITS;
       end;
+      Result:= OrmRefreshUses(Result, Resolver, Map, FUsesChanges, AddOnly);
+    finally
+      Map.Free;
     end;
   finally
     Code.Free;
@@ -6264,11 +6278,16 @@ end;
 
 { v170 REGSPLIT: dclMicOrm.dpk -- design-only; contains the registration unit and every ORM unit pair. There is no
   runtime ORM package to require (CLIENT / SERVER link the units statically), so the package holds the units itself }
-procedure GenerateDesignPackage(const pUnits: TArray<TOrmDesignUnit>; pOut: TStrings);
+procedure GenerateDesignPackage(const pUnits: TArray<TOrmDesignUnit>; const pHelpers: TArray<string>; pOut: TStrings);
 var
   Entries: TArray<string>;
 begin
   Entries:= [ORM_REGISTER_UNIT + ' in ''' + ORM_REGISTER_UNIT + ORM_FILE_EXT + ''''];
+  { v240 ORMGEN24: the helper units the ORM units use (uMicStreamFields): contained, never implicitly imported (W1033) }
+  for var H: string in pHelpers do
+  begin
+    Entries:= Entries + [H + ' in ''' + H + ORM_FILE_EXT + ''''];
+  end;
   for var U: TOrmDesignUnit in pUnits do
   begin
     if U.IntfFile <> '' then
@@ -6309,12 +6328,24 @@ var
   Text: TStringList;
 begin
   Units:= OrmDesignUnits(pCodeDir, pPlan);
+  { v240 ORMGEN24: the stream helper the units use, when the folder holds it or this plan writes it }
+  var HelperFile: string:= TPath.Combine(pCodeDir, ORM_STREAM_UNIT + ORM_FILE_EXT);
+  var HelperThere: Boolean:= TFile.Exists(HelperFile);
+  for var C: TOrmFileChange in pPlan do
+  begin
+    HelperThere:= HelperThere or SameText(C.FileName, HelperFile);
+  end;
+  var Helpers: TArray<string>:= nil;
+  if HelperThere then
+  begin
+    Helpers:= [ORM_STREAM_UNIT];
+  end;
   Text:= TStringList.Create;
   try
     GenerateRegisterUnit(Units, Text);
     pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_REGISTER_UNIT + ORM_FILE_EXT), Text));
     Text.Clear;
-    GenerateDesignPackage(Units, Text);
+    GenerateDesignPackage(Units, Helpers, Text);
     pPlan.Add(OrmPlanFile(TPath.Combine(pCodeDir, ORM_DESIGN_PACKAGE + ORM_PACKAGE_EXT), Text));
   finally
     Text.Free;

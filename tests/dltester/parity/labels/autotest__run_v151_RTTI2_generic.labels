@@ -3,7 +3,7 @@ library index exits 0	static+runtime	1
 CONTROL the fixture names expectations	static+runtime	1	
 RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	static+runtime	1	
 RUN 1 the generic-method message names the lost method-table entry	static+runtime	1	
-RUN 1 the DefineProperties case is info and says so	static+runtime	1	
+RUN 1 the DefineProperties case is silent (v240)	static+runtime	1	
 RUN 2 plain lint-all: the rule ships ON (1.67 DEFAULTS167) and reports the RUN 1 lines	static+runtime	1	
 RUN 3 lint <file> --rule: the same findings	static+runtime	1	
 RUN 4 with the library: the LIBONLY lines fire too	static+runtime	1	
