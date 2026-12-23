@@ -1157,6 +1157,46 @@ begin
   Result:= True;
 end;
 
+{ 2.4 FPFIX24-6 P2: True when ASym's body assigns nothing but Result and its own name (a local, field or global
+  assignment answers False). False too when the routine is not in the parse. }
+function BodyAssignsOnlyResult(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+var
+  Nodes: TList<TTSNode>;
+begin
+  Result:= False;
+  var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
+  if PF.Tree = nil then Exit;
+  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
+  if Proc.IsNull then Exit;
+  var Body: TTSNode:= Proc.ChildByField('body');
+  if Body.IsNull then Exit;
+  Nodes:= TList<TTSNode>.Create;
+  try
+    CollectNodesOfType(Body, 'assignment', Nodes);
+    Result:= True;
+    for var A in Nodes do
+    begin
+      var Lhs: string:= LowerCase(Trim(NodeText(A.ChildByField('lhs'), PF.Src)));
+      if (Lhs <> 'result') and not SameText(Lhs, ASym.Name) then Result:= False;
+    end;
+  finally
+    Nodes.Free;
+  end;
+end;
+
+{ 2.4 FPFIX24-6 P2: True when every unresolved call of ASym is a purity axiom, a read-only fact call or an
+  effect-free built-in (the CallsAreMemo test of TMemoChainJudge). }
+function UnresolvedCallsAreFree(const AStore: ISymbolStore; const ASym: TSymbol): Boolean;
+begin
+  Result:= True;
+  for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
+  begin
+    var BSum: TEffectSummary;
+    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
+    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit(False);
+  end;
+end;
+
 { 2.4 FPFIX24-6 P2: True when a getter's every effect comes through lazy-init callees -- it is proven effect-free, or
   it has no heap or parameter write, assigns nothing but Result, makes no unresolved call that is not a purity axiom
   or effect-free built-in, and every resolved callee is itself proven effect-free, a lazy-init routine
@@ -1167,8 +1207,6 @@ function IsLazyChainGetter(const AStore: ISymbolStore; AFacts: TDictionary<Int64
   const ASym: TSymbol; ADepth: Integer): Boolean;
 const
   CMaxDepth = 3;
-var
-  Nodes: TList<TTSNode>;
 begin
   Result:= False;
   var SF: TSymbolFacts;
@@ -1176,47 +1214,24 @@ begin
   if SF.EffectFree = CEffectFreeProven then Exit(True);
   var Sum: TEffectSummary:= TEffectSummary.Decode(SF.EffectSummary);
   if (efHeap in Sum.Flags) or (Length(Sum.Params) > 0) or (ASym.ImplStartLine <= 0) then Exit;
-  var PF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(ASym.FileId));
-  if PF.Tree = nil then Exit;
-  var Proc: TTSNode:= FindDefProcAt(PF.Tree.RootNode, ASym.ImplStartLine - 1);
-  if Proc.IsNull then Exit;
-  var Body: TTSNode:= Proc.ChildByField('body');
-  if Body.IsNull then Exit;
-  Nodes:= TList<TTSNode>.Create;
-  try
-    CollectNodesOfType(Body, 'assignment', Nodes);
-    for var A in Nodes do
-    begin
-      var Lhs: string:= LowerCase(Trim(NodeText(A.ChildByField('lhs'), PF.Src)));
-      if (Lhs <> 'result') and not SameText(Lhs, ASym.Name) then Exit;
-    end;
-  finally
-    Nodes.Free;
-  end;
-  for var R in AStore.GetUnresolvedCallsFromSymbol(ASym.Id) do
-  begin
-    var BSum: TEffectSummary;
-    if IsPurityAxiom(R.NameText) or IsReadOnlyFactCall(R.NameText, R.ReceiverText) then Continue;
-    if not (BuiltinSummary(R.NameText, BSum) and BSum.IsEffectFree) then Exit;
-  end;
+  if not (BodyAssignsOnlyResult(AStore, ASym) and UnresolvedCallsAreFree(AStore, ASym)) then Exit;
   var Lazy: Boolean:= False;
+  var AllOk: Boolean:= True;
   for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
   begin
     var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
     var CF: TSymbolFacts;
-    if (CSym.Id <> E.TargetSymbolId) or not AFacts.TryGetValue(CSym.Id, CF) then Exit;
-    if CF.EffectFree = CEffectFreeProven then Continue;
-    var CPF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(CSym.FileId));
-    if (CPF.Tree <> nil) and (CSym.ImplStartLine > 0) and IsMemoRoutine(CPF.Tree.RootNode, CPF.Src, CSym) then
-      Lazy:= True
-    else if IsLazyChainGetter(AStore, AFacts, CSym, ADepth + 1) then
-      Lazy:= True
-    else
-      Exit;
+    if (CSym.Id <> E.TargetSymbolId) or not AFacts.TryGetValue(CSym.Id, CF) then AllOk:= False
+    else if CF.EffectFree <> CEffectFreeProven then
+    begin
+      var CPF: TParsedFile:= TAstParseCache.Get(AStore.GetFilePath(CSym.FileId));
+      if ((CPF.Tree <> nil) and (CSym.ImplStartLine > 0) and IsMemoRoutine(CPF.Tree.RootNode, CPF.Src, CSym)) or
+         IsLazyChainGetter(AStore, AFacts, CSym, ADepth + 1) then Lazy:= True
+      else AllOk:= False;
+    end;
   end;
-  Result:= Lazy;
+  Result:= Lazy and AllOk;
 end;
-
 function CollectPropertyGetterWithEffect(const AStore: ISymbolStore;
   AOnlyFileId: Int64): TArray<TLintFinding>;
 var
