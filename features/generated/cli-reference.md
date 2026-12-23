@@ -1701,6 +1701,7 @@ Described in:
 * [Overflow tests, floating-point counters, NaN and random ranges](../../docs/wiki/v210-number-rules.md)
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
+* [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
 * [--verify-edits: compile check before a rename or fix is written](../../docs/wiki/verify-before-write.md)
 * [Lint rule: weak TLS version (weak-tls-version)](../../docs/wiki/sonar-security-rules.md)
 
@@ -1709,7 +1710,7 @@ Described in:
 Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library.
 
 ```text
-drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]
+drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]
 ```
 
 | Flag | Argument | Meaning | Default |
@@ -1738,6 +1739,7 @@ drag-lint lint-all [--profile <name>] [--target-compiler <ver|auto>] [--db <file
 | `--fix-rule` | `<id>` |  |  |
 | `--dl-only` |  |  |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
+| `--taint-profile` | `strict\|desktop` | taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names (2.4) |  |
 | `--repo` | `<file.dlrepo>` |  |  |
 
 Described in:
@@ -1824,6 +1826,7 @@ Described in:
 * [Plain-text secrets by key name in config files and source reads](../../docs/wiki/v210-secret-files.md)
 * [Lint rule schema-precision-loss and lint --repo](../../docs/wiki/schema-precision-loss.md)
 * [Weak crypto and certificate-check taint rule](../../docs/wiki/v220-taint-weak-crypto.md)
+* [Desktop taint source profile](../../docs/wiki/v240-taint-desktop-profile.md)
 
 ### lint-project
 
