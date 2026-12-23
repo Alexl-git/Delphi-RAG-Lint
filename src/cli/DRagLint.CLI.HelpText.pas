@@ -33,6 +33,8 @@ begin
   Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
   Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
   Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
+  Writeln('                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);');
+  Writeln('                               an explicit --deep / --shallow re-parses a unit stored at the other depth (''Depth: re-parsed N file(s)'').');
   Writeln('                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.');
   Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
   Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
@@ -127,7 +129,7 @@ begin
   Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
   Writeln('                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)');
   Writeln('  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]');
-  Writeln('                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;');
+  Writeln('                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);');
   Writeln('                               a body-fragment region names its enclosing routine ("inside X"); --region "DB-RAD 4" matches "DB-RAD 4 hash=.."; exit 1 = none (1.65)');
   Writeln('                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);');
   Writeln('                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];');
@@ -142,7 +144,7 @@ begin
   Writeln('                               a method reached only THROUGH an interface lists those sites as a separate "via IFoo.Bar dispatch" group;');
   Writeln('                                 --json rows gain "via" (interface method QName), "via_kind" ("interface") and, when the implements edge is ambiguous, "via_edge" (RB-5)');
   Writeln('  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)');
-  Writeln('  drag-lint query find         [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]');
+  Writeln('  drag-lint query find         [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]   (--unit U keeps only the symbols of unit U; --kind and --name narrow --doc-tag / --doc-contains too, 2.4)');
   Writeln('       ^ --no-docs is a FILTER (UNDOCUMENTED symbols only), not "hide the docs" -- to list them all use query --kind <k> --all');
   Writeln('       ^ --decl-contains searches the DECLARING SOURCE LINE (`stored X`, `default V`, `read F write S`)');
   Writeln('         -- clauses the index does not model. Needs --kind, --name or --unit; it re-reads source per candidate.');
@@ -265,7 +267,7 @@ begin
   Writeln('  drag-lint shared-unit        --in <file.pas> [--add-project <name> ...] [--apply] [--json]   (read/extend the dl:shared marker; dry-run without --apply)');
   Writeln('  drag-lint lint-project --db <file.sqlite> [--library-db <lib.sqlite>|none] [--profile <name>] [--rule god-class|unused-public-symbol|interface-reference-cycle|layering-violation|unused-private-member|unused-unit-in-uses|circular-uses|repeated-type-switch|global-only-uses-edge|duplicate-global-decl|uses-global-census|discarded-effect-free-result|query-name-with-effect|assert-with-side-effect|enum-ordinal-persisted|unused-enum-value|unused-global|help] [--layers <f.json>] [--json] [--quiet] [--output <f>]');
   Writeln('  drag-lint lint-project: one stderr line per phase before it starts (project-rules, interface-reference-cycle, used-unit-not-resolvable, missing-doc, doc-drift, report), as ''lint-project: <phase>''; a large index runs minutes, so silence is not a hang; --quiet, --json and --format sarif suppress them');
-  Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
+  Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]');
   Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)');
   Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
   Writeln('                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)');
@@ -548,7 +550,7 @@ begin
   Writeln('    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).');
   Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
   Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)');
-  Writeln('    --enable id1,id2          re-include disabled / off-by-default rules');
+  Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
   Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set); a config profile of the same name wins');
   Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
   Writeln('    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)');
@@ -1103,10 +1105,8 @@ begin
   Writeln('       see wiki page: conditional-index');
   Writeln('  drag-lint rules disable|enable --rule <id> --scope line|unit|project [--in <F> --line <N>] --reason "<text>" [--project <.dproj>] [--config <drag-lint-lint.json>] [--json|--format json]   (line = a dl:ok marker on the line; unit / project = rule_overrides in the project lint config, with reason and date; enable undoes one disable)');
   Writeln('       see wiki page: v152-disable-rule');
-  Writeln('  drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule)');
+  Writeln('  drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule; a superseded rule''s row carries superseded_by, the superseding rule id)');
   Writeln('       see wiki page: run-notices');
-  Writeln('  drag-lint rules --json - a superseded rule''s row carries superseded_by (the superseding rule id)');
-  Writeln('       see wiki page: superseded-rules');
   Writeln('  drag-lint settings list|get|set|unset [<key> [<value>]] [--local] [--project <.dproj> | --db <db> | --in <file>] [--json|--format json]   (per-project settings in _D-RAG\drag-lint-project.json; --local = this machine only, _D-RAG\drag-lint-project.local.json; exit 0 done, 1 nothing to do, 2 refused)');
   Writeln('       see wiki page: project-settings');
   Writeln('  drag-lint typefacts --project <x.dproj|x.dpr> --db PATH [--sites doubtful|chains|rules|all | --sites-file <list.txt>] [--max-sites <n>] [--budget-s <n>] [--timeout-ms <n>] [--in-flight <n>] [--facts <file>] [--rebuild] [--delphi-lsp-config <file>] [--delphi-lsp <exe>] [--delphi-lsp-bits 32|64] [--trace <file>] [--dry-run] [--json]');
@@ -1146,6 +1146,8 @@ begin
     Writeln('                               WALK SCOPING (any index run): [--exclude <glob>]... [--exclude-under <dir>]... [--include-only <glob>]...');
     Writeln('                               [--max-file-kb N] [--no-use-ignore] [--no-sql-ms] [--deep|--shallow]');
     Writeln('                               --exclude, --exclude-under and --include-only are repeatable and prune the walk;');
+    Writeln('                               a folder walk keeps the rows already indexed under an --exclude-under root (pruned, not evicted);');
+    Writeln('                               an explicit --deep / --shallow re-parses a unit stored at the other depth (''Depth: re-parsed N file(s)'').');
     Writeln('                               under --project, neither drops a compile-closure unit; --exclude and the manifest exclude drop .md/.sql/.ini/.json/.pdf beside the project.');
     Writeln('                               index --project refuses (exit 2) a .dproj under a library-section root, and a library database (library-*.sqlite or a library section''s db) as its --db.');
     Writeln('                               --max-file-kb skips a file larger than N KB; since 1.66 each skip is a stderr warning, counted on the');
@@ -1244,7 +1246,7 @@ begin
     Writeln('                               only the call sites whose RECEIVER''s static type matches (case-insensitive; * ? masks);');
     Writeln('                               resolved (call_edges) and library-bound (refs.external_target, [external]) sites; implies --resolved (1.65)');
     Writeln('  drag-lint query regions [--in <path|tail|mask>] [--region <id|key|mask>] [--list] [--db ...] [--json]');
-    Writeln('                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list;');
+    Writeln('                               the indexed symbols per {$REGION} of each unit (e.g. DB-RAD regions): count, or names with --list; no --db / --in / --project: only the index(es) holding a file under the current folder (2.4);');
     Writeln('                               a body-fragment region names its enclosing routine ("inside X"); --region "DB-RAD 4" matches "DB-RAD 4 hash=.."; exit 1 = none (1.65)');
     Writeln('                               --resolved: precise callers via resolved call_edges (grouped by target, certain|ambiguous);');
     Writeln('                                 a PROPERTY/FIELD name lists its bound accesses [certain, read|write];');
@@ -1259,7 +1261,7 @@ begin
     Writeln('                               a method reached only THROUGH an interface lists those sites as a separate "via IFoo.Bar dispatch" group;');
     Writeln('                                 --json rows gain "via" (interface method QName), "via_kind" ("interface") and, when the implements edge is ambiguous, "via_edge" (RB-5)');
     Writeln('  drag-lint query --kind <k> --all [--public] [--db ...] [--json]   (list EVERY symbol of one kind -- no name, no doc clause, no row cap; e.g. every unit in a DB)');
-    Writeln('  drag-lint query find         [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]');
+    Writeln('  drag-lint query find         [--doc-tag X | --doc-contains Y | --decl-contains Z | --no-docs] [--kind K] [--name N] [--unit U] [--public] [--db ...]   (--unit U keeps only the symbols of unit U; --kind and --name narrow --doc-tag / --doc-contains too, 2.4)');
     Writeln('       ^ --no-docs is a FILTER (UNDOCUMENTED symbols only), not "hide the docs" -- to list them all use query --kind <k> --all');
     Writeln('       ^ --decl-contains searches the DECLARING SOURCE LINE (`stored X`, `default V`, `read F write S`)');
     Writeln('         -- clauses the index does not model. Needs --kind, --name or --unit; it re-reads source per candidate.');
@@ -1437,7 +1439,7 @@ begin
   end;
   if pVerb = 'lint-all' then
   begin
-    Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only]');
+    Writeln('  drag-lint lint-all           [--profile <name>] [--taint-profile strict|desktop] [--target-compiler <ver|auto>] [--db <file.sqlite>] [--project <.dproj>] [--build-config <name>] [--rule <id>[,<id>...]] [--disable id,...] [--output <report.txt>] [--json] [--labels] [--quiet] [--lint-third-party] [--no-preprocess] [--shared-db <db> ...] [--library-db none] [--no-budget] [--changed-since <rev>] [--counterpart-db <db>] [--dl-only] [--preview-json]');
     Writeln('                               call edges (2.2): stderr ends with "edges: dl N, lsp M, facts coverage X %" (--json, once lsp edges or facts are in play: a "lint-edges" note row); a finding only an lsp call edge makes ends in [lsp] (JSON "via": "lsp"); --dl-only reads no DelphiLSP data: DL edges alone, and the typed rules read no type facts (2.4); --baseline refuses a baseline of the other edge mode (exit 2)');
     Writeln('                               --output <file>: the text report goes to the file (default lint-report-YYYYMMDD.txt in <temp>\drag-lint\reports\<db base name>\ -- never in the source tree; the summary line names it); with --json or --format sarif the JSON / SARIF document does instead (a note on stderr, stdout stays empty).');
     Writeln('                               --fix [--fix-naming] [--apply] [--diff]: autofix every unit (2.4: a batch writes the certain tier only; --diff = the reviewable plan, writes nothing), as lint --fix (dry run without --apply)');
@@ -2037,7 +2039,7 @@ begin
     Writeln('    --fail-on <level>         exit nonzero iff a surviving finding is >= error|warning|info|hint (none: always 0).');
     Writeln('                              Without it ANY surviving finding exits 1 (= --fail-on hint); only a clean run exits 0.');
     Writeln('    --config <file>           drag-lint-lint.json (else the nearest one above --project / the file / the --db, then above the project the --db was indexed from -- for lint <file> too when nothing is above the file -- then the CWD)');
-    Writeln('    --enable id1,id2          re-include disabled / off-by-default rules');
+    Writeln('    --enable id1,id2          re-include disabled / off-by-default rules (an empty value means none)');
     Writeln('    --profile <name>          merge a named enable/disable set from the config; built-in: cwe, cert, misra, cwe-top25 (rules labelled under that standard, severity floor warning) and the house-style profiles of rules\house-profiles.json, e.g. dl-house, compact-house (style rules the house does not follow disabled, rule params set); a config profile of the same name wins');
     Writeln('    --target-compiler <v>     index: the Delphi the PREPROCESSOR describes (VER<N>0, CompilerVersion, RTLVersion; default: --project''s ProjectVersion (index --all: each section''s own .dproj), then the installed RAD Studio, then 37). lint / lint-all / rules / lsp: the oldest compiler the code must compile on -- 13, 12, 11, 10.4, 10.3, XE7 ..., a CompilerVersion (37, 36 ...) or auto (the .dproj ProjectVersion); modernize findings whose fix needs a newer compiler are not reported; default 37 = Delphi 13 (config key target_compiler, profile-overridable)');
     Writeln('    --baseline <file>         report only findings absent from the baseline (one written in another checkout of the project works too)');

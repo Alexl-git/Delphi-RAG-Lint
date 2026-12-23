@@ -70,7 +70,7 @@ const
   MIN_HARVEST = 5;
   MIN_SUBS = 20;
   MIN_PROMOTED = 20;
-  MAX_PROMOTED = 80;
+  MAX_PROMOTED = 100; { 2.4 INT24: the real surface reached 81 promoted flags; the bound catches a broken harvest, not growth }
   PROMOTE_AT = 5;
   DUP_JACCARD = 0.85;
   WRONG_VERSION = '999';

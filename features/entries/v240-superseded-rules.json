@@ -19,7 +19,7 @@
       "type": "cli",
       "verb": "rules",
       "example": "drag-lint rules --json",
-      "usage": "drag-lint rules --json - a superseded rule's row carries superseded_by (the superseding rule id)",
+      "usage": "drag-lint rules --json (each rule row carries notice: true for a run notice id, false for a finding rule; a superseded rule's row carries superseded_by, the superseding rule id)",
       "flags": [
         {
           "name": "--json"

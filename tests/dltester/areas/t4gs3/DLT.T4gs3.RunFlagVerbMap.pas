@@ -78,6 +78,8 @@ const
     '--view', '--server-unit', '--mode', '--plan-dir', '--seed-dir', '--backup-manifest', '--for-swap', '--legacy',
     '--discard', '--include-edited', '--map', '--to-bytetag', '--before', '--after', '--run', '--run-dir', '--no-manifest',
     '--fix-callers', '--tests-dir', '--via-modules', '--no-user-defaults',
+    // 2.4 FIELDIMP24: repo import-fields parses these itself (DRagLint.CLI.RepoImportFields.FlagValue), not into TArgs.
+    '--conn-env', '--conn-file', '--password-stdin', '--table-prefix', '--zone',
     // 2.2 LSPSTATS: lsp-stats parses --dl-version and --examples itself (DRagLint.CLI.LspStats), not into TArgs.
     '--dl-version', '--examples'];
 
