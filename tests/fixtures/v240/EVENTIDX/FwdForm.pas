@@ -40,7 +40,7 @@ end;
 
 procedure TFwdForm.FormCreate(Sender: TObject);
 begin
-  Tmr.OnTimer := TmrTick; // CODEBIND
+  Tmr.OnTimer := TmrTick; { CODEBIND }
 end;
 
 procedure TFwdForm.TmrTick(Sender: TObject);

@@ -28,7 +28,7 @@ implementation
 procedure TPinger.Ping;
 begin
   if Assigned(FOnPing) then
-    FOnPing(Self); // PINGCALL
+    FOnPing(Self); { PINGCALL }
 end;
 
 end.
