@@ -867,7 +867,7 @@
 # superseded: 2.3.0|fb2425d178fd7dd03114d1cdb6ab9acbf5208e8e36ecfe21260b2bf030c526cb
 # 2026-12-23 INTRES24: hash-only re-pin dbe3c5ef... -> 0749cd3b... in the SAME unreleased 2.4.0: PurityStage FileTouchIsReadOnly also treats the SysUtils / Windows file-system writers (DeleteFile, RenameFile, ForceDirectories, CopyFile, ...) as writes (PURITYG24B scored System.SysUtils.DeleteFile callers "reads file system").
 # superseded: 2.4.0|dbe3c5ef5099017e9de634d4900958a5120b48b2e0e04e9ac45b21d03e35e960
-2.4.0|0749cd3b2dc41448feab4baf04368134616e284dfe44d20e3adf58a15a89f390
+2.4.0|ccae252de1e786ccf3f03eb85caf77114c502a3857e1304aa45cee1fb40eed7c
 #   2026-11-06 int2: hash moved WITHOUT a bump from 631322c4: the dl:ok comment on ResolveCallTargets re-stamped by the lint sweep, no code change.
 # superseded: 1.19.0-alpha|e4c14c16d87b21940e6ce6017456b8446a5cc516e342b72b816e3e161612ecba
 #   2026-11-06 1.19.0 -> 1.20.0-alpha (lanes facts + rename): ref_types (static type of a reference), ref_receivers (receiver link of a ref), references in initialization / finalization attributed to the section symbol. Additive, no SCHEMA_VERSION move. Remedy: index --all --resolve-only.

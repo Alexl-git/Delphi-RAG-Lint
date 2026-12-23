@@ -225,11 +225,14 @@ begin
       ResolverGuard, 1, 'B8 positive control: resolver: a code token -> FAIL');
     TestEdit(Fx, FRec, Storage, function(const pT: string): string
       begin
-        var Old: string:= 'QAnc.Open;  // dl:ok dataset-open-without-close';
-        var P: Integer:= pT.IndexOf(Old);
+        { 2.4 INT24: the dl:ok dataset-open-without-close marker on this line was removed (the rule is local-only now), so the
+          anchor is the first QAnc.Open; after the PersistGlobalArgWrites implementation header }
+        var Old: string:= 'QAnc.Open;';
+        var R: Integer:= TRegEx.Match(pT, '(?m)^(?:procedure|function)\s+(?:\w+\.)?PersistGlobalArgWrites\b').Index;
+        var P: Integer:= if R > 0 then pT.IndexOf(Old, R - 1) else -1;
         if P < 0 then
           Exit(pT);
-        Result:= pT.Substring(0, P) + 'QAnc.Open; X16Probe;  // dl:ok dataset-open-without-close' + pT.Substring(P + Old.Length);
+        Result:= pT.Substring(0, P) + 'QAnc.Open; X16Probe;' + pT.Substring(P + Old.Length);
       end, ResolverGuard, 1, 'B9 positive control: resolver: code token in PersistGlobalArgWrites -> FAIL (it is resolver surface)');
   finally
     Fx.Free;

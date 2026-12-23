@@ -1440,7 +1440,7 @@
 # superseded: 2.3.0|4b826bc8941d1b66a2d6f2a8c82479abcf4d3ec7b1644d3cfcec5704fb844006
 #   2026-12-23 INT24 (same unreleased 2.4.0, re-pinned without a bump): the merges after INTRES24 change no emitted row -- IDXFLAGS24 (Core.Indexer: --deep/--shallow re-parse a unit stored at the other depth, --exclude-under prunes a walk: WHICH units parse, not what a parse emits), IDXSUBREBUILD24 (Storage.SQLite: a narrower --rebuild is refused before any write), STOREEDGE24 (Storage.SQLite reader fills TCallEdge.ReceiverText), DLAUTOFIX24 / UNUSEDUNIT24 (Core.Model TFinding.NoFixReason / Certainty: lint output only), Index.Manifest (manifest, not parse), DRAGLINT_VERSION 2.4.0, FileMembership.DlOnlyActive (reader), dl:ok comment edits.
 # superseded: 2.4.0|df4126b4911ee9cb53ee1603e354b9afaf06a300b4eae7dd1d10157477bd1dd6
-2.4.0|46ba3c1a2d754b0443f481774227f163e51c31c398e117f8be36abad0008c5ae
+2.4.0|5be23139ffa0c2bf773c7874a052d018453f4797b6d4a9de78dc6886880c3823
 # superseded: 2.3.0|7b3d5ce4bbed46762f76ebea6d4e8143101c565321ea841fe2ad6b5069654d63
 #   2026-12-22 DECLFIX23 (same unreleased 2.3.0, re-pinned without a bump; fixes the G4LIBDECL regression INBOX-g4libdecl-declared-false): a library / folder walk proves a {$IF Declared(X)} miss only when every unit searched could answer -- a used unit with no source and no library DB answers pnkNoEvidence (keeps the pre-G4 True), an unscoped uses name (HTTPApp) binds the one walk unit Web.HTTPApp, and compiler intrinsics absent from System.pas (PAnsiChar, Integer, ...) read Declared. Library DBs already re-parsed by a 2.3.0 engine before this commit need a fresh re-parse (the fingerprint does not move).
 # superseded: 2.3.0|cac536f2380d380d092d41baf3595c1cb07ae5a12995a81420e953d7a182e148
