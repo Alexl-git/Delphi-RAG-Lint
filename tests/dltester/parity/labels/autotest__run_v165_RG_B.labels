@@ -1,0 +1,11 @@
+# autotest__run_v165_RG_B	static+labels written by hand from the runner's own checks (the runner prints no per-check lines; its two modes -- default and -ViaModules -- are both labelled); the twin's case ids are the labels
+the test runner builds (gated dcc)	static+runtime	1	
+dl-data-firebird.exe builds (-ViaModules)	static+runtime	1	
+the module exe exists (-ViaModules)	static+runtime	1	
+the test exe exists	static+runtime	1	
+the live section is not skipped although Firebird 4 is here	static+runtime	1	
+a SUMMARY line (the runner crashed)	static+runtime	1	
+exit 0 and fail=0	static+runtime	1	
+positive controls and refusal lines present	static+runtime	1	
+positive controls, refusal lines and LVM1 / LVM2 present (-ViaModules)	static+runtime	1	
+at least 60 PASS lines	static+runtime	1	
