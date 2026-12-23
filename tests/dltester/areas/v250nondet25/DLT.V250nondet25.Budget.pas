@@ -42,6 +42,13 @@ type
     /// <summary>C2 (control): `lint` on the unit with no config still applies the default budget -- the rule slowed
     /// to 2600 ms is skipped with one rule-skipped-budget note.</summary>
     [Test] procedure C2_LintKeepsDefaultBudget;
+    /// <summary>W1 (follow-up): an in-process lint-all leaves the process on the lint default -- afterwards a config
+    /// without rule_time_budget_ms gets 2000 ms again, so an LSP / MCP host that lints in-process after a lint-all
+    /// still skips at the default (95673d493: the explicit-only mode stuck, 0 = no budget).</summary>
+    [Test] procedure W1_LintAllRestoresDefaultInProcess;
+    /// <summary>W2 (follow-up): in lint-all mode a config that gives no budget gets the coarse 60000 ms ceiling, not
+    /// unlimited; an explicit value still wins (95673d493: 0 = a pathological unit could run forever).</summary>
+    [Test] procedure W2_LintAllCeilingWithoutConfig;
   end;
 
 implementation
@@ -53,7 +60,9 @@ uses
   DLT.Paths,
   DLT.Process,
   DLT.TwinKit,
-  DLT.T3s2.Common;
+  DLT.T3s2.Common,
+  DLT.Engine,
+  DRagLint.Core.LintBudget;
 
 const
   RULE_NAME = 'dfm-default-component-name';
@@ -64,6 +73,9 @@ const
   NAME_FINDINGS = 3;           // NameForm.dfm:3, :12, :18
   SLOW_PAST_DEFAULT = '=2600'; // past the 2000 ms default budget of a small unit
   SKIP_LINE = 'rule budget:';
+  LINT_DEFAULT_MS = 2000;     // DRagLint.Lint.Config.DEFAULT_RULE_TIME_BUDGET_MS
+  LINT_ALL_CEILING = 60000;   // the documented lint-all ceiling (LINT_ALL_RULE_CEILING_MS)
+  EXPLICIT_MS = 300;
 
 function Count(const pRules: TArray<string>; const pRule: string): Integer;
 begin
@@ -167,6 +179,26 @@ begin
   var Got: TArray<string>:= RulesOf(R.StdOut);
   Assert.AreEqual(0, Count(Got, RULE_NAME), 'findings: ' + string.Join(',', Got));
   Assert.AreEqual(1, Count(Got, RULE_NOTE), 'notes: ' + string.Join(',', Got));
+end;
+
+procedure TDLV250Nondet25BudgetTest.W1_LintAllRestoresDefaultInProcess;
+begin
+  IndexForm;
+  var R: TDLRunResult:= TDLEngine.RunInProc(['lint-all', '--db', FFx.Db, '--library-db', 'none', '--rule', RULE_NAME,
+    '--json'], FFx.Work);
+  Assert.AreEqual('', R.Escaped, 'in-process lint-all escaped');
+  Assert.AreEqual(LINT_DEFAULT_MS, RuleBudgetConfiguredMs(LINT_DEFAULT_MS, False), 'budget after an in-process lint-all');
+end;
+
+procedure TDLV250Nondet25BudgetTest.W2_LintAllCeilingWithoutConfig;
+begin
+  SetRuleBudgetExplicitOnly(True);
+  try
+    Assert.AreEqual(LINT_ALL_CEILING, RuleBudgetConfiguredMs(LINT_DEFAULT_MS, False), 'no config: ceiling');
+    Assert.AreEqual(EXPLICIT_MS, RuleBudgetConfiguredMs(EXPLICIT_MS, True), 'explicit config wins');
+  finally
+    SetRuleBudgetExplicitOnly(False);
+  end;
 end;
 
 initialization

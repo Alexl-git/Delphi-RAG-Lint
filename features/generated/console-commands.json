@@ -13751,7 +13751,7 @@
       "about": "A v151/v152 rule over rule_time_budget_ms (2000 ms) on a file is skipped there with one note (lint-all: explicit budget only); index warns near the parse limit",
       "wikiPage": "rule-time-budget",
       "usage": "lint-all --db <file.sqlite> [--no-budget]",
-      "summary": "(2.5: no budget unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with one, one \"rule budget:\" note line lists the skipped rules of the run)\nsee wiki page: rule-time-budget",
+      "summary": "(2.5: only a coarse 60000 ms ceiling unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with a skip, one \"rule budget:\" note line lists the skipped rules of the run)\nsee wiki page: rule-time-budget",
       "params": [
         {
           "name": "--db",

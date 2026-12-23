@@ -22643,7 +22643,7 @@
         {
           "type": "cli",
           "verb": "lint-all",
-          "usage": "drag-lint lint-all --db <file.sqlite> [--no-budget] (2.5: no budget unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with one, one \"rule budget:\" note line lists the skipped rules of the run)",
+          "usage": "drag-lint lint-all --db <file.sqlite> [--no-budget] (2.5: only a coarse 60000 ms ceiling unless the lint config gives rule_time_budget_ms, so the report does not depend on machine load; with a skip, one \"rule budget:\" note line lists the skipped rules of the run)",
           "flags": [
             {
               "name": "--no-budget"
@@ -22734,7 +22734,7 @@
         "date": "2026-12-23",
         "by": "ENGINE",
         "build": "2.3.0",
-        "surfaceHash": "fac5a3aaecc7df9dc91e46daf728de8b25bab5bd76d033a368969f3fd1ce6077"
+        "surfaceHash": "49e8c51c44cfaaa8bde4da9c28b4d3c8890f82739c69c841232381217cf773bd"
       }
     },
     {
