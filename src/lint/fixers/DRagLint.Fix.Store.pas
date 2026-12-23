@@ -297,10 +297,10 @@ end;
 
 { unused-unit-in-uses: per FILE, so two entries never get edits over the same
   line in one run (the next run, after a reindex, takes the neighbour). The
-  span must still hold the unit the message names (stale-index guard), and a
-  unit WITH an initialization section is declined: removing it can build
-  clean and fail at runtime, which only a human (or uses-fix's compile check)
-  can rule out. }
+  span must still hold the unit the message names (stale-index guard), and only
+  a 'certain' finding is applied (2.4 UNUSEDUNIT24): a 'possible' one names a
+  side effect removing it can lose after a clean build, which only a human (or
+  uses-fix's compile check) can rule out. }
 function FixUnusedUnits(const APath: string; const AFindings: TArray<TLintFinding>; out AFixed: Integer): TArray<TTextEdit>;
 var
   Lines: TStringList;
@@ -323,7 +323,7 @@ begin
     for var F0: TLintFinding in AFindings do
     begin
       if not SameText(F0.RuleId, 'unused-unit-in-uses') or not SameText(F0.FilePath, APath) then Continue;
-      if ContainsText(F0.Message, 'HAS an initialization section') then Continue;
+      if F0.Certainty <> 'certain' then Continue;   { 2.4 UNUSEDUNIT24: possible (or no category) is never removed }
       var F: TLintFinding:= WithCharColumns(F0, Lines);   { index columns are UTF-8 bytes (CLIFIX C3) }
       M:= TRegEx.Match(F.Message, '^Unit ''([A-Za-z_][\w.]*)''');
       if not M.Success or (F.StartLine < 1) or (F.StartLine > Lines.Count) then Continue;

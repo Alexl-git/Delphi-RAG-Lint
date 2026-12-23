@@ -15874,6 +15874,7 @@ begin
           JObj.AddPair('paths', JPaths);
         end;
         if F.Via <> '' then JObj.AddPair('via', F.Via); { 2.2 LSPLINT guard 2: only on a finding an lsp edge made }
+        if F.Certainty <> '' then JObj.AddPair('certainty', F.Certainty); { 2.4 UNUSEDUNIT24: certain / possible }
         JArr.AddElement(JObj);
       end;
       { 2.2 LSPLINT guard 1: the edge census, a note row like the ones below (no --fail-on, no baseline, no exit code) }

@@ -1241,6 +1241,13 @@ written, and one that would not apply drops the whole group. `lint --fix --json`
 marks such a finding `"declined": true` with a `"decline_reason"` (and `applied:
 false`); text output ends `, N declined (...)`.
 
+`unused-unit-in-uses` and `uses-movable-to-implementation` (2.4) put every finding in one of two
+categories, shown as `"certainty"` in `--json`: `certain` -- the fixer removes or moves it -- or
+`possible` -- the message says `POSSIBLE` and names its reasons (`init-effect`, `registration`,
+`dfm-streamed`, `resource`, `inactive-branch`, `init-order`; for a move `interposer`, `shadowing`,
+`inactive-branch`, `dfm-streamed`), and no fixer touches it. An unused unit that stays linked through
+another unit of the project is `certain`: removing one entry drops none of its initialization.
+
 `lint` / `lint-all` / `lint-project` / `check-ast` `--fix --apply --project <X.dproj>
 [--platform <p>] [--rsvars <path>] [--build-timeout <s>]` writes through the compile gate (1.47 opt-in with
 `--compile-gate`; the default with an existing `.dproj` since 1.51, `--no-compile-gate` opts out, naming renames
