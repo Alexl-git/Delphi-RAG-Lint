@@ -621,6 +621,8 @@ uses
   DLT.V250puritylazy25.LazyBacking in 'areas\v250puritylazy25\DLT.V250puritylazy25.LazyBacking.pas',
   DLT.Area.V250purityrecv25 in 'areas\v250purityrecv25\DLT.Area.V250purityrecv25.pas',
   DLT.V250purityrecv25.ReceiverCall in 'areas\v250purityrecv25\DLT.V250purityrecv25.ReceiverCall.pas',
+  DLT.Area.V250puritymemo25 in 'areas\v250puritymemo25\DLT.Area.V250puritymemo25.pas',
+  DLT.V250puritymemo25.MemoSentinel in 'areas\v250puritymemo25\DLT.V250puritymemo25.MemoSentinel.pas',
   DLT.Area.V230tsfacts23 in 'areas\v230tsfacts23\DLT.Area.V230tsfacts23.pas',
   DLT.V230tsfacts23.Facts in 'areas\v230tsfacts23\DLT.V230tsfacts23.Facts.pas',
   DLT.Area.V230fpfix23d in 'areas\v230fpfix23d\DLT.Area.V230fpfix23d.pas',

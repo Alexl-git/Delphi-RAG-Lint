@@ -371,6 +371,48 @@ function IsInstanceVarSection(const ALines: TArray<string>; ADeclLine: Integer):
 function LazyBackingRegion(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AField: string;
   out AFirstLine, ALastLine: Integer): Boolean;
 
+/// <summary>2.5 PURITYMEMO25: whether a routine fills the cache variable <c>AVar</c> (an own field or a unit-level
+/// variable) the first time it is asked, guarded by a sentinel test of that SAME variable --
+/// `if FHasX &lt; 0 then FHasX:= ..`, `if FState = CUnknown then FState:= ..`, or the tried flag
+/// `if not FTried then begin FTried:= True; .. end` -- and where the guarded block sits.</summary>
+/// <param name="ALines">The unit's lines.</param>
+/// <param name="AImplStart">1-based first line of the routine's implementation (its header).</param>
+/// <param name="AImplEnd">1-based last line of the implementation (its closing <c>end;</c>).</param>
+/// <param name="AVar">The variable's name as written; case-insensitive, a <c>Self.</c> spelling counts.</param>
+/// <param name="AFirstLine">1-based first line of the guarded block (the statement after <c>then</c>).</param>
+/// <param name="ALastLine">1-based last line of the guarded block.</param>
+/// <param name="ATriedFlag">True when the guard is <c>not AVar</c> (a tried flag): the block may then establish
+/// companion values too (AssignedOnlyInRegion).</param>
+/// <returns>True when ALL hold: exactly one <c>if</c> in the range tests the variable for its sentinel --
+/// <c>V &lt; 0</c>, <c>V = -1</c>, <c>V &lt;= -1</c>, <c>V = C</c> with <c>C</c> an untyped constant of the unit, or
+/// <c>not V</c>, optionally parenthesised; the statement after its <c>then</c> (one statement, where an inline if
+/// keeps its own <c>else</c>, or a <c>begin</c>..<c>end</c> block, never followed by an <c>else</c>) holds every
+/// assignment to the variable, at least one; a scalar's right-hand side never reads the variable, a tried flag is
+/// only set to <c>True</c>; outside the guard condition the variable is never an argument, under <c>@</c>,
+/// <c>with</c> or an index bracket; and no other statement shares a line with the block. False otherwise, and for a
+/// range outside <c>ALines</c>.</returns>
+/// <remarks>Such a write establishes the variable's cached value once; every later call reads it. The purity stage
+/// drops only that write: every other statement in the block (another field or global, a call on another object, a
+/// heap write) keeps its effect, and so do the right-hand side's own calls. Incomplete, never unsound in the other
+/// direction: a shape the scan does not recognise keeps the write.</remarks>
+function MemoSentinelRegion(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string;
+  out AFirstLine, ALastLine: Integer; out ATriedFlag: Boolean): Boolean;
+
+/// <summary>2.5 PURITYMEMO25: whether every assignment to <c>AVar</c> in a routine lies on lines
+/// <c>AFirstLine</c>..<c>ALastLine</c> (a tried-flag block, MemoSentinelRegion) and the variable never escapes.</summary>
+/// <param name="ALines">The unit's lines.</param>
+/// <param name="AImplStart">1-based first line of the routine's implementation.</param>
+/// <param name="AImplEnd">1-based last line of the implementation.</param>
+/// <param name="AVar">The variable's name as written; case-insensitive, a <c>Self.</c> spelling counts.</param>
+/// <param name="AFirstLine">1-based first line of the block.</param>
+/// <param name="ALastLine">1-based last line of the block.</param>
+/// <returns>True when the variable is assigned at least once, only inside the block, and is never an argument,
+/// under <c>@</c>, <c>with</c> or an index bracket anywhere in the routine.</returns>
+/// <remarks>The companion of a tried flag (`FReader` beside `FReaderTried`) is computed once under the flag's guard:
+/// the flag is its sentinel.</remarks>
+function AssignedOnlyInRegion(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string;
+  AFirstLine, ALastLine: Integer): Boolean;
+
 /// <summary>Lexes the argument list that follows a callee name (spec 3.4
 /// option 1): the FIRST parenthesised group after the name, split on
 /// top-level commas.</summary>
@@ -1182,6 +1224,209 @@ begin
   AFirstLine:= Tok[Guard.First].Line;
   ALastLine:= Tok[Guard.Last].Line;
   Result:= BlockOwnsItsLines(Tok, Guard) and FieldUsesAreLazy(Tok, Key, Guard, Writes) and (Writes > 0);
+end;
+
+type
+  { MemoSentinelRegion: which sentinel the guard tests -- a scalar 'unknown' value (`< 0`, `= -1`, `= <constant>`)
+    or a tried flag (`not V`). }
+  TMemoSentinelKind = (mskNone, mskScalar, mskTried);
+
+{ MemoSentinelRegion: the unit declares AName as an untyped constant (a line `AName = ..`); a typed constant or a
+  variable with an initial value (`AName: T = ..`) does not count. }
+function IsUnitConstant(const ALines: TArray<string>; const AName: string): Boolean;
+begin
+  var Rx: TRegEx:= TRegEx.Create('^\s*' + AName + '\s*=', [roIgnoreCase]);
+  for var L: string in ALines do
+    if Rx.IsMatch(L) then Exit(True);
+  Result:= False;
+end;
+
+{ MemoSentinelRegion: the condition tokens AParts read `AKey = C`, C an identifier (not AKey, not a number) the unit
+  declares as an untyped constant. }
+function IsConstantSentinel(const ALines: TArray<string>; const AParts: TArray<string>; const AKey: string): Boolean;
+const
+  CKeyEqConst = 3;   { `key`, `=`, `constant` }
+begin
+  if (Length(AParts) <> CKeyEqConst) or (AParts[0] <> AKey) or (AParts[1] <> '=') then Exit(False);
+  var C: string:= AParts[2];
+  Result:= (C <> AKey) and IsIdentChar(C[1]) and not CharInSet(C[1], ['0'..'9']) and IsUnitConstant(ALines, C);
+end;
+
+{ MemoSentinelRegion: the condition tokens ATok[AFrom..ATo] test AKey for its 'not yet computed' sentinel, `Self.`
+  dropped: `K < 0`, `K = -1`, `K <= -1`, `K = <unit constant>` (scalar) or `not K` (tried flag), optionally
+  parenthesised. }
+function SentinelTestOf(const ALines: TArray<string>; const ATok: TArray<TLazyTok>; AFrom, ATo: Integer;
+  const AKey: string): TMemoSentinelKind;
+begin
+  Result:= mskNone;
+  var Parts: TArray<string>:= nil;
+  var LastIdx: Integer:= Min(ATo, High(ATok));
+  var I: Integer:= Max(AFrom, 0);
+  while I <= LastIdx do
+  begin
+    if SameText(ATok[I].Text, NAME_SELF_LOWER) and (I < LastIdx) and SameText(ATok[I + 1].Text, '.') then Inc(I)
+    else Parts:= Parts + [ATok[I].Text];
+    Inc(I);
+  end;
+  if (Length(Parts) >= 2) and (Parts[0] = '(') and (Parts[High(Parts)] = ')') then
+    Parts:= Copy(Parts, 1, Length(Parts) - 2);
+  var S: string:= string.Join(' ', Parts);
+  if MatchStr(S, [AKey + ' < 0', AKey + ' = - 1', AKey + ' <= - 1']) then Exit(mskScalar);
+  if MatchStr(S, ['not ' + AKey, 'not ( ' + AKey + ' )']) then Exit(mskTried);
+  if IsConstantSentinel(ALines, Parts, AKey) then Result:= mskScalar;
+end;
+
+{ MemoSentinelRegion: the index of the last token of the one statement starting at ATok[AStart] (a `begin` .. `end`
+  block goes to BlockEnd). An `if` inside it (an inline if expression or a nested if statement) owns the next
+  `else`; an `else` with no open `if` belongs to the guard and refuses (-1), as does a statement that runs off. }
+function MemoStatementEnd(const ATok: TArray<TLazyTok>; AStart: Integer): Integer;
+begin
+  if (AStart < 0) or (AStart > High(ATok)) then Exit(-1);
+  if SameText(ATok[AStart].Text, WORD_BEGIN) then Exit(BlockEnd(ATok, AStart));
+  Result:= -1;
+  var Paren: Integer:= 0;
+  var OpenIfs: Integer:= 0;
+  for var I: Integer:= AStart to High(ATok) do
+  begin
+    var T: string:= ATok[I].Text;
+    if T = '(' then Inc(Paren)
+    else if T = ')' then Dec(Paren)
+    else if T = WORD_IF then Inc(OpenIfs)
+    else if (T = WORD_ELSE) and (OpenIfs > 0) then Dec(OpenIfs)
+    else if (Paren = 0) and MatchStr(T, [';', WORD_ELSE, WORD_END]) then
+      Exit(if (T = WORD_ELSE) or (I = AStart) then -1 else I - 1);
+  end;
+end;
+
+{ MemoSentinelRegion: the one `if` that tests AKey for its sentinel (SentinelTestOf) and the statement it guards.
+  mskNone when there is none, two, or the statement is not closed. }
+function FindSentinelGuard(const ALines: TArray<string>; const ATok: TArray<TLazyTok>; const AKey: string;
+  out AGuard: TLazyGuard): TMemoSentinelKind;
+begin
+  Result:= mskNone;
+  AGuard.GuardAt:= -1;
+  AGuard.First:= -1;
+  AGuard.Last:= -1;
+  for var I: Integer:= 0 to High(ATok) do
+  begin
+    var J: Integer:= I + 1;
+    if SameText(ATok[I].Text, WORD_IF) then
+      while (J <= High(ATok)) and not SameText(ATok[J].Text, WORD_THEN) do Inc(J);
+    var Kind: TMemoSentinelKind:= if SameText(ATok[I].Text, WORD_IF) and (J <= High(ATok)) then
+      SentinelTestOf(ALines, ATok, I + 1, J - 1, AKey) else mskNone;
+    if Kind = mskNone then Continue;
+    if AGuard.GuardAt >= 0 then Exit(mskNone);   { a second guard of the same variable: not this shape }
+    AGuard.GuardAt:= I;
+    AGuard.First:= J + 1;
+    AGuard.Last:= MemoStatementEnd(ATok, AGuard.First);
+    if AGuard.Last < 0 then Exit(mskNone);
+    Result:= Kind;
+  end;
+end;
+
+{ MemoSentinelRegion: the index of the last token of the right-hand side whose `:=` is ATok[AAssign] -- before the
+  `;`, `end` or statement `else` that ends it (an inline if owns its `else`), never past ALast. }
+function MemoRhsLast(const ATok: TArray<TLazyTok>; AAssign, ALast: Integer): Integer;
+begin
+  var Paren: Integer:= 0;
+  var OpenIfs: Integer:= 0;
+  var Last: Integer:= Min(ALast, High(ATok));
+  var I: Integer:= AAssign + 1;
+  while I <= Last do
+  begin
+    var T: string:= ATok[I].Text;
+    if T = '(' then Inc(Paren)
+    else if T = ')' then Dec(Paren)
+    else if T = WORD_IF then Inc(OpenIfs)
+    else if (T = WORD_ELSE) and (OpenIfs > 0) then Dec(OpenIfs)
+    else if (Paren = 0) and MatchStr(T, [';', WORD_ELSE, WORD_END]) then Break;
+    Inc(I);
+  end;
+  Result:= I - 1;
+end;
+
+{ MemoSentinelRegion / AssignedOnlyInRegion: True when the use of AKey at ATok[AI] (not an assignment target) could
+  write it behind the scan's back: an argument (a var parameter), under @, with or an index bracket. }
+function IsEscapingUse(const ATok: TArray<TLazyTok>; AI: Integer): Boolean;
+begin
+  var P: Integer:= AI - 1;
+  if (P < 0) or (P > High(ATok)) then Exit(False);
+  if (P >= SELF_DOT_TOKENS) and SameText(ATok[P].Text, '.') then P:= P - SELF_DOT_TOKENS;   { the token before `Self.` }
+  Result:= MatchStr(ATok[P].Text, ['(', ',', '@', 'with', '[']);
+end;
+
+{ MemoSentinelRegion: every use of AKey fits the memo -- each assignment lies inside the guarded statement, a scalar
+  one's right-hand side never reads AKey, a tried flag is only ever set to True; AKey is never an argument, under @,
+  with or an index bracket outside the guard condition. AWrites counts the assignments. }
+function VarUsesAreMemo(const ATok: TArray<TLazyTok>; const AKey: string; const AGuard: TLazyGuard;
+  AKind: TMemoSentinelKind; out AWrites: Integer): Boolean;
+begin
+  AWrites:= 0;
+  for var I: Integer:= 0 to High(ATok) do
+  begin
+    if not IsFieldTok(ATok, I, AKey) then Continue;
+    if InRange(I, AGuard.GuardAt + 1, AGuard.First - 1) then Continue;   { the guard condition itself }
+    if (I < High(ATok)) and SameText(ATok[I + 1].Text, ':=') then
+    begin
+      if not InRange(I, AGuard.First, AGuard.Last) then Exit(False);
+      var RLast: Integer:= MemoRhsLast(ATok, I + 1, AGuard.Last);
+      if RLast < I + 2 then Exit(False);
+      if AKind = mskTried then
+      begin
+        if (RLast <> I + 2) or not SameText(ATok[I + 2].Text, 'true') then Exit(False);
+      end
+      else
+        for var R: Integer:= I + 2 to RLast do
+          if IsFieldTok(ATok, R, AKey) then Exit(False);
+      Inc(AWrites);
+    end
+    else if IsEscapingUse(ATok, I) then Exit(False);
+  end;
+  Result:= True;
+end;
+
+function MemoSentinelRegion(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string;
+  out AFirstLine, ALastLine: Integer; out ATriedFlag: Boolean): Boolean;
+begin
+  Result:= False;
+  AFirstLine:= 0;
+  ALastLine:= 0;
+  ATriedFlag:= False;
+  if (AImplStart < 1) or (AImplEnd > Length(ALines)) or (AImplEnd < AImplStart) or (AVar = '') then Exit;
+  var Key: string:= LowerCase(AVar);
+  if StartsStr(NAME_SELF_LOWER + '.', Key) then Key:= Copy(Key, Length(NAME_SELF_LOWER + '.') + 1, MaxInt);
+  var Tok: TArray<TLazyTok>:= LazyTokens(ALines, AImplStart, AImplEnd);
+  var Guard: TLazyGuard;
+  var Kind: TMemoSentinelKind:= FindSentinelGuard(ALines, Tok, Key, Guard);
+  if Kind = mskNone then Exit;
+  var Writes: Integer;
+  if not (BlockOwnsItsLines(Tok, Guard) and VarUsesAreMemo(Tok, Key, Guard, Kind, Writes) and (Writes > 0)) then Exit;
+  AFirstLine:= Tok[Guard.First].Line;
+  ALastLine:= Tok[Guard.Last].Line;
+  ATriedFlag:= Kind = mskTried;
+  Result:= True;
+end;
+
+function AssignedOnlyInRegion(const ALines: TArray<string>; AImplStart, AImplEnd: Integer; const AVar: string;  // dl:ok data-clump@d959 -- REVIEWED 2026-12-23 PURITYMEMO25: (lines, impl range) is the house signature of the body readers here (LazyBackingRegion, BodyEndsInRaise, ScanRoutineBody), deliberately
+  AFirstLine, ALastLine: Integer): Boolean;
+begin
+  Result:= False;
+  if (AImplStart < 1) or (AImplEnd > Length(ALines)) or (AImplEnd < AImplStart) or (AVar = '') then Exit;
+  var Key: string:= LowerCase(AVar);
+  if StartsStr(NAME_SELF_LOWER + '.', Key) then Key:= Copy(Key, Length(NAME_SELF_LOWER + '.') + 1, MaxInt);
+  var Tok: TArray<TLazyTok>:= LazyTokens(ALines, AImplStart, AImplEnd);
+  var Writes: Integer:= 0;
+  for var I: Integer:= 0 to High(Tok) do
+  begin
+    if not IsFieldTok(Tok, I, Key) then Continue;
+    if (I < High(Tok)) and SameText(Tok[I + 1].Text, ':=') then
+    begin
+      if not InRange(Tok[I].Line, AFirstLine, ALastLine) then Exit;
+      Inc(Writes);
+    end
+    else if IsEscapingUse(Tok, I) then Exit;
+  end;
+  Result:= Writes > 0;
 end;
 
 { ------------------------------------------------------------------- masking }

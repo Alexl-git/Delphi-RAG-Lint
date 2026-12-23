@@ -360,6 +360,8 @@ type
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
     procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+    procedure CollectSentinelGlobals(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+    function  IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;  // dl:ok query-name-with-effect@5e36 -- REVIEWED 2026-12-23 PURITYMEMO25: its only effect is SymbolById's lookup cache and profiling counters, which every classifier in this class shares
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
     function  KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
     function  InLazyRegion(const AText: string; ALine: Integer): Boolean;
@@ -1748,19 +1750,95 @@ end;
 { PURITYLAZY25: ANames (the routine's written fields) without the ones it only creates on first use
   (LazyBackingRegion over the routine's own implementation); each of those is recorded in FLazyRegions with its
   creation block. A name that is not an instance field of the routine's class (a class var, a global spelled
-  like a field) is always kept. }
+  like a field) is always kept.
+  PURITYMEMO25: so are the fields it fills under a sentinel test of the same field (MemoSentinelRegion: a tri-state
+  probe, a sentinel constant, a tried flag), recorded in FLazyRegions too (the Self.FX spelling); and the companion
+  of a tried flag (AssignedOnlyInRegion: assigned only in the flag's block), which is NOT recorded, so a call on it
+  in the block keeps its effect. }
 function TPurityRun.KeepEagerFields(AIndex: Integer; const ALines: TArray<string>; const ANames: TArray<string>): TArray<string>;
 begin
   Result:= nil;
   var R: TSymbol:= FRoutines[AIndex];
+  var Tried: TArray<TPair<Integer, Integer>>:= nil;
+  var Rest: TArray<string>:= nil;
   for var N: string in ANames do
   begin
     var F, L: Integer;
-    if FCtx[AIndex].Fields.ContainsKey(LowerKey(N)) and
-       LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, F, L) then
+    var IsTried: Boolean;
+    if not FCtx[AIndex].Fields.ContainsKey(LowerKey(N)) then Rest:= Rest + [N]
+    else if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, F, L) then
       FLazyRegions.AddOrSetValue(LazyRootKey(N), TPair<Integer, Integer>.Create(F, L))
+    else if MemoSentinelRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, F, L, IsTried) then
+    begin
+      FLazyRegions.AddOrSetValue(LazyRootKey(N), TPair<Integer, Integer>.Create(F, L));
+      if IsTried then Tried:= Tried + [TPair<Integer, Integer>.Create(F, L)];
+    end
     else
-      Result:= Result + [N];
+      Rest:= Rest + [N];
+  end;
+  for var N: string in Rest do
+  begin
+    var Companion: Boolean:= False;
+    if FCtx[AIndex].Fields.ContainsKey(LowerKey(N)) then
+      for var T: TPair<Integer, Integer> in Tried do
+        Companion:= Companion or AssignedOnlyInRegion(ALines, R.ImplStartLine, R.ImplEndLine, N, T.Key, T.Value);
+    if not Companion then Result:= Result + [N];
+  end;
+end;
+
+{ PURITYMEMO25: the unit-level variables of the routine's own implementation section that it fills under a
+  sentinel test of the same variable -- a lazy singleton `if GReg = nil then GReg:= TReg.Create` (LazyBackingRegion),
+  a tri-state / sentinel-constant probe or a tried flag (MemoSentinelRegion), and a tried flag's companion
+  (AssignedOnlyInRegion) -- join FMemoIds: their write establishes a cached value, it is not global state. An
+  interface-section variable (another unit can read or reset it), a class var, a variable of another unit and
+  every other write in the block keep 'g'. }
+{ PURITYMEMO25: the bare write ARef names a unit-level variable declared in the implementation section of the routine's
+  own file, not shadowed by a local, parameter or field. }
+function TPurityRun.IsOwnImplGlobal(AIndex: Integer; const ARef: TReference): Boolean;
+begin
+  var Key: string:= LowerKey(ARef.NameText);
+  if FCtx[AIndex].Locals.ContainsKey(Key) or FCtx[AIndex].Params.ContainsKey(Key) or
+     FCtx[AIndex].Fields.ContainsKey(Key) then Exit(False);
+  var S: TSymbol:= SymbolById(ARef.SymbolId);
+  if (S.Kind <> skVarDecl) or (S.FileId <> FRoutines[AIndex].FileId) or not SameText(S.Section, 'implementation') then
+    Exit(False);
+  var Parent: TSymbol:= SymbolById(S.ParentId);
+  Result:= Parent.Kind in [skUnit, skProgram, skPackage];
+end;
+
+procedure TPurityRun.CollectSentinelGlobals(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+begin
+  var R: TSymbol:= FRoutines[AIndex];
+  var Seen: TDictionary<Int64, Boolean>:= TDictionary<Int64, Boolean>.Create;
+  var Pending: TList<TReference>:= TList<TReference>.Create;
+  try
+    var Tried: TArray<TPair<Integer, Integer>>:= nil;
+    for var Ref: TReference in ARefs do
+    begin
+      var Fresh: Boolean:= (Ref.Kind = REF_KIND_WRITE) and (Ref.SymbolId > 0) and (Trim(Ref.ReceiverText) = '') and
+        not Seen.ContainsKey(Ref.SymbolId);
+      if Fresh then Seen.Add(Ref.SymbolId, True);
+      var Own: Boolean:= False;
+      if Fresh then Own:= IsOwnImplGlobal(AIndex, Ref);
+      if not Own then Continue;
+      var F, L: Integer;
+      var IsTried: Boolean:= False;
+      if LazyBackingRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L) or
+         MemoSentinelRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, F, L, IsTried) then
+      begin
+        FMemoIds.AddOrSetValue(Ref.SymbolId, True);
+        if IsTried then Tried:= Tried + [TPair<Integer, Integer>.Create(F, L)];
+      end
+      else
+        Pending.Add(Ref);
+    end;
+    for var Ref: TReference in Pending do
+      for var T: TPair<Integer, Integer> in Tried do
+        if AssignedOnlyInRegion(ALines, R.ImplStartLine, R.ImplEndLine, Ref.NameText, T.Key, T.Value) then
+          FMemoIds.AddOrSetValue(Ref.SymbolId, True);
+  finally
+    Pending.Free;
+    Seen.Free;
   end;
 end;
 
@@ -2273,6 +2351,7 @@ begin
       CollectEscapes(AIndex, ALines, ARefs);
       Inc(FTkEsc, TStopwatch.GetTimeStamp - Tk0);
       CollectMemoStatics(AIndex, ALines, ARefs);
+      CollectSentinelGlobals(AIndex, ALines, ARefs);
       AddSelfLazyFields(AIndex, ALines, ARefs);
       Tk0:= TStopwatch.GetTimeStamp;
       CallLine:= 0;
