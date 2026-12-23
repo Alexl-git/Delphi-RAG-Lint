@@ -1,7 +1,7 @@
 unit DLT.T220psfhelp.ExeFreshnessGuard;
 
 /// <summary>Twin of run_exe_freshness.ps1 (register E8, T3k): every exe a PowerShell runner resolves must exist and be no older than the newest source file of the CLI.</summary>
-/// <remarks>Runner checks -> tests, 1:1 (25 ids; the runner prints the two canonical-exe freshness lines twice, the twin ANDs both into one id, and
+/// <remarks>Runner checks -> tests, 1:1 (26 ids; the runner prints the two canonical-exe freshness lines twice, the twin ANDs both into one id, and
 /// one extra id covers a resolved target outside the two canonical exes). Pure Delphi: the scan of tests\run_*.ps1 for quoted ...\drag-lint.exe
 /// literals (block and line comments stripped, '# exe-freshness: absent' exemption, RunnerDefaultExe call = the tree's dll-win64 exe), the
 /// resolution against the runner dir / repo root / main-checkout remap (W1), the .dproj search-path union (K5), and the mtime comparison are ported
@@ -82,6 +82,7 @@ const
   ID_FLOOR = 'at least 95% of runners contribute a RESOLVED exe site (coverage floor; runners retired into a DLTester twin count as covered)';
   ID_FLOORB = 'CONTROL: the floor is 95% -- 94 covered of 100 fails it, 95 of 100 meets it (2.3 INT23B)';
   ID_FLOORT = 'CONTROL: the live counts WITHOUT the twinned runners fall below the floor (the twins carry the coverage, 2.3 INT23B)';
+  ID_FLOORD = 'CONTROL: dropping 5% of the covered runners from the live counts fails the 95% floor (and would still pass a 70% floor)';
   ID_RESOLVE = 'every extracted exe literal resolves to a concrete path';
   ID_DBG_OLD = REL_DBG + ' is not older than the newest source file';
   ID_DEP_OLD = REL_DEP + ' is not older than the newest source file';
@@ -92,7 +93,7 @@ const
 function CheckIds: TArray<string>;
 begin
   Result:= [ID_DPROJ, ID_K5, ID_DIRS, ID_NEWEST, ID_RDE, ID_RDEC, ID_K11A, ID_K11B, ID_K11C, ID_ABS, ID_ABSS, ID_ABSN, ID_W1A, ID_W1B, ID_W1C,
-    ID_RUNNERS, ID_FOREIGN, ID_ATLEAST1, ID_K10, ID_FLOOR, ID_FLOORB, ID_FLOORT, ID_RESOLVE, ID_DBG_OLD, ID_DEP_OLD, ID_DBG_EX, ID_DEP_EX, ID_OTHER];
+    ID_RUNNERS, ID_FOREIGN, ID_ATLEAST1, ID_K10, ID_FLOOR, ID_FLOORB, ID_FLOORT, ID_FLOORD, ID_RESOLVE, ID_DBG_OLD, ID_DEP_OLD, ID_DBG_EX, ID_DEP_EX, ID_OTHER];
 end;
 
 /// <summary>True when pCovered of pTotal runners reach the coverage floor (FLOOR_PCT percent, integer arithmetic).</summary>
@@ -367,6 +368,8 @@ begin
         var Den: Integer:= Length(Runners) + Twinned.Count;
         FRec.Add(ID_FLOOR, FloorMet(Num, Den), Format('%d of %d = %d of %d PS runners + %d twinned; floor %d%%', [Num, Den, WithResolved, Length(Runners), Twinned.Count, FLOOR_PCT]));
         FRec.Add(ID_FLOORB, (not FloorMet(94, 100)) and FloorMet(95, 100), Format('94/100 met=%s, 95/100 met=%s', [BoolToStr(FloorMet(94, 100), True), BoolToStr(FloorMet(95, 100), True)]));
+        var Dropped: Integer:= Num - (Den + 19) div 20;  // positive control: 5 % of the population no longer covered
+        FRec.Add(ID_FLOORD, (not FloorMet(Dropped, Den)) and (Dropped * 100 >= Den * 70), Format('%d of %d after dropping 5%%: floor %d%% met=%s', [Dropped, Den, FLOOR_PCT, BoolToStr(FloorMet(Dropped, Den), True)]));
         FRec.Add(ID_FLOORT, (Twinned.Count > 0) and not FloorMet(WithResolved, Length(Runners)), Format('%d of %d PS runners alone, %d twinned dropped', [WithResolved, Length(Runners), Twinned.Count]));
       finally
         Twinned.Free;
