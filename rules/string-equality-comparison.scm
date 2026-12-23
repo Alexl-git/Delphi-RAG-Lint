@@ -17,8 +17,10 @@
   ; v0.65.x: also skip when an operand is a quoted string/char literal with NO
   ; alphabetic characters (e.g. '+', '-', '0', '-.', #13). Case-insensitivity is
   ; irrelevant for such constants, so suggesting SameText is noise.
-  (#not-match? @warn "= *('[^a-zA-Z']*'|#[0-9]+|#[$][0-9A-Fa-f]+) *$")
-  (#not-match? @warn "^ *('[^a-zA-Z']*'|#[0-9]+|#[$][0-9A-Fa-f]+) *= ")
+  ; 2.5 STREQFP25B: an escaped quote ('') inside the literal is not a letter either, so the literal
+  ; '''' (one apostrophe) is exempt like '+'.
+  (#not-match? @warn "= *('([^a-zA-Z']|'')*'|#[0-9]+|#[$][0-9A-Fa-f]+) *$")
+  (#not-match? @warn "^ *('([^a-zA-Z']|'')*'|#[0-9]+|#[$][0-9A-Fa-f]+) *= ")
   ; v0.67: skip non-string TField / numeric accessors (.AsInteger / .AsLargeInt /
   ; .AsFloat / .AsBoolean ...) and enum-valued .State -- these are integer/enum
   ; comparisons, not case-sensitivity concerns. Full type-aware detection runs on
@@ -36,4 +38,11 @@
   ; A-Z / 0-9 / underscore only, starting with a letter, at least 4 characters or an underscore --
   ; the same rule the store path applies. A constant's value is exact by design.
   (#not-match? @warn "= *([A-Z][A-Z0-9_]{3,}|[A-Z][A-Z0-9]*_[A-Z0-9_]*) *$")
-  (#not-match? @warn "^ *([A-Z][A-Z0-9_]{3,}|[A-Z][A-Z0-9]*_[A-Z0-9_]*) *= "))
+  (#not-match? @warn "^ *([A-Z][A-Z0-9_]{3,}|[A-Z][A-Z0-9]*_[A-Z0-9_]*) *= ")
+  ; 2.5 STREQFP25B (no-store path; the store path types the operand): a Char is case-exact by
+  ; definition. Skip a one-character literal compared with (a) a Char-named identifier (C, Ch, Chr,
+  ; Char, CurCh, NextChar, Ch1 -- case-sensitive, so Branch / Match do not qualify) or (b) an
+  ; element S[I] of a string-named variable (S, S1, Str, Txt, Text, Line, Src, Buf, Word, Tok,
+  ; Token). 'Ch = S2' / 'S[I] = T' / a multi-character literal still fire.
+  (#not-match? @warn "^ *(C|Ch|Chr|Char|[A-Za-z_]*Ch|[A-Za-z_]*Char|Ch[0-9]+|C[0-9]+|(S[0-9]?|Str|Txt|Text|Line|Src|Buf|Word|Tok|Token)[[][^]]*[]]) *= *'[^']' *$")
+  (#not-match? @warn "^ *'[^']' *= *(C|Ch|Chr|Char|[A-Za-z_]*Ch|[A-Za-z_]*Char|Ch[0-9]+|C[0-9]+|(S[0-9]?|Str|Txt|Text|Line|Src|Buf|Word|Tok|Token)[[][^]]*[]]) *$"))
