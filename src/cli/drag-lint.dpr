@@ -376,6 +376,7 @@ uses
   DRagLint.PipeMod.Driver in '..\pipemod\DRagLint.PipeMod.Driver.pas',
   DRagLint.PipeMod.CsvText in '..\pipemod\DRagLint.PipeMod.CsvText.pas',
   DRagLint.PipeMod.ModuleMain in '..\pipemod\DRagLint.PipeMod.ModuleMain.pas',
+  DRagLint.PipeMod.XlsxNames in '..\pipemod\DRagLint.PipeMod.XlsxNames.pas', { v240 XLSXW24 }
   DRagLint.PipeMod.Client in '..\sql\DRagLint.PipeMod.Client.pas',
   DRagLint.PipeMod.Registry in '..\sql\DRagLint.PipeMod.Registry.pas',
   DRagLint.PipeMod.Job in '..\sql\DRagLint.PipeMod.Job.pas',

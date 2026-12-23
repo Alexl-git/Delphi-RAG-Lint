@@ -48,11 +48,12 @@ type
     /// <summary>Every group of the suite that applies to a read-only Excel kind ran and none failed.</summary>
     [Test] procedure ConformanceHasNoFailure;
     /// <summary>The suite is not vacuous: a floor of checks ran, the read groups all ran, the write groups were skipped
-    /// by the caps.</summary>
+    /// by the caps of the read view (since 2.4 the kind writes; area v240xlsxw24 covers the writer).</summary>
     [Test] procedure ConformanceIsNotVacuous;
     /// <summary>Positive control: the same suite against a bent conn reports failures in the list / read groups.</summary>
     [Test] procedure BentFixtureFailsConformance;
-    /// <summary>The module says what it is: kind excel, caps read + count-exact, no write-new.</summary>
+    /// <summary>The module says what it is: kind excel, caps read, write-new, count-exact, truncate, finish, field-meta
+    /// (2.4 XLSXW24; 2.2: read + count-exact only).</summary>
     [Test] procedure CapsAreReadAndCountExact;
     /// <summary>Export of ALLTYPES and MIXED is byte-equal to the committed golden CSV files and export.json lists them.
     /// </summary>
@@ -60,7 +61,8 @@ type
     /// <summary>A mixed column warns once per export (describe is quiet), the export ends with exit 1 (done with
     /// warnings); positive control: ALLTYPES alone exports with exit 0 and no warning.</summary>
     [Test] procedure MixedColumnWarnsOnce;
-    /// <summary>import --new is refused (read-only kind) and writes nothing.</summary>
+    /// <summary>import --new into the folder of an existing workbook is refused (E_TARGET_NOT_JOB_OWNED) and the
+    /// workbook is untouched (2.2: the kind was read-only).</summary>
     [Test] procedure ImportIsRefused;
     /// <summary>A missing workbook is E_OPEN; positive control: the same conn on the real workbook lists four sheets.
     /// </summary>
@@ -76,6 +78,7 @@ uses
   DRagLint.Core.Model,
   DRagLint.PipeMod.Protocol,
   DRagLint.PipeMod.Driver,
+  DRagLint.PipeMod.Wire,
   DRagLint.PipeMod.ModuleMain,
   PipeMod.Excel.Driver,
   DLT.Paths,
@@ -92,6 +95,139 @@ begin
   Result.AddPair('header_row', TJSONNumber.Create(2));
 end;
 
+type
+  { 2.4 XLSXW24: the excel driver writes now (write-new, finish), but the PIPEMOD write groups write a sample with a
+    blob column -- which a sheet refuses by design -- and read back without a finish. The D03 suite therefore runs
+    against the READ view of the driver: every call delegated, caps read + count-exact only, so the skeleton refuses
+    every write verb (E_READ_ONLY) exactly as for the 2.2 kind. The writer has its own area (v240xlsxw24). }
+  TReadOnlyExcel = class(TInterfacedObject, IPipeModDriver)
+  strict private
+    FInner: IPipeModDriver;
+  public
+    constructor Create(const pInner: IPipeModDriver);
+    function Kind: string;
+    function Caps: TArray<string>;
+    function Info: TPipeModDriverInfo;
+    function Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
+    function ListTables: TArray<TPipeModTable>;
+    function Describe(const pTable: string): TPipeModTableInfo;
+    function Count(const pTable: string): Int64;
+    procedure BeginRead(const pRequest: TPipeModRead; out pColumns: TArray<TPipeModColumn>);
+    function ReadRow(out pRow: TPipeModRow): Boolean;
+    procedure EndRead;
+    procedure BeginWrite(const pRequest: TPipeModWrite);
+    procedure WriteRow(const pRow: TPipeModRow);
+    procedure CommitBatch;
+    procedure RollbackBatch;
+    procedure EndWrite;
+    procedure Truncate(const pTable: string);
+    procedure Close;
+  end;
+
+constructor TReadOnlyExcel.Create(const pInner: IPipeModDriver);
+begin
+  inherited Create;
+  FInner := pInner;
+end;
+
+function TReadOnlyExcel.Kind: string;
+begin
+  Result := FInner.Kind;
+end;
+
+function TReadOnlyExcel.Caps: TArray<string>;
+begin
+  Result := [PM_CAP_READ, PM_CAP_COUNT_EXACT];
+end;
+
+function TReadOnlyExcel.Info: TPipeModDriverInfo;
+begin
+  Result := FInner.Info;
+end;
+
+function TReadOnlyExcel.Open(const pConn: TJSONObject; pWrite: Boolean; const pJob: TPipeModJob): TPipeModOpenInfo;
+begin
+  if pWrite then
+    raise EPipeModError.CreateCode(E_READ_ONLY, 'the read view of excel opens no write-new connection');
+  Result := FInner.Open(pConn, pWrite, pJob);
+end;
+
+function TReadOnlyExcel.ListTables: TArray<TPipeModTable>;
+begin
+  Result := FInner.ListTables;
+end;
+
+function TReadOnlyExcel.Describe(const pTable: string): TPipeModTableInfo;
+begin
+  Result := FInner.Describe(pTable);
+end;
+
+function TReadOnlyExcel.Count(const pTable: string): Int64;
+begin
+  Result := FInner.Count(pTable);
+end;
+
+procedure TReadOnlyExcel.BeginRead(const pRequest: TPipeModRead; out pColumns: TArray<TPipeModColumn>);
+begin
+  FInner.BeginRead(pRequest, pColumns);
+end;
+
+function TReadOnlyExcel.ReadRow(out pRow: TPipeModRow): Boolean;
+begin
+  Result := FInner.ReadRow(pRow);
+end;
+
+procedure TReadOnlyExcel.EndRead;
+begin
+  FInner.EndRead;
+end;
+
+procedure TReadOnlyExcel.BeginWrite(const pRequest: TPipeModWrite);
+begin
+  raise EPipeModUnsupported.Create('the read view of excel writes nothing');
+end;
+
+procedure TReadOnlyExcel.WriteRow(const pRow: TPipeModRow);
+begin
+  raise EPipeModUnsupported.Create('the read view of excel writes nothing');
+end;
+
+procedure TReadOnlyExcel.CommitBatch;
+begin
+  raise EPipeModUnsupported.Create('the read view of excel writes nothing');
+end;
+
+procedure TReadOnlyExcel.RollbackBatch;
+begin
+  // the read view never started a write: nothing to roll back
+end;
+
+procedure TReadOnlyExcel.EndWrite;
+begin
+  // the read view never started a write: nothing to end
+end;
+
+procedure TReadOnlyExcel.Truncate(const pTable: string);
+begin
+  raise EPipeModUnsupported.Create('the read view of excel writes nothing');
+end;
+
+procedure TReadOnlyExcel.Close;
+begin
+  FInner.Close;
+end;
+
+function ReadOnlyExcelFactory: TPipeModDriverFactory;
+var
+  VInner: TPipeModDriverFactory;
+begin
+  VInner := ExcelDriverFactory();
+  Result :=
+    function(const pContext: IPipeModContext): IPipeModDriver
+    begin
+      Result := TReadOnlyExcel.Create(VInner(pContext));
+    end;
+end;
 function NewSuite(const pFixture: TPmConfFixture; const pDir: string; const pLines: TStringList): TPmConformance;
 var
   VTarget: TPmConfTarget;
@@ -105,7 +241,7 @@ begin
   VTarget.Factory :=
     function(const pFaults: string): TPipeModDriverFactory
     begin
-      Result := ExcelDriverFactory();
+      Result := ReadOnlyExcelFactory();
     end;
   VOptions := TPmConfOptions.Defaults(pDir);
   VOptions.ExpectedVersion := DRAGLINT_VERSION;
@@ -202,7 +338,7 @@ begin
     if MatchText(VStats.Group, ['C-HELLO', 'C-LIST', 'C-READ', 'C-CANCEL', 'C-RO', 'C-CLI']) then
       Assert.IsTrue(VStats.Ran > 0, VStats.Group + ': no check ran')
     else if MatchText(VStats.Group, ['C-WRITE', 'C-RESUME', 'C-OWN']) then
-      Assert.IsTrue((VStats.Ran = 0) and (VStats.Skipped > 0), VStats.Group + ': a read-only kind skips it by the caps');
+      Assert.IsTrue((VStats.Ran = 0) and (VStats.Skipped > 0), VStats.Group + ': the read view skips it by the caps');
 end;
 
 procedure TDLV220d03ExcelModule.BentFixtureFailsConformance;
@@ -230,9 +366,13 @@ begin
     Assert.IsNotNull(VHello, VOut);
     Assert.AreEqual('excel', VHello.GetValue<string>('kind'));
     VCaps := VHello.GetValue<TJSONArray>('caps');
-    Assert.AreEqual(2, VCaps.Count, VOut);
+    Assert.AreEqual(6, VCaps.Count, VOut);
     Assert.AreEqual('read', VCaps.Items[0].Value);
-    Assert.AreEqual('count-exact', VCaps.Items[1].Value);
+    Assert.AreEqual('write-new', VCaps.Items[1].Value);
+    Assert.AreEqual('count-exact', VCaps.Items[2].Value);
+    Assert.AreEqual('truncate', VCaps.Items[3].Value);
+    Assert.AreEqual('finish', VCaps.Items[4].Value);
+    Assert.AreEqual('field-meta', VCaps.Items[5].Value);
   finally
     VHello.Free;
   end;
@@ -297,18 +437,21 @@ end;
 
 procedure TDLV220d03ExcelModule.ImportIsRefused;
 var
-  VOut, VErr, VTarget: string;
+  VOut, VErr, VFrom, VBook: string;
   VCode: Integer;
+  VBefore, VAfter: TBytes;
 begin
-  VTarget := TPath.Combine(TDLTemp.NewTestDir('v220d03', 'import'), 'src');
-  TDirectory.CreateDirectory(VTarget);
-  VCode := RunCliText(['import', '--conn-file', ConnFile, '--from', VTarget, '--new'], VOut, VErr);
-  Assert.IsTrue(VCode <> 0, 'import --new must be refused: ' + VOut + VErr);
-  Assert.IsTrue((VOut + VErr).Contains('read-only') or (VOut + VErr).Contains('E_READ_ONLY') or
-    (VOut + VErr).Contains('write-new'), 'the refusal names the read-only kind: ' + VOut + VErr);
-  Assert.IsTrue(TFile.Exists(TPath.Combine(FWorkDir, 'book\conf.xlsx')), 'the workbook is untouched');
+  { 2.4 XLSXW24: the kind writes now; what stays refused is an import into a folder another job (or nobody) owns }
+  ExportTo(['MIXED'], VErr, VFrom);
+  VBook := TPath.Combine(FWorkDir, 'book\conf.xlsx');
+  VBefore := TFile.ReadAllBytes(VBook);
+  VCode := RunCliText(['import', '--conn-file', ConnFile, '--from', VFrom, '--new'], VOut, VErr);
+  Assert.IsTrue(VCode <> 0, 'import --new into the folder of an existing workbook must be refused: ' + VOut + VErr);
+  Assert.IsTrue((VOut + VErr).Contains('E_TARGET_NOT_JOB_OWNED'), 'the refusal is named: ' + VOut + VErr);
+  VAfter := TFile.ReadAllBytes(VBook);
+  Assert.IsTrue((Length(VAfter) = Length(VBefore)) and CompareMem(@VBefore[0], @VAfter[0], Length(VBefore)),
+    'the workbook is untouched');
 end;
-
 procedure TDLV220d03ExcelModule.MissingWorkbookIsEOpen;
 var
   VOut, VErr, VMissing: string;

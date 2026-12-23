@@ -1,8 +1,9 @@
-# Excel reader core (`DRagLint.PipeMod.XlsxReader*`)
+# Excel reader and writer cores (`DRagLint.PipeMod.XlsxReader*`, `DRagLint.PipeMod.XlsxWriter` / `XlsxTarget`)
 
 The `.xlsx` reader the Excel data module (`dl-data-excel.exe`, SPEC-PIPEMOD 8.4) is built on. Pure Object Pascal:
 `System.Zip` over a share-deny-none file stream plus a forward-only XML pull reader. No Excel, no OLE / COM, no ACE
-driver, so it runs in Win64 and on a server. Read only.
+driver, so it runs in Win64 and on a server. Since 2.4 (lane XLSXW24) the module also writes a NEW workbook (write-new +
+finish); see "Writer" below.
 
 | Unit | Content |
 |---|---|
@@ -57,3 +58,33 @@ DLTester area `v220d02` (`tests\pipemod\XlsxReaderTests.pas`) over the generated
 `tests\pipemod\fixtures\excel` (`PipeMod.XlsxFixture.pas`; regenerate on purpose with `XlsxMakeFixture.exe <dir>`;
 `fixture.json` holds the SHA-256 and a test proves a fresh run is byte-identical). The 70 MiB spool workbook is built
 at test time.
+
+## Writer (2.4, lane XLSXW24; spec `docs\superpowers\specs\2026-12-22-field-import-excel-write-design.md` section 6)
+
+| Unit | Content |
+|---|---|
+| `DRagLint.PipeMod.XlsxWriter.pas` | cell XML (6.4), styles (6.5), the package parts, `TXlsxZipWriter` (deterministic: raw deflate, every entry stamped 1980-01-01 00:00) |
+| `DRagLint.PipeMod.XlsxTarget.pas` | `TXlsxWriteTarget`: claim of the job-owned folder, one durable part per sheet, batches, truncate, finish |
+| `src\pipemod\DRagLint.PipeMod.XlsxNames.pas` | limits and the sheet-name rule, shared with the host (`data export --to excel` dry run) |
+
+* conn (write-new): `file` -- a NEW workbook. Its folder must be new / empty, hold only the host's `.dl-data-job`
+  folder, or carry this job's `.dl-data-job\job.id` (resume). Anything else is `E_TARGET_NOT_JOB_OWNED`.
+* Parts: `.dl-data-job\xlsx\sheet<N>.xml.part` (sheet head + committed rows), `sheet<N>.len` (`<bytes> <rows>
+  <header bytes>`, replaced atomically), `sheet<N>.json` (table, sheet name, columns). One batch = append, flush,
+  `.len` -- a reopen cuts each part back to its `.len`; `truncate` cuts to the header row.
+* `finish` assembles `[Content_Types].xml`, `_rels/.rels`, `xl/workbook.xml`, `xl/_rels/workbook.xml.rels`,
+  `xl/styles.xml`, `xl/worksheets/sheet1.xml` .. into `<file>.tmp`, flushes, renames; idempotent. No docProps, no
+  sharedStrings (all text is `t="inlineStr"`), no calcChain, no theme. The same rows give the same bytes.
+* Cells: NULL = no cell; bool `t="b"`; integers, floats (shortest round-trip text) and decimals of at most 15
+  significant digits as numbers; date / time / timestamp as 1900-system serials (styles `yyyy-mm-dd`, `hh:mm:ss`,
+  `yyyy-mm-dd hh:mm:ss`); text and memo as inline strings -- NEVER a formula, whatever the text starts with.
+  A value Excel cannot hold exactly is written as the text the CSV module writes for it, with a warning:
+  `W_PRECISION_TEXT` (i64 beyond 2^53, longer decimals), `W_DATE_AS_TEXT` (before 1900-01-01 / after 9999-12-31),
+  `W_TZ_AS_TEXT` (tstz / timetz). `''` is no cell (`W_EMPTY_STRING`); an all-NULL row is counted into `W_NULL_ROW`
+  (the reader ends a table at an empty row). Sheet renames: `W_SHEET_RENAMED`.
+* Refused: a bytes / blob column (`E_TYPE_UNSUPPORTED`); more than 16 384 columns, the 1 048 576th data row, more
+  than 4 GiB per sheet or package (no Zip64; `E_LIMIT`); NaN / Inf and a text above 32 767 characters (`E_ROW`).
+* Sheet names: `[ ] : * ? / \` and control characters -> `_`, a leading / trailing `'` -> `_`, cut to 31, empty ->
+  `Sheet<N>`, a repeat (case-insensitive) or `History` -> `~2`, `~3`.
+* Tests: DLTester area `v240xlsxw24` (`tests\dltester\areas\v240xlsxw24`): every workbook is read back through the
+  reader above and compared, as CSV bytes, with the rows written.

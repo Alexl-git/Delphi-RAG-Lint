@@ -57,8 +57,11 @@ const
   PM_JOB_TMP = 'tmp';
   /// <summary>Format tag of job.json.</summary>
   PM_JOB_FORMAT = 'dl-data job 1';
-  /// <summary>The sink kind of data export.</summary>
+  /// <summary>The sink kind of data export (the default of --to).</summary>
   PM_SINK_KIND_CSV = 'csv';
+  /// <summary>The sink kind of data export --to excel (2.4 XLSXW24): one NEW workbook &lt;output&gt;\&lt;leaf&gt;.xlsx.
+  /// </summary>
+  PM_SINK_KIND_EXCEL = 'excel';
 
   /// <summary>Journal word: the job created its output folder (first line).</summary>
   PM_J_CREATED = 'CREATED';
@@ -78,6 +81,9 @@ const
   PM_J_RESUMED = 'RESUMED';
   /// <summary>Journal word: the whole export is complete (last line).</summary>
   PM_J_EXPORTED = 'EXPORTED';
+  /// <summary>Journal word: a sink with cap finish built its target (file, bytes, sha256); written before EXPORTED.
+  /// </summary>
+  PM_J_FINISHED = 'FINISHED';
 
   /// <summary>Exit code: done.</summary>
   PM_JOB_EXIT_OK = 0;
@@ -201,6 +207,8 @@ type
     Status: string;
     /// <summary>Why (refused / failed / restarted).</summary>
     Note: string;
+    /// <summary>The sheet the table becomes (--to excel; '' for csv).</summary>
+    Sheet: string;
   end;
 
   /// <summary>What a data export (or a resume) is asked to do.</summary>
@@ -209,8 +217,10 @@ type
     Kind: string;
     /// <summary>Source module exe (resolved).</summary>
     SourceExe: string;
-    /// <summary>Sink (CSV) module exe (resolved).</summary>
+    /// <summary>Sink module exe (resolved).</summary>
     SinkExe: string;
+    /// <summary>Sink kind: PM_SINK_KIND_CSV ('' = csv) or PM_SINK_KIND_EXCEL.</summary>
+    SinkKind: string;
     /// <summary>The source connection object; NOT owned.</summary>
     Conn: TJSONObject;
     /// <summary>The file the connection came from (recorded for resume), or ''.</summary>
@@ -253,6 +263,8 @@ type
     Modules: TArray<string>;
     /// <summary>Module warnings.</summary>
     Warnings: TArray<string>;
+    /// <summary>What a sink with cap finish reported ('file=.. bytes=.. sha256=..'; '' otherwise).</summary>
+    Finished: string;
     /// <summary>The --json object.</summary>
     /// <param name="pKind">The source kind.</param>
     /// <returns>A new object; the caller owns it.</returns>
@@ -296,6 +308,9 @@ type
     procedure WriteJobFile(const pStatus: string);
     function Finish: TPmExportResult;
     function SinkRows(const pTable: string): Int64;
+    function SinkKind: string;
+    function PlanSink(const pInfos: TArray<TPipeModTableInfo>): Boolean;
+    procedure FinishSink;
   public
     /// <summary>Prepares a run.</summary>
     /// <param name="pOptions">What to do; the Conn object must outlive the run.</param>
@@ -361,7 +376,9 @@ uses
   System.Hash,
   System.Generics.Collections,
   DRagLint.Core.Model,
-  DRagLint.PipeMod.Wire;
+  DRagLint.PipeMod.Wire,
+  DRagLint.PipeMod.XlsxNames;
+
 
 const
   STAMP_FORMAT = 'yyyy-mm-dd hh:nn:ss';
@@ -378,6 +395,9 @@ const
   ROLE_SOURCE = 'source';
   ROLE_SINK = 'sink';
   KEY_CONN_DIRECTORY = 'directory';
+  KEY_CONN_FILE = 'file';
+  XLSX_EXT = '.xlsx';
+  TMP_EXT = '.tmp';
   HEX_DIGITS = '0123456789ABCDEF';
   HEX_RADIX = 16;
   FIRST_PRINTABLE = #33;
@@ -780,6 +800,10 @@ begin
         Continue;
       if TFile.Exists(VEntry) and (SameText(VName, EXPORT_JSON) or SameText(TPath.GetExtension(VName), CSV_EXT)) then
         Continue;
+      { --to excel: the workbook <leaf>.xlsx and its finish temp file (the parts live inside .dl-data-job\xlsx) }
+      if TFile.Exists(VEntry) and (SameText(VEntry, XlsxWorkbookOf(VOut)) or
+        SameText(VEntry, XlsxWorkbookOf(VOut) + TMP_EXT)) then
+        Continue;
       VForeign := VForeign + [VName];
     end;
     if VForeign <> nil then
@@ -833,9 +857,13 @@ begin
     VTable.AddPair('chain', VItem.Chain);
     if VItem.Note <> '' then
       VTable.AddPair('note', VItem.Note);
+    if VItem.Sheet <> '' then
+      VTable.AddPair('sheet', VItem.Sheet);
     VTables.AddElement(VTable);
   end;
   Result.AddPair('tables', VTables);
+  if Finished <> '' then
+    Result.AddPair('finished', Finished);
   VList := TJSONArray.Create;
   for var VItem in Modules do
     VList.Add(VItem);
@@ -923,20 +951,91 @@ begin
     JV(pClient.Kind), JV(pExe), JV(pClient.ModuleVersion), pClient.Protocol, pClient.Bitness, pClient.Process.Pid]));
 end;
 
+function TPmExportJob.SinkKind: string;
+begin
+  Result := if FOpt.SinkKind = '' then PM_SINK_KIND_CSV else FOpt.SinkKind;
+end;
+
+{ The csv sink writes TABLE.csv files into the output folder; the excel sink one NEW workbook <out>\<leaf>.xlsx, and
+  it must list write-new and finish (a 2.3 excel module named in a manifest lists neither: E_CAP_MISSING). }
 procedure TPmExportJob.StartSink;
 var
   VConn: TJSONObject;
 begin
-  FSink := TPipeModClient.Create(FOpt.SinkExe, PM_SINK_KIND_CSV, FOpt.Timeouts, LogProc());
+  FSink := TPipeModClient.Create(FOpt.SinkExe, SinkKind, FOpt.Timeouts, LogProc());
   FSink.Start;
+  if (SinkKind = PM_SINK_KIND_EXCEL) and not (PmHasCap(FSink.Caps, PM_CAP_WRITE_NEW) and PmHasCap(FSink.Caps,
+    PM_CAP_FINISH)) then
+    raise EPipeModError.CreateCode(E_CAP_MISSING, Format('the excel module %s does not list the capabilities %s and ' +
+      '%s (an older module): data export --to excel needs the module of this engine', [FOpt.SinkExe,
+      PM_CAP_WRITE_NEW, PM_CAP_FINISH]));
   VConn := TJSONObject.Create;
   try
-    VConn.AddPair(KEY_CONN_DIRECTORY, FOpt.OutDir);
+    if SinkKind = PM_SINK_KIND_EXCEL then
+      VConn.AddPair(KEY_CONN_FILE, XlsxWorkbookOf(FOpt.OutDir))
+    else
+      VConn.AddPair(KEY_CONN_DIRECTORY, FOpt.OutDir);
     FSink.Connect(VConn, True, Job);
   finally
     VConn.Free;
   end;
   JournalModule(ROLE_SINK, FSink, FOpt.SinkExe);
+end;
+
+{ --to excel, known before anything is written (6.1): the sheet name of each table, and the refusals a sheet cannot
+  hold -- a bytes / blob column (E_TYPE_UNSUPPORTED), more than 16 384 columns or more than 1 048 575 rows when the
+  source count is exact (E_LIMIT). False when a table is refused. }
+function TPmExportJob.PlanSink(const pInfos: TArray<TPipeModTableInfo>): Boolean;
+var
+  VNames: TArray<string>;
+  VSheets: TArray<string>;
+  VBad: string;
+begin
+  Result := True;
+  if SinkKind <> PM_SINK_KIND_EXCEL then
+    Exit;
+  VNames := nil;
+  for var VTable in FResult.Tables do
+    VNames := VNames + [VTable.Name];
+  VSheets := XlsxSheetNames(VNames);
+  for var i := 0 to High(FResult.Tables) do
+  begin
+    FResult.Tables[i].Sheet := VSheets[i];
+    if FResult.Tables[i].Status = 'refused' then
+    begin
+      Result := False;
+      Continue;
+    end;
+    VBad := '';
+    for var VColumn in pInfos[i].Columns do
+      if VColumn.Wire in [pwBytes, pwBlob] then
+        VBad := VBad + (if VBad <> '' then ', ' else '') + VColumn.Name + ' (' + PmWireName(VColumn.Wire) + ')';
+    if VBad <> '' then
+      FResult.Tables[i].Note := E_TYPE_UNSUPPORTED + ': a sheet holds no binary: ' + PmAscii(VBad)
+    else if Length(pInfos[i].Columns) > XLSX_MAX_COLUMNS then
+      FResult.Tables[i].Note := Format('%s: %d columns, a sheet holds at most %d', [E_LIMIT,
+        Length(pInfos[i].Columns), XLSX_MAX_COLUMNS])
+    else if FResult.Tables[i].SourceRows > XLSX_MAX_DATA_ROWS then
+      FResult.Tables[i].Note := Format('%s: %d rows, a sheet holds at most %d data rows', [E_LIMIT,
+        FResult.Tables[i].SourceRows, XLSX_MAX_DATA_ROWS])
+    else
+      Continue;
+    FResult.Tables[i].Status := 'refused';
+    Result := False;
+  end;
+end;
+
+{ After the last table of a sink with cap finish (excel): the module builds its target from the committed parts;
+  idempotent, so a resume whose tables are all done sends only this. }
+procedure TPmExportJob.FinishSink;
+var
+  VDone: TPipeModFinishInfo;
+begin
+  if not FSink.HasCap(PM_CAP_FINISH) then
+    Exit;
+  VDone := FSink.Finish;
+  FResult.Finished := Format('file=%s bytes=%d sha256=%s', [JV(VDone.FileName), VDone.Bytes, JV(VDone.Sha256)]);
+  Journal(PM_J_FINISHED, FResult.Finished);
 end;
 
 procedure TPmExportJob.StopModules(pCancel: Boolean);
@@ -1061,7 +1160,7 @@ begin
     VJob.AddPair('id', FJobId);
     VJob.AddPair('verb', 'export');
     VJob.AddPair('kind', FOpt.Kind);
-    VJob.AddPair('sink_kind', PM_SINK_KIND_CSV);
+    VJob.AddPair('sink_kind', SinkKind);
     VJob.AddPair('conn_file', FOpt.ConnFile);
     VJob.AddPair('conn_env', FOpt.ConnEnv);
     VJob.AddPair('out', FOpt.OutDir);
@@ -1315,6 +1414,17 @@ var
   VTable: string;
   VRows: Int64;
   VCode: string;
+  VPlanned, VSinkFits: Boolean;
+
+  { the code of the first sink refusal of the plan (its note starts with it) }
+  function RefusedCode: string;
+  begin
+    Result := E_LIMIT;
+    for var VItem in FResult.Tables do
+      if (VItem.Status = 'refused') and VItem.Note.StartsWith(E_TYPE_UNSUPPORTED) then
+        Exit(E_TYPE_UNSUPPORTED);
+  end;
+
 begin
   FResult.Verb := 'export';
   FResult.Applied := False;
@@ -1325,9 +1435,13 @@ begin
         'a NEW folder (an interrupted export: data resume --job-dir; a finished one: data discard --job-dir)',
         [FOpt.OutDir]));
     StartSource;
-    if not Plan(VInfos) then
+    VPlanned := Plan(VInfos);
+    VSinkFits := PlanSink(VInfos);
+    if not VPlanned then
       raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, 'a table has a column without a wire type (see the plan); ' +
         'nothing was written');
+    if not VSinkFits then
+      raise EPipeModError.CreateCode(RefusedCode, 'a table cannot become a sheet (see the plan); nothing was written');
     StopModules(False);
     if not FOpt.Apply then
       Exit(Finish);
@@ -1349,6 +1463,7 @@ begin
       CopyTable(FResult.Tables[i], VInfos[i], 0, 0, 0, '');
     end;
     VTable := '';
+    FinishSink;
     VRows := 0;
     for var VItem in FResult.Tables do
       Inc(VRows, VItem.Rows);
@@ -1416,6 +1531,7 @@ begin
     StartSource;
     if not Plan(VInfos) then
       raise EPipeModError.CreateCode(E_TYPE_UNSUPPORTED, 'a table has a column without a wire type (see the plan)');
+    PlanSink(VInfos); { sheet names for the report; a refused table never reached the sink }
     StartSink;
     for var i := 0 to High(FResult.Tables) do
     begin
@@ -1478,6 +1594,7 @@ begin
       end;
     end;
     VTable := '';
+    FinishSink; { every table done: a sink with cap finish builds its target (again: it is idempotent) }
     VRows := 0;
     for var VItem in FResult.Tables do
       Inc(VRows, VItem.Rows);

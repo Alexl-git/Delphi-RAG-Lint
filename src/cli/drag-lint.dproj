@@ -563,6 +563,7 @@
         <DCCReference Include="..\pipemod\DRagLint.PipeMod.Driver.pas"/>
         <DCCReference Include="..\pipemod\DRagLint.PipeMod.CsvText.pas"/>
         <DCCReference Include="..\pipemod\DRagLint.PipeMod.ModuleMain.pas"/>
+        <DCCReference Include="..\pipemod\DRagLint.PipeMod.XlsxNames.pas"/>
         <DCCReference Include="..\sql\DRagLint.PipeMod.Client.pas"/>
         <DCCReference Include="..\sql\DRagLint.PipeMod.Registry.pas"/>
         <DCCReference Include="..\sql\DRagLint.PipeMod.Job.pas"/>
