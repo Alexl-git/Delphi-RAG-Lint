@@ -45,7 +45,7 @@ type
     [Test] procedure NoFixedFontInDfm;
     /// <summary>No Color / Font.Color / Brush.Color / Pen.Color set to a colour constant or literal.</summary>
     [Test] procedure NoHardcodedColor;
-    /// <summary>POSITIVE CONTROL: the scanner flags each kind of defect in a synthetic unit.</summary>
+    /// <summary>POSITIVE CONTROL: the scanner flags each kind of defect in a synthetic unit exactly once (a ShowMessage inside a two-line comment is not counted).</summary>
     [Test] procedure ControlScannerFlagsDefects;
   end;
 
@@ -83,19 +83,55 @@ begin
   F.Font.Name:= 'Tahoma';
   F.Color:= clWhite;
   ShowMessage('x');
+  { a comment that names ShowMessage('y') over
+    two lines is not a call }
   F.ShowModal;
 end;
 end.
 ''';
 
-{ The line with its string literals blanked and its // comment cut; '' for a comment-only line. }
-function CodeOf(const pLine: string): string;
+// The code of a line: string literals blanked, brace comments (which may span lines: pInBrace carries the state)
+// and the line comment removed; '' when nothing is left.
+function CodeOf(const pLine: string; var pInBrace: Boolean): string;
+var
+  Sb: TStringBuilder;
+  I: Integer;
+  InStr: Boolean;
 begin
-  var S: string:= pLine.Trim;
-  if S.StartsWith('//') or S.StartsWith('{') or S.StartsWith('(*') then Exit('');
-  S:= TRegEx.Replace(pLine, '''[^'']*''', '''''');
-  var C: Integer:= S.IndexOf('//');
-  Result:= if C >= 0 then S.Substring(0, C) else S;
+  Sb:= TStringBuilder.Create;
+  try
+    InStr:= False;
+    I:= 1;
+    while I <= Length(pLine) do
+    begin
+      var C: Char:= pLine[I];
+      if pInBrace then
+      begin
+        if C = '}' then pInBrace:= False;
+      end
+      else if InStr then
+      begin
+        if C = '''' then
+        begin
+          InStr:= False;
+          Sb.Append('''');
+        end;
+      end
+      else if C = '''' then
+      begin
+        InStr:= True;
+        Sb.Append('''');
+      end
+      else if C = '{' then pInBrace:= True
+      else if (C = '/') and (I < Length(pLine)) and (pLine[I + 1] = '/') then Break
+      else Sb.Append(C);
+      Inc(I);
+    end;
+    Result:= Sb.ToString;
+    if Result.Trim = '' then Result:= '';
+  finally
+    Sb.Free;
+  end;
 end;
 
 type
@@ -107,11 +143,12 @@ type
 { Scans one unit's lines; pName labels the findings. }
 procedure ScanUnit(const pName: string; const pLines: TArray<string>; pHookUnit: Boolean; var pScan: TScan);
 begin
+  var InBrace: Boolean:= False;
   for var I: Integer:= 0 to High(pLines) do
   begin
     var Raw: string:= pLines[I];
+    var Code: string:= CodeOf(Raw, InBrace);
     if Raw.Contains(CExempt) then Continue;
-    var Code: string:= CodeOf(Raw);
     if Code = '' then Continue;
     var Where: string:= Format('%s:%d: %s', [pName, I + 1, Raw.Trim]);
     var M: TMatch:= TRegEx.Match(Raw, '^\s*(T\w+)\s*=\s*class\((TForm|TCustomForm)\)\s*(?!;)');

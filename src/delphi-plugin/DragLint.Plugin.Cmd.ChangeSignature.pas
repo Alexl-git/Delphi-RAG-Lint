@@ -26,8 +26,8 @@ uses
   DragLint.Plugin.RefactorDialog,
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.RefactorDialogModel,
-  DragLint.Plugin.ChangeSignatureModel,  // dl:ok uses-global-census@425a -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.ChangeSignatureModel;  // dl:ok uses-global-census@425a -- REVIEWED 2026-12-21 INT21: uses the unit only for its constants; nothing to move
 
 const
   COMMAND_ID = 'change-signature';

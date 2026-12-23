@@ -54,8 +54,8 @@ procedure SetThemeHooks(const pHooks: TThemeHooks);
 /// <param name="AFont">The font to change (a form's Font, or Screen.MessageFont).</param>
 /// <param name="pPPI">Pixels per inch the font is drawn at (the control's CurrentPPI): the size is set as
 /// a Height at that PPI, so the form's own DPI scaling is not applied twice.</param>
-/// <returns>True when an IDE font was known and applied; False leaves AFont unchanged.</returns>
-function ThemeUiFont(AFont: TFont; pPPI: Integer): Boolean;
+/// <remarks>No IDE font known (outside the IDE): AFont is left unchanged.</remarks>
+procedure ThemeUiFont(AFont: TFont; pPPI: Integer);
 
 /// <summary>Gives a font the IDE code editor font name and size, for panes that show source code.</summary>
 /// <param name="AFont">The font to change.</param>
@@ -163,7 +163,7 @@ end;
 
 procedure ThemeForm(AForm: TCustomForm; AFormClass: TCustomFormClass);
 begin
-  if (AForm <> nil) and Assigned(GHooks.Form) then GHooks.Form(AForm, AFormClass);
+  if Assigned(AForm) and Assigned(GHooks.Form) then GHooks.Form(AForm, AFormClass);
 end;
 
 function ThemeColor(ASystemColor: TColor): TColor;
@@ -181,15 +181,15 @@ var
   Name: string;
   Size: Integer;
 begin
-  Result:= (AFont <> nil) and Assigned(pQuery) and pQuery(Name, Size);
+  Result:= Assigned(AFont) and Assigned(pQuery) and pQuery(Name, Size);
   if not Result then Exit;
   AFont.Name:= Name;
   AFont.Height:= -MulDiv(Size, if pPPI > 0 then pPPI else Screen.PixelsPerInch, POINTS_PER_INCH);
 end;
 
-function ThemeUiFont(AFont: TFont; pPPI: Integer): Boolean;
+procedure ThemeUiFont(AFont: TFont; pPPI: Integer);
 begin
-  Result:= SetFontFrom(GHooks.UiFont, AFont, pPPI);
+  if not SetFontFrom(GHooks.UiFont, AFont, pPPI) then Exit; { no IDE font: the VCL default stays }
 end;
 
 function ThemeCodeFont(AFont: TFont; pPPI: Integer): Boolean;
@@ -254,7 +254,7 @@ end;
 
 procedure IdeShowMessage(const pMsg: string);
 begin
-  IdeMessageDlg(pMsg, mtCustom, [mbOK], 0);
+  IdeMessageDlg(pMsg, mtCustom, [mbOK], 0);  // dl:ok function-result-ignored -- REVIEWED 2026-12-23 IDETHEME25: an OK-only box has no answer to read
 end;
 
 function IdeInputQuery(const pCaption, pPrompt: string; var pValue: string): Boolean;
@@ -274,7 +274,7 @@ begin
     Dlg.Position:= poScreenCenter;
     Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
     ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: the label and edit size from it }
-    Prompt:= TLabel.Create(Dlg);
+    Prompt:= TLabel.Create(Dlg);  // dl:ok object-leak -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
     Prompt.Parent:= Dlg;
     Prompt.Left:= Dlg.ScaleValue(INPUT_MARGIN);
     Prompt.Top:= Dlg.ScaleValue(INPUT_MARGIN);
@@ -289,7 +289,7 @@ begin
     Edit.Width:= Prompt.Width;
     Edit.Text:= pValue;
     if Masked then Edit.PasswordChar:= MASK_CHAR;
-    Cancel:= TButton.Create(Dlg);
+    Cancel:= TButton.Create(Dlg);  // dl:ok object-leak -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
     Cancel.Parent:= Dlg;
     Cancel.Caption:= 'Cancel';
     Cancel.ModalResult:= mrCancel;
@@ -297,7 +297,7 @@ begin
     Cancel.Width:= Dlg.ScaleValue(BUTTON_WIDTH);
     Cancel.Left:= Edit.Left + Edit.Width - Cancel.Width;
     Cancel.Top:= Edit.Top + Edit.Height + Dlg.ScaleValue(INPUT_MARGIN);
-    Ok:= TButton.Create(Dlg);
+    Ok:= TButton.Create(Dlg);  // dl:ok object-leak -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
     Ok.Parent:= Dlg;
     Ok.Caption:= 'OK';
     Ok.ModalResult:= mrOk;
@@ -315,7 +315,7 @@ begin
   end;
 end;
 
-function AddWrapLabel(pDlg: TForm; const pText: string; var pTop: Integer; pBold: Boolean): TLabel;
+function AddWrapLabel(pDlg: TForm; const pText: string; var pTop: Integer; pStyle: TFontStyles): TLabel;
 begin
   Result:= TLabel.Create(pDlg);
   Result.Parent:= pDlg;
@@ -324,7 +324,7 @@ begin
   Result.Width:= pDlg.ClientWidth - (2 * pDlg.ScaleValue(INPUT_MARGIN));
   Result.WordWrap:= True;
   Result.AutoSize:= True;
-  if pBold then Result.Font.Style:= [fsBold];
+  Result.Font.Style:= pStyle;
   Result.Caption:= pText;
   pTop:= Result.Top + Result.Height + pDlg.ScaleValue(BUTTON_GAP);
 end;
@@ -343,11 +343,11 @@ begin
     Dlg.ClientWidth:= Dlg.ScaleValue(INPUT_WIDTH);
     ThemeUiFont(Dlg.Font, Dlg.CurrentPPI); { before the layout: every label sizes from it }
     Top:= Dlg.ScaleValue(INPUT_MARGIN);
-    AddWrapLabel(Dlg, pTitle, Top, True);
-    AddWrapLabel(Dlg, pText, Top, False);
+    AddWrapLabel(Dlg, pTitle, Top, [fsBold]);
+    AddWrapLabel(Dlg, pText, Top, []);
     for var I: Integer:= 0 to High(pChoices) do
     begin
-      Button:= TButton.Create(Dlg);
+      Button:= TButton.Create(Dlg);  // dl:ok object-leak -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
       Button.Parent:= Dlg;
       Button.Caption:= pChoices[I];
       Button.ModalResult:= CHOICE_RESULT_BASE + I;
@@ -355,9 +355,9 @@ begin
       Button.Top:= Top;
       Button.Width:= Dlg.ClientWidth - (2 * Dlg.ScaleValue(INPUT_MARGIN));
       Top:= Button.Top + Button.Height + Dlg.ScaleValue(BUTTON_GAP) div 2;
-      if I <= High(pHints) then AddWrapLabel(Dlg, pHints[I], Top, False);
+      if I <= High(pHints) then AddWrapLabel(Dlg, pHints[I], Top, []);
     end;
-    Button:= TButton.Create(Dlg);
+    Button:= TButton.Create(Dlg);  // dl:ok object-leak -- REVIEWED 2026-12-23 IDETHEME25: created with Dlg as Owner; Dlg.Free frees it
     Button.Parent:= Dlg;
     Button.Caption:= 'Cancel';
     Button.ModalResult:= mrCancel;

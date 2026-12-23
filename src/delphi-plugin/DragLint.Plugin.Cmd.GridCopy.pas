@@ -137,8 +137,8 @@ uses
   DragLint.Plugin.Theme,
   DragLint.Plugin.FieldSelectDialog,
   {$ENDIF}
-  DragLint.Plugin.Cmd152,
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DragLint.Plugin.Cmd152;
 
 const
   KEY_CHANGES = 'changes';

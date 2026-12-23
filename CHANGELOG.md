@@ -3,6 +3,11 @@
 All notable changes to Delphi-RAG-Lint. When you update, read the sections between
 your version and the new one. What stays stable: "Stability" in README.md.
 
+## v2.5.0 -- unreleased
+
+### IDE plugin
+- Every drag-lint window, popup and message box in the IDE follows the IDE theme (light / dark), is re-themed on a live theme switch, and uses the IDE user-interface font; code panes (refactoring preview, parameter hint, completion, hover, Write to Grid DFM panes, text reports) use the editor font. Before, Safe Delete, Extract Interface, Split Data Module and the other refactorings, the parameter hint, Structure, Lint Options, Uses, completion and every ShowMessage / MessageDlg / InputQuery / task dialog showed light colours and a fixed font in a dark IDE. Wiki: IDE-Theming.
+
 ## v2.3.0 -- 2026-12-22
 
 Extraction (extractor 2.3.0) and resolution (resolver 2.3.0) both changed: the first `index` run after the upgrade re-parses each index once and re-resolves its calls.

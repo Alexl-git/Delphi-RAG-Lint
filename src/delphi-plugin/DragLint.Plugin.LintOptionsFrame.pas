@@ -835,6 +835,8 @@ type
   ============================================================ }
 
 const
+  { the Windows icon font the search box draws its magnifier and clear glyphs with (not text) }
+  ICON_GLYPH_FONT = 'Segoe MDL2 Assets';
   PRESET_EMBARCADERO = 0;
   PRESET_HOUSE        = 1;
 
@@ -1507,7 +1509,7 @@ begin
   FLblSearchIcon.Left      := 8;
   FLblSearchIcon.Top       := 7;
   FLblSearchIcon.AutoSize  := True;
-  FLblSearchIcon.Font.Name := 'Segoe MDL2 Assets';  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
+  FLblSearchIcon.Font.Name := ICON_GLYPH_FONT;  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
   FLblSearchIcon.Font.Size := 10;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   FLblSearchIcon.Caption   := WideChar($E721);
 
@@ -1549,7 +1551,7 @@ begin
   FBtnSearchClear.Left      := FEdtSearch.Left + FEdtSearch.Width + CBG;
   FBtnSearchClear.Top       := 3;
   FBtnSearchClear.Anchors   := [akTop, akRight];
-  FBtnSearchClear.Font.Name := 'Segoe MDL2 Assets';  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
+  FBtnSearchClear.Font.Name := ICON_GLYPH_FONT;  // theme-ok: an icon glyph font, not text -- REVIEWED 2026-12-23 IDETHEME25
   FBtnSearchClear.Font.Size := 9;  // theme-ok: size of the fallback / icon font above -- REVIEWED 2026-12-23 IDETHEME25
   FBtnSearchClear.Caption   := WideChar(GLYPH_CANCEL);
   FBtnSearchClear.Hint      := 'Clear the search';

@@ -145,7 +145,7 @@ var
 procedure TThemeWatch.Notification(AComponent: TComponent; Operation: TOperation);
 begin
   inherited Notification(AComponent, Operation);
-  if (Operation = opRemove) and (GLive <> nil) and (AComponent is TCustomForm) then
+  if (Operation = opRemove) and Assigned(GLive) and (AComponent is TCustomForm) then
     GLive.Remove(TCustomForm(AComponent));
 end;
 
@@ -159,7 +159,7 @@ var
   Theming: IOTAIDEThemingServices;
   Pair   : TPair<TCustomForm, TProc>;
 begin
-  if (GLive = nil) or not Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then Exit;
+  if not Assigned(GLive) or not Supports(BorlandIDEServices, IOTAIDEThemingServices, Theming) then Exit;
   for Pair in GLive.ToArray do
     try
       ThemeUiFont(TFormAccess(Pair.Key).Font, Pair.Key.CurrentPPI);
@@ -172,11 +172,11 @@ begin
     end;
 end;
 
-procedure TrackLive(AForm: TCustomForm; const Theming: IOTAIDEThemingServices);
+procedure TrackLive(AForm: TCustomForm; const pTheming: IOTAIDEThemingServices);
 begin
-  if GLive = nil then GLive:= TDictionary<TCustomForm, TProc>.Create;
-  if GWatch = nil then GWatch:= TThemeWatch.Create(nil);
-  if GNotifierIndex < 0 then GNotifierIndex:= Theming.AddNotifier(TThemeNotifier.Create);
+  if not Assigned(GLive) then GLive:= TDictionary<TCustomForm, TProc>.Create;
+  if not Assigned(GWatch) then GWatch:= TThemeWatch.Create(nil);
+  if GNotifierIndex < 0 then GNotifierIndex:= pTheming.AddNotifier(TThemeNotifier.Create);
   if GLive.ContainsKey(AForm) then Exit;
   GLive.Add(AForm, nil);
   AForm.FreeNotification(GWatch);
@@ -184,7 +184,7 @@ end;
 
 procedure OnIdeThemeChanged(AForm: TCustomForm; const pReapply: TProc);
 begin
-  if (AForm <> nil) and (GLive <> nil) and GLive.ContainsKey(AForm) then GLive[AForm]:= pReapply;
+  if Assigned(AForm) and Assigned(GLive) and GLive.ContainsKey(AForm) then GLive[AForm]:= pReapply;
 end;
 
 function AlreadyRegistered(AFormClass: TCustomFormClass): Boolean;
@@ -223,13 +223,13 @@ begin
         Reg.Free;
       end;
     end;
-    if (Application.MainForm <> nil) and ((AName = '') or (ASize <= 0)) then
+    if Assigned(Application.MainForm) and ((AName = '') or (ASize <= 0)) then
     begin
       if AName = '' then AName:= Application.MainForm.Font.Name;
       if ASize <= 0 then ASize:= Application.MainForm.Font.Size;
     end;
   except
-    AName:= '';
+    on Exception do AName:= ''; { registry or service surprise: no IDE font, the caller keeps its own }
   end;
   Result:= (AName <> '') and (ASize > 0);
 end;

@@ -138,6 +138,7 @@ uses
   , { per-severity gutter icons -- see that unit's header for why they are drawn
       with GDI rather than rasterised from the supplied SVGs }
     DragLint.Plugin.SeverityGlyph
+  , DragLint.Plugin.ThemeHook
   ;
 
 { ---- TDragLintEditViewNotifier -------------------------------------------- }
@@ -601,7 +602,7 @@ begin
       SavedFontColor:= Canvas.Font.Color;
       SavedFontStyle:= Canvas.Font.Style;
       try
-        Canvas.Font.Color:= $00808080; { dim grey }  // theme-ok: painted on the code editor, whose colours are the editor scheme, readable on light and dark -- REVIEWED 2026-12-23 IDETHEME25
+        Canvas.Font.Color:= ThemeColor(clGrayText); { dim grey, from the IDE theme (IDETHEME25) }
         Canvas.Font.Style:= [fsItalic];
         Canvas.Brush.Style:= bsClear;
         Canvas.TextOut( TextRect.Left + TextWidth * CellSize.cx + 8, TextRect.Top, CodeLensText);

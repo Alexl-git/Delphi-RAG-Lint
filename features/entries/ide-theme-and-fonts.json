@@ -1,0 +1,27 @@
+{
+  "id": "ide-theme-and-fonts",
+  "title": "IDE theme and fonts",
+  "group": "editor-integration",
+  "owner": "ENGINE",
+  "status": "shipped",
+  "since": "2.5.0",
+  "summary": "Every drag-lint window in the IDE follows its light or dark theme, its UI font and, for code panes, the editor font",
+  "intro": "Read this when a drag-lint dialog looks light in a dark IDE or uses a different font. Every plugin window, popup and message box is themed by the IDE theme engine, re-themed on a live theme switch, and drawn in the IDE user-interface font; code panes use the editor font.",
+  "wikiPage": "IDE-Theming",
+  "surfaces": [
+    {
+      "type": "workflow",
+      "doc": "docs/wiki/IDE-Theming.md"
+    },
+    {
+      "type": "script",
+      "path": "tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas"
+    }
+  ],
+  "audience": "both",
+  "verified": {
+    "date": "2026-12-23",
+    "by": "alexanderl",
+    "build": "2.3.0"
+  }
+}

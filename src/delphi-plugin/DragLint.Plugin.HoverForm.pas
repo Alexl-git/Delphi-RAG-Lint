@@ -966,9 +966,12 @@ begin
   end
   else
   begin
-    FBody.Font.Name   := 'Consolas'; FBody.Font.Size   := 9;  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FTitle.Font.Name  := 'Consolas'; FTitle.Font.Size  := 9;  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
-    FCallers.Font.Name:= 'Consolas'; FCallers.Font.Size:= 9;  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FBody.Font.Name   := 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FBody.Font.Size   := 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
+    FTitle.Font.Name  := 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FTitle.Font.Size  := 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
+    FCallers.Font.Name:= 'Consolas';  // theme-ok: fallback with no IDE editor font -- REVIEWED 2026-12-23 IDETHEME25
+    FCallers.Font.Size:= 9;  // theme-ok: size of the fallback font above -- REVIEWED 2026-12-23 IDETHEME25
   end;
 
   FCallerPaths:= TStringList.Create;

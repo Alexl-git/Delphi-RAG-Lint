@@ -26,8 +26,8 @@ uses
   DragLint.Plugin.RefactorDialogIde,
   DragLint.Plugin.RefactorDialogModel,
   DragLint.Plugin.SymbolRow,
-  DRagLint.Core.ThreadJoin,
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.ThemeHook,
+  DRagLint.Core.ThreadJoin;
 
 const
   COMMAND_ID = 'narrow-param';

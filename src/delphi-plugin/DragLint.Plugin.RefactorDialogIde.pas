@@ -7,7 +7,7 @@ unit DragLint.Plugin.RefactorDialogIde;
     var WhyNot: string;
     if not NewIdeRefactorSpec('Safe Delete', 'safe-delete', Spec, WhyNot) then
     begin
-      IdeShowMessage('drag-lint: ' + WhyNot);
+      ShowMessage('drag-lint: ' + WhyNot);
       Exit;
     end;
     Spec.Fields:= [TRefactorField.Edit('Symbol', '--name', QName, True)];
@@ -44,8 +44,7 @@ uses
   DragLint.Plugin.ModuleReload,
   DragLint.Plugin.ExeResolver,
   DragLint.Plugin.Editor,
-  DragLint.Plugin.RefactorDialog,
-  DragLint.Plugin.ThemeHook;
+  DragLint.Plugin.RefactorDialog;
 
 function NewIdeRefactorSpec(const pWhat, pVerb: string; out pSpec: TRefactorDialogSpec; out pWhyNot: string): Boolean;
 begin

@@ -38,6 +38,21 @@ const
   RUN_TIMEOUT_MS = 60000;
   { The engine's answer is shown in a dialog, so only its head. }
   OUTPUT_SHOW_MAX = 800;
+  { IdeChoiceDlg answers, one per scope (D1 order). }
+  CHOICE_LINE    = 0;
+  CHOICE_UNIT    = 1;
+  CHOICE_PROJECT = 2;
+
+resourcestring
+  SScopeCaption     = 'drag-lint: Disable Rule';
+  SScopeTitle       = 'Disable %s';
+  SScopeText        = 'Finding on line %d of %s. Where should the rule stay silent?';
+  SScopeLine        = 'Disable here (this line)';
+  SScopeUnit        = 'Disable in this unit';
+  SScopeProject     = 'Disable in this project';
+  SScopeLineHint    = 'Writes a dl:ok marker with your reason on this line.';
+  SScopeUnitHint    = 'Adds this unit to the rule''s exclude_units in the project lint config. The source is not changed.';
+  SScopeProjectHint = 'Turns the rule off in the project lint config (the file the Lint Options dock saves).';
 
 { The caret's file and 0-based line in the top editor; False when no editor is open. }
 function CaretPosition(out pFileName: string; out pLine0: Integer): Boolean;
@@ -76,15 +91,11 @@ end;
 function AskScope(const pRule: string; pLine1: Integer; const pFileName: string): string;
 begin
   { IDETHEME25: a themed VCL dialog (the native task dialog never follows a dark IDE theme). }
-  case IdeChoiceDlg('drag-lint: Disable Rule', Format('Disable %s', [pRule]),
-    Format('Finding on line %d of %s. Where should the rule stay silent?', [pLine1, ExtractFileName(pFileName)]),
-    ['Disable here (this line)', 'Disable in this unit', 'Disable in this project'],
-    ['Writes a dl:ok marker with your reason on this line.',
-     'Adds this unit to the rule''s exclude_units in the project lint config. The source is not changed.',
-     'Turns the rule off in the project lint config (the file the Lint Options dock saves).']) of
-    0: Result:= 'line';
-    1: Result:= 'unit';
-    2: Result:= 'project';
+  case IdeChoiceDlg(SScopeCaption, Format(SScopeTitle, [pRule]), Format(SScopeText, [pLine1, ExtractFileName(pFileName)]),
+    [SScopeLine, SScopeUnit, SScopeProject], [SScopeLineHint, SScopeUnitHint, SScopeProjectHint]) of
+    CHOICE_LINE   : Result:= 'line';
+    CHOICE_UNIT   : Result:= 'unit';
+    CHOICE_PROJECT: Result:= 'project';
   else
     Result:= '';
   end;
