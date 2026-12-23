@@ -68,6 +68,10 @@
         {
           "name": "--stand-in-for",
           "arg": "<realpath>"
+        },
+        {
+          "name": "--diff",
+          "summary": "with --fix: print the certain edits as a unified diff plus the possible rows (reason and the command that carries its own proof); nothing is written."
         }
       ],
       "helpOrder": 18,
@@ -82,9 +86,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "e81c176e66d17b2474ea054f06629ac9d80757718ccd3dff154d353e77eee087"
+    "build": "2.4.0",
+    "surfaceHash": "be7d65b9bfe2fa09a12fc645b5716c190c462519fb4fbe2eea7a023c8496cb52"
   }
 }

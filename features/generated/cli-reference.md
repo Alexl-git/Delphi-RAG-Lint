@@ -1637,6 +1637,7 @@ drag-lint lint <path> [--profile <name>] [--target-compiler <ver|auto>] [--rule 
 | `--project-rules` |  |  |  |
 | `--stand-in-for` | `<realpath>` |  |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--diff` |  | with --fix: print the certain edits as a unified diff plus the possible rows (reason and the command that carries its own proof); nothing is written. |  |
 | `--in` | `<f.pas>` | where to look: a file, a folder, a unit tail or a mask; default: the whole project index. |  |
 | `--fix` |  | apply the fixes the rule can compute itself (a mechanical, safe rewrite); findings without a fix are only reported. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
@@ -1796,6 +1797,7 @@ drag-lint lint-all [--profile <name>] [--taint-profile strict|desktop] [--target
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--fix-rule` | `<id>` | the id of the rule whose finding is fixed or allowed (with --fix-line). |  |
 | `--dl-only` |  | use only edges drag-lint itself resolved; drop edges that came from DelphiLSP. |  |
+| `--preview-json` |  | with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written. |  |
 | `--no-stand-down` |  | measurement runs: open no stand-down channel, so a maintenance stand-down from another process cannot cut the run to PARTIAL (exit 4) |  |
 | `--taint-profile` | `strict\|desktop` | taint source profile; desktop trusts the command line, environment, own registry / INI and dialog file names (2.4) |  |
 | `--repo` | `<file.dlrepo>` | the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes. |  |
@@ -2628,13 +2630,13 @@ drag-lint repo gen-wiki (--repo <file> | --project <file>) --output <dir> [--per
 | `--ddl` | `<file.sql>` | DDL script file(s), separated by semicolons, run to create or refresh the schema. |  |
 | `--apply` |  | write the change; without it the command is a dry run that prints what it would do and touches nothing. |  |
 | `--select` | `<id file>` | file listing the ids (one per line) of the datasets, tables or forms to process; default: all of them. |  |
-| `--kind` | `<k>` |  |  |
-| `--conn-file` | `<file.json>` |  |  |
-| `--conn-env` | `<VAR>` |  |  |
-| `--password-stdin` |  |  |  |
-| `--table` | `<T>` |  |  |
-| `--table-prefix` | `<P>` |  |  |
-| `--zone` | `<Z>` |  |  |
+| `--kind` | `<k>` | the data module that reads the source (csv, excel or paradox: a module with the field-meta capability); any other kind, e.g. firebird, is refused E_CAP_MISSING. |  |
+| `--conn-file` | `<file.json>` | JSON file holding the data module's connection settings (never the password). |  |
+| `--conn-env` | `<VAR>` | name of the environment variable holding the data module's connection settings. |  |
+| `--password-stdin` |  | read the source password from stdin instead of the connection settings. |  |
+| `--table` | `<T>` | import only these source tables (comma-separated); default: every table the module describes. |  |
+| `--table-prefix` | `<P>` | prefix put before each source table name; use it to import a table another source already owns (E_TABLE_OWNED) under another name. |  |
+| `--zone` | `<Z>` | the time zone the imported date and timestamp data will get, recorded in the provenance; default: the station's. |  |
 | `--name` | `<Name>` | symbol name to look up; a bare name, or a qualified one (Unit.Type.Member) to disambiguate. |  |
 | `--dfm` | `<file>` | the .dfm file of the form the command reads (or, with --project-dfms, discovers from the project). |  |
 | `--all` |  | process every project or section of the manifest instead of one. |  |

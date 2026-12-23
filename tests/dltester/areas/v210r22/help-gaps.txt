@@ -25,6 +25,9 @@ lint [v152-index-possibly-out-of-range]|<file.pas>
 lint [v152-per-rule-budget]|<file.pas>
 lint [v152-ptw]|<unit.pas>
 lint [v220-schema-precision-loss]|<unit.pas>
+lint [v240-fixed-array-counter-unchecked]|<file.pas>
+lint [v240-run-notices]|<file>
+lint [v240-stale-index-reindex]|<file>
 lint [verify-before-write]|<unit.pas>
 migrate-reports [migrate-reports]|<file-or-folder>
 reconcile-project [reconcile-project-members-dpr-dproj]|<App.dpr|.dproj>

@@ -3783,7 +3783,7 @@
       "status": "shipped",
       "since": "0.86.0-alpha",
       "summary": "Prints the file-scoped symbol outline for one Pascal unit",
-      "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON. Since 1.70, while an index run is still writing the database (a --rebuild, a first index) and has not reached the unit yet, outline parses the file itself and says so on stderr, so the Structure panel is never left empty. Since 2.5 a path that is not on disk prints ERROR: file not found and exits 2 instead of ending in a FATAL exception.",
+      "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON. Since 1.70, while an index run is still writing the database (a --rebuild, a first index) and has not reached the unit yet, outline parses the file itself and says so on stderr, so the Structure panel is never left empty. Since 2.4 a path that is not on disk prints ERROR: file not found and exits 2 instead of ending in a FATAL exception.",
       "help": {
         "what": "`drag-lint outline --in <unit.pas>` lists every symbol one Pascal unit declares -- the unit, its types, routines, fields, constants, properties, and (unless you pass --no-locals) the locals and parameters -- one row each: kind, qualified name, declaration line, and for a routine the line range of its body as [impl A-B]. It reads the project index, so the answer is what the indexer saw; while an index run has not reached the unit yet it parses the file itself and says so on stderr. In the IDE the same rows feed drag-lint > Show Structure.",
         "when": "Use it before you read a large unit: the outline tells you which line range holds the routine you need, so you can open just that slice instead of the whole file. It is also the quick answer to 'what does this unit contain', 'where does the implementation of this method start' and 'why is the Structure panel empty' (compare the outline with the file).",
@@ -3860,7 +3860,7 @@
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "5a5ef4b97767b5eb37337dfcd31ac29adb739e786c26d32fe5f3e7cf16c82d6e"
       }
     },
@@ -7268,6 +7268,10 @@
             {
               "name": "--stand-in-for",
               "arg": "<realpath>"
+            },
+            {
+              "name": "--diff",
+              "summary": "with --fix: print the certain edits as a unified diff plus the possible rows (reason and the command that carries its own proof); nothing is written."
             }
           ],
           "helpOrder": 18,
@@ -7282,10 +7286,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e81c176e66d17b2474ea054f06629ac9d80757718ccd3dff154d353e77eee087"
+        "build": "2.4.0",
+        "surfaceHash": "be7d65b9bfe2fa09a12fc645b5716c190c462519fb4fbe2eea7a023c8496cb52"
       }
     },
     {
@@ -11878,6 +11882,10 @@
             },
             {
               "name": "--apply"
+            },
+            {
+              "name": "--preview-json",
+              "summary": "with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written."
             }
           ],
           "helpOrder": 22,
@@ -11897,10 +11905,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "8610079833abeeb8fcb2d2c31d47d69834f1538ba09d4e38477799380431c5b6"
+        "build": "2.4.0",
+        "surfaceHash": "4253062d0aba4d3c0776266b4cc46c6fa03e7015ce4d8489469da24e649bb4a7"
       }
     },
     {
@@ -33987,7 +33995,7 @@
       "status": "shipped",
       "since": "1.50.0-alpha",
       "summary": "lint --fix --apply --project X.dproj writes through the compile gate; build 2 must prove every rewritten unit (1.66); 2.1 retries without a file that fails",
-      "intro": "Read this before letting lint --fix write into a project you cannot afford to break. When --project names an existing .dproj the project builds before and after the write (the default since 1.51; --compile-gate forces it, --no-compile-gate opts out except for naming renames). An error in build 1 stops the run, an error in build 2 rolls every file back, and stderr lists the counts of both builds, every error line and the warnings / hints the fix added. Since 2.5 a write that built leaves no `.BCK<n>` copy and no recovery.txt block beside the source (a rollback that fails keeps both).",
+      "intro": "Read this before letting lint --fix write into a project you cannot afford to break. When --project names an existing .dproj the project builds before and after the write (the default since 1.51; --compile-gate forces it, --no-compile-gate opts out except for naming renames). An error in build 1 stops the run, an error in build 2 rolls every file back, and stderr lists the counts of both builds, every error line and the warnings / hints the fix added. Since 2.4 a write that built leaves no `.BCK<n>` copy and no recovery.txt block beside the source (a rollback that fails keeps both).",
       "help": {
         "what": "`drag-lint lint --in <f.pas> --db <db> --fix --apply --project <X.dproj>` writes autofixes through the compile gate: the project builds before and after the write, every rewritten unit must be proved by the second build (1.66), and since 2.1 a file that fails is retried without. A fix that breaks the build is rolled back.",
         "when": "Use it before letting `--fix` write into a project you cannot afford to break.",
@@ -34096,8 +34104,8 @@
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
+        "build": "2.4.0",
+        "surfaceHash": "71c870fa78f51c240f877ad0fb2ac36237c35637a69706cf8a3555045957b664"
       }
     },
     {
@@ -43906,9 +43914,14 @@
       "group": "editor-integration",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.5.0",
+      "since": "2.4.0",
       "summary": "Every drag-lint window in the IDE follows its light or dark theme, its UI font and, for code panes, the editor font",
       "intro": "Read this when a drag-lint dialog looks light in a dark IDE or uses a different font. Every plugin window, popup and message box is themed by the IDE theme engine, re-themed on a live theme switch, and drawn in the IDE user-interface font; code panes use the editor font.",
+      "help": {
+        "what": "Inside RAD Studio every drag-lint window -- the refactoring dialog, hover and completion popups, About, Structure, Find Usages, the report windows, the Lint Options and Uses pages, the field-repository dialogs and every message or question box -- is registered with the IDE theme engine, takes its colours from the IDE style, is re-themed on a live theme switch and is drawn in the IDE user-interface font; panes that show source use the code editor font. docs/wiki/IDE-Theming.md describes what is covered and the source guard (tests/dltester/areas/v250idetheme25/DLT.V250idetheme25.PluginThemeGuard.pas) that keeps new windows themed.",
+        "when": "Look here when a drag-lint dialog stays light in a dark IDE, keeps an old font after you changed Tools > Options, or when you add a plugin window and need to know which helper themes it (ThemeForm, IdeShowMessage, IdeMessageDlg).",
+        "example": "With a drag-lint window open (for example drag-lint > About), switch Tools > Options > User Interface > Theme from Light to Dark and click Save: the open About window turns dark at once, without being closed, and keeps the IDE user-interface font. A refactoring preview opened afterwards shows its code in the editor font set under Tools > Options > Editor."
+      },
       "wikiPage": "IDE-Theming",
       "surfaces": [
         {
@@ -43923,8 +43936,9 @@
       "audience": "both",
       "verified": {
         "date": "2026-12-23",
-        "by": "alexanderl",
-        "build": "2.3.0"
+        "by": "ENGINE",
+        "build": "2.4.0",
+        "surfaceHash": "e5dbfbc3538780addb7e978126f9a8cd72a22714bd0c62075c0676d529ce3b64"
       }
     },
     {
@@ -45371,9 +45385,14 @@
       "group": "editor-integration",
       "owner": "ENGINE",
       "status": "shipped",
-      "since": "2.3.0",
+      "since": "2.4.0",
       "summary": "Every stand-alone drag-lint window follows light/dark mode and the Windows UI font; the IDE passes --theme / --ui-font / --code-font",
       "intro": "Read this when a drag-lint window (DL Console, Configuration, ConvRulesEditor, field repository, project setup, chart viewer) looks wrong in dark mode or uses the wrong font. Each follows the Windows app mode with the RAD Studio Windows11 Modern Light / Dark styles and the Windows message font; started from the IDE it takes --theme light|dark, --ui-font NAME,SIZE and --code-font NAME,SIZE so it matches the IDE.",
+      "help": {
+        "what": "The stand-alone programs dl-console.exe, drag-lint-config.exe, ConvRulesEditor.exe, dl-field-repo.exe, dl-project-setup.exe and drag-lint-view.exe each pick light or dark from the Windows app mode (RAD Studio Windows11 Modern Light / Dark styles), repaint when the mode changes, use the Windows message font for windows and dialogs and one fixed-pitch font for code and log panes. Three switches override that, and the IDE plugin passes them so a window it starts matches the IDE: --theme light|dark, --ui-font \"NAME,SIZE\" and --code-font \"NAME,SIZE\".",
+        "when": "Use it when one of those windows looks wrong in dark mode, its text is clipped or too small, or you start it from a script or shortcut and want it to match your IDE instead of the Windows setting.",
+        "example": "```text\ndl-console.exe --theme dark --ui-font \"Segoe UI,12\" --code-font \"Consolas,11\"\n```\n\nopens DL Console in the dark style with Segoe UI 12 for its controls and Consolas 11 in the output pane, whatever the Windows app mode is; started without the switches on a light Windows it opens light in the Windows message font."
+      },
       "wikiPage": "ui-theme-and-fonts",
       "surfaces": [
         {
@@ -45405,7 +45424,7 @@
       "verified": {
         "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
+        "build": "2.4.0",
         "surfaceHash": "8d9f55163a03d0980498f7acadaad1ec477282143232d90a9b2486cf7ebd8b6d"
       }
     },
@@ -48548,48 +48567,60 @@
           "flags": [
             {
               "name": "--kind",
-              "arg": "<k>"
+              "arg": "<k>",
+              "summary": "the data module that reads the source (csv, excel or paradox: a module with the field-meta capability); any other kind, e.g. firebird, is refused E_CAP_MISSING."
             },
             {
               "name": "--conn-file",
-              "arg": "<file.json>"
+              "arg": "<file.json>",
+              "summary": "JSON file holding the data module's connection settings (never the password)."
             },
             {
               "name": "--conn-env",
-              "arg": "<VAR>"
+              "arg": "<VAR>",
+              "summary": "name of the environment variable holding the data module's connection settings."
             },
             {
-              "name": "--password-stdin"
+              "name": "--password-stdin",
+              "summary": "read the source password from stdin instead of the connection settings."
             },
             {
               "name": "--table",
-              "arg": "<T>"
+              "arg": "<T>",
+              "summary": "import only these source tables (comma-separated); default: every table the module describes."
             },
             {
               "name": "--table-prefix",
-              "arg": "<P>"
+              "arg": "<P>",
+              "summary": "prefix put before each source table name; use it to import a table another source already owns (E_TABLE_OWNED) under another name."
             },
             {
               "name": "--zone",
-              "arg": "<Z>"
+              "arg": "<Z>",
+              "summary": "the time zone the imported date and timestamp data will get, recorded in the provenance; default: the station's."
             },
             {
               "name": "--repo",
-              "arg": "<file>"
+              "arg": "<file>",
+              "summary": "the field repository file to fill or refresh."
             },
             {
               "name": "--project",
-              "arg": "<project file>"
+              "arg": "<project file>",
+              "summary": "find the field repository from this project file instead of --repo."
             },
             {
-              "name": "--apply"
+              "name": "--apply",
+              "summary": "write the change set (checked inserts and updates); without it the run is a dry run that writes nothing."
             },
             {
               "name": "--select",
-              "arg": "<id file>"
+              "arg": "<id file>",
+              "summary": "write exactly the change ids listed in this file."
             },
             {
-              "name": "--json"
+              "name": "--json",
+              "summary": "print the change set as JSON on stdout instead of the text form."
             }
           ]
         },
@@ -49499,10 +49530,10 @@
       ],
       "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
       "verified": {
-        "date": "2026-12-22",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.3.0",
-        "surfaceHash": "2f2c0c3141b2839e1c8d2c07bd4986a61bc484309a8904189e487ca204681ee8"
+        "build": "2.4.0",
+        "surfaceHash": "1dd97a7353bf25e5eb775b787ff96fa4c91c646d073d5311c427b9aed44b7464"
       }
     },
     {

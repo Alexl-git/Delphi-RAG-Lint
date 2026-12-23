@@ -1897,6 +1897,7 @@
         },
         {
           "name": "--diff",
+          "help": "with --fix: print the certain edits as a unified diff plus the possible rows (reason and the command that carries its own proof); nothing is written.",
           "kind": "switch"
         }
       ]
@@ -2221,6 +2222,7 @@
         },
         {
           "name": "--preview-json",
+          "help": "with --fix: print the certain edits as one refactor-preview/1 JSON document (notes[] for the possible and suggestion tiers) and keep stdout clean; nothing is written.",
           "kind": "switch"
         }
       ]
@@ -16631,12 +16633,14 @@
         {
           "name": "--kind",
           "arg": "<k>",
+          "help": "the data module that reads the source (csv, excel or paradox: a module with the field-meta capability); any other kind, e.g. firebird, is refused E_CAP_MISSING.",
           "kind": "value",
           "required": true
         },
         {
           "name": "--conn-file",
           "arg": "<file.json>",
+          "help": "JSON file holding the data module's connection settings (never the password).",
           "kind": "path-file",
           "required": true,
           "alternative": true
@@ -16644,33 +16648,38 @@
         {
           "name": "--conn-env",
           "arg": "<VAR>",
+          "help": "name of the environment variable holding the data module's connection settings.",
           "kind": "value",
           "required": true,
           "alternative": true
         },
         {
           "name": "--password-stdin",
+          "help": "read the source password from stdin instead of the connection settings.",
           "kind": "switch"
         },
         {
           "name": "--table",
           "arg": "<T>[,...]",
+          "help": "import only these source tables (comma-separated); default: every table the module describes.",
           "kind": "value"
         },
         {
           "name": "--table-prefix",
           "arg": "<P>",
+          "help": "prefix put before each source table name; use it to import a table another source already owns (E_TABLE_OWNED) under another name.",
           "kind": "value"
         },
         {
           "name": "--zone",
           "arg": "<Z>",
+          "help": "the time zone the imported date and timestamp data will get, recorded in the provenance; default: the station's.",
           "kind": "value"
         },
         {
           "name": "--repo",
           "arg": "<file>",
-          "help": "the field repository file (the SQLite repository of captions, descriptions and table facts) the command reads or writes.",
+          "help": "the field repository file to fill or refresh.",
           "kind": "path-file",
           "required": true,
           "alternative": true
@@ -16678,24 +16687,27 @@
         {
           "name": "--project",
           "arg": "<project file>",
-          "help": "the Delphi project (.dproj) whose compile closure and index database the command works on.",
+          "help": "find the field repository from this project file instead of --repo.",
           "kind": "path-file",
           "required": true,
           "alternative": true
         },
         {
           "name": "--apply",
+          "help": "write the change set (checked inserts and updates); without it the run is a dry run that writes nothing.",
           "kind": "switch",
           "writes": true
         },
         {
           "name": "--select",
           "arg": "<id file>",
+          "help": "write exactly the change ids listed in this file.",
           "kind": "path-file",
           "writes": true
         },
         {
           "name": "--json",
+          "help": "print the change set as JSON on stdout instead of the text form.",
           "kind": "switch"
         }
       ],

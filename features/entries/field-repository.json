@@ -181,48 +181,60 @@
       "flags": [
         {
           "name": "--kind",
-          "arg": "<k>"
+          "arg": "<k>",
+          "summary": "the data module that reads the source (csv, excel or paradox: a module with the field-meta capability); any other kind, e.g. firebird, is refused E_CAP_MISSING."
         },
         {
           "name": "--conn-file",
-          "arg": "<file.json>"
+          "arg": "<file.json>",
+          "summary": "JSON file holding the data module's connection settings (never the password)."
         },
         {
           "name": "--conn-env",
-          "arg": "<VAR>"
+          "arg": "<VAR>",
+          "summary": "name of the environment variable holding the data module's connection settings."
         },
         {
-          "name": "--password-stdin"
+          "name": "--password-stdin",
+          "summary": "read the source password from stdin instead of the connection settings."
         },
         {
           "name": "--table",
-          "arg": "<T>"
+          "arg": "<T>",
+          "summary": "import only these source tables (comma-separated); default: every table the module describes."
         },
         {
           "name": "--table-prefix",
-          "arg": "<P>"
+          "arg": "<P>",
+          "summary": "prefix put before each source table name; use it to import a table another source already owns (E_TABLE_OWNED) under another name."
         },
         {
           "name": "--zone",
-          "arg": "<Z>"
+          "arg": "<Z>",
+          "summary": "the time zone the imported date and timestamp data will get, recorded in the provenance; default: the station's."
         },
         {
           "name": "--repo",
-          "arg": "<file>"
+          "arg": "<file>",
+          "summary": "the field repository file to fill or refresh."
         },
         {
           "name": "--project",
-          "arg": "<project file>"
+          "arg": "<project file>",
+          "summary": "find the field repository from this project file instead of --repo."
         },
         {
-          "name": "--apply"
+          "name": "--apply",
+          "summary": "write the change set (checked inserts and updates); without it the run is a dry run that writes nothing."
         },
         {
           "name": "--select",
-          "arg": "<id file>"
+          "arg": "<id file>",
+          "summary": "write exactly the change ids listed in this file."
         },
         {
-          "name": "--json"
+          "name": "--json",
+          "summary": "print the change set as JSON on stdout instead of the text form."
         }
       ]
     },
@@ -1132,9 +1144,9 @@
   ],
   "notes": "Since 1.70 OrmGen writes reviewed dl:ok markers into the units it generates (RegisterComponents; streamed TBcd / TSQLTimeStamp columns), so they lint clean without a filter.",
   "verified": {
-    "date": "2026-12-22",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.3.0",
-    "surfaceHash": "2f2c0c3141b2839e1c8d2c07bd4986a61bc484309a8904189e487ca204681ee8"
+    "build": "2.4.0",
+    "surfaceHash": "1dd97a7353bf25e5eb775b787ff96fa4c91c646d073d5311c427b9aed44b7464"
   }
 }
