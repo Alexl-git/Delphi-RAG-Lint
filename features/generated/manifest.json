@@ -1126,9 +1126,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "28adb52dd68c043af88b29c3847d627e1373df8ca7905eb229c86f77cc33924b"
       }
     },
@@ -1857,6 +1857,9 @@
             {
               "name": "--output",
               "arg": "<file>"
+            },
+            {
+              "name": "--json"
             }
           ],
           "helpOrder": 50,
@@ -1881,9 +1884,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "ee9b2e4e42ceba0d3e0fe8bf2e7b33bc1924e9c9de75afa5204c65b93fd6d95f"
       }
     },
@@ -2538,9 +2541,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "78e7a3f80bd7e0aeb56cbb985eba75505379ac97d74f75c1c06923e64af4b955"
       }
     },
@@ -3177,9 +3180,9 @@
       ],
       "notes": "HB6 added the in-force question (events free:, final-free:, held:, use:; presets use-after-free, finalization, lock-held-when; runner tests\\autotest\\run_v156_HB6.ps1). Shipped 1.56 (gap G-56; HB5 added program-order, the presets format-settings and before-app-run, the events extwrite: and app-run:, a comma list for extcall:, and the call-graph pre-check; spec docs\\superpowers\\specs\\2026-11-17-happens-before-design.md sec. 2.4). Units src\\query\\DRagLint.Query.HappensBefore.Verb.pas, src\\query\\DRagLint.Query.HappensBefore.pas (HbOrderSolve) and src\\cli\\DRagLint.CLI.HappensBefore.pas; guards tests\\autotest\\run_v156_HB4.ps1 and run_v156_HB5.ps1. Built presets: randomize, format-settings, before-app-run, before-login (1.68 HB-LOGIN, G-67; run_v168_HBLOGIN.ps1), use-after-free, finalization, lock-held-when.",
       "verified": {
-        "date": "2026-12-08",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.67.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "09c4497eb038c7fe8811a2afe4578d1549164858f37417d86058e672b387f58f"
       }
     },
@@ -3271,6 +3274,10 @@
             },
             {
               "name": "--format"
+            },
+            {
+              "name": "--project",
+              "arg": "<X.dproj>"
             }
           ],
           "helpOrder": 39,
@@ -3301,9 +3308,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "3dca636685052575bad9c3b15c3baf7f9186d962ad02437884850eae2496eee2"
       }
     },
@@ -4418,9 +4425,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "66d84b977cc5c8dedcfb026fccbabcd900af7e32450585a580a2c548a3a4d35c"
       }
     },
@@ -4465,9 +4472,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "42a2985a0cd3b716fb4b342d41394fbbe74319a5abb1f22a04c9ce5d700f2cba"
       }
     },
@@ -4706,9 +4713,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "2face26acb4b8666d6a782bbebdc06a025638f796b3b19b8e66532efcf73179a"
       }
     },
@@ -11598,9 +11605,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "ab9975943aacd02824debac75e63121fdbe67dec1faed4360a0eae9722e08623"
       }
     },
@@ -29657,9 +29664,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "30e073867914380c13da25a124d8cc0edd5676e67b1eae4c1595f69c5ce00fcc"
       }
     },
@@ -31210,6 +31217,9 @@
             {
               "name": "--format",
               "arg": "json"
+            },
+            {
+              "name": "--json"
             }
           ],
           "help": ["  drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--members <a,b>] [--name <IFoo>] [--own-unit <UnitName>] [--reparent-interfaced[=norefcount]] [--retype-consumer <Routine>.<param>] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - declare an interface from the members of a class the project uses and add it to the class (several classes: the members they have in common, added to each; --own-unit: the interface in a new unit the project registers): plan by default, every refusal named, --apply through a scratch build and the compile gate"]
@@ -31232,10 +31242,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "25915aa63bb197f753247cb58cc2022d950820a53bb3791065f7433d7684ab25"
+        "build": "2.3.0",
+        "surfaceHash": "e5c8d7805e5e6dd154411fe6358b3e05c354848f461ea6b8e27de5f30e83b466"
       }
     },
     {
@@ -31382,10 +31392,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
-        "surfaceHash": "4f51eadcd753e26025358ac5954316b01c93f967766ae55d5aaa18b36642b29d"
+        "build": "2.3.0",
+        "surfaceHash": "c56ba86846db9fe2e4d22015c383f822e03731a1b885197e6deee12f25a8025d"
       }
     },
     {
@@ -31474,9 +31484,9 @@
       ],
       "notes": "issued by the plugin from InvokeExtractMethod (DragLint.Plugin.Keyboard.pas)",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
+        "build": "2.3.0",
         "surfaceHash": "cc7475704a8220d5c86877ebb6749b046ce820a88ea4ec5463f691db2441e3eb"
       }
     },
@@ -31930,6 +31940,9 @@
             {
               "name": "--format",
               "arg": "json"
+            },
+            {
+              "name": "--json"
             }
           ],
           "help": ["  drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--show-bound] [--json|--format json]   - retype a class parameter to the deepest ancestor its uses need: static proof, every refusal named, --apply through the compile gate"]
@@ -31952,10 +31965,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "6c05e7eaf8dc268e11b9864b1546465bf20f520fce79ec8c141fe0aec8eae469"
+        "build": "2.3.0",
+        "surfaceHash": "71a512aa039fb851f0d639162de3f53e8973e2ce45468786e9530da4c2a6c328"
       }
     },
     {
@@ -32031,6 +32044,9 @@
             {
               "name": "--format",
               "arg": "json"
+            },
+            {
+              "name": "--json"
             }
           ],
           "help": ["  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - name what an initialization section does and move its body verbatim into a run-once routine: plan by default, every refusal named, --apply through a scratch build and the compile gate; --defer (one --unit) moves the call to the first use"]
@@ -32058,10 +32074,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "841597ebb51c22ebef88f20b7dad00a763714071e1242f164d5c7b8b1a618b99"
+        "build": "2.3.0",
+        "surfaceHash": "2beb2239f9a7fdb0558beab858338c58972bd1716da078edaa45f8c835977b3e"
       }
     },
     {
@@ -32551,10 +32567,10 @@
         }
       ],
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "0be61fe3594f84fb49ec0f7b3b27c68bf1435d34d83ba4d47fd437017130c7c0"
+        "build": "2.3.0",
+        "surfaceHash": "b919da268855458b6c6e879bfc89cbd4414e7279fc20b1f6c68e3065044fb477"
       }
     },
     {
@@ -32755,10 +32771,10 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "1e558ddebea358db40e70255da45ee8af4d7ea1cf10dc660e6a4f2991fdd0e6e"
+        "build": "2.3.0",
+        "surfaceHash": "7a3106bb6c1473d02ceeff25cca12b3973e837de497255d04a242e859076f4b6"
       }
     },
     {
@@ -32839,9 +32855,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "f091b0c4b210d9e5851f2dfeb1358127a0936511c8984ffd1035e480a56611ec"
       }
     },
@@ -34316,9 +34332,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-08",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.50.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "ab2b5e72a961c370c9c96cdc39380451472d2aff80de376435e72e216058591a"
       }
     },
@@ -34738,6 +34754,9 @@
             {
               "name": "--output",
               "arg": "<f>"
+            },
+            {
+              "name": "--json"
             }
           ],
           "helpOrder": 110,
@@ -34770,6 +34789,9 @@
             {
               "name": "--output",
               "arg": "<f>"
+            },
+            {
+              "name": "--json"
             }
           ],
           "helpOrder": 111,
@@ -34798,9 +34820,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "f3e477594f45a1b0b8a984ec283c9750740c8a7672874f7b4621055e280ddd33"
       }
     },
@@ -35024,10 +35046,10 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
-        "surfaceHash": "fd04f471b3ca3d8e0332ef4e7309e12e2105d8f55e60e88d4517188ab8ecbf05"
+        "build": "2.3.0",
+        "surfaceHash": "5c5e5222f6edcdf97d27d66f76ba83ee5ae407fb2699565aa12db117113101db"
       }
     },
     {
@@ -35649,9 +35671,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "07c5a2c4989a469c90014ef9916e39440617f381b5bf65d62fe4ae1357aea1fa"
       }
     },
@@ -35854,9 +35876,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "214ecc8e5001112a07d688b87aad8de55dd7cbe638cf97c8d217620df157ebb8"
       }
     },
@@ -35977,9 +35999,9 @@
         }
       ],
       "verified": {
-        "date": "2026-12-12",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
+        "build": "2.3.0",
         "surfaceHash": "cf05e618ae243dc5436364817f7cf309da43eda041453ab9fa05df5436a5bed4"
       }
     },
@@ -36624,9 +36646,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "f89089fdb7a9a41f3d54b3ef060dec23d32dba5056926258d4d034809748c5a5"
       }
     },
@@ -37037,9 +37059,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-04",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.65.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "b3a571fdb6728b0037c87c49701bf3971057b39ca0dcb758fd836b3edb7cd357"
       }
     },
@@ -37388,6 +37410,9 @@
             },
             {
               "name": "--format"
+            },
+            {
+              "name": "--coverage"
             }
           ],
           "helpOrder": 42,
@@ -37406,9 +37431,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-21",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.2-alpha",
+        "build": "2.3.0",
         "surfaceHash": "2ef1be7d0b519e9023b5a153a4822e903ba0daf6cc6e5ba3420a7e91ba92f82d"
       }
     },
@@ -37477,9 +37502,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "e24da055bdba7cf92aee6c7389c1702c9711cda158a134203b6b27816869d6a9"
       }
     },
@@ -37552,9 +37577,9 @@
       ],
       "access": "cli-only",
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.70.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "ddfb1672acb1675825698df85cef8805bb9d80d05b1efb3495974b7c9f3bb32c"
       }
     },
@@ -37805,9 +37830,9 @@
         }
       ],
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "afc13cbba541c0ce9d159b0010daef7018426e2b740bbf5f4b3061f1693cb50f"
       }
     },
@@ -38279,9 +38304,9 @@
         "by": "CHARTS"
       },
       "verified": {
-        "date": "2026-10-21",
-        "by": "CHARTS",
-        "build": "1.33.0-alpha",
+        "date": "2026-12-23",
+        "by": "ENGINE",
+        "build": "2.3.0",
         "surfaceHash": "ea31c2322857b76f1c489e7705bf9e89f057e47580617d4bde2b161bfd06d127"
       }
     },
@@ -38845,9 +38870,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "4871e93c110e9610c26bcf0e8109d5fa817b9c51d324d34150413ca55b027378"
       }
     },
@@ -39548,9 +39573,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-16",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.69.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "c818fec68d6407a39d45f10c646052b8ca8a12c97c72f770b2d7398988fbbe60"
       }
     },
@@ -39596,9 +39621,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.53.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "6a00e72aeca666ab9c2031528f6606e8ad8fa6aaf6a9f5ce18175d21d2292e14"
       }
     },
@@ -41524,9 +41549,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "ca1f0d0eefb6b148bfabefee60f927bdf5daf68fe3ab07c7e26aeb08a07f7a81"
       }
     },
@@ -41570,9 +41595,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "db4afd0474ece949eb777c51d0aab98f32d10c14e86170c52addee3e779ae69d"
       }
     },
@@ -41615,9 +41640,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "914757e99e0decf7ce7bc9436a79c93311547616431328c67f81998aa295eb99"
       }
     },
@@ -42001,9 +42026,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "4cb17aa42ed8f4cfdef41b2b8a847fe812032c602a12c3d2962f5c84bc08707c"
       }
     },
@@ -42312,9 +42337,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-05",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.66.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "722be0bded395a00777b1955b869c340095e55879c34a5be1c8bbd3167276080"
       },
       "tests": ["tests\\dltester\\areas\\t4bs6\\DLT.T4bs6.RgD.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenPlan.pas", "tests\\dltester\\areas\\t4e1\\DLT.T4e1.FieldrepoRegenVerify.pas", "tests\\dltester\\areas\\t4cs4\\DLT.T4cs4.RegenVerifyExitCodes.pas", "tests\\autotest\\run_v165_RG_B.ps1", "tests\\dltester\\areas\\t4e3\\DLT.T4e3.V166RgCLegacy.pas", "tests\\dltester\\areas\\t4e10\\DLT.T4e10.V167PipemodFb.pas"]
@@ -42620,9 +42645,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "5cccca9c2dd1c3abe3265486df5df48fa0a5edee9295f2bbc6894cd11d4dae72"
       }
     },
@@ -43231,9 +43256,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.61.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "5d35559b822dfbfbc459fd6f493c3fb2dc62c05f81d7b73836c65490148646e5"
       }
     },
@@ -43308,9 +43333,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-01",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.63.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "8470460d0f1b6fb2bbed452dee511f8746f605d97cb00c0e5b4cb2b7f5ddb99d"
       }
     },
@@ -45614,9 +45639,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-20",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "2.0.0",
+        "build": "2.3.0",
         "surfaceHash": "b6337c537df580c8e6eef77c492e12d8a17a4dc136df8f18b26592d09af3ebe4"
       }
     },
@@ -46453,9 +46478,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-18",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.52.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
       }
     },
@@ -46696,9 +46721,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-11-27",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.55.0-alpha",
+        "build": "2.3.0",
         "surfaceHash": "ab2e5e7e21bb576b9ea4f9add708dea8450b323ed6ae10d016791aa6d27a8445"
       }
     },
@@ -46876,9 +46901,9 @@
         "by": "ENGINE"
       },
       "verified": {
-        "date": "2026-12-15",
+        "date": "2026-12-23",
         "by": "ENGINE",
-        "build": "1.68.3-alpha",
+        "build": "2.3.0",
         "surfaceHash": "9f2baf3d7e3440bb10effe2e92d9acab9d9ffd4440cf878f4918c8a829df91cf"
       }
     },

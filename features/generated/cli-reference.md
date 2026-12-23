@@ -961,6 +961,7 @@ drag-lint extract-interface --class <name>[,<name>...] (--plan | --apply --proje
 | `--no-compile` |  |  |  |
 | `--library-db` | `<db>` |  |  |
 | `--format` | `json` |  |  |
+| `--json` |  |  |  |
 
 Described in [Extract an interface from the members used (scratch + compile gate)](../../docs/wiki/extract-interface.md).
 
@@ -1307,6 +1308,7 @@ drag-lint hover --qname <Foo.Bar> --project <X.dproj> --format md|json   (indexe
 | `--line` | `N` |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
+| `--project` | `<X.dproj>` |  |  |
 
 Described in:
 
@@ -1530,6 +1532,7 @@ drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj
 | `--no-compile` |  |  |  |
 | `--library-db` | `<db>` |  |  |
 | `--format` | `json` |  |  |
+| `--json` |  |  |  |
 
 Described in [Prepare heavy initialization for lazy loading (first phase)](../../docs/wiki/lazy-init.md).
 
@@ -1986,6 +1989,7 @@ drag-lint menu-drift --project <X.dproj> --db <file.sqlite> --registry <features
 | `--with-dfm` |  |  |  |
 | `--format` | `text\|json` |  |  |
 | `--output` | `<f>` |  |  |
+| `--json` |  |  |  |
 
 Described in [Code-built menu tree and registry drift](../../docs/wiki/Menu-Tree.md).
 
@@ -2005,6 +2009,7 @@ drag-lint menu-tree --project <X.dproj> --db <file.sqlite> [--root <QName>] [--w
 | `--with-dfm` |  |  |  |
 | `--format` | `text\|json\|paths` |  |  |
 | `--output` | `<f>` |  |  |
+| `--json` |  |  |  |
 
 Described in [Code-built menu tree and registry drift](../../docs/wiki/Menu-Tree.md).
 
@@ -2126,6 +2131,7 @@ drag-lint narrow-param (--routine <QName> [--param <name>] | --all) (--plan | --
 | `--library-db` | `<db>` |  |  |
 | `--show-bound` |  |  |  |
 | `--format` | `json` |  |  |
+| `--json` |  |  |  |
 
 Described in [Narrow parameter types (compile-gated)](../../docs/wiki/narrow-param.md).
 
@@ -3308,6 +3314,7 @@ drag-lint wiring --qname <IIntf|TForm> [--db <file.sqlite>] [--format text|json]
 | `--qname` | `<IIntf\|TForm>` |  |  |
 | `--db` | `<file.sqlite>` |  |  |
 | `--format` |  |  |  |
+| `--coverage` |  |  |  |
 
 Described in [Show Wiring (Spring4D DI + DFM events)](../../docs/wiki/Show-Wiring-Spring4D-DI-DFM-events.md).
 

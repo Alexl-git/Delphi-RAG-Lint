@@ -71,6 +71,9 @@
         {
           "name": "--format",
           "arg": "json"
+        },
+        {
+          "name": "--json"
         }
       ],
       "help": ["  drag-lint lazy-init (--unit <name> | --all) (--plan | --apply --project <X.dproj> | --preview-json) --db <db> [--name <routine>] [--defer] [--no-backup] [--platform <p>] [--rsvars <bat>] [--build-timeout <s>] [--no-compile] [--library-db <db>] [--json|--format json]   - name what an initialization section does and move its body verbatim into a run-once routine: plan by default, every refusal named, --apply through a scratch build and the compile gate; --defer (one --unit) moves the call to the first use"]
@@ -98,9 +101,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "841597ebb51c22ebef88f20b7dad00a763714071e1242f164d5c7b8b1a618b99"
+    "build": "2.3.0",
+    "surfaceHash": "2beb2239f9a7fdb0558beab858338c58972bd1716da078edaa45f8c835977b3e"
   }
 }

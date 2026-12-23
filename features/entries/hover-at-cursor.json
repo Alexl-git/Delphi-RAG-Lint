@@ -33,6 +33,10 @@
         },
         {
           "name": "--format"
+        },
+        {
+          "name": "--project",
+          "arg": "<X.dproj>"
         }
       ],
       "helpOrder": 39,
@@ -63,9 +67,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-05",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.66.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "3dca636685052575bad9c3b15c3baf7f9186d962ad02437884850eae2496eee2"
   }
 }

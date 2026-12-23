@@ -29,6 +29,9 @@
         },
         {
           "name": "--format"
+        },
+        {
+          "name": "--coverage"
         }
       ],
       "helpOrder": 42,
@@ -47,9 +50,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
+    "build": "2.3.0",
     "surfaceHash": "2ef1be7d0b519e9023b5a153a4822e903ba0daf6cc6e5ba3420a7e91ba92f82d"
   }
 }
