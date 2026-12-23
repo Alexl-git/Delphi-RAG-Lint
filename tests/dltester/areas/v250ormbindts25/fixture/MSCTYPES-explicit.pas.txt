@@ -1,0 +1,36 @@
+unit MSCTYPES;
+
+{ ORMBINDTS25 stub: TResultFlag with explicit ordinals from -1 (the form the ORM3 plan proposes): one byte, -1 = 255,
+  but no RTTI -- a property of this type in an interface compiled with $M+ is E2134 }
+
+interface
+
+type
+  TResultFlag = (TResultFlag_None = -1, TResultFlag_OK = 0, TResultFlag_Warning = 1, TResultFlag_Code3 = 3,
+    TResultFlag_Defect = 4);
+
+  TResultFlagHelper = record helper for TResultFlag
+    class function FromByte(const pValue: Byte): TResultFlag; static;
+    function ToByte: Byte;
+  end;
+
+implementation
+
+class function TResultFlagHelper.FromByte(const pValue: Byte): TResultFlag;
+begin
+  case pValue of
+    0: Result:= TResultFlag_OK;
+    1: Result:= TResultFlag_Warning;
+    3: Result:= TResultFlag_Code3;
+    4: Result:= TResultFlag_Defect;
+  else
+    Result:= TResultFlag_None;
+  end;
+end;
+
+function TResultFlagHelper.ToByte: Byte;
+begin
+  Result:= Byte(Ord(Self));
+end;
+
+end.

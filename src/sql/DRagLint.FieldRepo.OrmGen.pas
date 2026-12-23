@@ -181,8 +181,9 @@ type
   /// <summary>How region 9 (Save, _SERVER unit) binds its query parameters.</summary>
   /// <remarks>
   /// osfLegacy (the default, B33) = TableTools before 2026-05-19, the form the ORM3
-  /// units carry: the FIELD_AS_TYPE accessor, .AsString for a TStringList, .AsByte for an enum,
-  /// a timestamp without a NULL guard. osfCurrent = TableTools 2026-05-19: .Value, .AsWideMemo
+  /// units carry: the FIELD_AS_TYPE accessor, .AsString for a TStringList,
+  /// a timestamp without a NULL guard (an enum of a byte column was .AsByte before 2.5; it is Set1Byte in both forms now:
+  /// .AsByte raises on a BINARY(1) parameter). osfCurrent = TableTools 2026-05-19: .Value, .AsWideMemo
   /// (FB-338), Set1Byte for an enum, Clear when the timestamp Year = 0.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: declaration (DRagLint.FieldRepo.DataServiceGen.pas), declaration (DRagLint.FieldRepo.OrmGen.pas), DRagLint.FieldRepo.DataServiceGen.PlanGenDataService (DRagLint.FieldRepo.DataServiceGen.pas), DRagLint.FieldRepo.OrmGen.PlanUpdateOrm (DRagLint.FieldRepo.OrmGen.pas)</para>
@@ -3652,8 +3653,11 @@ begin
   begin
     CurField:= LocateField(LItem);
     Name:= GetFieldName(LItem);
-    pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
-      if CurField.ISENUM then EnumToStored(CurField) else '']));
+    if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
+      pCode.Add(Format('  Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [Name, Name]))
+    else
+      pCode.Add(Format('  QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s;', [Name, CurField.FIELD_AS_TYPE, Name,
+        if CurField.ISENUM then EnumToStored(CurField) else '']));
   end;
 end;
 
@@ -4834,7 +4838,9 @@ begin
     for I:= 0 to FKeyFields.Count - 1 do
     begin
       CurField:= LocateField(FKeyFields[I]);
-      if CurField.ISENUM then
+      if CurField.ISENUM and SameText(EnumToStored(CurField), '.ToByte') then { 2.5 ORMBINDTS25: .AsByte raises on BINARY(1) }
+        SectionCode.Add(Format('      Set1Byte(QRYLoad.ParamByName(''%s''), Obj.%s.ToByte);', [GetFieldName(FKeyFields[I]), GetFieldName(FKeyFields[I])]))
+      else if CurField.ISENUM then
         SectionCode.Add(Format('      QRYLoad.ParamByName(''%s'').%s:= Obj.%s%s ;', [GetFieldName(FKeyFields[I]), CurField.FIELD_AS_TYPE,
           GetFieldName(FKeyFields[I]), EnumToStored(CurField)]))
       else
@@ -4990,9 +4996,10 @@ begin
     else if CurField.ISENUM and (EnumToStored(CurField) = '.ToInteger') then
       { 1.65 ORMT-A1 (E2b): a SMALLINT / INTEGER enumeration column takes its integer, as its row read does }
       SectionCode.Add(Format('      QRYSave.Params[%d].%s:= Obj.%s.ToInteger ;', [I, CurField.FIELD_AS_TYPE, CurField.GetCurrentFieldName]))
-    else if CurField.ISENUM and (FSaveForm = osfLegacy) then
-      SectionCode.Add(Format('      QRYSave.Params[%d].AsByte:= Obj.%s.ToByte ;', [I, CurField.GetCurrentFieldName]))
     else if CurField.ISENUM then
+      { 2.5 ORMBINDTS25: a one-byte (BINARY(1)) enumeration takes Set1Byte in either save form -- the legacy
+        '.AsByte:= Obj.X.ToByte' raises FireDAC [Stan]-19 on such a parameter; update-orm reads that old line as
+        generator output (OrmLegacyForm 'enum-asbyte') and replaces it }
       SectionCode.Add(Format('      Set1Byte(QRYSave.Params[%d], Obj.%s.ToByte);', [I, CurField.GetCurrentFieldName]))
     else if (CurField.VAR_TYPE.ToUpper = 'TSQLTIMESTAMP') and (FTimeStampBind <> '') then
       { 2.5 ORMBINDTS25 (opt-in): the project's own binding routine, in either save form }

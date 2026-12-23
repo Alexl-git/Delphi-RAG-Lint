@@ -72,7 +72,7 @@ const
   /// <summary>The TableTools line forms update-orm accepts as generator output in a region without a hash.</summary>
   /// <remarks>Measured on a copy of the ORM3 units, 2026-12-03 (ORMT2-E): each is a line every old unit of its kind
   /// carries. Never a similarity score: a line matches one of these exactly or it is not covered.</remarks>
-  ORM_LEGACY_LINE_FORMS: array [0 .. 23] of TOrmLegacyLineForm = (
+  ORM_LEGACY_LINE_FORMS: array [0 .. 25] of TOrmLegacyLineForm = (
     (Name: 'property-not-stored'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGET\k<c>WRITESET\k<c>;$'),
     (Name: 'getter-z'; Ids: '1A,2'; Pattern: '^FUNCTIONGETZ{C}:[A-Z0-9_.]+;$'),
     (Name: 'getter-z'; Ids: '2'; Pattern: '^PROPERTY(?<c>{C}):[A-Z0-9_.]+READGETZ\k<c>WRITESETZ?\k<c>;$'),
@@ -96,7 +96,10 @@ const
     (Name: 'client-key-guard'; Ids: 'CL-DEL'; Pattern: '^IFA(?<c>{C})<=0THENBEGINLOG\(MTERROR,''{T}\.DELETE:\k<c>MUSTBE>0''\);EXIT;END;$'),
     (Name: 'client-key-guard'; Ids: 'CL-LOAD,CL-SAVE'; Pattern: '^IFTRIM\(OBJ\.(?<c>{C})\)=''''THENBEGINLOG\(MTERROR,''{T}\.(LOAD|SAVE):\k<c>[^'']*''\);EXIT;END;$'),
     (Name: 'client-key-guard'; Ids: 'CL-DEL'; Pattern: '^IFTRIM\(A(?<c>{C})\)=''''THENBEGINLOG\(MTERROR,''{T}\.DELETE:\k<c>[^'']*''\);EXIT;END;$'),
-    (Name: 'client-nextid'; Ids: 'CL-NEXTID'; Pattern: '^IF\(TCOMMANDID\(RSPHDR\.COMMANDID\)=RSPDATA\)AND\(LENGTH\(RSPPAYLOAD\)=8\)THENMOVE\(RSPPAYLOAD\[0\],RESULT,SIZEOF\(RESULT\)\)$'));
+    (Name: 'client-nextid'; Ids: 'CL-NEXTID'; Pattern: '^IF\(TCOMMANDID\(RSPHDR\.COMMANDID\)=RSPDATA\)AND\(LENGTH\(RSPPAYLOAD\)=8\)THENMOVE\(RSPPAYLOAD\[0\],RESULT,SIZEOF\(RESULT\)\)$'),
+    { 2.5 ORMBINDTS25: the pre-2.5 save of a one-byte enumeration (it raises FireDAC [Stan]-19 on BINARY(1)); Set1Byte now }
+    (Name: 'enum-asbyte'; Ids: '9'; Pattern: '^F?QRYSAVE\.PARAMS\[\d+\]\.ASBYTE:=P?OBJ\.{C}\.TOBYTE;$'),
+    (Name: 'enum-asbyte'; Ids: '8,8K'; Pattern: '^F?QRYLOAD\.PARAMBYNAME\(''(?<c>{C})''\)\.ASBYTE:=P?OBJ\.\k<c>\.TOBYTE;$'));
 
 /// <summary>True when an existing member equals a generated one under the legacy forms.</summary>
 /// <param name="pExisting">The member in the unit (same preparation as for OrmLegacyCompareForm).</param>

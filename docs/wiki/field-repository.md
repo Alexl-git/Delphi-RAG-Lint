@@ -243,7 +243,12 @@ format drops every character above U+00FF (`MStreams.WriteB(string)` goes throug
 
 `--save-form legacy|current` picks how region 9 (Save) binds its parameters. `legacy` (the default) is the form
 existing generated units carry (TableTools before 2026-05-19): the `FIELD_AS_TYPE` accessor (`.AsString`, `.AsInteger`, ...),
-`.AsString` for a `TStringList`, `.AsByte` for an enum, a timestamp without a NULL guard. `current` is TableTools
+`.AsString` for a `TStringList`, a timestamp without a NULL guard. An enumeration of a one-byte (`BINARY(1)`, `AsByte`)
+column is bound with `Set1Byte(QRYSave.Params[n], Obj.X.ToByte)` in both forms since 2.5, and an enumeration key on
+Load with `Set1Byte(QRYLoad.ParamByName('X'), Obj.X.ToByte)`: the older `.AsByte:= Obj.X.ToByte` raises FireDAC
+`[Stan]-19 Data type conversion is not supported` on such a parameter. `update-orm` reads that older line in a region
+without a hash as generator output and replaces it (on a copy of a production code base: all 31 such lines, no new
+REFUSED region). `current` is TableTools
 2026-05-19: `.Value`, `.AsWideMemo` (FB-338), `Set1Byte` for an enum, `Clear` when the timestamp `Year = 0`.
 
 `--timestamp-bind <Unit>.<Routine>` (2.5, opt-in, `update-orm` and `gen-dataservice`) hands every `TSQLTimeStamp`

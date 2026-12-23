@@ -44,7 +44,7 @@ const
   ID_G3B = 'G3b region 17 defines each enumeration as its byte';
   ID_G3C = 'G3c region 16 sits in the protected section of the class';
   ID_G4 = 'G4 control: PLAIN has no region 16 / 17, no DefineProperties, no stored False';
-  ID_D1 = 'D1 _SERVER: STATUS loaded with FromByte(Get1Byte), saved as AsByte + ToByte';
+  ID_D1 = 'D1 _SERVER: STATUS loaded with FromByte(Get1Byte), saved as Set1Byte + ToByte';
   ID_D2 = 'D2 _SERVER: KIND (SMALLINT) loaded with FromInteger, saved as AsSmallInt + ToInteger';
   ID_D3 = 'D3 --save-form current: STATUS Set1Byte + ToByte, KIND AsSmallInt + ToInteger';
   ID_U1 = 'U1 update-orm regenerates stale regions 3 / 16 / 17, exit 0';
@@ -98,7 +98,7 @@ begin
 
     R:= TT10.Run(Fx, ['repo', 'gen-dataservice', '--repo', Rp, '--server-dir', S, '--client-dir', C, '--code-dir', O, '--table', 'ORDERS', '--apply', '--no-backup']);
     var Sv: string:= TT10.ReadText(TPath.Combine(S, 'uORDERS_SERVER.PAS'));
-    FRec.Add(ID_D1, (R.Code = 0) and C4Rx(Sv, 'STATUS:= TOrderStatus\.FromByte\(Get1Byte\(') and C4Rx(Sv, 'Params\[\d+\]\.AsByte:= pObj\.STATUS\.ToByte'), R.Out);
+    FRec.Add(ID_D1, (R.Code = 0) and C4Rx(Sv, 'STATUS:= TOrderStatus\.FromByte\(Get1Byte\(') and C4Rx(Sv, 'Set1Byte\(\w+\.Params\[\d+\], pObj\.STATUS\.ToByte\)') and not C4Rx(Sv, '\.AsByte:='), R.Out);
     FRec.Add(ID_D2, C4Rx(Sv, 'KIND:= TOrderKind\.FromInteger\(') and C4Rx(Sv, 'Params\[\d+\]\.AsSmallInt:= pObj\.KIND\.ToInteger') and not C4Rx(Sv, 'KIND\.ToByte'), Sv);
     var S2: string:= Fx.P('srv2');
     var C2: string:= Fx.P('cli2');
