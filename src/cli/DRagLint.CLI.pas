@@ -385,7 +385,7 @@ const
   /// tests\autotest\run_help_env_table.ps1: every quoted 'DRAGLINT_*' literal
   /// under src\ must be a Name here and --help must print every Name. A new
   /// variable is added HERE in the same change, or that guard fails.</remarks>
-  ENV_VARS_HELP: array[0..122] of TEnvVarHelp = (
+  ENV_VARS_HELP: array[0..123] of TEnvVarHelp = (
     (Name: 'DRAGLINT_BUSY_TIMEOUT_MS';                Purpose: 'writer busy timeout in ms (overrides the built-in default; a non-negative integer)'),
     (Name: 'DRAGLINT_CHARTS_ALLOW_LIVE_DB';           Purpose: 'charts: lets CloneDb accept a non-clone (live) database'),
     (Name: 'DRAGLINT_CHARTS_DIR';                     Purpose: 'charts: folder of the charts scripts'),
@@ -456,6 +456,7 @@ const
     (Name: 'DRAGLINT_PROFILE_CALLS';                  Purpose: 'call-resolver profile sections on stderr'),
     (Name: 'DRAGLINT_PROTOCOL_TEST_ROOT';             Purpose: 'test hook: protocol-handler root'),
     (Name: 'DRAGLINT_RENAME_TEST_UNGATED';            Purpose: 'test hook: rename skips its gate'),
+    (Name: 'DRAGLINT_REVIEW_TODAY';                   Purpose: 'yyyy-mm-dd: the one day review-marker-reason-unreviewed judges stamp age against (default: the run''s start date)'),
     (Name: 'DRAGLINT_RULE_CACHE';                     Purpose: '0 disables the lint rule cache'),
     (Name: 'DRAGLINT_RULE_CACHE_DIR';                 Purpose: 'folder of the lint rule cache'),
     (Name: 'DRAGLINT_RULE_CACHE_WARM';                Purpose: 'rule-cache warm mode when --rule-cache-warm is not given'),

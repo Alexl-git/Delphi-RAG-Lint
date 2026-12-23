@@ -266,7 +266,7 @@ begin
   var R: TDLRunResult:= TDLEngine.Run(['typefacts', '--project', TPath.Combine(FDir, 'P.dproj'), '--db', FDb, '--sites', 'everything',
     '--dry-run'], FDir);
   Assert.AreNotEqual(0, R.ExitCode);
-  Assert.IsTrue((R.StdOut + R.StdErr).Contains('doubtful, rules or all'), R.StdOut + R.StdErr);
+  Assert.IsTrue((R.StdOut + R.StdErr).Contains('doubtful, chains, rules or all'), R.StdOut + R.StdErr);
 end;
 
 procedure TDLV220TypedRulesTest.SpringImplementsIsShipped;
