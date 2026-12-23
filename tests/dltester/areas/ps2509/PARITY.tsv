@@ -1,0 +1,73 @@
+autotest__run_v167_DOTFIX	helper exists	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H1 env wins	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H2 env naming a missing file falls through to settings	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H3 settings "dot" beats PATH	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H4 PATH beats known folders	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H5 known folder beats GraphWiz	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H6 GraphWiz newest version	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	H7 nothing found -> empty	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	R1 no runner hard-codes the GraphWiz folder	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_DOTFIX	R2 unfindable dot: the Site2Depth twin SKIPs (DotExe empty -> Assert.Pass SKIP: DotSkipReason)	TDLPs2509DotfixTest.TPs2509DotfixCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-HELP.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-HELP.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-HELP.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-HELP.4	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.4	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.5	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.6	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.7	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.8	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-MOD.9	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-LIST.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-LIST.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-LIST.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-CRED.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-CRED.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-CRED.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-DRY.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-DRY.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-DRY.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.4	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.5	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.6	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-EXP.7	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-NEW.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-NEW.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-NEW.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-MOD.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-MOD.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-MOD.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-HOST.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-HOST.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-HOST.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-HOST.4	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-KILL-HOST.5	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-DISC.1	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-DISC.2	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_host	H-DISC.3	TDLPs2509PipemodHostTest.TPs2509PipemodHostCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-REF.1	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-CTRL.1	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-CTRL.2	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-CTRL.3	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-CTRL.4	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-CTRL.5	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-HUNG.1	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.1	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.2	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.3	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.4	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.5	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.6	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.7	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_v167_PIPEMOD_cancel	H-STOP.8	TDLPs2509PipemodCancelTest.TPs2509PipemodCancelCheck	exe	check-for-check
+autotest__run_pipemod_conformance	fake-exe	TDLPs2509PipemodConformanceTest.TPs2509PipemodConformanceCheck	exe	check-for-check
+autotest__run_pipemod_conformance	csv-exe	TDLPs2509PipemodConformanceTest.TPs2509PipemodConformanceCheck	exe	check-for-check
+autotest__run_pipemod_conformance	excel-exe	TDLPs2509PipemodConformanceTest.TPs2509PipemodConformanceCheck	exe	check-for-check
+autotest__run_pipemod_conformance	paradox-exe	TDLPs2509PipemodConformanceTest.TPs2509PipemodConformanceCheck	exe	check-for-check
+autotest__run_pipemod_conformance	firebird	TDLPs2509PipemodConformanceTest.TPs2509PipemodConformanceCheck	exe	check-for-check
