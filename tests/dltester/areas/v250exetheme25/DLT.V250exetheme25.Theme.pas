@@ -6,7 +6,7 @@ unit DLT.V250exetheme25.Theme;
 /// for strict parsers), the app-mode mapping (absent = light), the WM_SETTINGCHANGE area, the style pair linked as
 /// VCLSTYLE resources, lfHeight to points, the semantic colour pair.
 /// Static guard over the scope projects: every dpr links the shared unit; every form unit (TForm; a frame inherits its host font) calls TDLTheme;
-/// no .pas / .dfm line sets a fixed Font.Name or a non-system colour without dl:ok. Control: the guard's scanner
+/// no .pas / .dfm line sets a fixed Font.Name or a non-system colour without dl:ok / dl-theme:ok. Control: the guard's scanner
 /// flags planted lines (so a green guard is not a scanner that can never fail).</summary>
 /// <remarks>Category v250exetheme25. No window is created: the VCL part (TDLTheme.Init) is driven by the lane's UI
 /// probe against the built exes, not here.</remarks>
@@ -44,7 +44,7 @@ type
     [Test] procedure GuardDprsLinkTheme;
     /// <summary>Every form unit (TForm, TForm.CreateNew) of the scope projects calls TDLTheme.</summary>
     [Test] procedure GuardFormUnitsCallTheme;
-    /// <summary>No fixed Font.Name / non-system colour without dl:ok in the scope projects.</summary>
+    /// <summary>No fixed Font.Name / non-system colour without dl:ok or dl-theme:ok in the scope projects.</summary>
     [Test] procedure GuardNoFixedFontOrColor;
     /// <summary>Control: the scanner flags planted fixed fonts / colours and an unthemed form text.</summary>
     [Test] procedure GuardScannerControl;
@@ -79,7 +79,9 @@ const
   { A TFrame / TPanel tab is exempt: ParentFont = True, it inherits its host form's font and the style paints it;
     a frame that sets its own font is caught by FIXED_FONT_RE in its .dfm / .pas instead. }
   FORM_RE = '=\s*class\s*\(\s*TForm\s*\)|\bTForm\.Create(New)?\b';
+  { a reviewed line: an existing dl:ok marker, or dl-theme:ok <why> (the guard's own marker; no lint rule owns it) }
   OK_MARK = 'dl:ok';
+  THEME_OK_MARK = 'dl-theme:ok';
   THEME_CALL = 'TDLTheme.';
   { BT.601 luma bounds: a light-mode colour must be darker than LIGHT_MAX_LUMA, a dark-mode one brighter than
     DARK_MIN_LUMA, so either reads on its ground (window ~ 255 / ~ 32). }
@@ -92,6 +94,18 @@ const
   BYTE_MASK = $FF;
   SHIFT_G = 8;
   SHIFT_B = 16;
+  { expectations }
+  SEGOE_SIZE = 9;
+  CASCADIA_SIZE = 11;
+  SWITCH_UI_SIZE = 10;
+  SWITCH_CODE_SIZE = 11;
+  PLANTED_HITS = 4;
+  APP_DARK = 0;
+  APP_LIGHT = 1;
+  TYPE_POINTS = 9;
+  { lfHeight, dpi -> TYPE_POINTS }
+  LF_CASES: array[0..3, 0..1] of Integer = ((-12, 96), (-24, 192), (-15, 120), (-12, 0));
+  STANDARD_DPI = 96;
 
 { ---- the guard scanner (pure, on text) ---- }
 
@@ -100,18 +114,23 @@ function FixedLines(const pText: string): TArray<string>;
 var
   L: TStringList;
   Lines: TArray<string>;
+  FontRe: TRegEx;
+  ColorRe: TRegEx;
+  SysRe: TRegEx;
 begin
+  FontRe := TRegEx.Create(FIXED_FONT_RE, [roIgnoreCase]);
+  ColorRe := TRegEx.Create(COLOR_RE, [roIgnoreCase]);
+  SysRe := TRegEx.Create('Color\s*(:=|=)\s*(' + SYSTEM_COLORS + ')\b', [roIgnoreCase]);
   L := TStringList.Create;
   try
     Lines := pText.Replace(#13, '').Split([#10]);
-    for var I := 0 to High(Lines) do
+    for var I: Integer := 0 to High(Lines) do
     begin
-      var S := Lines[I];
-      if S.Contains(OK_MARK) then
+      var S: string := Lines[I];
+      if S.Contains(OK_MARK) or S.Contains(THEME_OK_MARK) then
         Continue;
-      var IsFont := TRegEx.IsMatch(S, FIXED_FONT_RE, [roIgnoreCase]);
-      var IsColor := TRegEx.IsMatch(S, COLOR_RE, [roIgnoreCase]) and
-        not TRegEx.IsMatch(S, 'Color\s*(:=|=)\s*(' + SYSTEM_COLORS + ')\b', [roIgnoreCase]);
+      var IsFont: Boolean := FontRe.IsMatch(S);
+      var IsColor: Boolean := ColorRe.IsMatch(S) and not SysRe.IsMatch(S);
       if IsFont or IsColor then
         L.Add(IntToStr(I + 1) + ': ' + S.Trim);
     end;
@@ -134,8 +153,8 @@ var
 begin
   L := TStringList.Create;
   try
-    for var D in SCOPE_DIRS do
-      for var F in TDirectory.GetFiles(TDLPaths.Repo(D), pMask, TSearchOption.soTopDirectoryOnly) do
+    for var D: string in SCOPE_DIRS do
+      for var F: string in TDirectory.GetFiles(TDLPaths.Repo(D), pMask, TSearchOption.soTopDirectoryOnly) do
         L.Add(F);
     Result := L.ToStringArray;
   finally
@@ -145,7 +164,7 @@ end;
 
 function Luma(pColor: TColor): Integer;
 begin
-  var C := Integer(pColor);
+  var C: Integer := Integer(pColor);
   Result := ((C and BYTE_MASK) * LUMA_R + ((C shr SHIFT_G) and BYTE_MASK) * LUMA_G +
     ((C shr SHIFT_B) and BYTE_MASK) * LUMA_B) div LUMA_DIV;
 end;
@@ -158,10 +177,10 @@ var
 begin
   Assert.IsTrue(ParseFontSpec('Segoe UI,9', S));
   Assert.AreEqual('Segoe UI', S.Name);
-  Assert.AreEqual(9, S.Size);
+  Assert.AreEqual(SEGOE_SIZE, S.Size);
   Assert.IsTrue(ParseFontSpec('"Cascadia Code, 11"', S), 'quoted, blank after comma');
   Assert.AreEqual('Cascadia Code', S.Name);
-  Assert.AreEqual(11, S.Size);
+  Assert.AreEqual(CASCADIA_SIZE, S.Size);
   Assert.IsTrue(ParseFontSpec('Odd, Name,12', S), 'the LAST comma splits');
   Assert.AreEqual('Odd, Name', S.Name);
   Assert.IsFalse(ParseFontSpec('Segoe UI', S), 'no size');
@@ -174,23 +193,23 @@ end;
 
 procedure TDLTV250exetheme25Test.SwitchesParse;
 begin
-  var Sw := ParseUiSwitches(['--project', 'p.dproj', '--theme', 'dark', '--ui-font', 'Segoe UI,10',
+  var Sw: TDLUiSwitches := ParseUiSwitches(['--project', 'p.dproj', '--theme', 'dark', '--ui-font', 'Segoe UI,10',
     '--code-font=Consolas,11']);
   Assert.IsTrue(Sw.HasTheme);
   Assert.IsTrue(Sw.Theme = dtmDark);
   Assert.AreEqual('Segoe UI', Sw.UiFont.Name);
-  Assert.AreEqual(10, Sw.UiFont.Size);
+  Assert.AreEqual(SWITCH_UI_SIZE, Sw.UiFont.Size);
   Assert.AreEqual('Consolas', Sw.CodeFont.Name);
-  Assert.AreEqual(11, Sw.CodeFont.Size);
-  Sw := ParseUiSwitches(['--THEME=Light']);
-  Assert.IsTrue(Sw.HasTheme and (Sw.Theme = dtmLight), 'inline + case-insensitive');
-  Sw := ParseUiSwitches(['--project', 'p.dproj']);
-  Assert.IsFalse(Sw.HasTheme or Sw.UiFont.IsSet or Sw.CodeFont.IsSet, 'no switches = nothing set');
+  Assert.AreEqual(SWITCH_CODE_SIZE, Sw.CodeFont.Size);
+  var InlineSw: TDLUiSwitches := ParseUiSwitches(['--THEME=Light']);
+  Assert.IsTrue(InlineSw.HasTheme and (InlineSw.Theme = dtmLight), 'inline + case-insensitive');
+  var None: TDLUiSwitches := ParseUiSwitches(['--project', 'p.dproj']);
+  Assert.IsFalse(None.HasTheme or None.UiFont.IsSet or None.CodeFont.IsSet, 'no switches = nothing set');
 end;
 
 procedure TDLTV250exetheme25Test.InvalidSwitchValuesIgnored;
 begin
-  var Sw := ParseUiSwitches(['--theme', 'purple', '--ui-font', 'NoSize', '--code-font']);
+  var Sw: TDLUiSwitches := ParseUiSwitches(['--theme', 'purple', '--ui-font', 'NoSize', '--code-font']);
   Assert.IsFalse(Sw.HasTheme, 'unknown mode');
   Assert.IsFalse(Sw.UiFont.IsSet, 'bad font');
   Assert.IsFalse(Sw.CodeFont.IsSet, 'missing value');
@@ -198,7 +217,7 @@ end;
 
 procedure TDLTV250exetheme25Test.StripLeavesForeignArgs;
 begin
-  var R := StripUiSwitches(['--bundle', 'x', '--theme', 'dark', '--parent-pid', '5', '--ui-font=Segoe UI,9',
+  var R: TArray<string> := StripUiSwitches(['--bundle', 'x', '--theme', 'dark', '--parent-pid', '5', '--ui-font=Segoe UI,9',
     '--code-font', 'Consolas,10']);
   Assert.AreEqual('--bundle|x|--parent-pid|5', string.Join('|', R));
   Assert.AreEqual(0, UiSwitchArity('--bundle'));
@@ -208,9 +227,9 @@ end;
 
 procedure TDLTV250exetheme25Test.AppModeMapping;
 begin
-  Assert.IsTrue(AppsUseLightThemeToMode(True, 0) = dtmDark);
-  Assert.IsTrue(AppsUseLightThemeToMode(True, 1) = dtmLight);
-  Assert.IsTrue(AppsUseLightThemeToMode(False, 0) = dtmLight, 'absent = light');
+  Assert.IsTrue(AppsUseLightThemeToMode(True, APP_DARK) = dtmDark);
+  Assert.IsTrue(AppsUseLightThemeToMode(True, APP_LIGHT) = dtmLight);
+  Assert.IsTrue(AppsUseLightThemeToMode(False, APP_DARK) = dtmLight, 'absent = light');
 end;
 
 procedure TDLTV250exetheme25Test.ImmersiveColorSetArea;
@@ -225,23 +244,21 @@ procedure TDLTV250exetheme25Test.StylePairLinked;
 begin
   Assert.AreEqual(DL_STYLE_LIGHT, StyleNameForMode(dtmLight));
   Assert.AreEqual(DL_STYLE_DARK, StyleNameForMode(dtmDark));
-  var Names := string.Join('|', TStyleManager.StyleNames);
+  var Names: string := string.Join('|', TStyleManager.StyleNames);
   Assert.IsTrue(('|' + Names + '|').Contains('|' + DL_STYLE_LIGHT + '|'), 'light style resource: ' + Names);
   Assert.IsTrue(('|' + Names + '|').Contains('|' + DL_STYLE_DARK + '|'), 'dark style resource: ' + Names);
 end;
 
 procedure TDLTV250exetheme25Test.LogFontPoints;
 begin
-  Assert.AreEqual(9, LogFontHeightToPoints(-12, 96));
-  Assert.AreEqual(9, LogFontHeightToPoints(-24, 192));
-  Assert.AreEqual(9, LogFontHeightToPoints(-15, 120));
-  Assert.AreEqual(9, LogFontHeightToPoints(-12, 0), 'dpi 0 = 96');
-  Assert.AreEqual(DL_FALLBACK_UI_FONT_SIZE, LogFontHeightToPoints(0, 96));
+  for var I: Integer := Low(LF_CASES) to High(LF_CASES) do
+    Assert.AreEqual(TYPE_POINTS, LogFontHeightToPoints(LF_CASES[I, 0], LF_CASES[I, 1]), 'case ' + IntToStr(I));
+  Assert.AreEqual(DL_FALLBACK_UI_FONT_SIZE, LogFontHeightToPoints(0, STANDARD_DPI));
 end;
 
 procedure TDLTV250exetheme25Test.SemanticColorsReadable;
 begin
-  for var K := Low(TDLSemanticColor) to High(TDLSemanticColor) do
+  for var K: TDLSemanticColor := Low(TDLSemanticColor) to High(TDLSemanticColor) do
   begin
     Assert.IsTrue(Luma(SemanticColor(K, dtmLight)) < LIGHT_MAX_LUMA, 'light kind ' + IntToStr(Ord(K)));
     Assert.IsTrue(Luma(SemanticColor(K, dtmDark)) > DARK_MIN_LUMA, 'dark kind ' + IntToStr(Ord(K)));
@@ -252,13 +269,17 @@ end;
 
 procedure TDLTV250exetheme25Test.GuardDprsLinkTheme;
 var
-  Missing: string;
+  Missing: TStringList;
 begin
-  Missing := '';
-  for var P in SCOPE_DPRS do
-    if not TFile.ReadAllText(TDLPaths.Repo(P)).Contains('DRagLint.UI.Theme') then
-      Missing := Missing + ' ' + P;
-  Assert.AreEqual('', Missing.Trim, 'dprs without the shared theme unit');
+  Missing := TStringList.Create;
+  try
+    for var P: string in SCOPE_DPRS do
+      if not TFile.ReadAllText(TDLPaths.Repo(P)).Contains('DRagLint.UI.Theme') then
+        Missing.Add(P);
+    Assert.AreEqual(0, Missing.Count, 'dprs without the shared theme unit: ' + Missing.CommaText);
+  finally
+    Missing.Free;
+  end;
 end;
 
 procedure TDLTV250exetheme25Test.GuardFormUnitsCallTheme;
@@ -267,7 +288,7 @@ var
 begin
   Bad := TStringList.Create;
   try
-    for var F in ScopeFiles('*.pas') do
+    for var F: string in ScopeFiles('*.pas') do
       if UnthemedFormText(TFile.ReadAllText(F)) then
         Bad.Add(ExtractFileName(F));
     Assert.AreEqual(0, Bad.Count, 'form units without TDLTheme: ' + Bad.CommaText);
@@ -282,8 +303,8 @@ var
 begin
   Bad := TStringList.Create;
   try
-    for var F in ScopeFiles('*.pas') + ScopeFiles('*.dfm') do
-      for var Hit in FixedLines(TFile.ReadAllText(F)) do
+    for var F: string in ScopeFiles('*.pas') + ScopeFiles('*.dfm') do
+      for var Hit: string in FixedLines(TFile.ReadAllText(F)) do
         Bad.Add(ExtractFileName(F) + ':' + Hit);
     Assert.AreEqual(0, Bad.Count, 'fixed font / colour lines: ' + sLineBreak + Bad.Text);
   finally
@@ -298,10 +319,11 @@ const
     '  Lbl.Font.Color := clRed;' + #13#10 +
     '  Color = $00FFEEDD' + #13#10 +
     '  Color = clBtnFace' + #13#10 +
-    '  Lbl.Font.Color := clRed; // dl:ok reviewed' + #13#10;
+    '  Lbl.Font.Color := clRed; // dl:ok reviewed' + #13#10 +
+    '  Lbl.Font.Color := clRed; // dl-theme:ok reviewed' + #13#10;
 begin
-  var Hits := FixedLines(PLANTED);
-  Assert.AreEqual(4, Integer(Length(Hits)), 'planted fixed lines: ' + string.Join(' | ', Hits));
+  var Hits: TArray<string> := FixedLines(PLANTED);
+  Assert.AreEqual(PLANTED_HITS, Integer(Length(Hits)), 'planted fixed lines: ' + string.Join(' | ', Hits));
   Assert.IsTrue(Hits[0].StartsWith('1:'));
   Assert.IsTrue(Hits[3].StartsWith('4:'));
   Assert.IsTrue(UnthemedFormText('type TF = class(TForm) end;'), 'unthemed form');

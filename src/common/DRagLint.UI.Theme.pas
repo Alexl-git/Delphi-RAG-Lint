@@ -73,20 +73,20 @@ const
 /// <param name="pText">The value; surrounding quotes and blanks are ignored. The LAST comma splits name and size.</param>
 /// <param name="pSpec">The parsed font; Default(TDLFontSpec) when the result is False.</param>
 /// <returns>True when the name is not empty and the size is an integer in DL_FONT_SIZE_MIN..DL_FONT_SIZE_MAX.</returns>
-function ParseFontSpec(const pText: string; out pSpec: TDLFontSpec): Boolean;
+function ParseFontSpec(const pText: string; out pSpec: TDLFontSpec): Boolean; // dl:ok unused-public-symbol@63b4 -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>How many command-line arguments a theme switch takes up.</summary>
 /// <param name="pArg">One argument.</param>
 /// <returns>0 = not a theme switch; 1 = a switch with its value after '=' (--theme=dark);
 /// 2 = a switch whose value is the NEXT argument (--theme dark).</returns>
 /// <remarks>Exes with a positional or strict parser skip these arguments before parsing their own.</remarks>
-function UiSwitchArity(const pArg: string): Integer;
+function UiSwitchArity(const pArg: string): Integer; // dl:ok unused-public-symbol@892a -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>Reads --theme, --ui-font and --code-font from a command line.</summary>
 /// <param name="pArgs">The arguments without the program name; every other argument is ignored.</param>
 /// <returns>The switches; an invalid value leaves its field unset (the system value then applies).
 /// The last occurrence of a switch wins.</returns>
-function ParseUiSwitches(const pArgs: TArray<string>): TDLUiSwitches;
+function ParseUiSwitches(const pArgs: TArray<string>): TDLUiSwitches; // dl:ok unused-public-symbol@7ef4 -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>The command line without the theme switches and their values.</summary>
 /// <param name="pArgs">The arguments without the program name.</param>
@@ -98,29 +98,29 @@ function StripUiSwitches(const pArgs: TArray<string>): TArray<string>;
 /// <param name="pValue">The DWORD value.</param>
 /// <returns>dtmDark only for a present value 0; dtmLight otherwise (light is the safe default: a wrong dark guess
 /// paints dark text on a dark ground).</returns>
-function AppsUseLightThemeToMode(pFound: Boolean; pValue: Cardinal): TDLThemeMode;
+function AppsUseLightThemeToMode(pFound: Boolean; pValue: Cardinal): TDLThemeMode; // dl:ok unused-public-symbol@b6ca -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>True for the WM_SETTINGCHANGE area Windows sends when the app mode (light/dark) changes.</summary>
 /// <param name="pArea">The string lParam points at ('' when lParam is 0).</param>
 /// <returns>pArea is 'ImmersiveColorSet' (case-insensitive).</returns>
-function IsImmersiveColorSetChange(const pArea: string): Boolean;
+function IsImmersiveColorSetChange(const pArea: string): Boolean; // dl:ok unused-public-symbol@bf43 -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>The VCL style name of a mode.</summary>
 /// <param name="pMode">The mode.</param>
 /// <returns>DL_STYLE_LIGHT or DL_STYLE_DARK.</returns>
-function StyleNameForMode(pMode: TDLThemeMode): string;
+function StyleNameForMode(pMode: TDLThemeMode): string; // dl:ok unused-public-symbol@b5b0 -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>Converts a LOGFONT lfHeight to points.</summary>
 /// <param name="pHeight">lfHeight: negative = character height in pixels, positive = cell height, 0 = default.</param>
 /// <param name="pDpi">The DPI the height was measured at; 0 or less is treated as 96.</param>
 /// <returns>Rounded points; DL_FALLBACK_UI_FONT_SIZE for 0.</returns>
-function LogFontHeightToPoints(pHeight, pDpi: Integer): Integer;
+function LogFontHeightToPoints(pHeight, pDpi: Integer): Integer; // dl:ok unused-public-symbol@d4fa -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 /// <summary>The colour of a status meaning in a mode.</summary>
 /// <param name="pKind">What the colour says.</param>
 /// <param name="pMode">The mode in force.</param>
 /// <returns>A darker hue for dtmLight, a lighter hue for dtmDark, so the text reads on either ground.</returns>
-function SemanticColor(pKind: TDLSemanticColor; pMode: TDLThemeMode): TColor;
+function SemanticColor(pKind: TDLSemanticColor; pMode: TDLThemeMode): TColor; // dl:ok unused-public-symbol@a458 -- REVIEWED 2026-12-23 EXETHEME25: the pure, tested part of the shared theme contract (DLTester area v250exetheme25; StripUiSwitches / UiSwitchArity are also called by the view host and dl-project-setup)
 
 type
   /// <summary>The process-wide theme of a stand-alone GUI exe.</summary>
@@ -210,16 +210,16 @@ end;
 
 function SwitchName(const pArg: string): string;
 begin
-  var P := Pos('=', pArg);
+  var P: Integer := Pos('=', pArg);
   Result := LowerCase(if P > 0 then Copy(pArg, 1, P - 1) else pArg);
 end;
 
 function UiSwitchArity(const pArg: string): Integer;
 begin
-  var N := SwitchName(pArg);
+  var N: string := SwitchName(pArg);
   if (N <> DL_SWITCH_THEME) and (N <> DL_SWITCH_UI_FONT) and (N <> DL_SWITCH_CODE_FONT) then
     Exit(0);
-  Result := if Pos('=', pArg) > 0 then ARITY_INLINE else ARITY_NEXT;
+  Result := if pArg.Contains('=') then ARITY_INLINE else ARITY_NEXT;
 end;
 
 function ParseUiSwitches(const pArgs: TArray<string>): TDLUiSwitches;
@@ -239,14 +239,12 @@ begin
       Inc(I);
       Continue;
     end;
-    var N := SwitchName(pArgs[I]);
-    if Arity = ARITY_INLINE then
-      Value := Copy(pArgs[I], Pos('=', pArgs[I]) + 1, MaxInt)
-    else
-      Value := if I + 1 < Length(pArgs) then pArgs[I + 1] else '';
+    var N: string := SwitchName(pArgs[I]);
+    var Next: string := if I + 1 < Length(pArgs) then pArgs[I + 1] else '';
+    Value := if Arity = ARITY_INLINE then Copy(pArgs[I], Pos('=', pArgs[I]) + 1, MaxInt) else Next;
     if N = DL_SWITCH_THEME then
     begin
-      var V := LowerCase(Trim(Value));
+      var V: string := LowerCase(Trim(Value));
       if (V = THEME_LIGHT) or (V = THEME_DARK) then
       begin
         Result.HasTheme := True;
@@ -274,7 +272,7 @@ begin
     I := 0;
     while I < Length(pArgs) do
     begin
-      var Arity := UiSwitchArity(pArgs[I]);
+      var Arity: Integer := UiSwitchArity(pArgs[I]);
       if Arity = 0 then
       begin
         L.Add(pArgs[I]);
@@ -308,7 +306,7 @@ function LogFontHeightToPoints(pHeight, pDpi: Integer): Integer;
 begin
   if pHeight = 0 then
     Exit(DL_FALLBACK_UI_FONT_SIZE);
-  var Dpi := if pDpi <= 0 then DEFAULT_DPI else pDpi;
+  var Dpi: Integer := if pDpi <= 0 then DEFAULT_DPI else pDpi;
   Result := MulDiv(Abs(pHeight), POINTS_PER_INCH, Dpi);
 end;
 
@@ -334,10 +332,10 @@ var
   GCodeFont: TDLFontSpec;
   GHook: TDLThemeHook = nil;
 
-function CommandLineArgs: TArray<string>;
+function ProcessArgs: TArray<string>;
 begin
   SetLength(Result, ParamCount);
-  for var I := 1 to ParamCount do
+  for var I: Integer := 1 to ParamCount do
     Result[I - 1] := ParamStr(I);
 end;
 
@@ -381,7 +379,7 @@ end;
 
 procedure SetFontSpec(pFont: TFont; const pSpec: TDLFontSpec);
 begin
-  if pFont = nil then
+  if not Assigned(pFont) then
     Exit;
   pFont.Name := pSpec.Name;
   pFont.Size := pSpec.Size;
@@ -404,10 +402,10 @@ begin
   Result := False;
   if pMsg.Msg <> WM_SETTINGCHANGE then
     Exit;
-  var Area := if pMsg.LParam <> 0 then string(PChar(pMsg.LParam)) else '';
+  var Area: string := if pMsg.LParam <> 0 then string(PChar(pMsg.LParam)) else '';
   if (not GSwitches.HasTheme) and IsImmersiveColorSetChange(Area) then
   begin
-    var NewMode := ReadSystemMode;
+    var NewMode: TDLThemeMode := ReadSystemMode;
     if NewMode <> GMode then
     begin
       GMode := NewMode;
@@ -418,7 +416,7 @@ begin
   begin
     GUiFont := ReadSystemUiFont;
     ApplyUiFontEverywhere;
-    for var I := 0 to Screen.FormCount - 1 do
+    for var I: Integer := 0 to Screen.FormCount - 1 do
       SetFontSpec(Screen.Forms[I].Font, GUiFont);
   end;
 end;
@@ -428,7 +426,7 @@ begin
   if GInited then
     Exit;
   GInited := True;
-  GSwitches := ParseUiSwitches(CommandLineArgs);
+  GSwitches := ParseUiSwitches(ProcessArgs);
   GMode := if GSwitches.HasTheme then GSwitches.Theme else ReadSystemMode;
   GUiFont := if GSwitches.UiFont.IsSet then GSwitches.UiFont else ReadSystemUiFont;
   if GSwitches.CodeFont.IsSet then
@@ -447,7 +445,7 @@ end;
 class procedure TDLTheme.ApplyToForm(pForm: TCustomForm);
 begin
   Init;
-  if pForm <> nil then
+  if Assigned(pForm) then
     SetFontSpec(pForm.Font, GUiFont);
 end;
 
@@ -499,9 +497,9 @@ end;
 initialization
 
 finalization
-  if GHook <> nil then
+  if Assigned(GHook) then
   begin
-    if Application <> nil then
+    if Assigned(Application) then
       Application.UnhookMainWindow(GHook.AppMessage);
     FreeAndNil(GHook);
   end;
