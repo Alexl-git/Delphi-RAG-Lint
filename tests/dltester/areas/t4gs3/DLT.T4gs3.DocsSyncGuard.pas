@@ -168,6 +168,9 @@ var
   UNDOCUMENTED_ON_PURPOSE: TArray<string>;
   FLAG_UNDOCUMENTED_ON_PURPOSE: TArray<string>;
 
+const
+  CROSS_CUTTING_FLAGS: TArray<string> = ['--help', '--output-encoding'];
+
 /// <summary>Keys of one kind (verb or flag) in the shared exemptions data file.</summary>
 /// <param name="pFile">Path of docs-sync-exemptions.tsv.</param>
 /// <param name="pKind">Row kind column: 'verb' or 'flag'.</param>
