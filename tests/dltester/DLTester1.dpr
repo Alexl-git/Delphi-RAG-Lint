@@ -717,7 +717,9 @@ uses
   DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
   DLT.Area.V230elcond23 in 'areas\v230elcond23\DLT.Area.V230elcond23.pas',
   DLT.Area.V240ppunset24 in 'areas\v240ppunset24\DLT.Area.V240ppunset24.pas',
-  DLT.V240ppunset24.UnsetProperty in 'areas\v240ppunset24\DLT.V240ppunset24.UnsetProperty.pas';
+  DLT.V240ppunset24.UnsetProperty in 'areas\v240ppunset24\DLT.V240ppunset24.UnsetProperty.pas',
+  DLT.Area.V240eventidx24 in 'areas\v240eventidx24\DLT.Area.V240eventidx24.pas',
+  DLT.V240eventidx24.EventIdx in 'areas\v240eventidx24\DLT.V240eventidx24.EventIdx.pas';
 
 const
   EXIT_FAILED = 1;
