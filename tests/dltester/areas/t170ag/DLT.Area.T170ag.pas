@@ -14,6 +14,7 @@ uses
   DLT.T170ag.CyclefixC1Guarded,
   DLT.T170ag.CyclefixC7Typecast,
   DLT.T170ag.CyclefixClassref,
+  DLT.T170ag.CyclefixCompileGate,
   DLT.T170ag.CyclefixCtorw4Default,
   DLT.T170ag.CyclefixCtorinvDefault;
 
