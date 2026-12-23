@@ -7,6 +7,11 @@
   "since": "2.1.0",
   "summary": "One page for every graph surface (formats, communities, interactive page, report, Obsidian, explorer, MCP tools), each with a real example",
   "intro": "Read this to pick the right graph. It lists dot, mermaid, json, html, graphify, graphml, cypher and obsidian output of the graph verb, --communities, --interactive, the communities verb, the report sections, the god_nodes, get_community and graph_stats MCP tools and the explorer, with one output of each from the same small project, and says how graph --format obsidian differs from export obsidian.",
+  "help": {
+    "what": "This page is the map of every graph surface: the `drag-lint graph` verb and its formats (dot, mermaid, json, html, graphify, graphml, cypher, obsidian), --communities and --interactive, the `communities` verb, the report sections, the MCP tools god_nodes, get_community and graph_stats, and the explorer page, each with a real example. The page is docs\\wiki\\Graphs-in-drag-lint.md.",
+    "when": "Read it when you want a graph of your code but are unsure which one: a picture for a document, a clickable page, a community split, an Obsidian vault, or a tool an agent can call.",
+    "example": "```text\ndrag-lint graph --db _D-RAG\\drag-lint.sqlite --format html --interactive --output orders-graph.html\nWrote orders-graph.html\nNOTE: graph --interactive: 905 units are above the node limit 400: each node is one of the 14 communities. Scope the page with --community <id> ...\ngraph --interactive: 905 units, 4343 links, 14 communities, community level, 14 nodes, 14627 bytes\n```\n\nRun on the DL source (2.3.0), lines cut: a clickable page. The other forms were run too: `--format mermaid --name <unit>` writes a Mermaid graph file and `--format obsidian --output <dir> --name <unit>` writes notes (784 notes for the root DRagLint.Core.ControlChannel)."
+  },
   "wikiPage": "Graphs-in-drag-lint",
   "surfaces": [
     {
@@ -33,9 +38,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }

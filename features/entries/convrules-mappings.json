@@ -7,6 +7,11 @@
   "since": "1.31.0-alpha",
   "summary": "ConvRulesEditor Mapping menu: author a conditional #mapping (one enum value sets several target properties) and #apply it to a conversion",
   "intro": "Write a conditional #mapping without hand-editing #when lines.",
+  "help": {
+    "what": "The Mapping menu of `ConvRulesEditor.exe` authors a conditional `#mapping`, where one enum value of the old component sets several properties on the new one, and `#apply`s it to a conversion block. The editor builds the `#when` lines for you from the values you pick.",
+    "when": "Use it when one old property does not map to one new property, for example a style enum that becomes a bundle of settings. It spares you the `#when` syntax and the typing errors that come with it.",
+    "example": "Select the block, choose Mapping > New mapping, name it `BtnKind`, pick the old enum `Kind = bkOK` and set `ModalResult = mrOk` and `Default = True`; add the next value the same way. Choose Mapping > Apply and pick `BtnKind`: the block gains an `#apply BtnKind` line and the book gets the `#mapping BtnKind` with its `#when` lines."
+  },
   "wikiPage": "convrules-editor-mappings",
   "surfaces": [
     {
@@ -27,9 +32,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
-    "by": "ENGINE",
-    "build": "2.0.0",
+    "date": "2026-12-22",
+    "by": "CONVERTER",
+    "build": "2.3.0",
     "surfaceHash": "17c968ec555bdaf4ece5379f2c3dcbf8041b123d511d67f957650e9473eec41a"
   }
 }

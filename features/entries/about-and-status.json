@@ -7,6 +7,19 @@
   "since": "0.15.0-alpha",
   "summary": "The plugin's status window -- versions, connection health, and which indexes are actually in use",
   "intro": "Read this when hover or go-to-definition seems to answer from the wrong place, or you need to know what is running. The status window shows the versions in use, whether each component is reachable, which index files are actually being used, misconfigured settings and how much memory the IDE holds.",
+  "help": {
+    "what": "drag-lint > About opens the plugin's status window: the plugin, engine, extractor and resolver versions, whether the engine and the language server answer, which index (.sqlite) files the IDE is really reading for the open project, settings that point at something missing, and how much memory the IDE process holds. Buttons below the groups copy a report, open the plugin log, re-run the diagnostics or check for a newer release. The same version facts are available without the IDE from `drag-lint info`.",
+    "when": "Open it first when hover, go-to-definition or the lint panel answers from an unexpected place, after an upgrade to confirm the IDE loaded the new engine, and before you file an issue: Copy Report puts everything a maintainer asks for on the clipboard.",
+    "example": "Choose drag-lint > About. Read the version group and the index-file group; a red line names the component that does not answer or the index file that is missing:\n\n{{shot:1}}\n\nOutside the IDE, `drag-lint info --db <file.sqlite>` prints the same facts, ending with a line per index (run 2026-12-22):\n\n```text\ndrag-lint 2.3.0  (built 2026-12-22 18:55:00)\nextractor: 2.3.0\nresolver: 2.3.0\nindex: src\\cli\\_D-RAG\\drag-lint.sqlite  verdict: current\n```\n\n`verdict` says whether that index file was made by this engine.",
+    "flags": "info takes two flags: --json prints the same facts as one JSON object for scripts, and `--db <file.sqlite>` (repeatable) adds one index: line per named file with its verdict, so you can see whether that index is current for the engine you are running."
+  },
+  "shots": [
+    {
+      "n": 1,
+      "caption": "drag-lint > About: versions, connection health, index files in use, settings and memory",
+      "alt": "The drag-lint About window with its version, connection, index-file and memory groups"
+    }
+  ],
   "wikiPage": "About-and-Status",
   "surfaces": [
     {

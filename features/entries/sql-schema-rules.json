@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Finds unjoined tables, missing keys, date keys, lists in a column and, in Firebird code, hidden errors, unused variables and open cursors",
   "intro": "Read this to see what the nine rules report in SQL strings, forms and .sql files, where they look for a key before they call it missing, and when they stay silent.",
+  "help": {
+    "what": "Lint rules for SQL strings, forms and .sql files: `sql-join-without-condition` (an unjoined table), `sql-table-without-primary-key`, `sql-date-primary-key`, `sql-foreign-key-missing`, `sql-list-in-column`, and, in Firebird procedure code, `sql-hidden-exception`, `sql-unused-variable` and `sql-cursor-not-closed`. Where a key is missing they first look for it in the whole schema before they report.",
+    "when": "Use them to review the SQL embedded in a project or kept in script files: a missing key or an unjoined table is usually a bug that a compiler never shows.",
+    "example": "```text\ndrag-lint lint scripts\\orders.sql --rule sql-join-without-condition,sql-table-without-primary-key\nscripts\\orders.sql:1:25  [warning] sql-join-without-condition: FROM lists ORDERS and CUSTOMERS with no condition between them: every row of one is paired with every row of the other -- add the join condition or write CROSS JOIN.\nscripts\\orders.sql:4:14  [hint] sql-table-without-primary-key: Table AUDIT has no primary key: a row cannot be addressed safely and can be stored twice -- add a PRIMARY KEY.\n```\n\nprints each unjoined table and each table without a primary key, with the line.",
+    "flags": "`--rule <id>[,<id>...]` selects rules (several are off by default); `--disable id1,id2` removes some; `--json` and `--labels` shape the output; `drag-lint rules --rule <id>` shows a rule's default and description."
+  },
   "wikiPage": "sql-schema-rules",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

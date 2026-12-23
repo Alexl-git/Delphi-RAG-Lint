@@ -7,6 +7,12 @@
   "since": "1.35.0-alpha",
   "summary": "Chooses the bytes verbs write to stdout, stderr and --output files: ASCII with \\uXXXX escapes (default), UTF-8 or UTF-16LE, never a BOM; lossy ascii warns once",
   "intro": "Read this when a tool reads drag-lint output through a pipe and a path or message holds non-ASCII text. The default is 7-bit ASCII -- the JSON escape inside --json, so a JSON reader gets the exact string back; --output-encoding utf8|utf16 (or outputEncoding in .drag-lint.json) writes raw Unicode instead.",
+  "help": {
+    "what": "`--output-encoding` chooses the bytes drag-lint verbs write to stdout, stderr and `--output` files. The default is 7-bit ASCII with `\\uXXXX` escapes (a JSON reader gets the exact string back); `utf8` and `utf16` write raw Unicode, without a byte-order mark. The same choice can be made with `outputEncoding` in `.drag-lint.json`. A lossy ASCII conversion warns once on stderr.",
+    "when": "Set it when a tool reads drag-lint output through a pipe and a path, symbol or message holds non-ASCII text that the default would show as an escape.",
+    "example": "```text\ndrag-lint sql --query \"select path from files\" --limit 3 --db src\\cli\\_D-RAG\\drag-lint.sqlite --output-encoding utf8 --output paths.txt\n```\n\nwrites `paths.txt` as UTF-8 (three lines of file paths after the header), so a unit path with an accented letter is stored as the letter, not as an escape sequence; the command itself prints nothing.",
+    "flags": "`--output-encoding ascii|utf8|utf16` is accepted by every verb that prints. Beside it the `sql` verb takes `--query` or `--in <q.sql>`, `--db`, `--format text|json`, `--limit N`, `--timeout-ms N` and `--output <file>`."
+  },
   "wikiPage": "output-encoding",
   "surfaces": [
     {
@@ -73,9 +79,9 @@
     "build": "1.35.0-alpha"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
   }
 }

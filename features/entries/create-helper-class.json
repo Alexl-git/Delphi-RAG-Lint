@@ -7,6 +7,12 @@
   "since": "0.94.0-alpha",
   "summary": "Generates a Byte-family record helper for an enum type represented by a Structure-tree node",
   "intro": "Read this when you have an enum and want the usual conversion helpers without writing them by hand. Right-click the enum in the Structure form and choose Create helper class to generate a Byte-family record helper with ToByte, FromByte, ToInteger, FromInteger, ToString and FromString.",
+  "help": {
+    "what": "`Create helper class`, in the right-click menu of an enum in the Structure form, generates a Byte-family record helper for that enum with `ToByte`, `FromByte`, `ToInteger`, `FromInteger`, `ToString` and `FromString`. It runs `drag-lint create-enum-helper --qname <TEnum>` for the node you clicked.",
+    "when": "Use it when you have the enum in front of you in the Structure tree and want the conversion helpers without typing the qualified name on a command line.",
+    "example": "In the Structure form right-click `TOrderState` and choose Create helper class: a preview of `TOrderStateHelper = record helper for TOrderState` appears, and confirming inserts it after the enum. The command line form is `drag-lint create-enum-helper --qname Orders.TOrderState --db _D-RAG\\Shop.sqlite`.",
+    "flags": "For the command line form: `--qname <TEnum>` names the enum, `--methods <csv>` limits the methods, `--tostring rtti|case` picks the ToString style, `--apply` writes (otherwise a dry run), `--no-backup` skips the backup, `--json` prints the plan and `--db PATH` names the index."
+  },
   "wikiPage": "Create-helper-class",
   "surfaces": [
     {
@@ -55,9 +61,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "38e6149a4525103518bafcea2af5b5da82144179cb9f16372413062020fd137a"
+    "build": "2.3.0",
+    "surfaceHash": "4df6daa3cb48075a9ec00e04c5ce6c18db5d656115d6547ab418f6eaf8e0d827"
   }
 }

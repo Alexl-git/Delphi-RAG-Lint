@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "Four OFF rules that read the project index: input controls on a form root, explicit default-property names, dropped guard interfaces, unused form components",
   "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
+  "help": {
+    "what": "Four opt-in `drag-lint lint` rules that read the project index: `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing.",
+    "when": "Use them for form clean-up and for guard-interface code: an input control placed on the form root, a default property named explicitly, a guard interface variable that is dropped, a component on a form that no code or binding uses.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-component-unused\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule dfm-input-control-on-form-root\n```\n\nNaming an off-by-default rule with --rule runs it.",
+    "flags": "--db is required for the rules to have anything to see; --rule picks and enables rules; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v167-rc-g4",
   "surfaces": [
     {
@@ -295,9 +301,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d2931e0eddb8a1531a4373dad721fb8b97ae8c2b2804f6455b7b98f8183417f8"
+    "build": "2.3.0",
+    "surfaceHash": "41331ac62c334f585aa9286202b6aa01c53ce21410bbb39dd0322227094e11d2"
   }
 }

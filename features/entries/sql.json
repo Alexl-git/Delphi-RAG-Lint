@@ -7,6 +7,12 @@
   "since": "0.40.5-alpha",
   "summary": "Runs one read-only SQL statement against an index database and prints the result set",
   "intro": "Read this when your question has no verb of its own: sql runs one read-only SQL statement against an index database, for example a join across symbols, refs and files, with row and time caps.",
+  "help": {
+    "what": "`drag-lint sql --query \"SELECT ...\"` runs one read-only SQL statement against an index database and prints the result set, for the questions that have no verb of their own, such as a join across symbols, refs and files. Exactly one statement is allowed; an authorizer refuses ATTACH, PRAGMA, DDL and writes. The row cap is 200 and the time cap 10000 ms.",
+    "when": "Use it when no verb answers your question: ask `drag-lint schema --db <index>` for the table and column names, then write the query.",
+    "example": "```text\ndrag-lint sql --query \"select path from files\" --db src\\cli\\_D-RAG\\drag-lint.sqlite --limit 3 --format json\n{ \"schema\": \"sql/1\", \"columns\": [ { \"name\": \"path\", \"type\": \"WideMemo\" } ], \"rows\": [ [ \"...\\\\src\\\\ai\\\\DRagLint.Ai.Credentials.pas\" ], ... ], \"row_count\": 3, \"truncated\": true, \"total_rows\": 910, \"row_limit\": 3, ... }\n```\n\nprints at most 3 file paths as JSON (rows are positional arrays, matched to `columns`), and says `truncated` and the `total_rows` when it cut the list.",
+    "flags": "`--query \"SELECT ...\"` or `--in <q.sql>` gives the statement; `--db <file.sqlite>` names the index; `--format text|json` or `--json`; `--limit N` sets the row cap (`--limit 0` is every row; with `--output` there is no cap unless you give one); `--timeout-ms N` sets the time cap; `--output <file>` writes the result to a file."
+  },
   "wikiPage": "sql",
   "surfaces": [
     {
@@ -71,9 +77,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-18",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.52.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "b5f80ced846660c364a5479dac4f078746b2addadc27f3fe64fdfc3338ac9bd4"
   }
 }

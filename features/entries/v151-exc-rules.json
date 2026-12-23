@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Lint rules for exception handlers and inherited calls: shadowed handlers, hand-freed exceptions, wrong or missing inherited, Destroy for Free",
   "intro": "Read this to see what each exception and inherited rule reports, which ship ON or OFF, and why inherited-order is OFF by default.",
+  "help": {
+    "what": "`drag-lint lint` rules for exception handlers and inherited calls: `except-handler-order`, `exception-freed`, `inherited-wrong-method`, `message-handler-without-inherited`, `inherited-without-ancestor`, `override-only-inherited`, `destroy-called-directly`, `missing-inherited-call` and the opt-in `inherited-order`.",
+    "when": "Use them when a handler never runs because an earlier one for an ancestor class catches first, when an exception is freed twice, or when an override forgets (or misdirects) `inherited` and a base-class contract silently breaks.",
+    "example": "```text\ndrag-lint lint Sample.pas --rule except-handler-order\nSample.pas:<line>:<col>  [warning] except-handler-order: Handler for EAbort can never run: the earlier handler for Exception already catches it; put the specific handler first\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable inherited-order\nsrc\\sql\\DRagLint.PipeMod.RegenAdapter.pas:<line>:<col>  [warning] inherited-order: In a destructor inherited runs before the members are freed: call inherited last, after the cleanup\n```\n\nThe first reports an `on E: T do` handler hidden by an earlier handler of an ancestor type; the second turns on the opt-in ordering rule, which is off by default because the order is often a style choice.",
+    "flags": "--rule runs named rules only; --enable switches on an opt-in rule; --disable mutes one; --db names the index for lint-all; --json for tools."
+  },
   "wikiPage": "exception-and-inherited-rules",
   "surfaces": [
     {
@@ -169,9 +175,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

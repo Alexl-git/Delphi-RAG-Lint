@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Answers whether one event (a write, a read, a call, a source line, an Application.Run) has happened before another on every execution: YES, NO or MAY",
   "intro": "Ask it when the order of two things matters and you want a proof, not a guess: is the connection opened before every query, is the flag written before it is read, is Randomize called before Random, is FormatSettings set before the first format call, does A happen before Application.Run. It proves order inside a routine, across calls, and across initialization sections, the program block and handlers (program-order). It reads the index, names every site of both events and answers YES or NO only when it can prove it, else MAY with the reason per site. Exit 0 = YES, 1 = NO or MAY, 2 = error.",
+  "help": {
+    "what": "`drag-lint happens-before --a <event> --b <event> --db <db>` answers whether event A has happened before event B on every execution: YES, NO or MAY. An event is a write, a read, a call, a source line or an Application.Run. `--preset <name>` runs a ready-made question instead of two events.",
+    "when": "Use it when the order of two things matters and you want a proof, not a guess: is the connection opened before every query, is the flag written before it is read, is Randomize called before Random.",
+    "example": "```text\ndrag-lint happens-before --preset randomize --db _D-RAG\\drag-lint.sqlite\nhappens-before  A = extcall:Randomize (0 sites)   B = extcall:Random (4 sites)   preset randomize\nverdict  NO   (proven: A has no site in the index, B has -- A never happens before B)\nlimits: matched-by-name\n```\n\nRun on the DL source (2.3.0): the verdict is YES, NO or MAY with the reason. Preset names in this build: randomize, format-settings, before-app-run, before-login, use-after-free and more; `drag-lint happens-before --help` lists them.",
+    "flags": "--a and --b name the two events, or --preset `<name>` picks a ready question; --db names the project index; --max-routines N and --max-seconds S bound the search (an exhausted bound gives MAY); --json prints JSON."
+  },
   "wikiPage": "happens-before",
   "surfaces": [
     {

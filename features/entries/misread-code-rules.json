@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Five lint rules: dangling else, write to a read-only file or key, useless try..except, deprecated in a comment only, a doubled word",
   "intro": "Read this when code reads one way and works another way: an else indented like the outer if, a write to a file or a registry key opened for reading, a try..except that only raises again, a comment that says deprecated over a declaration that does not, and a word written twice.",
+  "help": {
+    "what": "Five `drag-lint lint` rules that flag code which does not do what it looks like: `dangling-else` (an else indented like the outer if), `write-to-read-only-open` (a write to a file or registry key opened for reading, off by default), `except-only-reraises` (a try..except that only raises again), `doc-deprecated-without-directive` (a comment says deprecated but the declaration carries no deprecated directive) and `repeated-word` (a word written twice). Each finding names the line and the rule id.",
+    "when": "Turn to these when a reviewer says \"this reads one way and runs another\", or after a merge left an else under the wrong if. They are cheap per-file rules, so they also suit a pre-commit run on the changed units.",
+    "example": "```text\ndrag-lint lint src\\Orders.pas --rule dangling-else,write-to-read-only-open\nsrc\\Orders.pas line 25  [warning] dangling-else: This else is indented like the if on line 23, but it belongs to the if on line 24. Put begin..end around the inner if, or indent the else with it\nsrc\\Orders.pas line 30  [warning] write-to-read-only-open: lf was opened with fmOpenRead on line 28, so this write fails. Open it with fmOpenReadWrite or fmOpenWrite\n```\n\nprints one line per finding with the file, line and rule id; `write-to-read-only-open` is off until you name it with `--rule`, as here.",
+    "flags": "`--rule <id>` runs only that rule (`--rule help` lists them); `--disable id1,id2` switches rules off; `--json` and `--labels` change the output; `lint-all --db <db>` runs the same rules over a whole indexed project; `drag-lint rules disable --rule <id> --scope line` silences a single line with a reason."
+  },
   "wikiPage": "misread-code-rules",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

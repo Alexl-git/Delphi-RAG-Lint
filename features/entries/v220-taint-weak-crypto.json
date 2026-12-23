@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "taint-weak-crypto: request text that picks a cipher or decides a certificate check (OFF by default)",
   "intro": "Read this for the 2.2 taint rule taint-weak-crypto: text from another machine that reaches a cipher or digest name (CWE-327) or decides whether a server certificate is checked (CWE-295).",
+  "help": {
+    "what": "The opt-in rule `taint-weak-crypto` of `drag-lint lint-all` reports text from another machine that picks a cipher or digest name (CWE-327) or decides whether a server certificate is checked (CWE-295), with the path from the source to the call.",
+    "when": "Use it on code that configures TLS or encryption from a request or a message: an attacker who can choose the cipher can choose a weak one.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-weak-crypto\n```\n\nreports, for example, a request value that reaches the cipher setting of an Indy SSL handler, with the call path.",
+    "flags": "--db is required (the taint paths cross routines and units); --rule switches the rule on and limits the run; --json for tools."
+  },
   "wikiPage": "v220-taint-weak-crypto",
   "surfaces": [
     {
@@ -32,9 +38,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "516d9a8c2a98f2b8a916fbb252b4e0147abd4cf6c291296a94710d979b9c7c57"
+    "build": "2.3.0",
+    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
   }
 }

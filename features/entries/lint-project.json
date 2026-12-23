@@ -7,6 +7,12 @@
   "since": "0.48.0-alpha",
   "summary": "Runs project-scoped structural lint rules against an index -- checks such as god-class, unused-public-symbol",
   "intro": "Read this when you want architecture-level findings that need the whole project, such as god-class, circular-uses, unused-public-symbol or layering-violation, rather than per-file diagnostics. It runs those project-scoped rules against an index.",
+  "help": {
+    "what": "`drag-lint lint-project --db <file.sqlite>` runs the project-scoped structural rules against an index: god-class, unused-public-symbol, interface-reference-cycle, layering-violation, unused-private-member, unused-unit-in-uses, circular-uses, repeated-type-switch, global-only-uses-edge, duplicate-global-decl and the rest of that set. IDE: drag-lint > Code Quality > Project Structure Rules (god-class, layering...)....",
+    "when": "Use it when you want architecture-level findings that need the whole project, not per-file diagnostics: which class is too large, which units form a cycle, which public symbols nothing uses.",
+    "example": "```text\ndrag-lint lint-project --db _D-RAG\\Orders.sqlite --rule circular-uses,god-class\n```\n\nprints one finding per cycle or oversized class, with the units or the class named.",
+    "flags": "--db names the project index; --library-db `<lib.sqlite>`|none sets the platform library; --rule `<id>` picks one rule (the verb's usage line lists the project rules); --profile `<name>` applies a named rule set; --json prints JSON."
+  },
   "wikiPage": "lint-project",
   "surfaces": [
     {

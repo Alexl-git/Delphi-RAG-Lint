@@ -7,6 +7,12 @@
   "since": "1.29.0-alpha",
   "summary": "A naming fix on a unit several project indexes own renames it in every owner or in none, after an IDE confirmation listing the projects",
   "intro": "Use it when a naming finding (const-casing, type-name-prefix, ...) sits in a unit that more than one project compiles: the rename is checked and applied in every indexed project, or refused with the reason.",
+  "help": {
+    "what": "When a naming finding from `drag-lint lint` (const-casing, type-name-prefix and the other naming rules) sits in a unit that several indexed projects compile, the rename is checked in every owning project and applied in all of them or in none. In the IDE the Fix action lists the owning projects and asks for a confirmation first.",
+    "when": "Use it when a quick-fix on a shared unit would otherwise rename the symbol in one project and leave the others failing to compile. The all-or-none rule is the reason to prefer it over a text replace across projects.",
+    "example": "```text\ndrag-lint lint src\\Shared\\Consts.pas --fix --fix-line 14 --fix-rule const-casing --db _D-RAG\\App.sqlite\nautofix: no fixable findings (of 0 finding(s))\n```\n\nis what the command prints when line 14 has no `const-casing` finding; with one, it shows the rename for the constant and, when other projects compile the unit, names them. In the IDE the lightbulb on the finding asks you to confirm the project list before anything is written.",
+    "flags": "The rename uses the `lint --fix` flags: `--fix-rule <id>` picks the naming rule, `--fix-line <L>` the line, `--db <db>` the index of the project you are in; `drag-lint rules --category naming` lists the rules that can be fixed. The other owners are found from the shared-unit marker and the manifest."
+  },
   "wikiPage": "Multi-Project-Rename",
   "surfaces": [
     {
@@ -83,9 +89,9 @@
     "build": "1.31.0-alpha"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "6debc9add42e33e34d4325274b24d6766104ed8ce2d31a7a2379e78b385b708d"
+    "build": "2.3.0",
+    "surfaceHash": "04380f21398ad0fbcf69dba959fce707b1de728ed1afa49bf928f972d27e8161"
   }
 }

@@ -7,6 +7,11 @@
   "since": "2.0.0",
   "summary": "A ten-minute path from download to the first index, lint, search, chart and AI-agent answer",
   "intro": "Read this first. It walks through installing drag-lint, indexing your project, linting, finding symbols and callers, drawing a chart, wiring an AI agent and using the DL Console, with a link to the full page for each step.",
+  "help": {
+    "what": "Quick Start (the page `docs/wiki/Quick-Start.md`) is the ten-minute path from a download to your first answers: install with the setup installer, index one project with `drag-lint index --project <x.dproj>`, run a lint, look up a symbol and its callers, draw a chart, connect an AI agent through `drag-lint serve`, and open the DL Console. Each step links to the full page of its feature.",
+    "when": "Read it first when you meet drag-lint, or when you set it up on a new machine and want to confirm each part works before you read the detail pages.",
+    "example": "```text\ndrag-lint index --project src\\cli\\drag-lint.dproj\nDone. Files: 910, Symbols: 177484, Refs: 1356939, skipped 876 up-to-date, 42.80s, parse-errors=0, copies=off\ndrag-lint lint-all --project src\\cli\\drag-lint.dproj\ndrag-lint query find-callers --name NoDbResolved --resolved\n```\n\nthe first builds (or refreshes) the index, the second lists findings for the whole project, the third lists the callers of every routine named `NoDbResolved`. Only the first was run here, on a private copy of the index; `lint-all` over this 909-unit project takes minutes."
+  },
   "wikiPage": "Quick-Start",
   "surfaces": [
     {
@@ -16,9 +21,9 @@
   ],
   "audience": "both",
   "verified": {
-    "date": "2026-12-20",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }

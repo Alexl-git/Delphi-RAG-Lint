@@ -7,6 +7,12 @@
   "since": "0.90.0-alpha",
   "summary": "Generates or repairs managed DocInsight comments for every public declaration in the unit open in the active editor (facts-only)",
   "intro": "Read this when the file you are editing needs documentation, not just one symbol. Right-click in the Structure form and choose Document unit to generate or repair managed DocInsight comments for every public declaration in the active editor file; the node you clicked does not matter. A declaration whose stored block names Calls: entries of a unit the chosen index cannot see is left untouched and reported as REFUSED (JSON key refused) instead of being rewritten.",
+  "help": {
+    "what": "`Document unit`, in the right-click menu of the Structure form, generates or repairs the managed DocInsight comments of every public declaration in the unit open in the active editor, facts-only: the engine writes parameters, raises, callers and other facts into its marked block and leaves your text alone. It runs `drag-lint document` over the unit.",
+    "when": "Use it when the file you are editing needs documentation, not just one symbol, and a whole-project run would be too much.",
+    "example": "With `Orders.pas` active, right-click in the Structure form and choose Document unit; the preview lists the declarations to be changed, and confirming writes the blocks. For one declaration the command line form is `drag-lint document --qname Orders.TOrder.Post --db _D-RAG\\Shop.sqlite --apply`.",
+    "flags": "For the command line form: `--qname <Foo.TBar.Baz>` names a symbol; `--apply` writes; `--no-backup` skips backups; `--profile <name>` picks the profile; `--json` prints the plan; `--migrate-pure` converts older comment styles; `--db PATH` names the index."
+  },
   "wikiPage": "Document-unit",
   "surfaces": [
     {
@@ -51,9 +57,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.1.0",
-    "surfaceHash": "2a0b1457dbe70eae78531e0192190a0f35e57c45ad3469c5e65b283a2c4d38b5"
+    "build": "2.3.0",
+    "surfaceHash": "2d975c881c7521730a5380a407ac0c394f6425439006a3ed8231630742855b52"
   }
 }

@@ -7,6 +7,11 @@
   "since": "0.95.0-alpha",
   "summary": "The plugin's settings dialog for drag-lint: lets you browse and toggle the lint rule catalog",
   "intro": "Read this when you want to see which lint rules exist, which are on by default and which have an auto-fix, or to turn rules on and off. Open it from the drag-lint menu; it loads the catalog the same way as drag-lint rules --json.",
+  "help": {
+    "what": "`drag-lint > drag-lint Options...` opens the plugin's settings dialog. Its rule page loads the lint rule catalog the same way as `drag-lint rules --json` and lets you browse the rules (which are on by default, which carry an auto-fix) and turn rules on and off for the project.",
+    "when": "Use it when you want to see which lint rules exist, decide which ones a project enforces, or find why a rule does or does not fire. The choices are stored in the project's lint configuration, so a team shares them.",
+    "example": "Choose drag-lint > drag-lint Options..., open the rule page, type `empty` in the filter to see `empty-except` and its siblings, tick the rule you want and press OK. The next lint run uses it."
+  },
   "wikiPage": "drag-lint-Options",
   "surfaces": [
     {
@@ -27,9 +32,9 @@
     }
   ],
   "verified": {
-    "date": "2026-11-08",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.50.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "0d0fae9b811328f06e081c70594d77e6e809fdcb36128d567c6ac5446fefb71b"
   }
 }

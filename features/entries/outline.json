@@ -7,6 +7,19 @@
   "since": "0.86.0-alpha",
   "summary": "Prints the file-scoped symbol outline for one Pascal unit",
   "intro": "Read this when you want a unit symbol list outside the IDE, or want to see what feeds the Structure tree. Give it a .pas file and it prints that file symbol outline as text or JSON. Since 1.70, while an index run is still writing the database (a --rebuild, a first index) and has not reached the unit yet, outline parses the file itself and says so on stderr, so the Structure panel is never left empty. Since 2.5 a path that is not on disk prints ERROR: file not found and exits 2 instead of ending in a FATAL exception.",
+  "help": {
+    "what": "`drag-lint outline --in <unit.pas>` lists every symbol one Pascal unit declares -- the unit, its types, routines, fields, constants, properties, and (unless you pass --no-locals) the locals and parameters -- one row each: kind, qualified name, declaration line, and for a routine the line range of its body as [impl A-B]. It reads the project index, so the answer is what the indexer saw; while an index run has not reached the unit yet it parses the file itself and says so on stderr. In the IDE the same rows feed drag-lint > Show Structure.",
+    "when": "Use it before you read a large unit: the outline tells you which line range holds the routine you need, so you can open just that slice instead of the whole file. It is also the quick answer to 'what does this unit contain', 'where does the implementation of this method start' and 'why is the Structure panel empty' (compare the outline with the file).",
+    "example": "```text\ndrag-lint outline --in src\\cli\\DRagLint.CLI.Common.pas --db src\\cli\\_D-RAG\\drag-lint.sqlite --no-locals\nunit       DRagLint.CLI.Common                      1\nrecord     DRagLint.CLI.Common.TArgs                45\nprocedure  DRagLint.CLI.Common.WriteStdoutDocument  715  [impl 1462-1471]\n```\n\nprints one row per symbol: the declaration line and, for a routine, `[impl a-b]`, the body span; open lines 1462-1471 and you see exactly that routine. In the IDE, open the unit and choose drag-lint > Show Structure:\n\n{{shot:1}}",
+    "flags": "--in names the unit (required). --db names the index to read (`drag-lint resolve-dbs --in <unit.pas>` tells you which one). --no-locals drops local_var and param rows, usually most of a large unit. --kind method,class keeps only those kinds; --limit N prints the first N rows and says how many matched. --format json (or --json) gives impl_start_line, impl_end_line, end_line and is_class_method per row for scripts."
+  },
+  "shots": [
+    {
+      "n": 1,
+      "caption": "drag-lint > Show Structure: the outline rows of the open unit as a tree",
+      "alt": "The drag-lint Structure form listing the classes and routines of one unit"
+    }
+  ],
   "wikiPage": "outline",
   "surfaces": [
     {

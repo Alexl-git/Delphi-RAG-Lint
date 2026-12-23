@@ -7,6 +7,12 @@
   "since": "1.2.2-alpha",
   "summary": "The reverse of query ancestors: lists every class that descends from a given ancestor, across all scanned databases",
   "intro": "Read this to answer what derives from this class. It lists every class that descends from a given ancestor across all scanned indexes; derived interfaces are left out on purpose.",
+  "help": {
+    "what": "`drag-lint query descendants --of <ancestor>` is the reverse of `query ancestors`: it lists every class that descends from the ancestor, across all scanned indexes. Derived interfaces are left out on purpose. In the IDE: drag-lint > Inspect Symbol > Descendants of Class....",
+    "when": "Use it before changing a base class to see who inherits it, or to fill a class picker. Exit code 1 means the ancestor was not found.",
+    "example": "```text\ndrag-lint query descendants --of TInterfacedObject --db src\\cli\\_D-RAG\\drag-lint.sqlite\nTAiHttpTransport\nTAiMemoryCredentialStore\nTAiWinCredentialStore\n```\n\nprints each class that descends from `TInterfacedObject`, directly or through other classes (69 lines for this project, three shown).",
+    "flags": "`--of <ancestor>` is required; `--db` names an index and may be repeated; `--json` prints rows for scripts."
+  },
   "wikiPage": "query-descendants",
   "surfaces": [
     {

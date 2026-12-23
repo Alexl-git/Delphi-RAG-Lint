@@ -7,6 +7,12 @@
   "since": "1.44.1-alpha",
   "summary": "Retypes a class-typed parameter to the deepest ancestor that declares every member the routine uses, when a static proof holds, through the compile gate",
   "intro": "Read this when a routine asks for a wider dependency than it needs: a parameter typed TLeaf whose body only uses what TBase declares. The verb narrows it only when it can prove every use still binds to the same member, names every refusal, and with --apply builds the project before and after and rolls back on any error.",
+  "help": {
+    "what": "`drag-lint narrow-param` retypes a class-typed parameter to the deepest ancestor that declares every member the routine body uses. It proves statically that each use still binds to the same member, names every refusal, and with `--apply` builds the project before and after and rolls back on any error. In the IDE: drag-lint > Refactor > Narrow Parameter Type....",
+    "when": "Use it when a routine takes a wide type (a form, a data module) but only reads a few members, which makes it hard to test and ties callers to the concrete class. The lint rule `parameter-type-too-wide` finds the candidates; this verb fixes them.",
+    "example": "```text\ndrag-lint narrow-param --all --plan --db src\\cli\\_D-RAG\\drag-lint.sqlite\nnarrow-param: 1 can narrow, 2699 refused, 770 already as narrow as their uses (plan; add --apply --project <X.dproj> to write)\n  refused other-use                1223\n  refused unresolved-ancestor      355\n  refused virtual-routine          37\n```\n\nprints the count of parameters that can be narrowed and the refusals by reason. For one routine give `--routine <QName> --param <name>` instead of `--all`; `--apply --project App.dproj` writes the proven ones.",
+    "flags": "One of `--routine <QName>` (with optional `--param <name>`) or `--all`; one of `--plan`, `--preview-json` or `--apply --project <X.dproj>`. `--no-backup` skips backups; `--no-compile` skips the build gate; `--show-bound` lists what each use binds to; `--json` or `--format json` for tools."
+  },
   "wikiPage": "narrow-param",
   "surfaces": [
     {

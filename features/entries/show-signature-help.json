@@ -7,6 +7,11 @@
   "since": "0.21.0-alpha",
   "summary": "Shows parameter help for the call being typed at the editor caret",
   "intro": "Read this while writing a call and you need the parameter list and order of the routine: it shows signature help at the caret, bound to Ctrl+Alt+S.",
+  "help": {
+    "what": "The IDE command drag-lint > Show Signature Help, bound to Ctrl+Alt+S, shows the parameter list of the call being typed at the editor caret, from the index: the parameter names, types and order, and the overloads of the routine.",
+    "when": "Use it while writing a call when you need the parameter order or the overloads of a routine and the compiler's own help does not show.",
+    "example": "Type `Orders.Post(` and press Ctrl+Alt+S: the signature of `Post` appears, and with overloads each one is listed."
+  },
   "wikiPage": "Show-Signature-Help",
   "surfaces": [
     {
@@ -23,9 +28,9 @@
     }
   ],
   "verified": {
-    "date": "2026-10-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.33.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "066997dea92a8e1fc2957244beb12d8736895703e4150fe4ce240bef51afd9de"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Seven built-in rules read more constructs; empty-finally, format-string-not-formatted and shared-marker-legacy-shape gain autofixes",
   "intro": "Read this when you want to know which constructs the 1.51 lint rules newly report or exempt, and which new fixes lint --fix offers.",
+  "help": {
+    "what": "Seven built-in `drag-lint lint` rules that read more constructs since 1.51 -- `large-magic-number`, `deprecated-rtl-function`, `locale-sensitive-conversion`, `hardcoded-credential`, `sql-update-delete-without-where`, `classname-string-compare`, `inherited-bare` -- and three new fixers: `empty-finally`, `format-string-not-formatted` and `shared-marker-legacy-shape` can be repaired by `drag-lint lint --fix`.",
+    "when": "Use it to see what the widened rules now catch, and when you want the three new fixes applied to a unit instead of editing each site by hand.",
+    "example": "```text\ndrag-lint lint --in Report.pas --fix --fix-rule empty-finally\ndrag-lint lint --in Report.pas --fix --fix-rule empty-finally --apply\n```\n\nThe first only shows the edit; with `--apply` the file is changed.",
+    "flags": "--fix shows the proposed edits; --fix-rule limits them to one rule; --apply writes them; --in names the file; --db helps rules that need the index; --rule picks rules for the report."
+  },
   "wikiPage": "v151-wid-scm-rules",
   "surfaces": [
     {
@@ -88,9 +94,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

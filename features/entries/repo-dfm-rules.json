@@ -7,6 +7,12 @@
   "since": "1.64.0-alpha",
   "summary": "Six project-wide rules comparing a form with the field repository: size, caption, unknown column or field, Required, UpdateTableName",
   "intro": "Read this to see what each repository DFM rule compares, when it stays silent (no repository, unresolved table, empty repository value) and which are OFF by default.",
+  "help": {
+    "what": "Six project-wide rules of `drag-lint lint-all` that compare a form with the field repository: `repo-size-drift`, `repo-caption-drift`, `repo-grid-column-unknown-field`, `repo-persistent-field-unknown`, `repo-required-not-honoured` and `repo-update-table-drift`. They stay silent when there is no repository, the table cannot be resolved or the repository value is empty; some are off by default.",
+    "when": "Use them when the field repository is the source of truth for sizes, captions and required flags and you want to see where a form has drifted from it.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule repo-size-drift,repo-caption-drift\n```\n\nprints each form field whose size or caption differs from the repository. Name a rule with `--rule` to run one that is off by default.",
+    "flags": "`--rule <id>[,<id>...]` selects rules; `--disable id,...` removes some; `--project <.dproj>` limits the run; `--json`, `--labels` and `--output <file>` shape the report; `drag-lint rules --rule <id>` shows a rule's default."
+  },
   "wikiPage": "repo-lint-rules",
   "surfaces": [
     {
@@ -191,9 +197,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "9720079c4190fc516ae68f782db5d238b6257084141c010f015fdf5685677b0a"
+    "build": "2.3.0",
+    "surfaceHash": "870cfdd5d46709600ab29b2fcf3acf996adadc1c472aae1c61c09bbbd38af0e9"
   }
 }

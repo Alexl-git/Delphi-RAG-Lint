@@ -7,6 +7,11 @@
   "since": "0.21.0-alpha",
   "summary": "Getting the CLI, the IDE plugin, or the LSP running",
   "intro": "Read this to get drag-lint running: the command-line engine, the RAD Studio plugin and the language server for other editors install independently, and most people want the first two. It lists what to unzip and which files must stay together, including the rules\\ folder beside the exe (the .scm and .json rules plus builtin-symbols.txt and enum-persist-sinks.txt).",
+  "help": {
+    "what": "drag-lint installs as three independent parts: the command-line engine drag-lint.exe, the RAD Studio plugin and the language server for other editors; most people want the first two. The page lists what to unzip and which files must stay together, including the rules folder and the grammar DLLs beside drag-lint.exe.",
+    "when": "Read it when you set up drag-lint on a machine, move it, or the engine reports a missing rules folder or grammar.",
+    "example": "```text\ndrag-lint.exe --version\ndrag-lint 2.3.0\n```\n\nRun on 2.3.0. `drag-lint.exe info` prints the capabilities and grammar DLLs (its --json form starts with `{\"schema\":\"info/1\",\"name\":\"drag-lint\",\"version\":\"2.3.0\",...`); a missing companion file is named there."
+  },
   "wikiPage": "Installation",
   "surfaces": [
     {
@@ -35,9 +40,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-20",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.52.2-alpha",
+    "build": "2.3.0",
     "surfaceHash": "86743e3e74f44bf4836c5ed3fab9f985a7d5563d712795c9fb85db304b2c874d"
   },
   "homeOrder": 20

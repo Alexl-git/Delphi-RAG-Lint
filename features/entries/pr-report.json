@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Writes the text of a pull-request comment: the new findings on changed lines, the fixed ones and a pass or fail status; the build step posts it",
   "intro": "Read this when a pull request should show what it brings. pr-report runs lint-all, keeps the findings on the lines the change touched, and writes a comment file with a hidden marker line. drag-lint never posts: your build step does, with the platform's own command line.",
+  "help": {
+    "what": "`drag-lint pr-report --project <x.dproj> --base <rev> --output <file>` runs lint-all, keeps the findings on lines the change touched, lists the ones fixed since the previous bundle and writes the text of a pull-request comment with a pass or fail status and a hidden marker line. drag-lint never posts the comment itself; your build step does.",
+    "when": "Use it in a pull-request pipeline so reviewers see only what the change adds or fixes, instead of the whole findings list of an old project.",
+    "example": "```text\ndrag-lint pr-report --project App.dproj --base origin/main --output pr-comment.md --format github --fail-on error\n```\n\nwrites `pr-comment.md` and exits non-zero when a new finding is an error; the build step posts the file with the platform's own command line.",
+    "flags": "`--base <rev>` is the revision to compare with; `--output <file>` the comment; `--format markdown|github|gitlab` the dialect; `--previous <bundle.zip>` a bundle from the base run, to count fixed findings; `--fail-on error|warning|info|hint|none` the exit rule; `--min-new-coverage <pct>` a coverage gate; `--dl-only` uses the reproducible DL edges only. The lint-all configuration flags also apply."
+  },
   "wikiPage": "pr-report",
   "surfaces": [
     {

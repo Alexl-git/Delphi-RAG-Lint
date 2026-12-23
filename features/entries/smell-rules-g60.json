@@ -7,6 +7,12 @@
   "since": "1.63.0-alpha",
   "summary": "Three refactoring smells as per-file lint rules, OFF by default: temp to query, primitive signatures, derived fields (G-60)",
   "intro": "Read this to see what replace-temp-with-query, primitive-obsession and derived-variable report, what each leaves alone, and how to switch them on (all three are off by default).",
+  "help": {
+    "what": "Three refactoring smells as per-file `drag-lint lint` rules, all off by default: `replace-temp-with-query` (a temporary variable that holds a query result), `primitive-obsession` (a signature that passes several primitives where an object belongs) and `derived-variable` (a variable that can be computed from another).",
+    "when": "Use them in a review or clean-up pass when you want hints about structure rather than correctness; they are off by default because they suggest rather than prove.",
+    "example": "```text\ndrag-lint lint src\\Orders.pas --rule replace-temp-with-query,primitive-obsession,derived-variable\nsrc\\Orders.pas line 37  [hint] replace-temp-with-query: Local \"lNet\" holds \"FQty * FPrice\" (no local, parameter or call in it), is assigned once and read 1 time(s) in Gross: replace the temp with a query ...\nsrc\\Orders.pas line 17  [hint] primitive-obsession: Place takes 4 parameters, all primitive; 3 are integer (pA, pB, pC): the concept they carry wants its own type ...\nsrc\\Orders.pas line 10  [hint] derived-variable: Field \"FTotal\" is always recomputed as \"FQty * FPrice\" from other fields (2 sites: SetQty, SetPrice): replace the derived variable with a query ...\n```\n\nprints each smell with the line and the replacement; all three rules are off by default, so name them with `--rule`.",
+    "flags": "`--rule <id>[,<id>...]` switches the named off-by-default rules on; `--disable id1,id2` removes rules; `--json`, `--labels` shape the output; `--rules-dir <dir>` loads your own rule files."
+  },
   "wikiPage": "smell-rules-g60-and-halstead",
   "surfaces": [
     {
@@ -253,9 +259,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "bfd2c8e315c5c44841a42e9618fa7762d9b194acc0e9f1374da1a45344244724"
+    "build": "2.3.0",
+    "surfaceHash": "9c160cb0216ac6466f03c73d4ecc59fed9330e454c077f584e530aa2f0b62af8"
   }
 }

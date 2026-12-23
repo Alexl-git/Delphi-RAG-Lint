@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Eight rules for threads and locks: Execute called directly, COM, shared connections, freed objects, locks taken twice, Synchronize deadlocks, read-lock writes",
   "intro": "Read this when a program hangs, crashes or fails only now and then and it uses threads or tasks: drag-lint finds a thread whose Execute is called like a method, COM used on a thread that never initialised it, the main thread's database connection used by a worker, an object freed while a task still uses it, and a lock a thread takes twice.",
+  "help": {
+    "what": "Eight `drag-lint lint` / `lint-all` rules for code that runs on a worker thread or takes a lock: `thread-execute-called-directly`, `com-in-thread-without-coinitialize`, `object-freed-while-task-runs`, `lock-taken-twice` (on by default) and `shared-database-component-in-thread`, `task-synchronize-deadlock`, `field-written-under-read-lock`, `threadvar-set-in-initialization` (opt-in). They need a project index (--db): types and ancestry come from it, and without one the rules report nothing.",
+    "when": "Run them when a program hangs, crashes or fails only now and then and it uses TThread, TTask or locks, or before you hand threaded code to review. They find the patterns that are always wrong, so a clean run does not prove thread safety.",
+    "example": "```text\ndrag-lint lint Worker.pas --db _D-RAG\\App.sqlite --rule com-in-thread-without-coinitialize\ndrag-lint lint-all --db _D-RAG\\App.sqlite --library-db C:\\Projects\\.drag-lint\\library-Win64-D13.sqlite --enable shared-database-component-in-thread\n```\n\nThe first reports COM objects created on a thread that never called CoInitialize; the second turns on an opt-in rule project-wide.",
+    "flags": "--db is required for these rules; --library-db adds the platform library so ancestry reaches TThread; --rule picks rules; --enable switches on the opt-in ones; --disable mutes one; --json for tools."
+  },
   "wikiPage": "thread-safety-rules",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

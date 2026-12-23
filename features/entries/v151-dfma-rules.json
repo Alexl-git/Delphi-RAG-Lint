@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Lint rules comparing a form unit with its .dfm and .dpr: fields vs objects, form resource, inherited handlers, self-free, auto-created forms",
   "intro": "Read this when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up with two instances: these rules read the .pas, its sibling .dfm and the .dpr together and say which file to change.",
+  "help": {
+    "what": "`drag-lint lint` rules that read a form unit together with its .dfm and the .dpr: `form-field-without-object`, `form-object-without-field`, `form-field-type-mismatch`, `form-resource-missing`, `inherited-form-handler-without-inherited`, `self-free-in-event-handler`, `form-autocreate-and-manual`, `form-access-before-create` and `foreign-form-control-access`. Each finding says which of the files to change.",
+    "when": "Use them when a form loads with a nil field, raises EResNotFound, loses an ancestor's event handler or ends up as two instances, and the cause is a mismatch between the three files.",
+    "example": "```text\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule form-field-without-object\n```\n\nreports a published field of the form class that has no object of that name in the .dfm beside the unit, so the field would stay nil at run time.",
+    "flags": "--db is needed for the rules that look at other units or the .dpr; --rule picks one; --disable mutes one; lint-all --project walks a whole project; --json for tools."
+  },
   "wikiPage": "form-unit-consistency-rules",
   "surfaces": [
     {
@@ -169,9 +175,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

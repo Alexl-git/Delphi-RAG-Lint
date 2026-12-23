@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free: OFF checks other Delphi analysers report",
   "intro": "Four rules from the PRO-GAPS list (1.67 RC-P): attribute / helper name suffixes, untyped inline declarations (a style policy), not of a bare number literal, and a cast in front of Free on a class-typed operand. All OFF; no fixer.",
+  "help": {
+    "what": "Four opt-in `drag-lint lint` rules from the list of checks other Delphi analysers report: `type-name-suffix` (attribute and helper name suffixes), `inline-declaration-explicit-type` (untyped inline declarations, a style policy), `explicit-bitwise-not` (`not` of a bare number literal) and `cast-before-free` (a cast in front of Free on a class-typed operand). None has a fixer.",
+    "when": "Use them when your team's style guide requires these conventions or when you compare drag-lint's findings with another analyser's.",
+    "example": "```text\ndrag-lint lint Types.pas --enable type-name-suffix --rule type-name-suffix\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable cast-before-free --rule cast-before-free\n```\n\nEach finding names the rule and the line.",
+    "flags": "--enable switches an opt-in rule on; --rule limits the run to it; --db names the index for lint-all; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v167-rc-p",
   "surfaces": [
     {
@@ -275,9 +281,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "7667e746178c4cc1d808a18b8cbdd9bcfa15769ee557f8cfd6b0bd444848fc32"
   }
 }

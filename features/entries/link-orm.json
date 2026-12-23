@@ -7,6 +7,12 @@
   "since": "0.40.5-alpha",
   "summary": "Links a project's code index to a SQL index so ORM-style relationships between Delphi symbols and SQL objects can be resolved across both",
   "intro": "Read this when you want queries that cross from Delphi code into the SQL schema it talks to. It links a project index to a SQL index so ORM-style relationships between code symbols and SQL objects can be resolved across both.",
+  "help": {
+    "what": "`drag-lint link-orm --db <projDb.sqlite> --db <sqlDb.sqlite>` links a project's code index to a SQL index (made, for example, by `drag-lint fb-snapshot`) so ORM-style relationships between Delphi symbols and SQL objects can be resolved across both.",
+    "when": "Use it when you want queries that cross from Delphi code into the SQL schema it talks to, for example which routines touch a table.",
+    "example": "```text\ndrag-lint link-orm --db _D-RAG\\Orders.sqlite --db _D-RAG\\orders-sql.sqlite\n```\n\nlinks the two indexes; later queries over the project index can then follow a symbol to its table.",
+    "flags": "--db is given twice: first the project index, then the SQL index."
+  },
   "wikiPage": "link-orm",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.70.0-alpha",
   "summary": "Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method",
   "intro": "Read this for the SonarQube crypto and web rules of version 1.70: MD5 / SHA-1 anywhere, a random generator seeded with a constant (a literal or a same-unit const), DSA / DH / curve / symmetric keys that are too short (also a size held in a const), an IV from Random or the key, and web routes that accept every HTTP method (also a WebBroker action item in a .dfm without MethodType).",
+  "help": {
+    "what": "Five `drag-lint lint` rules for crypto and web code: `weak-hash` (MD4, MD5 or SHA-1 anywhere; opt-in), `seeded-csprng`, `crypto-key-too-short`, `predictable-cipher-iv` and `web-route-any-method` (a route that accepts every HTTP method, also a WebBroker action item in a .dfm without MethodType).",
+    "when": "Use them before a security review or an audit: a random generator seeded with a constant, DSA or DH keys below 2048 bits, an IV taken from Random or from the key, a web route that answers GET and POST alike.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable weak-hash\nsrc\\analysis\\DRagLint.Analysis.PurityStage.pas:<line>:12  [warning] weak-hash: MD4 / MD5 / SHA-1 hash (CWE-328) -- collisions are practical, so a signature, token or integrity check built on it can be forged; use SHA-256 or better (THashSHA2). OFF by default: review it, a plain checksum or cache key is fine.\n```\n\nThe second line turns on the opt-in hash rule (13 findings on DL's own source); the first four rules are on by default.",
+    "flags": "--rule picks rules; --enable switches on `weak-hash`; --db names the index (key sizes held in a const are resolved through it); --disable mutes one; --json for tools."
+  },
   "wikiPage": "v170-sonar-crypto",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "0dcaeaccd39096258804a5d72c186f126cbb580979cb772a095d49c04a3fa7e9"
+    "build": "2.3.0",
+    "surfaceHash": "5cb12257b5aa9dcc229e60c378b9f545bc90b4524a816b4b8de44f24d0fc154b"
   }
 }

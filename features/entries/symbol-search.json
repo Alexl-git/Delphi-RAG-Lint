@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Searches symbols by part of their name across the indexed projects",
   "intro": "Read this when you know or can guess a symbol name but not its file: Symbol Search finds types, methods and fields by part of their name across the indexed projects, bound to Ctrl+Alt+T. A selector beside the box picks where the typed letters must sit: anywhere in order (default), contains, or starts with.",
+  "help": {
+    "what": "The IDE command drag-lint > Symbol Search..., bound to Ctrl+Alt+T, finds types, methods and fields by part of their name across the indexed projects. A selector beside the box picks where the typed letters must sit: anywhere in order (default), contains, or starts with. The command-line twin is `drag-lint query --name <symbol-name>`.",
+    "when": "Use it when you know or can guess a symbol name but not its file.",
+    "example": "Press Ctrl+Alt+T, type `ordpost` and pick the hit from the list; the editor opens at its declaration. On the command line: `drag-lint query --name NoDbResolved --db src\\cli\\_D-RAG\\drag-lint.sqlite`, which prints `function  NoDbResolved  DRagLint.CLI.Common.NoDbResolved (const ADbPath, AVerb: string): Boolean  (...)` and `1 match(es)`.",
+    "flags": "`drag-lint query --name`: `--name <symbol-name>`, `--exact` switches the fuzzy fallback off, `--case-sensitive` restores byte-exact matching, `--project <x.dproj>` picks the project's index, `--db`, `--json`."
+  },
   "wikiPage": "Symbol-Search",
   "surfaces": [
     {
@@ -51,9 +57,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "d340f219804d715151c45c2d870c1d39e55f1e8fb9e9d63d718d42e980549a2d"
+    "build": "2.3.0",
+    "surfaceHash": "d293920452ecad9396d4e5a66704593ea2ad1da1058c6200996dbd1d3f67c35c"
   }
 }

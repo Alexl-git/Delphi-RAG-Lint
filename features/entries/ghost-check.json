@@ -7,6 +7,12 @@
   "since": "1.8.0-alpha",
   "summary": "Compiles a project with one or more units' content temporarily replaced by their unsaved editor buffers, then restores the original files unchanged",
   "intro": "Read this when you want compiler diagnostics for edits you have not saved. ghost-check compiles the project with chosen units temporarily replaced by their buffers, then restores the original files unchanged.",
+  "help": {
+    "what": "`drag-lint ghost-check <dproj> --unit <real.pas> --buffer <buf>` compiles the project with the named unit temporarily replaced by the content of an unsaved editor buffer, prints the compiler diagnostics, then restores the original file unchanged. `--overlays <manifest>` does it for several units at once. IDE: drag-lint > Compile Buffer (unsaved).",
+    "when": "Use it when you want compiler errors for edits you have not saved, without saving them or touching the file on disk.",
+    "example": "```text\ndrag-lint ghost-check Orders.dproj --unit src\\Orders.pas --buffer C:\\Temp\\Orders.buf --platform win32 --format json\n```\n\nreturns the diagnostics of the compile with the buffer in place; Orders.pas is back to its saved content when the command ends. If it was interrupted, run `drag-lint ghost-recover Orders.dproj`.",
+    "flags": "--unit `<real.pas>` with --buffer `<buf>` names one overlay, --overlays `<manifest>` a list of them; --platform win32|win64 picks the compiler target; --in-place compiles in the project folder instead of a copy; --format json|text picks the output."
+  },
   "wikiPage": "ghost-check",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.33.0-alpha",
   "summary": "Plans, compile-gates and (with --apply) writes the mechanical fix of one circular uses group, verified against the predicted cycles output",
   "intro": "cycles --fix makes the edits a --plan playbook describes: a dry run that builds and stages the result, or --apply with .BCK backups, an in-place build, rollback on a compile error or a build timeout (no time limit by default; `--build-timeout <s>`; progress shown; Cancel stands down, rolls back, exit 1 cancelled -- rolled back; kill after 90 s) and a re-indexed verify. It moves shared types into a leaf unit, inverts a call through a pointer, or extracts an interface. A cycle it cannot cut is refused with one line per reason, never half-written. --rsvars names the Studio build environment.",
+  "help": {
+    "what": "`drag-lint cycles --fix --project <X.dproj> --db <db>` makes the mechanical edits of the `--plan` playbook for ONE circular uses group: a dry run stages the result in a shadow tree, builds the untouched project as a baseline and prints a verdict (exit 0 mechanical, 1 refused). With `--apply` it writes the edits under .BCK backups, builds, reindexes and checks the new cycles output against the prediction, and rolls back on a compile error or build timeout.",
+    "when": "Use it when the circular-uses report names a group the planner can cut, and you want the change made and verified by the compiler rather than by hand. Start with the dry run; the menu item `Fix Circular Uses Mechanically (dry run)...` and the tool window button do the same from the IDE.",
+    "example": "```text\ndrag-lint cycles --db <db> --fix --project <X.dproj> --cycle 1\ndrag-lint cycles --db <db> --fix --project <X.dproj> --cycle 1 --apply --build-timeout 900\n```\n\nBoth start with a baseline build of the project (`cycles --fix: baseline build -- 10 s ...`, a progress line every 10 s), so a first run takes as long as one build. The first prints the verdict (`Verdict: refused` with the reason when the cycle cannot be fixed safely) and the cycle-fix/1 JSON; the second writes the edits, builds, reindexes and ends `written and verified` (exit 0) or `rolled back` (exit 1).",
+    "flags": "`--fix --project <dproj>` selects the fix; `--cycle <n>` or `--unit <stem>` pick the group (default: the first mechanical one); `--part a|b|all` selects the part and `--part all` needs `--apply`. `--apply` writes, `--no-backup` skips .BCK files, `--no-reindex` skips the verification reindex, `--no-compile` skips the compile gate (refused with `--apply`). `--hub-surface` or `--no-hub-surface` choose the recipe, `--build-timeout <s>` and `--rsvars <path>` configure the build, `--shadow-out <dir>` keeps the staged tree, `--format json|text|dot` and `--render <folder>` choose the output."
+  },
   "wikiPage": "Circular-Uses-Report-cycles-fix-plan",
   "surfaces": [
     {
@@ -173,9 +179,9 @@
     "build": "1.33.0-alpha"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "ea52a9df99f0352805c94b328ca9fcda35b55a57d4c81633cd22b5bf0cef637d"
+    "build": "2.3.0",
+    "surfaceHash": "a9457df182e42c675c9e69e8aba4fb052c1fc70e2bca4d552e918b2f41ab9dda"
   }
 }

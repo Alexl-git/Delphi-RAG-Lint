@@ -7,6 +7,12 @@
   "since": "1.31.3-alpha",
   "summary": "Fix all no longer drops every rename for library-root members, shows a wait cursor and refuses a second fix, and keeps E-prefixed exception classes",
   "intro": "Read this if Fix all used to drop renames, ran twice, or flagged E-prefixed exception classes. Since 1.31.3-alpha library-root members no longer make an owner stale, the IDE shows a wait cursor and refuses a second fix while one runs, and exception classes keep their E prefix.",
+  "help": {
+    "what": "Fix all (Structure form: Fix all in unit, Fix all in project; `drag-lint lint <file> --fix`) is reliable since 1.31.3: a library-root member no longer makes its owner stale so no rename is dropped, the IDE shows a wait cursor and refuses a second Fix all while one runs, and E-prefixed exception classes are no longer flagged for naming.",
+    "when": "Read it when Fix all used to skip renames, ran twice at once, or flagged exception classes named EFoo, and you want to know whether your version has the fix.",
+    "example": "Run `drag-lint lint src\\Orders.pas --fix --apply` on a unit with a class `EOrderLocked = class(Exception)`: it is no longer renamed or reported, and a rename of a member declared in a library root is applied. In the IDE, start Fix all and click it again while it runs: the second request is refused.",
+    "flags": "--fix and --apply on `drag-lint lint` are the commands this covers; --rule `<id>` and --disable `<id1,id2>` choose rules, --library-db `<lib.sqlite>` supplies the library roots, --json and --labels shape the output."
+  },
   "wikiPage": "Fix-all-reliability",
   "surfaces": [
     {
@@ -76,9 +82,9 @@
     "build": "1.31.3-alpha"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "6c95d853e5e2614a8d98f09dd9a96deba78d216b22cc6d4d2b8947d34a22498b"
+    "build": "2.3.0",
+    "surfaceHash": "6255996d04c3d3e19ce321b3211599f60f76222db36aa61d1436fd0c16add97d"
   }
 }

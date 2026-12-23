@@ -7,6 +7,12 @@
   "since": "0.69.0-alpha",
   "summary": "Deletes a symbol if and only if it has zero references in the index",
   "intro": "Read this when you want to remove dead code without breaking a live caller: safe-delete deletes a symbol only if the index shows zero references to it. Since 1.62 --apply is built with `--project <X.dproj>` and rolled back on a failed build (--no-compile-gate writes unbuilt). Without --apply it is a dry run that writes nothing (--json too). Exit 0 for a preview or a completed delete, 1 when no edit is computed, 2 when the symbol is still referenced (REFUSED), the arguments are incomplete or the --db is missing.",
+  "help": {
+    "what": "`drag-lint safe-delete --name <QName>` deletes a symbol if and only if the index shows zero references to it. Without `--apply` it is a dry run that writes nothing (`--json` too). With `--apply --project <X.dproj>` it builds the project and rolls the edit back when the build fails. In the IDE: drag-lint > Refactor > Safe Delete Symbol....",
+    "when": "Use it when you want to remove dead code without breaking a live caller; if something still uses the symbol, the verb refuses and lists the users.",
+    "example": "```text\ndrag-lint safe-delete --name DRagLint.CLI.Common.NoDbResolved --db src\\cli\\_D-RAG\\drag-lint.sqlite\nREFUSED: \"DRagLint.CLI.Common.NoDbResolved\" has 29 reference(s) -- refusing to delete\n```\n\nprints the edit, or the references that block the delete (exit 2, as here). Repeat with `--apply --project App.dproj` to write it through the compile gate. Exit 0 is a preview or a completed delete, 1 when no edit is computed, 2 when the delete is refused.",
+    "flags": "`--name <QName>` the symbol; `--apply` writes; `--project <X.dproj>` builds before and after; `--no-compile-gate` writes without building; `--no-backup`; `--preview-json` or `--json`; `--rsvars <bat>` and `--build-timeout <s>` tune the build; `--db` names the index."
+  },
   "wikiPage": "safe-delete",
   "surfaces": [
     {

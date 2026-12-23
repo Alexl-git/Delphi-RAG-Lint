@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "Writes or checks the `.dlcontext.json` file beside a project: platform, config and define set, with the .dproj SHA-1 for staleness",
   "intro": "Read this when the language server or a tool must know which platform and configuration a project is built for without guessing. project-context resolves the .dproj (or, for a .dpr with no .dproj, the platform and config you pass) and writes the context file next to the project. --check writes nothing and exits 1 with the reason when the file is missing or stale. With explicit --db and no listed library for the platform, the server falls back to the central-defaults library.",
+  "help": {
+    "what": "`drag-lint project-context --project <x.dproj>` writes `<base>.dlcontext.json` beside the project: the platform, the configuration, the complete effective define set and a SHA-1 of the .dproj so a reader can tell when the file is stale. `--check` writes nothing and exits 1 with the reason when the file is missing or stale.",
+    "when": "Use it when the language server or another tool must know which platform and configuration a project is built for without guessing, and in CI to refuse a stale context file.",
+    "example": "```text\ndrag-lint project-context --project src\\cli\\drag-lint.dproj --platform win64 --config Release --output App.dlcontext.json\nwrote App.dlcontext.json (win64, Release, 12 defines)\ndrag-lint project-context --project src\\cli\\drag-lint.dproj --platform win64 --config Release --output App.dlcontext.json --check\nfresh: App.dlcontext.json\n```\n\nthe first writes the context file (`drag-lint.dlcontext.json` beside the project unless `--output` names another place); the second exits 0 and says `fresh` while the file matches the .dproj, and exits 1 with the reason after the .dproj changes.",
+    "flags": "`--project <x.dproj|x.dpr>` is required (a .dpr with no .dproj also needs `--platform` and `--config`); `--output <file>` moves the file; `--json` prints the context; `--check` only verifies."
+  },
   "wikiPage": "project-context",
   "surfaces": [
     {

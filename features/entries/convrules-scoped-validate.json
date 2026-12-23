@@ -7,6 +7,11 @@
   "since": "1.31.0-alpha",
   "summary": "ConvRulesEditor File menu: Save and Validate check the syntax and only the changed #convert blocks, one engine pass per distinct From/To pair",
   "intro": "Save a big rule book without re-validating every block.",
+  "help": {
+    "what": "The Save and Validate commands in the File menu of `ConvRulesEditor.exe` check the book's syntax and only the `#convert` blocks you changed, with one engine pass per distinct From/To pair, instead of validating every block again. A big book therefore saves in seconds.",
+    "when": "Use it when your rule book has hundreds of blocks and a Save used to take minutes. Validate everything once with File > Validate all before a release, and rely on the scoped check while you edit.",
+    "example": "Open a book of 300 blocks, change one `#link` of the TTable block and press Save: the status bar shows `validated 1 block (TTable -> TFDTable)` and the save is done. File > Validate all re-checks all 300 for a final check."
+  },
   "wikiPage": "convrules-editor-scoped-validate",
   "surfaces": [
     {
@@ -32,9 +37,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
-    "by": "ENGINE",
-    "build": "2.0.0",
+    "date": "2026-12-22",
+    "by": "CONVERTER",
+    "build": "2.3.0",
     "surfaceHash": "2367a797becd84062816470534a9cdc8489cb62a91cc5c7436e384cd62990b29"
   }
 }

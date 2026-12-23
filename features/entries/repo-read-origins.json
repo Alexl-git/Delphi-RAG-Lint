@@ -7,6 +7,12 @@
   "since": "2.2.0",
   "summary": "repo read-origins: traces each memory table a class owns to the one table its fills name and records it, so the schema rules check its FieldByName reads",
   "intro": "Read this when the schema rules stay silent on view models whose memory tables a pipe or a stream fills: such a table states no table. repo read-origins traces every fill of each memory table a class owns (LoadFromStream with the one table its request names, CopyDataSet from a known table) and records it under @Class.Field; the rules then read its FieldByName as a column of the ONE table every fill names. Two tables, SQL or an unknown fill: no link.",
+  "help": {
+    "what": "`drag-lint repo read-origins --db <project index>` traces every fill of each memory table that a class owns (a LoadFromStream whose request names one table, a CopyDataSet from a known table) and records it as a DL_DATASET_ORIGINS row under `@Class.Field`. It prints one line per table, `@Class.Field -> TABLE`, or `-` when no one table is known. The schema rules (`schema-type-mismatch`, `schema-precision-loss`, `schema-unknown-column`) then read a FieldByName of such a field as a column of that table.",
+    "when": "Use it when the schema rules stay silent on view models whose memory tables a pipe or a stream fills, because such a table states no table itself.",
+    "example": "```text\ndrag-lint repo read-origins --repo plan.dlrepo --db src\\cli\\_D-RAG\\drag-lint.sqlite\n0 member datasets: 0 linked to one table, 0 not linked; 0 changes (dry run: --apply writes them)\n```\n\nprints the origins it found (none in drag-lint, which has no member datasets); add `--apply` to record them in the repository.",
+    "flags": "`--repo <file>` or `--project <project file>` names the repository; `--db <project index>` is required; `--apply` writes the rows (without it, a dry run)."
+  },
   "wikiPage": "repo-read-origins",
   "surfaces": [
     {

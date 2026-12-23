@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients",
   "intro": "Two SonarQube gaps closed: the duplication percentage Sonar shows per project, and server-side request forgery through the Indy and System.Net HTTP clients.",
+  "help": {
+    "what": "`drag-lint metrics --db <index> --duplication` adds the duplicated-lines percentage that SonarQube shows per project. The opt-in rule `taint-ssrf` (CWE-918) of `drag-lint lint-all` flags a tainted URL that reaches an Indy or System.Net HTTP client.",
+    "when": "Use the duplication figure when you need the same number a Sonar dashboard would show, and `taint-ssrf` on code that fetches URLs from user input.",
+    "example": "```text\ndrag-lint metrics --db _D-RAG\\App.sqlite --duplication\ntotal: 909 unit(s), 1184 class(es) of which 45 interface(s), 23800 routine(s); ...\nduplication: 0.3% of 813553 line(s) in 907 file(s): 2813 duplicated line(s) in 51 block(s) over 58 file(s) (min 150 tokens)\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-ssrf\n```\n\nThe first prints the duplicated-lines line shown above; the second lists each path from a source to an HTTP request. On DL's own source the second printed one finding, `taint-ssrf: Tainted data reaches Create through exception EChartsIndex: raised in ResolveMemberSelection ..., caught in Emit ... -- CWE-918` (an exception path, not an HTTP request: a likely false positive).",
+    "flags": "metrics: --db, --duplication, --level, --in, --top, --save, --trend, --halstead, --json. lint-all: --db and --rule taint-ssrf (the rule is opt-in; naming it runs it)."
+  },
   "wikiPage": "v169-sonar-3",
   "surfaces": [
     {
@@ -143,9 +149,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "91c15eddd41f676970c2435c85a4e5da31515ea7416d4ed0b394647d3d43f7df"
+    "build": "2.3.0",
+    "surfaceHash": "3d7a67437d0024f18274bff041c1a4d32375501615e812e0e165cb583ac522b6"
   }
 }

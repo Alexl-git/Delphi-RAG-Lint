@@ -7,6 +7,12 @@
   "since": "1.12.0-alpha",
   "summary": "Open the Uses & Deps tab to review uses-clause fixes and apply them",
   "intro": "Read this when you want to review uses-clause fixes in one place: the Uses & Deps tab lists them and lets you apply the ones you accept.",
+  "help": {
+    "what": "`drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes...` opens a tab in the IDE that gathers the uses-clause fixes for the current unit in one list, and lets you apply the ones you accept.",
+    "when": "Use it when several uses fixes pile up in a unit (missing units, unused ones, interface entries that could move) and you want to see them together and choose, instead of taking them one light-bulb at a time.",
+    "example": "Open a unit in the editor, choose drag-lint > Uses & Dependencies > Uses & Deps Tab -- review & apply fixes..., review the listed fixes and apply the ones you want; the unit's uses clauses are then updated.",
+    "more": ["This is an IDE tab with no command-line verb of its own; the commands behind the same checks are `drag-lint uses-audit` and `drag-lint uses-fix`."]
+  },
   "wikiPage": "Features",
   "surfaces": [
     {
@@ -24,9 +30,9 @@
   ],
   "notes": "seed: needs own page; seed: since unknown",
   "verified": {
-    "date": "2026-11-08",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.50.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "0bf3538cc94f5ecde760f03ee0fea048fe0414b596efd2894f2b9fb2e9524f9e"
   }
 }

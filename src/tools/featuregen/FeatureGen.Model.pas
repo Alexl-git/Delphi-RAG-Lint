@@ -71,6 +71,29 @@ type
     Summary: string;
   end;
 
+  /// <summary>The verbose help of an entry (help{}, FEATHELP24).</summary>
+  /// <remarks>What / When / Example are required on every shipped, experimental or internal hand entry; Flags when a cli surface lists flags. Any text may hold {{shot:n}} markers.</remarks>
+  THelp = record
+    /// <summary>What the feature does, naming its command (cli verb, menu path, MCP tool ...).</summary>
+    What: string;
+    /// <summary>When to reach for it (the situation, not the title).</summary>
+    When: string;
+    /// <summary>One worked example: a command line or the clicks, and what comes back.</summary>
+    Example: string;
+    /// <summary>The flags that matter in practice; '' when the feature has none.</summary>
+    Flags: string;
+    /// <summary>Further paragraphs, in order.</summary>
+    More: TArray<string>;
+  end;
+
+  /// <summary>One declared screenshot of an entry (shots[], FEATHELP24).</summary>
+  /// <remarks>The file is features\shots\FEATURE_&lt;id&gt;_SHOT&lt;n&gt;.png|svg|jpg (git-ignored); {{shot:n}} in help places it.</remarks>
+  TShot = record
+    N: Integer;
+    Caption: string;
+    Alt: string;
+  end;
+
   /// <summary>One registry entry.</summary>
   TFeatureEntry = record
     Id: string;
@@ -113,6 +136,10 @@ type
     Examples: TArray<TExample>;
     Pitfalls: TArray<string>;
     Questions: TArray<TQuestion>;
+    /// <summary>help{}; every member '' when absent.</summary>
+    Help: THelp;
+    /// <summary>shots[] in file order.</summary>
+    Shots: TArray<TShot>;
   end;
 
   /// <summary>One row of features\flag-aliases.json: a canonical CLI flag and its other spellings (docs\CLI-FLAG-ALIASES.md).</summary>
@@ -151,6 +178,31 @@ type
 const
   /// <summary>Registry-relative path of the flag alias table.</summary>
   FLAG_ALIASES_PATH = 'features\flag-aliases.json';
+  /// <summary>Repo-relative folder of the screenshots (git-ignored; FEATHELP24).</summary>
+  SHOTS_DIR = 'features\shots';
+
+/// <summary>The file name a screenshot of an entry must have, without extension: FEATURE_&lt;id&gt;_SHOT&lt;n&gt;.</summary>
+/// <param name="pId">Entry id, as registered.</param>
+/// <param name="pN">Shot number, 1-based.</param>
+/// <returns>The stem, e.g. FEATURE_outline_SHOT1.</returns>
+function ShotStem(const pId: string; pN: Integer): string;
+
+/// <summary>Finds the file of one screenshot under pRepo\features\shots.</summary>
+/// <param name="pRepo">Repo root.</param>
+/// <param name="pId">Entry id.</param>
+/// <param name="pN">Shot number.</param>
+/// <returns>The file name (no folder) of the first of .png, .svg, .jpg that exists; '' when none does.</returns>
+function FindShotFile(const pRepo, pId: string; pN: Integer): string;
+
+/// <summary>The shot numbers that {{shot:n}} markers place in a text, in order of appearance.</summary>
+/// <param name="pText">Any help text.</param>
+/// <returns>One n per marker (repeats kept); empty when there is none.</returns>
+function ShotMarkers(const pText: string): TArray<Integer>;
+
+/// <summary>Every help text of an entry in render order: what, when, example, flags, more[].</summary>
+/// <param name="pHelp">The help record.</param>
+/// <returns>The non-empty texts.</returns>
+function HelpTexts(const pHelp: THelp): TArray<string>;
 
 /// <summary>Reads the flag alias table under pRepo.</summary>
 /// <param name="pRepo">Root holding a features folder.</param>
@@ -166,8 +218,46 @@ uses
   , System.JSON
   , System.Generics.Collections
   , System.Generics.Defaults
+  , System.RegularExpressions
   , FeatureGen.Json
   ;
+
+function ShotStem(const pId: string; pN: Integer): string;
+begin
+  Result := 'FEATURE_' + pId + '_SHOT' + IntToStr(pN);
+end;
+
+function FindShotFile(const pRepo, pId: string; pN: Integer): string;
+var
+  lExt: string;
+begin
+  for lExt in ['.png', '.svg', '.jpg'] do
+    if TFile.Exists(TPath.Combine(TPath.Combine(pRepo, SHOTS_DIR), ShotStem(pId, pN) + lExt)) then
+      Exit(ShotStem(pId, pN) + lExt);
+  Result := '';
+end;
+
+function ShotMarkers(const pText: string): TArray<Integer>;
+var
+  lM: TMatch;
+begin
+  Result := nil;
+  for lM in TRegEx.Matches(pText, '\{\{shot:(\d+)\}\}') do
+    Result := Result + [StrToIntDef(lM.Groups[1].Value, 0)];
+end;
+
+function HelpTexts(const pHelp: THelp): TArray<string>;
+var
+  lS: string;
+  lAll: TArray<string>;
+begin
+  Result := nil;
+  lAll := [pHelp.What, pHelp.When, pHelp.Example, pHelp.Flags];
+  lAll := lAll + pHelp.More;
+  for lS in lAll do
+    if lS <> '' then
+      Result := Result + [lS];
+end;
 
 function StrList(pObj: TJSONValue; const pName: string): TArray<string>;
 var
@@ -251,7 +341,7 @@ end;
 
 function ToEntry(pObj: TJSONValue): TFeatureEntry;
 var
-  lLv, lVer: TJSONValue;
+  lLv, lVer, lHelp: TJSONValue;
   lItems: TArray<TJSONValue>;
   i: Integer;
 begin
@@ -294,7 +384,20 @@ begin
     Result.Questions[i].Command := Prop(lItems[i], 'command');
   end;
   Result.Requires := StrList(pObj, 'requires');
-  Result.Aliases := StrList(pObj, 'aliases');
+  lHelp := TJSONObject(pObj).GetValue('help');
+  Result.Help.What := Prop(lHelp, 'what');
+  Result.Help.When := Prop(lHelp, 'when');
+  Result.Help.Example := Prop(lHelp, 'example');
+  Result.Help.Flags := Prop(lHelp, 'flags');
+  Result.Help.More := StrList(lHelp, 'more');
+  lItems := ObjList(pObj, 'shots');
+  SetLength(Result.Shots, Length(lItems));
+  for i := 0 to High(lItems) do
+  begin
+    Result.Shots[i].N := StrToIntDef(Prop(lItems[i], 'n'), 0);
+    Result.Shots[i].Caption := Prop(lItems[i], 'caption');
+    Result.Shots[i].Alt := Prop(lItems[i], 'alt');
+  end;  Result.Aliases := StrList(pObj, 'aliases');
   Result.Related := StrList(pObj, 'related');
   Result.Tests := StrList(pObj, 'tests');
   lItems := ObjList(pObj, 'surfaces');

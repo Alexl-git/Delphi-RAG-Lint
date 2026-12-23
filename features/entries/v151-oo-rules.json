@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Ten single-file lint rules: Equals/GetHashCode, event calls, duplicate GUIDs, DLL exports, money as float, default params, accessors, forwards, legacy lists",
   "intro": "Read this to see what each object-model rule reports, which ship ON and what keeps them silent.",
+  "help": {
+    "what": "`drag-lint lint` rules for the object model: `equals-without-gethashcode`, `event-call-without-assigned`, `duplicate-interface-guid`, `dll-export-unsafe`, `money-as-float`, `trivial-accessor`, `unneeded-forward-declaration`, `legacy-tlist`, and the opt-in `default-parameter` and `legacy-stack-queue`. Most work on a single file.",
+    "when": "Use them in code review or before moving to generic collections: a class that overrides Equals but not GetHashCode breaks dictionaries, an unassigned event called blindly raises an access violation, a money field declared Double rounds wrongly.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule equals-without-gethashcode,money-as-float\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable default-parameter\nsrc\\analysis\\DRagLint.Analysis.Cfg.pas:<line>:<col>  [hint] default-parameter: Parameter AWithEntity has a default value. The value is compiled into every caller; an overload keeps it in one place and can be changed without recompiling callers.\n```\n\nThe second line turns on an opt-in style rule that reports parameters with default values (383 hints on DL's own source). The first run printed 0 findings there.",
+    "flags": "--rule selects rules; --enable switches on an opt-in one; --disable mutes one; --db names the index; --fix with --apply uses the fixers where a rule has one; --json for tools."
+  },
   "wikiPage": "object-model-rules",
   "surfaces": [
     {
@@ -108,9 +114,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d2e08434b02e4fb4831ffbe3bb57416bbc4443c19bb63f8bd15d44de3473d589"
+    "build": "2.3.0",
+    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
   }
 }

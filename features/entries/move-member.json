@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Moves a unit-level routine, constant or type to another unit (with the uses entries it needs), or a class member to another class; refuses with a named reason",
   "intro": "Read this when a declaration sits in the wrong unit or class. --to-unit: the declaration goes to the target's interface, a body to its implementation, every user gains the target in uses. --to-class: a member moves up to an ancestor, or a method moves to the class of a field and the old one becomes a delegate; the class may be in another unit, which gains the uses it needs. Callers are not edited. Refusals are named (uses cycle, name clash, self-use, visibility, virtual chain). --apply goes through the compile gate.",
+  "help": {
+    "what": "`drag-lint move-member --name <unit.Symbol>` moves one declaration. With `--to-unit <Unit>` a unit-level routine, constant or type goes to that unit (the declaration to its interface, a body to its implementation, every user gains the target in uses); with `--to-class <Class>` a class member moves up to an ancestor, or to the class of a field (`--via <Field>`) leaving a delegate behind. In the IDE it is drag-lint > Refactor > Move Member....",
+    "when": "Use it when a routine, constant or type sits in the wrong unit, or a method belongs in an ancestor or a collaborator class. It refuses with a named reason (uses cycle, name clash, self-use, visibility, virtual chain) instead of producing code that does not build.",
+    "example": "```text\ndrag-lint move-member --name DRagLint.CLI.Common.NoDbResolved --to-unit DRagLint.CLI.Compare --plan --db src\\cli\\_D-RAG\\drag-lint.sqlite\nmove-member DRagLint.CLI.Common.NoDbResolved -> DRagLint.CLI.Compare\nrefused: unparsed-site: DRagLint.CLI.Compare.pas uses System.SysUtils in its implementation section; the move needs it in the interface\n```\n\nprints the plan (the edits in each unit) or, as here, the named refusal with exit 2. When the plan looks right, repeat with `--apply --project App.dproj` to write the edits through the compile gate.",
+    "flags": "Choose exactly one of `--plan` (print the edits), `--preview-json` (the same as JSON for a tool) or `--apply` (write; with `--project <X.dproj>` it builds before and after and rolls back on an error; `--no-compile-gate` skips that build). `--widen-visibility` makes a member another unit could not see public. `--no-backup` skips the .bak files. `--db` names the index, `--json` or `--format json` the output."
+  },
   "wikiPage": "move-member",
   "surfaces": [
     {

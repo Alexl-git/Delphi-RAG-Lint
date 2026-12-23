@@ -7,6 +7,11 @@
   "since": "1.69.0-alpha",
   "summary": "MCP tool: the fewest-hop call path from one routine to another",
   "intro": "Ask an MCP client for shortest_path to see how control gets from one routine to another: the fewest resolved call edges from the source to the target, source first. It is the same walk and the same answer as drag-lint call-path --json.",
+  "help": {
+    "what": "The MCP tool shortest_path, served by `drag-lint serve --db <index>`, returns the fewest-hop call path from one routine to another over resolved call edges (and interface to implementing method), source first. It is the same walk and the same answer as `drag-lint call-path --json`. found is false with an empty path when none exists within max_depth; an unknown name is an error.",
+    "when": "Use it from an AI client to explain how control gets from an entry point to a routine, for example from a button handler to a database write.",
+    "example": "```text\nshortest_path {\"from\": \"DRagLint.CLI.ApplyEditsGated\", \"to\": \"DRagLint.CLI.RunEditsGate\", \"max_depth\": 8}\n{\"from\":\"DRagLint.CLI.ApplyEditsGated\",\"to\":\"DRagLint.CLI.RunEditsGate\",\"found\":true,\"hops\":1,\"path\":[\"DRagLint.CLI.ApplyEditsGated\",\"DRagLint.CLI.RunEditsGate\"]}\n```\n\nRun on the DL index (2.3.0): the routines on the path, source first. found is false with an empty path when none exists within max_depth."
+  },
   "wikiPage": "MCP-Shortest-Path",
   "surfaces": [
     {
@@ -23,9 +28,9 @@
   ],
   "access": "cli-only",
   "verified": {
-    "date": "2026-12-13",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.68.3-alpha",
+    "build": "2.3.0",
     "surfaceHash": "a6cb9bdd968052c29c41abfbeceeb9a5cccc07de50d2fce288f873f4b92d7ba9"
   }
 }

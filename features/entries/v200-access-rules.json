@@ -7,6 +7,12 @@
   "since": "1.70.0-alpha",
   "summary": "Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check",
   "intro": "Find memory sized by a number from the data with no upper limit, pipes and other kernel objects every user may open, and privileged actions a command handler reaches with no role check.",
+  "help": {
+    "what": "Five security rules of `drag-lint lint`: `alloc-size-from-data` (memory sized by a number from the data with no upper limit), `world-access-dacl` and `named-pipe-default-security` (kernel objects every user may open), and the opt-in `decompress-without-limit` and `privileged-action-without-check` (a privileged action a command handler reaches with no role check).",
+    "when": "Use them on server and IPC code: they find the allocation an attacker can make huge, the pipe any local user can open, the archive that expands without a limit.",
+    "example": "```text\ndrag-lint lint Reader.pas --rule alloc-size-from-data\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule privileged-action-without-check\n```\n\nThe second walks from command handlers to privileged actions and reports those reached without a check; it needs the index.",
+    "flags": "--rule picks (and enables) rules; --db is required for `privileged-action-without-check`; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v200-access-rules",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "Four declaration-section hints (consecutive / empty sections and legacy initialization ON by default, uses order OFF) with compile-gated lint --fix",
   "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Three report by default (2.0), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+  "help": {
+    "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The first three report by default; the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
+    "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\nsrc\\core\\DRagLint.Core.Indexer.pas:<line>:5  [hint] consecutive-declaration-section: A second \"strict private\" section right after another one: merge them (delete this \"strict private\")\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe rule is on by default (4 hints on DL's own source). The second line merges the sections and keeps the edit only if the project builds (not run here).",
+    "flags": "--rule picks rules; --enable switches on `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
+  },
   "wikiPage": "v167-rc-f3",
   "surfaces": [
     {
@@ -337,9 +343,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "6cd5985e30055904f63951b8968390d2f7f3cb60d7f6eafd4fe41013c2d598df"
   }
 }

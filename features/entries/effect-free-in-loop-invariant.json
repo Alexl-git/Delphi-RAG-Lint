@@ -7,6 +7,12 @@
   "since": "1.42.0-alpha",
   "summary": "Project-wide lint rule, ON by default since 1.43: a proven effect-free call inside a loop whose arguments, and the state it reads, cannot change in that loop",
   "intro": "Read this to see when effect-free-in-loop-invariant fires and why it stays silent. It reads the stored purity facts in lint-all and names the loop the call can move out of.",
+  "help": {
+    "what": "`drag-lint lint-all` runs the project-wide rule effect-free-in-loop-invariant, which is ON by default. It flags a call inside a for, while or repeat loop when the stored purity facts prove the routine effect-free and neither its arguments nor the state it reads can change inside that loop. The finding names the loop the call can move out of, so you hoist it into a local before the loop and pay for it once.",
+    "when": "Use it when a loop is slower than it should be and you suspect the same lookup, format or conversion is recomputed on every pass. It stays silent when it cannot prove the call pure (an effect summary with `?`) or when a loop-written variable feeds the call, so a finding is a safe hoist, not a guess.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\drag-lint.sqlite --rule effect-free-in-loop-invariant\n...\\src\\ai\\DRagLint.Ai.Verbs.pas  [info] effect-free-in-loop-invariant: DRagLint.Ai.Verbs.CredentialUsage is effect-free and answers the same on every ...\nlint-all: 4 finding(s) -- 0 error(s), 0 warning(s), 4 info, 0 hint -- 909 file(s) scanned\n```\n\nRun on the DL source (2.3.0); path shortened and message cut. A finding names the file, line and the call to hoist above the loop.",
+    "flags": "--rule effect-free-in-loop-invariant limits the run to this one rule; --db names the project index it reads the purity facts from; --project `<x.dproj>` resolves that index for you; --disable effect-free-in-loop-invariant turns it off for a run; --json gives machine-readable findings; --output `<file>` writes the report."
+  },
   "wikiPage": "effect-free-in-loop-invariant",
   "surfaces": [
     {
@@ -109,9 +115,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d2e08434b02e4fb4831ffbe3bb57416bbc4443c19bb63f8bd15d44de3473d589"
+    "build": "2.3.0",
+    "surfaceHash": "95cb7ef37e0666e690a31c6414d1419d8f28eb96d0d0ad213a5b8b14abe80378"
   }
 }

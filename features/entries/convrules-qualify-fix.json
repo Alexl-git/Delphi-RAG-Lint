@@ -7,6 +7,11 @@
   "since": "1.31.5-alpha",
   "summary": "ConvRulesEditor Convert tab: one click writes the engine's qualified #convert line (apply/1 qualify_fixes) into the open book",
   "intro": "Fix an ambiguous bare #convert class the way the engine suggests, without retyping the line.",
+  "help": {
+    "what": "When the engine finds that a bare `#convert` class name is ambiguous (two units declare it), the Convert tab of `ConvRulesEditor.exe` offers one click that writes the engine's qualified `#convert` line (the `qualify_fixes` of the apply/1 report, such as `#convert BDE.DBTables.TTable -> ...`) into the open book.",
+    "when": "Use it when a Convert dry run refuses a unit because a class name resolves to two declarations. It spares you looking up the qualified name and retyping the rule line.",
+    "example": "The dry run reports `TTable is declared in Bde.DBTables and Data.DBTables`. Click the Qualify fix next to it: the editor replaces `#convert TTable -> TFDTable` with `#convert Bde.DBTables.TTable -> TFDTable` in the open book. Run the dry run again; the unit is accepted."
+  },
   "wikiPage": "convrules-editor-qualify-fix",
   "surfaces": [
     {
@@ -43,9 +48,9 @@
     "build": "1.31.6-alpha"
   },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-22",
     "by": "CONVERTER",
-    "build": "1.36.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "3ee41d2b7ed8fc2e5c283938e6f970487370aa96cf28adac8fa2fbaf0f03f9ad"
   }
 }

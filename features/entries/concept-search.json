@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "Ranked BM25 concept search over identifiers, doc-comment prose and (1.56) field captions, in the project, its repository copy and the library",
   "intro": "Read this when you know what the code does but not what it is called. It ranks symbols by how well their camelCase-split name and their doc-comment summary and remarks match your words, best first, with no re-parse needed to enable it. Since 1.56 it also searches three places (project, repository copy, library), says which place each hit came from (place, tier) and finds fields by their screen caption; see caption-concepts.",
+  "help": {
+    "what": "`drag-lint query --concept \"<words>\" --db <index>` ranks symbols by BM25 over their camelCase-split names and doc-comment summary and remarks, best first, so you find code by what it does rather than by its name. Since 1.56 it also searches field captions. It searches the project, its repository copy and the library, and needs no re-parse to enable.",
+    "when": "Use it when you know what the code does but not what it is called, for example 'round to cash denomination' or 'retry on deadlock'. It complements `query --name`, which needs the exact name.",
+    "example": "```text\ndrag-lint query --concept \"retry on deadlock\" --place project --limit 3 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints ranked symbols, run on the drag-lint project:\n\n```text\nconcept \"retry on deadlock\": 3 hit(s) (0 match every word)\n  1  14.59  function   DRagLint.V154.SQL.Support.Retries\n  2  14.46  const      DRagLint.CLI.TAKE_RETRY_MS   [tokens]\n```",
+    "flags": "`--concept \"<words>\"` is the query. `--place library,project,repository` limits where to look; `--kind k,...` limits symbol kinds; `--limit N` caps the results; `--links N` adds places of use for field hits. `--json` prints rows for scripts and `--db <db>` names the index."
+  },
   "wikiPage": "concept-search",
   "surfaces": [
     {
@@ -71,9 +77,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "5a24ca3df0cdc5dd5ef7d161b0ea737ecf1ea7a6bc5fc8fca33cdfb4b528c490"
+    "build": "2.3.0",
+    "surfaceHash": "6151eb900620212ad27f1f83f904c91e509087e4a7109ad894a712dad8b8daef"
   }
 }

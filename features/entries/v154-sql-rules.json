@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "Warns when ParamByName names a parameter the SQL does not have or a SQL parameter is never set, and hints at a query run once per loop iteration",
   "intro": "Read this to see which SQL texts the parameter check understands, which loops count as row loops, and what both rules leave alone.",
+  "help": {
+    "what": "Two `drag-lint lint` rules for SQL text in code: `sql-param-mismatch` warns when `ParamByName` names a parameter the SQL does not have, or a SQL parameter is never set, and `query-in-loop` hints at a query that runs once per loop iteration.",
+    "when": "Use them on database code before release: a parameter-name typo only fails when that path runs, and a query inside a row loop is the classic N+1 slowdown.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule query-in-loop\nsrc\\cli\\DRagLint.CLI.Export.pas:<line>:23  [hint] query-in-loop: FileIdQ.Open runs a query per iteration of this loop -- read or write the rows as one set\n```\n\n`query-in-loop` names the query and says it runs once per iteration (125 hints on DL's own source). `sql-param-mismatch` (`drag-lint lint Orders.pas --db _D-RAG\\App.sqlite --rule sql-param-mismatch`) reports each `ParamByName('X')` with no `:X` in the SQL text the query holds; it printed 0 findings on DL's own source.",
+    "flags": "--db names the index the rules use to follow the SQL text; --rule picks rules; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v154-sql-rules",
   "surfaces": [
     {
@@ -89,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

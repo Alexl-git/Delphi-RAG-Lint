@@ -7,6 +7,12 @@
   "since": "1.7.0-alpha",
   "summary": "The format of a dl:wiki block -- the concept notes the wiki verb reads",
   "intro": "Read this when you want your team's own words for a concept to find the right code: it describes how to write a dl:wiki block inside a DocInsight comment so the wiki verb can read it.",
+  "help": {
+    "what": "A `dl:wiki` block is a few lines inside a DocInsight `<remarks>` comment that give a concept your team's own name and point to the code: `drag-lint wiki --term \"<phrase>\"` reads these blocks to route a human phrase to the symbol that implements it. This page describes the block's format; `drag-lint wiki --check` resolves every `SeeCode` entry and reports drift.",
+    "when": "Write one when the code uses a word nobody would guess from the symbol names (the scheduler, the pipe protocol) and you want a search by that word to find the right class.",
+    "example": "```pascal\n/// <summary>Streams pending row deltas into the target memtable.</summary>\n/// <remarks>\n/// dl:wiki delta streaming\n/// </remarks>\nprocedure ApplyDelta;\n```\n\nafter an index run, `drag-lint wiki --term \"delta streaming\" --db _D-RAG\\App.sqlite` returns this routine (an index with no block answers `No wiki topic matches ... Nothing in the resolved index set carries a dl:wiki block yet`); follow the block format in the wiki page for the optional fields.",
+    "flags": "`wiki --term` routes a phrase; --list prints every topic; --check resolves every SeeCode entry and reports drift; --db names the index; --json for tools."
+  },
   "wikiPage": "Wiki-Blocks-Authoring",
   "surfaces": [
     {

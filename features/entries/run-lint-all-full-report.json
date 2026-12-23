@@ -7,6 +7,12 @@
   "since": "0.61.0-alpha",
   "summary": "Runs the whole rule catalog against a project's indexed code and reports every surviving finding -- the overall project health check",
   "intro": "Read this when you want an overall health check of a project: it runs the whole rule catalog over the indexed code and reports every surviving finding, optionally limited to one project with --project.",
+  "help": {
+    "what": "`drag-lint lint-all` runs the whole rule catalog over a project's indexed code and reports every surviving finding, the overall health check of a project. In the IDE it is drag-lint > Code Quality > Run Lint All (Full Report)..., optionally limited to one project.",
+    "when": "Use it for an overall check before a release or review, or to see what a rule change does to the whole project; for one file use `drag-lint lint <file>`.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --output lint-report.txt\n```\n\nwrites every finding to `lint-report.txt` and prints the totals; use `--json` for a machine-readable report.",
+    "flags": "`--db <file.sqlite>` or `--project <.dproj>` names the project; `--rule <id>` runs only some rules and `--disable id,...` removes some; `--output <report.txt>`, `--json`, `--labels` and `--quiet` shape the report; `--lint-third-party` includes library units; `--shared-db <db>` and `--library-db none` change the extra indexes; `--changed-since <rev>` reports only changed files; `--no-budget` lifts the time budget."
+  },
   "wikiPage": "Run-Lint-All-Full-Report",
   "surfaces": [
     {
@@ -97,9 +103,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "94578ac29394ab35293592572622bfbe017cbe8bc1be037ca416216ca6d30e7e"
+    "build": "2.3.0",
+    "surfaceHash": "e0ea1e0c33511d191e213b04c8a7f0521427a8b20043bbff8b8c537b363cd4f9"
   }
 }

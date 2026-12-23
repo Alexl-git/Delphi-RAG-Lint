@@ -7,6 +7,11 @@
   "since": "1.51.0-alpha",
   "summary": "Every Delphi compiler message (hint, warning, error) is stored per project and passed through under its own code; overlapping rules say where they go further",
   "intro": "Read this to see how compiler messages reach you and how they relate to drag-lint's own rules. Run a build through refresh-findings or the run_compile_check tool; the messages are stored with their codes, listed by query hints and published to the editor with source dcc. A rule such as unused-local or used-before-assignment overlaps a compiler message and stays, because it runs without a build and goes further in places; the wiki page says where.",
+  "help": {
+    "what": "Every Delphi compiler message (hint, warning, error) is stored per project under its own code and passed through unchanged. A build run through `refresh-findings` or the MCP tool `run_compile_check` stores them, `drag-lint query hints` lists them and the editor shows them as diagnostics. Where a drag-lint rule overlaps a compiler message, the rule says whether it is wider, deeper or only a mirror.",
+    "when": "Read it to understand why a compiler message shows up in the findings, how it relates to a drag-lint rule that sounds the same, and which of the two to fix first. It also explains why a hint can be on in the compiler and off in lint.",
+    "example": "An agent calls the MCP tool `run_compile_check` with the project path; the response lists the messages such as `W1000 Symbol 'X' is deprecated`. Afterwards `drag-lint query hints --name W1000 --db _D-RAG\\Shop.sqlite` lists the same message for every unit, and the editor shows it on the line."
+  },
   "wikiPage": "compiler-messages",
   "surfaces": [
     {
@@ -36,9 +41,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-11-14",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.51.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "757aa7afd6bafe3f0c52e8f203ebcd273aad9fa6b852940b5e04a81deef6e39a"
   }
 }

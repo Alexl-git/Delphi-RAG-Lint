@@ -7,6 +7,11 @@
   "since": "0.47.0-alpha",
   "summary": "Jumps the editor caret to the declaration of the symbol under the cursor",
   "intro": "Read this to jump straight to where the symbol under the cursor is declared. Choose drag-lint > Go to Definition; the plugin asks the drag-lint language server, so the project needs an index, and a pick list appears when several declarations match. There is no one-shot command line verb; use query --name for that.",
+  "help": {
+    "what": "The IDE command drag-lint > Go to Definition jumps the caret to the declaration of the symbol under the cursor. The plugin asks the drag-lint language server, so the project needs an index; when several declarations match, a pick list appears. It has no command-line equivalent.",
+    "when": "Use it when you are reading code and want the declaration of an identifier right now, especially one the IDE's own navigation cannot resolve in a large project.",
+    "example": "Put the caret on `Validate` in `Order.Validate;` and choose drag-lint > Go to Definition. If `Validate` is declared in two classes, choose the one you want from the pick list; the editor opens its declaration."
+  },
   "wikiPage": "Go-to-Definition",
   "surfaces": [
     {
@@ -28,9 +33,9 @@
   ],
   "notes": "seed: since unknown",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "2f040de2d045e2ba8f107c75db7c404c8585211c3af12d17a9c400f3d592fe9f"
   }
 }

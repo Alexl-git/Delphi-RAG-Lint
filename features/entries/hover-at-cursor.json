@@ -7,6 +7,12 @@
   "since": "0.7.0-alpha",
   "summary": "Hover card for the symbol under the caret: signature, type, documentation, callers; an interface method also lists its implementers",
   "intro": "Read this to check what a symbol is and who calls it without leaving the line you are on. Caret on it, drag-lint > Hover at Cursor (Ctrl+Alt+H); on the command line hover --qname Foo.Bar gives the same card. The IDE never waits: a busy engine shows 'drag-lint: engine busy' and a late answer is still delivered; with no answer the status strip names what is under the pointer, beside any reindex progress. VS Code 1.6.6 defers the slow part: signature and docs at once with 'computing...', then callers, the Init: verdict and the Set by: writers (cancelled when you move on).",
+  "help": {
+    "what": "The IDE command drag-lint > Hover at Cursor (Ctrl+Alt+H) shows a card for the symbol under the caret: its signature, type, documentation and callers, and for an interface method also its implementers. On the command line `drag-lint hover --qname Foo.Bar` gives the same card. The IDE never waits for a busy engine.",
+    "when": "Use it to check what a symbol is and who calls it without leaving the line you are on.",
+    "example": "```text\ndrag-lint hover --qname DRagLint.CLI.ApplyEditsGated --db _D-RAG\\drag-lint.sqlite --format md\n# DRagLint.CLI.ApplyEditsGated\n\n**Parameters:**\n- `AEdits` : const TArray<TTextEdit>\n- `AVerb` : const string\n```\n\nPut the caret on a name and press Ctrl+Alt+H for the IDE tooltip (not run here). The shell command was run on the DL source (2.3.0), first lines of 16.",
+    "flags": "--qname `<Foo.Bar>` names the symbol; --line N picks the declaration when several match; --db names the index; --format plain|md|json picks the output."
+  },
   "wikiPage": "Hover-at-Cursor",
   "surfaces": [
     {
@@ -63,9 +69,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-05",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.66.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "3dca636685052575bad9c3b15c3baf7f9186d962ad02437884850eae2496eee2"
   }
 }

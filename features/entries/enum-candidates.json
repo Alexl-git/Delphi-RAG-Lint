@@ -7,6 +7,12 @@
   "since": "1.64.0-alpha",
   "summary": "Reports columns, fields and properties that are really enums, scored from code, DFMs, the repository and the database; read only",
   "intro": "Read this when you look for the places a Delphi enum (and the D_BYTETAG domain) should replace a bare code. `drag-lint repo enum-candidates --db <index>` scans the indexes with the same engine as the used-as-enum rule (the per-file view of the same facts), joins the repository (--repo reads the ISENUM column) and the database (--connection), drops a candidate with one distinct value, and prints a ranked report. It writes nothing; `repo enum-gen` turns the report into code.",
+  "help": {
+    "what": "`drag-lint repo enum-candidates --db <index>` scans the indexes for columns, fields and properties that are really enums (the same engine as the used-as-enum rule), joins the repository (--repo reads the ISENUM column) and the database (--connection), drops a candidate with one distinct value and prints a ranked report. It writes nothing; `repo enum-gen` turns the report into code.",
+    "when": "Use it before introducing enums into a legacy code base: it tells you which bare integer or char codes are worth an enum and how sure the evidence is, so you do not guess from names.",
+    "example": "```text\ndrag-lint repo enum-candidates --db _D-RAG\\drag-lint.sqlite --repo orders.dlrepo --json --output candidates.json\n(no console output; candidates.json starts)\n{\"format\":\"enum-candidates/1\",\"units\":909,\"missingUnits\":0,\"subjects\":933,\"candidates\":[{\"identity\":\"SYM:DRagLint.Index.CallResolver.TCallResolver.FSiteShapesState\",\"field\":\"\",\"shown\":\"FSiteShapesState\",\"literalKind\":\"integer\",\"values\":[\"0\",\"2\",\"1\"],\"confidence\":\"medium\",\"score\":4,...\n```\n\nRun on the DL source (2.3.0), file cut: a ranked list of candidate fields, each with its values, a confidence, a score and the sites that set or compare it. Feed the file to `repo enum-gen --in candidates.json`.",
+    "flags": "--db is repeatable, one per project index to scan; --project `<x.dproj>` adds that project's index; --repo adds the ISENUM column of a field repository; --connection \"`<firebird>`\" adds the distinct values stored in the database; --fields \"A,B\" restricts the scan to those field names; --json or --output `<file>` keep the report for repo enum-gen."
+  },
   "wikiPage": "enum-candidates",
   "surfaces": [
     {

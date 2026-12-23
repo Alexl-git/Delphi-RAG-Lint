@@ -7,6 +7,12 @@
   "since": "0.90.0-alpha",
   "summary": "Generates or repairs managed DocInsight comments for every public declaration of the active project, started from the Structure form right-click menu",
   "intro": "Read this when a whole project needs documentation coverage. Right-click anywhere in the Structure form and choose Document project to generate or repair managed DocInsight comments for every public declaration of the active project (it runs document --project --apply).",
+  "help": {
+    "what": "`Document project`, in the right-click menu anywhere in the Structure form, generates or repairs the managed DocInsight comments of every public declaration of the active project. It runs the engine's `drag-lint document` over the project for you and shows a progress window.",
+    "when": "Use it when a whole project needs documentation coverage and you are in the IDE already. The command is the project-wide step of the same machinery as Document it and Document unit.",
+    "example": "Right-click in the Structure form, choose Document project, confirm the count of declarations in the dialog and wait for the progress window to finish; the editor files then show the new `///` blocks. The per-symbol form on the command line is `drag-lint document --qname Orders.TOrder.Post --db _D-RAG\\Shop.sqlite --apply`.",
+    "flags": "For the command line form: `--qname <Foo.TBar.Baz>` names a symbol; `--apply` writes; `--no-backup` skips backups; `--profile <name>` picks the profile; `--json` prints the plan; `--migrate-pure` converts older comment styles; `--db PATH` names the index."
+  },
   "wikiPage": "Document-project",
   "surfaces": [
     {
@@ -59,9 +65,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.1.0",
-    "surfaceHash": "d76dfb6d88ac4033a964cb97a2d8ea5578b0c86c2a98c2f58ef42bafed4297c2"
+    "build": "2.3.0",
+    "surfaceHash": "5e520d30f1e4fabc661cfc06fb17e5fb9de4cbe76b9a806d2d55932d7e1b49e4"
   }
 }

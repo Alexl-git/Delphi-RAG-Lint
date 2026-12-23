@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "repo read-dfm keeps the fields of memory tables and table-less datasets in a dataset home (schema 9); write-grid builds their grid columns",
   "intro": "Read this when a form's dataset has no Firebird table (memory table, TTable without TableName, CopyDataSet target) and you want its fields and grid columns in the field repository.",
+  "help": {
+    "what": "`drag-lint repo read-dfm` stores the fields of datasets that have no database table (memory tables, a TTable without TableName, CopyDataSet targets) in a dataset home inside the field repository (schema 9), and `drag-lint repo write-grid` builds grid columns from those homes. `repo migrate` lifts an older repository to schema 9 and `repo check` validates the result.",
+    "when": "Use it when a form works on a dataset that is not backed by a Firebird table and you still want its fields and grid columns kept in the repository next to the real tables.",
+    "example": "```text\ndrag-lint repo migrate --project App.dproj --apply\ndrag-lint repo read-dfm --project-dfms --db _D-RAG\\App.sqlite --direction dfm-to-repo --project App.dproj\ndrag-lint repo check --project App.dproj\n```\n\nmigrate adds the dataset-home table, read-dfm records the homes it finds (a dry run unless --apply is given), and check reports problems in the repository.",
+    "flags": "--project (or --repo) names the field repository; --project-dfms / --dfm choose the forms; --dataset narrows read-dfm to one dataset; --direction dfm-to-repo is the read direction; --to names the target view for write-grid; --columns selects columns; --apply writes (otherwise a preview); --dry-run states it explicitly; --json prints results."
+  },
   "wikiPage": "tt1-dataset-homes",
   "surfaces": [
     {
@@ -166,9 +172,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "7414b1331025dbf09789f7a35935eb1613ac16c41058a38859504d6767073c80"
   }
 }

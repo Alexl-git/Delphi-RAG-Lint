@@ -2368,8 +2368,11 @@ end;
 const
   PUBLIC_NAME_MARK = ' -- an internal project, lane id or lane path does not belong in public text';
 
+  HELP_REQUIRED_MARK = ': help is required (what / when / example';
+
 var
   GPublicNameFindings: Integer;
+  GHelpRequiredFindings: Integer;
 
 function WithoutDelphiOnly(const pItems: TArray<string>; out pMcp, pNested, pNewD, pProse, pDocs: Integer): TArray<string>;
 var
@@ -2388,6 +2391,8 @@ begin
       Inc(pDocs)
     else if Pos(PUBLIC_NAME_MARK, lS) > 0 then
       Inc(GPublicNameFindings)  // Delphi-only check; the frozen golden entries predate it
+    else if lS.StartsWith('A: ') and (Pos(HELP_REQUIRED_MARK, lS) > 0) then
+      Inc(GHelpRequiredFindings)  // the frozen golden entries are PowerShell-era snapshots without help{}; the live registry is held to the rule by Help.RequiredWhenMissing and the registry guard
     else if lS.StartsWith('A: ') and (Pos(NESTED_SCHEMA_MARK, lS) > 0) then
       Inc(pNested)
     else if IsNewDOutput(lS) then
@@ -2534,6 +2539,7 @@ begin
     // nested schema violation (a flags item without "name"): Delphi-only, 1 finding
     + '  "surfaces": [ { "type": "cli", "verb": "zz-gone", "flags": [ { "arg": "x" } ] },{ "type": "mcp", "tool": "zz_gone" }, { "type": "ide-menu", "path": "drag-lint > Zz Gone Away" } ],'#13#10
     + '  "audience": "both",'#13#10'  "related": ["ask", "zz-nope"],'#13#10
+
     + '  "lastVerified": { "date": "2026-01-01", "by": "probe", "build": "9.9.9" }'#13#10'}'#13#10, TEncoding.ASCII);
   // B: a --help verb loses its entry (and A: the seed backlog names a missing entry)
   TFile.Delete(TPath.Combine(lDst, 'features\entries\outline.json'));
@@ -3271,12 +3277,155 @@ begin
   end;
 end;
 
-function AddProbeArgs(const pCopy: string; const pGroup: string = 'maintenance'; const pOwner: string = 'CONVERTER'): TArray<string>;
+function AddProbeBaseArgs(const pCopy: string; const pGroup: string = 'maintenance'; const pOwner: string = 'CONVERTER'): TArray<string>;
 begin
   Result := ['--repo', pCopy, '--id', 'zz-probe', '--title', 'Probe entry', '--group', pGroup, '--owner', pOwner,
     '--summary', 'A probe entry for the edit command tests', '--intro', 'Probe intro.', '--wiki-page', 'Home',
     '--surface', 'cli:zz-verb/sub|zz-verb sub --x ;; shortcut:Ctrl+Alt+Z', '--related', 'outline,ask,outline',
     '--aliases', 'bb,aa,bb', '--by', 'tester'];
+end;
+
+{ FEATHELP24: add refuses an entry without verbose help, so every probe carries one. }
+function AddProbeArgs(const pCopy: string; const pGroup: string = 'maintenance'; const pOwner: string = 'CONVERTER'): TArray<string>;
+begin
+  Result := AddProbeBaseArgs(pCopy, pGroup, pOwner) + ['--help-what',
+    'drag-lint zz-verb sub is the probe verb of the edit command tests; it exists only in scratch copies of the registry.',
+    '--help-when', 'Never by hand: the featuregen tests register it and throw the copy away.',
+    '--help-example', 'drag-lint zz-verb sub --x prints nothing.'];
+end;
+
+{ FEATHELP24: the verbose help + screenshot convention -- each rule goes RED on a seeded defect (the worked example
+  'outline' is the positive control), add refuses a probe without help, the shots verb reports present / missing /
+  undeclared, and the leaf renders a shot only when its file exists. }
+procedure TestHelpConvention(const pRepo: string);
+var
+  lCopy, lOut, lShotDir: string;
+  lCtx: TCheckContext;
+  lObj, lHelp: TJSONObject;
+  lExit: Integer;
+  lReg: TRegistry;
+  lFmt: TSiteFormat;
+  lImg: TArray<TImageRef>;
+  lI: TImageRef;
+  lHasImg: Boolean;
+
+  function Probe: TJSONObject;
+  begin
+    Result := ReadJsonFile(TPath.Combine(lCopy, 'features\entries\outline.json')) as TJSONObject;
+  end;
+
+  function Problems(const pObj: TJSONObject): string;
+  begin
+    Result := string.Join(#10, CheckEntry(pObj, lCtx, 'outline'));
+  end;
+
+  procedure SetHelp(const pObj: TJSONObject; const pKey, pValue: string);
+  begin
+    lHelp := pObj.GetValue('help') as TJSONObject;
+    lHelp.RemovePair(pKey).Free;
+    if pValue <> '' then
+      lHelp.AddPair(pKey, pValue);
+  end;
+
+begin
+  lCopy := CmdRepo(pRepo, 'help-conv');
+  lShotDir := TPath.Combine(lCopy, SHOTS_DIR);
+  if TDirectory.Exists(lShotDir) then
+    TDirectory.Delete(lShotDir, True); // git-ignored: the real repo may hold shots; the test starts from none
+  lCtx := TCheckContext.Create(lCopy, nil);
+  try
+    lObj := Probe;
+    try
+      Check('Help.WorkedExamplePasses', Problems(lObj) = '', Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      lObj.RemovePair('help').Free;
+      lObj.RemovePair('shots').Free;
+      Check('Help.RequiredWhenMissing', Problems(lObj).Contains('help is required'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      SetHelp(lObj, 'what', 'drag-lint outline lists symbols.');
+      Check('Help.ThinWhatRefused', Problems(lObj).Contains('at least 80 characters'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      SetHelp(lObj, 'when', Prop(lObj, 'summary'));
+      Check('Help.RepeatsSummaryRefused', Problems(lObj).Contains('help.when repeats the title / summary / intro'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      SetHelp(lObj, 'flags', '');
+      Check('Help.FlagsRequiredForCliFlags', Problems(lObj).Contains('help.flags is required'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      SetHelp(lObj, 'what', StringOfChar('x', 90));
+      SetHelp(lObj, 'example', 'Open the unit and read the rows it prints. {{shot:1}}');
+      SetHelp(lObj, 'flags', 'Pass the unit and, when you have one, the index file.');
+      Check('Help.NamesNoCommandRefused', Problems(lObj).Contains('help names no command'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      lObj.RemovePair('shots').Free;
+      Check('Help.MarkerWithoutRow', Problems(lObj).Contains('{{shot:1}} has no shots[] row'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+    lObj := Probe;
+    try
+      SetHelp(lObj, 'example', 'drag-lint outline --in U.pas prints the rows; no picture here.');
+      Check('Help.RowNeverPlaced', Problems(lObj).Contains('shots[] n=1 is never placed'), Problems(lObj));
+    finally
+      lObj.Free;
+    end;
+  finally
+    lCtx.Free;
+  end;
+  lExit := RunCmd('add', AddProbeBaseArgs(lCopy), lOut);
+  Check('Help.AddRefusesWithoutHelp', (lExit = 1) and (lOut.Contains('help is required'))
+    and not TFile.Exists(TPath.Combine(lCopy, 'features\entries\zz-probe.json')), IntToStr(lExit) + ' ' + lOut);
+  RunCmd('shots', ['--repo', lCopy, '--missing'], lOut);
+  Check('Shots.MissingListed', lOut.Contains('outline'#9'1'#9'missing'#9'FEATURE_outline_SHOT1.png'), lOut);
+  TDirectory.CreateDirectory(lShotDir);
+  TFile.WriteAllText(TPath.Combine(lShotDir, 'FEATURE_outline_SHOT1.png'), 'png');
+  TFile.WriteAllText(TPath.Combine(lShotDir, 'FEATURE_nobody_SHOT1.png'), 'png');
+  RunCmd('shots', ['--repo', lCopy], lOut);
+  Check('Shots.PresentAndUndeclared', (lOut.Contains('outline'#9'1'#9'present'#9'FEATURE_outline_SHOT1.png'))
+    and lOut.Contains(#9'0'#9'undeclared'#9'FEATURE_nobody_SHOT1.png'), lOut);
+  RunCmd('shots', ['--repo', lCopy, '--missing'], lOut);
+  Check('Shots.MissingOnlyFilters', not lOut.Contains('outline'#9), lOut);
+  lReg := TRegistry.Create;
+  try
+    lReg.Load(lCopy);
+    lFmt := LoadSiteFormat(lCopy);
+    lOut := RenderLeaf(EntryById(lReg, 'outline'), lFmt, lReg, lCopy, lImg);
+    lHasImg := False;
+    for lI in lImg do
+      if SameText(lI.Target, 'shots\FEATURE_outline_SHOT1.png') then
+        lHasImg := True;
+    Check('Leaf.HelpSectionsAndShot', (lOut.Contains('## What it does')) and (lOut.Contains('## Flags that matter'))
+      and (lOut.Contains('](shots/FEATURE_outline_SHOT1.png)')) and (not lOut.Contains('{{shot')) and lHasImg, lOut);
+    TFile.Delete(TPath.Combine(lShotDir, 'FEATURE_outline_SHOT1.png'));
+    lOut := RenderLeaf(EntryById(lReg, 'outline'), lFmt, lReg, lCopy, lImg);
+    Check('Leaf.MissingShotHidden', (lOut.Contains('## Example')) and (not lOut.Contains('shots/FEATURE_outline_SHOT1'))
+      and (not lOut.Contains('{{shot')), lOut);
+  finally
+    lReg.Free;
+  end;
 end;
 
 procedure TestCmdAdd(const pRepo: string);
@@ -3506,9 +3655,9 @@ begin
   lExit := RunCmd('update', ['--repo', lCopy, '--id', 'outline', '--set', 'homeOrder=3'], lOut);
   Check('Cmd.UpdateOwnHomeOrderIsNotADuplicate', lExit = 0, lOut);
   // null-drop: a null inside a surface is dropped from the written bytes
-  lExit := RunCmd('update', ['--repo', lCopy, '--id', 'zz-probe', '--set', 'surfaces=[{"type":"cli","verb":"zzv","sub":null}]'], lOut);
+  lExit := RunCmd('update', ['--repo', lCopy, '--id', 'zz-probe', '--set', 'surfaces=[{"type":"cli","verb":"zz-verb","example":"zzv","sub":null}]'], lOut);  // FEATHELP24: keeps the verb the probe help names
   lRaw := ReadBytesText(lFile);
-  Check('Cmd.UpdateDropsNull', (lExit = 0) and (Pos('"zzv"', lRaw) > 0) and (Pos('"sub"', lRaw) = 0) and (Pos('null', lRaw) = 0), IntToStr(lExit) + ' ' + lOut + lRaw);
+  Check('Cmd.UpdateDropsNull', (lExit = 0) and lRaw.Contains('"example": "zzv"') and not lRaw.Contains('"sub"') and not lRaw.Contains('null'), IntToStr(lExit) + ' ' + lOut + lRaw);
 end;
 
 procedure TestCmdMoveMenuSibling(const pRepo: string);
@@ -4351,6 +4500,7 @@ begin
   TestCmdHomeOrderAndNull(pRepo);
   TestCmdMoveMenuSibling(pRepo);
   TestCmdAdd(pRepo);
+  TestHelpConvention(pRepo);
   TestCmdReviewAccess(pRepo);
   TestCmdAddRefusals(pRepo);
   TestCmdUpdate(pRepo);
@@ -4450,7 +4600,8 @@ begin
       lSeeded := SeededRepo(lGold);
       // the seeded copy carries the same MCP server source, so the live tool list is the same
       TestCheckParity(lRepo, lSeeded, 'WellFormed', clWellFormed, 'SeededWellFormed', 5, 0, 1, 0, GOLDEN_PROSE_A, 0);  // dl:ok magic-literal@d0f0 -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_A argument added): test expectation: the literal is the asserted value
-      TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
+      Check('Check.HelpRequiredStillFiresOnFrozenEntries', GHelpRequiredFindings > 0, 'no frozen entry was refused for missing help');
+  TestCheckParity(lRepo, lSeeded, 'Full', clFull, 'SeededFull', 8, ExpectedMcpExclusions(lSeeded, GoldenLive(lRepo).McpTools), 1, -1, GOLDEN_PROSE_FULL, -1);  // dl:ok magic-literal@468e -- REVIEWED 2026-10-26 (re-stamped: GOLDEN_PROSE_FULL argument added): test expectation: the literal is the asserted value
       TestCheckDCoversAllOutputs(lRepo);
       TestWikiCwdIndependent(lRepo);
       TestQuickStartRuleCount(lRepo);

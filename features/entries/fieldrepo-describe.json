@@ -7,6 +7,12 @@
   "since": "1.62.0-alpha",
   "summary": "Prints the per-field attributes of one repository table (kind, type, size, caption, width, events) as JSON or text, with an optional form/view overlay",
   "intro": "Read this when a tool or grid provider needs to know what the field repository holds for one table: it returns every field with its attributes and where each value comes from. It only reads the repository.",
+  "help": {
+    "what": "`drag-lint repo describe --table <T> --repo <file>` prints every field of one repository table with its attributes (kind, type, size, caption, width, events) and where each value comes from, as text or JSON. With --form and --view it overlays the form and view values on the table defaults. It only reads the repository.",
+    "when": "Use it when a tool, a grid provider or a script needs to know what the field repository holds for one table, or when you want to see why a grid column shows a given caption or width.",
+    "example": "```text\ndrag-lint repo describe --table ORDERS --repo orders.dlrepo --json\n```\n\nprints one object per field, for example `{\"field\":\"STATUS\",\"kind\":\"data\",\"size\":1,...}`. Add `--form TOrdersForm --view grdOrdersView` to see the values that form uses.",
+    "flags": "--table `<T>` is required; --repo `<file>` or --project `<project file>` picks the repository; --form `<F>` with --view `<V>` adds the overlay; --kinds `<list>` keeps only those field kinds; --json prints JSON instead of text."
+  },
   "wikiPage": "repo-describe",
   "surfaces": [
     {

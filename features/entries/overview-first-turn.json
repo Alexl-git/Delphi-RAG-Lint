@@ -7,6 +7,12 @@
   "since": "1.38.0-alpha",
   "summary": "One bounded call: freshness, counts, units by layer, top fan-in, entry points and forms",
   "intro": "Run this first: overview gives an agent the whole project in one bounded page, with every capped section saying how many rows it left out.",
+  "help": {
+    "what": "`drag-lint overview --db <index>` prints one bounded page that describes a whole indexed project: how fresh the index is, counts per symbol kind, units by layer, the top fan-in symbols, entry points and forms. A section cut short says how many rows it left out, so the page never floods a context window.",
+    "when": "Use it as the first call when you or an AI agent meet a project for the first time and need orientation before asking narrower questions (`query`, `outline`, `context`).",
+    "example": "```text\ndrag-lint overview --db src\\cli\\_D-RAG\\drag-lint.sqlite --max-rows 5\n== freshness: 6 ==\n  schema_version  30\n  scan_type  project\n  files  910\n  symbols  177498\n== counts: 22 ==\n```\n\nprints the sections (freshness, counts per kind, units by layer, top fan-in, entry points, forms) with at most 5 rows each; a section that was capped says how many rows it left out.",
+    "flags": "`--db <file.sqlite>` names the index (use `drag-lint resolve-dbs --project <x.dproj>` to find it). `--max-rows N` sets the cap per section. `--json` returns the same sections as JSON."
+  },
   "wikiPage": "Overview-first-turn",
   "surfaces": [
     {

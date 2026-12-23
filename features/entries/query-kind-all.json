@@ -7,6 +7,12 @@
   "since": "1.19.1-alpha",
   "summary": "Lists every symbol of one kind -- every unit, every class, every enum -- with no name, no doc clause and no row cap",
   "intro": "Read this when you need the complete set of one kind of symbol, for example every unit in a project or library index to fill a picker. It lists them all with no name and no row cap.",
+  "help": {
+    "what": "`drag-lint query --kind <kind> --all` lists every symbol of one kind (every unit, every class, every enum) from an index, with no name, no doc clause and no row cap. Use `--exact` and `--case-sensitive` as for any `query`.",
+    "when": "Use it when you need the complete set rather than a search result, for example every unit of a project index to fill a picker or to check that a unit is a member.",
+    "example": "```text\ndrag-lint query --kind unit --all --db src\\cli\\_D-RAG\\drag-lint.sqlite --json\n```\n\nprints one JSON row per unit in the project index, uncapped (909 units for drag-lint itself; the output is about 21000 lines, so redirect it to a file).",
+    "flags": "`--kind <kind>` with `--all` selects the set; `--name`, `--exact` and `--case-sensitive` narrow or tighten matching; `--db` names the index; `--json` prints rows for tools."
+  },
   "wikiPage": "query-kind-all",
   "surfaces": [
     {

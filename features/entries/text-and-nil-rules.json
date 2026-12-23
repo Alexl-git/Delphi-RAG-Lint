@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Seven lint rules: empty exception message, dead Self = nil test, replacement without effect, duplicate dictionary key and more",
   "intro": "Read this when code compiles and silently does nothing: an exception raised with an empty message, Self tested for nil in a virtual method, StringReplace of a text by itself, the same key added to a dictionary twice, an argument exception that names a parameter that does not exist, a nil test on the wrong variable, and a comment that was not closed and swallowed code.",
+  "help": {
+    "what": "Seven `drag-lint lint` rules that catch calls and tests that compile but do nothing: `exception-empty-message`, `self-nil-test` (both on by default), and the opt-in `replace-without-effect`, `duplicate-dictionary-key`, `argument-exception-unknown-parameter`, `nil-check-wrong-variable`, `nested-comment-marker`, plus `nil-test-does-not-leave`. Each finding names the rule and the line; none has an automatic fix.",
+    "when": "Turn them on when a review or a bug hunt keeps ending at a line that looked harmless: a raise with an empty message, a dictionary that loses an entry, a `Replace` whose old and new text are the same, a nil test on the wrong variable.",
+    "example": "```text\ndrag-lint lint Sample2.pas --rule exception-empty-message,duplicate-dictionary-key,replace-without-effect\nSample2.pas:<line>:<col>  [warning] exception-empty-message: Exception is raised without a message: whoever sees or logs it learns nothing. Say what went wrong\nSample2.pas:<line>:<col>  [warning] replace-without-effect: S.Replace replaces 'x' by itself: the result is always the input\nSample2.pas:<line>:<col>  [warning] duplicate-dictionary-key: Key 'a' was already added to Dict on line 15: Add raises an exception here\n```\n\nOne finding per line with the rule id before the message. `exception-empty-message` is on by default; `duplicate-dictionary-key` and `replace-without-effect` are opt-in and run here because `--rule` names them. For the whole project use `drag-lint lint-all --db _D-RAG\\App.sqlite --rule <id>[,<id>]`.",
+    "flags": "`--rule <id>[,<id>]` runs only the named rules (and runs an off-by-default one); --disable id1,id2 mutes rules; --db supplies the index that lint-all needs; --json gives machine-readable findings. `drag-lint lint --rule help` lists every rule id."
+  },
   "wikiPage": "text-and-nil-rules",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.53.0-alpha",
   "summary": "Measures drag-lint resolution against DelphiLSP: samples resolved references and reports the mismatch rate and the rows",
   "intro": "Internal measurement verb: takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree; read-only, needs a .delphilsp.json.",
+  "help": {
+    "what": "`drag-lint verify-index --project <x.dproj> --db <copy.sqlite>` takes a deterministic sample of resolved references from one project index, asks DelphiLSP where each name is declared, and reports how often the two disagree, with the rows. It is read-only and needs a .delphilsp.json.",
+    "when": "It is a measurement for the resolver's maintainers and for anyone judging how far to trust the index on their code; use `--dry-run` to see what would be asked before starting DelphiLSP.",
+    "example": "```text\ndrag-lint verify-index --project drag-lint.dproj --db _D-RAG\\drag-lint.copy.sqlite --sample 5 --seed 1 --dry-run --json\n{\"verb\":\"verify-index\",\"db\":\"...\",\"delphiLsp\":\"\",\"config\":\"\",\"sample\":5,\"seed\":1,\"counts\":{\"match\":0,\"mismatch\":0,\"empty\":0,\"error\":0,\"skipped\":0},\"rate\":0.0,\"rows\":[{\"outcome\":\"sampled\",\"refId\":16554702,\"file\":\"...DRagLint.Report.Health.pas\",\"line\":737,\"col\":10,\"name\":\"Reason\",\"kind\":\"member-access\",\"dl\":{\"qname\":\"DRagLint.Report.Health.THealthPairEnds.Reason\",...},\"lsp\":[],\"detail\":\"\"},...\n```\n\nWith --dry-run it lists the sampled references (each row `outcome: sampled`) and asks DelphiLSP nothing. A real run reports the sample size, the counts (match, mismatch, empty, error, skipped) and each mismatching row; the same seed gives the same sample. The non-dry run was not run here.",
+    "flags": "--sample N and --seed fix the sample; --delphi-lsp-config names the .delphilsp.json; --delphi-lsp and --delphi-lsp-bits locate the server; --timeout-ms and --warmup-ms bound the waits; --dry-run lists the sample and starts nothing; --trace writes a log; --json prints the result."
+  },
   "wikiPage": "verify-index",
   "surfaces": [
     {
@@ -72,9 +78,9 @@
   ],
   "notes": "internal: 1.53.0 slice of LSP1-VERIFY; read-only; needs a .delphilsp.json (RAD Studio writes it when the project is opened).",
   "verified": {
-    "date": "2026-11-23",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.53.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "a1102cd17b96b78462236b8c99254e3274ce09eb080a37fc30a51c93e8125457"
   }
 }

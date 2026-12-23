@@ -7,6 +7,12 @@
   "since": "0.96.0-alpha",
   "summary": "Opens the call graph rooted at the symbol represented by a Structure-tree node",
   "intro": "Read this when you are looking at a symbol in the Structure outline and want to see who calls it or what it calls: right-click the node to open the call graph rooted there.",
+  "help": {
+    "what": "Show in Call Graph is an item on the right-click menu of the Structure form tree: it opens the call graph rooted at the symbol of the clicked node, as `drag-lint reverse-calltree --qname <X>` would compute it. The graph tab shows who calls the symbol and what it calls.",
+    "when": "Use it when you are looking at a symbol in the Structure outline (drag-lint > Show Structure) and want to see who calls it or what it calls without typing its name anywhere.",
+    "example": "Open drag-lint > Show Structure, right-click a routine node and choose Show in Call Graph. The call graph opens with that routine as its root. The command-line twin is `drag-lint reverse-calltree --qname DRagLint.CLI.Common.OpenReadOnlyStore --depth 2 --db src\\cli\\_D-RAG\\drag-lint.sqlite`, which prints the callers as an indented list.",
+    "flags": "The call graph is the output of `reverse-calltree`: `--qname <X>`, `--direction callers|callees`, `--depth N`, `--calls-only`, `--format text|json|dot|mermaid`, `--db PATH`."
+  },
   "wikiPage": "Show-in-Call-Graph",
   "surfaces": [
     {
@@ -56,9 +62,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "524316cccf3f80b97cc8a8ec6394b1d8d814031aa923fb27fb16505f818b41d8"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.2.2-alpha",
   "summary": "Self-test for the doc-facts renderer, driven by test runners",
   "intro": "Maintenance self-test for the doc-facts renderer, run by test runners. You will not need it for normal work.",
+  "help": {
+    "what": "`drag-lint doc-facts-selftest --db PATH` runs the engine's self-test of the doc-facts renderer, the code that writes the `drag-lint:auto` facts block into doc comments, against an index and prints pass or fail. It is driven by test runners.",
+    "when": "You do not need it for normal work. A maintainer or a test run calls it after a change to the doc-facts renderer, to confirm that the facts still come out the same.",
+    "example": "```text\ndrag-lint doc-facts-selftest --db <db>\n```\n\nis an internal check (it is not in `--help`): it looks up a fixture routine (ComputeTotal from fixtures\\docp2store\\p2store.pas) that must already be in the index, so on an ordinary project index it exits 1 with `FAIL: doc-facts-selftest: symbol not found: ComputeTotal`. Run it against the index of the engine's own fixture folder.",
+    "flags": "`--db PATH` is required: the index whose symbols supply the facts the renderer is run against."
+  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {
@@ -30,9 +36,9 @@
   ],
   "notes": "internal: self-test for the doc-facts renderer; driven by runners under tests\\.; seed: group guessed; seed: since unknown",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "f972cd161d5f8941eb68cd16d089453d4ca6a1b04cde9196635d0bab9b70cd3c"
   }
 }

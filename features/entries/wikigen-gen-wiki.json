@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Writes one Markdown page per repository table with a section per field: caption, type, kind, descriptions and where the project index shows, edits and uses it",
   "intro": "Read this to produce a browsable wiki of the field repository. repo gen-wiki writes one page per table (or one per field with --per-field) and a second run with no change writes nothing; pages of tables that left the repository are listed as stale, never deleted.",
+  "help": {
+    "what": "`drag-lint repo gen-wiki --project <x.dproj> --output <dir>` writes one Markdown page per field-repository table, with a section per field: caption, type, kind, descriptions and where the project index shows, edits and uses it. A second run with no change writes nothing; pages of tables that left the repository are listed as stale and never deleted.",
+    "when": "Use it to give a team a browsable reference of the database fields and their uses, for example to publish next to the project's other documentation.",
+    "example": "```text\ndrag-lint repo gen-wiki --project App.dproj --output docs\\fields --per-field --db _D-RAG\\App.sqlite\n```\n\nwrites one page per field, with the table page becoming an index of its fields; add --dry-run first to list what would be written.",
+    "flags": "--repo or --project names the field repository; --output is the target folder; --per-field writes one page per field; --table limits the tables; --db supplies where-used data from the index; --dry-run writes nothing; --json prints the result."
+  },
   "wikiPage": "repo-gen-wiki",
   "surfaces": [
     {

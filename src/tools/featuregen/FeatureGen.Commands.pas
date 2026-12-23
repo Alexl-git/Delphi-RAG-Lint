@@ -88,7 +88,7 @@ uses
   ;
 
 const
-  VERBS: array[0..9] of string = ('add', 'update', 'find', 'blast-radius', 'move-menu', 'deprecate', 'normalise', 'verify', 'audit', 'review-access');
+  VERBS: array[0..10] of string = ('add', 'update', 'find', 'blast-radius', 'move-menu', 'deprecate', 'normalise', 'verify', 'audit', 'review-access', 'shots');
   SURFACE_TYPES: array[0..10] of string = ('cli', 'ide-menu', 'ide-context', 'ide-about', 'tool-window', 'shortcut', 'lsp',
     'mcp', 'script', 'exe', 'workflow');
   ASCII_MAX = 127;
@@ -222,6 +222,8 @@ begin
   pOut('  add --id <id> --title <t> --group <g> --owner <TEAM> --summary <s> --wiki-page <page> --surface "<spec> ;; <spec>"');
   pOut('      [--intro <i>] [--status shipped|experimental|planned|deprecated|internal] [--since <ver>]');
   pOut('      [--audience human|agent|both] [--requires a,b] [--aliases a,b] [--related id,id] [--notes <n>]');
+  pOut('      --help-what <t> --help-when <t> --help-example <t> [--help-flags <t>]   (verbose help, required: what it does naming');
+  pOut('      the command / when to use it / a worked example / the flags that matter; {{shot:n}} places screenshot n)');
   pOut('      [--home-order <n>] [--by <who>] [--new-group --group-title <t> --group-summary <s>]');
   pOut('      [--new-team --team-title <t> --team-summary <s>] [--repo <dir>] [--json]');
   pOut('      surface specs: cli:<verb>[/<sub>][|<example>]  ide-menu:<drag-lint > A > B>  ide-context:<host>|<caption>');
@@ -239,6 +241,8 @@ begin
   pOut('      no-flags, no-steps, no-questions, no-access, stale-verified, surface-changed, no-wiki-page; exit 0 always)');
   pOut('  review-access --id <id>[,<id>...] --access cli-only|repo-tooling|standalone-app --by <who> [--repo <dir>] [--json]');
   pOut('      (records that an entry with no IDE surface was reviewed: sets access and accessReviewed {date, by}; clears the no-access audit gap)');
+  pOut('  shots [--missing] [--repo <dir>] [--json]   (one "id<TAB>n<TAB>state<TAB>file" line per screenshot: present, missing (declared in');
+  pOut('      shots[], no features\shots\FEATURE_<id>_SHOT<n>.png|svg|jpg) or undeclared (a file no entry lists); --missing: missing only; exit 0 always)');
 end;
 
 { ---- small helpers ---- }
@@ -707,6 +711,8 @@ var
   lCtx: TCheckContext;
   lEntry, lLv: TJSONObject;
   lSurfaces: TJSONArray;
+  lHelp: TJSONObject;
+  lK: string;
   lProblems: TArray<string>;
   lBy: string;
   lHome: Integer;
@@ -784,6 +790,14 @@ begin
       PutStr('since', pArgs.Get('since'));
       PutStr('summary', pArgs.Get('summary'));
       PutStr('intro', pArgs.Get('intro'));
+      if pArgs.Has('help-what') or pArgs.Has('help-when') or pArgs.Has('help-example') or pArgs.Has('help-flags') then
+      begin
+        lHelp := TJSONObject.Create;
+        lEntry.AddPair('help', lHelp);
+        for lK in ['what', 'when', 'example', 'flags'] do
+          if pArgs.Get('help-' + lK) <> '' then
+            lHelp.AddPair(lK, pArgs.Get('help-' + lK));
+      end;
       PutStr('wikiPage', pArgs.Get('wiki-page'));
       PutStr('audience', pArgs.Get('audience'));
       PutStr('notes', pArgs.Get('notes'));
@@ -1726,6 +1740,78 @@ begin
   end;
 end;
 
+{ ---- shots (FEATHELP24) ---- }
+
+function DoShots(const pArgs: TCmdArgs; const pRepo: string; pJson: Boolean; const pOut: TCmdOut): Integer;
+var
+  lReg: TRegistry;
+  lE: TFeatureEntry;
+  lShot: TShot;
+  lRows, lDeclared: TList<string>;
+  lFile, lF: string;
+  lMissingOnly: Boolean;
+  lSb: TStringBuilder;
+  i: Integer;
+  lParts: TArray<string>;
+
+  procedure Row(const pId: string; pN: Integer; const pState, pFile: string);
+  begin
+    if lMissingOnly and (pState <> 'missing') then
+      Exit;
+    lRows.Add(pId + #9 + IntToStr(pN) + #9 + pState + #9 + pFile);
+  end;
+
+begin
+  lMissingOnly := pArgs.Switch('missing');
+  lReg := TRegistry.Create;
+  lRows := TList<string>.Create;
+  lDeclared := TList<string>.Create;
+  try
+    lReg.Load(pRepo);
+    for lE in lReg.Entries do
+      for lShot in lE.Shots do
+      begin
+        lFile := FindShotFile(pRepo, lE.Id, lShot.N);
+        lDeclared.Add(LowerCase(ShotStem(lE.Id, lShot.N)));
+        if lFile = '' then
+          Row(lE.Id, lShot.N, 'missing', ShotStem(lE.Id, lShot.N) + '.png')
+        else
+          Row(lE.Id, lShot.N, 'present', lFile);
+      end;
+    if TDirectory.Exists(TPath.Combine(pRepo, SHOTS_DIR)) then
+      for lF in TDirectory.GetFiles(TPath.Combine(pRepo, SHOTS_DIR)) do
+        if not lDeclared.Contains(LowerCase(TPath.GetFileNameWithoutExtension(lF))) then
+          Row('', 0, 'undeclared', TPath.GetFileName(lF));
+    if pJson then
+    begin
+      lSb := TStringBuilder.Create;
+      try
+        lSb.Append('[');
+        for i := 0 to lRows.Count - 1 do
+        begin
+          lParts := lRows[i].Split([#9]);
+          if i > 0 then
+            lSb.Append(',');
+          lSb.Append('{"id":').Append(JsonStr(lParts[0])).Append(',"n":').Append(lParts[1])
+            .Append(',"state":').Append(JsonStr(lParts[2])).Append(',"file":').Append(JsonStr(lParts[3])).Append('}');
+        end;
+        lSb.Append(']');
+        pOut(lSb.ToString);
+      finally
+        lSb.Free;
+      end;
+    end
+    else
+      for lF in lRows do
+        pOut(lF);
+  finally
+    lDeclared.Free;
+    lRows.Free;
+    lReg.Free;
+  end;
+  Result := 0;
+end;
+
 { ---- dispatch ---- }
 
 function ValuedFlags(const pVerb: string): TArray<string>;
@@ -1733,7 +1819,7 @@ begin
   if pVerb = 'add' then
     Result := ['id', 'title', 'group', 'owner', 'status', 'since', 'summary', 'intro', 'wiki-page', 'surface', 'audience',
       'requires', 'aliases', 'related', 'notes', 'home-order', 'by', 'group-title', 'group-summary', 'team-title',
-      'team-summary', 'repo']
+      'team-summary', 'repo', 'help-what', 'help-when', 'help-example', 'help-flags']
   else if pVerb = 'update' then
     Result := ['id', 'set', 'repo']
   else if pVerb = 'find' then
@@ -1762,6 +1848,8 @@ begin
     Result := ['include-children', 'json']
   else if pVerb = 'move-menu' then
     Result := ['what-if', 'json']
+  else if pVerb = 'shots' then
+    Result := ['missing', 'json']
   else
     Result := ['json'];
 end;
@@ -1813,6 +1901,8 @@ begin
         Exit(DoBlastRadius(lArgs, lRepo, lJson, pOut))
       else if pVerb = 'move-menu' then
         Exit(DoMoveMenu(lArgs, lRepo, lJson, pOut))
+      else if pVerb = 'shots' then
+        Exit(DoShots(lArgs, lRepo, lJson, pOut))
       else
         Exit(DoNormalise(lArgs, lRepo, lJson, pOut));
       Result := 0;

@@ -7,6 +7,11 @@
   "since": "0.43.0-alpha",
   "summary": "This page documents the \"View > Tool Windows > drag-lint Graph\" menu entry -- the drag-lint graph viewer",
   "intro": "Read this when you want the call/reference graph viewer from RAD Studio standard Tool Windows menu. It opens the same window as drag-lint Graph (dockable), served by the IDE plugin, and needs drag_lint_graph.exe deployed beside the plugin.",
+  "help": {
+    "what": "`View > Tool Windows > drag-lint Graph` opens the drag-lint graph viewer from RAD Studio's standard Tool Windows menu. It is the same window as `drag-lint > drag-lint Graph (dockable)`, served by the IDE plugin, and it needs `drag_lint_graph.exe` deployed beside the plugin.",
+    "when": "Use it when you prefer the standard Tool Windows menu over the drag-lint menu, or have a layout that opens windows from there. If the item is missing, the plugin is not loaded or the graph viewer is not deployed.",
+    "example": "Choose View > Tool Windows > drag-lint Graph: the graph window opens for the active project and shows the call and reference graph of the symbol under the caret."
+  },
   "wikiPage": "drag-lint-Graph",
   "surfaces": [
     {
@@ -23,9 +28,9 @@
     }
   ],
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "fe2ecaa02235194b48e14031ea7aacf721c7f6eb777d61f4762d39560fe8e749"
   }
 }

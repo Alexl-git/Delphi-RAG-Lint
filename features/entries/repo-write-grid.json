@@ -7,6 +7,12 @@
   "since": "1.60.0-alpha",
   "summary": "Adds the columns a cxGrid view, an FDGridProvider TFDGPGridTableView or a TDBGrid lacks for the fields of a repository table; add only, dry run by default",
   "intro": "Read this when a grid of a form should show the fields of its table. `drag-lint repo write-grid --dfm <form.dfm> --to <view> --repo <file>` prints the columns it would add after the existing ones; --apply or --select writes them with a backup. No existing column is changed or deleted. Unbound entries get their handlers (1.69: in volatile regions a later run rewrites); a TDBGrid gets Columns items; banded and layout views get bands / groups (schema 7+). An FDGridProvider TFDGPGridTableView (1.63) gets TFDGPGridColumn items, its table from DescribeKey TABLE= and provider-dialect handler macros.",
+  "help": {
+    "what": "`drag-lint repo write-grid --dfm <form.dfm> --to <view>` adds to a TcxGridDBTableView, TcxGridDBBandedTableView, TcxGridDBLayoutView, FDGridProvider TFDGPGridTableView or TDBGrid a column for each data, calculated, internal-calculated, aggregate or lookup field of the repository table that the grid lacks, after the existing ones. No existing column is changed or deleted. Unbound entries get their handlers; a TDBGrid gets Columns items.",
+    "when": "Use it when a grid of a form should show the fields of its table and you would otherwise add each column by hand.",
+    "example": "```text\ndrag-lint repo write-grid --dfm OrderForm.dfm --to tvArchive --table ORDERS --repo plan.dlrepo\n# plan 375d9d5406a81810\nwrite-grid ORDERS -> tvArchive (TcxGridDBTableView) in OrderForm.dfm: 0 changes, 0 blocked\nNOTE: the repository has no field or entry of table ORDERS\n```\n\nprints the columns it would add (none here: the empty repository holds no ORDERS fields); repeat with `--apply` to write them with a backup.",
+    "flags": "`--to <view>`; `--table <TABLE>`; `--columns <names>` limits the fields; `--unit <file.pas>`; `--repo <file>` or `--project <project file>`; `--apply`, `--select <id file>` or `--dry-run`; `--json`."
+  },
   "wikiPage": "repo-write-grid",
   "surfaces": [
     {

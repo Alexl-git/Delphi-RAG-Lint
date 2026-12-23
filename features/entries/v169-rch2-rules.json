@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "setlength-uninitialized-read and thread-writes-global-unlocked: two OFF rules that read declared types and TThread ancestry from the index (need --db)",
   "intro": "Read this to switch on the lint pair new in version 1.69: a local string read right after SetLength left its new characters uninitialised, and a unit variable written by thread code with no lock.",
+  "help": {
+    "what": "Two opt-in `drag-lint lint` rules that read declared types and TThread ancestry from the index: `setlength-uninitialized-read` (a local string read right after SetLength, so its new characters are uninitialised, CWE-908) and `thread-writes-global-unlocked` (a unit variable written by thread code with no lock, CWE-362).",
+    "when": "Use them for the bugs that appear only now and then: a buffer whose tail is garbage, or a global counter two threads write.",
+    "example": "```text\ndrag-lint lint Buffer.pas --db _D-RAG\\App.sqlite --enable setlength-uninitialized-read --rule setlength-uninitialized-read\ndrag-lint lint Worker.pas --db _D-RAG\\App.sqlite --enable thread-writes-global-unlocked --rule thread-writes-global-unlocked\n```\n\nEach reports the line of the read or the write.",
+    "flags": "--db is required; --enable switches the rule on; --rule limits the run; --json for tools."
+  },
   "wikiPage": "v169-rch2-rules",
   "surfaces": [
     {
@@ -151,9 +157,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "dd298824c237a1a47ee71e75d1fd59b7abdd2766a436a27080ddd5dfb05bc845"
   }
 }

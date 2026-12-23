@@ -7,6 +7,12 @@
   "since": "0.40.5-alpha",
   "summary": "Connects to a Firebird database and captures a snapshot into a sqlite index",
   "intro": "Read this when you want a drag-lint index of a Firebird database itself. fb-snapshot connects with a FireDAC-style connection string and captures a snapshot into the sqlite file named by --db. Command line only.",
+  "help": {
+    "what": "`drag-lint fb-snapshot --connection \"...\" --db <sql.sqlite>` connects to a Firebird database with a FireDAC-style connection string and captures its schema  into the sqlite file named by --db, so the other verbs can read the database without a live connection.",
+    "when": "Use it when you want an index of the database itself, for example to join code facts to tables, and the database is reachable from this machine. It is command line only.",
+    "example": "```text\ndrag-lint fb-snapshot --connection \"Database=C:\\Data\\ORDERS.FDB;User=SYSDBA;Password=masterkey;DriverID=FB\" --db _D-RAG\\orders-sql.sqlite\n```\n\nwrites orders-sql.sqlite.",
+    "flags": "--connection takes the FireDAC connection string (Database, User, Password, DriverID=FB); --db names the sqlite file the snapshot is written to."
+  },
   "wikiPage": "fb-snapshot",
   "surfaces": [
     {

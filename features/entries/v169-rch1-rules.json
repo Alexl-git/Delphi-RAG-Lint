@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "implicit-ansi-string-conversion and inconsistent-lock-protection: two OFF rules that read declared types from the index (need --db)",
   "intro": "Read this to switch on the lint pair new in version 1.69: a string variable silently converted to an ANSI string type, and a field written under a lock in one method but without it in another.",
+  "help": {
+    "what": "Two opt-in `drag-lint lint` rules that read declared types from the index: `implicit-ansi-string-conversion` (a string variable silently converted to an ANSI string type, CWE-176) and `inconsistent-lock-protection` (a field written under a lock in one method but without it in another, CWE-362 and CWE-667).",
+    "when": "Use the first when you port to Unicode or exchange text with legacy code and want to see the lossy conversions; use the second when a field is guarded in some places and not others.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable inconsistent-lock-protection --rule inconsistent-lock-protection\nsrc\\lsp\\DRagLint.LSP.Proxy.Merge.pas:<line>:3  [warning] inconsistent-lock-protection: Field FPublishPending is written under a lock in TProxyMergeEngine.MergeDiagnostics but without one here, in TProxyMergeEngine.FinishServerFrame: another thread can see a half-done update or lose this write; ...\n```\n\nEach finding names the field, the routine where it is written under a lock and the place it is used unprotected (2 on DL's own source). `implicit-ansi-string-conversion` is the other opt-in rule of this entry; the same single-unit form is `drag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable inconsistent-lock-protection --rule inconsistent-lock-protection`.",
+    "flags": "--db is required; --enable switches the rule on; --rule limits the run; --json for tools."
+  },
   "wikiPage": "v169-rch1-rules",
   "surfaces": [
     {
@@ -151,9 +157,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "dd298824c237a1a47ee71e75d1fd59b7abdd2766a436a27080ddd5dfb05bc845"
   }
 }

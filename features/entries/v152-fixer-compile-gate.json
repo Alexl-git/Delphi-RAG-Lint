@@ -7,6 +7,12 @@
   "since": "1.52.0-alpha",
   "summary": "extract-method / create-enum-helper --apply build before and after the write; no project = REFUSED; 1.66: build 2 must prove every rewritten unit compiled",
   "intro": "Read this when extract-method or create-enum-helper refuses with REFUSED (no-project) or (dirty-baseline), or when you want to know which project they build. Since 1.52 --apply goes through the compile gate without --project: the project is --project, else the project a DB at `<dir>\\_D-RAG\\<base>.sqlite` belongs to, else the nearest .dproj (walking up from the unit's folder) whose .dproj / .dpr names the unit. A project that does not build is refused; a fix that breaks the build is rolled back. No project = refused (exit 2).",
+  "help": {
+    "what": "`drag-lint extract-method --apply` and `drag-lint create-enum-helper --apply` build the project before and after they write, so a refactoring that does not compile is refused or rolled back. The project is `--project`, else the one a database at `<dir>\\_D-RAG\\<base>.sqlite` belongs to, else the nearest .dproj above the unit that names it; with no project the run is REFUSED, and so is a baseline that does not build (dirty-baseline).",
+    "when": "Read it when extract-method or create-enum-helper stops with REFUSED (no-project) or (dirty-baseline), or when you want to know which project they build.",
+    "example": "```text\ndrag-lint extract-method --in src\\cli\\DRagLint.CLI.Export.pas --from-line 521 --to-line 522 --name AddHeader --db _D-RAG\\App.sqlite\nFile: C:\\Projects\\Delphi-RAG-lint\\src\\cli\\DRagLint.CLI.Export.pas\n  insert after line 520:             AddHeader(Sb);\n  delete lines 521..522\n  insert after line 412: procedure AddHeader(Sb: TStringBuilder);\n  ...\nDry run: extract \"AddHeader\". Pass --apply to write.\ndrag-lint extract-method --in src\\Orders.pas --from-line 120 --to-line 140 --name CalcTotal --apply\n```\n\nWithout --apply the run is the plan above (a selection that is not whole statements prints `REFUSED: selection must be whole statements`). With --apply it first prints `extract-method: note: --apply writes through the compile gate of App.dproj (the project that names Orders.pas; --no-compile-gate writes unbuilt)`, builds before and after, and keeps the edit only if both builds pass. The --apply line and its note were not run here (the note text is the format string in the code).",
+    "flags": "--apply writes (without it the run is a plan); --project names the project to build when it cannot be found; --no-compile-gate writes without building, which is unsafe and says so in the output."
+  },
   "wikiPage": "fixer-compile-gate",
   "surfaces": [
     {
@@ -67,9 +73,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-04",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "1.65.0-alpha",
-    "surfaceHash": "4f51eadcd753e26025358ac5954316b01c93f967766ae55d5aaa18b36642b29d"
+    "build": "2.3.0",
+    "surfaceHash": "c56ba86846db9fe2e4d22015c383f822e03731a1b885197e6deee12f25a8025d"
   }
 }

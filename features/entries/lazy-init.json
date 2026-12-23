@@ -7,6 +7,12 @@
   "since": "1.50.0-alpha",
   "summary": "Names what an initialization section does; --apply moves its body verbatim into a run-once routine, through a scratch build and the compile gate",
   "intro": "Read this when the heavy-initialization rule reports a unit and you want the work out of the section. This first phase changes no behaviour: the plan shows which statement is heavy and which global could go lazy, and --apply only extracts the body, so that moving the call later is a one-line change.",
+  "help": {
+    "what": "`drag-lint lazy-init --unit <name> --plan --db <db>` names what a unit's initialization section does, marks the heavy statements and the globals that could go lazy. `--apply --project <X.dproj>` extracts the body verbatim into a run-once routine through a scratch build and the compile gate. This first phase changes no behaviour. IDE: drag-lint > Refactor > Lazy Initialization....",
+    "when": "Use it when the heavy-initialization rule reports a unit and you want the work out of the section.",
+    "example": "```text\ndrag-lint lazy-init --unit DRagLint.Core.ControlChannel --plan --db _D-RAG\\drag-lint.sqlite\nlazy-init: ...\\src\\core\\DRagLint.Core.ControlChannel.pas  DRagLint.Core.ControlChannel: 2 statement(s), not reported heavy, routine EnsureDRa...\n  light line 2065  GBeatLock:= TCriticalSection.Create;\n  global GBeatLock (implementation section): 15 reader(s) in the unit, 0 elsewhere, lazy_candidate=true\n```\n\nRun on the DL source (2.3.0), lines cut. `--apply --project <X.dproj>` writes the plan (not run).",
+    "flags": "--unit `<name>` or --all picks the units; --plan, --preview-json or --apply choose dry run, edit-set JSON or write; --name `<routine>` names the new routine; --defer also makes the globals lazy; --project, --platform, --rsvars and --build-timeout drive the compile gate and --no-compile skips it; --no-backup skips the .bak copies."
+  },
   "wikiPage": "lazy-init",
   "surfaces": [
     {

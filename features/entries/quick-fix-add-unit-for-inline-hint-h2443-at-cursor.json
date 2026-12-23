@@ -7,6 +7,11 @@
   "since": "1.2.0-alpha",
   "summary": "The same idea as the undeclared-identifier quick-fix, but for compiler hint H2443 -- an inline routine whose declaring unit is not in scope",
   "intro": "Read this when the compiler raises hint H2443 because an inline routine comes from a unit that is not in scope. With the caret on the flagged line, this adds the missing unit to the implementation uses clause; the H2443 finding must already be cached by a compile-check run.",
+  "help": {
+    "what": "The IDE command drag-lint > Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor handles the compiler hint H2443, \"inline function has not been expanded because its unit is not in scope\". With the caret on the call, it finds the unit that declares the inline routine and adds that unit to the uses clause of the current unit.",
+    "when": "Use it when the compiler lists H2443 for a call you want inlined and you do not know which unit the routine lives in; it is the same idea as the undeclared-identifier quick-fix, applied to a hint instead of an error.",
+    "example": "Put the caret on the call named in the H2443 message, open the drag-lint menu and choose Uses & Dependencies > Quick-Fix: Add Unit for Inline Hint (H2443) at Cursor. The declaring unit is added to the uses clause of the current unit."
+  },
   "wikiPage": "Quick-Fix-Add-Unit-for-Inline-Hint-H2443-at-Cursor",
   "surfaces": [
     {
@@ -28,9 +33,9 @@
   ],
   "notes": "seed: since unknown",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "ec8ce5d07f5b0068cd8006d0a3f575cb609245d2c8d27b3ef41a541424d45595"
   }
 }

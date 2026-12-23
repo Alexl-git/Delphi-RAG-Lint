@@ -7,6 +7,11 @@
   "since": "1.20.1-alpha",
   "summary": "Ask a chart question, open the answer, read a round-trip trace, jump to RAD Studio",
   "intro": "Read this when you first ask a chart question: how to ask one from drag-lint > Reports or with drag-lint ask, where the answer lands, how to read a round-trip trace (zoom, pan and the amber unresolved steps), and the one-time draglint:// registration that makes a chart row open its line in RAD Studio. Needs a fresh project index, and Graphviz for the pictures (the installer brings it). The viewer opens fitted to the width and scrolls down (Fit whole: key 0); labels stay readable, wide fan-outs are staggered.",
+  "help": {
+    "what": "Charts are asked from `drag-lint > Reports` or with `drag-lint ask`; the answer opens as a chart bundle in the viewer, and a round-trip trace shows the path with zoom, pan and amber steps for calls the resolver could not follow. The page docs\\wiki\\Charts-and-the-IDE.md explains where the bundle lands, how to read a trace and the one-time `draglint://` registration that lets a click in the chart jump back to the line in RAD Studio.",
+    "when": "Use it the first time you ask a chart question, or when a click in a chart does not jump to the editor: the registration step is the usual missing piece. It also explains why an amber step is not an error but a call the index could not pin down.",
+    "example": "Choose drag-lint > Reports and pick a question while the caret is on `TOrder.Post`; the chart opens. Click a node: with the `draglint://` handler registered the editor jumps to that declaration. Scroll to zoom, drag to pan; an amber arrow means the target is unresolved, and `drag-lint ambiguous-calls --qname Orders.TOrder.Post --db <db>` lists why."
+  },
   "wikiPage": "Charts-and-the-IDE",
   "surfaces": [
     {
@@ -41,9 +46,9 @@
     "build": "1.26.1-alpha"
   },
   "verified": {
-    "date": "2026-11-29",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.59.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "664eca395a70f798e284bd2243de9400021810653438802d51be9ae24fc5497c"
   },
   "homeOrder": 45

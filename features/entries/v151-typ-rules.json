@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Five rules: unrelated class casts, Self as interface during construction, nil-unsafe destructors, Free without nil, unclear field ownership",
   "intro": "Read this to see what each typing and ownership rule reports, which ship ON, what keeps them silent and which carry a risky autofix.",
+  "help": {
+    "what": "`drag-lint lint` rules for typing and ownership: `unrelated-class-cast`, `self-as-interface-in-constructor`, `destructor-not-nil-safe`, `field-free-without-nil`, `field-created-not-freed`, and the opt-in `field-ownership-unclear` and `unsafe-typecast-without-is`. Some have an autofix that changes code, so it is opt-in.",
+    "when": "Use them when you hunt access violations at shutdown or in destructors, or review code with hard casts: a cast between unrelated classes, a field freed but not set to nil, a field created in the constructor and never freed.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule unrelated-class-cast,destructor-not-nil-safe\nsrc\\lsp\\DRagLint.LSP.Proxy.Merge.pas:<line>:<col>  [warning] destructor-not-nil-safe: FJobReady is created after a call that can raise, so when a constructor raises it is still nil while the destructor runs -- FJobReady.SetEvent then raises an access violation that hides the first exce...\n```\n\nlists each `T(x)` cast where the class of `x` and `T` are on different branches of the hierarchy, and each destructor that dereferences a field that may be nil.",
+    "flags": "--db names the index (class hierarchy comes from it); --rule picks rules; --enable adds an opt-in rule; --fix with --apply runs the fixer of rules that have one; --json for tools."
+  },
   "wikiPage": "typing-and-ownership-rules",
   "surfaces": [
     {
@@ -169,9 +175,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "0dcaeaccd39096258804a5d72c186f126cbb580979cb772a095d49c04a3fa7e9"
+    "build": "2.3.0",
+    "surfaceHash": "5cb12257b5aa9dcc229e60c378b9f545bc90b4524a816b4b8de44f24d0fc154b"
   }
 }

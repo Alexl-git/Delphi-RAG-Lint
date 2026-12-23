@@ -7,6 +7,12 @@
   "since": "0.98.0-alpha",
   "summary": "The same reverse call tree, rendered into the IDE's Messages window so each line navigates to the caller",
   "intro": "Read this when you want to click through the callers of a symbol instead of reading a flat report: the IDE shows the reverse call tree in the Messages window, and each line jumps to the caller.",
+  "help": {
+    "what": "The IDE command drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... renders the tree of callers of the symbol under the caret into the IDE Messages window, one line per caller, so that clicking a line jumps to that caller. The same tree comes from the command line as `drag-lint reverse-calltree --qname <X>`.",
+    "when": "Use it when you want to walk the callers of a routine by clicking, instead of reading a flat report or a graph picture.",
+    "example": "Put the caret on a routine name, choose drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)..., pick the depth and look at the Messages window: each caller is a line you can click. The command-line twin is `drag-lint reverse-calltree --qname DRagLint.CLI.Common.OpenReadOnlyStore --depth 3 --db src\\cli\\_D-RAG\\drag-lint.sqlite`, which prints the same callers as an indented list.",
+    "flags": "`--qname <X>` the routine; `--depth N` how many levels; `--direction callers|callees`; `--calls-only` hides the non-call edges; `--format text|json|dot|mermaid`; `--output F`; `--render <folder>` draws a picture; `--db PATH` is repeatable."
+  },
   "wikiPage": "Reverse-Call-Tree-clickable-Messages-window",
   "surfaces": [
     {
@@ -60,9 +66,9 @@
   ],
   "notes": "No menu item of its own since 2026-09-07: drag-lint > Uses & Dependencies > Reverse Call Tree (who calls this, N-deep)... asks where to render, and Yes picks the Messages window",
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
+    "build": "2.3.0",
     "surfaceHash": "61e790e8e0abbfad1052e78483ea0d958756d86f6309726878254cfdbf32faef"
   }
 }

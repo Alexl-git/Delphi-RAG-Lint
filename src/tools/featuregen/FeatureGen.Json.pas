@@ -52,7 +52,7 @@ uses
   ;
 
 type
-  TCtx = (cxPlain, cxEntry, cxSurface, cxExample, cxLastVerified, cxFlag, cxQuestion, cxVerified);
+  TCtx = (cxPlain, cxEntry, cxSurface, cxExample, cxLastVerified, cxFlag, cxQuestion, cxVerified, cxHelp, cxShot);
 
 function ReadJsonFile(const pPath: string): TJSONValue;
 begin
@@ -289,6 +289,8 @@ begin
       cxFlag: lOrder := ['name', 'arg', 'summary', 'default'];
       cxQuestion: lOrder := ['ask', 'command'];
       cxVerified: lOrder := ['date', 'by', 'build', 'surfaceHash'];
+      cxHelp: lOrder := ['what', 'when', 'example', 'flags', 'more'];
+      cxShot: lOrder := ['n', 'caption', 'alt'];
     else
       lOrder := nil;
     end;
@@ -316,7 +318,7 @@ begin
       begin
         if (pCtx = cxEntry) and (lKeys[i] <> 'surfaces') and IsEmptyValue(lV) then
           lKeys.Delete(i)
-        else if (pCtx in [cxSurface, cxExample, cxLastVerified, cxFlag, cxQuestion, cxVerified]) and (lV is TJSONNull) and (i < Length(lOrder)) then
+        else if (pCtx in [cxSurface, cxExample, cxLastVerified, cxFlag, cxQuestion, cxVerified, cxHelp, cxShot]) and (lV is TJSONNull) and (i < Length(lOrder)) then
           lKeys.Delete(i);
       end;
     if lKeys.Count = 0 then
@@ -349,6 +351,10 @@ begin
           AppendObject(pSb, TJSONObject(lV), pLevel + 1, cxVerified, nil)
         else if (lName = 'questions') and (lV is TJSONArray) then
           AppendArray(pSb, ArrayItems(TJSONArray(lV)), pLevel + 1, cxQuestion)
+        else if (lName = 'help') and (lV is TJSONObject) then
+          AppendObject(pSb, TJSONObject(lV), pLevel + 1, cxHelp, nil)
+        else if (lName = 'shots') and (lV is TJSONArray) then
+          AppendArray(pSb, ArrayItems(TJSONArray(lV)), pLevel + 1, cxShot)
         else
           AppendValue(pSb, lV, pLevel + 1, cxPlain, nil);
       end

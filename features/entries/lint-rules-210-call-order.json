@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Late GetLastError, wrong HRESULT tests, evaluation order, getters that build new objects, and three more",
   "intro": "Read this when a 2.1 lint run reports one of these seven rule ids: what each one proves, an example, how to repair it, and what it leaves alone.",
+  "help": {
+    "what": "`drag-lint lint` runs seven rules added in 2.1: getlasterror-after-other-call, hresult-tested-wrongly, evaluation-order-dependence, new-object-read-and-dropped, recursive-delete-of-root-folder, regex-created-in-loop and not-implemented-stub. All are ON by default. Each reports what it proves, and the wiki page gives an example, the repair and what the rule leaves alone.",
+    "when": "Read it when a 2.1 lint run reports one of these ids, for instance a GetLastError read after an unrelated call, a function result tested as a boolean when it is an HRESULT, or a getter that builds a new object each time it is read.",
+    "example": "```text\ndrag-lint lint FxErr.pas --rule getlasterror-after-other-call\nFxErr.pas  [warning] getlasterror-after-other-call: GetLastError here may report the error of OutputDebugS...\n1 finding(s)\n```\n\nRun on a scratch unit that calls CreateFile, then OutputDebugString, then GetLastError (message cut). The finding sits on the GetLastError call. The rule is on by default.",
+    "flags": "--rule `<id>` runs only that rule (naming an OFF-by-default rule opts it in; --rule help lists the ids) and --disable id1,id2 turns rules off; --rules-dir `<dir>` reads another rules folder; --library-db `<lib.sqlite>` gives the platform library; --profile `<name>` and --target-compiler `<ver|auto>` pick a profile and a Delphi version; --json and --labels shape the output; --no-preprocess skips conditional compilation."
+  },
   "wikiPage": "lint-rules-210",
   "surfaces": [
     {
@@ -461,9 +467,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "5f836060073b36f63a1f247f9a1b972df80ff5626b2ec5d8e4a0339360bb304e"
   }
 }

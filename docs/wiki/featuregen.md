@@ -23,7 +23,7 @@ read the live surface take `--engine <drag-lint.exe>` (default
 |---|---|
 | `build` | write the wiki pages, the README / AI-USAGE blocks, `manifest.json` and `cli-reference.md`; `--site` the website set `WWW\help\dl\` and `site-pages.json` (each `index.json` row: id, title, summary, group, order, since, file, then `menus` = the ide-menu paths, `context` = the ide-context surfaces as `Host > Caption`, `verb` = the first cli verb, `""` when none); `--all` both; `--check` writes nothing and exits 1 when any output would change |
 | `check` | the registry guard: A well-formed, B live -> registry, C registry -> live, D every generated output current, E staleness notes; `--level wellformed` is check A alone. B and C compare the FULL `ide-menu` path with the code-built menu tree the engine's `menu-tree --format json` reads (`src\delphi-plugin\dclDragLintWizard.dproj` + its `_D-RAG` index, kept current by `prepare_battery.ps1`): a moved item fails C (`moved -- now at <path>`), an unregistered item fails B with its full path, submenus / headers / separators are never "unregistered" and an exemption for one of them is reported as redundant; a dynamic caption is a note, never a guess. An engine without `menu-tree` (older than 1.33.0) falls back to the flat caption harvest and the leaf-only comparison; a stale or missing plugin index is a B finding that names the `index` command |
-| `add` | register a feature; an unknown group or team is refused unless `--new-group` / `--new-team` creates it |
+| `add` | register a feature; an unknown group or team is refused unless `--new-group` / `--new-team` creates it; `--help-what` / `--help-when` / `--help-example` (and `--help-flags` when the cli surface lists flags) are required -- see Verbose help and screenshots |
 | `update` | change fields of one entry (`--set "field=value ;; field2=value2"`) |
 | `find`, `blast-radius` | search the registry; list what a menu path, verb, wiki page or group touches |
 | `move-menu` | rename a menu prefix everywhere (use `--what-if` first) |
@@ -33,6 +33,7 @@ read the live surface take `--engine <drag-lint.exe>` (default
 | `audit` | one line per gap: thin entries, stale verification, changed surface; `no-access` = a shipped or experimental entry with no IDE surface (ide-menu, ide-context, ide-about, tool-window) and no `access` review |
 | `review-access` | record that an entry with no IDE surface was reviewed: `--id a,b --access cli-only\|repo-tooling\|standalone-app --by <TEAM>` sets `access` and `accessReviewed {date, by}`; every id is checked before the first write |
 | `verify` | stamp an entry as verified: `--id <id> --by <TEAM>` records date, who, build and a hash of its live surface |
+| `shots` | one `id<TAB>n<TAB>state<TAB>file` line per screenshot: `present`, `missing` (a `shots[]` row with no file) or `undeclared` (a file in `features\shots\` no entry lists); `--missing` lists only the missing ones, `--json` an array; exit 0 always |
 
 Outputs are 7-bit ASCII with CRLF line ends, written only when the bytes differ, with no
 dates in them. A non-ASCII character in a rendered output fails the build and names the
@@ -100,6 +101,45 @@ is repeatable. Only public entries (not `internal` / `planned` / removed) take b
 `FeatureGenTests` pins the claim order, and the frozen fixture
 `src\tools\featuregen\tests\fixtures\help-verb-reference-1.33.0.txt` is checked by Help.FrozenBannerPreserved: every line of it must still appear, in order, in featuregen's own verb-reference render (insertions are allowed; no exe is read).
 
+## Verbose help and screenshots
+
+Owner ruling 2026-12-22 (FEATHELP24). Every shipped, experimental or internal hand entry carries a verbose
+`help` object; the title, summary and intro stay short, `help` is where a reader learns to use the feature.
+
+| field | required | what goes in it |
+|---|---|---|
+| `help.what` | yes, 80+ chars | what the feature does and what comes back, NAMING ITS COMMAND: `drag-lint <verb>`, the full menu path (`drag-lint > About`), the caption, the MCP tool name, the keys, the LSP method, the exe or the script |
+| `help.when` | yes, 40+ chars | the situation that calls for it -- the question a user has when they need it; not the title again |
+| `help.example` | yes, 20+ chars | one worked example: the command line (in a fenced block) or the clicks, and what the answer looks like |
+| `help.flags` | when a cli surface lists flags (and `noFlags` is not set) | the flags that matter in practice and why; the full table is rendered from `surfaces[].flags` anyway |
+| `help.more` | no | further paragraphs, in order |
+
+The texts are markdown (backticks, fenced blocks; no raw HTML, 7-bit ASCII). The checks (`check` A, and `add`
+before it writes) refuse: a missing `help`, a field
+under its minimum, `what` / `when` / `example` repeating the title, summary or intro, `when` repeating `what`,
+missing `flags` where they are due, and a `help` that names none of the entry's commands.
+
+**No backlog.** Every shipped, experimental or internal hand entry carries help; the exemption list that
+let the 449 older entries through (`features\help-backlog.json`) was deleted when HELPEXPAND24 wrote their help.
+A new entry without help fails `check` A.
+
+**Screenshots.** A file per shot, `features\shots\FEATURE_<id>_SHOT<n>.png` (or `.svg`, `.jpg`; that order
+wins), `<id>` exactly as registered, `n` from 1, any count. The folder is git-ignored: shots have no history,
+a retake overwrites the file, and a shot is retaken only when a feature change makes it wrong. In the entry,
+`{{shot:n}}` inside any help text places shot n, and `shots[]` holds one row per shot:
+`{"n": 1, "caption": "...", "alt": "..."}` (both required; caption is printed under the image, alt is the text
+for a reader who cannot see it). A marker without a row, a row no marker places, or a number used twice is a
+check failure. A row whose FILE is missing is never a failure: the website page drops that marker, `check
+--level full` prints a `shots:` note, and `featuregen shots --missing` lists it for the next screenshot run.
+
+**Where they go.** `featuregen build --site` rescans `features\shots\` on every build, so the page of each
+feature shows exactly the shots that exist: it renders the help as the sections What it does / When to use it
+/ Example / Flags that matter (plus the `more` paragraphs), turns each marker into the image and its caption,
+and copies the file to `WWW\help\dl\features\shots\`. README and wiki pages link that website copy
+(`https://www.delphi-rag-lint.com/help/dl/features/shots/<file>`), never the git-ignored local file.
+
+Worked examples: `outline` (cli with flags, one shot), `about-and-status` (IDE window plus `drag-lint info`,
+one shot), `mcp-get-neighbors` (an MCP tool, no shot).
 ## Entries with no IDE surface (`access`)
 
 A shipped or experimental entry that no IDE menu, context menu, About button or tool window reaches must say WHY, so a missing menu is a decision and not an oversight. `featuregen review-access` sets two optional entry fields: `access` (cli-only = a verb only, repo-tooling = a script or gate run from a clone, standalone-app = a separate program with its own UI) and `accessReviewed` {date, by}. `audit` reports `no-access` until one is set. An entry that gets an IDE surface later drops the field.

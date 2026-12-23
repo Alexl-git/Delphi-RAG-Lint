@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Makes static HTML pages from the results team-export stored: trend, new and fixed findings, top rules and units per project",
   "intro": "Read this to see whether a project gets better or worse, and since which revision, without a server. The pages are plain files for a share or any web server. A trend breaks, with the reason, where two revisions were checked differently.",
+  "help": {
+    "what": "`drag-lint team-site --store <store folder> --output <html folder>` makes static HTML pages, offline and without a server or an index, from the bundles that `drag-lint team-export` stored: the project list, and per project and branch the trend by severity, new and fixed findings since the previous revision, top rules and units, size, coverage and all revisions. A trend breaks, with the reason, where two revisions were checked differently.",
+    "when": "Use it to see whether a project gets better or worse, and since which revision, and to publish that on a file share or any web server.",
+    "example": "```text\ndrag-lint team-site --store \\\\share\\dl-store --output \\\\share\\dl-pages\n```\n\nwrites the pages; open `index.html` of the output folder in a browser.",
+    "flags": "`--store <store folder>` is the folder `team-export` wrote to; `--output <html folder>` is where the pages go."
+  },
   "wikiPage": "team-results",
   "surfaces": [
     {

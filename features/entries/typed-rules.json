@@ -7,6 +7,12 @@
   "since": "2.2.0",
   "summary": "Eleven lint rules read DelphiLSP types from the typefacts sidecar where the index cannot type a name; opt-in, silent without a fresh fact",
   "intro": "Read this to see which rules read typefacts, what each fact adds, how to run it, what the typed rules line of lint-all means and how the interface-object-mixing fallback is proven on a small library.",
+  "help": {
+    "what": "Eleven lint rules, among them `schema-type-mismatch`, `schema-precision-loss`, `nullable-read-as-value`, `with-hides-outer-symbol`, `unsafe-typecast-without-is`, `assignment-narrows`, `float-equality-comparison` and `format-specifier-type-mismatch`, read DelphiLSP types from the typefacts sidecar (`drag-lint typefacts`; see docs\\wiki\\typed-rules.md) where the index cannot type a name. Without a fresh fact a typed rule stays silent; it never guesses.",
+    "when": "Use it when you want the type-aware checks on a project and need to know what has to run first: the typefacts step, which asks DelphiLSP (RAD Studio must be installed) and takes minutes.",
+    "example": "```text\ndrag-lint typefacts --project App.dproj --db _D-RAG\\App.sqlite --sites rules\ndrag-lint lint-all --db _D-RAG\\App.sqlite\n```\n\nThe first stores the facts beside the index (add --dry-run to only list the sites); the second then reports the typed rules, and its summary shows a typed-rules line with how many findings used a fact.",
+    "flags": "`typefacts`: --project and --db name the project and its index; --sites rules limits the sites to those the typed rules need; --dry-run lists them and starts nothing; --budget-s caps the time. `lint-all` needs only --db; typed rules use the sidecar when it is next to the index."
+  },
   "wikiPage": "typed-rules",
   "surfaces": [
     {
@@ -17,9 +23,9 @@
   "audience": "both",
   "related": ["typefacts", "v220-nullable-read-as-value", "v220-schema-precision-loss"],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.1.0",
+    "build": "2.3.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }

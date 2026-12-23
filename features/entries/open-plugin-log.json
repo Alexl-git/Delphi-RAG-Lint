@@ -7,6 +7,11 @@
   "since": "0.39.0-alpha",
   "summary": "Opens the drag-lint plugin's own log file",
   "intro": "Read this when you are diagnosing the drag-lint plugin itself: the About window button opens the plugin's own log file, which shows what it did, what it ran and any errors it hit.",
+  "help": {
+    "what": "The Open Plugin Log button in the drag-lint About window (drag-lint > About) opens the plugin's own log file in the IDE editor. It records what the plugin did, which engine command lines it ran and any error it hit.",
+    "when": "Open it when a drag-lint menu item does nothing, a panel stays empty or the engine seems not to start; the last lines usually name the command that failed and its exit code, which is what a bug report needs.",
+    "example": "Choose drag-lint > About, then press Open Plugin Log. The file opens in an editor tab; scroll to the end for the newest entries, and attach those lines to a bug report."
+  },
   "wikiPage": "Open-Plugin-Log",
   "surfaces": [
     {
@@ -24,9 +29,9 @@
   ],
   "notes": "seed: group guessed",
   "verified": {
-    "date": "2026-10-26",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.35.1-alpha",
+    "build": "2.3.0",
     "surfaceHash": "0b00ecdb1d821ab35463d3bab7d64bb3749f7cac8abb0285ab0f7ba244578614"
   }
 }

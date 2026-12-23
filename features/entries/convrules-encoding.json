@@ -7,6 +7,11 @@
   "since": "1.35.0-alpha",
   "summary": "ConvRulesEditor keeps each book's encoding, asks before a lossy save, and before a Convert whose rules a source cannot hold (raise it, fix the rules, or cancel)",
   "intro": "Work with non-ASCII captions and names without the editor turning them into question marks.",
+  "help": {
+    "what": "`ConvRulesEditor.exe` keeps the encoding of each rule book it opens, asks before a save would lose characters the book's encoding cannot hold, and before a Convert whose rules contain characters a source file cannot hold it offers to raise the source encoding (the engine's `--raise-encoding` for `drag-lint convert-apply`) or lets you fix the rule.",
+    "when": "Use it when a rule book contains a non-ASCII caption or identifier such as an umlaut, or when the sources are ANSI and the new component's captions are not. It prevents the question marks that appear when such text goes through the wrong encoding.",
+    "example": "Open a book that contains a `#default Caption` with an umlaut while it is saved as ANSI, edit a rule and press Save: the editor asks whether to save as UTF-8 instead of losing the characters. On Convert of a unit saved as ANSI it asks whether to raise that unit to UTF-8 with BOM first."
+  },
   "wikiPage": "convrules-editor-encoding",
   "surfaces": [
     {
@@ -51,9 +56,9 @@
     "build": "1.35.0-alpha"
   },
   "verified": {
-    "date": "2026-10-28",
+    "date": "2026-12-22",
     "by": "CONVERTER",
-    "build": "1.36.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "e307c21a37217ea3f4dc7b8b4dc62d13e21d90e4075f967e1b734f58770de358"
   }
 }

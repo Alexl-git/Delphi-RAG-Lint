@@ -7,6 +7,12 @@
   "since": "1.61.0-alpha",
   "summary": "Writes a dataset's stored calculated-field bodies into one volatile OnCalcFields region, in dependency order",
   "intro": "Read this when the OnCalcFields code of a form should come from the field repository. The plan is shown first (a dry run); a calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
+  "help": {
+    "what": "`drag-lint repo gen-calc --dfm <form.dfm> --repo <file>` writes the stored calculated-field bodies of a dataset into one volatile OnCalcFields region of the form's unit, in dependency order. Without --apply it is a dry run that shows the plan; `drag-lint repo check` is the read-only check that finds calc cycles and missing handlers first.",
+    "when": "Use it when the OnCalcFields code of a form should come from the field repository rather than be typed by hand. A calc cycle or a shared or missing handler is refused, and a region you edited by hand is replaced only after a backup is kept.",
+    "example": "```text\ndrag-lint repo gen-calc --dfm src\\uOrders.dfm --unit src\\uOrders.pas --dataset qryOrders --repo orders.dlrepo\n```\n\nprints the calc fields in the order they will be assigned. Re-run with --apply to write the region.",
+    "flags": "--dfm names the form; --unit the .pas (default: beside the dfm); --dataset `<Name>` limits to one dataset; --repo or --project picks the repository; --apply writes (default is a dry run), --select `<file>` writes only the checked rows; --dry-run, --json print the plan. Check: --repo, --project, --dfm, --json."
+  },
   "wikiPage": "field-repository-calc-gen",
   "surfaces": [
     {

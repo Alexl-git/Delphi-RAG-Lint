@@ -7,6 +7,12 @@
   "since": "0.92.0-alpha",
   "summary": "Diagnostic that prints a file's {$IFDEF}-resolved source to stdout under a given define set",
   "intro": "Read this when you need to see what the preprocessor makes of a file. It prints the IFDEF-resolved source under the defines you give it, without running a full compile; it is a diagnostic, not a daily tool.",
+  "help": {
+    "what": "`drag-lint preprocess-file --in <file.pas>` prints the source of a file after the preprocessor has resolved its `{$IFDEF}` blocks under the defines you give it, without running a compile. It is a diagnostic: the output is what the parser would see.",
+    "when": "Use it when a symbol is missing from the index or a lint finding points at code that seems to be inside a disabled branch, to see which branch the parser really read.",
+    "example": "```text\ndrag-lint preprocess-file --in src\\cli\\DRagLint.CLI.Common.pas --define WIN64 --define RELEASE\nunit DRagLint.CLI.Common;  // dl:ok unit-too-large@890d -- REVIEWED 2026-11-22 ...\n```\n\nprints the unit with the inactive branches removed (2522 lines for this unit; the first is shown); run it again with other `--define` values to compare.",
+    "flags": "`--in PATH` is required; `--define SYM` (repeatable) adds a define; `--numeric K=V` sets a numeric compiler constant; `--include-mode off|defines-only` controls whether include files are read; `--no-near-search` stops the include search near the file; `--tolerances` and `--include-sites` add diagnostics."
+  },
   "wikiPage": "preprocess-file",
   "surfaces": [
     {

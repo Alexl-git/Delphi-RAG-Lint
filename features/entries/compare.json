@@ -7,6 +7,12 @@
   "since": "1.28.0-alpha",
   "summary": "Reruns a saved or pasted report and shows before / delta / after",
   "intro": "Read this when a DocInsight report, a tester sheet or a chart may have gone stale: compare reruns its COMMAND against the current index and diffs the normalised text, a forms CSV by row, or a chart by nodes and edges.",
+  "help": {
+    "what": "`drag-lint compare --old <report.txt|forms.csv|bundle dir>` reruns the command a saved or pasted report was made with against the current index and prints before, delta and after: the normalised text diff for a report, a row diff for a forms CSV, and a nodes-and-edges diff for a chart bundle. In the IDE it is `drag-lint > Reports > Compare a Saved Report or Chart with Current Code...`.",
+    "when": "Use it when a report, a tester's sheet or a chart was made a while ago and you must know whether it is still true after the code moved on, without rerunning and eyeballing it by hand.",
+    "example": "```text\ndrag-lint compare --old out\\callers-Post.txt --project src\\cli\\drag-lint.dproj\n```\n\nreruns the command recorded in the report and prints the callers that appeared or vanished; a report file that does not exist exits 2 with `no such file`. `drag-lint compare --in <U.pas> --line <L>` instead checks the `<remarks>` block at that line and exits 2 with `line N is not inside a /// <remarks> block` when there is none.",
+    "flags": "`--old <report.txt|forms.csv|bundle dir>` is the saved result. `--command \"<id> -Target T -Project P ...\"` supplies the command for a report that does not record it. `--project <dproj>` selects the index to rerun against and `--out-root <dir>` where the new run is written."
+  },
   "wikiPage": "compare",
   "surfaces": [
     {

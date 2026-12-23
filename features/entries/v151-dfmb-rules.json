@@ -7,6 +7,12 @@
   "since": "1.51.0-alpha",
   "summary": "Six lint rules check the text .dfm beside a unit: bad data links, duplicate bindings, field-type mismatches, unreachable required fields",
   "intro": "Read this when you want lint to check how datasets, data sources and data-aware controls are wired in a .dfm. Run `drag-lint lint <unit.pas>` or `lint-all`; the checks run for any unit that has a text form file beside it. Each rule is selectable with --rule; disallowed-dfm-property needs entries in the disallowed.dfm_properties config list (Class.Property[=Value]); the older disallowed.names entries that start with dfm: keep working.",
+  "help": {
+    "what": "Six `drag-lint lint` rules that check the text .dfm beside a unit for data-binding mistakes: `dfm-circular-datasource`, `dfm-duplicate-binding`, `dfm-master-without-fields`, `dfm-control-field-type-mismatch`, `dfm-required-field-without-control` and `disallowed-dfm-property`. They run for any unit that has a text form file beside it.",
+    "when": "Use them when datasets, data sources and data-aware controls are wired in a form and you want a check that does not need the application to run: a control bound to a field of the wrong type, a master/detail link with no fields, two controls on one binding.",
+    "example": "```text\ndrag-lint lint CustomerForm.pas --rule dfm-circular-datasource\n```\n\nLists data sources that point at each other. For `disallowed-dfm-property`, put entries such as `TFDConnection.Connected=True` in the `disallowed.dfm_properties` list of the lint configuration first; the rule reports forms that set them.",
+    "flags": "--rule selects one rule or a comma list; --disable mutes one; --json for tools; lint-all runs them across a project index."
+  },
   "wikiPage": "v151-dfm-binding-rules",
   "surfaces": [
     {
@@ -88,9 +94,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

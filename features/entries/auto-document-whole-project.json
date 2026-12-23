@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Writes DocInsight documentation into every public declaration a project owns",
   "intro": "Read this when a whole project needs documentation coverage instead of symbol-by-symbol work. It writes DocInsight comments into every public declaration the project owns, as a batch of reindex, document and reindex.",
+  "help": {
+    "what": "`drag-lint > Generate & Export > Auto-Document Whole Project...` runs three engine steps in a row for the active project: `drag-lint index` to refresh the index, `drag-lint document` over every public declaration the project owns to write or repair its managed DocInsight comment, and a second index so the new comments are searchable. Comments you wrote by hand are kept; only the engine's marked facts block and marked summaries are rewritten.",
+    "when": "Use it once when a project has little documentation and you want every public type, method and property to carry at least the facts the index knows (parameters, raises, callers), or after a large refactor when the managed blocks are behind. It is the project-wide form of Document it.",
+    "example": "In the IDE choose the menu item, review the dry-run count of declarations it would touch, and confirm; a progress window shows the three steps. The command-line form of the middle step is `drag-lint document --qname <Unit.TType.Method> --db <db>` (dry run) and the same line with `--apply` to write. A dry run can answer `doc: REFUSED <qname> (<unit>:<line>): the stored block names System.Generics.Collections.TDictionary.AddOrSetValue, ... which the chosen --db cannot see; writing it would delete the fact`: pass the platform library DB as a second `--db`, or edit that block by hand.",
+    "flags": "For the index step, `index <path> --db <file.sqlite>` and `--library-db` choose the index and the platform library. For `document`, `--qname <Foo.TBar.Baz>` names the symbol, `--apply` writes (otherwise it is a dry run), `--no-backup` skips the .BCK file, `--profile <name>` picks the documentation profile, `--json` prints the plan, and `--migrate-pure` converts older comment styles. `--library-db` is accepted and ignored with a warning."
+  },
   "wikiPage": "Auto-Document-Whole-Project",
   "surfaces": [
     {

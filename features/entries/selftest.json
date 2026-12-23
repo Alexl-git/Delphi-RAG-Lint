@@ -7,6 +7,11 @@
   "since": "1.13.0-alpha",
   "summary": "Umbrella self-test dispatcher (manifest-merge, glob, closure, dbselect, drift) used by the test battery, not a user verb",
   "intro": "Internal: the self-test dispatcher that the test battery calls. It is not a user verb and you do not need it for everyday work.",
+  "help": {
+    "what": "`drag-lint selftest <name>` is the umbrella self-test dispatcher that the test battery calls: one name per internal check (manifest-merge, glob, ignore, files, closure, dbselect, drift, coverage, recreate, unused-locals, harvest, section-db, manifest-save-atomic, own-roots, studio-root, fact-wrap). It is not a user verb.",
+    "when": "You only need it when you run the repository's test battery or reproduce one of its checks; it is not part of everyday work.",
+    "example": "```text\ndrag-lint selftest glob\nGLOB-OK\n```\n\nruns the glob matching self-test and exits 0 when it passes."
+  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {
@@ -25,9 +30,9 @@
   "notes": "internal: umbrella self-test dispatcher (manifest-merge / glob / closure / dbselect / drift / ...). 35 references under tests\\. Not a user verb.; seed: group guessed",
   "noFlags": true,
   "verified": {
-    "date": "2026-10-25",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.34.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "227b9395644e4c8d105f6999b03d75b3b610b1512086232c88c13d62f4a2c1eb"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.68.3-alpha",
   "summary": "interface-object-mixing-across-routines (OFF, needs --db): a refcounted instance freed by hand while a callee holds it as an interface",
   "intro": "Read this to switch on the first lint rule built on the 1.69 alias facts: a TInterfacedObject instance freed by hand while a callee keeps it as an interface (CWE-416).",
+  "help": {
+    "what": "`drag-lint lint --rule interface-object-mixing-across-routines` (off by default, needs `--db`) reports a TInterfacedObject instance that one routine frees by hand while a routine it calls keeps it as an interface (CWE-416). It is the first lint rule built on the alias facts of 1.69.",
+    "when": "Use it when you see access violations or double frees around reference-counted objects: the instance has two owners, the reference count and the explicit Free.",
+    "example": "```text\ndrag-lint lint Service.pas --db _D-RAG\\App.sqlite --enable interface-object-mixing-across-routines --rule interface-object-mixing-across-routines\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable interface-object-mixing-across-routines\n```\n\nThe finding names the routine that frees the object and the callee that holds it as an interface.",
+    "flags": "--db is required (the facts come from the index); --enable and --rule switch it on and limit the run; --json for tools."
+  },
   "wikiPage": "v169-alias-mixing-rule",
   "surfaces": [
     {
@@ -89,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

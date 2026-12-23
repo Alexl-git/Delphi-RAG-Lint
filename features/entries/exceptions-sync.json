@@ -7,6 +7,12 @@
   "since": "1.8.0-alpha",
   "summary": "Declare one exception class per distinct raise Exception.Create message, then rewrite the raise sites",
   "intro": "Read this when a project raises bare Exception.Create with literal messages and you want one named exception class per distinct message. It is opt-in: add an \"exceptions\" block to drag-lint-lint.json (an empty one is enough; without it the verb says the feature is off and exits 0). It runs as a dry run, and --apply writes the classes into a managed block in your exceptions unit; the raise sites are then rewritten by `drag-lint lint <file> --fix --fix-rule raise-bare-exception [--apply]`.",
+  "help": {
+    "what": "`drag-lint exceptions-sync` finds each distinct literal message in `raise Exception.Create('...')` and declares one named exception class per message in a managed block of your exceptions unit. Without --apply it is a dry run that shows the classes it would write. The raise sites are rewritten by a second step, `drag-lint lint <file> --fix --fix-rule raise-bare-exception`.",
+    "when": "Use it when callers have to compare message text to tell errors apart. It is opt-in: without an \"exceptions\" block in drag-lint-lint.json the verb says the feature is off and exits 0.",
+    "example": "```text\ndrag-lint exceptions-sync --db _D-RAG\\drag-lint.sqlite --config exc-config.json\nexceptions-sync: 909 file(s) scanned, 14 bare raise site(s), 0 class(es) already declared.\nexceptions-sync: 2 site(s) already covered by an existing class.\n  + EDelphiLspBitsMustOrGot  // --delphi-lsp-bits must be 32 or 64, got: %s\n```\n\nRun on the DL source (2.3.0) with a config holding an empty \"exceptions\" block (lines cut). Without that block the verb answers that the feature is off. Adding --apply writes the classes; that step and the lint --fix step were not run.",
+    "flags": "--db names the project index; --config `<lint.json>` names the file with the \"exceptions\" block; --apply writes the classes (default is a dry run); --json prints the plan as JSON."
+  },
   "wikiPage": "Features",
   "surfaces": [
     {

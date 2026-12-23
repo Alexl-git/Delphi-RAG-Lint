@@ -7,6 +7,12 @@
   "since": "0.1.0-alpha",
   "summary": "Puts the current file's lint findings onto the clipboard",
   "intro": "Read this when you want to paste the current file findings elsewhere instead of reading them in the IDE. It puts the file lint findings onto the clipboard.",
+  "help": {
+    "what": "`Copy Diagnostics (Current File)` puts the lint findings of the file in the active editor on the clipboard as text, one per line. It gives the same list as `drag-lint lint <file>`, without opening the Structure form.",
+    "when": "Use it when you want to paste the findings of the file you are editing into a chat, a ticket or a commit message and do not want to read them in the IDE first.",
+    "example": "With a unit active in the editor, choose Copy Diagnostics (Current File) and paste: one line per finding of that file with line, rule id and message. On the command line the same list is `drag-lint lint <file.pas>`.",
+    "flags": "For the command line form `drag-lint lint <path>`: `--rule <id>` runs one rule, `--disable id1,id2` leaves some out, `--json` prints findings for scripts, `--labels` adds compliance ids, `--rules-dir <dir>` and `--library-db <lib.sqlite>` choose rules and library, and `--no-preprocess` skips the preprocessor."
+  },
   "wikiPage": "Copy-Diagnostics-Current-File",
   "surfaces": [
     {
@@ -65,9 +71,9 @@
     }
   ],
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.0",
-    "surfaceHash": "3a29193bded04cff5350aea3e3d7289589389ff2e489b35e0e66ae365e1a3d79"
+    "build": "2.3.0",
+    "surfaceHash": "5dc66cc85af35f6b6bcaa3ff8d8de26fd9ad4172b12802fba0b8851c2cc4d328"
   }
 }

@@ -7,6 +7,12 @@
   "since": "1.56.0-alpha",
   "summary": "Warns about a name two used units declare, a wide integer assigned to a narrow one, an open abstract method, a handler for an exception nothing raises",
   "intro": "Read this to see what each of the four object-model rules reports, what it leaves alone and how to turn it off.",
+  "help": {
+    "what": "Four object-model `drag-lint lint` / `lint-all` rules: `ambiguous-unit-reference` (a name two used units both declare), `assignment-narrows` (a wide integer assigned to a narrow one), `abstract-method-not-overridden` (an open abstract method reached by an instance) and `handler-type-never-raised` (an `except on` handler for an exception that nothing raises). They read the project index.",
+    "when": "Use them in review of units that use many other units: the first finds the unit-order-dependent name, the second silent truncation, the third a call that will raise EAbstractError, the fourth dead error handling.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule ambiguous-unit-reference\nsrc\\charts\\DRagLint.Charts.Adapter.Text.pas:<line>:63  [warning] ambiguous-unit-reference: LeadingSpaces is declared by draglint.charts.reportheader and by draglint.charts.docinsight, both used here; the last unit in the uses list (...) wins. Reo...\n```\n\nlists each name that two units of one uses clause both declare, so the later unit silently wins (12 on DL's own source).",
+    "flags": "--db is required for all four; --rule picks rules; --disable mutes one; --json for tools."
+  },
   "wikiPage": "v156-oo-a-rules",
   "surfaces": [
     {
@@ -335,9 +341,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "de972e82ef015877afc162c649458c7baf0daae5979a47a12473d49184cc0146"
+    "build": "2.3.0",
+    "surfaceHash": "db4848163c3914fcfd249241a112b151f83279c51321ce453cb818b085b850d1"
   }
 }

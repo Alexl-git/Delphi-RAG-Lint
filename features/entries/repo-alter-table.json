@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "Makes one Firebird table match the field repository: exact DDL, refused or lossy changes blocked before anything runs, dry run by default",
   "intro": "Read this when a column changed in the field repository and the Firebird table must follow. drag-lint repo alter-table prints the exact DDL for ONE table, blocks what Firebird would refuse or would accept and lose data on, and writes only with --apply, after its own pre-checks on the same connection and a verified backup of the database. An opt-in safe path (add, copy, compare, swap) does the changes Firebird refuses.",
+  "help": {
+    "what": "`drag-lint repo alter-table --table <T> --direction repo-to-db --connection \"<Firebird connection string>\"` makes one Firebird table match the field repository. It prints the exact DDL, blocks what Firebird would refuse or accept and lose data on, and writes only with `--apply`, after its own pre-checks on the same connection and a verified backup of the database. An opt-in safe path (`--safe-path`: add, copy, compare, swap) does the changes Firebird refuses.",
+    "when": "Use it when a column changed in the field repository and the table must follow, and you want a reviewable plan first.",
+    "example": "```text\ndrag-lint repo alter-table --table ORDERS --direction repo-to-db --connection \"localhost:D:\\Data\\App.fdb\" --repo plan.dlrepo --dry-run\nrepo alter-table: the repository holds no schema facts (run repo migrate / repo refresh-schema first)\n```\n\nwith a repository that holds schema facts it prints the change set with the DDL and the blocked items (not run here: it needs a Firebird database); repeat with `--apply` to run it after the backup.",
+    "flags": "`--repo <file>` or `--project <project file>`; `--connection` the database; `--safe-path` for changes Firebird refuses; `--rename <OLD=NEW[,...]>` and `--order <A,B,...>` shape the change; `--select <id file>` approves blocked items; `--apply` or `--dry-run`; `--backup-dir`, `--backup-name`, `--verify full|quick` control the backup; `--hook <name>` runs a named hook; `--json`."
+  },
   "wikiPage": "repo-alter-table",
   "surfaces": [
     {

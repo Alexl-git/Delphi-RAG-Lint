@@ -7,6 +7,12 @@
   "since": "2.1.0",
   "summary": "Eight lint rules: PChar address compare, operand applied twice, constant Min/Max, a..y ranges, missing Abs, Equals mistakes",
   "intro": "Read this when an expression compiles and gives the wrong answer: PChar(A) = PChar(B) compares addresses, Total:= Total + X + Total adds the total twice, Min(Max(V, 5), 3) is always 3, ['a'..'y'] misses z, (A - B) < Eps lacks Abs, and an Equals override is constant, reads its argument unchecked or compares unrelated classes.",
+  "help": {
+    "what": "Eight lint rules in `drag-lint lint` and `drag-lint lint-all` report expressions that compile but cannot mean what they say: a PChar compared by address, an operand applied twice in one assignment, a constant Min/Max, a set range that stops one short, a missing Abs in an epsilon comparison, and an Equals override that is constant, reads its argument unchecked or compares unrelated classes. Each finding names the line and the suspicious shape.",
+    "when": "Use it when a calculation gives a wrong answer without any error, or when you review code you did not write and want the cheap wrong-answer shapes found before the tests do. The rules are on by default, so a plain lint run already shows them.",
+    "example": "```text\ndrag-lint lint src\\cli\\DRagLint.CLI.Coverage.pas\n```\n\nprints one line per finding and ends `N finding(s)`; on a unit with none it prints `0 finding(s)`. A finding names the rule id and the line (`drag-lint rules --rule <id> --json` shows its title and default severity). Fix the line, or record a reviewed exception with `drag-lint allow`.",
+    "flags": "`--rule <id>` runs one rule and `--rule help` lists every id; `--disable id1,id2` leaves some out. `--profile <name>` selects a rule profile and `--target-compiler <ver|auto>` restricts the run to rules valid for the compiler. `--json` prints findings for scripts and `--labels` adds CWE/CERT/MISRA ids. `lint-all` adds `--db` and `--project` to run over a whole project index."
+  },
   "wikiPage": "bug-shape-rules",
   "surfaces": [
     {
@@ -171,9 +177,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "d652c74f1157d9fdbf24bc9633d185663f991f4f82710e2782e4ef0e199a0e35"
+    "build": "2.3.0",
+    "surfaceHash": "a8ce004a132be2e0ac49814da922c805e016d09a0a1b483f06b578458c9da5e4"
   }
 }

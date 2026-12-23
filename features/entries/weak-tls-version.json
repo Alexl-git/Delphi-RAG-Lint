@@ -7,6 +7,12 @@
   "since": "1.64.0-alpha",
   "summary": "Security rule, ON: a weak protocol constant (SSL 2 / SSL 3 / TLS 1.0 / TLS 1.1) used as a TLS version",
   "intro": "Read this to see which constants weak-tls-version reports and what it cannot see (a weak protocol held in a variable).",
+  "help": {
+    "what": "The `weak-tls-version` rule of `drag-lint lint` (on by default, a security rule) reports a weak protocol constant used as a TLS version: SSL 2, SSL 3, TLS 1.0 or TLS 1.1. A weak protocol held in a variable is not seen.",
+    "when": "Use it before a security review or an audit that demands TLS 1.2 or later; code written years ago often still selects `sslvTLSv1`.",
+    "example": "```text\ndrag-lint lint Sample2.pas --rule weak-tls-version\nSample2.pas:<line>:3  [warning] weak-tls-version: Protocol older than TLS 1.2 enabled (SSLv2 / SSLv3 / TLS 1.0 / TLS 1.1): allow TLS 1.2 and newer only\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule weak-tls-version\n```\n\nThe finding names the protocol family that is enabled (for `Ssl.SSLOptions.Method := sslvSSLv3` it is reported at that assignment); the cure is a TLS 1.2 or 1.3 constant.",
+    "flags": "--rule keeps the run to this rule; --disable mutes it; --db names the index for lint-all; --json for tools."
+  },
   "wikiPage": "sonar-security-rules",
   "surfaces": [
     {
@@ -89,9 +95,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
+    "build": "2.3.0",
     "surfaceHash": "e4a19993e8d965500dc7a9e9d45e61c407a40964002c64530efd11439d76e206"
   }
 }

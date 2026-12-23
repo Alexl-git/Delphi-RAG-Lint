@@ -7,6 +7,12 @@
   "since": "1.54.0-alpha",
   "summary": "Backs a Firebird database up through the service API, restores it into a temporary database to prove it, lists and purges only its own files",
   "intro": "Read this when you are about to change a Firebird database, or when old backups fill the disk. drag-lint repo backup --connection makes a backup without gbak.exe, restores it into a temporary database and compares it; repo alter-table --apply does the same by itself. repo backup list and repo backup purge look only at the backups drag-lint made.",
+  "help": {
+    "what": "`drag-lint repo backup --connection \"<Firebird connection string>\"` backs up a Firebird database through the service API (no gbak.exe), restores the backup into a temporary database and compares it with the source, unless you ask for `--verify quick`. The file is named `DLFR_BACKUP_<database>_<yyyymmdd>_<hhnnss>.fbk` unless `--backup-name` gives a name. `repo backup list` and `repo backup purge` look only at the backups drag-lint made.",
+    "when": "Use it before you change a Firebird database, or when old backups fill the disk. `repo alter-table --apply` makes the same backup by itself first.",
+    "example": "```text\ndrag-lint repo backup --connection \"localhost:D:\\Data\\App.fdb\" --backup-dir D:\\Backups --verify full\n```\n\nwrites the .fbk, restores it into a temporary database, compares the two and prints the result; free space is checked first.",
+    "flags": "`--connection` the database; `--verify full|quick` restore-and-compare or not; `--table <T>` limits the check to one table; `--backup-dir <folder>`, `--backup-name <name>`; `--project <project file>`; `--keep` and `--apply` (with `--dry-run`) drive `purge`; `--json`."
+  },
   "wikiPage": "repo-db-backup",
   "surfaces": [
     {

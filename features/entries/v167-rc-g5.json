@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "Three OFF taint rules on the interprocedural taint engine: taint-format-string (CWE-134), taint-open-redirect (CWE-601), taint-regex-injection (CWE-1333)",
   "intro": "A catalogued source (edit text, request field, environment ...) that reaches the format slot of Format / CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
+  "help": {
+    "what": "Three opt-in taint rules of `drag-lint lint-all`, built on the interprocedural taint engine: `taint-format-string` (CWE-134), `taint-open-redirect` (CWE-601) and `taint-regex-injection` (CWE-1333). A catalogued source such as edit text, a request field or an environment variable that reaches the format argument of Format/CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
+    "when": "Use them on code that handles outside input: the format string, the redirect and the regular expression are three places where a value from outside becomes an instruction.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-format-string,taint-open-redirect,taint-regex-injection\nsrc\\refactor\\DRagLint.Refactor.CompileGate.pas:<line>:24  [info] taint-format-string: Tainted data reaches Format from TRegistry.ReadString (call) via TStudioEnv.ReadRegistryRoot -> TStudioEnv.TryRoot -> TStudioEnv.Root -> TStudioEnv.RsvarsBat -> BuildEnvBat -> ApplyGated -> RunGate -> ...\n```\n\nreports the source (here a registry read), the call path to the sink and the sink; the three rules are opt-in and run because --rule names them.",
+    "flags": "--db is required (the taint paths cross routines and units); --rule picks (and enables) the rules; --json for tools."
+  },
   "wikiPage": "v167-rc-g5",
   "surfaces": [
     {
@@ -273,9 +279,9 @@
     "by": "ENGINE"
   },
   "verified": {
-    "date": "2026-12-21",
+    "date": "2026-12-23",
     "by": "ENGINE",
-    "build": "2.0.1",
-    "surfaceHash": "b08bb199525d74b57844540f478bf6f8d387dcbfe37c1737418d770cc2bed5fa"
+    "build": "2.3.0",
+    "surfaceHash": "d8e453930e011cb0428c3c69abc5dedd05044cef7fade48e03f5268536ed909f"
   }
 }

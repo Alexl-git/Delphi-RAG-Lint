@@ -7,6 +7,12 @@
   "since": "0.54.0-alpha",
   "summary": "Records a dl:ok review of one finding, so it stops being reported without being fixed",
   "intro": "Read this when a finding in the Structure form is a deliberate, reviewed exception rather than something to change. Right-click the finding and choose Allow this message to record a dl:ok review so it stops being reported.",
+  "help": {
+    "what": "The Structure form's right-click command `Allow this message` records a `dl:ok` review marker on the source line of the selected lint finding, using the same engine call as `drag-lint allow <file> --fix-line <L> --fix-rule <id> --apply`. The marker names the rule and carries a reason, the finding stops being reported, and the code itself is left as it was.",
+    "when": "Use it when you have read a finding and decided it is correct code for a reason you can state, such as a deliberate empty except block or a magic number that is a protocol constant. Do not use it to silence a finding you have not understood; the marker is a recorded review, not a mute button.",
+    "example": "In the Structure form, right-click the finding (for example `empty-except` on line 212) and choose Allow this message; enter the reason when asked. The line then ends with a comment like `// dl:ok empty-except@a1b2 -- REVIEWED 2026-12-22 <why>` and the finding disappears from the list. The command line equivalent is `drag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\" --apply`.",
+    "flags": "`--fix-line <L>` and `--fix-rule <id>` identify the one finding. Without `--apply` the call is a dry run that prints the edit. `--reason \"<text>\"` is ONE argument, never split at a comma, so quote it whole; it replaces the marker's reason, and without it a re-hash of a stale marker drops its REVIEWED stamp. `--profile`, `--enable` and `--disable` must match the lint options that produced the finding, because they decide which findings the line has."
+  },
   "wikiPage": "Allow-this-message",
   "surfaces": [
     {

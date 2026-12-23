@@ -7,6 +7,12 @@
   "since": "0.90.0-alpha",
   "summary": "Generates or repairs a managed DocInsight comment on the single symbol represented by a Structure-tree node",
   "intro": "Read this when one declaration needs a doc comment and you do not want to touch the rest of the unit. Right-click the symbol in the Structure form and choose Document it to generate or repair its managed DocInsight comment.",
+  "help": {
+    "what": "`Document it` in the right-click menu of a symbol in the Structure form generates or repairs the managed DocInsight comment of that one declaration, by running `drag-lint document --qname <Foo.TBar.Baz>` for the node. Your own text in the comment is kept; only the engine's marked facts block and summary are written.",
+    "when": "Use it when one declaration needs a doc comment and you do not want to touch the rest of the unit.",
+    "example": "In the Structure form right-click `TOrder.Post` and choose Document it: a preview shows the `///` block with parameters, raises and callers; confirming writes it above the declaration. The command line form is `drag-lint document --qname Orders.TOrder.Post --db _D-RAG\\Shop.sqlite --apply`.",
+    "flags": "For the command line form: `--qname <Foo.TBar.Baz>` names the symbol; `--apply` writes (otherwise a dry run); `--no-backup` skips the backup; `--profile <name>` picks the documentation profile; `--json` prints the plan; `--migrate-pure` converts older comment styles; `--db PATH` names the index (`--library-db` is accepted and ignored with a warning)."
+  },
   "wikiPage": "Document-it",
   "surfaces": [
     {

@@ -7,6 +7,11 @@
   "since": "1.40.0-alpha",
   "summary": "A running engine reports what it is doing, so the IDE kills only an engine whose status stopped moving",
   "intro": "Read this to understand why a long index or lint-all no longer gets killed while it works, and why a frozen engine still is. The engine keeps a status record (action, step, n of total) and answers it on a status-only pipe, drag-lint-beat-*, next to the control pipe. The IDE plugin polls it every two seconds: a changing record counts as progress, a frozen record on a spinning process counts as stuck. The status bar shows it, e.g. 'index parse 120/400'. An old engine or a verb without a beat falls back to the earlier output-or-CPU rule.",
+  "help": {
+    "what": "While a long verb such as `drag-lint index` or `drag-lint lint-all` runs, the engine keeps a status record (action, step, n of total) and answers it on a status-only pipe named `drag-lint-beat-*`, next to the control pipe. The IDE plugin polls that pipe every two seconds and shows it in the status bar, for example 'index parse 120/400'. The design is written up in docs\\wiki\\heartbeat.md.",
+    "when": "Read it when a long index or lint run in the IDE looks idle and you want to know whether the engine is working or stuck. A record that keeps changing is progress and the engine is left alone; a frozen record on a spinning process counts as stuck and only then is the engine stopped.",
+    "example": "Start an index of a large project from the IDE and watch the status bar: `index parse 120/400`, then `index parse 121/400`. If the numbers stop for good while the process burns CPU the plugin treats it as stuck. An engine or verb with no beat falls back to the older output-or-CPU rule."
+  },
   "wikiPage": "heartbeat",
   "surfaces": [
     {
@@ -42,9 +47,9 @@
     "build": "1.39.2-alpha"
   },
   "verified": {
-    "date": "2026-11-04",
+    "date": "2026-12-22",
     "by": "ENGINE",
-    "build": "1.42.0-alpha",
+    "build": "2.3.0",
     "surfaceHash": "81165732911eb5f9313d41558529ff7eeba476a0802f3583b01b87bb49e44540"
   }
 }
