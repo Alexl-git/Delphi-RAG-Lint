@@ -7614,11 +7614,12 @@ begin
   var Finish: TProc<string>:=
     procedure(ARule: string)
     var
-      LRule : string;
-      LApply: Boolean;
+      LRule   : string;
+      LDefault: string;
+      LApply  : Boolean;
     begin
-      LRule:= ARule;
-      if not DLAskText(Format('Rule to allow on line %d:', [LLine + 1]), LRule, LRule) then Exit;
+      LDefault:= ARule; { an out argument is cleared on entry: never pass the same variable as the default }
+      if not DLAskText(Format('Rule to allow on line %d:', [LLine + 1]), LDefault, LRule) then Exit;
       if not DLAskApply(Format('Record a dl:ok review of %s on line %d?', [LRule, LLine + 1]), LApply) then Exit;
       DLSaveAllIfApply(LApply);
       DLRunReport(Format('allow "%s" --fix-line %d --fix-rule "%s"%s', [LFile, LLine + 1, LRule, DLApplyArg(LApply)]),
