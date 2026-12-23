@@ -51,10 +51,10 @@ uses
 
 const
   CFixture = 'tests\lint-project\taint-reg\uRegTier.pas';
-  CRules = 'taint-regex-injection,taint-sql-injection';
+  CRules = 'taint-regex-injection,taint-sql-injection,taint-path-traversal';
   CMarkRx = '//\s*(CLEAN|FIRES)\s+(taint-[a-z-]+)';
-  CCleanCount = 4;
-  CFiresCount = 7;
+  CCleanCount = 6;
+  CFiresCount = 8;
 
 type
   /// <summary>One marker line of the fixture.</summary>
