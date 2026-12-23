@@ -3,7 +3,7 @@ autotest__run_v151_RTTI2_generic	library index exits 0	TDLT4e9Rtti2GenericTest.T
 autotest__run_v151_RTTI2_generic	CONTROL the fixture names expectations	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
 autotest__run_v151_RTTI2_generic	RUN 1 exactly the EXPECT lines fire, with sub-kind and severity	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
 autotest__run_v151_RTTI2_generic	RUN 1 the generic-method message names the lost method-table entry	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
-autotest__run_v151_RTTI2_generic	RUN 1 the DefineProperties case is info and says so	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
+autotest__run_v151_RTTI2_generic	RUN 1 the DefineProperties case is silent (v240)	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
 autotest__run_v151_RTTI2_generic	RUN 2 plain lint-all: the rule ships ON (1.67 DEFAULTS167) and reports the RUN 1 lines	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
 autotest__run_v151_RTTI2_generic	RUN 3 lint <file> --rule: the same findings	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
 autotest__run_v151_RTTI2_generic	RUN 4 with the library: the LIBONLY lines fire too	TDLT4e9Rtti2GenericTest.TT4e9Rtti2GenericCheck	exe	check-for-check
