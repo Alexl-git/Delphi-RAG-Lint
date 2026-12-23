@@ -750,11 +750,9 @@ uses
   DLT.Area.V240fpfix245 in 'areas\v240fpfix245\DLT.Area.V240fpfix245.pas',
   DLT.V240fpfix245.SinkCreate in 'areas\v240fpfix245\DLT.V240fpfix245.SinkCreate.pas',
   DLT.Area.V240fpfix245b in 'areas\v240fpfix245b\DLT.Area.V240fpfix245b.pas',
-  DLT.V240fpfix245b.DesktopProfile in 'areas\v240fpfix245b\DLT.V240fpfix245b.DesktopProfile.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.V240fpfix245b.DesktopProfile in 'areas\v240fpfix245b\DLT.V240fpfix245b.DesktopProfile.pas',
   DLT.Area.V240clibugs24b in 'areas\v240clibugs24b\DLT.Area.V240clibugs24b.pas',
-  DLT.V240clibugs24b.Bounds in 'areas\v240clibugs24b\DLT.V240clibugs24b.Bounds.pas';
-  DLT.V230lspedge23.ImplLine in 'areas\v230lspedge23\DLT.V230lspedge23.ImplLine.pas',
+  DLT.V240clibugs24b.Bounds in 'areas\v240clibugs24b\DLT.V240clibugs24b.Bounds.pas',
   DLT.Area.V240fpfix244 in 'areas\v240fpfix244\DLT.Area.V240fpfix244.pas',
   DLT.V240fpfix244.Rules in 'areas\v240fpfix244\DLT.V240fpfix244.Rules.pas';
 
