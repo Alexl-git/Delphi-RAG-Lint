@@ -38,7 +38,8 @@ uses
   System.SysUtils,
   System.IOUtils,
   DLT.Paths,
-  DLT.Process;
+  DLT.Process,
+  DLT.Temp;
 
 const
   HOST_REL = 'src\tools\view-host\Win64\Debug\drag-lint-view.exe';
@@ -66,7 +67,7 @@ begin
       Assert.Fail('not found: ' + Need + ' (build build\build_view_host.bat first)');
     end;
   end;
-  FDir := TPath.Combine(TPath.GetTempPath, 'dltester-v240viewel24-' + TGUID.NewGuid.ToString);
+  FDir := TDLTemp.NewTestDir('V240viewel24', 'dead-parent');
   TDirectory.CreateDirectory(FDir);
   FExe := TPath.Combine(FDir, HOST_EXE);
   TFile.Copy(Host, FExe, True);

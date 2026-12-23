@@ -53,7 +53,7 @@ uses
 const
   LibrarySource = 'C:\Projects\.drag-lint\library-Win64-D13.sqlite';  // dl:ok hardcoded-absolute-path@0f09 -- REVIEWED 2026-12-23 PS25-11C: the runner's own -LibraryDb default; only copied (TT4fDb.ScratchCopy), never given to an engine
   LibraryEnv = 'DLTESTER_PS2511C_LIBDB';
-  ScratchRoot = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@15bc -- REVIEWED 2026-12-23 PS25-11C: the engine's DRAGLINT_TEST_SCRATCH_PID seam names its folders under C:\TEMP (CompileGate.FreshScratchName)
+  ScratchRoot = 'C:\TEMP';  // dl:ok hardcoded-absolute-path@15bc -- REVIEWED 2026-12-23 PS25-11C: the engine's DRAGLINT_TEST_SCRATCH_PID seam names its folders under C:\TEMP (CompileGate.FreshScratchName); dl-hyg:ok the engine seam's fixed root (CompileGate), not a scratch folder the test picks
   SkipVar = 'DRAGLINT_UNWITH_TEST_SKIP_PREFIX';
   HiddenVar = 'UW_HIDDEN';
   ScratchPidVar = 'DRAGLINT_TEST_SCRATCH_PID';

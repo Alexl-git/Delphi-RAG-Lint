@@ -120,6 +120,16 @@ begin
         if not pCounts.TryGetValue(Trim(vCat).ToLower, vPrev) then vPrev:= 0;
         pCounts.AddOrSetValue(Trim(vCat).ToLower, vPrev + pTests);
       end;
+  { a [Category] on a test method (DUnitX runs it under -Include too): one test per such method }
+  if pTests > 0 then
+    for var vMethod: TRttiMethod in pType.GetMethods do
+      for vAttr in vMethod.GetAttributes do
+        if vAttr is CategoryAttribute then
+          for vCat in CategoryAttribute(vAttr).Category.Split([',']) do
+          begin
+            if not pCounts.TryGetValue(Trim(vCat).ToLower, vPrev) then vPrev:= 0;
+            pCounts.AddOrSetValue(Trim(vCat).ToLower, vPrev + 1);
+          end;
 end;
 
 class function TDLZeroArea.CountByCategory: TDictionary<string, Integer>;

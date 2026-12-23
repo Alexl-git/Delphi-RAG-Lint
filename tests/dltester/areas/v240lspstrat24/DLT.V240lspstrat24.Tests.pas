@@ -162,7 +162,7 @@ begin
   OutFile:= GetEnvironmentVariable(ENV_OUT);
   if (SitesFile = '') or (FactsFile = '') or not TFile.Exists(SitesFile) or not TFile.Exists(FactsFile) then
   begin
-    Assert.Pass('no measurement files named by ' + ENV_SITES + ' / ' + ENV_FACTS);
+    Assert.Pass('SKIP: no measurement files named by ' + ENV_SITES + ' / ' + ENV_FACTS);
     Exit;
   end;
   Files:= TDictionary<string, TArray<string>>.Create;

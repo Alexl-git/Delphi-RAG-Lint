@@ -138,7 +138,7 @@ procedure TDLV240stdoutjson24Test.PreviewJsonStdoutIsOneObject;
 begin
   if FPreviewExit = EXIT_UNKNOWN_ARG then
   begin
-    Assert.Pass('this build has no lint-all --preview-json (exit 3); the check applies once PREVIEWJSON24 is merged');
+    Assert.Pass('SKIP: this build has no lint-all --preview-json (exit 3); the check applies once PREVIEWJSON24 is merged');
     Exit;
   end;
   Assert.IsTrue(IsOneDocument(FPreviewOut, '{'), 'stdout is not one JSON object:' + #10 + FPreviewOut);
