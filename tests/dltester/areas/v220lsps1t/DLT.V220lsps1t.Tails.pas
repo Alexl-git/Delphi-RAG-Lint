@@ -34,6 +34,10 @@ type
     [Test] procedure T2_DeathRestartsOnceThenIncomplete;
     /// <summary>A unit that does not compile: hovers answer null, they are counted as null, no crash, the run finishes.</summary>
     [Test] procedure T3_NonCompilingUnitCountsNulls;
+    /// <summary>The server access-violates on the shutdown request after all 3 sites were answered: COMPLETE, exit 0, one warning line.</summary>
+    [Test] procedure T4_AvAtShutdownAfterAllAnsweredIsComplete;
+    /// <summary>The server access-violates after its 2nd answer (mid-run, twice): still INCOMPLETE, exit 3, no shutdown warning.</summary>
+    [Test] procedure T5_AvMidRunStaysIncomplete;
   end;
 
 implementation
@@ -52,6 +56,7 @@ const
   SCRIPT_FILE = 'stub-script.txt';
   STUB_LOG = 'stub-log.txt';
   EXIT_INCOMPLETE = 3;
+  SITE_COUNT = 3;   { the doubtful sites of SRC_UNIT }
   DIE_AFTER = '2';   { initialize + one hover }
   HOVER_LINKED = '{"contents":{"kind":"markdown","value":"[System.IOUtils.pas:812](file:///System.IOUtils.pas#812)\r\n\r\n```\r\n' +
     'class function TPath.GetFullPath(const Path: string): string\r\n```\r\n\r\n"}}';
@@ -87,6 +92,8 @@ begin
   SetEnvironmentVariable('DRAGLINT_STUB_SCRIPT', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_LOG', nil);
   SetEnvironmentVariable('DRAGLINT_STUB_DIE_AFTER', nil);
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_CODE', nil);
+  SetEnvironmentVariable('DRAGLINT_STUB_AV_ON', nil);
   FreeAndNil(FFx);
 end;
 
@@ -154,6 +161,30 @@ begin
   Assert.AreEqual(Num(R, 'asked'), Num(R, 'null'), 'every answer is a counted null; ' + R.Out);
   Assert.AreEqual(0, Num(R, 'answered'), R.Out);
   Assert.AreEqual(0, Num(R, 'error'), R.Out);
+end;
+
+{ LSPAVEXIT24: DelphiLSP 13.2 access-violates at shutdown, after every site was answered. }
+procedure TDLV220Lsps1tTailsTest.T4_AvAtShutdownAfterAllAnsweredIsComplete;
+begin
+  SetEnvironmentVariable('DRAGLINT_STUB_AV_ON', 'shutdown');
+  var R: TC4Res:= Collect;
+  Assert.AreEqual(0, R.Code, 'answered then crashed at shutdown = COMPLETE; ' + R.Out);
+  Assert.AreEqual('COMPLETE', R.J.GetValue<string>('state'), R.Out);
+  Assert.AreEqual(SITE_COUNT, Num(R, 'answered'), R.Out);
+  Assert.AreEqual(0, Num(R, 'restarts'), R.Out);
+  Assert.AreEqual(1, StubStarts, 'one server process');
+  Assert.IsTrue(R.Out.Contains('typefacts: warning: DelphiLSP crashed at shutdown'), 'a warning line names the crash; ' + R.Out);
+end;
+
+procedure TDLV220Lsps1tTailsTest.T5_AvMidRunStaysIncomplete;
+begin
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_AFTER', DIE_AFTER);
+  SetEnvironmentVariable('DRAGLINT_STUB_DIE_CODE', '3221225477');   { 0xC0000005 }
+  var R: TC4Res:= Collect;
+  Assert.AreEqual(EXIT_INCOMPLETE, R.Code, 'an AV before every site was answered is INCOMPLETE; ' + R.Out);
+  Assert.AreEqual('INCOMPLETE', R.J.GetValue<string>('state'), R.Out);
+  Assert.IsTrue(Num(R, 'answered') < SITE_COUNT, R.Out);
+  Assert.IsFalse(R.Out.Contains('crashed at shutdown'), 'no shutdown warning for a mid-run loss; ' + R.Out);
 end;
 
 initialization

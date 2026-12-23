@@ -8,7 +8,9 @@ unit DRagLint.CLI.TypeFacts;
   fact is missing or stale (file, declaration file, settings or DelphiLSP changed).
 
   Exit: 0 complete; 2 NOT CHECKED (no DelphiLSP, no .delphilsp.json, handshake failed, bad arguments); 3 INCOMPLETE
-  (budget, --max-sites, timeouts, DelphiLSP gone after one restart). Never "clean" for a run that did not finish. }
+  (budget, --max-sites, timeouts, DelphiLSP gone after one restart). Never "clean" for a run that did not finish.
+  A DelphiLSP crash while it shuts down (13.2 access-violates at offset 1419C5), after every site was answered, is
+  COMPLETE (exit 0) with one stderr warning line; a crash before that stays INCOMPLETE (LSPAVEXIT24). }
 
 interface
 
@@ -133,6 +135,7 @@ const
   EXIT_NOT_CHECKED = 2;
   INDEX_SLACK_S = 2;   { seconds the index's file time may trail the disk's before a unit counts as not yet re-indexed }
   EXIT_INCOMPLETE  = 3;
+  EXIT_CODE_HEX_DIGITS = 8;
   DEFAULT_BUDGET_S = 300;
   DEFAULT_TIMEOUT  = 5000;
   DEFAULT_FIRST_MS = 30000;
@@ -252,6 +255,10 @@ type
     constructor Create(const pOpts: TTypeFactsOptions; const pExe, pSett: string);
     destructor Destroy; override;
     procedure Collect(const pSites: TArray<TSite>);
+    /// <summary>Ends the DelphiLSP session (shutdown, exit, wait) and learns how the process left; safe to call twice.</summary>
+    procedure EndSession;
+    /// <summary>DelphiLSP's exit code when it crashed during or before EndSession; 0 = it left cleanly or was never started.</summary>
+    function ShutdownCrashCode: Cardinal;
     property Lost: Boolean read FLost;
     property BudgetHit: Boolean read FBudgetHit;
     property Exe: string read FExe;
@@ -284,6 +291,19 @@ begin
   FStore.Free;
   FHashes.Free;
   inherited;
+end;
+
+procedure TTypeFactsRun.EndSession;
+begin
+  if Assigned(FClient) then
+  begin
+    FClient.Shutdown;
+  end;
+end;
+
+function TTypeFactsRun.ShutdownCrashCode: Cardinal;
+begin
+  Result:= if Assigned(FClient) and FClient.CrashedAtShutdown then FClient.ExitCode else 0;
 end;
 
 function TTypeFactsRun.HashOf(const pPath: string): string;
@@ -882,6 +902,7 @@ begin
   end;
   try
     Run.Collect(Sites);
+    Run.EndSession;
     if Run.StartError <> '' then
       Exit(Fail(STATE_NOT_CHECKED, 'DelphiLSP did not start: ' + Run.StartError, EXIT_NOT_CHECKED));
     State:= if Run.Lost or Run.BudgetHit or (Run.Counts.Unasked > 0) or (Run.Counts.Error > 0) then STATE_INCOMPLETE
@@ -889,6 +910,13 @@ begin
     Report(Opts, State, Exe, Run.Counts, Watch.ElapsedMilliseconds);
     if Run.BudgetHit then Writeln(ErrOutput, 'typefacts: budget of ', Opts.BudgetS, ' s reached; run again to ask the rest');
     if Run.Lost then Writeln(ErrOutput, 'typefacts: DelphiLSP stopped answering after one restart');
+    { LSPAVEXIT24: DelphiLSP 13.2 access-violates while it shuts down. A crash AFTER every site was answered leaves the run COMPLETE;
+      only a loss before that (Lost, unasked or failed sites) makes it INCOMPLETE, as above. }
+    if SameText(State, STATE_COMPLETE) and (Run.ShutdownCrashCode <> 0) then
+    begin
+      Writeln(ErrOutput, 'typefacts: warning: DelphiLSP crashed at shutdown (exit code 0x', IntToHex(Run.ShutdownCrashCode, EXIT_CODE_HEX_DIGITS),
+        ') after every site was answered; the run is COMPLETE');
+    end;
     Result:= if State = STATE_COMPLETE then 0 else EXIT_INCOMPLETE;
   finally
     Run.Free;

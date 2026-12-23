@@ -104,6 +104,14 @@ const
   DIE_ENV_VAR   = 'DRAGLINT_STUB_DIE_AFTER';
   DIE_EXIT_CODE = 43;
 
+  { CRASH MODES (scripted mode, LSPAVEXIT24). DRAGLINT_STUB_AV_ON=<method>: the stub dies with exit code 0xC0000005 (an
+    access violation, as DelphiLSP 13.2 does at shutdown) on RECEIVING a frame of that method, before answering it;
+    "shutdown" is the crash-on-shutdown case. DRAGLINT_STUB_DIE_CODE=<n> replaces the DIE_AFTER exit code 43, so
+    DIE_AFTER with 3221225477 is the crash-mid-run case. }
+  AV_ENV_VAR       = 'DRAGLINT_STUB_AV_ON';
+  DIE_CODE_ENV_VAR = 'DRAGLINT_STUB_DIE_CODE';
+  AV_EXIT_CODE     = $C0000005;
+
   ERR_METHOD_NOT_FOUND = -32601;
   CRLF2 = #13#10#13#10;
 
@@ -117,6 +125,8 @@ type
 var
   GAnswered: Integer = 0;
   GDieAfter: Integer = 0;
+  GDieCode : Cardinal = DIE_EXIT_CODE;
+  GAvOn    : string = '';
 
 procedure WriteRaw(AHandle: THandle; const ABytes: RawByteString);
 var
@@ -218,6 +228,7 @@ begin
     IdText:= if IdVal = nil then '-' else IdVal.ToJSON;
     if ALogPath <> '' then
       TFile.AppendAllText(ALogPath, Method + #9 + IdText + #13#10, TEncoding.ASCII);
+    if (GAvOn <> '') and (Method = GAvOn) then ExitProcess(AV_EXIT_CODE);
     if (IdVal = nil) or (Method = '') then Exit;   { notification, or a client response }
     Inc(GAnswered);
     Found:= False;
@@ -283,7 +294,7 @@ begin
       if Len < HdrEnd + Length(CRLF2) + BodyLen then Break;
       Body:= TEncoding.UTF8.GetString(Acc, HdrEnd + Length(CRLF2), BodyLen);
       AnswerFrame(AOut, Body, Script, ALogPath);
-      if (GDieAfter > 0) and (GAnswered >= GDieAfter) then ExitProcess(DIE_EXIT_CODE);
+      if (GDieAfter > 0) and (GAnswered >= GDieAfter) then ExitProcess(GDieCode);
       Dec(Len, HdrEnd + Length(CRLF2) + BodyLen);
       if Len > 0 then Move(Acc[HdrEnd + Length(CRLF2) + BodyLen], Acc[0], Len);
     end;
@@ -307,6 +318,8 @@ begin
   begin
     WriteRaw(HErr, ERRLINE + #13#10);
     GDieAfter:= StrToIntDef(GetEnvironmentVariable(DIE_ENV_VAR), 0);
+    GDieCode:= Cardinal(StrToInt64Def(GetEnvironmentVariable(DIE_CODE_ENV_VAR), DIE_EXIT_CODE));
+    GAvOn:= GetEnvironmentVariable(AV_ENV_VAR);
     RunScripted(HIn, HOut, GetEnvironmentVariable(SCRIPT_ENV_VAR), GetEnvironmentVariable(LOG_ENV_VAR));
     ExitCode:= 0;
     Exit;
