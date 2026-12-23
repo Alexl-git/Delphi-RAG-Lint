@@ -93,7 +93,7 @@ end;
 { MD5 of the db file ('' when missing): any change means a verb wrote it. }
 function DbDigest(const pDb: string): string;
 begin
-  Result:= if TFile.Exists(pDb) then THashMD5.GetHashStringFromFile(pDb) else '';
+  Result:= if TFile.Exists(pDb) then THashMD5.GetHashStringFromFile(pDb) else ''; // dl:ok weak-hash@3f64 -- REVIEWED 2026-12-22 ISOWRITE24: change detector on a scratch file, not a security check
 end;
 
 { The captured output for pKey; '' (so the assertion fails with the verb named) when that run never happened. }
@@ -147,7 +147,7 @@ begin
     var Roaming: string:= Fx.P('roaming');
 
     { both DBs built by index --db (index is not a guarded verb), then one copy each so the runs start equal }
-    RunWith(Iso, Cwd, Roaming, ['index', '--project', Proj, '--db', ForeignDb]);
+    RunWith(Iso, Cwd, Roaming, ['index', '--project', Proj, '--db', ForeignDb]); // dl:ok function-result-ignored@f9c7 -- REVIEWED 2026-12-22 ISOWRITE24: setup run; the DB file it leaves is what the fixture needs
     TFile.Copy(ForeignDb, OwnDb, True);
 
     FForeign:= TDictionary<string, string>.Create;

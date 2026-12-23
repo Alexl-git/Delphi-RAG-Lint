@@ -2478,7 +2478,8 @@ function ForeignDbWriteRefused(const AVerb, ADbPath: string): Boolean;
 begin
   var EngineDir: string:= ExtractFilePath(ParamStr(0));
   var ManifestFile, Section: string;
-  Result:= TManifestIO.IsIsolated(EngineDir) and TManifestIO.ForeignDbOwner(EngineDir, ADbPath, ManifestFile, Section);
+  if not TManifestIO.IsIsolated(EngineDir) then Exit(False);
+  Result:= TManifestIO.ForeignDbOwner(EngineDir, ADbPath, ManifestFile, Section);
   if not Result then Exit;
   Writeln(ErrOutput, Format('ERROR: %s: refusing to write %s -- the machine manifest %s names it as the database of ' +
     'section "%s", and this engine (%s) is an isolated copy. Write a copy under this engine''s own paths instead. ' +

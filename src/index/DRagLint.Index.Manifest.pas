@@ -727,7 +727,7 @@ type
       /// <remarks>An unparsable machine manifest names nothing (it is skipped, no warning): the guard
       /// protects the DBs a readable manifest lists, it does not stop work on a broken one.
       /// Touches: file system, environment, registry (read).</remarks>
-      class function ForeignDbOwner(const AEngineDir, ADbPath: string; out AManifestFile, ASection: string): Boolean; static;
+      class function ForeignDbOwner(const AEngineDir, ADbPath: string; out AManifestFile, ASection: string): Boolean; static; // dl:ok primitive-obsession@0ebc -- REVIEWED 2026-12-22 ISOWRITE24: two paths in, two names out; a record would only wrap one call site
 
       const
         /// <summary>Top-level manifest key that isolates an engine copy (see IsIsolated).</summary>
@@ -2068,8 +2068,8 @@ begin
     var Manifest: TIndexManifest;
     try
       Manifest:= ParseText(TFile.ReadAllText(M), ExtractFilePath(M));
-    except
-      on E: Exception do Continue; // dl:ok try-except-swallowed -- REVIEWED 2026-12-22 ISOWRITE24: an unreadable machine manifest names no DB (documented in ForeignDbOwner remarks)
+    except // dl:ok try-except-swallowed@5384 -- REVIEWED 2026-12-22 ISOWRITE24: an unreadable machine manifest names no DB (documented in ForeignDbOwner remarks)
+      on E: Exception do Continue; // dl:ok catch-all-not-handled@bce9 -- REVIEWED 2026-12-22 ISOWRITE24: same: skip the unreadable manifest, the guard protects what parses
     end;
     for var S: TIndexSection in Manifest.Sections do
       if SameText(ExpandSectionDb(Manifest, S), Target) then
