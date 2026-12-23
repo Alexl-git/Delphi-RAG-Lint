@@ -4,7 +4,8 @@ unit DLT.V240eventidx24.EventIdx;
 /// method-pointer; ref_id NULL = no call site in the index). A class with a FORWARD declaration
 /// (`TFoo = class;` before its body) is two class rows of one name in one file; the indirect pass's
 /// ClassNamed took the bodiless stub, so on the base every .dfm binding of a forward-declared form is
-/// dropped and a forward-declared component's event is never paired with the call behind it.
+/// dropped and a forward-declared component's event is never paired with the call behind it (the
+/// resolver also bound the property specifiers `read FOnPing` to the stub, so the field was not found).
 /// X = rows the fix adds (RED on the base), P = positive controls (rows the base already has),
 /// C = controls that must not change.</summary>
 /// <remarks>Spawned engine: `index` of the copied fixture tests\fixtures\v240\EVENTIDX, then `sql --json`.

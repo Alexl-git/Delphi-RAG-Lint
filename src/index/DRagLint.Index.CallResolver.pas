@@ -18044,25 +18044,43 @@ begin
   Text := Default(TRcvTypeText);
   AEdge.ReceiverText:= ARef.ReceiverText;
   var Owner: Int64:= 0;
-  if SameText(ARef.Kind, REF_KIND_REC_FIELD) then Owner:= TypeOfRecordFieldPath(ARef, Text)
+  var M: TSymbol:= Default(TSymbol);
+  if SameText(ARef.Kind, REF_KIND_REC_FIELD) then
+  begin
+    Owner:= TypeOfRecordFieldPath(ARef, Text);
+    if Owner > 0 then
+    begin
+      M:= NearestClassMember(Owner, ARef.NameText);
+    end;
+  end
   else
-    for var S in FileTypesOf(ARef.FileId) do
+  begin
+    { EVENTIDX24: a forward declaration `TFoo = class;` is a second type of the same qualified name
+      in the file, with no members; the owner is the first of that name that declares the member. }
+    for var S: TSymbol in FileTypesOf(ARef.FileId) do
+    begin
       if SameText(S.QualifiedName, ARef.ReceiverText) then
       begin
-        Owner:= S.Id;
-        Break;
+        if Owner = 0 then
+        begin
+          Owner:= S.Id;
+        end;
+        M:= NearestClassMember(S.Id, ARef.NameText);
+        if M.Id > 0 then
+        begin
+          Owner:= S.Id;
+          Break;
+        end;
       end;
-  AEdge.ReceiverTypeSymbolId:= Owner;
-  if Owner > 0 then
-  begin
-    var M:= NearestClassMember(Owner, ARef.NameText);
-    if M.Id > 0 then
-    begin
-      AEdge.TargetSymbolId:= M.Id;
-      AEdge.Confidence    := 'certain';
-      AEdge.ValueOnly     := True;
-      Exit;
     end;
+  end;
+  AEdge.ReceiverTypeSymbolId:= Owner;
+  if M.Id > 0 then
+  begin
+    AEdge.TargetSymbolId:= M.Id;
+    AEdge.Confidence    := 'certain';
+    AEdge.ValueOnly     := True;
+    Exit;
   end;
   if ARef.ReceiverText <> '' then
   begin
