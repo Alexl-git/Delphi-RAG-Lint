@@ -7,7 +7,7 @@
     4. known folders: %ProgramFiles%\Graphviz\bin (and C:\Program Files\Graphviz\bin), then C:\Projects\GraphWiz\*\bin, newest version first
   A step that names a file which is missing falls through to the next step.
   Call as:  $Dot = & "$PSScriptRoot\lib\DotExe.ps1"   ; if (-not $Dot) { SKIP with a reason, exit 0 }
-  The parameters exist so a guard can drive every step hermetically (run_v167_DOTFIX.ps1).
+  The parameters exist so a guard can drive every step hermetically (the DOTFIX runner is now the DLTester twin DLT.Ps2509.Dotfix, which drives DLT.DotExe.DotExeWalk; this helper has no caller left and goes with PSLIB26).
 #>
 param(
   [string]$EnvValue = $null,

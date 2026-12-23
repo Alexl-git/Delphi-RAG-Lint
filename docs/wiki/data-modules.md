@@ -184,7 +184,7 @@ drag-lint data export --kind excel --conn-file excel.json --output C:\out\budget
 * Standalone: `dl-data-excel.exe --version | --help | --caps [--json]`, `list`, `describe`, `export` (the
   Excel-to-CSV tool), same shape as the other modules.
 * **Status**: experimental, like every module; `data modules` lists it with that status.
-* **Tests**: the PIPEMOD conformance suite (`tests\autotest\run_pipemod_conformance.ps1 -Kind excel`, the exe) and
+* **Tests**: the PIPEMOD conformance suite (the DLTester twin `DLT.Ps2509.PipemodConformance`, check `excel-exe`) and
   DLTester area `v220d03` (the driver in process, golden CSV of the export, warnings, refusals).
 
 ## Safety

@@ -3,7 +3,7 @@ unit DLT.Pipemod.Conformance;
 /// <summary>The PIPEMOD driver conformance suite (SPEC-PIPEMOD section 7), in-process half: the whole check list of
 /// PipeMod.Conformance against TFakeDriver behind the module skeleton (RunProtocol over two pipes), with every
 /// group's positive control. One test per group, plus the vacuity guard.</summary>
-/// <remarks>White-box twin of tests\autotest\run_pipemod_conformance.ps1 -Kind fake -InProc (15 groups -> 15 tests +
+/// <remarks>White-box twin of the retired run_pipemod_conformance.ps1 -Kind fake -InProc (the exe-mode half is DLT.Ps2509.PipemodConformance) (15 groups -> 15 tests +
 /// 1 guard). The suite runs ONCE in [SetupFixture] (its scratch folder is the fixture's DLT.Temp folder); each test
 /// asserts its group: at least one check ran (C-MEM: skipped by name in-process), none failed. Category pipemod.
 /// </remarks>
