@@ -158,6 +158,11 @@ type
         chance of matching, or '' when none could be proven. See RequiredText. }
       FRequiredText   : string         ;
       FExcludeAncestors: TArray<string>;
+      { Node kinds the picked node's DIRECT PARENT must not be (JSON "exclude_if_parent", 2.4 IDXBOUND24). Empty = no
+        exemption. index-before-bounds-check lists exprBinary: its bound test guards a LATER operand of a longer and/or chain
+        ((S[I] = c) and (I < Length(S)) and (S[I + 1] = d)), so a match that is itself an operand of an outer
+        and/or is not an access-before-bound. exclude_if_ancestor cannot say this: it tests the picked node itself too. }
+      FExcludeParents: TArray<string>;
       { The MIRROR of FExcludeAncestors: node kinds at least one of which must be
         an ancestor for the match to count at all. Empty = no requirement, which
         is every existing rule, so this changes nothing that does not ask for it.
@@ -1710,6 +1715,10 @@ begin
         this rule. A match is dropped when the picked node has an ancestor of any
         listed kind. E.g. large-magic-number lists "declConst" so a literal that
         IS a const's value is not told to "name the constant" -- it already is. }
+      ExArr:= JSON.GetValue('exclude_if_parent') as TJSONArray;
+      if Assigned(ExArr) then
+        for ExVal in ExArr do
+          FExcludeParents:= FExcludeParents + [ExVal.Value];
       ExArr:= JSON.GetValue('exclude_if_ancestor') as TJSONArray;
       if Assigned(ExArr) then
         for ExVal in ExArr do
@@ -3252,6 +3261,9 @@ begin
   { Structural exemption (JSON "exclude_if_ancestor"): drop the match when the
     picked node lives inside one of the excluded node kinds. }
   if InExcludedAncestor(Picked) then Exit;
+  if (Length(FExcludeParents) > 0) and not Picked.Parent.IsNull then
+    for var Ex: string in FExcludeParents do
+      if SameText(Picked.Parent.NodeType, Ex) then Exit;
   { Callee exemption (JSON "exclude_if_argument_of"): drop the match when
     it is an argument of a call this rule declares uninteresting. }
   if IsArgumentOfExcludedCallee(Picked, ASource) then Exit;
