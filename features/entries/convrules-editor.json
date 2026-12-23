@@ -7,11 +7,6 @@
   "since": "0.0.0",
   "summary": "Visual rulebook editor for the conversion rules; its Convert tab reports StripDB value casts, cast sites to convert by hand and uses changes (engine 1.27)",
   "intro": "Edit conversion-rules books visually, run a conversion and see what is left to do by hand.",
-  "help": {
-    "what": "`ConvRulesEditor.exe` is the visual editor for conversion-rules books: it lists the `#convert` blocks, shows the From and To property trees with the `#link` rows between them, validates and scaffolds through the engine, and runs a conversion on its Convert tab. After a run it reports what is left to do by hand: the StripDB value casts, the cast sites it did not rewrite and the uses changes.",
-    "when": "Use it instead of editing a rules book as text when you convert a component set, or when you want to see after a dry run which members of the converted code still use the old component. It starts from the IDE with `drag-lint > Convert Components > Open Conversion Editor...` or stands alone.",
-    "example": "Start ConvRulesEditor.exe, open `books\\bde.txt`, choose the pair TTable -> TFDTable in the block list and check each `#link`. On the Convert tab add `src\\OrderForm.pas` and press Convert (dry run); the result lists `pas uses: 4 unmapped, 1 cast-refused` and the lines to convert by hand. Press Apply to write."
-  },
   "wikiPage": "convrules-editor",
   "surfaces": [
     {

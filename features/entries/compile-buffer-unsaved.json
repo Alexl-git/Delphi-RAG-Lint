@@ -7,11 +7,6 @@
   "since": "0.47.0-alpha",
   "summary": "Compiles a project with the current editor buffer's unsaved content in place of its file on disk, from a temporary shadow folder, without writing any real file",
   "intro": "Read this when you want compiler diagnostics for edits you have not saved yet. By default it copies the unsaved buffer into a temporary shadow folder and compiles the project there, so no real file is written or touched; the old overlay-and-restore behaviour is only available from the command line as ghost-check --in-place.",
-  "help": {
-    "what": "`drag-lint > Compile Buffer (unsaved)` compiles the active project with the content of the current editor buffer in place of that file on disk, using a temporary shadow folder so no real file is written or touched. The compiler messages come back as drag-lint findings for the buffer you are editing.",
-    "when": "Use it when you want compiler errors for an edit you have not saved yet, for example before you commit to a risky change or while a save would trigger a slow rebuild of dependents. It is the compile-time counterpart of linting an unsaved buffer.",
-    "example": "Edit `Orders.pas` without saving, then choose drag-lint > Compile Buffer (unsaved). The project is compiled from a shadow copy that contains your buffer; the result lists for example `[dcc] Orders.pas(212): E2003 Undeclared identifier: 'Foo'` as a finding on line 212, and the file on disk is unchanged."
-  },
   "wikiPage": "Compile-Buffer-unsaved",
   "surfaces": [
     {

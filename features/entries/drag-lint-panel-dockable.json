@@ -7,11 +7,6 @@
   "since": "0.42.0-alpha",
   "summary": "Opens the main drag-lint dockable tool window inside the IDE",
   "intro": "Read this when you want the main drag-lint tool window docked beside your editor instead of as a separate window. Choose drag-lint > drag-lint Panel (dockable); it only needs the IDE plugin loaded.",
-  "help": {
-    "what": "`drag-lint > drag-lint Panel (dockable)` opens the main drag-lint tool window, with its tabs for findings and uses, as a dockable window beside the editor instead of a separate form. It needs only the IDE plugin to be loaded.",
-    "when": "Use it when you want the main drag-lint window to stay in view while you work and dock into your layout with the Object Inspector or the Structure view.",
-    "example": "Choose drag-lint > drag-lint Panel (dockable); the window opens in the last position. Drag its caption to the right edge of the editor to dock it there; the layout is saved with your desktop."
-  },
   "wikiPage": "drag-lint-Panel-dockable",
   "surfaces": [
     {

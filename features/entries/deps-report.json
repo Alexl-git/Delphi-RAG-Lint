@@ -7,12 +7,6 @@
   "since": "0.95.0-alpha",
   "summary": "Produces a third-party dependency rollup from an index: which external units/libraries an indexed codebase depends on",
   "intro": "Read this when you are auditing which external units or libraries a codebase depends on. deps-report rolls up the third-party dependencies from one or more indexes, as text, json or csv.",
-  "help": {
-    "what": "`drag-lint deps-report --db <index>` rolls up the third-party dependencies of a codebase: which external units and libraries the indexed code uses, as text, JSON or CSV. `--edges` lists the using unit for each dependency and `--depth N` follows transitive uses. In the IDE it is `drag-lint > Uses & Dependencies > Dependency Report (third-party rollup)...`.",
-    "when": "Use it when you audit what a project depends on, for a licence review or before an upgrade of a component library: it tells you which external units are used and how much.",
-    "example": "```text\ndrag-lint deps-report --db src\\cli\\_D-RAG\\drag-lint.sqlite --format csv --output out\\deps.csv\n```\n\nwrites one row per third-party unit, ready for a spreadsheet; without `--output` the rows go to the console:\n\n```text\nunit,group,resolved,used_by_count,shortest_path\nSystem.Generics.Collections,RTL,0,625,treesitter>System.Generics.Collections\nSystem.StrUtils,RTL,0,406,draglint.core.indexer>System.StrUtils\n```",
-    "flags": "`--db <file.sqlite>` may repeat to combine projects. `--depth N` sets the transitive depth, `--edges` adds the using units, `--all-sources` includes every library (not only third-party), `--name <pat>` filters by name pattern. `--format text|json|csv` and `--output <file>` choose the output."
-  },
   "wikiPage": "deps-report",
   "surfaces": [
     {

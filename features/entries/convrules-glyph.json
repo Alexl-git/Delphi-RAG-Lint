@@ -7,11 +7,6 @@
   "since": "1.31.0-alpha",
   "summary": "ConvRulesEditor Mapping menu: set, change or clear the G[I/N] glyph expression on the selected link",
   "intro": "Edit a link's glyph expression without touching the #link text.",
-  "help": {
-    "what": "In the Mapping menu of `ConvRulesEditor.exe` you set, change or clear the `G[I/N]` glyph expression on the selected link. The editor writes the expression into the `#link` line for you, so you do not have to edit its text by hand; the engine then slices and stitches the glyph strip when you convert with `--glyph-stitch`.",
-    "when": "Use it when a button's glyph strip needs a different layout on the new component. Select the link of the glyph property and edit the expression in a dialog instead of typing `G[1/2]G[2/2]` into the book.",
-    "example": "Select the `#link Glyph <- Glyph` row, choose Mapping > Glyph expression, enter `G[1/4]G[2/4]` and confirm: the row now reads `#link Glyph <- Glyph G[1/4]G[2/4]`. Choose Clear in the same dialog to remove it again."
-  },
   "wikiPage": "convrules-editor-glyph",
   "surfaces": [
     {

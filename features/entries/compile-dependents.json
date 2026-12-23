@@ -7,11 +7,6 @@
   "since": "1.11.0-alpha",
   "summary": "Check the units that depend on the one being edited now, instead of waiting for the automatic quiet-period pass (lint-tree tier 3)",
   "intro": "Read this when you have changed a unit and want to check the units that depend on it right away. It runs that check now instead of waiting for the automatic quiet-period pass.",
-  "help": {
-    "what": "`drag-lint > Compile Dependents` compiles, right now, the units that depend on the unit you are editing and shows the compiler results as findings. The plugin otherwise runs this pass by itself only after a quiet period (lint-tree tier 3); the menu item skips the wait.",
-    "when": "Use it when you have just changed an interface (a signature, a type) and want to know at once what it broke elsewhere, instead of waiting for the automatic pass or for a full build.",
-    "example": "Change the signature of `TOrder.Post` in Orders.pas, save, and choose drag-lint > Compile Dependents. The units that use Orders are compiled and each error appears as a finding in its file, for example `OrderForm.pas(88): E2010 Incompatible types`."
-  },
   "wikiPage": "Features",
   "surfaces": [
     {

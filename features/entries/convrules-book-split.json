@@ -7,11 +7,6 @@
   "since": "1.36.0-alpha",
   "summary": "The BDE-to-FireDAC conversion rules are two books (BDE, Data.DB) run in that order; the Convert tab warns on the wrong order",
   "intro": "Convert BDE components in two books, BDE first.",
-  "help": {
-    "what": "The BDE-to-FireDAC conversion is two rule books, BDE and Data.DB, that `ConvRulesEditor.exe` runs in that order on its Convert tab: the BDE book retypes the components and the Data.DB book then converts the field and dataset classes they leave behind. When the books are listed in the wrong order, the Convert tab shows a warning before it runs anything. The order check is covered by the test unit tests/dltester/areas/t4fs11/DLT.T4fs11.ConvertBookSplit.pas.",
-    "when": "Use it when you convert a BDE project and the second book finds nothing to do, or the result still contains BDE types. The cause is nearly always that the books ran in the wrong order or that only one of them was selected.",
-    "example": "In ConvRulesEditor.exe open the Convert tab, add `books\\bde.txt` first and `books\\datadb.txt` second, select the units and press Convert for a dry run. If you swap them, the tab warns that the Data.DB book must run after the BDE book and offers to put them back in order."
-  },
   "wikiPage": "convrules-book-split",
   "surfaces": [
     {

@@ -7,11 +7,6 @@
   "since": "1.31.0-alpha",
   "summary": "ConvRulesEditor Conversion menu: pick .dfm/.pas files and mark in green the From properties they actually use",
   "intro": "See which properties of a class your forms really use before mapping.",
-  "help": {
-    "what": "The `Examine` command of the Conversion menu in `ConvRulesEditor.exe` takes .dfm and .pas files you choose and marks in green the properties of the From class that those files actually use. The tree then shows at a glance which of the many properties of the old component matter for your project.",
-    "when": "Use it before you map properties, to avoid writing `#link` rows for properties no form of yours uses, and to find the properties your forms do use that the book does not map yet.",
-    "example": "In ConvRulesEditor.exe choose Conversion > Examine, select the forms of the project and press OK. In the From tree of TTable the properties `DatabaseName`, `TableName` and `Filter` turn green because the forms stream them; the 60 others stay black and can be ignored."
-  },
   "wikiPage": "convrules-editor-examine",
   "surfaces": [
     {

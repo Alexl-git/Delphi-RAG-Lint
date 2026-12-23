@@ -7,11 +7,6 @@
   "since": "0.42.0-alpha",
   "summary": "This page documents the \"View > Tool Windows > drag-lint\" menu entry -- the main drag-lint dockable tool window",
   "intro": "Read this to find the main drag-lint dockable panel. It opens from View > Tool Windows > drag-lint, and is the same panel as the one reached through the drag-lint menu.",
-  "help": {
-    "what": "`View > Tool Windows > drag-lint` opens the main drag-lint dockable tool window from RAD Studio's standard Tool Windows menu. It is the same panel as the one reached through `drag-lint > drag-lint Panel (dockable)`.",
-    "when": "Use it when you look for the main drag-lint window in the standard Tool Windows list, for example after closing it. If the entry is missing, the IDE plugin is not loaded.",
-    "example": "Choose View > Tool Windows > drag-lint: the main panel opens docked where it was last seen, or floating when it has not been docked yet."
-  },
   "wikiPage": "drag-lint",
   "surfaces": [
     {

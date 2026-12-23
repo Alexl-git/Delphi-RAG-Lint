@@ -7,12 +7,6 @@
   "since": "0.54.0-alpha",
   "summary": "Records a dl:ok review of one finding, so it stops being reported without being fixed",
   "intro": "Read this when a lint finding is a deliberate, reviewed exception that you do not intend to fix. allow records a dl:ok review for that one finding (identified by file, line and rule) so it stops being reported; without --apply it is a dry run.",
-  "help": {
-    "what": "`drag-lint allow <file> --fix-line <L> --fix-rule <id>` records a `dl:ok` review of exactly one lint finding by writing a marker comment on that line: the rule id, a short hash of the finding and a reason. It is a dry run that prints the edit unless you add `--apply`. In the IDE the same call sits behind `drag-lint > Refactor > Allow a Finding on This Line...`.",
-    "when": "Use it when a finding is a deliberate, reviewed exception and you want the review to live in the source next to the code, where the next reader and the next lint run see it. Run lint first to get the line and rule id; use `review-marker-stale` later to find markers whose finding is gone.",
-    "example": "```text\ndrag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\"\ndrag-lint allow src\\Orders.pas --fix-line 212 --fix-rule empty-except --reason \"REVIEWED 2026-12-22 shutdown path\" --apply\n```\n\nThe first line prints the marker it would add, the second writes it. Running lint on the file again no longer reports that finding.",
-    "flags": "`--fix-line` and `--fix-rule` are required and name one finding. `--apply` writes; without it nothing changes. `--reason \"<text>\"` must be quoted as one argument (an unquoted a, b or a PowerShell array arrives as several arguments and only the first is kept). `--rules-dir`, `--config`, `--profile`, `--enable` and `--disable` select the same rule set the finding came from; `--stand-in-for <realpath>` applies the marker to a copy as if it were the real file."
-  },
   "wikiPage": "allow",
   "surfaces": [
     {

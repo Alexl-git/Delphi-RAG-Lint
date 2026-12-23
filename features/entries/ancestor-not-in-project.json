@@ -7,12 +7,6 @@
   "since": "1.42.0-alpha",
   "summary": "Project-wide lint rule (error): a form, frame or data module whose ancestor class is declared in no project unit and not in the platform library",
   "intro": "Read this to see when ancestor-not-in-project fires and how to fix it. It runs in lint-all over a project index plus the library index, and names the unit to add to the .dproj / .dpr.",
-  "help": {
-    "what": "The lint rule `ancestor-not-in-project` (severity error) fires in `drag-lint lint-all` when a form, frame or data module descends from a class that no project unit and no platform library unit declares. The finding names the missing ancestor and the unit that has to be added to the .dproj or .dpr so the project compiles and the index can see the ancestor's members.",
-    "when": "Use it when opening a form fails with a missing-ancestor error, or when the index answers short for a form's inherited members. The cause is nearly always a unit missing from the project file, and this rule names it before the compiler does.",
-    "example": "```text\ndrag-lint rules --rule ancestor-not-in-project\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --project Shop.dproj --rule ancestor-not-in-project\n```\n\nThe rule is an error, on by default: a form, frame or data module inherits from a class declared in no unit of the project and not in the platform library, so the project compiles only where that unit happens to be on the search path. The finding names the form and its ancestor; add the ancestor's unit to the .dproj / .dpr, run `drag-lint index --project Shop.dproj`, and the finding is gone.",
-    "flags": "`--db <file.sqlite>` and `--project <dproj>` select the project index; the rule needs both the project index and the library index, so leave `--library-db` alone. `--rule ancestor-not-in-project` runs only this rule. `--json` gives findings for scripts; `--changed-since <rev>` limits the run to units changed since a revision."
-  },
   "wikiPage": "ancestor-not-in-project",
   "surfaces": [
     {

@@ -7,11 +7,6 @@
   "since": "2.1.0",
   "summary": "One box that finds every command and menu item by substring, initials (abc) or wildcard (*a*b*c*); a matched group shows as a tree",
   "intro": "Read this when you know what you want to do but not which menu or verb does it. Type part of a name, its initials, or a wildcard pattern; every matching command appears, and a matched group (say refactoring) lists all of its commands.",
-  "help": {
-    "what": "`drag-lint > Find Command...` opens one search box over every command and menu item of the plugin. You type a part of a name, its initials (`abc`) or a wildcard (`*a*b*c*`); every match is listed, and a matched group such as Refactor shows as a tree of all its commands. Choosing a result runs it.",
-    "when": "Use it when you know what you want to do but not which submenu holds it, which is the usual state with more than a hundred commands. It is also the quickest way to run a command you use rarely.",
-    "example": "Choose drag-lint > Find Command... and type `cs`: the list shows commands whose words start with c and s, such as Change Signature and Class Surface. Type `refactor`: the whole Refactor group appears as a tree. Press Enter on a row to run it."
-  },
   "wikiPage": "Command-Search",
   "surfaces": [
     {

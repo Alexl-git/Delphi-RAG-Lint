@@ -7,12 +7,6 @@
   "since": "2.1.0",
   "summary": "Proposes how to cut a data module into smaller ones, previews the edits of moving one part out, and applies them behind the compile gate with rollback",
   "intro": "Read this when a data module has grown too big. --plan groups components that belong together, groups those by the units and forms that use them, and proposes parts with their handlers, routines and consumers; a cut that would break code is refused with its name and line. --part N --preview-json shows every edit of moving one part into a new module and writes nothing; --part N --apply makes them: the project builds before, the files are written, it builds again, and a failure puts every file back.",
-  "help": {
-    "what": "`drag-lint datamodule split <module> --plan` proposes how to cut a data module into smaller ones: it groups the components that belong together, groups those by the units and forms that use them, and prints parts with their handlers, routines and consumers. `--part N --preview-json` previews the edits of moving one part out and `--part N --apply` applies them behind the compile gate. A cut that would break code is refused with its name. The MCP tools `datamodule_split_plan` and `datamodule_split_preview` serve the same plan.",
-    "when": "Use it when a data module has grown too big to maintain and you want a plan that respects who uses what, instead of cutting by guesswork.",
-    "example": "```text\ndrag-lint datamodule split <module> --plan --project <X.dproj>\ndrag-lint datamodule split <module> --part 2 --apply --project <X.dproj> --plan-hash <hash>\n```\n\nThe first line prints the parts of the module with the forms that use each; the second moves part 2 into a new module, builds the project and rolls back when the build breaks.",
-    "flags": "`--plan` or `--part N` with `--preview-json` or `--apply`. `--threshold N` tunes the grouping, `--plan-hash H` makes sure the part you apply belongs to the plan you read, `--no-backup` skips backups, `--rsvars <path>` and `--platform win32|win64` configure the compile gate, `--json` or `--format text|json` choose the output, and `--db <project.sqlite>` or `--project <x.dproj>` name the index."
-  },
   "wikiPage": "datamodule-split",
   "surfaces": [
     {

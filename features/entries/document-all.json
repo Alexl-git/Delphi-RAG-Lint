@@ -7,12 +7,6 @@
   "since": "0.93.0-alpha",
   "summary": "Documents every public declaration in every indexed unit, with no project scope",
   "intro": "Read this when you want to sweep DocInsight comments across everything in the index rather than one project at a time. document-all documents every public declaration in every indexed unit; the default is facts-only. Without --apply it is a dry run (it prints the edits and writes nothing); with --apply it writes the comments, with a .bak unless --no-backup. Exit 0 on success including a dry run, 1 when some edits were refused because the index was stale (reindex, then re-run), 2 on a usage or database error.",
-  "help": {
-    "what": "`drag-lint document-all --db <index>` documents every public declaration of every indexed unit, with no project scope: it writes or repairs the managed DocInsight comments. The default is facts-only, `--stubs` adds empty summary stubs, and without `--apply` it prints what it would change. In the IDE it is `drag-lint > Generate & Export > Auto-Document Every Indexed Unit...`.",
-    "when": "Use it when you want to sweep documentation facts across everything in the index at once, for example on a shared library DB. For one project use Auto-Document Whole Project.",
-    "example": "```text\ndrag-lint document-all --db <db> --only-stale\ndrag-lint document-all --db <db> --only-stale --apply\n```\n\nThe first line lists the declarations whose managed block is behind the index; a block that names a library routine the chosen `--db` cannot see is refused (`doc: REFUSED <qname> (<unit>:<line>): the stored block names System.Generics.Collections.TList.Add ... which the chosen --db cannot see`) and left alone, so pass the platform library DB as a second `--db` for a full run. The second writes them, with a .bak per file.",
-    "flags": "`--apply` writes (the default is a dry run) and `--no-backup` skips backups. `--stubs` also adds summary stubs, `--only-stale` touches only blocks that are behind, `--include-accessors` includes property accessors, `--document-third-party` includes third-party units, `--migrate-pure` converts older comment styles, `--profile <name>` picks the documentation profile, `--json` prints the plan and `--db PATH` names the index."
-  },
   "wikiPage": "document-all",
   "surfaces": [
     {

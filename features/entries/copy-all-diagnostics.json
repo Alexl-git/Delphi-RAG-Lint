@@ -7,12 +7,6 @@
   "since": "0.1.0-alpha",
   "summary": "Puts every lint finding for the current unit onto the clipboard, starting from the Structure form",
   "intro": "Read this when you want to paste a unit full list of findings into a chat, issue or note. Right-click in the Structure form and choose Copy All Diagnostics to put every lint finding for the current unit on the clipboard.",
-  "help": {
-    "what": "The right-click command `Copy All Diagnostics` of the Structure form puts every lint finding of the current unit on the clipboard as text, one per line with rule, line and message. It is the clipboard form of what `drag-lint lint <file>` prints.",
-    "when": "Use it when you want to paste a unit's whole list of findings into a chat, an issue or a review note. For one or two findings use Copy Selected Diagnostics instead.",
-    "example": "In the Structure form right-click the Diagnostics root and choose Copy All Diagnostics, then paste: one line per finding, with file, line, rule and message. The same list comes from `drag-lint lint <file.pas>` on the command line, ending `N finding(s)`.",
-    "flags": "The command line equivalent is `drag-lint lint <path>`. `--rule <id>` limits the list to one rule, `--disable id1,id2` leaves some out, `--json` gives structured output, `--labels` adds CWE/CERT/MISRA ids, `--rules-dir <dir>` and `--library-db <lib.sqlite>` select rules and library, `--no-preprocess` skips the preprocessor and `--build-config <name>` picks the project configuration."
-  },
   "wikiPage": "Copy-All-Diagnostics",
   "surfaces": [
     {

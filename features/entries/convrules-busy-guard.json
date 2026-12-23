@@ -7,11 +7,6 @@
   "since": "1.35.0-alpha",
   "summary": "ConvRulesEditor shows a cancellable progress window for long engine calls and refuses Save, Add, Convert and Delete while one runs",
   "intro": "Know why the editor shows a progress window and why a click was refused while it runs.",
-  "help": {
-    "what": "`ConvRulesEditor.exe` shows a cancellable progress window whenever it calls the engine for something slow (validate, scaffold, convert, reindex), and while that call runs it refuses Save, Add, Convert and Delete with a message instead of starting a second engine call or saving a book the engine is still reading.",
-    "when": "Read it when a click in ConvRulesEditor seemed to do nothing, or the window says it is busy. The refusal protects the book file and the index from a concurrent write; wait for the progress window to finish or press its Cancel button.",
-    "example": "Start a Convert of 40 units from the Convert tab. While the progress window shows `unit 12 of 40`, click Save: the editor answers that an engine call is running and does nothing. Press Cancel in the progress window, or wait, and Save works again."
-  },
   "wikiPage": "convrules-editor-busy-guard",
   "surfaces": [
     {

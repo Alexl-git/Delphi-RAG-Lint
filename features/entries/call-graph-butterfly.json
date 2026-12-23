@@ -7,12 +7,6 @@
   "since": "0.96.0-alpha",
   "summary": "Shows callers and callees of one symbol together in a single \"butterfly\" view",
   "intro": "Read this when you want to see who calls a symbol and what it calls together, in one butterfly view, from the IDE menu. The same chart is available from the CLI with the butterfly verb.",
-  "help": {
-    "what": "`drag-lint > Uses & Dependencies > Call Graph (Butterfly)...` takes the symbol under the caret in the active editor and shows its callers and callees together as one butterfly chart. The same result is available from the command line with `drag-lint butterfly`, and `drag-lint reverse-calltree --qname <X>` prints the caller or callee tree of the symbol as text, JSON, DOT or Mermaid.",
-    "when": "Use it from the IDE when you are about to change a routine and want the whole neighbourhood in one picture without typing a qualified name. Use the command line when the answer must be a file, for example in a review.",
-    "example": "Put the caret on the routine name in its declaration, choose the menu item and the chart opens with that routine in the middle. On the command line:\n\n```text\ndrag-lint reverse-calltree --qname DRagLint.CLI.Coverage.RunCoverageVerb --direction callers --depth 3 --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints the callers, indented by depth, with the file and line of the call:\n\n```text\nDRagLint.CLI.Coverage.RunCoverageVerb\n  DRagLint.CLI.RunCommand [DRagLint.CLI.pas:34337]\n    DRagLint.CLI.Run [DRagLint.CLI.pas:34744]\n```\n\nA routine already on the path is marked `(cycle)` and not expanded again.",
-    "flags": "For `reverse-calltree`: `--qname <X>` names the symbol; `--direction callers|callees` (callers is the default) picks the tree; `--depth N` limits the levels; `--calls-only` drops non-call references; `--format text|json|dot|mermaid` or `--json` and `--output F` choose the output; `--render <folder>` lays it out with Graphviz. `--db PATH` is required and may be repeated."
-  },
   "wikiPage": "Call-Graph-Butterfly",
   "surfaces": [
     {

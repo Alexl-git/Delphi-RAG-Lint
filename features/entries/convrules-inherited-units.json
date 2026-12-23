@@ -7,11 +7,6 @@
   "since": "1.40.0-alpha",
   "summary": "ConvRulesEditor offers and orders the ancestors of an inherited form root-first before Convert",
   "intro": "Keeps an inherited form behind its ancestor in a conversion run.",
-  "help": {
-    "what": "Before it runs a Convert, `ConvRulesEditor.exe` offers the ancestors of an inherited form and orders the units root-first, so a form is converted after the form it inherits from. This matches the engine's `drag-lint convert-apply` batch order, where a unit runs after every unit that declares one of its inherited objects.",
-    "when": "Use it when your project uses visual inheritance: converting a descendant before its ancestor leaves inherited components unconverted. The editor adds the ancestors you forgot and sets the order for you.",
-    "example": "Add `src\\OrderEdit.pas` (inherited from `BaseForm.pas`) to the Convert tab: the editor offers to add BaseForm.pas as well and lists it first. The run then converts BaseForm.pas and afterwards OrderEdit.pas, which retypes the inherited components."
-  },
   "wikiPage": "convrules-editor-inherited-units",
   "surfaces": [
     {

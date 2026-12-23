@@ -7,11 +7,6 @@
   "since": "0.95.0-alpha",
   "summary": "Self-test for the hover contrast computation, driven by a test runner",
   "intro": "Maintenance self-test for the hover contrast computation, run by a test runner. You will not need it for normal work.",
-  "help": {
-    "what": "`drag-lint contrast-selftest` runs the engine's built-in self-test of the hover contrast computation (the check that picks readable text colours against a hover background) and prints pass or fail; it is driven by a test runner and takes no arguments.",
-    "when": "You do not need it for normal work. A maintainer or a test runner calls it after changing the colour code, or to confirm that a build computes contrast the same way as the last release.",
-    "example": "```text\ndrag-lint contrast-selftest\n```\n\nprints one `NAME=value` line per check, for example `BLACK_ON_WHITE=21.00`, `SAME=1.00`, `DARKFAIL=2.61`, `FIXED=4.84`, and exits 0; a non-zero exit means a contrast value changed."
-  },
   "wikiPage": "Maintenance",
   "surfaces": [
     {

@@ -7,11 +7,6 @@
   "since": "1.60.0-alpha",
   "summary": "Report charts open in a dockable drag-lint Chart window inside the IDE (drag-lint-view.exe, WebView2): tabs, click to the line, recentre, back / forward",
   "intro": "Read this when you ask a question from drag-lint > Reports and want the chart inside RAD Studio instead of the browser. With drag-lint-view.exe and WebView2Loader.dll installed beside the engine (the installer ships both) every chart opens as a tab of the dockable drag-lint Chart window; a row click opens its line in the editor, a node's recentre asks the same question on that symbol, the page's back / forward buttons walk the history. Needs the Microsoft Edge WebView2 Runtime; without it (or without the host exe) the chart opens in the browser as before.",
-  "help": {
-    "what": "With `drag-lint-view.exe` and `WebView2Loader.dll` installed beside the engine (the installer ships both), every chart asked from `drag-lint > Reports` opens as a tab of the dockable drag-lint Chart window inside RAD Studio instead of in the browser. The tabs support click-to-line (a node click jumps to the editor), recentre, back and forward.",
-    "when": "Use it when you want charts docked beside the editor and want clicks on nodes to open the code. If a chart still opens in the browser, one of the two files is missing from the engine folder.",
-    "example": "Ask a question with drag-lint > Reports and pick a question while the caret is on `TOrder.Post`: the chart opens as a new tab of the drag-lint Chart window; click a node and the editor jumps to that declaration. Ask a second question: it opens as a second tab."
-  },
   "wikiPage": "drag-lint-Chart-panel",
   "surfaces": [
     {

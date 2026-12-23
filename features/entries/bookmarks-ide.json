@@ -7,11 +7,6 @@
   "since": "1.50.0-alpha",
   "summary": "Lists, finds, strips and restores the // dl:bk comment anchors of the current unit from the IDE",
   "intro": "Read this when you marked code with // dl:bk3 or // dl:bk:A7K3QX comments and want to jump to one from the IDE, or take them all out of a unit before a commit and put them back later. drag-lint > Bookmarks runs the bookmarks, bookmarks-strip and bookmarks-restore verbs; Strip and Restore show a dry run first and write only after you say Yes.",
-  "help": {
-    "what": "The `drag-lint > Bookmarks` menu runs the bookmark verbs on the unit in the active editor: `List Bookmarks in This Unit...` shows every `// dl:bk<N>` and `// dl:bk:<CODE>` comment anchor, `Go to Bookmark...` jumps to one by its code, `Strip Bookmarks from This Unit...` removes them into a sidecar file, and `Restore Bookmarks...` puts them back from that sidecar. Strip and Restore show a dry run first and write only after you answer Yes.",
-    "when": "Use it when you marked code with comment anchors while working and want to find your way back to one, or want the unit free of the anchors for a commit and the anchors back afterwards. The anchors are plain comments, so the compiler never sees them.",
-    "example": "Place `// dl:bk:A7K3QX` above a routine, then choose drag-lint > Bookmarks > Go to Bookmark... and type A7K3QX: the editor jumps to that line. Before committing choose Strip Bookmarks from This Unit..., review the dry run, answer Yes and keep the sidecar; later choose Restore Bookmarks... and pick the same sidecar, and the anchors return on their old lines."
-  },
   "wikiPage": "Bookmarks-IDE",
   "surfaces": [
     {

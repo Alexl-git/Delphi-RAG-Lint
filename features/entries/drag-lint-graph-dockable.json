@@ -7,11 +7,6 @@
   "since": "0.43.0-alpha",
   "summary": "Opens the drag-lint graph viewer as a dockable window inside the IDE, so it can sit beside Structure",
   "intro": "Read this when you want the graph viewer to stay docked in the IDE, for example beside the Structure form, instead of floating. Choose drag-lint > drag-lint Graph (dockable); it needs the plugin loaded and drag_lint_graph.exe deployed beside it.",
-  "help": {
-    "what": "`drag-lint > drag-lint Graph (dockable)` opens the drag-lint graph viewer as a dockable window inside the IDE, so it can sit beside the Structure form. The viewer is `drag_lint_graph.exe`, which must be deployed beside the plugin; the plugin hosts it.",
-    "when": "Use it when you want the call and reference graph to stay visible while you edit, instead of a floating window that you must find again.",
-    "example": "Choose drag-lint > drag-lint Graph (dockable); the window opens docked at the position you last used, and dragging its caption beside the Structure form docks it there. Close the IDE and reopen it: the dock position is remembered."
-  },
   "wikiPage": "drag-lint-Graph-dockable",
   "surfaces": [
     {

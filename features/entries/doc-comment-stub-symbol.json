@@ -7,12 +7,6 @@
   "since": "0.25.0-alpha",
   "summary": "Uses generate-docs to produce a doc-comment stub for one qualified symbol",
   "intro": "Read this when you want to start a DocInsight comment on one specific method, type or property. It produces a doc-comment stub for the chosen qualified symbol.",
-  "help": {
-    "what": "`drag-lint > Generate & Export > Doc Comment Stub (symbol)...` asks for a qualified symbol and produces a doc-comment stub for it, using `drag-lint generate-docs --qname <Foo.TBar.Baz>`: a DocInsight `///` block with `<summary>`, a `<param>` per parameter and `<returns>`, ready for you to fill in. The stub is shown and inserted at the declaration after you confirm.",
-    "when": "Use it when you want to start the comment of one public method, type or property by hand and only need the skeleton right. For engine-written facts use `document` instead, which keeps managed blocks up to date.",
-    "example": "```text\ndrag-lint generate-docs --qname DRagLint.CLI.Coverage.MatchCoverage --format xmldoc --db src\\cli\\_D-RAG\\drag-lint.sqlite\n```\n\nprints a stub shaped to the real signature, with `TODO: describe.` placeholders:\n\n```text\n/// <summary>TODO: describe.</summary>\n/// <param name=\"pRoutines\">TODO: describe.</param>\n/// <param name=\"pIndexedFiles\">TODO: describe.</param>\n/// <param name=\"pData\">TODO: describe.</param>\n/// <returns>TODO: describe.</returns>\n```\n\nThe menu item inserts the same text above the declaration.",
-    "flags": "`--qname <Foo.TBar.Baz>` names the symbol. `--format xmldoc|pasdoc` chooses the comment style (xmldoc is the DocInsight `///` form). `--db PATH` names the index."
-  },
   "wikiPage": "Doc-Comment-Stub-symbol",
   "surfaces": [
     {

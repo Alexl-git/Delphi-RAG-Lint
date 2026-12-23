@@ -7,12 +7,6 @@
   "since": "0.94.0-alpha",
   "summary": "Generates a Byte-family record helper (ToByte/FromByte/ToInteger/ FromInteger/ToString/FromString) for an enum type",
   "intro": "Read this when you have an enum and want the usual conversion helpers without writing them by hand. create-enum-helper generates a Byte-family record helper with ToByte, FromByte, ToInteger, FromInteger, ToString and FromString; without --apply it is a dry run (exit 0, nothing written; --json reports action and applied=false). Exit 0 when a helper is built, 1 when refused (for example action=exists), 2 on usage or a missing --db. Note --json together with --apply still writes.",
-  "help": {
-    "what": "`drag-lint create-enum-helper --qname <TEnum>` generates a Byte-family record helper for an enum type: `ToByte`, `FromByte`, `ToInteger`, `FromInteger`, `ToString` and `FromString`. Without `--apply` it prints the helper; with `--apply` it inserts it into the unit behind a compile gate. In the IDE it is `drag-lint > Refactor > Enum Record Helper (symbol)...`.",
-    "when": "Use it when an enum needs the usual conversions to bytes, integers and strings and you do not want to write the same case statements again for each type.",
-    "example": "```text\ndrag-lint create-enum-helper --qname DRagLint.Analysis.DataFlow.TFlowDir --tostring case --db src\\cli\\_D-RAG\\drag-lint.sqlite\ndrag-lint create-enum-helper --qname <Unit.TEnum> --tostring case --apply --project <X.dproj> --db <db>\n```\n\nThe first line is a dry run and prints `insert after line 21:` followed by `TFlowDirHelper = record helper for TFlowDir` with `ToByte`, `ToInteger`, `ToString`, `FromByte` and the other methods. The second writes it after the enum, builds the project and keeps the edit when it compiles.",
-    "flags": "`--qname <TEnum>` names the enum. `--methods <csv>` limits which methods are generated. `--tostring rtti|case` chooses how ToString is written. `--apply` writes (without it only the helper is printed), `--no-backup` skips the .BCK file and `--no-compile-gate` skips the build check. `--project <dproj>` with `--platform`, `--rsvars` and `--build-timeout <s>` configures the gate; `--db PATH` and `--json` complete it."
-  },
   "wikiPage": "create-enum-helper",
   "surfaces": [
     {

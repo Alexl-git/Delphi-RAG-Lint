@@ -7,11 +7,6 @@
   "since": "1.28.2-alpha",
   "summary": "ConvRulesEditor tab: what the last Convert run's converted code still uses from the old components (engine pas_uses)",
   "intro": "Get the manual to-do list of a conversion: unmapped members, dangling globals, refused casts.",
-  "help": {
-    "what": "The Work list tab of `ConvRulesEditor.exe` shows what the converted code of the last Convert run still uses from the old components, from the engine's `pas_uses` report: unmapped members, members that were mapped, casts the engine refused and globals left dangling after a removed unit.",
-    "when": "Use it after every dry run as your to-do list: each row is something to map in the book, migrate or convert by hand before the code compiles.",
-    "example": "After a dry run of OrderForm.pas the work list shows `Table1.FindKey  method  unmapped  3 sites` and `BDE.Session  global-dangling`. Select the first row and choose Migrate to write `#migrate FindKey -> Locate`; run the dry run again and the row is `mapped`."
-  },
   "wikiPage": "convrules-editor-work-list",
   "surfaces": [
     {

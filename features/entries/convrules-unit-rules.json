@@ -7,11 +7,6 @@
   "since": "1.31.0-alpha",
   "summary": "ConvRulesEditor Uses Units menu and Unit Rules tab: add, remove and swap units in the converted unit's uses clause",
   "intro": "Manage the uses-clause changes a conversion makes.",
-  "help": {
-    "what": "The Uses Units menu and the Unit Rules tab of `ConvRulesEditor.exe` add, remove and swap units in the converted unit's uses clause by writing `#use`, `#unuse` and `#useswap` lines into the book. The engine's `convert-apply` applies them, and its uses reconciliation keeps a unit while a component the .dfm still streams needs it.",
-    "when": "Use it when a conversion changes which units the converted code needs, for example BDE units out and FireDAC units in, and you want to manage that list in a table instead of in text.",
-    "example": "On the Unit Rules tab choose Add `#useswap`, enter `BDE -> FireDAC.Comp.Client, FireDAC.Stan.Intf` and confirm: the book gains `#useswap BDE -> FireDAC.Comp.Client, FireDAC.Stan.Intf`. After a Convert, the uses clause of the unit has BDE replaced by the two FireDAC units."
-  },
   "wikiPage": "convrules-editor-unit-rules",
   "surfaces": [
     {

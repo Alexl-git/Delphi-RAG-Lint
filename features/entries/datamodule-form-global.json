@@ -7,12 +7,6 @@
   "since": "1.42.0-alpha",
   "summary": "Project lint rule, ON by default since 1.52: a data module unit reads or writes another unit's global form variable",
   "intro": "Read this to see what datamodule-form-global reports and what keeps a homonym out. It runs in lint-all and lint-project over a project index. Since 1.67 the message counts the module's .dfm bindings to the form (Connection = frmMain.IBD) and the related location is the form variable.",
-  "help": {
-    "what": "The project lint rule `datamodule-form-global`, ON by default since 1.52, fires in `drag-lint lint-all` when a data module unit reads or writes the global form variable of another unit, such as `frmMain.Edit1.Text` from a data module. Since 1.67 the message also counts the module's .dfm bindings to that form (for example `Connection = frmMain.IBD`) and lists the related locations; a homonym local or field is not reported.",
-    "when": "Use it when you split a data module away from the UI and want to find the places where it still reaches back into a form. Each finding is a dependency you have to cut before the module can live on its own.",
-    "example": "```text\ndrag-lint rules --rule datamodule-form-global\ndrag-lint lint-all --db _D-RAG\\Shop.sqlite --project Shop.dproj --rule datamodule-form-global\n```\n\nThe rule is a hint, on by default: a unit declaring a TDataModule descendant reaches another unit's global form variable, so the data layer now needs that form to exist. Replace the access with a parameter or an event, run the rule again and the finding is gone.",
-    "flags": "`--rule datamodule-form-global` runs only this rule. `--db <file.sqlite>` and `--project <dproj>` select the project index. `--json` prints findings for scripts, `--disable id,...` leaves other rules out and `--output <report.txt>` writes the report to a file."
-  },
   "wikiPage": "datamodule-form-global",
   "surfaces": [
     {

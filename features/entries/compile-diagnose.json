@@ -7,11 +7,6 @@
   "since": "0.26.0-alpha",
   "summary": "Compiles a project or unit and folds the compiler's errors and warnings into drag-lint findings",
   "intro": "Read this when you want compiler errors and warnings for the current file or project inside the IDE. It compiles the project or unit and folds the compiler messages into drag-lint findings.",
-  "help": {
-    "what": "`drag-lint > Compile & Diagnose` compiles the project or the current unit with the Delphi compiler and folds the compiler's hints, warnings and errors into the drag-lint findings of the file, so they appear in the same list and with the same fix and allow commands as lint findings.",
-    "when": "Use it when you want the compiler's opinion beside the linter's without leaving the IDE or reading the message pane, for example after an edit that the linter accepts but the compiler might not.",
-    "example": "Open Orders.pas and choose drag-lint > Compile & Diagnose. When the build finishes, the Structure form's Diagnostics list contains lines like `E2003 Undeclared identifier: 'Foo'` (line 212) beside the lint findings, and the editor marks them."
-  },
   "wikiPage": "Compile-Diagnose",
   "surfaces": [
     {

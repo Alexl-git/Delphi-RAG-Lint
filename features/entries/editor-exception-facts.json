@@ -7,12 +7,6 @@
   "since": "1.50.0-alpha",
   "summary": "Hover, code lens and an MCP tool show which exception types a routine raises and handles",
   "intro": "Read this when you want to see, without leaving the editor, which exceptions a routine raises and which it catches. Hovering a routine adds one Raises: line (each type once, with how it is known: bound, handler, local, name, spelled or unknown); a code lens on the routine header says raises N types, handles M types (VS Code: a click lists the sites; the Delphi IDE lens reads the same titles); the MCP tool get_exception_facts returns the same rows as exception-facts --json. ON by default; lsp --no-exception-facts switches the hover line and the lens off.",
-  "help": {
-    "what": "Exception facts appear in the editor from the language server: hovering a routine (`textDocument/hover`) adds a `Raises:` line with each exception type once and how it is known (bound, handler, local, name, spelled or unknown); a code lens (`textDocument/codeLens`) shows the caller count and the exceptions; `draglint/callerCounts` and `workspace/executeCommand` feed it. The MCP tool `get_exception_facts` answers the same for an assistant, and `drag-lint lsp --db <index>` starts the server (`--no-exception-facts` turns the facts off).",
-    "when": "Use it when you want to know without leaving the editor which exceptions a routine raises and which it catches, for example before wrapping a call in a try-except.",
-    "example": "Hover `TOrder.Post` in a unit: the tooltip shows `Raises: EOrderLocked (bound), EDatabaseError (handler)`. The same facts for an assistant come from the MCP tool `get_exception_facts` with the routine's qualified name.",
-    "flags": "`drag-lint lsp --db <file.sqlite>` starts the language server for that index; `--no-exception-facts` leaves the Raises line and the exception code lens out."
-  },
   "wikiPage": "editor-exception-facts",
   "surfaces": [
     {
