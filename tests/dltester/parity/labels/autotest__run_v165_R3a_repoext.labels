@@ -1,0 +1,7 @@
+# autotest__run_v165_R3a_repoext	runtime labels; seed log: PS24-05 scratch logs\run_v165_R3a_repoext.ps1.log (same engine as the twin run)
+T0 fixture indexed	runtime	1	
+T1 exactly the 4 editable derived columns and the 5 orphans (every CONTROL silent)	runtime	1	
+P1 without the DL_EXCEPTIONS row the NAME6 binding fires (the exception silenced it)	runtime	1	
+P2 --rule narrows to repo-derived-field-editable	runtime	1	
+P3 --rule narrows to repo-handler-orphan	runtime	1	
+P4 no repository configured: silent	runtime	1	

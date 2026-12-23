@@ -1,0 +1,43 @@
+autotest__run_v164_R1_repodfm	T0 fixture indexed	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	T1 repository found	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A1 caption drift: field label and column caption (CODE excepted, REGION / QTY same, ID label = field name)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A2 grid column unknown: unread NEWCOL and recorded BADCOL (ORDER_NO / NOTAB / QTY / REF known)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A3 persistent field unknown: GONE (CALCX calculated, lookups, unresolved datasets silent)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A4 required not honoured: NAME (ID has a sequence, REGION Required, CODE nullable)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A5 size drift: field Size 20 vs 40 and column MaxLength 10 vs 12 (CODE, REGION, REFOK equal)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A14 update table drift: qryBad (CUSTOMER vs grid ORDERS); qryOrders ORDERS, qryCust no grid rows silent	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A1 position: DisplayLabel line of qryCustNAME	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A1 position: Caption line of the column	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A2 position: DataBinding.FieldName line	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A3 position: FieldName line	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A4 position: Required absent -> the component line	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A5 position: Size line	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A5 position: Properties.MaxLength line	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	A14 position: UpdateTableName line	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	F1 nine findings, each with the dfm file and a message	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	N1 --rule narrows to one rule	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P1 A1: repository label = the DFM label -> qryCustNAME gone; CODE (exception moved away) now drifts	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P2 A4: NAME nullable in the repository -> no finding	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P3 A5: CHAR_LENGTH 20 = Size 20 -> only the column REF remains	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P4 A3: CODE is gone from the repository -> qryCustCODE is now unknown too	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P5 A2: QTY is gone from the repository -> the QTY column is unknown too	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P6 A14: no DL_DATASETS_INFO row for ORDERS -> silent	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	P7 A14: qryOrders UpdateTableName INVOICE vs grid rows ORDERS -> a second finding appears	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	L1 plain lint-all: 0 findings of the three OFF repo DFM rules	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	L2 plain lint-all: repo-size-drift (ON) still reports its 2 findings	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	L3 lint-all --enable repo-caption-drift: it reports (positive control for L1)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	L4 lint-all --rule repo-update-table-drift: an OFF rule named by --rule reports	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	G1 CheckProject, default config: only the three ON rules are computed (size 2, caption 2, grid-column as found), none of the three OFF rules	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	G2 CheckProject --enable repo-caption-drift: caption drift (2) + size drift (2)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	G3 CheckProject --rule repo-update-table-drift: the OFF rule named by --rule is computed, nothing else	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R1_repodfm	S1 no repository configured: silent (facts nil, no finding)	TDLV240ps2405V164R1RepodfmTest.T1V164R1RepodfmCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	T0 fixture indexed	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	T1 exactly the 3 drifts and the missing dataset (every CONTROL field silent)	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	P1 without the DL_EXCEPTIONS row the EXC drift fires (the exception silenced it)	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	P2 with a dsGone component declared the missing-dataset finding is gone, the drifts stay	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	P3 --rule narrows to repo-lookup-dataset-missing	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	P4 --rule narrows to repo-lookup-keyfields-drift	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	G1 default config: both rules OFF -> nothing computed, nothing reported	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	G2 --enable repo-lookup-dataset-missing only: the drift rule stays uncomputed	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	G3 --rule repo-lookup-keyfields-drift, default config: the named OFF rule is computed	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check
+autotest__run_v164_R2_repolookup	P5 no repository configured: silent	TDLV240ps2405V164R2RepolookupTest.T1V164R2RepolookupCheck	exe	check-for-check

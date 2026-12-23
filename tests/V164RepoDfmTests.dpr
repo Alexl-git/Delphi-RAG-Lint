@@ -1,7 +1,7 @@
 program V164RepoDfmTests;
 {$APPTYPE CONSOLE}
-{ 1.64 lane R1 REPO-DFM: a thin console front for DRagLint.V164.REPO.Dfm, so the runner
-  tests\autotest\run_v164_R1_repodfm.ps1 can ask the six repo-dfm rules on a fixture index.
+{ 1.64 lane R1 REPO-DFM: a thin console front for DRagLint.V164.REPO.Dfm, so the test
+  DLT.V240ps2405.V164R1Repodfm (twin of the retired run_v164_R1_repodfm.ps1) can ask the six repo-dfm rules on a fixture index.
     V164RepoDfmTests lint <db> --project <x.dproj> [--rule <id>]
     V164RepoDfmTests lint <db> --project <x.dproj> --check-project [--rule <id>] [--enable <id>]
       (REVFIX-164 SF1: through TV164REPODfmRules.CheckProject with a default lint config, as lint-all calls it;

@@ -70,3 +70,9 @@ autotest__run_v152_BK-TAILS-LSP	C0 control: Top and Leaf present	TDLT170lV152BkT
 autotest__run_v152_BK-TAILS-LSP	C1 Root.Remove(Leaf) does not walk TBag.Remove (no Bogus)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
 autotest__run_v152_BK-TAILS-LSP	C2 K.Fill(Root) walks the inherited THelper.Fill (Good)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
 autotest__run_v152_BK-TAILS-LSP	C3 K.Fill(Root) does not walk the unrelated TOther.Fill (no Wrong)	TDLT170lV152BkTailsLspTest.T1V152BkTailsLspCheck	exe	check-for-check
+autotest__run_v165_R3a_repoext	T0 fixture indexed	TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck	exe	check-for-check
+autotest__run_v165_R3a_repoext	T1 exactly the 4 editable derived columns and the 5 orphans (every CONTROL silent)	TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck	exe	check-for-check
+autotest__run_v165_R3a_repoext	P1 without the DL_EXCEPTIONS row the NAME6 binding fires (the exception silenced it)	TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck	exe	check-for-check
+autotest__run_v165_R3a_repoext	P2 --rule narrows to repo-derived-field-editable	TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck	exe	check-for-check
+autotest__run_v165_R3a_repoext	P3 --rule narrows to repo-handler-orphan	TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck	exe	check-for-check
+autotest__run_v165_R3a_repoext	P4 no repository configured: silent	TDLT170lV165R3aRepoextTest.T1V165R3aRepoextCheck	exe	check-for-check

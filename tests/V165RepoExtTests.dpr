@@ -1,7 +1,7 @@
 program V165RepoExtTests;
 {$APPTYPE CONSOLE}
-{ 1.65 lane R3a REPO-EXT: a thin console front for DRagLint.V165.REPO.Ext, so the runner
-  tests\autotest\run_v165_R3a_repoext.ps1 can run the two rules on an indexed fixture without the full engine
+{ 1.65 lane R3a REPO-EXT: a thin console front for DRagLint.V165.REPO.Ext, so the test
+  DLT.T170l.V165R3aRepoext (twin of the retired run_v165_R3a_repoext.ps1) can run the two rules on an indexed fixture without the full engine
   (INT wires the lane into the dispatcher; the same checker is what lint-all then calls).
     V165RepoExtTests lint <db> --project <x.dproj> [--rule <id>]   prints one line per finding:
         finding <TAB> rule <TAB> file <TAB> line <TAB> col <TAB> endcol <TAB> message

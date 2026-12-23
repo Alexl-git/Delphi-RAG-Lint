@@ -1,5 +1,8 @@
 unit DLT.T170l.V165R3aRepoext;
 
+// positive-control: repo-derived-field-editable
+// positive-control: repo-handler-orphan
+
 /// <summary>Twin of run_v165_R3a_repoext.ps1 (1.65 lane R3a REPO-EXT) on tests\fixtures\repo-ext\form1: repo-derived-field-editable fires on the four
 /// editable derived grid columns and repo-handler-orphan on the five orphan handlers while every CONTROL stays silent (T1); without the DL_EXCEPTIONS row
 /// the NAME6 binding fires (P1); --rule narrows to one rule (P2, P3); no repository configured is silent (P4).</summary>
