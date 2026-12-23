@@ -1,7 +1,7 @@
 unit DLT.T220psf22a2.V158RcFreshHold;
 
 /// <summary>Twin of run_v158_RC_fresh_hold.ps1 (v158 RC-4): tools\reparse-fresh-move.ps1 Move-LibraryAside moves a library an editor holds open by asking the holder to let go first (the engine hold, `ide-release`): (a) unheld: moved at once, no hold written; (b) a holder that honours the hold: moved, the hold written and cleared after; (c) a holder that never lets go: refused, nothing half-moved, the hold cleared; (d) reparse-libraries.ps1 -Fresh calls Move-LibraryAside.</summary>
-/// <remarks>10 runner checks -> 10 tests, same names. FAKE library files in a scratch folder only; the hold sentinel is redirected there through LOCALAPPDATA, which only the spawned pwsh sees (set inside its -Command), so the real IDE / VS Code are never held and this process's environment is untouched. The stand-in editor is a spawned pwsh process (a rename by the very process that holds the file is NOT refused, so a thread cannot stand in) holding the fake DB open with share read+write (no FILE_SHARE_DELETE, like SQLite); with Honour it lets go once the sentinel carries a future unix time. The subject is the PowerShell tool (it stays under tools\), so it is spawned; the engine is the lane's private copy (TDLPaths.EngineExe). Category t220psf22a2.</remarks>
+/// <remarks>10 runner checks -> 10 tests, same names. FAKE library files in a scratch folder only; the hold sentinel is redirected there through LOCALAPPDATA, which only the spawned pwsh sees (set inside its -Command), so the real IDE / VS Code are never held and this process's environment is untouched. The stand-in editor is a native child PROCESS (the tester exe started again with --dltester-hold, DLT.HoldHelper; a rename by the very process that holds the file is NOT refused, so a thread cannot stand in) holding the fake DB open with share read+write (no FILE_SHARE_DELETE, like SQLite); with Honour it lets go once the sentinel carries a future unix time. The subject is the PowerShell tool (it stays under tools\), so it is spawned; the engine is the lane's private copy (TDLPaths.EngineExe). Category t220psf22a2.</remarks>
 
 interface
 
@@ -43,28 +43,12 @@ uses
   System.DateUtils,
   System.RegularExpressions,
   DLT.Process,
+  DLT.HoldHelper,
   DLT.Temp,
   DLT.Paths;
 
-const
-  // The stand-in editor of the runner, verbatim in behaviour: holds the fake DB open (no FILE_SHARE_DELETE, like SQLite) and, with honour = yes,
-  // closes it once the sentinel carries a future unix time. It must be a separate PROCESS: a rename by the process that holds the file is not refused.
-  HOLDER_SCRIPT =
-    'param($db, $sentinel, $honour, $maxSec, $ready)'#13#10 +
-    '$fs = [IO.File]::Open($db, ''Open'', ''ReadWrite'', ''ReadWrite'')'#13#10 +
-    '[IO.File]::WriteAllText($ready, ''x'')'#13#10 +
-    '$t0 = Get-Date'#13#10 +
-    'while (((Get-Date) - $t0).TotalSeconds -lt $maxSec) {'#13#10 +
-    '  if ($honour -eq ''yes'' -and (Test-Path -LiteralPath $sentinel)) {'#13#10 +
-    '    $d = 0L'#13#10 +
-    '    if ([long]::TryParse(([IO.File]::ReadAllText($sentinel)).Trim(), [ref]$d) -and $d -gt [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()) { break }'#13#10 +
-    '  }'#13#10 +
-    '  Start-Sleep -Milliseconds 200'#13#10 +
-    '}'#13#10 +
-    '$fs.Dispose()'#13#10;
-
 /// <summary>Starts the stand-in editor and waits until it holds the file.</summary>
-/// <param name="pWork">Scratch folder (the holder script and the ready flag go here).</param>
+/// <param name="pWork">Scratch folder (also the holder's working directory).</param>
 /// <param name="pDb">File to hold.</param>
 /// <param name="pSentinel">Hold sentinel path.</param>
 /// <param name="pHonour">Let go once a hold is active.</param>
@@ -73,9 +57,7 @@ const
 function StartHolder(const pWork, pDb, pSentinel: string; pHonour: Boolean; pMaxSec: Integer): THandle;
 begin
   var Ready: string:= pDb + '.holding';
-  var Script: string:= TPath.Combine(pWork, 'holder-' + TPath.GetFileNameWithoutExtension(pDb) + '.ps1');
-  TFile.WriteAllText(Script, HOLDER_SCRIPT, TEncoding.ASCII);
-  var Cmd: string:= Format('pwsh.exe -NoProfile -File "%s" "%s" "%s" %s %d "%s"', [Script, pDb, pSentinel, if pHonour then 'yes' else 'no', pMaxSec, Ready]);
+  var Cmd: string:= TDLHoldHelper.CommandLine(pDb, pSentinel, pHonour, pMaxSec, Ready);  // this very exe as the holder: a native child process, no pwsh
   var SI: TStartupInfo;
   var PI: TProcessInformation;
   FillChar(SI, SizeOf(SI), 0);
