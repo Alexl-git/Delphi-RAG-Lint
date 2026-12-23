@@ -1,7 +1,7 @@
 unit DLT.T4bs5.TtfinishPrepareQueries;
 
 /// <summary>Twin of run_v152_TTFINISH_prepare_queries.ps1 (1.52 BK-TTFINISH U6): `repo gen-param-array --prepare-queries` on a copy of tests\fieldrepo\paramarray\prepproj -- control (no --prepare-queries: no-block, exit 1, nothing written), print (the INSERT params block, the preparation report on stderr, nothing written), plan (.dfm and .pas diffs, nothing written, --json prepare object).</summary>
-/// <remarks>PARTIAL: 11 of the runner's 18 checks (control, print, plan). The apply and rollback arms (7 checks) are NOT twinned: --apply --project runs the compile gate, which builds the fixture with dcc (blocked for DTEST4B, handed to 4E/4F). Every case runs the spawned engine (DLT.T3s1.Common) on a fresh copy of the fixture. Category t4bs5.</remarks>
+/// <remarks>COMPLETE: all 18 of the runner's checks (control, print, plan, apply x5, rollback x2). --apply --project runs the compile gate, which builds the fixture with dcc, so those two arms run the engine under one dcc gate slot (TT4eDcc.GatedRun). Every case runs the spawned engine (DLT.T3s1.Common) on a fresh copy of the fixture. Category t4bs5.</remarks>
 
 interface
 
@@ -35,10 +35,12 @@ uses
   System.IOUtils,
   System.Hash,
   System.JSON,
+  System.RegularExpressions,
   System.Generics.Collections,
   System.Generics.Defaults,
   DLT.Process,
   DLT.T3s1.Common,
+  DLT.T4e.Dcc,
   DLT.T4bs4.Common;
 
 /// <summary>Copy of the fixture project in a scratch sub-folder.</summary>
@@ -118,7 +120,28 @@ begin
     finally
       J.Free;
     end;
-  finally
+    W:= NewCopy(Fx, 'apply');
+    var ApplyArgs: TArray<string>:= ['repo', 'gen-param-array', '--in', W + '\uLoad.pas', '--prepare-queries', '--apply', '--project', W + '\PrepDemo.dproj'];
+    R:= TT4eDcc.GatedRun(TT3.Exe, ApplyArgs, Fx.Work);
+    FRec.Add('apply: exit 0', R.ExitCode = 0, Format('exit %d out [%s] err [%s]', [R.ExitCode, R.StdOut, R.StdErr]));
+    var Dfm: string:= TFile.ReadAllText(W + '\uLoad.dfm');
+    var Pas: string:= TFile.ReadAllText(W + '\uLoad.pas');
+    FRec.Add('apply: dfm prepared', Dfm.Contains('object ZZZupdFOLDERS: TFDUpdateSQL') and Dfm.Contains('ParamData = <') and not Dfm.Contains('CachedUpdates') and not Dfm.Contains('qryFOLDERSID'), Dfm);
+    FRec.Add('apply: pas edited + block inserted', (not Pas.Contains('qryFOLDERSID: TIntegerField;')) and Pas.Contains('ZZZupdFOLDERS: TFDUpdateSQL;') and Pas.Contains('parNEW_ID'), Pas);
+    var Bad: Integer:= 0;
+    for var B: Byte in TFile.ReadAllBytes(W + '\uLoad.dfm') do
+      if B > 127 then  // dl:ok magic-literal@5a1c -- REVIEWED 2026-12-23 PS24-07: 7-bit ASCII bound copied from the runner check
+        Inc(Bad);
+    FRec.Add('apply: dfm 7-bit ASCII, CRLF only', (Bad = 0) and not TRegEx.IsMatch(Dfm, '[^'#13']'#10), 'non-ascii ' + IntToStr(Bad));
+    FRec.Add('apply: backups exist', Length(TDirectory.GetFiles(W, '*.BCK*', TSearchOption.soAllDirectories)) >= 2);
+    W:= NewCopy(Fx, 'rollback');
+    var P: string:= W + '\uLoad.pas';
+    TFile.WriteAllText(P, TFile.ReadAllText(P).Replace('{$R *.dfm}'#13#10, '{$R *.dfm}'#13#10#13#10'procedure UseIt(pF: TfrmLoad);'#13#10'begin'#13#10'  pF.qryFOLDERSID.Free;'#13#10'end;'#13#10), TEncoding.ASCII);
+    H:= HashOf(W);
+    ApplyArgs:= ['repo', 'gen-param-array', '--in', W + '\uLoad.pas', '--prepare-queries', '--apply', '--project', W + '\PrepDemo.dproj'];
+    R:= TT4eDcc.GatedRun(TT3.Exe, ApplyArgs, Fx.Work);
+    FRec.Add('rollback: refused, exit 1', R.ExitCode = 1, Format('exit %d out [%s] err [%s]', [R.ExitCode, R.StdOut, R.StdErr]));
+    FRec.Add('rollback: both files byte-identical', HashOf(W) = H, 'tree changed');  finally
     Fx.Free;
   end;
 end;
@@ -136,7 +159,9 @@ end;
 initialization
   TC4Registry.Add('T1TtfinishPrepareQueriesCheck', ['control: no --prepare-queries -> no-block, exit 1', 'control: nothing written', 'print: exit 0',
     'print: block uses the INSERT params', 'print: preparation reported', 'print: nothing written', 'plan: exit 0', 'plan: dfm diff', 'plan: pas diff',
-    'plan: nothing written', 'plan --json: prepare object']);
+    'plan: nothing written', 'plan --json: prepare object',
+    'apply: exit 0', 'apply: dfm prepared', 'apply: pas edited + block inserted', 'apply: dfm 7-bit ASCII, CRLF only', 'apply: backups exist',
+    'rollback: refused, exit 1', 'rollback: both files byte-identical']);
   TDUnitX.RegisterTestFixture(TDLT4bs5TtfinishPrepareQueriesTest);
 
 end.

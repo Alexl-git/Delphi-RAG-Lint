@@ -1,7 +1,7 @@
 unit DLT.T4ds6.V152GenpaimplCli;
 
-/// <summary>Twin of run_v152_GENPAIMPL_cli.ps1 (PARTIAL): `repo gen-param-array` print / plan / json / flag / binary-dfm / missing-dfm arms on a copy of the PaDemo fixture project; the golden block comes from tests\fieldrepo\ParamArrayTests.dpr.</summary>
-/// <remarks>22 of the runner's 31 checks (the print, plan, json, flag, binary-dfm and missing-dfm arms). NOT twinned: the apply arm (6 checks) and the rollback arm (3 checks), whose compile gate builds the fixture with dcc64 (handed to 4E/4F: dcc). Spawned engine, stdout and stderr apart. Category t4ds6.</remarks>
+/// <summary>Twin of run_v152_GENPAIMPL_cli.ps1 (COMPLETE): `repo gen-param-array` print / plan / json / flag / binary-dfm / missing-dfm arms on a copy of the PaDemo fixture project; the golden block comes from tests\fieldrepo\ParamArrayTests.dpr.</summary>
+/// <remarks>All 31 of the runner's checks (print, plan, json, flag, binary-dfm, missing-dfm, apply x6, rollback x3). The apply and rollback arms run the engine under one dcc gate slot (TT4eDcc.GatedRun) because the compile gate builds the fixture with dcc64; rollback sets DRAGLINT_GATE_TEST_BREAK for that call only. Spawned engine, stdout and stderr apart. Category t4ds6.</remarks>
 
 interface
 
@@ -10,7 +10,7 @@ uses
   DLT.T2c4.Common;
 
 type
-  /// <summary>run_v152_GENPAIMPL_cli.ps1 twin (non-compiler arms).</summary>
+  /// <summary>run_v152_GENPAIMPL_cli.ps1 twin.</summary>
   [TestFixture]
   [Category('t4ds6')]
   TDLT4ds6V152GenpaimplCliTest = class
@@ -38,9 +38,11 @@ uses
   System.RegularExpressions,
   System.Generics.Collections,
   System.JSON,
+  Winapi.Windows,
   DLT.Paths,
   DLT.Process,
   DLT.T3s1.Common,
+  DLT.T4e.Dcc,
   DLT.T4ds6.Common;
 
 /// <summary>The GOLDEN array of the engine test runner, one entry per line (the runner's golden block).</summary>
@@ -165,7 +167,29 @@ begin
     TFile.Delete(W + '\uFolders.dfm');
     R:= TT3.Go(Fx, ['repo', 'gen-param-array', '--in', W + '\uFolders.pas']);
     FRec.Add('missing dfm: a missing-dfm line, exit 1', (R.ExitCode = 1) and C4Rx(R.StdErr, 'uFolders: missing-dfm'), Format('exit %d [%s]', [R.ExitCode, R.StdErr]));
-  finally
+    Fx.CopyFixture(CFixture, 'apply');
+    W:= Fx.P('apply');
+    var Helper: string:= THashSHA2.GetHashStringFromFile(W + '\uTestHelper.pas');
+    R:= TT4eDcc.GatedRun(TT3.Exe, ['repo', 'gen-param-array', '--project', W + '\PaDemo.dproj', '--all', '--apply', '--platform', 'win64'], Fx.Work);
+    FRec.Add('apply: exit 0', R.ExitCode = 0, Format('exit %d out [%s] err [%s]', [R.ExitCode, R.StdOut, R.StdErr]));
+    FRec.Add('apply: status applied', C4Rx(R.StdOut, 'uFolders: applied'), R.StdOut);
+    var Txt: string:= TFile.ReadAllText(W + '\uFolders.pas');
+    FRec.Add('apply: the commented block is in the unit', TRegEx.IsMatch(Txt, '\{\r\nconst\r\n  STEPSIZE = 20000;.*\r\n\}\r\nend\.', [roSingleLine]));
+    FRec.Add('apply: the backup .BCK1 exists', TFile.Exists(W + '\uFolders.pas.BCK1'));
+    FRec.Add('apply: the excluded unit is untouched', THashSHA2.GetHashStringFromFile(W + '\uTestHelper.pas') = Helper);
+    FRec.Add('apply: the gate built the project (compile gate lines)', C4Rx(R.StdErr, 'compile gate'), R.StdErr);
+    Fx.CopyFixture(CFixture, 'break');
+    W:= Fx.P('break');
+    Before:= TreeHash(W);
+    SetEnvironmentVariable('DRAGLINT_GATE_TEST_BREAK', '1');
+    try
+      R:= TT4eDcc.GatedRun(TT3.Exe, ['repo', 'gen-param-array', '--project', W + '\PaDemo.dproj', '--all', '--apply', '--platform', 'win64'], Fx.Work);
+    finally
+      SetEnvironmentVariable('DRAGLINT_GATE_TEST_BREAK', nil);
+    end;
+    FRec.Add('rollback: exit 1', R.ExitCode = 1, Format('exit %d err [%s]', [R.ExitCode, R.StdErr]));
+    FRec.Add('rollback: bytes identical (POSITIVE CONTROL for apply)', TreeHash(W) = Before, 'tree changed');
+    FRec.Add('rollback: refused-by-gate reported', C4Rx(R.StdOut, 'refused-by-gate') or C4Rx(R.StdErr, 'refused-by-gate|REFUSED'), R.StdOut + R.StdErr);  finally
     Fx.Free;
   end;
 end;
@@ -202,7 +226,10 @@ initialization
     'flags: --apply without --project is exit 2',
     'flags: no --in / --all is exit 2',
     'binary dfm: a binary-dfm line, exit 1',
-    'missing dfm: a missing-dfm line, exit 1']);
+    'missing dfm: a missing-dfm line, exit 1',
+    'apply: exit 0', 'apply: status applied', 'apply: the commented block is in the unit', 'apply: the backup .BCK1 exists',
+    'apply: the excluded unit is untouched', 'apply: the gate built the project (compile gate lines)',
+    'rollback: exit 1', 'rollback: bytes identical (POSITIVE CONTROL for apply)', 'rollback: refused-by-gate reported']);
   TDUnitX.RegisterTestFixture(TDLT4ds6V152GenpaimplCliTest);
 
 end.
