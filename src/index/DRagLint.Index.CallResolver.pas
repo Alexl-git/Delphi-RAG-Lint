@@ -3346,6 +3346,26 @@ type
     /// one, or a site inside an include of several hosts.</returns>
     /// <remarks>Rules proved with dcc64 37.0; tests: DLT.V171usessuffix.UsesOrder.</remarks>
     function NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
+    /// <summary>2.4 X6NUM24: the uses-order walk behind NarrowByUsesOrder. Walks the uses clause of AFile from the
+    /// last unit visible at ALine back; a unit whose routines of the name all carry `overload` joins and the walk
+    /// goes on, the first unit with a plain routine (or a non-routine declaration) of the name stops it.</summary>
+    /// <param name="AMatches">Interface routines of the name in units AFile uses; not changed.</param>
+    /// <param name="AFile">The unit that holds the site.</param>
+    /// <param name="ALine">Line of the site.</param>
+    /// <param name="AOwnSet">True when the site's own unit holds an `overload` set of the name: it is innermost, so
+    /// a used unit's plain routine is hidden behind it (yet still cuts off the earlier units), and a routine of a
+    /// unit outside the uses clause (System) joins when the walk reaches the start uncut.</param>
+    /// <param name="AKept">Receives the routines the compiler sees; cleared first. Caller owns it.</param>
+    /// <param name="ANoOrder">True when AFile has no usable uses order (none, a unit listed twice, an include);
+    /// AKept stays empty.</param>
+    /// <param name="ACuts">AOwnSet only: for each unresolved unit that may declare the name, the AKept count at
+    /// which it would end the walk (it is walked past); the caller decides whether such a cut changes its pick.</param>
+    /// <returns>False when the order does not decide (an unresolved or name-declaring unit where it could hide or
+    /// cut off a candidate; never with AOwnSet, which reports ACuts instead); AKept is then meaningless.</returns>
+    /// <remarks>Rules proved with dcc64 37.0 (1.71 USESSUFFIX; own set: 13.2, DESIGN X6NUM24 section 4); tests:
+    /// DLT.V171usessuffix.UsesOrder, DLT.V240x6num24.OwnSetOrder.</remarks>
+    function UsesOrderKeep(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer; AOwnSet: Boolean;
+      AKept: TList<TSymbol>; out ANoOrder: Boolean; out ACuts: TArray<Integer>): Boolean;
     /// <summary>1.71 USESSUFFIX: the uses entries of AFile in source order, each with the file it is resolved to
     /// (0 = unresolved). nil when an entry comes from an include or a unit is listed twice.</summary>
     /// <param name="AFile">The using unit.</param>
@@ -4035,25 +4055,37 @@ type
     /// <param name="AMatches">The candidate set FindParenlessCandidates returned; not empty.</param>
     procedure AddCrossUnitParenlessOverloads(const ARef: TReference; AMatches: TList<TSymbol>);
     /// <summary>2.3 XRES23B X1: when every own-unit candidate in AMatches is marked `overload`, appends the used
-    /// units' interface `overload` routines of the name from ACands (Delphi ranks the overloads of several units as
-    /// one set); otherwise leaves AMatches untouched.</summary>
+    /// units' interface `overload` routines of the name from ACands that uses order lets the compiler see (Delphi
+    /// ranks the overloads of several units as one set); otherwise leaves AMatches untouched.</summary>
     /// <param name="AMatches">The own unit's candidates (rung 1 of LookupUnitLevelRoutine); not empty. The own
     /// ones stay first, so a tie in PickFromMatches keeps the own answer, marked ambiguous.</param>
     /// <param name="ACands">Every routine of the name (FNameToRoutines).</param>
     /// <param name="ACallFileId">The call's file: decides own unit and uses scope.</param>
+    /// <param name="ACallLine">Start line of the call: an implementation-uses unit is visible below its clause.</param>
+    /// <param name="AArgCount">Arguments counted at the site (to compare the picks with and without a cut).</param>
+    /// <param name="AArgsKnown">Whether AArgCount was counted.</param>
+    /// <param name="AUndecided">True when an unresolved unit listed after some joined routines may cut them off
+    /// AND that cut would change the PickFromMatches answer; AMatches is then the own set only and the caller must
+    /// not answer certain.</param>
     /// <remarks>A routine without `overload` on either side is not merged: an own one hides the used units', a
-    /// used one does not join. A project copy's routine never joins beside the project's own (DropCopiesBesideOwn).</remarks>
+    /// used one does not join. 2.4 X6NUM24: used units are walked from the last one back (UsesOrderKeep); a used
+    /// unit's plain routine is hidden behind the own set yet cuts off every earlier unit's routines (dcc64 13.2).
+    /// Without a usable uses order every used `overload` routine joins, as before. A project copy's routine never
+    /// joins beside the project's own (DropCopiesBesideOwn).</remarks>
     /// <returns>True when a used unit's routine joined AMatches.</returns>
-    function AddUsedUnitOverloads(AMatches, ACands: TList<TSymbol>; ACallFileId: Int64): Boolean;
+    function AddUsedUnitOverloads(AMatches, ACands: TList<TSymbol>; ACallFileId: Int64; ACallLine: Integer;
+      AArgCount: Integer; AArgsKnown: Boolean; out AUndecided: Boolean): Boolean;
     /// <summary>2.3 XRES23B X1: re-picks a bare call that rung 3 bound to an own-unit routine (the receiver typed
     /// as the UNIT) from the merged cross-unit overload set, when a used unit's `overload` routine joins it.</summary>
     /// <param name="ACallRef">The bare call.</param>
     /// <param name="AArgCount">Arguments counted at the site.</param>
     /// <param name="AArgsKnown">Whether AArgCount was counted.</param>
-    /// <param name="ATarget">In: rung 3's target. Out: the merged set's pick, when this returns True.</param>
-    /// <param name="AConfidence">In: rung 3's confidence. Out: the merged set's, when this returns True.</param>
-    /// <returns>True when the merged set answered; False when no used unit's routine joined or the set picked
-    /// nothing (ATarget and AConfidence untouched).</returns>
+    /// <param name="ATarget">In: rung 3's target. Out: the merged set's pick, when this returns True; 0 when uses
+    /// order leaves the set undecided (2.4 X6NUM24).</param>
+    /// <param name="AConfidence">In: rung 3's confidence. Out: the merged set's, when this returns True;
+    /// 'ambiguous' when undecided.</param>
+    /// <returns>True when the merged set answered or was undecided; False when no used unit's routine joined or
+    /// the set picked nothing (ATarget and AConfidence untouched).</returns>
     function MergedUnitOverloadPick(const ACallRef: TReference; AArgCount: Integer; AArgsKnown: Boolean;
       var ATarget: Int64; var AConfidence: string): Boolean;
     /// <summary>X2: True when ancestor AAncestor is an INTERFACE named in the
@@ -9417,65 +9449,16 @@ begin
 end;
 
 function TCallResolver.NarrowByUsesOrder(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer): Boolean;
-
-  { The bulk-read row of a routine carries no directives. }
-  function IsOverload(const ASym: TSymbol): Boolean;
-  begin
-    Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
-  end;
-
 var
   Kept: TList<TSymbol>;
-
-  function IsKept(AId: Int64): Boolean;
-  begin
-    Result:= False;
-    for var K: TSymbol in Kept do
-      if K.Id = AId then Exit(True);
-  end;
-
 begin
   Result:= False;
   if AMatches.Count < 2 then Exit;
-  { a call written in a code include stands in its host's code, below every uses clause }
-  var Host: Int64:= RefUnitFile(AFile);
-  if Host <> AFile then ALine:= MaxInt;
-  AFile:= Host;
-  var Slots: TArray<TUsesSlot>:= UsesSlotsOf(AFile);
-  var Lc   : string           := LowerCase(AMatches[0].Name);
   Kept:= TList<TSymbol>.Create;
   try
-    for var I: Integer:= High(Slots) downto 0 do
-    begin
-      if Slots[I].Line > ALine then Continue; { the implementation uses, for a site above them }
-      if Slots[I].Target = 0 then
-      begin
-        if not UnresolvedMayDeclare(Slots[I].Name, Lc) then Continue;
-        if Kept.Count = 0 then Exit;
-        { Listed BEFORE the kept set it hides nothing of it; only an earlier `overload` set it might cut off is undecided. }
-        for var S: TSymbol in AMatches do
-          if IsOverload(S) and not IsKept(S.Id) then Exit;
-        Break;
-      end;
-      var HasOverload: Boolean:= False;
-      var FirstOfUnit: Integer:= Kept.Count;
-      for var S: TSymbol in AMatches do
-        if UnitFileOfDecl(S.FileId) = Slots[I].Target then
-        begin
-          Kept.Add(S);
-          HasOverload:= HasOverload or IsOverload(S);
-        end;
-      if Kept.Count = FirstOfUnit then
-      begin
-        if not UnitDeclares(Slots[I].Target, Lc, False) then Continue;
-        if Kept.Count = 0 then Exit;
-        Break; { it hides the earlier units, not the later overload set already kept }
-      end;
-      if HasOverload then Continue;
-      { No `overload`: as the latest unit it hides the earlier ones; behind an overload set it is hidden itself. }
-      if FirstOfUnit > 0 then Kept.DeleteRange(FirstOfUnit, Kept.Count - FirstOfUnit);
-      Break;
-    end;
+    var NoOrder: Boolean;
+    var Cuts   : TArray<Integer>;
+    if not UsesOrderKeep(AMatches, AFile, ALine, False, Kept, NoOrder, Cuts) then Exit;
     if (Kept.Count = 0) or (Kept.Count = AMatches.Count) then Exit;
     AMatches.Clear;
     AMatches.AddRange(Kept);
@@ -9483,6 +9466,93 @@ begin
   finally
     Kept.Free;
   end;
+end;
+
+function TCallResolver.UsesOrderKeep(AMatches: TList<TSymbol>; AFile: Int64; ALine: Integer; AOwnSet: Boolean;
+  AKept: TList<TSymbol>; out ANoOrder: Boolean; out ACuts: TArray<Integer>): Boolean;
+
+  { The bulk-read row of a routine carries no directives. }
+  function IsOverload(const ASym: TSymbol): Boolean;
+  begin
+    Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
+  end;
+
+  function IsKept(AId: Int64): Boolean;
+  begin
+    Result:= False;
+    for var K: TSymbol in AKept do
+      if K.Id = AId then Exit(True);
+  end;
+
+begin
+  Result  := False;
+  ANoOrder:= False;
+  ACuts   := nil;
+  AKept.Clear;
+  if AMatches.Count = 0 then Exit(True);
+  { a call written in a code include stands in its host's code, below every uses clause }
+  var Host: Int64:= RefUnitFile(AFile);
+  if Host <> AFile then ALine:= MaxInt;
+  AFile:= Host;
+  var Slots: TArray<TUsesSlot>:= UsesSlotsOf(AFile);
+  if Length(Slots) = 0 then
+  begin
+    ANoOrder:= True;
+    Exit(True);
+  end;
+  var Lc : string := LowerCase(AMatches[0].Name);
+  var Cut: Boolean:= False;
+  for var I: Integer:= High(Slots) downto 0 do
+  begin
+    if Slots[I].Line > ALine then Continue; { the implementation uses, for a site above them }
+    { an own `overload` set is innermost: the walk starts with it already kept }
+    var Seeded: Boolean:= AOwnSet or (AKept.Count > 0);
+    if Slots[I].Target = 0 then
+    begin
+      if not UnresolvedMayDeclare(Slots[I].Name, Lc) then Continue;
+      if AOwnSet then
+      begin
+        ACuts:= ACuts + [AKept.Count]; { the walk may end here: the caller compares the picks }
+        Continue;
+      end;
+      if not Seeded then Exit;
+      { Listed BEFORE the kept set it hides nothing of it; only an earlier `overload` set it might cut off is undecided. }
+      for var S: TSymbol in AMatches do
+        if IsOverload(S) and not IsKept(S.Id) then Exit;
+      Cut:= True;
+      Break;
+    end;
+    var HasOverload: Boolean:= False;
+    var FirstOfUnit: Integer:= AKept.Count;
+    for var S: TSymbol in AMatches do
+      if UnitFileOfDecl(S.FileId) = Slots[I].Target then
+      begin
+        AKept.Add(S);
+        HasOverload:= HasOverload or IsOverload(S);
+      end;
+    if AKept.Count = FirstOfUnit then
+    begin
+      if not UnitDeclares(Slots[I].Target, Lc, False) then Continue;
+      if not Seeded then Exit;
+      Cut:= True;
+      Break; { it hides the earlier units, not the later overload set already kept }
+    end;
+    if HasOverload then Continue;
+    { No `overload`: as the latest unit it hides the earlier ones; behind an overload set it is hidden itself. }
+    if Seeded then AKept.DeleteRange(FirstOfUnit, AKept.Count - FirstOfUnit);
+    Cut:= True;
+    Break;
+  end;
+  { X6NUM24: an uncut walk behind an own set goes on into the units outside the uses clause (System) }
+  if AOwnSet and not Cut then
+    for var S: TSymbol in AMatches do
+    begin
+      var InSlot: Boolean:= False;
+      for var Slot: TUsesSlot in Slots do
+        InSlot:= InSlot or ((Slot.Target <> 0) and (UnitFileOfDecl(S.FileId) = Slot.Target));
+      if not InSlot and IsOverload(S) then AKept.Add(S);
+    end;
+  Result:= True;
 end;
 
 function TCallResolver.LookupUnitLevelRoutine(ACallFileId: Int64; const AName: string; ACallLine: Integer;
@@ -9509,7 +9579,13 @@ begin
     begin
       { 2.3 XRES23B X1: own `overload` routines do not hide the used units' `overload` routines of the name --
         Delphi ranks them as ONE set (XrbPut(S) here beside XrbA.XrbPut(S, N)). Own first: a tie keeps it, ambiguous. }
-      AddUsedUnitOverloads(Matches, Cands, ACallFileId);
+      var Undecided: Boolean;
+      AddUsedUnitOverloads(Matches, Cands, ACallFileId, ACallLine, AArgCount, AArgsKnown, Undecided);
+      if Undecided then
+      begin
+        AConfidence:= 'ambiguous'; { X6NUM24: an unresolved later unit may cut the used overloads off }
+        Exit(0);
+      end;
       Exit(PickFromMatches(Matches, AArgCount, AArgsKnown, AConfidence));
     end;
 
@@ -10986,18 +11062,69 @@ begin
   Result:= TypeOfFunctionResult(ARef, AName, Ignored);
 end;
 
-function TCallResolver.AddUsedUnitOverloads(AMatches, ACands: TList<TSymbol>; ACallFileId: Int64): Boolean;
+function TCallResolver.AddUsedUnitOverloads(AMatches, ACands: TList<TSymbol>; ACallFileId: Int64; ACallLine: Integer;
+  AArgCount: Integer; AArgsKnown: Boolean; out AUndecided: Boolean): Boolean;
+
+  function IsOverload(const ASym: TSymbol): Boolean;
+  begin
+    Result:= ContainsText(' ' + SymbolById(ASym.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN);
+  end;
+
 begin
-  Result:= False;
+  Result    := False;
+  AUndecided:= False;
   for var S: TSymbol in AMatches do
-    if not ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then Exit;
+    if not IsOverload(S) then Exit;
   var OwnCount: Integer:= AMatches.Count;
+  { every visible used routine of the name, plain ones too: a plain one cuts off the earlier units (X6NUM24) }
   for var S: TSymbol in ACands do
     if not DeclInRefUnit(S.FileId, ACallFileId) and SameText(S.Section, 'interface')
-       and CandInScope(ACallFileId, S.FileId)
-       and ContainsText(' ' + SymbolById(S.Id).Directives + ' ', DIRECTIVE_OVERLOAD_TOKEN) then
+       and CandInScope(ACallFileId, S.FileId) then
       AMatches.Add(S);
   DropCopiesBesideOwn(AMatches, OwnCount);
+  if AMatches.Count = OwnCount then Exit;
+  var Visible: TList<TSymbol>:= TList<TSymbol>.Create;
+  var Kept   : TList<TSymbol>:= TList<TSymbol>.Create;
+  try
+    for var I: Integer:= OwnCount to AMatches.Count - 1 do Visible.Add(AMatches[I]);
+    AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
+    var NoOrder: Boolean;
+    var Cuts   : TArray<Integer>;
+    if not UsesOrderKeep(Visible, ACallFileId, ACallLine, True, Kept, NoOrder, Cuts) then
+    begin
+      AUndecided:= True;
+      Exit;
+    end;
+    if NoOrder then Kept.AddRange(Visible);
+    { an unresolved unit that may declare the name may cut the walk off at each Cuts[] position: undecided only
+      when such a cut would change the pick }
+    var Conf: string;
+    var Full: Int64:= 0;
+    if Length(Cuts) > 0 then
+    begin
+      for var S: TSymbol in Kept do
+        if IsOverload(S) then AMatches.Add(S);
+      Full:= PickFromMatches(AMatches, AArgCount, AArgsKnown, Conf);
+    end;
+    for var Cut: Integer in Cuts do
+    begin
+      AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
+      for var I: Integer:= 0 to Cut - 1 do
+        if IsOverload(Kept[I]) then AMatches.Add(Kept[I]);
+      if PickFromMatches(AMatches, AArgCount, AArgsKnown, Conf) <> Full then
+      begin
+        AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
+        AUndecided:= True;
+        Exit;
+      end;
+    end;
+    AMatches.DeleteRange(OwnCount, AMatches.Count - OwnCount);
+    for var S: TSymbol in Kept do
+      if IsOverload(S) then AMatches.Add(S);
+  finally
+    Kept.Free;
+    Visible.Free;
+  end;
   Result:= AMatches.Count > OwnCount;
 end;
 
@@ -11012,7 +11139,17 @@ begin
   try
     for var S: TSymbol in Cands do
       if DeclInRefUnit(S.FileId, ACallRef.FileId) then Matches.Add(S);
-    if (Matches.Count = 0) or not AddUsedUnitOverloads(Matches, Cands, ACallRef.FileId) then Exit;
+    if Matches.Count = 0 then Exit;
+    var Undecided: Boolean;
+    var Joined   : Boolean:= AddUsedUnitOverloads(Matches, Cands, ACallRef.FileId, ACallRef.StartLine, AArgCount,
+      AArgsKnown, Undecided);
+    if Undecided then
+    begin
+      ATarget    := 0;
+      AConfidence:= 'ambiguous';
+      Exit(True);
+    end;
+    if not Joined then Exit;
     var Conf: string;
     var Target: Int64:= PickFromMatches(Matches, AArgCount, AArgsKnown, Conf);
     Result:= Target > 0;
