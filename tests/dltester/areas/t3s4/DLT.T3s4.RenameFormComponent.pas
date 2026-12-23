@@ -1,7 +1,7 @@
 unit DLT.T3s4.RenameFormComponent;
 
-/// <summary>Twin of run_rename_form_component.ps1 (PARTIAL, 17 of its 21 checks). E-RENAME-FORM-COMPONENT (wave 146): renaming a component (a published field of a form class) rewrites the form file too: `object Name: TType`, `inherited Name: TType`, `Prop = Name`, `Prop = DM.Name`, a plain `Prop = ( Name ... )` list item; a same-named component of an unrelated form stays; what the shape cannot tell apart (a component overridden under an `inline`, a published property) still refuses [dfm-name-unbound].</summary>
-/// <remarks>NOT twinned (4 checks, they compile and RUN a real VCL program with dcc64): "f5 builds", "f5 every form loads; each FocusControl and the cross-form menu bound", "pc1 a field renamed without its form compiles" and "pc1 and the field is nil at run time" -- the load proof. The plan and the bytes are the runner's (it sets DRAGLINT_RENAME_TEST_UNGATED=1 for the WHOLE script, plans included: without the seam a plan with --library-db none refuses [no-library]; so does this twin for the whole fixture). Spawned hermetic engine. Category t3s4.</remarks>
+/// <summary>Twin of run_rename_form_component.ps1 (21 of its 21 checks; the 4 load-proof checks were added at parity by PS25-11). E-RENAME-FORM-COMPONENT (wave 146): renaming a component (a published field of a form class) rewrites the form file too: `object Name: TType`, `inherited Name: TType`, `Prop = Name`, `Prop = DM.Name`, a plain `Prop = ( Name ... )` list item; a same-named component of an unrelated form stays; what the shape cannot tell apart (a component overridden under an `inline`, a published property) still refuses [dfm-name-unbound].</summary>
+/// <remarks>The load proof (PS25-11): "f5 builds", "f5 every form loads; each FocusControl and the cross-form menu bound", "pc1 a field renamed without its form compiles" and "pc1 and the field is nil at run time" compile FcLoad.dpr with dcc64 (under the DLTester dcc gate, TT4eDcc.Slot) and RUN it; without rsvars.bat they SKIP as the runner does. The plan and the bytes are the runner's (it sets DRAGLINT_RENAME_TEST_UNGATED=1 for the WHOLE script, plans included: without the seam a plan with --library-db none refuses [no-library]; so does this twin for the whole fixture). Spawned hermetic engine. Category t3s4.</remarks>
 
 interface
 
@@ -35,6 +35,7 @@ uses
   System.IOUtils,
   Winapi.Windows,
   DLT.Process,
+  DLT.T4e.Dcc,
   DLT.T3s4.Common;
 
 type
@@ -116,6 +117,73 @@ begin
   Result:= TT3s4.Txt(pFc.Src + '\' + pName);
 end;
 
+const
+  RSVARS_BAT = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';  // dl:ok hardcoded-absolute-path -- REVIEWED 2026-12-23 PS25-11: the installed Delphi rsvars.bat as in the runner (the load proof needs RAD Studio; it SKIPs without)
+  BUILD_MS = 600000;
+  RUN_MS = 60000;
+  TAIL_CHARS = 600;
+  LOAD_UNITS: array[0..3] of string = ('FcMod', 'FcMain', 'FcKid', 'FcOther');
+  ID_F5_BUILDS = 'f5 builds';
+  ID_F5_LOADS = 'f5 every form loads; each FocusControl and the cross-form menu bound';
+  ID_PC1_COMPILES = 'pc1 a field renamed without its form compiles';
+  ID_PC1_NIL = 'pc1 and the field is nil at run time';
+
+/// <summary>The runner's Load-Proof: compiles FcLoad.dpr against the fixture units with dcc64 (under the DLTester dcc gate) and runs it.</summary>
+/// <param name="pFc">The lab.</param>
+/// <param name="pTag">Folder tag (after / partial).</param>
+/// <param name="pBuilt">True when the build exited 0.</param>
+/// <param name="pExit">Exit code of the program (-1 when it did not build).</param>
+/// <returns>The program output, or the tail of the build log when it did not build.</returns>
+function LoadProof(const pFc: TFc; const pTag: string; out pBuilt: Boolean; out pExit: Integer): string;
+begin
+  var Dir: string:= pFc.Fx.P('load-' + pTag);
+  TDirectory.CreateDirectory(Dir);
+  for var K: string in LOAD_UNITS do
+  begin
+    TFile.Copy(pFc.Src + '\' + K + '.pas', Dir + '\' + K + '.pas', True);
+    TFile.Copy(pFc.Src + '\' + K + '.dfm', Dir + '\' + K + '.dfm', True);
+  end;
+  TT3s4.PutAscii(Dir + '\FcLoad.dpr', TT3s4.Lines(['program FcLoad;', '{$APPTYPE CONSOLE}', 'uses', '  System.SysUtils, Vcl.Forms, FcMod, FcMain, FcKid, FcOther;', 'begin',
+    '  var M:= TFcMod.Create(Application);', '  var F:= TFcForm.Create(Application);', '  var K:= TFcKid.Create(Application);', '  var O:= TFcOther.Create(Application);',
+    '  Writeln(F.Lbl.FocusControl.Name, '' '', K.Lbl.FocusControl.Name, '' '', O.Lbl2.FocusControl.Name);', '  Writeln(F.PopupMenu.Name, '' '', M.ComponentCount, '' '', F.Weight);',
+    '  var Field:= F.FieldAddress(''BtnRun'');', '  Writeln(if Field = nil then ''no-field'' else if PPointer(Field)^ = nil then ''field-nil'' else ''field-bound'');', 'end.']));
+  var Bat: string:= Dir + '.bat';
+  TFile.WriteAllText(Bat, '@echo off'#13#10'call "' + RSVARS_BAT + '"'#13#10'cd /D "' + Dir + '"'#13#10'dcc64 -B -Q "-NSSystem;Winapi;Vcl;Vcl.Imaging;Data" FcLoad.dpr'#13#10'exit /b %ERRORLEVEL%'#13#10, TEncoding.ASCII);
+  var Slot: IT4eSlot:= TT4eDcc.Slot(False);
+  var B: TDLProcResult:= TDLProcess.Run('cmd.exe', ['/c', Bat], Dir, BUILD_MS);
+  pBuilt:= B.ExitCode = 0;
+  pExit:= -1;
+  if not pBuilt then
+    Exit(Copy(B.Both, Max(1, Length(B.Both) - TAIL_CHARS), TAIL_CHARS));
+  Slot:= nil;
+  var R: TDLProcResult:= TDLProcess.Run(Dir + '\FcLoad.exe', [], Dir, RUN_MS);
+  pExit:= R.ExitCode;
+  Result:= R.Both;
+end;
+
+/// <summary>The runner's load-proof block: f5 on the renamed fixture, then pc1 (a field renamed without its form).</summary>
+/// <param name="pRec">Recorder.</param>
+/// <param name="pFc">The lab (the fixture after f1, f2 and f4).</param>
+procedure LoadProofChecks(pRec: TC4Rec; const pFc: TFc);
+begin
+  if not TFile.Exists(RSVARS_BAT) then
+  begin
+    for var Id: string in [ID_F5_BUILDS, ID_F5_LOADS, ID_PC1_COMPILES, ID_PC1_NIL] do
+      pRec.Add(Id, True, 'SKIP: no rsvars.bat, no load proof');
+    Exit;
+  end;
+  var Built: Boolean;
+  var Code: Integer;
+  var Out: string:= LoadProof(pFc, 'after', Built, Code);
+  pRec.Add(ID_F5_BUILDS, Built, Out);
+  pRec.Add(ID_F5_LOADS, (Code = 0) and C4Rx(Out, 'BtnRun BtnRun BtnGo') and C4Rx(Out, 'PopX 1 3') and C4Rx(Out, 'field-bound'), Out);
+  ResetFx(pFc);
+  TT3s4.PutAscii(pFc.Src + '\FcMain.pas', TextOf(pFc, 'FcMain.pas').Replace('BtnGo: TButton', 'BtnRun: TButton'));
+  Out:= LoadProof(pFc, 'partial', Built, Code);
+  pRec.Add(ID_PC1_COMPILES, Built, Out);
+  pRec.Add(ID_PC1_NIL, C4Rx(Out, 'field-nil'), Out);
+end;
+
 procedure TDLT3s4RenameFormComponentTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -149,6 +217,7 @@ begin
     A:= ApplySymbol(Fc, 'FcMod.TFcMod.Pop', 'PopX');
     FRec.Add('f4 applies, Prop = Owner.Name followed', (A.ExitCode = 0) and C4Rx(TextOf(Fc, 'FcMain.dfm'), 'PopupMenu = FcModule\.PopX'), A.Both);
 
+    LoadProofChecks(FRec, Fc);
     ResetFx(Fc);
     IndexFx(Fc);
     P:= PlanSymbol(Fc, 'FcFrame.TFcFrame.BtnF', 'BtnZ');
@@ -187,7 +256,7 @@ end;
 initialization
   TC4Registry.Add('T1RenameFormComponentCheck', ['f1 0 undecided', 'f1 3 form edits: object, Prop = Name, inherited', 'f2 applies, exit 0', 'f2 object header', 'f2 property value',
     'f2 a string stays', 'f2 descendant inherited header', 'f2 the field', 'f3 the unrelated form is byte-identical', 'f3 the unrelated unit is byte-identical',
-    'f4 0 undecided, 2 form edits', 'f4 applies, Prop = Owner.Name followed', 'n1 a frame''s component overridden under an inline: [dfm-name-unbound]',
+    'f4 0 undecided, 2 form edits', 'f4 applies, Prop = Owner.Name followed', ID_F5_BUILDS, ID_F5_LOADS, ID_PC1_COMPILES, ID_PC1_NIL, 'n1 a frame''s component overridden under an inline: [dfm-name-unbound]',
     'n1b its sibling, not overridden there, is proved', 'n2 a published property stays refused: [dfm-name-unbound]', 'n3 a plain list value is a form edit, not refused',
     'n4 a form whose root class is not indexed: [dfm-name-unbound]']);
   TDUnitX.RegisterTestFixture(TDLT3s4RenameFormComponentTest);
