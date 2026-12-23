@@ -424,13 +424,18 @@ type
     /// <!-- drag-lint:auto END -->
     /// </remarks>
     class procedure TlsVerificationDisabled(const ASrc: TAppSrc; const APath: string; AOut: TList<TLintFinding>); static;
-    /// <summary>A dialog call in a console program or in a method of a Windows service class.</summary>
+    /// <summary>A dialog call written directly in the main block of a console program, or in a method of a Windows
+    /// service class (a TService descendant declared in the same file).</summary>
     /// <param name="ASrc"><!-- drag-lint:auto type -->const TAppSrc</param>
     /// <param name="APath"><!-- drag-lint:auto type -->const string</param>
     /// <param name="AProgramHasConsole">Is the run's program a console program; nil = unknown. Asked only for a
     /// program (first word program, any extension): its own directives decide (ProgramSrcHasConsole), or the probe.</param>
     /// <param name="AOut"><!-- drag-lint:auto type -->TList&lt;TLintFinding&gt;</param>
     /// <remarks>
+    /// 2.5 UICALLREACH25 (owner ruling 2026-12-23): the per-file part of ui-call-in-console-or-service reports only
+    /// sites that are entry points themselves, so reachability needs no call edge. A dialog call inside a routine of a
+    /// console program is reported by the APP2 index walk at the main-block call site, and only when the walk proves
+    /// the path; without an index it stays silent (fail-closed).
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.V151.APP.TV151APPRules.CheckFile (DRagLint.V151.APP.pas)</para>
     /// <para>Calls: AProgramHasConsole, Copy, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.TAppChecks.UiCallInConsoleOrService.Report, DRagLint.V151.APP.Support.TAppSrc.BodyOf, MakeFinding, Pos, System.Generics.Collections.TEnumerator.DoGetCurrent, System.Generics.Collections.TEnumerator.MoveNext, System.Generics.Collections.TList.Add, System.Generics.Collections.TList.Contains, System.Generics.Collections.TList.Create/0, System.Generics.Collections.TList.GetEnumerator, System.Generics.Collections.TList.GetItem, System.SysUtils.LowerCase/1</para>
@@ -1240,10 +1245,11 @@ const
   CALL_RE =
     '(\b(?:procedure|function)\s+)?(?:(?<![\w\.])|\b(?:(?:Vcl|FMX)\.)?Dialogs\.)' +
     '(?:ShowMessage|ShowMessageFmt|ShowMessagePos|MessageDlg|MessageDlgPos|TaskMessageDlg|InputBox|InputQuery)\s*\(' +
-    '|\bApplication\s*\.\s*MessageBox\s*\(|\bTDialogService\s*\.\s*\w+\s*\(';
+    '|\bApplication\s*\.\s*MessageBox\s*\(|\bTDialogService\s*\.\s*\w+\s*\(|\b[A-Za-z_]\w*\s*\.\s*ShowModal\b';
 var
   M: TMatch;
   IsConsoleApp: Boolean;
+  InMain: Boolean;
   Services: TList<string>;
   Pair: TMatch;
   Added: Boolean;
@@ -1270,9 +1276,21 @@ begin
   Services:= TList<string>.Create;
   Reported:= TList<Integer>.Create;
   try
-    if IsConsoleApp then
+    // 2.5 UICALLREACH25 (owner ruling 2026-12-23): fire only where reachability is proven. Without the index that
+    // is a call written in the program's own main block; a call inside a routine is the index walk's (APP2)
+    if IsConsoleApp and (ASrc.Toks.Count > 0) and (ASrc.Toks[0].Low = 'program') then
       for M in TRegEx.Matches(ASrc.Masked, CALL_RE, [roIgnoreCase]) do
-        if (M.Groups.Count < 2) or not M.Groups[1].Success then Report(M.Index + 1, M.Length, 'in a console program');
+      begin
+        if (M.Groups.Count >= 2) and M.Groups[1].Success then Continue;
+        InMain:= True;
+        for R in ASrc.Routines do
+          if (M.Index >= R.HeaderPos) and (M.Index < R.BodyEnd) then
+          begin
+            InMain:= False;
+            Break;
+          end;
+        if InMain then Report(M.Index + 1, M.Length, 'in the main block of a console program');
+      end;
     // classes that descend from a service class (transitively, within this file)
     Services.Add('tservice');
     Services.Add('tserviceapplication');

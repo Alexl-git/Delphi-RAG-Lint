@@ -705,6 +705,7 @@ uses
   DLT.V230nilnoleave23.Rules in 'areas\v230nilnoleave23\DLT.V230nilnoleave23.Rules.pas',
   DLT.Area.V230regexeps23 in 'areas\v230regexeps23\DLT.Area.V230regexeps23.pas',
   DLT.Area.V230uireach23 in 'areas\v230uireach23\DLT.Area.V230uireach23.pas',
+  DLT.Area.V250uicallreach25 in 'areas\v250uicallreach25\DLT.Area.V250uicallreach25.pas',
   DLT.Area.V230testrefs23 in 'areas\v230testrefs23\DLT.Area.V230testrefs23.pas',
   DLT.V230testrefs23.TestRefs in 'areas\v230testrefs23\DLT.V230testrefs23.TestRefs.pas',
   DLT.Area.V230debtriage23 in 'areas\v230debtriage23\DLT.Area.V230debtriage23.pas',

@@ -2,9 +2,11 @@ unit DRagLint.V152.APP2.Support;
 
 { Wave v152 lane APP2 -- helpers of DRagLint.V152.APP2 (private to the lane).
   O01: ui-call-in-console-or-service across units. The v151 per-file rule sees a dialog call only
-  when it is written in the console program's own file; this pass follows a call from a console
-  program into a routine declared in another unit of its uses closure that shows a dialog,
-  directly or through other routines. }
+  when it is written in a console program's main block or in a service method; this pass follows the
+  index call graph from those entry points into the routines that show a dialog.
+  2.5 UICALLREACH25 (owner ruling 2026-12-23): the host rule fires only when the walk PROVES the path
+  (certain call / dispatch edges only, fail-closed); the source-text pass that matched routine names in
+  the uses closure is gone. }
 
 interface
 
@@ -27,21 +29,22 @@ const
 type
   /// <summary>Cross-unit pass of ui-call-in-console-or-service (owner ruling 2026-11-17: follow calls into other units).</summary>
   /// <remarks>
-  /// Source-text based like the v151 per-file rule: a routine is matched by its simple name,
-  /// restricted to the units the console program uses (transitively), so a same-named routine in an
-  /// unused unit never matches. The text pass follows stand-alone routines only (a method call needs a
-  /// receiver type, which text alone cannot give). 1.56 G-62: when the run has an index, a second pass
-  /// follows METHODS through the resolved call edges (certain, routine calls) back from every routine that
-  /// shows a dialog or carries a ui_affinity, over at most 8 hops with a visited set per seed (cycles end),
-  /// to a console program's main block or to a method of a TService descendant, and prints the chain.
-  /// Its findings are added only at call sites the text pass did not report. Stateless; class methods only.
-  /// 1.67 IB-D adds the OFF-by-default rule ui-call-reachable-in-console-or-service: ONE backward walk over the
-  /// certain call edges from every dialog routine at once (a visited set for the whole run, so no hop cap),
-  /// which also crosses interface and virtual dispatch (a certain dispatch_edges row from the implementing or
-  /// overriding method to its base; an `inherited` call of the base is not such a path), and whose entry points
-  /// are a console program's main block, a service program's main block (a non-console program that uses
-  /// SvcMgr), a method of a TService descendant, and the initialization / finalization section of a unit such a
-  /// program uses (where a dialog shown directly is reported too).
+  /// 2.5 UICALLREACH25 (owner ruling 2026-12-23): the host rule reports a call site only when the index proves
+  /// that a VCL UI call (ShowMessage, MessageDlg, InputBox / InputQuery, Application.MessageBox, TDialogService,
+  /// X.ShowModal) is reachable from (a) the main block of a console program or (b) a method of a TService
+  /// descendant. ONE backward walk over the certain call edges from every routine whose body makes such a call
+  /// (code, not comment or string text), with a visited set for the whole run (no hop cap), which also crosses
+  /// interface and virtual dispatch (a certain dispatch_edges row from the implementing or overriding method to its
+  /// base; an `inherited` call of the base is not such a path). An unresolved or uncertain edge never counts
+  /// (fail-closed), so a shared GUI unit a console program uses only through such edges, or not at all, stays
+  /// silent. The message names the entry point and one call path ending in the UI call
+  /// (UiProg -> UAsk.Ask -> ShowMessage). Before 2.5 a source-text pass matched routine names in the uses closure
+  /// and an 8-hop walk also started from ui_affinity facts; both reported paths no edge proves (FPJUDGE25 0/4).
+  /// The OFF-by-default rule ui-call-reachable-in-console-or-service runs the same walk with more entry points:
+  /// a service program's main block (a non-console program that uses SvcMgr), the initialization / finalization
+  /// section of a unit an entry program uses (where a dialog shown directly is reported too), and routines that
+  /// carry a ui_affinity fact as seeds; it skips the sites the host rule reported in the same run.
+  /// Stateless; class methods only.
   /// <!-- drag-lint:auto BEGIN -->
   /// <para>Used by: DRagLint.V152.APP2.TV152APP2Rules.CheckProject (DRagLint.V152.APP2.pas)</para>
   /// <para>Used in units: DRagLint.V152.APP2</para>
@@ -54,16 +57,18 @@ type
     /// <param name="AProjectPath">The --project file, or '' for a database-wide run; when set, only the program with that base name is checked.</param>
     /// <param name="AProgramHasConsole">The run's program probe (lint-all's, as writeln-in-gui-app gets it); nil = unknown.
     /// A program is a console program when its own directives say so (ProgramSrcHasConsole) or the probe does.</param>
-    /// <param name="AStore">The run's index; nil = text pass only (no method following, no reachability walk).</param>
-    /// <param name="AHost">Run the ui-call-in-console-or-service passes (text pass and 1.56 method following).</param>
+    /// <param name="AStore">The run's index; nil = no walk, so nothing is proven and only the reach rule's direct
+    /// dialogs in initialization sections are reported.</param>
+    /// <param name="AHost">Run the ui-call-in-console-or-service walk (console main blocks and TService methods).</param>
     /// <param name="AReach">Run the 1.67 ui-call-reachable-in-console-or-service walk; it skips every call site the
-    /// host passes reported in this call.</param>
-    /// <returns>One warning per call, located in the program file (or, for a service, in the calling method's file;
-    /// for an initialization section, in that unit); nil when there is none or neither rule is asked for.</returns>
+    /// host walk reported in this call.</param>
+    /// <returns>One warning per entry call site, located in the program file (or, for a service, in the calling
+    /// method's file; for an initialization section, in that unit); nil when there is none or neither rule is asked
+    /// for.</returns>
     /// <remarks>
     /// <!-- drag-lint:auto BEGIN -->
     /// <para>Called from: DRagLint.CLI.RunCommand (DRagLint.CLI.pas) ?, DRagLint.V152.APP2.TV152APP2Rules.CheckProject (DRagLint.V152.APP2.pas)</para>
-    /// <para>Calls: AProgramHasConsole, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, DRagLint.V152.APP2.Support.AddInitUnits, DRagLint.V152.APP2.Support.CheckProgram, DRagLint.V152.APP2.Support.CollectSeeds, DRagLint.V152.APP2.Support.FollowMethods, DRagLint.V152.APP2.Support.IsServiceProgram (+17 more)</para>
+    /// <para>Calls: AProgramHasConsole, DRagLint.Core.Interfaces.ISymbolStore.FindDescendantNames, DRagLint.V151.APP.Support.ProgramSrcHasConsole, DRagLint.V151.APP.Support.ReadAppSource, DRagLint.V151.APP.Support.TAppSrc.Create, DRagLint.V152.APP2.Support.AddInitUnits, DRagLint.V152.APP2.Support.CollectSeeds, DRagLint.V152.APP2.Support.IsServiceProgram, DRagLint.V152.APP2.Support.WalkReach (+16 more)</para>
     /// <para>Returns: nil; Acc.ToArray</para>
     /// <para>Complexity: 26 (cyclomatic, outer body), 96 lines (full implementation)</para>
     /// <para>Directives: static</para>
@@ -93,11 +98,11 @@ const
   DIALOG_RE =
     '(?<![\w\.])(?:(?:(?:Vcl|FMX)\.)?Dialogs\.)?' +
     '(?:ShowMessage|ShowMessageFmt|ShowMessagePos|MessageDlg|MessageDlgPos|TaskMessageDlg|InputBox|InputQuery)\s*\(' +
-    '|\bApplication\s*\.\s*MessageBox\s*\(|\bTDialogService\s*\.\s*\w+\s*\(';
+    '|\bApplication\s*\.\s*MessageBox\s*\(|\bTDialogService\s*\.\s*\w+\s*\(' +
+    '|\b[A-Za-z_]\w*\s*\.\s*ShowModal\b';  // 2.5 UICALLREACH25: a modal form
+  DIALOG_UNIT_RE = '\A(?:(?:Vcl|FMX)\.)?Dialogs\.';
   USES_RE    = '\buses\b([^;]*);';
   IDENT_RE   = '[A-Za-z_][\w\.]*';
-  DECL_LOOKBACK = 24;  { chars before a name that cover procedure / function plus blanks }
-  MAX_HOPS      = 8;   { G-62: resolved call hops walked back from a dialog routine }
   CONF_CERTAIN  = 'certain';
   UNIT_CLASS_METHOD_PARTS = 3;  { Unit.Class.Method }
   SERVICE_BASE  = 'TService';
@@ -107,15 +112,15 @@ const
   KW_INHERITED   = 'inherited';
   KW_FINALIZATION = 'finalization';
   INHERITED_TAIL_RE = '\binherited\s*\z';
+  PROC_VALUE_RE  = '(?::=|[(,])\s*@?\s*(?:[A-Za-z_]\w*\s*\.\s*)*';  { 2.5: a value position before a routine name }
   SECTION_RE     = '\b(?:initialization|finalization)\b';
-  WHY_DIALOG     = 'shows a dialog';
-  WHY_UI         = 'touches ';
-  WHERE_CONSOLE  = 'in a console program';
-  WHERE_SERVICE_METHOD = 'in a method of a Windows service';
-  WHERE_SERVICE_MAIN   = 'in the main block of a Windows service program';
+  WHY_UI         = 'UI code that touches ';
+  WHERE_CONSOLE  = 'the main block of console program ';
+  WHERE_SERVICE_MAIN   = 'the main block of Windows service program ';
   RUNS_CONSOLE   = 'a console program';
   RUNS_SERVICE   = 'a Windows service';
-  NO_DESKTOP     = ' -- there is no desktop to show it on, so the call blocks forever or fails.';
+  NO_DESKTOP     = ' -- a console program or a service often runs with nobody at a desktop (service, scheduler, ' +
+    'pipe, CI), so the call blocks forever or fails.';
 
 type
   /// <summary>One scanned file of the run.</summary>
@@ -124,12 +129,20 @@ type
     Src : TAppSrc;
   end;
 
-  /// <summary>A routine the method walks start from: it shows a dialog itself or carries a ui_affinity.</summary>
+  /// <summary>A routine the walks start from: it shows a dialog itself or carries a ui_affinity.</summary>
   TApp2Seed = record
     SymId: Int64;
     QName: string;
-    Why  : string;   // 'shows a dialog' | 'touches <ui_affinity>'
+    Lead : string;   // 2.5: the UI call the path ends in ('ShowMessage', 'Application.MessageBox', 'F.ShowModal')
+                     // or WHY_UI + the ui_affinity
+    Dialog: Boolean; // 2.5: a dialog call in the body (the host rule's seeds); False = a ui_affinity seed
     Real : Boolean;  // 1.67 IB-D: the dialog call is code (not only comment or string text) or the seed is a ui_affinity fact
+  end;
+
+  /// <summary>2.5 UICALLREACH25: one dialog call of a file (masked text: code only).</summary>
+  TApp2Hit = record
+    Line: Integer;  // 1-based
+    Name: string;   // the call as written, unit qualifier and blanks dropped
   end;
 
   /// <summary>1.67 IB-D: a unit whose initialization / finalization section runs in an entry program.</summary>
@@ -145,7 +158,7 @@ type
   /// <summary>1.67 IB-D: the entry points of the reachability walk; the run owns every container.</summary>
   TApp2Entries = record
     Services: TDictionary<string, Boolean>;  // TService descendants, lower case
-    Programs: TDictionary<string, string>;   // lower-case program path -> where its main block runs
+    Programs: TDictionary<string, string>;   // lower-case program path -> its entry phrase (WHERE_* + program name)
     Inits   : TList<TApp2InitUnit>;          // units with a section an entry program runs
   end;
 
@@ -187,97 +200,6 @@ begin
   finally
     Direct.Free;
     Todo.Free;
-  end;
-end;
-
-{ Name (lower case) -> declaring unit, for every stand-alone routine of the closure that shows a dialog, directly or by calling one. }
-function DialogRoutines(const AClosure: TList<string>; const AUnits: TDictionary<string, TApp2File>): TDictionary<string, string>;
-var
-  Added, Shows: Boolean;
-  UnitName, Key, Body, Other: string;
-  R: TAppRoutine;
-begin
-  Result:= TDictionary<string, string>.Create;
-  repeat
-    Added:= False;
-    for UnitName in AClosure do
-      for R in AUnits[UnitName].Src.Routines do
-      begin
-        Key:= LowerCase(R.Name);
-        if Key.Contains('.') or Result.ContainsKey(Key) then Continue;
-        Body:= AUnits[UnitName].Src.BodyOf(R);
-        Shows:= TRegEx.IsMatch(Body, DIALOG_RE, [roIgnoreCase]);
-        if not Shows then
-          for Other in Result.Keys do
-            if TRegEx.IsMatch(Body, '(?<![\w\.])' + TRegEx.Escape(Other) + '\b', [roIgnoreCase]) then
-            begin
-              Shows:= True;
-              Break;
-            end;
-        if Shows then
-        begin
-          Result.Add(Key, UnitName);
-          Added:= True;
-        end;
-      end;
-  until not Added;
-end;
-
-{ True when the word at AIndex (0-based) is the name in a procedure / function header rather than a call. }
-function IsDeclarationAt(const AMasked: string; AIndex: Integer): Boolean;
-var
-  Start: Integer;
-begin
-  Start:= Max(1, AIndex - DECL_LOOKBACK + 1);
-  Result:= TRegEx.IsMatch(Copy(AMasked, Start, AIndex - Start + 1), '\b(?:procedure|function)\s+\z', [roIgnoreCase]);
-end;
-
-procedure CheckProgram(const AProgPath: string; const AProgram: TAppSrc; const AUnits: TDictionary<string, TApp2File>;
-  AAcc: TList<TLintFinding>);
-var
-  Closure: TList<string>;
-  Dialogs: TDictionary<string, string>;
-  Own, Names: TList<string>;
-  R: TAppRoutine;
-  M: TMatch;
-  Key, Qualifier, DeclUnit: string;
-  F: TLintFinding;
-begin
-  Closure:= ClosureOf(AProgram, AUnits);
-  Dialogs:= DialogRoutines(Closure, AUnits);
-  Own:= TList<string>.Create;
-  Names:= TList<string>.Create;
-  try
-    for R in AProgram.Routines do Own.Add(LowerCase(R.Name));
-    for Key in Dialogs.Keys do
-      if not Own.Contains(Key) then Names.Add(TRegEx.Escape(Key));
-    if Names.Count = 0 then Exit;
-    for M in TRegEx.Matches(AProgram.Masked,
-      '(?<![\w\.])(?:(?<q>[A-Za-z_][\w\.]*)\.)?(?<n>' + string.Join('|', Names.ToArray) + ')\b',
-      [roIgnoreCase]) do
-    begin
-      Key:= LowerCase(M.Groups['n'].Value);
-      Qualifier:= LowerCase(M.Groups['q'].Value);
-      DeclUnit:= Dialogs[Key];
-      if (Qualifier <> '') and (Qualifier <> DeclUnit) then Continue;
-      if IsDeclarationAt(AProgram.Masked, M.Index) then Continue;
-      F:= Default(TLintFinding);
-      F.RuleId   := APP2_RULE_UI_CALL;
-      F.FilePath := AProgPath;
-      F.StartLine:= AProgram.LineOf(M.Index + 1);
-      F.StartCol := AProgram.ColOf(M.Index + 1);
-      F.EndLine  := AProgram.LineOf(M.Index + M.Length + 1);
-      F.EndCol   := AProgram.ColOf(M.Index + M.Length + 1);
-      F.Severity := 'warning';
-      F.Message  := 'Call to ' + M.Groups['n'].Value + ' (unit ' + DeclUnit + ') shows a dialog in a console program -- ' +
-        'there is no desktop to show it on, so the call blocks forever or fails.';
-      AAcc.Add(F);
-    end;
-  finally
-    Names.Free;
-    Own.Free;
-    Dialogs.Free;
-    Closure.Free;
   end;
 end;
 
@@ -336,12 +258,22 @@ begin
   Result:= (Length(Parts) >= UNIT_CLASS_METHOD_PARTS) and AServices.ContainsKey(LowerCase(Parts[High(Parts) - 1]));
 end;
 
-{ 1.67 IB-D: 1-based lines of APath holding a dialog call outside comments and strings; read once per file. }
-function MaskedDialogLines(ACache: TDictionary<string, TArray<Integer>>; const APath: string): TArray<Integer>;
+{ 2.5 UICALLREACH25: the call as written in the match AText, for a message -- the trailing "(" and every blank
+  dropped, a Vcl.Dialogs. / FMX.Dialogs. / Dialogs. qualifier dropped. }
+function DialogCallName(const AText: string): string;
+begin
+  Result:= TRegEx.Replace(AText, '[\s(]', '');
+  Result:= TRegEx.Replace(Result, DIALOG_UNIT_RE, '', [roIgnoreCase]);
+end;
+
+{ 1.67 IB-D: the dialog calls of APath outside comments and strings; read once per file. 2.5 UICALLREACH25: with
+  the call's name, so a message can end its path in it. }
+function MaskedDialogHits(ACache: TDictionary<string, TArray<TApp2Hit>>; const APath: string): TArray<TApp2Hit>;
 var
   Text: string;
   Src: TAppSrc;
   M: TMatch;
+  H: TApp2Hit;
 begin
   if ACache.TryGetValue(APath, Result) then Exit;
   Result:= nil;
@@ -350,7 +282,12 @@ begin
   begin
     Src:= TAppSrc.Create(Text);
     try
-      for M in TRegEx.Matches(Src.Masked, DIALOG_RE, [roIgnoreCase]) do Result:= Result + [Src.LineOf(M.Index + 1)];
+      for M in TRegEx.Matches(Src.Masked, DIALOG_RE, [roIgnoreCase]) do
+      begin
+        H.Line:= Src.LineOf(M.Index + 1);
+        H.Name:= DialogCallName(M.Value);
+        Result:= Result + [H];
+      end;
     finally
       Src.Free;
     end;
@@ -358,6 +295,15 @@ begin
   ACache.Add(APath, Result);
 end;
 
+{ 2.5 UICALLREACH25: the name of the first hit on lines AFirst..ALast; '' when there is none (no code dialog call). }
+function FirstHitIn(const AHits: TArray<TApp2Hit>; AFirst, ALast: Integer): string;
+var
+  H: TApp2Hit;
+begin
+  Result:= '';
+  for H in AHits do
+    if InRange(H.Line, AFirst, ALast) then Exit(H.Name);
+end;
 function AnyLineIn(const ALines: TArray<Integer>; AFirst, ALast: Integer): Boolean;
 var
   N: Integer;
@@ -368,20 +314,25 @@ begin
 end;
 
 { Every routine that shows a dialog in its body or carries a ui_affinity, in GetAllSymbolFacts order. Caller frees.
-  The host's text test (BodyShowsDialog) decides membership; 1.67 IB-D marks Real by the masked text. }
+  The plain text test (BodyShowsDialog) decides membership; 1.67 IB-D marks Real by the masked text. 2.5
+  UICALLREACH25: a routine whose code makes a dialog call is a Dialog seed (the host rule's), led by that call,
+  even when it also carries a ui_affinity; otherwise a ui_affinity makes it a UI seed (the reach rule's only). }
 function CollectSeeds(const AStore: ISymbolStore; ALines: TDictionary<string, TArray<string>>): TList<TApp2Seed>;
 var
   SF: TSymbolFacts;
   U: TSymbol;
   Seed: TApp2Seed;
   Path: string;
-  Masked, Plain: TDictionary<string, TArray<Integer>>;
+  Call: string;
+  Masked: TDictionary<string, TArray<TApp2Hit>>;
+  Plain: TDictionary<string, TArray<Integer>>;
   Paths: TDictionary<Int64, string>;
   Re: TRegEx;
   Src: TArray<string>;
+  Shows: Boolean;
 begin
   Result:= TList<TApp2Seed>.Create;
-  Masked:= TDictionary<string, TArray<Integer>>.Create;
+  Masked:= TDictionary<string, TArray<TApp2Hit>>.Create;
   Plain:= TDictionary<string, TArray<Integer>>.Create;
   Paths:= TDictionary<Int64, string>.Create;
   Re:= TRegEx.Create(DIALOG_RE, [roIgnoreCase]);
@@ -390,20 +341,28 @@ begin
     begin
       U:= AStore.GetSymbolById(SF.SymbolId);
       if U.Id = 0 then Continue;
-      Seed.Real:= True;
-      if SF.UiAffinity <> '' then Seed.Why:= WHY_UI + SF.UiAffinity
-      else
+      if not Paths.TryGetValue(U.FileId, Path) then
       begin
-        if not Paths.TryGetValue(U.FileId, Path) then
-        begin
-          Path:= AStore.GetFilePath(U.FileId);
-          Paths.Add(U.FileId, Path);
-        end;
-        Src:= SourceLinesOf(ALines, Path);
-        if not BodyShowsDialog(Src, DialogLinesOf(Plain, Path, Src, Re), U) then Continue;
-        Seed.Why:= WHY_DIALOG;
-        Seed.Real:= AnyLineIn(MaskedDialogLines(Masked, Path), U.ImplStartLine, U.ImplEndLine);
+        Path:= AStore.GetFilePath(U.FileId);
+        Paths.Add(U.FileId, Path);
       end;
+      Src:= SourceLinesOf(ALines, Path);
+      Shows:= BodyShowsDialog(Src, DialogLinesOf(Plain, Path, Src, Re), U);
+      Call:= if Shows then FirstHitIn(MaskedDialogHits(Masked, Path), U.ImplStartLine, U.ImplEndLine) else '';
+      if Call <> '' then
+      begin
+        Seed.Lead:= Call;
+        Seed.Dialog:= True;
+        Seed.Real:= True;
+      end
+      else if SF.UiAffinity <> '' then
+      begin
+        Seed.Lead:= WHY_UI + SF.UiAffinity;
+        Seed.Dialog:= False;
+        Seed.Real:= True;
+      end
+      else
+        Continue;  // 1.67 TAILS167: a dialog name only in comment / string text is no dialog call
       Seed.SymId:= U.Id;
       Seed.QName:= U.QualifiedName;
       Result.Add(Seed);
@@ -414,102 +373,6 @@ begin
     Masked.Free;
   end;
 end;
-
-{ G-62: walks the resolved call edges back from every dialog routine to a console program's main block
-  (caller id 0 in a program file) or to a method of a TService descendant; one finding per call site. }
-procedure FollowMethods(const AStore: ISymbolStore; AServices: TDictionary<string, Boolean>; AProgramPaths: TList<string>;
-  ASeeds: TList<TApp2Seed>; AAcc: TList<TLintFinding>);
-type
-  TStep = record
-    SymId: Int64;
-    Chain: string;
-  end;
-var
-  Emitted, Reported: TDictionary<string, Boolean>;
-  Visited: TDictionary<Int64, Boolean>;
-  Frontier, Next: TList<TStep>;
-  Seed: TApp2Seed;
-  Caller: TSymbol;
-  Step, First: TStep;
-  C: TResolvedCaller;
-  F: TLintFinding;
-  Hop: Integer;
-  Key, Where: string;
-begin
-  if (AServices.Count = 0) and (AProgramPaths.Count = 0) then Exit;
-  Emitted:= TDictionary<string, Boolean>.Create;
-  Reported:= TDictionary<string, Boolean>.Create;
-  Visited:= TDictionary<Int64, Boolean>.Create;
-  Frontier:= TList<TStep>.Create;
-  Next:= TList<TStep>.Create;
-  try
-    for F in AAcc do Reported.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
-    for Seed in ASeeds do
-    begin
-      if not Seed.Real then Continue;  // 1.67 TAILS167: a dialog name only in comment / string text is no dialog call
-      Visited.Clear;
-      Visited.Add(Seed.SymId, True);
-      Frontier.Clear;
-      First.SymId:= Seed.SymId;
-      First.Chain:= ShortQName(Seed.QName);
-      Frontier.Add(First);
-      for Hop:= 1 to MAX_HOPS do
-      begin
-        Next.Clear;
-        for Step in Frontier do
-          for C in ResolvedCallsOnly(AStore.FindResolvedCallers(Step.SymId)) do
-          begin
-            if (C.Mode <> '') or (C.Confidence <> CONF_CERTAIN) or (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
-            if C.EnclosingSymbolId = 0 then
-            begin
-              if not AProgramPaths.Contains(LowerCase(C.FullPath)) then Continue;
-              Where:= WHERE_CONSOLE;
-              Caller:= Default(TSymbol);
-            end
-            else
-            begin
-              if Visited.ContainsKey(C.EnclosingSymbolId) then Continue;
-              Caller:= AStore.GetSymbolById(C.EnclosingSymbolId);
-              if Caller.Id = 0 then Continue;
-              if not IsServiceMethod(AServices, Caller) then
-              begin
-                Visited.Add(C.EnclosingSymbolId, True);
-                First.SymId:= Caller.Id;
-                First.Chain:= ShortQName(Caller.QualifiedName) + CHAIN_ARROW + Step.Chain;
-                Next.Add(First);
-                Continue;
-              end;
-              Where:= WHERE_SERVICE_METHOD;
-            end;
-            Key:= LowerCase(C.FullPath) + '|' + IntToStr(C.CallSiteLine);
-            if Reported.ContainsKey(Key) or Emitted.ContainsKey(Key) then Continue;
-            Emitted.Add(Key, True);
-            F:= Default(TLintFinding);
-            F.RuleId   := APP2_RULE_UI_CALL;
-            F.FilePath := C.FullPath;
-            F.StartLine:= C.CallSiteLine;
-            F.EndLine  := C.CallSiteLine;
-            F.StartCol := 1;
-            F.EndCol   := 1;
-            F.Severity := 'warning';
-            F.Message  := 'Call chain ' + (if Caller.Id = 0 then '' else ShortQName(Caller.QualifiedName) + CHAIN_ARROW) + Step.Chain +
-              ' reaches a routine that ' + Seed.Why + ' ' + Where + NO_DESKTOP;
-            AAcc.Add(F);
-          end;
-        if Next.Count = 0 then Break;
-        Frontier.Clear;
-        Frontier.AddRange(Next);
-      end;
-    end;
-  finally
-    Next.Free;
-    Frontier.Free;
-    Visited.Free;
-    Reported.Free;
-    Emitted.Free;
-  end;
-end;
-
 { 1.67 IB-D: True when the program's uses clause names Vcl.SvcMgr (or SvcMgr) -- a Windows service program. }
 function IsServiceProgram(const ASrc: TAppSrc): Boolean;
 var
@@ -580,7 +443,7 @@ end;
 
 function SectionWhere(const AInit: TApp2InitUnit; AFinalization: Boolean): string;
 begin
-  Result:= 'in the ' + (if AFinalization then KW_FINALIZATION else 'initialization') +
+  Result:= 'the ' + (if AFinalization then KW_FINALIZATION else 'initialization') +
     ' section of unit ' + AInit.Name + ', which runs in ' + AInit.Runs;
 end;
 
@@ -668,6 +531,21 @@ begin
   Result:= Inh and InFamily(AStore, AFamilies, ANeed, Built);
 end;
 
+{ 2.5 UICALLREACH25 (fail-closed): True when the call edge C to the PROCEDURE AName is a procedure value, not a call --
+  the name stands where a value goes (after `:=`, `(` or `,`, optionally behind `@`). A procedure has no result, so
+  such a site cannot call it. The index records `P:= AskLater` as a certain call (INBOX-procedure-value-call-edge). }
+function IsProcedureValue(const ALines: TArray<string>; const C: TResolvedCaller; const AName: string): Boolean;
+var
+  Line: string;
+  M: TMatch;
+begin
+  Result:= False;
+  if (AName = '') or (C.CallSiteLine < 1) or (C.CallSiteLine > Length(ALines)) then Exit;
+  Line:= ALines[C.CallSiteLine - 1];
+  for M in TRegEx.Matches(Line, PROC_VALUE_RE + TRegEx.Escape(AName) + '\b(?!\s*\()', [roIgnoreCase]) do
+    if (C.CallSiteCol <= 1) or ((M.Index <= C.CallSiteCol) and (C.CallSiteCol < M.Index + M.Length)) then Exit(True);
+end;
+
 function DispatchNote(const AChain: string): string;
 begin
   Result:= if AChain.Contains(DISPATCH_ARROW) then
@@ -675,7 +553,7 @@ begin
   else '';
 end;
 
-{ 1.67 IB-D (INBOX-151 #1): reports, under APP2_RULE_UI_REACH, (1) a dialog shown directly in the initialization /
+{ 1.67 IB-D (INBOX-151 #1): reports, under ARule, (1) a dialog shown directly in the initialization /
   finalization section of a unit an entry program uses, and (2) every call site at an entry point -- a program
   main block in AEntries.Programs, a method of a TService descendant, the initialization / finalization section symbol of a
   unit in AEntries.Inits -- from which a seed is reached
@@ -687,14 +565,18 @@ end;
   have. A constructor call of such a step is followed only when it can build an X: `TFoo.Create` when TFoo is X or a
   descendant (the constraint is then met), `inherited Create` in a constructor of TFoo when TFoo is X, a descendant
   or an ancestor of X; a site that names no class keeps the constraint. So `TQuiet.Create` -> TThread.Create ->
-  ThreadProc -> TThread.Execute => TUi.Execute is not a path. The visited set is per (routine, required class). }
+  ThreadProc -> TThread.Execute => TUi.Execute is not a path. The visited set is per (routine, required class).
+  2.5 UICALLREACH25: ARule is the id the findings carry (the host rule passes only the Dialog seeds: the ui_affinity
+  seeds are the reach rule's). The message names the entry point and the path from it to the UI
+  call: "ShowMessage is reachable from the main block of console program P: P -> U.Ask -> ShowMessage". }
 procedure WalkReach(const AStore: ISymbolStore; const AEntries: TApp2Entries; ASeeds: TList<TApp2Seed>;
-  ALines: TDictionary<string, TArray<string>>; ASkip: TDictionary<string, Boolean>; AAcc: TList<TLintFinding>);
+  ALines: TDictionary<string, TArray<string>>; ASkip: TDictionary<string, Boolean>; const ARule: string;
+  AAcc: TList<TLintFinding>);
 type
   TReachStep = record
     SymId   : Int64;
-    Chain   : string;
-    Why     : string;
+    Chain   : string;   // from the step's routine to the UI call
+    Why     : string;   // the seed's Lead
     Dispatch: Boolean;  // reached only as the base of a dispatch link: an `inherited` call of it leads nowhere
     Need    : string;   // 2.3 UIREACH23: the class the object must have since the last dispatch link; '' = any
   end;
@@ -711,8 +593,12 @@ var
   Caller: TSymbol;
   M: TMatch;
   Direct, IsCtor: Boolean;
+  IsProc: Boolean;
   Idx, Line: Integer;
-  Where, Prefix, Need, CtorName: string;
+  Where: string;
+  Entry: string;
+  Need: string;
+  StepName: string;
 
   function VisitKey(AId: Int64; const ANeed: string): string;
   begin
@@ -743,7 +629,7 @@ var
     if ASkip.ContainsKey(Key) or Emitted.ContainsKey(Key) then Exit;
     Emitted.Add(Key, True);
     F:= Default(TLintFinding);
-    F.RuleId   := APP2_RULE_UI_REACH;
+    F.RuleId   := ARule;
     F.FilePath := APath;
     F.StartLine:= ALine;
     F.EndLine  := ALine;
@@ -765,12 +651,13 @@ begin
       begin
         Line:= Init.Src.LineOf(M.Index + 1);
         if Line >= Init.InitLine then
-          Report(Init.Path, Line, Init.Src.ColOf(M.Index + 1), 'A dialog is shown ' +
+          Report(Init.Path, Line, Init.Src.ColOf(M.Index + 1), 'A dialog is shown in ' +
             SectionWhere(Init, (Init.FinLine > 0) and (Line >= Init.FinLine)) + NO_DESKTOP);
       end;
     if (AStore = nil) or (ASeeds = nil) or ((AEntries.Services.Count = 0) and (AEntries.Programs.Count = 0)) then Exit;
     for Seed in ASeeds do
-      if Seed.Real then Push(Seed.SymId, ShortQName(Seed.QName), Seed.Why, False, '');
+      if Seed.Real then
+        Push(Seed.SymId, ShortQName(Seed.QName) + (if Seed.Dialog then CHAIN_ARROW + Seed.Lead else ''), Seed.Lead, False, '');
     while Queue.Count > 0 do
     begin
       Step:= Queue.Dequeue;
@@ -781,26 +668,23 @@ begin
           if Need = '' then Need:= OwnerClassOf(AStore, Step.SymId);
           Push(L.OtherId, ShortQName(L.OtherQName) + DISPATCH_ARROW + Step.Chain, Step.Why, True, Need);
         end;
-      IsCtor:= False;
-      CtorName:= '';
-      if Step.Need <> '' then
-      begin
-        Caller:= AStore.GetSymbolById(Step.SymId);
-        IsCtor:= Caller.Kind = skConstructor;
-        CtorName:= Caller.Name;
-      end;
+      Caller:= AStore.GetSymbolById(Step.SymId);
+      IsCtor:= (Step.Need <> '') and (Caller.Kind = skConstructor);
+      IsProc:= Caller.Kind = skProcedure;
+      StepName:= Caller.Name;
       for C in AStore.FindResolvedCallers(Step.SymId) do
       begin
         if (C.Mode <> '') or (C.Confidence <> CONF_CERTAIN) or (C.FullPath = '') or (C.CallSiteLine <= 0) then Continue;
         if Step.Dispatch and IsInheritedCall(SourceLinesOf(ALines, C.FullPath), C) then Continue;
+        if IsProc and IsProcedureValue(SourceLinesOf(ALines, C.FullPath), C, StepName) then Continue;
         Need:= Step.Need;
         // 2.3 UIREACH23: follow a constructor call only when it can build an object of the required class
-        if IsCtor and not CtorSiteCanBuild(AStore, Families, SourceLinesOf(ALines, C.FullPath), C, CtorName, Step.Need, Need) then
+        if IsCtor and not CtorSiteCanBuild(AStore, Families, SourceLinesOf(ALines, C.FullPath), C, StepName, Step.Need, Need) then
           Continue;
-        Prefix:= '';
         if C.EnclosingSymbolId = 0 then
         begin
           if not AEntries.Programs.TryGetValue(LowerCase(C.FullPath), Where) then Continue;
+          Entry:= TPath.GetFileNameWithoutExtension(C.FullPath);
         end
         else
         begin
@@ -813,6 +697,7 @@ begin
             Idx:= IndexOfInit(AEntries.Inits, C.FullPath);
             if Idx < 0 then Continue;
             Where:= SectionWhere(AEntries.Inits[Idx], Caller.Kind = skFinalization);
+            Entry:= AEntries.Inits[Idx].Name + '.' + (if Caller.Kind = skFinalization then KW_FINALIZATION else 'initialization');
           end
           else if not IsServiceMethod(AEntries.Services, Caller) then
           begin
@@ -821,12 +706,12 @@ begin
           end
           else
           begin
-            Where:= WHERE_SERVICE_METHOD;
-            Prefix:= ShortQName(Caller.QualifiedName) + CHAIN_ARROW;
+            Entry:= ShortQName(Caller.QualifiedName);
+            Where:= 'service method ' + Entry + ' (its class descends from ' + SERVICE_BASE + ')';
           end;
         end;
-        Report(C.FullPath, C.CallSiteLine, C.CallSiteCol, 'Call chain ' + Prefix + Step.Chain + ' reaches a routine that ' +
-          Step.Why + ' ' + Where + DispatchNote(Step.Chain) + NO_DESKTOP);
+        Report(C.FullPath, C.CallSiteLine, C.CallSiteCol, Step.Why + ' is reachable from ' + Where + ': ' + Entry +
+          CHAIN_ARROW + Step.Chain + DispatchNote(Step.Chain) + NO_DESKTOP);
       end;
     end;
   finally
@@ -841,13 +726,14 @@ class function TApp2CrossUnit.Run(const AFilePaths: TArray<string>; const AProje
   const AProgramHasConsole: TProgramConsoleProbe; const AStore: ISymbolStore; AHost, AReach: Boolean): TArray<TLintFinding>;
 var
   Units: TDictionary<string, TApp2File>;
-  ProgramPaths: TList<string>;
   Programs, SvcPrograms: TList<TApp2File>;
   Acc: TList<TLintFinding>;
   Services, Skip: TDictionary<string, Boolean>;
   Entries: TApp2Entries;
   Lines: TDictionary<string, TArray<string>>;
   Seeds: TList<TApp2Seed>;
+  Dialogs: TList<TApp2Seed>;  // 2.5: the Dialog seeds, the host walk's
+  S: TApp2Seed;
   P, Text, ProjBase, Name: string;
   Item, Prev: TApp2File;
   F: TLintFinding;
@@ -857,11 +743,11 @@ begin
   if not (AHost or AReach) then Exit;
   ProjBase:= if AProjectPath = '' then '' else UnitOf(AProjectPath);
   Seeds:= nil;
+  Dialogs:= nil;
   Units:= TDictionary<string, TApp2File>.Create;
   Programs:= TList<TApp2File>.Create;
   SvcPrograms:= TList<TApp2File>.Create;
   Acc:= TList<TLintFinding>.Create;
-  ProgramPaths:= TList<string>.Create;
   Services:= TDictionary<string, Boolean>.Create;
   Skip:= TDictionary<string, Boolean>.Create;
   Entries.Services:= Services;
@@ -894,25 +780,30 @@ begin
         else
           Item.Src.Free;
       end;
-      if AHost then
-        for Item in Programs do CheckProgram(Item.Path, Item.Src, Units, Acc);
-      for Item in Programs do ProgramPaths.Add(LowerCase(Item.Path));
       if AStore <> nil then
       begin
         for Name in AStore.FindDescendantNames(SERVICE_BASE) do Services.AddOrSetValue(LowerCase(Name), True);
         Services.Remove(LowerCase(SERVICE_BASE));
         if (Services.Count > 0) or (Programs.Count > 0) or (SvcPrograms.Count > 0) then Seeds:= CollectSeeds(AStore, Lines);
-        if AHost and (Seeds <> nil) then FollowMethods(AStore, Services, ProgramPaths, Seeds, Acc);
       end;
+      for Item in Programs do
+        Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_CONSOLE + TPath.GetFileNameWithoutExtension(Item.Path));
+      // 2.5 UICALLREACH25: the host rule = the walk from console main blocks and TService methods, dialog seeds only
+      if AHost and (Seeds <> nil) then
+      begin
+        Dialogs:= TList<TApp2Seed>.Create;
+        for S in Seeds do
+          if S.Dialog then Dialogs.Add(S);
+      end;
+      if AHost then WalkReach(AStore, Entries, Dialogs, Lines, Skip, APP2_RULE_UI_CALL, Acc);
       if AReach then
       begin
-        if AHost then
-          for F in Acc do Skip.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
-        for Item in Programs do Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_CONSOLE);
-        for Item in SvcPrograms do Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_SERVICE_MAIN);
+        for F in Acc do Skip.AddOrSetValue(LowerCase(F.FilePath) + '|' + IntToStr(F.StartLine), True);
+        for Item in SvcPrograms do
+          Entries.Programs.AddOrSetValue(LowerCase(Item.Path), WHERE_SERVICE_MAIN + TPath.GetFileNameWithoutExtension(Item.Path));
         for Item in Programs do AddInitUnits(Item.Src, Units, RUNS_CONSOLE, Entries.Inits);
         for Item in SvcPrograms do AddInitUnits(Item.Src, Units, RUNS_SERVICE, Entries.Inits);
-        WalkReach(AStore, Entries, Seeds, Lines, Skip, Acc);
+        WalkReach(AStore, Entries, Seeds, Lines, Skip, APP2_RULE_UI_REACH, Acc);
       end;
       Result:= Acc.ToArray;
     finally
@@ -921,13 +812,13 @@ begin
       for Item in Units.Values do Item.Src.Free;
     end;
   finally
+    Dialogs.Free;
     Seeds.Free;
     Lines.Free;
     Entries.Inits.Free;
     Entries.Programs.Free;
     Skip.Free;
     Services.Free;
-    ProgramPaths.Free;
     Acc.Free;
     SvcPrograms.Free;
     Programs.Free;

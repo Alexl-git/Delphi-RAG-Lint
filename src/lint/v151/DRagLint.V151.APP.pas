@@ -124,7 +124,7 @@ begin
   ADecls.Add(V151Rule(RULE_TLS_VERIFY_OFF, 'security', 'warning',
     'TLS certificate verification is switched off'));
   ADecls.Add(V151Rule(RULE_UI_CALL, 'bug-patterns', 'warning',
-    'Dialog call in a console program or a Windows service'));
+    'Dialog call proven reachable from a console program''s main block or a Windows service method'));
   ADecls.Add(V151Rule(RULE_DUNITX_NO_ASSERT, 'other', 'info',
     'DUnitX test method that checks nothing'));
   ADecls.Add(V151Rule(RULE_CONTRACT_CLASS, 'policy', 'info',
