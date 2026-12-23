@@ -33,6 +33,7 @@ type
 implementation
 
 uses
+  System.Classes,
   System.Generics.Collections,
   System.IOUtils,
   System.SysUtils,
@@ -145,13 +146,14 @@ var
   Sites  : TList<TArray<string>>;
   Share  : TDictionary<string, Integer>;
   F      : TArray<string>;
+  Ln     : string;
   Row    : TArray<string>;
   Lines  : TArray<string>;
   Key    : string;
   Stratum: TSiteStratum;
   Counts : TStrataCounts;
   Outc   : array[TSiteStratum, 0..5] of Integer;   // agree, other-symbol, shared-position, null, error, no fact
-  Out    : TStringList;
+  Report    : TStringList;
   N, K   : Integer;
   Col    : Integer;
 begin
@@ -167,17 +169,17 @@ begin
   Facts:= TDictionary<string, TArray<string>>.Create;
   Sites:= TList<TArray<string>>.Create;
   Share:= TDictionary<string, Integer>.Create;
-  Out:= TStringList.Create;
+  Report:= TStringList.Create;
   try
-    for F in TFile.ReadAllLines(FactsFile) do
+    for Ln in TFile.ReadAllLines(FactsFile) do
     begin
-      Row:= F.Split([#9]);
+      Row:= Ln.Split([#9]);
       if Length(Row) >= FACT_FIELDS then
         Facts.AddOrSetValue(LowerCase(Row[FIELD_PATH] + '|' + Row[FIELD_LINE] + '|' + Row[FIELD_COL]), Row);
     end;
-    for F in TFile.ReadAllLines(SitesFile) do
+    for Ln in TFile.ReadAllLines(SitesFile) do
     begin
-      Row:= F.Split([#9]);
+      Row:= Ln.Split([#9]);
       if Length(Row) < SITE_FIELDS then Continue;
       Sites.Add(Row);
       Key:= LowerCase(Row[FIELD_PATH] + '|' + Row[FIELD_LINE] + '|' + Row[FIELD_COL]);
@@ -206,17 +208,17 @@ begin
       else if Share[Key] > 1 then Inc(Outc[Stratum, 2])
       else Inc(Outc[Stratum, 1]);
     end;
-    Out.Add('stratum' + #9 + 'sites' + #9 + 'agree' + #9 + 'other-symbol' + #9 + 'shared-position' + #9 + 'null' + #9 + 'error' + #9 + 'no-fact');
+    Report.Add('stratum' + #9 + 'sites' + #9 + 'agree' + #9 + 'other-symbol' + #9 + 'shared-position' + #9 + 'null' + #9 + 'error' + #9 + 'no-fact');
     for Stratum:= Low(TSiteStratum) to High(TSiteStratum) do
-      Out.Add(StratumName(Stratum) + #9 + IntToStr(Counts[Stratum]) + #9 + IntToStr(Outc[Stratum, 0]) + #9 + IntToStr(Outc[Stratum, 1]) +
+      Report.Add(StratumName(Stratum) + #9 + IntToStr(Counts[Stratum]) + #9 + IntToStr(Outc[Stratum, 0]) + #9 + IntToStr(Outc[Stratum, 1]) +
         #9 + IntToStr(Outc[Stratum, 2]) + #9 + IntToStr(Outc[Stratum, 3]) + #9 + IntToStr(Outc[Stratum, 4]) + #9 + IntToStr(Outc[Stratum, 5]));
-    Out.Add('total' + #9 + IntToStr(Sites.Count));
+    Report.Add('total' + #9 + IntToStr(Sites.Count));
     if OutFile <> '' then
-      TFile.WriteAllText(OutFile, Out.Text);
+      TFile.WriteAllText(OutFile, Report.Text);
     Assert.IsTrue(AllSitesStratified(Counts, Sites.Count),
       Format('%d of %d sites stratified, %d unknown', [Sites.Count - Counts[ssUnknown], Sites.Count, Counts[ssUnknown]]));
   finally
-    Out.Free;
+    Report.Free;
     Share.Free;
     Sites.Free;
     Facts.Free;

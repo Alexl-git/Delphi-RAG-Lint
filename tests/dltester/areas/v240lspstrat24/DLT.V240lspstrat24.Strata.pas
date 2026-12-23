@@ -105,7 +105,7 @@ begin
     Exit(ssUnknown);
   if TRegEx.IsMatch(Post, '^\w+<[\w.,\s<>]*>') or TRegEx.IsMatch(Pre, '<[\w.,\s<>]*>\s*\.\s*$') then
     Exit(ssGeneric);
-  if TRegEx.IsMatch(Pre, '(\bas\s+\w[\w.]*\)|\b[TI][A-Z]\w*\([^()]*(\([^()]*\)[^()]*)*\))\s*\.\s*$') then
+  if TRegEx.IsMatch(Pre, '(\bas\s+\w[\w.]*\)|\b(T[A-Z]|Tdx|Tcx|I[A-Z])\w*\([^()]*(\([^()]*\)[^()]*)*\))\s*\.\s*$') then
     Exit(ssCast);
   if InWithBody(pLines, pLine) then
     Exit(ssWith);
