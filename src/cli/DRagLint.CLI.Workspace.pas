@@ -8,7 +8,7 @@ unit DRagLint.CLI.Workspace;
 interface
 
 uses
-  DRagLint.CLI.Common;
+  FireDAC.Comp.Client, DRagLint.CLI.Common;
 
 /// <summary>drag-lint workspace index|status|add [--config PATH]: index each project of the workspace config into the shared DB, list its projects and file counts, or append a project entry.</summary>
 /// <param name="AArgs">SubCommand index|status|add, --config, the project file for add.</param>
@@ -30,6 +30,14 @@ uses
 /// <!-- drag-lint:auto END -->
 /// </remarks>
 function DoWorkspace(const AArgs: TArgs): Integer;
+
+/// <summary>Counts the files a workspace project owns in the shared index: the rows of FILES under the project's folder.</summary>
+/// <param name="AConn">Open connection to the shared workspace DB; the caller keeps it.</param>
+/// <param name="AAbsProjPath">Absolute path of the project entry: a .dproj/.dpr file, or a folder when AScanDir.</param>
+/// <param name="AScanDir">True when the entry is a folder that was indexed as a directory.</param>
+/// <returns>Number of FILES rows whose path starts with the project's folder (a project file counts its own folder, never "file.dproj\"); 0 when none.</returns>
+/// <remarks>The folder prefix is matched with the LIKE wildcards of the path escaped. Read-only.</remarks>
+function CountWorkspaceProjectFiles(AConn: TFDConnection; const AAbsProjPath: string; AScanDir: Boolean): Integer;
 
 /// <summary>Implements the forms-csv CLI command: generates a navigation-map CSV
 /// for a project index and writes it to --output or stdout. Multi-DB: when the
@@ -105,10 +113,30 @@ implementation
 uses
   DRagLint.Core.Model, DRagLint.CLI.ConsumerDbs, Winapi.Windows, DRagLint.Core.CliError,
   DRagLint.Core.OutputEncoding, System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding,
-  System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs, FireDAC.Comp.Client,
+  System.JSON, System.DateUtils, System.Generics.Collections, System.SyncObjs,
   FireDAC.Stan.Async, FireDAC.Stan.Param, FireDAC.DApt, DRagLint.Storage.FileMembership, DRagLint.FormsMap,
   DRagLint.MenuTree, DRagLint.MenuTree.Dfm, DRagLint.MenuDrift, DRagLint.Workspace.Config,
   DRagLint.Report.FormsReach;
+
+function CountWorkspaceProjectFiles(AConn: TFDConnection; const AAbsProjPath: string; AScanDir: Boolean): Integer;
+var
+  Q     : TFDQuery;
+  Prefix: string;
+begin
+  Prefix:= if AScanDir then IncludeTrailingPathDelimiter(AAbsProjPath) else ExtractFilePath(AAbsProjPath);
+  { escape the LIKE wildcards of the path itself; '^' is the escape char because '\' is the path separator }
+  Prefix:= Prefix.Replace('^', '^^').Replace('%', '^%').Replace('_', '^_');
+  Q:= TFDQuery.Create(nil);
+  try
+    Q.Connection:= AConn;
+    Q.Sql.Text:= 'SELECT COUNT(*) AS cnt FROM files WHERE path LIKE :prefix ESCAPE ''^''';
+    Q.ParamByName('prefix').AsWideString:= Prefix + '%';
+    Q.Open;
+    Result:= if Q.IsEmpty then 0 else Q.FieldByName('cnt').AsInteger;
+  finally
+    Q.Free;
+  end; // try
+end;
 
 // v0.34: drag-lint workspace index|status|add [--config PATH]
 // index: loads workspace config, indexes each project into the shared DB.
@@ -186,9 +214,7 @@ var
   ProjectCount: Integer      ;
   SuccessCount: Integer      ;
   Conn        : TFDConnection;
-  Q           : TFDQuery     ;
   FileCount   : Integer      ;
-  PathPrefix  : string       ;
 begin
   // --- Locate workspace config ---
   CfgPath:= AArgs.WorkspaceConfig;
@@ -245,24 +271,15 @@ begin
       Exit(0);
     end;
     Conn:= TFDConnection.Create(nil);
-    Q   := TFDQuery     .Create(nil);
     try
       ConnectReadOnly(Conn, SharedDbPath); { a reader: never FireDAC's Exclusive/Delete defaults }
-      Q   .Connection := Conn;
       for P in Cfg.Projects do
       begin
         AbsProjPath:= TPath.GetFullPath( TPath.Combine(Cfg.RootDir, P.Path));
-        PathPrefix:= IncludeTrailingPathDelimiter(AbsProjPath);
-        Q.Close;
-        Q.Sql.Text:= 'SELECT COUNT(*) AS cnt FROM files WHERE path LIKE :prefix';
-        Q.ParamByName('prefix').AsWideString:= PathPrefix + '%';
-        Q.Open;
-        FileCount:= 0;
-        if not Q.IsEmpty then FileCount:= Q.FieldByName('cnt').AsInteger;
+        FileCount:= CountWorkspaceProjectFiles(Conn, AbsProjPath, P.ScanDir);
         Writeln(Format('  %-50s  %d file(s)', [P.Path, FileCount]));
       end;
     finally
-      Q.Free;
       Conn.Free;
     end; // try
     Exit(0);

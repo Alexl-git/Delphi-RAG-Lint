@@ -626,6 +626,8 @@ uses
   DLT.V240storeedge24.ReceiverText in 'areas\v240storeedge24\DLT.V240storeedge24.ReceiverText.pas',
   DLT.Area.V240MigrateNote24 in 'areas\v240migratenote24\DLT.Area.V240MigrateNote24.pas',
   DLT.V240MigrateNote24.NoteOnce in 'areas\v240migratenote24\DLT.V240MigrateNote24.NoteOnce.pas',
+  DLT.Area.V240clibugs24d in 'areas\v240clibugs24d\DLT.Area.V240clibugs24d.pas',
+  DLT.V240clibugs24d.Bugs in 'areas\v240clibugs24d\DLT.V240clibugs24d.Bugs.pas',
   DLT.Area.V230specgen23 in 'areas\v230specgen23\DLT.Area.V230specgen23.pas',
   DLT.Area.V220extrnread in 'areas\v220extrnread\DLT.Area.V220extrnread.pas',
   DLT.Area.V230memoex23 in 'areas\v230memoex23\DLT.Area.V230memoex23.pas',

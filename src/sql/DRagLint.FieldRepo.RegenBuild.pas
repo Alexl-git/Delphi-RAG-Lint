@@ -437,7 +437,9 @@ function JournalLine(pWhen: TDateTime; const pWord, pDetail: string): string;
 function JournalOwnsTarget(const pJournal, pTargetFile, pHash: string): Boolean;
 
 /// <summary>Parses CSV text: the first row is the header; a quoted field may hold the separator, "" and line breaks;
-/// an EMPTY UNQUOTED field is NULL, "" is the empty string.</summary>
+/// an EMPTY UNQUOTED field is NULL, "" is the empty string. In a ONE-column file an empty line after the header is a
+/// NULL row, except blank lines at the very end, which are ignored (a trailing NULL row cannot be told from a stray
+/// newline).</summary>
 /// <param name="pText">The CSV text (',' separated).</param>
 /// <param name="pHeader">The header names.</param>
 /// <returns>The data rows; Null for a NULL field, else a string.</returns>
@@ -986,6 +988,15 @@ begin
       raise ERgBuildError.Create('CSV: a quoted field is not closed');
     if VAny then
       EndRow;
+    { a one-column file: blank lines at the END are stray (an editor's extra newline), not NULL rows -- a NOT NULL key
+      column would otherwise load null; an interior blank line stays a NULL row }
+    if Length(pHeader) = 1 then
+    begin
+      while (VRows.Count > 0) and VarIsNull(VRows.Last[0]) do
+      begin
+        VRows.Delete(VRows.Count - 1);
+      end;
+    end;
     Result := VRows.ToArray;
   finally
     VField.Free;
