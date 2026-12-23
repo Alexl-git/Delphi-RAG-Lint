@@ -1,0 +1,15 @@
+// VCL styles linked into every stand-alone drag-lint GUI exe by DRagLint.UI.Theme
+// ({$R DRagLint.UI.Styles.res}). Both ship with RAD Studio (Redist\styles\vcl);
+// no third-party style is used.
+//
+// Resource type VCLSTYLE is what Vcl.Styles registers with TStyleManager at start-up,
+// so TStyleManager.TrySetStyle can name the styles below:
+//   styles\Windows11_Modern_Light.vsf -> 'Windows11 Modern Light' (DL_STYLE_LIGHT)
+//   styles\Windows11_Modern_Dark.vsf  -> 'Windows11 Modern Dark'  (DL_STYLE_DARK)
+//
+// The compiled DRagLint.UI.Styles.res is checked in, so no build script has to run
+// brcc32 (dcc cannot compile a .rc itself). After editing this file rebuild it with:
+//   brcc32 DRagLint.UI.Styles.rc -foDRagLint.UI.Styles.res
+
+DLLIGHTSTYLE VCLSTYLE "styles\Windows11_Modern_Light.vsf"
+DLDARKSTYLE  VCLSTYLE "styles\Windows11_Modern_Dark.vsf"
