@@ -28,6 +28,11 @@
   exit 0 = identical (outside changed sources), 1 = differences found, 2 = a table has no comparison
   (or a usage error).
 
+  Columns (2.5 INDEXDIFFKIND25): every column of a $Tables table is compared (the select, $OptionalCols for columns an older DB may lack,
+  or $ExemptCols with a reason: wall clocks, per-file ordinals). A column none of those names stops the tool with exit 2, so a new
+  column cannot be silently ignored (call_edges.edge_kind was: 458 call -> address changes read IDENTICAL). A table that DIFFERs also prints
+  one 'column N [name]: differs in K file(s)' line per changed column.
+
   Coverage: tests\autotest\run_index_db_diff_coverage_guard.ps1 requires every table the schema
   creates to appear as a quoted word below (a $Tables key, $Generic / $FileGeneric member, or $Skip
   member with its reason).
@@ -58,6 +63,7 @@ public static class DlDbDiff {
   [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern int sqlite3_step(IntPtr st);
   [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern int sqlite3_finalize(IntPtr st);
   [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern int sqlite3_column_count(IntPtr st);
+  [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern IntPtr sqlite3_column_name(IntPtr st, int i);
   [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern int sqlite3_column_type(IntPtr st, int i);
   [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern long sqlite3_column_int64(IntPtr st, int i);
   [DllImport("sqlite3.dll", CallingConvention = CallingConvention.Cdecl)] static extern double sqlite3_column_double(IntPtr st, int i);
@@ -125,6 +131,29 @@ public static class DlDbDiff {
       if (rc != 101) throw new Exception("sqlite step failed rc=" + rc + " " + Err(db) + " :: " + sql);
       return res;
     } finally { sqlite3_finalize(st); }
+  }
+  // Per-column digests (2.5 INDEXDIFFKIND25): key = group + U+001E + column index (1..n-1); same [count, hash sum] shape as Digests,
+  // so a column whose value changed in some rows differs here even when only that one column moved. ColNames gives the select's names.
+  public static Dictionary<string, ulong[]> ColDigests(long h, string sql) {
+    IntPtr db = new IntPtr(h); IntPtr st = Prepare(db, sql, null);
+    try {
+      var res = new Dictionary<string, ulong[]>(StringComparer.Ordinal); int n = sqlite3_column_count(st); int rc;
+      while ((rc = sqlite3_step(st)) == 100) {
+        string g = Col(st, 0);
+        for (int i = 1; i < n; i++) {
+          ulong hash = BitConverter.ToUInt64(SHA256.HashData(Encoding.UTF8.GetBytes(Col(st, i))), 0);
+          string k = g + "\u001e" + i; ulong[] d; if (!res.TryGetValue(k, out d)) { d = new ulong[2]; res[k] = d; }
+          d[0]++; unchecked { d[1] += hash; }
+        }
+      }
+      if (rc != 101) throw new Exception("sqlite step failed rc=" + rc + " " + Err(db) + " :: " + sql);
+      return res;
+    } finally { sqlite3_finalize(st); }
+  }
+  public static string[] ColNames(long h, string sql) {
+    IntPtr db = new IntPtr(h); IntPtr st = Prepare(db, sql, null);
+    try { int n = sqlite3_column_count(st); var r = new string[n]; for (int i = 0; i < n; i++) r[i] = Marshal.PtrToStringAnsi(sqlite3_column_name(st, i)); return r; }
+    finally { sqlite3_finalize(st); }
   }
   // The distinct rows (columns 1..n) of one group, as "(a, b, ...)" display strings (set semantics).
   // group == null: the query has no group filter (gexpr is null) and is read whole.
@@ -300,7 +329,31 @@ $Tables = [ordered]@{
 }
 # 1.56: columns a 1.56 writer ALTERs onto an existing table; compared when the database has them
 # (a pair of pre-1.56 databases has neither).
-$OptionalCols = @{ 'data_flows' = @('x.val_class'); 'symbol_facts' = @('x.must_writes'); 'refs' = @('r.access_mode') }   # 1.63 X6-1
+# Each entry: table -> list of @(column name, select expression). 2.5 INDEXDIFFKIND25: every column the explicit selects above
+# did not carry (call_edges.edge_kind was missing: 458 edges changed call -> address and the tool said IDENTICAL).
+function FileOf([string]$expr) { "(SELECT lower(zf.path) FROM files zf WHERE zf.id = $expr)" }
+function SymOf([string]$expr) { "(SELECT lower(zf.path) || '|' || zs.kind || '|' || zs.qualified_name || '|' || zs.start_line || '|' || zs.start_col FROM symbols zs JOIN files zf ON zf.id = zs.file_id WHERE zs.id = $expr)" }
+$OptionalCols = @{
+  'data_flows' = @(,@('val_class', 'x.val_class'))   # 1.63 X6-1
+  'symbol_facts' = @(,@('must_writes', 'x.must_writes'))
+  'refs' = @(@('access_mode', 'r.access_mode'), @('receiver_type_text', 'r.receiver_type_text'), @('external_kind', 'r.external_kind'), @('inc_variant', 'r.inc_variant'))
+  'call_edges' = @(,@('edge_kind', 'c.edge_kind'))
+  'files' = @(@('size', 'f.size'), @('framework', 'f.framework'), @('form_file_id', (FileOf 'f.form_file_id')))
+  'symbols' = @(@('is_class_method', 's.is_class_method'), @('inc_variant', 's.inc_variant'), @('impl_file_id', (FileOf 's.impl_file_id')))
+  'unit_uses' = @(@('origin_path', 'u.origin_path'), @('include_line', 'u.include_line'))
+  'classref_args' = @(@('class_qname', 'x.class_qname'), @('param_qname', 'x.param_qname'))
+  'dfm_objects' = @(,@('pas_symbol_id', (SymOf 'x.pas_symbol_id')))
+  'symbol_extras' = @(,@('variant_path', 'x.variant_path'))
+}
+# Columns deliberately NOT compared, per table, with the reason. Anything else a $Tables table has and no select carries is
+# a coverage gap and stops the tool with exit 2 (a guard that cannot fail is how call_edges.edge_kind slipped through).
+$ExemptCols = @{
+  'files' = @('parsed_at')                                  # wall clock
+  'compiler_findings' = @('imported_at')                    # wall clock
+  'repo_copy' = @('repo_mtime_unix', 'copied_at_unix', 'checked_at_unix', 'derived_at_unix')   # wall clock
+  'project_copies' = @('library_db', 'copied_at_unix')      # path of the run's library copy / wall clock
+  'alias_slots' = @('ordinal'); 'alias_events' = @('ordinal'); 'alias_summaries' = @('ordinal')   # per-file position, rows keyed by content
+}
 # Per-file tables with no id column but file_id: every other column, grouped by the file's path.
 # 1.67 COND-EXT: file_conditionals (roles per conditional symbol) and file_build (profile digest +
 # active fingerprint) are per-file derived facts a conditional-define change must reproduce.
@@ -329,7 +382,7 @@ function Get-QueryFor([long]$H, [string]$Table) { # -> @(sql, group expr)
   if ($Tables.Contains($Table)) {
     $sel, $frm, $gexpr = $Tables[$Table]
     $have = Get-Columns $H $Table
-    if ($OptionalCols.ContainsKey($Table)) { foreach ($col in $OptionalCols[$Table]) { if ($have -contains $col.Split('.')[1]) { $sel += ', ' + $col } } }
+    if ($OptionalCols.ContainsKey($Table)) { foreach ($col in $OptionalCols[$Table]) { if ($have -contains $col[0]) { $sel += ', ' + $col[1] } } }
     return , @("SELECT $sel FROM $frm", $gexpr)
   }
   if ($Generic -contains $Table) {
@@ -344,6 +397,22 @@ function Get-QueryFor([long]$H, [string]$Table) { # -> @(sql, group expr)
   # as a difference (or, worse, a positive control as satisfied).
   [Console]::Error.WriteLine("index_db_diff: no comparison defined for table '$Table' -- add it to `$Tables, `$Generic or `$FileGeneric")
   exit 2
+}
+# Columns of an explicit $Tables table that no select carries and no exemption names: "table.column" list.
+function Get-UncoveredColumns([long]$H, [string]$Table) {
+  if (-not $Tables.Contains($Table)) { return @() }
+  $sel, $frm, $gexpr = $Tables[$Table]
+  $alias = ($frm -split '\s+')[1]
+  $text = $sel + ' ' + $frm
+  $opt = @(); if ($OptionalCols.ContainsKey($Table)) { $opt = @($OptionalCols[$Table] | ForEach-Object { $_[0] }) }
+  $ex = @(); if ($ExemptCols.ContainsKey($Table)) { $ex = @($ExemptCols[$Table]) }
+  $miss = @()
+  foreach ($c in (Get-Columns $H $Table)) {
+    if ($c -eq 'id' -or $opt -contains $c -or $ex -contains $c) { continue }
+    $re = if ($alias -and $alias -ne 'WHERE') { "\b$alias\.$c\b" } else { "\b$c\b" }
+    if ($text -notmatch $re) { $miss += "$Table.$c" }
+  }
+  $miss
 }
 function Get-FtsQuery([string]$Fts) { # -> @(sql, group expr)
   if ($Fts.StartsWith('concept_texts')) {   # 1.56 CONCEPT: content_rowid = concept_texts.id, no per-file rows
@@ -396,6 +465,9 @@ try {
   $diffs = 0
   $sym = [Collections.Generic.HashSet[string]]::new($ta, [StringComparer]::Ordinal); $sym.SymmetricExceptWith($tb)
   foreach ($t in (Sort-Ordinal $sym)) { Write-Output ("  TABLE ONLY IN {0}: {1}" -f $(if ($ta.Contains($t)) { 'A' } else { 'B' }), $t); $diffs++ }
+  $gaps = @(); foreach ($h in $ha, $hb) { foreach ($t in $Tables.Keys) { $gaps += Get-UncoveredColumns $h $t } }
+  $gaps = @($gaps | Select-Object -Unique)
+  if ($gaps.Count) { [Console]::Error.WriteLine("index_db_diff: column(s) no comparison covers: $($gaps -join ', ') -- add them to the table's select, `$OptionalCols or (with a reason) `$ExemptCols"); exit 2 }
   $jobs = New-Object System.Collections.Generic.List[object]
   foreach ($t in (Sort-Ordinal @($ta | Where-Object { $tb.Contains($_) }))) { $q = Get-QueryFor $ha $t; $jobs.Add(@($t, $q[0], $q[1])) }
   $ftsA = Get-FtsTables $ha; $ftsB = Get-FtsTables $hb
@@ -416,6 +488,16 @@ try {
     Write-Output ('  {0,-28} {1,10} rows  {2}' -f $label, $total, $(if ($badSorted.Count -eq 0) { 'same' } else { "DIFF in $($badSorted.Count) file(s)" }))
     if ($badSorted.Count -eq 0) { continue }
     $diffs++
+    # per-column change counts: groups (files) in which each select column's own digest differs
+    $names = [DlDbDiff]::ColNames($ha, $sql); $cda = [DlDbDiff]::ColDigests($ha, $sql); $cdb = [DlDbDiff]::ColDigests($hb, $sql)
+    $colBad = @{}; $ck = [Collections.Generic.HashSet[string]]::new($cda.Keys, [StringComparer]::Ordinal); $ck.UnionWith($cdb.Keys)
+    foreach ($k in $ck) {
+      $sep = $k.LastIndexOf([char]0x1e); $gk = $k.Substring(0, $sep)
+      if ($changed.Contains($gk.Substring(1))) { continue }
+      $x = $null; $y = $null; $okA = $cda.TryGetValue($k, [ref]$x); $okB = $cdb.TryGetValue($k, [ref]$y)
+      if ($okA -ne $okB -or ($okA -and ($x[0] -ne $y[0] -or $x[1] -ne $y[1]))) { $ci = [int]$k.Substring($sep + 1); $colBad[$ci] = 1 + [int]$colBad[$ci] }
+    }
+    foreach ($ci in ($colBad.Keys | Sort-Object)) { $nm = $names[$ci]; if ($nm.Length -gt 60) { $nm = $nm.Substring(0, 60) + '...' }; Write-Output ("      column {0} [{1}]: differs in {2} file(s)" -f $ci, $nm, $colBad[$ci]) }
     foreach ($g in ($badSorted | Select-Object -First $Show)) {
       $gname = if ($g -eq 'n') { 'None' } else { $g.Substring(1) }
       $a = Get-RowSet $ha $sql $gexpr $gname; $b = Get-RowSet $hb $sql $gexpr $gname
