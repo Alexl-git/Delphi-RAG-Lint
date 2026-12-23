@@ -1966,3 +1966,5 @@ autotest__run_fieldrepo_paramarray_golden	6dc290cce	PASS	PASS	exe
 autotest__run_v164_R1_repodfm	b6daf1037	PASS	PASS	exe
 autotest__run_v164_R2_repolookup	b6daf1037	PASS	PASS	exe
 autotest__run_v165_R3a_repoext	b6daf1037	PASS	PASS	exe
+autotest__run_v165_R3b_repoext2	eb568fbef	PASS	PASS	exe
+autotest__run_v166_R5_variant_punning	eb568fbef	PASS	PASS	exe
