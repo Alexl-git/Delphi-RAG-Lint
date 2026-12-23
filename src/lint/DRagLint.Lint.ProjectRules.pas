@@ -4238,7 +4238,11 @@ end; // function
 /// absence over a wrong finding. 2.3 CQSMEMO23: a routine whose every proven effect is a lazy MEMO of its own
 /// state (RoutineAtWritesOnlyMemo: guarded write, not self-reading, read back by the answer) or a SQL read, with
 /// no heap / parameter write, no touch or SQL write as its first witness and every resolved callee with a proven
-/// effect passing the same test, never fires either (HasNocaseNameIndex: memo + SELECT). Never raises.</remarks>
+/// effect passing the same test, never fires either (HasNocaseNameIndex: memo + SELECT). 2.4 CQSTAIL24: a keyed CACHE
+/// memo counts as such a memo -- an insert into the routine's own cache field under a same-key probe of it, the answer
+/// read back from it (RoutineAtWritesOnlyMemo) -- and the cache's own Add / AddOrSetValue / TryAdd / TryGetValue /
+/// ContainsKey edges on that field are not followed (unless the member writes global state or frees storage); the
+/// cache beside any other write still fires. Never raises.</remarks>
 function CollectQueryNameWithEffect(const AStore: ISymbolStore): TArray<TLintFinding>;
 const
   CEffectFreeNotProven = 0;
@@ -4286,6 +4290,23 @@ var
     order, so a `reads SQL` / `writes field` first witness means the routine itself touches nothing and writes no
     SQL); every own non-local write a memo (RoutineAtWritesOnlyMemo, which also refuses SQL-writing text); and every
     resolved callee with a proven effect passes the same test. A cycle or a chain past CMaxDepth answers False. }
+  { 2.4 CQSTAIL24: is AEdge a cache's own insert / probe member (Add, AddOrSetValue, TryAdd, TryGetValue,
+    ContainsKey) called on a cache root the AST memo test accepted (`FCache` / `Self.FCache` exactly), with no global
+    or heap effect of its own? Its field write IS the proven memo write; its out-parameter write lands where the AST
+    test already checked (Result or a local). }
+  function IsCacheMemberEdge(const AEdge: TCallEdge; const ACallee: TSymbol; const ACalleeSum: TEffectSummary;
+    const ACacheRoots: TArray<string>): Boolean;
+  const
+    CCacheMembers: array[0..4] of string = ('Add', 'AddOrSetValue', 'TryAdd', 'TryGetValue', 'ContainsKey');
+    CSelfDot = 'self.';
+  begin
+    if (Length(ACacheRoots) = 0) or (ACalleeSum.Flags * [efGlobal, efHeap] <> []) or
+       not MatchText(ACallee.Name, CCacheMembers) then Exit(False);
+    var Recv: string:= LowerCase(Trim(AEdge.ReceiverText));
+    if StartsStr(CSelfDot, Recv) then Recv:= Copy(Recv, Length(CSelfDot) + 1, MaxInt);
+    Result:= MatchStr(Recv, ACacheRoots);
+  end;
+
   function OnlyMemoOrRead(const ASym: TSymbol; const ASum: TEffectSummary; const AWitness: string;
     ADepth: Integer): Boolean;
   const
@@ -4296,7 +4317,8 @@ var
   begin
     if (efHeap in ASum.Flags) or (Length(ASum.Params) > 0) or (ADepth > CMaxDepth) then Exit(False);
     if StartsStr(CTouches, AWitness) or StartsStr(CSqlWrite, AWitness) then Exit(False);
-    if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine) then Exit(False);
+    var CacheRoots: TArray<string>;
+    if not RoutineAtWritesOnlyMemo(AStore.GetFilePath(ASym.FileId), ASym.ImplStartLine, CacheRoots) then Exit(False);
     for var E in AStore.GetCallEdgesFromSymbol(ASym.Id) do
     begin
       var CF: TSymbolFacts;
@@ -4306,8 +4328,9 @@ var
       if (CSum.Flags * [efHeap, efSelfFields] = []) and (Length(CSum.Params) = 0) and
          StartsStr(CSqlRead, CF.EffectWitness) then Continue;
       var CSym: TSymbol:= AStore.GetSymbolById(E.TargetSymbolId);
-      if (CSym.Id <> E.TargetSymbolId) or not OnlyMemoOrRead(CSym, CSum, CF.EffectWitness, ADepth + 1) then
-        Exit(False);
+      if CSym.Id <> E.TargetSymbolId then Exit(False);
+      if IsCacheMemberEdge(E, CSym, CSum, CacheRoots) then Continue;
+      if not OnlyMemoOrRead(CSym, CSum, CF.EffectWitness, ADepth + 1) then Exit(False);
     end;
     Result:= True;
   end;
