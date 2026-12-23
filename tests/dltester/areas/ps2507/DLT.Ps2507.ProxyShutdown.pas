@@ -57,6 +57,8 @@ const
   DELPHI_LSP = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin64\DelphiLSP.exe';
   OPEN_WAIT_MS = 3000;
   CLOSE_WAIT_MS = 1000;
+  HOVER_LINE = 5;
+  HOVER_CHARACTER = 1;
   ROUND_EXIT_MS = 30000;
   READ_MS = 5000;
   UNIT_TEXT = 'unit U;'#13#10'interface'#13#10'procedure P;'#13#10'implementation'#13#10'procedure P;'#13#10'begin'#13#10'end;'#13#10'end.'#13#10;
@@ -92,11 +94,13 @@ begin
   var Open: string:= TT4fRpc.Frame('{"jsonrpc":"2.0","method":"textDocument/didOpen","params":{"textDocument":{"uri":"' + Uri
     + '","languageId":"pascal","version":1,"text":' + TT4fRpc.JStr(UNIT_TEXT) + '}}}');
   var Hover: string:= TT4fRpc.Frame('{"jsonrpc":"2.0","id":3,"method":"textDocument/hover","params":{"textDocument":{"uri":"' + Uri
-    + '"},"position":{"line":5,"character":1}}}');
+    + '"},"position":{"line":' + IntToStr(HOVER_LINE) + ',"character":' + IntToStr(HOVER_CHARACTER) + '}}}');
   var Initialized: string:= TT4fRpc.Frame('{"jsonrpc":"2.0","method":"initialized","params":{}}');
   Result:= '';
-  for var Round: Integer:= 1 to pRounds do
+  var Done: Integer:= 0;
+  while Done < pRounds do
   begin
+    Inc(Done);
     var P: TT4fPipe:= TT4fPipe.Create(TDLPaths.EngineExe, ['lsp', '--proxy'], pWork);
     TDLProcess.NoteSpawn;  { the pipe starts the engine itself: book the child for the P4 evidence }
     try

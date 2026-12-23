@@ -50,8 +50,8 @@ const
   RSVARS = 'C:\Program Files (x86)\Embarcadero\Studio\37.0\bin\rsvars.bat';
   DCC_NAMESPACE = 'set DCC_Namespace=System.Win;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;Web;Soap;Xml;Bde;Data.Win;Xml.Win';
   DCC_UNIT_PATH = 'set DCC_UnitSearchPath=C:\Projects\spring4d\Source';
-  APPLY_TIMEOUT_MS = 2700000;
-  INDEX_TIMEOUT_MS = 1200000;
+  APPLY_TIMEOUT_MS = 2_700_000;
+  INDEX_TIMEOUT_MS = 1_200_000;
   BUILD_TIMEOUT_S = '1800';
   GROUP_RX = '## Group \d+ \(78 units\): hub-surface recipe R3';
   APPLIED_RX = 'Applied: \d+ file\(s\) written, 1 new; compile ok';

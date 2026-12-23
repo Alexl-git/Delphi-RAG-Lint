@@ -39,6 +39,7 @@ uses
 const
   ENV_LIB = 'DL_PS2507_LIB';
   COMPANIONS: array[0..3] of string = ('sqlite3.dll', 'tree-sitter.dll', 'tree-sitter-delphi13.dll', 'casts.castlib');
+  BYTE_VALUES = 256;
   MIN_EXE_BYTES = 1000;
   EXE_BYTES_SPREAD = 5000;
 
@@ -51,7 +52,7 @@ begin
   var Bytes: TBytes;
   SetLength(Bytes, MIN_EXE_BYTES + Random(EXE_BYTES_SPREAD));
   for var I: Integer:= 0 to High(Bytes) do
-    Bytes[I]:= Random(256);
+    Bytes[I]:= Random(BYTE_VALUES);
   TFile.WriteAllBytes(TPath.Combine(pEng, 'drag-lint.exe'), Bytes);
   for var N: string in COMPANIONS do
     TFile.WriteAllText(TPath.Combine(pEng, N), 'x');
