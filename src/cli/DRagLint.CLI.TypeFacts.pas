@@ -216,6 +216,63 @@ begin
      pCounts.Stale, pCounts.Unasked]);
 end;
 
+{ 2.5 TYPEFACTSBUDGET25: the sites of one file side by side, so a run opens each file once per tier (the two rule collectors
+  of --sites rules each walk every member, and a path can come in two spellings). Files keep the order of their first site;
+  the sites of a file keep their order and take the file's first spelling.
+  A position listed twice (a for-in loop gives GetEnumerator, MoveNext and Current one position) is kept once: the sidecar
+  holds one fact per position. }
+function GroupByFile(const pSites: TArray<TSite>): TArray<TSite>;
+var
+  Order : TDictionary<string, Integer>;
+  Groups: TObjectList<TList<TSite>>;
+  Seen  : TDictionary<string, Boolean>;
+  Forms : TList<string>;
+  Slot  : Integer;
+  S     : TSite;
+begin
+  Result:= nil;
+  Order:= TDictionary<string, Integer>.Create;
+  Groups:= TObjectList<TList<TSite>>.Create(True);
+  Seen:= TDictionary<string, Boolean>.Create;
+  Forms:= TList<string>.Create;
+  try
+    for var X: TSite in pSites do
+    begin
+      var Key: string:= ExpandFileName(X.Path).ToLower;
+      if not Seen.TryAdd(Format('%s|%d|%d', [Key, X.Line, X.Col]), True) then Continue;
+      if not Order.TryGetValue(Key, Slot) then
+      begin
+        Slot:= Groups.Add(TList<TSite>.Create);
+        Forms.Add(X.Path);
+        Order.Add(Key, Slot);
+      end;
+      S:= X;
+      S.Path:= Forms[Slot];
+      Groups[Slot].Add(S);
+    end;
+    var N: Integer:= 0;
+    for var G: TList<TSite> in Groups do
+    begin
+      Inc(N, G.Count);
+    end;
+    SetLength(Result, N);
+    N:= 0;
+    for var G: TList<TSite> in Groups do
+    begin
+      for var Y: TSite in G do
+      begin
+        Result[N]:= Y;
+        Inc(N);
+      end;
+    end;
+  finally
+    Forms.Free;
+    Seen.Free;
+    Groups.Free;
+    Order.Free;
+  end;
+end;
+
 { ---- the run ---------------------------------------------------------------------------- }
 
 type
@@ -235,6 +292,7 @@ type
     FInRow    : Integer;
     FLost     : Boolean;
     FBudgetHit: Boolean;
+    FUnaskedSites: TList<TSite>;
     function HashOf(const pPath: string): string;
     function IsValid(const pFact: TTypeFact): Boolean;
     function StartClient: string;
@@ -254,6 +312,8 @@ type
     procedure Collect(const pSites: TArray<TSite>);
     property Lost: Boolean read FLost;
     property BudgetHit: Boolean read FBudgetHit;
+    { 2.5 TYPEFACTSBUDGET25: the sites the budget, --max-sites or a lost DelphiLSP left unasked, in asking order }
+    property UnaskedSites: TList<TSite> read FUnaskedSites;
     property Exe: string read FExe;
   end;
 
@@ -266,6 +326,7 @@ begin
   FSettHash:= TextHash(pSett);
   FLspVer:= LspIdentityOf(pExe);
   FHashes:= TDictionary<string, string>.Create;
+  FUnaskedSites:= TList<TSite>.Create;
   FStore:= TTypeFactsStore.Create(pOpts.FactsPath);
   if pOpts.Rebuild then FStore.Clear;
   { what a later lint compares a fact against (spec 3.3): the settings file and the DelphiLSP the answers were given under }
@@ -282,6 +343,7 @@ begin
     FClient.Free;
   end;
   FStore.Free;
+  FUnaskedSites.Free;
   FHashes.Free;
   inherited;
 end;
@@ -502,6 +564,7 @@ begin
       if Facts[i].Detail = 'unasked' then
       begin
         Inc(Counts.Unasked);
+        FUnaskedSites.Add(pSites[i]);
         Continue;
       end;
       Facts[i].DeclHash:= HashOf(Facts[i].DeclPath);
@@ -524,34 +587,47 @@ var
   Taken : Integer;
 begin
   Counts.Sites:= Length(pSites);
-  Todo:= nil;
-  for var S in pSites do
-    if FStore.Find(S.Path, S.Line, S.Col, Fact) then
+  var Pick: TList<TSite>:= TList<TSite>.Create;
+  try
+    for var S: TSite in pSites do
     begin
-      if IsValid(Fact) then Inc(Counts.Cached)
+      if FStore.Find(S.Path, S.Line, S.Col, Fact) then
+      begin
+        if IsValid(Fact) then
+        begin
+          Inc(Counts.Cached);
+        end
+        else
+        begin
+          Inc(Counts.Stale);
+          Pick.Add(S);
+        end;
+      end
       else
       begin
-        Inc(Counts.Stale);
-        Todo:= Todo + [S];
+        Pick.Add(S);
       end;
-    end
-    else
-      Todo:= Todo + [S];
+    end;
+    Todo:= Pick.ToArray;   { RunTypeFacts grouped the sites by file (GroupByFile) }
+  finally
+    Pick.Free;
+  end;
   Cap:= if FOpts.MaxSites > 0 then FOpts.MaxSites else MaxInt;
   Taken:= 0;
   i:= 0;
   while i <= High(Todo) do
   begin
-    Group:= nil;
     var Path: string:= Todo[i].Path;
+    var First: Integer:= i;
     while (i <= High(Todo)) and SameText(Todo[i].Path, Path) do
     begin
-      Group:= Group + [Todo[i]];
       Inc(i);
     end;
+    Group:= Copy(Todo, First, i - First);
     if FLost or FBudgetHit or (Taken >= Cap) then
     begin
       Inc(Counts.Unasked, Length(Group));
+      FUnaskedSites.AddRange(Group);
       Continue;
     end;
     try
@@ -563,7 +639,11 @@ begin
     var Askable: TArray<TSite>:= nil;
     for var S in Group do
       if (S.Line < 1) or (S.Line > Length(Lines)) then Inc(Counts.Skipped)
-      else if Taken >= Cap then Inc(Counts.Unasked)
+      else if Taken >= Cap then
+      begin
+        Inc(Counts.Unasked);
+        FUnaskedSites.Add(S);
+      end
       else
       begin
         Askable:= Askable + [S];
@@ -768,8 +848,10 @@ begin
     finally
       Rows.Free;
     end;
+    Result:= GroupByFile(Result);
     if pOpts.Sites = tsRules then
     begin
+      var Doubtful: Integer:= Length(Result);
       { INT22: --sites rules = the doubtful sites + the typed rule positions (LSPS4) + the schema rule sites (LSPS3 / LSPS5) }
       Result:= AddRuleSites(Result, Members2);
       var Have: TDictionary<string, Boolean>:= TDictionary<string, Boolean>.Create;
@@ -780,6 +862,8 @@ begin
       finally
         Have.Free;
       end;
+      { 2.5 TYPEFACTSBUDGET25: every doubtful site first (they drive call binding), then the rule sites of each file together }
+      Result:= Copy(Result, 0, Doubtful) + GroupByFile(Copy(Result, Doubtful, MaxInt));
     end;
   finally
     Idx.Free;
@@ -787,7 +871,44 @@ begin
   end;
 end;
 
-procedure Report(const pOpts: TTypeFactsOptions; const pState, pExe: string; const pCounts: TTypeFactsCounts; pMs: Int64);
+{ 2.5 TYPEFACTSBUDGET25: the class of the sites asked -- "file" under --sites-file (the --sites value is not used then). }
+function SitesClassOf(const pOpts: TTypeFactsOptions): string;
+begin
+  Result:= if pOpts.SitesFile <> '' then 'file' else SITE_NAMES[pOpts.Sites];
+end;
+
+{ 2.5 TYPEFACTSBUDGET25: the --sites-file list of the sites a run left unasked, beside the sidecar. }
+function UnaskedPathFor(const pFactsPath: string): string;
+begin
+  Result:= ChangeFileExt(pFactsPath, '.unasked.txt');
+end;
+
+{ 2.5 TYPEFACTSBUDGET25: writes the unasked sites as `file:line:col` lines (a --sites-file, in asking order) and returns the
+  list's path; with none, removes a list an earlier run left and returns ''. }
+function WriteUnaskedList(const pFactsPath: string; const pSites: TArray<TSite>): string;
+var
+  Lines: TStringList;
+begin
+  Result:= UnaskedPathFor(pFactsPath);
+  if Length(pSites) = 0 then
+  begin
+    System.SysUtils.DeleteFile(Result);   { False when there was none: nothing to undo }
+    Exit('');
+  end;
+  Lines:= TStringList.Create;
+  try
+    for var S: TSite in pSites do
+    begin
+      Lines.Add(Format('%s:%d:%d', [ExpandFileName(S.Path), S.Line, S.Col]));
+    end;
+    Lines.WriteBOM:= False;
+    Lines.SaveToFile(Result, TEncoding.UTF8);
+  finally
+    Lines.Free;
+  end;
+end;
+
+procedure Report(const pOpts: TTypeFactsOptions; const pState, pExe, pUnaskedFile: string; const pCounts: TTypeFactsCounts; pMs: Int64);
 var
   Doc: TJSONObject;
 begin
@@ -802,8 +923,9 @@ begin
   try
     Doc.AddPair('verb', 'typefacts');
     Doc.AddPair('state', pState);
-    Doc.AddPair('sitesClass', SITE_NAMES[pOpts.Sites]);
+    Doc.AddPair('sitesClass', SitesClassOf(pOpts));
     Doc.AddPair('facts', pOpts.FactsPath);
+    Doc.AddPair('unaskedFile', pUnaskedFile);
     Doc.AddPair('delphiLsp', pExe);
     for var P in [TPair<string, Integer>.Create('sites', pCounts.Sites), TPair<string, Integer>.Create('asked', pCounts.Asked),
       TPair<string, Integer>.Create('answered', pCounts.Answered), TPair<string, Integer>.Create('null', pCounts.Null),
@@ -858,7 +980,7 @@ begin
     var C: TTypeFactsCounts:= Default(TTypeFactsCounts);
     C.Sites:= Length(Sites);
     for var S in Sites do Writeln(Format('%s(%d,%d) %s', [S.Path, S.Line, S.Col, S.Name]));
-    Report(Opts, 'DRY RUN', '', C, Watch.ElapsedMilliseconds);
+    Report(Opts, 'DRY RUN', '', '', C, Watch.ElapsedMilliseconds);
     Exit(0);
   end;
   if Opts.ConfigPath = '' then Opts.ConfigPath:= ChangeFileExt(Opts.ProjectPath, '.delphilsp.json');
@@ -886,8 +1008,14 @@ begin
       Exit(Fail(STATE_NOT_CHECKED, 'DelphiLSP did not start: ' + Run.StartError, EXIT_NOT_CHECKED));
     State:= if Run.Lost or Run.BudgetHit or (Run.Counts.Unasked > 0) or (Run.Counts.Error > 0) then STATE_INCOMPLETE
       else STATE_COMPLETE;
-    Report(Opts, State, Exe, Run.Counts, Watch.ElapsedMilliseconds);
+    var Listed: string:= WriteUnaskedList(Opts.FactsPath, Run.UnaskedSites.ToArray);
+    Report(Opts, State, Exe, Listed, Run.Counts, Watch.ElapsedMilliseconds);
     if Run.BudgetHit then Writeln(ErrOutput, 'typefacts: budget of ', Opts.BudgetS, ' s reached; run again to ask the rest');
+    if Listed <> '' then
+    begin
+      Writeln(ErrOutput, Format('typefacts: %d site(s) not asked, listed in %s (a --sites-file); a re-run asks them, answered sites are kept',
+        [Run.UnaskedSites.Count, Listed]));
+    end;
     if Run.Lost then Writeln(ErrOutput, 'typefacts: DelphiLSP stopped answering after one restart');
     Result:= if State = STATE_COMPLETE then 0 else EXIT_INCOMPLETE;
   finally

@@ -618,6 +618,8 @@ uses
   DLT.Area.V220lsps01 in 'areas\v220lsps01\DLT.Area.V220lsps01.pas',
   DLT.Area.V230tfsites23 in 'areas\v230tfsites23\DLT.Area.V230tfsites23.pas',
   DLT.V230tfsites23.SitesFile in 'areas\v230tfsites23\DLT.V230tfsites23.SitesFile.pas',
+  DLT.Area.V250typefactsbudget25 in 'areas\v250typefactsbudget25\DLT.Area.V250typefactsbudget25.pas',
+  DLT.V250typefactsbudget25.Budget in 'areas\v250typefactsbudget25\DLT.V250typefactsbudget25.Budget.pas',
   DLT.Area.V220lsps7p in 'areas\v220lsps7p\DLT.Area.V220lsps7p.pas',
   DLT.Area.V220perf22b in 'areas\v220perf22b\DLT.Area.V220perf22b.pas',
   DLT.Area.V220d09 in 'areas\v220d09\DLT.Area.V220d09.pas',

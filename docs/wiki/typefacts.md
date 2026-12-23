@@ -59,6 +59,13 @@ Timeouts: `initialize` 60 s; the first request 30 s (DelphiLSP loads the project
 `--in-flight N` sends N hovers at once; DelphiLSP 13 answers all but the newest with `Request removed`, so the default 1
 is the only useful value today.
 
+Sites are asked file by file: every site of a unit goes into one open/close of that unit, files in the order of their first
+site (so the doubtful sites come first), and a position listed twice is asked once. A large project's `--sites rules`
+selection can exceed one budget: a run cut short by `--budget-s`, `--max-sites` or a lost DelphiLSP writes the sites it did
+not ask to `<facts base>.unasked.txt` beside the sidecar, one `file:line:col` per line in asking order, and names it on
+stderr and in the JSON (`unaskedFile`). The list is a `--sites-file`; a plain re-run also asks them (answered sites are
+kept), and a run that leaves no site unasked removes the list. Under `--sites-file` the JSON `sitesClass` is `file`.
+
 Output: one line `typefacts: <STATE> sites= asked= answered= null= error= skipped= cached= stale= unasked=` and one line
 with the sidecar path, definition requests, restarts and milliseconds; `--json` writes the same as one object.
 
