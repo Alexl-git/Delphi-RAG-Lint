@@ -32,9 +32,9 @@ value-param-assigned	tests\dltester\areas\t2i1\DLT.T2i1.Flow.pas
 constant-return	tests\dltester\areas\t2i1\DLT.T2i1.Flow.pas
 redundant-field-init	tests\dltester\areas\t2i1\DLT.T2i1.Flow.pas
 absolute-overlay	tests\dltester\areas\t2i1\DLT.T2i1.Flow.pas
-schema-unknown-column	tests\autotest\run_v154_SCHEMA.ps1
-schema-type-mismatch	tests\autotest\run_v154_SCHEMA.ps1
-schema-required-not-set	tests\autotest\run_v154_SCHEMA.ps1
+schema-unknown-column	tests\dltester\areas\t2i1\DLT.T2i1.Schema.pas
+schema-type-mismatch	tests\dltester\areas\t2i1\DLT.T2i1.Schema.pas
+schema-required-not-set	tests\dltester\areas\t2i1\DLT.T2i1.Schema.pas
 schema-length-bound	tests\dltester\areas\t3s8\DLT.T3s8.LintSchemaRules.pas
 schema-maxlen-drift	tests\dltester\areas\t3s8\DLT.T3s8.LintSchemaRules.pas
 rtti-unavailable	tests\dltester\areas\t5bs2\DLT.T5bs2.RttiUnavailable.pas

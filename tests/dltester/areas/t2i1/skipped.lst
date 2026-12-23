@@ -1,2 +1,1 @@
 run_v1531_AUTODOCFIX	needs python (sqlite3 stamp edits) -- skipped: no python in lanes
-run_v154_SCHEMA	needs compiler (dcc64 builds V154SchemaFactsRetryTests.dpr) -- deferred 1.67

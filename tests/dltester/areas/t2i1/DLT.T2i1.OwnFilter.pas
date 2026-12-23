@@ -1,7 +1,7 @@
 unit DLT.T2i1.OwnFilter;
 
 /// <summary>A project lint-all drops the findings located in third-party code the project compiles (vendored folder names, manifest Library include folders, registry library paths, excludeRoots / exclude_paths), says how many and why (text, report file, a third-party-skipped JSON row), never drops the owner's own shared units, honours ownRoots / own_paths / vendored_folders, keeps --fix inside the own roots, says so about a malformed drag-lint-project.json, and counts only the files of --project on a shared index.</summary>
-/// <remarks>Twin of tests\autotest\run_v154_OWNFILTER.ps1 (sections A-K, same check ids). PARTIAL: section L (capture_rule_baseline.ps1 driven by a fake PowerShell engine: L1-L3) is NOT twinned (it tests a PowerShell tool). The registry-library seam is the environment variable DRAGLINT_TEST_BDS_REGISTRY, set around a run and cleared after. The runs happen once, in the fixture set-up; category t2i1.</remarks>
+/// <remarks>Twin of tests\autotest\run_v154_OWNFILTER.ps1 (sections A-L, same check ids). Section L spawns pwsh on the product script tools\measure\capture_rule_baseline.ps1 with a fake .cmd engine (PWSH-ALLOW SUBJECT row). The registry-library seam is the environment variable DRAGLINT_TEST_BDS_REGISTRY, set around a run and cleared after. The runs happen once, in the fixture set-up; category t2i1.</remarks>
 
 interface
 
@@ -44,6 +44,7 @@ type
     procedure SectionI;
     procedure SectionJ;
     procedure SectionK;
+    procedure SectionL;
   public
     /// <summary>Runs the whole script once.</summary>
     [SetupFixture] procedure SetupFixture;
@@ -61,6 +62,8 @@ implementation
 uses
   System.SysUtils,
   System.IOUtils,
+  DLT.Paths,
+  DLT.Process,
   DLT.T2i1.Common;
 
 const
@@ -73,6 +76,9 @@ const
   RowsD = 15;
   RowsG = 9;
   RowsK = 5;
+  RowsL = 3;
+  CsvRule = 2;
+  CsvCount = 3;
   SkippedFiles = 3;
   DroppedFindings = 6;
   RulePublic = 3;
@@ -165,7 +171,7 @@ begin
   Ck('A9', C4Rx(A, 'unused-public-symbol 3'), A);
   Ck('A10', C4Rx(A, 'lint-all: \d+ finding\(s\) .*; 3 third-party file\(s\) skipped'), A);
   Ck('A11', C4Rx(A, '--lint-third-party'), A);
-  var Rt: string:= TFile.ReadAllText(FRep);
+  var Rt: string:= (if TFile.Exists(FRep) then TFile.ReadAllText(FRep) else '');
   Ck('A12', C4Rx(Rt, 'third-party: 3 file\(s\) not scanned') and C4Rx(Rt, 'vendored folder ''third_party'''), Rt);
   Ck('A13', C4Rx(A, 'NOTE: .*drag-lint-project\.json does not exist.*ARE linted'), A);
 end;
@@ -211,7 +217,7 @@ begin
     else
       Plain:= Plain + [O];
   Ck('C1', Length(Skipped) = 1, 'n=' + IntToStr(Length(Skipped)));
-  Ck('C2', (Length(Skipped) = 1) and (C4Int(Skipped[0], 'files_skipped') = SkippedFiles) and (C4Int(Skipped[0], 'findings_dropped') = DroppedFindings), Skipped[0].ToString);
+  Ck('C2', (Length(Skipped) = 1) and (C4Int(Skipped[0], 'files_skipped') = SkippedFiles) and (C4Int(Skipped[0], 'findings_dropped') = DroppedFindings), (if Length(Skipped) = 1 then Skipped[0].ToString else 'no third-party-skipped row'));
   var Rs: string:= '';
   var Rules: TJSONObject:= nil;
   if Length(Skipped) = 1 then
@@ -437,6 +443,37 @@ begin
   W('lint.json', '{}');
 end;
 
+procedure TDLT2i1OwnFilterTest.SectionL;
+begin
+  // capture_rule_baseline.ps1 counts findings, not note rows: a fake engine (a .cmd) answers lint-all with one finding and two note rows
+  var Fake: string:= FFx.P('fake-engine.cmd');
+  TFile.WriteAllText(Fake, '@echo off'#13#10'if "%~1"=="lint-all" goto la'#13#10'if "%~1"=="sql" goto sq'#13#10'echo []'#13#10'exit /b 0'#13#10':sq'#13#10'echo v=1;schema=1'#13#10'exit /b 0'#13#10':la'#13#10 +
+    'echo [{"rule":"unused-local","severity":"warning","file_path":"C:\\x.pas","start_line":3},{"rule":"third-party-skipped","severity":"info","file_path":"C:\\x","start_line":0},{"rule":"own-roots-malformed","severity":"info","file_path":"C:\\x","start_line":0}]'#13#10, TEncoding.ASCII);
+  var CapOut: string:= FFx.P('cap');
+  W('fake.sqlite', 'x');
+  var Cap: TDLProcResult:= TDLProcess.Run('pwsh.exe', ['-NoProfile', '-File', TDLPaths.Repo('tools\measure\capture_rule_baseline.ps1'), '-Tag', 'before', '-Exe', Fake, '-OutDir', CapOut, '-CorpusDb', FFx.P('fake.sqlite')], FFx.Work);
+  var Csv: string:= CapOut + '\rule_counts_before.csv';
+  var Rows: TArray<string>:= [];
+  if TFile.Exists(Csv) then
+    Rows:= TFile.ReadAllText(Csv).Replace('"', '').Split([#13#10, #10], TStringSplitOptions.ExcludeEmpty);
+  var Ctl: Boolean:= False;
+  var Tot: Boolean:= False;
+  var Notes: Boolean:= False;
+  // the CSV columns: corpus,pass,rule,count,fingerprint
+  for var R: string in Rows do
+  begin
+    var F: TArray<string>:= R.Split([',']);
+    if Length(F) < CsvCount + 1 then
+      Continue;
+    Ctl:= Ctl or ((F[CsvRule] = 'unused-local') and (F[CsvCount] = '1'));
+    Tot:= Tot or ((F[CsvRule] = '__TOTAL__') and (F[CsvCount] = '1'));
+    Notes:= Notes or (F[CsvRule] = 'third-party-skipped') or (F[CsvRule] = 'own-roots-malformed');
+  end;
+  var Det: string:= Cap.Both + ' ' + string.Join(' | ', Rows);
+  Ck('L1', Ctl, Det);
+  Ck('L2', (Length(Rows) > 0) and (not Notes), Det);
+  Ck('L3', Tot, Det);
+end;
 procedure TDLT2i1OwnFilterTest.SetupFixture;
 begin
   FRec:= TC4Rec.Create;
@@ -476,6 +513,7 @@ begin
     SectionI;
     SectionJ;
     SectionK;
+    SectionL;
   finally
     FreeAndNil(FFx);
   end;
@@ -510,6 +548,8 @@ begin
   Result:= Result + ['H0', 'H1', 'H2', 'H3', 'H5', 'H4', 'I1', 'I2', 'I3', 'I4', 'I5', 'I6', 'I8', 'I9', 'I7', 'J1:bom', 'J2:bom', 'J1:nobom', 'J2:nobom'];
   for var N: Integer:= 1 to RowsK do
     Result:= Result + ['K' + IntToStr(N)];
+  for var N: Integer:= 1 to RowsL do
+    Result:= Result + ['L' + IntToStr(N)];
 end;
 
 initialization

@@ -98,3 +98,154 @@ autotest__run_v155_DFMWRITE2	B10b the plan says the index was asked	TDLT2i1V155D
 autotest__run_v155_DFMWRITE2	B10c control: TMyMem = class(TFDMemTable) in the same index is left alone	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
 autotest__run_v155_DFMWRITE2	B10d no index: the descendant is NOT known, and the plan says the classes are by name only	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
 autotest__run_v155_DFMWRITE2	B10e no index: a well-known third-party BDE descendant (TwwTable) is known by name	TDLT2i1V155Dfmwrite2Test.I1V155Dfmwrite2Check	exe	check-for-check
+autotest__run_v154_OWNFILTER	A1 CONTROL own unit: both findings	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A2 the COMMON folder beside the project is reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A3 a third_party folder outside the project is dropped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A4 a thirdparty folder inside the project is dropped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A5 a folder named vendor is kept (ambiguous name)	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A6 a manifest Library include folder is dropped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A7 the summary says files and findings	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A8 and names each reason with its counts	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A9 the rules of the dropped findings are counted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A10 the summary line carries the skip	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A11 it names the switch	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A12 the report file has the same lines	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	A13 the note says the unrecognised outside files ARE linted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 UApp reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 UCommon reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 UTp reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 UTpIn reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 UVend reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 ULib reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B1 URegListed reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B3 every rule count said to be dropped is what this run reports	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	B2 nothing is said to be skipped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C1 one third-party-skipped row	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C2 with the totals	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C3 and the reasons	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C4 and the rule counts	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C5 no finding of the array is located in third-party code	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C6 CONTROL findings of own code are there	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C7 no row with --lint-third-party	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	C8 a one-rule run counts only that rule	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D1 a vendored folder inside a declared root is dropped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D2 a declared root wins over a library path	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D3 COMMON stays	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D4 a root declared AT the vendored folder owns it	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D5 a declared set still skips what lies outside it	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D6 and says so	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D7 excludeRoots drops a folder outside the project	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D8 and names the reason	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D9 vendored_folders adds a name	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D10 and "-name" takes a default out	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D11 own_paths keeps a vendored folder	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D12 own_paths keeps a library folder	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D13 CONTROL the rest is still dropped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D14 exclude_paths wins over own_paths	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	D15 exclude_paths is counted too	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	E1 the project is linted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	E2 so is its sibling	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	F1 lint UTp.pas	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	F1 lint ULib.pas	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G1 a fix run keeps to the project folder	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G2 the file is unchanged	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G3 CONTROL the own unit was rewritten by the fix run	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G4 own_paths does not widen the write scope: the file outside the own roots is unchanged	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G5 CONTROL without --fix own_paths still reports the file	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G6 --lint-third-party --fix never writes outside the own roots	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G7 and says so	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G8 CONTROL the third_party unit is unchanged too	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	G9 CONTROL --lint-third-party without --fix still reports the file	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	H0 CONTROL UReg is in the index	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	H1 CONTROL without a library path UReg is reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	H2 a unit under a library path, not listed by the project, is dropped	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	H3 a LISTED unit of the same folder stays own	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	H5 the include beside a listed unit stays own	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	H4 a library path that holds the project itself is no signal	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I1 text warns about the malformed file	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I2 and says it defaulted to the project folder	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I3 one own-roots-malformed JSON row	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I4 it is a note, with the file and a reason	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I5 a non-object root warns too	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I6 CONTROL a valid declaration: no warning	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I8 a UTF-8 BOM declaration with only excludeRoots is not malformed	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I9 CONTROL and it is honoured	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	I7 CONTROL no declaration: no warning	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	J1 CONTROL (BOM True) the unit is indexed and reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	J2 (BOM True) a listed non-ASCII unit under a library path stays own	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	J1 CONTROL (BOM False) the unit is indexed and reported	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	J2 (BOM False) a listed non-ASCII unit under a library path stays own	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	K1 CONTROL the project is linted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	K2 a vendored file outside the closure is not counted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	K3 CONTROL the project that compiles it counts it	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	K4 exclude_paths outside the closure is not counted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	K5 CONTROL inside the closure it is	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	L1 CONTROL the finding is counted	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	L2 no note row is counted as a rule	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_OWNFILTER	L3 nor in the total	TDLT2i1OwnFilterTest.I1OwnFilterCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	the repository variants differ	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	the repository is restored	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-unknown-column has firing controls in .pas and .dfm	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.pas:63 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:58 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:31 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:32 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:50 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:78 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:96 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:100 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:129 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:130 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires UnknownCols.pas:131 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.dfm:15 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.dfm:52 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.dfm:123 schema-unknown-column	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-unknown-column is silent elsewhere	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-type-mismatch has firing controls in .pas and .dfm	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.pas:64 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:27 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:28 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:29 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:36 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:39 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:40 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:41 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:42 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:43 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:44 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:45 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:46 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:76 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:78 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:87 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires TypeCases.pas:94 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.dfm:31 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.dfm:47 schema-type-mismatch	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-type-mismatch is silent elsewhere	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-required-not-set has firing controls in .pas and .dfm	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires InsertCases.pas:22 schema-required-not-set	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires InsertCases.pas:25 schema-required-not-set	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires InsertCases.pas:44 schema-required-not-set	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	fires DataMod.dfm:109 schema-required-not-set	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-required-not-set is silent elsewhere	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	a run without --rule reports the same schema-unknown-column findings once	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-required-not-set is off by default	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	the message names column, type and accessor	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	a narrowed run names the repository once	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-length-bound ignores local names by default	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-length-bound with the option reports the marked locals	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-maxlen-drift ignores local names by default	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-maxlen-drift with the option reports the marked locals	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	the DL_EXCEPTIONS row removes the one finding	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-unknown-column is silent without a repository	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-unknown-column is silent on a repository without schema facts	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-type-mismatch is silent without a repository	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-type-mismatch is silent on a repository without schema facts	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-required-not-set is silent without a repository	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	schema-required-not-set is silent on a repository without schema facts	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	a missing repository is named once, not silently ignored	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	a database copy with --project finds the same	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	lint <file> reports the unit and its form	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	lint <file> without --rule reports it too	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	the retry test builds	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
+autotest__run_v154_SCHEMA	a repository locked once is read when the lock is gone	TDLT2i1SchemaTest.I1SchemaCheck	exe	check-for-check
