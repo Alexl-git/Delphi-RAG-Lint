@@ -249,6 +249,7 @@ uses
   , DRagLint.Refactor   .ExtractMethod
   , DRagLint.Refactor   .ChangeSignature  { 2.1 R05: change-signature }
   , DRagLint.CLI.ChangeSignature
+  , DRagLint.CLI.AmbigHint
   , DRagLint.CLI.Unwith
   , DRagLint.CLI.MoveMember { 2.1 F21: move-member }
   , DRagLint.CLI.CreateOverload { 2.1 F15: create-overload }
@@ -758,6 +759,7 @@ function OwnFilterLibraryScope(const AProjectFile: string): TLibraryScope; forwa
   beside IfdefProjectFile, far below. }
 function NamingReindexHint(const AArgs: TArgs; const ADbPath: string): string; forward;
 function ResolveLibraryDb(const AArgs: TArgs): string        ; forward;
+function HintLibraryDb(const AArgs: TArgs): string            ; forward;
 function ResolveLibraryDbs(const AArgs: TArgs): TArray<string>; forward;
 function RefactorLibraries(const AArgs: TArgs): TArray<ISymbolStore>; forward;
 function OpenLibraryStores(const AArgs: TArgs): TArray<ISymbolStore>; forward;
@@ -17457,6 +17459,7 @@ begin
   Opts.Apply      := AArgs.Apply;
   Opts.PreviewJson:= AArgs.PreviewJson;
   Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  Opts.Hint       := LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs));  { 2.5 AMBIGHINT25 }
   var Anchor:= AnchorDirForDb(AArgs.DbPath);
   if Anchor = '' then Anchor:= if AArgs.ProjectPath <> '' then ExtractFileDir(ExpandFileName(AArgs.ProjectPath)) else '';
   if Anchor <> '' then Opts.Roots:= [Anchor];
@@ -17805,6 +17808,7 @@ begin
   Opts.Apply      := AArgs.Apply;
   Opts.PreviewJson:= AArgs.PreviewJson;
   Opts.Json       := AArgs.AsJson or SameText(AArgs.Format, 'json');
+  Opts.Hint       := LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs));  { 2.5 AMBIGHINT25 }
   { the plan may edit the project's own folder only: a routine of a library unit refuses (outside-roots) }
   var Own:= if AArgs.ProjectPath <> '' then ExtractFilePath(ExpandFileName(AArgs.ProjectPath)) else AnchorDirForDb(AArgs.DbPath);
   if Own <> '' then Opts.Roots:= [Own];
@@ -22540,15 +22544,17 @@ begin
     Request.LibraryStore:= OpenReadOnlyStore(LibPath, LibOk, True);
   end;
   var Plan:= PlanChangeSignature(Store, Request);
+  var Hint:= if Plan.Refused then HintForRefusal(ChangeSignatureRefusalCode(Plan.Refusal), LibraryHintFor(Store, AArgs.ProjectPath, HintLibraryDb(AArgs))) else '';  { 2.5 AMBIGHINT25 }
   var Touched: Integer;
   { 2.1 F12: --preview-json prints the plan --apply would write (or the planner's refusal) as refactor-preview/1 and writes nothing. }
   if AArgs.PreviewJson then
-    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason)
+    Exit(if Plan.Refused then EmitRefusedPreview('change-signature', Plan.Target, ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason + (if Hint <> '' then ' (' + Hint + ')' else ''))
       else EmitEditsPreview('change-signature', Plan.Target, Plan.Edits));
   if Plan.Refused then
   begin
     Writeln(ErrOutput, Format('REFUSED (%s): %s', [ChangeSignatureRefusalCode(Plan.Refusal), Plan.Reason]));
-    if Json then Writeln(ChangeSignaturePlanJson(Plan, False));
+    if Hint <> '' then Writeln(ErrOutput, 'hint: ' + Hint);
+    if Json then Writeln(ChangeSignaturePlanJson(Plan, False, Hint));
   end
   else if not AArgs.Apply then
   begin
@@ -31045,6 +31051,16 @@ function ResolveLibraryDb(const AArgs: TArgs): string;
 begin
   var All:= ResolveLibraryDbs(AArgs);
   Result:= if Length(All) > 0 then All[0] else '';
+end;
+
+/// <summary>2.5 AMBIGHINT25: the platform library DB a refusal hint names -- the manifest's, never an explicit --library-db (that may be 'none').</summary>
+/// <param name="AArgs">Parsed args; ProjectPath picks the manifest.</param>
+/// <returns>The library DB path; '' when none is configured.</returns>
+function HintLibraryDb(const AArgs: TArgs): string;
+begin
+  var NoExplicit: TArgs:= AArgs;
+  NoExplicit.LibraryDbs:= nil;
+  Result:= ResolveLibraryDb(NoExplicit);
 end;
 
 /// <summary>1.67 COND-SEL: the library indexes the project-copy stage compares a

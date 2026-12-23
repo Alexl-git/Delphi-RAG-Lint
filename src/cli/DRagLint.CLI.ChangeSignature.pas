@@ -40,9 +40,10 @@ function BuildChangeSignatureRequest(const pFlags: TChangeSignatureFlags; const 
 /// <summary>The plan as one JSON document (schema change-signature/1).</summary>
 /// <param name="pPlan">The plan or the refusal.</param>
 /// <param name="pApplied">True after --apply wrote it; false for a plan print.</param>
-/// <returns>An object: schema, target, operation, refused, refusal (stable code), reason, before, after, applied,
-/// callSites[], edits[] (file, line, col, endLine, endCol, text); the edits are empty when refused.</returns>
-function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean): string;
+/// <param name="pHint">2.5 AMBIGHINT25: the re-index hint of a refusal an index without the platform library may have caused; '' = none.</param>
+/// <returns>An object: schema, target, operation, refused, refusal (stable code), reason, hint (only when pHint is not ''),
+/// before, after, applied, callSites[], edits[] (file, line, col, endLine, endCol, text); the edits are empty when refused.</returns>
+function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean; const pHint: string = ''): string;
 
 implementation
 
@@ -112,7 +113,7 @@ begin
   end;
 end;
 
-function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean): string;
+function ChangeSignaturePlanJson(const pPlan: TChangeSignaturePlan; pApplied: Boolean; const pHint: string): string;
 const
   CIndent = 2;
 begin
@@ -124,6 +125,7 @@ begin
     Doc.AddPair('refused', TJSONBool.Create(pPlan.Refused));
     Doc.AddPair('refusal', ChangeSignatureRefusalCode(pPlan.Refusal));
     Doc.AddPair('reason', pPlan.Reason);
+    if pHint <> '' then Doc.AddPair('hint', pHint);
     Doc.AddPair('before', pPlan.Before);
     Doc.AddPair('after', pPlan.After);
     Doc.AddPair('applied', TJSONBool.Create(pApplied));
