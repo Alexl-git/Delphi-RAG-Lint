@@ -477,6 +477,7 @@ uses
   , DRagLint.Core.LiveDocs  { v(live-buffer): unsaved editor text, consulted before disk }
   , DRagLint.Lint.RuleCatalog  { BUILTIN_RULES_OFF_BY_DEFAULT -- the CLI's default-off set }
   , DRagLint.Lint.MarkerHash   { MarkerVerdict: legacy + versioned metric markers (v1511 Y4) }
+  , DRagLint.Lint.Supersede    { 2.4 MARKSUP24: DropSupersededTwins, as the CLI }
   , System.Math                { Max: the H2 doc-comment marker span }
   , DRagLint.Core.UsesInsert   { TUsesSection / SectionWord: unit-missing-from-uses data }
   , DRagLint.Query.CopyShadow  { 1.67 COND-READ: bare-name completion drops a library row of a copied unit }
@@ -1342,9 +1343,11 @@ begin
                           + '|' + LowerCase(F.RuleId) + '|' + F.Message;
         if Seen.ContainsKey(Key) then Continue;
         Seen.Add(Key, True);
+        if not KeepRule(F.RuleId) then Continue; { 2.4 MARKSUP24: only a kept rule's finding may drop a twin }
         Uniq:= Uniq + [F];
       end;
-      Findings:= Uniq;
+      { 2.4 MARKSUP24: a superseded rule's twin row goes before the markers, as in the CLI }
+      Findings:= DropSupersededTwins(Uniq, nil);
     finally
       Seen.Free;
     end;

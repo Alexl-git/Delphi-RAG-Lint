@@ -1,0 +1,5 @@
+# FPFIX24-3 D3: ['A'..'Z'] vs ['a'..'z'] differ by case -> no finding on line 10.
+# TP control: the verbatim repeat (17) and the repeat that differs only in identifier case (24) still fire.
+repeated-else-if-condition 17
+repeated-else-if-condition 24
+!repeated-else-if-condition 10
