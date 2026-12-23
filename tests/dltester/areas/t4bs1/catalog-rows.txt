@@ -11,3 +11,4 @@ run_file_facts_v25_read_compat.ps1	DLT.T4bs1.FileFactsV25ReadCompat	t4bs1	12 tes
 run_cyclefix_plan_wording.ps1	DLT.T4bs1.CyclefixPlanWording	t4bs1	11 tests	twin
 run_cyclefix_b3.ps1	DLT.T4bs1.CyclefixB3	t4bs1	28 tests	twin
 run_cyclefix_a1_reindex.ps1	DLT.T4bs1.CyclefixA1Reindex	t4bs1	3 tests	PARTIAL twin (main arm + control 4 build with the compiler and stay in the runner)
+run_v153_AUTODOC.ps1	DLT.T4bs1.V153Autodoc	t4bs1	31 tests	full twin

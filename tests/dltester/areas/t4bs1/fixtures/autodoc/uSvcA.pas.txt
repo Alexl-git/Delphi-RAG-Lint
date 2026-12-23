@@ -1,0 +1,34 @@
+unit uSvcA;
+
+interface
+
+type
+  InjectAttribute = class(TCustomAttribute)
+  end;
+
+  ESvcOne = class(TObject);
+
+  TSvcA = class
+  private
+    FName: string;
+  public
+    [Inject] // resolved by the container
+    { a brace comment between the attribute and its heading }
+    constructor Create(const AName: string);
+    [Inject]
+    procedure Log(const S: string);
+  end;
+
+implementation
+
+constructor TSvcA.Create(const AName: string);
+begin
+  FName:= AName;
+end;
+
+procedure TSvcA.Log(const S: string);
+begin
+  Writeln(FName, S);
+end;
+
+end.
