@@ -15,5 +15,8 @@
 ; report, for literals no reader would call large. The regex now matches the
 ; comment: every integer through 16 is exempt, plus the usual round and
 ; power-of-two values above it.
+; 2.4.0 FPFIX24-8 P2 (REJUDGE24 8/20): also exempt 365 / 366 / 86400 (calendar and seconds-per-day),
+; Sleep / Copy arguments (json exclude_if_argument_of), a literal whose own line carries a comment
+; (json exclude_if_followed_by) and test units (json exclude_if_file_matches). 0..100 is NOT exempt wholesale.
 ((literalNumber) @magic
-  (#not-match? @magic "^([$][0-9A-Fa-f]+|-?(0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16)|20|24|30|32|50|60|64|90|100|128|180|255|256|360|512|1000|1024|2048|4096|8192|16384|32768|65536|.*[.eE].*)$"))
+  (#not-match? @magic "^([$][0-9A-Fa-f]+|-?(0|1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16)|20|24|30|32|50|60|64|90|100|128|180|255|256|360|512|1000|1024|2048|4096|8192|16384|32768|65536|365|366|86400|.*[.eE].*)$"))

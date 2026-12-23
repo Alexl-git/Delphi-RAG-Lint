@@ -209,6 +209,13 @@ type
         enclosing routine before the picked node. A pattern naming a capture the match
         did not bind never excludes. }
       FExcludePrecededBy: TArray<string>;
+      { 2.4.0 FPFIX24-8 ("exclude_if_followed_by"): regexes, case-insensitive, matched against the rest of
+        the picked node's LINE (from the node's end byte to the line end). The match is dropped when one
+        matches -- large-magic-number uses it to leave a literal its own line already explains with a comment. }
+      FExcludeFollowedBy: TArray<string>;
+      { 2.4.0 FPFIX24-8 ("exclude_if_file_matches"): regexes, case-insensitive, matched against the file's
+        base name. The match is dropped when one matches -- large-magic-number leaves test units alone. }
+      FExcludeFileMatches: TArray<string>;
       { The sidecar "fix" entries (autofix wave A0), in file order; empty = the
         rule carries no sidecar fix. See TSidecarFix. }
       FFixes: TArray<TSidecarFix>;
@@ -377,6 +384,16 @@ type
       /// <!-- drag-lint:auto END -->
       /// </remarks>
       function IsPrecededByExcludedText(const APicked: TTSNode; const ACaptures: TTSQueryCaptureArray; const ASource: TBytes): Boolean;
+      /// <summary>2.4.0 FPFIX24-8. See FExcludeFollowedBy: tests the rest of the picked node's line.</summary>
+      /// <param name="APicked">The node the finding would pin to.</param>
+      /// <param name="ASource">The file's UTF-8 bytes.</param>
+      /// <returns>True when a "exclude_if_followed_by" regex matches the text after the node on its line.</returns>
+      /// <exception cref="EEncodingError">Not raised for valid UTF-8; a malformed tail raises it.</exception>
+      function IsFollowedByExcludedText(const APicked: TTSNode; const ASource: TBytes): Boolean;
+      /// <summary>2.4.0 FPFIX24-8. See FExcludeFileMatches: tests the file's base name.</summary>
+      /// <param name="AFilePath">The file being linted.</param>
+      /// <returns>True when an "exclude_if_file_matches" regex matches the base name.</returns>
+      function IsExcludedFile(const AFilePath: string): Boolean;
       { Expands the first applicable fix entry onto AFinding. False = that entry's
         needs_compiler is newer than ActiveTargetCompiler: the caller drops the match. }
       /// <summary><!-- drag-lint:auto sum -->Expands the first applicable fix entry onto
@@ -1151,6 +1168,38 @@ begin
   end;
 end;
 
+{ 2.4.0 FPFIX24-8. See FExcludeFollowedBy. }
+function TQueryRule.IsFollowedByExcludedText(const APicked: TTSNode; const ASource: TBytes): Boolean;
+var
+  StartB: Integer;
+  EndB  : Integer;
+  Tail  : string ;
+  Pat   : string ;
+begin
+  Result:= False;
+  if Length(FExcludeFollowedBy) = 0 then Exit;
+  StartB:= Integer(APicked.EndByte);
+  EndB:= StartB;
+  while (EndB < Length(ASource)) and (ASource[EndB] <> 10) and (ASource[EndB] <> 13) do Inc(EndB);
+  if EndB = StartB then Exit;
+  Tail:= TEncoding.UTF8.GetString(ASource, StartB, EndB - StartB);
+  for Pat in FExcludeFollowedBy do
+    if TRegEx.IsMatch(Tail, Pat, [roIgnoreCase]) then Exit(True);
+end;
+
+{ 2.4.0 FPFIX24-8. See FExcludeFileMatches. }
+function TQueryRule.IsExcludedFile(const AFilePath: string): Boolean;
+var
+  Base: string;
+  Pat : string;
+begin
+  Result:= False;
+  if Length(FExcludeFileMatches) = 0 then Exit;
+  Base:= ExtractFileName(AFilePath);
+  for Pat in FExcludeFileMatches do
+    if TRegEx.IsMatch(Base, Pat, [roIgnoreCase]) then Exit(True);
+end;
+
 { The literal a query's text must contain for it to be able to match -- see
   TQueryRule.RequiredText for why this exists and why it is this strict.
 
@@ -1727,6 +1776,14 @@ begin
       if Assigned(ExArr) then
         for ExVal in ExArr do
           FExcludePrecededBy:= FExcludePrecededBy + [ExVal.Value];
+      ExArr:= JSON.GetValue('exclude_if_followed_by') as TJSONArray;
+      if Assigned(ExArr) then
+        for ExVal in ExArr do
+          FExcludeFollowedBy:= FExcludeFollowedBy + [ExVal.Value];
+      ExArr:= JSON.GetValue('exclude_if_file_matches') as TJSONArray;
+      if Assigned(ExArr) then
+        for ExVal in ExArr do
+          FExcludeFileMatches:= FExcludeFileMatches + [ExVal.Value];
       { Optional structural REQUIREMENT ("require_ancestor"): the match counts
         only inside one of these node kinds. E.g. concat-in-loop lists the four
         loop kinds (for / foreach / while / repeat), so `S := S + X` executed
@@ -3256,6 +3313,8 @@ begin
     it is an argument of a call this rule declares uninteresting. }
   if IsArgumentOfExcludedCallee(Picked, ASource) then Exit;
   if IsPrecededByExcludedText(Picked, Captures, ASource) then Exit;
+  if IsFollowedByExcludedText(Picked, ASource) then Exit;
+  if IsExcludedFile(AFilePath) then Exit;
   if not HasRequiredAncestor(Picked) then Exit;
 
   Finding:= Default(TLintFinding);

@@ -1,0 +1,14 @@
+# v240 FPFIX24-8 P2 (REJUDGE24: large-magic-number 8/20 TP). FP shapes must NOT fire: a literal whose own line carries a
+# comment (14, 19, 21, 23), calendar / seconds-per-day constants 365 / 366 / 86400 (14, 15, 16), a Sleep / Copy
+# argument (17, 18). Positive controls: an unexplained domain number (20: 37211) and 70 in a blend with no comment
+# (22) -- 70 is not exempt wholesale (REJUDGE24: the 70 blend is a TP).
+!large-magic-number 14
+!large-magic-number 15
+!large-magic-number 16
+!large-magic-number 17
+!large-magic-number 18
+!large-magic-number 19
+large-magic-number 20
+!large-magic-number 21
+large-magic-number 22
+!large-magic-number 23

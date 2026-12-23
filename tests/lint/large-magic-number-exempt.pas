@@ -30,7 +30,7 @@ begin
   X := $FF;
   X := $FFFF;
   { Genuinely arbitrary large constant -- MUST fire. }
-  X := 86400;
+  X := 37211;
 end;
 
 end.
