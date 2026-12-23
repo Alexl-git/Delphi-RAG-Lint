@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db",
   "intro": "Read this for the last SonarQube parity rules of version 1.69: insecure cookies, open CORS, a versioned Server header, unsalted password hashes, RSA without OAEP, secrets in configuration files, and protocol commands the other side never handles.",
+  "help": {
+    "what": "Rules of `drag-lint lint` and `lint-all` that close SonarQube parity: `cookie-not-secure`, `cookie-not-httponly`, `cors-allow-any-origin`, `server-header-version`, `password-hash-no-salt` and `rsa-weak-padding`; `secret-in-config-file` (a secret in an .ini or similar file); and `sent-not-handled`, which compares the commands one program sends with those another handles via `--counterpart-db`.",
+    "when": "Use the web and crypto rules on server code before a security review; use `sent-not-handled` on a client and server that talk over your own protocol, to find a command that one side sends and the other ignores.",
+    "example": "```text\ndrag-lint lint settings.ini --rule secret-in-config-file\ndrag-lint lint-all --db CLIENT.sqlite --counterpart-db SERVER.sqlite --rule sent-not-handled\n```\n\nThe second lists each protocol command in the client's index that the server's index never handles.",
+    "flags": "--rule picks rules; --db names the index; --counterpart-db names the other program's index (sent-not-handled); --disable mutes one; --json for tools."
+  },
   "wikiPage": "v169-sonar-4",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.69.0-alpha",
   "summary": "metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients",
   "intro": "Two SonarQube gaps closed: the duplication percentage Sonar shows per project, and server-side request forgery through the Indy and System.Net HTTP clients.",
+  "help": {
+    "what": "`drag-lint metrics --db <index> --duplication` adds the duplicated-lines percentage that SonarQube shows per project (for example `duplication: 3.6% of 827796 line(s) in 668 file(s)`). The opt-in rule `taint-ssrf` (CWE-918) of `drag-lint lint-all` flags a tainted URL that reaches an Indy or System.Net HTTP client.",
+    "when": "Use the duplication figure when you need the same number a Sonar dashboard would show, and `taint-ssrf` on code that fetches URLs from user input.",
+    "example": "```text\ndrag-lint metrics --db _D-RAG\\App.sqlite --duplication\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-ssrf\n```\n\nThe first prints the duplicated-lines line shown above; the second lists each path from a source to an HTTP request.",
+    "flags": "metrics: --db, --duplication, --level, --in, --top, --save, --trend, --halstead, --json. lint-all: --db and --rule taint-ssrf (the rule is opt-in; naming it runs it)."
+  },
   "wikiPage": "v169-sonar-3",
   "surfaces": [
     {

@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "superfluous-semicolon, tab-character and trailing-whitespace (all OFF) with compile-gated autofixes",
   "intro": "Three hygiene rules that need no index: an empty statement (;;), a TAB byte, trailing blanks. Each has an autofix that lint --fix routes through the compile gate.",
+  "help": {
+    "what": "Three text-hygiene rules of `drag-lint lint` that need no index: `superfluous-semicolon` (an empty statement), `tab-character` (opt-in) and `trailing-whitespace`. Each has an autofix that `lint --fix` routes through the compile gate: remove the semicolon, expand each TAB to the next tab stop, trim trailing blanks.",
+    "when": "Use them to normalise a unit before a commit or a review so diffs show only real changes.",
+    "example": "```text\ndrag-lint lint Report.pas --enable superfluous-semicolon,tab-character,trailing-whitespace\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\nThe second expands the tabs of the unit and keeps the result only if the project compiles.",
+    "flags": "--enable switches on `tab-character` and the others for the run; --fix --fix-rule names the fixer; --apply writes; --project and --db give the compile gate what it needs."
+  },
   "wikiPage": "v167-rc-f2",
   "surfaces": [
     {

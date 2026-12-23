@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "Four project-wide rules on data modules, ON by default: too large, unused component, UI unit in uses, dataset shared by unrelated forms",
   "intro": "Read this when lint-all reports one of the datamodule-* rules or dataset-shared-by-unrelated-forms: what each means, its threshold and how to review it.",
+  "help": {
+    "what": "Four project-wide `drag-lint lint-all` rules on data modules, all on by default: `datamodule-too-large` (more than 25 datasets or 300 components), `datamodule-component-unused`, `datamodule-ui-unit-in-uses` and `dataset-shared-by-unrelated-forms`.",
+    "when": "Use them when a data module has grown into the dumping ground of an application, or when a data module should be usable from a service or test and a UI unit in its uses clause stops that.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-too-large\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-component-unused,datamodule-ui-unit-in-uses\n```\n\nThe first prints, for instance, `TdmMain: 103 datasets, 1712 components`; fix it by splitting the module or review it with a `dl:ok` marker.",
+    "flags": "--db is required (the rules read the whole project); --rule picks rules; --disable mutes one; --json and --output for reports."
+  },
   "wikiPage": "datamodule-rules",
   "surfaces": [
     {

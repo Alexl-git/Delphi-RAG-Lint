@@ -7,6 +7,12 @@
   "since": "1.68.0-alpha",
   "summary": "lint-all reads each index row once in its project phase; DRAGLINT_PROFILE names the v151 lanes; a --library-db is never a sibling project",
   "intro": "Read this when lint-all on a large project takes much longer than the per-file scan suggests, or to read the v151 rows of DRAGLINT_PROFILE.",
+  "help": {
+    "what": "`drag-lint lint-all --db <index>` now reads each index row once in its project phase (the rules that look across units), where it used to query per routine or per symbol. The environment variable `DRAGLINT_PROFILE` prints a timing line for each of the v151 lanes, and a `--library-db` is never mistaken for a sibling project.",
+    "when": "Read it when lint-all on a large project takes much longer than the per-file scan suggests, or when you want to read the v151 rows of the DRAGLINT_PROFILE output.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\n```\n\nSet DRAGLINT_PROFILE=1 in the environment first to get the per-lane timing lines; the project phase is the stage that grew with the number of routine bodies before this change.",
+    "flags": "--db names the project index; --library-db names the platform library (it is never linted as a sibling project); --no-budget lifts the per-rule time cap when you measure."
+  },
   "wikiPage": "lint-all-project-phase-speed",
   "surfaces": [
     {

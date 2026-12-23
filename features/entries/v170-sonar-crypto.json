@@ -7,6 +7,12 @@
   "since": "1.70.0-alpha",
   "summary": "Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method",
   "intro": "Read this for the SonarQube crypto and web rules of version 1.70: MD5 / SHA-1 anywhere, a random generator seeded with a constant (a literal or a same-unit const), DSA / DH / curve / symmetric keys that are too short (also a size held in a const), an IV from Random or the key, and web routes that accept every HTTP method (also a WebBroker action item in a .dfm without MethodType).",
+  "help": {
+    "what": "Five `drag-lint lint` rules for crypto and web code: `weak-hash` (MD4, MD5 or SHA-1 anywhere; opt-in), `seeded-csprng`, `crypto-key-too-short`, `predictable-cipher-iv` and `web-route-any-method` (a route that accepts every HTTP method, also a WebBroker action item in a .dfm without MethodType).",
+    "when": "Use them before a security review or an audit: a random generator seeded with a constant, DSA or DH keys below 2048 bits, an IV taken from Random or from the key, a web route that answers GET and POST alike.",
+    "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint MyCrypto.pas --enable weak-hash\n```\n\nThe second line turns on the opt-in hash rule for one unit.",
+    "flags": "--rule picks rules; --enable switches on `weak-hash`; --db names the index (key sizes held in a const are resolved through it); --disable mutes one; --json for tools."
+  },
   "wikiPage": "v170-sonar-crypto",
   "surfaces": [
     {

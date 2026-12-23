@@ -7,6 +7,12 @@
   "since": "1.67.0-alpha",
   "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
   "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+  "help": {
+    "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+    "when": "Use them for mechanical modernisation: `Free; X := nil` to `FreeAndNil(X)`, `Result :=` instead of assigning the function name, `A[High(A)]` for the last element.",
+    "example": "```text\ndrag-lint lint Legacy.pas --enable free-then-nil-to-freeandnil --rule free-then-nil-to-freeandnil\ndrag-lint lint --in Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule free-then-nil-to-freeandnil --apply --project App.dproj\n```\n\nThe first lists the sites; the second rewrites them and keeps the change only if the project still compiles.",
+    "flags": "--rule picks rules and --enable switches on an opt-in one; --fix --fix-rule names the fixer; --apply writes; --project names the project the compile gate builds; --db names the index."
+  },
   "wikiPage": "v167-rc-f1",
   "surfaces": [
     {

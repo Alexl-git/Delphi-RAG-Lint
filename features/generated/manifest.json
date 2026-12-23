@@ -6391,6 +6391,12 @@
       "since": "1.68.3-alpha",
       "summary": "New lint rule (1.69, on by default): a const string parameter mutated in place (P.Insert, Insert, Delete, SetLength, PChar write)",
       "intro": "Read this when a routine takes const pText: string and calls pText.Insert(...): TStringHelper.Insert is System.Insert(Value, Self, ..) and reallocates the caller's string through the const slot (the 1.68.3 t4e10 hang). The rule flags it, the intrinsic forms and a PChar write, and stays silent on a non-const parameter, a local copy, Remove and Replace.",
+      "help": {
+        "what": "The `const-string-param-mutated` rule of `drag-lint lint` (on by default) flags a `const` string parameter that is changed in place: `P.Insert(...)`, `Insert`, `Delete`, `SetLength` or a PChar write. `TStringHelper.Insert` is `System.Insert(Value, Self, ..)` and reallocates the caller's string through the const slot, which once made a test hang. A non-const parameter, a local copy, Remove and Replace are not reported.",
+        "when": "Use it when a routine takes `const pText: string` and edits it, or when a string changes in the caller for no visible reason.",
+        "example": "```text\ndrag-lint lint Format.pas --rule const-string-param-mutated\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule const-string-param-mutated\n```\n\nThe finding names the parameter and the mutating call; the cure is to take the parameter by value or to work on a local copy.",
+        "flags": "--rule keeps the run to this rule; --disable mutes it; --db names the index for lint-all; --json for tools."
+      },
       "wikiPage": "v169-const-string-param-mutated",
       "surfaces": [
         {
@@ -6675,6 +6681,12 @@
       "since": "2.0.0",
       "summary": "credential-in-url-or-header, credential-exposure (logs, exception text, files) and FireDAC macro sinks for taint-sql-injection",
       "intro": "Read this to find passwords, API keys and tokens written in the source or leaked to a log, an error message or a file, and input that reaches FireDAC macro text, which query parameters cannot protect.",
+      "help": {
+        "what": "Rules of `drag-lint lint` and `lint-all` for credentials: `credential-in-url-or-header` (a URL literal with user and password, a Basic authorization header), `credential-exposure` (a credential value that reaches a log, an exception text or a file) and the FireDAC macro-text sinks of `taint-sql-injection`.",
+        "when": "Use them to find passwords, keys and tokens written in source or leaked to logs and error messages, and input that reaches FireDAC macro text, which query parameters cannot protect.",
+        "example": "```text\ndrag-lint lint MyUnit.pas --rule credential-in-url-or-header\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule credential-exposure,credential-in-url-or-header,taint-sql-injection\n```\n\nThe first reports `Url := 'ftp://admin:pw@host/'` at its line.",
+        "flags": "--rule picks rules; --db is needed for the taint rule and for flows across routines; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v200-credential-rules",
       "surfaces": [
         {
@@ -6854,6 +6866,12 @@
       "since": "1.70.0-alpha",
       "summary": "Five Sonar parity rules: weak-hash (OFF), seeded-csprng, crypto-key-too-short, predictable-cipher-iv, web-route-any-method",
       "intro": "Read this for the SonarQube crypto and web rules of version 1.70: MD5 / SHA-1 anywhere, a random generator seeded with a constant (a literal or a same-unit const), DSA / DH / curve / symmetric keys that are too short (also a size held in a const), an IV from Random or the key, and web routes that accept every HTTP method (also a WebBroker action item in a .dfm without MethodType).",
+      "help": {
+        "what": "Five `drag-lint lint` rules for crypto and web code: `weak-hash` (MD4, MD5 or SHA-1 anywhere; opt-in), `seeded-csprng`, `crypto-key-too-short`, `predictable-cipher-iv` and `web-route-any-method` (a route that accepts every HTTP method, also a WebBroker action item in a .dfm without MethodType).",
+        "when": "Use them before a security review or an audit: a random generator seeded with a constant, DSA or DH keys below 2048 bits, an IV taken from Random or from the key, a web route that answers GET and POST alike.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule seeded-csprng,crypto-key-too-short,predictable-cipher-iv,web-route-any-method\ndrag-lint lint MyCrypto.pas --enable weak-hash\n```\n\nThe second line turns on the opt-in hash rule for one unit.",
+        "flags": "--rule picks rules; --enable switches on `weak-hash`; --db names the index (key sizes held in a const are resolved through it); --disable mutes one; --json for tools."
+      },
       "wikiPage": "v170-sonar-crypto",
       "surfaces": [
         {
@@ -7560,6 +7578,12 @@
       "since": "1.67.0-alpha",
       "summary": "Four project-wide rules on data modules, ON by default: too large, unused component, UI unit in uses, dataset shared by unrelated forms",
       "intro": "Read this when lint-all reports one of the datamodule-* rules or dataset-shared-by-unrelated-forms: what each means, its threshold and how to review it.",
+      "help": {
+        "what": "Four project-wide `drag-lint lint-all` rules on data modules, all on by default: `datamodule-too-large` (more than 25 datasets or 300 components), `datamodule-component-unused`, `datamodule-ui-unit-in-uses` and `dataset-shared-by-unrelated-forms`.",
+        "when": "Use them when a data module has grown into the dumping ground of an application, or when a data module should be usable from a service or test and a UI unit in its uses clause stops that.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-too-large\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule datamodule-component-unused,datamodule-ui-unit-in-uses\n```\n\nThe first prints, for instance, `TdmMain: 103 datasets, 1712 components`; fix it by splitting the module or review it with a `dl:ok` marker.",
+        "flags": "--db is required (the rules read the whole project); --rule picks rules; --disable mutes one; --json and --output for reports."
+      },
       "wikiPage": "datamodule-rules",
       "surfaces": [
         {
@@ -8102,6 +8126,12 @@
       "since": "1.70.0-alpha",
       "summary": "Five security rules: alloc-size-from-data, world-access-dacl, named-pipe-default-security, and (OFF) decompress-without-limit, privileged-action-without-check",
       "intro": "Find memory sized by a number from the data with no upper limit, pipes and other kernel objects every user may open, and privileged actions a command handler reaches with no role check.",
+      "help": {
+        "what": "Five security rules of `drag-lint lint`: `alloc-size-from-data` (memory sized by a number from the data with no upper limit), `world-access-dacl` and `named-pipe-default-security` (kernel objects every user may open), and the opt-in `decompress-without-limit` and `privileged-action-without-check` (a privileged action a command handler reaches with no role check).",
+        "when": "Use them on server and IPC code: they find the allocation an attacker can make huge, the pipe any local user can open, the archive that expands without a limit.",
+        "example": "```text\ndrag-lint lint Reader.pas --rule alloc-size-from-data\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule privileged-action-without-check\n```\n\nThe second walks from command handlers to privileged actions and reports those reached without a check; it needs the index.",
+        "flags": "--rule picks (and enables) rules; --db is required for `privileged-action-without-check`; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v200-access-rules",
       "surfaces": [
         {
@@ -8437,6 +8467,12 @@
       "since": "1.67.0-alpha",
       "summary": "Four declaration-section hints (consecutive / empty sections and legacy initialization ON by default, uses order OFF) with compile-gated lint --fix",
       "intro": "Four structure / modernize hints (1.67) about var / const / type / visibility sections, the legacy begin..end. initialization and the uses order, each with a lint --fix fixer routed through the compile gate; the uses sort is risky and manual-only. Three report by default (2.0), uses-not-alphabetical stays OFF. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root), silent when the index shows the order matters, and only in units that already keep at least threshold % (default 80) of their uses sorted.",
+      "help": {
+        "what": "Four declaration-section hints in `drag-lint lint`, each with a compile-gated `--fix`: `consecutive-declaration-section`, `empty-declaration-section`, `legacy-initialization-section` (the old `begin .. end.` initialization) and `uses-not-alphabetical`. The first three report by default; the uses sort is opt-in and manual-only because it can change initialization order. Since 1.70.1 the uses order is judged per group (blank line, comment or namespace root).",
+        "when": "Use them when you tidy old units: two `var` sections in a row, an empty `private` section, an initialization written as a bare `begin` at the end.",
+        "example": "```text\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --rule consecutive-declaration-section\ndrag-lint lint Legacy.pas --db _D-RAG\\App.sqlite --enable consecutive-declaration-section --fix --fix-rule consecutive-declaration-section --apply --project App.dproj\n```\n\nThe second merges the sections and keeps the edit only if the project builds.",
+        "flags": "--rule picks rules; --enable switches on `uses-not-alphabetical`; --fix --fix-rule names the fixer; --apply writes; --project names the project for the compile gate; --db names the index."
+      },
       "wikiPage": "v167-rc-f3",
       "surfaces": [
         {
@@ -9372,6 +9408,12 @@
       "since": "1.67.0-alpha",
       "summary": "source-utf8-without-bom, source-non-ascii, param-name-mismatch (with --fix), inherited-called-twice; ParamByName in loops on by default",
       "intro": "Four lint rules (1.68) that close gaps found against the StaticCodeAnalyser list: a BOM-less UTF-8 unit the compiler reads as ANSI, a 7-bit ASCII policy, implementation parameters renamed against their declaration, and an ancestor routine called twice.",
+      "help": {
+        "what": "Four `drag-lint lint` rules that close gaps against another analyser's list: `source-utf8-without-bom` (a BOM-less UTF-8 unit the compiler reads as ANSI), `source-non-ascii` (a 7-bit ASCII policy; opt-in), `param-name-mismatch` (implementation parameters renamed against their declaration; has a fix) and `inherited-called-twice`.",
+        "when": "Use them on code that moves between editors and compilers: a unit with accented text and no BOM compiles to other characters than you typed, and a renamed parameter makes the doc comment lie.",
+        "example": "```text\ndrag-lint lint Names.pas --rule source-utf8-without-bom\ndrag-lint lint Names.pas --enable source-non-ascii --rule source-non-ascii\ndrag-lint lint Names.pas --fix --fix-rule param-name-mismatch --apply\n```\n\nThe last line renames the implementation parameters to match the declaration.",
+        "flags": "--rule picks the rule; --enable switches `source-non-ascii` on; --fix --fix-rule param-name-mismatch proposes the rename and --apply writes it; --disable mutes one."
+      },
       "wikiPage": "v168-sca-gap-rules",
       "surfaces": [
         {
@@ -10231,6 +10273,12 @@
       "since": "1.68.0-alpha",
       "summary": "lint-all reads each index row once in its project phase; DRAGLINT_PROFILE names the v151 lanes; a --library-db is never a sibling project",
       "intro": "Read this when lint-all on a large project takes much longer than the per-file scan suggests, or to read the v151 rows of DRAGLINT_PROFILE.",
+      "help": {
+        "what": "`drag-lint lint-all --db <index>` now reads each index row once in its project phase (the rules that look across units), where it used to query per routine or per symbol. The environment variable `DRAGLINT_PROFILE` prints a timing line for each of the v151 lanes, and a `--library-db` is never mistaken for a sibling project.",
+        "when": "Read it when lint-all on a large project takes much longer than the per-file scan suggests, or when you want to read the v151 rows of the DRAGLINT_PROFILE output.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite\n```\n\nSet DRAGLINT_PROFILE=1 in the environment first to get the per-lane timing lines; the project phase is the stage that grew with the number of routine bodies before this change.",
+        "flags": "--db names the project index; --library-db names the platform library (it is never linted as a sibling project); --no-budget lifts the per-rule time cap when you measure."
+      },
       "wikiPage": "lint-all-project-phase-speed",
       "surfaces": [
         {
@@ -11665,6 +11713,12 @@
       "since": "1.67.0-alpha",
       "summary": "type-name-suffix, inline-declaration-explicit-type, explicit-bitwise-not, cast-before-free: OFF checks other Delphi analysers report",
       "intro": "Four rules from the PRO-GAPS list (1.67 RC-P): attribute / helper name suffixes, untyped inline declarations (a style policy), not of a bare number literal, and a cast in front of Free on a class-typed operand. All OFF; no fixer.",
+      "help": {
+        "what": "Four opt-in `drag-lint lint` rules from the list of checks other Delphi analysers report: `type-name-suffix` (attribute and helper name suffixes), `inline-declaration-explicit-type` (untyped inline declarations, a style policy), `explicit-bitwise-not` (`not` of a bare number literal) and `cast-before-free` (a cast in front of Free on a class-typed operand). None has a fixer.",
+        "when": "Use them when your team's style guide requires these conventions or when you compare drag-lint's findings with another analyser's.",
+        "example": "```text\ndrag-lint lint Types.pas --enable type-name-suffix --rule type-name-suffix\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable cast-before-free --rule cast-before-free\n```\n\nEach finding names the rule and the line.",
+        "flags": "--enable switches an opt-in rule on; --rule limits the run to it; --db names the index for lint-all; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v167-rc-p",
       "surfaces": [
         {
@@ -12400,6 +12454,12 @@
       "since": "1.69.0-alpha",
       "summary": "implicit-ansi-string-conversion and inconsistent-lock-protection: two OFF rules that read declared types from the index (need --db)",
       "intro": "Read this to switch on the lint pair new in version 1.69: a string variable silently converted to an ANSI string type, and a field written under a lock in one method but without it in another.",
+      "help": {
+        "what": "Two opt-in `drag-lint lint` rules that read declared types from the index: `implicit-ansi-string-conversion` (a string variable silently converted to an ANSI string type, CWE-176) and `inconsistent-lock-protection` (a field written under a lock in one method but without it in another, CWE-362 and CWE-667).",
+        "when": "Use the first when you port to Unicode or exchange text with legacy code and want to see the lossy conversions; use the second when a field is guarded in some places and not others.",
+        "example": "```text\ndrag-lint lint Export.pas --db _D-RAG\\App.sqlite --enable implicit-ansi-string-conversion --rule implicit-ansi-string-conversion\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable inconsistent-lock-protection --rule inconsistent-lock-protection\n```\n\nEach finding names the variable or field and the place it is used unprotected.",
+        "flags": "--db is required; --enable switches the rule on; --rule limits the run; --json for tools."
+      },
       "wikiPage": "v169-rch1-rules",
       "surfaces": [
         {
@@ -12559,6 +12619,12 @@
       "since": "1.67.0-alpha",
       "summary": "Four OFF rules that read the project index: input controls on a form root, explicit default-property names, dropped guard interfaces, unused form components",
       "intro": "dfm-input-control-on-form-root, explicit-default-property-reference, unused-guard-interface and dfm-component-unused need an index (lint --db / lint-all); without one they report nothing.",
+      "help": {
+        "what": "Four opt-in `drag-lint lint` rules that read the project index: `dfm-input-control-on-form-root`, `explicit-default-property-reference`, `unused-guard-interface` and `dfm-component-unused`. Without an index (`--db` on lint, or lint-all) they report nothing.",
+        "when": "Use them for form clean-up and for guard-interface code: an input control placed on the form root, a default property named explicitly, a guard interface variable that is dropped, a component on a form that no code or binding uses.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule dfm-component-unused\ndrag-lint lint CustomerForm.pas --db _D-RAG\\App.sqlite --rule dfm-input-control-on-form-root\n```\n\nNaming an off-by-default rule with --rule runs it.",
+        "flags": "--db is required for the rules to have anything to see; --rule picks and enables rules; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v167-rc-g4",
       "surfaces": [
         {
@@ -12979,6 +13045,12 @@
       "since": "1.68.3-alpha",
       "summary": "interface-object-mixing-across-routines (OFF, needs --db): a refcounted instance freed by hand while a callee holds it as an interface",
       "intro": "Read this to switch on the first lint rule built on the 1.69 alias facts: a TInterfacedObject instance freed by hand while a callee keeps it as an interface (CWE-416).",
+      "help": {
+        "what": "`drag-lint lint --rule interface-object-mixing-across-routines` (off by default, needs `--db`) reports a TInterfacedObject instance that one routine frees by hand while a routine it calls keeps it as an interface (CWE-416). It is the first lint rule built on the alias facts of 1.69.",
+        "when": "Use it when you see access violations or double frees around reference-counted objects: the instance has two owners, the reference count and the explicit Free.",
+        "example": "```text\ndrag-lint lint Service.pas --db _D-RAG\\App.sqlite --enable interface-object-mixing-across-routines --rule interface-object-mixing-across-routines\ndrag-lint lint-all --db _D-RAG\\App.sqlite --enable interface-object-mixing-across-routines\n```\n\nThe finding names the routine that frees the object and the callee that holds it as an interface.",
+        "flags": "--db is required (the facts come from the index); --enable and --rule switch it on and limit the run; --json for tools."
+      },
       "wikiPage": "v169-alias-mixing-rule",
       "surfaces": [
         {
@@ -20105,6 +20177,12 @@
       "since": "1.56.0-alpha",
       "summary": "Warns about a name two used units declare, a wide integer assigned to a narrow one, an open abstract method, a handler for an exception nothing raises",
       "intro": "Read this to see what each of the four object-model rules reports, what it leaves alone and how to turn it off.",
+      "help": {
+        "what": "Four object-model `drag-lint lint` / `lint-all` rules: `ambiguous-unit-reference` (a name two used units both declare), `assignment-narrows` (a wide integer assigned to a narrow one), `abstract-method-not-overridden` (an open abstract method reached by an instance) and `handler-type-never-raised` (an `except on` handler for an exception that nothing raises). They read the project index.",
+        "when": "Use them in review of units that use many other units: the first finds the unit-order-dependent name, the second silent truncation, the third a call that will raise EAbstractError, the fourth dead error handling.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule ambiguous-unit-reference\ndrag-lint lint Totals.pas --db _D-RAG\\App.sqlite --rule assignment-narrows\n```\n\nThe first lists each name that two units of one uses clause both declare, so the later unit silently wins.",
+        "flags": "--db is required for all four; --rule picks rules; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v156-oo-a-rules",
       "surfaces": [
         {
@@ -20448,6 +20526,12 @@
       "since": "1.56.0-alpha",
       "summary": "Finds private fields that could be locals, string literals typed five or more times, DUnitX attribute mistakes and Variant use inside loops",
       "intro": "Read this to see what each of the four OO-B rules reports, which of them are off by default and what each leaves alone.",
+      "help": {
+        "what": "Four `drag-lint lint` rules for class and literal hygiene: `field-could-be-local`, `repeated-string-literal` (a string typed five or more times; opt-in), `dunitx-attribute-hygiene` and `variant-in-loop`.",
+        "when": "Use them when you tidy a class or a test unit: a private field that is only ever used within one routine should be a local, the same literal typed five times should be a constant, a DUnitX fixture with a wrong attribute never runs.",
+        "example": "```text\ndrag-lint lint Orders.pas --db _D-RAG\\App.sqlite --rule field-could-be-local\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule repeated-string-literal\n```\n\nThe second names a rule that is off by default, so it runs only because --rule asks for it.",
+        "flags": "--rule picks rules; --db supplies the index for the field rule; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v156-oob-rules",
       "surfaces": [
         {
@@ -21492,6 +21576,12 @@
       "since": "1.70.0-alpha",
       "summary": "field-object-overwritten, guarded-variable-reassigned, local-time-as-instant: an object lost by overwriting its variable; the local clock used as an instant",
       "intro": "Read this when an object leaks because its field or guarded variable is given another one, or when times are stored, sent or measured with the local clock.",
+      "help": {
+        "what": "Three `drag-lint lint` rules that read the index: `field-object-overwritten` (on; an object lost because its field is given another one, CWE-401), and the opt-in `guarded-variable-reassigned` and `local-time-as-instant` (times stored, sent or measured with the local clock).",
+        "when": "Use the first two for a leak that the tools trace to an assignment, and the third for time stamps that jump when the clocks change.",
+        "example": "```text\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --rule field-object-overwritten\ndrag-lint lint Cache.pas --db _D-RAG\\App.sqlite --enable guarded-variable-reassigned,local-time-as-instant\n```\n\nThe second line adds the two opt-in rules to the run.",
+        "flags": "--db is required; --rule limits the run; --enable switches on the opt-in rules; --disable mutes one; --json for tools."
+      },
       "wikiPage": "v200-lost-object-and-local-time-rules",
       "surfaces": [
         {
@@ -21887,6 +21977,12 @@
       "since": "1.69.0-alpha",
       "summary": "metrics --duplication adds the duplicated-lines percentage; taint-ssrf (CWE-918, OFF) flags a tainted URL reaching Indy / System.Net HTTP clients",
       "intro": "Two SonarQube gaps closed: the duplication percentage Sonar shows per project, and server-side request forgery through the Indy and System.Net HTTP clients.",
+      "help": {
+        "what": "`drag-lint metrics --db <index> --duplication` adds the duplicated-lines percentage that SonarQube shows per project (for example `duplication: 3.6% of 827796 line(s) in 668 file(s)`). The opt-in rule `taint-ssrf` (CWE-918) of `drag-lint lint-all` flags a tainted URL that reaches an Indy or System.Net HTTP client.",
+        "when": "Use the duplication figure when you need the same number a Sonar dashboard would show, and `taint-ssrf` on code that fetches URLs from user input.",
+        "example": "```text\ndrag-lint metrics --db _D-RAG\\App.sqlite --duplication\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-ssrf\n```\n\nThe first prints the duplicated-lines line shown above; the second lists each path from a source to an HTTP request.",
+        "flags": "metrics: --db, --duplication, --level, --in, --top, --save, --trend, --halstead, --json. lint-all: --db and --rule taint-ssrf (the rule is opt-in; naming it runs it)."
+      },
       "wikiPage": "v169-sonar-3",
       "surfaces": [
         {
@@ -24012,6 +24108,12 @@
       "since": "1.67.0-alpha",
       "summary": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts; rules --json and explain print each measured reason",
       "intro": "Read this when boolean-flag-parameter, data-clump, default-parameter or method-order no longer appear without --enable, when sql-select-star or processmessages-in-handler newly appear, when routine-nesting-depth or duplicate-code report fewer findings, or when you want to know why a rule ships ON or OFF.",
+      "help": {
+        "what": "Six lint rule defaults and two thresholds changed in 1.68 on measured counts. `sql-select-star` and `processmessages-in-handler` are now on; `boolean-flag-parameter`, `data-clump`, `default-parameter` and `method-order` are off; `routine-nesting-depth` and `duplicate-code` report fewer findings. `drag-lint rules --json` and `drag-lint explain <rule>` print each measured reason.",
+        "when": "Read it when a rule appears or disappears from your report after an upgrade, or when you want to know why a rule ships on or off.",
+        "example": "```text\ndrag-lint rules --rule method-order --json\ndrag-lint explain method-order\n```\n\nThe first prints the rule's default state and severity; the second prints its description and the measured reason for its default.",
+        "flags": "`rules`: --json, --category, --standard, --rule, --rules-dir, --target-compiler, --project. `explain`: --json, --format, --rules-dir. Thresholds live in the `thresholds` object of the lint configuration (`routine-nesting-depth`, `duplicate-code`)."
+      },
       "wikiPage": "rule-defaults-168",
       "surfaces": [
         {
@@ -24404,6 +24506,12 @@
       "since": "1.69.0-alpha",
       "summary": "setlength-uninitialized-read and thread-writes-global-unlocked: two OFF rules that read declared types and TThread ancestry from the index (need --db)",
       "intro": "Read this to switch on the lint pair new in version 1.69: a local string read right after SetLength left its new characters uninitialised, and a unit variable written by thread code with no lock.",
+      "help": {
+        "what": "Two opt-in `drag-lint lint` rules that read declared types and TThread ancestry from the index: `setlength-uninitialized-read` (a local string read right after SetLength, so its new characters are uninitialised, CWE-908) and `thread-writes-global-unlocked` (a unit variable written by thread code with no lock, CWE-362).",
+        "when": "Use them for the bugs that appear only now and then: a buffer whose tail is garbage, or a global counter two threads write.",
+        "example": "```text\ndrag-lint lint Buffer.pas --db _D-RAG\\App.sqlite --enable setlength-uninitialized-read --rule setlength-uninitialized-read\ndrag-lint lint Worker.pas --db _D-RAG\\App.sqlite --enable thread-writes-global-unlocked --rule thread-writes-global-unlocked\n```\n\nEach reports the line of the read or the write.",
+        "flags": "--db is required; --enable switches the rule on; --rule limits the run; --json for tools."
+      },
       "wikiPage": "v169-rch2-rules",
       "surfaces": [
         {
@@ -24742,6 +24850,12 @@
       "since": "1.67.0-alpha",
       "summary": "contains-before-remove, empty-argument-list, explicit-tobject-inheritance, free-then-nil-to-freeandnil, pascal-style-result, use-last-element with gated fixes",
       "intro": "Six refactoring / structure hints (1.67), each with a lint --fix fixer routed through the compile gate; a fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+      "help": {
+        "what": "Six refactoring and structure hints in `drag-lint lint`, each with a `--fix` fixer routed through the compile gate: `contains-before-remove`, `empty-argument-list` (both opt-in), `explicit-tobject-inheritance`, `free-then-nil-to-freeandnil`, `pascal-style-result` and `use-last-element`. A fixer that cannot prove from the source that its rewrite keeps the behaviour returns no edit.",
+        "when": "Use them for mechanical modernisation: `Free; X := nil` to `FreeAndNil(X)`, `Result :=` instead of assigning the function name, `A[High(A)]` for the last element.",
+        "example": "```text\ndrag-lint lint Legacy.pas --enable free-then-nil-to-freeandnil --rule free-then-nil-to-freeandnil\ndrag-lint lint --in Legacy.pas --db _D-RAG\\App.sqlite --fix --fix-rule free-then-nil-to-freeandnil --apply --project App.dproj\n```\n\nThe first lists the sites; the second rewrites them and keeps the change only if the project still compiles.",
+        "flags": "--rule picks rules and --enable switches on an opt-in one; --fix --fix-rule names the fixer; --apply writes; --project names the project the compile gate builds; --db names the index."
+      },
       "wikiPage": "v167-rc-f1",
       "surfaces": [
         {
@@ -26981,6 +27095,12 @@
       "since": "1.67.0-alpha",
       "summary": "Three OFF taint rules on the interprocedural taint engine: taint-format-string (CWE-134), taint-open-redirect (CWE-601), taint-regex-injection (CWE-1333)",
       "intro": "A catalogued source (edit text, request field, environment ...) that reaches the format slot of Format / CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
+      "help": {
+        "what": "Three opt-in taint rules of `drag-lint lint-all`, built on the interprocedural taint engine: `taint-format-string` (CWE-134), `taint-open-redirect` (CWE-601) and `taint-regex-injection` (CWE-1333). A catalogued source such as edit text, a request field or an environment variable that reaches the format argument of Format/CreateFmt, a redirect target, or a regular-expression pattern is reported with its path.",
+        "when": "Use them on code that handles outside input: the format string, the redirect and the regular expression are three places where a value from outside becomes an instruction.",
+        "example": "```text\ndrag-lint lint-all --db _D-RAG\\App.sqlite --rule taint-format-string,taint-open-redirect,taint-regex-injection\n```\n\nreports, for example, `S := Format(Edit1.Text, [N])` with the path from the edit control to the call.",
+        "flags": "--db is required (the taint paths cross routines and units); --rule picks (and enables) the rules; --json for tools."
+      },
       "wikiPage": "v167-rc-g5",
       "surfaces": [
         {
@@ -27544,6 +27664,12 @@
       "since": "1.67.0-alpha",
       "summary": "superfluous-semicolon, tab-character and trailing-whitespace (all OFF) with compile-gated autofixes",
       "intro": "Three hygiene rules that need no index: an empty statement (;;), a TAB byte, trailing blanks. Each has an autofix that lint --fix routes through the compile gate.",
+      "help": {
+        "what": "Three text-hygiene rules of `drag-lint lint` that need no index: `superfluous-semicolon` (an empty statement), `tab-character` (opt-in) and `trailing-whitespace`. Each has an autofix that `lint --fix` routes through the compile gate: remove the semicolon, expand each TAB to the next tab stop, trim trailing blanks.",
+        "when": "Use them to normalise a unit before a commit or a review so diffs show only real changes.",
+        "example": "```text\ndrag-lint lint Report.pas --enable superfluous-semicolon,tab-character,trailing-whitespace\ndrag-lint lint --in Report.pas --db _D-RAG\\App.sqlite --enable tab-character --fix --fix-rule tab-character --apply --project App.dproj\n```\n\nThe second expands the tabs of the unit and keeps the result only if the project compiles.",
+        "flags": "--enable switches on `tab-character` and the others for the run; --fix --fix-rule names the fixer; --apply writes; --project and --db give the compile gate what it needs."
+      },
       "wikiPage": "v167-rc-f2",
       "surfaces": [
         {
@@ -29342,6 +29468,12 @@
       "since": "1.69.0-alpha",
       "summary": "Six Sonar parity rules (cookies, CORS, Server header, unsalted hash, RSA padding), secrets in config files, sent-not-handled via --counterpart-db",
       "intro": "Read this for the last SonarQube parity rules of version 1.69: insecure cookies, open CORS, a versioned Server header, unsalted password hashes, RSA without OAEP, secrets in configuration files, and protocol commands the other side never handles.",
+      "help": {
+        "what": "Rules of `drag-lint lint` and `lint-all` that close SonarQube parity: `cookie-not-secure`, `cookie-not-httponly`, `cors-allow-any-origin`, `server-header-version`, `password-hash-no-salt` and `rsa-weak-padding`; `secret-in-config-file` (a secret in an .ini or similar file); and `sent-not-handled`, which compares the commands one program sends with those another handles via `--counterpart-db`.",
+        "when": "Use the web and crypto rules on server code before a security review; use `sent-not-handled` on a client and server that talk over your own protocol, to find a command that one side sends and the other ignores.",
+        "example": "```text\ndrag-lint lint settings.ini --rule secret-in-config-file\ndrag-lint lint-all --db CLIENT.sqlite --counterpart-db SERVER.sqlite --rule sent-not-handled\n```\n\nThe second lists each protocol command in the client's index that the server's index never handles.",
+        "flags": "--rule picks rules; --db names the index; --counterpart-db names the other program's index (sent-not-handled); --disable mutes one; --json for tools."
+      },
       "wikiPage": "v169-sonar-4",
       "surfaces": [
         {
