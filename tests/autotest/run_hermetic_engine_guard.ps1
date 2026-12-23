@@ -35,7 +35,6 @@ $Reported = @(
   # 152 DDFIX review: the phrase names something other than the engine's manifest, or the guard builds its own engine copies.
   # 1.66 COLLECTOR review: three match only the repo verbs' --no-manifest FLAG (the run manifest a repo rewrite
   # writes), not the exe-side drag-lint.json; two already run their own bare engine copy.
-  'run_docs_sync_guard.ps1'                    # '--no-manifest' in the gen-orm-tests flag table (run manifest flag)
   'DLTester DLT.T4gs3.RunFlagVerbMap'                      # names '--no-manifest' in its no-TArgs-field flag list; source scan + `--help` only (help text reads no config)
   # 1.67 FIXWAVE review: six guards flagged by the phrase; each reviewed, none needs Get-HermeticEngine.
   # (2.3 STALENAMES: run_v166_ORMT2_B, run_v152_FIXLIB and run_v167_TAILS167_LINT were retired into DLTester twins; their entries are gone.)

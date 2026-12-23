@@ -482,10 +482,12 @@ var
 begin
   lFmt := LoadSiteFormat(pRepo);
   Check('SiteFormat.Load', (lFmt.Root = 'WWW\help\dl') and (lFmt.Product = 'DL') and (Length(lFmt.FrontMatterKeys) = 9)  // dl:ok boolean-expression-complexity@1cd4, magic-literal@1cd4 -- REVIEWED 2026-10-19: ported predicate with one operand per source condition; splitting it would hide the 1:1 port the parity tests compare; test expectation: the literal is the asserted value
-    and (lFmt.FenceDefaultLang = 'text') and (lFmt.ImageDir = 'features/img') and (lFmt.UndocumentedSource = 'tests\autotest\run_docs_sync_guard.ps1')
+    and (lFmt.FenceDefaultLang = 'text') and (lFmt.ImageDir = 'features/img') and (lFmt.UndocumentedSource = 'tests\dltester\parity\docs-sync-exemptions.tsv')
     and (lFmt.MicroniteIndex <> lFmt.MicroniteWhatsNew) and (Pos('https://www.htrmicronite.com', lFmt.MicroniteIndex) > 0)
     and (Pos('https://www.htrmicronite.com', lFmt.MicroniteWhatsNew) > 0) and SiteIncludes(lFmt, 'shipped', 'both')
     and not SiteIncludes(lFmt, 'internal', 'both') and not SiteIncludes(lFmt, 'shipped', 'agent'), lFmt.Root);
+  // control: the real exemptions TSV is what feeds ExcludedVerbs (fails when its selftest / shutdown verb rows are missing)
+  Check('SiteFormat.ExcludedVerbsFromTsv', ('|' + string.Join('|', lFmt.ExcludedVerbs) + '|').Contains('|selftest|') and ('|' + string.Join('|', lFmt.ExcludedVerbs) + '|').Contains('|shutdown|'), IntToStr(Length(lFmt.ExcludedVerbs)));
 end;
 
 procedure TestWikiLinkMapFromRegistry;
@@ -588,7 +590,7 @@ begin
   TFile.WriteAllText(TPath.Combine(lWt, 'features\site-format.json'),
     TFile.ReadAllText(TPath.Combine(SiteDir, 'features\site-format.json')).Replace('none.exe', 'here.exe'), TEncoding.ASCII);
   TFile.WriteAllText(TPath.Combine(lWt, 'here.exe'), 'x', TEncoding.ASCII);
-  TFile.Copy(TPath.Combine(SiteDir, 'guard.ps1'), TPath.Combine(lWt, 'guard.ps1'));
+  TFile.Copy(TPath.Combine(SiteDir, 'exemptions.tsv'), TPath.Combine(lWt, 'exemptions.tsv'));
   TFile.WriteAllText(TPath.Combine(lWt, '.git'), 'gitdir: elsewhere', TEncoding.ASCII);
   TryResolve(lWt, '', '');
   Check('Engine.WorktreeNoDefault', Pos('worktree', lMsg) > 0, lMsg);
@@ -604,29 +606,29 @@ var
   lTmp, lMsg: string;
   lFmt: TSiteFormat;
 begin
-  lVerbs := ReadUndocumentedVerbs(TPath.Combine(SiteDir, 'guard.ps1'));
+  lVerbs := ReadUndocumentedVerbs(TPath.Combine(SiteDir, 'exemptions.tsv'));
   Check('Site.UndocumentedKeysRead', (Length(lVerbs) = 2) and (lVerbs[0] = 'selftest') and (lVerbs[1] = 'dump-thing'), IntToStr(Length(lVerbs)));
   lFmt := LoadSiteFormat(SiteDir);
   Check('Site.FormatLoadsExcludedVerbs', (Length(lFmt.ExcludedVerbs) = 2) and not SiteIncludes(lFmt, 'internal', ''));
   lTmp := FreshDir('noblock');
-  TFile.WriteAllText(TPath.Combine(lTmp, 'g.ps1'), '$Other = 1'#13#10, TEncoding.ASCII);
+  TFile.WriteAllText(TPath.Combine(lTmp, 'g.tsv'), 'flag'#9'--x'#9'only a flag row'#13#10, TEncoding.ASCII);
   lMsg := '';
   try
-    ReadUndocumentedVerbs(TPath.Combine(lTmp, 'g.ps1'));
+    ReadUndocumentedVerbs(TPath.Combine(lTmp, 'g.tsv'));
   except
     on E: EFeatureGen do
       lMsg := E.Message;
   end;
-  Check('Site.UndocumentedBlockMissingFails', Pos('UndocumentedOnPurpose', lMsg) > 0, lMsg);
-  TFile.WriteAllText(TPath.Combine(lTmp, 'e.ps1'), '$UndocumentedOnPurpose = [ordered]@{'#13#10'}'#13#10, TEncoding.ASCII);
+  Check('Site.UndocumentedBlockMissingFails', Pos('no verb rows', lMsg) > 0, lMsg);
+  TFile.WriteAllText(TPath.Combine(lTmp, 'e.tsv'), '# only a comment'#13#10, TEncoding.ASCII);
   lMsg := '';
   try
-    ReadUndocumentedVerbs(TPath.Combine(lTmp, 'e.ps1'));
+    ReadUndocumentedVerbs(TPath.Combine(lTmp, 'e.tsv'));
   except
     on E: EFeatureGen do
       lMsg := E.Message;
   end;
-  Check('Site.UndocumentedEmptyBlockFails', Pos('UndocumentedOnPurpose', lMsg) > 0, lMsg);
+  Check('Site.UndocumentedEmptyBlockFails', Pos('no verb rows', lMsg) > 0, lMsg);
 end;
 
 procedure TestSite;  // dl:ok too-many-locals@c367, cyclomatic-complexity@c5b1 -- REVIEWED 2026-10-19: one routine per ported check or command, kept 1:1 with the PowerShell original; one routine per ported check or command, kept 1:1 with the PowerShell original so the golden parity tests compare like with like
@@ -2518,7 +2520,7 @@ begin
   for lRel in ['features', 'docs\wiki', 'charts\src', 'tests\autotest\lib', 'WWW\help\dl', 'docs\Images'] do
     TDirectory.Copy(TPath.Combine(pRepo, lRel), TPath.Combine(lDst, lRel));
   for lRel in ['README.md', 'CHANGELOG.md', 'docs\AI-USAGE.md', 'build\pack-lint-release.ps1',
-    'tests\autotest\run_docs_sync_guard.ps1',
+    'tests\dltester\parity\docs-sync-exemptions.tsv',
     'src\cli\DRagLint.CLI.pas', 'src\mcp\DRagLint.MCP.Server.pas', 'src\core\DRagLint.Core.Model.pas',
     'src\storage\DRagLint.Storage.Schema.pas', 'src\delphi-plugin\DragLint.Plugin.Editor.pas',
     'src\delphi-plugin\DragLint.Plugin.AboutForm.pas', 'src\delphi-plugin\DragLint.Plugin.ReportText.pas',
@@ -3248,9 +3250,9 @@ begin
   Result := FreshDir(pName);
   for lRel in ['features', 'docs\wiki'] do
     TDirectory.Copy(TPath.Combine(pRepo, lRel), TPath.Combine(Result, lRel));
-  // run_docs_sync_guard.ps1: LoadSiteFormat (audit) reads its $UndocumentedOnPurpose block
+  // docs-sync-exemptions.tsv: LoadSiteFormat (audit) reads its verb rows
   for lRel in ['CHANGELOG.md', 'src\core\DRagLint.Core.Model.pas', 'src\delphi-plugin\DragLint.Plugin.ReportText.pas',
-    'tests\autotest\run_docs_sync_guard.ps1'] do
+    'tests\dltester\parity\docs-sync-exemptions.tsv'] do
     CopyFileTo(pRepo, Result, lRel);
 end;
 

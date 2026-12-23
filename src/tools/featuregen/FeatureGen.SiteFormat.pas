@@ -30,9 +30,9 @@ type
     ImageDir: string;
     /// <summary>Repo-relative engine exe path.</summary>
     Engine: string;
-    /// <summary>Repo-relative path of the docs-sync guard that lists $UndocumentedOnPurpose.</summary>
+    /// <summary>Repo-relative path of the docs-sync exemptions TSV (kind, key, reason) that lists the verbs undocumented on purpose.</summary>
     UndocumentedSource: string;
-    /// <summary>Cli verbs keyed in the $UndocumentedOnPurpose block of UndocumentedSource; an entry with such a verb is not on the site. Filled by LoadSiteFormat.</summary>
+    /// <summary>Cli verbs on the verb rows of UndocumentedSource; an entry with such a verb is not on the site. Filled by LoadSiteFormat.</summary>
     ExcludedVerbs: TArray<string>;
     /// <summary>Wiki page names (no .md, any case) of GENERATED pages; an entry naming one has no wiki page of its own.</summary>
     GeneratedWikiPages: TArray<string>;
@@ -45,7 +45,7 @@ type
 /// <param name="pRepo">Repo root holding features\.</param>
 /// <returns>The format; Help is nil; ExcludedVerbs is read from UndocumentedSource.</returns>
 /// <exception cref="EFeatureJson">The file is missing or malformed.</exception>
-/// <exception cref="EFeatureGen">undocumentedSource is missing, or its $UndocumentedOnPurpose block cannot be found or holds no key (never read as empty).</exception>
+/// <exception cref="EFeatureGen">undocumentedSource is missing, or it holds no verb row (never read as empty).</exception>
 function LoadSiteFormat(const pRepo: string): TSiteFormat;
 
 /// <summary>The engine every featuregen verb harvests --help / menu / rules from: ONE resolution for build, check, find, verify, audit, import-help and dump-live.</summary>
@@ -64,10 +64,10 @@ function ResolveEngineWith(const pRepo, pExplicit, pEnvEngine: string): string;
 /// <exception cref="EFeatureGen">See ResolveEngineWith.</exception>
 function ResolveEngine(const pRepo, pExplicit: string): string;
 
-/// <summary>Reads the keys of the $UndocumentedOnPurpose = [ordered]@{ 'verb' = '...' } block of a PowerShell file.</summary>
+/// <summary>Reads the keys of the verb rows of a docs-sync exemptions TSV (kind<TAB>key<TAB>reason; # comment lines and flag rows are skipped).</summary>
 /// <param name="pFile">Full path of the file.</param>
-/// <returns>The keys, in file order.</returns>
-/// <exception cref="EFeatureGen">The file is missing, the block is not found, or it holds no key.</exception>
+/// <returns>The verb keys, in file order.</returns>
+/// <exception cref="EFeatureGen">The file is missing or holds no verb row.</exception>
 function ReadUndocumentedVerbs(const pFile: string): TArray<string>;
 
 /// <summary>True when an entry belongs on the site: SiteIncludes holds and none of its cli verbs is in ExcludedVerbs.</summary>
@@ -94,7 +94,6 @@ implementation
 uses
   System.IOUtils
   , System.JSON
-  , System.RegularExpressions
   , FeatureGen.Json
   , FeatureGen.Output
   ;
@@ -118,33 +117,25 @@ end;
 function ReadUndocumentedVerbs(const pFile: string): TArray<string>;
 var
   lLine: string;
-  lIn: Boolean;
-  lM: TMatch;
+  lCols: TArray<string>;
 begin
   if not TFile.Exists(pFile) then
     raise EFeatureGen.CreateFmt('undocumented-verb source not found: %s', [pFile]);
-  lIn := False;
   SetLength(Result, 0);
   for lLine in TFile.ReadAllLines(pFile) do
   begin
-    if not lIn then
-    begin
-      lIn := TRegEx.IsMatch(lLine, '^\$UndocumentedOnPurpose\s*=\s*\[ordered\]@\{');
+    if (lLine = '') or lLine.StartsWith('#') then
       Continue;
-    end;
-    if TRegEx.IsMatch(lLine, '^\}') then
-      Break;
-    lM := TRegEx.Match(lLine, '^\s*''([^'']+)''\s*=');
-    if lM.Success then
+    lCols := lLine.Split([#9]);
+    if (Length(lCols) >= 2) and (lCols[0] = 'verb') and (lCols[1] <> '') then
     begin
       SetLength(Result, Length(Result) + 1);
-      Result[High(Result)] := lM.Groups[1].Value;
+      Result[High(Result)] := lCols[1];
     end;
   end;
-  if (not lIn) or (Length(Result) = 0) then
-    raise EFeatureGen.CreateFmt('$UndocumentedOnPurpose block not found or empty in %s', [pFile]);
+  if Length(Result) = 0 then
+    raise EFeatureGen.CreateFmt('no verb rows (undocumented-on-purpose list) found in %s', [pFile]);
 end;
-
 function IsGeneratedWikiPage(const pFmt: TSiteFormat; const pPage: string): Boolean;
 var
   lS, lName: string;

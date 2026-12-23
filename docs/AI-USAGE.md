@@ -2421,7 +2421,7 @@ by a guard, not by memory.
 
 ###### The guard
 
-`tests\autotest\run_docs_sync_guard.ps1` runs in the battery and FAILS on drift.
+DLTester area `t4gs3` (`DLT.T4gs3.DocsSyncGuard`) runs in the battery and FAILS on drift.
 If you add or change a verb or a flag, update the banner and the docs in the
 SAME change; do not "fix the docs later".
 

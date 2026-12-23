@@ -80,18 +80,11 @@ const
   MAX_ASCII = 127;
   MIN_REPO_VERBS = 4;
   PLANTED_ORM_VERBS = 6;
-  // $UndocumentedOnPurpose of the runner (reasons in the runner).
-  UNDOCUMENTED_ON_PURPOSE: TArray<string> = ['import-coverage', 'verify-index', 'shutdown', 'selftest', 'contrast-selftest',
-    'doc-facts-selftest', 'test-store-freshness', 'dump-pp-lex', 'dump-pp-eval', 'dump-parse-uses', 'resolve-uses',
-    'convert-reemit'];
   NEVER_PROBE: TArray<string> = ['index', 'serve', 'lsp'];
   LIVE_IN_SHARED_FOLDER: TArray<string> = ['library-Win32', 'library-Win64', 'library-Win32-D13', 'library-Win64-D13'];
   ABSENCE_CLAIMS: TArray<string> = ['not\s+listed\s+in\b[^.]{0,40}--help', '\bis\s+not\s+in\s+`?--help',
     'no\s+CLI\s+equivalent', 'not\s+a\s+documented\s+CLI\s+entry\s+point', '\bundocumented\s+(?:verb|flag|command|switch)\b'];
   // $FlagUndocumentedOnPurpose of the runner.
-  FLAG_UNDOCUMENTED_ON_PURPOSE: TArray<string> = ['--expr', '--from-block', '--sample', '--seed',
-    '--warmup-ms', '--selftest-fts5', '--selftest-schema'];
-  CROSS_CUTTING_FLAGS: TArray<string> = ['--help', '--output-encoding'];
 
 type
   TSelfParsing = record
@@ -169,6 +162,44 @@ end;
 
 { helpers that mirror PowerShell semantics }
 
+var
+  // DOCSYNCNAT24: $UndocumentedOnPurpose / $FlagUndocumentedOnPurpose of the runner. DATA, not constants: both sides read
+  // tests\dltester\parity\docs-sync-exemptions.tsv (kind<TAB>key<TAB>reason), so the data has ONE source (the PS runner is retired).
+  UNDOCUMENTED_ON_PURPOSE: TArray<string>;
+  FLAG_UNDOCUMENTED_ON_PURPOSE: TArray<string>;
+
+const
+  CROSS_CUTTING_FLAGS: TArray<string> = ['--help', '--output-encoding'];
+
+/// <summary>Keys of one kind (verb or flag) in the shared exemptions data file.</summary>
+/// <param name="pFile">Path of docs-sync-exemptions.tsv.</param>
+/// <param name="pKind">Row kind column: 'verb' or 'flag'.</param>
+/// <returns>The key column of every row of that kind, in file order; empty when the file is missing.</returns>
+function ExemptKeys(const pFile, pKind: string): TArray<string>;
+begin
+  var Keys: TList<string>:= TList<string>.Create;
+  try
+    if TFile.Exists(pFile) then
+      for var Line: string in TFile.ReadAllLines(pFile) do
+      begin
+        if Line.StartsWith('#') then Continue;
+        var Cols: TArray<string>:= Line.Split([#9], 3);
+        if (Length(Cols) = 3) and (Cols[0] = pKind) then Keys.Add(Cols[1]);
+      end;
+    Result:= Keys.ToArray;
+  finally
+    Keys.Free;
+  end;
+end;
+
+/// <summary>Loads both exemption tables; env DLT_DOCSSYNC_EXEMPT_FILE overrides the file (mutant controls).</summary>
+procedure LoadExemptions(const pRepo: string);
+begin
+  var F: string:= GetEnvironmentVariable('DLT_DOCSSYNC_EXEMPT_FILE');
+  if F = '' then F:= TPath.Combine(pRepo, 'tests\dltester\parity\docs-sync-exemptions.tsv');
+  UNDOCUMENTED_ON_PURPOSE:= ExemptKeys(F, 'verb');
+  FLAG_UNDOCUMENTED_ON_PURPOSE:= ExemptKeys(F, 'flag');
+end;
 function HasCI(const pList: array of string; const pItem: string): Boolean;
 begin
   Result:= TT4gFlagVerbMap.HasCI(pList, pItem);
@@ -364,6 +395,7 @@ procedure TDLT4gs3DocsSyncGuardTest.SetupFixture;  // dl:ok method-too-long@1cb7
 begin
   FRec:= TC4Rec.Create;
   var Repo: string:= TDLPaths.RepoRoot;
+  LoadExemptions(Repo);
   var Exe: string:= TDLPaths.EngineExe;
   var ExeOk: Boolean:= (Exe <> '') and TFile.Exists(Exe);
   FRec.Add('engine exe present', ExeOk, Exe);

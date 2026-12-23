@@ -1,0 +1,10 @@
+# docs-sync exemptions (golden fixture): kind<TAB>key<TAB>reason
+verb	selftest	umbrella self-test dispatcher
+verb	contrast-selftest	self-test for the hover contrast computation
+verb	doc-facts-selftest	self-test for the doc-facts renderer
+verb	test-store-freshness	store-freshness probe
+verb	dump-pp-lex	diagnostic
+verb	dump-pp-eval	diagnostic
+verb	resolve-uses	diagnostic
+verb	convert-reemit	internal stage
+flag	--expr	(a) dump-pp-eval expression

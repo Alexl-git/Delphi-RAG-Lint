@@ -12,5 +12,5 @@
   },
   "imageDir": "features/img",
   "engine": "none.exe",
-  "undocumentedSource": "guard.ps1"
+  "undocumentedSource": "exemptions.tsv"
 }

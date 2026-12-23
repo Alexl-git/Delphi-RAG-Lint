@@ -87,9 +87,10 @@ begin
     var N: Integer:= TRegEx.Matches(M.Value, 'Writeln\(''  drag-lint ' + TRegEx.Escape(K), [roIgnoreCase]).Count;
     FRec.Add('B26 one verb-reference line for ''' + K + '''', N = 1, '(found ' + IntToStr(N) + ')');
   end;
-  var Guard: string:= TT5.Text('tests\autotest\run_docs_sync_guard.ps1');
+  var Guard: string:= TT5.Text('tests\dltester\parity\docs-sync-exemptions.tsv');
   for var K: string in Keys do
-    FRec.Add('B26 ''' + K + ''' no longer in DuplicateHelpOnPurpose', not Guard.Contains('''' + K + ''''));
+    FRec.Add('B26 ''' + K + ''' no longer in DuplicateHelpOnPurpose', not Guard.Contains(#9 + K + #9));
+  FRec.Add('B26 control: the exemptions TSV is read (fails when its verb rows are missing)', Guard.Contains(#10 + 'verb' + #9 + 'selftest' + #9));
   var RepoSrc: string:= TT5.Text('src\cli\DRagLint.CLI.Repo.pas');
   var Im: TMatch:= TRegEx.Match(RepoSrc, 'function IsImplementedSub\(.*?MatchText\(pSub, \[(.*?)\]\)', [roSingleLine, roIgnoreCase]);
   var Want: TArray<string>:= nil;
@@ -127,6 +128,7 @@ initialization
     'B26 ''document --qname'' no longer in DuplicateHelpOnPurpose', 'B26 ''extract-method --in'' no longer in DuplicateHelpOnPurpose',
     'B26 ''format <file>'' no longer in DuplicateHelpOnPurpose', 'B26 ''reverse-calltree --qname'' no longer in DuplicateHelpOnPurpose',
     'B26 ''rules [--json]'' no longer in DuplicateHelpOnPurpose',
+    'B26 control: the exemptions TSV is read (fails when its verb rows are missing)',
     'B25 control: IsImplementedSub lists the repo sub-verbs', 'B25 every repo sub-verb has a cli surface with sub',
     'B25 rules disable + enable have cli surfaces with sub', 'B25 FeatureGenTests runs the sub-parameter harvest test']);
   TDUnitX.RegisterTestFixture(TDLT4bs5BkTooling2Test);

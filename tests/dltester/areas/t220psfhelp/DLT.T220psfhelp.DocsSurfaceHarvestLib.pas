@@ -70,6 +70,7 @@ const
   ID_S4 = 'without -ExcludeDialogButtons the docs-sync harvest is unchanged (buttons included)';
   ID_DS1 = 'docs-sync no longer defines its own Get-CaptionKey';
   ID_DS2 = 'docs-sync dot-sources the lib';
+  ID_EXT = 'docs-sync exemptions TSV carries verb rows (control: fails when a verb row is missing)';
   ID_POS = 'POSITIVE CONTROL: the set comparison is equal for equal sets and names a seeded difference';
   ID_DUMP = 'featuregen dump-live succeeds';
   ID_NONTRIV = 'both harvests are non-trivial (verbs >= 20, captions >= 40)';
@@ -238,9 +239,11 @@ begin
   finally
     S.Free;
   end;
-  var DsText: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\run_docs_sync_guard.ps1'));
-  FRec.Add(ID_DS1, not TRegEx.IsMatch(DsText, '(?m)^function Get-CaptionKey'));
-  FRec.Add(ID_DS2, DsText.Contains('DocsSurfaceHarvest.ps1'));
+  var DsText: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4gs3\DLT.T4gs3.DocsSyncGuard.pas'));
+  FRec.Add(ID_DS1, not TRegEx.IsMatch(DsText, '(?mi)^function Get-?CaptionKey'));
+  FRec.Add(ID_DS2, DsText.Contains('TT4gDocsHarvest.CaptionKey'));
+  var Ex: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\parity\docs-sync-exemptions.tsv'));
+  FRec.Add(ID_EXT, Ex.Contains(#10 + 'verb' + #9 + 'selftest' + #9) and Ex.Contains(#10 + 'verb' + #9 + 'dump-pp-lex' + #9));
   // The set comparison control: equal sets name nothing, a seeded difference is named on both sides.
   FRec.Add(ID_POS, (Length(OnlyIn(['a', 'b'], ['a', 'b'])) = 0) and (Length(OnlyIn(['a', 'b'], ['a', 'c'])) = 1)
     and (OnlyIn(['a', 'b'], ['a', 'c'])[0] = 'b') and (OnlyIn(['a', 'c'], ['a', 'b'])[0] = 'c'));
@@ -293,7 +296,7 @@ end;
 
 initialization
   TC4Registry.Add('HarvestLibCheck', [ID_LIB, ID_PV, ID_CK, ID_TM1, ID_TM2, ID_CAPS, ID_ABOUT, ID_INV, ID_REP, ID_CMD, ID_DLG, ID_NOTMAIN,
-    ID_CTL, ID_S1, ID_S2, ID_S3, ID_S4, ID_DS1, ID_DS2, ID_POS, ID_DUMP, ID_NONTRIV, ID_VERBS, ID_CAPEQ]);
+    ID_CTL, ID_S1, ID_S2, ID_S3, ID_S4, ID_DS1, ID_DS2, ID_EXT, ID_POS, ID_DUMP, ID_NONTRIV, ID_VERBS, ID_CAPEQ]);
   TDUnitX.RegisterTestFixture(TDLT220psfhelpDocsSurfaceHarvestLibTest);
 
 end.

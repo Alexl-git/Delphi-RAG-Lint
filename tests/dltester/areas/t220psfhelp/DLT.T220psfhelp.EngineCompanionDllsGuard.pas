@@ -46,7 +46,7 @@ uses
   DLT.T220psfhelp.Common;
 
 const
-  IDS: array[0..39] of string = (
+  IDS: array[0..40] of string = (
     'full folder passes',
     'exe alone FAILS (positive control)',
     'message names tree-sitter and sqlite3',
@@ -86,12 +86,13 @@ const
     'lib\HermeticEngine.ps1 switches on no-popup mode',
     'lib\DefaultEngineExe.ps1 switches on no-popup mode',
     'lib\FreshEngineExe.ps1 switches on no-popup mode',
-    'lib\EngineCompanions.ps1 switches on no-popup mode');
+    'lib\EngineCompanions.ps1 switches on no-popup mode',
+    'docs-sync exemptions TSV is present (control: fails when its verb rows are missing)');
 
 function CheckIds: TArray<string>;
 begin
   Result:= nil;
-  for var I: Integer:= 0 to 39 do  // dl:ok large-magic-number@0a15 -- test code: size/timeout literal used once in this check, a named constant adds nothing
+  for var I: Integer:= 0 to 40 do  // dl:ok large-magic-number@0a15 -- test code: size/timeout literal used once in this check, a named constant adds nothing
     Result:= Result + [IDS[I]];
 end;
 
@@ -277,8 +278,10 @@ begin
   // [7] wiring
   var Pb: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\prepare_battery.ps1'));
   FRec.Add(IDS[34], TRegEx.IsMatch(Pb, 'Assert-EngineCompanions', [roIgnoreCase]) and TRegEx.IsMatch(Pb, 'KeepDeployedExe', [roIgnoreCase]));
-  var Ds: string:= TFile.ReadAllText(TDLPaths.Repo('tests\autotest\run_docs_sync_guard.ps1'));
-  FRec.Add(IDS[35], TRegEx.IsMatch(Ds, 'Test-EngineCompanions', [roIgnoreCase]));
+  var Ds: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\areas\t4gs3\DLT.T4gs3.DocsSyncGuard.pas'));
+  FRec.Add(IDS[35], TRegEx.IsMatch(Ds, 'engine companion DLLs beside -Exe', [roIgnoreCase]));
+  var Ex: string:= TFile.ReadAllText(TDLPaths.Repo('tests\dltester\parity\docs-sync-exemptions.tsv'));
+  FRec.Add(IDS[40], Ex.Contains(#10 + 'verb' + #9 + 'selftest' + #9));
   var Hs: TArray<string>:= ['HermeticEngine', 'DefaultEngineExe', 'FreshEngineExe', 'EngineCompanions'];
   for var K: Integer:= 0 to 3 do
     FRec.Add(IDS[36 + K], TRegEx.IsMatch(TFile.ReadAllText(TDLPaths.Repo('tests\autotest\lib\' + Hs[K] + '.ps1')), 'Set-NoErrorPopup', [roIgnoreCase]));  // dl:ok regex-created-in-loop@a0f5 -- test code: loop bounded by a few fixture files, regex compile cost irrelevant to the check
