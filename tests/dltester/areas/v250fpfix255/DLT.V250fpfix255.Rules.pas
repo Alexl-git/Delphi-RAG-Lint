@@ -186,7 +186,7 @@ begin
     begin
       Inc(LNo);
       var N: Integer:= CountHits(Fx, 'c' + IntToStr(LNo) + '.pas', LCheck.Rule, LCheck.Text);
-      FRec.Add(LCheck.Id, N = LCheck.Want, 'hits=' + IntToStr(N) + ' want=' + IntToStr(LCheck.Want));  // dl:ok string-equality-comparison@d9a8 -- FPFIX25-5: N and LCheck.Want are Integers (FP-CANDIDATES)
+      FRec.Add(LCheck.Id, N = LCheck.Want, 'hits=' + IntToStr(N) + ' want=' + IntToStr(LCheck.Want));  // dl:ok string-equality-comparison@d9a8 -- REVIEWED 2026-12-23 FPFIX25-5: N and LCheck.Want are Integers (FP-CANDIDATES)
     end;
     var LQuoted: Integer:= TaintHits(Fx, 'tq', 'QuoteRepoIdent(pTable)');
     FRec.Add(IdTaintQuoted, LQuoted = 0, 'hits=' + IntToStr(LQuoted) + ' want=0');

@@ -3561,7 +3561,7 @@ begin
   if SameText(FCat, TAINT_CAT_MAIL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)
      and BreaksHandled(R.Store, R.Sym, R.Sym.ImplEndLine) then Exit;
   { c2b. 2.5 FPFIX25-5: a project function that doubles the quote character (QuoteRepoIdent) hands back a quoted piece of SQL }
-  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)  // dl:ok string-equality-comparison@d982 -- FPFIX25-5: R.Store and STORE_PROJECT are Integers; the rule reads the record-field compare as a string compare (FP-CANDIDATES)
+  if SameText(FCat, TAINT_CAT_SQL) and R.Found and (R.Store = STORE_PROJECT) and IsRoutine(R.Sym)  // dl:ok string-equality-comparison@d982 -- REVIEWED 2026-12-23 FPFIX25-5: R.Store and STORE_PROJECT are Integers; the rule reads the record-field compare as a string compare (FP-CANDIDATES)
      and QuoteDoubler(R.Store, R.Sym) then Exit;
   { c3. 2.2 CRYPTOSINK: a cast to a number, a flag, an enumeration or a set (Byte(N), TIdSSLVerifyModeSet(B)) keeps
     the attacker's choice under taint-weak-crypto }
