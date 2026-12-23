@@ -281,6 +281,8 @@ type
     FLibTargets  : TDictionary<Int64, string>;
     FLibDeep     : TDictionary<Int64, Boolean>; // library file id -> it carries usage facts (LibFileIsDeep)
     FProcTypes   : TNameSet;   // lower-case names of plain procedural types, not reference-to
+    FRefOwner    : TDictionary<Int64, Int64>;     // PURITYG24: target id -> the one enclosing routine of every ref to it in the file being scanned, -1 = several / none
+    FMemoIds     : TDictionary<Int64, Boolean>;   // PURITYG24: the routine being scanned: its private memo-cache variables (CollectMemoStatics)
     { INCR18 step 4: the routines this run re-derives. Every routine when the run is not
       scoped; otherwise the closure DetermineScope computes, and every other routine keeps its
       stored verdict as a constant of the fixpoint. }
@@ -340,6 +342,7 @@ type
     procedure AddInheritedUse(AIndex: Integer; var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
     procedure CollectEscapes(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     function  IsResultByName(AIndex: Integer; const AKey: string): Boolean;
+    procedure CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
     procedure NonLocalWrite(AIndex: Integer; const ARef: TReference; var ASum: TEffectSummary; var AChanged: Boolean);
     procedure BoundCall(AIndex: Integer; const ARef: TReference; ATargetId: Int64; const ALines: TArray<string>;
       var ASum: TEffectSummary; var AChanged: Boolean; AUses: TList<TCalleeUse>);
@@ -404,6 +407,8 @@ begin
   FLibTargets := TDictionary<Int64, string>.Create;
   FLibDeep    := TDictionary<Int64, Boolean>.Create;
   FProcTypes  := NewSet;
+  FRefOwner   := TDictionary<Int64, Int64>.Create;
+  FMemoIds    := TDictionary<Int64, Boolean>.Create;
   FEmptySet   := NewSet;
   FEmptyMap   := NewMap;
 end;
@@ -411,6 +416,8 @@ end;
 destructor TPurityRun.Destroy;
 begin
   FProcTypes := nil;
+  FMemoIds.Free;
+  FRefOwner.Free;
   FLibDeep.Free;
   FLibTargets.Free;
   FLibCallees.Free;
@@ -1305,10 +1312,21 @@ begin
       proves nothing about a body. Counted over the whole file, not per
       routine, so a deep routine that merely reads nothing is unaffected. }
     Shallow:= True;
+    FRefOwner.Clear;
     try
       for var R in FStore.GetReferencesFromFile(FileId) do
       begin
         if (R.Kind = REF_KIND_READ) or (R.Kind = REF_KIND_WRITE) or (R.Kind = REF_KIND_MEMBER) then Shallow:= False;
+        { PURITYG24: who references each target in this file, counted over EVERY ref kind before any filter; a ref
+          outside a routine (EnclosingSymbolId 0) makes the target shared. }
+        if R.SymbolId > 0 then
+        begin
+          var Own: Int64;
+          if not FRefOwner.TryGetValue(R.SymbolId, Own) then
+            FRefOwner.Add(R.SymbolId, if R.EnclosingSymbolId = 0 then -1 else R.EnclosingSymbolId)
+          else if Own <> R.EnclosingSymbolId then
+            FRefOwner[R.SymbolId]:= -1;
+        end;
         if R.EnclosingSymbolId = 0 then Continue;
         if not ((R.Kind = REF_KIND_CALL) or (R.Kind = REF_KIND_READ) or (R.Kind = REF_KIND_WRITE) or (R.Kind = REF_KIND_MEMBER)) then Continue;
         if not ByRoutine.TryGetValue(R.EnclosingSymbolId, RefList) then
@@ -1596,7 +1614,108 @@ begin
     ASum.AddFlag(efUnknown, 'writes property ' + ARef.NameText + ' (setter not followed)', AChanged);
     Exit;
   end;
+  { PURITYG24: a routine-private memo cache (CollectMemoStatics) is the routine's own state, not global state. }
+  if (ARef.SymbolId > 0) and FMemoIds.ContainsKey(ARef.SymbolId) then Exit;
   ASum.AddFlag(efGlobal, 'writes ' + ARef.NameText + ' (non-local)', AChanged);
+end;
+
+{ The 1-based column of the ')' that closes the '(' at AOpen on one masked line; 0 when it does not close there. }
+function CloseParenAt(const AText: string; AOpen: Integer): Integer;
+begin
+  Result:= 0;
+  var Depth: Integer:= 0;
+  for var K: Integer:= AOpen to Length(AText) do
+  begin
+    if AText[K] = '(' then Inc(Depth)
+    else if AText[K] = ')' then Dec(Depth);
+    if Depth = 0 then Exit(K);
+  end;
+end;
+
+{ The 1-based columns of the parentheses of a `then Exit(..)` on one masked line; False when the line has none. A
+  line-local test: `if C then` on one line and `Exit(V)` on the next is not seen (incomplete, never unsound). }
+function ThenExitParens(const AMasked: string; out AOpen, AClose: Integer): Boolean;
+const
+  CThen = 'then';
+  CExit = 'exit';
+begin
+  AOpen:= 0;
+  AClose:= 0;
+  var Lower: string:= LowerCase(AMasked);
+  var P: Integer:= Pos(CThen, Lower);
+  while P > 0 do
+  begin
+    var Q: Integer:= P + Length(CThen);
+    var WordStart: Boolean:= (P = 1) or not CharInSet(Lower[P - 1], ['a'..'z', '0'..'9', '_']);
+    while (Q <= Length(Lower)) and (Lower[Q] = ' ') do Inc(Q);
+    var O: Integer:= Q + Length(CExit);
+    while (O <= Length(Lower)) and (Lower[O] = ' ') do Inc(O);
+    if WordStart and (Q > P + Length(CThen)) and (Copy(Lower, Q, Length(CExit)) = CExit) and
+       (O <= Length(Lower)) and (Lower[O] = '(') then
+    begin
+      AClose:= CloseParenAt(Lower, O);
+      AOpen:= if AClose > 0 then O else 0;
+      Exit(AClose > 0);   { unbalanced on this line: not judged }
+    end;
+    P:= PosEx(CThen, Lower, P + 1);
+  end;
+  Result:= False;
+end;
+
+{ PURITYG24. TreeSitter.ListsOf keeps a per-thread "last tree" memo -- three threadvars that only ListsOf reads or
+  writes, consulted by `if (TLastTree = ATree) and .. then Exit(TNodeLists(TLastLists));` before they are refilled.
+  Each write scored `g`, and every TTSNode helper above it (NamedChild, Parent, Child, Strip ...) inherited it: 1288
+  of 1824 side-effect-in-short-circuit hits on DL itself. A variable is this routine's PRIVATE MEMO CACHE when
+    * it is a unit-level var / threadvar declared in the IMPLEMENTATION section of the routine's own file (so no other
+      unit can name it),
+    * every reference to it in that file lies in this one routine (FRefOwner; a nested routine counts as another
+      routine), and
+    * the routine reads it on a cache-hit line `.. then Exit(<expr>)` whose Exit value reads one of its private
+      variables (a hit returns the cached value), on a line before the variable's first write here.
+  Its writes are then the routine's own state, observable only through the routine's next call, which returns the
+  value it cached. A private counter whose early exit returns a literal (`if G > N then Exit(False); G:= G + 1`), a
+  variable another routine reads, and an interface-section variable all stay `g`. }
+procedure TPurityRun.CollectMemoStatics(AIndex: Integer; const ALines: TArray<string>; ARefs: TList<TReference>);
+begin
+  FMemoIds.Clear;
+  var Me: Int64:= FRoutines[AIndex].Id;
+  var Priv: TDictionary<Int64, Integer>:= TDictionary<Int64, Integer>.Create;   { private id -> first write line, MaxInt = none }
+  var HitLines: TDictionary<Integer, Boolean>:= TDictionary<Integer, Boolean>.Create;
+  try
+    for var R in ARefs do
+    begin
+      if (R.SymbolId <= 0) or ((R.Kind <> REF_KIND_READ) and (R.Kind <> REF_KIND_WRITE)) then Continue;
+      var Own: Int64;
+      var First: Integer;
+      var Known: Boolean:= Priv.TryGetValue(R.SymbolId, First);
+      if (not Known) and FRefOwner.TryGetValue(R.SymbolId, Own) and (Own = Me) then
+      begin
+        var S: TSymbol:= SymbolById(R.SymbolId);
+        Known:= (S.Kind = skVarDecl) and (S.FileId = FRoutines[AIndex].FileId) and SameText(S.Section, 'implementation') and
+          (SymbolById(S.ParentId).Kind in [skUnit, skProgram, skPackage]);
+        First:= MaxInt;
+        if Known then Priv.Add(R.SymbolId, First);
+      end;
+      if Known and (R.Kind = REF_KIND_WRITE) and (R.StartLine < First) then Priv[R.SymbolId]:= R.StartLine;
+    end;
+    if Priv.Count = 0 then Exit;
+    { A hit line: `then Exit(..)` whose parentheses hold a read of a private variable. }
+    for var R in ARefs do
+    begin
+      if (R.Kind <> REF_KIND_READ) or not Priv.ContainsKey(R.SymbolId) or HitLines.ContainsKey(R.StartLine) then Continue;
+      if (R.StartLine < 1) or (R.StartLine > Length(ALines)) then Continue;
+      var O, C: Integer;
+      if ThenExitParens(MaskLinePreservingColumns(ALines[R.StartLine - 1]), O, C) and (R.StartCol > O) and (R.StartCol < C) then
+        HitLines.Add(R.StartLine, True);
+    end;
+    for var R in ARefs do
+      if (R.Kind = REF_KIND_READ) and HitLines.ContainsKey(R.StartLine) and Priv.ContainsKey(R.SymbolId) and
+         (R.StartLine < Priv[R.SymbolId]) then
+        FMemoIds.AddOrSetValue(R.SymbolId, True);
+  finally
+    HitLines.Free;
+    Priv.Free;
+  end;
 end;
 
 { A call ref (or a paren-less member-access ref) bound by call_edges. }
@@ -1899,6 +2018,7 @@ begin
       Tk0:= TStopwatch.GetTimeStamp;
       CollectEscapes(AIndex, ALines, ARefs);
       Inc(FTkEsc, TStopwatch.GetTimeStamp - Tk0);
+      CollectMemoStatics(AIndex, ALines, ARefs);
       Tk0:= TStopwatch.GetTimeStamp;
       CallLine:= 0;
       CallCol:= 0;
