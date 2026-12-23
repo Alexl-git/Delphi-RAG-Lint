@@ -718,7 +718,9 @@ uses
   DLT.Area.V240meta24 in 'areas\v240meta24\DLT.Area.V240meta24.pas',
   DLT.V240meta24.Notices in 'areas\v240meta24\DLT.V240meta24.Notices.pas',
   DLT.Area.V240stalereidx24 in 'areas\v240stalereidx24\DLT.Area.V240stalereidx24.pas',
-  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas';
+  DLT.V240stalereidx24.Reindex in 'areas\v240stalereidx24\DLT.V240stalereidx24.Reindex.pas',
+  DLT.Area.V250staledbnotice25 in 'areas\v250staledbnotice25\DLT.Area.V250staledbnotice25.pas',
+  DLT.V250staledbnotice25.Missing in 'areas\v250staledbnotice25\DLT.V250staledbnotice25.Missing.pas';
 
 const
   EXIT_FAILED = 1;

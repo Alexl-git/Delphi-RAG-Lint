@@ -43,6 +43,7 @@ A finding row never has a `kind` member.
 | `library-rules-not-run` | platform-library rules did not run |
 | `shared-unit-checks-withheld` | checks on a shared unit were withheld because a sibling index is not current |
 | `stale-index` | the project index was stale when the run started; says whether it was refreshed first (see [stale-index-reindex](stale-index-reindex)) |
+| `missing-indexed-files` | N of M indexed files are gone from disk (a moved or deleted source tree), so they were not linted; row members `missing`, `indexed`, `example`. When ALL are gone `lint-all` stops with exit 2 and `nothing to lint` -- reindex, or point `--db` at the right tree |
 
 `drag-lint rules --json` carries `"notice": true` on these ids (when the catalog lists them) and
 `"notice": false` on every finding rule, so a tool can ask the engine instead of keeping its own list.

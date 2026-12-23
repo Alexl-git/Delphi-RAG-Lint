@@ -41,6 +41,22 @@ function RunWithStaleReindex(const pArgs: TArgs; const pVerb: string; const pRun
 /// <returns>One new row when the index was stale (the caller owns it), else an empty array.</returns>
 function StaleIndexNoteRows: TArray<TJSONObject>;
 
+/// <summary>2.5 STALEDBNOTICE25: records that some indexed files are gone from disk, for this run's notice.</summary>
+/// <param name="pMissing">Indexed, in-scope source files that no longer exist.</param>
+/// <param name="pTotal">Indexed, in-scope source files (existing or not).</param>
+/// <param name="pExample">One missing path.</param>
+/// <param name="pDb">The index the files came from.</param>
+procedure NoteMissingIndexedFiles(pMissing, pTotal: Integer; const pExample, pDb: string);
+
+/// <summary>The stderr notice of the recorded missing files.</summary>
+/// <returns>'drag-lint: notice: missing-indexed-files -- N of M indexed file(s) are missing on disk (e.g. P); they were
+/// not linted -- reindex or point --db at the right tree', or '' when none was recorded.</returns>
+function MissingIndexedNoticeLine: string;
+
+/// <summary>The notice row (rule missing-indexed-files, kind notice once marked) of the recorded missing files.</summary>
+/// <returns>One new row (the caller owns it), or an empty array when none was recorded.</returns>
+function MissingIndexedNoteRows: TArray<TJSONObject>;
+
 implementation
 
 uses
@@ -76,6 +92,11 @@ type
 var
   { The outcome of the lint run in progress; Default = nothing to say. }
   GOutcome: TStaleReindexOutcome;
+  { Indexed files gone from disk in the lint-all run in progress; GMissing = 0 = nothing to say. }
+  GMissing: Integer;
+  GMissingTotal: Integer;
+  GMissingExample: string;
+  GMissingDb: string;
 
 { The stderr notice of an outcome: '' when it is not stale. }
 function StaleIndexNoticeLine(const pOutcome: TStaleReindexOutcome): string;
@@ -191,7 +212,39 @@ begin
     Result:= pRun(pArgs);
   finally
     GOutcome:= Default(TStaleReindexOutcome);
+    GMissing:= 0;
   end;
+end;
+
+procedure NoteMissingIndexedFiles(pMissing, pTotal: Integer; const pExample, pDb: string);
+begin
+  GMissing:= pMissing;
+  GMissingTotal:= pTotal;
+  GMissingExample:= pExample;
+  GMissingDb:= pDb;
+end;
+
+function MissingIndexedNoticeLine: string;
+begin
+  if GMissing = 0 then Exit('');
+  Result:= Format('drag-lint: notice: %s -- %d of %d indexed file(s) are missing on disk (e.g. %s); they were not linted -- reindex or point --db at the right tree',
+    [NOTICE_MISSING_INDEXED_FILES, GMissing, GMissingTotal, GMissingExample]);
+end;
+
+function MissingIndexedNoteRows: TArray<TJSONObject>;
+begin
+  Result:= nil;
+  if GMissing = 0 then Exit;
+  var Row: TJSONObject:= TJSONObject.Create; // dl:ok object-leak@8226 -- REVIEWED 2026-12-23 STALEDBNOTICE25: returned to the caller, which owns it (the notice list it is added to frees it)
+  Row.AddPair('rule', NOTICE_MISSING_INDEXED_FILES);
+  Row.AddPair('severity', 'info');
+  Row.AddPair('file_path', GMissingDb);
+  for var Key: string in TArray<string>.Create('start_line', 'start_col', 'end_line', 'end_col') do Row.AddPair(Key, TJSONNumber.Create(0));
+  Row.AddPair('message', MissingIndexedNoticeLine.Substring(Length('drag-lint: notice: ')));
+  Row.AddPair('missing', TJSONNumber.Create(GMissing));
+  Row.AddPair('indexed', TJSONNumber.Create(GMissingTotal));
+  Row.AddPair('example', GMissingExample);
+  Result:= [Row];
 end;
 
 function StaleIndexNoteRows: TArray<TJSONObject>;
