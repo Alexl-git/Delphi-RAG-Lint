@@ -216,7 +216,10 @@ type
       FExcludePrecededBy: TArray<string>;
       { 2.4.0 FPFIX24-8 ("exclude_if_followed_by"): regexes, case-insensitive, matched against the rest of
         the picked node's LINE (from the node's end byte to the line end). The match is dropped when one
-        matches -- large-magic-number uses it to leave a literal its own line already explains with a comment. }
+        matches -- large-magic-number uses it to leave a literal its own line already explains with a comment.
+        2.5 MARKERUNUSEDFP25: a trailing line comment that IS a review marker (dl:ok / drag-lint:ignore) is cut
+        off the tail first -- the marker is no explanation, and counting it made a marker silence its own finding,
+        so review-marker-unused called it unused and the autofix removal brought the finding back. }
       FExcludeFollowedBy: TArray<string>;
       { 2.4.0 FPFIX24-8 ("exclude_if_file_matches"): regexes, case-insensitive, matched against the file's
         base name. The match is dropped when one matches -- large-magic-number leaves test units alone. }
@@ -392,8 +395,11 @@ type
       /// <summary>2.4.0 FPFIX24-8. See FExcludeFollowedBy: tests the rest of the picked node's line.</summary>
       /// <param name="APicked">The node the finding would pin to.</param>
       /// <param name="ASource">The file's UTF-8 bytes.</param>
-      /// <returns>True when a "exclude_if_followed_by" regex matches the text after the node on its line.</returns>
+      /// <returns>True when a "exclude_if_followed_by" regex matches the text after the node on its line, a trailing
+      /// review-marker line comment (dl:ok / drag-lint:ignore) left out.</returns>
       /// <exception cref="EEncodingError">Not raised for valid UTF-8; a malformed tail raises it.</exception>
+      /// <remarks>2.5 MARKERUNUSEDFP25: the answer is the same with and without a review marker on the line, so a
+      /// marker is judged on the finding the line has without it (DLTester v250markerunusedfp25).</remarks>
       function IsFollowedByExcludedText(const APicked: TTSNode; const ASource: TBytes): Boolean;
       /// <summary>2.4.0 FPFIX24-8. See FExcludeFileMatches: tests the file's base name.</summary>
       /// <param name="AFilePath">The file being linted.</param>
@@ -1191,6 +1197,18 @@ begin
   end;
 end;
 
+{ 2.5 MARKERUNUSEDFP25: ATail (the rest of a line after a node) without its line comment when that comment is a
+  review marker -- `// dl:ok ...` or `// drag-lint:ignore ...` (the two tags of DRagLint.Lint.ReviewMarker) -- so
+  the marker never counts as an explaining comment. A line comment runs to the line end, so the cut takes the
+  marker's reason too. Text before the marker (a `// why` or a brace comment) is kept: that line stays explained
+  with or without the marker. }
+function WithoutMarkerComment(const ATail: string): string;
+const
+  MARKER_COMMENT = '//[/\s]*(?:dl:ok|drag-lint:ignore).*$';
+begin
+  Result:= TRegEx.Replace(ATail, MARKER_COMMENT, '', [roIgnoreCase]);
+end;
+
 { 2.4.0 FPFIX24-8. See FExcludeFollowedBy. }
 function TQueryRule.IsFollowedByExcludedText(const APicked: TTSNode; const ASource: TBytes): Boolean;
 var
@@ -1205,7 +1223,7 @@ begin
   EndB:= StartB;  // dl:ok index-possibly-out-of-range@b01b -- REVIEWED 2026-12-22 FPFIX24-8: the loop condition tests EndB < Length(ASource) before ASource[EndB] (short-circuit and), and StartB is a node end byte inside ASource
   while (EndB < Length(ASource)) and (ASource[EndB] <> 10) and (ASource[EndB] <> 13) do Inc(EndB);
   if EndB = StartB then Exit;
-  Tail:= TEncoding.UTF8.GetString(ASource, StartB, EndB - StartB);
+  Tail:= WithoutMarkerComment(TEncoding.UTF8.GetString(ASource, StartB, EndB - StartB));
   for Pat in FExcludeFollowedBy do
     if TRegEx.IsMatch(Tail, Pat, [roIgnoreCase]) then Exit(True);
 end;
