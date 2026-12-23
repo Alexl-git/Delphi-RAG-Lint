@@ -590,6 +590,17 @@ begin
   Result:= (ALowerText = 'true') or (ALowerText = 'false') or (ALowerText = 'nil');
 end;
 
+{ Returns True for the property directives Delphi does not reserve (read, write,
+  index, default, stored, nodefault, implements, readonly, writeonly, dispid,
+  name). FPFIX24-7 P1: they are contextual words, so `Read FX Write FX` is not a
+  casing lapse. Reserved words (begin, function) and the calling-convention /
+  external directives are NOT listed and still fire. Takes the lowercased text. }
+function IsPropertyDirectiveWord(const ALowerText: string): Boolean;
+begin
+  Result:= MatchText(ALowerText, ['read', 'write', 'index', 'default', 'stored',
+    'nodefault', 'implements', 'readonly', 'writeonly', 'dispid', 'name']);
+end;
+
 { Returns True when AName is a conventional loop-counter / coordinate identifier
   (i, j, k, n, x, y) that is exempt from the short-identifier check. Case-
   insensitive. }
@@ -1067,7 +1078,28 @@ var
   function IsUnrenamableMethodName(const AName: string; const AArgs: TTSNode;
     AClassMethod: Boolean): Boolean;
   begin
-    Result:= IsUnderscoreAccessor(AName) or (AClassMethod and IsComponentEventHandler(AName, AArgs));
+    Result:= IsUnderscoreAccessor(AName) or (AClassMethod and IsComponentEventHandler(AName, AArgs))
+      or SameText(AName, '_AddRef') or SameText(AName, '_Release');
+  end;
+  { method-pascalcase FPFIX24-7 P2: True when the routine declaration carries an
+    `external` directive (a C / DLL import: cdecl external 'x.dll'). Its name is
+    dictated by the exporting library and cannot be renamed. Matches the whole word in the
+    text of the node given (a declProc, or a defProc header). }
+  function HasExternalDirective(const AProc: TTSNode): Boolean;
+  var
+    Txt: string;
+    P: Integer;
+  begin
+    Result:= False;
+    Txt:= LowerCase(NodeStr(AProc));
+    P:= Pos('external', Txt);
+    while P > 0 do
+    begin
+      if ((P = 1) or (not CharInSet(Txt[P - 1], ['a'..'z', '0'..'9', '_'])))
+        and ((P + 8 > Length(Txt)) or (not CharInSet(Txt[P + 8], ['a'..'z', '0'..'9', '_']))) then
+        Exit(True);
+      P:= PosEx('external', Txt, P + 1);
+    end;
   end;
   { param-name-prefix (owner ruling Q7, 1.52.2). A parameter passes when it
     carries ONE of the accepted prefixes (ANaming.ParamPrefixes, default p and
@@ -1228,6 +1260,7 @@ var
       var KwText: string:= Trim(NodeStr(N));
       if (KwText <> '') and IsWordAllAlpha(KwText)
         and (not IsCaseExemptKeyword(LowerCase(KwText)))
+        and (not IsPropertyDirectiveWord(LowerCase(KwText)))
         and (KwText <> LowerCase(KwText)) then
         EmitAt(N, 'reserved-word-casing',
           Format('Reserved word "%s" should be written in lowercase', [KwText]));
@@ -1496,6 +1529,7 @@ var
             and (not IsShortAllCaps(MethName))
             and (not IsUnrenamableMethodName(MethName, N.ChildByField('args'), True))
             and (not IsTypeLibraryUnit)
+            and (not HasExternalDirective(N))
             and (not HasTestAttribute(N))) then EmitAt(NameNode, 'method-pascalcase',
               Format('Method "%s" should be %s', [MethName, ANaming.MethodCase]));
       end;
@@ -1570,6 +1604,7 @@ var
                 and (not IsShortAllCaps(SimpleName))
                 and (not IsUnrenamableMethodName(SimpleName, HdrNode.ChildByField('args'), False))
                 and (not IsTypeLibraryUnit)
+                and (not HasExternalDirective(HdrNode))
                 and (not HasTestAttribute(N)) then
                 EmitAt(NameNode, 'method-pascalcase',
                   Format('Method "%s" should be %s', [SimpleName, ANaming.MethodCase]));
