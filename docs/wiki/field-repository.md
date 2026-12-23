@@ -558,8 +558,12 @@ the same family as the plain table view: one set of column properties, the extra
 
 ## import-fields: fields from a data module (2.4, experimental)
 
-`repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]]
-[--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]`
+```
+drag-lint repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin]
+  [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>)
+  [--apply | --select <id file>] [--json]
+```
+
 fills (empty repository) or refreshes the repository from the tables a data module describes -- a Paradox folder, a
 CSV folder, an Excel workbook. It is the same change-set contract as `refresh-schema`: dry run by default, checked
 inserts and updates, unchecked deletes, `--apply` / `--select`. No row data moves and no database is created.
@@ -583,13 +587,12 @@ inserts and updates, unchecked deletes, `--apply` / `--select`. No row data move
 * **Ownership.** Each imported table gets a `DL_META` key `import:<TABLE>` = `kind=..;conn=..;source=..;label=..;zone=..;at=..`
   (never a password). A table that already has rows from another source (Firebird, `read-dfm`, a hand edit) or from
   another import is refused `E_TABLE_OWNED` -- import it under another name with `--table-prefix`. Deletes are only
-  planned for the tables whose key names this kind and connection.
+  proposed for the tables whose key names this kind and connection.
 * **New-row values.** A new row also gets what the module states: the label, an Excel number / date format (only a
   fixed list: `0`, `0.00`, `#,##0`, `#,##0.00`, `yyyy-mm-dd`, `dd.mm.yyyy`, `dd/mm/yyyy`, `hh:mm` -> `hh:nn`,
   `hh:mm:ss` -> `hh:nn:ss`, `yyyy-mm-dd hh:mm:ss`), a width, a default, an edit mask, a comment. An update never
   writes these hand-kept columns.
-* **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind>
-  <table>: <message>`), 3 unknown flag.
+* **Exit codes.** 0 done (a dry run included), 1 failure, 2 refused (`repo import-fields: REFUSED <code> <kind> <table>: <message>`), 3 unknown flag.
 ## Reading a form
 
 `repo read-dfm` (1.54) reads the persistent fields, lookup wiring, calc and event code and the grid column order of a DFM: see [Read a form into the field repository](repo-read-dfm).

@@ -14660,6 +14660,109 @@
       ]
     },
     {
+      "verb": "repo import-fields",
+      "group": "Maintenance and diagnostics",
+      "groupId": "maintenance",
+      "entry": "field-repository",
+      "title": "Field repository",
+      "about": "Keeps the TableTools field registry in one SQLite file per database, filled from Firebird (read-only), with a diffable text backup",
+      "wikiPage": "field-repository",
+      "usage": "repo import-fields --kind <k> (--conn-file <file.json> | --conn-env <VAR>) [--password-stdin] [--table <T>[,...]] [--table-prefix <P>] [--zone <Z>] (--repo <file> | --project <project file>) [--apply | --select <id file>] [--json]",
+      "summary": "(experimental: fill or refresh the repository from the tables a data module describes (cap field-meta: csv, excel, paradox): the same change set as refresh-schema, dry run by default; names normalised to UPPER_CASE identifiers; no row data moves; a kind without field-meta, e.g. firebird, is refused E_CAP_MISSING; exit 0 done, 1 failure, 2 refused)\nsee wiki page: field-repository",
+      "params": [
+        {
+          "name": "--kind",
+          "arg": "<k>",
+          "kind": "value",
+          "required": true
+        },
+        {
+          "name": "--conn-file",
+          "arg": "<file.json>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--conn-env",
+          "arg": "<VAR>",
+          "kind": "value",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--password-stdin",
+          "kind": "switch"
+        },
+        {
+          "name": "--table",
+          "arg": "<T>[,...]",
+          "kind": "value"
+        },
+        {
+          "name": "--table-prefix",
+          "arg": "<P>",
+          "kind": "value"
+        },
+        {
+          "name": "--zone",
+          "arg": "<Z>",
+          "kind": "value"
+        },
+        {
+          "name": "--repo",
+          "arg": "<file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--project",
+          "arg": "<project file>",
+          "kind": "path-file",
+          "required": true,
+          "alternative": true
+        },
+        {
+          "name": "--apply",
+          "kind": "switch",
+          "writes": true
+        },
+        {
+          "name": "--select",
+          "arg": "<id file>",
+          "kind": "path-file",
+          "writes": true
+        },
+        {
+          "name": "--json",
+          "kind": "switch"
+        }
+      ],
+      "exclusive": [
+        {
+          "required": true,
+          "alternatives": [
+            ["--conn-file"],
+            ["--conn-env"]
+          ]
+        },
+        {
+          "required": true,
+          "alternatives": [
+            ["--repo"],
+            ["--project"]
+          ]
+        },
+        {
+          "alternatives": [
+            ["--apply"],
+            ["--select"]
+          ]
+        }
+      ]
+    },
+    {
       "verb": "resolve-dbs",
       "group": "Indexing",
       "groupId": "indexing",

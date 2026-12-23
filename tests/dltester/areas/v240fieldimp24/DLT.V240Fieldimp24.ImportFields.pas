@@ -68,6 +68,7 @@ uses
   System.IOUtils,
   System.JSON,
   System.StrUtils,
+  System.Variants,
   Winapi.Windows,
   FireDAC.Comp.Client,
   FireDAC.Stan.Def,

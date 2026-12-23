@@ -1149,6 +1149,7 @@ begin
       VFirst := '';
       if VOk then
       begin
+        VReply.RemovePair('id').Free; { the request id differs per request; the description must not }
         VFirst := VReply.ToJSON;
         try
           VMeta := PmTableMetaFromJson(VReply);
@@ -1172,6 +1173,8 @@ begin
       end;
       pSink.Add('meta.' + VSpec.Name, VOk, VDetail);
       VReply := VClient.RequestText(MetaRequest(VSpec.Name, True));
+      if VReply <> nil then
+        VReply.RemovePair('id').Free;
       pSink.Add('meta-deterministic.' + VSpec.Name, (VFirst <> '') and IsMsg(VReply, PM_T_DESCRIBED) and
         (VReply.ToJSON = VFirst), 'two describes with meta differ: ' + Why(VReply, VClient));
       VReply := VClient.RequestText(MetaRequest(VSpec.Name, False));
